@@ -42,8 +42,8 @@ Images can be PNG, JPEG, WebP or GIF. Each one passes Foundry's file inspection 
 - **Controls**: Keyboard, Controller and Touch. Choose every one the game supports.
 - **Orientation**: Landscape, Portrait or Any orientation.
 - **Where It Plays**: choose one.
-  - **Desktop**: built for desktop browsers. It still opens on phones and tablets.
-  - **Desktop and Mobile**: supports desktop, mobile screens, and touch controls. Adds the **Optimized for Mobile** tag to your game.
+  - **Desktop Only**: built for desktop computers. It appears in browse, search, Library, and shelves and can be played or bought only on desktop screens (hidden on phones, tablets, and the mobile app; direct links on mobile prompt visitors to open it on a desktop computer).
+  - **Desktop and Mobile**: supports desktop, mobile screens, and touch controls. Adds the **Optimized for Mobile** tag and appears on desktop, mobile web, and the mobile app.
   - **Mobile Only**: built for phones and tablets. It appears in browse and search and can be played or bought only on screens up to 1024 pixels wide (direct links on larger screens prompt visitors to switch to mobile). You and your store's team can still test it on any screen.
 - **Advanced browser features**: tick this if the game needs threads or SharedArrayBuffer, as Godot 4 and some Unity builds do. The game then opens in Play's full-screen player.
 

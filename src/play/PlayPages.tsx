@@ -733,14 +733,16 @@ export function PlayBrowse() {
         >
           Loads Fast
         </button>
-        <button
-          type="button"
-          className={`play-chip${mobileOptimized ? " is-active" : ""}`}
-          aria-pressed={!!mobileOptimized}
-          onClick={() => set("mobileOptimized", mobileOptimized ? "" : "1")}
-        >
-          Optimized for Mobile
-        </button>
+        {!screen && (
+          <button
+            type="button"
+            className={`play-chip${mobileOptimized ? " is-active" : ""}`}
+            aria-pressed={!!mobileOptimized}
+            onClick={() => set("mobileOptimized", mobileOptimized ? "" : "1")}
+          >
+            Optimized for Mobile
+          </button>
+        )}
         <button
           type="button"
           className={`play-chip${control === "touch" ? " is-active" : ""}`}
@@ -782,7 +784,7 @@ export function PlayBrowse() {
           </select>
         </label>
       </div>
-      {isTouchDevice && !mobileOptimized && (
+      {!screen && isTouchDevice && !mobileOptimized && (
         <p className="play-note" role="status">
           Browsing on mobile?{" "}
           <button type="button" className="play-link-button" onClick={() => set("mobileOptimized", "1")}>
@@ -1036,7 +1038,7 @@ export function PlayCreator() {
   if (channel.loading && !channel.value) return <PlayLoader label="Loading creator…" />;
   if (channel.error || !channel.value)
     return <PlayError message={channel.error || "This creator couldn't load."} retry={channel.retry} />;
-  const { creator, games, mobileOnlyGames } = channel.value;
+  const { creator, games, mobileOnlyGames, desktopOnlyGames = 0 } = channel.value;
   return (
     <div className="play-page play-creator-page">
       <header className="play-channel">
@@ -1076,7 +1078,7 @@ export function PlayCreator() {
             ))}
           </div>
         </section>
-      ) : mobileOnlyGames ? null : (
+      ) : mobileOnlyGames || desktopOnlyGames ? null : (
         <PlayEmpty title="No games on Glint yet" />
       )}
       {mobileOnlyGames > 0 && (
@@ -1084,6 +1086,13 @@ export function PlayCreator() {
           {mobileOnlyGames === 1
             ? `${creator.name} has 1 Mobile Only game. Open Glint on a phone or tablet to see it.`
             : `${creator.name} has ${mobileOnlyGames} Mobile Only games. Open Glint on a phone or tablet to see them.`}
+        </p>
+      )}
+      {desktopOnlyGames > 0 && (
+        <p className="play-note" role="status">
+          {desktopOnlyGames === 1
+            ? `${creator.name} has 1 Desktop Only game. Open Glint on a desktop computer to see it.`
+            : `${creator.name} has ${desktopOnlyGames} Desktop Only games. Open Glint on a desktop computer to see them.`}
         </p>
       )}
       <Proofline proofline={creator.proofline} />
@@ -1161,8 +1170,9 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
 
 export function PlayLibrary() {
   const { account } = useApp(), signIn = useSignIn();
+  const mobileScreen = usePlayMobileScreen();
   const [view, setView] = useState<(typeof LIBRARY_VIEWS)[number]["value"]>("all");
-  const library = usePlayResource(() => playApi.library(), [account?.email]);
+  const library = usePlayResource(() => playApi.library(mobileScreen), [account?.email, mobileScreen]);
   const genres = useGenres();
   const all = library.value?.items;
   const items = useMemo(() => {

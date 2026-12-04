@@ -767,6 +767,22 @@ function AccessActionBox({
     return <IdentityGate rating={game.contentRating!} action="play" onSignIn={signIn} className="identity-gate play-gate" />;
   }
 
+  // Desktop Only: strictly blocked on mobile screens and the app (including for creators/managers).
+  const desktopOnly = !game.mobileOptimized && !game.mobileOnly;
+  if (desktopOnly && mobileScreen) {
+    return (
+      <div className="play-access-box" role="status">
+        <p>
+          <strong>Desktop Only</strong>
+        </p>
+        <p className="play-note">
+          This game is built for desktop computers. Open this page on a desktop computer to{" "}
+          {paid && !owned ? "buy and play it" : "play it"}.
+        </p>
+      </div>
+    );
+  }
+
   // Mobile Only: nothing to play or buy from a desktop-size screen. The creator's team can still test it anywhere.
   if (game.mobileOnly && !mobileScreen && !viewer.manager) {
     return (
@@ -1310,7 +1326,7 @@ export function PlayGamePage() {
             <p>
               <GameController size={18} aria-hidden="true" />{" "}
               {game.controls.map(control => CONTROL_LABELS[control]).join(", ")} · {ORIENTATION_LABELS[game.orientation]}
-              {game.mobileOnly ? " · Mobile Only" : game.mobileOptimized ? " · Optimized for Mobile" : ""}
+              {game.mobileOnly ? " · Mobile Only" : game.mobileOptimized ? " · Optimized for Mobile" : " · Desktop Only"}
               {game.multiplayer ? " · Multiplayer" : ""}
               {game.advanced ? " · Opens full screen" : ""}
             </p>
@@ -1319,7 +1335,7 @@ export function PlayGamePage() {
                 ? "Built for phones and tablets. Not playable on desktop."
                 : game.mobileOptimized
                   ? "Playable on desktop browsers and optimized for mobile screens."
-                  : "Playable on desktop browsers."}
+                  : "Built for desktop computers. Not playable on mobile."}
             </p>
             {(() => {
               const manifestInputs = (game.manifest as { inputs?: { gamepad?: { actions?: PlayGamepadActionDef[] } } } | undefined)?.inputs;

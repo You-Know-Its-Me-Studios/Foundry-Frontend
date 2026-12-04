@@ -1,5 +1,6 @@
 import { request } from "../../services/api";
 import type { MediaAttachment } from "../../domain/models";
+import { isPlayMobileScreen } from "../surface";
 
 export type KidAgeBand = "2-4" | "4-6" | "6-8";
 export type WindDownPhase = "active" | "golden_hour" | "twilight" | "tuck_in";
@@ -333,8 +334,13 @@ export const kidsApi = {
   // Active Kid Session
   session: () => request<KidSessionResponse>("/play/kids/session"),
   exitSession: (pin?: string) => request<{ exited: boolean }>("/play/kids/session/exit", "POST", pin ? { pin } : {}),
-  catalog: () => request<{ items: KidCatalogGame[] }>("/play/kids/catalog"),
-  launchGame: (slug: string) => request<KidGameLaunch>(`/play/kids/games/${enc(slug)}/launch`, "POST", {}),
+  catalog: () => request<{ items: KidCatalogGame[] }>(`/play/kids/catalog${isPlayMobileScreen() ? "?screen=mobile" : ""}`),
+  launchGame: (slug: string) =>
+    request<KidGameLaunch>(
+      `/play/kids/games/${enc(slug)}/launch`,
+      "POST",
+      isPlayMobileScreen() ? { screen: "mobile" } : {},
+    ),
   heartbeat: (
     slug: string,
     input: { sessionId: string; seconds: number; activeAgencySeconds?: number; tuckInCompleted?: boolean },

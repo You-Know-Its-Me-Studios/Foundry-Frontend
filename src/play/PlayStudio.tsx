@@ -38,9 +38,9 @@ import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../components/AiDiscl
 
 const CONTROLS = [["keyboard", "Keyboard"], ["gamepad", "Controller"], ["touch", "Touch"]] as const;
 const ORIENTATIONS = [["landscape", "Landscape"], ["portrait", "Portrait"], ["any", "Any orientation"]] as const;
-/** Where a game plays. Mobile Only games are listed, played and bought only on screens up to 1024px wide. */
+/** Where a game plays. Desktop Only is hidden and blocked on mobile/app; Mobile Only is hidden and blocked on desktop. */
 const SCREENS = [
-  ["desktop", "Desktop", "Built for desktop. Still opens on mobile."],
+  ["desktop", "Desktop Only", "Built for desktop computers. Hidden on mobile and the app."],
   ["both", "Desktop and Mobile", "Works on desktop and touch devices. Adds the Optimized for Mobile tag."],
   ["mobile", "Mobile Only", "Phones and tablets only. Hidden on desktop."],
 ] as const;

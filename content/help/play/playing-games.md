@@ -61,9 +61,11 @@ A paid game can have a demo. Sign in with a free verified Foundry account and ch
 
 To buy a game after trying it, see [Buying a Game](/help/play/play-pass-and-buying#buying-a-game).
 
-## Mobile Only Games
+## Desktop Only and Mobile Only Games
 
-Games built only for phones and tablets are marked **Mobile Only** and appear in browse and search only on screens up to 1024 pixels wide. On larger screens, you can open their pages from a link or your Library, but you need a phone or tablet to play or buy them.
+Games built only for desktop computers are marked **Desktop Only** and are hidden on phones, tablets, and the mobile app (direct links on mobile prompt you to open them on a desktop computer).
+
+Games built only for phones and tablets are marked **Mobile Only** and appear in browse and search only on screens up to 1024 pixels wide. On larger screens, you can open their pages from a link, but you need a phone or tablet to play or buy them.
 
 ## Your Library
 

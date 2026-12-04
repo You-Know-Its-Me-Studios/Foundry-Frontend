@@ -275,7 +275,7 @@ export const playApi = {
     request<{ live: boolean }>(`/play/games/${id(slug)}/presence`, "POST", { mode }),
   leave: (slug: string, keepalive = true) =>
     request<{ left: boolean }>(`/play/games/${id(slug)}/leave`, "POST", {}, keepalive ? { keepalive: true } : {}),
-  quote: (slug: string) => request<PlayQuote>(`/play/games/${id(slug)}/quote`, "POST", {}),
+  quote: (slug: string, mobile = false) => request<PlayQuote>(`/play/games/${id(slug)}/quote${screenQuery(mobile)}`, "POST", {}),
   checkout: (
     slug: string,
     input: {
@@ -290,8 +290,9 @@ export const playApi = {
         digitalDeliveryAccepted?: boolean;
         deviceFingerprint?: string;
       };
-    }
-  ) => request<{ id?: string; state?: string; checkoutUrl?: string }>(`/play/games/${id(slug)}/checkout`, "POST", input),
+    },
+    mobile = false,
+  ) => request<{ id?: string; state?: string; checkoutUrl?: string }>(`/play/games/${id(slug)}/checkout${screenQuery(mobile)}`, "POST", input),
   purchases: () => request<{ items: PlayPurchase[] }>("/play/purchases"),
   pass: () => request<{ offer: PlayPassOffer; status: PlayPassStatus }>("/play/pass"),
   subscribe: (
@@ -317,11 +318,11 @@ export const playApi = {
   report: (slug: string, details: string, reason: "broken" | "rating" = "broken") => request<{ reported: true }>(`/play/games/${id(slug)}/report`, "POST", { reason, details }),
   wishlist: (slug: string, active: boolean) => request<{ active: boolean }>(`/play/games/${id(slug)}/wishlist`, "PUT", { active }),
   creator: (handle: string, mobile: boolean) =>
-    request<{ creator: PlayGamePage["creator"] & { headline: string }; games: PlayCard[]; mobileOnlyGames: number }>(
+    request<{ creator: PlayGamePage["creator"] & { headline: string }; games: PlayCard[]; mobileOnlyGames: number; desktopOnlyGames?: number }>(
       `/play/creators/${id(handle)}${screenQuery(mobile)}`,
     ),
   follow: (creatorId: string, on: boolean) => request<{ on: boolean }>(`/play/creators/${id(creatorId)}/follow`, "PUT", { on }),
-  library: () => request<{ items: PlayLibraryItem[]; meter: PlayFreeMeter }>("/play/library"),
+  library: (mobile = false) => request<{ items: PlayLibraryItem[]; meter: PlayFreeMeter }>(`/play/library${screenQuery(mobile)}`),
   notifications: () => request<{ items: PlayNotification[] }>("/play/notifications"),
   readNotifications: (notification?: string) => request<{ read: true }>("/play/notifications/read", "POST", notification ? { id: notification } : {}),
   preferences: () => request<PlayPreferences>("/play/preferences"),

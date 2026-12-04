@@ -5,6 +5,7 @@ import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../compon
 import { foundryUrl } from "../domain/origins";
 import { PlayLoader } from "./brand";
 import { dollars, playApi, type PlayQuote } from "./api";
+import { usePlayMobileScreen } from "./surface";
 
 /** Buying a game: the Marketplace's quote and checkout, with the exact consent wording the quote
  * carries. Payment opens on the provider's page and returns to the game, ready to play. */
@@ -18,6 +19,7 @@ export function BuyPanel({
   onClose: () => void;
 }) {
   const { account } = useApp();
+  const mobileScreen = usePlayMobileScreen();
   const [quote, setQuote] = useState<PlayQuote | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const confirmation = usePurchaseConfirmationState();
   const resetConfirmation = confirmation.reset;
@@ -26,8 +28,8 @@ export function BuyPanel({
   useEffect(() => {
     panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     resetConfirmation();
-    playApi.quote(slug).then(setQuote, failure => setError(failure instanceof Error ? failure.message : "The price couldn't load. Try again."));
-  }, [slug, resetConfirmation]);
+    playApi.quote(slug, mobileScreen).then(setQuote, failure => setError(failure instanceof Error ? failure.message : "The price couldn't load. Try again."));
+  }, [slug, mobileScreen, resetConfirmation]);
   const ready = confirmation.isReady({ requireDigitalDelivery: true });
   const totalLabel = quote
     ? quote.tax > 0
@@ -39,14 +41,18 @@ export function BuyPanel({
     setBusy(true);
     setError("");
     try {
-      const result = await playApi.checkout(slug, {
-        quoteId: quote.id,
-        requestId: requestId.current,
-        immediateDelivery: true,
-        withdrawalAcknowledged: true,
-        accepted: true,
-        purchaseConfirmation: confirmation.buildPayload({ digitalDelivery: true })
-      });
+      const result = await playApi.checkout(
+        slug,
+        {
+          quoteId: quote.id,
+          requestId: requestId.current,
+          immediateDelivery: true,
+          withdrawalAcknowledged: true,
+          accepted: true,
+          purchaseConfirmation: confirmation.buildPayload({ digitalDelivery: true })
+        },
+        mobileScreen,
+      );
       if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
       else window.location.reload();
     } catch (failure) {
