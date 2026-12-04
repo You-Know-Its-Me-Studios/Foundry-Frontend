@@ -33,7 +33,10 @@
   right: 0;
   width: min(316px, calc(100vw - 24px));
   max-height: calc(100dvh - var(--site-header-height, 68px) - 20px);
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: thin;
+  white-space: normal;
   padding: var(--popover-padding, 6px);
   border: 1px solid var(--popover-border, var(--line));
   border-radius: var(--popover-radius, 8px);

@@ -1,33 +1,15 @@
-import { forwardRef, useEffect, useRef, type FocusEventHandler, type FormEvent, type ReactNode, type Ref } from "react";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowUpRight, List, MagnifyingGlass, X } from "@/components/icons";
+import { forwardRef, useEffect, useRef, type FocusEventHandler, type ReactNode, type Ref } from "react";
+import { Link } from "../components/ApplicationNavigation";
+import { ArrowUpRight, List, X } from "@/components/icons";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
+import { HeaderSearch } from "../components/HeaderSearch";
 import { AppearanceMenu } from "../components/AppearanceMenu";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { playUrl } from "../domain/origins";
 import { AlloyMark } from "../alloy/AlloyBrand";
 import { GlintMark } from "../play/brand";
-
-function SearchForm({ id, className }: { id: string; className: string }) {
-  const navigate = useNavigate();
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const q = String(form.get("q") || "").trim();
-    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
-  };
-  return (
-    <form action="/search" method="get" onSubmit={handleSubmit} className={`search-input ${className}`} role="search" aria-label="Search Foundry">
-      <MagnifyingGlass size={18} aria-hidden="true" />
-      <label className="sr-only" htmlFor={id}>
-        Search Foundry
-      </label>
-      <input id={id} name="q" type="search" placeholder="Search projects, people, tools, courses" maxLength={200} />
-    </form>
-  );
-}
 
 /** Foundry's header: a top bar that scrolls with the page (wordmark, search, sister products)
  * above the section line, which stays put and carries the sections and the account. */
@@ -138,7 +120,7 @@ export const FoundryHeader = forwardRef<
               />
             </Link>
           </div>
-          <SearchForm id="foundry-masthead-search" className="site-masthead-search" />
+          <HeaderSearch id="foundry-masthead-search" className="site-masthead-search" />
           <nav className="site-products" aria-label="More from Foundry">
             {products}
           </nav>
@@ -175,7 +157,7 @@ export const FoundryHeader = forwardRef<
             <HeaderAboutNavigation open={open} />
             {/* In the Sections drawer the nameplate's search, sister products and utilities come along. */}
             <div className="site-drawer-extras">
-              <SearchForm id="foundry-drawer-search" className="site-drawer-search" />
+              <HeaderSearch id="foundry-drawer-search" className="site-drawer-search" />
               <div className="site-drawer-apps">
                 <p className="site-drawer-heading">Companion Apps</p>
                 <nav className="site-products" aria-label="More from Foundry">

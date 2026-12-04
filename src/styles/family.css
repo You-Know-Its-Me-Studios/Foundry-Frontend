@@ -61,7 +61,10 @@
 /* Cue 2. The host menu supplies type and color; this fixes the order and structure. */
 .family-switch-group {
   display: grid;
+  min-width: 0;
+  max-width: 100%;
   padding: 6px;
+  white-space: normal;
 }
 .family-switch-heading {
   margin: 0;
@@ -97,7 +100,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
+  min-width: 0;
+  max-width: 100%;
   padding: 10px 14px;
+  white-space: normal;
+}
+.family-ownership-line span {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .family-ownership-line a {
   color: inherit;

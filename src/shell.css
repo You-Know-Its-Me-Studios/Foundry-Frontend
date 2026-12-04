@@ -365,14 +365,17 @@
 .header-account-menu {
   position: fixed;
   z-index: 60;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  white-space: normal;
   padding: 0;
   border: 2px solid var(--foundry-text);
   border-radius: var(--popover-radius);
   background: var(--foundry-floating);
   box-shadow: none;
-  font: 400 15.5px/1.35 var(--body);
+  font: 400 15px/1.35 var(--body);
 }
 .header-account-menu :is(a, button) {
   display: flex;
@@ -380,9 +383,9 @@
   gap: 11px;
   width: 100%;
   min-width: 0;
-  min-height: 42px;
+  min-height: 36px;
   margin: 0;
-  padding: 8px 14px;
+  padding: 6px 14px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -390,7 +393,8 @@
   font: inherit;
   text-align: left;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  white-space: normal;
+  overflow-wrap: break-word;
   cursor: pointer;
 }
 .header-account-menu :is(a, button):is(:hover, :focus-visible) {
@@ -446,16 +450,45 @@
   text-transform: uppercase;
 }
 .header-account-menu .family-switch-group {
-  padding: 6px 0;
+  padding: 4px 0;
 }
 .header-account-menu .family-switch-heading {
   padding-inline: 14px;
 }
 .header-account-menu .family-switch-item {
-  padding-inline: 14px;
+  min-height: 38px;
+  padding: 5px 14px;
 }
 .header-account-menu .family-switch-item.is-nested {
   padding-inline-start: 30px;
+}
+.header-account-menu .family-ownership-line {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  white-space: normal;
+}
+.header-account-menu .family-ownership-line span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.header-account-menu .family-ownership-line a {
+  display: inline;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.header-account-menu .family-ownership-line a:is(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--foundry-accent);
+}
+@media (pointer: coarse) {
+  .header-account-menu :is(a, button):not(.family-ownership-line a) {
+    min-height: 44px;
+  }
 }
 .header-account-sign-out :is(button, svg) {
   color: var(--error);

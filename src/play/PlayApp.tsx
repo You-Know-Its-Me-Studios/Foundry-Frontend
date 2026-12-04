@@ -8,7 +8,8 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type FormEvent
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent
 } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -17,7 +18,8 @@ import {
   Books,
   GameController,
   MagnifyingGlass,
-  UsersThree
+  UsersThree,
+  X
 } from "@/components/icons";
 import { useApp } from "../app/state";
 import { setThemePreference, useTheme, type ThemePreference } from "../app/theme";
@@ -30,10 +32,10 @@ import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
 import { foundryUrl, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
-import { durationLabel, playApi, type PlayMe } from "./api";
+import { durationLabel, playApi, priceLabel, type PlayCard, type PlayMe } from "./api";
 import { GlintWordmark, PlayEmpty, PlayLoader } from "./brand";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
-import { PlaySurface } from "./surface";
+import { PlaySurface, usePlayMobileScreen } from "./surface";
 import "./play.css";
 
 const Authentication = lazy(() =>
@@ -122,19 +124,106 @@ const STUDIO_DESTINATIONS = [
   { to: "/studio/storage", label: "Storage" }
 ] as const;
 
-/** The arcade's top edge: the mark, search, free time left and notices. Destinations live in the dock. */
+/** The arcade's top edge: the mark, live search dropdown, free time left and notices. Destinations live in the dock. */
 function ArcadeSearchStrip() {
   const { me } = usePlayMe(),
     { account } = useApp();
   const navigate = useNavigate(),
     location = useLocation(),
     signIn = useSignIn();
-  const [query, setQuery] = useState(() => new URLSearchParams(location.search).get("q") || "");
+  const mobileScreen = usePlayMobileScreen();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [hits, setHits] = useState<PlayCard[]>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const seqRef = useRef(0);
+
+  const trimmed = query.trim();
+
+  useEffect(() => {
+    setOpen(false);
+    setActiveIndex(-1);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!searchRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!trimmed) {
+      seqRef.current += 1;
+      setHits([]);
+      setLoading(false);
+      setActiveIndex(-1);
+      return;
+    }
+    const seq = ++seqRef.current;
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      void playApi
+        .list({ q: trimmed, page: 1, ...(mobileScreen ? { screen: "mobile" as const } : {}) })
+        .then(result => {
+          if (seq !== seqRef.current) return;
+          setHits(result.items.slice(0, 8));
+          setActiveIndex(-1);
+        })
+        .catch(() => {
+          if (seq !== seqRef.current) return;
+          setHits([]);
+        })
+        .finally(() => {
+          if (seq === seqRef.current) setLoading(false);
+        });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [trimmed, mobileScreen]);
+
+  const openGame = (game: PlayCard) => {
+    setOpen(false);
+    setActiveIndex(-1);
+    navigate(playPath(`/games/${game.slug}`));
+  };
 
   const search = (event: FormEvent) => {
     event.preventDefault();
-    const q = query.trim();
-    navigate(q ? `${playPath("/search")}?${new URLSearchParams({ q })}` : playPath("/search"));
+    if (!trimmed) {
+      setOpen(true);
+      return;
+    }
+    const chosen = activeIndex >= 0 ? hits[activeIndex] : hits[0];
+    if (chosen) {
+      openGame(chosen);
+    } else {
+      setOpen(true);
+    }
+  };
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (!hits.length) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex(current => (current + 1) % hits.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex(current => (current <= 0 ? hits.length - 1 : current - 1));
+    }
   };
 
   const profile = me?.signedIn ? me.profile : null;
@@ -149,16 +238,82 @@ function ArcadeSearchStrip() {
           <span className="play-brand-powered">Powered by Foundry</span>
         </Link>
 
-        <form className="play-search" role="search" onSubmit={search}>
-          <MagnifyingGlass size={18} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            placeholder="Search games"
-            aria-label="Search games"
-          />
-        </form>
+        <div className="play-search-wrap" ref={searchRef}>
+          <form className="play-search" role="search" onSubmit={search}>
+            <MagnifyingGlass size={18} aria-hidden="true" />
+            <input
+              ref={inputRef}
+              type="search"
+              autoComplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={open && !!trimmed}
+              value={query}
+              onFocus={() => {
+                if (trimmed) setOpen(true);
+              }}
+              onChange={event => {
+                setQuery(event.target.value);
+                setOpen(true);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder="Search games"
+              aria-label="Search games"
+            />
+            {query && (
+              <button
+                type="button"
+                className="play-search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery("");
+                  setHits([]);
+                  setActiveIndex(-1);
+                  inputRef.current?.focus();
+                }}
+              >
+                <X size={15} aria-hidden="true" />
+              </button>
+            )}
+          </form>
+
+          {open && trimmed && (
+            <div className="play-search-panel" role="listbox" aria-label="Matching games">
+              {loading && hits.length === 0 ? (
+                <div className="play-search-status" role="status">
+                  Searching games…
+                </div>
+              ) : hits.length === 0 ? (
+                <div className="play-search-status" role="status">
+                  No games matching “{trimmed}”.
+                </div>
+              ) : (
+                hits.map((game, index) => (
+                  <Link
+                    key={game.id}
+                    to={playPath(`/games/${game.slug}`)}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    className={`play-search-hit${index === activeIndex ? " is-active" : ""}`}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => setOpen(false)}
+                  >
+                    <span className="play-search-hit-copy">
+                      <strong>{game.title}</strong>
+                      <small>
+                        {game.genres.length ? game.genres.join(" · ") : "Browser game"}
+                        {game.playingNow ? ` · ${game.playingNow} playing now` : ""}
+                      </small>
+                    </span>
+                    <span className="play-search-hit-meta">
+                      {game.sale ? priceLabel(game.sale.price) : priceLabel(game.price)}
+                    </span>
+                  </Link>
+                ))
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="play-top-actions">
           {free && (
