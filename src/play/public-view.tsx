@@ -935,9 +935,6 @@ export function PassDetails() {
         <h2>For game creators</h2>
         <p>{PLAY_PASS_CREATOR_NOTE}</p>
       </section>
-      <section className="play-fine-print">
-        <p>Unlimited time on free games. Paid games are separate purchases. Taxes are calculated at checkout.</p>
-      </section>
     </>
   );
 }

@@ -2291,17 +2291,6 @@
   color: var(--ink);
   font-weight: 400;
 }
-.play-fine-print {
-  display: grid;
-  gap: 6px;
-  max-width: 76ch;
-  color: var(--ink-2);
-  font-size: 14px;
-}
-.play-fine-print p {
-  margin: 0;
-}
-
 /* Phones (under 720px): the arcade's home, shelves and pages, compact so the games surface above
  * the fold. */
 @media (max-width: 719px) {
