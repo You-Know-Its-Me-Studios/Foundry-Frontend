@@ -10,11 +10,13 @@ import {
   ArrowRight,
   ArrowSquareOut,
   BookmarkSimple,
+  Check,
   FileText,
   Cube,
   LockSimple,
-  Monitor,
-  Package
+  Package,
+  Plus,
+  ShieldCheck
 } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { ShareButton } from "../components/ShareButton";
@@ -264,7 +266,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   return (
     <PageFrame className="market-page market-product-page">
       {!preview && <ShareToAlloyAfterPublish />}
-      <div className="commerce-breadcrumb">
+      <nav className="commerce-breadcrumb" aria-label="Breadcrumb">
         <BrowseReturn
           paths={["/marketplace"]}
           fallback="/marketplace"
@@ -274,10 +276,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
         {p && (
           <>
             <span aria-hidden="true">/</span>
-            <span>{marketLabel(p.category)}</span>
+            <Link className="text-link" to={`/marketplace?categories=${encodeURIComponent(p.category)}`}>
+              {marketLabel(p.category)}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{p.title}</span>
           </>
         )}
-      </div>
+      </nav>
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}
@@ -287,9 +293,21 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
         {p && d && (
           <>
             <header className="commerce-product-heading">
-              <div>
-                <div className="commerce-product-title-row">
+              <div className="commerce-product-identity">
+                <div className="commerce-product-labels">
                   {p.demo && <Badge>Sample</Badge>}
+                  <span className="badge">{marketLabel(p.category)}</span>
+                  <span className="badge">{marketLabel(p.releaseState)}</span>
+                  <ContentRatingSummary value={p.contentRating} />
+                  {/* As on the product's card: a preorder has no files to inspect yet. */}
+                  {p.releaseState !== "preorder" && (
+                    <span className="badge active market-card-trust">
+                      <Check size={14} weight="bold" />
+                      Inspected
+                    </span>
+                  )}
+                </div>
+                <div className="commerce-product-title-row">
                   <h1>{p.title}</h1>
                   {!preview && p.state === "published" && (
                     <ShareButton
@@ -298,51 +316,53 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     />
                   )}
                 </div>
-                <p>{p.summary}</p>
+                <p className="commerce-product-byline">
+                  by <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
+                </p>
+                <p className="commerce-product-summary">{p.summary}</p>
                 <MarketRatingSummary rating={p.rating} />
-                <ContentRatingSummary value={p.contentRating} />
                 <CodingBadges product={p} />
               </div>
-              <button
-                className="button subtle small"
-                aria-pressed={d.wishlisted}
-                disabled={task.pending}
-                onClick={() =>
-                  signedAction(async () => {
-                    await market.wishlist(id, !d.wishlisted);
-                    await state.refresh();
-                  })
-                }
-              >
-                <BookmarkSimple size={18} weight={d.wishlisted ? "fill" : "regular"} />
-                {d.wishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
-              </button>
-            </header>
-            <div className="commerce-product-byline">
-              <span>
-                by <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
-              </span>
-              <Link className="text-link" to={`/stores/${d.store.id}`}>
-                View Storefront
-              </Link>
-              {/* Signed-out visitors go to sign-in and return here; a creator cannot follow their own store. */}
-              {person?.id !== d.store.ownerId && (
+              <div className="commerce-product-header-actions">
                 <button
                   type="button"
-                  className="button subtle small"
-                  aria-pressed={!!d.following}
+                  className="commerce-quiet-button"
+                  aria-pressed={d.wishlisted}
                   disabled={task.pending}
                   onClick={() =>
                     signedAction(async () => {
-                      await market.follow(d.store.id, !d.following);
+                      await market.wishlist(id, !d.wishlisted);
                       await state.refresh();
                     })
                   }
                 >
-                  {d.following ? "Unfollow Creator" : "Follow Creator"}
+                  <BookmarkSimple size={18} weight={d.wishlisted ? "fill" : "regular"} />
+                  {d.wishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
                 </button>
-              )}
-            </div>
+                {/* Signed-out visitors go to sign-in and return here; a creator cannot follow their own store. */}
+                {person?.id !== d.store.ownerId && (
+                  <button
+                    type="button"
+                    className="commerce-quiet-button"
+                    aria-pressed={!!d.following}
+                    disabled={task.pending}
+                    onClick={() =>
+                      signedAction(async () => {
+                        await market.follow(d.store.id, !d.following);
+                        await state.refresh();
+                      })
+                    }
+                  >
+                    {d.following ? <Check size={18} /> : <Plus size={18} />}
+                    {d.following ? "Unfollow Creator" : "Follow Creator"}
+                  </button>
+                )}
+                <Link className="text-link" to={`/stores/${d.store.id}`}>
+                  View Storefront
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </header>
             {preview && (
               <p className="info-box">
                 Product Preview · {marketLabel(p.state)}{" "}
@@ -506,36 +526,38 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </button>
                   </div>
                 )}
-                <div className="commerce-purchase-metadata">
-                  <p>
-                    <Cube size={20} />
-                    {marketLabel(p.releaseState)}
-                    {d.releases[0]?.version && <> · v{d.releases[0].version}</>}
-                  </p>
-                  <p>
-                    <FileText size={20} />
-                    Digital Product
-                  </p>
-                  <p>
-                    <DateLabel value={p.updatedAt} />
-                  </p>
-                </div>
-                <details className="commerce-license-terms">
-                  <summary>View License</summary>
-                  <p className="preserve-lines">{license?.text}</p>
-                  {option?.attribution && <p>Required Attribution: {option.attribution}</p>}
-                  <p>{marketLabel(p.updatePolicy.kind)}</p>
-                </details>
-                {/* A free download has nothing to refund; the stored policy stays for its record. */}
-                {p.pricing !== "free" && (
-                  <details>
-                    <summary>
-                      {d.refunds.find(policy => policy.id === p.refundPolicyId)?.title ||
-                        "Refund Policy"}
-                    </summary>
-                    <p>{d.refunds.find(policy => policy.id === p.refundPolicyId)?.text}</p>
+                <div className="commerce-purchase-facts">
+                  <div className="commerce-purchase-metadata">
+                    <p>
+                      <Cube size={16} />
+                      {marketLabel(p.releaseState)}
+                      {d.releases[0]?.version && <> · v{d.releases[0].version}</>}
+                    </p>
+                    <p>
+                      <FileText size={16} />
+                      Digital Product
+                    </p>
+                    <p>
+                      <DateLabel value={p.updatedAt} />
+                    </p>
+                  </div>
+                  <details className="commerce-license-terms">
+                    <summary>View License</summary>
+                    <p className="preserve-lines">{license?.text}</p>
+                    {option?.attribution && <p>Required Attribution: {option.attribution}</p>}
+                    <p>{marketLabel(p.updatePolicy.kind)}</p>
                   </details>
-                )}
+                  {/* A free download has nothing to refund; the stored policy stays for its record. */}
+                  {p.pricing !== "free" && (
+                    <details>
+                      <summary>
+                        {d.refunds.find(policy => policy.id === p.refundPolicyId)?.title ||
+                          "Refund Policy"}
+                      </summary>
+                      <p>{d.refunds.find(policy => policy.id === p.refundPolicyId)?.text}</p>
+                    </details>
+                  )}
+                </div>
                 {p.releaseState === "preorder" && (
                   <p className="info-box">
                     Not Charged Yet · Announced <DateLabel value={p.releaseDate!} />
@@ -564,23 +586,24 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         title="Package X-Ray: View inspection summary"
                         onClick={openPackageXRay}
                       >
-                        <PackageXRayMark size={20} />
+                        <PackageXRayMark size={18} />
                         <span>Package X-Ray inspected</span>
                       </button>
                     ) : (
                       <>
-                        <PackageXRayMark size={20} />
+                        <PackageXRayMark size={18} />
                         <span>Package X-Ray inspected</span>
                       </>
                     )}
                   </li>
                   {!free && (
                     <li>
-                      <LockSimple size={16} aria-hidden="true" />
+                      <LockSimple size={18} aria-hidden="true" />
                       <span>Direct Stripe checkout</span>
                     </li>
                   )}
                   <li>
+                    <ShieldCheck size={18} aria-hidden="true" />
                     <Link className="text-link" to="/help/foundry/security-and-trust" target="_blank" rel="noopener noreferrer">
                       How Foundry protects downloads &amp; payments
                     </Link>
@@ -706,24 +729,19 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 {tab === "overview" && (
                   <>
                     <div className="commerce-product-overview">
-                      <section>
+                      <section className="commerce-product-receive">
                         <h2>What You Receive</h2>
                         <p className="preserve-lines">{p.description}</p>
                       </section>
-                      <div>
-                        <section>
-                          <Monitor size={28} />
-                          <div>
-                            <h3>Compatibility</h3>
-                            <p className="preserve-lines">{p.compatibility}</p>
-                            <div className="chips">
-                              {p.platforms.map(platform => (
-                                <Badge key={platform}>{platform}</Badge>
-                              ))}
-                            </div>
-                          </div>
-                        </section>
-                      </div>
+                      <section>
+                        <h2>Compatibility</h2>
+                        <p className="preserve-lines">{p.compatibility}</p>
+                        <div className="chips">
+                          {p.platforms.map(platform => (
+                            <Badge key={platform}>{platform}</Badge>
+                          ))}
+                        </div>
+                      </section>
                     </div>
                     <AiDisclosureSummary value={p.aiDisclosure} />
                     {(!!p.dependencies.length || !!p.documentationUrl || !!p.portfolioId) && (

@@ -33,7 +33,9 @@
   line-height: 1.15;
 }
 
-.play-site a,
+/* The family bar's links keep the bar's own colours and decoration (styles/family.css); the
+ * :where() keeps that exclusion from adding weight to this rule. */
+.play-site a:where(:not(.family-bar *)),
 .play-fullscreen a {
   color: var(--play-text);
   text-decoration: underline;
@@ -64,16 +66,18 @@
   margin: 0;
   color: var(--play-muted);
   font-family: var(--play-body);
-  font-size: 13.5px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .play-lede {
-  max-width: 62ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--play-muted);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -95,7 +99,7 @@
   background: var(--play-raised);
   color: var(--play-title);
   font-family: var(--play-body);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 20px;
   text-decoration: none;
@@ -182,7 +186,7 @@
   min-height: 36px;
   padding: 4px 2px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--play-title);
   font: inherit;
@@ -253,7 +257,7 @@
   border-radius: var(--play-radius-control);
   background: var(--play-raised);
   color: var(--play-title);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
@@ -282,7 +286,7 @@
   background: var(--play-bg);
   color: var(--play-text);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .play-site textarea {
@@ -311,7 +315,7 @@
   gap: 10px;
   cursor: pointer;
   color: var(--play-text);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .play-check input {
@@ -364,7 +368,7 @@
   background: transparent;
   color: var(--play-muted);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -386,10 +390,10 @@
 }
 
 .play-switch button {
-  min-height: 38px;
+  min-height: 36px;
   padding: 6px 14px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--play-muted);
   font: inherit;
@@ -443,17 +447,19 @@
 
 /* =========================================================================
  * 2. THE ARCADE
- * A dark hall of lit marquees. Cover art is shown whole at 16:10 and gets the largest area; titles,
- * prices and controls sit on opaque plates beside or under it, never on it. Art and plates lose
- * their lower-right corner. The one primary action on a screen is a lime plate with its corner
- * cut. Nothing moves on its own.
+ * The family bar, a rail on the plate, then the game itself. Cover art is shown whole at 16:10 and
+ * gets the largest area; titles, prices and controls sit on opaque panels beside or under it, never
+ * on it. Corners are square; art loses its lower-right corner (14px) and the one primary action on a
+ * screen is a lime plate with a 10px cut. Rules are 2px. Nothing moves on its own.
  * ========================================================================= */
+.play-site {
+  --play-bar-height: 57px;
+}
 .play-arcade-site {
   --arcade-edge: 16px;
   --arcade-card: 248px;
   --arcade-dock: 60px;
-  --arcade-strip: 64px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 @media (min-width: 640px) {
   .play-arcade-site {
@@ -462,39 +468,42 @@
     --arcade-dock: 64px;
   }
 }
+@media (min-width: 900px) {
+  .play-arcade-site {
+    --arcade-edge: 40px;
+  }
+}
 @media (min-width: 1100px) {
   .play-arcade-site {
-    --arcade-edge: 48px;
     --arcade-card: 312px;
   }
 }
 @media (min-width: 1800px) {
   .play-arcade-site {
-    --arcade-edge: 64px;
     --arcade-card: 340px;
   }
 }
 
-/* Marquee lettering: heavy and tight. */
+/* Display lettering: condensed and bold. */
 .play-arcade-site :is(h1, h2) {
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 .play-arcade-site h1 {
-  font-size: clamp(30px, 3.6vw, 48px);
-  line-height: 1.05;
+  font-size: clamp(40px, 4vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .play-arcade-site h2 {
-  font-size: clamp(21px, 1.9vw, 26px);
+  font-size: 24px;
   line-height: 1.15;
 }
 .play-arcade-site h3 {
-  font-family: var(--play-body);
-  font-size: 19px;
+  font-family: var(--play-display);
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 .play-arcade-site a {
   text-decoration-color: var(--play-pink);
@@ -502,75 +511,44 @@
 }
 .play-arcade-site .play-eyebrow {
   color: var(--play-pink);
+  font: 700 14px/1.4 var(--play-display);
+  letter-spacing: 0.1em;
 }
 
-/* ---------- Top edge ---------- */
-.play-arcade-strip {
+/* ---------- The family bar ---------- */
+/* The bar stays in reach on both Glint surfaces; the rails below stick under it. */
+.play-site > .family-bar {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 2px solid var(--play-rule);
-  background: var(--play-bg);
 }
-.play-arcade-strip-inner {
-  display: flex;
-  align-items: center;
-  gap: 10px 20px;
-  width: 100%;
-  max-width: 1920px;
-  min-height: var(--arcade-strip);
-  margin: 0 auto;
-  padding: 8px var(--arcade-edge);
-}
-.play-top-brand {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: 2px;
-  min-height: 44px;
-}
-.play-top-brand .glint-wordmark {
-  height: 36px;
-}
-/* "Powered by Foundry" follows the mark in the top bars as a superscript: very small, and raised
- * to the top of the letters. */
-.play-brand-powered {
-  align-self: flex-start;
-  margin-top: 7px;
-  color: var(--play-muted);
-  font: 600 9px/1 var(--play-body);
-  letter-spacing: 0;
-  white-space: nowrap;
+.play-arcade-site .family-bar-actions {
+  gap: 8px;
 }
 .play-arcade-site .play-search-wrap {
   position: relative;
-  flex: 1 1 320px;
-  max-width: 560px;
-  min-width: 0;
-  margin-inline: auto;
-}
-.play-arcade-site .play-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-plate);
-  color: var(--play-muted);
+}
+.play-arcade-site .play-search:focus-within input {
+  border-color: var(--play-lime);
+}
+.play-arcade-site .play-search:has(.play-search-clear) input {
+  padding-right: 40px;
 }
 .play-arcade-site .play-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: none;
   width: 28px;
   height: 28px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--play-muted);
+  transform: translateY(-50%);
   cursor: pointer;
 }
 .play-arcade-site .play-search-clear:hover {
@@ -621,14 +599,14 @@
 }
 .play-arcade-site .play-search-hit-copy strong {
   color: var(--play-title);
-  font: 700 15px/1.25 var(--play-body);
+  font: 700 16px/1.25 var(--play-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .play-arcade-site .play-search-hit-copy small {
   color: var(--play-muted);
-  font: 500 12.5px/1.3 var(--play-body);
+  font: 500 12px/1.3 var(--play-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -636,102 +614,191 @@
 .play-arcade-site .play-search-hit-meta {
   flex: none;
   color: var(--play-lime);
-  font: 700 13px/1 var(--play-body);
+  font: 700 14px/1 var(--play-body);
   white-space: nowrap;
 }
-.play-arcade-site .play-search:focus-within {
-  border-color: var(--play-lime);
-  color: var(--play-lime);
-}
-.play-arcade-site .play-search input {
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--play-title);
-  font: 500 16px/1.3 var(--play-body);
-  outline: none;
-}
-.play-arcade-site .play-search input::placeholder {
-  color: var(--play-muted);
-}
-.play-top-actions {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 10px;
-}
-/* A ticket stub: free play left this month. */
+/* Free play left this month, beside the bell or Sign In. */
 .play-ticket-stub,
 .play-arcade-site a.play-ticket-stub {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 4px 12px;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-plate);
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--play-rule);
+  background: transparent;
   color: var(--play-title);
-  font: 700 13px/1.2 var(--play-body);
+  font: 600 14px/1 var(--play-body);
   text-decoration: none;
   white-space: nowrap;
 }
 .play-arcade-site a.play-ticket-stub:hover {
-  border-color: var(--play-title);
+  border-color: var(--play-control-edge);
+  color: var(--play-title);
 }
 .play-arcade-site a.play-ticket-stub.is-low {
   color: var(--play-warning);
   border-color: var(--play-warning);
 }
-.play-top-notices {
-  position: relative;
-}
-.play-badge {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 4px;
-  background: var(--play-pink);
-  color: var(--play-on-red);
-  font: 700 11.5px/1 var(--play-body);
-}
 .play-account {
   position: relative;
 }
-@media (max-width: 639px) {
-  .play-arcade-strip-inner {
-    flex-wrap: wrap;
+/* Narrow screens open the account from the dock, which carries the destinations there. */
+.play-bar-account {
+  display: none;
+}
+.play-bar-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+}
+.play-arcade-site .play-bar-menu {
+  width: min(340px, calc(100vw - 32px));
+}
+@media (min-width: 900px) {
+  .play-bar-account {
+    display: block;
   }
-  .play-arcade-site .play-search-wrap {
+}
+/* Under 640px the search takes its own row under the apps and actions. */
+@media (max-width: 639px) {
+  .play-arcade-site {
+    --play-bar-height: 107px;
+  }
+  .play-arcade-site .family-bar-inner {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-bottom: 8px;
+  }
+  .play-arcade-site .family-bar-search {
     flex-basis: 100%;
     order: 3;
     max-width: none;
   }
-  .play-top-actions {
+  .play-arcade-site .family-bar-actions {
+    gap: 6px;
     margin-left: auto;
+  }
+  .play-arcade-site :is(.family-bar-signin, .family-bar-signup) {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 419px) {
+  .play-arcade-site .play-ticket-stub svg,
+  .play-arcade-site .family-bar-signup {
+    display: none;
   }
 }
 
-/* ---------- Floor and dock ---------- */
+/* ---------- The rail, the floor and the dock ---------- */
+.play-arcade-body {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+  min-width: 0;
+}
+.play-arcade-column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The rail: the three destinations, the genres, and Publish a game at its foot. */
+.play-rail {
+  display: none;
+}
+.play-rail-inner {
+  position: sticky;
+  top: var(--play-bar-height);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: calc(100dvh - var(--play-bar-height));
+  padding: 16px 0 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.play-rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.play-arcade-site .play-rail-label {
+  margin: 0 0 4px;
+  padding: 0 20px;
+  color: var(--play-control-edge);
+  font: 700 14px/1.4 var(--play-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.play-arcade-site a.play-rail-link,
+.play-arcade-site a.play-rail-genre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px 0 20px;
+  color: var(--play-title);
+  font: 700 16px/1 var(--play-body);
+  text-decoration: none;
+}
+.play-arcade-site a.play-rail-genre {
+  min-height: 36px;
+  color: var(--play-muted);
+  font: 500 14px/1.2 var(--play-body);
+}
+.play-arcade-site :is(a.play-rail-link, a.play-rail-genre):hover {
+  background: var(--play-panel);
+  color: var(--play-title);
+}
+.play-arcade-site :is(a.play-rail-link, a.play-rail-genre)[aria-current="page"] {
+  box-shadow: inset 4px 0 0 var(--play-lime);
+  background: var(--play-raised);
+  color: var(--play-lime);
+}
+.play-arcade-site a.play-rail-publish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: auto 12px 0;
+  padding: 0 12px;
+  border: 2px solid var(--play-rule);
+  color: var(--play-title);
+  font: 700 14px/1.2 var(--play-body);
+  text-decoration: none;
+}
+.play-arcade-site a.play-rail-publish:hover {
+  border-color: var(--play-control-edge);
+  color: var(--play-lime);
+}
+@media (min-width: 900px) {
+  .play-rail {
+    display: block;
+    flex: 0 0 208px;
+    border-right: 2px solid var(--play-rule);
+    background: var(--play-plate);
+  }
+}
+
+/* The page: the game first, everything else after. */
 .play-main {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   width: 100%;
-  max-width: 1920px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: clamp(20px, 2.4vw, 36px) var(--arcade-edge) calc(var(--arcade-dock) + 72px);
+  padding: 28px var(--arcade-edge) calc(var(--arcade-dock) + 72px);
+}
+@media (min-width: 900px) {
+  .play-main {
+    padding-bottom: 48px;
+  }
 }
 .play-page {
   display: flex;
   flex-direction: column;
-  gap: clamp(36px, 4.4vw, 64px);
+  gap: 36px;
 }
 .play-narrow {
   width: 100%;
@@ -780,7 +847,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--play-muted);
-  font: 700 13.5px/1 var(--play-body);
+  font: 700 12px/1 var(--play-body);
   text-decoration: none;
   cursor: pointer;
 }
@@ -837,7 +904,7 @@
 }
 .play-menu-identity small {
   color: var(--play-muted);
-  font: 400 13px/1.4 var(--play-body);
+  font: 400 14px/1.4 var(--play-body);
 }
 .play-menu-links {
   display: grid;
@@ -853,7 +920,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--play-title);
-  font: 600 15px/1.3 var(--play-body);
+  font: 600 16px/1.3 var(--play-body);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -865,10 +932,15 @@
 .play-site .family-switch-group {
   border-block: 2px solid var(--play-rule);
 }
-.play-site .family-switch-heading,
+.play-site .family-switch-heading {
+  color: var(--play-muted);
+  font: 700 12px/1.4 var(--play-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .play-site .family-ownership-line {
   color: var(--play-muted);
-  font: 700 13.5px/1.4 var(--play-body);
+  font: 600 12px/1.4 var(--play-body);
 }
 .play-site a.family-switch-item {
   text-decoration: none;
@@ -878,15 +950,15 @@
 }
 .play-site .family-switch-copy strong {
   color: var(--play-title);
-  font: 700 15px/1.3 var(--play-body);
+  font: 700 16px/1.3 var(--play-body);
 }
 .play-site .family-switch-copy small {
   color: var(--play-muted);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .play-site .family-ownership-line {
   border-top: 2px solid var(--play-rule);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   text-transform: none;
 }
 .play-site .family-ownership-line a {
@@ -896,6 +968,12 @@
 @media (min-width: 640px) {
   .play-dock-wrap > .play-menu {
     transform: translateX(90px);
+  }
+}
+/* From 900px the rail carries the destinations and the family bar the account. */
+@media (min-width: 900px) {
+  .play-dock-wrap {
+    display: none;
   }
 }
 @media (max-width: 639px) {
@@ -931,6 +1009,14 @@
   margin: 0 auto;
   padding: 28px var(--arcade-edge);
 }
+@media (min-width: 900px) {
+  .play-footer {
+    padding-bottom: 0;
+  }
+  .play-footer-inner {
+    padding-inline: 48px;
+  }
+}
 .play-footer-brand {
   display: flex;
   align-items: center;
@@ -954,7 +1040,7 @@
   align-items: center;
   min-height: 40px;
   color: var(--play-title);
-  font: 700 13.5px/1.4 var(--play-body);
+  font: 700 14px/1.4 var(--play-body);
   text-decoration: none;
 }
 .play-arcade-site .play-footer nav a:hover {
@@ -962,16 +1048,19 @@
 }
 
 /* ---------- Arcade controls ---------- */
+/* Secondary: outlined on the plate. */
 .play-arcade-site :is(.play-button, .button),
 .play-fullscreen .play-button {
   position: relative;
-  min-height: 48px;
-  padding: 10px 20px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 2px solid var(--play-control-edge);
+  border-radius: 0;
   background: var(--play-plate);
   color: var(--play-title);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.2;
   text-decoration: none;
 }
 .play-arcade-site :is(.play-button, .button):hover:not(:disabled),
@@ -984,15 +1073,18 @@
   border-color: var(--play-pink);
   color: var(--play-pink);
 }
-/* Primary: a lime plate with its corner cut. */
+/* Primary: a lime plate with its corner cut. The plate is a layer behind the label so the cut
+ * never clips the focus ring. */
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle)),
 .play-fullscreen .play-button-accent {
   z-index: 0;
+  gap: 10px;
   min-height: 52px;
-  padding: 12px 24px;
+  padding: 0 26px;
   border: 0;
   background: transparent;
   color: var(--play-on-lime);
+  line-height: 1;
 }
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle))::after,
 .play-fullscreen .play-button-accent::after {
@@ -1001,7 +1093,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  clip-path: var(--play-cut-action);
 }
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle)):hover:not(:disabled),
 .play-fullscreen .play-button-accent:hover:not(:disabled) {
@@ -1023,14 +1115,24 @@
   background: var(--play-raised);
 }
 .play-arcade-site .play-button-large {
-  min-height: 58px;
-  padding: 14px 30px;
-  font-size: 18px;
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
 }
 .play-arcade-site .play-button-small {
   min-height: 40px;
-  padding: 6px 14px;
+  padding: 0 16px;
   font-size: 14px;
+}
+/* The big Play button: condensed capitals on the lime plate. */
+.play-arcade-site .play-button-play,
+.play-fullscreen .play-button-play {
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 36px;
+  font: 700 24px/1 var(--play-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .play-arcade-site .play-button-lavender {
   border-color: var(--play-pink);
@@ -1060,22 +1162,29 @@
   text-decoration-color: var(--play-lime);
 }
 .play-arcade-site :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
-  min-height: 48px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 2px solid var(--play-control-edge);
+  border-radius: 0;
   background-color: var(--play-plate);
   color: var(--play-title);
+  font-size: 16px;
+}
+.play-arcade-site :where(textarea) {
+  padding: 10px 12px;
 }
 .play-arcade-site .play-select > span,
 .play-arcade-site .play-field > span {
-  font: 700 13.5px/1.3 var(--play-body);
+  font: 700 14px/1.3 var(--play-body);
 }
 .play-arcade-site .play-card {
-  padding: clamp(18px, 2vw, 26px);
+  gap: 14px;
+  padding: 24px;
   border: 2px solid var(--play-rule);
   background: var(--play-panel);
 }
 .play-arcade-site .play-card > h2 {
-  font-size: 20px;
+  font-size: 24px;
 }
 .play-arcade-site .play-note {
   border: 2px solid var(--play-rule);
@@ -1096,7 +1205,7 @@
   border-radius: 0;
   background: var(--play-plate);
   color: var(--play-title);
-  font: 700 13.5px/1.6 var(--play-body);
+  font: 700 12px/1.6 var(--play-body);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -1139,10 +1248,12 @@
   min-height: 40px;
   padding: 0 14px;
   border: 2px solid var(--play-rule);
+  border-radius: 0;
   background: transparent;
   color: var(--play-title);
-  font: 700 13.5px/1 var(--play-body);
+  font: 700 14px/1 var(--play-body);
   text-decoration: none;
+  white-space: nowrap;
 }
 .play-arcade-site .play-chip:hover {
   border-color: var(--play-control-edge);
@@ -1153,52 +1264,51 @@
   background: var(--play-lime);
   color: var(--play-on-lime);
 }
-/* Tabs are placards; the selected one is notched along its bottom edge. */
+/* Tabs are outlined placards; the selected one is framed in lime. */
 .play-arcade-site .play-tabs {
   gap: 8px;
   border: 0;
 }
 .play-arcade-site .play-tabs button {
-  position: relative;
   min-height: 44px;
   padding: 0 16px;
   border: 2px solid var(--play-rule);
-  background: var(--play-plate);
-  color: var(--play-muted);
-  font: 700 13.5px/1 var(--play-body);
+  border-radius: 0;
+  background: transparent;
+  color: var(--play-title);
+  font: 700 14px/1 var(--play-body);
 }
 .play-arcade-site .play-tabs button:hover {
-  color: var(--play-title);
-}
-.play-arcade-site .play-tabs button[aria-selected="true"] {
   border-color: var(--play-control-edge);
+}
+.play-arcade-site .play-tabs button:is([aria-selected="true"], .is-active) {
+  border-color: var(--play-lime);
   background: var(--play-raised);
   color: var(--play-title);
 }
-.play-arcade-site .play-tabs button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  right: 20%;
-  bottom: -2px;
-  left: 20%;
-  height: 4px;
-  background: var(--play-lime);
-}
+/* Choices are outlined placards like the tabs; the chosen one is framed in lime. */
 .play-arcade-site .play-switch {
-  gap: 0;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 0;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-plate);
+  border: 0;
+  background: transparent;
 }
 .play-arcade-site .play-switch button {
   min-height: 44px;
   padding: 0 16px;
+  border: 2px solid var(--play-rule);
   border-radius: 0;
-  font: 700 13.5px/1 var(--play-body);
+  color: var(--play-title);
+  font: 700 14px/1 var(--play-body);
+}
+.play-arcade-site .play-switch button:hover {
+  border-color: var(--play-control-edge);
 }
 .play-arcade-site .play-switch button:is(.is-active, [aria-checked="true"]) {
-  background: var(--play-lime);
-  color: var(--play-on-lime);
+  border-color: var(--play-lime);
+  background: var(--play-raised);
+  color: var(--play-title);
 }
 
 /* ---------- Section headings ---------- */
@@ -1218,46 +1328,70 @@
   flex: 1 1 320px;
   max-width: 52ch;
 }
+/* Arcade page heads carry no rule: the title, then its lede on its own line, with any page action
+ * at the right end of the title's line. */
+.play-arcade-site .play-page-head {
+  gap: 10px 16px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.play-arcade-site .play-page-head .play-lede {
+  flex-basis: 100%;
+  max-width: 66ch;
+}
 .play-page-count {
   margin: 0;
   color: var(--play-muted);
-  font: 700 13px/1.4 var(--play-body);
+  font: 400 16px/1.5 var(--play-body);
 }
 
 /* ---------- Marquee ---------- */
+/* The featured game: its cover shown whole in a framed stage with the Play button on it, then the
+ * plate of copy under the stage. Narrow screens put the button under the plate. */
 .play-marquee {
   display: grid;
+  grid-template-areas: "art" "plate" "play";
   grid-template-columns: minmax(0, 1fr);
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-raised);
 }
 .play-marquee-art {
-  display: block;
+  display: grid;
+  grid-area: art;
+  place-items: center;
   overflow: hidden;
   aspect-ratio: 16 / 10;
+  max-height: 560px;
+  border: 2px solid var(--play-control-edge);
   background: var(--play-plate);
 }
-.play-marquee-art > * {
+.play-arcade-site .play-marquee-art > * {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: 100%;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
 }
 .play-marquee-plate {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  gap: 14px;
+  grid-area: plate;
+  gap: 0;
   min-width: 0;
-  padding: clamp(22px, 3vw, 44px);
-  background: var(--play-raised);
+  padding: 20px 24px;
+  border: 2px solid var(--play-control-edge);
+  border-top: 0;
+  background: var(--play-panel);
+}
+.play-marquee-plate .play-eyebrow {
+  margin-bottom: 4px;
 }
 .play-arcade-site .play-marquee-title {
   margin: 0;
-  font-size: clamp(30px, 3.2vw, 46px);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 .play-arcade-site .play-marquee-title a {
   color: var(--play-title);
@@ -1267,32 +1401,42 @@
   color: var(--play-lime);
 }
 .play-marquee-by {
-  margin: 0;
+  margin: 8px 0 0;
   color: var(--play-muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 .play-marquee-summary {
-  max-width: 40ch;
-  margin: 0;
+  max-width: 60ch;
+  margin: 6px 0 0;
   color: var(--play-title);
-  font-size: 18px;
-  line-height: 1.45;
+  font-size: 16px;
+  line-height: 1.5;
 }
 .play-marquee-flags {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 12px;
 }
-.play-marquee-plate .play-actions {
-  margin-top: 6px;
+.play-marquee-flags:empty {
+  display: none;
 }
-@media (min-width: 900px) {
+.play-arcade-site .play-marquee-play {
+  grid-area: play;
+  justify-self: stretch;
+  margin-top: 12px;
+}
+@media (min-width: 720px) {
   .play-marquee {
-    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    grid-template-areas: "art" "plate";
   }
-  .play-marquee-art {
-    border-right: 2px solid var(--play-control-edge);
+  .play-arcade-site .play-marquee-play {
+    z-index: 1;
+    grid-area: art;
+    align-self: end;
+    justify-self: center;
+    margin: 0 16px 40px;
   }
 }
 
@@ -1344,7 +1488,7 @@
 }
 .play-continue-copy span {
   overflow: hidden;
-  font: 400 13px/1.4 var(--play-body);
+  font: 400 14px/1.4 var(--play-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1378,7 +1522,7 @@
 }
 .play-chart-rank {
   color: var(--play-muted);
-  font: 700 20px/1 var(--play-body);
+  font: 700 24px/1 var(--play-display);
   letter-spacing: 0;
   text-align: center;
 }
@@ -1406,8 +1550,7 @@
 .play-chart-copy strong {
   overflow: hidden;
   color: var(--play-title);
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1438,9 +1581,6 @@
   .play-arcade-site a.play-chart-row {
     grid-template-columns: 40px 88px minmax(0, 1fr) auto;
     gap: 12px;
-  }
-  .play-chart-rank {
-    font-size: 26px;
   }
 }
 
@@ -1505,13 +1645,13 @@
 }
 .play-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--arcade-card)), 1fr));
-  gap: 36px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 28px 24px;
 }
 .play-wall-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 36px 24px;
+  gap: 28px 24px;
 }
 @media (min-width: 640px) {
   .play-wall-grid {
@@ -1535,11 +1675,12 @@
   }
 }
 
-/* A marquee card: the cover, then its title row with the framed wishlist control, and badges. */
+/* A game card: the cover with its 14px cut, then its title row with the framed wishlist control,
+ * and badges. */
 .play-tile {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 .play-arcade-site a.play-tile-cover {
@@ -1553,7 +1694,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--play-raised);
+  border: 2px solid var(--play-rule);
+  background: var(--play-plate);
   clip-path: var(--play-cut);
   object-fit: cover;
 }
@@ -1567,12 +1709,12 @@
   display: grid;
   width: 100%;
   height: 100%;
-  background: var(--play-raised);
+  background: var(--play-plate);
   place-items: center;
   align-content: center;
   gap: 10px;
   color: var(--play-muted);
-  font: 900 54px/1 var(--play-display);
+  font: 700 56px/1 var(--play-display);
 }
 .play-cover-blank .play-signal {
   width: 44px;
@@ -1581,7 +1723,7 @@
 .play-tile-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .play-tile-head {
@@ -1601,8 +1743,7 @@
 }
 .play-tile-title {
   color: var(--play-title);
-  font: 700 19px/1.2 var(--play-body);
-  letter-spacing: -0.015em;
+  font: 700 16px/1.3 var(--play-body);
   overflow-wrap: anywhere;
 }
 .play-tile:has(> .play-tile-cover:hover) .play-tile-title,
@@ -1616,7 +1757,7 @@
 }
 .play-tile-meta {
   color: var(--play-muted);
-  font: 400 13px/1.45 var(--play-body);
+  font: 400 14px/1.4 var(--play-body);
 }
 .play-tile-indicators {
   display: flex;
@@ -1627,7 +1768,7 @@
 }
 .play-rating-unrated {
   color: var(--play-muted);
-  font: 400 13px/1.4 var(--play-body);
+  font: 400 14px/1.4 var(--play-body);
 }
 .play-tile-save {
   display: grid;
@@ -1655,137 +1796,164 @@
   color: var(--play-pink);
 }
 .play-tile-lead .play-tile-title {
-  font: 800 clamp(24px, 2.2vw, 30px) / 1.1 var(--play-display);
-  letter-spacing: -0.02em;
+  font: 700 24px/1.15 var(--play-display);
+  text-transform: uppercase;
 }
 .play-tile-lead a.play-tile-link {
   gap: 8px;
 }
 
-/* ---------- Glint Pass band: an admission ticket ---------- */
+/* ---------- Glint Pass band ---------- */
 .play-arcade-site .play-band {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 20px 40px;
-  padding: clamp(22px, 3vw, 40px);
+  gap: 16px 40px;
+  padding: 28px 32px;
   border: 2px solid var(--play-rule);
   background: var(--play-panel);
 }
 .play-band-copy {
   display: grid;
-  gap: 10px;
-  max-width: 62ch;
+  gap: 8px;
+  max-width: 66ch;
 }
 .play-arcade-site .play-band h2 {
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: 24px;
 }
 .play-band-copy p:not(.play-eyebrow) {
   margin: 0;
-  color: var(--play-text);
-  font-size: 17px;
+  color: var(--play-muted);
+  font-size: 16px;
 }
 
 .play-arcade-site .play-genre-index .play-chip {
-  min-height: 52px;
-  padding: 0 20px;
+  min-height: 44px;
+  padding: 0 16px;
   font-size: 14px;
 }
 
 /* ---------- The arcade before its first game ---------- */
+/* The way to publish is a dashed panel; How play time works follows as three marked notes. */
 .play-opening {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
 }
 .play-opening-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  gap: 18px;
-  padding: clamp(24px, 4.4vw, 68px);
+  gap: 12px;
+  padding: 28px 32px;
+  border: 2px dashed var(--play-control-edge);
 }
 .play-opening .play-lede {
-  color: var(--play-text);
+  color: var(--play-muted);
 }
-@media (min-width: 900px) {
-  .play-opening {
-    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-  }
+.play-opening-copy .play-actions {
+  margin-top: 4px;
 }
 .play-terms-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  margin: 14px 0 0;
-}
-
-.play-terms {
-  padding: clamp(24px, 4.4vw, 68px);
-  border-top: 2px solid var(--play-rule);
-}
-@media (min-width: 900px) {
-  .play-terms {
-    border-top: 0;
-    border-left: 2px solid var(--play-rule);
-  }
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 20px 0 0;
 }
 .play-terms-list > div {
   display: grid;
-  gap: 2px;
-  padding: 14px 0;
-  border-top: 1px solid var(--play-rule);
-}
-.play-terms-list > div:first-child {
-  padding-top: 0;
-  border-top: 0;
+  flex: 1 1 220px;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 20px;
+  border-left: 4px solid var(--play-rule);
 }
 .play-terms-list dt {
   color: var(--play-title);
-  font-size: 16px;
-  font-weight: 700;
+  font: 700 20px/1.2 var(--play-display);
 }
 .play-terms-list dd {
+  max-width: 66ch;
   margin: 0;
   color: var(--play-muted);
-  font-size: 15.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
+/* Empty, error and missing states: a panel with the title, one line of help and the way on. */
 .play-arcade-site .play-empty {
   align-items: flex-start;
-  gap: 14px;
-  padding: clamp(22px, 3vw, 36px);
+  gap: 12px;
+  padding: 40px;
   border: 2px solid var(--play-rule);
   background: var(--play-panel);
   text-align: left;
 }
 .play-arcade-site .play-empty :is(h1, h2) {
-  font-size: clamp(22px, 2.4vw, 30px);
-  line-height: 1.1;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: 0;
 }
 .play-arcade-site .play-empty p {
-  color: var(--play-text);
-  font-size: 17px;
+  max-width: 66ch;
+  color: var(--play-muted);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 /* ---------- Browse ---------- */
+/* Filters sit in one wrapping row: labelled selects and toggle chips on a shared baseline. */
 .play-filters {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 0;
-  border-block: 2px solid var(--play-rule);
+  gap: 12px 16px;
 }
-.play-filters-sort {
-  margin-left: auto;
+.play-arcade-site .play-filters .play-select {
+  display: flex;
+  flex: 0 1 220px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
 }
-.play-browse {
+.play-arcade-site .play-filters > .play-select:first-child {
+  flex-basis: 200px;
+}
+.play-arcade-site .play-filters select {
+  width: 100%;
+  cursor: pointer;
+}
+.play-filters .play-link-button {
+  min-height: 40px;
+}
+.play-arcade-site .play-browse {
   gap: 24px;
+}
+/* The catalogue head: the way back to all games, the title, then the count. */
+.play-arcade-site .play-browse .play-page-head {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.play-arcade-site a.play-back-link {
+  color: var(--play-muted);
+  font: 700 14px/1.4 var(--play-body);
+  text-decoration: none;
+}
+.play-arcade-site a.play-back-link:hover {
+  color: var(--play-lime);
+}
+/* From 900px the rail lists the genres, so the catalogue does not repeat them as chips. */
+@media (min-width: 900px) {
+  .play-browse > .play-chips {
+    display: none;
+  }
 }
 .play-pages {
   display: flex;
@@ -1820,7 +1988,8 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  background: var(--play-raised);
+  border: 2px solid var(--play-rule);
+  background: var(--play-plate);
   clip-path: var(--play-cut);
 }
 .play-room-board-art > * {
@@ -1835,11 +2004,10 @@
 }
 .play-room-board-copy strong {
   color: var(--play-title);
-  font-size: 19px;
-  letter-spacing: -0.015em;
+  font: 700 16px/1.3 var(--play-body);
 }
 .play-room-board-copy span {
-  font: 400 13px/1.4 var(--play-body);
+  font: 400 14px/1.4 var(--play-body);
 }
 .play-room-board-game:is(:hover, :focus-visible) strong {
   color: var(--play-lime);
@@ -1875,7 +2043,7 @@
 .play-room-seat-count {
   min-width: 52px;
   color: var(--play-title);
-  font: 700 17px/1 var(--play-body);
+  font: 700 20px/1 var(--play-display);
   letter-spacing: 0;
 }
 .play-room-seat-copy {
@@ -1902,18 +2070,18 @@
 
 /* ---------- Game page ---------- */
 .play-game {
-  gap: clamp(20px, 2.4vw, 32px);
+  gap: 20px;
 }
 .play-game-head {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 18px 40px;
+  gap: 8px 32px;
 }
 .play-game-head-copy {
   display: grid;
-  gap: 14px;
+  gap: 8px;
   min-width: 0;
 }
 .play-genres {
@@ -1922,14 +2090,11 @@
   gap: 8px;
   margin: 0;
 }
-.play-arcade-site .play-game-head .play-chip {
-  min-height: 32px;
-  padding: 0 10px;
-  font-size: 11.5px;
-}
 .play-arcade-site .play-game-head h1 {
-  font-size: clamp(30px, 3.6vw, 50px);
-  line-height: 1.04;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 .play-side-badges {
   display: flex;
@@ -1937,29 +2102,36 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* "by" the creator, with Follow beside the name. */
 .play-creator {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 6px;
+  gap: 8px 12px;
+  color: var(--play-muted);
+  font-size: 16px;
 }
 .play-creator::before {
-  content: "Made by";
+  content: "by";
   color: var(--play-muted);
-  font: 700 13.5px/1 var(--play-body);
+  font: 400 16px/1 var(--play-body);
 }
 .play-arcade-site a.play-creator-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   min-height: 44px;
   color: var(--play-title);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 .play-arcade-site a.play-creator-link:hover {
   color: var(--play-lime);
+}
+.play-arcade-site .play-creator .play-button {
+  min-height: 32px;
+  padding: 0 16px;
+  font-size: 14px;
 }
 .play-game-layout {
   display: grid;
@@ -1969,7 +2141,8 @@
 }
 .play-game-stage,
 .play-game-body,
-.play-game-side {
+.play-game-side,
+.play-game-panel {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1978,30 +2151,40 @@
   gap: 16px;
 }
 .play-game-body {
-  gap: clamp(28px, 3vw, 40px);
+  gap: 28px;
 }
-.play-game-body > * + * {
-  padding-top: clamp(28px, 3vw, 40px);
-  border-top: 2px solid var(--play-rule);
+/* Body sections head with their title and a rule, as the shelves do. */
+.play-arcade-site .play-game-body > .play-section {
+  gap: 20px;
 }
-.play-game-body > .play-link-button,
-.play-game-body > :last-child:not(section) {
-  padding-top: 0;
-  border-top: 0;
+.play-arcade-site .play-game-body > .play-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.play-arcade-site .play-game-body > .play-section > h2::after {
+  content: "";
+  flex: 1 1 24px;
+  min-width: 24px;
+  height: 2px;
+  background: var(--play-rule);
 }
 .play-game-side {
-  gap: 18px;
-  padding: 22px;
+  gap: 16px;
+}
+.play-game-panel {
+  gap: 14px;
+  padding: 20px;
   border: 2px solid var(--play-rule);
-  background: var(--play-raised);
+  background: var(--play-panel);
 }
 @media (min-width: 1100px) {
   .play-game-layout {
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     grid-template-areas:
       "stage side"
       "body side";
-    column-gap: 40px;
+    column-gap: 24px;
   }
   .play-game-stage {
     grid-area: stage;
@@ -2011,7 +2194,7 @@
   }
   .play-arcade-site .play-game-side {
     position: sticky;
-    top: calc(var(--arcade-strip) + 22px);
+    top: calc(var(--play-bar-height) + 22px);
     grid-area: side;
   }
 }
@@ -2027,10 +2210,16 @@
 .play-access-primary > .play-button {
   width: 100%;
 }
+.play-arcade-site .play-access-primary > .play-button:not(.play-button-accent) {
+  min-height: 48px;
+}
+.play-access-box > .play-muted {
+  font-size: 14px;
+}
 .play-access-status {
   margin: 0;
   color: var(--play-success);
-  font: 700 13px/1.4 var(--play-body);
+  font: 700 14px/1.4 var(--play-body);
 }
 .play-access-skeleton {
   display: grid;
@@ -2040,27 +2229,27 @@
   color: var(--play-muted);
   font-weight: 600;
 }
-.play-game-side > .play-actions > .play-button {
-  flex: 1 1 0;
+.play-game-panel > .play-actions {
+  gap: 12px 16px;
+}
+.play-game-panel > .play-actions > .play-button {
+  flex: 1 1 auto;
   min-width: 0;
-  padding-inline: 10px;
-  font-size: 15px;
-  white-space: nowrap;
 }
-.play-arcade-site .play-facts {
-  border-top: 2px solid var(--play-rule);
-}
+/* Facts read as a list of ruled rows: the name on the left, the value on the right. */
 .play-arcade-site .play-facts li {
   align-items: center;
-  min-height: 44px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--play-rule);
+  gap: 16px;
+  min-height: 40px;
+  padding: 6px 0;
+  border-top: 1px solid var(--play-rule);
+  border-bottom: 0;
   color: var(--play-title);
-  font: 700 14px/1.3 var(--play-body);
+  font: 600 14px/1.3 var(--play-body);
 }
 .play-arcade-site .play-facts li > span:first-child {
   color: var(--play-muted);
-  font: 500 14px/1.3 var(--play-body);
+  font: 400 14px/1.3 var(--play-body);
 }
 .play-game-side .content-rating {
   margin: 0;
@@ -2094,7 +2283,7 @@
 .play-stage-idle {
   width: 100%;
   aspect-ratio: 16 / 10;
-  background: var(--play-raised);
+  background: var(--play-plate);
 }
 .play-stage-bar {
   display: flex;
@@ -2115,7 +2304,7 @@
 }
 .play-stage-bar-title {
   color: var(--play-title);
-  font: 700 15px/1.3 var(--play-body);
+  font: 700 16px/1.3 var(--play-body);
 }
 .play-stage-bar-actions {
   display: flex;
@@ -2157,7 +2346,7 @@
   border-radius: var(--play-radius-control, 6px);
   width: min(16rem, calc(100vw - 32px));
   z-index: 30;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--play-title);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
@@ -2169,7 +2358,7 @@
   }
 }
 .play-threshold-notice {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .play-stage-ended {
   display: flex;
@@ -2232,11 +2421,11 @@
   opacity: 0.82;
 }
 .play-about {
-  max-width: 68ch;
+  max-width: 70ch;
   margin: 0;
   color: var(--play-text);
-  font-size: 18px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.5;
   white-space: pre-wrap;
 }
 .play-controls p {
@@ -2307,66 +2496,94 @@
 }
 
 /* ---------- Creator ---------- */
+/* The creator's portrait, name and counts, with Follow at the end of the line. */
 .play-channel {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px 28px;
-  padding: 0 0 24px;
-  border: 0;
-  background: transparent;
-  border-bottom: 2px solid var(--play-rule);
+  gap: 20px 32px;
+}
+.play-channel > .avatar {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+}
+.play-arcade-site .play-channel > .avatar.initials {
+  background: var(--play-lime);
+  color: var(--play-on-lime);
+  font: 700 32px/1 var(--play-body);
 }
 .play-channel-copy {
-  display: grid;
-  flex: 1 1 320px;
-  gap: 10px;
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  gap: 14px;
   min-width: 0;
 }
 .play-channel-counts {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  gap: 12px 40px;
   margin: 0;
 }
+/* The number reads first, its name under it. */
 .play-channel-counts > div {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-direction: column-reverse;
 }
 .play-channel-counts dt {
+  margin-top: 2px;
   color: var(--play-muted);
-  font: 700 13.5px/1.4 var(--play-body);
+  font: 400 14px/1.4 var(--play-body);
 }
 .play-channel-counts dd {
   margin: 0;
   color: var(--play-title);
-  font: 700 18px/1.2 var(--play-body);
+  font: 700 32px/1 var(--play-display);
   letter-spacing: 0;
 }
 
 /* ---------- Library ---------- */
+/* The shelves of the library beside the free-time panel. */
 .play-library {
   gap: 28px;
 }
-.play-library-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 24px 48px;
+.play-library-layout {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 28px 40px;
 }
-@media (min-width: 900px) {
-  .play-library-head {
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
-  }
+.play-library-main {
+  display: flex;
+  flex: 999 1 520px;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.play-library .play-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
 }
 .play-meter {
   display: grid;
-  gap: 10px;
-  padding: 18px 20px 20px;
+  gap: 14px;
+  padding: 24px;
   border: 2px solid var(--play-rule);
-  background: var(--play-panel);
+  background: var(--play-raised);
+}
+.play-library-layout > .play-meter {
+  flex: 0 1 340px;
+  min-width: 0;
+}
+.play-arcade-site .play-meter .play-eyebrow {
+  font: 700 14px/1.4 var(--play-body);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .play-arcade-site .play-meter-time {
-  font-size: clamp(22px, 2.2vw, 28px);
+  font-size: 32px;
+  line-height: 1.15;
 }
 .play-meter > p {
   margin: 0;
@@ -2389,6 +2606,27 @@
 }
 
 /* ---------- Notifications ---------- */
+.play-arcade-site .play-notifications {
+  gap: 28px;
+}
+.play-page-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.play-arcade-site a.play-head-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--play-title);
+  font: 700 14px/1.4 var(--play-body);
+  text-decoration-color: var(--play-pink);
+  text-underline-offset: 6px;
+}
+.play-arcade-site a.play-head-link:hover {
+  color: var(--play-lime);
+}
 .play-notices {
   display: grid;
   margin: 0;
@@ -2402,18 +2640,18 @@
   gap: 2px 16px;
   padding: 16px 12px 16px 14px;
   border-bottom: 2px solid var(--play-rule);
-  border-left: 6px solid transparent;
+  border-left: 4px solid transparent;
   color: var(--play-muted);
   text-decoration: none;
 }
 .play-notices li a time {
   grid-row: span 2;
   padding-top: 3px;
-  font: 700 13.5px/1.4 var(--play-body);
+  font: 700 14px/1.4 var(--play-body);
 }
 .play-notices li a strong {
   color: var(--play-title);
-  font-size: 17px;
+  font-size: 16px;
 }
 .play-arcade-site .play-notices li.is-unread a {
   border-left-color: var(--play-lime);
@@ -2441,7 +2679,7 @@
   padding: 0 12px;
   border: 2px solid var(--play-rule);
   color: var(--play-title);
-  font: 700 13.5px/1.2 var(--play-body);
+  font: 700 14px/1.2 var(--play-body);
   text-decoration: none;
 }
 .play-arcade-site .play-index-nav a:hover {
@@ -2449,37 +2687,68 @@
   color: var(--play-lime);
 }
 .play-help-topics {
-  display: grid;
-  gap: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
   min-width: 0;
-  max-width: 760px;
 }
+/* Account: one panel per part of the account, two to a row where they fit. */
 .play-account-sections {
-  display: grid;
-  gap: 24px;
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 20px;
   min-width: 0;
-  max-width: 860px;
+}
+.play-account-sections > * {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.play-account-sections > .play-profile-form {
+  flex-basis: 480px;
 }
 .play-account-sections > .play-card {
-  scroll-margin-top: calc(var(--arcade-strip) + 24px);
+  scroll-margin-top: calc(var(--play-bar-height) + 24px);
 }
-/* Account and game-page sections are parts of the page, not boxes on it. */
-.play-arcade-site .play-account-sections > .play-card {
-  padding: 0 0 28px;
-  border: 0;
-  border-bottom: 2px solid var(--play-rule);
-  background: transparent;
+.play-arcade-site .play-account-page {
+  gap: 28px;
 }
-.play-arcade-site .play-account-sections > .play-card:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+/* The section index stays a row of links above the panels. */
+.play-arcade-site .play-account-page .play-index-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.play-arcade-site .play-account-page .play-index-nav {
+  position: static;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.play-arcade-site .play-account-page .play-index-nav a {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--play-rule);
+  color: var(--play-title);
+}
+.play-arcade-site .play-account-page .play-index-nav a:hover {
+  border-color: var(--play-control-edge);
+  color: var(--play-lime);
+}
+.play-arcade-site .play-help {
+  gap: 28px;
 }
 .play-arcade-site .play-game-plates > .play-card {
   padding: 0;
   border: 0;
   background: transparent;
 }
-.play-arcade-site .play-card :is(h2, h3) {
+.play-arcade-site .play-card h2 {
+  font-size: 24px;
+}
+.play-arcade-site .play-card h3 {
+  font-size: 20px;
+}
+.play-arcade-site .play-game-plates > .play-card h2 {
   font-size: 20px;
 }
 /* A lone action in a card keeps its own width. */
@@ -2489,16 +2758,19 @@
 }
 .play-help-topic {
   display: grid;
-  gap: 12px;
-  margin-bottom: 30px;
-  padding: 0 0 30px;
-  border-bottom: 2px solid var(--play-rule);
-  scroll-margin-top: calc(var(--arcade-strip) + 24px);
+  gap: 8px;
+  scroll-margin-top: calc(var(--play-bar-height) + 24px);
 }
 .play-help-topic :is(p, ul) {
+  max-width: 66ch;
   margin: 0;
-  font-size: 17px;
-  line-height: 1.6;
+  color: var(--play-title);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.play-help-topics > .play-muted {
+  margin: 0;
+  font-size: 14px;
 }
 .play-help-topic ul {
   display: grid;
@@ -2508,112 +2780,133 @@
 .play-help-topic a svg {
   vertical-align: -2px;
 }
+/* From 1000px the index is a column of topics, each marked on its left edge. */
 @media (min-width: 1000px) {
   .play-index-layout {
-    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
     align-items: start;
+    column-gap: 56px;
   }
   .play-index-nav {
     position: sticky;
-    top: calc(var(--arcade-strip) + 24px);
+    top: calc(var(--play-bar-height) + 24px);
     flex-direction: column;
     flex-wrap: nowrap;
-    gap: 0;
-    border-top: 2px solid var(--play-rule);
+    gap: 4px;
   }
   .play-arcade-site .play-index-nav a {
-    min-height: 48px;
-    padding: 0 4px;
+    min-height: 44px;
+    padding: 0 12px;
     border: 0;
-    border-bottom: 2px solid var(--play-rule);
+    border-left: 2px solid var(--play-rule);
+    color: var(--play-muted);
+  }
+  .play-arcade-site .play-index-nav a:hover {
+    border-left-color: var(--play-lime);
+    color: var(--play-title);
   }
 }
 
 /* ---------- Glint Pass ---------- */
-.play-pass-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 28px 56px;
-}
 .play-pass-head {
-  display: grid;
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.play-pass-head .play-lede {
-  color: var(--play-text);
-  font-size: 20px;
+/* The offer beside what it includes. */
+.play-pass-layout {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 28px 56px;
 }
 .play-pass-ticket {
   display: flex;
+  flex: 0 1 420px;
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
-  padding: clamp(22px, 3vw, 36px);
-  border: 2px solid var(--play-control-edge);
+  min-width: 0;
+  padding: 28px;
+  border: 2px solid var(--play-rule);
   background: var(--play-raised);
 }
 .play-pass-ticket > p {
   margin: 0;
 }
+.play-pass-ticket > .play-muted {
+  font-size: 14px;
+}
 .play-price {
   margin: 0;
   color: var(--play-title);
-  font: 800 clamp(34px, 3.6vw, 46px) / 1 var(--play-display);
-  letter-spacing: -0.02em;
+  font: 700 56px/1 var(--play-display);
+  letter-spacing: 0;
 }
 .play-price .play-muted {
-  font: 500 18px/1 var(--play-body);
+  font: 400 16px/1 var(--play-body);
   letter-spacing: 0;
 }
 .play-arcade-site .play-pass-ticket > .play-button-accent {
   width: 100%;
 }
-@media (min-width: 1000px) {
-  .play-pass-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
-  }
+.play-pass-included {
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
-.play-list {
-  display: grid;
-  gap: 8px;
+.play-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
+  font-size: 16px;
+  list-style: none;
 }
+.play-check-list > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.play-check-list svg {
+  flex: none;
+  color: var(--play-lime);
+}
+/* Comparison tables are ruled rows on the page, with the column names muted above them. */
 .play-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
+  border-bottom: 2px solid var(--play-rule);
 }
 .play-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: 16px;
 }
 .play-table th,
 .play-table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--play-rule);
+  min-height: 48px;
+  padding: 12px 16px 12px 0;
+  border-top: 1px solid var(--play-rule);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
 .play-table thead th {
-  background: var(--play-raised);
-  color: var(--play-title);
+  border-top-width: 2px;
+  color: var(--play-muted);
   font-weight: 700;
   white-space: nowrap;
   word-break: normal;
 }
 .play-arcade-site .play-table thead th {
-  font: 700 13.5px/1.4 var(--play-body);
+  font: 700 14px/1.4 var(--play-body);
 }
 .play-table tbody th {
   color: var(--play-title);
-  font-weight: 600;
-}
-.play-table tbody tr:last-child :is(th, td) {
-  border-bottom: 0;
+  font-weight: 400;
 }
 .play-fine-print {
   display: grid;
@@ -2632,58 +2925,10 @@
   .play-arcade-site {
     --arcade-edge: 16px;
     --arcade-card: clamp(192px, 56vw, 224px);
-    --arcade-strip: 50px;
   }
 
-  .play-arcade-strip-inner {
-    min-height: 0;
-    gap: 8px 12px;
-    padding: 6px var(--arcade-edge) 8px;
-  }
-  .play-top-brand {
-    min-height: 36px;
-  }
-  .play-top-brand .glint-wordmark {
-    height: 28px;
-  }
-  .play-top-brand .play-brand-powered {
-    margin-top: 5px;
-  }
-  /* Under 400px there is no room beside the mark, so the line goes under it. */
-  @media (max-width: 399px) {
-    .play-top-brand {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-    }
-    .play-top-brand .play-brand-powered {
-      align-self: auto;
-      margin: 0;
-    }
-  }
-  .play-top-actions {
-    gap: 8px;
-  }
-  .play-ticket-stub,
-  .play-arcade-site a.play-ticket-stub {
-    min-height: 36px;
-    padding: 4px 10px;
-    font-size: 12.5px;
-  }
-  .play-arcade-site .play-top-actions .play-icon-button {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    min-height: 38px;
-  }
-  .play-arcade-site .play-search {
-    min-height: 40px;
-    gap: 8px;
-    padding: 0 12px;
-  }
+  /* Phones zoom into fields set under 16px. */
   .play-arcade-site .play-search input {
-    min-height: 36px;
-    padding: 6px 0;
     font-size: 16px;
   }
 
@@ -2698,10 +2943,9 @@
     display: none;
   }
 
-  /* Featured marquee: tighter plate and full-width primary CTA so content below surfaces above the fold. */
+  /* Featured marquee: tighter plate and a full-width Play button so content below surfaces above the fold. */
   .play-marquee-plate {
     align-items: stretch;
-    gap: 8px;
     padding: 14px 16px 16px;
   }
   .play-marquee-plate .play-eyebrow {
@@ -2709,12 +2953,13 @@
     line-height: 1.2;
   }
   .play-arcade-site .play-marquee-title {
-    font-size: 24px;
-    line-height: 1.08;
+    font-size: 32px;
+    line-height: 1;
   }
   .play-marquee-by {
-    font-size: 13.5px;
-    line-height: 1.35;
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.4;
   }
   .play-marquee-summary {
     display: -webkit-box;
@@ -2726,26 +2971,22 @@
   }
   .play-marquee-flags {
     gap: 6px;
+    margin-top: 8px;
   }
-  .play-marquee-plate .play-actions {
-    width: 100%;
-    margin-top: 4px;
-  }
-  .play-arcade-site .play-marquee-plate .play-actions .play-button {
-    width: 100%;
-    min-height: 46px;
-    padding: 10px 16px;
-    font-size: 15.5px;
+  .play-arcade-site .play-marquee .play-button-play {
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: 20px;
   }
 
   /* Homepage section headings */
   .play-arcade-site .play-home h2 {
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.2;
   }
   .play-arcade-site .play-home .play-section-head {
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .play-arcade-site .play-home .play-shelf-header {
     gap: 10px;
@@ -2756,8 +2997,7 @@
   }
   .play-arcade-site .play-home .play-section-more {
     min-height: 36px;
-    padding: 4px 2px;
-    font-size: 13px;
+    font-size: 14px;
     text-underline-offset: 4px;
   }
   .play-home .play-shelf-arrows {
@@ -2778,12 +3018,12 @@
     padding-right: 12px;
   }
   .play-continue-copy strong {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.25;
   }
   .play-continue-copy span {
-    font-size: 12.5px;
-    line-height: 1.35;
+    font-size: 12px;
+    line-height: 1.4;
   }
 
   /* Ranked chart (Trending This Week) */
@@ -2797,13 +3037,13 @@
     font-size: 16px;
   }
   .play-chart-copy strong {
-    font-size: 15px;
+    font-size: 16px;
   }
   .play-chart-copy span {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .play-chart-price {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   /* Shelves, tiles and wall grid */
@@ -2824,7 +3064,7 @@
     gap: 2px;
   }
   .play-home .play-tile-title {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.2;
   }
   .play-home .play-tile-summary {
@@ -2832,12 +3072,12 @@
     overflow: hidden;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
   }
   .play-home .play-tile-meta {
-    font-size: 12.5px;
-    line-height: 1.35;
+    font-size: 12px;
+    line-height: 1.4;
   }
   .play-home .play-tile-indicators {
     gap: 4px 6px;
@@ -2850,7 +3090,7 @@
     max-width: 100%;
     overflow: hidden;
     padding: 1px 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.5;
     text-overflow: ellipsis;
   }
@@ -2891,7 +3131,7 @@
     line-height: 1.15;
   }
   .play-home .play-wall-grid > .play-tile:not(.play-tile-lead) .play-tile-title {
-    font-size: 14.5px;
+    font-size: 14px;
   }
 
   /* Glint Pass banner */
@@ -2906,18 +3146,18 @@
     font-size: 12px;
   }
   .play-arcade-site .play-band h2 {
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.2;
   }
   .play-band-copy p:not(.play-eyebrow) {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
   }
   .play-arcade-site .play-band > .play-button {
     width: 100%;
-    min-height: 42px;
-    padding: 8px 16px;
-    font-size: 14.5px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
   }
 
   /* Pick a genre chips */
@@ -2925,14 +3165,16 @@
     gap: 8px;
   }
   .play-arcade-site .play-genre-index .play-chip {
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 14px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   /* Empty arcade fallback */
-  .play-opening-copy,
-  .play-terms {
+  .play-opening {
+    gap: 24px;
+  }
+  .play-opening-copy {
     gap: 12px;
     padding: 16px;
   }
@@ -2942,39 +3184,37 @@
   .play-arcade-site .play-opening .play-actions .play-button {
     width: 100%;
     min-height: 44px;
-    padding: 10px 16px;
-    font-size: 15px;
+    padding: 0 16px;
+    font-size: 16px;
   }
 
   /* Rooms page (/rooms) */
   .play-arcade-site .play-rooms {
-    gap: 18px;
+    gap: 20px;
   }
   .play-arcade-site .play-rooms .play-page-head {
     gap: 6px;
-    padding-bottom: 12px;
   }
   .play-arcade-site .play-rooms .play-page-head h1 {
-    font-size: 24px;
-    line-height: 1.1;
+    font-size: 32px;
+    line-height: 1.04;
   }
   .play-arcade-site .play-rooms .play-page-head .play-lede {
     flex: 1 1 100%;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
   }
   .play-arcade-site .play-rooms h2 {
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.2;
   }
   .play-arcade-site .play-rooms .play-section-head {
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .play-arcade-site .play-rooms .play-section-more {
     min-height: 36px;
-    padding: 4px 2px;
-    font-size: 13px;
+    font-size: 14px;
     text-underline-offset: 4px;
   }
   .play-arcade-site .play-rooms-live .play-empty {
@@ -2991,12 +3231,12 @@
     margin-top: 2px;
   }
   .play-arcade-site .play-rooms-live .play-empty h2 {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.25;
   }
   .play-arcade-site .play-rooms-live .play-empty p {
     color: var(--play-muted);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.4;
   }
   .play-rooms .play-room-boards {
@@ -3019,7 +3259,7 @@
     line-height: 1.2;
   }
   .play-rooms .play-room-board-copy span {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .play-rooms .play-room-board-rooms {
     gap: 8px;
@@ -3029,7 +3269,7 @@
   }
   .play-arcade-site .play-rooms .play-live-badge {
     padding: 1px 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.5;
   }
   .play-rooms .play-room-seats > li {
@@ -3039,29 +3279,33 @@
   }
   .play-rooms .play-room-seat-count {
     min-width: 40px;
-    font-size: 15px;
+    font-size: 16px;
   }
   .play-rooms .play-room-seat-copy strong {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .play-rooms .play-room-seat-copy span {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .play-arcade-site .play-rooms .play-room-seats .play-button-small {
     min-height: 36px;
-    padding: 4px 12px;
-    font-size: 13px;
+    padding: 0 12px;
+    font-size: 14px;
   }
-  /* Library page (/library) */
+  /* Library page (/library): the free-time panel comes first on a phone, compact. */
   .play-arcade-site .play-library {
     gap: 16px;
   }
-  .play-library-head {
-    gap: 10px;
+  .play-arcade-site .play-library > h1 {
+    font-size: 32px;
+    line-height: 1.04;
   }
-  .play-arcade-site .play-library-head h1 {
-    font-size: 24px;
-    line-height: 1.1;
+  .play-library-layout {
+    gap: 16px;
+  }
+  .play-library-layout > .play-meter {
+    flex-basis: 100%;
+    order: -1;
   }
   .play-library .play-meter {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -3069,8 +3313,8 @@
     gap: 8px 12px;
     padding: 12px 14px;
   }
-  .play-library .play-meter .play-eyebrow {
-    font-size: 12.5px;
+  .play-arcade-site .play-library .play-meter .play-eyebrow {
+    font-size: 12px;
     line-height: 1.25;
   }
   .play-arcade-site .play-library .play-meter-time {
@@ -3085,20 +3329,23 @@
   }
   .play-library .play-meter > p:not(.play-eyebrow) {
     grid-column: 1 / -1;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.4;
+  }
+  .play-library-main {
+    gap: 16px;
   }
   .play-arcade-site .play-library .play-tabs {
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: 6px;
     overflow-x: auto;
     padding-bottom: 2px;
   }
   .play-arcade-site .play-library .play-tabs button {
     flex: 0 0 auto;
-    min-height: 38px;
-    padding: 0 9px;
-    font-size: 12.5px;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 12px;
     white-space: nowrap;
   }
   .play-arcade-site .play-library .play-empty {
@@ -3110,17 +3357,20 @@
     height: 22px;
   }
   .play-arcade-site .play-library .play-empty h2 {
-    font-size: 18px;
+    font-size: 20px;
   }
   .play-arcade-site .play-library .play-empty p {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
+  }
+  .play-arcade-site .play-library .play-empty .play-actions {
+    width: 100%;
   }
   .play-arcade-site .play-library .play-empty .play-button {
     width: 100%;
     min-height: 44px;
-    padding: 10px 16px;
-    font-size: 15px;
+    padding: 0 16px;
+    font-size: 16px;
   }
 
   /* Shared mobile 2-column / single-card game grids for Rooms and Library */
@@ -3141,12 +3391,12 @@
     gap: 2px;
   }
   :is(.play-rooms, .play-library) .play-tile-title {
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.2;
   }
   :is(.play-rooms, .play-library) .play-tile-meta {
     font-size: 12px;
-    line-height: 1.35;
+    line-height: 1.4;
   }
   :is(.play-rooms, .play-library) .play-tile-indicators {
     gap: 4px 6px;
@@ -3159,7 +3409,7 @@
     max-width: 100%;
     overflow: hidden;
     padding: 1px 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.5;
     text-overflow: ellipsis;
   }
@@ -3179,10 +3429,10 @@
     clip-path: var(--play-cut-small);
   }
   :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-title {
-    font-size: 15.5px;
+    font-size: 16px;
   }
   :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-meta {
-    font-size: 12.5px;
+    font-size: 12px;
   }
 
   /* Account page (/account) */
@@ -3192,18 +3442,17 @@
   .play-arcade-site .play-account-page .play-page-head {
     align-items: baseline;
     gap: 4px 12px;
-    padding-bottom: 12px;
   }
   .play-arcade-site .play-account-page .play-page-head h1 {
-    font-size: 24px;
-    line-height: 1.1;
+    font-size: 32px;
+    line-height: 1.04;
   }
   .play-arcade-site .play-account-page .play-page-head > p {
     margin: 0;
-    font-size: 13px;
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
-  .play-account-page .play-index-layout {
+  .play-arcade-site .play-account-page .play-index-layout {
     gap: 14px;
   }
   .play-arcade-site .play-account-page .play-index-nav {
@@ -3216,33 +3465,30 @@
   .play-arcade-site .play-account-page .play-index-nav a {
     flex: 0 0 auto;
     min-height: 36px;
-    padding: 0 11px;
-    font-size: 12.5px;
+    padding: 0 12px;
+    font-size: 12px;
     white-space: nowrap;
   }
   .play-account-sections {
-    gap: 18px;
+    gap: 14px;
   }
   .play-arcade-site .play-account-sections > .play-card {
     gap: 12px;
-    padding: 0 0 18px;
-    scroll-margin-top: 112px;
-  }
-  .play-arcade-site .play-account-sections > .play-card:last-child {
-    padding-bottom: 0;
+    padding: 16px;
+    scroll-margin-top: calc(var(--play-bar-height) + 16px);
   }
   .play-arcade-site .play-account-sections .play-card h2 {
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.2;
   }
   .play-arcade-site .play-account-sections .play-card h3 {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.25;
   }
   .play-arcade-site .play-account-sections .play-card > p,
   .play-arcade-site .play-account-sections .play-card > form > p {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
   }
   .play-arcade-site .play-profile-form > form {
@@ -3260,8 +3506,8 @@
     width: 100%;
     align-self: stretch;
     min-height: 44px;
-    padding: 10px 16px;
-    font-size: 15px;
+    padding: 0 16px;
+    font-size: 16px;
   }
   .play-arcade-site .play-account-sections .play-card .play-actions {
     width: 100%;
@@ -3269,15 +3515,15 @@
   .play-arcade-site .play-account-sections .play-card .play-actions > .play-button {
     flex: 1 1 140px;
     min-height: 44px;
-    padding: 10px 14px;
-    font-size: 14.5px;
+    padding: 0 14px;
+    font-size: 14px;
   }
   .play-arcade-site .play-account-sections .profile-photo-field {
     gap: 12px;
   }
   .play-arcade-site .play-account-sections .profile-photo-field .button {
     min-height: 40px;
-    padding: 6px 14px;
+    padding: 0 14px;
     font-size: 14px;
   }
   .play-arcade-site .play-account-sections .play-check {
@@ -3293,13 +3539,13 @@
     gap: 10px;
   }
   .play-arcade-site .play-security .form-stack p {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
   }
   .play-arcade-site .play-security .actions > .button {
     width: 100%;
     min-height: 44px;
-    font-size: 14.5px;
+    font-size: 14px;
   }
 
   /* Compact arcade footer sitting cleanly above the fixed mobile bottom dock */
@@ -3317,31 +3563,22 @@
     height: 24px;
   }
   .play-arcade-site .play-footer-parent {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.4;
   }
   .play-arcade-site .play-footer nav {
     gap: 2px 16px;
   }
   .play-arcade-site .play-footer nav a {
-    min-height: 34px;
-    font-size: 13px;
+    min-height: 36px;
+    font-size: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .play-tile-cover > *,
-  .play-tile-cover::before,
   .play-tile-save,
-  .play-arcade-site .play-button-accent,
-  .play-arcade-site .play-button-accent::before {
+  .play-arcade-site .play-button-accent {
     transition: none;
-  }
-  .play-tile-link:is(:hover, :focus-visible) .play-tile-cover > *,
-  .play-tile-link:is(:hover, :focus-visible) .play-tile-cover::before,
-  .play-arcade-site .play-button-accent:active:not(:disabled),
-  .play-arcade-site .play-button-accent:active:not(:disabled)::before {
-    transform: none;
   }
   .play-shelf-track {
     scroll-behavior: auto;
@@ -3423,12 +3660,22 @@
   font-family: var(--play-display);
   font-weight: 600;
 }
+.play-arcade-site .avatar.initials {
+  background: var(--play-lime);
+  color: var(--play-on-lime);
+  font-family: var(--play-body);
+  font-weight: 700;
+}
 
 .play-site .profile-photo-field {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
   flex-wrap: wrap;
+}
+.play-arcade-site .profile-photo-field .button {
+  min-height: 40px;
+  font-size: 14px;
 }
 
 .play-site .security-settings,
@@ -3507,6 +3754,8 @@
   inset: 0;
 }
 
+/* The player's toolbar: the game's name, its meter and the controls on the plate, over the game
+ * until it hides while the player plays. */
 .play-player-bar {
   position: absolute;
   top: 0;
@@ -3515,12 +3764,13 @@
   z-index: 10;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 16px;
   min-height: 52px;
-  padding: 8px 14px;
-  background: rgb(11 10 26 / 92%);
-  border-bottom: 1px solid var(--play-rule);
+  padding: 4px 16px;
+  background: var(--play-plate);
+  border-bottom: 2px solid var(--play-rule);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -3554,11 +3804,16 @@
 .play-player-title {
   color: var(--play-title);
   font-family: var(--play-display);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.play-fullscreen .play-button-small {
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
 }
 
 /* While the player bar is hidden, one target stays in the corner to bring it back. */
@@ -3574,7 +3829,7 @@
   border-radius: 0;
   background: var(--play-plate);
   color: var(--play-title);
-  font: 700 13px/1 var(--play-body);
+  font: 700 14px/1 var(--play-body);
   cursor: pointer;
 }
 .play-theater-menu-trigger:hover {
@@ -3582,35 +3837,43 @@
   color: var(--play-lime);
 }
 
-.play-fullscreen-exit {
+.play-fullscreen-exit,
+.play-fullscreen a.play-fullscreen-exit {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
+  padding: 0 16px;
+  border: 2px solid var(--play-control-edge);
+  border-radius: 0;
+  background: var(--play-plate);
   color: var(--play-title);
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
+}
+.play-fullscreen-exit:hover {
+  border-color: var(--play-lime);
 }
 
 .play-fullscreen-mute {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
+  border: 2px solid var(--play-control-edge);
+  border-radius: 0;
+  background: var(--play-plate);
   color: var(--play-title);
   cursor: pointer;
   flex: none;
+}
+.play-fullscreen-mute:hover {
+  border-color: var(--play-lime);
 }
 
 .play-fullscreen-mute[aria-pressed="true"],
@@ -3622,12 +3885,12 @@
 .play-fullscreen-rail-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 6px 12px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 2px solid var(--play-control-edge);
+  border-radius: 0;
+  background: var(--play-plate);
   color: var(--play-title);
   font-size: 14px;
   font-weight: 700;
@@ -3644,7 +3907,7 @@
   border-radius: 999px;
   background: var(--play-lime);
   color: var(--play-on-lime);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -3690,7 +3953,7 @@
   align-items: center;
   gap: 8px;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .play-room-rail-head-actions {
@@ -3718,7 +3981,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--play-muted);
   background: var(--play-bg);
   border-bottom: 1px solid var(--play-rule);
@@ -3743,7 +4006,7 @@
 
 .play-room-rail-hint {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--play-muted);
 }
@@ -3775,7 +4038,7 @@
   border-radius: var(--play-radius-control);
   background: var(--play-lime);
   color: var(--play-on-lime);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -3792,8 +4055,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--play-muted);
   margin-bottom: 8px;
 }
@@ -3849,7 +4114,7 @@
   border-radius: var(--play-radius-control);
   background: var(--play-raised);
   color: var(--play-success);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -3879,7 +4144,7 @@
   border-radius: var(--play-radius-control);
   background: var(--play-raised);
   color: var(--play-title);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -3892,7 +4157,7 @@
   color: var(--play-error);
   min-height: 36px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -3906,7 +4171,7 @@
 .play-room-voice-error,
 .play-room-chat-error {
   margin: 6px 14px 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--play-error);
 }
 
@@ -3939,7 +4204,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3967,9 +4232,9 @@
   gap: 3px;
   padding: 1px 6px;
   border: 1px solid var(--play-warning);
-  border-radius: 4px;
+  border-radius: var(--play-radius-control);
   color: var(--play-warning);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -3998,7 +4263,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--play-radius-control);
   background: transparent;
   color: var(--play-muted);
   cursor: pointer;
@@ -4019,7 +4284,7 @@
 
 .play-room-empty {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--play-muted);
   line-height: 1.4;
 }
@@ -4058,12 +4323,12 @@
   color: var(--play-muted);
   cursor: pointer;
   padding: 2px 4px;
-  border-radius: 4px;
+  border-radius: var(--play-radius-control);
 }
 
 .play-room-msg p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   word-break: break-word;
   color: var(--play-text);
@@ -4152,6 +4417,24 @@
   border: 1px solid var(--play-rule);
   border-radius: var(--play-radius-control);
   background: var(--play-bg);
+}
+
+/* Studio's orders read as the release log does: ruled rows closed by the 3px ink rule. */
+.play-studio-site .play-purchases {
+  gap: 0;
+  border-top: 1px solid var(--play-text);
+  border-bottom: 3px solid var(--play-text);
+}
+.play-studio-site .play-purchases > li {
+  justify-content: center;
+  min-height: 64px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.play-studio-site .play-purchases > li + li {
+  border-top: 1px solid var(--play-rule);
 }
 
 .play-purchase-line {
@@ -4366,7 +4649,7 @@
 
 .play-ach-toast-eyebrow {
   color: var(--play-lime);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -4427,7 +4710,7 @@
   align-items: center;
   padding: 2px 8px;
   border: 1px solid var(--play-control-edge);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--play-raised);
   color: var(--play-lime);
   font-size: 12px;
@@ -4555,7 +4838,7 @@
 }
 
 .play-ach-meta {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .play-lightbox-backdrop {
@@ -4638,6 +4921,7 @@
   max-width: 420px;
   margin-bottom: 20px;
 }
+/* Rows on the page, opened by an ink hairline and closed by the 3px ink rule. */
 .studio-docs-list {
   display: flex;
   flex-direction: column;
@@ -4645,15 +4929,20 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--play-rule);
+  border-top: 1px solid var(--play-text);
+  border-bottom: 3px solid var(--play-text);
 }
 .studio-docs-list li {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  padding: 18px 0;
+  min-height: 64px;
+  padding: 16px 0;
   border-bottom: 1px solid var(--play-rule);
+}
+.studio-docs-list li:last-child {
+  border-bottom: 0;
 }
 .studio-docs-list li > .play-field {
   width: 100%;
@@ -4678,7 +4967,7 @@
   margin-left: 8px;
   padding: 2px 7px;
   border: 1px solid var(--play-error);
-  border-radius: 4px;
+  border-radius: 0;
   color: var(--play-error);
   font-size: 12px;
   font-weight: 700;
@@ -4740,7 +5029,7 @@
 }
 
 .play-ctrl-sub {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .play-ctrl-dot {
@@ -4872,7 +5161,7 @@
 }
 
 .play-ctrl-stick-label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -4902,7 +5191,7 @@
 
 .play-ctrl-group h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--play-muted);
 }
 
@@ -4957,7 +5246,7 @@
   background: var(--play-raised);
   border: 1px solid var(--play-control-edge);
   color: var(--play-title);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -4985,7 +5274,7 @@
   flex-wrap: wrap;
   padding-top: 8px;
   border-top: 1px solid var(--play-rule);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .play-arcade-site .play-ctrl .play-ctrl-groups-toggle,
@@ -5005,7 +5294,7 @@
     flex: 1 1 100%;
   }
   .play-ctrl-sub {
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.4;
   }
   .play-ctrl-section {
@@ -5041,9 +5330,9 @@
   }
   .play-arcade-site .play-ctrl-stick-actions .play-button-small {
     flex: 1 1 130px;
-    min-height: 38px;
-    padding: 6px 10px;
-    font-size: 12.5px;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 12px;
   }
   /* Override foundry-theme.css's transparent border/background rule on disabled non-.button buttons. */
   .play-arcade-site .play-ctrl button.play-button:disabled {
@@ -5080,7 +5369,7 @@
   }
   .play-ctrl-row-info > .play-muted {
     overflow: hidden;
-    font-size: 13px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -5093,7 +5382,7 @@
     font-size: 12px;
   }
   .play-ctrl-raw {
-    font-size: 11.5px;
+    font-size: 12px;
     white-space: nowrap;
   }
   .play-arcade-site .play-ctrl-row .play-button-small {
@@ -5105,7 +5394,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
 }
 
@@ -5138,28 +5427,20 @@
 }
 
 /* =========================================================================
- * 4. PLAY STUDIO
- * A release log. One 1160px column under a dark context strip and a utility line. Everything is a
- * row or a ledger entry printed on the page ground: no cards, no rail, no dock. Headings are narrow
- * and heavy, labels are sentence case, fields sit on a baseline, buttons are capsules, and the one
- * filled button on a sheet is the step that moves a release forward.
+ * 4. GLINT STUDIO
+ * The makers' console: the family bar on tan, a console rail on paper (Releases, Orders, Payouts,
+ * Storage, then the theme and the Game Manuals) and one 1080px register column. Page titles are
+ * large condensed titles over a 3px ink rule. Everything else is a row or a ledger entry printed on
+ * the page ground. Labels are sentence case, fields sit on a baseline, controls have 10px corners,
+ * and the one filled button on a sheet is the step that moves a release forward.
  * ========================================================================= */
 .play-studio-site {
-  --studio-column: 1160px;
+  --studio-column: 1080px;
   --studio-edge: 16px;
-  --studio-strip: #1c1814;
-  --studio-strip-ink: #f4ecdd;
-  --studio-strip-muted: #c2b5a0;
-  --studio-strip-rule: #3d352b;
-  --studio-strip-mark: #c8ff2e;
+  /* The Amity header button (amity/amity-widget.css) reads these two. */
+  --studio-strip-rule: var(--play-rule);
+  --studio-strip-mark: var(--play-lime);
   line-height: 1.55;
-}
-.play-studio-site[data-theme="dark"] {
-  --studio-strip: #080c14;
-  --studio-strip-ink: #f4f1ea;
-  --studio-strip-muted: #b6c0d4;
-  --studio-strip-rule: #2c3852;
-  --studio-strip-mark: #c8ff2e;
 }
 @media (min-width: 640px) {
   .play-studio-site {
@@ -5168,19 +5449,19 @@
 }
 @media (min-width: 1100px) {
   .play-studio-site {
-    --studio-edge: 40px;
+    --studio-edge: 48px;
   }
 }
 
 .play-studio-site h1 {
-  font-size: clamp(34px, 4.2vw, 50px);
+  font-size: clamp(40px, 4.2vw, 56px);
   line-height: 1;
-  letter-spacing: 0.005em;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 .play-studio-site h2 {
-  font-size: 20px;
-  line-height: 1.2;
+  font-size: 24px;
+  line-height: 1.15;
 }
 .play-studio-site h3 {
   font-family: var(--play-body);
@@ -5197,236 +5478,233 @@
   gap: 28px;
 }
 
-/* ---------- Context strip ---------- */
-.studio-context-strip {
-  background: var(--studio-strip);
-  color: var(--studio-strip-ink);
-}
-.play-studio-site[data-theme="dark"] .studio-context-strip {
-  border-bottom: 1px solid var(--play-rule);
-}
-.studio-context-inner {
-  display: flex;
-  align-items: center;
-  gap: 10px 20px;
-  width: 100%;
-  max-width: calc(var(--studio-column) + 2 * var(--studio-edge));
-  min-height: 56px;
-  margin: 0 auto;
-  padding: 6px var(--studio-edge);
-}
-.play-studio-site a.studio-brand {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--studio-strip-ink);
-  text-decoration: none;
-}
-.studio-brand .glint-wordmark {
-  --glint-lime-hi: #d4ff42;
-  --glint-lime-mid: #b6f018;
-  --glint-lime-base: #c8ff2e;
-  --glint-lime-lo: #9cd60e;
-  --glint-silver-hi: #f4ecdd;
-  --glint-silver-mid: #d7cbb5;
-  --glint-silver-base: #c2b5a0;
-  --glint-silver-lo: #8f826f;
-  --glint-pink: #ff7d4a;
-  --glint-core: #f4ecdd;
-  --glint-letters: var(--studio-strip-ink, #f4ecdd);
-  height: 28px;
-}
-.studio-brand-title {
-  padding-left: 10px;
-  border-left: 1px solid var(--studio-strip-rule);
-  font: 700 21px/1 var(--play-display);
-}
-.studio-brand .play-brand-powered {
-  margin: 11px 0 0 -4px;
-  color: var(--studio-strip-muted);
-}
-.studio-publisher-name {
-  overflow: hidden;
-  min-width: 0;
-  color: var(--studio-strip-muted);
-  font: 500 14px/1.3 var(--play-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.studio-context-right {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 8px 18px;
-  margin-left: auto;
-}
-.studio-theme-switch {
-  display: inline-flex;
-  padding: 2px;
-  border: 1px solid var(--studio-strip-rule);
-  border-radius: 999px;
-}
-.studio-theme-switch button {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--play-radius-control);
-  background: transparent;
-  color: var(--studio-strip-muted);
-  font: 600 13px/1 var(--play-body);
-  cursor: pointer;
-}
-.studio-theme-switch button:hover {
-  color: var(--studio-strip-ink);
-}
-.studio-theme-switch button.is-active {
-  background: var(--studio-strip-ink);
-  color: var(--studio-strip);
-}
+/* ---------- The family bar ---------- */
 .play-studio-site a.studio-live-link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 44px;
-  color: var(--studio-strip-ink);
+  height: 38px;
+  padding: 0 10px;
+  border-radius: var(--family-bar-radius);
+  color: var(--family-bar-ink);
   font: 600 14px/1 var(--play-body);
   text-decoration: underline;
-  text-decoration-color: var(--studio-strip-mark);
+  text-decoration-color: var(--family-bar-accent);
   text-underline-offset: 4px;
 }
-.studio-account-trigger {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--play-radius-control);
-  background: transparent;
-  cursor: pointer;
-}
-.studio-context-strip .family-account-portrait {
-  --family-portrait-ground: var(--studio-strip-ink);
-  --family-portrait-ink: var(--studio-strip);
-}
-.play-studio-site .studio-context-strip .play-button {
-  border-color: var(--studio-strip-ink);
-  color: var(--studio-strip-ink);
-}
-.play-studio-site .studio-context-strip .play-button:hover:not(:disabled) {
-  background: var(--studio-strip-ink);
-  color: var(--studio-strip);
+.play-studio-site a.studio-live-link:hover {
+  background: var(--family-bar-hover);
+  color: var(--family-bar-ink);
 }
 .play-studio-site .play-menu {
   border: 1px solid var(--play-text);
+  border-radius: var(--play-radius-control);
   box-shadow: none;
 }
 .studio-account-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
   z-index: 60;
   width: min(320px, calc(100vw - 32px));
 }
-.studio-account-menu .family-account-portrait {
-  --family-portrait-ground: var(--play-text);
-  --family-portrait-ink: var(--play-bg);
-}
-@media (max-width: 719px) {
-  .studio-publisher-name,
-  .play-studio-site a.studio-live-link {
-    display: none;
-  }
-  .studio-context-inner {
-    gap: 0 12px;
-  }
-  /* No room beside the brand at this width, so the line goes under it. */
-  .play-studio-site a.studio-brand {
-    display: inline-grid;
-    grid-template-columns: auto auto;
-    align-content: center;
-    gap: 2px 10px;
-  }
-  .studio-brand .play-brand-powered {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-  .studio-theme-switch button {
-    padding: 0 9px;
-  }
-}
-@media (max-width: 479px) {
-  .studio-context-inner {
-    flex-wrap: wrap;
-    padding-block: 4px 8px;
-  }
-  .studio-context-right {
-    flex: 1 1 100%;
-    justify-content: flex-end;
-    gap: 8px 8px;
-    margin-left: 0;
-  }
-  .studio-theme-switch {
-    margin-right: auto;
-  }
-}
 
-/* ---------- Utility line ---------- */
-.studio-utility-line {
-  border-bottom: 1px solid var(--play-text);
+/* ---------- The console rail ---------- */
+.studio-body {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+  min-width: 0;
+}
+.studio-rail {
+  flex: 0 0 248px;
+  border-right: 1px solid var(--play-rule);
   background: var(--play-bg);
 }
-.studio-utility-inner {
+.studio-rail-inner {
+  position: sticky;
+  top: var(--play-bar-height);
   display: flex;
-  align-items: stretch;
-  gap: 4px 28px;
-  width: 100%;
-  max-width: calc(var(--studio-column) + 2 * var(--studio-edge));
-  min-height: 44px;
-  margin: 0 auto;
-  padding: 0 var(--studio-edge);
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-direction: column;
+  gap: 2px;
+  height: calc(100dvh - var(--play-bar-height));
+  padding: 24px 16px 32px 34px;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-.studio-utility-inner::-webkit-scrollbar {
-  display: none;
+.studio-rail-head {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 0 12px;
 }
-.play-studio-site a.studio-utility-tab {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
+.studio-rail-label {
+  margin: 0;
   color: var(--play-muted);
-  font: 600 15px/1 var(--play-body);
+  font: 700 12px/1.4 var(--play-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.studio-publisher-name {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--play-muted);
+  font: 500 14px/1.4 var(--play-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.play-studio-site a.studio-rail-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--play-radius-control);
+  color: var(--play-title);
+  font: 500 14px/1.2 var(--play-body);
   text-decoration: none;
 }
-.play-studio-site a.studio-utility-tab:hover {
+.play-studio-site a.studio-rail-link:hover {
+  background: var(--play-panel);
   color: var(--play-title);
 }
-.play-studio-site a.studio-utility-tab.is-active {
-  box-shadow: inset 0 -3px 0 var(--play-lime);
+.play-studio-site a.studio-rail-link[aria-current="page"] {
+  background: var(--play-text);
+  color: var(--play-bg);
+  font-weight: 700;
+}
+.studio-rail-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.studio-theme-switch {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--play-rule);
+  border-radius: var(--play-radius-control);
+}
+.studio-theme-switch button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--play-muted);
+  font: 600 14px/1 var(--play-body);
+  cursor: pointer;
+}
+.studio-theme-switch button:hover {
+  color: var(--play-title);
+}
+.studio-theme-switch button.is-active {
+  background: var(--play-text);
+  color: var(--play-bg);
+}
+.play-studio-site a.studio-rail-manuals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 12px 12px 0;
+  border-top: 1px solid var(--play-rule);
+  color: var(--play-muted);
+  font: 600 14px/1.2 var(--play-body);
+  text-decoration: none;
+}
+.play-studio-site a.studio-rail-manuals:hover {
   color: var(--play-title);
 }
 
 .studio-register-main {
-  flex: 1 1 auto;
-  width: 100%;
-  max-width: calc(var(--studio-column) + 2 * var(--studio-edge));
-  margin: 0 auto;
-  padding: clamp(28px, 3.4vw, 44px) var(--studio-edge) 96px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 36px 48px 80px;
+}
+.studio-register-main > * {
+  max-width: var(--studio-column);
+}
+
+/* Under 900px the rail becomes one scrolling line under the bar. */
+@media (max-width: 899px) {
+  .studio-body {
+    flex-direction: column;
+  }
+  .studio-rail {
+    flex: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--play-rule);
+  }
+  .studio-rail-inner {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    height: auto;
+    padding: 8px var(--studio-edge);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .studio-rail-inner::-webkit-scrollbar {
+    display: none;
+  }
+  .studio-rail-head {
+    display: none;
+  }
+  .studio-rail-nav {
+    flex: none;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .studio-rail-foot {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 0 auto;
+    padding: 0 0 0 8px;
+  }
+  .play-studio-site :is(a.studio-rail-link, a.studio-rail-manuals) {
+    flex: none;
+    white-space: nowrap;
+  }
+  .play-studio-site a.studio-rail-manuals {
+    padding: 0 12px;
+    border-top: 0;
+  }
+  .studio-register-main {
+    padding: 28px var(--studio-edge) 80px;
+  }
+}
+@media (max-width: 719px) {
+  .play-studio-site a.studio-live-link {
+    display: none;
+  }
 }
 
 /* ---------- Controls ---------- */
+/* Outlined in ink with 10px corners; the one filled button on a sheet is emerald (lime in dark). */
 .play-studio-site .play-button {
-  min-height: 40px;
-  padding: 8px 18px;
+  min-height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--play-text);
   border-radius: var(--play-radius-control);
   background: transparent;
   color: var(--play-title);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
 }
 .play-studio-site .play-button:hover:not(:disabled) {
@@ -5461,13 +5739,13 @@
   border-color: var(--play-control-edge);
 }
 .play-studio-site .play-button-large {
-  min-height: 46px;
-  padding: 10px 26px;
+  min-height: 44px;
+  padding: 0 26px;
   font-size: 16px;
 }
 .play-studio-site .play-button-small {
-  min-height: 34px;
-  padding: 4px 14px;
+  min-height: 36px;
+  padding: 0 14px;
   font-size: 14px;
 }
 .play-studio-site .play-button:disabled {
@@ -5515,7 +5793,7 @@
 }
 .play-studio-site :is(.play-field > span, .play-select > span, legend) {
   color: var(--play-muted);
-  font: 600 13px/1.3 var(--play-display);
+  font: 600 14px/1.3 var(--play-body);
 }
 .play-studio-site .play-select {
   align-items: baseline;
@@ -5581,7 +5859,7 @@
 .play-studio-site .play-switch button {
   min-height: 36px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--play-muted);
   font-weight: 600;
 }
@@ -5629,13 +5907,14 @@
   font-family: var(--play-body);
 }
 .play-studio-site .play-facts li > span:first-child {
-  font: 600 13px/1.3 var(--play-display);
+  font: 600 14px/1.3 var(--play-body);
 }
 .play-studio-site .play-meter-bar {
-  height: 10px;
+  max-width: 760px;
+  height: 16px;
   border: 1px solid var(--play-text);
   border-radius: 0;
-  background: transparent;
+  background: var(--play-raised);
 }
 .play-studio-site .play-table-wrap {
   border: 0;
@@ -5645,10 +5924,10 @@
 }
 .play-studio-site .play-table thead th {
   background: transparent;
-  font: 600 13.5px/1.3 var(--play-display);
+  font: 600 14px/1.3 var(--play-body);
 }
 
-/* A status stamp: a square dot, an icon and the word. */
+/* A status stamp: a square dot, an icon and the word, framed in its own colour. */
 .studio-status-badge,
 .play-studio-site .play-neutral-pill {
   display: inline-flex;
@@ -5659,7 +5938,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--play-muted);
-  font: 600 13px/1.5 var(--play-body);
+  font: 600 14px/1.5 var(--play-body);
   white-space: nowrap;
 }
 .studio-status-square {
@@ -5705,7 +5984,7 @@
   width: fit-content;
   min-height: 32px;
   color: var(--play-muted);
-  font: 600 13px/1 var(--play-display);
+  font: 600 14px/1 var(--play-body);
   text-decoration: none;
 }
 .play-studio-site a.studio-back:hover {
@@ -5719,7 +5998,7 @@
 }
 .studio-head-address {
   color: var(--play-muted);
-  font-size: 15px;
+  font-size: 14px;
 }
 /* Start a release: a name on a baseline and the button that opens its sheet. */
 .studio-new-entry {
@@ -5731,6 +6010,7 @@
 }
 .studio-new-entry .play-field {
   flex: 1 1 200px;
+  gap: 2px;
 }
 .studio-new-entry .play-form-error {
   flex-basis: 100%;
@@ -5763,7 +6043,7 @@
 .studio-payout-step-title {
   margin: 0;
   color: var(--play-title);
-  font: 700 19px/1.25 var(--play-display);
+  font: 700 24px/1.15 var(--play-display);
 }
 .play-studio-site a.studio-link {
   color: var(--play-title);
@@ -5777,14 +6057,18 @@
   padding: 26px 0;
   border-bottom: 1px solid var(--play-rule);
   color: var(--play-muted);
-  font-size: 17px;
+  font-size: 16px;
+}
+.studio-blank code {
+  color: var(--play-title);
+  font-size: 14px;
 }
 .studio-figure {
-  font-size: 17px;
+  font-size: 16px;
 }
 .studio-figure .play-num {
   color: var(--play-title);
-  font: 700 34px/1.1 var(--play-display);
+  font: 700 32px/1.1 var(--play-display);
 }
 
 /* ---------- The release log ---------- */
@@ -5802,7 +6086,7 @@
   min-height: 40px;
   border-bottom: 1px solid var(--play-text);
   color: var(--play-muted);
-  font: 600 13.5px/1.3 var(--play-display);
+  font: 600 14px/1.3 var(--play-body);
 }
 .studio-register-head > span:last-child {
   min-width: 150px;
@@ -5827,6 +6111,7 @@
 .studio-register-date {
   color: var(--play-muted);
   font-size: 14px;
+  line-height: 1.4;
 }
 .studio-register-build {
   display: grid;
@@ -5836,10 +6121,15 @@
 .play-studio-site a.studio-register-title {
   overflow: hidden;
   color: var(--play-title);
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.play-studio-site a.studio-register-title strong {
+  font-weight: 600;
 }
 .play-studio-site a.studio-register-title:hover {
   text-decoration: underline;
@@ -5850,13 +6140,14 @@
 .studio-register-slug {
   overflow: hidden;
   color: var(--play-muted);
-  font-size: 13.5px;
+  font-size: 14px;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .studio-register-cell {
   min-width: 0;
-  font-size: 15px;
+  font-size: 16px;
 }
 .studio-register-actions {
   display: flex;
@@ -5866,7 +6157,7 @@
   min-width: 150px;
 }
 .studio-row-expand {
-  min-height: 34px;
+  min-height: 36px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -5891,7 +6182,7 @@
 }
 .studio-register-meta dt {
   color: var(--play-muted);
-  font: 600 13.5px/1.3 var(--play-display);
+  font: 600 14px/1.3 var(--play-body);
 }
 .studio-register-meta dd {
   margin: 4px 0 0;
@@ -5923,7 +6214,7 @@
     content: attr(data-label);
     display: block;
     color: var(--play-muted);
-    font: 600 13.5px/1.4 var(--play-display);
+    font: 600 14px/1.4 var(--play-body);
   }
   .studio-register-drawer {
     padding-left: 0;
@@ -5954,21 +6245,21 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  min-height: 48px;
-  padding: 6px 16px;
+  min-height: 52px;
+  padding: 0 16px;
   border-left: 1px solid var(--play-text);
   color: var(--play-muted);
-  font: 600 16px/1.2 var(--play-display);
+  font: 600 16px/1.2 var(--play-body);
 }
 .studio-release-sequence li:first-child {
   border-left: 0;
 }
 .studio-step-num {
-  font-size: 13px;
+  font: 700 20px/1 var(--play-display);
   letter-spacing: 0;
 }
 .studio-release-sequence li.is-done {
-  background: var(--play-panel);
+  background: transparent;
   color: var(--play-title);
 }
 .studio-release-sequence li.is-done .studio-step-num {
@@ -5990,49 +6281,43 @@
     border-top: 0;
   }
 }
+/* The live build beside the private draft, on the page ground over one hairline. */
 .play-studio-compare {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px 0;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--play-rule);
 }
 .play-compare-card {
   display: flex;
+  flex: 1 1 320px;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
 }
 .play-compare-card > p {
+  max-width: 72ch;
   margin: 0;
+  line-height: 1.55;
 }
 .play-compare-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 14px;
-  margin-bottom: 4px;
 }
-@media (min-width: 768px) {
-  .play-studio-compare {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .play-compare-card {
-    padding-right: 32px;
-  }
-  .play-compare-card + .play-compare-card {
-    padding-right: 0;
-    padding-left: 32px;
-    border-left: 1px solid var(--play-rule);
-  }
-}
-/* The entries on this sheet, as a line that stays in reach while the sheet scrolls. */
+/* The entries on this sheet, as a line that stays in reach under the bar while the sheet scrolls. */
 .studio-sections {
   position: sticky;
-  top: 0;
+  top: var(--play-bar-height);
   z-index: 20;
   display: flex;
-  gap: 0 24px;
+  gap: 4px 24px;
   margin-bottom: -28px;
-  border-block: 1px solid var(--play-text);
+  border-bottom: 1px solid var(--play-text);
   background: var(--play-bg);
   overflow-x: auto;
   scrollbar-width: none;
@@ -6046,7 +6331,7 @@
   flex: none;
   min-height: 44px;
   color: var(--play-muted);
-  font: 600 14px/1 var(--play-display);
+  font: 600 16px/1 var(--play-body);
   text-decoration: none;
 }
 .play-studio-site .studio-sections a:hover,
@@ -6060,11 +6345,11 @@
   gap: 7px;
   flex: none;
   min-height: 44px;
-  padding: 0 2px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--play-muted);
-  font: 600 14px/1 var(--play-display);
+  font: 600 16px/1 var(--play-body);
   cursor: pointer;
 }
 .play-studio-site .studio-tabs .studio-tab.is-active {
@@ -6089,8 +6374,8 @@
   margin-top: 24px;
   padding: 16px 20px;
   border: 1px solid var(--play-rule);
-  border-radius: var(--radius-control, 8px);
-  background: var(--play-surface, var(--play-panel));
+  border-radius: var(--play-radius-control);
+  background: var(--play-panel);
 }
 .studio-save-bar-copy {
   display: grid;
@@ -6109,8 +6394,8 @@
   margin-bottom: 24px;
   padding: 20px 22px;
   border: 1px solid var(--play-lime);
-  border-radius: var(--radius-control, 8px);
-  background: var(--play-surface, var(--play-panel));
+  border-radius: var(--play-radius-control);
+  background: var(--play-panel);
 }
 .studio-promote-head {
   display: flex;
@@ -6139,12 +6424,12 @@
   align-content: start;
   padding: 16px;
   border: 1px solid var(--play-rule);
-  border-radius: var(--radius-control, 8px);
+  border-radius: var(--play-radius-control);
   background: var(--play-bg);
 }
 .studio-promote-card h3 {
   margin: 0;
-  font: 700 15px/1.3 var(--play-display);
+  font: 700 16px/1.3 var(--play-display);
   color: var(--play-title);
 }
 .studio-entries {
@@ -6153,14 +6438,14 @@
 .play-studio-form {
   display: contents;
 }
-/* A ledger entry: its name in the margin column, its content beside it. */
+/* A ledger entry: its name over its content, each entry closed by a hairline. */
 .studio-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px 48px;
-  padding: 32px 0;
+  gap: 14px;
+  padding: 28px 0;
   border-bottom: 1px solid var(--play-rule);
-  scroll-margin-top: 60px;
+  scroll-margin-top: calc(var(--play-bar-height) + 60px);
 }
 .studio-entry-body {
   display: flex;
@@ -6173,11 +6458,6 @@
 .studio-entry-body > :is(p, ul, ol, form, fieldset, details, .play-field, .play-upload, .play-shots, .play-facts, .play-table-wrap, .play-sdk-list, .play-meter-bar, .play-note, .play-form-error, .rating-questions, .play-ai-disclosure-editor) {
   width: 100%;
   margin: 0;
-}
-@media (min-width: 900px) {
-  .studio-entry {
-    grid-template-columns: 232px minmax(0, 1fr);
-  }
 }
 .play-studio-images {
   display: flex;
@@ -6193,7 +6473,7 @@
 }
 .play-studio-site .play-cover-blank {
   color: var(--play-muted);
-  font: 600 22px/1 var(--play-body);
+  font: 600 24px/1 var(--play-body);
 }
 .play-studio-shot {
   display: flex;
@@ -6212,6 +6492,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
+}
+/* A build slot is a dashed tray on the panel: what is there now, then the way to replace it. */
+.play-studio-site .play-upload {
+  padding: 28px;
+  border: 1px dashed var(--play-control-edge);
+  background: var(--play-raised);
 }
 .play-upload > p {
   margin: 0;
@@ -6263,7 +6549,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font: 600 15px/1.35 var(--play-display);
+  font: 600 16px/1.35 var(--play-display);
 }
 .studio-pipeline .studio-pipeline-status {
   color: var(--pipeline-color);
@@ -6389,14 +6675,21 @@
   box-shadow: none;
 }
 
+/* Forced colours drop box-shadows, so the current rail item and tab keep a real edge. */
 @media (forced-colors: active) {
-  .studio-context-strip,
   .studio-release-sequence li.is-current {
     background: Canvas;
     color: CanvasText;
   }
-  .play-studio-site a.studio-utility-tab.is-active {
-    box-shadow: inset 0 -3px 0 Highlight;
+  .play-arcade-site :is(a.play-rail-link, a.play-rail-genre)[aria-current="page"] {
+    border-left: 4px solid Highlight;
+  }
+  .play-studio-site a.studio-rail-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .play-studio-site .studio-tabs .studio-tab.is-active {
+    border-bottom: 3px solid Highlight;
   }
   .studio-pipeline-bar > span > span {
     forced-color-adjust: none;

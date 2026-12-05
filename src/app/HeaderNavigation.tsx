@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, NavLink } from "../components/ApplicationNavigation";
-import { CaretDown } from "@/components/icons";
+import { CaretDown, SquaresFour } from "@/components/icons";
 import { publicDestination } from "../domain/workspace-navigation";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 
@@ -16,7 +16,8 @@ const guides = [
   ["/pricing", "Pricing"]
 ] as const;
 
-/** The section line: Foundry's four sections, then the two guides, then a member's own Workspace. */
+/** The section strip: Foundry's four sections on the left; on the right the two guides for a
+ * visitor, or a member's own Workspace, and then More. */
 export function HeaderNavigation({
   pathname,
   open = false,
@@ -25,12 +26,12 @@ export function HeaderNavigation({
 }: {
   pathname: string;
   open?: boolean;
-  /** Signed-in members also reach their Workspace from the section line. */
+  /** Signed-in members reach their Workspace from the strip; the guides move under More. */
   signedIn?: boolean;
   children?: ReactNode;
 }) {
   const current = publicDestination(pathname, signedIn);
-  const link = (path: string, title: string, className?: string) => (
+  const link = (path: string, title: ReactNode, className?: string) => (
     <Link
       key={path}
       to={path}
@@ -43,17 +44,28 @@ export function HeaderNavigation({
   );
   return (
     <div id="app-navigation" className="site-navigation" data-open={open}>
-      <nav className="primary-navigation" aria-label="Main Navigation">
+      <nav className="primary-navigation" aria-label="Foundry sections">
         {sections.map(([path, title]) => link(path, title, "site-section"))}
-        {guides.map(([path, title]) => link(path, title))}
-        {signedIn && link("/workspace", "Workspace", "site-workspace-entry")}
+      </nav>
+      <span className="site-navigation-gap" aria-hidden="true" />
+      <nav className="primary-navigation site-guides" aria-label={signedIn ? "Your Workspace" : "Guides"}>
+        {signedIn
+          ? link(
+              "/workspace",
+              <>
+                <SquaresFour size={16} aria-hidden="true" />
+                Workspace
+              </>,
+              "site-workspace-entry"
+            )
+          : guides.map(([path, title]) => link(path, title, "site-guide"))}
       </nav>
       {children}
     </div>
   );
 }
 
-export function HeaderAboutNavigation({ open }: { open: boolean }) {
+export function HeaderAboutNavigation({ open, signedIn = false }: { open: boolean; signedIn?: boolean }) {
   const more = useRef<HTMLDetailsElement>(null);
   const location = useLocation();
   useEffect(() => {
@@ -91,6 +103,12 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
           <CaretDown size={14} weight="bold" aria-hidden="true" />
         </summary>
         <div>
+          {signedIn &&
+            guides.map(([path, title]) => (
+              <NavLink key={path} to={path} prefetch="intent">
+                {title}
+              </NavLink>
+            ))}
           <NavLink to="/blog" prefetch="intent">Blog</NavLink>
           <NavLink to="/news" prefetch="intent">News</NavLink>
           <NavLink to="/roadmap" prefetch="intent">Roadmap</NavLink>

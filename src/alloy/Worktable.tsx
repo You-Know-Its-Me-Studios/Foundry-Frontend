@@ -540,7 +540,7 @@ export function Worktable({
                 if (!inspectorOpen && compact) requestAnimationFrame(() => inspectorRef.current?.scrollIntoView({ block: "start" }));
               }}
             >
-              <SidebarSimple size={18} />
+              <SidebarSimple size={16} />
               Inspector ({comments.length})
             </button>
           </div>
@@ -602,7 +602,7 @@ export function Worktable({
                       setSpriteChoice(spriteActive ? "off" : "on");
                     }}
                   >
-                    <FilmStrip size={18} />
+                    <FilmStrip size={16} />
                     Step Frames
                   </button>
                 )}
@@ -623,7 +623,7 @@ export function Worktable({
                       disabled={zoom <= 0.5}
                       onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
                     >
-                      <MagnifyingGlassMinus size={18} />
+                      <MagnifyingGlassMinus size={16} />
                     </button>
                     <span>{Math.round(zoom * 100)}%</span>
                     <button
@@ -632,7 +632,7 @@ export function Worktable({
                       disabled={zoom >= 4}
                       onClick={() => setZoom(Math.min(4, zoom + 0.25))}
                     >
-                      <MagnifyingGlassPlus size={18} />
+                      <MagnifyingGlassPlus size={16} />
                     </button>
                   </>
                 )}
@@ -645,7 +645,7 @@ export function Worktable({
                     disabled={urlAction.pending}
                     onClick={() => void urlAction.run(download)}
                   >
-                    <DownloadSimple size={20} />
+                    <DownloadSimple size={16} />
                   </button>
                 )}
               </div>

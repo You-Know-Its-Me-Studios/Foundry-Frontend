@@ -1,0 +1,1394 @@
+/* Creator tools (project editor, project management, My Store, product editor and support).
+ * Rules are scoped under each page root class. Dialogs render inline inside these pages, so rules
+ * that reach buttons use child combinators to leave dialog buttons alone. */
+
+/* ---------- Project editor ---------- */
+.project-editor-page {
+  max-width: 1080px;
+}
+.project-editor-page > .back-link {
+  min-height: var(--control-44);
+  margin-bottom: 24px;
+  padding-block: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  text-decoration: none;
+}
+.project-editor-page > .page-head {
+  gap: 20px 32px;
+  margin-bottom: 24px;
+}
+.project-editor-page > .page-head .actions {
+  align-items: center;
+  gap: 12px;
+}
+/* The editor's head carries its full-size save and publish actions. */
+.project-editor-page > .page-head .actions > .button {
+  min-height: var(--control-44);
+  padding: 0 20px;
+  font-size: 16px;
+}
+.project-editor-page .project-save-state {
+  white-space: nowrap;
+}
+.project-editor-page .project-editor-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px 40px;
+}
+.project-editor-page .project-editor-form {
+  flex: 999 1 480px;
+  gap: 24px;
+}
+.project-editor-page .project-editor-fields {
+  gap: 24px;
+}
+.project-editor-page .project-import-strip {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px 10px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--info-bg);
+  color: var(--text);
+}
+.project-editor-page .project-import-strip > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--info);
+}
+.project-editor-page .project-import-strip > p {
+  flex: 1 1 260px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+/* The import trigger reads as the note's link. */
+.project-editor-page .project-import-strip > .button {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 600 16px/1.5 var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.project-editor-page .project-import-strip > .button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--foundry-accent);
+}
+.project-editor-page .project-editor-section {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.project-editor-page .project-editor-section h2 {
+  margin: 0;
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.project-editor-page .project-editor-section > p {
+  margin: 0;
+}
+.project-editor-page .project-editor-section h3 {
+  margin: 0;
+  font: 800 16px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.project-editor-page
+  :is(.project-editor-section, .project-role-fields, .project-media-panel, .project-links-panel)
+  > .field,
+.project-editor-page :is(.project-editor-section, .project-role-fields) > .form-row > .field {
+  gap: 6px;
+  margin-bottom: 0;
+}
+.project-editor-page :is(.project-editor-section, .project-role-fields) > .form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.project-editor-page :is(.project-editor-section, .project-role-fields) > .form-row > .field {
+  flex: 1 1 260px;
+}
+.project-editor-page .project-editor-section > .form-row > .field:first-child {
+  flex: 2 1 320px;
+}
+
+/* Starter structures and review rules: option cards. */
+.project-editor-page .project-option-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+.project-editor-page .project-option-cards.is-stacked {
+  flex-direction: column;
+  gap: 10px;
+}
+.project-editor-page .project-option-card {
+  flex: 1 1 240px;
+  display: grid;
+  align-content: start;
+  gap: 2px 12px;
+  min-height: var(--control-44);
+  padding: 16px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font: 400 16px/1.5 var(--body);
+  text-align: left;
+  cursor: pointer;
+}
+.project-editor-page .project-option-cards.is-stacked > .project-option-card {
+  flex: none;
+}
+.project-editor-page .project-option-card:hover:not(:disabled) {
+  border-color: var(--text);
+}
+.project-editor-page .project-option-card > strong {
+  font-weight: 600;
+}
+.project-editor-page .project-option-card > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.project-editor-page .project-option-card[aria-pressed] {
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+.project-editor-page .project-option-card[aria-pressed] > * {
+  grid-column: 2;
+}
+/* A pressed rule reads as the chosen radio, as in the rest of the form. */
+.project-editor-page .project-option-card[aria-pressed]::before {
+  content: "";
+  grid-row: 1 / span 2;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border: 2px solid var(--control-boundary);
+  border-radius: 50%;
+}
+.project-editor-page .project-option-card[aria-pressed="true"] {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.project-editor-page .project-option-card[aria-pressed="true"]::before {
+  border-color: var(--foundry-accent);
+  background: radial-gradient(circle, var(--foundry-accent) 0 4px, transparent 4.5px);
+}
+
+/* Stack, tools and platforms: pill chips. */
+.project-editor-page .project-chip-picker > legend {
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.project-editor-page .project-chips {
+  gap: 8px;
+}
+.project-editor-page .project-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-36);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 14px/1 var(--body);
+  white-space: nowrap;
+}
+.project-editor-page .project-chip:hover:not(:disabled) {
+  border-color: var(--text);
+}
+.project-editor-page .project-chip[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+.project-editor-page .project-chip-other {
+  align-items: center;
+}
+
+/* Cover, clips and links sit in the section as plain subsections. */
+.project-editor-page .project-media-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.project-editor-page :is(.project-media-panel, .project-links-panel) {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.project-editor-page .project-link-row {
+  gap: 8px 12px;
+}
+
+/* Looking for collaborators */
+.project-editor-page .project-section-heading {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.project-editor-page .project-mode-toggle {
+  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 999px;
+  background: var(--panel);
+}
+.project-editor-page .project-mode-toggle > button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1 var(--body);
+  white-space: nowrap;
+}
+.project-editor-page .project-mode-toggle > button[aria-checked="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+.project-editor-page .project-access-choice {
+  gap: 12px;
+}
+.project-editor-page .project-access-choice > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--text);
+  font: 600 14px/1.4 var(--body);
+}
+.project-editor-page .project-access-choice > .checkbox-label {
+  flex: 1 1 240px;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font: 600 16px/1.5 var(--body);
+  cursor: pointer;
+}
+.project-editor-page .project-access-choice > .checkbox-label:has(input:checked) {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.project-editor-page .project-access-choice > .checkbox-label > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+}
+.project-editor-page .project-roles {
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.project-editor-page .project-role-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+}
+.project-editor-page .project-role-card > summary {
+  align-items: center;
+  min-height: var(--control-44);
+  padding: 10px 16px;
+  font: 600 16px/1.4 var(--body);
+  cursor: pointer;
+}
+.project-editor-page .project-role-fields {
+  gap: 16px;
+  padding: 16px;
+}
+.project-editor-page .project-shared-terms > summary {
+  font: 600 16px/1.4 var(--body);
+}
+
+/* Live card preview and publish readiness */
+.project-editor-page .project-editor-aside {
+  position: static;
+  flex: 1 1 340px;
+  max-width: 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.project-editor-page .project-preview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--foundry-nav);
+}
+.project-editor-page .project-preview-panel > p {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.project-editor-page .project-card-preview {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.project-editor-page .project-card-preview > :is(.project-art, .project-evidence-preview) {
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+.project-editor-page .project-card-preview h3 {
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.project-editor-page .project-card-preview .browse-card-description {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.project-editor-page .project-preview-panel > .text-link {
+  align-self: flex-start;
+  font-size: 14px;
+}
+.project-editor-page .project-readiness-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.project-editor-page .project-readiness-panel > h3 {
+  margin: 0;
+  font: 800 16px/1.2 var(--display);
+}
+.project-editor-page .project-readiness {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.project-editor-page .project-readiness > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.project-editor-page .project-readiness > li[data-complete="true"] {
+  color: var(--success);
+}
+.project-editor-page .project-readiness > li > svg {
+  flex: none;
+}
+.project-editor-page .project-readiness > li > span {
+  color: var(--text);
+}
+.project-editor-page .project-footer-readiness {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 600 14px/1.5 var(--body);
+  white-space: normal;
+}
+.project-editor-page .project-footer-readiness[data-ready="true"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.project-editor-page .project-footer-missing {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* The preview and checklist follow the form only where the window fits them whole. */
+@media (min-width: 1001px) and (min-height: 880px) {
+  .project-editor-page .project-editor-aside {
+    position: sticky;
+    top: calc(var(--site-header-height, 57px) + 24px);
+  }
+}
+@media (max-width: 768px) {
+  .project-editor-page .project-chip,
+  .project-editor-page .project-mode-toggle > button {
+    min-height: var(--control-44);
+  }
+}
+@media (max-width: 600px) {
+  .project-editor-page :is(.project-editor-section, .project-preview-panel, .project-readiness-panel) {
+    padding: 16px;
+  }
+}
+
+/* ---------- Project management (overview, recruitment, team, settings) ---------- */
+.foundry-page.foundry-management {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1080px;
+}
+.foundry-page.foundry-management > * {
+  margin-block: 0;
+}
+.foundry-page.foundry-management > .back-link {
+  justify-self: start;
+  min-height: var(--control-44);
+  margin: 0;
+  padding-block: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  text-decoration: none;
+}
+.foundry-page.foundry-management h2 {
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.foundry-page.foundry-management .management-project-header {
+  align-items: flex-end;
+  gap: 20px 24px;
+}
+.foundry-page.foundry-management .management-project-media {
+  border-radius: var(--radius-control);
+}
+.foundry-page.foundry-management .management-project-header > .page-head {
+  align-items: flex-end;
+  gap: 20px 32px;
+  margin: 0;
+}
+.foundry-page.foundry-management .management-project-header .page-head h1 {
+  font-size: 32px;
+}
+.foundry-page.foundry-management .management-project-header .page-head .eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.foundry-page.foundry-management .management-project-header .page-head .lede {
+  margin-top: 8px;
+}
+.foundry-page.foundry-management .management-project-header .page-head .actions {
+  align-items: center;
+  gap: 12px;
+}
+.foundry-page.foundry-management .management-project-header .page-head .actions > .button {
+  min-height: var(--control-36);
+  padding: 0 14px;
+  font-size: 14px;
+}
+.foundry-page.foundry-management .management-project-header .page-head .actions > .text-link {
+  font-size: 14px;
+}
+.foundry-page.foundry-management .management-project-header .badge.neutral {
+  background: var(--panel);
+}
+/* Tabs: an underlined row, as on every Foundry tab bar. */
+.foundry-page.foundry-management .section-navigation-strip {
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.foundry-page.foundry-management .section-navigation-strip > :is(a, button) {
+  min-height: 46px;
+  padding: 11px 0 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 16px/1.2 var(--body);
+  text-decoration: none;
+  box-shadow: none;
+}
+.foundry-page.foundry-management .section-navigation-strip > :is(a, button):hover {
+  background: transparent;
+  color: var(--text);
+}
+.foundry-page.foundry-management
+  .section-navigation-strip
+  > :is([aria-current="page"], [aria-pressed="true"]) {
+  border-bottom-color: var(--foundry-accent);
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+
+/* Overview */
+.foundry-page.foundry-management .management-overview {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+}
+.foundry-page.foundry-management .management-overview > .panel {
+  display: grid;
+  gap: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--foundry-nav);
+}
+.foundry-page.foundry-management .management-overview > .panel > .eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.foundry-page.foundry-management .management-overview > .panel h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.foundry-page.foundry-management .management-overview > .panel > .actions {
+  align-items: center;
+  gap: 16px 24px;
+  margin: 0;
+}
+.foundry-page.foundry-management .management-overview > .panel > .actions > .text-link {
+  font-size: 14px;
+}
+.foundry-page.foundry-management .management-overview .management-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 16px;
+}
+.foundry-page.foundry-management .management-stat {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 0;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+}
+.foundry-page.foundry-management .management-stat:hover {
+  border-color: var(--text);
+}
+.foundry-page.foundry-management .management-stat > span {
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.foundry-page.foundry-management .management-stat > strong {
+  font: 900 32px/1.1 var(--display);
+}
+.foundry-page.foundry-management > .panel,
+.foundry-page.foundry-management .management-activity-grid > .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.foundry-page.foundry-management > .panel > :is(h2, p),
+.foundry-page.foundry-management .management-activity-grid > .panel > :is(h2, p) {
+  margin: 0;
+}
+.foundry-page.foundry-management > .panel > p {
+  max-width: 68ch;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.foundry-page.foundry-management .management-activity-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px 40px;
+}
+.foundry-page.foundry-management .management-activity-grid > .panel {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.foundry-page.foundry-management .management-activity-grid .section-heading {
+  align-items: flex-end;
+  gap: 8px 24px;
+  margin: 0;
+}
+.foundry-page.foundry-management .management-activity-grid .section-heading > .text-link,
+.foundry-page.foundry-management .management-activity-grid aside > .actions > .text-link {
+  font-size: 14px;
+}
+.foundry-page.foundry-management .management-activity-grid .panel > p.muted {
+  font-size: 14px;
+}
+.foundry-page.foundry-management .management-activity-grid aside > .actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+.foundry-page.foundry-management .management-activity-grid aside > .actions > .text-link {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Recruitment */
+.foundry-page.foundry-management > .section-heading {
+  align-items: flex-end;
+  gap: 8px 24px;
+}
+.foundry-page.foundry-management > .section-heading h2 {
+  margin: 0;
+}
+.foundry-page.foundry-management > .section-heading > .text-link {
+  font-size: 14px;
+}
+.foundry-page.foundry-management .manage-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.foundry-page.foundry-management .manage-role-list > .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.foundry-page.foundry-management .manage-role-list > .panel > .section-heading {
+  align-items: center;
+  gap: 16px 24px;
+  margin: 0 0 6px;
+}
+.foundry-page.foundry-management .manage-role-list > .panel > .section-heading h3 {
+  margin: 0;
+  font: 800 20px/1.2 var(--display);
+}
+.foundry-page.foundry-management .manage-role-list > .panel > .section-heading .actions {
+  align-items: center;
+  gap: 8px 12px;
+}
+.foundry-page.foundry-management .manage-role-list > .panel > p {
+  margin: 0;
+}
+.foundry-page.foundry-management .manage-role-list .activity-row {
+  gap: 12px 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.foundry-page.foundry-management .manage-role-list .activity-row:hover {
+  background: transparent;
+}
+.foundry-page.foundry-management .manage-role-list .activity-row:hover strong {
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-underline-offset: 3px;
+}
+.foundry-page.foundry-management .manage-role-list .activity-row > .avatar {
+  width: 40px;
+  height: 40px;
+}
+.foundry-page.foundry-management .manage-role-list > .panel > .actions {
+  gap: 8px 16px;
+  margin: 6px 0 0;
+}
+.foundry-page.foundry-management .manage-interest {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.foundry-page.foundry-management .manage-interest > h2 {
+  margin: 0;
+}
+
+/* Team */
+.foundry-page.foundry-management > .form-stack > .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+}
+.foundry-page.foundry-management > .form-stack > .panel > .section-heading {
+  align-items: flex-end;
+  gap: 8px 24px;
+  margin: 0;
+}
+.foundry-page.foundry-management > .form-stack > .panel > .section-heading h2 {
+  margin: 0;
+}
+.foundry-page.foundry-management .roster-row {
+  gap: 12px 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.foundry-page.foundry-management .roster-row > .grow {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.foundry-page.foundry-management .roster-row .grow h3 {
+  margin: 0;
+  font: 800 16px/1.2 var(--display);
+}
+.foundry-page.foundry-management .roster-row p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Settings */
+.foundry-page.foundry-management .manage-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+}
+.foundry-page.foundry-management .manage-settings > .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.foundry-page.foundry-management .manage-settings h2 {
+  margin: 0;
+}
+.foundry-page.foundry-management .manage-setting-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.foundry-page.foundry-management .manage-setting-row > div:first-child {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.foundry-page.foundry-management .manage-setting-row p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.foundry-page.foundry-management .manage-setting-row .badge {
+  margin-top: 8px;
+}
+.foundry-page.foundry-management .manage-setting-row > .actions {
+  gap: 12px;
+  margin: 0;
+}
+/* Deleting a project or a storefront is the one filled danger action in its settings. */
+.foundry-page.foundry-management .button.danger.manage-delete-project,
+.commerce-studio-page .button.danger.store-delete-confirm {
+  border-color: var(--text);
+  background: var(--error);
+  color: var(--foundry-bg);
+}
+.foundry-page.foundry-management .button.danger.manage-delete-project:hover:not(:disabled),
+.commerce-studio-page .button.danger.store-delete-confirm:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 82%, var(--text));
+  color: var(--foundry-bg);
+}
+@media (max-width: 600px) {
+  .foundry-page.foundry-management :is(.manage-role-list, .manage-settings) > .panel,
+  .foundry-page.foundry-management .management-overview > .panel {
+    padding: 16px;
+  }
+}
+
+/* ---------- My Store and Store Settings ---------- */
+.commerce-studio-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1080px;
+}
+.commerce-studio-page > *,
+.commerce-studio-page > nav[aria-label="Creator Studio destinations"],
+.commerce-studio-page > .commerce-store-identity {
+  margin-block: 0;
+}
+.commerce-studio-page > .page-head {
+  gap: 20px 32px;
+  margin: 0;
+}
+.commerce-studio-page > .page-head .actions {
+  align-items: center;
+  gap: 12px;
+}
+.commerce-studio-page > .page-head .actions .button {
+  min-height: var(--control-44);
+  padding: 0 20px;
+  font-size: 16px;
+}
+.commerce-studio-page > .page-head .actions .text-link {
+  font-size: 14px;
+}
+.commerce-studio-page .store-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.commerce-studio-page .commerce-quiet-link {
+  text-decoration-color: var(--control-boundary);
+}
+.commerce-studio-page > .field {
+  max-width: 320px;
+  gap: 6px;
+}
+.commerce-studio-page > .commerce-store-identity h2 {
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.commerce-studio-page .studio-store-title h2 .badge {
+  font-size: 14px;
+}
+.commerce-studio-page .commerce-store-identity .store-handle {
+  font-size: 14px;
+}
+.commerce-studio-page .commerce-store-identity > .actions > .button {
+  min-height: var(--control-36);
+  padding: 0 14px;
+  font-size: 14px;
+}
+.commerce-studio-page .badge.commerce-published {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.commerce-studio-page > .store-readiness {
+  gap: 16px 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.commerce-studio-page .store-readiness-copy h2 {
+  margin: 0;
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.commerce-studio-page .store-readiness-pills button {
+  min-height: var(--control-36);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 600 14px/1 var(--body);
+}
+.commerce-studio-page .store-readiness-pills button[data-complete="false"] {
+  border-color: var(--control-boundary);
+}
+.commerce-studio-page .store-readiness-pills button:hover {
+  border-color: var(--text);
+}
+/* Product status and settings sections: pill chips, the chosen one filled. */
+.commerce-studio-page .commerce-filter-pills {
+  gap: 8px;
+}
+.commerce-studio-page .commerce-filter-pills > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-36);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 14px/1 var(--body);
+  white-space: nowrap;
+}
+.commerce-studio-page .commerce-filter-pills > button:hover:not(.active) {
+  border-color: var(--text);
+}
+.commerce-studio-page .commerce-filter-pills > button.active {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.commerce-studio-page .commerce-products-toolbar {
+  gap: 12px 16px;
+  margin: 0;
+}
+.commerce-studio-page .commerce-products-search {
+  min-height: var(--control-40);
+}
+.commerce-studio-page .commerce-products-toolbar > .button {
+  min-height: var(--control-44);
+  padding: 0 20px;
+}
+/* Product rows: cover, title and meta, then price, release, status and actions. */
+.commerce-studio-page .commerce-studio-products {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.commerce-studio-page .commerce-studio-product-labels {
+  display: none;
+}
+.commerce-studio-page .commerce-studio-product {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-height: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.commerce-studio-page .commerce-studio-product > :is(img, picture, .commerce-studio-product-fallback) {
+  flex: 0 0 96px;
+  width: 96px;
+  max-width: 96px;
+}
+.commerce-studio-page .commerce-studio-product > img,
+.commerce-studio-page .commerce-studio-product > picture img,
+.commerce-studio-page .commerce-studio-product > .commerce-studio-product-fallback {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-control);
+  background: var(--foundry-nav);
+  object-fit: cover;
+}
+.commerce-studio-page .commerce-studio-product > :nth-child(2) {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.commerce-studio-page .commerce-studio-product h3 {
+  margin: 0;
+  font: 800 16px/1.2 var(--display);
+}
+.commerce-studio-page .commerce-studio-product h3 > a {
+  color: inherit;
+  text-decoration: none;
+}
+.commerce-studio-page .commerce-studio-product h3 > a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.commerce-studio-page .commerce-studio-product p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-studio-page .commerce-studio-product > :nth-child(3) > strong {
+  font: 600 14px/1.5 var(--body);
+}
+.commerce-studio-page .commerce-studio-product > .commerce-release-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+.commerce-studio-page .commerce-studio-product > .actions {
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.commerce-studio-page .commerce-studio-product > .actions > .text-link {
+  font-size: 14px;
+}
+.commerce-studio-page .commerce-studio-product details > summary {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+/* Store Settings: one 900px column of cards. */
+.commerce-studio-page .store-settings > :not(.commerce-filter-pills) {
+  max-width: 900px;
+}
+.commerce-studio-page .store-settings-section {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.commerce-studio-page .store-settings > .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.commerce-studio-page .store-settings h2 {
+  margin: 0;
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.commerce-studio-page .store-delete-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.commerce-studio-page .store-delete-row > div:first-child {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.commerce-studio-page .store-delete-row p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-studio-page .store-delete-row .text-link {
+  font-size: 14px;
+}
+.commerce-studio-page .store-delete-row > .actions {
+  gap: 8px 12px;
+  margin: 0;
+}
+@media (max-width: 768px) {
+  .commerce-studio-page .store-readiness-pills button,
+  .commerce-studio-page .commerce-filter-pills > button {
+    min-height: var(--control-44);
+  }
+}
+@media (max-width: 600px) {
+  .commerce-studio-page .commerce-studio-product > :nth-child(2) {
+    flex-basis: calc(100% - 116px);
+  }
+  .commerce-studio-page :is(.store-settings-section, .store-settings > .panel) {
+    padding: 16px;
+  }
+}
+
+/* ---------- Product editor ---------- */
+.commerce-product-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 24px 40px;
+  max-width: 1080px;
+}
+.commerce-product-editor > * {
+  grid-column: 1 / -1;
+  margin-block: 0;
+}
+.commerce-product-editor > .back-link {
+  justify-self: start;
+  min-height: var(--control-44);
+  padding-block: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  text-decoration: none;
+}
+.commerce-product-editor > .page-head {
+  gap: 20px 32px;
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.commerce-product-editor > .page-head .actions,
+.commerce-product-editor .market-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.commerce-product-editor .market-editor-actions > .button {
+  min-height: var(--control-44);
+  padding: 0 20px;
+  font-size: 16px;
+}
+.commerce-product-editor .market-editor-actions > .text-link {
+  font-size: 14px;
+}
+.commerce-product-editor > .market-product-sections {
+  grid-column: 1;
+  gap: 24px;
+}
+.commerce-product-editor > .market-editor-aside {
+  grid-column: 2;
+}
+.commerce-product-editor .market-product-section {
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.commerce-product-editor .market-product-section h2 {
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.commerce-product-editor .market-product-section h3 {
+  font: 800 16px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.commerce-product-editor .market-section-number {
+  flex: none;
+  border-color: var(--control-boundary);
+  font: 600 14px/1 var(--body);
+}
+/* Cover, screenshots and the package sit in the section as plain subsections. */
+.commerce-product-editor .market-product-media > div {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.commerce-product-editor .market-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--foundry-nav);
+}
+.commerce-product-editor .market-checklist > h3 {
+  margin: 0;
+  font: 800 16px/1.2 var(--display);
+}
+.commerce-product-editor .market-checklist > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.commerce-product-editor .market-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-product-editor .market-checklist li[data-complete="true"] {
+  color: var(--success);
+}
+.commerce-product-editor .market-checklist li > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.commerce-product-editor .market-checklist li > span {
+  color: var(--text);
+}
+/* The checklist follows the form only where the window fits it whole. */
+@media (min-height: 720px) {
+  .commerce-product-editor > .market-editor-aside {
+    position: sticky;
+    top: calc(var(--site-header-height, 57px) + 24px);
+  }
+}
+@container page (width < 960px) {
+  .commerce-product-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .commerce-product-editor > :is(.market-product-sections, .market-editor-aside) {
+    grid-column: 1;
+  }
+  .commerce-product-editor > .market-editor-aside {
+    position: static;
+  }
+}
+@media (max-width: 600px) {
+  .commerce-product-editor :is(.market-product-section, .market-checklist) {
+    padding: 16px;
+  }
+}
+
+/* ---------- Product support ---------- */
+.market-support-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1080px;
+}
+.market-support-page > * {
+  margin-block: 0;
+}
+.market-support-page > .page-head {
+  gap: 20px 32px;
+  margin: 0;
+}
+.market-support-page > p.small {
+  color: var(--muted);
+}
+.market-support-page .market-support-layout {
+  align-items: start;
+  gap: 24px 40px;
+}
+.market-support-page .market-support-layout > div {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+/* The case, the order review and the request form are cards. */
+.market-support-page .market-support-layout > div > :is(section.panel, form.panel) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.market-support-page .market-support-layout > div > :is(section.panel, form.panel) > h2 {
+  margin: 0;
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.market-support-page .market-support-layout > div > section.panel > .section-heading {
+  align-items: center;
+  gap: 16px 24px;
+  margin: 0;
+}
+.market-support-page .market-support-layout > div > section.panel > .section-heading h2 {
+  margin: 0;
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.market-support-page .market-support-layout > div > section.panel > .section-heading .badge {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.market-support-page .market-support-layout > div > :is(section.panel, form.panel) > p {
+  margin: 0;
+}
+.market-support-page .market-support-layout > div > section.panel > p.small {
+  color: var(--muted);
+}
+.market-support-page .market-support-layout > div > section.panel > .actions {
+  align-items: center;
+  gap: 16px 24px;
+  margin: 0;
+}
+.market-support-page .market-support-layout .text-link {
+  font-size: 14px;
+}
+.market-support-page .market-support-layout > aside.panel > h2 {
+  margin: 0;
+  font: 800 16px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.market-support-page .market-thread-choice > strong {
+  font: 600 16px/1.4 var(--body);
+}
+.market-support-page .market-thread-choice > .badge {
+  align-self: flex-start;
+}
+.market-support-page .market-thread-choice > .small {
+  color: var(--muted);
+}
+/* Wide screens put the case first and the request list in a card in the narrow column on the
+ * right, as on other Workspace pages. Narrower screens keep the list on top, where it is chosen
+ * from, in the scrolling layout the mobile sheet gives it. */
+@container page (width >= 900px) {
+  .market-support-page .market-support-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  }
+  .market-support-page .market-support-layout > aside {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .market-support-page .market-support-layout > div {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .market-support-page .market-support-layout > aside.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+  }
+  /* Requests read as rows with a hairline between them; the open one carries the ember edge. */
+  .market-support-page .market-thread-choice {
+    gap: 4px;
+    padding: 10px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font: 400 14px/1.5 var(--body);
+    cursor: pointer;
+  }
+  .market-support-page .market-thread-choice:hover > strong {
+    text-decoration: underline;
+    text-decoration-color: var(--foundry-accent);
+    text-underline-offset: 3px;
+  }
+  .market-support-page .market-thread-choice.active {
+    padding-left: 12px;
+    box-shadow: inset 3px 0 0 var(--foundry-accent);
+  }
+}
+@media (max-width: 600px) {
+  .market-support-page .market-support-layout > div > :is(section.panel, form.panel) {
+    padding: 16px;
+  }
+}

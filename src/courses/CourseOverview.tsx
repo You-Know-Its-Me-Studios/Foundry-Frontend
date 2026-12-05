@@ -21,7 +21,7 @@ import { LightboxImage } from "../components/ImageLightbox";
 
 import { courseFileUrl, courseServices } from "../services/courses";
 
-import { CourseDownloads, CourseThumbnail, CourseVideo } from "./CourseMedia";
+import { CourseDownloads, CourseThumbnail, CourseVideo, difficultyLabel } from "./CourseMedia";
 
 import { LearningInstruction as CourseInstruction } from "./LearningInstruction";
 
@@ -93,15 +93,12 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
           <>
                 <header className="course-page-heading">
                   <div>
-                    {(data.details.categories[0] || data.details.difficulty) && (
-                      <p className="course-overview-eyebrow">
-                        {[
-                          data.details.categories[0] && enumLabel(data.details.categories[0]),
-                          data.details.difficulty && enumLabel(data.details.difficulty)
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
+                    {!!data.details.categories.length && (
+                      <ul className="learning-pills" aria-label="Course categories">
+                        {data.details.categories.map(category => (
+                          <li key={category}>{enumLabel(category)}</li>
+                        ))}
+                      </ul>
                     )}
                     <div className="page-head-title">
                       <h1>
@@ -115,10 +112,12 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       )}
                     </div>
                     {data.course.demo && <Badge>Sample</Badge>}
-                    <p>{data.details.summary}</p>
+                    {data.details.summary && (
+                      <p className="course-overview-summary">{data.details.summary}</p>
+                    )}
                     {data.creator && (
-                      <p className="small">
-                        By <Link to={profilePath(data.creator)}>{data.creator.name}</Link>
+                      <p className="course-overview-byline">
+                        by <Link to={profilePath(data.creator)}>{data.creator.name}</Link>
                       </p>
                     )}
                   </div>
@@ -168,7 +167,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       )}
                     </div>
                     {data.details.introVideoId && (
-                      <section>
+                      <section className="course-overview-intro">
                         <h2>Introduction</h2>
                         <CourseVideo
                           courseId={courseId}
@@ -224,15 +223,15 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         <h2>Before You Start</h2>
                         <dl className="course-facts">
                           {data.details.prerequisites && (
-                            <div>
+                            <>
                               <dt>Prerequisites</dt>
                               <dd>
                                 <CourseInstruction text={data.details.prerequisites} />
                               </dd>
-                            </div>
+                            </>
                           )}
                           {!!data.details.tools.length && (
-                            <div>
+                            <>
                               <dt>Software & Tools</dt>
                               <dd>
                                 <ul>
@@ -243,7 +242,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                                   ))}
                                 </ul>
                               </dd>
-                            </div>
+                            </>
                           )}
                         </dl>
                       </section>
@@ -303,8 +302,58 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         )}
                       </details>
                     </section>
+                  </div>
+                  <aside className="course-overview-aside" aria-label="Course Access">
+                    <div className="course-overview-card">
+                      {preview && (
+                        <>
+                          <div className="course-buy-head">
+                            <h2 className="learning-enrollment-price">
+                              {data.details.pricing.mode === "paid"
+                                ? dollars(data.details.pricing.amount)
+                                : "Free"}
+                            </h2>
+                            <CourseAccessPills difficulty={data.details.difficulty} />
+                          </div>
+                          <CourseFacts overview={data} />
+                          <button type="button" className="button" disabled>
+                            Draft Preview
+                          </button>
+                        </>
+                      )}
+                      <CourseEnrollment
+                        overview={data}
+                        refresh={() => void state.refresh()}
+                        returnTo={returnTo}
+                        badge={<CourseAccessPills difficulty={data.details.difficulty} />}
+                      />
+                      <dl className="course-buy-specs">
+                        <div>
+                          <dt>AI Disclosure</dt>
+                          <dd>
+                            {[
+                              ...(data.details.teachesAiWorkflow ? ["Teaches an AI Workflow"] : []),
+                              ...data.details.aiUses.map(
+                                use =>
+                                  ({
+                                    writing: "AI-Assisted Writing",
+                                    narration: "AI-Assisted Narration",
+                                    images: "AI-Assisted Images",
+                                    code: "AI-Assisted Code"
+                                  })[use]
+                              )
+                            ].join(" · ") || "No AI Used"}
+                          </dd>
+                        </div>
+                      </dl>
+                      {!preview && (
+                        <footer className="course-overview-links">
+                          <Link to="/terms">Purchase & Refund Terms</Link>
+                        </footer>
+                      )}
+                    </div>
                     {!preview && (
-                      <details className="learning-course-version-tools">
+                      <details className="learning-course-version-tools course-overview-card">
                         <summary>Version {data.version} &amp; Update History</summary>
                         <CourseVersions
                           courseId={courseId}
@@ -313,54 +362,6 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                           latest={data.course.publishedVersion}
                         />
                       </details>
-                    )}
-                  </div>
-                  <aside className="course-overview-aside" aria-label="Course Access">
-                    {preview && (
-                      <>
-                        <div className="course-buy-head">
-                          <h2 className="learning-enrollment-price">
-                            {data.details.pricing.mode === "paid"
-                              ? dollars(data.details.pricing.amount)
-                              : "Free"}
-                          </h2>
-                          <Badge>Self-Paced</Badge>
-                        </div>
-                        <CourseFacts overview={data} />
-                        <button type="button" className="button" disabled>
-                          Draft Preview
-                        </button>
-                      </>
-                    )}
-                    <CourseEnrollment
-                      overview={data}
-                      refresh={() => void state.refresh()}
-                      returnTo={returnTo}
-                      badge={<Badge>Self-Paced</Badge>}
-                    />
-                    <dl className="course-buy-specs">
-                      <div>
-                        <dt>AI Disclosure</dt>
-                        <dd>
-                          {[
-                            ...(data.details.teachesAiWorkflow ? ["Teaches an AI Workflow"] : []),
-                            ...data.details.aiUses.map(
-                              use =>
-                                ({
-                                  writing: "AI-Assisted Writing",
-                                  narration: "AI-Assisted Narration",
-                                  images: "AI-Assisted Images",
-                                  code: "AI-Assisted Code"
-                                })[use]
-                            )
-                          ].join(" · ") || "No AI Used"}
-                        </dd>
-                      </div>
-                    </dl>
-                    {!preview && (
-                      <footer className="course-overview-links">
-                        <Link to="/terms">Purchase & Refund Terms</Link>
-                      </footer>
                     )}
                   </aside>
                 </div>
@@ -414,6 +415,17 @@ export function CoursePreviewBar({
         </Link>
       </div>
     </div>
+  );
+}
+
+/** The course's format and level, shown under the price. */
+function CourseAccessPills({ difficulty }: { difficulty?: Overview["details"]["difficulty"] }) {
+  const level = difficultyLabel(difficulty);
+  return (
+    <ul className="learning-pills" aria-label="Course format">
+      <li>Self-Paced</li>
+      {level && <li>{level}</li>}
+    </ul>
   );
 }
 
@@ -546,7 +558,7 @@ export function CourseEnrollment({
 
         {!data.enrolled && first && (
           <Link
-            className="text-link"
+            className="button subtle"
             to={coursePath(data.course.id, { lessonId: first.id, version: data.version })}
           >
             Read the Free Lesson

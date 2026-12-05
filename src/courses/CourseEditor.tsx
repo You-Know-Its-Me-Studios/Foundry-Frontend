@@ -602,6 +602,61 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                 Retry
               </button>
             )}
+            {upToDate ? (
+              <span className="course-footer-status" data-ready="true">
+                ✓ Published
+              </span>
+            ) : checking && !checklist ? (
+              <span className="course-footer-status">Checking requirements…</span>
+            ) : checkError ? (
+              <span className="course-footer-status">
+                Requirements could not be checked.{" "}
+                <button type="button" className="text-link" onClick={retryChecklist}>
+                  Retry
+                </button>
+              </span>
+            ) : blockers.length ? (
+              <div className="course-readiness-group">
+                <details
+                  className="course-readiness"
+                  open={readinessOpen}
+                  onToggle={e => setReadinessOpen(e.currentTarget.open)}
+                >
+                  <summary>
+                    {blockers.length} Required {blockers.length === 1 ? "Item" : "Items"} Left
+                    {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
+                  </summary>
+                  <ul className="course-readiness-popover" aria-label="Publication Readiness">
+                    {readinessIssues.map(({ issue, text }) => (
+                      <li key={issue.path || text}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReadinessOpen(false);
+                            setIssues(checklist?.issues || [issue]);
+                            jump(issue.path);
+                          }}
+                        >
+                          {text}
+                        </button>
+                      </li>
+                    ))}
+                    {sellBlocked && (
+                      <li className="course-readiness-static">Complete the Paid Course Checklist</li>
+                    )}
+                  </ul>
+                </details>
+                <p className="course-missing">
+                  Missing: {blockerLabels.slice(0, 3).join(", ")}
+                  {blockerLabels.length > 3 && `, and ${blockerLabels.length - 3} more`}
+                </p>
+              </div>
+            ) : (
+              <span className="course-footer-status" data-ready="true">
+                ✓ Ready to Publish
+              </span>
+            )}
+            {blockedReason && <span className="small muted">{blockedReason}</span>}
           </div>
         </div>
         <div className="course-workspace-header-actions">
@@ -619,28 +674,83 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             </button>
           )}
           <Link
-            className="button subtle"
+            className="button subtle small"
             to={`/workspace/courses/${encodeURIComponent(id)}/dashboard`}
           >
             Dashboard
           </Link>
           {course.publishedVersion > 0 && (
-            <Link className="button subtle" to={coursePath(id)}>
+            <Link className="button subtle small" to={coursePath(id)}>
               View Published Course
             </Link>
           )}
-          <Link className="button subtle" to={coursePath(id, { preview: true })}>
+          <Link className="button subtle small" to={coursePath(id, { preview: true })}>
             Preview as Learner
           </Link>
           <button
             type="button"
-            className="button subtle"
+            className="button subtle small"
             disabled={pending || uploading || !!editor.conflict}
             onClick={() => void run(preview)}
           >
             <Eye size={17} aria-hidden="true" />
             Preview Course
           </button>
+          <button
+            type="button"
+            className="button subtle"
+            disabled={pending || editor.saving || !!editor.conflict}
+            onClick={() => void run(saveDraft)}
+          >
+            Save Draft
+          </button>
+          {area === "course-page" && (
+            <button
+              type="button"
+              className={blockers.length > 0 && !data.lessons.length ? "button" : "button subtle"}
+              onClick={() => {
+                setArea("lessons");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              Next: Lessons →
+            </button>
+          )}
+          {area === "lessons" && detailsBlocked && !upToDate ? (
+            <button
+              type="button"
+              className="button primary"
+              disabled={pending || publishing || !!blockedReason}
+              onClick={() => {
+                toast("Complete the remaining required fields in Course Details before publishing.");
+                setIssues(checklist?.issues || []);
+                if (firstDetailsIssue) jump(firstDetailsIssue.path);
+                else {
+                  setArea("course-page");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+            >
+              Finish Course Details
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="button primary"
+              disabled={upToDate || publishing || pending || !!blockedReason || blockers.length > 0}
+              onClick={() => void run(publishCourse)}
+            >
+              {upToDate
+                ? "Published"
+                : publishing
+                ? "Publishing…"
+                : course.publishedVersion
+                  ? "Publish Changes"
+                  : data.pricing.mode === "paid"
+                    ? "Publish Paid Course"
+                    : "Publish Free Course"}
+            </button>
+          )}
           {/* One action is a button; two or more share a menu. */}
           {canDiscard || published ? (
             <CourseWorkspaceMenu label="Course Actions">
@@ -677,7 +787,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           ) : (
             <button
               type="button"
-              className="button subtle course-delete-draft"
+              className="button subtle small course-delete-draft"
               disabled={pending || editor.saving || uploading}
               onClick={() => setDeleteOpen(true)}
             >
@@ -898,120 +1008,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           </CourseEditorPendingContext.Provider>
         </div>
       </div>
-      <div className="course-editor-footer">
-          {upToDate ? (
-            <span className="course-footer-status" data-ready="true">
-              ✓ Published
-            </span>
-          ) : checking && !checklist ? (
-            <span className="course-footer-status">Checking requirements…</span>
-          ) : checkError ? (
-            <span className="course-footer-status">
-              Requirements could not be checked.{" "}
-              <button type="button" className="text-link" onClick={retryChecklist}>
-                Retry
-              </button>
-            </span>
-          ) : blockers.length ? (
-            <div className="course-readiness-group">
-              <details
-                className="course-readiness"
-                open={readinessOpen}
-                onToggle={e => setReadinessOpen(e.currentTarget.open)}
-              >
-                <summary>
-                  {blockers.length} Required {blockers.length === 1 ? "Item" : "Items"} Left
-                  {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
-                </summary>
-                <ul className="course-readiness-popover" aria-label="Publication Readiness">
-                  {readinessIssues.map(({ issue, text }) => (
-                    <li key={issue.path || text}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setReadinessOpen(false);
-                          setIssues(checklist?.issues || [issue]);
-                          jump(issue.path);
-                        }}
-                      >
-                        {text}
-                      </button>
-                    </li>
-                  ))}
-                  {sellBlocked && (
-                    <li className="course-readiness-static">Complete the Paid Course Checklist</li>
-                  )}
-                </ul>
-              </details>
-              <p className="course-missing">
-                Missing: {blockerLabels.slice(0, 3).join(", ")}
-                {blockerLabels.length > 3 && `, and ${blockerLabels.length - 3} more`}
-              </p>
-            </div>
-          ) : (
-            <span className="course-footer-status" data-ready="true">
-              ✓ Ready to Publish
-            </span>
-          )}
-          {blockedReason && <span className="small muted">{blockedReason}</span>}
-          <div className="actions">
-            <button
-              type="button"
-              className="button subtle"
-              disabled={pending || editor.saving || !!editor.conflict}
-              onClick={() => void run(saveDraft)}
-            >
-              Save Draft
-            </button>
-            {area === "course-page" && (
-              <button
-                type="button"
-                className={blockers.length > 0 && !data.lessons.length ? "button" : "button subtle"}
-                onClick={() => {
-                  setArea("lessons");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-              >
-                Next: Lessons →
-              </button>
-            )}
-            {area === "lessons" && detailsBlocked && !upToDate ? (
-              <button
-                type="button"
-                className="button primary"
-                disabled={pending || publishing || !!blockedReason}
-                onClick={() => {
-                  toast("Complete the remaining required fields in Course Details before publishing.");
-                  setIssues(checklist?.issues || []);
-                  if (firstDetailsIssue) jump(firstDetailsIssue.path);
-                  else {
-                    setArea("course-page");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
-              >
-                Finish Course Details
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="button primary"
-                disabled={upToDate || publishing || pending || !!blockedReason || blockers.length > 0}
-                onClick={() => void run(publishCourse)}
-              >
-                {upToDate
-                  ? "Published"
-                  : publishing
-                  ? "Publishing…"
-                  : course.publishedVersion
-                    ? "Publish Changes"
-                    : data.pricing.mode === "paid"
-                      ? "Publish Paid Course"
-                      : "Publish Free Course"}
-              </button>
-            )}
-          </div>
-        </div>
       {unpublishOpen && (
         <Modal title="Unpublish Course" onClose={closeUnpublish} dismissible={!unpublishPending}>
           <p>

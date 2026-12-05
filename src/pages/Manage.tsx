@@ -2,6 +2,7 @@ import { RecruitmentCardTools } from "../member-tools/RecruitmentTools";
 import { FoundryRichText } from "../components/FoundryRichText";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
+import "./foundry-creator.css";
 import { SectionNavigation } from "../components/SectionNavigation";
 import {
   ProjectTeamLifecycle,
@@ -25,7 +26,14 @@ import { lazy, Suspense, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PageLoader } from "../components/loading/Loaders";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight, CheckCircle, Plus } from "@/components/icons";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChatCircle,
+  CheckCircle,
+  PencilSimple,
+  Plus
+} from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { CollaborationTerms, Milestone, ProgressUpdate } from "../domain/models";
 import {
@@ -115,14 +123,14 @@ function ProjectManagement() {
               <ProjectHubLink projectId={p.id} />
               {owner && p.status === "published" && (
                 <Link
-                  className="text-link"
+                  className="button subtle small"
                   to={`/workspace/editor/campaigns/new?targetKind=project&targetId=${p.id}&returnTo=${encodeURIComponent(`/manage/${p.id}`)}`}
                 >
                   Promote Project
                 </Link>
               )}
-              <Link className="button subtle" to={`/projects/${p.id}`}>
-                Public Page <ArrowRight size={16} />
+              <Link className="text-link" to={`/projects/${p.id}`}>
+                View Public Project <ArrowRight size={16} />
               </Link>
             </>
           }
@@ -162,9 +170,9 @@ function ProjectManagement() {
               <h2>{p.nextMilestone || "Set Your Next Milestone"}</h2>
               <div className="actions">
                 {owner && (
-                  <Link className="button" to={`/projects/${p.id}/edit`}>
+                  <Link className="button subtle small" to={`/projects/${p.id}/edit`}>
+                    <PencilSimple size={18} aria-hidden="true" />
                     {controlLabel(p.status === "draft" ? "Resume draft" : "Edit project")}
-                    <ArrowRight size={17} />
                   </Link>
                 )}
                 <Link className="text-link" to={`/manage/${p.id}/milestones`}>
@@ -235,6 +243,7 @@ function ProjectManagement() {
                   to={`/workspace/editor/contributions/new?projectId=${p.id}`}
                 >
                   Submit a Contribution
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 {owner && (
                   <Link
@@ -242,6 +251,7 @@ function ProjectManagement() {
                     to={`/workspace/editor/wrapUps/new?projectId=${p.id}`}
                   >
                     Write a Project Wrap-Up
+                    <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 )}
                 {!owner && (
@@ -250,6 +260,7 @@ function ProjectManagement() {
                     to={`/workspace/editor/references/new?projectId=${p.id}`}
                   >
                     Write an Owner Reference
+                    <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 )}
               </div>
@@ -261,8 +272,7 @@ function ProjectManagement() {
           <div className="section-heading">
             <h2>Roles & Project Applications</h2>
             {owner && (
-              <Link className="button subtle" to={`/projects/${p.id}/edit`}>
-                <Plus size={17} />
+              <Link className="text-link" to={`/projects/${p.id}/edit`}>
                 Edit Roles
               </Link>
             )}
@@ -279,12 +289,6 @@ function ProjectManagement() {
               </Link>
               .
             </p>
-          )}
-          {owner && (
-            <section>
-              <h2>Interest Messages</h2>
-              <InterestList projectId={p.id} />
-            </section>
           )}
           <div className="manage-role-list">
             {roles.map(r => (
@@ -377,6 +381,12 @@ function ProjectManagement() {
               </section>
             ))}
           </div>
+          {owner && (
+            <section className="manage-interest">
+              <h2>Interest Messages</h2>
+              <InterestList projectId={p.id} />
+            </section>
+          )}
           <ErrorBox error={task.error} />
         </>
       ) : tab === "team" ? (
@@ -440,6 +450,7 @@ function ProjectManagement() {
                         });
                       }}
                     >
+                      <ChatCircle size={18} aria-hidden="true" />
                       Message
                     </button>
                   )}
@@ -461,66 +472,86 @@ function ProjectManagement() {
       ) : tab === "terms" ? (
         <ProjectTerms projectId={p.id} owner={owner} terms={p.terms} />
       ) : tab === "settings" && owner ? (
-        <div className="settings-form">
+        <div className="settings-form manage-settings">
           <section className="panel">
-            <h2>Project Visibility & Content</h2>
-            <Link className="button subtle" to={`/projects/${p.id}/edit`}>
-              Edit Project Settings <ArrowRight size={17} />
-            </Link>
-          </section>
-          <section className="panel">
-            <h2>Recruitment</h2>
-            <p className="muted">
-              Pausing disables applications, invitations, offers and offer acceptance. The public
-              page stays visible.
-            </p>
-            <Badge>{enumLabel(p.recruitment)}</Badge>
-            {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
-            <div className="actions mt">
-              {p.status === "published" &&
-                (p.recruitment === "active" ? (
-                  <button className="button subtle" onClick={() => setConfirm("pause")}>
-                    Pause Recruitment
-                  </button>
-                ) : (
-                  <button
-                    className="button"
-                    disabled={task.pending}
-                    onClick={() => {
-                      void task.run(
-                        () => services.projects.setRecruitment(p.id, "active"),
-                        "Recruitment resumed."
-                      );
-                    }}
-                  >
-                    Resume Recruitment
-                  </button>
-                ))}
+            <div className="manage-setting-row">
+              <div>
+                <h2>Project Visibility & Content</h2>
+              </div>
+              <Link className="button subtle small" to={`/projects/${p.id}/edit`}>
+                Edit Project Settings <ArrowRight size={17} />
+              </Link>
             </div>
           </section>
           <section className="panel">
-            <h2>Archive Project</h2>
-            <p className="muted">
-              Archiving removes the listing from discovery and withdraws open offers. The team keeps
-              workspace access.
-            </p>
-            <button
-              className="button danger"
-              disabled={p.status === "archived"}
-              onClick={() => setConfirm("archive")}
-            >
-              Archive Project
-            </button>
+            <div className="manage-setting-row">
+              <div>
+                <h2>Recruitment</h2>
+                <p className="muted">
+                  Pausing disables applications, invitations, offers and offer acceptance. The
+                  public page stays visible.
+                </p>
+                <Badge>{enumLabel(p.recruitment)}</Badge>
+              </div>
+              {p.status === "published" && (
+                <div className="actions">
+                  {p.recruitment === "active" ? (
+                    <button className="button subtle small" onClick={() => setConfirm("pause")}>
+                      Pause Recruitment
+                    </button>
+                  ) : (
+                    <button
+                      className="button small"
+                      disabled={task.pending}
+                      onClick={() => {
+                        void task.run(
+                          () => services.projects.setRecruitment(p.id, "active"),
+                          "Recruitment resumed."
+                        );
+                      }}
+                    >
+                      Resume Recruitment
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+            {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
           </section>
           <section className="panel">
-            <h2>Delete Project</h2>
-            <p className="muted">
-              Deleting permanently removes the project and its roles, updates, and milestones.
-              Projects with members or applicants can't be deleted, so archive them instead.
-            </p>
-            <button className="button danger" onClick={() => setConfirm("delete")}>
-              Delete Project
-            </button>
+            <div className="manage-setting-row">
+              <div>
+                <h2>Archive Project</h2>
+                <p className="muted">
+                  Archiving removes the listing from discovery and withdraws open offers. The team
+                  keeps workspace access.
+                </p>
+              </div>
+              <button
+                className="button subtle small"
+                disabled={p.status === "archived"}
+                onClick={() => setConfirm("archive")}
+              >
+                Archive Project
+              </button>
+            </div>
+          </section>
+          <section className="panel">
+            <div className="manage-setting-row">
+              <div>
+                <h2>Delete Project</h2>
+                <p className="muted">
+                  Deleting permanently removes the project and its roles, updates, and milestones.
+                  Projects with members or applicants can't be deleted, so archive them instead.
+                </p>
+              </div>
+              <button
+                className="button danger small manage-delete-project"
+                onClick={() => setConfirm("delete")}
+              >
+                Delete Project
+              </button>
+            </div>
           </section>
           <ErrorBox error={task.error} />
         </div>

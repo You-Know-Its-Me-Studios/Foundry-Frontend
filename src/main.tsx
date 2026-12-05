@@ -339,6 +339,9 @@ function ExistingEditorRoute() {
 }
 // Independently entered working tools retain the shared shell and resource owner.
 // Layout owns the persistent Suspense boundary for these.
+const WorkspaceOverview = lazyPage(() =>
+  import("./pages/WorkspaceOverview").then(module => ({ default: module.WorkspaceOverview }))
+);
 const WorkspaceProjects = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.WorkspaceProjects }))
 );
@@ -664,7 +667,7 @@ const routes: RouteObject[] = [
             path: "workspace",
             element: <WorkspaceLayout />,
             children: [
-              { index: true, element: <Navigate replace to="/workspace/notifications" /> },
+              { index: true, element: <WorkspaceOverview /> },
               { path: "commercial-onboarding", element: <CommercialOnboardingPage /> },
               { path: "projects", element: <WorkspaceProjects /> },
               { path: "recruitment", element: <Recruitment /> },

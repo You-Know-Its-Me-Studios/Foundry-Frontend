@@ -1,20 +1,32 @@
 .box {
   padding: 12px 14px;
   border: 1px solid var(--line, var(--outline));
-  border-radius: 12px;
+  border-radius: var(--radius-control, 10px);
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.5;
 }
-.box p {
+.line {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.box p,
+.line p {
   margin: 0;
 }
-.box p + p {
+.box p + p,
+.line p + p {
   margin-top: 8px;
 }
 .box a {
   color: var(--text);
   font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
+}
+.line a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

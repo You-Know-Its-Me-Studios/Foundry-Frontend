@@ -1,8 +1,8 @@
 import { LearningInstruction } from "./LearningInstruction";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { CheckCircle, Circle, ArrowLeft, ArrowRight } from "@/components/icons";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { ErrorBox } from "../components/ui";
 import type { CourseAttempt, LearnerAssessment } from "../domain/courses";
@@ -182,12 +182,15 @@ function Questions({
   assessment,
   answers,
   disabled,
-  change
+  change,
+  actions
 }: {
   assessment: LearnerAssessment;
   answers: Answers;
   disabled: boolean;
   change: (id: string, selected: string[]) => void;
+  /** The submit action, shown at the end of the test details beside the questions. */
+  actions?: ReactNode;
 }) {
   const [params, setParams] = useSearchParams(),
     parameter = `question:${assessment.id}`,
@@ -206,7 +209,13 @@ function Questions({
     query.set(parameter, next.id);
     setParams(query);
   }
-  if (!question) return <p>No questions are available in this test.</p>;
+  if (!question)
+    return (
+      <>
+        <p>No questions are available in this test.</p>
+        {actions}
+      </>
+    );
   return (
     <div className="learning-assessment-grid">
       <nav className="learning-question-nav" aria-label="Test Questions">
@@ -228,15 +237,13 @@ function Questions({
               <button
                 type="button"
                 aria-current={selected === index ? "step" : undefined}
+                data-answered={answers[item.id]?.length ? "" : undefined}
                 disabled={disabled}
                 onClick={() => select(index)}
               >
-                {answers[item.id]?.length ? (
-                  <CheckCircle size={17} weight="fill" aria-label="Answered" />
-                ) : (
-                  <Circle size={17} aria-hidden="true" />
-                )}
-                <span>Question {index + 1}</span>
+                <span className="sr-only">Question </span>
+                {index + 1}
+                {!!answers[item.id]?.length && <span className="sr-only">, Answered</span>}
               </button>
             </li>
           ))}
@@ -289,7 +296,7 @@ function Questions({
           </button>
           <button
             type="button"
-            className="button subtle"
+            className="button"
             disabled={disabled || selected === assessment.questions.length - 1}
             onClick={() => select(selected + 1)}
           >
@@ -320,6 +327,7 @@ function Questions({
         </dl>
         <p>Your answers save automatically. You can return to any question before submitting.</p>
         <p>Submit when you're done to see your score.</p>
+        {actions}
       </aside>
     </div>
   );
@@ -337,7 +345,13 @@ function Result({
 }) {
   const [params] = useSearchParams();
   return (
-    <div className="course-test-result" role="status">
+    <div
+      className="course-test-result"
+      role="status"
+      data-result={
+        result.passingScore === undefined ? "completed" : result.passed ? "passed" : "not-passed"
+      }
+    >
       <h3>
         {result.passingScore === undefined
           ? "Test Completed"
@@ -432,6 +446,25 @@ function AttemptForm({
         answers={attempt.answers}
         disabled={attempt.submitting || attempt.conflict}
         change={attempt.change}
+        actions={
+          !attempt.conflict && (
+            <div className="actions">
+              {attempt.error && (
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={attempt.saving || attempt.submitting}
+                  onClick={() => void attempt.save().catch(() => undefined)}
+                >
+                  Retry Save
+                </button>
+              )}
+              <button type="submit" className="button primary" disabled={attempt.submitting}>
+                {attempt.submitting ? "Submitting…" : "Submit Test"}
+              </button>
+            </div>
+          )
+        }
       />
       <div className="course-test-save" role="status">
         {attempt.saving ? null : attempt.error || attempt.conflict ? (
@@ -442,7 +475,7 @@ function AttemptForm({
       </div>
       <ErrorBox error={attempt.error || recoveryError} />
       {attempt.recoveryError && <p role="alert">{attempt.recoveryError}</p>}
-      {attempt.conflict ? (
+      {attempt.conflict && (
         <div className="course-test-conflict">
           <p>This attempt was updated in another tab or device. Choose which answers to keep.</p>
           <div className="actions">
@@ -463,22 +496,6 @@ function AttemptForm({
               Keep My Answers
             </button>
           </div>
-        </div>
-      ) : (
-        <div className="actions">
-          {attempt.error && (
-            <button
-              type="button"
-              className="button subtle"
-              disabled={attempt.saving || attempt.submitting}
-              onClick={() => void attempt.save().catch(() => undefined)}
-            >
-              Retry Save
-            </button>
-          )}
-          <button type="submit" className="button primary" disabled={attempt.submitting}>
-            {attempt.submitting ? "Submitting…" : "Submit Test"}
-          </button>
         </div>
       )}
     </form>
@@ -539,13 +556,15 @@ function PreviewTest({
             answers={answers}
             disabled={pending}
             change={(id, value) => setAnswers(current => ({ ...current, [id]: value }))}
+            actions={
+              <div className="actions">
+                <button className="button primary" disabled={pending}>
+                  {pending ? "Checking…" : "Submit Preview"}
+                </button>
+              </div>
+            }
           />
           <ErrorBox error={error} />
-          <div className="actions">
-            <button className="button primary" disabled={pending}>
-              {pending ? "Checking…" : "Submit Preview"}
-            </button>
-          </div>
         </>
       )}
     </form>

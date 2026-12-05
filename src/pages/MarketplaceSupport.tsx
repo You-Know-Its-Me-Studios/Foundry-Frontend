@@ -29,6 +29,7 @@ import { DataState } from "../components/ExpansionUI";
 import { marketLabel, money } from "../components/MarketplaceUI";
 import { SectionLoader } from "../components/loading/Loaders";
 import { supportContactEmail } from "../content/legal-contact";
+import "./foundry-creator.css";
 export function MarketplaceSupport() {
   const { application, toast } = useApp();
   const [requestPage, setRequestPage] = useState(1),
@@ -104,7 +105,7 @@ export function MarketplaceSupport() {
   const canRefund = !!(currentOrder.data as (MarketOrder & { canRefund?: boolean }) | null)
     ?.canRefund;
   return (
-    <>
+    <div className="market-support-page">
       <PageHead
         variant="operational"
         eyebrow="Marketplace"
@@ -564,6 +565,6 @@ export function MarketplaceSupport() {
           </button>
         </Modal>
       )}
-    </>
+    </div>
   );
 }

@@ -21,7 +21,7 @@ import { enumLabel } from "../domain/labels";
 import { categoryLabels } from "../domain/labels";
 import { useLocation, useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight, CheckCircle, Clock, FileText } from "@/components/icons";
+import { ArrowRight, ArrowUpRight, CheckCircle, Clock, FileText, LockSimple } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
 import type { Project, Role } from "../domain/models";
@@ -90,6 +90,57 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           <ProjectCoverImage project={p} />
         )}
       </figure>
+      <div className="container project-heading">
+        <PassageLinks>
+          <div className="detail-heading">
+            <div>
+              <div className="tags">
+                {p.demo && <Badge>Sample</Badge>}
+                {categoryLabels(p.categories, p.legacyCategory)
+                  .slice(0, 1)
+                  .map(c => (
+                    <Badge key={c}>{c}</Badge>
+                  ))}
+                {p.earlyAccess && <Badge>Early Access</Badge>}
+                <Badge>{recruitment.label}</Badge>
+                {p.status === "draft" && <Badge>Draft</Badge>}
+              </div>
+              <h1>
+                <span style={sharedText(SHARED_ELEMENTS.projectTitle)}>{p.name}</span>
+              </h1>
+              <p className="lede">{p.tagline}</p>
+              <ProjectPulsePill pulse={p.pulse} />
+              <p className="small muted">
+                By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
+              </p>
+              {recruitment.roleCount > 0 && selectedSection !== "roles" && (
+                <p className="detail-jump-row">
+                  <Link className="text-link" to={sectionDestination("roles")}>
+                    Open roles ({recruitment.roleCount}) <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </p>
+              )}
+            </div>
+            {(person?.id === p.ownerId || team.some(member => member.profileId === person?.id)) && (
+              <div className="actions">
+                {person?.id === p.ownerId && (
+                  <Link className="button" to={`/manage/${p.id}`}>
+                    Manage Project <ArrowRight size={17} />
+                  </Link>
+                )}
+                <ProjectHubLink projectId={p.id} />
+              </div>
+            )}
+          </div>
+          {p.status === "draft" && (
+            <div className="info-box">
+              This is your private draft preview.{" "}
+              <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to complete the
+              publication checklist.
+            </div>
+          )}
+        </PassageLinks>
+      </div>
       <div className="project-section-navigation">
         <div className="container">
           <nav className="anchor-nav folder-anchor-nav" aria-label="Project Sections">
@@ -117,53 +168,6 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
       <div className="container project-detail-body">
         <PassageLinks>
           <div className="project-content">
-            <div className="detail-heading">
-              <div>
-                <div className="tags">
-                  {p.demo && <Badge>Sample</Badge>}
-                  {categoryLabels(p.categories, p.legacyCategory)
-                    .slice(0, 1)
-                    .map(c => (
-                      <Badge key={c}>{c}</Badge>
-                    ))}
-                  {p.earlyAccess && <Badge>Early Access</Badge>}
-                  <Badge>{recruitment.label}</Badge>
-                  {p.status === "draft" && <Badge>Draft</Badge>}
-                </div>
-                <h1>
-                  <span style={sharedText(SHARED_ELEMENTS.projectTitle)}>{p.name}</span>
-                </h1>
-                <p className="lede">{p.tagline}</p>
-                <ProjectPulsePill pulse={p.pulse} />
-                <p className="small muted">
-                  By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
-                </p>
-                {recruitment.roleCount > 0 && selectedSection !== "roles" && (
-                  <p className="detail-jump-row">
-                    <Link className="text-link" to={sectionDestination("roles")}>
-                      Open roles ({recruitment.roleCount}) <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  </p>
-                )}
-              </div>
-              {(person?.id === p.ownerId || team.some(member => member.profileId === person?.id)) && (
-                <div className="actions">
-                  {person?.id === p.ownerId && (
-                    <Link className="button" to={`/manage/${p.id}`}>
-                      Manage Project <ArrowRight size={17} />
-                    </Link>
-                  )}
-                  <ProjectHubLink projectId={p.id} />
-                </div>
-              )}
-            </div>
-            {p.status === "draft" && (
-              <div className="info-box">
-                This is your private draft preview.{" "}
-                <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to complete the
-                publication checklist.
-              </div>
-            )}
             {selectedSection === "overview" && (
               <section id="overview" className="detail-section">
                 <p className="eyebrow">The Project</p>
@@ -185,13 +189,19 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                     <div className="evidence-list">
                       {p.evidence.map(e => (
                         <article className="evidence-card" key={e.id}>
-                          <FileText size={25} />
                           <div>
-                            <div className="tags">
-                              <Badge>{enumLabel(e.kind)}</Badge>
-                              {e.visibility === "private" && (
-                                <Badge>Private file</Badge>
+                            <div className="evidence-card-head">
+                              {e.visibility === "private" ? (
+                                <LockSimple size={20} aria-hidden="true" />
+                              ) : (
+                                <FileText size={20} aria-hidden="true" />
                               )}
+                              <div className="tags">
+                                <Badge>{enumLabel(e.kind)}</Badge>
+                                {e.visibility === "private" && (
+                                  <Badge>Private file</Badge>
+                                )}
+                              </div>
                             </div>
                             <h3>{e.title}</h3>
                             {e.description && <p>{e.description}</p>}
@@ -229,7 +239,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               <section id="roles" className="detail-section">
                 <div className="section-heading">
                   <h2>Open Roles</h2>
-                  <Badge>
+                  <Badge tone={p.recruitment === "interest" ? "neutral" : "active"}>
                     {p.recruitment === "interest"
                       ? `${recruitment.roleCount} planned`
                       : `${recruitment.openRoles.length} open for applications`}
@@ -366,7 +376,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             <p>{recruitment.reason}</p>
             {recruitment.openRoles.slice(0, 3).map(role => (
               <div className="project-role-preview" key={role.id}>
-                <FileText size={25} />
+                <FileText size={24} aria-hidden="true" />
                 <span>
                   <strong>{role.title}</strong>
                   <small>

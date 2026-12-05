@@ -7,6 +7,7 @@ import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
 import { AccountPage } from "../app/AccountLayout";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 
 const groups = [
   {
@@ -167,7 +168,7 @@ export function PreferencesForm({
           "Unsaved changes"
         ) : confirmed ? (
           <>
-            <Check size={15} aria-hidden="true" /> Preferences saved
+            <Check size={16} aria-hidden="true" /> Preferences saved
           </>
         ) : (
           "No unsaved changes"

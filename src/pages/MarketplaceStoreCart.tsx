@@ -2,7 +2,7 @@ import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, Storefront, Tag } from "@/components/icons";
+import { ArrowRight, Check, MagnifyingGlass, Plus, Storefront } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { PageNavigation } from "../components/PageNavigation";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
@@ -35,7 +35,7 @@ import { useProfileProof } from "../components/MarketTrust";
 function AlsoOnPlay({ games, only = false }: { games: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[]; only?: boolean }) {
   return (
     <section className={`storefront-play${only ? " storefront-play-only" : ""}`} aria-labelledby="also-on-play">
-      <h2 id="also-on-play">Also on Glint</h2>
+      <h2 id="also-on-play" className="storefront-section-title">Also on Glint</h2>
       <p className="muted">Browser games by this creator, played on Glint.</p>
       <ul className="storefront-play-grid">
         {games.map(game => (
@@ -98,7 +98,7 @@ export function MarketplaceStore() {
           Marketplace
         </Link>
         <span aria-hidden="true">/</span>
-        <span>{s?.name || "Storefront"}</span>
+        <span aria-current="page">{s?.name || "Storefront"}</span>
       </nav>
       <DataState
         loading={state.loading}
@@ -119,61 +119,72 @@ export function MarketplaceStore() {
               </div>
             )}
             <header className="commerce-store-identity">
-              <div className="commerce-store-mark">
+              <div className="commerce-store-heading">
                 {s.logoMediaId || s.brandingMediaId ? (
-                  <MediaImage
-                    mediaId={(s.logoMediaId || s.brandingMediaId)!}
-                    media={s.images?.find(image => image.id === (s.logoMediaId || s.brandingMediaId))}
-                    alt={`${s.name} logo`}
-                  />
+                  <div className="commerce-store-mark">
+                    <MediaImage
+                      mediaId={(s.logoMediaId || s.brandingMediaId)!}
+                      media={s.images?.find(image => image.id === (s.logoMediaId || s.brandingMediaId))}
+                      alt={`${s.name} logo`}
+                    />
+                  </div>
                 ) : (
-                  <Storefront size={42} />
+                  <span className="commerce-store-mark commerce-store-initial" aria-hidden="true">
+                    {Array.from(s.name)[0]}
+                  </span>
+                )}
+                <div className="commerce-store-title">
+                  <div className="inline-badges">
+                    <h1>{s.name}</h1>
+                    {ownerProof.data?.proofline?.earned && (
+                      <ProoflineMark earned size={24} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
+                    )}
+                    {s.demo && <Badge>Sample</Badge>}
+                  </div>
+                  <p>{s.description}</p>
+                  <p className="commerce-store-byline">
+                    by <Link to={profilePath(s.owner || { id: s.ownerId })}>{s.owner?.name || s.name}</Link>
+                  </p>
+                </div>
+              </div>
+              <div className="commerce-store-links">
+                <Link
+                  className="text-link"
+                  to={`?${new URLSearchParams({ ...Object.fromEntries(params), tab: "about" })}#store-policies`}
+                >
+                  Store Policies
+                </Link>
+                {s.supportEmail && (
+                  <a className="text-link" href={`mailto:${s.supportEmail}`} data-clarity-mask="true">
+                    Contact Seller
+                  </a>
+                )}
+                {person?.id !== s.ownerId && (
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    aria-pressed={s.following}
+                    disabled={task.pending}
+                    onClick={() =>
+                      person
+                        ? void task.run(async () => {
+                            await market.follow(s.id, !s.following);
+                            await state.refresh();
+                          })
+                        : navigate(
+                            authenticationPath(
+                              "/sign-in",
+                              "foundry",
+                              location.pathname + location.search + location.hash
+                            )
+                          )
+                    }
+                  >
+                    {s.following ? <Check size={18} /> : <Plus size={18} />}
+                    {s.following ? "Unfollow Creator" : "Follow Creator"}
+                  </button>
                 )}
               </div>
-              <div>
-                <div className="inline-badges">
-                  <h1>{s.name}</h1>
-                  {ownerProof.data?.proofline?.earned && (
-                    <ProoflineMark earned size={24} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
-                  )}
-                  {s.demo && <Badge>Sample</Badge>}
-                </div>
-                <p>{s.description}</p>
-                <div className="commerce-store-links">
-                  <span>
-                    by <Link to={profilePath(s.owner || { id: s.ownerId })}>{s.owner?.name || s.name}</Link>
-                  </span>
-                  <Link
-                    to={`?${new URLSearchParams({ ...Object.fromEntries(params), tab: "about" })}#store-policies`}
-                  >
-                    Store Policies
-                  </Link>
-                  {s.supportEmail && <a href={`mailto:${s.supportEmail}`} data-clarity-mask="true">Contact Seller</a>}
-                </div>
-              </div>
-              {person?.id !== s.ownerId && (
-                <button
-                  className="button subtle"
-                  aria-pressed={s.following}
-                  disabled={task.pending}
-                  onClick={() =>
-                    person
-                      ? void task.run(async () => {
-                          await market.follow(s.id, !s.following);
-                          await state.refresh();
-                        })
-                      : navigate(
-                          authenticationPath(
-                            "/sign-in",
-                            "foundry",
-                            location.pathname + location.search + location.hash
-                          )
-                        )
-                  }
-                >
-                  {s.following ? "Unfollow Creator" : "Follow Creator"}
-                </button>
-              )}
             </header>
             {s.visibility === "private" && (
               <p className="info-box">
@@ -204,6 +215,7 @@ export function MarketplaceStore() {
               <>
                 <div className="commerce-store-toolbar">
                   <label className="browse-search">
+                    <MagnifyingGlass size={18} aria-hidden="true" />
                     <span className="sr-only">Search This Storefront</span>
                     <input
                       type="search"
@@ -213,7 +225,7 @@ export function MarketplaceStore() {
                       onChange={event => change("q", event.target.value)}
                     />
                   </label>
-                  <Field label="Product Category" labelHidden>
+                  <Field label="Product Category">
                     <select
                       value={category}
                       onChange={event => change("category", event.target.value)}
@@ -241,21 +253,23 @@ export function MarketplaceStore() {
                   </p>
                 </div>
                 {s.products.items.length ? (
-                  <div className="browse-grid storefront-gallery">
-                    {s.products.items.map(product => (
-                      <MarketCard
-                        key={product.id}
-                        product={product}
-                        creator={s.owner || undefined}
-                        action={
-                          <MarketWishlistButton
-                            product={product}
-                            saved={!!s.products.wishlistedIds?.includes(product.id)}
-                            onSaved={state.refresh}
-                          />
-                        }
-                      />
-                    ))}
+                  <div className="market-results">
+                    <div className="browse-grid storefront-gallery market-grid">
+                      {s.products.items.map(product => (
+                        <MarketCard
+                          key={product.id}
+                          product={product}
+                          creator={s.owner || undefined}
+                          action={
+                            <MarketWishlistButton
+                              product={product}
+                              saved={!!s.products.wishlistedIds?.includes(product.id)}
+                              onSaved={state.refresh}
+                            />
+                          }
+                        />
+                      ))}
+                    </div>
                   </div>
                 ) : (
                   <Empty
@@ -298,7 +312,7 @@ export function MarketplaceStore() {
               )
             ) : (
               <section className="commerce-store-about">
-                <h2>About {s.name}</h2>
+                <h2 className="storefront-section-title">About {s.name}</h2>
                 <p className="preserve-lines">{s.description}</p>
                 {s.website && (
                   <a className="text-link" href={s.website} target="_blank" rel="noreferrer">
@@ -306,7 +320,7 @@ export function MarketplaceStore() {
                   </a>
                 )}
                 <section id="store-policies">
-                  <h2>Store Policies & Support</h2>
+                  <h2 className="storefront-section-title">Store Policies & Support</h2>
                   <p className="preserve-lines">{s.supportText}</p>
                   {s.supportEmail && (
                     <a className="text-link" href={`mailto:${s.supportEmail}`} data-clarity-mask="true">
@@ -361,8 +375,9 @@ export function MarketplaceCart() {
         title="Your Cart"
         body="Review your products and license options."
         actions={
-          <Link className="button subtle" to="/workspace/library">
+          <Link className="text-link" to="/workspace/library">
             Your Library
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         }
       />
@@ -443,15 +458,17 @@ export function MarketplaceCart() {
                               ) : (
                                 <FileTextFallback />
                               )}
-                              <Badge>
-                                {item.product
-                                  ? group.preorder
-                                    ? "Preorder"
-                                    : "Available Now"
-                                  : "Unavailable"}
-                              </Badge>
                             </div>
                             <div className="commerce-cart-item">
+                              <div className="commerce-cart-labels">
+                                <Badge tone={!item.product ? "danger" : group.preorder ? "neutral" : "available"}>
+                                  {item.product
+                                    ? group.preorder
+                                      ? "Preorder"
+                                      : "Available Now"
+                                    : "Unavailable"}
+                                </Badge>
+                              </div>
                               <h3>
                                 {item.product ? (
                                   <Link to={`/marketplace/products/${item.product.id}`}>
@@ -473,6 +490,8 @@ export function MarketplaceCart() {
                                       )?.kind
                                   )?.title}
                               </p>
+                            </div>
+                            <div className="commerce-cart-price">
                               <strong>
                                 {item.product
                                   ? (item.selection.amount ??
@@ -490,62 +509,65 @@ export function MarketplaceCart() {
                                       )
                                   : ""}
                               </strong>
+                              <button
+                                type="button"
+                                className="commerce-cart-remove"
+                                disabled={task.pending}
+                                onClick={() =>
+                                  void task.run(async () => {
+                                    await market.removeCart(item.selection.productId);
+                                    await state.refresh();
+                                  })
+                                }
+                              >
+                                Remove
+                              </button>
                             </div>
-                            <button
-                              className="button subtle"
-                              disabled={task.pending}
-                              onClick={() =>
-                                void task.run(async () => {
-                                  await market.removeCart(item.selection.productId);
-                                  await state.refresh();
-                                })
-                              }
-                            >
-                              Remove
-                            </button>
                           </article>
                         );
                       })}
                       <footer>
-                        <label className="commerce-discount">
-                          <Tag size={20} />
-                          <span className="sr-only">Discount Code for {group.name}</span>
-                          <input
-                            placeholder="Discount Code"
-                            maxLength={40}
-                            value={codes[key] || ""}
-                            onChange={event => setCodes({ ...codes, [key]: event.target.value })}
-                          />
-                        </label>
-                        <small>Applied during checkout review.</small>
-                        <p>
-                          Subtotal:{" "}
-                          <strong>
-                            {known ? (subtotal ? money(subtotal) : "Free") : "Unavailable"}
-                          </strong>
-                        </p>
-                        <button
-                          className="button"
-                          disabled={task.pending || !group.storeId || !known}
-                          onClick={() =>
-                            void task.run(async () =>
-                              setQuote(
-                                await market.quote({
-                                  storefrontId: group.storeId,
-                                  kind: group.preorder ? "preorder" : "purchase",
-                                  lines: group.items.map(item => item.selection),
-                                  code: codes[key] || ""
-                                })
+                        <div className="commerce-discount-field">
+                          <label className="commerce-discount">
+                            <span>
+                              Discount Code<span className="sr-only"> for {group.name}</span>
+                            </span>
+                            <input
+                              placeholder="Discount Code"
+                              maxLength={40}
+                              value={codes[key] || ""}
+                              onChange={event => setCodes({ ...codes, [key]: event.target.value })}
+                            />
+                          </label>
+                          <small>Applied during checkout review.</small>
+                        </div>
+                        <div className="commerce-cart-checkout">
+                          <p>
+                            Subtotal:{" "}
+                            <strong>
+                              {known ? (subtotal ? money(subtotal) : "Free") : "Unavailable"}
+                            </strong>
+                          </p>
+                          <button
+                            className="button"
+                            disabled={task.pending || !group.storeId || !known}
+                            onClick={() =>
+                              void task.run(async () =>
+                                setQuote(
+                                  await market.quote({
+                                    storefrontId: group.storeId,
+                                    kind: group.preorder ? "preorder" : "purchase",
+                                    lines: group.items.map(item => item.selection),
+                                    code: codes[key] || ""
+                                  })
+                                )
                               )
-                            )
-                          }
-                        >
-                          {group.preorder ? (
-                            "Review Preorder"
-                          ) : (
-                            "Review Checkout"
-                          )}
-                        </button>
+                            }
+                          >
+                            {group.preorder ? "Review Preorder" : "Review Checkout"}
+                            <ArrowRight size={18} aria-hidden="true" />
+                          </button>
+                        </div>
                       </footer>
                     </section>
                   );
@@ -562,7 +584,7 @@ export function MarketplaceCart() {
                   </p>
                 </section>
                 <Link className="text-link" to="/marketplace">
-                  Continue Browsing <ArrowRight size={20} />
+                  Continue Browsing <ArrowRight size={16} />
                 </Link>
               </aside>
             </div>

@@ -8,7 +8,7 @@ import "./page-not-found.css";
 export function PageNotFound() {
   useFleetingBoil(true);
   return (
-    <PageFrame className="access-state-frame">
+    <PageFrame className="access-state-frame page-not-found-frame">
       <div className="empty page-not-found">
         <div className="empty-icon">
           <svg className="page-not-found-mark" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">

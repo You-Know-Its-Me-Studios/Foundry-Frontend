@@ -284,7 +284,7 @@ function Count({ value }: { value: number }) {
 function Impressions({ count }: { count: number }) {
   return (
     <span className="alloy-home-impressions" aria-label={`${count} ${count === 1 ? "impression" : "impressions"}`}>
-      <ChartBar size={18} aria-hidden="true" />
+      <ChartBar size={16} aria-hidden="true" />
       <Count value={count} />
     </span>
   );
@@ -322,8 +322,8 @@ function RepostIcon({ turn = 0, onTurned }: { turn?: number; onTurned?: () => vo
       className="alloy-home-repost-icon"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
-      width={18}
-      height={18}
+      width={16}
+      height={16}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.8}
@@ -415,7 +415,7 @@ export function PostCard({
       aria-label={linkCopied ? "Link copied" : "Copy Link"}
       onClick={copyLink}
     >
-      <LinkSimple size={18} />
+      <LinkSimple size={16} />
       {linkCopied && <span>Copied</span>}
     </button>
   );
@@ -516,7 +516,7 @@ export function PostCard({
                   aria-expanded={menu}
                   onClick={() => setMenu(open => !open)}
                 >
-                  <DotsThree size={18} />
+                  <DotsThree size={16} />
                 </button>
                 {menu && (
                   <div className="alloy-home-menu-list" role="menu" onClick={() => setMenu(false)}>
@@ -584,12 +584,12 @@ export function PostCard({
                     }
                     onClick={() => onReply(post)}
                   >
-                    <ChatCircle size={18} />
+                    <ChatCircle size={16} />
                     <Count value={post.replyToId ? 0 : post.replyCount} />
                   </button>
                 ) : (
                   <Link to={thread} aria-label={`Reply, ${post.replyCount} replies`}>
-                    <ChatCircle size={18} />
+                    <ChatCircle size={16} />
                     <Count value={post.replyToId ? 0 : post.replyCount} />
                   </Link>
                 )}
@@ -607,7 +607,7 @@ export function PostCard({
                     like.toggle();
                   }}
                 >
-                  <Sparkle size={18} weight={post.liked ? "fill" : "regular"} />
+                  <Sparkle size={16} weight={post.liked ? "fill" : "regular"} />
                   <Count value={post.likeCount} />
                   {burst > 0 && <SparkBurst key={burst} onDone={() => setBurst(0)} />}
                 </button>
@@ -636,18 +636,18 @@ export function PostCard({
                   aria-label={post.bookmarked ? "Remove Bookmark" : "Bookmark"}
                   onClick={bookmark.toggle}
                 >
-                  <BookmarkSimple size={18} weight={post.bookmarked ? "fill" : "regular"} />
+                  <BookmarkSimple size={16} weight={post.bookmarked ? "fill" : "regular"} />
                 </button>
                 {shareButton}
               </>
             ) : (
               <>
                 <Link to={thread} aria-label={`${post.replyCount} replies`}>
-                  <ChatCircle size={18} />
+                  <ChatCircle size={16} />
                   <Count value={post.replyToId ? 0 : post.replyCount} />
                 </Link>
                 <span aria-label={`${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`}>
-                  <Sparkle size={18} />
+                  <Sparkle size={16} />
                   <Count value={post.likeCount} />
                 </span>
                 {!post.replyToId && (

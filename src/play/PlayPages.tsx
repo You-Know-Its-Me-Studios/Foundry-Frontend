@@ -22,7 +22,7 @@ import {
   type PlaySort,
 } from "./api";
 import { usePlayMobileScreen, usePlayTouchDevice } from "./surface";
-import { useSignIn, usePlayMe } from "./PlayApp";
+import { useGenres, useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
 import { RatingBadge } from "../components/RatingBadge";
@@ -71,26 +71,6 @@ export function PlayError({ message, retry }: { message: string; retry?: () => v
       <p>{message}</p>
     </PlayEmpty>
   );
-}
-
-let genreCache: Promise<PlayGenre[]> | undefined;
-/** Genre names, fetched once per visit. */
-export function useGenres() {
-  const [genres, setGenres] = useState<PlayGenre[]>();
-  useEffect(() => {
-    let live = true;
-    (genreCache ??= playApi.genres().then(
-      result => result.items,
-      error => {
-        genreCache = undefined;
-        throw error;
-      },
-    )).then(items => live && setGenres(items), () => {});
-    return () => {
-      live = false;
-    };
-  }, []);
-  return genres;
 }
 
 export const genreLabel = (genres: PlayGenre[] | undefined, value: string) =>
@@ -487,7 +467,8 @@ function PassBand() {
   );
 }
 
-/** The marquee: the featured game's cover across 62% of the width beside one plate of copy. */
+/** The marquee: the featured game's cover shown whole in a frame with the Play button on it, then
+ * one plate of copy under it. */
 function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
   const summary = oneLine(game.description);
   const ctaLabel =
@@ -500,7 +481,7 @@ function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
   return (
     <section className="play-marquee" aria-label={`Featured game: ${game.title}`}>
       <Link className="play-marquee-art" to={playPath(`/games/${game.slug}`)} tabIndex={-1} aria-hidden="true">
-        <Cover game={game} priority sizes="(max-width: 1099px) 100vw, 62vw" />
+        <Cover game={game} priority sizes="(max-width: 1099px) 100vw, 900px" />
       </Link>
       <div className="play-marquee-plate">
         <p className="play-eyebrow">Featured</p>
@@ -526,13 +507,14 @@ function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
           <SaleBadge sale={game.sale} />
           {game.rating.count > 0 && <Rating rating={game.rating} />}
         </div>
-        <div className="play-actions">
-          <Link className="play-button play-button-accent play-button-large" to={playPath(`/games/${game.slug}`)}>
-            <Play size={18} weight="fill" aria-hidden="true" />
-            {ctaLabel}
-          </Link>
-        </div>
       </div>
+      <Link
+        className="play-button play-button-accent play-button-play play-marquee-play"
+        to={playPath(`/games/${game.slug}`)}
+      >
+        <Play size={22} weight="fill" aria-hidden="true" />
+        {ctaLabel}
+      </Link>
     </section>
   );
 }
@@ -694,15 +676,14 @@ export function PlayBrowse() {
   return (
     <div className="play-page play-browse">
       <header className="play-page-head">
+        {(q || genre) && (
+          <Link className="play-back-link" to={playPath("/search")}>
+            All games
+          </Link>
+        )}
         <h1>{label}</h1>
         <p className="play-page-count play-num" role="status">
           {total === undefined ? "" : `${total.toLocaleString("en-US")} ${total === 1 ? "game" : "games"}`}
-          {!q && !genre ? null : (
-            <>
-              {total === undefined ? "" : " · "}
-              <Link to={playPath("/search")}>All games</Link>
-            </>
-          )}
         </p>
       </header>
       {genres && <GenreChips genres={genres} active={genre} />}
@@ -773,7 +754,7 @@ export function PlayBrowse() {
             Clear filters
           </button>
         )}
-        <label className="play-select play-filters-sort">
+        <label className="play-select">
           <span>Sort</span>
           <select value={sort} onChange={event => set("sort", event.target.value)}>
             <option value="new">Newest</option>
@@ -1046,17 +1027,17 @@ export function PlayCreator() {
         <div className="play-channel-copy">
           <h1>{creator.name}</h1>
           {creator.headline && <p className="play-lede">{creator.headline}</p>}
+          <dl className="play-channel-counts">
+            <div>
+              <dt>Followers</dt>
+              <dd className="play-num">{creator.followers.toLocaleString("en-US")}</dd>
+            </div>
+            <div>
+              <dt>Games</dt>
+              <dd className="play-num">{games.length}</dd>
+            </div>
+          </dl>
         </div>
-        <dl className="play-channel-counts">
-          <div>
-            <dt>Followers</dt>
-            <dd className="play-num">{creator.followers.toLocaleString("en-US")}</dd>
-          </div>
-          <div>
-            <dt>Games</dt>
-            <dd className="play-num">{games.length}</dd>
-          </div>
-        </dl>
         <FollowButton
           creatorId={creator.id}
           following={creator.viewerFollows}
@@ -1188,68 +1169,75 @@ export function PlayLibrary() {
 
   return (
     <div className="play-page play-library">
-      <header className="play-library-head">
-        <h1>Library</h1>
-        {library.value?.meter && <FreeMeter meter={library.value.meter} onSignIn={signIn} />}
-      </header>
-      <div className="play-tabs" role="tablist" aria-label="Library">
-        {LIBRARY_VIEWS.map(tab => (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={view === tab.value}
-            className={view === tab.value ? "is-active" : ""}
-            onClick={() => setView(tab.value)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      {library.loading && !library.value ? (
-        <PlayLoader label="Loading your library…" />
-      ) : library.error ? (
-        <PlayError message={library.error} retry={library.retry} />
-      ) : items.length ? (
-        <div className="play-grid" data-single={items.length === 1 ? "true" : undefined}>
-          {items.map(item => (
-            <GameTile
-              key={item.game.id}
-              game={item.game}
-              genres={genres}
-              wishlisted={item.wishlisted}
-              tag={libraryTags(item).join(" · ") || undefined}
-            />
-          ))}
-        </div>
-      ) : (
-        <PlayEmpty
-          title={
-            view === "wishlist"
-              ? "Your wishlist is empty"
-              : view === "owned"
-                ? "You don't own any games yet"
-                : "Nothing here yet"
-          }
-          action={
-            account ? (
-              <Link className="play-button play-button-accent" to={playPath("/")}>
-                Browse Glint
-              </Link>
-            ) : (
-              <button type="button" className="play-button play-button-accent" onClick={signIn}>
-                Sign In
+      <h1>Library</h1>
+      <div className="play-library-layout">
+        <div className="play-library-main">
+          <div className="play-tabs" role="tablist" aria-label="Library">
+            {LIBRARY_VIEWS.map(tab => (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={view === tab.value}
+                className={view === tab.value ? "is-active" : ""}
+                onClick={() => setView(tab.value)}
+              >
+                {tab.label}
               </button>
-            )
-          }
-        >
-          <p>
-            {account
-              ? "Games you play, buy or wishlist show up here."
-              : "Sign in to keep the games you buy and wishlist."}
-          </p>
-        </PlayEmpty>
-      )}
+            ))}
+          </div>
+          {library.loading && !library.value ? (
+            <PlayLoader label="Loading your library…" />
+          ) : library.error ? (
+            <PlayError message={library.error} retry={library.retry} />
+          ) : items.length ? (
+            <div className="play-grid" data-single={items.length === 1 ? "true" : undefined}>
+              {items.map(item => (
+                <GameTile
+                  key={item.game.id}
+                  game={item.game}
+                  genres={genres}
+                  wishlisted={item.wishlisted}
+                  tag={libraryTags(item).join(" · ") || undefined}
+                />
+              ))}
+            </div>
+          ) : (
+            <PlayEmpty
+              title={
+                view === "wishlist"
+                  ? "Your wishlist is empty"
+                  : view === "owned"
+                    ? "You don't own any games yet"
+                    : "Nothing here yet"
+              }
+              action={
+                account ? (
+                  <Link className="play-button play-button-accent" to={playPath("/")}>
+                    Browse Glint
+                  </Link>
+                ) : (
+                  <div className="play-actions">
+                    <button type="button" className="play-button play-button-accent" onClick={signIn}>
+                      Sign In
+                    </button>
+                    <Link className="play-button" to={playPath("/")}>
+                      Browse Glint
+                    </Link>
+                  </div>
+                )
+              }
+            >
+              <p>
+                {account
+                  ? "Games you play, buy or wishlist show up here."
+                  : "Sign in to keep the games you buy and wishlist."}
+              </p>
+            </PlayEmpty>
+          )}
+        </div>
+        {library.value?.meter && <FreeMeter meter={library.value.meter} onSignIn={signIn} />}
+      </div>
     </div>
   );
 }
@@ -1284,14 +1272,19 @@ export function PlayNotifications() {
     );
   }
   return (
-    <div className="play-page play-narrow">
+    <div className="play-page play-notifications">
       <header className="play-page-head">
         <h1>Notifications</h1>
-        {unread && (
-          <button type="button" className="play-button" onClick={readAll}>
-            <Check size={16} aria-hidden="true" /> Mark all read
-          </button>
-        )}
+        <div className="play-page-head-actions">
+          {unread && (
+            <button type="button" className="play-button play-button-small" onClick={readAll}>
+              <Check size={16} aria-hidden="true" /> Mark all read
+            </button>
+          )}
+          <Link className="play-head-link" to={`${playPath("/account")}#notifications`}>
+            Email settings
+          </Link>
+        </div>
       </header>
       {list.loading && !list.value ? (
         <PlayLoader label="Loading notifications…" />
@@ -1319,9 +1312,6 @@ export function PlayNotifications() {
           <p>No notifications yet. Follow creators to hear about their new games.</p>
         </PlayEmpty>
       )}
-      <p>
-        <Link to={`${playPath("/account")}#notifications`}>Email settings</Link>
-      </p>
     </div>
   );
 }
@@ -1487,11 +1477,11 @@ export function PlayPassPage() {
 
   return (
     <div className="play-page play-pass">
+      <header className="play-pass-head">
+        <h1>Glint Pass</h1>
+        <p className="play-lede">Unlimited time on free games. Paid games are separate purchases.</p>
+      </header>
       <div className="play-pass-layout">
-        <header className="play-pass-head">
-          <h1>Glint Pass</h1>
-          <p className="play-lede">Unlimited time on free games. Paid games are separate purchases.</p>
-        </header>
         {status.active ? (
           <section className="play-pass-ticket" role="status">
             <p className="play-eyebrow">Active</p>
@@ -1604,6 +1594,23 @@ export function PlayPassPage() {
             )}
           </section>
         )}
+        <section className="play-pass-included" aria-labelledby="play-pass-included">
+          <h2 id="play-pass-included">What's included</h2>
+          <ul className="play-check-list">
+            <li>
+              <Check size={18} aria-hidden="true" />
+              Unlimited time on every free game
+            </li>
+            <li>
+              <Check size={18} aria-hidden="true" />
+              No monthly 5-hour limit
+            </li>
+            <li>
+              <Check size={18} aria-hidden="true" />
+              Works alongside Foundry Plus or Pro
+            </li>
+          </ul>
+        </section>
       </div>
       <PassDetails />
     </div>
@@ -1614,17 +1621,10 @@ export function PlayPassPage() {
 export const PLAY_PASS_CREATOR_NOTE =
   "Free games don't earn money from Glint Pass. Glint Pass pays for hosting free games and the tools behind Glint. To earn from a game, sell it.";
 
-export function PassDetails() {
+/** How Glint Pass compares with playing as a guest or on a free account, and what it means for creators. */
+function PassDetails() {
   return (
     <>
-      <section className="play-card">
-        <h2>What's included</h2>
-        <ul className="play-list">
-          <li>Unlimited time on every free game</li>
-          <li>No monthly 5-hour limit</li>
-          <li>Works alongside Foundry Plus or Pro</li>
-        </ul>
-      </section>
       <div className="play-table-wrap">
         <table className="play-table">
           <caption className="sr-only">Guest, free account, and Glint Pass comparison</caption>

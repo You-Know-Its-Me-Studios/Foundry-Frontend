@@ -1,6 +1,7 @@
 import { SellerNetPreview, useSellerFeeTerms } from "../components/SellerNetPreview";
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, CaretUp } from "@/components/icons";
+import { ArrowLeft, Check, Clock } from "@/components/icons";
+import "./foundry-creator.css";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { trackWorkflow } from "../app/siteActivity";
@@ -370,7 +371,6 @@ export function MarketplaceEditor() {
     setForm(current => ({ ...current, ...value }));
     setDirty(true);
   };
-  const [readinessOpen, setReadinessOpen] = useState(false);
   // A release published by an earlier attempt is not published again when the seller retries.
   const releasedFirst = useRef<string | undefined>(undefined);
   const latestState = useRef(state);
@@ -431,28 +431,51 @@ export function MarketplaceEditor() {
     draftFiles.some(file => fileReady(file)) ||
     form.bundleProductIds.length > 0 ||
     form.releaseState === "preorder";
-  // Mirrors the server's publication checks so the bar can say what is left.
-  const missing = [
-    !form.title.trim() && "Title",
-    !form.summary.trim() && "Summary",
-    form.description.trim().length < 120 && "Description of at least 120 characters",
-    !form.deliverables.items.some(item => item.name.trim() && item.description.trim()) &&
-      "An included item with a name and a description",
-    (form.compatibility.trim().length < 10 || !form.platforms.length) &&
-      "Compatibility and a platform",
-    (!form.previews.length ||
-      form.previews.some(
-        preview => !((preview.kind === "image" && preview.mediaId) || preview.url) || !preview.alt
-      )) &&
-      "A preview with alt text",
-    (form.interactivePreviews || []).some(item => !item.title.trim()) &&
-      "A label for every interactive preview",
-    !form.rightsConfirmed && "Rights confirmed",
-    !state.data?.product.contentRating?.answeredAt && (form.category === "small-games" ? "Rate your game" : "Rate your product"),
-    !packageReady && "A deliverable package",
-    form.releaseState === "preorder" && !form.releaseDate && "A release date",
-    paid && !sellReady && "The Ready to Sell checklist"
-  ].filter((item): item is string => !!item);
+  // Mirrors the server's publication checks so the checklist can say what is left. Checks that
+  // only apply to some products (interactive previews, preorders, paid listings) appear when they do.
+  const publishChecks: { label: string; complete: boolean }[] = [
+    { label: "Title", complete: !!form.title.trim() },
+    { label: "Summary", complete: !!form.summary.trim() },
+    {
+      label: "Description of at least 120 characters",
+      complete: form.description.trim().length >= 120
+    },
+    {
+      label: "An included item with a name and a description",
+      complete: form.deliverables.items.some(item => item.name.trim() && item.description.trim())
+    },
+    {
+      label: "Compatibility and a platform",
+      complete: form.compatibility.trim().length >= 10 && !!form.platforms.length
+    },
+    {
+      label: "A preview with alt text",
+      complete:
+        !!form.previews.length &&
+        !form.previews.some(
+          preview => !((preview.kind === "image" && preview.mediaId) || preview.url) || !preview.alt
+        )
+    },
+    ...((form.interactivePreviews || []).length
+      ? [
+          {
+            label: "A label for every interactive preview",
+            complete: !(form.interactivePreviews || []).some(item => !item.title.trim())
+          }
+        ]
+      : []),
+    { label: "Rights confirmed", complete: !!form.rightsConfirmed },
+    {
+      label: form.category === "small-games" ? "Rate your game" : "Rate your product",
+      complete: !!state.data?.product.contentRating?.answeredAt
+    },
+    { label: "A deliverable package", complete: packageReady },
+    ...(form.releaseState === "preorder"
+      ? [{ label: "A release date", complete: !!form.releaseDate }]
+      : []),
+    ...(paid ? [{ label: "The Ready to Sell checklist", complete: sellReady }] : [])
+  ];
+  const missing = publishChecks.filter(check => !check.complete).map(check => check.label);
   const licenseTitle = (license: MarketProductInput["licenses"][number]) =>
     license.kind === "upstream"
       ? license.upstreamName || "Upstream License"
@@ -616,16 +639,66 @@ export function MarketplaceEditor() {
       )}
     </section>
   );
+  const editorReady = account.data !== undefined && (id === "new" || state.data !== undefined);
   return (
     <div className="commerce-product-editor">
+      <Link className="back-link" to="/workspace/store">
+        <ArrowLeft size={16} aria-hidden="true" />
+        My Store
+      </Link>
       <PageHead
         variant="operational"
         title={id === "new" ? "New Product" : "Edit Product"}
         body={state.data?.product.title}
+        actions={
+          editorReady &&
+          shop &&
+          editorStage === "product" && (
+            <div className="market-editor-actions">
+              <span className="small muted" role="status">
+                {dirty ? "Unsaved Changes" : id === "new" ? "Not Saved Yet" : "Saved"}
+              </span>
+              {dirty && (
+                <button
+                  className="text-link"
+                  type="button"
+                  disabled={task.pending}
+                  onClick={() => setDiscard(true)}
+                >
+                  Discard Changes
+                </button>
+              )}
+              <button
+                className="button subtle"
+                form="market-product-form"
+                disabled={task.pending || releasePending}
+              >
+                Save Draft
+              </button>
+              {id !== "new" && (
+                <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
+                  Preview
+                </Link>
+              )}
+              <button
+                className="button"
+                type="button"
+                disabled={task.pending || missing.length > 0 || releasePending}
+                onClick={() => setConfirm("publish")}
+              >
+                {published
+                  ? "Publish Changes"
+                  : paid
+                    ? "Publish Paid Product"
+                    : "Publish Free Product"}
+              </button>
+            </div>
+          )
+        }
       />
       <DataState
         loading={state.loading || account.loading}
-        hasData={account.data !== undefined && (id === "new" || state.data !== undefined)}
+        hasData={editorReady}
         error={state.error || account.error}
         retry={() => {
           void state.refresh();
@@ -1246,72 +1319,6 @@ export function MarketplaceEditor() {
               </section>
               {saveNotice && <p role="status">{saveNotice}</p>}
               <ErrorBox error={task.error} />
-              <div className="market-publish-bar">
-                {missing.length ? (
-                  <div className="market-readiness-group">
-                    <details
-                      className="market-readiness"
-                      open={readinessOpen}
-                      onToggle={e => setReadinessOpen(e.currentTarget.open)}
-                    >
-                      <summary>
-                        {missing.length} Required {missing.length === 1 ? "Item" : "Items"} Left
-                        {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
-                      </summary>
-                      <ul>
-                        {missing.map(item => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </details>
-                    {/* The missing items are named beside the disabled Publish button. */}
-                    <p className="market-missing">
-                      Missing: {missing.slice(0, 3).join(", ")}
-                      {missing.length > 3 && `, and ${missing.length - 3} more`}
-                    </p>
-                  </div>
-                ) : (
-                  <span className="market-readiness" data-ready="true">
-                    Ready to Publish
-                  </span>
-                )}
-                <span className="small muted" role="status">
-                  {dirty ? "Unsaved Changes" : id === "new" ? "Not Saved Yet" : "Saved"}
-                </span>
-                {dirty && (
-                  <button
-                    className="text-link"
-                    type="button"
-                    disabled={task.pending}
-                    onClick={() => setDiscard(true)}
-                  >
-                    Discard Changes
-                  </button>
-                )}
-                <button className="button subtle" disabled={task.pending || releasePending}>
-                  Save Draft
-                </button>
-                {id !== "new" && (
-                  <Link
-                    className="button subtle"
-                    to={`/workspace/marketplace/products/${id}/preview`}
-                  >
-                    Preview
-                  </Link>
-                )}
-                <button
-                  className="button"
-                  type="button"
-                  disabled={task.pending || missing.length > 0 || releasePending}
-                  onClick={() => setConfirm("publish")}
-                >
-                  {published
-                    ? "Publish Changes"
-                    : paid
-                      ? "Publish Paid Product"
-                      : "Publish Free Product"}
-                </button>
-              </div>
               {paid && !sellReady && (
                 <p className="small muted">
                   Complete the{" "}
@@ -1326,6 +1333,32 @@ export function MarketplaceEditor() {
                 </p>
               )}
             </form>
+            {editorStage === "product" && (
+              <aside className="market-editor-aside" aria-labelledby="market-checklist-title">
+                <div className="market-checklist">
+                  <h3 id="market-checklist-title">
+                    {missing.length
+                      ? `${missing.length} Required ${missing.length === 1 ? "Item" : "Items"} Left`
+                      : "Ready to Publish"}
+                  </h3>
+                  <ul>
+                    {publishChecks.map(check => (
+                      <li key={check.label} data-complete={check.complete}>
+                        {check.complete ? (
+                          <Check size={16} weight="bold" aria-hidden="true" />
+                        ) : (
+                          <Clock size={16} weight="bold" aria-hidden="true" />
+                        )}
+                        <span>{check.label}</span>
+                        <span className="sr-only">
+                          {check.complete ? ", complete" : ", not complete"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
+            )}
             {state.data && (
               <div hidden={editorStage !== "releases"}>
                 <ReleaseManager

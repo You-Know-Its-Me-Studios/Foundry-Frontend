@@ -1,5 +1,5 @@
 import { alloyPath } from "../domain/origins";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import {
@@ -31,7 +31,8 @@ export function Conversations() {
     actor = usePerson()!;
   const [params] = useSearchParams(),
     navigate = useNavigate(),
-    [query, setQuery] = useState("");
+    [query, setQuery] = useState(""),
+    searchId = useId();
   const paging = useAction(),
     action = useAction(refresh);
   const conversations = directConversations(home?.conversations || []);
@@ -55,34 +56,39 @@ export function Conversations() {
     <div className="alloy-page alloy-dm-inbox">
       <PageTitle title="Direct Messages" description="Conversations with people and assistants.">
         <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
-          <Plus size={20} />
+          <Plus size={16} />
           New Conversation
         </Link>
       </PageTitle>
-      <nav className="alloy-tabs" aria-label="Direct Messages Views">
-        <Link to={alloyPath("/alloy/messages")} aria-current={!requestTab ? "page" : undefined}>
-          Conversations
-        </Link>
-        <Link
-          to={alloyPath("/alloy/messages?tab=requests")}
-          aria-current={requestTab ? "page" : undefined}
-        >
-          Requests{requestCount > 0 && <span className="alloy-sidebar-unread">{requestCount}</span>}
-        </Link>
-      </nav>
-      <ErrorNotice error={error || paging.error || action.error} retry={() => void refresh()} />
-      {requestTab ? (
-        <section className="alloy-dm-requests">
-          <p className="alloy-page-description">Accept a request to continue the conversation.</p>
-          {requests.map(conversation => (
-            <article className="alloy-dm-request" key={conversation.id}>
-              <ConversationAvatar conversation={conversation} />
-              <div>
-                <h2>
-                  {conversation.peer?.name || conversation.subject}
-                  {conversation.peer?.handle && <small>@{conversation.peer.handle}</small>}
-                </h2>
-                <p>{conversation.lastMessage || "A new conversation request."}</p>
+      <div className="alloy-dm-inbox-body">
+        <nav className="alloy-tabs" aria-label="Direct Messages Views">
+          <Link to={alloyPath("/alloy/messages")} aria-current={!requestTab ? "page" : undefined}>
+            Conversations
+          </Link>
+          <Link
+            to={alloyPath("/alloy/messages?tab=requests")}
+            aria-current={requestTab ? "page" : undefined}
+          >
+            Requests
+            {requestCount > 0 && <span className="alloy-sidebar-unread">{requestCount}</span>}
+          </Link>
+        </nav>
+        <ErrorNotice error={error || paging.error || action.error} retry={() => void refresh()} />
+        {requestTab ? (
+          <section className="alloy-dm-requests">
+            <p className="alloy-page-description">
+              Accept a request to continue the conversation.
+            </p>
+            {requests.map(conversation => (
+              <article className="alloy-dm-request" key={conversation.id}>
+                <ConversationAvatar conversation={conversation} />
+                <div className="alloy-dm-request-copy">
+                  <h2>
+                    {conversation.peer?.name || conversation.subject}
+                    {conversation.peer?.handle && <small>@{conversation.peer.handle}</small>}
+                  </h2>
+                  <p>{conversation.lastMessage || "A new conversation request."}</p>
+                </div>
                 <div className="alloy-actions">
                   <button
                     className="alloy-primary"
@@ -104,15 +110,17 @@ export function Conversations() {
                   </button>
                   <Link to={alloyPath(`/alloy/messages/${conversation.id}`)}>Review Request</Link>
                 </div>
-              </div>
-            </article>
-          ))}
-          {invitations.map(invitation => (
-            <article className="alloy-dm-request" key={invitation.id}>
-              <UsersThree size={48} />
-              <div>
-                <h2>{invitation.subject}</h2>
-                <p>Invitation to a direct conversation.</p>
+              </article>
+            ))}
+            {invitations.map(invitation => (
+              <article className="alloy-dm-request" key={invitation.id}>
+                <span className="alloy-conversation-avatar" aria-hidden="true">
+                  <UsersThree size={18} />
+                </span>
+                <div className="alloy-dm-request-copy">
+                  <h2>{invitation.subject}</h2>
+                  <p>Invitation to a direct conversation.</p>
+                </div>
                 <div className="alloy-actions">
                   <button
                     className="alloy-primary"
@@ -133,78 +141,81 @@ export function Conversations() {
                     Decline
                   </button>
                 </div>
-              </div>
-            </article>
-          ))}
-          {!requestCount && (
-            <Empty icon={Tray} title="No Message Requests">
-              <p>New conversation requests will appear here.</p>
-            </Empty>
-          )}
-          {home.pages?.invitations && (
-            <button
-              className="alloy-secondary"
-              disabled={paging.pending}
-              onClick={() =>
-                void paging.run(() => loadPage("invitations", undefined, home.pages?.invitations))
-              }
+              </article>
+            ))}
+            {!requestCount && (
+              <Empty icon={Tray} title="No Message Requests">
+                <p>New conversation requests will appear here.</p>
+              </Empty>
+            )}
+            {home.pages?.invitations && (
+              <button
+                className="alloy-secondary"
+                disabled={paging.pending}
+                onClick={() =>
+                  void paging.run(() => loadPage("invitations", undefined, home.pages?.invitations))
+                }
+              >
+                More Requests
+              </button>
+            )}
+          </section>
+        ) : (
+          <>
+            <form
+              className="alloy-inbox-search"
+              role="search"
+              aria-label="Search Direct Messages"
+              onSubmit={event => {
+                event.preventDefault();
+                if (query.trim())
+                  navigate(
+                    alloyPath(`/alloy/search?scope=messages&q=${encodeURIComponent(query.trim())}`)
+                  );
+              }}
             >
-              More Requests
-            </button>
-          )}
-        </section>
-      ) : (
-        <>
-          <form
-            className="alloy-inbox-search alloy-search-field"
-            role="search"
-            aria-label="Search Direct Messages"
-            onSubmit={event => {
-              event.preventDefault();
-              if (query.trim())
-                navigate(
-                  alloyPath(`/alloy/search?scope=messages&q=${encodeURIComponent(query.trim())}`)
-                );
-            }}
-          >
-            <button type="submit" className="alloy-icon" aria-label="Search Direct Messages">
-              <MagnifyingGlass size={20} />
-            </button>
-            <input
-              aria-label="Find a Direct Message"
-              type="search"
-              placeholder="Search Direct Messages"
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-            />
-          </form>
-          {conversations.length ? (
-            <div className="alloy-conversation-list">
-              {conversations.map(conversation => (
-                <ConversationRow conversation={conversation} key={conversation.id} />
-              ))}
-              {home.pages?.direct && (
-                <button
-                  className="alloy-secondary"
-                  disabled={paging.pending}
-                  onClick={() =>
-                    void paging.run(() => loadPage("direct", undefined, home.pages?.direct))
-                  }
-                >
-                  Load More Direct Messages
+              <label htmlFor={searchId}>Find a Direct Message</label>
+              <div className="alloy-search-field">
+                <button type="submit" className="alloy-icon" aria-label="Search Direct Messages">
+                  <MagnifyingGlass size={16} />
                 </button>
-              )}
-            </div>
-          ) : (
-            <Empty icon={ChatCircle} title="No Direct Messages Yet">
-              <p>Start a conversation with people or an assistant.</p>
-              <Link className="alloy-secondary" to={alloyPath("/alloy/messages/new")}>
-                Start a Conversation
-              </Link>
-            </Empty>
-          )}
-        </>
-      )}
+                <input
+                  id={searchId}
+                  type="search"
+                  placeholder="Search Direct Messages"
+                  value={query}
+                  onChange={event => setQuery(event.target.value)}
+                />
+              </div>
+            </form>
+            {conversations.length ? (
+              <div className="alloy-conversation-list">
+                {conversations.map(conversation => (
+                  <ConversationRow conversation={conversation} key={conversation.id} />
+                ))}
+                {home.pages?.direct && (
+                  <button
+                    className="alloy-secondary"
+                    disabled={paging.pending}
+                    onClick={() =>
+                      void paging.run(() => loadPage("direct", undefined, home.pages?.direct))
+                    }
+                  >
+                    Load More Direct Messages
+                  </button>
+                )}
+              </div>
+            ) : (
+              <Empty icon={ChatCircle} title="No Direct Messages Yet">
+                <p>Start a conversation with people or an assistant.</p>
+                <Link className="alloy-secondary" to={alloyPath("/alloy/messages/new")}>
+                  Start a Conversation
+                </Link>
+              </Empty>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -275,11 +286,15 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const nextCursor = results.data?.next;
   return (
     <div className="alloy-page alloy-compose-page">
-      <Link className="alloy-back-link" to={alloyPath("/alloy/messages")}>
-        <ArrowLeft size={18} />
-        Back to Direct Messages
-      </Link>
-      <PageTitle title="New Conversation" />
+      <PageTitle
+        title="New Conversation"
+        description="Start a conversation with people or an assistant."
+      >
+        <Link className="alloy-secondary alloy-back-link" to={alloyPath("/alloy/messages")}>
+          <ArrowLeft size={16} />
+          Back to Direct Messages
+        </Link>
+      </PageTitle>
       <div className="alloy-recipient-form">
         <ErrorNotice
           error={action.error || results.error || recipient.error}
@@ -296,7 +311,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           <label htmlFor="alloy-recipient-search">To</label>
           <div className="alloy-search-field">
             <button type="submit" className="alloy-icon" aria-label="Find People">
-              <MagnifyingGlass size={20} />
+              <MagnifyingGlass size={16} />
             </button>
             <input
               id="alloy-recipient-search"
@@ -435,7 +450,9 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           >
             {action.pending ? "Opening…" : "Open Conversation"}
           </button>
-          <Link to={alloyPath("/alloy/messages")}>Cancel</Link>
+          <Link className="alloy-secondary" to={alloyPath("/alloy/messages")}>
+            Cancel
+          </Link>
         </div>
       </div>
     </div>

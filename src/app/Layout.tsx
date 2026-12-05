@@ -11,27 +11,30 @@ import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import { usePageScroll } from "./usePageScroll";
 
 import {
+  ArrowLeft,
   ArrowUpRight,
   Bell,
   BookmarkSimple,
-  Books,
-  Briefcase,
+  BookOpen,
   CaretLeft,
   CaretRight,
-  ChartLine,
+  File,
   Folder,
   FolderOpen,
   Gear,
-  GraduationCap,
+  GearSix,
+  House,
   IdentificationCard,
   List,
   Notebook,
+  Pulse,
   ShieldCheck,
   Signature,
   Sparkle,
   SquaresFour,
-  Storefront,
+  Tag,
   UserCircle,
+  Users,
   Wallet,
   X,
   type Icon
@@ -56,7 +59,7 @@ import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
 import { OnboardingProvider } from "../onboarding/state";
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
-import { useApp, usePerson, useWorkspaceSummary } from "./state";
+import { useApp, useNotificationSummary, usePerson, useWorkspaceSummary } from "./state";
 
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { PageLoadingScope } from "../components/loading/Loaders";
@@ -66,7 +69,6 @@ import { isListingPath } from "../domain/seo";
 import { MessagesHost } from "../messaging/Messages";
 import { AmityWidgetHost } from "../amity/AmityWidget";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
-import { GlintMark } from "../play/brand";
 import { isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
 export function Layout() {
@@ -433,9 +435,10 @@ function FoundryLayout() {
 type WorkspaceLinkItem = {
   to: string;
   label: string;
-  Icon?: Icon;
+  Icon: Icon;
   external?: boolean;
-  glint?: boolean;
+  /** Unread or waiting items, shown as a count on the link. */
+  count?: number;
 };
 
 type WorkspaceGroup = {
@@ -448,7 +451,8 @@ const WORKSPACE_RAIL_STORAGE_KEY = "foundry:workspace:sidebar-collapsed";
 
 /** Always-mounted shell wrapper so navigating between public routes and Workspace never
  * changes the React tree depth of `<Suspense><Outlet /></Suspense>`. When `active` is true,
- * renders the collapsible desktop left sidebar and complete mobile drawer. */
+ * renders the rail on the left (a drawer on narrow screens): a member's own areas, or the
+ * settings list while a settings page is open. */
 function WorkspaceShellFrame({
   active,
   pending: accountPending = false,
@@ -459,6 +463,7 @@ function WorkspaceShellFrame({
   children: ReactNode;
 }) {
   const { workspace, workspaceLoading } = useWorkspaceSummary();
+  const { notificationSummary } = useNotificationSummary();
   const location = useLocation();
   const pending = accountPending || (!!workspaceLoading && !workspace);
   const [collapsed, setCollapsed] = useState(() => {
@@ -520,39 +525,46 @@ function WorkspaceShellFrame({
   const hasContentArea =
     workspace?.areas.includes("content") || context === "/workspace/creator" || normalizedPath === "/workspace/creator";
 
-  const groups: WorkspaceGroup[] = [
+  const workGroups: WorkspaceGroup[] = [
     {
       id: "work",
       label: "Work",
       items: [
-        { to: "/workspace", label: "Overview", Icon: SquaresFour },
-        { to: "/workspace/notifications", label: "Notifications", Icon: Bell },
+        { to: "/workspace", label: "Overview", Icon: House },
+        {
+          to: "/workspace/notifications",
+          label: "Notifications",
+          Icon: Bell,
+          count: notificationSummary?.unread
+        },
         { to: "/workspace/projects", label: "Projects", Icon: Folder },
-        { to: "/workspace/recruitment", label: "Recruitment", Icon: Briefcase },
-        { to: "/workspace/learning", label: "Learning Activity", Icon: GraduationCap },
-        { to: "/workspace/files", label: "My Files", Icon: FolderOpen }
+        { to: "/workspace/recruitment", label: "Recruitment", Icon: Users },
+        { to: "/workspace/learning", label: "Learning Activity", Icon: BookOpen },
+        { to: "/workspace/files", label: "My Files", Icon: File }
       ]
     },
     {
       id: "studio",
       label: "Creator Studio",
       items: [
-        { to: "/workspace/store", label: "My Store", Icon: Storefront },
+        { to: "/workspace/store", label: "My Store", Icon: Tag },
         ...(hasContentArea
           ? [{ to: "/workspace/creator", label: "Your Content", Icon: FolderOpen }]
           : []),
-        { to: "/workspace/analytics", label: "Analytics", Icon: ChartLine },
-        { to: playUrl("/studio"), label: "Glint Studio", external: true, glint: true }
+        { to: "/workspace/analytics", label: "Analytics", Icon: Pulse },
+        { to: playUrl("/studio"), label: "Glint Studio", Icon: ArrowUpRight, external: true }
       ]
     },
     {
       id: "library",
       label: "Library & Saved",
       items: [
-        { to: "/workspace/library", label: "Library", Icon: Books },
+        { to: "/workspace/library", label: "Library", Icon: SquaresFour },
         { to: "/workspace/saved", label: "Bookmarks", Icon: BookmarkSimple }
       ]
-    },
+    }
+  ];
+  const settingsGroups: WorkspaceGroup[] = [
     {
       id: "presence",
       label: "Builder Presence",
@@ -575,11 +587,13 @@ function WorkspaceShellFrame({
       ]
     }
   ];
+  // Settings live behind the account menu and the rail's last link; their pages list them here.
+  const groups = isAccount ? settingsGroups : workGroups;
 
-  const activeItem = groups
+  const activeItem = [...workGroups, ...settingsGroups]
     .flatMap(group => group.items)
     .find(item => !item.external && item.to === activePath);
-  const currentTitle = activeItem?.label || "Your Workspace";
+  const currentTitle = activeItem?.label || (isAccount ? "Settings" : "Your Workspace");
 
   const inert = (event: MouseEvent) => {
     if (pending) event.preventDefault();
@@ -604,7 +618,7 @@ function WorkspaceShellFrame({
               onClick={() => setMobileOpen(open => !open)}
             >
               {mobileOpen ? <X size={17} aria-hidden="true" /> : <List size={17} aria-hidden="true" />}
-              <span>Workspace</span>
+              <span>{isAccount ? "Settings" : "Workspace"}</span>
             </button>
             <span className="workspace-mobile-current">{currentTitle}</span>
           </div>
@@ -620,6 +634,8 @@ function WorkspaceShellFrame({
           <aside
             ref={drawerRef}
             className="workspace-sidebar"
+            data-mode={isAccount ? "settings" : "workspace"}
+            aria-label={isAccount ? "Settings" : "Workspace"}
             aria-busy={pending || undefined}
           >
             <div className="workspace-sidebar-head">
@@ -636,20 +652,6 @@ function WorkspaceShellFrame({
               </Link>
               <button
                 type="button"
-                className="workspace-sidebar-collapse"
-                aria-label={collapsed ? "Expand Workspace Sidebar" : "Collapse Workspace Sidebar"}
-                aria-expanded={!collapsed}
-                title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-                onClick={toggleCollapsed}
-              >
-                {collapsed ? (
-                  <CaretRight size={16} aria-hidden="true" />
-                ) : (
-                  <CaretLeft size={16} aria-hidden="true" />
-                )}
-              </button>
-              <button
-                type="button"
                 className="workspace-drawer-close"
                 aria-label="Close Workspace Menu"
                 onClick={() => {
@@ -664,9 +666,27 @@ function WorkspaceShellFrame({
             <nav
               id="workspace-navigation-links"
               className="workspace-sidebar-nav"
-              aria-label="Workspace"
+              aria-label={isAccount ? "Settings" : "Workspace"}
               aria-hidden={pending || undefined}
             >
+              {isAccount && (
+                <>
+                  <Link
+                    to="/workspace"
+                    prefetch="intent"
+                    className="workspace-sidebar-back"
+                    title={collapsed ? "Workspace" : undefined}
+                    aria-label="Back to Workspace"
+                    aria-disabled={pending || undefined}
+                    tabIndex={pending ? -1 : undefined}
+                    onClick={inert}
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    <span>Workspace</span>
+                  </Link>
+                  <p className="workspace-sidebar-heading">Settings</p>
+                </>
+              )}
               {groups.map(group => (
                 <div className="workspace-sidebar-group" key={group.id} data-group={group.id}>
                   <p className="workspace-sidebar-group-label">{group.label}</p>
@@ -683,13 +703,9 @@ function WorkspaceShellFrame({
                           aria-disabled={pending || undefined}
                           tabIndex={pending ? -1 : undefined}
                         >
-                          {item.glint ? (
-                            <GlintMark decorative />
-                          ) : (
-                            item.Icon && <item.Icon size={17} aria-hidden="true" />
-                          )}
+                          <item.Icon size={16} aria-hidden="true" />
                           <span className="workspace-sidebar-link-label">{item.label}</span>
-                          <ArrowUpRight size={13} className="workspace-sidebar-ext-icon" aria-hidden="true" />
+                          <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                       );
                     }
@@ -709,14 +725,53 @@ function WorkspaceShellFrame({
                           if (!pending) setMobileOpen(false);
                         }}
                       >
-                        {item.Icon && <item.Icon size={17} aria-hidden="true" />}
+                        <item.Icon size={16} aria-hidden="true" />
                         <span className="workspace-sidebar-link-label">{item.label}</span>
+                        {!!item.count && (
+                          <span className="workspace-sidebar-count" aria-label={`${item.count} unread`}>
+                            {item.count > 99 ? "99+" : item.count}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
                 </div>
               ))}
             </nav>
+
+            <div className="workspace-sidebar-foot">
+              {!isAccount && (
+                <Link
+                  to="/workspace/settings"
+                  prefetch="intent"
+                  className="workspace-sidebar-link"
+                  title={collapsed ? "Settings" : undefined}
+                  aria-disabled={pending || undefined}
+                  tabIndex={pending ? -1 : undefined}
+                  onClick={event => {
+                    inert(event);
+                    if (!pending) setMobileOpen(false);
+                  }}
+                >
+                  <GearSix size={16} aria-hidden="true" />
+                  <span className="workspace-sidebar-link-label">Settings</span>
+                </Link>
+              )}
+              <button
+                type="button"
+                className="workspace-sidebar-collapse"
+                aria-label={collapsed ? "Expand Workspace Sidebar" : "Collapse Workspace Sidebar"}
+                aria-expanded={!collapsed}
+                title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+                onClick={toggleCollapsed}
+              >
+                {collapsed ? (
+                  <CaretRight size={16} aria-hidden="true" />
+                ) : (
+                  <CaretLeft size={16} aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </aside>
         </>
       )}

@@ -1,0 +1,614 @@
+/* Pricing: the membership header with the billing period switch, three plan cards, the trust
+ * line, the fee calculator, the comparison table, credit packs and the FAQ, 48px apart.
+ * This sheet is bundled before foundry-theme.css, whose public-page heading rules are prefixed
+ * with .app-content[data-application]; heading overrides here carry the same prefix plus the page
+ * root so they outrank them. */
+
+.pricing-page {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.pricing-page
+  > :is(
+    .browse-header,
+    .pricing-notices,
+    .commerce-pricing-grid,
+    .commerce-pricing-trust,
+    .commerce-fee-calculator,
+    .commerce-commercial-copy,
+    .commerce-comparison,
+    .commerce-amity-packs
+  ) {
+  max-width: none;
+  margin: 0;
+}
+
+/* ---------- Header and billing period ---------- */
+.pricing-page .browse-header {
+  padding-bottom: 0;
+}
+.pricing-page .browse-header p {
+  max-width: 60ch;
+  margin-top: 16px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.pricing-page .commerce-pricing-period {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0;
+}
+.pricing-page .commerce-pricing-period > p {
+  max-width: 36ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: right;
+}
+.pricing-page .billing-toggle {
+  display: inline-flex;
+  gap: 0;
+  padding: 3px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 999px;
+  background: var(--panel);
+}
+.pricing-page .billing-toggle > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--body);
+  cursor: pointer;
+}
+.pricing-page .billing-toggle > button:not(.selected):hover {
+  background: var(--panel2);
+}
+.pricing-page .billing-toggle > button.selected {
+  background: var(--text);
+  color: var(--bg);
+}
+.pricing-page .billing-toggle .commerce-pricing-save {
+  margin: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ---------- Notices ---------- */
+.pricing-page .pricing-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pricing-page .pricing-notices:empty {
+  display: none;
+}
+.pricing-page .pricing-notices > * {
+  max-width: none;
+  margin: 0;
+}
+.pricing-page .pricing-notices > .commerce-membership-sale {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: var(--radius-control);
+}
+
+/* ---------- Plan cards ---------- */
+.pricing-page .commerce-pricing-grid.membership-pricing-grid {
+  gap: 24px;
+  padding-top: 0;
+}
+.pricing-page .membership-pricing-grid .commerce-plan {
+  gap: 16px;
+  min-height: 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+/* The plan a visitor picked carries a 2px ink edge without shifting the card. */
+.pricing-page .membership-pricing-grid .commerce-plan.is-selected {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.pricing-page .commerce-plan-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.app-content[data-application="foundry"][data-layout] .pricing-page .commerce-plan-title :is(h2, h3) {
+  margin: 0;
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.pricing-page .commerce-plan-badge {
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--text);
+  font: 600 14px/1.5 var(--body);
+  white-space: nowrap;
+}
+.pricing-page .membership-pricing-grid .commerce-plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font: 900 40px/1.05 var(--display);
+}
+.pricing-page .commerce-plan-price small {
+  color: var(--muted);
+  font: 400 16px/1.5 var(--body);
+}
+.pricing-page .commerce-plan > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pricing-page .membership-pricing-grid .commerce-plan > .commerce-plan-purpose {
+  color: var(--muted);
+  font: 400 16px/1.5 var(--body);
+}
+.pricing-page .commerce-plan-features {
+  gap: 16px;
+}
+.pricing-page .commerce-plan-unlocks {
+  gap: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+.pricing-page .commerce-plan-section-label {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pricing-page .commerce-plan ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pricing-page .commerce-plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.pricing-page .commerce-plan li > svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--success);
+}
+.pricing-page .commerce-plan > :is(.button, form) {
+  width: 100%;
+  margin-top: 8px;
+}
+.pricing-page .commerce-plan > .button {
+  min-height: var(--control-44);
+  font-size: 16px;
+}
+
+/* ---------- Trust line ---------- */
+.pricing-page .commerce-pricing-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+}
+.pricing-page .commerce-pricing-trust > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.pricing-page .commerce-pricing-trust svg {
+  flex: none;
+}
+
+/* ---------- Fee calculator ---------- */
+.pricing-page .commerce-fee-calculator {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--panel2);
+}
+.pricing-page .commerce-fee-calculator-head {
+  align-items: flex-start;
+  gap: 16px 24px;
+}
+.pricing-page .commerce-fee-calculator-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.app-content[data-application="foundry"][data-layout] .pricing-page .commerce-fee-calculator-head h2 {
+  margin: 0;
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.pricing-page .commerce-fee-calculator-head > div > p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.pricing-page .commerce-fee-calculator-head > .commerce-fee-breakeven {
+  max-width: 44ch;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pricing-page .commerce-fee-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pricing-page .commerce-fee-slider-label {
+  max-width: 640px;
+  gap: 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.pricing-page .commerce-fee-slider-label strong {
+  font: 600 16px/1.4 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.pricing-page .commerce-fee-inputs {
+  grid-template-columns: minmax(0, 640px) 136px;
+  justify-content: start;
+  gap: 16px;
+}
+.pricing-page .commerce-fee-number {
+  min-height: var(--control-44);
+  padding: 0 12px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  font-size: 16px;
+}
+.pricing-page .commerce-fee-number input {
+  min-height: 42px;
+  font: 600 16px/1.2 var(--body);
+}
+.pricing-page .commerce-fee-results {
+  gap: 16px 24px;
+}
+.pricing-page .commerce-fee-card {
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+}
+.pricing-page .commerce-fee-card.is-best {
+  padding: 16px;
+  border: 1px solid var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.app-content[data-application="foundry"][data-layout] .pricing-page .commerce-fee-card-head h3 {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
+}
+.pricing-page .commerce-fee-card .commerce-plan-badge {
+  padding: 1px 8px;
+  font-size: 12px;
+}
+.pricing-page .commerce-fee-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* The total leads each card as its figure, with its label beneath. */
+.pricing-page .commerce-fee-breakdown .commerce-fee-total {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+.pricing-page .commerce-fee-breakdown .commerce-fee-total dd {
+  color: var(--text);
+  font: 800 20px/1.2 var(--display);
+}
+.pricing-page .commerce-fee-breakdown .commerce-fee-total dt {
+  color: var(--muted);
+  font-weight: 400;
+}
+.pricing-page .commerce-fee-breakdown .commerce-fee-total + div {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.pricing-page .commerce-fee-net {
+  padding-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Section titles ---------- */
+.app-content[data-application="foundry"][data-layout]
+  .pricing-page
+  :is(.commerce-comparison-head, .commerce-amity-packs, .commerce-commercial-copy)
+  > h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.pricing-page .commerce-comparison-head > h2 {
+  margin: 0;
+}
+.pricing-page :is(.commerce-amity-packs, .commerce-commercial-copy) > h2 {
+  margin: 0 0 20px;
+}
+/* The FAQ's id rule in foundry-commerce.css sets 20px; this one carries the same id. */
+.pricing-page #marketplace-plans > h2 {
+  margin: 0 0 20px;
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+.pricing-page .commerce-commercial-copy > p {
+  max-width: 68ch;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ---------- Comparison table ---------- */
+.pricing-page .commerce-comparison-head {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+}
+.pricing-page .commerce-wide-compare {
+  overflow-x: auto;
+}
+.pricing-page .commerce-compare-table {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pricing-page .commerce-wide-compare .commerce-compare-table {
+  min-width: 720px;
+  table-layout: fixed;
+}
+.pricing-page .commerce-wide-compare thead th:first-child {
+  width: 40%;
+}
+.pricing-page .commerce-compare-table :is(th, td) {
+  padding: 8px 16px 8px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.pricing-page .commerce-compare-table thead th {
+  height: 40px;
+  padding-block: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 14px/1.3 var(--body);
+  white-space: normal;
+}
+.pricing-page .commerce-compare-table tbody tr {
+  height: 56px;
+  border-top: 1px solid var(--line);
+}
+.pricing-page .commerce-compare-table tbody :is(th, td) {
+  border-bottom: 0;
+  color: var(--text);
+}
+.pricing-page .commerce-compare-feature-title {
+  font-weight: 600;
+}
+.pricing-page .commerce-compare-feature-desc {
+  margin-top: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.pricing-page .commerce-compare-table td > svg {
+  color: var(--success);
+  vertical-align: middle;
+}
+
+/* ---------- FAQ ---------- */
+.pricing-page .commerce-pricing-faq {
+  display: block;
+}
+.pricing-page .commerce-pricing-faq details {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.app-content[data-application="foundry"][data-layout] .pricing-page .commerce-pricing-faq summary {
+  min-height: 28px;
+  color: var(--text);
+  font: 600 20px/1.4 var(--body);
+  cursor: pointer;
+}
+.pricing-page .commerce-pricing-faq details p {
+  max-width: 68ch;
+  margin: 8px 0 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 719px) {
+  .pricing-page {
+    gap: 32px;
+  }
+  .pricing-page .browse-header p {
+    font-size: 16px;
+  }
+  .pricing-page .browse-header > .browse-actions {
+    flex: 1 1 100%;
+  }
+  .pricing-page .commerce-pricing-period {
+    align-items: stretch;
+    width: 100%;
+  }
+  .pricing-page .commerce-pricing-period > p {
+    max-width: none;
+    text-align: left;
+  }
+  .pricing-page .billing-toggle {
+    display: flex;
+    width: 100%;
+  }
+  .pricing-page .billing-toggle > button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-height: var(--control-44);
+    padding: 6px 10px;
+    text-align: center;
+  }
+  .pricing-page .billing-toggle .commerce-pricing-save {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    opacity: 1;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+  .pricing-page .pricing-notices > * {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .pricing-page .commerce-pricing-grid.membership-pricing-grid {
+    gap: 16px;
+  }
+  .pricing-page .membership-pricing-grid .commerce-plan {
+    gap: 12px;
+    padding: 20px;
+  }
+  .pricing-page .membership-pricing-grid .commerce-plan-price {
+    font-size: 32px;
+  }
+  .pricing-page .membership-pricing-grid .commerce-plan > .commerce-plan-purpose {
+    font-size: 14px;
+  }
+  .pricing-page .commerce-plan-features {
+    gap: 12px;
+  }
+  .pricing-page .commerce-plan li {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .pricing-page .commerce-pricing-trust > span {
+    white-space: normal;
+  }
+  .pricing-page .commerce-fee-calculator {
+    padding: 20px;
+  }
+  .pricing-page .commerce-fee-inputs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pricing-page .commerce-comparison-head {
+    margin-bottom: 0;
+  }
+  .pricing-page .commerce-comparison.is-mobile-open .commerce-comparison-head {
+    margin-bottom: 12px;
+  }
+  .pricing-page .commerce-compare-table :is(th, td) {
+    padding: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .pricing-page .commerce-compare-feature-desc {
+    font-size: 12px;
+  }
+  .pricing-page .commerce-pricing-faq details {
+    padding: 12px 0;
+  }
+  .app-content[data-application="foundry"][data-layout] .pricing-page .commerce-pricing-faq summary {
+    font-size: 16px;
+  }
+  /* Credit packs sit two to a row on phones with their line items hidden. */
+  .pricing-page .commerce-amity-packs .commerce-pricing-grid.membership-pricing-grid {
+    gap: 12px;
+  }
+  .pricing-page .commerce-amity-packs .membership-pricing-grid .commerce-plan {
+    gap: 8px;
+    padding: 16px 12px;
+  }
+  .app-content[data-application="foundry"][data-layout]
+    .pricing-page
+    .commerce-amity-packs
+    .commerce-plan-title
+    h3 {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .pricing-page .commerce-amity-packs .membership-pricing-grid .commerce-plan-price {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .pricing-page .commerce-amity-packs .membership-pricing-grid .commerce-plan-price small {
+    display: block;
+    font-size: 12px;
+  }
+  .pricing-page .commerce-amity-packs .membership-pricing-grid .commerce-plan > .commerce-plan-purpose {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .pricing-page .commerce-amity-packs .commerce-plan > .button,
+  .pricing-page .commerce-amity-packs .commerce-plan > form .button {
+    min-height: var(--control-36);
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+}

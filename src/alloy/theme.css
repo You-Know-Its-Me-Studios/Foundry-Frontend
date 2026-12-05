@@ -1,6 +1,6 @@
-/* Alloy: steel and copper studio floor.
- * Shares the unified Foundry typography (Nunito + IBM Plex Sans + IBM Plex Mono) from styles/tokens.css,
- * paired with cool steel flush panes on 1px seams, a dark workspace spine, and copper actions. */
+/* Alloy: the maker skin (paper, tan, panel, ink) in Alloy's own voice: condensed pane titles,
+ * 14px text, 3px corners, flush panes on 1px seams, a dark hub spine, and copper actions.
+ * Faces come from styles/tokens.css (IBM Plex Sans, IBM Plex Sans Condensed, IBM Plex Mono). */
 
 [data-surface="alloy"],
 html[data-alloy-surface] body,
@@ -10,44 +10,53 @@ html[data-surface="alloy"] body,
 .authentication-alloy,
 .alloy-setup-shell,
 .app-dialog[data-application="alloy"] {
-  --alloy-bg: #eef1f4;
-  --alloy-canvas: #f7f9fa;
-  --alloy-surface: #fbfcfd;
-  --alloy-raised: #e3e8ed;
-  --alloy-sidebar: #e3e8ed;
-  --alloy-spine: #16202a;
-  --alloy-spine-ink: #c9d4de;
-  --alloy-spine-hover: #26323e;
-  --alloy-hover: #dbe2e9;
-  --alloy-selected: #d2dbe4;
-  --alloy-input: #fdfeff;
-  --alloy-border: #c2ccd6;
-  --alloy-border-hover: #6b7c8d;
-  --alloy-text: #16202a;
-  --alloy-secondary: #4b5b6b;
-  --alloy-muted: #4b5b6b;
+  --alloy-bg: #f3eee3;
+  --alloy-canvas: #f8f3e9;
+  --alloy-surface: #fdf9f1;
+  --alloy-raised: #ece2d0;
+  --alloy-sidebar: #ece2d0;
+  --alloy-spine: #201c15;
+  --alloy-spine-ink: #d9cfbd;
+  --alloy-spine-title: #f5efe3;
+  --alloy-spine-muted: #d2c7b3;
+  --alloy-spine-hover: #2e271e;
+  --alloy-spine-selected: #3b3227;
+  --alloy-spine-line: #40372c;
+  --alloy-spine-edge: #8a7c66;
+  --alloy-spine-accent: #f08c66;
+  --alloy-spine-on-accent: #201c15;
+  --alloy-hover: #e4d9c3;
+  --alloy-selected: #dccfb6;
+  --alloy-input: #fffdf8;
+  --alloy-border: #d7cbb5;
+  --alloy-border-hover: #85775f;
+  --alloy-text: #201c15;
+  --alloy-secondary: #5a4f43;
+  --alloy-muted: #5a4f43;
   --alloy-accent: #b5472e;
   --alloy-accent-hover: #9c3b24;
   --alloy-accent-pressed: #83301c;
   --alloy-accent-ink: #ffffff;
   --alloy-accent-soft: #f4e3dc;
+  --alloy-accent-soft-ink: #8a3320;
   --alloy-primary: var(--alloy-accent);
   --alloy-primary-hover: var(--alloy-accent-hover);
   --alloy-primary-pressed: var(--alloy-accent-pressed);
   --alloy-primary-ink: var(--alloy-accent-ink);
   --alloy-link: #1b5e9b;
   --alloy-annotation: #5a4a9c;
-  --alloy-success: #1f6a49;
+  --alloy-success: #1f6b45;
   --alloy-warning: #865608;
   --alloy-warning-bg: #f7efdd;
   --alloy-warning-border: #865608;
-  --alloy-error-text: #b3243f;
-  --alloy-danger: #b3243f;
+  --alloy-error-text: #a3242f;
+  --alloy-danger: #a3242f;
   --alloy-info: #1b5e9b;
-  --alloy-meter-calm: #6b7c8d;
+  --alloy-meter-calm: #85775f;
   --alloy-meter-warn: #865608;
-  --alloy-meter-hot: #b3243f;
-  --alloy-shadow: 0 8px 24px #16202a30;
+  --alloy-meter-hot: #a3242f;
+  --alloy-meter-over: var(--alloy-danger);
+  --alloy-shadow: 0 8px 24px #201c1530;
 
   --foundry-selected: var(--alloy-selected);
   --foundry-selected-text: var(--alloy-text);
@@ -110,10 +119,10 @@ html[data-surface="alloy"] body,
   --warning: var(--status-warning);
   --error: var(--status-error);
   --info: var(--status-info);
-  --success-bg: #e2efe8;
+  --success-bg: #dfeee5;
   --warning-bg: var(--alloy-warning-bg);
-  --error-bg: #f8e4e8;
-  --info-bg: #e2ecf5;
+  --error-bg: #f7e1dd;
+  --info-bg: #e2ebf1;
   --highlight-fill: var(--alloy-accent-soft);
   --rule-ink: 1px solid var(--border-control);
   --rule-hair: 1px solid var(--border-subtle);
@@ -133,8 +142,8 @@ html[data-surface="alloy"] body,
   --alloy-body-size: 14px;
   --alloy-input-size: 14px;
   --alloy-body-line: 21px;
-  --alloy-title-size: calc(22px * var(--alloy-font-scale));
-  --alloy-section-size: calc(18px * var(--alloy-font-scale));
+  --alloy-title-size: calc(20px * var(--alloy-font-scale));
+  --alloy-section-size: calc(16px * var(--alloy-font-scale));
   --alloy-meta-size: calc(12px * var(--alloy-font-scale));
   --alloy-nav-size: calc(14px * var(--alloy-font-scale));
   --alloy-control-radius: 3px;
@@ -152,6 +161,23 @@ html[data-surface="alloy"] body,
 
   --family-portrait-ground: var(--alloy-raised);
   --family-portrait-ink: var(--alloy-text);
+
+  /* The family bar continues the dark spine across the top, with Alloy's 3px corners. */
+  --family-bar-bg: var(--alloy-spine);
+  --family-bar-ink: var(--alloy-spine-title);
+  --family-bar-muted: var(--alloy-spine-muted);
+  --family-bar-line: var(--alloy-spine-line);
+  --family-bar-accent: var(--alloy-spine-accent);
+  --family-bar-accent-hover: var(--alloy-spine-accent);
+  --family-bar-on-accent: var(--alloy-spine-on-accent);
+  --family-bar-hover: var(--alloy-spine-hover);
+  --family-bar-field-bg: var(--alloy-spine-hover);
+  --family-bar-field-edge: var(--alloy-spine-edge);
+  --family-bar-field-radius: 3px;
+  --family-bar-radius: 3px;
+  --family-bar-portrait-radius: 3px;
+  --family-bar-portrait-ground: var(--alloy-spine-title);
+  --family-bar-portrait-ink: var(--alloy-spine);
 }
 
 [data-surface="alloy"][data-theme="dark"],
@@ -171,7 +197,14 @@ html[data-surface="alloy"][data-theme="dark"] body,
   --alloy-sidebar: #111921;
   --alloy-spine: #080c10;
   --alloy-spine-ink: #9daebf;
+  --alloy-spine-title: #e7eef4;
+  --alloy-spine-muted: #9daebf;
   --alloy-spine-hover: #17212b;
+  --alloy-spine-selected: #1b2530;
+  --alloy-spine-line: #1b2530;
+  --alloy-spine-edge: #7a8b9c;
+  --alloy-spine-accent: #f08c66;
+  --alloy-spine-on-accent: #1f0f08;
   --alloy-hover: #1a2530;
   --alloy-selected: #223040;
   --alloy-input: #0b1117;
@@ -185,6 +218,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
   --alloy-accent-pressed: #db7750;
   --alloy-accent-ink: #1f0f08;
   --alloy-accent-soft: #3a2118;
+  --alloy-accent-soft-ink: var(--alloy-accent);
   --alloy-link: #7fb8f5;
   --alloy-annotation: #c3b3f7;
   --alloy-success: #86d6ac;
@@ -204,7 +238,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
 }
 
 .alloy-app {
-  --font-alloy-display: var(--font-display);
+  --font-alloy-display: var(--font-condensed);
   --font-alloy-ui: var(--font-sans);
   --font-alloy-mono: var(--font-mono);
   color: var(--alloy-text);
@@ -236,25 +270,27 @@ html[data-surface="alloy"][data-theme="dark"] body,
   color: var(--alloy-accent-ink);
 }
 
-/* Type: condensed pane titles, never the page-sized headings of a reading surface. */
+/* Type: condensed 20px pane titles, never the page-sized headings of a reading surface. Sections
+ * inside a pane are headed in the reading face. */
 .alloy-app :is(h1, h2, h3) {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-style: normal;
   font-weight: 600;
   font-variation-settings: normal;
-  letter-spacing: 0.005em;
+  letter-spacing: 0;
   text-wrap: pretty;
 }
 .alloy-app h1 {
+  font-family: var(--font-condensed);
   font-size: var(--alloy-title-size);
-  line-height: 1.15;
-}
-.alloy-app h2 {
-  font-size: calc(18px * var(--alloy-font-scale, 1));
   line-height: 1.2;
 }
+.alloy-app h2 {
+  font-size: var(--alloy-section-size);
+  line-height: 1.3;
+}
 .alloy-app h3 {
-  font-size: calc(15px * var(--alloy-font-scale, 1));
+  font-size: var(--alloy-nav-size);
   line-height: 1.3;
 }
 .alloy-app h4 {
@@ -269,7 +305,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
 .alloy-app :is(time, .alloy-num, .alloy-sidebar-unread, .alloy-hub-unread) {
   font-variant-numeric: tabular-nums;
 }
-.alloy-app a {
+.alloy-app a:where(:not(.family-bar *)) {
   color: var(--alloy-link);
   text-decoration-color: currentColor;
 }
@@ -370,7 +406,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
   line-height: var(--alloy-body-line);
 }
 .app-dialog[data-application="alloy"] .dialog-head h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-condensed);
   font-size: calc(20px * var(--alloy-font-scale, 1));
   font-weight: 600;
 }
@@ -381,9 +417,8 @@ html[data-surface="alloy"][data-theme="dark"] body,
   font-size: var(--alloy-input-size);
 }
 
-/* The assistant's pane uses the annotation violet as its accent. */
+/* The assistant's conversation uses the annotation violet as its accent. */
 .alloy-app [data-surface="amity"],
-[data-surface="amity"].alloy-amity-page,
 [data-surface="amity"].alloy-amity-conversation {
   --alloy-accent: var(--alloy-annotation);
   --amity-surface: var(--alloy-raised);
@@ -405,7 +440,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
 }
 :is(.alloy-app, .alloy-account-actions) .family-switch-heading {
   color: var(--alloy-secondary);
-  font: 600 13px/1.4 var(--font-sans);
+  font: 600 12px/1.4 var(--font-sans);
 }
 :is(.alloy-app, .alloy-account-actions) .family-switch-item {
   min-height: 40px;

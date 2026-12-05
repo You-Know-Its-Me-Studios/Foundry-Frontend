@@ -1,9 +1,9 @@
-/* Glint: two rooms of the Foundry ecosystem sharing the unified 3-font studio family
- * (Nunito + IBM Plex Sans + IBM Plex Mono) from styles/tokens.css:
- * 1. Glint Arcade ([data-surface="play"]): dark-only night enamel, electric lime action,
- *    hot-pink highlight, chamfered game-art cards.
- * 2. Glint Studio ([data-surface="play-studio"]): warm Foundry workshop paper (light) or
- *    deep slate-obsidian (dark) paired with Glint's emerald/lime publisher accent. */
+/* Glint: two rooms of the Foundry family. Both set their display capitals in IBM Plex Sans
+ * Condensed and read in IBM Plex Sans (styles/tokens.css):
+ * 1. Glint Arcade ([data-surface="play"]): dark-only players' skin, square corners, electric
+ *    lime action with one cut corner, hot-pink highlight.
+ * 2. Glint Studio ([data-surface="play-studio"]): the makers' paper (light) or slate (dark)
+ *    with Glint's emerald (light) or lime (dark) publisher accent and 10px controls. */
 
 /* ---------- The arcade: night enamel, lime, hot pink ---------- */
 :root[data-play][data-surface="play"],
@@ -29,13 +29,15 @@
   --play-warning: #ffc470;
   --play-error: #ff96a8;
   --play-info: #8fd8ff;
-  --play-display: var(--font-display);
+  --play-display: var(--font-condensed);
   --play-body: var(--font-sans);
   --play-mono: var(--font-mono);
-  --play-radius-control: 6px;
-  --play-radius: 6px;
-  --play-cut: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
-  --play-cut-small: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  --play-radius-control: 0;
+  --play-radius: 0;
+  /* Cover art takes the 14px cut; primary actions and small art take the 10px cut. */
+  --play-cut: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+  --play-cut-small: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  --play-cut-action: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 
   /* Shared semantic contract */
   --surface-canvas: var(--play-bg);
@@ -97,6 +99,24 @@
   --rule-hair: 1px solid var(--border-subtle);
   --family-portrait-ground: var(--play-lime);
   --family-portrait-ink: var(--play-on-lime);
+
+  /* The family bar sits on the plate, square like every arcade control. */
+  --family-bar-bg: var(--play-plate);
+  --family-bar-ink: var(--play-text);
+  --family-bar-muted: var(--play-muted);
+  --family-bar-line: var(--play-rule);
+  --family-bar-accent: var(--play-lime);
+  --family-bar-accent-hover: var(--play-lime-hover);
+  --family-bar-on-accent: var(--play-on-lime);
+  --family-bar-hover: var(--play-raised);
+  --family-bar-field-bg: var(--play-panel);
+  --family-bar-field-edge: var(--play-control-edge);
+  --family-bar-field-radius: 0;
+  --family-bar-radius: 0;
+  --family-bar-portrait-radius: 0;
+  --family-bar-portrait-ground: var(--play-lime);
+  --family-bar-portrait-ink: var(--play-on-lime);
+  --family-bar-pad: 6px;
 }
 :root[data-play][data-surface="play"] {
   background: #0a1224;
@@ -134,13 +154,14 @@
   --play-warning: #855309;
   --play-error: #a3242f;
   --play-info: #2b5c84;
-  --play-display: var(--font-display);
+  --play-display: var(--font-condensed);
   --play-body: var(--font-sans);
   --play-mono: var(--font-mono);
   --play-radius-control: 10px;
   --play-radius: 12px;
   --play-cut: none;
   --play-cut-small: none;
+  --play-cut-action: none;
 
   /* Shared semantic contract */
   --surface-canvas: var(--play-bg);
@@ -201,6 +222,25 @@
   --rule-hair: 1px solid var(--border-subtle);
   --family-portrait-ground: var(--play-text);
   --family-portrait-ink: var(--play-bg);
+
+  /* The family bar on tan, with the console's 10px corners. The palette tokens it reads flip
+   * with the dark theme below; only the hover needs its own dark value. */
+  --family-bar-bg: var(--play-panel);
+  --family-bar-ink: var(--play-text);
+  --family-bar-muted: var(--play-muted);
+  --family-bar-line: var(--play-rule);
+  --family-bar-accent: var(--play-lime);
+  --family-bar-accent-hover: var(--play-lime-hover);
+  --family-bar-on-accent: var(--play-on-lime);
+  --family-bar-hover: #e4d9c3;
+  --family-bar-field-bg: var(--play-raised);
+  --family-bar-field-edge: var(--play-control-edge);
+  --family-bar-field-radius: 10px;
+  --family-bar-radius: 10px;
+  --family-bar-portrait-radius: 10px;
+  --family-bar-portrait-ground: var(--play-text);
+  --family-bar-portrait-ink: var(--play-panel);
+  --family-bar-pad: 34px;
 }
 :root[data-surface="play-studio"][data-theme="dark"],
 .play-studio-site[data-theme="dark"] {
@@ -228,6 +268,7 @@
   --warning-bg: #33260f;
   --error-bg: #3a1620;
   --info-bg: #142a3a;
+  --family-bar-hover: var(--play-raised);
 }
 :root[data-surface="play-studio"] {
   background: var(--play-bg);
@@ -257,7 +298,7 @@
   box-shadow: none;
   color: var(--play-title);
   font-family: var(--play-body);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   text-align: left;
@@ -325,7 +366,7 @@
 }
 
 /* Glint Studio light theme (warm workshop) uses deep emerald and warm ink facets for crisp contrast. */
-.play-studio-site :is(.glint-mark, .glint-wordmark) {
+.play-studio-site :is(.glint-mark, .glint-wordmark):not(.family-app-mark) {
   --glint-lime-hi: #278a4e;
   --glint-lime-mid: #1b6b3a;
   --glint-lime-base: #1f7a43;
@@ -379,7 +420,7 @@
   padding: 32px 16px;
   color: var(--play-muted);
   font-family: var(--play-body);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   text-align: center;
 }
@@ -395,7 +436,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 .play-section-head h1,
 .play-section-head h2 {
@@ -413,10 +454,9 @@
   align-items: center;
   flex: none;
   min-height: 44px;
-  padding: 6px 2px;
   color: var(--play-title);
   font-family: var(--play-body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: var(--play-pink);

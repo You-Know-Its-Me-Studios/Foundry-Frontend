@@ -24,16 +24,16 @@
 .sponsored-slot p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sponsored-slot .eyebrow {
-  font-size: 13px;
+  font-size: 14px;
 }
 .discovery-alert-link {
   display: flex;
   justify-content: flex-end;
   margin: 0 0 18px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .demo-entry {
   margin-top: 18px;
@@ -88,7 +88,7 @@
 }
 .resource-type-options strong + span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 @media (max-width: 600px) {

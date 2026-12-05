@@ -28,7 +28,7 @@
 .compareControls {
   display: grid;
   gap: 12px;
-  padding: 12px 0 16px;
+  padding: 12px 0 0;
 }
 .comparePickers {
   display: grid;
@@ -45,7 +45,7 @@
   position: relative;
   width: fit-content;
   max-width: 100%;
-  max-height: calc(100dvh - 200px);
+  max-height: calc(100dvh - 200px - var(--alloy-bar-height, 0px));
   margin-inline: auto;
   overflow: hidden;
   border: 1px solid var(--alloy-border);
@@ -62,7 +62,7 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: calc(100dvh - 200px);
+  max-height: calc(100dvh - 200px - var(--alloy-bar-height, 0px));
   object-fit: contain;
 }
 .overlayTop {
@@ -268,12 +268,10 @@
   max-height: 70vh;
   overflow: auto;
   padding: 6px 0;
-  font:
-    var(--alloy-body-size) / 1.6 "IBM Plex Mono",
-    monospace;
+  font: var(--alloy-body-size) / 1.6 var(--font-mono);
 }
 .prose .diffRows {
-  font-family: var(--body);
+  font-family: var(--font-sans);
 }
 .diffRow {
   display: grid;
@@ -344,10 +342,10 @@
   height: 20px;
   margin-inline: 6px;
   padding: 0 5px;
-  border-radius: 10px;
+  border-radius: var(--alloy-control-radius);
   background: var(--alloy-accent-soft);
   color: var(--alloy-text);
-  font-family: var(--body);
+  font-family: var(--font-sans);
   font-size: var(--alloy-meta-size);
 }
 .carriedObservations {

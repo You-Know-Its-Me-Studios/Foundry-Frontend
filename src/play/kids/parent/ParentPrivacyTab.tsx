@@ -1,6 +1,7 @@
 import { BookOpen, DownloadSimple, ShieldCheck, Trash } from "@/components/icons";
 import type { KidProfileSummary, ParentStatusResponse } from "../api";
 import { KidAvatarBadge } from "../KidsIcons";
+import "../kids.css";
 
 export function ParentPrivacyTab({
   status,
@@ -13,39 +14,37 @@ export function ParentPrivacyTab({
 }) {
   return (
     <div className="kids-stack">
-      <section className="kids-card">
+      <section className="kids-card kids-panel">
         <p className="kids-eyebrow">Our Commitments</p>
         <h2>The Glint Kids Promise</h2>
-        <div className="kids-oath-list" style={{ marginTop: 14 }}>
+        <div className="kids-oath-list">
           {status.oath.map(item => (
             <div className="kids-oath-item" key={item.number}>
-              <div style={{ marginBottom: 6 }}>
+              <div>
                 <span className="kids-oath-num">{item.number}</span>
                 <strong>{item.title}</strong>
               </div>
-              <p className="kids-muted" style={{ margin: 0, fontSize: "0.86rem" }}>
-                {item.summary}
-              </p>
+              <p className="kids-meta">{item.summary}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="kids-card kids-stack">
+      <section className="kids-card kids-panel">
         <div className="kids-row">
-          <BookOpen size={20} color="#0f766e" />
+          <BookOpen size={24} className="kids-accent-icon" />
           <h2>{status.retention.title}</h2>
         </div>
-        <p style={{ margin: 0 }}>{status.retention.zeroPiiGuarantee}</p>
-        <p style={{ margin: 0 }}>{status.retention.firstPartyOnly}</p>
-        <p style={{ margin: 0 }}>{status.retention.edgeSensorGuarantee}</p>
-        <p style={{ margin: 0 }}>
+        <p>{status.retention.zeroPiiGuarantee}</p>
+        <p>{status.retention.firstPartyOnly}</p>
+        <p>{status.retention.edgeSensorGuarantee}</p>
+        <p>
           <strong>Retention Schedule:</strong> {status.retention.retentionSchedule}
         </p>
         {status.vpc && (
           <div className="kids-row">
             <span className="kids-pill">
-              <ShieldCheck size={14} /> Parental Consent Verified ({status.vpc.method.replace(/_/g, " ")}) · Policy v
+              <ShieldCheck size={16} /> Parental Consent Verified ({status.vpc.method.replace(/_/g, " ")}) · Policy v
               {status.vpc.coppaNoticeVersion}
             </span>
           </div>
@@ -61,10 +60,10 @@ export function ParentPrivacyTab({
                 </div>
                 <div className="kids-row">
                   <button type="button" className="kids-btn kids-btn-sm" onClick={() => void onExportKid(k)}>
-                    <DownloadSimple size={14} /> Download Child Data
+                    <DownloadSimple size={16} /> Download Child Data
                   </button>
                   <button type="button" className="kids-btn kids-btn-danger kids-btn-sm" onClick={() => onRequestDeleteKid(k)}>
-                    <Trash size={14} /> Download &amp; Permanently Delete
+                    <Trash size={16} /> Download &amp; Permanently Delete
                   </button>
                 </div>
               </div>

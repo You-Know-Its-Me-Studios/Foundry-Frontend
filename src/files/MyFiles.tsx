@@ -5,6 +5,7 @@ import {
   File as FileIcon,
   Folder,
   List,
+  MagnifyingGlass,
   Plus,
   ShieldCheck,
   SquaresFour,
@@ -283,6 +284,7 @@ function FilesContent() {
                     ))}
                   </div>
                   <label className="my-files-search">
+                    <MagnifyingGlass size={18} aria-hidden="true" />
                     <span className="sr-only">Search Files</span>
                     <input
                       ref={browseSearch}

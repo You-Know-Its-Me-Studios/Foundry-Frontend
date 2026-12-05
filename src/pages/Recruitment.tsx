@@ -13,7 +13,7 @@ import { OpportunityEditor, PreferenceSummary } from "../components/ProfileFeatu
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight, CheckCircle, FileText } from "@/components/icons";
+import { ArrowLeft, ArrowRight, ChatCircle, CheckCircle, FileText } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Application, Invitation, Offer, OfferInput, Role } from "../domain/models";
 import {
@@ -36,6 +36,15 @@ import { useMembership } from "../components/MembershipTools";
 import { ProjectHubLink } from "../components/ProjectHubLink";
 import { weeklySummary } from "../domain/collaboration";
 import { compensationLabel } from "../domain/validation";
+/** A record's status in the state colours: under review is info, waiting on a decision is a
+ * warning, moving forward is success, and a closed record stays neutral. */
+function recruitmentStatusTone(status: string) {
+  if (status === "accepted") return "active";
+  if (status === "shortlisted" || status === "offered") return "success";
+  if (status === "pending" || status === "changes requested") return "warning";
+  if (status === "submitted" || status === "conversation") return "info";
+  return "neutral";
+}
 export function Recruitment() {
   const route = useRouteData();
   const { data } = useApp();
@@ -84,26 +93,36 @@ export function Recruitment() {
         variant="operational"
         title="Recruitment"
         body="Manage applications, invitations, offers, and interest messages."
+        actions={
+          <>
+            {membership?.features["recruiting-shortlists"] && (
+              <Link
+                className="text-link"
+                to={`/workspace/shortlists${project ? `?project=${encodeURIComponent(project)}` : ""}`}
+              >
+                Shortlists
+              </Link>
+            )}
+            <Link className="text-link quiet-link" to="/workspace/collaboration-history">
+              Collaboration history
+            </Link>
+          </>
+        }
       />
-      <div className="actions recruitment-actions">
-        {membership?.features["recruiting-shortlists"] && (
-          <Link
-            className="button subtle small"
-            to={`/workspace/shortlists${project ? `?project=${encodeURIComponent(project)}` : ""}`}
-          >
-            Shortlists
-          </Link>
-        )}
-        <Link to="/workspace/collaboration-history">Collaboration history</Link>
-      </div>
       <div className="tab-bar" role="group" aria-label="Recruitment Type">
         {["applications", "invitations", "offers", "interest"].map(t => (
-          <button type="button" aria-pressed={tab === t} key={t} onClick={() => set("tab", t)}>
+          <button
+            type="button"
+            className={tab === t ? "active" : undefined}
+            aria-pressed={tab === t}
+            key={t}
+            onClick={() => set("tab", t)}
+          >
             {t === "interest" ? "Interest Messages" : controlLabel(t)}
           </button>
         ))}
       </div>
-      <p className="small muted">
+      <p className="recruitment-tab-note">
         {tab === "invitations"
           ? "An invitation opens a conversation about a role; it does not add someone to a team."
           : tab === "offers"
@@ -180,8 +199,8 @@ export function Recruitment() {
                       <div className="recruitment-person">
                         <Avatar person={other} />
                         <div>
-                          <strong>{other?.name || "Private Profile"}</strong>
-                          <span>{role?.title || "Unavailable Role"}</span>
+                          <strong>{role?.title || "Unavailable Role"}</strong>
+                          <span>{other?.name || "Private Profile"}</span>
                         </div>
                       </div>
                     </td>
@@ -195,14 +214,13 @@ export function Recruitment() {
                       />
                     </td>
                     <td data-label="Status">
-                      <Badge tone={item.status === "accepted" ? "active" : "neutral"}>
+                      <Badge tone={recruitmentStatusTone(item.status)}>
                         {enumLabel(item.status)}
                       </Badge>
                     </td>
                     <td>
-                      <Link className="button subtle small" to={`/workspace/${path}/${item.id}`}>
+                      <Link className="text-link" to={`/workspace/${path}/${item.id}`}>
                         Review
-                        <ArrowRight size={15} />
                       </Link>
                     </td>
                   </tr>
@@ -365,7 +383,7 @@ export function ApplicationDetail() {
     ) && r?.status === "open";
   const trialOpen = canOffer && ["submitted", "shortlisted", "offered"].includes(a.status);
   return (
-    <>
+    <div className="recruitment-record">
       <Link className="back-link" to="/workspace/recruitment">
         <ArrowLeft size={16} />
         Recruitment
@@ -374,31 +392,11 @@ export function ApplicationDetail() {
         variant="operational"
         eyebrow={owner ? "Incoming Application" : "Your Application"}
         title={r?.title || "Application"}
-        body={`${p?.name || "Unavailable project"} · submitted ${new Date(a.createdAt).toLocaleDateString()}`}
-        actions={
-          <Badge tone={a.status === "accepted" ? "active" : "neutral"}>{enumLabel(a.status)}</Badge>
-        }
+        actions={<Badge tone={recruitmentStatusTone(a.status)}>{enumLabel(a.status)}</Badge>}
       />
       <div className="recruitment-detail">
         <div>
           <section className="panel">
-            <div className="team-person">
-              <Avatar person={applicant} />
-              <div>
-                <h2>{applicant?.name || "Private Profile"}</h2>
-                <p>{applicant?.headline}</p>
-                {applicant && (
-                  <Link className="text-link small" to={profilePath(applicant)}>
-                    View Profile <ArrowRight size={15} />
-                  </Link>
-                )}
-              </div>
-            </div>
-            {applicant && <PreferenceSummary profile={applicant} />}
-            {applicant && owner && <ContributorTrackRecord profileId={applicant.id} showEmpty />}
-            {applicant && owner && (
-              <ApplicantPrep applicantId={applicant.id} ids={r?.suggestedPrepIds} />
-            )}
             <h3>Application</h3>
             <p className="preserve-lines">{a.message}</p>
             <h3>Availability</h3>
@@ -427,57 +425,85 @@ export function ApplicationDetail() {
                 </div>
               );
             })}
+            {applicant && owner && <ContributorTrackRecord profileId={applicant.id} showEmpty />}
+            {applicant && owner && (
+              <ApplicantPrep applicantId={applicant.id} ids={r?.suggestedPrepIds} />
+            )}
           </section>
-          {offers.length > 0 && (
-            <section className="panel">
-              <h2>Offers for This Application</h2>
-              {offers.map(o => (
-                <Link className="activity-row" key={o.id} to={`/workspace/offers/${o.id}`}>
-                  <div>
-                    <h3>Offer Revision {o.revisions.length}</h3>
-                    <span className="muted">{o.revisions.at(-1)?.note}</span>
-                  </div>
-                  <Badge>{enumLabel(o.status)}</Badge>
-                  <ArrowRight size={18} />
-                </Link>
-              ))}
-            </section>
-          )}
+          <section className="recruitment-record-section" aria-labelledby="application-offers">
+            <h2 id="application-offers">Offers for This Application</h2>
+            {offers.length ? (
+              <div className="recruitment-record-rows">
+                {offers.map(o => (
+                  <Link className="activity-row" key={o.id} to={`/workspace/offers/${o.id}`}>
+                    <div>
+                      <h3>Offer Revision {o.revisions.length}</h3>
+                      <span className="muted">{o.revisions.at(-1)?.note}</span>
+                    </div>
+                    <Badge tone={recruitmentStatusTone(o.status)}>{enumLabel(o.status)}</Badge>
+                    <ArrowRight size={18} />
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="recruitment-record-note">No offer has been sent yet.</p>
+            )}
+          </section>
         </div>
         <aside>
           <section className="panel">
             <h2>{owner ? "Review Application" : "Application Status"}</h2>
+            <div className="team-person">
+              <Avatar person={applicant} />
+              <div>
+                <strong>{applicant?.name || "Private Profile"}</strong>
+                <p>{applicant?.headline}</p>
+                {applicant && (
+                  <Link className="text-link small" to={profilePath(applicant)}>
+                    View Profile <ArrowRight size={15} />
+                  </Link>
+                )}
+              </div>
+            </div>
+            {applicant && <PreferenceSummary profile={applicant} />}
+            <dl className="recruitment-facts">
+              <div>
+                <dt>Project</dt>
+                <dd>{p?.name || "Unavailable project"}</dd>
+              </div>
+              <div>
+                <dt>Role</dt>
+                <dd>{r?.title || "Unavailable Role"}</dd>
+              </div>
+              <div>
+                <dt>Submitted</dt>
+                <dd>
+                  <DateLabel value={a.createdAt} />
+                </dd>
+              </div>
+            </dl>
             {owner ? (
               <>
                 {active && (
                   <>
-                    <div className="actions wrap">
-                      <button
-                        className="button subtle"
-                        disabled={task.pending || a.status === "shortlisted"}
-                        onClick={() => {
-                          void task.run(
-                            () => services.recruitment.review(a.id, "shortlisted"),
-                            "Applicant shortlisted."
-                          );
-                        }}
-                      >
-                        Shortlist
-                      </button>
-                      <button
-                        className="button subtle"
-                        disabled={task.pending}
-                        onClick={() => setConfirm(true)}
-                      >
-                        Decline
-                      </button>
-                    </div>
                     <button
                       className="button full"
                       onClick={() => setCompose(true)}
                       disabled={task.pending || !canOffer}
                     >
-                      Send Offer <ArrowRight size={17} />
+                      Send Offer
+                    </button>
+                    <button
+                      className="button subtle full"
+                      disabled={task.pending || a.status === "shortlisted"}
+                      onClick={() => {
+                        void task.run(
+                          () => services.recruitment.review(a.id, "shortlisted"),
+                          "Applicant shortlisted."
+                        );
+                      }}
+                    >
+                      Shortlist
                     </button>
                   </>
                 )}
@@ -493,8 +519,19 @@ export function ApplicationDetail() {
                     });
                   }}
                 >
+                  <ChatCircle size={18} aria-hidden="true" />
                   Begin a Conversation
                 </button>
+                {active && (
+                  <button
+                    type="button"
+                    className="text-link quiet-link"
+                    disabled={task.pending}
+                    onClick={() => setConfirm(true)}
+                  >
+                    Decline
+                  </button>
+                )}
               </>
             ) : (
               <>
@@ -520,7 +557,7 @@ export function ApplicationDetail() {
           />
         </aside>
       </div>
-      {compose && <OfferEditor application={a} onClose={() => setCompose(false)} />}{" "}
+      {compose && <OfferEditor application={a} onClose={() => setCompose(false)} />}
       {r && <FitPanel roleId={r.id} personId={a.applicantId} />}
       <ApplicationFeedback applicationId={a.id} owner={owner} />
       {confirm && (
@@ -540,7 +577,7 @@ export function ApplicationDetail() {
           }
         />
       )}
-    </>
+    </div>
   );
 }
 export function InvitationDetail() {
@@ -570,8 +607,9 @@ export function InvitationDetail() {
       ).offer
     ) &&
     r?.status === "open";
+  const other = recipient ? sender : to;
   return (
-    <>
+    <div className="recruitment-record">
       <Link className="back-link" to="/workspace/recruitment?tab=invitations">
         <ArrowLeft size={16} />
         Invitations
@@ -580,8 +618,7 @@ export function InvitationDetail() {
         variant="operational"
         eyebrow={recipient ? "Your Invitation" : "Sent Invitation"}
         title={r?.title || "Invitation"}
-        body={`${p?.name || "Unavailable project"} · ${sender?.name} → ${to?.name}`}
-        actions={<Badge>{enumLabel(i.status)}</Badge>}
+        actions={<Badge tone={recruitmentStatusTone(i.status)}>{enumLabel(i.status)}</Badge>}
       />
       <div className="recruitment-detail">
         <div>
@@ -589,7 +626,9 @@ export function InvitationDetail() {
             <h2>A Note From {sender?.name.split(" ")[0]}</h2>
             {to && <PreferenceSummary profile={to} />}
             <p className="body-large preserve-lines">{i.message}</p>
-            <DateLabel value={i.createdAt} />
+            <p className="small muted">
+              An invitation opens a conversation about a role; it does not add someone to a team.
+            </p>
             {r && (
               <>
                 <hr />
@@ -603,7 +642,7 @@ export function InvitationDetail() {
             {offers.map(o => (
               <Link className="activity-row" to={`/workspace/offers/${o.id}`} key={o.id}>
                 <span>Offer Revision {o.revisions.length}</span>
-                <Badge>{enumLabel(o.status)}</Badge>
+                <Badge tone={recruitmentStatusTone(o.status)}>{enumLabel(o.status)}</Badge>
                 <ArrowRight size={17} />
               </Link>
             ))}
@@ -619,6 +658,37 @@ export function InvitationDetail() {
         </div>
         <aside className="panel fit">
           <h2>{recipient ? "Review the Invitation" : "What Happens Next"}</h2>
+          <div className="team-person">
+            <Avatar person={other} />
+            <div>
+              <strong>{other?.name || "Private Profile"}</strong>
+              <p>{other?.headline}</p>
+            </div>
+          </div>
+          <dl className="recruitment-facts">
+            <div>
+              <dt>Project</dt>
+              <dd>{p?.name || "Unavailable project"}</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd>{r?.title || "Unavailable Role"}</dd>
+            </div>
+            <div>
+              <dt>From</dt>
+              <dd>{sender?.name || "Private Profile"}</dd>
+            </div>
+            <div>
+              <dt>To</dt>
+              <dd>{to?.name || "Private Profile"}</dd>
+            </div>
+            <div>
+              <dt>Sent</dt>
+              <dd>
+                <DateLabel value={i.createdAt} />
+              </dd>
+            </div>
+          </dl>
           {recipient && i.status === "pending" && (
             <div className="stack-actions">
               <button
@@ -667,6 +737,7 @@ export function InvitationDetail() {
                   });
                 }}
               >
+                <ChatCircle size={18} aria-hidden="true" />
                 Open Conversation
               </button>
               {!recipient &&
@@ -703,7 +774,7 @@ export function InvitationDetail() {
         </aside>
       </div>
       {compose && <OfferEditor invitation={i} onClose={() => setCompose(false)} />}
-    </>
+    </div>
   );
 }
 export function OfferDetail() {
@@ -757,7 +828,7 @@ export function OfferDetail() {
       counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length
     ).offer;
   return (
-    <div className="foundry-offer">
+    <div className="foundry-offer recruitment-record">
       <Link className="back-link" to="/workspace/recruitment?tab=offers">
         <ArrowLeft size={16} />
         Offers
@@ -766,9 +837,7 @@ export function OfferDetail() {
         variant="operational"
         title="Review Offer"
         body={`${r?.title || "Role"} · ${p?.name || "Unavailable Project"}`}
-        actions={
-          <Badge tone={o.status === "accepted" ? "active" : "neutral"}>{enumLabel(o.status)}</Badge>
-        }
+        actions={<Badge tone={recruitmentStatusTone(o.status)}>{enumLabel(o.status)}</Badge>}
       />
       {o.status === "accepted" && (
         <section className="success-box offer-accepted-receipt" role="status">

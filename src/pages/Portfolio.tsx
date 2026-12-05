@@ -5,6 +5,7 @@ import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 import { WorkSampleMedia } from "../components/ProfileWorkSamples";
 import { ConfirmedContributions } from "../components/ConfirmedContributions";
 import { useEffect, useState } from "react";
@@ -127,13 +128,9 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
               <h1>{site.title}</h1>
               <p>{site.summary}</p>
               <div className="actions">
-                <Link className="button" to={profilePath(profile)}>
-                  View Foundry Profile
-                  <ArrowRight size={16} />
-                </Link>
                 {site.contactUrl && (
                   <a
-                    className="button subtle"
+                    className="button subtle small"
                     href={site.contactUrl}
                     target="_blank"
                     rel="noreferrer"
@@ -142,6 +139,10 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
                     <ArrowUpRight size={16} />
                   </a>
                 )}
+                <Link className="text-link small" to={profilePath(profile)}>
+                  View Foundry Profile
+                  <ArrowRight size={16} />
+                </Link>
               </div>
             </header>
             <h2>Selected Work</h2>
@@ -260,83 +261,87 @@ function PortfolioPublishing() {
       >
         {sites.data && (
           <>
-            {sites.data.total > 0 && (
-              <section className="panel">
-                <Field label="Saved Foundry Portfolio">
-                  <select
-                    value={selected}
-                    onChange={e => {
-                      setSelected(e.target.value);
-                      setDns(undefined);
-                    }}
-                  >
-                    <option value="">Choose a saved portfolio</option>
-                    {site && !sites.data.items.some(item => item.id === site.id) && (
-                      <option value={site.id}>{site.title}</option>
+            <div className="portfolio-publishing-layout">
+              <div className="portfolio-publishing-main">
+                {sites.data.total > 0 && (
+                  <section className="panel">
+                    <Field label="Saved Foundry Portfolio">
+                      <select
+                        value={selected}
+                        onChange={e => {
+                          setSelected(e.target.value);
+                          setDns(undefined);
+                        }}
+                      >
+                        <option value="">Choose a saved portfolio</option>
+                        {site && !sites.data.items.some(item => item.id === site.id) && (
+                          <option value={site.id}>{site.title}</option>
+                        )}
+                        {sites.data.items.map(s => (
+                          <option value={s.id} key={s.id}>
+                            {s.title}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    {!selected && (
+                      <p className="small muted">
+                        Your saved drafts and past portfolios stay here. Selecting one to edit
+                        won't change your live portfolio.
+                      </p>
                     )}
-                    {sites.data.items.map(s => (
-                      <option value={s.id} key={s.id}>
-                        {s.title}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                {!selected && (
-                  <p className="small muted">
-                    Your saved drafts and past portfolios stay here. Selecting one to edit won't
-                    change your live portfolio.
-                  </p>
+                  </section>
                 )}
-              </section>
-            )}
-            {site && (
-              <>
-                <section className="portfolio-preview panel">
-                  <p className="eyebrow">Portfolio Preview</p>
-                  <h2>{site.title}</h2>
-                  {site.summary && <p>{site.summary}</p>}
-                  {site.description && <p className="preserve-lines">{site.description}</p>}
-                  {site.selectedWorkIds
-                    .map(id => person.portfolio.find(work => work.id === id))
-                    .filter(work => !!work)
-                    .map(work => (
-                      <article className="record-row" key={work.id}>
-                        <div>
-                          <strong>{work.title}</strong>
-                          <p>{work.description}</p>
-                        </div>
-                      </article>
-                    ))}
-                  {!site.selectedWorkIds.length && (
-                    <p className="small muted">No work selected for this portfolio yet.</p>
-                  )}
-                </section>
-                <section className="panel">
-                  {site.historical && (
-                    <p className="info-box">
-                      This is an older saved portfolio and isn't currently live. Choose it above to
-                      make it your active portfolio.
-                    </p>
-                  )}
-                  {site.demo && <Badge>Sample</Badge>}
-                  <div className="actions">
-                    <Link className="button subtle" to={`/workspace/portfolio/${site.id}`}>
-                      Edit Portfolio & Work
-                    </Link>
-                    <Link
-                      className="text-link"
-                      to={
-                        site.isActiveDestination
-                          ? portfolioPath(person)
-                          : `/community/portfolios/${site.id}`
-                      }
-                    >
-                      {site.isActiveDestination
-                        ? "Open Active Portfolio"
-                        : "Open Saved Portfolio"}
-                      <ArrowUpRight size={15} />
-                    </Link>
-                  </div>
+                {site && (
+                  <section className="portfolio-preview panel">
+                    <p className="eyebrow">Portfolio Preview</p>
+                    <h2>{site.title}</h2>
+                    {site.summary && <p>{site.summary}</p>}
+                    {site.description && <p className="preserve-lines">{site.description}</p>}
+                    {site.selectedWorkIds
+                      .map(id => person.portfolio.find(work => work.id === id))
+                      .filter(work => !!work)
+                      .map(work => (
+                        <article className="record-row" key={work.id}>
+                          <div>
+                            <strong>{work.title}</strong>
+                            <p>{work.description}</p>
+                          </div>
+                        </article>
+                      ))}
+                    {!site.selectedWorkIds.length && (
+                      <p className="small muted">No work selected for this portfolio yet.</p>
+                    )}
+                    {site.historical && (
+                      <p className="info-box">
+                        This is an older saved portfolio and isn't currently live. Choose it above
+                        to make it your active portfolio.
+                      </p>
+                    )}
+                    {site.demo && <Badge>Sample</Badge>}
+                    <div className="actions">
+                      <Link className="button subtle small" to={`/workspace/portfolio/${site.id}`}>
+                        Edit Portfolio & Work
+                      </Link>
+                      <Link
+                        className="button small"
+                        to={
+                          site.isActiveDestination
+                            ? portfolioPath(person)
+                            : `/community/portfolios/${site.id}`
+                        }
+                      >
+                        <ArrowUpRight size={18} />
+                        {site.isActiveDestination
+                          ? "Open Active Portfolio"
+                          : "Open Saved Portfolio"}
+                      </Link>
+                    </div>
+                  </section>
+                )}
+              </div>
+              {site && (
+                <section className="panel portfolio-domain">
                   <h2>Custom Domain</h2>
                   {!site.isActiveDestination && (
                     <p className="small muted">
@@ -416,8 +421,8 @@ function PortfolioPublishing() {
                   )}
                   <ErrorBox error={task.error} />
                 </section>
-              </>
-            )}
+              )}
+            </div>
             <ErrorBox error={selectedSite.error} retry={() => void selectedSite.refresh()} />
             {selectedSite.loading && <InlineLoader label="Loading saved portfolio…" />}
             <PageNavigation

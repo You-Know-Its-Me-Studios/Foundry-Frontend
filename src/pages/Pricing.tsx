@@ -17,6 +17,7 @@ import { partnershipApi } from "../partnerships/api";
 import { CREATOR_PARTNERSHIPS_FEATURE, useFeature } from "../platform/state";
 import { SellerSavings } from "./MembershipWorkspace";
 import "../foundry-commerce.css";
+import "./pricing.css";
 
 type TierId = "free" | "plus" | "pro";
 
@@ -159,6 +160,10 @@ function SellerFeeCalculator({
                 {isLowest && <span className="commerce-plan-badge">Lowest total cost</span>}
               </div>
               <dl className="commerce-fee-breakdown">
+                <div className="commerce-fee-total">
+                  <dt>Total Foundry cost</dt>
+                  <dd>{dollars(totalCents)}/mo</dd>
+                </div>
                 <div>
                   <dt>Platform fee ({plan.productCommissionBps / 100}%)</dt>
                   <dd>{dollars(feeCents)}/mo</dd>
@@ -166,10 +171,6 @@ function SellerFeeCalculator({
                 <div>
                   <dt>{annual && plan.id !== "free" ? "Membership (annual eq.)" : "Membership"}</dt>
                   <dd>{dollars(monthlyPlanCents)}/mo</dd>
-                </div>
-                <div className="commerce-fee-total">
-                  <dt>Total Foundry cost</dt>
-                  <dd>{dollars(totalCents)}/mo</dd>
                 </div>
               </dl>
               {plan.id !== "free" && (
@@ -347,8 +348,11 @@ export function Pricing() {
       ]
     : [];
 
+  // Plus carries the filled action until the visitor picks a plan themselves.
+  const highlightedTier: TierId = selectedTier ?? "plus";
+
   const renderPlanAction = (plan: MembershipBenefits) => {
-    const isChosen = selectedTier === plan.id;
+    const isChosen = highlightedTier === plan.id;
     if (plan.id === "free") {
       return (
         <Link
@@ -394,11 +398,44 @@ export function Pricing() {
   const leftPlan = tierById(mobileLeft);
   const rightPlan = tierById(mobileRight);
 
+  const billingPeriod =
+    p && tiers ? (
+      <div className="commerce-pricing-period">
+        <div className="billing-toggle" role="group" aria-label="Billing period">
+          <button
+            type="button"
+            className={!annual ? "selected" : ""}
+            aria-pressed={!annual}
+            onClick={() => setAnnual(false)}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            className={annual ? "selected" : ""}
+            aria-pressed={annual}
+            onClick={() => setAnnual(true)}
+          >
+            Annual
+            {exactSavingsSummary && (
+              <span className="commerce-pricing-save">{exactSavingsSummary}</span>
+            )}
+          </button>
+        </div>
+        <p className="muted">
+          {annual
+            ? "Pay once per year. Project applications and Amity AI credits renew monthly."
+            : "Pay monthly. Cancel before your next renewal."}
+        </p>
+      </div>
+    ) : undefined;
+
   return (
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
         title="Foundry memberships"
         body="One membership for Foundry, Alloy, courses, Marketplace, and Glint. Start free, and invite hired collaborators into your Project Hub at $0 per extra seat."
+        actions={billingPeriod}
       />
       <DataState
         variant="page"
@@ -414,61 +451,35 @@ export function Pricing() {
       >
         {p && tiers && (
           <>
-            {fullAccess && (
-              <p className="info-box">
-                Your account has complimentary full access.{" "}
-                <Link to="/workspace/billing?tab=plan">Manage existing billing</Link>.
-              </p>
-            )}
-            {current && current.tier !== "free" && (
-              <p className="info-box">
-                {current.tier === "legacy"
-                  ? "Your current plan stays at the same price with the same benefits."
-                  : `Your Foundry ${current.tier === "pro" ? "Pro" : "Plus"} membership includes both Foundry and Alloy.`}{" "}
-                <Link to="/workspace/billing">Manage your membership</Link>. Plan changes keep your
-                current billing cycle and take effect at your next renewal.
-              </p>
-            )}
-            {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && (
-              <p className="info-box">
-                {p.featureMatrix.find(row => row.id === requestedFeature)?.description}{" "}
-                <Link to={safeTaskReturn(params.get("returnTo"))}>Return to your task</Link>
-              </p>
-            )}
-            {person && <UsageWarnings />}
-            {sale && (
-              <p className="commerce-membership-sale" role="note">
-                <strong>Membership sale:</strong> {sale.percent}% off the first payment of{" "}
-                {saleScope(sale)}. Renewals are at the regular price.
-              </p>
-            )}
-            <div className="commerce-pricing-period">
-              <div className="billing-toggle" role="group" aria-label="Billing period">
-                <button
-                  type="button"
-                  className={!annual ? "selected" : ""}
-                  aria-pressed={!annual}
-                  onClick={() => setAnnual(false)}
-                >
-                  Monthly
-                </button>
-                <button
-                  type="button"
-                  className={annual ? "selected" : ""}
-                  aria-pressed={annual}
-                  onClick={() => setAnnual(true)}
-                >
-                  Annual
-                  {exactSavingsSummary && (
-                    <span className="commerce-pricing-save">{exactSavingsSummary}</span>
-                  )}
-                </button>
-              </div>
-              <p className="muted">
-                {annual
-                  ? "Pay once per year. Project applications and Amity AI credits renew monthly."
-                  : "Pay monthly. Cancel before your next renewal."}
-              </p>
+            <div className="pricing-notices">
+              {fullAccess && (
+                <p className="info-box">
+                  Your account has complimentary full access.{" "}
+                  <Link to="/workspace/billing?tab=plan">Manage existing billing</Link>.
+                </p>
+              )}
+              {current && current.tier !== "free" && (
+                <p className="info-box">
+                  {current.tier === "legacy"
+                    ? "Your current plan stays at the same price with the same benefits."
+                    : `Your Foundry ${current.tier === "pro" ? "Pro" : "Plus"} membership includes both Foundry and Alloy.`}{" "}
+                  <Link to="/workspace/billing">Manage your membership</Link>. Plan changes keep
+                  your current billing cycle and take effect at your next renewal.
+                </p>
+              )}
+              {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && (
+                <p className="info-box">
+                  {p.featureMatrix.find(row => row.id === requestedFeature)?.description}{" "}
+                  <Link to={safeTaskReturn(params.get("returnTo"))}>Return to your task</Link>
+                </p>
+              )}
+              {person && <UsageWarnings />}
+              {sale && (
+                <p className="commerce-membership-sale" role="note">
+                  <strong>Membership sale:</strong> {sale.percent}% off the first payment of{" "}
+                  {saleScope(sale)}. Renewals are at the regular price.
+                </p>
+              )}
             </div>
             <div className="commerce-pricing-grid membership-pricing-grid">
               {tierList.map(plan => {
@@ -529,7 +540,7 @@ export function Pricing() {
                       <ul>
                         {allowance(plan).map(feature => (
                           <li key={feature}>
-                            <Check size={17} aria-hidden="true" />
+                            <Check size={16} aria-hidden="true" />
                             <span>{feature}</span>
                           </li>
                         ))}
@@ -541,7 +552,7 @@ export function Pricing() {
                         <ul>
                           {tierHighlights(plan).items.map(item => (
                             <li key={item}>
-                              <Check size={17} aria-hidden="true" />
+                              <Check size={16} aria-hidden="true" />
                               <span>{item}</span>
                             </li>
                           ))}
@@ -554,12 +565,21 @@ export function Pricing() {
               })}
             </div>
             <p className="commerce-pricing-trust" role="note">
-              <span>Powered by Stripe</span>
-              <span>Direct payouts with no Foundry holds</span>
-              <span>$0 per-seat fee for hired project collaborators</span>
-              <span>Free products are always free to list</span>
-              <span>Cancel anytime</span>
+              {[
+                "Powered by Stripe",
+                "Direct payouts with no Foundry holds",
+                "$0 per-seat fee for hired project collaborators",
+                "Free products are always free to list",
+                "Cancel anytime"
+              ].map(point => (
+                <span key={point}>
+                  <Check size={14} aria-hidden="true" />
+                  {point}
+                </span>
+              ))}
             </p>
+            <SellerFeeCalculator tiers={tiers} annual={annual} />
+            {person && <SellerSavings annual={annual} />}
             <section
               className={`commerce-comparison${mobileCompareOpen ? " is-mobile-open" : ""}`}
               aria-labelledby="compare-memberships-heading"
@@ -652,7 +672,7 @@ export function Pricing() {
                               {["free", "plus", "pro"].indexOf(plan.id) >=
                               ["free", "plus", "pro"].indexOf(feature.minimum) ? (
                                 <>
-                                  <Check size={18} aria-hidden="true" />
+                                  <Check size={16} aria-hidden="true" />
                                   <span className="sr-only">Included</span>
                                 </>
                               ) : (
@@ -713,7 +733,7 @@ export function Pricing() {
                             {["free", "plus", "pro"].indexOf(plan.id) >=
                             ["free", "plus", "pro"].indexOf(feature.minimum) ? (
                               <>
-                                <Check size={18} aria-hidden="true" />
+                                <Check size={16} aria-hidden="true" />
                                 <span className="sr-only">Included</span>
                               </>
                             ) : (
@@ -727,8 +747,6 @@ export function Pricing() {
                 </table>
               </div>
             </section>
-            <SellerFeeCalculator tiers={tiers} annual={annual} />
-            {person && <SellerSavings annual={annual} />}
             {packs.length > 0 && (
               <section className="commerce-amity-packs" aria-labelledby="amity-packs-title">
                 <h2 id="amity-packs-title">Amity AI credit packs</h2>
@@ -765,7 +783,7 @@ export function Pricing() {
                           "Fast mode on Free (verified email), Fast & Deep modes on Plus and Pro"
                         ].map(line => (
                           <li key={line}>
-                            <Check size={17} aria-hidden="true" />
+                            <Check size={16} aria-hidden="true" />
                             <span>{line}</span>
                           </li>
                         ))}

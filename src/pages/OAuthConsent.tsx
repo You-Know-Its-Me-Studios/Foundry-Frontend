@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
+import { Warning } from "@/components/icons";
 import { usePerson, useTask } from "../app/state";
 import { useResource } from "../app/useResource";
 import { Link } from "../components/ApplicationNavigation";
@@ -78,7 +79,10 @@ export function OAuthConsent() {
             </dl>
             {app.loopback && (
               <p className={styles.warning} role="note">
-                This app runs on your computer. Only connect it if you started this request from an app you trust.
+                <Warning size={18} aria-hidden="true" />
+                <span>
+                  This app runs on your computer. Only connect it if you started this request from an app you trust.
+                </span>
               </p>
             )}
             <p>

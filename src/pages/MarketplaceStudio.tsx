@@ -10,7 +10,8 @@ import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
 import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
-import { ChartLine, FolderOpen, GameController, Storefront } from "@/components/icons";
+import { ArrowRight, ChartLine, FolderOpen, GameController, Storefront } from "@/components/icons";
+import "./foundry-creator.css";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { playUrl } from "../domain/origins";
 import { marketplaceServices as market } from "../services/marketplace";
@@ -59,46 +60,55 @@ function DeleteStorefront({ store, onDeleted }: { store: PublicMarketStore; onDe
   const task = useTask();
   const [confirming, setConfirming] = useState(false);
   return (
-    <section className="panel">
-      <h2>Delete Storefront</h2>
-      <p className="muted">
-        Permanently deletes this storefront along with all its products and Glint games. If anyone has
-        bought or claimed an item, this storefront can't be deleted; delist its products instead.{" "}
-        <a className="text-link" href={playUrl("/studio")} target="_blank" rel="noopener noreferrer">
-          Review your games in Glint Studio
-        </a>
-        .
-      </p>
-      <div className="actions">
-        {confirming ? (
-          <>
+    <section className="panel store-delete">
+      <div className="store-delete-row">
+        <div>
+          <h2>Delete Storefront</h2>
+          <p className="muted">
+            Permanently deletes this storefront along with all its products and Glint games. If
+            anyone has bought or claimed an item, this storefront can't be deleted; delist its
+            products instead.
+          </p>
+          <a className="text-link" href={playUrl("/studio")} target="_blank" rel="noopener noreferrer">
+            Review your games in Glint Studio
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+        <div className="actions">
+          {confirming ? (
+            <>
+              <button
+                type="button"
+                className="button danger small store-delete-confirm"
+                disabled={task.pending}
+                onClick={() =>
+                  void task.run(async () => {
+                    await market.deleteStore(store.id);
+                    await onDeleted();
+                  })
+                }
+              >
+                Delete {store.name} for Good
+              </button>
+              <button
+                type="button"
+                className="button subtle small"
+                disabled={task.pending}
+                onClick={() => setConfirming(false)}
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
             <button
               type="button"
-              className="button danger"
-              disabled={task.pending}
-              onClick={() =>
-                void task.run(async () => {
-                  await market.deleteStore(store.id);
-                  await onDeleted();
-                })
-              }
+              className="button danger small store-delete-confirm"
+              onClick={() => setConfirming(true)}
             >
-              Delete {store.name} for Good
+              Delete Storefront
             </button>
-            <button
-              type="button"
-              className="button subtle"
-              disabled={task.pending}
-              onClick={() => setConfirming(false)}
-            >
-              Cancel
-            </button>
-          </>
-        ) : (
-          <button type="button" className="button danger" onClick={() => setConfirming(true)}>
-            Delete Storefront
-          </button>
-        )}
+          )}
+        </div>
       </div>
       <ErrorBox error={task.error} />
     </section>
@@ -186,16 +196,6 @@ export function MarketplaceStudio() {
   const managing = !!selected && selected.permission !== "visitor";
   return (
     <div className="commerce-studio-page">
-      <SurfaceHubBar
-        label="Creator Studio"
-        ariaLabel="Creator Studio destinations"
-        items={[
-          { label: "Store & Courses", to: "/workspace/store", active: true, Icon: Storefront },
-          { label: "Resources & Promotions", to: "/workspace/creator", Icon: FolderOpen },
-          { label: "Analytics", to: "/workspace/analytics", Icon: ChartLine },
-          { label: "Glint Studio (Games)", to: playUrl("/studio"), external: true, Icon: GameController }
-        ]}
-      />
       <PageHead
         variant="operational"
         title={
@@ -209,7 +209,7 @@ export function MarketplaceStudio() {
         }
         actions={
           <>
-            <Link className="button subtle" to="/marketplace">
+            <Link className="text-link commerce-quiet-link" to="/marketplace">
               Browse Marketplace
             </Link>
             {selected?.permission === "manager" && !state.data?.storeSummary?.owned && (
@@ -217,8 +217,49 @@ export function MarketplaceStudio() {
                 Start Your Own Storefront
               </Link>
             )}
+            {managing && owner && tab === "settings" && (
+              <div className="store-settings-actions">
+                <span className="small muted">
+                  {selected.visibility === "private" ? "Draft Storefront" : "Live Storefront"}
+                </span>
+                {selected.visibility === "private" ? (
+                  <>
+                    <button
+                      className="button subtle"
+                      type="submit"
+                      form={STOREFRONT_SETTINGS_FORM}
+                      disabled={publishing.pending}
+                    >
+                      Save Draft
+                    </button>
+                    <button
+                      className="button"
+                      type="button"
+                      disabled={publishing.pending}
+                      onClick={publish}
+                    >
+                      Save & Publish Storefront
+                    </button>
+                  </>
+                ) : (
+                  <button className="button" type="submit" form={STOREFRONT_SETTINGS_FORM}>
+                    Save Changes
+                  </button>
+                )}
+              </div>
+            )}
           </>
         }
+      />
+      <SurfaceHubBar
+        label="Creator Studio"
+        ariaLabel="Creator Studio destinations"
+        items={[
+          { label: "Store & Courses", to: "/workspace/store", active: true, Icon: Storefront },
+          { label: "Resources & Promotions", to: "/workspace/creator", Icon: FolderOpen },
+          { label: "Analytics", to: "/workspace/analytics", Icon: ChartLine },
+          { label: "Glint Studio (Games)", to: playUrl("/studio"), external: true, Icon: GameController }
+        ]}
       />
       {identitySync.error && (
         <p className="error-box" role="alert">
@@ -352,37 +393,6 @@ export function MarketplaceStudio() {
                 {owner && section === "payouts" && <StoreBilling store={selected} />}
                 {section === "team" && (
                   <StoreTeam store={selected} onSaved={() => state.refresh()} />
-                )}
-                {owner && (
-                  <div className="store-settings-bar">
-                    <span className="small muted">
-                      {selected.visibility === "private" ? "Draft Storefront" : "Live Storefront"}
-                    </span>
-                    {selected.visibility === "private" ? (
-                      <>
-                        <button
-                          className="button subtle"
-                          type="submit"
-                          form={STOREFRONT_SETTINGS_FORM}
-                          disabled={publishing.pending}
-                        >
-                          Save Draft
-                        </button>
-                        <button
-                          className="button"
-                          type="button"
-                          disabled={publishing.pending}
-                          onClick={publish}
-                        >
-                          Save & Publish Storefront
-                        </button>
-                      </>
-                    ) : (
-                      <button className="button" type="submit" form={STOREFRONT_SETTINGS_FORM}>
-                        Save Changes
-                      </button>
-                    )}
-                  </div>
                 )}
                 {owner && (
                   <DeleteStorefront

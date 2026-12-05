@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { ArrowLeft } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { Unavailable } from "../components/ui";
@@ -35,9 +36,10 @@ export function BlogPost() {
   if (!post.data) return post.error ? <Unavailable label="Post" /> : <PageLoader label="Loading the post" />;
   const value = post.data;
   return (
-    <PageFrame className="prose-page blog-post-page">
+    <PageFrame className="blog-post-page">
       <article className="blog-post">
         <Link className="back-link" to="/blog">
+          <ArrowLeft size={16} aria-hidden="true" />
           Blog
         </Link>
         <h1>{value.title}</h1>
@@ -59,10 +61,8 @@ export function BlogPost() {
             {comments.data && <a href="#comments">{plural(comments.data.count, "comment")}</a>}
           </p>
         </div>
-        {value.cover && <img className="blog-cover" src={value.cover} alt="" decoding="async" />}
-        <MarkdownBody html={value.html} />
         {value.tags.length > 0 && (
-          <ul className="blog-item-tags" aria-label="Tags">
+          <ul className="blog-item-tags blog-post-tags" aria-label="Tags">
             {value.tags.map(tag => (
               <li key={tag}>
                 <Link className="blog-tag" to={`/blog?tag=${encodeURIComponent(tag)}`}>
@@ -72,6 +72,9 @@ export function BlogPost() {
             ))}
           </ul>
         )}
+        <hr className="blog-post-rule" />
+        {value.cover && <img className="blog-cover" src={value.cover} alt="" decoding="async" />}
+        <MarkdownBody html={value.html} />
         <BlogComments slug={slug} />
       </article>
     </PageFrame>

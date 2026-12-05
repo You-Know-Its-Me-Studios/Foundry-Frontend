@@ -39,18 +39,18 @@
   width: 100%;
   height: 100%;
   color: var(--muted);
-  font: 400 13px/1.5 var(--body);
+  font: 400 14px/1.5 var(--body);
 }
 .course-difficulty {
   position: absolute;
   bottom: 12px;
   left: 12px;
-  padding: 5px 10px;
-  font-size: 13px;
-  font-weight: 700;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
   background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--line);
+  font: 600 14px/1.5 var(--body);
 }
 .course-card-meta {
   display: flex;
@@ -61,17 +61,88 @@
 .course-library-group {
   margin: 32px 0;
 }
+/* My Learning: a section per status, each a grid of course cards with the next step. */
+.course-library {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.course-library > .page-head,
+.course-library > .actions {
+  margin: 0;
+}
+.course-library .course-library-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+}
+.course-library .course-library-group > h2 {
+  margin: 0;
+}
+.course-library .course-catalog-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 24px;
+}
+.course-library .course-catalog-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.course-library .course-catalog-item > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.course-library .course-catalog-item h3 {
+  margin: 0;
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.course-library .course-catalog-item h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.course-library .course-catalog-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.course-library .course-catalog-item .text-link {
+  font-size: 14px;
+  text-decoration-color: var(--control-boundary);
+}
+.course-library .course-thumbnail {
+  border-radius: var(--radius-control);
+  background: var(--foundry-nav);
+}
+/* Before You Start: each requirement's name beside what the instructor listed. */
 .course-facts {
   display: grid;
-  gap: 20px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 20px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 .course-facts dt {
-  font-weight: 700;
-  margin-bottom: 5px;
+  color: var(--muted);
 }
 .course-facts dd {
+  min-width: 0;
   margin: 0;
+  font-weight: 600;
   white-space: pre-wrap;
+}
+.course-facts dd ul {
+  margin: 0;
+  padding-left: 20px;
 }
 .course-learner-preview {
   display: flex;
@@ -96,32 +167,88 @@
   gap: 10px;
   padding-left: 20px;
 }
+/* A practice quiz: a panel of question cards, each with its answers as rows and its own check. */
 .course-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.course-quiz > h2 {
+  margin: 0;
+}
+.course-quiz > form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.course-quiz > form + form {
+  padding-top: 20px;
   border-top: 1px solid var(--line);
-  padding: 24px 0;
 }
 .course-quiz fieldset {
-  margin: 0 0 20px;
-  border: 0;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .course-quiz legend {
-  font-weight: 600;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.course-quiz fieldset > p {
+  margin: 0;
 }
 .course-quiz label {
   display: flex;
-  align-items: start;
+  align-items: center;
   gap: 12px;
-  padding: 10px 0;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.course-quiz label:has(input:checked) {
+  padding: 11px 15px;
+  border: 2px solid var(--text);
 }
 .course-quiz input {
   flex: 0 0 auto;
-  margin-top: 3px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
 }
 .course-quiz-feedback {
-  margin: 12px 0;
+  align-self: stretch;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--warning-bg);
+}
+.course-quiz-feedback[data-correct] {
+  background: var(--success-bg);
+}
+.course-quiz-feedback[data-correct] > strong {
+  color: var(--success);
+}
+.course-quiz-feedback p {
+  margin: 0;
 }
 .course-lesson-footer {
   display: flex;
@@ -168,7 +295,17 @@
 .course-review header time,
 .course-submission header time {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+}
+/* Reviews close the course page under the same heading scale as its sections. */
+.learning-course-overview .course-reviews {
+  margin-top: 0;
+  padding-top: 32px;
+}
+.learning-course-overview .course-reviews > h2 {
+  margin: 0 0 20px;
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
 .course-review-reply,
 .course-submission-feedback {
@@ -305,12 +442,14 @@ body.lesson-pop-out-body {
   color: var(--text);
 }
 .lesson-pop-out {
-  padding: 14px 16px 24px;
-  font-size: 15px;
+  padding: 16px 16px 24px;
+  font-size: 16px;
+  line-height: 1.5;
 }
 .lesson-pop-out h1 {
-  font-size: 22px;
   margin: 4px 0 12px;
+  font: 900 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
 .lesson-pop-out :is(img, video, iframe, pre, table) {
   max-width: 100%;

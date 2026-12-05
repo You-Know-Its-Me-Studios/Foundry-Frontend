@@ -1,9 +1,39 @@
-.page-not-found h1 {
-  margin: 0 0 8px;
-  font-size: var(--heading-2);
+/* The page for an unknown address: the title, one line and two actions, flush left on the page
+ * rather than in an empty-state panel. */
+.page-not-found-frame .page-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+  padding: 64px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
 }
-.page-not-found .actions {
-  justify-content: center;
+.page-not-found-frame .page-not-found .empty-icon {
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background: none;
+}
+.page-not-found h1 {
+  margin: 0;
+}
+.page-not-found-frame .page-not-found p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.5;
+}
+.page-not-found-frame .page-not-found .actions {
+  justify-content: flex-start;
+  gap: 16px 24px;
+  margin-top: 12px;
 }
 /* Only this decorative mark boils; the page text and buttons stay still. */
 .page-not-found-mark {
@@ -13,4 +43,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: url(#fleeting-boil-md);
+}
+@media (max-width: 640px) {
+  .page-not-found-frame .page-not-found {
+    padding: 32px 0;
+  }
+  .page-not-found-frame .page-not-found p {
+    font-size: 16px;
+  }
 }

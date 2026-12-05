@@ -72,7 +72,7 @@ export function BrowseFilterSection({
       <summary>
         <span>{label}</span>
         {count > 0 && <span className="browse-filter-count">{count}</span>}
-        <CaretDown size={12} />
+        <CaretDown size={16} aria-hidden="true" />
       </summary>
       <div>{children}</div>
     </details>

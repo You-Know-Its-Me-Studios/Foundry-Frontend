@@ -455,59 +455,61 @@ export function AmityScreen() {
   const amity = useAmityConversation();
   useAlloyBreadcrumbs([{ label: "Amity AI" }]);
   return (
-    <div className="alloy-amity-page alloy-amity-intro" data-surface="amity">
-      <header className="alloy-amity-heading">
+    <div className="alloy-page alloy-pane-page alloy-amity-page alloy-amity-intro">
+      <header className="alloy-page-title alloy-amity-heading">
         <div>
           <h1>
-            <AmityWordmark className="alloy-amity-heading-wordmark" height={48} />
+            <AmityWordmark className="alloy-amity-heading-wordmark" height={24} />
           </h1>
-          <p>
+          <p className="alloy-page-description">
             Alloy’s assistant for your conversations and for finding work and people on Foundry.
           </p>
         </div>
+        <div className="alloy-amity-intro-actions">
+          <Link className="alloy-text-action" to={alloyPath("/alloy/amity/usage")}>
+            Usage <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            className="alloy-primary"
+            disabled={amity.pending}
+            aria-busy={amity.pending || undefined}
+            onClick={amity.open}
+          >
+            {amity.pending ? "Opening…" : "Open Amity AI"}
+          </button>
+        </div>
       </header>
-      <AmityMembershipNotice />
-      <div className="alloy-actions alloy-amity-intro-actions">
-        <button
-          type="button"
-          className="alloy-primary"
-          disabled={amity.pending}
-          aria-busy={amity.pending || undefined}
-          onClick={amity.open}
-        >
-          {amity.pending ? "Opening…" : "Open Amity AI"}
-        </button>
-        <Link className="alloy-text-action" to={alloyPath("/alloy/amity/usage")}>
-          Usage <ArrowRight size={16} />
-        </Link>
+      <div className="alloy-pane-body">
+        <AmityMembershipNotice />
+        <ErrorNotice error={amity.error} />
+        <section className="alloy-amity-section" aria-labelledby="amity-uses-heading">
+          <h2 id="amity-uses-heading">What You Can Ask</h2>
+          <ul className="alloy-amity-uses">
+            {AMITY_USES.map(use => (
+              <li key={use.title}>
+                <h3>{use.title}</h3>
+                <p>{use.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="alloy-amity-section" aria-labelledby="amity-rooms-heading">
+          <h2 id="amity-rooms-heading">Amity AI in Hub Rooms</h2>
+          <p>
+            A Hub owner can turn Amity AI on for a Room. Start a message with <code>/amity</code>{" "}
+            to ask there. The reply is shared with the Room and uses the asker’s credits.
+          </p>
+        </section>
+        <section className="alloy-amity-section" aria-labelledby="amity-limits-heading">
+          <h2 id="amity-limits-heading">What Amity AI Does Not Do</h2>
+          <p>
+            Amity AI cannot browse the web, run code, generate images, edit repositories, make
+            payments, or change security and account settings. Any account edit requires your
+            confirmation, and shared Rooms only access that Room and public listings.
+          </p>
+        </section>
       </div>
-      <ErrorNotice error={amity.error} />
-      <section className="alloy-amity-section" aria-labelledby="amity-uses-heading">
-        <h2 id="amity-uses-heading">What You Can Ask</h2>
-        <ul className="alloy-amity-uses">
-          {AMITY_USES.map(use => (
-            <li key={use.title}>
-              <h3>{use.title}</h3>
-              <p>{use.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="alloy-amity-section" aria-labelledby="amity-rooms-heading">
-        <h2 id="amity-rooms-heading">Amity AI in Hub Rooms</h2>
-        <p>
-          A Hub owner can turn Amity AI on for a Room. Start a message with <code>/amity</code> to
-          ask there. The reply is shared with the Room and uses the asker’s credits.
-        </p>
-      </section>
-      <section className="alloy-amity-section" aria-labelledby="amity-limits-heading">
-        <h2 id="amity-limits-heading">What Amity AI Does Not Do</h2>
-        <p>
-          Amity AI cannot browse the web, run code, generate images, edit repositories, make
-          payments, or change security and account settings. Any account edit requires your
-          confirmation, and shared Rooms only access that Room and public listings.
-        </p>
-      </section>
     </div>
   );
 }
@@ -555,261 +557,278 @@ export function AmityUsageScreen() {
     return usd > 0 && usd < 0.01 ? "<$0.01" : `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   return (
-    <div className="alloy-amity-page" data-surface="amity">
-      <header className="alloy-amity-heading">
+    <div className="alloy-page alloy-pane-page alloy-amity-page">
+      <header className="alloy-page-title alloy-amity-heading">
         <div>
-          <h1>Usage</h1>
-          <p>Amity AI credits, usage and membership.</p>
+          <h1>Amity AI Usage</h1>
+          <p className="alloy-page-description">Amity AI credits, usage and membership.</p>
         </div>
-        <Link className="alloy-primary" to="/workspace/billing?tab=plan">
-          Manage Membership <ArrowUpRight size={16} />
+        <Link className="alloy-secondary" to="/workspace/billing?tab=plan">
+          Manage Membership <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </header>
-      <UsageWarnings metric="amity" />
-      <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-      {state.loading && !usage ? (
-        <Loading label="Loading Amity AI Usage…" />
-      ) : usage ? (
-        <>
-          <section className="alloy-amity-section">
-            <h2>{usage.fullAccess ? "Full Access" : "Available Credits"}</h2>
-            {usage.fullAccess ? (
-              <p>No credits required.</p>
-            ) : (
-              <>
-                <strong className="amity-balance">
-                  {creditAmount(usage.balanceCredits)}{" "}
-                  <small>({usdLabel(usage.balanceMicroUsd)} processing value)</small>
-                </strong>
-                {usage.capWarning80 && usage.monthlyCapCredits && (
-                  <p role="status">
-                    Monthly spending cap notice: {creditAmount(usage.monthSpentCredits || 0)} of{" "}
-                    {creditAmount(usage.monthlyCapCredits)} credits ($
-                    {((usage.monthSpentCredits || 0) * 0.01).toFixed(2)} of $
-                    {(usage.monthlyCapCredits * 0.01).toFixed(2)}) used this month.
-                  </p>
-                )}
-                <dl className="amity-balance-breakdown">
-                  <div>
-                    <dt>Included Balance</dt>
-                    <dd>{creditAmount(usage.includedCredits)}</dd>
-                  </div>
-                  {!!usage.packCredits && (
-                    <div>
-                      <dt>Pack Credits (Never Expire)</dt>
-                      <dd>{creditAmount(usage.packCredits)}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>Set Aside for Replies in Progress</dt>
-                    <dd>{creditAmount(usage.reservedCredits)}</dd>
-                  </div>
-                  {usage.reversalDebtCredits > 0 && (
-                    <div>
-                      <dt>Owed After a Refund</dt>
-                      <dd>{creditAmount(usage.reversalDebtCredits)}</dd>
-                    </div>
-                  )}
-                </dl>
-                {usage.balanceCredits === 0 && <p>No credits are currently available.</p>}
-                {usage.reservedCredits > 0 && (
-                  <p>
-                    Credits are set aside while Amity AI writes a reply. Whatever the reply does not
-                    use comes back to your balance.
-                  </p>
-                )}
-              </>
-            )}
-          </section>
-          <section className="alloy-amity-section">
-            <h2>Membership & Allowance</h2>
-            {usage.fullAccess ? (
-              <p>Your full access plan includes Amity AI with no credit limits.</p>
-            ) : !usage.eligible ? (
-              <>
-                <p>
-                  Verify your account email to get 25 free Amity AI credits each month (Fast mode). Plus includes 400 and Pro 1,000 credits a month, with Fast and Deep modes.
-                </p>
-                <Link className="alloy-text-action" to={usage.upgradeHref}>
-                  Compare Plus and Pro
-                </Link>
-              </>
-            ) : usage.membership?.tier === "legacy" ? (
-              <p>Your legacy plan remains on its original Amity AI terms.</p>
-            ) : usage.membership ? (
-              <>
-                <p>
-                  {usage.membership.tier === "plus"
-                    ? "Plus"
-                    : usage.membership.tier === "pro"
-                      ? "Pro"
-                      : usage.membership.tier === "free"
-                        ? "Free"
-                        : usage.membership.tier}{" "}
-                  · {creditAmount(usage.membership.monthlyCredits)} credits per month ·{" "}
-                  {usage.membership.tier === "free" ? "Fast mode" : "Fast and Deep modes"}
-                </p>
-                <p>Included monthly credits do not roll over.</p>
-              </>
-            ) : (
-              <p>You don't have a monthly credit allowance.</p>
-            )}
-            {usage.renewalAt && (
-              <p>
-                Current Included Credits Expire:{" "}
-                <time dateTime={usage.renewalAt}>
-                  {new Date(usage.renewalAt).toLocaleDateString()}
-                </time>
-              </p>
-            )}
-            {!usage.enabled && <p role="status">Amity AI requests are currently unavailable.</p>}
-          </section>
-          {usage.enabled && !usage.fullAccess && usage.requestCredits && (
-            <section className="alloy-amity-section" aria-labelledby="amity-charges-heading">
-              <h2 id="amity-charges-heading">How Credits Are Charged</h2>
-              <p>
-                Each reply is charged for what it actually uses, at Anthropic’s per-token prices.
-                One credit covers $0.01 of processing.
-              </p>
-              <ul>
-                {(usage.allowedModes || ["fast"]).map(mode => (
-                  <li key={mode}>
-                    {mode === "deep" ? "Deep" : "Fast"}: usually about{" "}
-                    {creditAmount(usage.requestCredits![mode].usual)} credits, never more than{" "}
-                    {creditAmount(usage.requestCredits![mode].most)}.
-                  </li>
-                ))}
-              </ul>
-              <p>Replies that look things up in Alloy or Foundry cost more than replies that don’t.</p>
-              <p>
-                You need enough credits to cover a request's estimated cost. We hold up to the
-                request's maximum while Amity AI replies and immediately return any unused credits.
-              </p>
-              <p>
-                If a reply hits its credit hold before finishing, it stops and you pay only for what
-                was used. You aren't charged if Amity AI fails or usage can't be verified.
-              </p>
-            </section>
-          )}
-          {!usage.fullAccess && usage.eligible && (
+      <div className="alloy-pane-body">
+        <UsageWarnings metric="amity" />
+        <ErrorNotice error={state.error} retry={() => void state.refresh()} />
+        {state.loading && !usage ? (
+          <Loading label="Loading Amity AI Usage…" />
+        ) : usage ? (
+          <>
             <section className="alloy-amity-section">
-              <h2>Buy Credit Pack</h2>
-              <p>
-                250 credits for $5 or 600 credits for $10 (one-time purchase). Pack credits never
-                expire and are spent after your monthly allowance.
-              </p>
-              <Link className="alloy-text-action" to="/workspace/billing" target="_blank">
-                Buy in Foundry Billing
-                <ArrowUpRight size={16} />
-              </Link>
-            </section>
-          )}
-          {!usage.fullAccess && usage.eligible && (
-            <section className="alloy-amity-section" aria-labelledby="amity-cap-heading">
-              <h2 id="amity-cap-heading">Monthly Spending Cap</h2>
-              <p>
-                Set a monthly credit limit for Amity AI. We'll alert you at 80% and pause new
-                requests at 100% without losing your unsent draft. Spent this month:{" "}
-                <strong>
-                  {creditAmount(usage.monthSpentCredits || 0)} credits ($
-                  {((usage.monthSpentCredits || 0) * 0.01).toFixed(2)})
-                </strong>
-                .
-              </p>
-              <div className="actions">
-                <input
-                  type="number"
-                  min={1}
-                  max={100000}
-                  step={1}
-                  value={capInput}
-                  placeholder="No monthly cap"
-                  aria-label="Monthly spending cap in credits"
-                  onChange={e => setCapInput(e.target.value)}
-                />
-                <button type="button" className="alloy-secondary" disabled={capBusy} onClick={() => void saveCap(false)}>
-                  Save Cap
-                </button>
-                {usage.monthlyCapCredits !== null && usage.monthlyCapCredits !== undefined && (
-                  <button type="button" className="alloy-text-action" disabled={capBusy} onClick={() => void saveCap(true)}>
-                    Remove Cap
-                  </button>
-                )}
-              </div>
-              {capMessage && <p role="status">{capMessage}</p>}
-            </section>
-          )}
-          <section className="alloy-amity-section" aria-labelledby="amity-usage-heading">
-            <h2 id="amity-usage-heading">Recent Credit Activity</h2>
-            {usage.ledger === undefined ? (
-              <p>Credit activity is unavailable.</p>
-            ) : usage.ledger.length === 0 ? (
-              <p>No credit activity yet.</p>
-            ) : (
-              <>
-                <p>Your latest {usage.ledger.length} credit transactions.</p>
-                <ol className="amity-credit-activity">
-                  {usage.ledger.map(entry => (
-                    <li key={entry.id}>
+              <h2>{usage.fullAccess ? "Full Access" : "Available Credits"}</h2>
+              {usage.fullAccess ? (
+                <p>No credits required.</p>
+              ) : (
+                <>
+                  <strong className="amity-balance">
+                    {creditAmount(usage.balanceCredits)}{" "}
+                    <small>({usdLabel(usage.balanceMicroUsd)} processing value)</small>
+                  </strong>
+                  {usage.capWarning80 && usage.monthlyCapCredits && (
+                    <p role="status">
+                      Monthly spending cap notice: {creditAmount(usage.monthSpentCredits || 0)} of{" "}
+                      {creditAmount(usage.monthlyCapCredits)} credits ($
+                      {((usage.monthSpentCredits || 0) * 0.01).toFixed(2)} of $
+                      {(usage.monthlyCapCredits * 0.01).toFixed(2)}) used this month.
+                    </p>
+                  )}
+                  <dl className="amity-balance-breakdown">
+                    <div>
+                      <dt>Included Balance</dt>
+                      <dd>{creditAmount(usage.includedCredits)}</dd>
+                    </div>
+                    {!!usage.packCredits && (
                       <div>
-                        <strong>{creditActivityLabels[entry.kind] || "Credit Adjustment"}</strong>
-                        <time dateTime={entry.createdAt}>
-                          {new Date(entry.createdAt).toLocaleString()}
-                        </time>
-                        {entry.kind === "spend" && (
-                          <small>
-                            {[
-                              entry.operationId || entry.requestId ? `Op ${entry.operationId || entry.requestId}` : null,
-                              entry.model ? `Model ${entry.model}` : null,
-                              typeof entry.inputTokens === "number" || typeof entry.outputTokens === "number"
-                                ? `${entry.inputTokens ?? 0} in / ${entry.outputTokens ?? 0} out tokens`
-                                : null,
-                              entry.rateCardVersion ? `Rate ${entry.rateCardVersion}` : null,
-                              typeof entry.balanceAfterMicroUsd === "number"
-                                ? `Remaining ${amityCredits(entry.balanceAfterMicroUsd)} cr (${usdLabel(entry.balanceAfterMicroUsd)})`
-                                : null
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </small>
-                        )}
+                        <dt>Pack Credits (Never Expire)</dt>
+                        <dd>{creditAmount(usage.packCredits)}</dd>
                       </div>
-                      <span>
-                        {amityCredits(entry.amountMicroUsd)} credits ({usdLabel(entry.amountMicroUsd)})
-                        {entry.kind === "spend" && !!entry.releasedMicroUsd && (
-                          <small>
-                            {amityCredits(entry.releasedMicroUsd)} unused credits returned
-                          </small>
-                        )}
-                      </span>
+                    )}
+                    <div>
+                      <dt>Set Aside for Replies in Progress</dt>
+                      <dd>{creditAmount(usage.reservedCredits)}</dd>
+                    </div>
+                    {usage.reversalDebtCredits > 0 && (
+                      <div>
+                        <dt>Owed After a Refund</dt>
+                        <dd>{creditAmount(usage.reversalDebtCredits)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {usage.balanceCredits === 0 && <p>No credits are currently available.</p>}
+                  {usage.reservedCredits > 0 && (
+                    <p>
+                      Credits are set aside while Amity AI writes a reply. Whatever the reply does
+                      not use comes back to your balance.
+                    </p>
+                  )}
+                </>
+              )}
+            </section>
+            <section className="alloy-amity-section">
+              <h2>Membership & Allowance</h2>
+              {usage.fullAccess ? (
+                <p>Your full access plan includes Amity AI with no credit limits.</p>
+              ) : !usage.eligible ? (
+                <>
+                  <p>
+                    Verify your account email to get 25 free Amity AI credits each month (Fast mode). Plus includes 400 and Pro 1,000 credits a month, with Fast and Deep modes.
+                  </p>
+                  <Link className="alloy-text-action" to={usage.upgradeHref}>
+                    Compare Plus and Pro
+                  </Link>
+                </>
+              ) : usage.membership?.tier === "legacy" ? (
+                <p>Your legacy plan remains on its original Amity AI terms.</p>
+              ) : usage.membership ? (
+                <>
+                  <p>
+                    {usage.membership.tier === "plus"
+                      ? "Plus"
+                      : usage.membership.tier === "pro"
+                        ? "Pro"
+                        : usage.membership.tier === "free"
+                          ? "Free"
+                          : usage.membership.tier}{" "}
+                    · {creditAmount(usage.membership.monthlyCredits)} credits per month ·{" "}
+                    {usage.membership.tier === "free" ? "Fast mode" : "Fast and Deep modes"}
+                  </p>
+                  <p>Included monthly credits do not roll over.</p>
+                </>
+              ) : (
+                <p>You don't have a monthly credit allowance.</p>
+              )}
+              {usage.renewalAt && (
+                <p>
+                  Current Included Credits Expire:{" "}
+                  <time dateTime={usage.renewalAt}>
+                    {new Date(usage.renewalAt).toLocaleDateString()}
+                  </time>
+                </p>
+              )}
+              {!usage.enabled && <p role="status">Amity AI requests are currently unavailable.</p>}
+            </section>
+            {usage.enabled && !usage.fullAccess && usage.requestCredits && (
+              <section className="alloy-amity-section" aria-labelledby="amity-charges-heading">
+                <h2 id="amity-charges-heading">How Credits Are Charged</h2>
+                <p>
+                  Each reply is charged for what it actually uses, at Anthropic’s per-token prices.
+                  One credit covers $0.01 of processing.
+                </p>
+                <ul>
+                  {(usage.allowedModes || ["fast"]).map(mode => (
+                    <li key={mode}>
+                      {mode === "deep" ? "Deep" : "Fast"}: usually about{" "}
+                      {creditAmount(usage.requestCredits![mode].usual)} credits, never more than{" "}
+                      {creditAmount(usage.requestCredits![mode].most)}.
                     </li>
                   ))}
-                </ol>
-              </>
+                </ul>
+                <p>Replies that look things up in Alloy or Foundry cost more than replies that don’t.</p>
+                <p>
+                  You need enough credits to cover a request's estimated cost. We hold up to the
+                  request's maximum while Amity AI replies and immediately return any unused
+                  credits.
+                </p>
+                <p>
+                  If a reply hits its credit hold before finishing, it stops and you pay only for
+                  what was used. You aren't charged if Amity AI fails or usage can't be verified.
+                </p>
+              </section>
             )}
-          </section>
-        </>
-      ) : (
-        !state.error && <p role="status">Amity AI usage is unavailable.</p>
-      )}
-      <div className="alloy-amity-chat-link">
-        <ErrorNotice error={amity.error} />
-        <button
-          className="alloy-text-action"
-          type="button"
-          disabled={amity.pending}
-          onClick={amity.open}
-        >
-          {amity.pending ? "Opening…" : "Talk to Amity AI"} <ArrowRight size={16} />
-        </button>
-      </div>
-      <div className="alloy-amity-legal">
-        <Link to="/terms" target="_blank" rel="noopener noreferrer">
-          Terms of Service <ArrowUpRight size={16} />
-        </Link>
-        <Link to="/privacy" target="_blank" rel="noopener noreferrer">
-          Privacy Policy <ArrowUpRight size={16} />
-        </Link>
+            {!usage.fullAccess && usage.eligible && (
+              <section className="alloy-amity-section">
+                <h2>Buy Credit Pack</h2>
+                <p>
+                  250 credits for $5 or 600 credits for $10 (one-time purchase). Pack credits never
+                  expire and are spent after your monthly allowance.
+                </p>
+                <Link className="alloy-text-action" to="/workspace/billing" target="_blank">
+                  Buy in Foundry Billing
+                  <ArrowUpRight size={16} />
+                </Link>
+              </section>
+            )}
+            {!usage.fullAccess && usage.eligible && (
+              <section className="alloy-amity-section" aria-labelledby="amity-cap-heading">
+                <h2 id="amity-cap-heading">Monthly Spending Cap</h2>
+                <p>
+                  Set a monthly credit limit for Amity AI. We'll alert you at 80% and pause new
+                  requests at 100% without losing your unsent draft. Spent this month:{" "}
+                  <strong>
+                    {creditAmount(usage.monthSpentCredits || 0)} credits ($
+                    {((usage.monthSpentCredits || 0) * 0.01).toFixed(2)})
+                  </strong>
+                  .
+                </p>
+                <div className="actions">
+                  <input
+                    type="number"
+                    min={1}
+                    max={100000}
+                    step={1}
+                    value={capInput}
+                    placeholder="No monthly cap"
+                    aria-label="Monthly spending cap in credits"
+                    onChange={e => setCapInput(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="alloy-secondary"
+                    disabled={capBusy}
+                    onClick={() => void saveCap(false)}
+                  >
+                    Save Cap
+                  </button>
+                  {usage.monthlyCapCredits !== null && usage.monthlyCapCredits !== undefined && (
+                    <button
+                      type="button"
+                      className="alloy-text-action"
+                      disabled={capBusy}
+                      onClick={() => void saveCap(true)}
+                    >
+                      Remove Cap
+                    </button>
+                  )}
+                </div>
+                {capMessage && <p role="status">{capMessage}</p>}
+              </section>
+            )}
+            <section className="alloy-amity-section" aria-labelledby="amity-usage-heading">
+              <h2 id="amity-usage-heading">Recent Credit Activity</h2>
+              {usage.ledger === undefined ? (
+                <p>Credit activity is unavailable.</p>
+              ) : usage.ledger.length === 0 ? (
+                <p>No credit activity yet.</p>
+              ) : (
+                <>
+                  <p>Your latest {usage.ledger.length} credit transactions.</p>
+                  <ol className="amity-credit-activity">
+                    {usage.ledger.map(entry => (
+                      <li key={entry.id}>
+                        <div>
+                          <strong>{creditActivityLabels[entry.kind] || "Credit Adjustment"}</strong>
+                          <time dateTime={entry.createdAt}>
+                            {new Date(entry.createdAt).toLocaleString()}
+                          </time>
+                          {entry.kind === "spend" && (
+                            <small>
+                              {[
+                                entry.operationId || entry.requestId
+                                  ? `Op ${entry.operationId || entry.requestId}`
+                                  : null,
+                                entry.model ? `Model ${entry.model}` : null,
+                                typeof entry.inputTokens === "number" ||
+                                typeof entry.outputTokens === "number"
+                                  ? `${entry.inputTokens ?? 0} in / ${entry.outputTokens ?? 0} out tokens`
+                                  : null,
+                                entry.rateCardVersion ? `Rate ${entry.rateCardVersion}` : null,
+                                typeof entry.balanceAfterMicroUsd === "number"
+                                  ? `Remaining ${amityCredits(entry.balanceAfterMicroUsd)} cr (${usdLabel(entry.balanceAfterMicroUsd)})`
+                                  : null
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
+                          )}
+                        </div>
+                        <span>
+                          {amityCredits(entry.amountMicroUsd)} credits (
+                          {usdLabel(entry.amountMicroUsd)})
+                          {entry.kind === "spend" && !!entry.releasedMicroUsd && (
+                            <small>
+                              {amityCredits(entry.releasedMicroUsd)} unused credits returned
+                            </small>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+            </section>
+          </>
+        ) : (
+          !state.error && <p role="status">Amity AI usage is unavailable.</p>
+        )}
+        <div className="alloy-amity-chat-link">
+          <ErrorNotice error={amity.error} />
+          <button
+            className="alloy-text-action"
+            type="button"
+            disabled={amity.pending}
+            onClick={amity.open}
+          >
+            {amity.pending ? "Opening…" : "Talk to Amity AI"} <ArrowRight size={16} />
+          </button>
+        </div>
+        <div className="alloy-amity-legal">
+          <Link to="/terms" target="_blank" rel="noopener noreferrer">
+            Terms of Service <ArrowUpRight size={16} />
+          </Link>
+          <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy <ArrowUpRight size={16} />
+          </Link>
+        </div>
       </div>
     </div>
   );

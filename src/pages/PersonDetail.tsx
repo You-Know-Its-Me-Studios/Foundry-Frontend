@@ -232,11 +232,6 @@ export function PersonDetail() {
           />
         </div>
         <div className="profile-heading">
-          <h1>
-            <span style={sharedText(SHARED_ELEMENTS.personName)}>{profile.name}</span>
-          </h1>
-          <p className="lede">{profile.headline}</p>
-          <ProofStrip profileId={profile.id} />
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
             {profile.demo && <Badge>Sample</Badge>}
@@ -258,6 +253,11 @@ export function PersonDetail() {
               </Badge>
             )}
           </span>
+          <h1>
+            <span style={sharedText(SHARED_ELEMENTS.personName)}>{profile.name}</span>
+          </h1>
+          <p className="lede">{profile.headline}</p>
+          <ProofStrip profileId={profile.id} />
         </div>
         <div
           className="actions profile-contact-actions"
@@ -361,13 +361,31 @@ export function PersonDetail() {
               </>
             }
           />
+          {memberProjects.length > 0 && (
+            <section className="detail-section profile-projects">
+              <h2>Foundry Projects</h2>
+              {memberProjects.length ? (
+                <div className="project-grid">
+                  {memberProjects.map(p => (
+                    <ProjectCard project={p} key={p.id} compact />
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">
+                  Not part of any Foundry projects yet. Portfolio work above may include outside
+                  projects.
+                </p>
+              )}
+            </section>
+          )}
           <ConfirmedContributions profileId={profile.id} />
           <ShowcasedSolutions profileId={profile.id} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
         </div>
         <aside className="project-sidebar">
-          <section className="sidebar-box profile-availability" aria-label="Availability">
+          <section className="sidebar-box profile-availability" aria-labelledby="profile-availability-title">
+            <h3 id="profile-availability-title">Availability</h3>
             <dl>
               {!!weeklySummary(profile) && (
                 <>
@@ -413,23 +431,6 @@ export function PersonDetail() {
           </section>
           <ShippedOnFoundry profileId={profile.id} />
           <CourseCompletions profileId={profile.id} />
-          {memberProjects.length > 0 && (
-            <section className="detail-section">
-              <h2>Foundry Projects</h2>
-              {memberProjects.length ? (
-                <div className="project-grid">
-                  {memberProjects.map(p => (
-                    <ProjectCard project={p} key={p.id} compact />
-                  ))}
-                </div>
-              ) : (
-                <p className="muted">
-                  Not part of any Foundry projects yet. Portfolio work above may include outside
-                  projects.
-                </p>
-              )}
-            </section>
-          )}
           {actor?.id !== profile.id && (
             <div className="report-actions">
               <ReportButton kind="person" targetId={profile.id} />

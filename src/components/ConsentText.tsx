@@ -28,7 +28,8 @@ export function ConsentStatement({ text, links }: { text: string; links: Consent
   );
 }
 
-/** The quiet box that holds the agreement wording next to the button that completes it. */
-export function ConsentBox({ children }: { children: ReactNode }) {
-  return <div className={styles.box}>{children}</div>;
+/** The quiet box that holds the agreement wording next to the button that completes it. `plain`
+ * drops the box for the one legal line under a sign-up form. */
+export function ConsentBox({ children, plain = false }: { children: ReactNode; plain?: boolean }) {
+  return <div className={plain ? styles.line : styles.box}>{children}</div>;
 }

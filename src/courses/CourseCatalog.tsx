@@ -160,13 +160,15 @@ export function CourseCatalog({
   if (!mine)
     return (
       <PageFrame className="browse-page browse-learning-page foundry-course-catalog">
+        <LearningNavigation active="courses" />
         <BrowseHeader
           title="Courses"
           body="Self-paced courses with hands-on exercises."
           actions={
             <>
-              <Link className="button subtle" to="/workspace/learning/courses">
+              <Link className="text-link" to="/workspace/learning/courses">
                 My Learning
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <button
                 className="button browse-mobile-hide-create"
@@ -178,7 +180,6 @@ export function CourseCatalog({
             </>
           }
         />
-        <LearningNavigation active="courses" />
         <ErrorBox error={error} />
         <BrowseLayout>
           <BrowseQuickFilters
@@ -269,6 +270,7 @@ export function CourseCatalog({
                   renderBookmark={course => (
                     <CourseBookmarkButton
                       course={course}
+                      labelled
                       onChange={active =>
                         state.update(
                           current =>
@@ -540,10 +542,13 @@ export function CoursePagination({
 }
 export function CourseBookmarkButton({
   course,
-  onChange
+  onChange,
+  labelled = false
 }: {
   course: Pick<CourseCatalogueItem, "id" | "title" | "saved">;
   onChange: (active: boolean) => void;
+  /** Shows the word "Bookmark" beside the icon, as the catalogue's large listings do. */
+  labelled?: boolean;
 }) {
   const person = usePerson(),
     navigate = useNavigate(),
@@ -578,7 +583,7 @@ export function CourseBookmarkButton({
     <span className="course-bookmark">
       <button
         type="button"
-        className="icon-button"
+        className={labelled ? "course-bookmark-labelled" : "icon-button"}
         aria-label={
           course.saved ? `Remove ${course.title} from Bookmarks` : `Bookmark ${course.title}`
         }
@@ -586,7 +591,12 @@ export function CourseBookmarkButton({
         disabled={pending}
         onClick={() => void toggle()}
       >
-        <BookmarkSimple size={19} weight={course.saved ? "fill" : "regular"} aria-hidden="true" />
+        <BookmarkSimple
+          size={labelled ? 18 : 19}
+          weight={course.saved ? "fill" : "regular"}
+          aria-hidden="true"
+        />
+        {labelled && "Bookmark"}
       </button>
       {error && (
         <span role="alert" className="course-bookmark-error">
@@ -688,18 +698,20 @@ export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
     page = Math.max(1, Number(params.get("page")) || 1);
   const state = useExpansion(`course-library:${page}`, () => courseServices.library(page));
   return (
-    <div className="course-page">
+    <div className="course-page course-library">
       {!embedded && (
         <PageHead
           variant="operational"
           title="My Learning"
           actions={
             <>
-              <Link className="button subtle" to="/learning">
+              <Link className="text-link" to="/learning">
                 Explore Courses
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link className="text-link" to="/workspace/learning">
                 Other Learning Activity
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </>
           }
@@ -757,6 +769,19 @@ export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
                             version={row.version}
                           />
                           <div>
+                            <ul className="learning-pills" aria-label="Course status">
+                              <li
+                                data-tone={
+                                  status === "in-progress"
+                                    ? "info"
+                                    : status === "completed"
+                                      ? "success"
+                                      : undefined
+                                }
+                              >
+                                {heading}
+                              </li>
+                            </ul>
                             <h3>
                               <Link to={coursePath(row.course.id)}>{row.course.title}</Link>
                             </h3>
@@ -770,7 +795,7 @@ export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
                               <p className="small">Updated Material Available</p>
                             )}
                             <Link
-                              className="button subtle"
+                              className="button small"
                               to={coursePath(row.course.id, {
                                 lessonId: row.continueLessonId,
                                 version: row.version

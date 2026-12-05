@@ -1,5 +1,6 @@
-/* Foundry: warm workshop paper, terracotta action, soft rounded geometry.
- * Typography, spacing, and motion come from styles/tokens.css (Nunito + IBM Plex Sans + IBM Plex Mono). */
+/* Foundry: the maker skin (paper, tan, panel, ink) in Foundry's own voice: Nunito headings,
+ * pills, 10px controls, 18px panels, ember action.
+ * Faces, the nine type sizes and the three control heights come from styles/tokens.css. */
 
 :root {
   /* Cream stock */
@@ -77,18 +78,18 @@
   --accent-soft: var(--foundry-accent-soft);
   --ink: var(--action-primary-ink);
 
-  /* Corners, by role */
+  /* Corners, by role: 10px controls, 18px panels, pills for chips and search. */
   --foundry-radius: 10px;
   --radius-control: 10px;
-  --radius-button: 12px;
+  --radius-button: 10px;
   --radius-small: 6px;
-  --radius-card: 14px;
+  --radius-card: 18px;
   --radius-panel: 18px;
-  --radius-art-card: 12px;
-  --radius-modal: 20px;
+  --radius-art-card: 10px;
+  --radius-modal: 18px;
   --control-radius: 10px;
   --popover-radius: 14px;
-  --foundry-control-height: 46px;
+  --foundry-control-height: 44px;
 
   /* Hairlines */
   --rule-ink: 1px solid var(--border-subtle);
@@ -96,6 +97,23 @@
 
   --family-portrait-ground: var(--foundry-text);
   --family-portrait-ink: var(--foundry-bg);
+
+  /* The family bar in the maker skin, with Foundry's corners. */
+  --family-bar-bg: var(--foundry-nav);
+  --family-bar-ink: var(--foundry-text);
+  --family-bar-muted: var(--foundry-muted);
+  --family-bar-line: var(--foundry-line);
+  --family-bar-accent: var(--foundry-accent);
+  --family-bar-accent-hover: var(--foundry-accent-hover);
+  --family-bar-on-accent: var(--foundry-ink);
+  --family-bar-hover: color-mix(in srgb, var(--foundry-text) 9%, transparent);
+  --family-bar-field-bg: var(--foundry-panel);
+  --family-bar-field-edge: var(--control-boundary);
+  --family-bar-field-radius: 999px;
+  --family-bar-radius: 10px;
+  --family-bar-portrait-radius: 50%;
+  --family-bar-portrait-ground: var(--foundry-text);
+  --family-bar-portrait-ink: var(--foundry-nav);
 }
 
 :root[data-theme="dark"] {
@@ -133,8 +151,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--body);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -151,34 +169,38 @@ body {
 }
 :where(h1) {
   font-weight: 900;
-  font-size: clamp(34px, 4.4vw, 56px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 :where(h2) {
   font-weight: 800;
   font-size: clamp(24px, 2.4vw, 32px);
-  line-height: 1.14;
-  letter-spacing: -0.015em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 :where(h3) {
   font-weight: 800;
   font-size: 20px;
-  line-height: 1.25;
-  letter-spacing: -0.005em;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 :where(h4) {
   font-family: var(--body);
   font-weight: 700;
-  font-size: 17px;
-  line-height: 1.35;
+  font-size: 16px;
+  line-height: 1.4;
   letter-spacing: 0;
   color: var(--text);
 }
+/* A section's own page (Projects, People, Marketplace, Learning) is titled at 40px. */
 .page-head h1 {
-  font-size: clamp(34px, 4.4vw, 56px);
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 /* Workspace and tool pages keep a calmer title so the work, not the heading, leads. */
 .app-content[data-workspace] :where(h1),
@@ -186,41 +208,46 @@ body {
 .page-head-operational h1 {
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: 32px;
   line-height: 1.1;
   letter-spacing: -0.015em;
 }
 .app-content[data-workspace] :where(h2),
 .workspace-main :where(h2) {
-  font-size: clamp(20px, 1.8vw, 24px);
+  font-size: 20px;
   font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .app-content[data-workspace] :where(h3),
 .workspace-main :where(h3) {
   font-family: var(--body);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0;
 }
 
-/* A short label over a heading or beside a value. Plain, small and quiet. */
+/* A short label over a heading or beside a value: small capitals, quiet. */
 .eyebrow,
 .foundry-kicker {
   margin: 0 0 8px;
   color: var(--muted);
-  font: 700 14px/1.4 var(--body);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .lede {
   max-width: 62ch;
   color: var(--muted);
   font-family: var(--body);
-  font-size: clamp(18px, 1.4vw, 20px);
+  font-size: 20px;
   font-weight: 400;
   line-height: 1.5;
 }
+.page-head .lede,
 .page-head-operational .lede,
 .app-content[data-workspace] .lede {
-  font-size: 17px;
+  font-size: 16px;
 }
 .small {
   font-size: 14px;
@@ -262,11 +289,12 @@ a {
 .text-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  min-height: 28px;
   color: var(--text);
   font-family: var(--body);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   text-decoration: underline;
   text-decoration-color: var(--foundry-accent);
@@ -285,7 +313,7 @@ a {
 }
 .back-link {
   color: var(--muted);
-  font: 600 15px/1.4 var(--body);
+  font: 600 14px/1.4 var(--body);
 }
 .back-link:hover {
   color: var(--text);
@@ -302,9 +330,9 @@ a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: var(--foundry-control-height);
-  padding: 9px 22px;
+  gap: 10px;
+  min-height: var(--control-44);
+  padding: 4px 20px;
   border: 2px solid var(--foundry-text);
   border-radius: var(--radius-button);
   background: var(--foundry-accent);
@@ -312,7 +340,7 @@ a.button {
   font-family: var(--display);
   font-size: 16px;
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.2;
   text-decoration: none;
   box-shadow: none;
   cursor: pointer;
@@ -350,12 +378,12 @@ a.button.subtle {
 }
 .button.large {
   min-height: 52px;
-  padding: 12px 28px;
-  font-size: 17px;
+  padding: 6px 28px;
+  font-size: 16px;
 }
 .button.small {
-  min-height: 36px;
-  padding: 5px 14px;
+  min-height: var(--control-36);
+  padding: 2px 14px;
   border-radius: var(--radius-control);
   font-size: 14px;
 }
@@ -417,9 +445,9 @@ button:disabled:not(.button):not(.icon-button):not(.play-button):not(.kids-btn) 
   select,
   textarea
 ) {
-  min-height: var(--foundry-control-height);
-  padding: 10px 14px;
-  border: 1.5px solid var(--control-boundary);
+  min-height: var(--control-44);
+  padding: 9px 14px;
+  border: 1px solid var(--control-boundary);
   border-radius: var(--radius-control);
   background: var(--foundry-panel);
   color: var(--text);
@@ -449,24 +477,26 @@ input[type="radio"] {
 :where(.form-stack, .settings-form) label {
   color: var(--text);
   font-family: var(--body);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 .field small,
 .field .field-help {
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
+/* Search inside a page is a 40px field with a control's corners; the family bar's is a pill. */
 .search-input {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: var(--foundry-control-height);
-  padding: 0 16px;
-  border: 1.5px solid var(--control-boundary);
-  border-radius: 999px;
+  gap: 8px;
+  min-height: var(--control-40);
+  padding: 0 12px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
   background: var(--foundry-panel);
   box-shadow: none;
   transition: border-color 120ms ease;
@@ -482,8 +512,9 @@ input[type="radio"] {
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
-  min-height: 42px;
-  padding: 8px 0;
+  min-height: 38px;
+  padding: 0;
+  font-size: 14px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -492,6 +523,12 @@ input[type="radio"] {
 .search-input input:focus-visible {
   outline: none;
   box-shadow: none;
+}
+/* Phones zoom into a focused field whose text is under 16px. */
+@media (max-width: 719px), (pointer: coarse) {
+  .search-input input {
+    font-size: 16px;
+  }
 }
 .search-input:focus-within {
   border-color: var(--text);
@@ -571,13 +608,13 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 10px;
+  padding: 3px 12px;
   border: 0;
   border-radius: 999px;
   background: var(--foundry-nav);
   color: var(--text);
   font-family: var(--body);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   white-space: normal;
@@ -598,7 +635,7 @@ img {
 }
 .tags > span:not(.badge),
 .chips > span {
-  padding: 2px 10px;
+  padding: 3px 12px;
   border: 1px solid var(--foundry-line);
   border-radius: 999px;
   background: transparent;
@@ -610,7 +647,7 @@ img {
 .choice-chip {
   border-radius: 999px;
   font-family: var(--body);
-  font-size: 15px;
+  font-size: 14px;
 }
 .count,
 .notification-count,
@@ -640,9 +677,9 @@ img {
   border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font-family: var(--display);
+  font-family: var(--body);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition: color var(--motion-editorial) var(--ease-editorial);
@@ -669,7 +706,7 @@ img {
   border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font: 600 13px/1.4 var(--body);
+  font: 600 14px/1.4 var(--body);
 }
 
 /* ---------- Dialogs, menus, notices ---------- */
@@ -725,15 +762,16 @@ img {
 }
 .empty h2 {
   font-family: var(--display);
-  font-size: clamp(22px, 2.2vw, 28px);
+  font-size: 24px;
   font-weight: 800;
+  line-height: 1.2;
 }
 .empty p {
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 /* An empty list says so where the list would have started: flush left, across the column.
- * The page-not-found state is a page of its own and stays centred. */
+ * The page-not-found state is a page of its own and lays itself out (page-not-found.css). */
 :where(.app-content[data-application="foundry"]) .empty:where(:not(.page-not-found)) {
   max-width: none;
   margin-inline: 0;
@@ -751,7 +789,7 @@ img {
 .app-content[data-application="foundry"] .data-state :is(h1, h2) {
   margin: 0 0 6px;
   font-family: var(--display);
-  font-size: clamp(22px, 2.2vw, 28px);
+  font-size: 24px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -819,17 +857,17 @@ td {
 .family-switch-heading,
 .family-ownership-line {
   color: var(--muted);
-  font: 600 13px/1.4 var(--body);
+  font: 600 12px/1.4 var(--body);
 }
 .family-switch-item:is(:hover, :focus-visible) {
   background: var(--foundry-nav);
 }
 .family-switch-copy strong {
-  font: 700 15px/1.3 var(--body);
+  font: 600 14px/1.3 var(--body);
 }
 .family-switch-copy small {
   color: var(--muted);
-  font: 400 13px/1.35 var(--body);
+  font: 400 12px/1.4 var(--body);
 }
 .family-ownership-line {
   border-top: var(--rule-hair);
@@ -847,36 +885,36 @@ td {
   .foundry-page {
   & h1 {
     font-family: var(--display);
-    font-size: clamp(36px, 4.6vw, 60px);
+    font-size: clamp(36px, 5vw, 56px);
     font-weight: 900;
     line-height: 1.04;
-    letter-spacing: -0.022em;
+    letter-spacing: -0.025em;
   }
   & h2 {
     font-family: var(--display);
     font-size: clamp(24px, 2.4vw, 32px);
     font-weight: 800;
-    line-height: 1.14;
-    letter-spacing: -0.015em;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
   & h3 {
     font-family: var(--display);
-    font-size: clamp(19px, 1.5vw, 22px);
+    font-size: 20px;
     font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.005em;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
   }
   & .lede {
-    max-width: 58ch;
+    max-width: 60ch;
     color: var(--muted);
-    font-size: clamp(18px, 1.5vw, 21px);
+    font-size: 20px;
     line-height: 1.5;
   }
   & :is(.body-large, .detail-section > p, .resource-body, .community-body, .prose-sections p) {
     max-width: 66ch;
     color: var(--text);
-    font-size: 18px;
-    line-height: 1.58;
+    font-size: 16px;
+    line-height: 1.5;
   }
   & .detail-section {
     margin-top: clamp(36px, 4.4vw, 56px);
@@ -886,13 +924,13 @@ td {
   }
   /* A heading in the side column, a compact card or a notice names that block, not a section of the page. */
   & :is(.project-sidebar, .application-panel) h2 {
-    font-size: clamp(20px, 1.7vw, 24px);
+    font-size: 20px;
   }
   & .browse-card-compact .browse-card-title h2 {
     font-size: 20px;
   }
   & .data-state :is(h1, h2) {
-    font-size: clamp(22px, 2.2vw, 28px);
+    font-size: 24px;
     font-weight: 800;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -924,7 +962,7 @@ td {
   box-shadow: none;
 }
 .app-content[data-application="foundry"] .foundry-authentication .foundry-authentication-content h1 {
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: clamp(32px, 4vw, 40px);
 }
 :is(.authentication-form-content, .foundry-authentication-content)
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {

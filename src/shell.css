@@ -1,312 +1,61 @@
 /* Foundry's shell.
- * - The top bar (wordmark, search, sister products) scrolls away with the page.
- * - The section line under it stays: the four sections, the guides, a member's Workspace and the
- *   account. Once the top bar is gone, the small mark appears at its left edge.
- * - A signed-in member's own areas sit on the desk line below, on Workspace pages.
- * - Under 720px, and whenever the sections no longer fit, they move into the Sections drawer. */
+ * - The family bar (the three apps, search, inbox and account) stays at the top of every page.
+ * - The section strip under it scrolls away with the page: Foundry's four sections on the left;
+ *   the guides for a visitor, or a member's Workspace, and More on the right.
+ * - A signed-in member's own areas sit on the Workspace rail, on Workspace pages.
+ * - Under 720px, and whenever the strip no longer fits, its links move into the Sections drawer. */
 :root {
-  --site-nameplate-height: 76px;
-  --site-section-height: 54px;
-  /* What stays on screen once the top bar has scrolled away: the section line and its edge. */
-  --site-header-height: 55px;
+  --site-section-height: 48px;
+  /* What stays on screen while the page scrolls: the family bar and the edge under it. */
+  --site-header-height: calc(var(--family-bar-height) + 1px);
 }
-@media (max-width: 719px) {
-  :root {
-    --site-nameplate-height: 46px;
-    --site-section-height: 52px;
-    --site-header-height: 53px;
+
+/* The header is two rows and only the first stays put, so the element itself makes no box:
+ * the bar sticks to the page, not to its own header. */
+.site-header {
+  display: contents;
+}
+.site-header > .family-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  /* The first app's label, not its padding, lines up with the page below. */
+  --family-bar-pad: calc(var(--foundry-layout-gutter) - 14px);
+  --family-bar-pad-narrow: calc(var(--foundry-layout-gutter) - 8px);
+}
+.site-header .family-bar-inner {
+  max-width: var(--foundry-sheet);
+  margin-inline: auto;
+}
+
+/* ---------- Family bar: Foundry's search ---------- */
+.family-bar .site-masthead-search .search-input {
+  gap: 8px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--family-bar-field-edge);
+  border-radius: var(--family-bar-field-radius);
+  background: var(--family-bar-field-bg);
+}
+.family-bar .site-masthead-search .search-input > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--family-bar-muted);
+}
+.family-bar .site-masthead-search .search-input input {
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  font-size: 14px;
+}
+@media (max-width: 719px), (pointer: coarse) {
+  .family-bar .site-masthead-search .search-input input {
+    font-size: 16px;
   }
 }
 
-.site-header {
-  position: sticky;
-  top: calc(-1 * var(--site-nameplate-height));
-  z-index: 50;
-  background: var(--bg);
-}
-
-/* ---------- Top bar ---------- */
-.site-nameplate {
-  position: relative;
-  z-index: 3;
-  box-sizing: border-box;
-  height: var(--site-nameplate-height);
-}
-.site-nameplate-inner {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 28px;
-  height: 100%;
-  max-width: var(--foundry-sheet);
-  margin-inline: auto;
-  padding-inline: var(--foundry-layout-gutter);
-}
-.site-header .brand {
-  display: inline-flex;
-  align-items: center;
-  color: var(--text);
-  text-decoration: none;
-}
-.foundry-wordmark {
-  display: block;
-  width: auto;
-  max-width: none;
-}
-.site-header .brand .foundry-wordmark {
-  height: 46px;
-}
-/* The wordmark occupies the nameplate's first column. */
-.site-brand-group {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-.site-masthead-search {
-  justify-self: start;
-  width: min(100%, 460px);
-  min-height: 44px;
-}
-.site-masthead-search input {
-  min-height: 40px;
-  font-size: 16px;
-}
-.site-products {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 8px 10px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.site-products a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 13px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  font: 700 14px/1.15 var(--body);
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-.site-products a:hover {
-  border-color: var(--foundry-accent);
-  background: color-mix(in srgb, var(--foundry-accent) 12%, var(--surface));
-  color: var(--text);
-  text-decoration: none;
-}
-.site-products a:focus-visible {
-  outline: 2px solid var(--foundry-accent);
-  outline-offset: 2px;
-}
-.site-products .glint-mark {
-  height: 17px;
-}
-.site-products .alloy-brand-mark {
-  height: 14px;
-}
-:root:not([data-theme="dark"]) .site-products .alloy-brand-mark {
-  --alloy-brand-copper-base: #c4522c;
-  --alloy-brand-copper-upper: #de6e46;
-  --alloy-brand-copper-dark: #a13e1d;
-  --alloy-brand-copper-hook: #d05f37;
-  --alloy-brand-steel-base: #6f8396;
-  --alloy-brand-steel-lower: #536679;
-  --alloy-brand-steel-dark: #405264;
-  --alloy-brand-steel-hook: #607487;
-}
-:root:not([data-theme="dark"]) .site-products .glint-mark {
-  --glint-lime-hi: #55a608;
-  --glint-lime-mid: #3f8404;
-  --glint-lime-base: #4b9606;
-  --glint-lime-lo: #316902;
-  --glint-silver-hi: #64748b;
-  --glint-silver-mid: #475569;
-  --glint-silver-base: #526176;
-  --glint-silver-lo: #334155;
-  --glint-pink: #d9388e;
-  --glint-core: #1e293b;
-}
-.site-products svg {
-  color: var(--muted);
-  transition: color 140ms ease;
-}
-.site-products a:hover svg {
-  color: var(--foundry-accent);
-}
-.site-products a:hover .alloy-entry-unread {
-  background: var(--foundry-accent);
-  color: var(--foundry-ink);
-}
-.alloy-entry-unread {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--foundry-accent);
-  color: var(--foundry-ink);
-  font: 700 12.5px/1 var(--body);
-}
-
-/* ---------- Section line ---------- */
-.site-section-line {
-  position: relative;
-  border-bottom: var(--rule-hair);
-  background: var(--bg);
-}
-.site-header-inner {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: var(--site-section-height);
-  max-width: var(--foundry-sheet);
-  margin-inline: auto;
-  padding-inline: var(--foundry-layout-gutter);
-  min-width: 0;
-}
-.site-mobile-mark {
-  display: none;
-}
-.site-stuck-mark {
-  display: inline-flex;
-  flex: none;
-  width: 0;
-  margin-right: -14px;
-  overflow: hidden;
-  opacity: 0;
-  transition:
-    width var(--motion-disclosure) var(--ease-editorial),
-    margin var(--motion-disclosure) var(--ease-editorial),
-    opacity var(--motion-disclosure) var(--ease-editorial);
-}
-.site-stuck-mark img {
-  width: 28px;
-  height: 28px;
-  max-width: none;
-}
-.site-header[data-stuck] .site-stuck-mark {
-  width: 28px;
-  margin-right: 0;
-  opacity: 1;
-}
-.site-navigation {
-  display: flex;
-  align-items: center;
-  flex: 1 1 auto;
-  gap: 14px;
-  height: 100%;
-  min-width: 0;
-}
-.primary-navigation,
-.secondary-navigation {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-}
-/* The first tab's label, not its padding, lines up with the wordmark above. */
-.site-header:not([data-navigation="collapsed"]) .site-navigation:not(.site-navigation-measure) > .primary-navigation:first-child {
-  margin-left: -13px;
-}
-/* Each destination is a rounded tab. The one you are in is filled with the wordmark's outline. */
-.primary-navigation a,
-.site-more > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 999px;
-  color: var(--muted);
-  font: 600 15.5px/1.2 var(--body);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-editorial) var(--ease-editorial),
-    color var(--motion-editorial) var(--ease-editorial);
-}
-.primary-navigation a.site-section {
-  color: var(--text);
-  font-family: var(--display);
-  font-size: 16.5px;
-  font-weight: 800;
-}
-.primary-navigation a:hover,
-.site-more > summary:hover,
-.site-more[open] > summary {
-  background: var(--foundry-nav);
-  color: var(--text);
-}
-.primary-navigation a.active,
-.primary-navigation a[aria-current="page"] {
-  background: var(--foundry-text);
-  color: var(--foundry-bg);
-}
-.primary-navigation .site-section + a:not(.site-section) {
-  margin-left: 12px;
-}
-.primary-navigation .site-workspace-entry {
-  color: var(--text);
-}
-.site-more {
-  position: relative;
-  padding: 0;
-  border: 0;
-}
-.site-more > summary {
-  list-style: none;
-  margin: 0;
-}
-.site-more > summary::-webkit-details-marker {
-  display: none;
-}
-.site-more[open] > summary svg {
-  transform: rotate(180deg);
-}
-.site-more > div {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 120;
-  display: grid;
-  min-width: 200px;
-  padding: 6px;
-  border: 2px solid var(--foundry-text);
-  border-radius: var(--popover-radius);
-  background: var(--foundry-floating);
-}
-.site-more a {
-  display: flex;
-  align-items: center;
-  min-height: 42px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  color: var(--text);
-  font: 700 16px/1.2 var(--body);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.site-more a:hover,
-.site-more a.active {
-  background: var(--foundry-nav);
-}
-.site-drawer-extras,
-.site-header .site-navigation-toggle {
-  display: none;
-}
-
-/* ---------- Account ---------- */
+/* ---------- Family bar: inbox and account ---------- */
 .header-actions,
 .header-account,
 .header-profile {
@@ -314,10 +63,7 @@
   align-items: center;
   flex: none;
 }
-.header-actions {
-  gap: 4px;
-  margin-left: auto;
-}
+.header-actions,
 .header-account {
   gap: 4px;
 }
@@ -329,34 +75,88 @@
   min-height: 40px;
   white-space: nowrap;
 }
-.site-header .icon-button {
-  min-width: 40px;
-  min-height: 40px;
-}
-.site-header .header-sign-in {
-  min-height: 38px;
-  padding: 6px 16px;
-  font-size: 15px;
-  white-space: nowrap;
-}
-.site-header .header-account:has(.header-sign-in) {
-  gap: 8px;
-  margin-left: 8px;
-}
-/* The shared 24px portrait inside Foundry's own 40px trigger. */
-.header-profile .account-avatar-button {
+.site-header .icon-button,
+.site-header .notification-menu .notification-link {
   width: 40px;
   min-width: 40px;
+  height: 40px;
   min-height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--family-bar-radius);
   background: transparent;
+  color: var(--family-bar-ink);
 }
-.account-avatar-button:hover,
-.account-avatar-button[aria-expanded="true"] {
-  background: var(--foundry-nav);
-  color: var(--text);
+.site-header .icon-button:hover:not(:disabled),
+.site-header .icon-button:is([aria-expanded="true"], [aria-pressed="true"]) {
+  background: var(--family-bar-hover);
+  color: var(--family-bar-ink);
+}
+.site-header .appearance-header-button {
+  gap: 0;
+  font-size: 14px;
+}
+.site-header .notification-count {
+  top: 2px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--family-bar-accent);
+  color: var(--family-bar-on-accent);
+  font: 700 11px/16px var(--body);
+  font-variant-numeric: tabular-nums;
+}
+/* Sign In is plain text in the bar; Sign Up is the bar's one filled control. */
+.site-header .header-sign-in {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--family-bar-radius);
+  background: var(--family-bar-accent);
+  color: var(--family-bar-on-accent);
+  font: 700 14px/1 var(--body);
+  white-space: nowrap;
+}
+.site-header .header-sign-in:hover:not(:disabled) {
+  background: var(--family-bar-accent-hover);
+  color: var(--family-bar-on-accent);
+}
+.site-header .button.subtle.header-sign-in {
+  padding: 0 14px;
+  background: transparent;
+  color: var(--family-bar-ink);
+  font-weight: 600;
+}
+.site-header .button.subtle.header-sign-in:hover:not(:disabled) {
+  background: var(--family-bar-hover);
+  color: var(--family-bar-ink);
+}
+.site-header .header-account:has(.header-sign-in) {
+  gap: 8px;
+}
+/* The account: the 32px portrait and a caret, in a 40px trigger. */
+.header-profile .account-avatar-button {
+  gap: 6px;
+  width: auto;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  margin-left: 4px;
+  padding: 0 6px 0 4px;
+  border: 0;
+  border-radius: var(--family-bar-radius);
+  background: transparent;
+  color: var(--family-bar-ink);
+}
+.header-profile .account-avatar-button:hover,
+.header-profile .account-avatar-button[aria-expanded="true"] {
+  background: var(--family-bar-hover);
+  color: var(--family-bar-ink);
 }
 .header-account-loading {
   pointer-events: none;
@@ -377,12 +177,12 @@
   border-radius: var(--popover-radius);
   background: var(--foundry-floating);
   box-shadow: none;
-  font: 400 15px/1.35 var(--body);
+  font: 400 14px/1.4 var(--body);
 }
 .header-account-menu :is(a, button) {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
   min-width: 0;
   min-height: 36px;
@@ -413,7 +213,7 @@
 .header-account-menu .header-account-identity .family-account-portrait {
   width: 40px;
   height: 40px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .header-account-identity-copy {
   display: grid;
@@ -421,7 +221,7 @@
   min-width: 0;
 }
 .header-account-identity-copy strong {
-  font: 800 18px/1.2 var(--display);
+  font: 800 20px/1.2 var(--display);
 }
 .header-account-handle {
   color: var(--muted);
@@ -429,7 +229,7 @@
 }
 .header-account-view {
   margin-top: 3px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--foundry-accent);
@@ -447,7 +247,7 @@
 }
 .header-account-theme-label {
   color: var(--muted);
-  font: 700 11.5px/1.2 var(--body);
+  font: 700 12px/1.4 var(--body);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -498,37 +298,165 @@
 .header-account-feedback {
   padding: 0 14px 12px;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: 14px;
 }
 .header-account-feedback p {
   margin: 0;
 }
 
-/* ---------- Sections drawer (phones, or whenever the line no longer fits) ---------- */
+/* ---------- Section strip ---------- */
+.site-section-line {
+  position: relative;
+  border-bottom: var(--rule-hair);
+  background: var(--bg);
+}
+.site-header-inner {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--site-section-height);
+  max-width: var(--foundry-sheet);
+  margin-inline: auto;
+  /* As in the bar above: the first label lines up with the page. */
+  padding-inline: calc(var(--foundry-layout-gutter) - 14px);
+  min-width: 0;
+}
+.site-navigation {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  gap: 0 4px;
+  min-width: 0;
+}
+.primary-navigation,
+.secondary-navigation {
+  display: flex;
+  align-items: stretch;
+  gap: 0 4px;
+  flex: none;
+}
+.site-navigation-gap {
+  flex: 1 1 24px;
+}
+/* A destination is a label on the strip. The one you are in is underlined in ember. */
+.primary-navigation a,
+.site-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--site-section-height);
+  padding: 0 14px;
+  border-radius: 0;
+  color: var(--muted);
+  font: 600 14px/1 var(--body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--motion-editorial) var(--ease-editorial);
+}
+.primary-navigation a:is(.site-section, .site-workspace-entry) {
+  color: var(--text);
+  font-size: 16px;
+}
+.primary-navigation a:hover,
+.site-more > summary:hover,
+.site-more[open] > summary {
+  color: var(--text);
+}
+.primary-navigation a:is(.active, [aria-current="page"]) {
+  box-shadow: inset 0 -3px 0 var(--foundry-accent);
+  color: var(--text);
+  font-weight: 700;
+}
+.site-more {
+  position: relative;
+  display: flex;
+  padding: 0;
+  border: 0;
+}
+.site-more > summary {
+  list-style: none;
+  margin: 0;
+}
+.site-more > summary::-webkit-details-marker {
+  display: none;
+}
+.site-more[open] > summary svg {
+  transform: rotate(180deg);
+}
+.site-more > div {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 120;
+  display: grid;
+  min-width: 200px;
+  padding: 6px;
+  border: 2px solid var(--foundry-text);
+  border-radius: var(--popover-radius);
+  background: var(--foundry-floating);
+}
+.site-more a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font: 600 14px/1.2 var(--body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-more a:hover,
+.site-more a.active {
+  background: var(--foundry-nav);
+}
+.site-drawer-extras,
+.site-header .site-navigation-toggle {
+  display: none;
+}
+/* Without the drawer there is nothing to lead the bar with. */
+.site-header:not([data-navigation="collapsed"]) .family-bar-leading {
+  display: none;
+}
+
+/* ---------- Sections drawer (phones, or whenever the strip no longer fits) ---------- */
+.site-header[data-navigation="collapsed"] .family-bar-leading {
+  display: flex;
+}
 .site-header[data-navigation="collapsed"] .site-navigation-toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex: none;
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 12px 0 10px;
   border: 2px solid var(--foundry-text);
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--text);
-  font: 800 15px/1 var(--display);
+  font: 800 14px/1 var(--display);
+  white-space: nowrap;
   cursor: pointer;
 }
 .site-header[data-navigation="collapsed"] .site-navigation-toggle[aria-expanded="true"] {
   background: var(--text);
   color: var(--bg);
 }
-.site-header[data-navigation="collapsed"] .site-stuck-mark {
-  display: none;
+/* The strip gives up its row and becomes the drawer's anchor, travelling under the bar. */
+.site-header[data-navigation="collapsed"] .site-section-line {
+  position: sticky;
+  top: var(--site-header-height);
+  z-index: 49;
+  height: 0;
+  border-bottom: 0;
+}
+.site-header[data-navigation="collapsed"] .site-header-inner {
+  height: 0;
+  min-height: 0;
 }
 .site-header[data-navigation="collapsed"] .site-navigation {
   position: absolute;
-  top: calc(100% + 1px);
+  top: 0;
   right: 0;
   left: 0;
   z-index: 55;
@@ -547,6 +475,9 @@
 .site-header[data-navigation="collapsed"] .site-navigation[data-open="true"] {
   display: flex;
 }
+.site-header[data-navigation="collapsed"] .site-navigation-gap {
+  display: none;
+}
 .site-header[data-navigation="collapsed"] :is(.primary-navigation, .secondary-navigation) {
   flex-direction: column;
   align-items: stretch;
@@ -556,24 +487,23 @@
 .site-header[data-navigation="collapsed"] .site-more > summary {
   height: auto;
   min-height: 52px;
-  border-bottom: var(--rule-hair);
-  font-size: 17px;
   padding: 0;
-  border-radius: 0;
-  background: transparent;
+  border-bottom: var(--rule-hair);
+  box-shadow: none;
+  font-size: 16px;
 }
 .site-header[data-navigation="collapsed"] .primary-navigation a.site-section {
   min-height: 60px;
+  font-family: var(--display);
   font-size: 24px;
-}
-.site-header[data-navigation="collapsed"] .primary-navigation .site-section + a:not(.site-section) {
-  margin-left: 0;
+  font-weight: 800;
 }
 .site-header[data-navigation="collapsed"] .primary-navigation a:is(.active, [aria-current="page"]) {
+  box-shadow: none;
   color: var(--foundry-accent);
-  background: transparent;
 }
 .site-header[data-navigation="collapsed"] .site-more {
+  display: block;
   padding: 0;
 }
 .site-header[data-navigation="collapsed"] .site-more > summary {
@@ -584,14 +514,13 @@
   padding: 0 0 0 16px;
   border: 0;
   border-bottom: var(--rule-hair);
-  background: transparent;
   border-radius: 0;
+  background: transparent;
 }
 .site-header[data-navigation="collapsed"] .site-drawer-extras {
   display: grid;
   gap: 14px;
   padding: 16px 0 8px;
-  border-top: var(--rule-hair);
 }
 .site-header[data-navigation="collapsed"] .site-drawer-apps,
 .site-header[data-navigation="collapsed"] .site-drawer-theme {
@@ -601,35 +530,84 @@
 .site-header[data-navigation="collapsed"] .site-drawer-heading {
   margin: 0;
   color: var(--muted);
-  font: 700 11.5px/1.2 var(--body);
+  font: 700 12px/1.4 var(--body);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.site-header[data-navigation="collapsed"] .site-drawer-extras .site-products {
-  justify-content: flex-start;
-  justify-self: stretch;
+.site-products {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-.site-header[data-navigation="collapsed"] .site-drawer-extras .site-products a {
+.site-products a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 1 1 auto;
-  min-height: 42px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 16px/1 var(--font-condensed);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.site-products a:hover {
+  border-color: var(--foundry-text);
+  color: var(--text);
+}
+.site-products .glint-mark {
+  height: 20px;
+}
+.site-products .alloy-brand-mark {
+  height: 16px;
+}
+.alloy-entry-unread {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--foundry-accent);
+  color: var(--foundry-ink);
+  font: 700 11px/16px var(--body);
+  letter-spacing: 0;
 }
 .site-header[data-navigation="collapsed"] .mobile-nav-utilities {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-/* Measured with the control in place (headerFit.ts) so the answer does not depend on the state. */
-.site-header[data-navigation="collapsed"]:not([data-measuring]) .header-mobile-overflow-item {
+/* The drawer carries Appearance, so the bar's own control steps aside. */
+.site-header[data-navigation="collapsed"] .header-mobile-overflow-item {
   display: none;
 }
-/* From 720px the nameplate still shows search and the sister products, so the drawer leaves
- * its copies out. */
+/* From 720px the bar still shows the apps, so the drawer leaves its copy out. Search stays in the
+ * bar from 960px; below that, while the sections are folded away, it is too narrow there and moves
+ * into the drawer. */
 @media (min-width: 720px) {
-  .site-header[data-navigation="collapsed"] .site-drawer-extras :is(.site-drawer-search, .site-drawer-apps) {
+  .site-header[data-navigation="collapsed"] .site-drawer-apps {
     display: none;
   }
 }
-/* Without scripting the line cannot measure itself, so on a phone it simply scrolls sideways. */
+@media (min-width: 960px) {
+  .site-header[data-navigation="collapsed"] .site-drawer-search {
+    display: none;
+  }
+}
+@media (max-width: 959px) {
+  .site-header[data-navigation="collapsed"] .family-bar-search {
+    display: none;
+  }
+}
+/* Without scripting the strip cannot measure itself, so on a phone it simply scrolls sideways. */
 @media (max-width: 719px) {
   .site-header:not([data-navigation]) .site-navigation {
     overflow-x: auto;
@@ -637,71 +615,49 @@
   }
 }
 
-@media (max-width: 959px) {
-  .site-header .brand .foundry-wordmark {
-    height: 40px;
-  }
-  .site-nameplate-inner {
-    gap: 18px;
-  }
-}
 @media (max-width: 719px) {
-  .site-nameplate,
-  .site-stuck-mark {
+  /* A phone's bar: Sections, the Foundry name, the inbox and the account. Search is in the drawer. */
+  .site-header .family-bar-search {
     display: none;
   }
-  .site-header-inner {
-    gap: 8px;
+  .site-header .family-bar-inner {
+    justify-content: space-between;
   }
-  .site-mobile-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 34px;
-    height: 40px;
-    margin-left: -2px;
-    border-radius: var(--radius-control);
-    text-decoration: none;
+  .site-header .family-apps {
+    flex: 0 1 auto;
   }
-  .site-mobile-mark img {
-    display: block;
-    width: auto;
-    height: 28px;
-    max-width: none;
-  }
-  .site-header[data-navigation="collapsed"] .site-navigation-toggle {
-    min-height: 36px;
-    gap: 6px;
-    padding: 0 10px 0 8px;
-    font-size: 14px;
-    white-space: nowrap;
+  .site-header .family-app-foundry-wordmark {
+    height: 26px;
   }
   .site-header .header-actions,
   .site-header .header-account {
     gap: 2px;
   }
   .site-header .icon-button,
-  .site-header .header-profile .account-avatar-button {
+  .site-header .notification-menu .notification-link {
     width: 38px;
     min-width: 38px;
-    height: 40px;
-    min-height: 40px;
   }
-  .site-header .header-account-slot {
-    min-height: 40px;
+  .site-header .header-profile .account-avatar-button {
+    margin-left: 0;
+    padding: 0 2px;
+  }
+  .site-header .header-profile .account-avatar-button > svg {
+    display: none;
   }
   .site-header .header-sign-in {
+    height: 36px;
     min-height: 36px;
-    padding: 4px 10px;
-    font-size: 14px;
+    padding: 0 12px;
+  }
+  .site-header .button.subtle.header-sign-in {
+    padding: 0 8px;
   }
   .site-header .header-account:has(.header-sign-in) {
-    gap: 6px;
-    margin-left: 0;
+    gap: 4px;
   }
 }
-@media (max-width: 359px) {
+@media (max-width: 479px) {
   .site-header[data-navigation="collapsed"] .site-navigation-toggle {
     width: 38px;
     padding: 0;
@@ -716,15 +672,15 @@
   }
 }
 
-/* The hidden copy of the line that headerFit.ts measures. */
+/* The hidden copy of the strip that headerFit.ts measures. */
 .site-header .site-navigation.site-navigation-measure {
   position: absolute;
   inset: auto;
   left: -10000px;
   display: flex;
   flex-direction: row;
-  align-items: center;
-  gap: 14px;
+  align-items: stretch;
+  gap: 0 4px;
   width: max-content;
   min-width: max-content;
   height: var(--site-section-height);
@@ -737,143 +693,140 @@
 }
 .site-header .site-navigation-measure :is(.primary-navigation, .secondary-navigation) {
   flex-direction: row;
-  gap: 2px;
+  gap: 0 4px;
   width: max-content;
 }
-/* Every tab, the More tab included, is measured at its inline size whatever state the line is in. */
+.site-header .site-navigation-measure .site-navigation-gap {
+  display: block;
+  flex: none;
+  width: 24px;
+}
+/* Every label, More included, is measured at its inline size whatever state the strip is in. */
 .site-header .site-navigation-measure .primary-navigation a,
 .site-header .site-navigation-measure .site-more > summary {
-  min-height: 0;
-  font-size: 15.5px;
-  height: 36px;
-  padding: 0 13px;
+  height: auto;
+  min-height: var(--site-section-height);
+  padding: 0 14px;
   border-bottom: 0;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
 }
-.site-header .site-navigation-measure .primary-navigation a.site-section {
-  font-size: 16.5px;
+.site-header .site-navigation-measure .primary-navigation a:is(.site-section, .site-workspace-entry) {
+  min-height: var(--site-section-height);
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 700;
 }
-.site-header .site-navigation-measure .primary-navigation .site-section + a:not(.site-section) {
-  margin-left: 12px;
+.site-header .site-navigation-measure .site-more {
+  display: flex;
 }
 .site-header .site-navigation-measure .site-drawer-extras {
   display: none;
 }
 
-/* ---------- Workspace Shell: Collapsible Left Rail + Mobile Drawer ---------- */
+/* ---------- Workspace shell: one short rail on the left ----------
+ * The rail lists a member's own areas. Settings sit behind the account menu and the rail's last
+ * link; on a settings page the rail lists the settings instead, with the way back at its top. */
 .workspace-shell {
   display: grid;
-  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   align-items: start;
-  min-height: calc(100dvh - 110px);
-  max-width: calc(var(--foundry-sheet, 1440px) + 120px);
+  min-height: calc(100dvh - var(--site-header-height) - var(--site-section-height) - 1px);
+  max-width: var(--foundry-sheet, 1440px);
   margin-inline: auto;
 }
 .workspace-shell[data-collapsed] {
-  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-columns: 64px minmax(0, 1fr);
 }
 .workspace-shell-body {
   min-width: 0;
 }
 .workspace-mobile-bar,
 .workspace-drawer-backdrop,
-.workspace-drawer-close {
+.workspace-drawer-close,
+.workspace-sidebar-head {
   display: none;
 }
 .workspace-sidebar {
   position: sticky;
-  top: 56px;
+  top: var(--site-header-height);
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 56px);
+  gap: 20px;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--site-header-height) - var(--site-section-height) - 1px);
+  /* The first label, not its padding, lines up with the app names in the bar. */
+  padding: 24px 16px 32px calc(var(--foundry-layout-gutter) - 14px);
   border-right: var(--rule-hair);
-  background: var(--foundry-nav, var(--panel));
+  background: var(--bg);
   overflow-y: auto;
   scrollbar-width: thin;
-}
-.workspace-sidebar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px 8px 14px;
-  border-bottom: var(--rule-hair);
-}
-.workspace-sidebar-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: var(--text);
-  font: 800 14.5px/1.2 var(--display);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.workspace-sidebar-title:hover {
-  color: var(--foundry-accent);
-}
-.workspace-sidebar-collapse {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control, 8px);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  flex: none;
-}
-.workspace-sidebar-collapse:hover {
-  background: var(--panel2);
-  border-color: var(--line);
-  color: var(--text);
 }
 .workspace-sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 8px 18px;
+  gap: 20px;
 }
 .workspace-shell[data-pending] .workspace-sidebar-nav {
   opacity: 0.45;
   pointer-events: none;
 }
+.workspace-sidebar-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--muted);
+  font: 600 14px/1.2 var(--body);
+  text-decoration: none;
+}
+.workspace-sidebar-back:hover {
+  color: var(--text);
+}
+.workspace-sidebar-heading {
+  margin: -8px 0 0;
+  padding: 0 12px;
+  color: var(--text);
+  font: 800 24px/1.2 var(--display);
+}
 .workspace-sidebar-group {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 .workspace-sidebar-group-label {
-  margin: 0 0 2px;
-  padding: 2px 10px;
+  margin: 0 0 4px;
+  padding: 0 12px;
   color: var(--muted);
-  font: 700 11px/1.25 var(--body);
-  letter-spacing: 0.04em;
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .workspace-sidebar-link {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 32px;
-  padding: 4px 10px;
-  border-radius: var(--radius-control, 8px);
-  color: var(--muted);
-  font: 500 13.5px/1.3 var(--body);
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-control, 10px);
+  color: var(--text);
+  font: 500 14px/1.2 var(--body);
   text-decoration: none;
   transition: background var(--motion-editorial) var(--ease-editorial), color var(--motion-editorial) var(--ease-editorial);
 }
 .workspace-sidebar-link:hover {
-  background: color-mix(in srgb, var(--panel2) 80%, transparent);
+  background: var(--foundry-nav);
   color: var(--text);
 }
-.workspace-sidebar-link svg {
+.workspace-sidebar-link :is(svg, .glint-mark) {
   flex: none;
-  opacity: 0.8;
+  width: 16px;
+  height: 16px;
 }
 .workspace-sidebar-link-label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -882,46 +835,83 @@
   margin-left: auto;
   opacity: 0.6;
 }
-.workspace-sidebar-link.active {
-  background: var(--accent-soft, color-mix(in srgb, var(--foundry-accent) 12%, transparent));
-  color: var(--text);
+.workspace-sidebar-link.active,
+.workspace-sidebar-link.active:hover {
+  background: var(--foundry-text);
+  color: var(--foundry-bg);
   font-weight: 700;
 }
-.workspace-sidebar-link.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
+.workspace-sidebar-count {
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
   background: var(--foundry-accent);
+  color: var(--foundry-ink);
+  font: 700 12px/20px var(--body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
-.workspace-sidebar-link.active svg {
-  color: var(--foundry-accent);
-  opacity: 1;
+.workspace-sidebar-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: var(--rule-hair);
 }
-.workspace-shell[data-collapsed] .workspace-sidebar-head {
+.workspace-sidebar-foot .workspace-sidebar-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.workspace-sidebar-foot .workspace-sidebar-link:hover {
+  color: var(--text);
+}
+.workspace-sidebar-collapse {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  padding: 12px 6px;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  border: 0;
+  border-radius: var(--radius-control, 10px);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
 }
-.workspace-shell[data-collapsed] .workspace-sidebar-title,
-.workspace-shell[data-collapsed] .workspace-sidebar-group-label,
-.workspace-shell[data-collapsed] .workspace-sidebar-link-label,
-.workspace-shell[data-collapsed] .workspace-sidebar-ext-icon {
+.workspace-sidebar-collapse:hover {
+  background: var(--foundry-nav);
+  color: var(--text);
+}
+/* Collapsed: the icons alone. */
+.workspace-shell[data-collapsed] .workspace-sidebar {
+  padding-inline: 14px;
+}
+.workspace-shell[data-collapsed] :is(.workspace-sidebar-group-label, .workspace-sidebar-link-label, .workspace-sidebar-ext-icon, .workspace-sidebar-count, .workspace-sidebar-heading, .workspace-sidebar-back span) {
   display: none;
 }
-.workspace-shell[data-collapsed] .workspace-sidebar-nav {
-  gap: 10px;
-  padding-inline: 6px;
-}
 .workspace-shell[data-collapsed] .workspace-sidebar-group + .workspace-sidebar-group {
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: var(--rule-hair);
 }
 .workspace-shell[data-collapsed] .workspace-sidebar-link {
   justify-content: center;
-  padding: 8px;
+  padding: 0;
+}
+.workspace-shell[data-collapsed] .workspace-sidebar-foot {
+  flex-direction: column;
+}
+.workspace-shell[data-collapsed] .workspace-sidebar-foot .workspace-sidebar-link {
+  align-self: stretch;
+}
+.workspace-shell[data-collapsed] .workspace-sidebar-collapse {
+  margin-left: 0;
 }
 @media (max-width: 959px) {
   .workspace-shell,
@@ -933,39 +923,42 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 46px;
+    min-height: 48px;
     padding: 6px var(--foundry-layout-gutter, 16px);
-    background: var(--foundry-nav, var(--panel));
     border-bottom: var(--rule-hair);
+    background: var(--bg);
   }
   .workspace-mobile-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    min-height: 34px;
-    padding: 5px 11px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-control, 8px);
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--control-boundary);
+    border-radius: var(--radius-control, 10px);
     background: var(--panel);
     color: var(--text);
-    font: 600 13.5px/1.2 var(--body);
+    font: 600 14px/1.2 var(--body);
     cursor: pointer;
   }
   .workspace-mobile-current {
-    font: 700 14px/1.2 var(--display);
-    color: var(--text);
     overflow: hidden;
+    color: var(--text);
+    font: 800 16px/1.2 var(--display);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .workspace-sidebar {
+  .workspace-sidebar,
+  .workspace-shell[data-collapsed] .workspace-sidebar {
     position: fixed;
     top: 0;
-    left: 0;
     bottom: 0;
+    left: 0;
     z-index: 120;
     width: min(300px, 86vw);
+    height: auto;
     max-height: 100dvh;
+    padding: 16px;
     transform: translateX(-105%);
     transition: transform 180ms var(--ease-editorial);
     box-shadow: 12px 0 32px rgba(0, 0, 0, 0.2);
@@ -980,6 +973,22 @@
     z-index: 115;
     background: var(--theme-backdrop, rgba(0, 0, 0, 0.45));
   }
+  .workspace-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .workspace-sidebar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--text);
+    font: 800 16px/1.2 var(--display);
+    text-decoration: none;
+    white-space: nowrap;
+  }
   .workspace-sidebar-collapse {
     display: none;
   }
@@ -987,27 +996,30 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-control, 8px);
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--control-boundary);
+    border-radius: var(--radius-control, 10px);
     background: var(--panel);
     color: var(--text);
     cursor: pointer;
   }
-  .workspace-shell[data-collapsed] .workspace-sidebar-title,
-  .workspace-shell[data-collapsed] .workspace-sidebar-group-label,
-  .workspace-shell[data-collapsed] .workspace-sidebar-link-label,
-  .workspace-shell[data-collapsed] .workspace-sidebar-ext-icon {
-    display: inline-flex;
+  .workspace-shell[data-collapsed] :is(.workspace-sidebar-group-label, .workspace-sidebar-heading) {
+    display: block;
+  }
+  .workspace-shell[data-collapsed] :is(.workspace-sidebar-link-label, .workspace-sidebar-ext-icon, .workspace-sidebar-count, .workspace-sidebar-back span) {
+    display: inline-block;
+  }
+  .workspace-shell[data-collapsed] .workspace-sidebar-group + .workspace-sidebar-group {
+    padding-top: 0;
+    border-top: 0;
   }
   .workspace-shell[data-collapsed] .workspace-sidebar-link {
     justify-content: flex-start;
-    padding: 8px 10px;
+    padding: 0 12px;
   }
-  .workspace-shell[data-collapsed] .workspace-sidebar-head {
-    justify-content: space-between;
-    padding: 14px 12px 10px 14px;
+  .workspace-shell[data-collapsed] .workspace-sidebar-foot {
+    flex-direction: row;
   }
   .app-content .page-frame.workspace-main.workspace-frame {
     margin-top: 16px;
@@ -1063,6 +1075,14 @@
 
 /* Retired 150-line desk-line wrap rules removed in Phase 3 (replaced by .workspace-shell left rail). */
 
+/* The wordmark image carries its pixel size as attributes; wherever it appears its height is set
+ * and its width follows. */
+.foundry-wordmark {
+  display: block;
+  width: auto;
+  max-width: none;
+}
+
 /* ---------- Colophon ---------- */
 .foundry-footer {
   position: relative;
@@ -1070,11 +1090,11 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 40px var(--foundry-grid-gap);
   max-width: var(--foundry-sheet);
-  margin: 96px auto 0;
+  margin: 88px auto 0;
   padding: 44px var(--foundry-layout-gutter) 36px;
   background: var(--bg);
   color: var(--muted);
-  font: 15px/1.5 var(--body);
+  font: 14px/1.5 var(--body);
   border-top: var(--rule-hair);
 }
 .foundry-footer-marketing {
@@ -1094,7 +1114,7 @@
   max-width: 22ch;
   margin: 18px 0 0;
   color: var(--text);
-  font: 800 21px/1.3 var(--display);
+  font: 800 20px/1.3 var(--display);
   letter-spacing: -0.01em;
 }
 .foundry-footer nav {
@@ -1102,15 +1122,15 @@
   flex-direction: column;
   align-items: flex-start;
   grid-column: span 2;
-  gap: 7px;
+  gap: 8px;
 }
 .foundry-footer-intro + nav {
   grid-column: 7 / span 2;
 }
 .foundry-footer nav strong {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   color: var(--muted);
-  font: 700 14px/1.4 var(--body);
+  font: 600 14px/1.5 var(--body);
 }
 .foundry-footer nav a,
 .foundry-footer nav .foundry-footer-link {
@@ -1154,7 +1174,7 @@
 }
 .foundry-footer-theme-label {
   color: var(--muted);
-  font: 600 12.5px/1 var(--body);
+  font: 600 12px/1 var(--body);
 }
 .foundry-footer-social a {
   color: var(--text);
@@ -1209,7 +1229,7 @@
   .foundry-footer nav:last-of-type a,
   .foundry-footer nav:last-of-type .foundry-footer-link {
     min-height: 32px;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.3;
   }
   .foundry-footer-wordmark .foundry-wordmark {
@@ -1218,7 +1238,7 @@
   .foundry-footer-bottom {
     padding-top: 14px;
     gap: 8px 16px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
 }
 /* Between 960px and 1439px a two-column Legal list is too narrow for its longest names

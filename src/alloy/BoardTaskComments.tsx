@@ -149,7 +149,7 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
             const author = people.get(comment.authorId);
             return (
               <li key={comment.id} className="alloy-task-comment">
-                <Avatar person={author} small />
+                <Avatar person={author} small initials />
                 <div className="alloy-task-comment-body">
                   <p className="alloy-task-comment-meta">
                     <strong>{author?.name || "Former member"}</strong>{" "}

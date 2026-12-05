@@ -9,6 +9,8 @@ import { TermsSummary } from "../components/ui/TermsSummary";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { weeklyLabel, recruitmentPolicy } from "../domain/collaboration";
 import { useExpansion, expansionServices } from "../app/expansion";
+import { ArrowRight } from "@/components/icons";
+import "./foundry-workspace.css";
 export function OpportunityComparison() {
   const { data: base } = useApp(),
     [params, setParams] = useSearchParams();
@@ -23,8 +25,8 @@ export function OpportunityComparison() {
     .filter(id => saved.some(p => p.id === id))
     .slice(0, 3);
   return (
-    <>
-      <PageHead eyebrow="Saved Opportunities" title="Compare Saved Projects" />
+    <div className="compare-page">
+      <PageHead variant="operational" eyebrow="Saved Opportunities" title="Compare Saved Projects" />
       <MultiSelect
         label="Projects to Compare (Up to 3)"
         options={saved.map(p => ({ value: p.id, label: p.name }))}
@@ -101,10 +103,11 @@ export function OpportunityComparison() {
                     <ComparisonPlan projectId={p.id} roleId={role.id} />
                     <SaveOpportunity key={`${p.id}:${role.id}`} projectId={p.id} roleId={role.id} />
                     <Link
-                      className="button subtle"
+                      className="text-link"
                       to={`/projects/${p.id}/roles/${role.id}#application`}
                     >
                       View Recruitment
+                      <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                   </>
                 ) : (
@@ -115,7 +118,7 @@ export function OpportunityComparison() {
           })}
         </div>
       )}
-    </>
+    </div>
   );
 }
 function ComparisonPlan({ projectId, roleId }: { projectId: string; roleId: string }) {

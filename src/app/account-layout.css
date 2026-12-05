@@ -17,13 +17,20 @@
 }
 /* One header for every account page: same title placement, subtitle spacing and header-to-content gap. */
 .account-page > .page-head.page-head-operational {
-  margin: 0 0 16px;
+  gap: 20px 32px;
+  margin: 0 0 24px;
+}
+.account-page > .page-head > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
 }
 .account-page > .page-head h1 {
   margin: 0;
 }
 .account-page > .page-head .lede {
+  max-width: 68ch;
   margin: 8px 0 0;
+  color: var(--muted);
 }
 .account-page-content {
   min-width: 0;
@@ -36,7 +43,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 24px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }

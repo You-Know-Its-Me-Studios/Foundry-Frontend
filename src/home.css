@@ -1,8 +1,7 @@
 /* Foundry's front page.
- * The headline and the project that is recruiting now, then what Foundry holds today, the open
- * roles beside Learning and the Marketplace, the people, the Workbench example, the two sister
- * products and a closing invitation. Sections are separated by space; a cream inset marks what
- * belongs together. */
+ * One sheet, 48px between sections on a desktop: the headline beside what Foundry holds today
+ * (or the project recruiting now), the three apps, the people, the open-role index beside
+ * Learning and the Marketplace, the Workbench example and a closing invitation. */
 .foundry-home-page {
   min-width: 0;
 }
@@ -12,199 +11,427 @@
   font-weight: 800;
 }
 .front-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
   width: 100%;
   max-width: var(--foundry-sheet);
   margin-inline: auto;
-  padding-inline: var(--foundry-layout-gutter);
+  padding: 24px var(--foundry-layout-gutter) 48px;
+}
+.front-sheet > * {
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .front-sheet {
+    gap: 48px;
+    padding-block: 40px 88px;
+  }
+  .front-family,
+  .front-people,
+  .front-spread {
+    margin-top: 24px;
+  }
 }
 
 /* ---------- Lead ---------- */
 .front-lead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: clamp(28px, 4.4vw, 72px);
-  padding-block: clamp(32px, 5vw, 76px) clamp(24px, 3vw, 40px);
+  flex-wrap: wrap;
+  gap: 40px 64px;
+  padding: 24px 0 8px;
 }
 .front-lead-copy {
+  display: flex;
+  flex: 1 1 520px;
+  flex-direction: column;
+  gap: 20px;
   min-width: 0;
 }
 .front-lead-copy h1 {
-  max-width: 17ch;
+  max-width: 15ch;
   margin: 0;
-  font-size: clamp(38px, 5.4vw, 76px);
+  font-family: var(--display);
+  font-size: clamp(40px, 5vw, 68px);
   font-weight: 900;
-  line-height: 1.02;
-  letter-spacing: -0.028em;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
 }
 .front-standfirst {
-  max-width: 54ch;
-  margin: clamp(16px, 2vw, 24px) 0 0;
+  max-width: 52ch;
+  margin: 0;
   color: var(--muted);
-  font-size: clamp(18px, 1.5vw, 21px);
+  font-size: 20px;
   line-height: 1.5;
+}
+.front-lead-copy > .small {
+  margin: 0;
 }
 .front-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px 26px;
-  margin-top: clamp(22px, 2.6vw, 32px);
+  gap: 12px;
+  margin-top: 4px;
 }
-/* The project that is recruiting now, or the Workbench example when none is. */
-.front-plate {
-  min-width: 0;
-  padding: clamp(16px, 1.8vw, 24px);
-  border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
-}
-.front-plate.is-example {
-  padding: 0;
-  background: transparent;
-}
-.front-plate > .foundry-kicker {
-  margin: 0 0 12px;
-}
-@media (min-width: 960px) {
-  .front-lead {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  }
+.front-lead-copy .front-actions > .text-link {
+  margin-inline-start: 8px;
 }
 
-/* What Foundry holds today, as one line of links. */
-.front-totals {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  padding-bottom: clamp(28px, 4vw, 52px);
-  color: var(--muted);
-  font-size: 16px;
+/* Beside the headline: what Foundry holds today, or the project recruiting now. Both sit in the
+ * same outlined plate with a tan head. */
+.front-lead > :is(.front-today, .front-plate) {
+  flex: 1 1 440px;
+  max-width: 560px;
 }
-.front-totals > span {
-  color: var(--text);
-  font-weight: 700;
+.front-today,
+.front-plate {
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid var(--foundry-text);
+  border-radius: var(--radius-panel);
+  background: var(--foundry-panel);
 }
-.front-totals ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
+.front-today-head,
+.front-plate > .foundry-kicker {
+  margin: 0;
+  padding: 14px 20px;
+  border-bottom: 2px solid var(--foundry-text);
+  background: var(--foundry-nav);
+  color: var(--foundry-text);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.front-plate > .project-spotlight-card {
+  padding: 20px;
+}
+.front-today ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.front-totals a {
+.front-today li + li {
+  border-top: var(--rule-hair);
+}
+.front-today a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 20px;
   color: var(--text);
-  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.front-today a:hover {
+  color: var(--text);
+}
+.front-today a:hover strong {
   text-decoration: underline;
   text-decoration-color: var(--foundry-accent);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
-.front-totals a:hover {
-  color: var(--foundry-accent);
+.front-today a > svg {
+  flex: none;
+  transition: transform var(--motion-editorial) var(--ease-editorial);
 }
-
-/* ---------- Body ---------- */
-.front-body {
-  display: grid;
-  gap: clamp(52px, 6.4vw, 96px);
-  padding-bottom: clamp(52px, 6.4vw, 96px);
+.front-today a:hover > svg {
+  transform: translateX(3px);
 }
-.front-body > * {
+.front-today-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--foundry-nav);
+}
+.front-today-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
+.front-today-copy strong {
+  font: 800 20px/1.2 var(--display);
+}
+.front-today-copy span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* Under a recruiting project the section doors run across the sheet. */
+@media (min-width: 640px) {
+  .front-today.is-across ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--foundry-line);
+  }
+  .front-today.is-across li {
+    background: var(--foundry-panel);
+  }
+  .front-today.is-across li + li {
+    border-top: 0;
+  }
+  .front-today.is-across a {
+    height: 100%;
+  }
+}
+@media (min-width: 1080px) {
+  .front-today.is-across ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* The next-steps slot is always present; when it has nothing to show it takes no row. */
 .front-next-steps:empty {
   display: none;
 }
+
+/* ---------- Sections ---------- */
 .front-section-head {
   display: flex;
   align-items: flex-end;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px 32px;
-  margin-bottom: clamp(18px, 2vw, 26px);
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 20px;
 }
 .front-section-head h2 {
-  max-width: 22ch;
   margin: 0;
-  font-size: clamp(27px, 3vw, 40px);
+  font-size: clamp(24px, 2.8vw, 32px);
   font-weight: 900;
-  line-height: 1.08;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
-.front-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(32px, 4.4vw, 72px);
+
+/* ---------- One account, three apps: each app in its own colours ---------- */
+.front-family-set {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: var(--foundry-grid-gap);
 }
-/* Four core doors into Foundry (Projects, People, Marketplace, Learning). */
-.front-pillars {
+.front-family-set > a,
+.front-family-set > a:hover {
+  color: var(--front-family-ink);
+}
+.front-family-set > a {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 280px;
+  padding: 28px;
+  border: 2px solid var(--front-family-ground);
+  border-radius: var(--radius-panel);
+  background: var(--front-family-ground);
+  text-decoration: none;
+}
+.front-family-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.front-family-name {
+  font: 600 20px/1 var(--font-condensed);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.front-family-set h3 {
+  margin: 4px 0 0;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.front-family-set p {
+  margin: 0;
+  color: var(--front-family-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.front-family-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  height: var(--control-44);
+  margin-top: auto;
+  padding: 0 18px;
+  font: 700 16px/1 var(--body);
+  transition: background-color 120ms ease;
+}
+.front-family-foundry {
+  --front-family-ground: var(--foundry-panel);
+  --front-family-ink: var(--foundry-text);
+  --front-family-muted: var(--muted);
+}
+.front-family-set > .front-family-foundry {
+  border-color: var(--foundry-text);
+}
+.front-family-foundry .front-family-name {
+  font: 800 24px/1 var(--display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.front-family-foundry .front-family-link {
+  border: 2px solid var(--foundry-text);
+  border-radius: var(--radius-button);
+  background: var(--foundry-accent);
+  color: var(--foundry-ink);
+}
+.front-family-foundry:hover .front-family-link {
+  background: var(--foundry-accent-hover);
+}
+/* Alloy and Glint keep their own skins in both themes. */
+.front-family-alloy {
+  --front-family-ground: #201c15;
+  --front-family-ink: #f5efe3;
+  --front-family-muted: #d2c7b3;
+}
+:root[data-theme="dark"] .front-family-set > .front-family-alloy {
+  border-color: var(--foundry-line);
+}
+.front-family-alloy .alloy-brand-mark {
+  width: 25px;
+  height: 16px;
+}
+.front-family-alloy .front-family-link {
+  border-radius: 3px;
+  background: #f08c66;
+  color: #201c15;
+}
+.front-family-alloy:hover .front-family-link {
+  background: #f5a584;
+}
+.front-family-play {
+  --front-family-ground: #0a1224;
+  --front-family-ink: #fbf5ff;
+  --front-family-muted: #bdc6db;
+}
+.front-family-play .glint-mark {
+  width: 20px;
+  height: 20px;
+}
+.front-family-play .front-family-name {
+  font-weight: 700;
+}
+.front-family-play .front-family-link {
+  background: #c8ff2e;
+  color: #130f1e;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+.front-family-play:hover .front-family-link {
+  background: #dbff73;
+}
+
+/* ---------- People ---------- */
+.front-people-set {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 @media (min-width: 640px) {
-  .front-pillars {
+  .front-people-set {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1080px) {
-  .front-pillars {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+  .front-people-set {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.front-pillar-card {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 20px;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
-  color: var(--text);
-  text-decoration: none;
-  transition: border-color 140ms ease, transform 140ms ease;
+/* Loading, empty and error states take the whole row. */
+.front-people-set > :not(.browse-card) {
+  grid-column: 1 / -1;
 }
-.front-pillar-card:hover {
-  border-color: var(--foundry-accent);
-  transform: translateY(-1px);
-}
-.front-pillar-card:focus-visible {
-  outline: 2px solid var(--foundry-accent);
-  outline-offset: 2px;
-}
-.front-pillar-card h3 {
-  margin: 0;
-  font-size: 21px;
-  line-height: 1.15;
-}
-.front-pillar-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.5;
-}
-.front-pillar-link {
-  display: inline-flex;
+.foundry-home-page .front-people-set > .browse-person-card {
+  grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  color: var(--foundry-accent);
-  font-size: 14px;
-  font-weight: 700;
+  gap: 12px 14px;
+  padding: 16px;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--radius-card);
+  background: var(--foundry-panel);
 }
-.front-roles,
-.front-dispatches {
-  min-width: 0;
+.foundry-home-page .front-people-set > .browse-person-card > .browse-person-portrait {
+  grid-column: 1;
+  grid-row: 1;
+}
+.foundry-home-page .front-people-set > .browse-person-card > .browse-card-main {
+  grid-column: 2;
+  grid-row: 1;
+  gap: 4px;
+}
+.foundry-home-page .front-people-set > .browse-person-card > .browse-card-aside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px 16px;
+  padding: 12px 0 0;
+  border-top: var(--rule-hair);
+  border-left: 0;
+}
+.foundry-home-page .front-people-set .browse-person-portrait .avatar.portrait {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+.foundry-home-page .front-people-set .browse-card-title h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.foundry-home-page .front-people-set .browse-card-description {
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-line-clamp: 2;
+}
+.foundry-home-page .front-people-set .browse-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.foundry-home-page .front-people-set .browse-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.foundry-home-page .front-people-set .browse-facts dd {
+  font-size: 14px;
+}
+.foundry-home-page .front-people-set .browse-card-actions {
+  gap: 4px 16px;
+}
+.foundry-home-page .front-people-set .browse-card-actions .text-link {
+  font-size: 14px;
+}
+
+/* ---------- Open roles beside Learning and the Marketplace ---------- */
+.front-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 32px 48px;
 }
 @media (min-width: 960px) {
   .front-spread {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
+}
+.front-roles,
+.front-dispatches {
+  min-width: 0;
 }
 
 /* Open roles: one row each, with the terms a reader weighs beside the title. */
@@ -217,8 +444,8 @@
 .front-role {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px 32px;
-  padding: 20px 0;
+  gap: 8px 32px;
+  padding: 16px 0;
   border-top: var(--rule-hair);
 }
 .front-role:first-child {
@@ -230,34 +457,33 @@
 }
 .front-role-copy h3 {
   margin: 0;
-  font-size: clamp(20px, 1.7vw, 24px);
+  font-size: 20px;
+  line-height: 1.2;
 }
 .front-role-copy h3 a {
   color: var(--text);
-  text-decoration: none;
-}
-.front-role-copy h3 a:hover {
   text-decoration: underline;
   text-decoration-color: var(--foundry-accent);
   text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-underline-offset: 5px;
 }
 .front-role-copy p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 15.5px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .front-role-copy p a {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
 }
 .front-role-facts {
   display: grid;
   align-content: start;
-  gap: 3px;
+  gap: 2px;
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .front-role-facts > div {
   display: grid;
@@ -274,7 +500,7 @@
 }
 .front-role-action {
   justify-self: start;
-  font-size: 15px;
+  font-size: 14px;
 }
 @media (min-width: 640px) {
   .front-role {
@@ -288,11 +514,12 @@
 .front-sparse {
   max-width: 56ch;
   margin: 0;
-  padding: 20px 22px;
+  padding: 20px;
+  border: 1px solid var(--foundry-line);
   border-radius: var(--radius-card);
-  background: var(--foundry-nav);
+  background: var(--foundry-panel);
   color: var(--text);
-  font-size: 17px;
+  font-size: 16px;
 }
 .front-load-state {
   display: grid;
@@ -304,18 +531,20 @@
 }
 .front-search {
   max-width: 520px;
-  margin-top: 26px;
-  padding-right: 5px;
+  height: var(--control-40);
+  min-height: var(--control-40);
+  margin-top: 24px;
+  padding-right: 4px;
 }
 .front-search button {
   display: grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   background: var(--foundry-text);
   color: var(--foundry-bg);
   cursor: pointer;
@@ -328,23 +557,23 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .front-topics a {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
-  padding: 0 13px;
-  border: 1px solid var(--foundry-line);
+  min-height: var(--control-36);
+  padding: 0 12px;
   border-radius: 999px;
+  background: var(--foundry-nav);
   color: var(--text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
 .front-topics a:hover {
-  border-color: var(--foundry-text);
-  background: var(--foundry-nav);
+  background: var(--foundry-line);
+  color: var(--text);
 }
 
 /* Learning and the Marketplace beside the roles */
@@ -355,19 +584,27 @@
 .front-dispatches article {
   display: grid;
   justify-items: start;
-  gap: 10px;
-  padding: clamp(20px, 2.2vw, 28px);
-  border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
+  gap: 8px;
+  padding: 24px;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--radius-card);
+  background: var(--foundry-panel);
 }
 .front-dispatches h3 {
   margin: 0;
-  font-size: clamp(21px, 1.8vw, 25px);
+  font-size: 20px;
   line-height: 1.2;
 }
 .front-dispatches h3 a {
   color: var(--text);
   text-decoration: none;
+}
+.front-dispatches h3 a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 .front-dispatches p {
   margin: 0;
@@ -376,31 +613,24 @@
   line-height: 1.5;
 }
 
-/* ---------- People ---------- */
-.front-people-set {
-  margin: 0;
-}
-.front-people-set > .browse-card {
-  padding-block: 0;
-  border-bottom: 0;
-}
-
 /* ---------- The Workbench example ---------- */
 .front-workbench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: clamp(28px, 4vw, 64px);
+  flex-wrap: wrap;
+  gap: 40px 64px;
 }
 .front-workbench-copy {
-  display: grid;
-  justify-items: start;
+  display: flex;
+  flex: 5 1 360px;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 16px;
   min-width: 0;
 }
 .front-workbench-copy h2 {
   margin: 0;
-  font-size: clamp(27px, 3vw, 40px);
+  font-size: clamp(32px, 3.4vw, 40px);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -409,243 +639,130 @@
   max-width: 46ch;
   margin: 0;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.5;
 }
-@media (min-width: 960px) {
-  .front-workbench {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-}
-
-/* ---------- The rest of Foundry: each sister product in its own colours ---------- */
-.front-family-set {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--foundry-grid-gap);
-}
-@media (min-width: 760px) {
-  .front-family-set {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.front-family-set > a {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 14px;
-  padding: clamp(24px, 3vw, 40px);
-  border-radius: var(--radius-panel);
-  text-decoration: none;
-}
-.front-family-set h3 {
-  max-width: 20ch;
-  margin: 6px 0 0;
-  font-size: clamp(24px, 2.4vw, 34px);
-  line-height: 1.12;
-}
-.front-family-set p {
-  max-width: 40ch;
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.5;
-}
-.front-family-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  font-weight: 700;
-}
-.front-family-play {
-  --play-lime: #c8ff2e;
-  background: #0a1224;
-  color: #fbf5ff;
-}
-.front-family-play .glint-wordmark {
-  height: 44px;
-}
-.front-family-play h3 {
-  color: #fbf5ff;
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-.front-family-play p {
-  color: #c8b8da;
-  font-family: var(--font-sans);
-}
-.front-family-play .front-family-link {
-  min-height: 46px;
-  padding: 0 20px;
-  background: #c8ff2e;
-  color: #130f1e;
-  font-family: var(--font-sans);
-}
-.front-family-play:hover .front-family-link {
-  background: #dbff73;
-}
-.front-family-alloy {
-  background: #16202a;
-  color: #f1f5f8;
-}
-.front-family-alloy .alloy-brand-wordmark {
-  height: 36px;
-}
-.front-family-alloy h3 {
-  color: #f1f5f8;
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.front-family-alloy p {
-  color: #b8c4d0;
-  font-family: var(--font-sans);
-  font-size: 16px;
-}
-.front-family-alloy .front-family-link {
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 3px;
-  background: #f08c66;
-  color: #16202a;
-  font: 600 15px/1 "IBM Plex Sans", system-ui, sans-serif;
-}
-.front-family-alloy:hover .front-family-link {
-  background: #f6a787;
+.front-workbench > .alloy-showcase {
+  flex: 7 1 520px;
+  min-width: 0;
 }
 
 /* ---------- Closing invitation ---------- */
 .front-closing {
-  padding: 0 var(--foundry-layout-gutter) clamp(48px, 6vw, 88px);
+  padding: 0 var(--foundry-layout-gutter) 48px;
 }
-.front-closing > .front-sheet > * {
-  max-width: 100%;
+@media (min-width: 960px) {
+  .front-closing {
+    padding-bottom: 88px;
+  }
 }
-.front-closing .front-sheet {
-  display: grid;
-  justify-items: start;
+/* The band is ink on paper in the light theme and turns over with the theme; its link underline
+ * and the dark theme's button keep enough contrast on the inverted ground. */
+.front-closing-band {
+  --front-closing-accent: #ff7d4a;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 18px;
-  max-width: calc(var(--foundry-sheet) - 2 * var(--foundry-layout-gutter));
+  max-width: 1344px;
+  margin: 0 auto;
   padding: clamp(28px, 5vw, 72px);
-  border-radius: clamp(20px, 2.4vw, 32px);
+  border-radius: var(--radius-panel);
   background: var(--foundry-text);
   color: var(--foundry-bg);
 }
-.front-closing > .front-sheet > h2 {
+.front-closing-band > * {
+  max-width: 100%;
+}
+.front-closing-band h2 {
   max-width: 20ch;
   margin: 0;
   color: var(--foundry-bg);
-  font-size: clamp(32px, 4.6vw, 64px);
+  font-size: clamp(32px, 4.6vw, 56px);
   font-weight: 900;
   line-height: 1.04;
   letter-spacing: -0.025em;
 }
-.front-closing > .front-sheet > p {
+.front-closing-band p {
   max-width: 50ch;
   margin: 0;
-  color: var(--foundry-bg);
-  font-size: clamp(17px, 1.5vw, 20px);
+  color: color-mix(in srgb, var(--foundry-bg) 93%, var(--foundry-text));
+  font-size: 20px;
   line-height: 1.5;
-  opacity: 0.86;
 }
-.front-closing .front-actions {
+.front-closing-band .front-actions {
+  gap: 14px 24px;
   margin-top: 8px;
 }
-.front-closing .button {
+.front-closing-band .button {
   border-color: var(--foundry-bg);
 }
-.front-closing .text-link {
+.front-closing-band .text-link,
+.front-closing-band .text-link:hover {
   color: var(--foundry-bg);
+  text-decoration-color: var(--front-closing-accent);
 }
-.front-closing .text-link:hover {
-  color: var(--foundry-bg);
+.front-closing-band .text-link:hover {
   text-decoration-thickness: 3px;
 }
-:root[data-theme="dark"] .front-closing .button {
+:root[data-theme="dark"] .front-closing-band {
+  --front-closing-accent: #bf3b12;
+}
+:root[data-theme="dark"] .front-closing-band .button {
   border-color: var(--foundry-bg);
   background: #bf3b12;
   color: #fff8ee;
 }
 
-/* Mobile-only Foundry homepage optimization (<720px):
- * Cuts desktop-only demo/CTA bloat, collapses Next Steps into a compact strip,
- * turns unbordered People rows into compact bordered cards, fixes the Play wordmark color,
- * and tightens spacing and footer density without affecting desktop (>=720px). */
+/* Phones (<720px): a shorter lead, the next steps as a compact strip, the topic chips on one
+ * scrolling line, and no closing band (the header already offers the same account action). */
 @media (max-width: 719px) {
   .foundry-home-page .front-lead {
-    gap: 18px;
-    padding-block: 20px 14px;
+    gap: 24px;
+    padding: 0;
+  }
+  .foundry-home-page .front-lead-copy {
+    gap: 16px;
   }
   .foundry-home-page .front-lead-copy h1 {
-    font-size: clamp(30px, 8.4vw, 38px);
+    font-size: clamp(32px, 8.4vw, 40px);
     line-height: 1.06;
   }
   .foundry-home-page .front-standfirst {
-    margin-top: 10px;
-    font-size: 15px;
-    line-height: 1.48;
+    font-size: 16px;
+    line-height: 1.5;
   }
   .foundry-home-page .front-actions {
-    gap: 10px 18px;
-    margin-top: 16px;
+    gap: 12px;
+    margin-top: 0;
   }
   .foundry-home-page .front-actions .button.large {
-    min-height: 44px;
-    padding: 0 18px;
-    font-size: 15px;
+    min-height: var(--control-44);
+    padding: 0 20px;
+    font-size: 16px;
   }
   .foundry-home-page .front-closing {
     display: none;
   }
-  .foundry-home-page .front-totals {
-    gap: 8px;
-    padding-bottom: 18px;
-    font-size: 13.5px;
+  .foundry-home-page .front-today-head,
+  .foundry-home-page .front-plate > .foundry-kicker {
+    padding: 12px 16px;
   }
-  .foundry-home-page .front-totals > span {
-    flex: 1 1 100%;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .foundry-home-page .front-today a {
+    gap: 12px;
+    min-height: 64px;
+    padding: 12px 16px;
   }
-  .foundry-home-page .front-totals ul {
-    gap: 8px;
-  }
-  .foundry-home-page .front-pillar-card {
+  .foundry-home-page .front-plate > .project-spotlight-card {
     padding: 16px;
-    gap: 6px;
   }
-  .foundry-home-page .front-pillar-card h3 {
-    font-size: 18px;
-  }
-  .foundry-home-page .front-pillar-card p {
-    font-size: 14px;
-  }
-  .foundry-home-page .front-totals a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 34px;
-    padding: 0 12px;
-    border: 1px solid var(--foundry-line);
-    border-radius: 999px;
-    background: var(--foundry-nav);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .foundry-home-page .front-body {
-    gap: 28px;
-    padding-bottom: 24px;
-  }
-  /* Compact collapsible Next Steps strip on mobile */
+  /* Compact collapsible Next Steps strip */
   .foundry-home-page .setup-suggestions {
     margin: 0;
-    padding: 12px 14px;
+    padding: 12px 16px;
     border: 1px solid var(--foundry-line);
     border-radius: var(--radius-card);
-    background: var(--foundry-nav);
+    background: var(--foundry-panel);
   }
   .foundry-home-page .setup-suggestions > header {
     display: flex;
@@ -667,18 +784,18 @@
   .foundry-home-page .setup-suggestions header > span {
     display: inline;
     margin-top: 0;
-    font-size: 13px;
     color: var(--muted);
+    font-size: 14px;
   }
   .foundry-home-page .setup-suggestions .setup-suggestions-toggle {
     margin-left: auto;
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .foundry-home-page .setup-suggestions header > button {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .foundry-home-page .setup-suggestions progress {
-    margin: 10px 0 0;
+    margin: 12px 0 0;
   }
   .foundry-home-page .setup-suggestions ul {
     margin-top: 12px;
@@ -688,37 +805,67 @@
     gap: 6px 10px;
   }
   .foundry-home-page .setup-suggestions li h3 {
-    font-size: 15px;
+    font-size: 16px;
   }
   .foundry-home-page .setup-suggestions li p {
-    font-size: 13px;
+    font-size: 14px;
   }
-  /* Sections, Open Roles, Search & Topic chips */
   .foundry-home-page .front-section-head {
     align-items: baseline;
-    gap: 6px 16px;
-    margin-bottom: 12px;
+    gap: 8px 16px;
+    margin-bottom: 16px;
   }
   .foundry-home-page .front-section-head h2 {
     font-size: 24px;
-    line-height: 1.12;
+    line-height: 1.15;
+  }
+  .foundry-home-page .front-family-set {
+    gap: 12px;
+  }
+  .foundry-home-page .front-family-set > a {
+    gap: 10px;
+    min-height: 0;
+    padding: 20px;
+  }
+  .foundry-home-page .front-family-set h3 {
+    margin-top: 2px;
+    font-size: 20px;
+  }
+  .foundry-home-page .front-family-set p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .foundry-home-page .front-family-link {
+    height: var(--control-40);
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .foundry-home-page .front-people-set {
+    gap: 12px;
+  }
+  .foundry-home-page .front-people-set > .browse-person-card {
+    align-items: start;
+    padding: 14px;
+  }
+  .foundry-home-page .front-people-set .browse-facts {
+    display: none;
   }
   .foundry-home-page .front-spread {
-    gap: 20px;
+    gap: 24px;
   }
   .foundry-home-page .front-sparse {
-    padding: 14px 16px;
-    font-size: 14.5px;
-    line-height: 1.45;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.5;
   }
   .foundry-home-page .front-search {
-    margin-top: 14px;
+    margin-top: 16px;
   }
   .foundry-home-page .front-topics {
     flex-wrap: nowrap;
     overflow-x: auto;
-    gap: 6px;
-    margin-top: 10px;
+    gap: 8px;
+    margin-top: 12px;
     padding-bottom: 2px;
     scrollbar-width: none;
   }
@@ -728,160 +875,22 @@
   .foundry-home-page .front-topics a {
     flex: none;
     white-space: nowrap;
-    min-height: 34px;
-    padding: 0 11px;
-    font-size: 13px;
   }
-  /* Courses & Marketplace cards */
   .foundry-home-page .front-dispatches {
     gap: 12px;
   }
   .foundry-home-page .front-dispatches article {
-    padding: 16px;
     gap: 8px;
-  }
-  .foundry-home-page .front-dispatches h3 {
-    font-size: 18px;
+    padding: 16px;
   }
   .foundry-home-page .front-dispatches p {
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.5;
   }
-  /* People Behind the Work: distinct compact bordered cards with inline avatar */
-  .foundry-home-page .front-people-set {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+  .foundry-home-page .front-workbench {
+    gap: 24px;
   }
-  .foundry-home-page .front-people-set > .browse-person-card {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    column-gap: 12px;
-    row-gap: 10px;
-    align-items: start;
-    padding: 14px;
-    border: 1px solid var(--foundry-line);
-    border-radius: var(--radius-card);
-    background: var(--foundry-nav);
-  }
-  .foundry-home-page .front-people-set > .browse-person-card > .browse-person-portrait {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .foundry-home-page .front-people-set > .browse-person-card .browse-person-portrait .avatar.portrait {
-    width: 44px;
-    height: 44px;
+  .foundry-home-page .front-workbench-copy p {
     font-size: 16px;
-  }
-  .foundry-home-page .front-people-set > .browse-person-card > .browse-card-main {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 4px;
-  }
-  .foundry-home-page .front-people-set .browse-card-title h2 {
-    font-size: 17px;
-    line-height: 1.2;
-  }
-  .foundry-home-page .front-people-set .browse-card-description {
-    font-size: 13.5px;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .foundry-home-page .front-people-set .browse-person-tags {
-    gap: 4px;
-    margin-top: 2px;
-  }
-  .foundry-home-page .front-people-set .browse-person-tags li {
-    font-size: 11.5px;
-    padding: 2px 8px;
-  }
-  .foundry-home-page .front-people-set .browse-card-aside {
-    grid-column: 1 / -1;
-    gap: 8px;
-    padding-top: 10px;
-    border-top: var(--rule-hair);
-  }
-  .foundry-home-page .front-people-set .browse-facts {
-    display: none;
-  }
-  .foundry-home-page .front-people-set .browse-card-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 14px;
-  }
-  /* The rest of Foundry (Play + Alloy) */
-  .foundry-home-page .front-family-set {
-    gap: 12px;
-  }
-  .foundry-home-page .front-family-set > a {
-    padding: 20px;
-    gap: 10px;
-  }
-  .foundry-home-page .front-family-play {
-    --play-lime: #c8ff2e;
-  }
-  .foundry-home-page .front-family-play .glint-wordmark {
-    height: 32px;
-  }
-  .foundry-home-page .front-family-alloy .alloy-brand-wordmark {
-    height: 28px;
-  }
-  .foundry-home-page .front-family-set h3 {
-    margin-top: 2px;
-    font-size: 21px;
-  }
-  .foundry-home-page .front-family-set p {
-    font-size: 14.5px;
-    line-height: 1.45;
-  }
-  .foundry-home-page .front-family-link {
-    margin-top: 4px;
-    min-height: 40px;
-    font-size: 14px;
-  }
-  /* Compact homepage footer on mobile */
-  .foundry-home-page .foundry-footer-marketing {
-    margin-top: 16px;
-    padding-block: 24px max(24px, env(safe-area-inset-bottom));
-    gap: 20px 16px;
-  }
-  .foundry-home-page .foundry-footer-marketing .foundry-footer-wordmark .foundry-wordmark {
-    height: 32px;
-  }
-  .foundry-home-page .foundry-footer-marketing .foundry-footer-intro p {
-    font-size: 14px;
-    margin-top: 6px;
-  }
-  .foundry-home-page .foundry-footer-marketing nav {
-    gap: 2px;
-  }
-  .foundry-home-page .foundry-footer-marketing nav a,
-  .foundry-home-page .foundry-footer-marketing nav .foundry-footer-link {
-    min-height: 34px;
-    font-size: 14px;
-  }
-  .foundry-home-page .foundry-footer-marketing nav:last-of-type {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 12px;
-    align-items: center;
-  }
-  .foundry-home-page .foundry-footer-marketing nav:last-of-type strong {
-    grid-column: 1 / -1;
-  }
-  .foundry-home-page .foundry-footer-marketing nav:last-of-type a,
-  .foundry-home-page .foundry-footer-marketing nav:last-of-type .foundry-footer-link {
-    font-size: 12.5px;
-    line-height: 1.3;
-    min-height: 32px;
-  }
-  .foundry-home-page .foundry-footer-marketing .foundry-footer-bottom {
-    padding-top: 14px;
-    gap: 8px 16px;
-    font-size: 12.5px;
   }
 }

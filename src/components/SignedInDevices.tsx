@@ -40,7 +40,7 @@ export function SignedInDevices() {
           Refresh
         </button>
       </div>
-      <p>
+      <p className="muted">
         Your active browser sessions. Linked Foundry and Alloy sessions appear together.
         Activity updates about every five minutes.
       </p>
@@ -91,7 +91,7 @@ export function SignedInDevices() {
                   </div>
                   <button
                     type="button"
-                    className="button subtle"
+                    className="button subtle small"
                     disabled={task.pending}
                     onClick={() =>
                       void task.run(
@@ -116,7 +116,7 @@ export function SignedInDevices() {
             {page > 1 && (
               <button
                 type="button"
-                className="button subtle"
+                className="button subtle small"
                 disabled={task.pending}
                 onClick={() => setPage(value => value - 1)}
               >
@@ -126,7 +126,7 @@ export function SignedInDevices() {
             {state.data.nextPage && (
               <button
                 type="button"
-                className="button subtle"
+                className="button subtle small"
                 disabled={task.pending}
                 onClick={() => setPage(state.data!.nextPage!)}
               >
@@ -138,7 +138,7 @@ export function SignedInDevices() {
       )}
       <button
         type="button"
-        className="button subtle"
+        className="button subtle small"
         disabled={task.pending}
         onClick={() => setConfirm(true)}
       >

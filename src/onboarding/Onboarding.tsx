@@ -578,6 +578,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
                 (firstDirty >= 0 && index > firstDirty)
               }
               aria-current={item.id === step ? "step" : undefined}
+              data-complete={item.complete || undefined}
               onClick={() => void changeStep(item.id)}
             >
               <span className="setup-step-number" aria-hidden="true">

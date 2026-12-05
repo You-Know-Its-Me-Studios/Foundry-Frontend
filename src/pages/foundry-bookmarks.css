@@ -1,53 +1,198 @@
-
+/* Bookmarks: tabs over a count, then saved things as cards on the panel ground. Product, project
+ * and person cards share the browse card parts; here each one is a boxed card. */
+.bookmarks-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1080px;
+}
+.bookmarks-page > * {
+  margin: 0;
+}
+.bookmarks-page > .page-head {
+  gap: 20px 32px;
+}
+.bookmarks-page > .page-head > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+.bookmarks-page > .page-head .button.small {
+  min-height: var(--control-36);
+}
+.bookmarks-page .text-link.quiet-link {
+  font-size: 14px;
+}
 .bookmarks-count {
-  font: 600 24px/1.2 var(--body);
-  margin: 16px 0;
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
 }
-.saved-gallery.browse-grid {
-  margin-top: 0;
-  gap: 16px 16px;
+.bookmarks-page .saved-gallery.browse-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 24px;
+  margin: 0;
 }
-.saved-gallery .browse-card-gallery {
-  padding: 14px;
+.bookmarks-page .saved-gallery > .browse-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.bookmarks-page .saved-gallery .browse-card-main {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
-.saved-gallery .browse-media {
-  height: 154px;
-  aspect-ratio: auto;
+.bookmarks-page .saved-gallery .browse-media {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-control);
 }
-.saved-gallery .browse-media > img {
+.bookmarks-page .saved-gallery .browse-media > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.saved-gallery .browse-media-product > img {
+.bookmarks-page .saved-gallery .browse-media-product > img {
   object-fit: contain;
 }
-.saved-gallery .browse-media {
-  border-radius: var(--radius-small);
+.bookmarks-page .saved-gallery .browse-card-title h2 {
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
 }
-.saved-gallery .browse-card-title h2 {
-  font-family: var(--body);
-  font-size: 20px;
+.bookmarks-page .saved-gallery .browse-card-description {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.bookmarks-page .saved-gallery .browse-card-aside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: auto;
+}
+.bookmarks-page .saved-gallery .browse-card-actions .text-link {
+  font-size: 14px;
+}
+.bookmarks-page .saved-gallery .browse-card-actions .button {
+  min-height: var(--control-36);
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.bookmarks-page .feed {
+  display: flex;
+  flex-direction: column;
+}
+.bookmarks-page .feed > .panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding-block: 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.bookmarks-page .feed > .panel > * {
+  margin: 0;
+}
+.bookmarks-page .feed > .panel > h2 {
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.bookmarks-page .feed > .panel > h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.bookmarks-page .feed > .panel > h2 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+.bookmarks-page .feed > .panel > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Followed creators: one ruled row per storefront. */
+.following-creators {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+}
+.following-creators > h2 {
+  margin: 0;
+}
+.following-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.following-initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--family-portrait-ground, var(--text));
+  color: var(--family-portrait-ink, var(--bg));
+  font: 800 16px/1 var(--display);
+}
+.following-copy {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  min-width: 0;
+}
+.following-copy > a {
+  color: var(--text);
   font-weight: 600;
+  text-decoration: none;
 }
-.saved-gallery .browse-card-description {
-  line-height: 1.3;
+.following-copy > a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
 }
-@media (max-width: 760px) {
-  .bookmarks-count {
-    font-size: 18px;
-  }
-  .saved-gallery .browse-media {
-    height: auto;
-    aspect-ratio: 1.8;
-  }
+.following-copy > p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.following-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 /* An empty Bookmarks tab is a short note, not a tall box. */
 .tab-bar[aria-label="Bookmarks"] ~ .empty {
-  margin-top: 16px;
   padding: 20px 24px;
 }
 .tab-bar[aria-label="Bookmarks"] ~ .empty .empty-icon {
   margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .bookmarks-page {
+    gap: 16px;
+  }
+  .bookmarks-page .saved-gallery > .browse-card {
+    padding: 16px;
+  }
 }

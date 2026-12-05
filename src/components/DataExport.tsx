@@ -59,7 +59,7 @@ export function AccountExport() {
   return (
     <section className="account-form-section" id="export" aria-labelledby="account-export-title">
       <h2 id="account-export-title">Export Your Data</h2>
-      <p>
+      <p className="muted">
         Get a ZIP of your account: your profile and settings, your posts, your conversations, what
         you wrote and uploaded in Hubs, your purchases, what you sell, your learning, your
         applications and roles, your Amity AI history and your files. Passwords and other

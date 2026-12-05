@@ -91,7 +91,7 @@ export function PasskeySettings({
         <h2 id="passkeys-heading">Passkeys</h2>
         <p role="alert">Your passkeys could not be loaded.</p>
         <div className="actions">
-          <button type="button" className="button subtle" disabled={busy} onClick={() => void run(reload)}>
+          <button type="button" className="button subtle small" disabled={busy} onClick={() => void run(reload)}>
             Retry Loading
           </button>
         </div>
@@ -278,7 +278,7 @@ export function PasskeySettings({
           ))}
         </div>
       ) : (
-        <p>No passkeys yet.</p>
+        <p className="muted">No passkeys yet.</p>
       )}
       <ErrorBox error={error} />
       {message && <p role="status">{message}</p>}
@@ -427,7 +427,7 @@ export function PasskeySettings({
           <div className="actions">
             <button
               type="button"
-              className="button"
+              className="button subtle small"
               disabled={busy || !idle}
               onClick={() => void begin({ action: "add" }, () => setAdding(true))}
             >

@@ -4,11 +4,11 @@ import { Link, useNavigate } from "./ApplicationNavigation";
 import { RatingBadge } from "./RatingBadge";
 import {
   ArrowRight,
+  Check,
   ShoppingCart,
   DownloadSimple,
   BookmarkSimple
 } from "@/components/icons";
-import { PackageXRayMark } from "./BrandMarks";
 import { Deliverables } from "./Deliverables";
 import { useProductImpression } from "../app/impressions";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
@@ -20,7 +20,7 @@ import "../foundry-commerce.css";
 
 import { DateLabel, ErrorBox, Modal } from "./ui";
 import { InlineLoader } from "./loading/Loaders";
-import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseFacts, BrowseMedia } from "./browse/BrowseCard";
+import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseMedia } from "./browse/BrowseCard";
 import { BrowseLink } from "./BrowseReturn";
 import { profilePath } from "../domain/profile-path";
 import { RatingStars } from "./StarRating";
@@ -161,6 +161,8 @@ export function CodingBadges({ product }: { product: MarketProduct }) {
     </ul>
   );
 }
+/** A product as a card: the cover shown whole, then category, title, creator and summary, the
+ * status pills, and the price beside the link to the product. */
 export function MarketCard({
   product,
   variant = "gallery",
@@ -170,13 +172,14 @@ export function MarketCard({
 }: {
   product: MarketProduct;
   variant?: "gallery" | "compact";
-  creator?: { id: string; name: string };
+  creator?: { id: string; name: string; slug?: string };
   action?: ReactNode;
   /** One of the first cards on screen: loads at once, ahead of other images. */
   priority?: boolean;
 }) {
   const preview = product.previews.find(p => p.kind === "image");
   const seen = useProductImpression(product.id);
+  const href = `/marketplace/products/${product.id}`;
   return (
     <article
       ref={seen}
@@ -184,7 +187,7 @@ export function MarketCard({
       data-category={product.category}
     >
       <BrowseMedia
-        to={`/marketplace/products/${product.id}`}
+        to={href}
         src={preview?.url}
         mediaId={preview?.mediaId}
         media={preview?.media}
@@ -194,50 +197,45 @@ export function MarketCard({
         priority={priority}
       />
       <BrowseCardMain>
-        <BrowseCardTitle
-          to={`/marketplace/products/${product.id}`}
-          title={product.title}
-          stretch={false}
-        />
-        <p className="browse-card-secondary">
-          {creator && (
-            <>
-              <Link to={profilePath(creator)}>{creator.name}</Link> ·{" "}
-            </>
-          )}
-          {marketLabel(product.category)}
-        </p>
+        <p className="market-card-category">{marketLabel(product.category)}</p>
+        <BrowseCardTitle to={href} title={product.title} stretch={false} />
+        {creator && (
+          <p className="browse-card-secondary">
+            <Link to={profilePath(creator)}>{creator.name}</Link>
+          </p>
+        )}
         <p className="browse-card-description">{product.summary}</p>
         {product.category === "coding-assistant-tools" && <CodingBadges product={product} />}
+        {product.platforms.length > 0 && (
+          <p className="market-card-platforms">
+            <span className="sr-only">Platforms: </span>
+            {product.platforms.slice(0, 3).join(" · ")}
+          </p>
+        )}
+        <div className="market-card-labels">
+          <span className="badge">{marketLabel(product.releaseState)}</span>
+          {product.rating?.count ? (
+            <MarketRatingSummary rating={product.rating} />
+          ) : product.contentRating?.rating ? (
+            <RatingBadge rating={product.contentRating.rating} tags={product.contentRating.tags} size="small" />
+          ) : null}
+          {/* A preorder has no files yet; anything else downloads through Package X-Ray inspection. */}
+          {product.releaseState !== "preorder" && (
+            <span className="badge active market-card-trust">
+              <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
+                <Check size={14} weight="bold" />
+              </span>
+              Inspected
+            </span>
+          )}
+        </div>
       </BrowseCardMain>
       <BrowseCardAside>
         <strong className="browse-card-price">{productPrice(product)}</strong>
-        {/* Cards keep concise fact markers beside the price; full specs stay on detail. */}
-        {product.rating?.count ? (
-          <MarketRatingSummary rating={product.rating} />
-        ) : product.contentRating?.rating ? (
-          <RatingBadge rating={product.contentRating.rating} tags={product.contentRating.tags} size="small" />
-        ) : null}
-        <BrowseFacts
-          facts={[
-            ["Release", marketLabel(product.releaseState)],
-            product.platforms.length > 0 && ["Platform", product.platforms.slice(0, 3).join(" · ")],
-            // A preorder has no files yet; anything else downloads through Package X-Ray inspection.
-            product.releaseState !== "preorder" && [
-              "Files",
-              <span key="trust" className="market-card-trust">
-                <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
-                  <PackageXRayMark size={18} />
-                </span>
-                Inspected
-              </span>
-            ]
-          ]}
-        />
         <div className="browse-card-actions">
-          <BrowseLink className="text-link" to={`/marketplace/products/${product.id}`}>
-            View product
-            <ArrowRight size={16} aria-hidden="true" />
+          <BrowseLink className="button small" to={href}>
+            View Product
+            <ArrowRight size={18} aria-hidden="true" />
           </BrowseLink>
           {action}
         </div>

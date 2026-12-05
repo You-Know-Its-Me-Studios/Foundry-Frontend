@@ -1,9 +1,11 @@
-/* The four cues every Foundry interface shares, and nothing else:
- * 1. the 24px circular account portrait,
+/* What every Foundry interface shares, and nothing else:
+ * 0. the family bar: apps on the left, search in the middle, inbox and account on the right,
+ * 1. the account portrait,
  * 2. the Switch product list inside Account,
  * 3. the two-band keyboard focus ring,
  * 4. the account ownership line.
- * Palette, type, geometry, density and motion belong to each surface's own stylesheet. */
+ * Palette, type, geometry, density and motion belong to each surface's own stylesheet. The family
+ * bar reads its colours and corners from --family-bar-* custom properties that each surface sets. */
 
 :root {
   --focus-inner: #ffffff;
@@ -30,6 +32,318 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--focus-inner);
   transition: none;
+}
+
+/* Cue 0. The family bar. Same order and metrics on every app; the skin comes from the surface. */
+.family-bar {
+  flex: none;
+  border-bottom: 1px solid var(--family-bar-line, currentColor);
+  background: var(--family-bar-bg, transparent);
+  color: var(--family-bar-ink, inherit);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.family-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  min-height: var(--family-bar-height, 56px);
+  box-sizing: border-box;
+  padding: 0 var(--family-bar-pad, 10px);
+}
+.family-bar-leading {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.family-apps {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 4px;
+  flex: none;
+  min-width: 0;
+}
+.family-app {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--family-bar-height, 56px);
+  padding: 0 14px;
+  color: var(--family-bar-muted, inherit);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.family-app:hover {
+  color: var(--family-bar-ink, inherit);
+  text-decoration: none;
+}
+.family-app[aria-current="page"] {
+  box-shadow: inset 0 -3px 0 var(--family-bar-accent, currentColor);
+  color: var(--family-bar-ink, inherit);
+}
+.family-app-foundry {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.family-app-foundry-wordmark {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 30px;
+}
+.family-app-word {
+  font-family: var(--font-condensed);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.family-app-word-glint {
+  font-weight: 700;
+}
+.family-app-sub {
+  margin-left: 2px;
+  padding-left: 10px;
+  border-left: 1px solid var(--family-bar-field-edge, currentColor);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.family-app .alloy-brand-mark.family-app-mark {
+  width: 25px;
+  height: 16px;
+}
+.family-app .glint-mark.family-app-mark {
+  width: 20px;
+  height: 20px;
+}
+.family-app .glint-wordmark.family-app-mark {
+  width: 92px;
+  height: 28px;
+}
+.family-app-unread {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--family-bar-accent, currentColor);
+  color: var(--family-bar-on-accent, inherit);
+  font: 700 11px/16px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.family-bar-search {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 520px;
+  min-width: 0;
+  margin: 0 auto;
+  color: var(--family-bar-muted, inherit);
+}
+.family-bar-spacer {
+  flex: 1 1 0;
+}
+.family-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-width: 0;
+}
+
+/* The bar's own controls. An app may use these classes or dress its existing controls the same way. */
+.family-bar-field {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.family-bar-field > svg:first-child,
+.family-bar-field-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  display: flex;
+  color: var(--family-bar-muted, inherit);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.family-bar-field :is(input, .family-bar-field-button) {
+  width: 100%;
+  height: 38px;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0 14px 0 36px;
+  border: 1px solid var(--family-bar-field-edge, currentColor);
+  border-radius: var(--family-bar-field-radius, 0);
+  background: var(--family-bar-field-bg, transparent);
+  color: var(--family-bar-ink, inherit);
+  font: 400 14px/1.2 var(--font-sans);
+  text-align: left;
+}
+.family-bar-field :is(input, .family-bar-field-button)::placeholder {
+  color: var(--family-bar-muted, inherit);
+  opacity: 1;
+}
+/* Phones zoom into a focused field whose text is under 16px. */
+@media (max-width: 719px), (pointer: coarse) {
+  .family-bar-field input {
+    font-size: 16px;
+  }
+}
+.family-bar-field .family-bar-field-button {
+  display: flex;
+  align-items: center;
+  color: var(--family-bar-muted, inherit);
+  cursor: pointer;
+}
+.family-bar-field:has(kbd) :is(input, .family-bar-field-button) {
+  padding-right: 56px;
+}
+.family-bar-field kbd {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  padding: 2px 6px;
+  border: 1px solid var(--family-bar-field-edge, currentColor);
+  border-radius: var(--family-bar-radius, 0);
+  color: var(--family-bar-muted, inherit);
+  font: 400 12px/1.2 var(--font-mono);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.family-bar-signin,
+.family-bar-signup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--family-bar-radius, 0);
+  font: 600 14px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.family-bar-signin {
+  padding: 0 14px;
+  background: transparent;
+  color: var(--family-bar-ink, inherit);
+}
+.family-bar-signin:hover {
+  background: var(--family-bar-hover, transparent);
+  color: var(--family-bar-ink, inherit);
+}
+.family-bar-signup {
+  padding: 0 16px;
+  background: var(--family-bar-accent, currentColor);
+  color: var(--family-bar-on-accent, inherit);
+  font-weight: 700;
+}
+.family-bar-signup:hover {
+  background: var(--family-bar-accent-hover, var(--family-bar-accent, currentColor));
+  color: var(--family-bar-on-accent, inherit);
+}
+.family-bar-signin + .family-bar-signup {
+  margin-left: 4px;
+}
+.family-bar-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--family-bar-radius, 0);
+  background: transparent;
+  color: var(--family-bar-ink, inherit);
+  text-decoration: none;
+  cursor: pointer;
+}
+.family-bar-icon:hover,
+.family-bar-icon[aria-expanded="true"] {
+  background: var(--family-bar-hover, transparent);
+  color: var(--family-bar-ink, inherit);
+}
+.family-bar-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--family-bar-accent, currentColor);
+  color: var(--family-bar-on-accent, inherit);
+  font: 700 11px/16px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.family-bar-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 40px;
+  margin-left: 4px;
+  padding: 0 6px 0 4px;
+  border: 0;
+  border-radius: var(--family-bar-radius, 0);
+  background: transparent;
+  color: var(--family-bar-ink, inherit);
+  font: inherit;
+  cursor: pointer;
+}
+.family-bar-account:hover,
+.family-bar-account[aria-expanded="true"] {
+  background: var(--family-bar-hover, transparent);
+}
+/* The account portrait inside the bar: 32px, cornered like the app's own controls. */
+.family-bar .family-account-portrait {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--family-bar-portrait-radius, var(--family-bar-radius, 0));
+  background: var(--family-bar-portrait-ground, var(--family-bar-ink, currentColor));
+  color: var(--family-bar-portrait-ink, var(--family-bar-bg, inherit));
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.family-bar .family-account-portrait > span {
+  color: inherit;
+}
+
+/* Narrow screens keep the current app's name; the others stay one tap away in Account. */
+@media (max-width: 719px) {
+  .family-bar-inner {
+    gap: 8px;
+    padding-inline: var(--family-bar-pad-narrow, 8px);
+  }
+  .family-app {
+    padding-inline: 8px;
+  }
+  .family-app:not([aria-current="page"]) {
+    display: none;
+  }
+  .family-bar-leading {
+    display: flex;
+  }
 }
 
 /* Cue 1. */

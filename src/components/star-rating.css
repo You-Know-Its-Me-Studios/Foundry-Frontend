@@ -8,7 +8,7 @@
   margin-block-end: 4px;
   padding: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .rating-required {
   color: var(--accent);
@@ -42,7 +42,7 @@
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  border-radius: var(--foundry-radius, 6px);
+  border-radius: var(--radius-control, 6px);
 }
 .rating-field:enabled .rating-choice:hover .rating-choice-icon {
   background: var(--panel2);

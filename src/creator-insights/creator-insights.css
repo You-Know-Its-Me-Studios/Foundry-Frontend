@@ -1,6 +1,6 @@
 .creator-analytics {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   min-width: 0;
 }
 .creator-analytics-actions {
@@ -27,7 +27,7 @@
 .creator-own-visits > p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .creator-own-visits-switch {
   display: inline-flex;
@@ -81,94 +81,96 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
     transition: none;
   }
 }
+/* The date range: labelled fields side by side, then the button that applies them. */
 .creator-analytics-filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 8px 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius);
-  background: var(--panel);
+  align-items: flex-end;
+  gap: 16px 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.creator-analytics-filters > label {
+  flex: 0 1 200px;
+  min-width: 0;
 }
 .creator-analytics-filters label,
 .creator-analytics-heading label {
   display: grid;
-  gap: 5px;
-  font-size: 0.82rem;
-  font-weight: 600;
+  gap: 6px;
+  color: var(--text);
+  font: 600 14px/1.4 var(--body);
 }
 .creator-analytics-filters input,
 .creator-analytics-filters select,
 .creator-analytics-heading select {
-  min-height: 40px;
+  min-height: var(--control-44);
+}
+.creator-analytics-filters :is(input, select) {
+  width: 100%;
 }
 .creator-analytics-error {
   margin: 0;
   color: var(--error);
 }
+/* Sections: Foundry's tabs, a 3px ember line under the current one. */
 .creator-analytics-tabs {
   display: flex;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 0 24px;
+  padding: 0;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   scrollbar-width: thin;
-  padding: 4px 2px 0;
 }
 .creator-analytics-tabs button {
   flex: 0 0 auto;
+  min-height: 46px;
+  padding: 11px 0 10px;
   border: 0;
   border-bottom: 3px solid transparent;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 11px 15px 10px;
+  font: 600 16px/1.2 var(--body);
   cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background 0.15s ease,
-    border-color 0.15s ease;
+  transition: color 0.15s ease;
 }
 .creator-analytics-tabs button:hover {
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
 }
 .creator-analytics-tabs button.active {
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
   border-bottom-color: var(--accent);
 }
 .creator-analytics-tabs button small {
-  font-size: 0.67rem;
-  margin-left: 7px;
+  margin-left: 6px;
+  font-size: 12px;
 }
 .creator-analytics-body {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   min-width: 0;
 }
 .creator-analytics-body > h3 {
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--text);
-  font-size: clamp(1.3rem, 1.9vw, 1.65rem);
-  letter-spacing: -0.025em;
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
 .creator-analytics-period {
   justify-self: start;
   padding: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
   color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .creator-analytics-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
 }
 .creator-metric {
   position: relative;
@@ -176,24 +178,14 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   min-width: 0;
   min-height: 96px;
   display: grid;
-  grid-template-rows: 31px minmax(0, 1fr) 34px;
+  grid-template-rows: 31px minmax(0, 1fr) auto;
   align-content: start;
-  gap: 5px;
-  padding: 13px 14px;
+  gap: 6px;
+  padding: 20px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: var(--radius-control);
   box-shadow: none;
-}
-.creator-metric::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 14px;
-  width: 27px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--action-primary);
 }
 .creator-metric:has(.creator-metric-options) {
   z-index: 30;
@@ -208,31 +200,28 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 .creator-metric-head > span {
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.4;
 }
 .creator-metric-value {
   min-width: 0;
   max-width: 100%;
   align-self: center;
   color: var(--text);
-  font-size: clamp(1.12rem, 1.7vw, 1.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  font: 900 32px/1.1 var(--display);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .creator-metric--long .creator-metric-value {
-  font-size: 1.02rem;
-}
-.creator-metric > small {
-  color: var(--muted);
-  font-size: 0.69rem;
-  line-height: 1.3;
+  font-size: 24px;
 }
 .creator-metric > small {
   align-self: end;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .creator-metric-menu {
   position: relative;
@@ -262,33 +251,33 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   top: calc(100% + 5px);
   right: 0;
   z-index: 50;
-  width: 205px;
+  width: 220px;
   max-width: calc(100vw - 32px);
   display: grid;
   gap: 2px;
   padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--panel);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--theme-shadow) 45%, transparent);
+  border: 2px solid var(--foundry-text);
+  border-radius: var(--popover-radius, 14px);
+  background: var(--foundry-floating, var(--panel));
+  box-shadow: none;
 }
 .creator-metric-options button {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 34px;
+  min-height: 36px;
   padding: 6px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-small, 6px);
   background: transparent;
   color: var(--text);
-  font-size: 0.77rem;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 .creator-metric-options button:hover,
 .creator-metric-options button[aria-checked="true"] {
-  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  background: var(--foundry-nav);
 }
 .creator-metric-options svg {
   width: 17px;
@@ -357,13 +346,10 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text);
-  font-size: 0.72rem;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   pointer-events: none;
-}
-.creator-metric--long .creator-metric-visual--donut > strong {
-  font-size: 0.62rem;
 }
 .creator-metric-visual--line,
 .creator-metric-visual--bar {
@@ -377,7 +363,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text);
-  font-size: 1rem;
+  font-size: 16px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -392,7 +378,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   left: 30px;
   z-index: 1;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 12px;
   line-height: 1;
   text-align: center;
   pointer-events: none;
@@ -402,29 +388,39 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   height: 100%;
   overflow: hidden;
   padding: 2px;
-  font-size: 0.65rem;
+  font-size: 12px;
 }
 .creator-metric-visual .creator-analytics-chart-failure button {
-  font-size: 0.65rem;
+  font-size: 12px;
   padding: 2px 4px;
 }
+/* A chart on the panel ground: its title and controls in one row above it. */
 .creator-analytics-card {
+  display: grid;
+  gap: 16px;
   min-width: 0;
-  padding: clamp(18px, 2vw, 26px);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
 }
-.creator-analytics-card h3,
+.creator-analytics-card h3 {
+  margin: 0;
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
 .creator-analytics-card h4 {
-  margin: 0 0 7px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  margin: 0;
+  font: 800 16px/1.2 var(--display);
+  letter-spacing: 0;
 }
 .creator-analytics-card > .creator-analytics-heading {
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
 }
 .creator-analytics-card > p {
-  margin-bottom: 0;
+  margin: 0;
 }
 .creator-analytics-heading {
   display: flex;
@@ -438,14 +434,12 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-chart figcaption {
   display: grid;
-  gap: 3px;
-  margin-bottom: 5px;
+  gap: 4px;
+  margin-bottom: 12px;
 }
 .creator-chart figcaption strong {
   color: var(--text);
-  font-size: 1.1rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font: 800 20px/1.2 var(--display);
 }
 .creator-chart > div {
   width: 100%;
@@ -458,6 +452,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   align-content: center;
   gap: 12px;
   padding: 20px;
+  border-radius: var(--radius-control);
   background: var(--panel2);
   color: var(--muted);
 }
@@ -465,31 +460,32 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   margin: 0;
 }
 .creator-analytics-empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--muted);
-  background: var(--panel2);
-  border: 1px dashed var(--line);
-  border-radius: var(--foundry-radius);
-  padding: 20px 22px;
-  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .creator-analytics-linkrow {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px 16px;
 }
 .creator-analytics-linkrow a {
-  font-size: 0.83rem;
+  font-size: 14px;
 }
 .creator-analytics-split {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
-  gap: 12px;
+  gap: 16px;
   align-items: center;
 }
 .creator-analytics-list {
   display: grid;
-  gap: 8px;
-  margin: 10px 0;
+  gap: 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -497,9 +493,9 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 .creator-analytics-list > div {
   display: flex;
   justify-content: space-between;
-  gap: 15px;
-  border-bottom: 1px solid var(--line);
-  padding: 8px 0;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
 }
 .creator-analytics-list strong {
   font-variant-numeric: tabular-nums;
@@ -507,19 +503,20 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 .creator-analytics-content-list {
   display: grid;
   gap: 0;
-  margin-top: 12px;
 }
 .creator-analytics-content-list a {
   display: grid;
   grid-template-columns: minmax(150px, 2fr) repeat(4, minmax(70px, 1fr));
-  gap: 8px;
+  gap: 8px 12px;
   align-items: center;
-  padding: 12px 5px;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
   text-decoration: none;
 }
-.creator-analytics-content-list a:hover {
-  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+.creator-analytics-content-list a:hover strong {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
 }
 .creator-analytics-content-list a small {
   grid-column: 1;
@@ -527,8 +524,8 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-analytics-content-list a span {
   grid-row: 1 / 3;
-  font-size: 0.8rem;
   color: var(--text);
+  font-size: 14px;
 }
 .creator-analytics-steps {
   display: grid;
@@ -541,7 +538,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   grid-template-columns: minmax(140px, 1fr) 100px minmax(150px, 1fr);
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .creator-analytics-steps strong {
   font-variant-numeric: tabular-nums;
@@ -552,29 +549,32 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 .creator-analytics-detail-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 .creator-analytics-flow {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 15px;
+  margin-top: 16px;
 }
 .creator-analytics-flow span {
-  background: var(--panel2);
-  border-left: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-  padding: 8px 10px;
-  border-radius: 4px;
-  font-size: 0.83rem;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--foundry-nav);
+  font-size: 14px;
+  font-weight: 600;
 }
 .creator-analytics-lock {
-  padding: 26px;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius);
+  border-radius: var(--radius-card);
 }
 .creator-analytics-lock h3 {
-  margin: 0 0 8px;
+  margin: 0;
+  font: 800 20px/1.2 var(--display);
 }
 @media (max-width: 760px) {
   .creator-analytics-heading {
@@ -599,36 +599,16 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   .creator-analytics-steps small {
     grid-column: 1 / -1;
   }
+  .creator-analytics-card {
+    padding: 16px;
+  }
 }
 .creator-analytics-tabs[aria-busy="true"] > * {
   visibility: hidden;
 }
-
-/* Tighter Analytics: the date controls are an inline toolbar, and empty states are one line. */
-.creator-analytics {
-  gap: 12px;
-}
-.creator-analytics-filters {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  gap: 8px 12px;
-}
-.creator-metric {
-  min-height: 76px;
-  padding: 12px 14px;
-}
 .creator-metric-value.is-empty {
   color: var(--muted);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-.creator-analytics-card .creator-analytics-empty {
-  margin: 6px 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 0.9rem;
+  font: 500 16px/1.4 var(--body);
 }
 /* Chart cards never ask for more than the screen's width. */
 @media (max-width: 768px) {
@@ -647,7 +627,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   }
 }
 
-/* Analytics tabs from tablet width up: all seven fit one line down to 720px (tighter under 900px)
+/* Analytics tabs from tablet width up: all of them fit one line down to 720px (tighter under 900px)
  * instead of scrolling sideways with the last ones out of view; they wrap if they ever cannot. */
 @media (min-width: 720px) {
   .creator-analytics-tabs {
@@ -656,10 +636,9 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 @media (min-width: 720px) and (max-width: 899px) {
   .creator-analytics-tabs {
-    gap: 2px;
+    gap: 0 16px;
   }
   .creator-analytics-tabs button {
-    padding-inline: 9px;
-    font-size: 0.86rem;
+    font-size: 14px;
   }
 }

@@ -356,6 +356,9 @@ export function Learning({
             : "container section expansion-page learning-page"
         }
       >
+        <LearningNavigation
+          active={kind === "partners" ? "tools" : kind === "sessions" ? (challenges ? "challenges" : "sessions") : "resources"}
+        />
         <Header
           {...(!publicBrowse ? { eyebrow: "Community" } : {})}
           title={heading}
@@ -376,9 +379,6 @@ export function Learning({
               </>
             ) : undefined
           }
-        />
-        <LearningNavigation
-          active={kind === "partners" ? "tools" : kind === "sessions" ? (challenges ? "challenges" : "sessions") : "resources"}
         />
         {!!state.data?.items.length && (
           <SponsoredSlot

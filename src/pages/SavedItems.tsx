@@ -14,6 +14,7 @@ import { OpportunityOrganizer } from "../member-tools/Organizer";
 import { marketplaceServices as market } from "../services/marketplace";
 import { workspaceServices } from "../services/workspace";
 import { FollowingCreators } from "./Following";
+import "./foundry-workspace.css";
 import "./foundry-bookmarks.css";
 export function SavedItems() {
   const { data } = useApp(),
@@ -56,14 +57,14 @@ export function SavedItems() {
     />
   );
   return (
-    <>
+    <div className="bookmarks-page">
       <PageHead
         title="Bookmarks"
         body="Return to the people, projects and resources you’ve saved."
         variant="operational"
         actions={
           projects.length > 0 && (
-            <Link className="button subtle" to="/workspace/compare">
+            <Link className="button subtle small" to="/workspace/compare">
               Compare Opportunities
             </Link>
           )
@@ -171,7 +172,7 @@ export function SavedItems() {
                   <h2>{r.available ? <Link to={recordPath("resources", r.id)}>{r.title}</Link> : r.title}</h2>
                   <p>{r.summary}</p>
                   <button
-                    className="text-link"
+                    className="text-link quiet-link"
                     disabled={task.pending}
                     onClick={() =>
                       void task.run(async () => {
@@ -217,6 +218,6 @@ export function SavedItems() {
           )}
         </DataState>
       ) : null}
-    </>
+    </div>
   );
 }

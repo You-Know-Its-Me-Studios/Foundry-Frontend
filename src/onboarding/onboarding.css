@@ -21,57 +21,69 @@
 .setup-shell-header .brand .alloy-brand-wordmark-text {
   height: 17px;
 }
+/* The setup page (Alloy's required setup): the steps beside one stage panel. */
 .setup-page {
   max-width: 1240px;
 }
+.setup-page .page-head {
+  margin-bottom: 28px;
+}
 .setup-layout {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 48px;
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px 48px;
 }
 .setup-steps {
-  display: grid;
-  gap: 8px;
+  flex: 0 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
 }
 .setup-step {
   display: flex;
-  align-items: start;
+  align-items: center;
   gap: 12px;
-  padding: 16px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--foundry-radius, 8px);
-  color: var(--muted);
+  min-height: var(--control-44);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
-  min-height: 72px;
+  color: var(--muted);
+  font: 600 16px/1.4 var(--body);
   text-align: left;
+  cursor: pointer;
+}
+.setup-step[data-complete] {
+  color: var(--success);
 }
 .setup-step[aria-current="step"] {
-  color: var(--text);
-  border-color: var(--amber, #b42318);
+  background: var(--text);
+  color: var(--bg);
+}
+.setup-step:hover:not(:disabled, [aria-current="step"]) {
+  background: var(--panel2);
 }
 .setup-step-number {
-  display: grid;
-  place-items: center;
-  flex: 0 0 28px;
-  min-height: 28px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+  flex: none;
+  min-width: 16px;
+  text-align: center;
 }
 .setup-step strong,
 .setup-step small {
   display: block;
 }
 .setup-step strong {
-  font-size: 0.95rem;
   font-weight: 600;
 }
 .setup-step small {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: var(--muted);
+  margin-top: 2px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.85;
 }
 .setup-mobile-progress {
   display: none;
@@ -81,15 +93,24 @@
   cursor: not-allowed;
 }
 .setup-stage {
+  flex: 999 1 480px;
   min-width: 0;
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
 }
 .setup-stage > h2 {
-  margin: 0 0 8px;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
 }
 .setup-stage-description {
+  margin: 0;
   color: var(--muted);
-  margin: 0 0 28px;
 }
 .setup-stage > .panel {
   padding: 0;
@@ -98,36 +119,46 @@
   background: transparent;
 }
 .setup-goals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   margin: 0;
   padding: 0;
   border: 0;
 }
 .setup-goals legend {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 .setup-goal {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
-  padding: 18px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  min-height: 28px;
   cursor: pointer;
 }
 .setup-goal input {
-  margin-top: 5px;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
 }
 .setup-goal strong,
 .setup-goal small {
   display: block;
 }
+.setup-goal strong {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
 .setup-goal small {
-  margin-top: 4px;
   color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .setup-feedback {
   min-height: 24px;
@@ -135,6 +166,7 @@
 }
 .setup-page .actions {
   flex-wrap: wrap;
+  gap: 16px 24px;
 }
 .setup-profile-layout {
   display: grid;
@@ -152,44 +184,45 @@
 }
 .setup-profile-fields label {
   display: grid;
-  gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 500;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
 }
 .setup-profile-fields input,
 .setup-profile-fields select,
 .setup-profile-fields textarea {
   width: 100%;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--control-boundary, #82897e);
-  border-radius: var(--foundry-radius, 6px);
-  background: var(--surface, transparent);
+  min-height: var(--control-44);
+  padding: 9px 14px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
+  background: var(--panel);
   color: var(--text);
-  font: inherit;
+  font: 400 16px/1.4 var(--body);
 }
 .setup-profile-fields input[type="file"] {
-  font-size: 0.8rem;
+  font-size: 14px;
   line-height: 1.8;
 }
 .setup-profile-fields input[type="file"]::file-selector-button {
   margin-right: 8px;
   padding: 8px;
-  border: 1px solid var(--control-boundary, #82897e);
-  border-radius: var(--foundry-radius, 4px);
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
 .setup-profile-fields small {
-  font-size: 0.8rem;
+  font-size: 14px;
   font-weight: 400;
   color: var(--muted);
 }
 .setup-profile-preview {
   padding: 24px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: var(--radius-card);
   overflow-wrap: anywhere;
   text-align: center;
 }
@@ -203,7 +236,7 @@
   object-fit: cover;
   margin: 0 auto 16px;
   background: var(--line);
-  font-size: 2rem;
+  font-size: 32px;
 }
 .setup-profile-preview h3 {
   margin: 0 0 6px;
@@ -224,16 +257,16 @@
 }
 .setup-suggestions h2 {
   margin: 0 0 8px;
-  font-size: 1.25rem;
+  font-size: 20px;
 }
 .setup-suggestions header p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 .setup-suggestions header > span {
   flex-shrink: 0;
-  font-size: 0.8rem;
+  font-size: 12px;
   color: var(--muted);
 }
 .setup-suggestions progress {
@@ -241,14 +274,15 @@
   width: 100%;
   height: 6px;
   margin: 16px 0 20px;
-  accent-color: var(--amber, #b42318);
+  accent-color: var(--accent);
 }
 .setup-suggestions ul {
   list-style: none;
   margin: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: var(--radius-card);
+  background: var(--panel);
   overflow: hidden;
 }
 .setup-suggestions li {
@@ -263,12 +297,12 @@
 }
 .setup-suggestions h3 {
   margin: 0 0 4px;
-  font-size: 0.95rem;
+  font-size: 16px;
 }
 .setup-suggestions li p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 14px;
 }
 .setup-suggestion-check {
   box-sizing: border-box;
@@ -281,24 +315,26 @@
   height: 20px;
   flex: none;
   line-height: 0;
-  border: 1px solid var(--muted);
-  border-radius: var(--foundry-radius, 4px);
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-small);
 }
 .setup-suggestion-check svg {
   display: block;
 }
 .setup-suggestions .is-complete .setup-suggestion-check {
-  border-color: var(--amber, #b42318);
-  color: var(--amber, #b42318);
+  border-color: var(--success);
+  color: var(--success);
 }
 .setup-suggestions li > a {
-  font-size: 0.85rem;
+  font-size: 14px;
   text-align: right;
 }
 @media (max-width: 1000px) {
   .setup-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 28px;
+    gap: 24px 28px;
+  }
+  .setup-steps {
+    flex-basis: 220px;
   }
   .setup-profile-layout {
     grid-template-columns: 1fr;
@@ -308,12 +344,9 @@
   }
 }
 @media (max-width: 700px) {
-  .setup-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
   .setup-steps {
-    display: flex;
+    flex: 1 1 100%;
+    flex-direction: row;
     flex-wrap: wrap;
     gap: 4px;
   }
@@ -322,21 +355,19 @@
     width: 100%;
     margin: 0 0 8px;
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 14px;
   }
   .setup-step {
-    padding: 5px;
-    min-height: 0;
+    justify-content: center;
+    min-width: var(--control-44);
+    padding: 0 12px;
     gap: 0;
   }
   .setup-step > span:last-child {
     display: none;
   }
-  .setup-step[aria-current="step"] .setup-step-number {
-    border-color: transparent;
-  }
-  .setup-goals {
-    grid-template-columns: 1fr;
+  .setup-stage {
+    padding: 20px;
   }
   .setup-shell-header {
     padding: 16px 20px;
@@ -371,7 +402,7 @@
   height: min(640px, calc(100dvh - 32px));
   max-height: calc(100dvh - 32px);
   padding: 32px;
-  border: 2.5px solid var(--outline);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-xl);
   background: var(--panel);
@@ -405,7 +436,8 @@
   flex: none;
   margin-bottom: 24px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
 }
 .setup-modal-progress progress {
   display: block;
@@ -427,10 +459,11 @@
   scrollbar-width: thin;
   scrollbar-color: var(--muted) var(--panel);
 }
+/* The step title matches the other account panels: Nunito 800 at 32px. */
 .app-dialog.foundry-onboarding-modal .setup-modal-body > h1 {
-  font: 700 clamp(28px, 4vw, 40px)/1.25 var(--body);
   margin: 0 0 12px;
-  letter-spacing: -0.03em;
+  font: 800 32px/1.1 var(--display);
+  letter-spacing: -0.015em;
 }
 .setup-modal-body > p {
   margin: 0 0 20px;
@@ -461,7 +494,10 @@
   padding-top: 20px;
 }
 .app-dialog.foundry-onboarding-modal .setup-modal-footer .button {
-  min-height: 44px;
+  min-height: var(--control-44);
+}
+.setup-modal-footer .text-link {
+  font-size: 14px;
 }
 .setup-modal-goals {
   display: grid;
@@ -476,35 +512,38 @@
   .setup-modal-goals
   .setup-modal-goal {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
   align-items: center;
   width: 100%;
   min-height: 80px;
   height: auto;
   padding: 16px;
   gap: 12px;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: var(--panel);
   color: var(--text);
   cursor: pointer;
   box-sizing: border-box;
 }
+/* A chosen goal carries a 2px ink edge without shifting the grid. */
 .app-dialog.foundry-onboarding-modal .setup-modal-goals .setup-modal-goal.is-selected {
-  background: var(--surface-panel);
-  box-shadow: inset 0 0 0 1px var(--outline), var(--shadow-sm);
+  border-color: var(--text);
+  background: var(--panel2);
+  box-shadow: inset 0 0 0 1px var(--text);
 }
 .setup-modal-goal input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   min-height: 0;
   margin: 0;
   accent-color: var(--accent);
 }
 .setup-modal-goal span {
   overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.4;
-  font-weight: 500;
 }
 .setup-modal-goal-copy {
   display: grid;
@@ -513,7 +552,7 @@
 }
 .setup-modal-goal-copy small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
 }

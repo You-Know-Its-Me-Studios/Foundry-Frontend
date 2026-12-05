@@ -1,264 +1,205 @@
-.roadmap-page {
-  --roadmap-planned: var(--accent);
-  --roadmap-shipped: color-mix(in srgb, var(--success) 62%, var(--bg));
-}
+/* Roadmap: what is in development, a Today divider, then shipped updates grouped by the day they
+ * went live, beside the Suggest an Idea panel. This sheet is bundled before foundry-theme.css, so
+ * heading sizes carry the .app-content prefix to outrank the public-page heading rules. */
 .roadmap-page > .browse-header {
-  margin-bottom: clamp(24px, 3vw, 36px);
+  margin-bottom: 32px;
+  padding-bottom: 0;
 }
 
 .roadmap-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-  gap: clamp(28px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 32px 56px;
   align-items: start;
 }
 
-/* Timeline: a date column, a rail with one node per row, then the row's content. */
+/* ---------- Timeline ---------- */
 .roadmap-timeline {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.roadmap-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 128px 28px minmax(0, 1fr);
-  column-gap: 16px;
-  align-items: start;
-  padding-bottom: 28px;
+.roadmap-row + .roadmap-row {
+  margin-top: 40px;
 }
-/* The rail segment from this node down to the next one. */
-.roadmap-row::before {
-  content: "";
-  position: absolute;
-  top: 14px;
-  bottom: -14px;
-  left: calc(128px + 16px + 13px);
-  width: 3px;
-  border-radius: 2px;
-  background: var(--roadmap-shipped);
+/* One day's updates continue the list above them. */
+.roadmap-row-shipped + .roadmap-row-shipped {
+  margin-top: 24px;
 }
-.roadmap-row:last-child::before {
-  bottom: 0;
+.roadmap-row + .roadmap-row-more {
+  margin-top: 0;
 }
-/* Above Today the rail is dashed: those dates are planned, not done. */
-.roadmap-row-future::before {
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--roadmap-planned) 0 7px,
-    transparent 7px 13px
-  );
+.roadmap-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
-.roadmap-row:first-child::after {
-  content: "";
-  position: absolute;
-  top: -20px;
-  height: 30px;
-  left: calc(128px + 16px + 13px);
-  width: 3px;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--roadmap-planned) 0 7px,
-    transparent 7px 13px
-  );
+.app-content[data-application="foundry"][data-layout]
+  .roadmap-page
+  :is(.roadmap-group-title, .roadmap-building h2, .roadmap-suggest h2) {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .roadmap-when {
-  display: grid;
-  gap: 2px;
-  padding-top: 4px;
-  text-align: right;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--muted);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .roadmap-when strong {
-  font-size: 17px;
+  font-weight: 700;
   white-space: nowrap;
 }
-.roadmap-when span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.roadmap-node,
-.roadmap-node-spacer {
-  position: relative;
-  z-index: 1;
-  justify-self: center;
-  width: 22px;
-  height: 22px;
-  margin-top: 5px;
-  border-radius: 50%;
-}
-.roadmap-node-planned {
-  background: var(--roadmap-planned);
-  box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px color-mix(in srgb, var(--roadmap-planned) 55%, var(--bg));
-}
-.roadmap-node-today {
-  width: 18px;
-  height: 18px;
-  margin-top: 7px;
-  background: var(--text);
-  box-shadow: 0 0 0 4px var(--bg);
-}
-.roadmap-node-shipped {
-  background: var(--roadmap-shipped);
-  box-shadow: 0 0 0 4px var(--bg);
-}
-.roadmap-node-idea {
-  background: var(--bg);
-  border: 3px solid var(--roadmap-planned);
-}
 
-/* The milestone in progress is the one highlighted card on the timeline. */
+/* A milestone in progress: its stage, its title, the target date and the summary. */
 .roadmap-building {
-  display: grid;
-  gap: 4px;
-  padding: 16px 22px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--surface-panel);
-  box-shadow: var(--shadow);
-}
-.roadmap-building h2 {
-  margin: 0;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  font-weight: 700;
-  line-height: 1.15;
-}
-.roadmap-building p {
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .roadmap-stage {
-  font-weight: 700;
+  margin: 0 0 6px;
   color: var(--accent);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
+.roadmap-building > p:last-child {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Today divides what is planned from what shipped. */
 .roadmap-row-today .roadmap-body {
-  position: relative;
-  padding-top: 3px;
+  flex-direction: row;
+  align-items: center;
 }
-/* A short connector from the Today node to its label. */
-.roadmap-row-today .roadmap-body::before {
+.roadmap-row-today .roadmap-body::after {
   content: "";
-  position: absolute;
-  top: 16px;
-  left: -16px;
-  width: 16px;
-  height: 2px;
-  background: var(--roadmap-shipped);
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line);
 }
 .roadmap-today {
-  display: inline-block;
-  padding: 3px 14px;
-  border: 1.5px solid var(--roadmap-shipped);
+  padding: 3px 12px;
   border-radius: 999px;
   background: var(--success-bg);
   color: var(--success);
-  font-weight: 700;
+  font: 600 14px/1.5 var(--body);
 }
-.roadmap-group-title {
-  margin: 0 0 8px;
-  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
-  font-weight: 700;
-}
+
 .roadmap-updates {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .roadmap-updates li {
-  display: grid;
-  gap: 4px;
-  padding: 12px 2px;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
 }
 .roadmap-update-heading {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 .roadmap-updates h3 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 650;
 }
 .roadmap-update-heading span {
-  flex: none;
-  color: var(--muted);
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--text);
+  font: 600 14px/1.5 var(--body);
 }
 .roadmap-updates p {
+  max-width: 62ch;
   margin: 0;
-  max-width: 70ch;
-  color: var(--ink-secondary);
-  font-size: 15px;
+  color: var(--muted);
+  font-size: 16px;
   line-height: 1.5;
 }
+.roadmap-row-more .roadmap-body {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
 .roadmap-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 28px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--text);
-  font: inherit;
-  font-weight: 700;
+  font: 600 14px/1.4 var(--body);
   text-decoration: underline;
-  text-underline-offset: 5px;
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
   cursor: pointer;
 }
 .roadmap-more:hover {
   color: var(--accent);
 }
 
-/* Suggest an idea */
+/* ---------- Suggest an idea ---------- */
 .roadmap-suggest {
-  display: grid;
-  gap: 14px;
-  padding: clamp(20px, 2.6vw, 28px);
-  border: 1.5px solid var(--strong-line);
-  border-radius: var(--radius-card);
-  background: var(--surface-panel);
-  box-shadow: var(--shadow-sm);
-}
-.roadmap-suggest-heading {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.roadmap-suggest-heading h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.roadmap-suggest-heading svg {
-  flex: none;
-  color: var(--accent);
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--panel2);
 }
 .roadmap-suggest > p {
   margin: 0;
-  font-size: 17px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
 }
 .roadmap-suggest form {
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .roadmap-suggest label {
-  font-weight: 700;
+  color: var(--text);
+  font: 600 14px/1.4 var(--body);
 }
 .roadmap-suggest textarea {
   width: 100%;
-  min-height: 130px;
+  padding: 10px 14px;
+  background: var(--panel);
+  font-size: 16px;
+  line-height: 1.5;
   resize: vertical;
 }
 .roadmap-suggest-note {
   margin: 0;
-  font-size: 14px;
   color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
 }
-.roadmap-suggest form > .button {
-  justify-self: start;
-  margin-top: 6px;
-}
-.roadmap-suggest-signin {
-  margin: 0;
+.roadmap-suggest form > :not(label, textarea, .roadmap-suggest-note) {
+  margin-top: 10px;
 }
 
 @media (max-width: 960px) {
@@ -267,42 +208,13 @@
   }
 }
 @media (max-width: 640px) {
-  .roadmap-row {
-    grid-template-columns: 22px minmax(0, 1fr);
-    column-gap: 14px;
+  .roadmap-row + .roadmap-row {
+    margin-top: 32px;
   }
-  .roadmap-row::before,
-  .roadmap-row:first-child::after {
-    left: 10px;
+  .roadmap-updates li {
+    padding-block: 16px;
   }
-  /* The date moves above the content, beside the rail. */
-  .roadmap-when {
-    grid-column: 2;
-    grid-row: 1;
-    text-align: left;
-    padding: 4px 0 8px;
-  }
-  .roadmap-node,
-  .roadmap-node-spacer {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .roadmap-body,
-  .roadmap-building {
-    grid-column: 2;
-  }
-  .roadmap-row-today .roadmap-when {
-    display: none;
-  }
-  .roadmap-row-today .roadmap-body {
-    grid-row: 1;
-  }
-  .roadmap-row-today .roadmap-body::before {
-    left: -14px;
-    width: 14px;
-  }
-  .roadmap-update-heading {
-    flex-wrap: wrap;
-    gap: 2px 12px;
+  .roadmap-suggest {
+    padding: 20px;
   }
 }

@@ -31,7 +31,7 @@
   // The page ground of each surface, for the browser's own chrome. Keep in step with the CSS tokens.
   const grounds = {
     foundry: ["#f5efe3", "#16130f"],
-    alloy: ["#eef1f4", "#0e141a"],
+    alloy: ["#f3eee3", "#0e141a"],
     play: ["#0a1224", "#0a1224"],
     "play-studio": ["#f5efe3", "#101520"],
     kids: ["#f6f2e8", "#f6f2e8"]

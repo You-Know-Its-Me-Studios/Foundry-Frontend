@@ -452,7 +452,7 @@ export function TaskDialog({
             aria-expanded={!!taskMenu}
             onClick={event => setTaskMenu(taskMenu ? null : event.currentTarget)}
           >
-            <DotsThree size={21} />
+            <DotsThree size={16} />
           </button>
         )}
         <button
@@ -462,7 +462,7 @@ export function TaskDialog({
           disabled={pending}
           onClick={requestClose}
         >
-          <X size={20} />
+          <X size={16} />
         </button>
       </header>
       {!creating && resource.data && (
@@ -1097,14 +1097,6 @@ export function TaskDialog({
               </p>
             )}
             <footer className="alloy-task-detail-actions">
-              <button
-                type="button"
-                className="alloy-secondary"
-                disabled={pending}
-                onClick={requestClose}
-              >
-                Close
-              </button>
               {writable && (
                 <button className="alloy-primary" disabled={pending || !data.title.trim()}>
                   {creating ? (
@@ -1114,6 +1106,14 @@ export function TaskDialog({
                   )}
                 </button>
               )}
+              <button
+                type="button"
+                className="alloy-secondary"
+                disabled={pending}
+                onClick={requestClose}
+              >
+                Close
+              </button>
             </footer>
           </form>
         )}

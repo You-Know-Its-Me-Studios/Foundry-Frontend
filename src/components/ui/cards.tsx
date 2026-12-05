@@ -450,6 +450,7 @@ export function PersonCard({
             </BrowseLink>
           </h2>
         </div>
+        {variant === "gallery" && person.handle && <p className="browse-person-handle">@{person.handle}</p>}
         {(person.headline || person.bio) && (
           <p className="browse-card-description">{person.headline || person.bio}</p>
         )}

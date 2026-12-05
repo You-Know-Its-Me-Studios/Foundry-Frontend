@@ -1,27 +1,31 @@
+/* The shared card's own page: one 420px column in the middle of the paper. */
 .cardPage {
   display: grid;
-  gap: 18px;
+  gap: 20px;
   width: 100%;
-  max-width: 600px;
+  max-width: 468px;
   margin: 0 auto;
-  padding: 28px 16px 40px;
+  padding: 48px 24px;
 }
 .gone {
   display: grid;
   gap: 12px;
   justify-items: start;
   padding: 24px;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-small, 8px);
-  background: var(--surface-panel, var(--surface));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
 }
 .gone h1,
 .gone p {
   margin: 0;
 }
 .made {
-  margin: 0;
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 14px;
   text-align: center;
+}
+.made a {
+  color: var(--muted);
 }

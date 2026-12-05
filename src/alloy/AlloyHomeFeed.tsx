@@ -312,10 +312,11 @@ function ActivityList({ onSeen }: { onSeen: () => void }) {
 }
 
 /** The feed, posts and profiles share one layout: the stream, with the rail beside it when there
- * is room. */
-function HomeShell({ children }: { children: ReactNode }) {
+ * is room. `top` spans both, as the feed's view tabs do. */
+function HomeShell({ top, children }: { top?: ReactNode; children: ReactNode }) {
   return (
     <div className="alloy-page alloy-home-shell">
+      {top}
       <div className="alloy-home-layout">
         <div className="alloy-home-stream">{children}</div>
         <HomeRightRail />
@@ -434,49 +435,34 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
         ? "Posts from people you follow show here."
         : "No posts yet. Be the first to share what you are making.";
   return (
-    <HomeShell>
-      <div className="alloy-home-top">
-        <h1 className="sr-only">Pulse</h1>
-        {signedIn && (
-          <div className="alloy-home-tabs" role="tablist" aria-label="Pulse">
-            {VIEWS.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={view === item.id}
-                onClick={() => open(item.id)}
-              >
-                {item.label}
-                {item.id === "activity" && unread > 0 && (
-                  <>
-                    <span className="alloy-home-dot" aria-hidden="true" />
-                    <span className="sr-only">{unread > 99 ? "99+" : unread} new</span>
-                  </>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-        {stream && (
-          <div className="alloy-home-pills" role="group" aria-label="Filter by tag">
-            <button type="button" aria-pressed={!tag} onClick={() => change({ tag: undefined })}>
-              All
-            </button>
-            {HOME_TAGS.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                data-tag={item.id}
-                aria-pressed={tag === item.id}
-                onClick={() => change({ tag: tag === item.id ? undefined : item.id })}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+    <HomeShell
+      top={
+        <div className="alloy-home-top">
+          <h1 className="sr-only">Pulse</h1>
+          {signedIn && (
+            <div className="alloy-home-tabs" role="tablist" aria-label="Pulse">
+              {VIEWS.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === item.id}
+                  onClick={() => open(item.id)}
+                >
+                  {item.label}
+                  {item.id === "activity" && unread > 0 && (
+                    <>
+                      <span className="alloy-home-dot" aria-hidden="true" />
+                      <span className="sr-only">{unread > 99 ? "99+" : unread} new</span>
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      }
+    >
       {stream && (
         <>
           {/* Only below 1,000px, where the right column and its search are hidden (home-feed.css). */}
@@ -506,6 +492,22 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
               if (share) leaveShare();
             }}
           />
+          <div className="alloy-home-pills" role="group" aria-label="Filter by tag">
+            <button type="button" aria-pressed={!tag} onClick={() => change({ tag: undefined })}>
+              All
+            </button>
+            {HOME_TAGS.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                data-tag={item.id}
+                aria-pressed={tag === item.id}
+                onClick={() => change({ tag: tag === item.id ? undefined : item.id })}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
           <PostList list={feed} empty={empty} />
         </>
       )}

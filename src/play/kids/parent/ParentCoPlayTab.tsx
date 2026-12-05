@@ -3,6 +3,7 @@ import { ArrowUpRight, Compass, UsersThree, X } from "@/components/icons";
 import { playPath } from "../../../domain/origins";
 import { kidsApi, type ParentBreadcrumb, type ParentStatusResponse } from "../api";
 import { KidSymbolIcon } from "../KidsIcons";
+import "../kids.css";
 
 const PAIR_ICONS = ["sun", "boat", "owl", "moon", "drum", "leaf"];
 
@@ -67,27 +68,25 @@ export function ParentCoPlayTab({
 
   return (
     <div className="kids-grid kids-grid-2">
-      <section className="kids-card kids-stack">
+      <section className="kids-card kids-panel">
         <div className="kids-row">
-          <UsersThree size={22} color="#0f766e" />
-          <div>
+          <UsersThree size={24} className="kids-accent-icon" />
+          <div className="kids-panel-head">
             <p className="kids-eyebrow">Family Co-Play</p>
             <h2>Active Family Worlds</h2>
           </div>
         </div>
-        <p className="kids-muted" style={{ fontSize: "0.9rem" }}>
+        <p className="kids-meta">
           Family rooms stay private to your household. Public matchmaking is always disabled.
         </p>
         {launchedRoom && (
           <div className="kids-card-soft kids-row-between" role="status">
             <div>
               <strong>Ready to join {launchedRoom.label}</strong>
-              <div className="kids-muted" style={{ fontSize: "0.82rem" }}>
-                Room {launchedRoom.code}
-              </div>
+              <div className="kids-meta">Room {launchedRoom.code}</div>
             </div>
             <a className="kids-btn kids-btn-primary kids-btn-sm" href={launchedRoom.href} target="_blank" rel="noopener noreferrer">
-              Open Game Room <ArrowUpRight size={14} aria-hidden="true" />
+              Open Game Room <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </div>
         )}
@@ -103,7 +102,7 @@ export function ParentCoPlayTab({
                 <strong>
                   {room.kidNickname || "Child"} in {room.slug}
                 </strong>
-                <div className="kids-muted" style={{ fontSize: "0.82rem" }}>
+                <div className="kids-meta">
                   Room {room.code} · {room.playerCount}/{room.maxPlayers} connected
                 </div>
               </div>
@@ -113,21 +112,19 @@ export function ParentCoPlayTab({
                 disabled={joiningCode === room.code}
                 onClick={() => void joinRoom(room)}
               >
-                <Compass size={14} /> {joiningCode === room.code ? "Joining..." : "Join Child's World"}
+                <Compass size={16} /> {joiningCode === room.code ? "Joining..." : "Join Child's World"}
               </button>
             </div>
           ))
         )}
       </section>
 
-      <section className="kids-card kids-stack">
-        <div>
-          <p className="kids-eyebrow">Family Notes</p>
-          <h2>Leave a Note or Clue</h2>
-          <p className="kids-muted" style={{ fontSize: "0.9rem" }}>
-            Leave a cheerful note or secret quest clue for your child&apos;s next play session.
-          </p>
-        </div>
+      <section className="kids-card kids-panel">
+        <p className="kids-eyebrow">Family Notes</p>
+        <h2>Leave a Note or Clue</h2>
+        <p className="kids-meta">
+          Leave a cheerful note or secret quest clue for your child&apos;s next play session.
+        </p>
         <form className="kids-stack" onSubmit={e => void onCreateBreadcrumb(e)}>
           <div className="kids-grid kids-grid-2">
             <div className="kids-field">
@@ -185,20 +182,20 @@ export function ParentCoPlayTab({
         </form>
 
         {breadcrumbs.length > 0 && (
-          <div className="kids-stack" style={{ gap: 8 }}>
+          <div className="kids-stack kids-stack-tight">
             {breadcrumbs.map(b => (
               <div className="kids-card-soft kids-row-between" key={b.id}>
                 <div className="kids-row">
-                  <KidSymbolIcon iconId={b.clueIcon} size={22} />
+                  <KidSymbolIcon iconId={b.clueIcon} size={24} />
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{b.clueText}</div>
-                    <div className="kids-muted" style={{ fontSize: "0.78rem" }}>
+                    <div className="kids-item-title">{b.clueText}</div>
+                    <div className="kids-meta">
                       {b.gameSlug} · {b.deliveredAt ? "Delivered" : "Waiting for next session"}
                     </div>
                   </div>
                 </div>
                 <button type="button" className="kids-btn kids-btn-sm" aria-label="Remove note" onClick={() => void onDeleteBreadcrumb(b.id)}>
-                  <X size={14} />
+                  <X size={16} />
                 </button>
               </div>
             ))}

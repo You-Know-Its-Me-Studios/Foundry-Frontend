@@ -140,7 +140,7 @@ function Reader({
               {!testId && (
                 <button
                   type="button"
-                  className="button subtle small learning-outline-toggle"
+                  className="learning-outline-toggle"
                   aria-expanded={!outlineCollapsed}
                   aria-controls="course-reader-outline"
                   onClick={() => setOutlineCollapsed(!outlineCollapsed)}

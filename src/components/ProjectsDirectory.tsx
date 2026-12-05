@@ -2,14 +2,19 @@ import { useLocation } from "react-router-dom";
 import { ArrowRight } from "@/components/icons";
 import { BrowseLink } from "./BrowseReturn";
 import { ResponsiveMedia } from "./ResponsiveMedia";
-import { SplitDirectory } from "./SplitDirectory";
 import { ProjectPulsePill, SaveButton } from "./ui/cards";
 import { useRecruitment } from "./useRecruitment";
 import { SHARED_ELEMENTS, useSharedElements } from "../app/sharedElements";
+import { useProfile } from "../app/state";
+import { weeklySummary } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
-import type { Project } from "../domain/models";
+import type { Project, Role } from "../domain/models";
 import { projectCoverMediaId } from "../domain/project-media";
 import { pulseLabel } from "../domain/project-pulse";
+import "./browse/browse.css";
+
+/** Role lines a card shows before it links to the project's full list of roles. */
+const ROLE_ROWS = 4;
 
 function projectImageSrc(project: Project): string | undefined {
   return project.preview === "image" || project.preview === "product" ? project.cover : undefined;
@@ -26,76 +31,23 @@ function projectCategories(project: Project): string[] {
   return project.category ? [project.category] : [];
 }
 
-function ProjectRow({ project, priority }: { project: Project; priority: boolean }) {
-  const recruitment = useRecruitment(project);
-  const activelyRecruiting = project.recruitment === "active";
-  const openRoleCount = activelyRecruiting ? recruitment.roleCount : 0;
-  const coverMediaId = projectCoverMediaId(project);
-  const src = projectImageSrc(project);
-  const stage = enumLabel(project.stage);
-  const primaryCategory = projectCategories(project)[0];
-  const subtitle = [
-    stage,
-    openRoleCount > 0
-      ? openRoleCount === 1
-        ? "1 open role"
-        : `${openRoleCount} open roles`
-      : primaryCategory
-        ? enumLabel(primaryCategory)
-        : ""
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  return (
-    <>
-      <span
-        className={`split-row-thumb${project.preview === "product" ? " split-row-thumb-contain" : ""}`}
-        aria-hidden="true"
-      >
-        {coverMediaId || src ? (
-          <ResponsiveMedia
-            mediaId={coverMediaId}
-            src={src}
-            alt=""
-            loading={priority ? "eager" : "lazy"}
-            imageWidth={128}
-            sizes="44px"
-            retryable={false}
-          />
-        ) : (
-          <span className="split-row-monogram">{projectInitials(project.name)}</span>
-        )}
-      </span>
-      <span className="split-row-body">
-        <span className="split-row-title-line">
-          <span className="split-row-name">{project.name}</span>
-          {project.demo && <span className="split-row-badge">Sample</span>}
-        </span>
-        {subtitle && <span className="split-row-sub">{subtitle}</span>}
-      </span>
-      {openRoleCount > 0 && (
-        <span className="split-row-aside">
-          <span className="split-row-status" data-tone="open" title="Actively recruiting">
-            <span className="split-row-status-dot" aria-hidden="true" />
-            <span className="split-row-status-text">Recruiting</span>
-          </span>
-        </span>
-      )}
-    </>
-  );
+/** The role's weekly hours, or "" when the owner set none (a zero would read as "0 Hours"). */
+function roleHours(role: Role): string {
+  const terms = role.terms;
+  if (!terms) return "";
+  const weekly = terms.weeklyCommitment;
+  const set = weekly ? (weekly.max ?? 0) > 0 || weekly.flexible : terms.hours > 0;
+  return set ? weeklySummary(terms) : "";
 }
 
-function ProjectPreviewCard({
-  project,
-  inModal = false
-}: {
-  project: Project;
-  inModal?: boolean;
-}) {
+/** One project as the catalog's card: cover, title and Save, its pills, summary and byline, then
+ * its open roles with the terms an applicant weighs. A role matching the discipline filter leads
+ * the list, so the filter's match is always in view. */
+function ProjectListing({ project, priority }: { project: Project; priority: boolean }) {
   const location = useLocation();
   const recruitment = useRecruitment(project);
   const shared = useSharedElements(`/projects/${project.id}`);
+  const owner = useProfile(project.ownerId);
 
   const activelyRecruiting = project.recruitment === "active";
   const openRoleCount = activelyRecruiting ? recruitment.roleCount : 0;
@@ -114,166 +66,139 @@ function ProjectPreviewCard({
           return activeDisciplines.some(d => list.includes(d));
         })
       : undefined;
-  const singleRole = openRoleCount === 1 ? openRoles[0] : undefined;
-  const roleLink = matchedByFilter || singleRole;
+  const roles = matchedByFilter
+    ? [matchedByFilter, ...openRoles.filter(role => role.id !== matchedByFilter.id)]
+    : openRoles;
+  const roleTitles =
+    project.openRoleTitles?.length ? project.openRoleTitles : openRoles.map(role => role.title);
 
   const coverMediaId = projectCoverMediaId(project);
   const src = projectImageSrc(project);
-  const hasBanner = Boolean(coverMediaId || src);
   const stage = [enumLabel(project.stage), project.earlyAccess ? "Early Access" : ""]
     .filter(Boolean)
     .join(" · ");
   const categories = projectCategories(project);
-  const roleTitles =
-    project.openRoleTitles?.length ? project.openRoleTitles : openRoles.map(role => role.title);
   const stack = (project.stack || []).filter(Boolean);
+  const byline = [owner?.name ? `by ${owner.name}` : "", stack.slice(0, 8).join(", ")]
+    .filter(Boolean)
+    .join(" · ");
   const compensation = (project.compensationKinds || []).map(enumLabel).filter(Boolean);
   const hasPulse = Boolean(pulseLabel(project.pulse));
   const titleStyle = shared.text(SHARED_ELEMENTS.projectTitle);
 
   return (
-    <article
-      className={`split-preview-card${inModal ? " split-preview-card-modal" : ""}`}
-      aria-label={`${project.name} preview`}
-    >
-      {hasBanner && (
-        <BrowseLink
-          className={`split-preview-banner${project.preview === "product" ? " split-preview-banner-contain" : ""}`}
-          to={`/projects/${project.id}`}
-          style={shared.element(SHARED_ELEMENTS.projectArtwork)}
-          {...shared.link}
-          tabIndex={-1}
-          aria-hidden="true"
-        >
+    <article className="project-listing">
+      <BrowseLink
+        className={`project-listing-cover${project.preview === "product" ? " is-product" : ""}`}
+        to={`/projects/${project.id}`}
+        style={shared.element(SHARED_ELEMENTS.projectArtwork)}
+        {...shared.link}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        {coverMediaId || src ? (
           <ResponsiveMedia
             mediaId={coverMediaId}
             src={src}
             alt={project.coverAlt || ""}
-            loading="eager"
-            imageWidth={768}
-            sizes="(max-width: 859px) 92vw, 560px"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            imageWidth={384}
+            sizes="136px"
             retryable={false}
           />
-        </BrowseLink>
-      )}
-
-      <div className="split-preview-head">
-        <div className="split-preview-identity">
-          {!inModal && (
-            <h2 className="split-preview-name">
-              <BrowseLink to={`/projects/${project.id}`} {...shared.link}>
-                {titleStyle ? <span style={titleStyle}>{project.name}</span> : project.name}
-              </BrowseLink>
-            </h2>
-          )}
-          {(categories.length > 0 || project.demo) && (
-            <div className="split-preview-submeta">
-              {categories.length > 0 && <span>{categories.map(enumLabel).join(" · ")}</span>}
-              {project.demo && <span className="split-preview-sample">Sample</span>}
-            </div>
-          )}
-          {project.tagline && <p className="split-preview-headline">{project.tagline}</p>}
-        </div>
-        <div className="split-preview-utility">
-          <SaveButton kind="project" targetId={project.id} compact />
-        </div>
-      </div>
-
-      <div className="split-preview-meta" aria-label="Project status">
-        {stage && (
-          <span
-            className="split-preview-status"
-            data-tone={openRoleCount > 0 ? "open" : undefined}
-          >
-            {stage}
-          </span>
+        ) : (
+          <span className="project-listing-monogram">{projectInitials(project.name)}</span>
         )}
-        {openRoleCount > 0 && (
-          <span className="split-preview-fact">
-            {openRoleCount === 1 ? "1 open role" : `${openRoleCount} open roles`}
-          </span>
-        )}
-        {hasPulse && <ProjectPulsePill pulse={project.pulse} />}
-      </div>
+      </BrowseLink>
 
-      {openRoleCount > 0 && (openRoles.length > 0 || roleTitles.length > 0) && (
-        <section className="split-preview-section">
-          <h3>Open Roles</h3>
-          {openRoles.length > 0 ? (
-            <ul className="split-preview-links">
-              {openRoles.slice(0, 4).map(role => (
-                <li key={role.id}>
-                  <BrowseLink to={`/projects/${project.id}/roles/${role.id}`}>
-                    <span className="split-preview-link-title">{role.title}</span>
-                    {role.discipline && (
-                      <span className="split-preview-link-meta">{enumLabel(role.discipline)}</span>
-                    )}
-                    <ArrowRight size={14} className="split-preview-link-arrow" />
-                  </BrowseLink>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul className="split-preview-chips" aria-label="Open roles">
-              {roleTitles.slice(0, 5).map(title => (
-                <li key={title}>{title}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {compensation.length > 0 && (
-        <section className="split-preview-section">
-          <h3>Compensation</h3>
-          <p className="split-preview-inline-list">{compensation.join(" · ")}</p>
-        </section>
-      )}
-
-      {stack.length > 0 && (
-        <section className="split-preview-section">
-          <h3>Stack</h3>
-          <ul className="split-preview-chips split-preview-chips-muted" aria-label="Stack">
-            {stack.slice(0, 8).map(item => (
-              <li key={item}>{item}</li>
+      <div className="project-listing-main">
+        <div className="project-listing-head">
+          <h2>
+            <BrowseLink to={`/projects/${project.id}`} {...shared.link}>
+              {titleStyle ? <span style={titleStyle}>{project.name}</span> : project.name}
+            </BrowseLink>
+          </h2>
+          <SaveButton kind="project" targetId={project.id} />
+        </div>
+        {(categories.length > 0 || stage || project.demo || hasPulse) && (
+          <div className="project-listing-pills">
+            {categories.map(category => (
+              <span key={category} className="project-listing-pill">
+                {enumLabel(category)}
+              </span>
             ))}
-          </ul>
+            {stage && <span className="project-listing-pill">{stage}</span>}
+            {project.demo && <span className="project-listing-pill is-sample">Sample</span>}
+            {hasPulse && <ProjectPulsePill pulse={project.pulse} />}
+          </div>
+        )}
+        {project.tagline && <p className="project-listing-summary">{project.tagline}</p>}
+        {byline && <p className="project-listing-byline">{byline}</p>}
+      </div>
+
+      {activelyRecruiting && (
+        <section className="project-listing-roles">
+          <h3>{openRoleCount === 1 ? "1 open role" : `${openRoleCount} open roles`}</h3>
+          {openRoleCount === 0 ? (
+            <p className="project-listing-empty">No open roles.</p>
+          ) : (
+            <>
+              {(roles.length > 0 || roleTitles.length > 0) && (
+                <ul aria-label={`Open roles on ${project.name}`}>
+                  {roles.length > 0
+                    ? roles.slice(0, ROLE_ROWS).map(role => {
+                        const kinds = role.compensation?.kinds?.length
+                          ? role.compensation.kinds.map(enumLabel).join(" · ")
+                          : "";
+                        const hours = roleHours(role);
+                        return (
+                          <li key={role.id}>
+                            <BrowseLink to={`/projects/${project.id}/roles/${role.id}`}>
+                              {role.title}
+                            </BrowseLink>
+                            {role.discipline && (
+                              <span className="project-listing-role-discipline">
+                                {enumLabel(role.discipline)}
+                              </span>
+                            )}
+                            {kinds && <span className="project-listing-role-terms">{kinds}</span>}
+                            {hours && <span className="project-listing-role-hours">{hours}</span>}
+                          </li>
+                        );
+                      })
+                    : roleTitles.slice(0, ROLE_ROWS).map(title => (
+                        <li key={title}>
+                          <span className="project-listing-role-title">{title}</span>
+                        </li>
+                      ))}
+                </ul>
+              )}
+              {!roles.length && compensation.length > 0 && (
+                <p className="project-listing-terms">Compensation: {compensation.join(" · ")}</p>
+              )}
+              {openRoleCount > ROLE_ROWS && (
+                <BrowseLink className="text-link" to={`/projects/${project.id}?tab=roles`}>
+                  View all {openRoleCount} roles <ArrowRight size={16} aria-hidden="true" />
+                </BrowseLink>
+              )}
+            </>
+          )}
         </section>
       )}
-
-      <div className="split-preview-actions">
-        <BrowseLink className="button" to={`/projects/${project.id}`} {...shared.link}>
-          View Project
-          <ArrowRight size={16} />
-        </BrowseLink>
-        {roleLink ? (
-          <BrowseLink
-            className="button subtle"
-            to={`/projects/${project.id}/roles/${roleLink.id}`}
-          >
-            {matchedByFilter ? `View Role: ${matchedByFilter.title}` : "View Role"}
-          </BrowseLink>
-        ) : openRoleCount > 1 ? (
-          <BrowseLink className="button subtle" to={`/projects/${project.id}?tab=roles`}>
-            View {openRoleCount} Roles
-          </BrowseLink>
-        ) : null}
-      </div>
     </article>
   );
 }
 
+/** Projects as a list of cards, 16px apart. */
 export function ProjectsDirectory({ projects }: { projects: Project[] }) {
   return (
-    <SplitDirectory
-      items={projects}
-      listLabel="Projects"
-      detailLabel="Selected project details"
-      modalTitle={project => project.name}
-      renderRow={(project, { index }) => <ProjectRow project={project} priority={index < 4} />}
-      renderPreview={(project, { inModal }) => (
-        <ProjectPreviewCard key={project.id} project={project} inModal={inModal} />
-      )}
-    />
+    <ul className="project-listings" aria-label="Projects">
+      {projects.map((project, index) => (
+        <li key={project.id}>
+          <ProjectListing project={project} priority={index < 4} />
+        </li>
+      ))}
+    </ul>
   );
 }

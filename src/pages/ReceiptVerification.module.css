@@ -1,0 +1,104 @@
+/* A Contribution receipt (pages/ReceiptVerification.tsx): one 760px column with the verdict, the
+ * signed facts in a panel, and the note on how receipts are signed. */
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.receipt > :global(.page-head) {
+  margin: 0;
+}
+.receipt :global(.page-head .eyebrow) {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.verdict > svg {
+  flex: none;
+  margin-top: 3px;
+}
+.verified {
+  background: var(--success-bg);
+}
+.verified > svg {
+  color: var(--success);
+}
+.unverified {
+  background: var(--error-bg);
+}
+.unverified > svg {
+  color: var(--error);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.facts dt {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.digest {
+  font: 500 14px/1.5 var(--font-mono);
+}
+.note {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 560px) {
+  .card {
+    padding: 16px 20px;
+  }
+  .facts > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .facts dd {
+    text-align: left;
+  }
+}

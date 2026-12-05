@@ -8,12 +8,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  min-height: var(--control-36, 36px);
+  padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 6px);
+  border-radius: var(--radius-control, 10px);
   background: var(--panel);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
 }

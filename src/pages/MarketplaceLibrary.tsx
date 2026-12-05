@@ -13,6 +13,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { PageHead, Badge, Empty, ErrorBox, DateLabel, Confirm } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { PackageExplorer } from "../components/PackageExplorer";
+import "./foundry-workspace.css";
 import { supportContactEmail } from "../content/legal-contact";
 import { TeamLibraryInfo } from "../components/TeamLicense";
 import { Deliverables } from "../components/Deliverables";
@@ -73,6 +74,24 @@ export function MarketplaceLibrary() {
   }, [orderId]);
   return (
     <div className="commerce-library-page">
+      <PageHead
+        variant="operational"
+        eyebrow={isGlintTab ? "Glint" : "Marketplace"}
+        title="Your Library"
+        actions={
+          <>
+            <Link className="text-link" to="/workspace/saved?tab=products">
+              Product Wishlist
+            </Link>
+            <Link className="text-link" to="/workspace/marketplace-support">
+              Product Support
+            </Link>
+            <Link className="text-link" to="/marketplace">
+              Browse Marketplace
+            </Link>
+          </>
+        }
+      />
       <SurfaceHubBar
         label="Library"
         ariaLabel="Library surfaces"
@@ -107,24 +126,6 @@ export function MarketplaceLibrary() {
           },
           { label: "Open Glint Library", to: playUrl("/library"), external: true, Icon: GameController }
         ]}
-      />
-      <PageHead
-        variant="operational"
-        eyebrow={isGlintTab ? "Glint" : "Marketplace"}
-        title="Your Library"
-        actions={
-          <>
-            <Link className="button subtle" to="/workspace/saved?tab=products">
-              Product Wishlist
-            </Link>
-            <Link className="button subtle" to="/workspace/marketplace-support">
-              Product Support
-            </Link>
-            <Link className="button subtle" to="/marketplace">
-              Browse Marketplace
-            </Link>
-          </>
-        }
       />
       {isGlintTab ? (
         <DataState
@@ -265,11 +266,6 @@ export function MarketplaceLibrary() {
                             )}
                           </div>
                           <div className="commerce-library-summary">
-                            <h2>
-                              <Link to={`/marketplace/products/${item.product.id}`}>
-                                {item.product.title}
-                              </Link>
-                            </h2>
                             <div className="commerce-library-status">
                               <Badge tone={item.available ? "active" : "neutral"}>
                                 {item.available
@@ -280,6 +276,11 @@ export function MarketplaceLibrary() {
                               </Badge>
                               <Badge>{item.entitlement.license.title}</Badge>
                             </div>
+                            <h2>
+                              <Link to={`/marketplace/products/${item.product.id}`}>
+                                {item.product.title}
+                              </Link>
+                            </h2>
                             <p>
                               {item.release
                                 ? `Latest Covered Version: ${item.release.version}`

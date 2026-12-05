@@ -8,8 +8,8 @@
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  padding: 0 11px;
-  font-size: 13.5px;
+  padding: 0 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .appearance-trigger-label {
@@ -37,7 +37,7 @@
 .appearance-panel > h2 {
   margin: 0 0 2px;
   color: var(--text);
-  font: 600 15px/1.3 var(--body);
+  font: 600 16px/1.3 var(--body);
 }
 /* Navbar divider between a site's links and the Appearance button. */
 .navbar-divider {

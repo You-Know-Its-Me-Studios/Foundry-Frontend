@@ -19,7 +19,7 @@ import { editorReturn } from "../domain/live-ux";
 import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight } from "@/components/icons";
+import { ArrowRight, ArrowUpRight, BookmarkSimple } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap, RecordBase } from "../domain/expansion";
@@ -135,6 +135,8 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   );
   const app = mergeView(base, record?.related || joined.data);
   const challenge = kind === "sessions" && record?.kind === "challenge";
+  // Resources, Sessions and Challenges share the Learning detail layout.
+  const learning = kind === "resources" || kind === "sessions";
   const r = record,
     own = !!person && r?.ownerId === person.id,
     author = app.profiles.find(p => p.id === r?.ownerId),
@@ -227,21 +229,24 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 kind={kind}
                 header={
                   <header className="community-header content-stack">
-                    {(kind !== "resources" || r.state !== "published" || r.status) && (
+                    {learning ? (
+                      <ul className="learning-pills" aria-label="Listing details">
+                        <li>
+                          {detail?.kind === "resources"
+                            ? resourceTypeLabel(detail.record.kind)
+                            : challenge
+                              ? "Challenge"
+                              : "Session"}
+                        </li>
+                        {r.demo && <li data-tone="sample">Sample</li>}
+                        {r.state !== "published" && <li>{label(r.state)}</li>}
+                        {r.status && <li>{label(r.status)}</li>}
+                      </ul>
+                    ) : (
                       <div className="tags">
-                        {r.demo && kind !== "resources" && <span>Sample</span>}
-                        {kind !== "resources" && (
-                          <span>
-                            {kind === "sessions"
-                              ? r.kind === "challenge"
-                                ? "Challenge"
-                                : "Session"
-                              : label(kind)}
-                          </span>
-                        )}
-                        {r.kind && kind !== "sessions" && kind !== "resources" && (
-                          <span>{label(r.kind)}</span>
-                        )}
+                        {r.demo && <span>Sample</span>}
+                        <span>{label(kind)}</span>
+                        {r.kind && <span>{label(r.kind)}</span>}
                         {r.state !== "published" && <span>{label(r.state)}</span>}
                         {r.status && <span>{label(r.status)}</span>}
                       </div>
@@ -249,15 +254,8 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     <PageHead
                       title={r.title}
                       titleAccessory={
-                        (kind === "resources" && r.demo) || shareable ? (
-                          <>
-                            {kind === "resources" && r.demo && (
-                              <span className="badge">Sample</span>
-                            )}
-                            {shareable && (
-                              <ShareButton path={recordPath(kind, r.id, r.kind)} title={r.title} />
-                            )}
-                          </>
+                        shareable ? (
+                          <ShareButton path={recordPath(kind, r.id, r.kind)} title={r.title} />
                         ) : undefined
                       }
                       body={kind === "resources" ? undefined : r.summary}
@@ -273,9 +271,10 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       }
                     />
                     {kind === "resources" && (
-                      <div className="actions">
+                      <div className="learning-record-actions">
                         <button
-                          className="button subtle"
+                          type="button"
+                          className="learning-save-toggle"
                           disabled={task.pending || (!!person && savedResources.loading)}
                           onClick={() => {
                             if (!person) {
@@ -291,36 +290,84 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                             });
                           }}
                         >
+                          <BookmarkSimple
+                            size={18}
+                            weight={
+                              savedResources.data?.items.some(s => s.id === id) ? "fill" : "regular"
+                            }
+                            aria-hidden="true"
+                          />
                           {savedResources.data?.items.some(s => s.id === id)
                             ? "Remove from Saved"
                             : "Save Resource"}
                         </button>
                       </div>
                     )}
-                    {kind === "sessions" && !challenge && own && (
-                      <Link
-                        className="text-link"
-                        to={`/workspace/editor/sponsorships/new?sessionId=${id}&returnTo=${encodeURIComponent(`/learning/sessions/${id}`)}`}
-                      >
-                        Propose a Sponsorship
-                      </Link>
+                    {kind === "sessions" && (
+                      <div className="learning-record-actions">
+                        <button
+                          type="button"
+                          className="learning-save-toggle"
+                          aria-pressed={!!savedSessions.data?.items.some(item => item.id === id)}
+                          disabled={task.pending || (!!person && savedSessions.loading)}
+                          onClick={() => {
+                            if (!person) {
+                              navigate(
+                                `/sign-in?next=${encodeURIComponent(`/learning/sessions/${id}`)}`
+                              );
+                              return;
+                            }
+                            void task.run(async () => {
+                              await workspaceServices.saveSession(
+                                id,
+                                !savedSessions.data?.items.some(item => item.id === id)
+                              );
+                              await savedSessions.refresh();
+                            });
+                          }}
+                        >
+                          <BookmarkSimple
+                            size={18}
+                            weight={
+                              savedSessions.data?.items.some(item => item.id === id)
+                                ? "fill"
+                                : "regular"
+                            }
+                            aria-hidden="true"
+                          />
+                          {savedSessions.data?.items.some(item => item.id === id)
+                            ? challenge
+                              ? "Remove Saved Challenge"
+                              : "Remove Saved Session"
+                            : challenge
+                              ? "Save Challenge"
+                              : "Save Session"}
+                        </button>
+                        {!challenge && own && (
+                          <Link
+                            className="text-link"
+                            to={`/workspace/editor/sponsorships/new?sessionId=${id}&returnTo=${encodeURIComponent(`/learning/sessions/${id}`)}`}
+                          >
+                            Propose a Sponsorship
+                          </Link>
+                        )}
+                      </div>
                     )}
                     <div className="resource-byline">
-                      {detail?.kind === "resources" && (
-                        <>
-                          <span>{resourceTypeLabel(detail.record.kind)}</span>
-                          <span>{label(detail.record.difficulty)}</span>
-                        </>
-                      )}
                       {r.authorKind === "foundry" ? (
-                        <strong>Foundry</strong>
+                        <span>
+                          by <strong>Foundry</strong>
+                        </span>
                       ) : author ? (
-                        <Link to={profilePath(author)}>
-                          <Avatar person={author} size="small" />
-                          {author.name}
-                        </Link>
+                        <span>
+                          by{" "}
+                          <Link to={profilePath(author)}>
+                            <Avatar person={author} size="small" />
+                            {author.name}
+                          </Link>
+                        </span>
                       ) : (
-                        <span>Member</span>
+                        <span>by Member</span>
                       )}
                       <span>
                         Updated <DateLabel value={r.updatedAt} />
@@ -380,6 +427,12 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   {kind === "sessions" && !challenge && r.resourceId && (
                     <SessionRelatedResource id={r.resourceId} />
                   )}
+                  {detail?.kind === "sessions" && detail.record.kind === "challenge" && !own && (
+                    <ChallengeSolutionPanel
+                      challengeId={detail.record.id}
+                      challengeTitle={detail.record.title}
+                    />
+                  )}
                   <ErrorBox error={task.error} />
                 </article>
                 <aside className="resource-aside">
@@ -426,12 +479,6 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     {detail?.kind === "sessions" && detail.record.kind === "challenge" && (
                       <ChallengeAccess challenge={detail.record} />
                     )}
-                    {detail?.kind === "sessions" && detail.record.kind === "challenge" && !own && (
-                      <ChallengeSolutionPanel
-                        challengeId={detail.record.id}
-                        challengeTitle={detail.record.title}
-                      />
-                    )}
                     {detail?.kind === "sessions" && !challenge && (
                       <CommunityBody
                         kind="sessions"
@@ -445,37 +492,6 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         task={task}
                         retry={() => void state.refresh()}
                       />
-                    )}
-                    {kind === "sessions" && (
-                      <button
-                        type="button"
-                        className="button subtle learning-save-session"
-                        aria-pressed={!!savedSessions.data?.items.some(item => item.id === id)}
-                        disabled={task.pending || (!!person && savedSessions.loading)}
-                        onClick={() => {
-                          if (!person) {
-                            navigate(
-                              `/sign-in?next=${encodeURIComponent(`/learning/sessions/${id}`)}`
-                            );
-                            return;
-                          }
-                          void task.run(async () => {
-                            await workspaceServices.saveSession(
-                              id,
-                              !savedSessions.data?.items.some(item => item.id === id)
-                            );
-                            await savedSessions.refresh();
-                          });
-                        }}
-                      >
-                        {savedSessions.data?.items.some(item => item.id === id)
-                          ? challenge
-                            ? "Remove Saved Challenge"
-                            : "Remove Saved Session"
-                          : challenge
-                            ? "Save Challenge"
-                            : "Save Session"}
-                      </button>
                     )}
                     {detail?.kind === "resources" ? (
                       <>
@@ -544,12 +560,21 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           )}
                       </div>
                     )}
-                    {person && (
+                    {person && !learning && (
                       <button className="text-link small" onClick={() => open("report")}>
                         Report This Listing
                       </button>
                     )}
                   </LearningRecordAside>
+                  {person && learning && (
+                    <button
+                      type="button"
+                      className="text-link learning-report-listing"
+                      onClick={() => open("report")}
+                    >
+                      Report This Listing
+                    </button>
+                  )}
                 </aside>
               </LearningRecordLayout>
             </>

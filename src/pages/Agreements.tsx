@@ -5,6 +5,7 @@ import { request, API_BASE } from "../services/api";
 import { applicationUrl } from "../services/application";
 import { useState } from "react";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 type Copy = {
   id: string;
   policyId?: string;
@@ -23,7 +24,15 @@ type Documents = {
   seller: Copy & { copies: Copy[] };
   projects: Copy[];
 };
-function DocumentRow({ value, status }: { value: Copy; status: string }) {
+function DocumentRow({
+  value,
+  status,
+  state
+}: {
+  value: Copy;
+  status: string;
+  state: "Accepted" | "Signed";
+}) {
   const url = applicationUrl(`${API_BASE}${value.url}`),
     separator = url.includes("?") ? "&" : "?";
   return (
@@ -39,16 +48,21 @@ function DocumentRow({ value, status }: { value: Copy; status: string }) {
           {value.at ? ` · ${new Date(value.at).toLocaleDateString()}` : ""}
         </p>
       </div>
+      <span className="badge active">{state}</span>
       <div className="actions">
         <a
-          className="button subtle small"
+          className="text-link small"
           href={`${url}${separator}view=1`}
           target="_blank"
           rel="noopener noreferrer"
         >
           View
         </a>
-        <a className="text-link" href={`${url}${separator}download=1`} download>
+        <a
+          className="text-link small agreement-download"
+          href={`${url}${separator}download=1`}
+          download
+        >
           Download
         </a>
       </div>
@@ -67,22 +81,26 @@ export function Agreements() {
           .map(row => ({
             ...row,
             status: "Accepted",
+            state: "Accepted" as const,
             key: `policy:${row.id}`
           })),
         ...(state.data.commercial || []).map(row => ({
           ...row,
           status: "Signed",
+          state: "Signed" as const,
           key: `commercial:${row.id}`
         })),
         ...state.data.seller.copies.map(row => ({
           ...row,
           title: "Marketplace Seller Agreement",
           status: row.method === "clickwrap" ? "Accepted electronically" : "Signed",
+          state: row.method === "clickwrap" ? ("Accepted" as const) : ("Signed" as const),
           key: `seller:${row.id}`
         })),
         ...state.data.projects.map(row => ({
           ...row,
           status: "Accepted",
+          state: "Accepted" as const,
           key: `project:${row.id}`
         }))
       ].sort((a, b) => (b.at || "").localeCompare(a.at || ""))
@@ -104,13 +122,20 @@ export function Agreements() {
         >
           {state.data && (
             <>
-              {rows.map(row => (
-                <DocumentRow key={row.key} value={row} status={row.status} />
-              ))}
+              <div className="agreement-list">
+                {rows.map(row => (
+                  <DocumentRow
+                    key={row.key}
+                    value={row}
+                    status={row.status}
+                    state={row.state}
+                  />
+                ))}
+              </div>
               {(page > 1 || state.data.nextPage) && (
                 <nav className="actions" aria-label="Agreement Pages">
                   <button
-                    className="button subtle"
+                    className="button subtle small"
                     disabled={page === 1 || state.loading}
                     onClick={() => setPage(page - 1)}
                   >
@@ -118,7 +143,7 @@ export function Agreements() {
                   </button>
                   <span>Page {page}</span>
                   <button
-                    className="button subtle"
+                    className="button subtle small"
                     disabled={!state.data.nextPage || state.loading}
                     onClick={() => setPage(state.data!.nextPage!)}
                   >

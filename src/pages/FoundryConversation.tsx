@@ -3,6 +3,9 @@ import { useUpgradeDraft } from "../components/MembershipTools";
 import { useRef, useState, type ComponentProps } from "react";
 import { useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
+import "../components/foundry-transcript.css";
+import "./foundry-workspace.css";
 import { useExpansion } from "../app/expansion";
 import { useApp, useTask } from "../app/state";
 import { request } from "../services/api";
@@ -55,13 +58,22 @@ export function FoundryConversation() {
     )
   );
   return (
-    <>
+    <div className="foundry-conversation">
+      <Link className="back-link" to="/workspace/recruitment">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to Recruitment
+      </Link>
       <PageHead
         variant="operational"
         title={state.data?.conversation.subject || "Recruitment conversation"}
         body="Discuss the application, offer and work here. Replies are included on Free."
+        actions={
+          <Link className="text-link" to={alloyPath("/alloy")}>
+            Open Alloy
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        }
       />
-      <Link to="/workspace/recruitment">Back to Recruitment</Link>
       <DataState
         loading={state.loading}
         hasData={!!state.data}
@@ -69,15 +81,23 @@ export function FoundryConversation() {
         retry={() => void state.refresh()}
       >
         {state.data && (
-          <>
-            <FoundryTranscript messages={state.data.messages} participant="Project participant" />
+          <div className="foundry-conversation-thread">
             {state.data.nextBefore && (
-              <button className="button subtle" onClick={() => setBefore(state.data?.nextBefore)}>
+              <button
+                type="button"
+                className="foundry-conversation-more"
+                onClick={() => setBefore(state.data?.nextBefore)}
+              >
                 Earlier messages
               </button>
             )}
+            <FoundryTranscript messages={state.data.messages} participant="Project participant" />
             {before && (
-              <button className="button subtle" onClick={() => setBefore(undefined)}>
+              <button
+                type="button"
+                className="foundry-conversation-more"
+                onClick={() => setBefore(undefined)}
+              >
                 Latest messages
               </button>
             )}
@@ -105,6 +125,7 @@ export function FoundryConversation() {
                 <Field label="Reply">
                   <textarea
                     ref={reply}
+                    rows={3}
                     required={!mediaIds.length}
                     maxLength={10000}
                     value={body}
@@ -121,7 +142,7 @@ export function FoundryConversation() {
                   }
                 />
                 {mediaIds.map((id, index) => (
-                  <div key={id}>
+                  <div className="conversation-attachment" key={id}>
                     <MediaLink mediaId={id} label={`Attached file ${index + 1}`} />
                     <button
                       type="button"
@@ -134,18 +155,19 @@ export function FoundryConversation() {
                 ))}
               </fieldset>
               <ErrorBox error={task.error} />
-              <button className="button" disabled={task.pending}>
-                {"Send Reply"}
-              </button>
+              <div className="foundry-composer-actions">
+                <button className="button small" disabled={task.pending}>
+                  {"Send Reply"}
+                </button>
+              </div>
             </form>
-            <p>
+            <p className="foundry-conversation-note">
               Buyer and seller support stays in its own support thread.
             </p>
-            <Link to={alloyPath("/alloy")}>Open Alloy</Link>
-          </>
+          </div>
         )}
       </DataState>
-    </>
+    </div>
   );
 }
 export function CollaborationHistory() {
@@ -166,79 +188,114 @@ export function CollaborationHistory() {
     { enabled: !!selected }
   );
   return (
-    <>
+    <div className="collaboration-history">
       <PageHead
         variant="operational"
         title="Collaboration history"
         body="Read-only history from past collaborations."
+        actions={
+          <Link className="text-link" to="/workspace/recruitment">
+            Recruitment
+          </Link>
+        }
       />
-      <Link to="/workspace/recruitment">Recruitment</Link>
-      <DataState
-        loading={list.loading}
-        hasData={!!list.data}
-        error={list.error}
-        retry={() => void list.refresh()}
-      >
-        {list.data?.items.length ? (
-          list.data.items.map(row => (
-            <div className="activity-row" key={row.id}>
-              <button
-                className="text-link"
-                onClick={() => {
-                  setSelected(row.id);
-                  setBefore(undefined);
-                }}
-              >
-                {row.title}
-              </button>
-              <time>{new Date(row.cutoff).toLocaleDateString()}</time>
-            </div>
-          ))
-        ) : (
-          <p>
-            No collaboration history available. Earlier collaborations may not appear if you left
-            before history tracking was added.
-          </p>
-        )}
-        {list.data?.next && <button onClick={() => setAfter(list.data?.next)}>More history</button>}
-        <p className="small muted">{list.data?.note}</p>
-      </DataState>
-      {selected && (
+      <div className="collaboration-history-body">
         <DataState
-          loading={detail.loading}
-          hasData={!!detail.data}
-          error={detail.error}
-          retry={() => void detail.refresh()}
+          loading={list.loading}
+          hasData={!!list.data}
+          error={list.error}
+          retry={() => void list.refresh()}
         >
-          {detail.data && (
-            <section className="content-stack">
-              <h2>{detail.data.title}</h2>
-              <p>
-                History through {new Date(detail.data.cutoff).toLocaleString()}. Later edits are
-                excluded.
-              </p>
-              <FoundryTranscript
-                messages={detail.data.items}
-                participant="Collaboration participant"
-              />
-              {detail.data.next && (
-                <button onClick={() => setBefore(detail.data?.next)}>Earlier records</button>
-              )}
-              {before && <button onClick={() => setBefore(undefined)}>Latest records</button>}
-              <h3>Previous contribution versions</h3>
-              {detail.data.versions.map(row => (
-                <details className="conversation-version" key={row.id}>
-                  <summary>Version {row.number || row.version || row.id}</summary>
-                  <p>{row.notes}</p>
-                  {row.mediaId && <MediaLink mediaId={row.mediaId} label="Previous version file" />}
-                  {row.text && <pre style={{ whiteSpace: "pre-wrap" }}>{row.text}</pre>}
-                </details>
+          {list.data?.items.length ? (
+            <div className="collaboration-history-list">
+              {list.data.items.map(row => (
+                <div className="activity-row" key={row.id}>
+                  <button
+                    className="text-link"
+                    aria-current={selected === row.id ? "true" : undefined}
+                    onClick={() => {
+                      setSelected(row.id);
+                      setBefore(undefined);
+                    }}
+                  >
+                    {row.title}
+                  </button>
+                  <time>{new Date(row.cutoff).toLocaleDateString()}</time>
+                </div>
               ))}
-            </section>
+            </div>
+          ) : (
+            <p className="collaboration-history-empty">
+              No collaboration history available. Earlier collaborations may not appear if you left
+              before history tracking was added.
+            </p>
           )}
+          {list.data?.next && (
+            <button
+              type="button"
+              className="foundry-conversation-more"
+              onClick={() => setAfter(list.data?.next)}
+            >
+              More history
+            </button>
+          )}
+          <p className="small muted">{list.data?.note}</p>
         </DataState>
-      )}
-    </>
+        {selected && (
+          <DataState
+            loading={detail.loading}
+            hasData={!!detail.data}
+            error={detail.error}
+            retry={() => void detail.refresh()}
+          >
+            {detail.data && (
+              <section className="content-stack collaboration-history-detail">
+                <div className="collaboration-history-detail-head">
+                  <h2>{detail.data.title}</h2>
+                  <p>
+                    History through {new Date(detail.data.cutoff).toLocaleString()}. Later edits
+                    are excluded.
+                  </p>
+                </div>
+                <FoundryTranscript
+                  messages={detail.data.items}
+                  participant="Collaboration participant"
+                />
+                {detail.data.next && (
+                  <button
+                    type="button"
+                    className="foundry-conversation-more"
+                    onClick={() => setBefore(detail.data?.next)}
+                  >
+                    Earlier records
+                  </button>
+                )}
+                {before && (
+                  <button
+                    type="button"
+                    className="foundry-conversation-more"
+                    onClick={() => setBefore(undefined)}
+                  >
+                    Latest records
+                  </button>
+                )}
+                <h3>Previous contribution versions</h3>
+                {detail.data.versions.map(row => (
+                  <details className="conversation-version" key={row.id}>
+                    <summary>Version {row.number || row.version || row.id}</summary>
+                    <p>{row.notes}</p>
+                    {row.mediaId && (
+                      <MediaLink mediaId={row.mediaId} label="Previous version file" />
+                    )}
+                    {row.text && <pre style={{ whiteSpace: "pre-wrap" }}>{row.text}</pre>}
+                  </details>
+                ))}
+              </section>
+            )}
+          </DataState>
+        )}
+      </div>
+    </div>
   );
 }
 

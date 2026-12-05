@@ -449,104 +449,108 @@ export function PlayGamePage() {
         </div>
 
         <aside className="play-game-side" aria-label="Play this game">
-          {purchase && (
-            <p className="play-note" role="status">
-              {PURCHASE_MESSAGES[purchase]}
-            </p>
-          )}
+          <div className="play-game-panel">
+            {purchase && (
+              <p className="play-note" role="status">
+                {PURCHASE_MESSAGES[purchase]}
+              </p>
+            )}
 
-          <AccessActionBox
-            data={data}
-            isPreview={isPreview}
-            inviteCode={inviteCode}
-            roomFullNotice={roomFullNotice}
-            purchasePending={purchase === "finishing" || purchase === "slow"}
-            buying={buying}
-            setBuying={setBuying}
-            onLaunch={openInPlayerTab}
-            onInlineLaunch={launchInline}
-            busy={session.busy}
-          />
+            <AccessActionBox
+              data={data}
+              isPreview={isPreview}
+              inviteCode={inviteCode}
+              roomFullNotice={roomFullNotice}
+              purchasePending={purchase === "finishing" || purchase === "slow"}
+              buying={buying}
+              setBuying={setBuying}
+              onLaunch={openInPlayerTab}
+              onInlineLaunch={launchInline}
+              busy={session.busy}
+            />
 
-          <div className="play-actions">
-            <button type="button" className="play-button" aria-pressed={viewer.wishlisted} onClick={wish}>
-              <Heart size={16} weight={viewer.wishlisted ? "fill" : "regular"} aria-hidden="true" />
-              {viewer.wishlisted ? "On your wishlist" : "Add to wishlist"}
-            </button>
-            <button type="button" className="play-button" onClick={() => void shareGame()}>
-              {copiedLink ? <Check size={16} aria-hidden="true" /> : <ShareNetwork size={16} aria-hidden="true" />}
-              {copiedLink ? "Copied" : "Share"}
-            </button>
+            <div className="play-actions">
+              <button type="button" className="play-button" aria-pressed={viewer.wishlisted} onClick={wish}>
+                <Heart size={18} weight={viewer.wishlisted ? "fill" : "regular"} aria-hidden="true" />
+                {viewer.wishlisted ? "On your wishlist" : "Add to wishlist"}
+              </button>
+              <button type="button" className="play-button" onClick={() => void shareGame()}>
+                {copiedLink ? <Check size={18} aria-hidden="true" /> : <ShareNetwork size={18} aria-hidden="true" />}
+                {copiedLink ? "Copied" : "Share"}
+              </button>
+            </div>
           </div>
 
-          <ul className="play-facts">
-            <li>
-              <span>Rating</span>
-              <Rating rating={game.rating} />
-            </li>
-            {playingNow > 0 && (
+          <div className="play-game-panel">
+            <ul className="play-facts">
               <li>
-                <span>Playing now</span>
-                <span className="play-num">{playingNow.toLocaleString("en-US")}</span>
+                <span>Rating</span>
+                <Rating rating={game.rating} />
               </li>
-            )}
-            {waitingPlayers > 0 && (
+              {playingNow > 0 && (
+                <li>
+                  <span>Playing now</span>
+                  <span className="play-num">{playingNow.toLocaleString("en-US")}</span>
+                </li>
+              )}
+              {waitingPlayers > 0 && (
+                <li>
+                  <span>Looking for a match</span>
+                  <span className="play-num">{waitingPlayers.toLocaleString("en-US")}</span>
+                </li>
+              )}
+              {openRooms > 0 && (
+                <li>
+                  <span>Open rooms</span>
+                  <span className="play-num">{openRooms.toLocaleString("en-US")}</span>
+                </li>
+              )}
               <li>
-                <span>Looking for a match</span>
-                <span className="play-num">{waitingPlayers.toLocaleString("en-US")}</span>
+                <span>Plays</span>
+                <span className="play-num">{data.plays.toLocaleString("en-US")}</span>
               </li>
-            )}
-            {openRooms > 0 && (
               <li>
-                <span>Open rooms</span>
-                <span className="play-num">{openRooms.toLocaleString("en-US")}</span>
+                <span>Updated</span>
+                <time dateTime={data.updatedAt}>
+                  {new Date(data.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                </time>
               </li>
-            )}
-            <li>
-              <span>Plays</span>
-              <span className="play-num">{data.plays.toLocaleString("en-US")}</span>
-            </li>
-            <li>
-              <span>Updated</span>
-              <time dateTime={data.updatedAt}>
-                {new Date(data.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-              </time>
-            </li>
-            <li>
-              <span>Price</span>
-              <span className="play-num">
-                {viewer.owned ? (
-                  "Owned"
-                ) : game.sale ? (
-                  <>
-                    <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
-                    <strong className="play-price-sale">{dollars(game.sale.price)}</strong>
-                  </>
-                ) : (
-                  priceLabel(game.price)
-                )}
-              </span>
-            </li>
-            {game.build?.loadsFast && (
               <li>
-                <span>Startup</span>
-                <span className="play-fast-badge">Loads Fast</span>
+                <span>Price</span>
+                <span className="play-num">
+                  {viewer.owned ? (
+                    "Owned"
+                  ) : game.sale ? (
+                    <>
+                      <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
+                      <strong className="play-price-sale">{dollars(game.sale.price)}</strong>
+                    </>
+                  ) : (
+                    priceLabel(game.price)
+                  )}
+                </span>
               </li>
-            )}
-            {game.mobileOptimized && (
-              <li>
-                <span>Mobile</span>
-                <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
-              </li>
-            )}
-          </ul>
+              {game.build?.loadsFast && (
+                <li>
+                  <span>Startup</span>
+                  <span className="play-fast-badge">Loads Fast</span>
+                </li>
+              )}
+              {game.mobileOptimized && (
+                <li>
+                  <span>Mobile</span>
+                  <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
+                </li>
+              )}
+            </ul>
 
-          {game.sale && !viewer.owned && (
-            <p className="play-note">
-              Sale ends {new Date(game.sale.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
-            </p>
-          )}
-          <ContentRatingSummary value={game.contentRating} />
+            {game.sale && !viewer.owned && (
+              <p className="play-note">
+                Sale ends {new Date(game.sale.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
+              </p>
+            )}
+            <ContentRatingSummary value={game.contentRating} />
+          </div>
         </aside>
 
         <div className="play-game-body">

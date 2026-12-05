@@ -1,6 +1,6 @@
-/** Self-contained so the initial document and React measure the same section line.
- * The sections collapse into the Sections drawer on phones, and whenever the sections and the
- * account controls no longer fit on one line. */
+/** Self-contained so the initial document and React measure the same section strip.
+ * The sections collapse into the Sections drawer on phones, and whenever the strip's links no
+ * longer fit on one line. The account sits in the family bar above and takes no room here. */
 export function headerNeedsCollapse(header: HTMLElement) {
   const inner = header.querySelector<HTMLElement>(".site-header-inner");
   const navigation = header.querySelector<HTMLElement>("#app-navigation");
@@ -10,9 +10,6 @@ export function headerNeedsCollapse(header: HTMLElement) {
   const available =
     inner.clientWidth - parseFloat(style.paddingLeft || "0") - parseFloat(style.paddingRight || "0");
   if (available <= 0) return false;
-  const account =
-    header.querySelector<HTMLElement>(".header-actions") ||
-    header.querySelector<HTMLElement>(".header-account-slot");
   const probe = navigation.cloneNode(true) as HTMLElement;
   probe.removeAttribute("id");
   probe.dataset.open = "false";
@@ -22,15 +19,9 @@ export function headerNeedsCollapse(header: HTMLElement) {
   probe.setAttribute("aria-hidden", "true");
   probe.inert = true;
   inner.appendChild(probe);
-  // The Appearance control leaves the line while it is collapsed. Measure with it in place, or the
-  // answer would flip with the state being measured.
-  header.setAttribute("data-measuring", "");
-  // 44px keeps room for the mark that appears beside the sections once the page scrolls.
-  const required = probe.getBoundingClientRect().width + (account?.getBoundingClientRect().width || 0) + 44;
-  header.removeAttribute("data-measuring");
-  const gap = parseFloat(style.columnGap || "24");
+  const required = probe.getBoundingClientRect().width;
   probe.remove();
-  return required + gap * 2 > available;
+  return required > available;
 }
 
 /** Runs directly after the initial header, without waiting for the app bundle. */

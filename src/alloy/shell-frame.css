@@ -1,34 +1,20 @@
-/* Alloy's frame: fixed tool panes over the whole viewport, with no page maximum.
+/* Alloy's frame: the family bar across the top, then fixed tool panes over the rest of the
+ * viewport, with no page maximum.
  * - 720px and up: 56px spine, 232px tree, flexible centre. The tree can be hidden, and Pulse,
  *   Explore Hubs, Create a Hub and Settings have none, so their page takes its place.
- * - 1200px and up: the spine is 216px, wide enough to name its entries and carry the brand line,
- *   unless the member collapsed it (data-spine="collapsed"), which keeps the 56px strip of icons.
- * - Under 720px: one pane fills the viewport; Navigation opens the spine and tree as a full page.
- * Panes are flush and square, divided by 1px seams. */
+ * - 1200px and up: the spine is 216px, wide enough to name its entries, unless the member
+ *   collapsed it (data-spine="collapsed"), which keeps the 56px strip of icons.
+ * - Under 720px: one pane fills the space under the bar; Navigation opens the spine and tree as a
+ *   full page.
+ * Panes are flush and square, divided by 1px seams. Overlays that start under the frame's bars
+ * offset by --alloy-bar-height plus --alloy-header-height. */
 
-.alloy-layout-pending {
-  --alloy-bg: var(--bg);
-  --alloy-sidebar: var(--nav);
-  --alloy-border: var(--line);
-  background: var(--bg);
-  color: var(--text);
-}
-.alloy-shell-brand {
-  grid-area: spine;
-  display: grid;
-  place-items: center;
-  align-self: start;
-  width: 100%;
-  height: var(--alloy-header-height);
-}
-.alloy-shell-brand .alloy-brand-mark {
-  height: 20px;
-}
 html[data-alloy-layout] body {
-  background: var(--alloy-bg, #eef1f4);
+  background: var(--alloy-bg, #f3eee3);
 }
 
 .alloy-app.alloy-layout {
+  --alloy-bar-height: calc(var(--family-bar-height, 56px) + 1px);
   --alloy-header-height: 44px;
   --alloy-spine-width: 56px;
   --alloy-sidebar-width: 232px;
@@ -37,8 +23,9 @@ html[data-alloy-layout] body {
   top: var(--alloy-viewport-top, 0px);
   display: grid;
   grid-template-columns: var(--alloy-spine-width) var(--alloy-sidebar-width) minmax(0, 1fr);
-  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr);
+  grid-template-rows: auto var(--alloy-header-height) minmax(0, 1fr);
   grid-template-areas:
+    "bar bar bar"
     "spine tree toolbar"
     "spine tree content";
   width: 100%;
@@ -51,8 +38,13 @@ html[data-alloy-layout] body {
   border-radius: 0;
   background: var(--alloy-bg);
 }
+.alloy-app.alloy-layout > .alloy-bar {
+  grid-area: bar;
+  min-width: 0;
+}
 .alloy-app .alloy-spine {
   grid-area: spine;
+  background: var(--alloy-spine);
 }
 .alloy-app .alloy-sidebar {
   grid-area: tree;
@@ -86,6 +78,15 @@ html[data-alloy-layout] body {
   scrollbar-width: thin;
   scrollbar-color: var(--alloy-border-hover) transparent;
 }
+/* While Alloy loads, the panes keep their grounds and seams so nothing jumps when they fill. */
+.alloy-layout-pending .alloy-sidebar {
+  border-right: 1px solid var(--alloy-border);
+  background: var(--alloy-sidebar);
+}
+.alloy-layout-pending .alloy-context-toolbar {
+  border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-surface);
+}
 
 @media (min-width: 1200px) {
   .alloy-app.alloy-layout:not([data-spine="collapsed"]) {
@@ -96,6 +97,7 @@ html[data-alloy-layout] body {
   .alloy-app.alloy-layout:is([data-sidebar="collapsed"], [data-tree="none"]) {
     grid-template-columns: var(--alloy-spine-width) minmax(0, 1fr);
     grid-template-areas:
+      "bar bar"
       "spine toolbar"
       "spine content";
   }
@@ -108,19 +110,20 @@ html[data-alloy-layout] body {
   .alloy-app.alloy-layout {
     --alloy-header-height: 48px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
+      "bar"
       "toolbar"
       "content";
   }
-  .alloy-app.alloy-layout:not([data-navigation="navigation"])
-    :is(.alloy-spine, .alloy-sidebar, .alloy-shell-brand, .alloy-sidebar-account) {
+  .alloy-app.alloy-layout:not([data-navigation="navigation"]) :is(.alloy-spine, .alloy-sidebar) {
     display: none;
   }
   /* Navigation as a full page: the spine runs across the top, the tree fills the rest. */
   .alloy-app.alloy-layout[data-navigation="navigation"] {
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     grid-template-areas:
+      "bar"
       "toolbar"
       "spine"
       "tree";

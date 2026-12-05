@@ -6,6 +6,7 @@ import {
   Bell,
   BookmarkSimple,
   Books,
+  CaretDown,
   ChartLine,
   CreditCard,
   Folder,
@@ -161,7 +162,7 @@ function AccountMenu({ person }: { person: Profile }) {
             disabled
             aria-label="Notifications available after account setup"
           >
-            <Bell size={20} />
+            <Bell size={20} aria-hidden="true" />
           </button>
         </span>
       ) : (
@@ -199,6 +200,7 @@ function AccountMenu({ person }: { person: Profile }) {
             avatarUrl={person.avatar}
             avatarMediaId={person.avatarMediaId}
           />
+          <CaretDown size={14} weight="bold" aria-hidden="true" />
         </button>
         {open && (
           <nav

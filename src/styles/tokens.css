@@ -1,22 +1,46 @@
-/* Unified Foundry Ecosystem Design Token Contract ("Three Rooms of One House").
- * Shared across Foundry (index.html), Alloy (alloy.html), and Glint (glint.html).
+/* Foundry, Alloy and Glint as one family: one skeleton, one skin per audience, one small voice
+ * per app. Shared across Foundry (index.html), Alloy (alloy.html), and Glint (glint.html).
  *
- * Each surface declares its own semantic palette, density, and corner geometry:
- *   - Foundry: warm workshop paper, terracotta action, soft 10-18px corners.
- *   - Alloy:   cool steel studio floor, dark spine, copper action, crisp 3px controls.
- *   - Glint:   dark night enamel arcade with electric lime, plus warm workshop Glint Studio.
- *
- * All three speak one unified typographic voice (Nunito + IBM Plex Sans + IBM Plex Mono),
- * spacing scale, and semantic token contract. */
+ * The skeleton (this file and family.css) is the same everywhere: the family bar, IBM Plex Sans
+ * for reading and control text, nine type sizes, three control heights, a 4px spacing step.
+ * The skin changes with the audience:
+ *   - Makers (Foundry, Alloy, Glint Studio): paper #f5efe3, tan #ece2d0, panel #fdf9f1, ink #201c15.
+ *   - Players (Glint arcade): navy #0a1224, panel #111b31, plate #060a14, text #fbf5ff.
+ *   - Children (Glint Kids): ground #f6f2e8, teal #0f766e, ink #1e293b.
+ * The voice is each app's own and small on purpose:
+ *   - Foundry: Nunito headings, pills, 10px controls, 18px panels, ember action.
+ *   - Alloy: condensed titles, 14px text, 3px corners, dark hub spine, copper action.
+ *   - Glint: condensed capitals, square with one cut corner, lime action.
+ *   - Glint Studio: the maker skin with its own emerald. */
 
 :root {
-  /* Unified 3-font studio family */
+  /* Type faces */
   --font-display: "Nunito", "Nunito Fallback", "IBM Plex Sans", system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, sans-serif;
+  --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --display: var(--font-display);
   --body: var(--font-sans);
   --heading: var(--font-display);
+
+  /* Nine type sizes */
+  --type-12: 12px;
+  --type-14: 14px;
+  --type-16: 16px;
+  --type-20: 20px;
+  --type-24: 24px;
+  --type-32: 32px;
+  --type-40: 40px;
+  --type-56: 56px;
+  --type-72: 72px;
+
+  /* Three control heights */
+  --control-36: 36px;
+  --control-40: 40px;
+  --control-44: 44px;
+
+  /* The family bar's own height, and the 1px edge under it. */
+  --family-bar-height: 56px;
 
   /* Shared 4px spacing scale */
   --space-0: 0;
@@ -153,7 +177,7 @@ select {
   display: block;
   margin-top: 4px;
   color: var(--status-error, var(--error, #a3242f));
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -173,14 +197,14 @@ select {
 }
 small,
 .small {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .muted {
   color: var(--muted, var(--play-muted, var(--alloy-muted, #5c574d)));
 }
 .eyebrow {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
   color: var(--muted, var(--play-muted, var(--alloy-muted, #5c574d)));
@@ -268,7 +292,7 @@ small,
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .check-label input[type="checkbox"],
@@ -286,7 +310,7 @@ small,
   color: var(--muted, var(--play-muted, var(--alloy-muted)));
   background: var(--panel, var(--play-surface, var(--alloy-surface)));
   padding: 4px 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   border-radius: var(--radius-control, 6px);
 }
@@ -297,7 +321,7 @@ small,
   border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
   padding: 5px 9px;
   border-radius: var(--radius-control, 6px);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   font-weight: 500;
   color: var(--muted, var(--play-muted, var(--alloy-muted)));
@@ -324,7 +348,7 @@ small,
   border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
   border-radius: var(--radius-control, 8px);
   color: var(--muted, var(--play-muted, var(--alloy-muted)));
-  font-size: 13px;
+  font-size: 14px;
   margin: 16px 0;
   line-height: 1.6;
 }

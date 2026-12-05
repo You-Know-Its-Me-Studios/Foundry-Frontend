@@ -35,8 +35,8 @@
   overflow-wrap: anywhere;
 }
 .digest {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.85em;
+  font-family: var(--font-mono);
+  font-size: 14px;
 }
 .verdict {
   display: flex;

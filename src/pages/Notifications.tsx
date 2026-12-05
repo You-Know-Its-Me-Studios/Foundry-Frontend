@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, Check } from "@/components/icons";
@@ -8,76 +7,10 @@ import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
 import { Empty, ErrorBox, PageHead, RefreshIndicator } from "../components/ui";
-import { useWorkspaceSummary } from "../app/state";
 import "./foundry-notifications.css";
 
 import { SectionLoader } from "../components/loading/Loaders";
-
-const startHereKey = (profileId: string) => `foundry:start-here-dismissed:${profileId}`;
-function startHereDismissed(profileId: string) {
-  try {
-    return localStorage.getItem(startHereKey(profileId)) === "1";
-  } catch {
-    return false;
-  }
-}
-/** The Workspace landing for a new member (no projects and no products): four first
- * steps, including connecting a coding agent with Alloy Hubs. It shows whatever
- * notifications exist, until the member dismisses it on this device. */
-function StartHere() {
-  const { workspace } = useWorkspaceSummary();
-  const [dismissed, setDismissed] = useState(() =>
-    workspace ? startHereDismissed(workspace.profileId) : false
-  );
-  if (
-    !workspace ||
-    dismissed ||
-    startHereDismissed(workspace.profileId) ||
-    workspace.counts.projects > 0 ||
-    workspace.ownedProjectIds.length > 0 ||
-    (workspace.counts.products ?? 0) > 0
-  )
-    return null;
-  return (
-    <section className="start-here" aria-labelledby="start-here-title">
-      <div className="start-here-heading">
-        <h2 id="start-here-title">Start Here</h2>
-        <button
-          type="button"
-          className="text-link"
-          onClick={() => {
-            try {
-              localStorage.setItem(startHereKey(workspace.profileId), "1");
-            } catch {
-              // Without storage the launchpad still hides for this visit.
-            }
-            setDismissed(true);
-          }}
-        >
-          Dismiss
-        </button>
-      </div>
-      <div className="start-here-cards">
-        <Link className="start-here-card" to="/projects/new">
-          <strong>Start a Free Project</strong>
-          <span>Show what you are building. Add open roles when you are ready to recruit.</span>
-        </Link>
-        <Link className="start-here-card" to="/projects">
-          <strong>Browse Open Roles</strong>
-          <span>Find a project that needs your skills.</span>
-        </Link>
-        <Link className="start-here-card" to="/workspace/marketplace/products/new">
-          <strong>Share a Free Tool or Asset</strong>
-          <span>List something you made for free. Free listings need no payout setup.</span>
-        </Link>
-        <Link className="start-here-card" to="/workspace/agents">
-          <strong>Connect Your Coding Agent</strong>
-          <span>Let your coding agent work with your Alloy Hubs.</span>
-        </Link>
-      </div>
-    </section>
-  );
-}
+import { StartHere } from "./WorkspaceOverview";
 
 export function Notifications() {
   const read = useNotificationRead();
@@ -113,11 +46,11 @@ export function Notifications() {
         body="Updates about your projects, collaborations and account."
         actions={
           <>
-            <Link className="button subtle" to="/workspace/notifications/preferences">
+            <Link className="text-link" to="/workspace/notifications/preferences">
               Notification preferences
             </Link>
             <button
-              className="button subtle"
+              className="button subtle small"
               disabled={read.markingAll || !state.data?.unread}
               onClick={() => void read.markAllRead()}
             >
@@ -126,6 +59,7 @@ export function Notifications() {
           </>
         }
       />
+      <StartHere />
       <div className="tab-bar" role="group" aria-label="Notification filters">
         <button
           className={!unreadOnly ? "active" : ""}
@@ -142,7 +76,6 @@ export function Notifications() {
           Unread <span>{state.data?.unread || 0}</span>
         </button>
       </div>
-      <StartHere />
       <ErrorBox error={state.error} />
       {state.error && (
         <button className="button subtle" onClick={() => void state.refresh()}>
@@ -166,30 +99,48 @@ export function Notifications() {
                 <div className="notification-list">
                   {group.items.map(n => {
                     const href = alloyDestination(n.href);
-
-                    const content = (
-                      <>
-                        <span className="notification-center-icon">
-                          <NotificationEventIcon kind={n.kind} size={25} />
-                        </span>
-                        <span className="notification-center-copy">
-                          <strong>{n.title}</strong>
-                          <span>{n.body}</span>
-                        </span>
-                      </>
-                    );
                     return (
                       <article
                         key={n.id}
                         className={`notification-center-item${n.read ? "" : " unread"}`}
                       >
+                        {n.read ? (
+                          <span className="notification-center-dot" aria-hidden="true" />
+                        ) : (
+                          <span className="notification-center-dot" role="img" aria-label="Unread" />
+                        )}
+                        <div className="notification-center-copy">
+                          <strong>{n.title}</strong>
+                          <p className="notification-center-meta">
+                            <NotificationEventIcon kind={n.kind} size={16} />
+                            {n.body && <>{n.body} · </>}
+                            <time
+                              dateTime={n.createdAt}
+                              title={new Date(n.createdAt).toLocaleString()}
+                            >
+                              {notificationAge(n.createdAt, Date.now())}
+                            </time>
+                          </p>
+                        </div>
+                        {!n.read && (
+                          <button
+                            type="button"
+                            className="notification-center-read"
+                            aria-label="Mark Read"
+                            disabled={read.markingAll}
+                            onClick={() => void read.markRead(n.id)}
+                          >
+                            <Check size={18} aria-hidden="true" />
+                            Mark Read
+                          </button>
+                        )}
                         {href ? (
                           <a
-                            className="notification-center-destination"
+                            className="text-link notification-center-destination"
                             href={href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`${n.title} (opens in a new tab)`}
+                            aria-label={`Review ${n.title} (opens in a new tab)`}
                             onClick={() => {
                               void read.markRead(n.id);
                             }}
@@ -197,38 +148,20 @@ export function Notifications() {
                               if (event.button === 1) void read.markRead(n.id);
                             }}
                           >
-                            {content}
+                            Review
                           </a>
                         ) : (
                           <Link
-                            className="notification-center-destination"
+                            className="text-link notification-center-destination"
                             to={n.href}
+                            aria-label={`Review ${n.title}`}
                             onClick={() => {
                               if (!n.read) void read.markRead(n.id);
                             }}
                           >
-                            {content}
+                            Review
                           </Link>
                         )}
-                        <div className="notification-center-status">
-                          <time
-                            dateTime={n.createdAt}
-                            title={new Date(n.createdAt).toLocaleString()}
-                          >
-                            {notificationAge(n.createdAt, Date.now())}
-                          </time>
-                          {!n.read && (
-                            <button
-                              type="button"
-                              className="notification-center-read"
-                              aria-label="Mark Read"
-                              disabled={read.markingAll}
-                              onClick={() => void read.markRead(n.id)}
-                            >
-                              <Check size={20} aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
                       </article>
                     );
                   })}

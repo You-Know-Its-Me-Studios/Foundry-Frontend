@@ -3,25 +3,25 @@
   max-width: 620px;
   padding: 0;
   margin-top: min(12vh, 96px);
-  border: 1px solid var(--alloy-border);
-  border-radius: calc(var(--control-radius, 3px) + 3px);
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--alloy-popup-radius, 4px);
   background: var(--alloy-surface);
   color: var(--alloy-text);
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+  box-shadow: var(--alloy-shadow);
 }
 
 .dialog::backdrop {
-  background: var(--theme-backdrop, rgba(0, 0, 0, 0.55));
+  background: var(--theme-backdrop);
 }
 
 .head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--alloy-border);
-  background: var(--alloy-raised);
+  background: var(--alloy-input);
 }
 
 .searchIcon {
@@ -33,14 +33,14 @@
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  min-height: 32px;
+  min-height: 36px;
   border: 0;
   border-radius: 0;
   padding: 4px 0;
   background: transparent;
   box-shadow: none;
   color: var(--alloy-text);
-  font: 500 15px/1.4 var(--font-sans);
+  font: 400 16px/1.4 var(--font-sans);
   outline: none;
 }
 
@@ -58,10 +58,10 @@
 .escKey {
   padding: 2px 6px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--control-radius, 3px);
+  border-radius: 3px;
   background: var(--alloy-surface);
   color: var(--alloy-muted);
-  font: 500 11.5px/1.3 var(--font-mono);
+  font: 400 12px/1.2 var(--font-mono);
 }
 
 .list {
@@ -82,34 +82,36 @@
   margin: 0;
   padding: 6px 10px 4px;
   color: var(--alloy-muted);
-  font: 700 11px/1.2 var(--font-sans);
-  letter-spacing: 0.05em;
+  font: 700 12px/1.4 var(--font-sans);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
+/* A choice is a 32px-plus row; the active one is the selected row: tan with a copper edge. */
 .item {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: var(--control-radius, 3px);
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 3px;
   background: transparent;
   color: var(--alloy-text);
-  font: 500 13.5px/1.35 var(--font-sans);
+  font: 500 14px/1.35 var(--font-sans);
   text-align: left;
   cursor: pointer;
 }
 
-.item:hover,
-.itemActive {
-  background: var(--alloy-raised);
-  border-color: var(--alloy-border);
+.item:hover {
+  background: var(--alloy-hover);
 }
 
-.itemActive {
-  border-left: 2px solid var(--alloy-primary);
+.itemActive,
+.itemActive:hover {
+  background: var(--alloy-selected);
+  box-shadow: inset 2px 0 0 var(--alloy-accent);
 }
 
 .itemIcon {
@@ -142,7 +144,7 @@
   padding: 24px 16px;
   text-align: center;
   color: var(--alloy-muted);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .footer {
@@ -150,7 +152,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-top: 1px solid var(--alloy-border);
   background: var(--alloy-raised);
   color: var(--alloy-muted);

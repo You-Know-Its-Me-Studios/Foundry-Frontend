@@ -1,7 +1,9 @@
+import { ArrowRight } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { Link } from "../components/ApplicationNavigation";
 import { usePerson, useWorkspaceSummary } from "../app/state";
 import { PageHead } from "../components/ui";
+import "../foundry-commerce.css";
 
 export function StartSelling() {
   const person = usePerson(),
@@ -61,6 +63,7 @@ export function StartSelling() {
           }
         >
           {owned ? "Your Storefront" : "Create Your Storefront"}
+          <ArrowRight size={18} aria-hidden="true" />
         </Link>
         {managed && !owned && (
           <Link className="text-link" to="/workspace/storefront">

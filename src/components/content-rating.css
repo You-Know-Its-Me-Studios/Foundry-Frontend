@@ -25,10 +25,10 @@
   width: max-content;
   max-width: min(280px, 80vw);
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-small, 6px);
   background: var(--foundry-text, var(--play-title, var(--text)));
   color: var(--foundry-panel-raised, var(--play-surface, var(--panel)));
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
   white-space: normal;
@@ -66,14 +66,27 @@
   gap: 6px 10px;
   margin: 6px 0 0;
   color: var(--foundry-muted, var(--play-muted, var(--muted)));
-  font-size: 0.9rem;
+  font-size: 14px;
+}
+/* A Foundry product page sets the badge and its content tags in its row of labels. */
+.commerce-product-labels > .content-rating {
+  display: contents;
+}
+.commerce-product-labels .content-rating-tags {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--foundry-nav);
+  color: var(--foundry-text);
+  font: 600 14px/1.5 var(--font-sans);
 }
 .rating-questions {
   display: grid;
   gap: 12px;
   padding: 16px;
   border: 1px solid var(--foundry-line, var(--play-rule, var(--line)));
-  border-radius: 8px;
+  border-radius: var(--radius-control, 8px);
 }
 .rating-questions h3 {
   margin: 0;
@@ -81,7 +94,7 @@
 .rating-questions-note {
   margin: 0;
   color: var(--foundry-muted, var(--play-muted, var(--muted)));
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 /* Every step shares one grid cell, so the card keeps the height of its tallest step.
    Negative margins + matching padding keep focus rings and Play's buttons unclipped
@@ -110,7 +123,7 @@
 .rating-step-progress {
   margin: 0;
   color: var(--foundry-muted, var(--play-muted, var(--muted)));
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 600;
 }
 .rating-step-question {
@@ -124,13 +137,13 @@
 .rating-step-question legend {
   padding: 0;
   margin-bottom: 2px;
-  font-size: 1.05rem;
+  font-size: 16px;
   font-weight: 600;
 }
 .rating-step-example {
   margin: 0;
   color: var(--foundry-muted, var(--play-muted, var(--muted)));
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 .rating-questions .rating-choices {
   display: grid;
@@ -146,7 +159,7 @@
   min-height: 44px;
   padding: 12px 14px;
   border: 1px solid var(--foundry-line, var(--play-rule, var(--line)));
-  border-radius: 8px;
+  border-radius: var(--radius-control, 8px);
   color: inherit;
   cursor: pointer;
 }
@@ -182,7 +195,7 @@
 }
 .rating-result-title {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 16px;
 }
 .rating-result-title:focus {
   outline: none;

@@ -1,5 +1,6 @@
 import { PricingCard } from "@/components/ui/bento-pricing";
 import {
+  ArrowRight,
   ArrowUpRight,
   CalendarBlank,
   FileText,
@@ -33,6 +34,7 @@ import {
 import { CourseRefund } from "../courses/CourseRefund";
 import type { Order } from "../domain/expansion";
 import "../foundry-commerce.css";
+import "./foundry-settings.css";
 
 import {
   clearRefundIntent,
@@ -144,8 +146,9 @@ export function Billing() {
       title="Billing & Usage"
       body="Your access, project applications, Amity AI credits and purchase history."
       actions={
-        <Link className="button subtle" to="/pricing">
+        <Link className="text-link small" to="/pricing">
           Plans & Pricing
+          <ArrowRight size={16} />
         </Link>
       }
     >
@@ -166,6 +169,11 @@ export function Billing() {
         <TabPanel id="billing" value="plan" active={tab === "plan"}>
           <div className="billing-summary">
             <PricingCard
+              className={
+                a.entitlements.fullAccess || !sub || sub.status === "active"
+                  ? "billing-plan-card billing-plan-good"
+                  : "billing-plan-card"
+              }
               titleBadge={
                 a.entitlements.fullAccess
                   ? "Full Access"
@@ -243,8 +251,11 @@ export function Billing() {
                     </div>
                   )}
                   <div className="actions">
+                    <Link className="button subtle small" to="/pricing">
+                      Compare Memberships
+                    </Link>
                     <button
-                      className="button subtle"
+                      className="text-link small billing-quiet-link"
                       disabled={task.pending}
                       onClick={() =>
                         void task.run(async () => {
@@ -257,19 +268,18 @@ export function Billing() {
                       <ArrowUpRight size={16} />
                     </button>
                     {!sub.cancelAtPeriodEnd && (
-                      <button className="text-link" onClick={() => setCancel(true)}>
+                      <button className="text-link small" onClick={() => setCancel(true)}>
                         Cancel Membership
                       </button>
                     )}
-                    <Link className="text-link" to="/pricing">
-                      Compare Memberships
-                    </Link>
                   </div>
                 </>
               ) : !a.entitlements.fullAccess ? (
-                <Link className="text-link" to="/pricing">
-                  Compare Memberships
-                </Link>
+                <div className="actions">
+                  <Link className="button subtle small" to="/pricing">
+                    Compare Memberships
+                  </Link>
+                </div>
               ) : null}
             </PricingCard>
             <PricingCard
@@ -617,10 +627,15 @@ export function Billing() {
       )}
       <footer className="commerce-billing-help">
         <p>Check an order's status above for current access and refund eligibility.</p>
-        <Link className="text-link" to="/help">
-          Help & Billing Questions <ArrowUpRight size={17} />
+        <Link className="text-link small" to="/help">
+          Help & Billing Questions <ArrowUpRight size={16} />
         </Link>
-        <a className="text-link" href={`mailto:${supportContactEmail}?subject=Billing%20Support`}>Contact Billing Support</a>
+        <a
+          className="text-link small billing-quiet-link"
+          href={`mailto:${supportContactEmail}?subject=Billing%20Support`}
+        >
+          Contact Billing Support
+        </a>
       </footer>
       {cancel && (
         <Confirm

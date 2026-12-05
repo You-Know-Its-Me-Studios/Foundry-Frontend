@@ -1,6 +1,7 @@
 import { AccountPage } from "../app/AccountLayout";
-import { ShieldCheck } from "@/components/icons";
+import { Check, Copy, DownloadSimple } from "@/components/icons";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 import {
   authenticationPath,
   authenticationResultDestination,
@@ -92,65 +93,67 @@ export function MfaChallenge() {
   };
   return (
     <AuthenticationFrame>
-      <PageHead variant="operational" title="Verify Your Sign-In" />
-      {completed ? (
-        <div className="panel form-stack">
-          <p role="status">Your code was accepted.</p>
-          <ErrorBox error={error} />
-          <div className="actions">
-            <button
-              className="button"
-              disabled={busy}
-              onClick={() => {
-                if (lock.current) return;
-                lock.current = true;
-                setBusy(true);
-                setError(undefined);
-                void finishSignIn(completed)
-                  .catch(e => setError(asError(e)))
-                  .finally(() => {
-                    lock.current = false;
-                    setBusy(false);
-                  });
+      <div className="mfa-challenge">
+        <PageHead variant="operational" title="Verify Your Sign-In" />
+        {completed ? (
+          <div className="panel form-stack">
+            <p role="status">Your code was accepted.</p>
+            <ErrorBox error={error} />
+            <div className="actions">
+              <button
+                className="button"
+                disabled={busy}
+                onClick={() => {
+                  if (lock.current) return;
+                  lock.current = true;
+                  setBusy(true);
+                  setError(undefined);
+                  void finishSignIn(completed)
+                    .catch(e => setError(asError(e)))
+                    .finally(() => {
+                      lock.current = false;
+                      setBusy(false);
+                    });
+                }}
+              >
+                {"Continue to Your Account"}
+              </button>
+            </div>
+          </div>
+        ) : !mfaChallenge || expired ? (
+          <div className="panel form-stack">
+            <p>Your sign-in request has expired. Sign in again to continue.</p>
+            <ErrorBox error={error} />
+            <div className="actions">
+              <button className="button" disabled={busy} onClick={() => void cancel()}>
+                {"Return to Sign In"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="panel">
+            <VerificationCode
+              title="Two-Factor Authentication"
+              showTitle={false}
+              description="Enter the 6-digit code from your authenticator app."
+              kind="authenticator"
+              recovery
+              verifyLabel="Verify Sign-In"
+              cancelLabel="Cancel Sign-In"
+              busy={busy || undefined}
+              error={error}
+              onCancel={() => void cancel()}
+              onVerify={async code => {
+                const result = await authClient.mfa.challenge(code);
+                returnTo.current = authenticationResultDestination(result.next, application);
+                setCompleted(returnTo.current);
+                // The code is spent; a failed session refresh offers Continue instead of a retry.
+                await finishSignIn(returnTo.current).catch(e => setError(asError(e)));
               }}
-            >
-              {"Continue to Your Account"}
-            </button>
+            />
           </div>
-        </div>
-      ) : !mfaChallenge || expired ? (
-        <div className="panel form-stack">
-          <p>Your sign-in request has expired. Sign in again to continue.</p>
-          <ErrorBox error={error} />
-          <div className="actions">
-            <button className="button" disabled={busy} onClick={() => void cancel()}>
-              {"Return to Sign In"}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="panel">
-          <VerificationCode
-            title="Two-Factor Authentication"
-            showTitle={false}
-            description="Enter the 6-digit code from your authenticator app."
-            kind="authenticator"
-            recovery
-            verifyLabel="Verify Sign-In"
-            cancelLabel="Cancel Sign-In"
-            busy={busy || undefined}
-            error={error}
-            onCancel={() => void cancel()}
-            onVerify={async code => {
-              const result = await authClient.mfa.challenge(code);
-              returnTo.current = authenticationResultDestination(result.next, application);
-              setCompleted(returnTo.current);
-              // The code is spent; a failed session refresh offers Continue instead of a retry.
-              await finishSignIn(returnTo.current).catch(e => setError(asError(e)));
-            }}
-          />
-        </div>
-      )}
+        )}
+      </div>
     </AuthenticationFrame>
   );
 }
@@ -167,7 +170,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
   return (
     <section className="panel form-stack security-recovery" aria-labelledby="recovery-heading">
       <h2 id="recovery-heading">Save Your Recovery Codes</h2>
-      <p>
+      <p className="muted">
         Keep these somewhere safe and separate from your authenticator, and never share them. Each
         code works once. These codes will not be shown again.
       </p>
@@ -183,7 +186,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
       <div className="actions">
         <button
           type="button"
-          className="button subtle"
+          className="button subtle small"
           onClick={() => {
             setError(undefined);
             void Promise.resolve()
@@ -196,11 +199,12 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
               );
           }}
         >
+          <Copy size={18} />
           Copy Codes
         </button>
         <button
           type="button"
-          className="button subtle"
+          className="button subtle small"
           onClick={() => {
             const url = URL.createObjectURL(
               new Blob([contents], { type: "text/plain;charset=utf-8" })
@@ -212,9 +216,10 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
             setTimeout(() => URL.revokeObjectURL(url), 1000);
           }}
         >
+          <DownloadSimple size={18} />
           Download Codes
         </button>
-        <button type="button" className="button" onClick={onDone}>
+        <button type="button" className="button small" onClick={onDone}>
           I Have Saved These Codes
         </button>
       </div>
@@ -283,66 +288,71 @@ export function EnrollmentSetup({
         </>
       ) : (
         <>
-          <p>
+          <p className="muted">
             Scan with Google Authenticator, Microsoft Authenticator, or another TOTP authenticator
             app.
           </p>
           {enrollment.replacing && (
             <p>Your current authenticator stays active until you confirm the new one.</p>
           )}
-          {qr ? (
-            <img
-              className="authenticator-qr"
-              src={qr}
-              alt="Foundry authenticator setup QR code"
-              width="256"
-              height="256"
-            />
-          ) : (
-            !qrError && <p>Preparing QR code…</p>
-          )}
-          <ErrorBox error={qrError} />
-          <Field label="Manual Setup Key">
-            <input
-              className="authenticator-secret"
-              readOnly
-              value={enrollment.secret}
-              autoComplete="off"
-              spellCheck={false}
-              onFocus={e => e.target.select()}
-            />
-          </Field>
-          <p className="small muted">Time-Based · Six Digits · 30 Seconds</p>
-          <form
-            className="form-stack"
-            onSubmit={e => {
-              e.preventDefault();
-              if (!busy) onConfirm(code);
-            }}
-          >
-            <FactorField
-              value={code}
-              onChange={setCode}
-              recovery={false}
-              disabled={busy}
-              onComplete={value => {
-                if (!busy) onConfirm(value);
-              }}
-            />
-            <ErrorBox error={error} />
-            <div className="actions">
-              <button className="button" disabled={busy}>
-                {enrollment.replacing ? (
-                  "Confirm New Authenticator"
-                ) : (
-                  "Enable MFA"
-                )}
-              </button>
-              <button className="button subtle" type="button" disabled={busy} onClick={onCancel}>
-                Cancel Setup
-              </button>
+          <div className="authenticator-setup">
+            {qr ? (
+              <img
+                className="authenticator-qr"
+                src={qr}
+                alt="Foundry authenticator setup QR code"
+                width="256"
+                height="256"
+              />
+            ) : (
+              !qrError && <p className="authenticator-qr-pending">Preparing QR code…</p>
+            )}
+            <div className="authenticator-setup-fields">
+              <ErrorBox error={qrError} />
+              <Field label="Manual Setup Key">
+                <input
+                  className="authenticator-secret"
+                  readOnly
+                  value={enrollment.secret}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onFocus={e => e.target.select()}
+                />
+              </Field>
+              <p className="small muted">Time-Based · Six Digits · 30 Seconds</p>
+              <form
+                className="form-stack"
+                onSubmit={e => {
+                  e.preventDefault();
+                  if (!busy) onConfirm(code);
+                }}
+              >
+                <FactorField
+                  value={code}
+                  onChange={setCode}
+                  recovery={false}
+                  disabled={busy}
+                  onComplete={value => {
+                    if (!busy) onConfirm(value);
+                  }}
+                />
+                <ErrorBox error={error} />
+                <div className="actions">
+                  <button className="button" disabled={busy}>
+                    {enrollment.replacing ? "Confirm New Authenticator" : "Enable MFA"}
+                  </button>
+                  <button
+                    className="button subtle"
+                    type="button"
+                    disabled={busy}
+                    onClick={onCancel}
+                  >
+                    Cancel Setup
+                  </button>
+                </div>
+              </form>
             </div>
-          </form>
+          </div>
         </>
       )}
     </section>
@@ -547,21 +557,21 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
             )
           ) : (
             <>
-              <section className="panel form-stack">
-                <h2>Multi-Factor Authentication</h2>
-                <div className="security-status">
-                  <ShieldCheck size={64} weight="light" />
-                  <div>
-                    <strong role="status">{status.enabled ? "Enabled" : "Not Enabled"}</strong>
-                    <p className="muted">
-                      {status.enabled
-                        ? "An authenticator code protects your sign-in."
-                        : "Add an authenticator app to protect your sign-in."}
-                    </p>
-                  </div>
+              <section className="panel form-stack security-mfa">
+                <div className="security-card-head">
+                  <h2>Multi-Factor Authentication</h2>
+                  <span className="security-state" data-enabled={status.enabled} role="status">
+                    {status.enabled && <Check size={14} weight="bold" />}
+                    {status.enabled ? "Enabled" : "Not Enabled"}
+                  </span>
                 </div>
+                <p className="muted">
+                  {status.enabled
+                    ? "An authenticator code protects your sign-in."
+                    : "Add an authenticator app to protect your sign-in."}
+                </p>
                 {status.enabled && (
-                  <p>
+                  <p className="security-recovery-count">
                     {status.recoveryRemaining} Recovery Codes Remaining
                     {status.enrolledAt
                       ? ` · Enabled ${new Date(status.enrolledAt).toLocaleDateString()}`
@@ -749,7 +759,7 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                             </div>
                             <button
                               type="button"
-                              className="button subtle"
+                              className="button subtle small"
                               disabled={busy}
                               onClick={() => {
                                 setAction("replace");
@@ -768,7 +778,7 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                             </div>
                             <button
                               type="button"
-                              className="button subtle"
+                              className="button subtle small"
                               disabled={busy}
                               onClick={() => {
                                 setAction("recovery");
@@ -787,7 +797,7 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                               </div>
                               <button
                                 type="button"
-                                className="button subtle"
+                                className="button danger small"
                                 disabled={busy}
                                 onClick={() => {
                                   setAction("disable");
@@ -911,23 +921,30 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                   }
                 />
               )}
-              <PasskeySettings
-                state={passkeys}
-                onState={update => setPasskeys(current => (current ? update(current) : current))}
-                status={status}
-                blocked={authenticatorChange}
-                busy={busy}
-                run={run}
-                reload={load}
-                onConfirmationSettled={() => {
-                  setEmailConfirmationStarted(false);
-                  setEmailDialog(true);
-                }}
-              />
-              {!embedded && <AccountIdentity />}
-              <p className="small">
-                <Link to="/help">Account Help</Link> ·{" "}
-                <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>
+              <div className="security-side">
+                <PasskeySettings
+                  state={passkeys}
+                  onState={update => setPasskeys(current => (current ? update(current) : current))}
+                  status={status}
+                  blocked={authenticatorChange}
+                  busy={busy}
+                  run={run}
+                  reload={load}
+                  onConfirmationSettled={() => {
+                    setEmailConfirmationStarted(false);
+                    setEmailDialog(true);
+                  }}
+                />
+                {!embedded && <AccountIdentity />}
+              </div>
+              <p className="small security-help-links">
+                <Link className="text-link small" to="/help">
+                  Account Help
+                </Link>
+                <a
+                  className="text-link small security-support-link"
+                  href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}
+                >
                   Contact Account Support
                 </a>
               </p>

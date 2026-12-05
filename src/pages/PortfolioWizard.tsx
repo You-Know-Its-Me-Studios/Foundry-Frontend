@@ -2,6 +2,7 @@ import { FeatureGate } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import { ArrowDown, ArrowUp } from "@/components/icons";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 import {
   availableStep,
   portfolioWorkflowIssues,
@@ -346,7 +347,7 @@ function PortfolioEditor() {
                   )}
                   {!sample ? (
                     <button
-                      className="button subtle"
+                      className="button subtle small"
                       onClick={() => {
                         setSample({
                           id: `portfolio-${crypto.randomUUID()}`,

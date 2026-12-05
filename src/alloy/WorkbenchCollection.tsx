@@ -1,5 +1,5 @@
 import { alloyPath } from "../domain/origins";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   useUploadDestination,
   useUploadPicker,
@@ -81,7 +81,7 @@ const kindNames: Record<Artifact["kind"], string> = {
   file: "File"
 };
 function ContributionThumbnail({ artifact }: { artifact: CollectionArtifact }) {
-  const fallback = <KindIcon kind={artifact.kind} size={34} />;
+  const fallback = <KindIcon kind={artifact.kind} size={16} />;
   return (
     <span className="alloy-contribution-thumbnail">
       {artifact.previewMediaId ? (
@@ -101,6 +101,7 @@ function ContributionThumbnail({ artifact }: { artifact: CollectionArtifact }) {
 }
 export function HubWorkbenchCollection({
   communityId,
+  hubName,
   artifacts,
   rooms = [],
   people = [],
@@ -109,6 +110,8 @@ export function HubWorkbenchCollection({
   onAdd
 }: {
   communityId: string;
+  /** Shown under the title, as the Hub the contributions belong to. */
+  hubName?: string;
   artifacts: CollectionArtifact[];
   rooms?: Conversation[];
   people?: Person[];
@@ -117,7 +120,8 @@ export function HubWorkbenchCollection({
   onAdd?: () => void;
 }) {
   const [params, setParams] = useSearchParams();
-  const [query, setQuery] = useState(params.get("q") || "");
+  const [query, setQuery] = useState(params.get("q") || ""),
+    searchId = useId();
   const roomId = params.get("roomId") || "";
   useEffect(() => setQuery(params.get("q") || ""), [params]);
   const filter = (name: string, value: string) =>
@@ -145,49 +149,18 @@ export function HubWorkbenchCollection({
   };
   return (
     <section className="alloy-workbench-collection" aria-labelledby="hub-workbench-title">
-      {/* Title, search, Room filter and Add to Workbench share one header. */}
+      {/* The pane header carries the title and Add to Workbench; search and the Room filter
+          lead the body. */}
       <header className="alloy-workbench-heading">
-        <h1 id="hub-workbench-title">Workbench</h1>
-        <form
-          className="alloy-workbench-toolbar"
-          onSubmit={event => {
-            event.preventDefault();
-            filter("q", query.trim());
-          }}
-        >
-          <label className="alloy-compound-search">
-            <MagnifyingGlass size={20} />
-            <span className="sr-only">Find a Contribution</span>
-            <input
-              type="search"
-              value={query}
-              maxLength={200}
-              placeholder="Find a contribution"
-              onChange={event => setQuery(event.target.value)}
-            />
-          </label>
-          <label className="alloy-workbench-room-filter">
-            <Hash size={18} />
-            <span className="sr-only">Filter by Room</span>
-            <Select
-              aria-label="Filter by Room"
-              value={roomId}
-              onChange={event => filter("roomId", event.target.value)}
-            >
-              <option value="">All Rooms</option>
-              {rooms.map(room => (
-                <option key={room.id} value={room.id}>
-                  {room.subject || "Room"}
-                </option>
-              ))}
-            </Select>
-          </label>
-        </form>
+        <div className="alloy-workbench-title">
+          <h1 id="hub-workbench-title">Workbench</h1>
+          {hubName && <span className="alloy-workbench-meta">{hubName}</span>}
+        </div>
         {joined &&
           canAdd &&
           (onAdd ? (
             <button type="button" className="alloy-primary" onClick={onAdd}>
-              <Plus size={20} />
+              <Plus size={16} />
               Add to Workbench
             </button>
           ) : (
@@ -207,101 +180,143 @@ export function HubWorkbenchCollection({
                 setParams(next);
               }}
             >
-              <Plus size={20} />
+              <Plus size={16} />
               Add to Workbench
             </button>
           ))}
       </header>
-      {artifacts.length ? (
-        <div className="alloy-contribution-table" role="table" aria-label="Hub Contributions">
-          <div role="row" className="alloy-contribution-columns">
-            <span role="columnheader">Contribution</span>
-            <span role="columnheader">Sharing Purpose</span>
-            <span role="columnheader">Room</span>
-            <span role="columnheader">Latest Iteration</span>
-            <span role="columnheader">Updated</span>
-          </div>
-          {artifacts.map(artifact => {
-            const owner = artifact.owner || people.find(person => person.id === artifact.ownerId),
-              room = rooms.find(room => room.id === artifact.conversationId),
-              date = artifact.updatedAt || artifact.createdAt;
-            return (
-              <div role="row" key={artifact.id} className="alloy-contribution-row">
-                <div role="cell" className="alloy-contribution-identity">
-                  <ContributionThumbnail artifact={artifact} />
-                  <span>
-                    <Link to={contributionPath(artifact.conversationId, artifact.id, returnTo)}>
-                      {artifact.title}
-                    </Link>
-                    <small>
-                      <KindIcon kind={artifact.kind} size={18} />
-                      {kindNames[artifact.kind]}
-                      {artifact.observationCount !== undefined && (
-                        <>
-                          {" "}
-                          · {artifact.observationCount}{" "}
-                          {artifact.observationCount === 1 ? "Observation" : "Observations"}
-                        </>
-                      )}
-                    </small>
-                  </span>
-                </div>
-                <div role="cell">
-                  <span
-                    className="alloy-sharing-purpose"
-                    data-purpose={artifact.intent || "just-sharing"}
-                  >
-                    {intentLabels[artifact.intent || "just-sharing"]}
-                  </span>
-                </div>
-                <div role="cell" className="alloy-contribution-room">
-                  {room ? (
-                    <Link to={alloyPath(`/alloy/messages/${encodeURIComponent(room.id)}`)}>
-                      <Hash size={19} />
-                      {room.subject || "Room"}
-                    </Link>
-                  ) : (
-                    <Link
-                      to={alloyPath(
-                        `/alloy/messages/${encodeURIComponent(artifact.conversationId)}`
-                      )}
-                    >
-                      {artifact.roomName ? `#${artifact.roomName}` : "Open Room"}
-                    </Link>
-                  )}
-                </div>
-                <div role="cell">
-                  <span className="alloy-iteration-badge">Iteration {artifact.latestVersion}</span>
-                </div>
-                <div role="cell" className="alloy-contribution-updated">
-                  {owner && <span>{owner.name} · </span>}
-                  <time dateTime={date}>{humanDate(date)}</time>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <Empty
-          icon={joined && (params.has("q") || roomId) ? MagnifyingGlass : Cube}
-          title={
-            joined
-              ? params.has("q") || roomId
-                ? "No Matching Contributions"
-                : "No Contributions Here Yet"
-              : "Join to See This Hub’s Workbench"
-          }
+      <div className="alloy-workbench-body">
+        <form
+          className="alloy-workbench-toolbar"
+          onSubmit={event => {
+            event.preventDefault();
+            filter("q", query.trim());
+          }}
         >
-          <p>
-            {joined
-              ? params.has("q") || roomId
-                ? "Try another title or Room."
-                : "Contributions in rooms you can access will appear here."
-              : "Workbench is available to members with room access."}
-          </p>
-        </Empty>
-      )}
-      {more && <div className="alloy-workbench-more">{more}</div>}
+          <div className="alloy-workbench-search">
+            <label htmlFor={searchId}>Find a Contribution</label>
+            <span className="alloy-compound-search">
+              <MagnifyingGlass size={16} aria-hidden="true" />
+              <input
+                id={searchId}
+                type="search"
+                value={query}
+                maxLength={200}
+                placeholder="Find a contribution"
+                onChange={event => setQuery(event.target.value)}
+              />
+            </span>
+          </div>
+          <label className="alloy-workbench-room-filter">
+            <span className="alloy-workbench-field-label">Filter by Room</span>
+            <span className="alloy-workbench-room-field">
+              <Hash size={16} aria-hidden="true" />
+              <Select
+                aria-label="Filter by Room"
+                value={roomId}
+                onChange={event => filter("roomId", event.target.value)}
+              >
+                <option value="">All Rooms</option>
+                {rooms.map(room => (
+                  <option key={room.id} value={room.id}>
+                    {room.subject || "Room"}
+                  </option>
+                ))}
+              </Select>
+            </span>
+          </label>
+        </form>
+        {artifacts.length ? (
+          <div className="alloy-contribution-table" role="table" aria-label="Hub Contributions">
+            <div role="row" className="alloy-contribution-columns">
+              <span role="columnheader">Contribution</span>
+              <span role="columnheader">Sharing Purpose</span>
+              <span role="columnheader">Room</span>
+              <span role="columnheader">Latest Iteration</span>
+              <span role="columnheader">Updated</span>
+            </div>
+            {artifacts.map(artifact => {
+              const owner = artifact.owner || people.find(person => person.id === artifact.ownerId),
+                room = rooms.find(room => room.id === artifact.conversationId),
+                date = artifact.updatedAt || artifact.createdAt;
+              return (
+                <div role="row" key={artifact.id} className="alloy-contribution-row">
+                  <div role="cell" className="alloy-contribution-identity">
+                    <ContributionThumbnail artifact={artifact} />
+                    <span>
+                      <Link to={contributionPath(artifact.conversationId, artifact.id, returnTo)}>
+                        {artifact.title}
+                      </Link>
+                      <small>
+                        <KindIcon kind={artifact.kind} size={14} />
+                        {kindNames[artifact.kind]}
+                        {artifact.observationCount !== undefined && (
+                          <>
+                            {" "}
+                            · {artifact.observationCount}{" "}
+                            {artifact.observationCount === 1 ? "Observation" : "Observations"}
+                          </>
+                        )}
+                      </small>
+                    </span>
+                  </div>
+                  <div role="cell">
+                    <span
+                      className="alloy-sharing-purpose"
+                      data-purpose={artifact.intent || "just-sharing"}
+                    >
+                      {intentLabels[artifact.intent || "just-sharing"]}
+                    </span>
+                  </div>
+                  <div role="cell" className="alloy-contribution-room">
+                    {room ? (
+                      <Link to={alloyPath(`/alloy/messages/${encodeURIComponent(room.id)}`)}>
+                        <Hash size={14} />
+                        {room.subject || "Room"}
+                      </Link>
+                    ) : (
+                      <Link
+                        to={alloyPath(
+                          `/alloy/messages/${encodeURIComponent(artifact.conversationId)}`
+                        )}
+                      >
+                        {artifact.roomName ? `#${artifact.roomName}` : "Open Room"}
+                      </Link>
+                    )}
+                  </div>
+                  <div role="cell">
+                    <span className="alloy-iteration-badge">Iteration {artifact.latestVersion}</span>
+                  </div>
+                  <div role="cell" className="alloy-contribution-updated">
+                    {owner && <span>{owner.name} · </span>}
+                    <time dateTime={date}>{humanDate(date)}</time>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <Empty
+            icon={joined && (params.has("q") || roomId) ? MagnifyingGlass : Cube}
+            title={
+              joined
+                ? params.has("q") || roomId
+                  ? "No Matching Contributions"
+                  : "No Contributions Here Yet"
+                : "Join to See This Hub’s Workbench"
+            }
+          >
+            <p>
+              {joined
+                ? params.has("q") || roomId
+                  ? "Try another title or Room."
+                  : "Contributions in rooms you can access will appear here."
+                : "Workbench is available to members with room access."}
+            </p>
+          </Empty>
+        )}
+        {more && <div className="alloy-workbench-more">{more}</div>}
+      </div>
       <ActionPopover
         anchor={params.has("addWork") && canAdd ? addButton : null}
         title="Choose a Room"

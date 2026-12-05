@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { ArrowLeft } from "@/components/icons";
+import { ArrowLeft, ArrowRight, Copy, FileText } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
-import { Badge, DateLabel, PageHead } from "../components/ui";
+import { Avatar, Badge, DateLabel, PageHead } from "../components/ui";
 import { enumLabel } from "../domain/labels";
 import { profilePath } from "../domain/profile-path";
 import { API_BASE, request } from "../services/api";
@@ -130,7 +130,7 @@ export function ProjectPresskit() {
   return (
     <PageFrame className="presskit-page">
       <Link className="back-link" to={`/projects/${encodeURIComponent(projectId)}`}>
-        <ArrowLeft size={16} /> Back to Project
+        <ArrowLeft size={16} aria-hidden="true" /> Back to Project
       </Link>
       <DataState
         variant="page"
@@ -142,13 +142,14 @@ export function ProjectPresskit() {
         {kit && (
           <>
             <PageHead
-              eyebrow="Live Project Presskit"
               title={kit.project.name}
               body={kit.project.tagline}
               actions={
                 <>
+                  <Badge tone="active">Live Project Presskit</Badge>
                   <Badge>{enumLabel(kit.project.stage)}</Badge>
                   <button type="button" className="button subtle small" onClick={() => void copyFactSheet()}>
+                    <Copy size={18} aria-hidden="true" />
                     {copied ? "Fact Sheet Copied" : "Copy Fact Sheet (Markdown)"}
                   </button>
                 </>
@@ -227,13 +228,18 @@ export function ProjectPresskit() {
                 {kit.credits.length > 0 && (
                   <section className="panel">
                     <h2>Verified Team Credits</h2>
-                    <ul>
+                    <ul className="presskit-credits">
                       {kit.credits.map(member => (
                         <li key={member.profileId}>
-                          <Link to={profilePath({ id: member.profileId, slug: member.slug })}>
-                            {member.name}
-                          </Link>{" "}
-                          (@{member.handle}) - {member.roleTitle}
+                          <Avatar person={{ name: member.name }} />
+                          <span>
+                            <Link to={profilePath({ id: member.profileId, slug: member.slug })}>
+                              {member.name}
+                            </Link>
+                            <small>
+                              @{member.handle} · {member.roleTitle}
+                            </small>
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -242,7 +248,7 @@ export function ProjectPresskit() {
                 {kit.builtWith.length > 0 && (
                   <section className="panel">
                     <h2>Built With</h2>
-                    <ul>
+                    <ul className="presskit-list">
                       {kit.builtWith.map(item => (
                         <li key={item.id}>
                           <Link to={`/marketplace/products/${encodeURIComponent(item.id)}`}>
@@ -257,17 +263,26 @@ export function ProjectPresskit() {
                 {kit.evidence.length > 0 && (
                   <section className="panel">
                     <h2>Public Work Samples</h2>
-                    <ul>
+                    <ul className="presskit-evidence">
                       {kit.evidence.map(item => (
                         <li key={item.id}>
-                          <strong>{item.title}</strong> ({item.kind}): {item.description}
+                          <FileText size={20} aria-hidden="true" />
+                          <span>
+                            <strong>{item.title}</strong>
+                            <small>
+                              {enumLabel(item.kind)}
+                              {item.description ? ` · ${item.description}` : ""}
+                            </small>
+                          </span>
                           {item.url && (
-                            <>
-                              {" "}
-                              <a href={item.url} target="_blank" rel="noopener noreferrer">
-                                View link
-                              </a>
-                            </>
+                            <a
+                              className="text-link"
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              View link <ArrowRight size={16} aria-hidden="true" />
+                            </a>
                           )}
                         </li>
                       ))}

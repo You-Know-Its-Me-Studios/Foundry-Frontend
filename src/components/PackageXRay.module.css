@@ -35,14 +35,14 @@
   padding: 6px 12px;
   overflow: hidden;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius-small, 6px);
+  border-radius: var(--radius-control, 10px);
 }
 .fileButton:hover {
   border-color: var(--strong-line, var(--line));
@@ -50,22 +50,15 @@
 .fileButton[aria-pressed="true"] {
   color: var(--foundry-selected-text, var(--text));
   background: var(--foundry-selected, var(--panel2));
-  border-color: var(--accent);
+  border-color: var(--text);
 }
 .card {
   display: grid;
   gap: 4px;
   padding: 16px 18px;
   background: var(--panel);
-  /* Hairline registration marks in two corners and a cool top-edge light catch. */
-  background-image: var(--foundry-registration), var(--foundry-registration);
-  background-repeat: no-repeat;
-  background-position:
-    left 8px top 8px,
-    right 8px bottom 8px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  box-shadow: inset 0 1px 0 var(--foundry-light-catch-cool);
+  border-radius: var(--radius-card, 18px);
 }
 .fileLine {
   display: flex;
@@ -88,19 +81,19 @@
   gap: 8px 12px;
   margin: 4px 0 8px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   background: var(--panel2);
   border: 1px solid var(--line);
-  border-radius: var(--radius-small, 6px);
+  border-radius: var(--radius-control, 10px);
 }
 .pending p {
   margin: 0;
 }
 .partial {
   margin: 4px 0 8px;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--muted);
 }
 /* One icon slot for every icon in a pillar label or value: the same box and gap everywhere, so on
@@ -139,7 +132,7 @@
   align-items: center;
   align-self: start;
   gap: var(--xray-icon-gap);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -154,13 +147,13 @@
   color: var(--text);
 }
 .notice {
-  --notice-inset: 9px; /* Its padding plus border: where its icon sits inside it. */
+  --notice-inset: 13px; /* Its padding plus border: where its icon sits inside it. */
   display: inline-flex;
   align-items: center;
   justify-self: start;
   gap: var(--xray-icon-gap);
-  padding: 3px 8px;
-  font-size: 12.5px;
+  padding: 3px 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--warning);
   background: var(--warning-bg);
@@ -180,7 +173,7 @@
 .more {
   max-width: 100%;
   padding: 3px 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -208,7 +201,7 @@
 .hash {
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -219,7 +212,7 @@
 .explain {
   justify-self: start;
 }
-/* Stamped spec plates: the release version, the checksum and outbound hosts. */
+/* The release version, the checksum and outbound hosts, set in the code face. */
 .version,
 .hash,
 .host {
@@ -227,7 +220,6 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
   border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 var(--foundry-plate-highlight);
 }
 .version {
   display: inline-block;
@@ -251,7 +243,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--xray-icon-gap);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--success);
 }
@@ -298,7 +290,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--xray-icon-gap);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--proofline-approved);
 }

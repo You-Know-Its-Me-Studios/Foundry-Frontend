@@ -280,13 +280,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
           Sign in to return to the page you requested.
         </p>
       )}
-      <h1>
-        {register
-          ? `Create Your ${appName} Account`
-          : application === "foundry" && !play
-            ? "Welcome Back"
-            : `Sign In to ${appName}`}
-      </h1>
+      <h1>{register ? `Create Your ${appName} Account` : `Sign In to ${appName}`}</h1>
       <p className="authentication-intro">
         {register
           ? play ? "One account works across Glint, Foundry, and Alloy." : "Use one account for Foundry, Alloy, and Glint."
@@ -415,32 +409,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
           />
         )}
         <ErrorBox error={task.error} />
-        <button
-          className="button full"
-          disabled={
-            task.pending || appLoading || (register && !terms) || (humanCheck && !humanToken)
-          }
-        >
-          {register ? "Create Account" : "Sign In"}
-        </button>
-        {!register && passkeysSupported() && (
-          <button
-            type="button"
-            className="button subtle full"
-            disabled={task.pending || appLoading}
-            onClick={() =>
-              void task.run(async () =>
-                finish(
-                  await authClient.passkeys.signIn(application === "foundry" ? requestedNext : next)
-                )
-              )
-            }
-          >
-            Sign In with a Passkey
-          </button>
-        )}
         {register && (
-          <ConsentBox>
+          <ConsentBox plain>
             {terms ? (
               <p>
                 <ConsentStatement
@@ -470,6 +440,30 @@ export function Authentication({ register = false }: { register?: boolean }) {
             )}
           </ConsentBox>
         )}
+        <button
+          className="button full"
+          disabled={
+            task.pending || appLoading || (register && !terms) || (humanCheck && !humanToken)
+          }
+        >
+          {register ? "Create Account" : "Sign In"}
+        </button>
+        {!register && passkeysSupported() && (
+          <button
+            type="button"
+            className="button subtle full"
+            disabled={task.pending || appLoading}
+            onClick={() =>
+              void task.run(async () =>
+                finish(
+                  await authClient.passkeys.signIn(application === "foundry" ? requestedNext : next)
+                )
+              )
+            }
+          >
+            Sign In with a Passkey
+          </button>
+        )}
       </form>
       {application === "alloy" && providerControls}
       {appLoading && !loadError && (
@@ -485,7 +479,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
           </button>
         </>
       )}
-      <p className="authentication-alternative">
+      <p className="authentication-alternative authentication-switch">
         {register ? "Already have an account?" : "New here?"}{" "}
         <Link
           to={authenticationPath(

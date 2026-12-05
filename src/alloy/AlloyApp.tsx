@@ -3,6 +3,7 @@ import {
   legacyAlloyPath,
   isAlloyHostname,
   browserHostname,
+  foundryUrl,
   FOUNDRY_ORIGIN
 } from "../domain/origins";
 import { HomeScreen } from "./AlloyHome";
@@ -20,6 +21,7 @@ import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { Link, NavLink, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowUpRight,
+  Bell,
   ChatCircle,
   Compass,
   Pulse,
@@ -54,7 +56,8 @@ import {
   spaceTypeLabel
 } from "./ui";
 import { ShellPending } from "./ShellPending";
-import { AlloyMark, AlloyWordmark, AlloyWordmarkText } from "./AlloyBrand";
+import { AlloyWordmark } from "./AlloyBrand";
+import { FamilyBar } from "../components/FamilyBar";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { AmityScreen, AmityUsageScreen } from "./Amity";
@@ -391,11 +394,8 @@ function Shell() {
   const paging = useAction();
   const { preferences } = settings;
   const appearance = preferences.appearance;
-  const navigate = useNavigate(),
-    location = useLocation();
-  const [query, setQuery] = useState("");
+  const location = useLocation();
   const [commandOpen, setCommandOpen] = useState(false);
-  const searchField = useRef<HTMLInputElement>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
   const sidebarKey = `foundry:alloy:sidebar-collapsed:${person.id}`;
@@ -494,7 +494,6 @@ function Shell() {
   const searchShortcut = usePrimaryShortcut({
     key: "k",
     scope: shell,
-    allowFrom: searchField,
     invoke: () => {
       setCommandOpen(open => !open);
       return true;
@@ -577,7 +576,8 @@ function Shell() {
   const mobileNavigation = (
     <button
       ref={toggle}
-      className="alloy-navigation-toggle"
+      type="button"
+      className="alloy-navigation-toggle family-bar-icon"
       onClick={() => (navigationOpen ? returnToContent() : setNavigationOpen(true))}
       aria-controls="alloy-navigation"
       aria-expanded={navigationOpen}
@@ -705,20 +705,52 @@ function Shell() {
           Skip to content
         </a>
 
-        {/* Spine: the brand in the header row; under the header line the three modes; then the
-            Hubs: joined Hubs, Explore Hubs and Create a Hub. Amity, Settings and the account sit at
-            its foot. Only the current entry is marked. From 1200px it is wide enough to name every
-            entry beside its icon and to carry "Powered by Foundry" after the brand, and the member
-            can collapse it; collapsed, or under that width, it is a strip of icons and the names
-            (alloy-spine-name) are left to the tooltips. */}
+        {/* The family bar spans the top: its Alloy name is the brand. Search opens the command
+            palette. Alloy has no notification count of its own, so the bell leads to the inbox on
+            Foundry without one. On phones it also carries the Navigation button. */}
+        <FamilyBar
+          app="alloy"
+          home={alloyPath("/alloy")}
+          className="alloy-bar"
+          leading={mobileNavigation}
+          search={
+            <div className="family-bar-field alloy-bar-search" role="search">
+              <MagnifyingGlass size={16} aria-hidden="true" />
+              <button
+                type="button"
+                className="family-bar-field-button"
+                aria-haspopup="dialog"
+                aria-keyshortcuts={searchShortcut}
+                onClick={() => setCommandOpen(true)}
+              >
+                <span className="alloy-bar-search-label">Search Alloy</span>
+              </button>
+              {searchShortcut && (
+                <kbd aria-hidden="true">{searchShortcut.startsWith("Meta") ? "⌘K" : "Ctrl K"}</kbd>
+              )}
+            </div>
+          }
+          actions={
+            <>
+              <a
+                className="family-bar-icon"
+                href={foundryUrl("/workspace/notifications")}
+                aria-label="Notifications"
+                data-tooltip="Notifications"
+              >
+                <Bell size={20} aria-hidden="true" />
+              </a>
+              <AlloyAccountMenu person={person} />
+            </>
+          }
+        />
+
+        {/* Spine: the three modes; then the Hubs: joined Hubs, Explore Hubs and Create a Hub. Amity
+            and Settings sit at its foot. Only the current entry is marked. From 1200px it is wide
+            enough to name every entry beside its icon, and the member can collapse it; collapsed,
+            or under that width, it is a strip of icons and the names (alloy-spine-name) are left to
+            the tooltips. */}
         <aside className="alloy-spine" aria-label="Workspaces">
-          <Link className="alloy-spine-brand" to={alloyPath("/alloy")} aria-label="Alloy">
-            <AlloyMark decorative />
-            <span className="alloy-spine-name" aria-hidden="true">
-              <AlloyWordmarkText decorative />
-              <span className="alloy-wordmark-powered">Powered by Foundry</span>
-            </span>
-          </Link>
           <div className="alloy-spine-modes">
             <Link
               to={alloyPath("/alloy")}
@@ -855,7 +887,6 @@ function Shell() {
                 Settings
               </span>
             </Link>
-            <AlloyAccountMenu person={person} />
           </div>
         </aside>
 
@@ -912,30 +943,6 @@ function Shell() {
                   <h2>{mode === "messages" ? "Direct Messages" : "Alloy"}</h2>
                 )}
               </header>
-              <form
-                className="alloy-toolbar-search alloy-sidebar-search"
-                role="search"
-                onSubmit={event => {
-                  event.preventDefault();
-                  navigate(
-                    alloyPath(
-                      `/alloy/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`
-                    )
-                  );
-                }}
-              >
-                <MagnifyingGlass size={15} aria-hidden="true" />
-                <input
-                  ref={searchField}
-                  type="search"
-                  aria-label="Search Alloy"
-                  aria-keyshortcuts={searchShortcut}
-                  placeholder="Search"
-                  value={query}
-                  onChange={event => setQuery(event.target.value)}
-                />
-                <kbd aria-hidden="true">{searchShortcut?.replace("Control", "Ctrl")}</kbd>
-              </form>
               <div className="alloy-sidebar-scroll">
                 {mode === "hub" ? (
                   community && (
@@ -1158,13 +1165,12 @@ function Shell() {
           )}
         </aside>
 
-        {/* Toolbar: where you are, and the three utilities. */}
+        {/* Context bar: where you are, Send Feedback and Appearance. */}
         <header
           className="alloy-toolbar alloy-context-toolbar"
           data-context-pending={contextPending || undefined}
           aria-busy={contextPending || undefined}
         >
-          {mobileNavigation}
           {treeShown && (
             <button
               type="button"
@@ -1195,18 +1201,7 @@ function Shell() {
           </nav>
           <div id="alloy-mobile-toolbar-actions" className="alloy-mobile-toolbar-actions" />
           <div className="alloy-context-actions">
-            <button
-              type="button"
-              className="alloy-icon"
-              aria-label="Search Alloy"
-              aria-keyshortcuts={searchShortcut}
-              data-tooltip={`Search Alloy (${searchShortcut?.replace("Control", "Ctrl") || "Ctrl+K"})`}
-              onClick={() => setCommandOpen(true)}
-            >
-              <MagnifyingGlass size={16} aria-hidden="true" />
-            </button>
             <FeedbackButton className="alloy-icon" size={16} />
-            {foundryLink}
             <AppearanceMenu buttonClassName="alloy-icon" iconSize={16} />
           </div>
         </header>
@@ -1293,7 +1288,8 @@ function Shell() {
   );
 }
 
-/** Spine-foot 24px circular Account portrait opening Switch Product + Account ownership popover. */
+/** The family bar's account trigger (portrait and caret) opening Switch Product, Alloy Settings,
+ * Sign Out and the account ownership line. */
 function AlloyAccountMenu({ person }: { person: Profile }) {
   const navigate = useNavigate(),
     location = useLocation(),
@@ -1323,7 +1319,7 @@ function AlloyAccountMenu({ person }: { person: Profile }) {
     <>
       <button
         type="button"
-        className="alloy-spine-account-trigger alloy-account-trigger"
+        className="family-bar-account"
         aria-label={`Account, ${person.name}`}
         data-tooltip={`Account, ${person.name}`}
         aria-haspopup="menu"
@@ -1344,16 +1340,15 @@ function AlloyAccountMenu({ person }: { person: Profile }) {
           avatarUrl={person.avatar}
           avatarMediaId={person.avatarMediaId}
         />
-        <span className="alloy-spine-name" aria-hidden="true">
-          {person.name}
-        </span>
+        <CaretDown size={14} weight="bold" aria-hidden="true" />
       </button>
       <ActionPopover
         anchor={anchor}
         title="Account"
         close={() => setAnchor(null)}
         menu
-        align="start"
+        placement="bottom"
+        align="end"
         width={300}
         className="alloy-account-actions"
         topLayer

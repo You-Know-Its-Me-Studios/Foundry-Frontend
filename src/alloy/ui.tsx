@@ -733,28 +733,31 @@ export function ConversationRow({
       aria-current={selected ? "page" : undefined}
       data-unread={conversation.unread > 0 ? "true" : undefined}
     >
-      <ConversationAvatar conversation={conversation} />
+      <ConversationAvatar conversation={conversation} initials />
       <span className="alloy-conversation-row-copy">
+        {/* The name line: the name, then the assistant label and the unread count beside it. */}
         <strong>
-          {(conversation.kind === "dm" && conversation.peer?.name) ||
-            conversation.subject ||
-            "Conversation"}
+          <span className="alloy-conversation-row-name">
+            {(conversation.kind === "dm" && conversation.peer?.name) ||
+              conversation.subject ||
+              "Conversation"}
+          </span>
           {conversation.service === "amity" && (
             <span className="alloy-status alloy-conversation-bot-label">AI assistant</span>
+          )}
+          {conversation.unread > 0 && (
+            <span
+              className="alloy-conversation-row-unread"
+              aria-label={`${conversation.unread} unread`}
+            >
+              {conversation.unread > 99 ? "99+" : conversation.unread}
+            </span>
           )}
         </strong>
         <span>{conversation.lastMessage || "No messages yet"}</span>
       </span>
       <span className="alloy-conversation-row-meta">
         {timestamp && <time dateTime={conversation.lastMessageAt}>{timestamp}</time>}
-        {conversation.unread > 0 && (
-          <span
-            className="alloy-conversation-row-unread"
-            aria-label={`${conversation.unread} unread`}
-          >
-            {conversation.unread > 99 ? "99+" : conversation.unread}
-          </span>
-        )}
         {showDestination && <ArrowRight size={20} aria-hidden="true" />}
       </span>
     </Link>

@@ -1,17 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft } from "@/components/icons";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { DIRECTORY_PAGE_SIZE } from "../app/pageResources";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
 import { DataState } from "../components/ExpansionUI";
-import { SprintsDirectory } from "../components/LearningDirectory";
 import { PageFrame } from "../components/PageFrame";
 import { PageNavigation } from "../components/PageNavigation";
 import { ShareButton } from "../components/ShareButton";
-import { Badge, DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
+import { DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
 import { SPRINTS_INTRO, SPRINTS_TITLE } from "../content/sprints-copy";
 import { LearningNavigation } from "../courses/LearningNavigation";
 import { alloyPath } from "../domain/origins";
@@ -23,6 +22,7 @@ import {
   type SprintDetail,
   type SprintInput
 } from "../services/sprints";
+import "../courses/foundry-learning.css";
 import styles from "./Sprints.module.css";
 
 const phaseLabel = { upcoming: "Upcoming", running: "Running Now", ended: "Ended" } as const;
@@ -53,24 +53,52 @@ function Countdown({ to, label }: { to: string; label: string }) {
   );
 }
 
+/** The phase as a pill: running in the success colour, upcoming in the info colour, a draft in
+ * the warning colour. */
+function SprintPhase({ sprint }: { sprint: Sprint }) {
+  return (
+    <ul className="learning-pills" aria-label="Sprint status">
+      <li
+        data-tone={
+          sprint.state === "draft"
+            ? "warning"
+            : sprint.phase === "running"
+              ? "success"
+              : sprint.phase === "upcoming"
+                ? "info"
+                : undefined
+        }
+      >
+        {sprint.state === "draft" ? "Draft Sprint" : phaseLabel[sprint.phase]}
+      </li>
+    </ul>
+  );
+}
+
 function SprintCard({ sprint }: { sprint: Sprint }) {
   return (
     <article className={`${styles.card} card-clickable`}>
       <div className={styles.cardTop}>
-        <Badge tone={sprint.phase === "running" ? "active" : "neutral"}>
-          {sprint.state === "draft" ? "Draft" : phaseLabel[sprint.phase]}
-        </Badge>
-        <span className="small muted">Teams of up to {sprint.teamSize}</span>
+        <SprintPhase sprint={sprint} />
+        <span className={styles.meta}>
+          <DateLabel value={sprint.startsAt} /> to <DateLabel value={sprint.endsAt} />
+        </span>
       </div>
       <h2>
         <Link to={sprintPath(sprint.slug)} className="card-link">
           {sprint.title}
         </Link>
       </h2>
-      <p>{sprint.summary}</p>
-      <p className="small muted">
-        <DateLabel value={sprint.startsAt} /> to <DateLabel value={sprint.endsAt} />
-      </p>
+      <p className={styles.summary}>{sprint.summary}</p>
+      {sprint.theme && <p className={styles.meta}>Theme: {sprint.theme}</p>}
+      {sprint.roles.length > 0 && <p className={styles.meta}>Roles: {sprint.roles.join(", ")}</p>}
+      <div className={styles.cardTop}>
+        <span className={styles.meta}>Teams of up to {sprint.teamSize}</span>
+        <span className={styles.view} aria-hidden="true">
+          View Sprint
+          <ArrowRight size={16} />
+        </span>
+      </div>
     </article>
   );
 }
@@ -91,30 +119,20 @@ export function SprintsPage() {
     currentPage * DIRECTORY_PAGE_SIZE
   );
   return (
-    <PageFrame className="browse-page browse-learning-page">
+    <PageFrame className={`browse-page browse-learning-page ${styles.listPage}`}>
+      <LearningNavigation active="sprints" />
       <BrowseHeader
         title={SPRINTS_TITLE}
         body={SPRINTS_INTRO}
         actions={
           person ? (
-            <Link className="button browse-mobile-hide-create" to="/learning/sprints/new">
+            <Link className="button subtle browse-mobile-hide-create" to="/learning/sprints/new">
               + Host a Sprint
             </Link>
           ) : undefined
         }
       />
-      <LearningNavigation active="sprints" />
       <BrowseLayout>
-        {drafts.length > 0 && (
-          <section className={styles.section} aria-labelledby="your-drafts">
-            <h2 id="your-drafts">Your Drafts</h2>
-            <div className={styles.grid}>
-              {drafts.map(item => (
-                <SprintCard key={item.id} sprint={item} />
-              ))}
-            </div>
-          </section>
-        )}
         <DataState
           loading={list.loading}
           hasData={!!list.data}
@@ -124,7 +142,23 @@ export function SprintsPage() {
           {list.data &&
             (allSprints.length ? (
               <>
-                <SprintsDirectory sprints={pagedSprints} />
+                {(["running", "upcoming", "ended"] as const).map(phase => {
+                  const items = pagedSprints.filter(item => item.phase === phase);
+                  return items.length ? (
+                    <section
+                      className={styles.section}
+                      key={phase}
+                      aria-labelledby={`sprints-${phase}`}
+                    >
+                      <h2 id={`sprints-${phase}`}>{phaseLabel[phase]}</h2>
+                      <div className={styles.grid}>
+                        {items.map(item => (
+                          <SprintCard key={item.id} sprint={item} />
+                        ))}
+                      </div>
+                    </section>
+                  ) : null;
+                })}
                 <PageNavigation
                   page={currentPage}
                   pageSize={DIRECTORY_PAGE_SIZE}
@@ -143,6 +177,16 @@ export function SprintsPage() {
               <p>No Sprints are scheduled yet.</p>
             ))}
         </DataState>
+        {drafts.length > 0 && (
+          <section className={styles.section} aria-labelledby="your-drafts">
+            <h2 id="your-drafts">Your Drafts</h2>
+            <div className={styles.grid}>
+              {drafts.map(item => (
+                <SprintCard key={item.id} sprint={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </BrowseLayout>
     </PageFrame>
   );
@@ -211,7 +255,7 @@ export function SprintEditorPage() {
     );
   };
   return (
-    <PageFrame className="expansion-page learning-page">
+    <PageFrame className={`expansion-page learning-page ${styles.page}`}>
       <Link className="back-link" to={sprint ? sprintPath(sprint.slug) : "/learning/sprints"}>
         <ArrowLeft size={16} aria-hidden="true" />
         {sprint ? sprint.title : "Sprints"}
@@ -745,7 +789,7 @@ export function SprintPage() {
   const detail = state.data;
   const sprint = detail?.sprint;
   return (
-    <PageFrame className="expansion-page learning-page">
+    <PageFrame className={`expansion-page learning-page ${styles.page}`}>
       <Link className="back-link" to="/learning/sprints">
         <ArrowLeft size={16} aria-hidden="true" />
         Sprints
@@ -758,8 +802,8 @@ export function SprintPage() {
       >
         {detail && sprint && (
           <>
+            <SprintPhase sprint={sprint} />
             <PageHead
-              eyebrow={sprint.state === "draft" ? "Draft Sprint" : phaseLabel[sprint.phase]}
               title={sprint.title}
               titleAccessory={
                 sprint.state === "published" ? (
@@ -780,13 +824,17 @@ export function SprintPage() {
               <div className="form-stack">
                 <section className="panel">
                   <h2>Theme</h2>
-                  <p className={styles.theme}>
-                    {sprint.theme || "Revealed when the Sprint starts."}
-                  </p>
-                  {sprint.phase === "upcoming" && (
-                    <Countdown to={sprint.startsAt} label="Starts in" />
-                  )}
-                  {sprint.phase === "running" && <Countdown to={sprint.endsAt} label="Ends in" />}
+                  <div className={styles.themeBox}>
+                    <p className={styles.theme}>
+                      {sprint.theme || "Revealed when the Sprint starts."}
+                    </p>
+                    {sprint.phase === "upcoming" && (
+                      <Countdown to={sprint.startsAt} label="Starts in" />
+                    )}
+                    {sprint.phase === "running" && (
+                      <Countdown to={sprint.endsAt} label="Ends in" />
+                    )}
+                  </div>
                   <p className="small muted">
                     <DateLabel value={sprint.startsAt} /> to <DateLabel value={sprint.endsAt} /> ·
                     Teams of up to {sprint.teamSize} · {detail.entrants}{" "}

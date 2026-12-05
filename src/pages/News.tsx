@@ -66,73 +66,75 @@ export function News() {
         </button>
       )}
       {!invalidTopic && result && (
-        <>
-          {!result.items.length ? (
-            <Empty
-              title={
-                page > 1
-                  ? "No Stories on This Page"
-                  : topics.length
-                    ? "No Stories for These Topics"
-                    : "No News Yet"
-              }
-              body={
-                page > 1
-                  ? "This page is past the last story."
-                  : topics.length
-                    ? "Try other topics, or view all news."
-                    : "New stories appear here as they are published."
-              }
-              action={
-                (topics.length > 0 || page > 1) && (
-                  <button className="button subtle" onClick={() => setParams(new URLSearchParams())}>
-                    View All News
-                  </button>
-                )
-              }
-            />
-          ) : (
-            <>
-              <p className="news-count">
-                {result.total} {result.total === 1 ? "Story" : "Stories"}
-              </p>
-              <div className="news-top-stories">
-                <NewsStory article={result.items[0]} directory variant="lead" />
-                {result.items.length > 1 && (
-                  <aside className="news-headlines" aria-label="More Headlines">
-                    {result.items.slice(1, 4).map(article => (
-                      <NewsStory key={article.id} article={article} directory variant="compact" />
-                    ))}
-                  </aside>
-                )}
-              </div>
-              {result.items.length > 4 && (
+        <div className="news-layout">
+          <div className="news-stories">
+            {!result.items.length ? (
+              <Empty
+                title={
+                  page > 1
+                    ? "No Stories on This Page"
+                    : topics.length
+                      ? "No Stories for These Topics"
+                      : "No News Yet"
+                }
+                body={
+                  page > 1
+                    ? "This page is past the last story."
+                    : topics.length
+                      ? "Try other topics, or view all news."
+                      : "New stories appear here as they are published."
+                }
+                action={
+                  (topics.length > 0 || page > 1) && (
+                    <button className="button subtle" onClick={() => setParams(new URLSearchParams())}>
+                      View All News
+                    </button>
+                  )
+                }
+              />
+            ) : (
+              <>
+                <h2 className="news-count">
+                  {result.total} {result.total === 1 ? "Story" : "Stories"}
+                </h2>
                 <div className="news-list">
-                  {result.items.slice(4).map(article => (
+                  {[result.items[0], ...result.items.slice(4)].map(article => (
                     <NewsStory key={article.id} article={article} directory variant="card" />
                   ))}
                 </div>
-              )}
-            </>
+              </>
+            )}
+            {result.total > result.pageSize && (
+              <nav className="pagination" aria-label="News Pages">
+                <button
+                  className="button subtle small"
+                  disabled={page === 1}
+                  onClick={() => go(page - 1)}
+                >
+                  Previous
+                </button>
+                <span>
+                  Page {page} of {Math.ceil(result.total / result.pageSize)}
+                </span>
+                <button
+                  className="button subtle small"
+                  disabled={page * result.pageSize >= result.total}
+                  onClick={() => go(page + 1)}
+                >
+                  Next
+                </button>
+              </nav>
+            )}
+          </div>
+          {result.items.length > 1 && (
+            <aside className="news-headlines" aria-labelledby="news-headlines-title">
+              <h2 id="news-headlines-title">More Headlines</h2>
+              {result.items.slice(1, 4).map(article => (
+                <NewsStory key={article.id} article={article} directory variant="compact" />
+              ))}
+            </aside>
           )}
-          {result.total > result.pageSize && (
-            <nav className="pagination" aria-label="News Pages">
-              <button className="button subtle" disabled={page === 1} onClick={() => go(page - 1)}>
-                Previous
-              </button>
-              <span>
-                Page {page} of {Math.ceil(result.total / result.pageSize)}
-              </span>
-              <button
-                className="button subtle"
-                disabled={page * result.pageSize >= result.total}
-                onClick={() => go(page + 1)}
-              >
-                Next
-              </button>
-            </nav>
-          )}
-        </>
+        </div>
       )}
     </PageFrame>
   );

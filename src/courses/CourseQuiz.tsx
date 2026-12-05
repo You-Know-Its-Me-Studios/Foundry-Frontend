@@ -117,7 +117,11 @@ function QuizQuestion({
       </button>
       <ErrorBox error={error} />
       {result && (
-        <div className="course-quiz-feedback" role="status">
+        <div
+          className="course-quiz-feedback"
+          role="status"
+          data-correct={result.correct || undefined}
+        >
           {result.correct ? (
             <>
               <strong>Correct</strong>

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Plus,
@@ -59,7 +59,8 @@ export function HubBoard({ communityId }: { communityId: string }) {
     blocked: params.get("blocked") || undefined,
     archived: params.get("archived") || "false"
   };
-  const [search, setSearch] = useState(query.q);
+  const [search, setSearch] = useState(query.q),
+    searchId = useId();
   const submittedSearch = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (query.q === submittedSearch.current) {
@@ -410,501 +411,511 @@ export function HubBoard({ communityId }: { communityId: string }) {
         ref={boardRoot}
         inert={!!selectedTask && narrow}
       >
-        {/* One bar: what is on the board, how to narrow it, and what to do next. */}
+        {/* The pane header: what is on the board, how to narrow it, and what to do next. */}
         <header className="alloy-board-bar">
-          <h1 className="sr-only">Kanban Board{hubName ? ` · ${hubName}` : ""}</h1>
-          <span className="alloy-board-count">
-            {state.data
-              ? `${count} ${query.archived === "true" ? "Archived " : ""}${count === 1 ? "Task" : "Tasks"}`
-              : "Hub Tasks"}
-          </span>
-          <label className="alloy-compound-search">
-            <MagnifyingGlass size={20} />
-            <span className="sr-only">Search Tasks</span>
-            <input
-              type="search"
-              placeholder="Search tasks…"
-              value={search}
-              maxLength={160}
-              onChange={event => setSearch(event.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className="alloy-secondary"
-            aria-haspopup="dialog"
-            aria-expanded={!!filters}
-            onClick={event => setFilters(filters ? null : event.currentTarget)}
-          >
-            <SlidersHorizontal size={20} />
-            Filters
-            {[query.assigneeId, query.priority, query.blocked].filter(Boolean).length > 0 && (
-              <span className="alloy-count">
-                {[query.assigneeId, query.priority, query.blocked].filter(Boolean).length}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            className="alloy-secondary alloy-icon"
-            aria-label="Kanban Board Options"
-            aria-haspopup="menu"
-            aria-expanded={!!boardMenu}
-            onClick={event => setBoardMenu(boardMenu ? null : event.currentTarget)}
-          >
-            <DotsThree size={22} />
-          </button>
-          {activeFilters.length > 0 && (
-            <div className="alloy-board-chips" aria-label="Active Filters">
-              {activeFilters.map(filter => (
-                <button
-                  key={filter.key}
-                  type="button"
-                  className="alloy-board-chip"
-                  aria-label={`Remove Filter: ${filter.label}`}
-                  onClick={() => change(filter.key, undefined)}
-                >
-                  {filter.label}
-                  <X size={12} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="alloy-board-heading">
+            <h1>Kanban Board</h1>
+            <span className="alloy-board-count">
+              {hubName ? `${hubName} · ` : ""}
+              {state.data
+                ? `${count} ${query.archived === "true" ? "Archived " : ""}${count === 1 ? "Task" : "Tasks"}`
+                : "Hub Tasks"}
+            </span>
+          </div>
           <span className="alloy-board-bar-actions">
+            <button
+              type="button"
+              className="alloy-secondary"
+              aria-haspopup="dialog"
+              aria-expanded={!!filters}
+              onClick={event => setFilters(filters ? null : event.currentTarget)}
+            >
+              <SlidersHorizontal size={16} />
+              Filters
+              {[query.assigneeId, query.priority, query.blocked].filter(Boolean).length > 0 && (
+                <span className="alloy-count">
+                  {[query.assigneeId, query.priority, query.blocked].filter(Boolean).length}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              className="alloy-icon"
+              aria-label="Kanban Board Options"
+              aria-haspopup="menu"
+              aria-expanded={!!boardMenu}
+              onClick={event => setBoardMenu(boardMenu ? null : event.currentTarget)}
+            >
+              <DotsThree size={16} />
+            </button>
             {state.data?.canWrite && (
               <button type="button" className="alloy-primary" onClick={() => open("new", "backlog")}>
-                <Plus size={18} />
+                <Plus size={16} />
                 Create Task
               </button>
             )}
           </span>
         </header>
-        {packOpen && <ContextPackDialog hubId={communityId} close={() => setPackOpen(false)} />}
-        <ActionPopover
-          anchor={filters}
-          title="Filter Tasks"
-          width={330}
-          close={() => setFilters(null)}
-        >
-          <div className="alloy-board-filters">
-            <FilterChoice
-              hub={communityId}
-              kind="people"
-              label="Assignee"
-              value={query.assigneeId}
-              change={value => change("assignee", value)}
-            />
-            <label>
-              <span className="alloy-task-property-label">
-                <Flag size={18} />
-                Priority
+        <div className="alloy-board-body">
+          <div className="alloy-board-toolbar">
+            <div className="alloy-board-search">
+              <label htmlFor={searchId}>Search Tasks</label>
+              <span className="alloy-compound-search">
+                <MagnifyingGlass size={16} aria-hidden="true" />
+                <input
+                  id={searchId}
+                  type="search"
+                  placeholder="Search tasks…"
+                  value={search}
+                  maxLength={160}
+                  onChange={event => setSearch(event.target.value)}
+                />
               </span>
-              <Select
-                value={query.priority || ""}
-                onChange={event => change("priority", event.target.value)}
-              >
-                <option value="">All Priorities</option>
-                {["low", "medium", "high", "urgent"].map(value => (
-                  <option key={value} value={value}>
-                    {titleCase(value)}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <label>
-              <span>Blocked Status</span>
-              <Select
-                value={query.blocked || ""}
-                onChange={event => change("blocked", event.target.value)}
-              >
-                <option value="">All Tasks</option>
-                <option value="yes">Blocked</option>
-                <option value="no">Not Blocked</option>
-              </Select>
-            </label>
-          </div>
-        </ActionPopover>
-        <ActionPopover
-          anchor={boardMenu}
-          title="Kanban Board Options"
-          menu
-          close={() => setBoardMenu(null)}
-        >
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            onClick={() => {
-              change("archived", query.archived === "true" ? undefined : "true");
-              setBoardMenu(null);
-            }}
-          >
-            <Archive size={18} />
-            {query.archived === "true" ? "Show Current Tasks" : "Show Archived Tasks"}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            onClick={() => {
-              setBoardMenu(null);
-              setPackOpen(true);
-            }}
-          >
-            <FileText size={18} />
-            Team Context Pack
-          </button>
-        </ActionPopover>
-        <ErrorNotice error={error || state.error} retry={() => void state.refresh()} />
-        <p className="sr-only" aria-live="polite">
-          {announcement}
-        </p>
-        {lastMove && (
-          <div className="alloy-board-undo" role="status">
-            <span>
-              Moved <strong>{lastMove.task.title}</strong> to {titles[lastMove.to]}.
-            </span>
-            <button
-              type="button"
-              className="alloy-secondary"
-              disabled={moving}
-              onClick={() => {
-                const undo = lastMove;
-                setLastMove(null);
-                void move(undo.task, undo.from);
-              }}
-            >
-              Undo
-            </button>
-            <button
-              type="button"
-              className="alloy-icon"
-              aria-label="Dismiss move notice"
-              onClick={() => setLastMove(null)}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        {state.loading && !state.data ? (
-          <Loading page label="Opening Kanban Board…" />
-        ) : (
-          state.data && (
-            <>
-              <div className="alloy-board-status-switcher" role="tablist" aria-label="Task status columns">
-                {displayColumns.map(col => (
+            </div>
+            {activeFilters.length > 0 && (
+              <div className="alloy-board-chips" aria-label="Active Filters">
+                {activeFilters.map(filter => (
                   <button
-                    key={col}
+                    key={filter.key}
                     type="button"
-                    role="tab"
-                    aria-selected={mobileColumn === col}
-                    className={mobileColumn === col ? "is-active" : undefined}
-                    onClick={() => setMobileColumn(col)}
+                    className="alloy-board-chip"
+                    aria-label={`Remove Filter: ${filter.label}`}
+                    onClick={() => change(filter.key, undefined)}
                   >
-                    <span>{titles[col]}</span>
-                    <span className="alloy-count">{state.data!.columns[col]?.total || 0}</span>
+                    {filter.label}
+                    <X size={12} aria-hidden="true" />
                   </button>
                 ))}
               </div>
-              <div className="alloy-board-columns" aria-label="Kanban Board Columns">
-                {displayColumns.map(column => (
-                  <section
-                    className={`alloy-board-column${mobileColumn === column ? " is-mobile-active" : ""}`}
-                    data-column={column}
-                  aria-labelledby={`column-${column}`}
-                  key={column}
-                  onDragOver={event => {
-                    if (
-                      state.data?.canWrite &&
-                      query.archived !== "true" &&
-                      event.dataTransfer.types.includes("application/x-alloy-task")
-                    ) {
-                      event.preventDefault();
-                      // Over the column's open space, the task would land at the end.
-                      if (event.target === event.currentTarget || !(event.target as Element).closest(".alloy-task-card, .alloy-task-ghost"))
-                        aim(column);
-                    }
-                  }}
-                  onDragLeave={event => {
-                    if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-                      setLanding(current => (current?.column === column ? undefined : current));
-                  }}
-                  onDrop={event => drop(event, column, landing?.column === column ? landing.beforeId : undefined)}
+            )}
+          </div>
+          {packOpen && <ContextPackDialog hubId={communityId} close={() => setPackOpen(false)} />}
+          <ActionPopover
+            anchor={filters}
+            title="Filter Tasks"
+            width={330}
+            close={() => setFilters(null)}
+          >
+            <div className="alloy-board-filters">
+              <FilterChoice
+                hub={communityId}
+                kind="people"
+                label="Assignee"
+                value={query.assigneeId}
+                change={value => change("assignee", value)}
+              />
+              <label>
+                <span className="alloy-task-property-label">
+                  <Flag size={18} />
+                  Priority
+                </span>
+                <Select
+                  value={query.priority || ""}
+                  onChange={event => change("priority", event.target.value)}
                 >
-                  <header>
-                    <h2 id={`column-${column}`}>
-                      <span className="alloy-column-dot" />
-                      {editingColumn === column ? (
-                        <ColumnNameInput
-                          title={titles[column]}
-                          save={(value, refocus) => void rename(column, value, refocus)}
-                          cancel={() => {
-                            setEditingColumn(undefined);
-                            focusRename(column);
-                          }}
-                        />
-                      ) : canRename ? (
+                  <option value="">All Priorities</option>
+                  {["low", "medium", "high", "urgent"].map(value => (
+                    <option key={value} value={value}>
+                      {titleCase(value)}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                <span>Blocked Status</span>
+                <Select
+                  value={query.blocked || ""}
+                  onChange={event => change("blocked", event.target.value)}
+                >
+                  <option value="">All Tasks</option>
+                  <option value="yes">Blocked</option>
+                  <option value="no">Not Blocked</option>
+                </Select>
+              </label>
+            </div>
+          </ActionPopover>
+          <ActionPopover
+            anchor={boardMenu}
+            title="Kanban Board Options"
+            menu
+            close={() => setBoardMenu(null)}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => {
+                change("archived", query.archived === "true" ? undefined : "true");
+                setBoardMenu(null);
+              }}
+            >
+              <Archive size={18} />
+              {query.archived === "true" ? "Show Current Tasks" : "Show Archived Tasks"}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => {
+                setBoardMenu(null);
+                setPackOpen(true);
+              }}
+            >
+              <FileText size={18} />
+              Team Context Pack
+            </button>
+          </ActionPopover>
+          <ErrorNotice error={error || state.error} retry={() => void state.refresh()} />
+          <p className="sr-only" aria-live="polite">
+            {announcement}
+          </p>
+          {lastMove && (
+            <div className="alloy-board-undo" role="status">
+              <span>
+                Moved <strong>{lastMove.task.title}</strong> to {titles[lastMove.to]}.
+              </span>
+              <button
+                type="button"
+                className="alloy-secondary"
+                disabled={moving}
+                onClick={() => {
+                  const undo = lastMove;
+                  setLastMove(null);
+                  void move(undo.task, undo.from);
+                }}
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                className="alloy-icon"
+                aria-label="Dismiss move notice"
+                onClick={() => setLastMove(null)}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          {state.loading && !state.data ? (
+            <Loading page label="Opening Kanban Board…" />
+          ) : (
+            state.data && (
+              <>
+                <div className="alloy-board-status-switcher" role="tablist" aria-label="Task status columns">
+                  {displayColumns.map(col => (
+                    <button
+                      key={col}
+                      type="button"
+                      role="tab"
+                      aria-selected={mobileColumn === col}
+                      className={mobileColumn === col ? "is-active" : undefined}
+                      onClick={() => setMobileColumn(col)}
+                    >
+                      <span>{titles[col]}</span>
+                      <span className="alloy-count">{state.data!.columns[col]?.total || 0}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="alloy-board-columns" aria-label="Kanban Board Columns">
+                  {displayColumns.map(column => (
+                    <section
+                      className={`alloy-board-column${mobileColumn === column ? " is-mobile-active" : ""}`}
+                      data-column={column}
+                    aria-labelledby={`column-${column}`}
+                    key={column}
+                    onDragOver={event => {
+                      if (
+                        state.data?.canWrite &&
+                        query.archived !== "true" &&
+                        event.dataTransfer.types.includes("application/x-alloy-task")
+                      ) {
+                        event.preventDefault();
+                        // Over the column's open space, the task would land at the end.
+                        if (event.target === event.currentTarget || !(event.target as Element).closest(".alloy-task-card, .alloy-task-ghost"))
+                          aim(column);
+                      }
+                    }}
+                    onDragLeave={event => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                        setLanding(current => (current?.column === column ? undefined : current));
+                    }}
+                    onDrop={event => drop(event, column, landing?.column === column ? landing.beforeId : undefined)}
+                  >
+                    <header>
+                      <h2 id={`column-${column}`}>
+                        <span className="alloy-column-dot" />
+                        {editingColumn === column ? (
+                          <ColumnNameInput
+                            title={titles[column]}
+                            save={(value, refocus) => void rename(column, value, refocus)}
+                            cancel={() => {
+                              setEditingColumn(undefined);
+                              focusRename(column);
+                            }}
+                          />
+                        ) : canRename ? (
+                          <button
+                            type="button"
+                            className="alloy-column-title"
+                            tabIndex={-1}
+                            title="Rename Column"
+                            onClick={() => setEditingColumn(column)}
+                          >
+                            {titles[column]}
+                          </button>
+                        ) : (
+                          <span className="alloy-column-title">{titles[column]}</span>
+                        )}{" "}
+                        <span className="alloy-count">{state.data!.columns[column]?.total || 0}</span>
+                      </h2>
+                      {canRename && editingColumn !== column && (
                         <button
                           type="button"
-                          className="alloy-column-title"
-                          tabIndex={-1}
-                          title="Rename Column"
+                          className="alloy-icon alloy-column-rename-trigger"
+                          data-column-rename={column}
+                          aria-label={`Rename ${titles[column]} Column`}
                           onClick={() => setEditingColumn(column)}
                         >
-                          {titles[column]}
+                          <PencilSimple size={14} />
                         </button>
-                      ) : (
-                        <span className="alloy-column-title">{titles[column]}</span>
-                      )}{" "}
-                      <span className="alloy-count">{state.data!.columns[column]?.total || 0}</span>
-                    </h2>
-                    {canRename && editingColumn !== column && (
-                      <button
-                        type="button"
-                        className="alloy-icon alloy-column-rename-trigger"
-                        data-column-rename={column}
-                        aria-label={`Rename ${titles[column]} Column`}
-                        onClick={() => setEditingColumn(column)}
-                      >
-                        <PencilSimple size={15} />
-                      </button>
+                      )}
+                      {state.data!.canWrite && query.archived !== "true" && (
+                        <button
+                          type="button"
+                          className="alloy-icon"
+                          aria-label={`Create Task in ${titles[column]}`}
+                          onClick={() => open("new", column)}
+                        >
+                          <Plus size={16} />
+                        </button>
+                      )}
+                    </header>
+                    {columnErrors[column] && (
+                      <p className="alloy-column-error" role="alert">
+                        {columnErrors[column]}
+                      </p>
                     )}
-                    {state.data!.canWrite && query.archived !== "true" && (
-                      <button
-                        type="button"
-                        className="alloy-icon"
-                        aria-label={`Create Task in ${titles[column]}`}
-                        onClick={() => open("new", column)}
-                      >
-                        <Plus size={17} />
-                      </button>
-                    )}
-                  </header>
-                  {columnErrors[column] && (
-                    <p className="alloy-column-error" role="alert">
-                      {columnErrors[column]}
-                    </p>
-                  )}
-                  <div className="alloy-board-cards">
-                    {rows(column).map((task, index) => (
-                      <Fragment key={task.id}>
-                      {dragging && landing?.column === column && landing.beforeId === task.id && landing.beforeId !== dragging.id && (
+                    <div className="alloy-board-cards">
+                      {rows(column).map((task, index) => (
+                        <Fragment key={task.id}>
+                        {dragging && landing?.column === column && landing.beforeId === task.id && landing.beforeId !== dragging.id && (
+                          <div
+                            className="alloy-task-ghost"
+                            style={{ height: dragging.height }}
+                            aria-hidden="true"
+                            onDragOver={event => event.preventDefault()}
+                            onDrop={event => drop(event, column, task.id)}
+                          />
+                        )}
+                        <article
+                          className={`alloy-task-card${grabbed === task.id ? " is-grabbed" : ""}${selectedTask === task.id ? " is-selected" : ""}`}
+                          key={task.id}
+                          draggable={state.data!.canWrite && !moving && query.archived !== "true"}
+                          onDragStart={event => {
+                            event.dataTransfer.setData("application/x-alloy-task", task.id);
+                            event.dataTransfer.effectAllowed = "move";
+                            setDragging({ id: task.id, height: event.currentTarget.offsetHeight });
+                          }}
+                          onDragEnd={endDrag}
+                          onDragOver={event => {
+                            if (event.dataTransfer.types.includes("application/x-alloy-task")) {
+                              event.preventDefault();
+                              aim(column, task.id);
+                            }
+                          }}
+                          onDrop={event => drop(event, column, task.id)}
+                        >
+                          <button
+                            type="button"
+                            className="alloy-task-open"
+                            aria-pressed={selectedTask === task.id}
+                            onClick={() => open(task.id)}
+                          >
+                            {column === "done" && (
+                              <span className="alloy-task-completed" aria-label={titles.done}>
+                                ✓
+                              </span>
+                            )}
+                            <span className="alloy-task-title">{task.title}</span>
+                          </button>
+                          {(task.labels.length > 0 ||
+                            task.blocked ||
+                            (task.buildGateStatus !== "none" && task.buildGateHref)) && (
+                            <div className="alloy-task-labels">
+                              {task.labels.slice(0, 2).map(label => (
+                                <span key={label}>{label}</span>
+                              ))}
+                              {task.labels.length > 2 && (
+                                <span
+                                  className="alloy-task-more"
+                                  data-tooltip={task.labels.slice(2).join(", ")}
+                                  aria-label={`${task.labels.length - 2} more: ${task.labels.slice(2).join(", ")}`}
+                                >
+                                  +{task.labels.length - 2}
+                                </span>
+                              )}
+                              {task.blocked && <span className="alloy-task-blocked">Blocked</span>}
+                              {task.buildGateStatus !== "none" && task.buildGateHref && (
+                                <Link
+                                  className={`alloy-task-gate gate-${task.buildGateStatus}`}
+                                  to={task.buildGateHref}
+                                  draggable={false}
+                                >
+                                  <Cube size={13} aria-hidden="true" />
+                                  {buildGateLabel[task.buildGateStatus]}
+                                </Link>
+                              )}
+                            </div>
+                          )}
+                          <footer>
+                            {column !== "done" && (
+                              <span
+                                className={`alloy-task-priority priority-${task.priority}`}
+                                data-tooltip={`${titleCase(task.priority)} Priority`}
+                                aria-label={`${titleCase(task.priority)} Priority`}
+                              >
+                                <span />
+                              </span>
+                            )}
+                            {task.number && <span>ALLOY-{task.number}</span>}
+                            {/* Read with defaults: during a deploy the board can briefly come from a server without file scopes. */}
+                            {column !== "done" && (task.scopePaths?.length ?? 0) > 0 && (() => {
+                              const count = task.scopePaths.length,
+                                conflicts = task.scopeConflicts ?? [],
+                                locked = lockingColumns.includes(column) && !task.archivedAt,
+                                label = `${count} ${count === 1 ? "Path" : "Paths"} ${locked ? "Locked" : "in Scope"}`,
+                                overlap = conflicts.length
+                                  ? `Overlaps ${conflicts.map(conflictCard).join(", ")}`
+                                  : "";
+                              return (
+                                <span
+                                  className={`alloy-task-scope${overlap ? " has-conflict" : ""}`}
+                                  data-tooltip={[task.scopePaths.join(", "), overlap]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                  aria-label={[label, overlap].filter(Boolean).join(". ")}
+                                >
+                                  {overlap ? (
+                                    <WarningCircle size={14} weight="fill" />
+                                  ) : (
+                                    <LockSimple size={14} />
+                                  )}
+                                  {label}
+                                </span>
+                              );
+                            })()}
+                            {column !== "done" && task.checklist.total > 0 && (
+                              <span>
+                                <CheckSquare size={14} />
+                                {task.checklist.done}/{task.checklist.total}
+                              </span>
+                            )}
+                            {task.dueDate && (
+                              <span className="alloy-task-due">
+                                <CalendarBlank size={14} />
+                                <time dateTime={task.dueDate}>{formatTaskDate(task.dueDate)}</time>
+                              </span>
+                            )}
+                            <span className="alloy-task-assignees">
+                              {(() => {
+                                const people = task.assigneeIds.flatMap(id => {
+                                  const person = state.data!.people.find(person => person.id === id);
+                                  return person ? [person] : [];
+                                });
+                                const hidden = people.slice(2);
+                                return [
+                                  ...people.slice(0, 2).map(person => (
+                                    <span
+                                      key={person.id}
+                                      data-tooltip={person.name}
+                                      aria-label={person.name}
+                                    >
+                                      {initials(person.name)}
+                                    </span>
+                                  )),
+                                  ...(hidden.length
+                                    ? [
+                                        <span
+                                          key="more"
+                                          data-tooltip={hidden.map(person => person.name).join(", ")}
+                                          aria-label={`${hidden.length} more: ${hidden.map(person => person.name).join(", ")}`}
+                                        >
+                                          +{hidden.length}
+                                        </span>
+                                      ]
+                                    : [])
+                                ];
+                              })()}
+                            </span>
+                          </footer>
+                          {state.data!.canWrite && query.archived !== "true" && (
+                            <div className="alloy-task-controls">
+                              <button
+                                type="button"
+                                className="alloy-task-grip"
+                                data-task-grip={task.id}
+                                aria-label={`Move ${task.title}`}
+                                aria-pressed={grabbed === task.id}
+                                aria-keyshortcuts="Space ArrowLeft ArrowRight ArrowUp ArrowDown"
+                                onKeyDown={event => keyboard(event, task)}
+                                onClick={() => {
+                                  setGrabbed(grabbed === task.id ? undefined : task.id);
+                                  setAnnouncement(
+                                    "Use Arrow Keys to Move the Task. Press Space to Finish."
+                                  );
+                                }}
+                              >
+                                <DotsSixVertical size={15} />
+                              </button>
+                              <TaskMoveMenu
+                                task={task}
+                                column={column}
+                                columns={displayColumns}
+                                titles={titles}
+                                moving={moving}
+                                previousId={rows(column)[index - 1]?.id}
+                                nextId={rows(column)[index + 1]?.id}
+                                move={(destination, before, after) =>
+                                  move(task, destination, before, after)
+                                }
+                              />
+                            </div>
+                          )}
+                        </article>
+                        </Fragment>
+                      ))}
+                      {dragging && landing?.column === column && !landing.beforeId && (
                         <div
                           className="alloy-task-ghost"
                           style={{ height: dragging.height }}
                           aria-hidden="true"
                           onDragOver={event => event.preventDefault()}
-                          onDrop={event => drop(event, column, task.id)}
+                          onDrop={event => drop(event, column)}
                         />
                       )}
-                      <article
-                        className={`alloy-task-card${grabbed === task.id ? " is-grabbed" : ""}${selectedTask === task.id ? " is-selected" : ""}`}
-                        key={task.id}
-                        draggable={state.data!.canWrite && !moving && query.archived !== "true"}
-                        onDragStart={event => {
-                          event.dataTransfer.setData("application/x-alloy-task", task.id);
-                          event.dataTransfer.effectAllowed = "move";
-                          setDragging({ id: task.id, height: event.currentTarget.offsetHeight });
-                        }}
-                        onDragEnd={endDrag}
-                        onDragOver={event => {
-                          if (event.dataTransfer.types.includes("application/x-alloy-task")) {
-                            event.preventDefault();
-                            aim(column, task.id);
-                          }
-                        }}
-                        onDrop={event => drop(event, column, task.id)}
-                      >
+                      {!rows(column).length && !(dragging && landing?.column === column) && (
+                        <p className="alloy-board-empty">No Tasks</p>
+                      )}
+                      {state.data!.columns[column]?.next && (
                         <button
                           type="button"
-                          className="alloy-task-open"
-                          aria-pressed={selectedTask === task.id}
-                          onClick={() => open(task.id)}
+                          className="alloy-secondary"
+                          disabled={!!loadingMore || moving}
+                          onClick={() => void more(column)}
                         >
-                          {column === "done" && (
-                            <span className="alloy-task-completed" aria-label={titles.done}>
-                              ✓
-                            </span>
+                          {loadingMore === column ? "Loading…" : (
+                            "Load More Tasks"
                           )}
-                          <span className="alloy-task-title">{task.title}</span>
                         </button>
-                        {(task.labels.length > 0 ||
-                          task.blocked ||
-                          (task.buildGateStatus !== "none" && task.buildGateHref)) && (
-                          <div className="alloy-task-labels">
-                            {task.labels.slice(0, 2).map(label => (
-                              <span key={label}>{label}</span>
-                            ))}
-                            {task.labels.length > 2 && (
-                              <span
-                                className="alloy-task-more"
-                                data-tooltip={task.labels.slice(2).join(", ")}
-                                aria-label={`${task.labels.length - 2} more: ${task.labels.slice(2).join(", ")}`}
-                              >
-                                +{task.labels.length - 2}
-                              </span>
-                            )}
-                            {task.blocked && <span className="alloy-task-blocked">Blocked</span>}
-                            {task.buildGateStatus !== "none" && task.buildGateHref && (
-                              <Link
-                                className={`alloy-task-gate gate-${task.buildGateStatus}`}
-                                to={task.buildGateHref}
-                                draggable={false}
-                              >
-                                <Cube size={13} aria-hidden="true" />
-                                {buildGateLabel[task.buildGateStatus]}
-                              </Link>
-                            )}
-                          </div>
-                        )}
-                        <footer>
-                          {column !== "done" && (
-                            <span
-                              className={`alloy-task-priority priority-${task.priority}`}
-                              data-tooltip={`${titleCase(task.priority)} Priority`}
-                              aria-label={`${titleCase(task.priority)} Priority`}
-                            >
-                              <span />
-                            </span>
-                          )}
-                          {task.number && <span>ALLOY-{task.number}</span>}
-                          {/* Read with defaults: during a deploy the board can briefly come from a server without file scopes. */}
-                          {column !== "done" && (task.scopePaths?.length ?? 0) > 0 && (() => {
-                            const count = task.scopePaths.length,
-                              conflicts = task.scopeConflicts ?? [],
-                              locked = lockingColumns.includes(column) && !task.archivedAt,
-                              label = `${count} ${count === 1 ? "Path" : "Paths"} ${locked ? "Locked" : "in Scope"}`,
-                              overlap = conflicts.length
-                                ? `Overlaps ${conflicts.map(conflictCard).join(", ")}`
-                                : "";
-                            return (
-                              <span
-                                className={`alloy-task-scope${overlap ? " has-conflict" : ""}`}
-                                data-tooltip={[task.scopePaths.join(", "), overlap]
-                                  .filter(Boolean)
-                                  .join(" · ")}
-                                aria-label={[label, overlap].filter(Boolean).join(". ")}
-                              >
-                                {overlap ? (
-                                  <WarningCircle size={14} weight="fill" />
-                                ) : (
-                                  <LockSimple size={14} />
-                                )}
-                                {label}
-                              </span>
-                            );
-                          })()}
-                          {column !== "done" && task.checklist.total > 0 && (
-                            <span>
-                              <CheckSquare size={14} />
-                              {task.checklist.done}/{task.checklist.total}
-                            </span>
-                          )}
-                          {task.dueDate && (
-                            <span className="alloy-task-due">
-                              <CalendarBlank size={14} />
-                              <time dateTime={task.dueDate}>{formatTaskDate(task.dueDate)}</time>
-                            </span>
-                          )}
-                          <span className="alloy-task-assignees">
-                            {(() => {
-                              const people = task.assigneeIds.flatMap(id => {
-                                const person = state.data!.people.find(person => person.id === id);
-                                return person ? [person] : [];
-                              });
-                              const hidden = people.slice(2);
-                              return [
-                                ...people.slice(0, 2).map(person => (
-                                  <span
-                                    key={person.id}
-                                    data-tooltip={person.name}
-                                    aria-label={person.name}
-                                  >
-                                    {initials(person.name)}
-                                  </span>
-                                )),
-                                ...(hidden.length
-                                  ? [
-                                      <span
-                                        key="more"
-                                        data-tooltip={hidden.map(person => person.name).join(", ")}
-                                        aria-label={`${hidden.length} more: ${hidden.map(person => person.name).join(", ")}`}
-                                      >
-                                        +{hidden.length}
-                                      </span>
-                                    ]
-                                  : [])
-                              ];
-                            })()}
-                          </span>
-                        </footer>
-                        {state.data!.canWrite && query.archived !== "true" && (
-                          <div className="alloy-task-controls">
-                            <button
-                              type="button"
-                              className="alloy-task-grip"
-                              data-task-grip={task.id}
-                              aria-label={`Move ${task.title}`}
-                              aria-pressed={grabbed === task.id}
-                              aria-keyshortcuts="Space ArrowLeft ArrowRight ArrowUp ArrowDown"
-                              onKeyDown={event => keyboard(event, task)}
-                              onClick={() => {
-                                setGrabbed(grabbed === task.id ? undefined : task.id);
-                                setAnnouncement(
-                                  "Use Arrow Keys to Move the Task. Press Space to Finish."
-                                );
-                              }}
-                            >
-                              <DotsSixVertical size={15} />
-                            </button>
-                            <TaskMoveMenu
-                              task={task}
-                              column={column}
-                              columns={displayColumns}
-                              titles={titles}
-                              moving={moving}
-                              previousId={rows(column)[index - 1]?.id}
-                              nextId={rows(column)[index + 1]?.id}
-                              move={(destination, before, after) =>
-                                move(task, destination, before, after)
-                              }
-                            />
-                          </div>
-                        )}
-                      </article>
-                      </Fragment>
-                    ))}
-                    {dragging && landing?.column === column && !landing.beforeId && (
-                      <div
-                        className="alloy-task-ghost"
-                        style={{ height: dragging.height }}
-                        aria-hidden="true"
-                        onDragOver={event => event.preventDefault()}
-                        onDrop={event => drop(event, column)}
-                      />
-                    )}
-                    {!rows(column).length && !(dragging && landing?.column === column) && (
-                      <p className="alloy-board-empty">No Tasks</p>
-                    )}
-                    {state.data!.columns[column]?.next && (
-                      <button
-                        type="button"
-                        className="alloy-secondary"
-                        disabled={!!loadingMore || moving}
-                        onClick={() => void more(column)}
-                      >
-                        {loadingMore === column ? "Loading…" : (
-                          "Load More Tasks"
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </section>
-              ))}
-              </div>
-            </>
-          )
-        )}
+                      )}
+                    </div>
+                  </section>
+                ))}
+                </div>
+              </>
+            )
+          )}
+        </div>
       </div>
       {selectedTask && (
         <TaskDialog

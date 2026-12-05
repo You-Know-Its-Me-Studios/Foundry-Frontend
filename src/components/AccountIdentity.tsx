@@ -139,7 +139,7 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
   ) as IdentityStatus;
   return (
     <section className={`panel ${styles.card}`} id="identity" aria-labelledby="identity-heading">
-      <h2 id="identity-heading">ID Verification</h2>
+      <h2 id="identity-heading">Identity Verification</h2>
       <p className={styles.lede}>
         {verified
           ? "Your identity is verified."

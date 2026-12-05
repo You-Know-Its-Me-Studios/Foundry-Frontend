@@ -1,21 +1,16 @@
-/* Foundry's catalog: an index of rows.
- * One listing is one row a reader can compare against the next: the sample, the title and
- * summary, a column of facts, then one action. In a narrow column the same parts stack.
- * Rows are flat, divided by a single hairline; only the sample has corners, and they are soft. */
+/* Foundry's catalog frame: the page head, the filters in a 248px column on the left, and the
+ * toolbar and results on the right. At 800px and under the column becomes a dialog opened from
+ * the toolbar (BrowseLayout, mobile.css). One listing is one row a reader can compare against the
+ * next: the sample, the title and summary, a column of facts, then one action. */
 
-.browse-page {
-  --foundry-control-height: 46px;
-}
-
-/* ---------- Section opener ---------- */
+/* ---------- Page head ---------- */
 .browse-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 20px 32px;
-  margin-bottom: 0;
-  padding-bottom: 18px;
+  gap: 12px 32px;
+  margin-bottom: 28px;
 }
 .browse-header > div:first-child {
   flex: 1 1 28rem;
@@ -25,17 +20,17 @@
   margin: 0;
   color: var(--text);
   font-family: var(--display);
-  font-size: clamp(36px, 5vw, 60px);
-  font-weight: 900;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 .browse-header p {
-  max-width: 54ch;
-  margin: 18px 0 0;
+  max-width: 60ch;
+  margin: 4px 0 0;
   color: var(--muted);
   font-family: var(--body);
-  font-size: clamp(18px, 1.4vw, 20px);
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -45,34 +40,87 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+/* The theme sizes every .foundry-page heading at specificity (0,4,1). A section page is titled at
+ * 40px (Learning keeps the theme's reading title), and the catalog's own headings keep their
+ * sizes, so these carry the full .app-content prefix. */
+.app-content[data-application][data-layout] .foundry-page.browse-page:not(.browse-learning-page) .browse-header h1 {
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.app-content[data-application][data-layout] .foundry-page .browse-filter-heading h2 {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.app-content[data-application][data-layout] .foundry-page .browse-card-title h2 {
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.app-content[data-application][data-layout] .foundry-page .browse-creator-prompt h2 {
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.app-content[data-application][data-layout] .foundry-page .browse-results .empty h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
 
-.browse-layout,
-.browse-layout-above {
+/* ---------- Filters beside results ---------- */
+.browse-layout {
   display: flex;
   flex-direction: column;
-  gap: 0;
   min-width: 0;
 }
-.browse-sidebar,
+/* The results column only stacks what each catalog puts in it, 16px apart. */
 .browse-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   min-width: 0;
+}
+.browse-filter-panel {
+  display: flex;
+  flex: 0 0 248px;
+  flex-direction: column;
+  min-width: 0;
+}
+@media (min-width: 801px) {
+  .browse-layout.has-filters {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 40px;
+  }
+  .browse-layout.has-filters > .browse-results {
+    flex: 1 1 0;
+  }
+  /* The column is always open here, so the toolbar's Filters button is for narrow screens only. */
+  .browse-layout.has-filters .browse-filter-toggle {
+    display: none;
+  }
+}
+/* The server renders the column for every screen; under 800px it stays hidden until startup
+ * replaces it with the dialog. */
+@media (max-width: 800px) {
+  .browse-filter-panel {
+    display: none;
+  }
 }
 
-/* ---------- Filter line ---------- */
+/* ---------- Toolbar ---------- */
 .browse-toolbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 14px;
-  min-height: 56px;
+  gap: 12px 16px;
   margin: 0;
-  padding: 8px 0 16px;
-}
-.browse-toolbar > .browse-actions {
-  margin-left: auto;
 }
 .browse-toolbar > .browse-search {
-  flex: 1 1 260px;
+  flex: 1 1 280px;
+  max-width: 420px;
 }
 .browse-toolbar > .field {
   margin: 0;
@@ -80,46 +128,66 @@
 .browse-search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 16px;
-  border: 1.5px solid var(--control-boundary);
-  border-radius: 999px;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--control-40);
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
   background: var(--foundry-panel);
   color: var(--muted);
+  transition: border-color 120ms ease;
 }
 .browse-search:hover,
 .browse-search:focus-within {
   border-color: var(--text);
 }
+.browse-search > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
 .browse-search input {
   flex: 1;
   width: 100%;
   min-width: 0;
-  padding: 8px 0;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 16px;
+  color: var(--text);
+  font-size: 14px;
+}
+.browse-search .icon-button {
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
 }
 .browse-sort {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--muted);
-  font: 500 14px/1.4 var(--body);
+  font: 400 14px/1.4 var(--body);
+  white-space: nowrap;
 }
-.browse-sort select {
+.browse-toolbar .browse-sort select {
   width: auto;
   max-width: 230px;
-  font-family: var(--body);
-  font-size: 15px;
+  height: var(--control-40);
+  min-height: var(--control-40);
+  padding: 0 32px 0 12px;
+  color: var(--text);
+  font: 600 14px/1.2 var(--body);
   letter-spacing: 0;
   text-transform: none;
 }
 .browse-result-count {
-  min-height: 18px;
   margin: 0;
   color: var(--muted);
   font: 400 14px/1.4 var(--body);
@@ -131,8 +199,19 @@
   gap: 4px 12px;
 }
 .browse-results > .browse-result-count {
-  padding: 14px 0;
+  padding: 0 0 12px;
   border-bottom: var(--rule-hair);
+}
+/* Save Search and Saved Searches sit in the toolbar as quiet text buttons. */
+.browse-toolbar .button.browse-toolbar-button {
+  gap: 8px;
+  min-height: var(--control-40);
+  padding: 0 12px;
+  border-color: transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--body);
 }
 .browse-filter-badge {
   display: inline-grid;
@@ -149,29 +228,26 @@
   background: var(--foundry-bg);
   color: var(--foundry-text);
 }
-
-.browse-page .button,
-.browse-filter-content .button {
-  min-height: 46px;
-  padding: 8px 18px;
-  font-size: 15.5px;
-}
-.browse-page .browse-layout :is(input, select):not([type="checkbox"]) {
-  min-height: 46px;
-  font-size: 15.5px;
-}
-.browse-page .browse-layout .browse-search input {
-  height: 38px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.browse-page .browse-toolbar .browse-filter-toggle {
-  display: inline-flex;
+/* From tablet width up the count follows the search and the sort sits at the far end. The
+ * count is not focusable, so moving it does not change the keyboard order. */
+@media (min-width: 801px) {
+  .browse-toolbar > .browse-result-count {
+    order: 1;
+  }
+  .browse-toolbar > .browse-actions {
+    order: 2;
+    margin-left: auto;
+  }
+  .browse-toolbar > .browse-sort {
+    order: 3;
+    margin-left: auto;
+  }
+  .browse-toolbar > .browse-actions ~ .browse-sort {
+    margin-left: 0;
+  }
 }
 
-/* Quick filters: a second ruled line of plain words. */
+/* Quick filters: a ruled line of plain words. */
 .browse-quick-filters {
   display: flex;
   gap: 4px 24px;
@@ -185,10 +261,10 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  min-height: 46px;
+  min-height: var(--control-44);
   border-bottom: 3px solid transparent;
   color: var(--muted);
-  font: 600 15px/1.2 var(--body);
+  font: 600 14px/1.2 var(--body);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -199,68 +275,62 @@
   border-bottom-color: var(--foundry-accent);
   color: var(--text);
 }
-.browse-page .live-active-filters {
-  padding: 12px 0;
-  border-bottom: var(--rule-hair);
-}
 
-/* ---------- Filter panel ---------- */
-.browse-filter-panel {
-  margin: 12px 0 0;
-  padding: 22px 24px 26px;
-  border: 0;
-  border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
-}
-.browse-filter-panel-bar {
+/* ---------- Filter column and dialog ---------- */
+.browse-filter-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 8px;
+  min-height: var(--control-40);
+  margin: 0 0 8px;
 }
-.browse-filter-panel-title {
+.browse-filter-heading h2 {
+  margin: 0;
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.browse-filter-heading span {
   color: var(--muted);
-  font: 600 13.5px/1.4 var(--body);
+  font-weight: 400;
 }
-.browse-filter-panel-body {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  align-items: start;
-  gap: 18px 32px;
+.browse-filter-heading .text-link {
+  font-size: 14px;
 }
-.browse-filter-panel-body .browse-filter-heading {
-  grid-column: 1 / -1;
-  margin-bottom: 0;
-}
-.browse-sidebar {
-  padding: 16px 0;
-  font-size: 15px;
-}
-.browse-page .field,
-.browse-filter-content .field {
+:is(.browse-filter-panel, .browse-filter-content) .field {
   gap: 6px;
-  margin: 0 0 14px;
-  font-size: 15px;
+  margin: 0 0 12px;
+  font-size: 14px;
 }
-.browse-page .form-grid,
-.browse-filter-content .form-grid {
+:is(.browse-filter-panel, .browse-filter-content) > .field {
+  margin: 0;
+  padding: 12px 0;
+  border-top: var(--rule-hair);
+}
+:is(.browse-filter-panel, .browse-filter-content) .form-grid {
   grid-template-columns: 1fr;
   gap: 0;
 }
+/* A group of choices: its name over the options when open, a 44px row with a caret when closed. */
 .browse-filter-section {
-  padding: 12px 0;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-top: var(--rule-ink);
+  border-top: var(--rule-hair);
 }
 .browse-filter-section > summary {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: var(--control-44);
   color: var(--text);
-  font: 700 15px/1.3 var(--body);
+  font: 700 14px/1.4 var(--body);
   list-style: none;
   cursor: pointer;
+}
+.browse-filter-section[open] > summary {
+  min-height: 0;
+  padding: 12px 0 6px;
 }
 .browse-filter-section > summary::-webkit-details-marker {
   display: none;
@@ -268,12 +338,13 @@
 .browse-filter-section > summary > svg {
   flex: none;
   margin-left: auto;
+  transition: transform 120ms ease;
 }
 .browse-filter-section[open] > summary > svg {
   transform: rotate(180deg);
 }
 .browse-filter-section > div {
-  padding-top: 10px;
+  padding: 0 0 8px;
 }
 .browse-filter-count {
   padding: 0 6px;
@@ -285,24 +356,25 @@
 .browse-options {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .browse-options label {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 15px;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  color: var(--text);
+  font-size: 14px;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.3;
   cursor: pointer;
 }
 .browse-options input[type="checkbox"] {
   appearance: auto;
-  flex: 0 0 17px;
-  width: 17px;
-  height: 17px;
+  flex: none;
+  width: 16px;
+  height: 16px;
   min-height: 0;
-  margin: 2px 0 0;
+  margin: 0;
   padding: 0;
   accent-color: var(--foundry-text);
 }
@@ -311,14 +383,16 @@
 }
 .browse-option-search {
   width: 100%;
-  margin: 0 0 10px;
-  padding: 7px 9px;
+  min-height: var(--control-36);
+  margin: 0 0 8px;
+  padding: 0 10px;
+  font-size: 14px;
 }
 .browse-filter-actions {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 4px;
 }
 .browse-filter-actions:empty {
   display: none;
@@ -329,38 +403,23 @@
   background: none;
   color: var(--text);
   font-size: 14px;
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--foundry-accent);
-  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 .browse-filter-empty {
   color: var(--muted);
-  font-size: 15px;
-}
-.browse-filter-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 14px;
-}
-.browse-filter-heading h2 {
-  margin: 0;
-  font: 800 21px/1.2 var(--display);
-}
-.browse-filter-heading span {
-  color: var(--muted);
-  font-weight: 400;
-}
-.browse-reset {
-  margin-top: 16px;
+  font-size: 14px;
 }
 .browse-filter-content {
   padding: 4px 4px 16px;
 }
 .browse-filter-content .browse-filter-heading {
   justify-content: flex-end;
+  min-height: 0;
   margin-bottom: 4px;
 }
 .browse-filter-content .browse-filter-heading h2 {
@@ -369,6 +428,352 @@
 .browse-filter-done {
   width: 100%;
   margin-top: 16px;
+}
+
+/* Learning's catalogues keep the larger reading-page title and carry their filters on a tan
+ * panel beside the results. */
+.browse-learning-page .browse-header {
+  align-items: flex-end;
+  gap: 20px 32px;
+  margin-bottom: 24px;
+}
+.browse-learning-page .browse-header h1 {
+  overflow-wrap: anywhere;
+}
+.browse-learning-page .browse-header p {
+  margin-top: 16px;
+  font-size: 20px;
+}
+.browse-learning-page .browse-search {
+  min-height: var(--control-44);
+  padding: 0 4px 0 16px;
+  border-radius: 999px;
+}
+.browse-learning-page .browse-search input {
+  font-size: 16px;
+}
+@media (min-width: 801px) {
+  .browse-learning-page .browse-layout.has-filters {
+    gap: 28px 40px;
+  }
+  .browse-learning-page .browse-filter-panel {
+    flex: 0 1 280px;
+    gap: 16px;
+    padding: 24px;
+    border-radius: var(--radius-panel);
+    background: var(--foundry-nav);
+  }
+  .browse-learning-page .browse-filter-panel > .field {
+    padding: 0;
+    border-top: 0;
+  }
+  .browse-learning-page .browse-results {
+    gap: 20px;
+  }
+}
+
+/* ---------- Project and people listings ----------
+ * Projects as stacked cards (cover, title and Save, pills, summary, byline, then the open roles
+ * as 44px lines); people as a grid of cards (portrait, name and handle with Save, availability
+ * and discipline pills, then View profile and Message). */
+.project-listings,
+.person-listings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-listings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.person-listings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.project-listing,
+.person-listing {
+  min-width: 0;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--radius-panel);
+  background: var(--foundry-panel);
+}
+.project-listing {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 20px;
+  padding: 20px;
+}
+.project-listing-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-art-card);
+  background: var(--foundry-nav);
+  color: var(--muted);
+  text-decoration: none;
+}
+.project-listing-cover > img,
+.project-listing-cover > [data-media-state] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Product art is shown whole. */
+.project-listing-cover.is-product > img,
+.project-listing-cover.is-product > [data-media-state] {
+  object-fit: contain;
+}
+.project-listing-monogram {
+  color: var(--text);
+  font: 800 32px/1 var(--display);
+  letter-spacing: 0.02em;
+}
+.project-listing-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.project-listing-head,
+.person-listing-head {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.project-listing-head {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.project-listing-head h2,
+.person-listing-identity h2 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.project-listing-head h2 {
+  font-size: 24px;
+}
+.person-listing-identity h2 {
+  font-size: 20px;
+}
+/* The theme sizes .foundry-page headings at (0,4,1); a card keeps its own title size. */
+.app-content[data-application][data-layout] .foundry-page .project-listing-head h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.app-content[data-application][data-layout] .foundry-page .person-listing-identity h2 {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+:is(.project-listing-head, .person-listing-identity) h2 a {
+  color: var(--text);
+  text-decoration: none;
+}
+:is(.project-listing-head, .person-listing-identity) h2 a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+/* Save sits beside the title as a quiet text button; once saved it keeps the filled state. */
+:is(.project-listing-head, .person-listing-head) > .save-control {
+  flex: none;
+}
+:is(.project-listing-head, .person-listing-head) .save-control .button {
+  gap: 8px;
+  min-height: var(--control-36);
+  padding: 0 12px;
+  font: 600 14px/1.2 var(--body);
+}
+:is(.project-listing-head, .person-listing-head) .save-control .button:not(.selected) {
+  border-color: transparent;
+  background: transparent;
+}
+:is(.project-listing-head, .person-listing-head) .save-control .button > svg {
+  width: 18px;
+  height: 18px;
+}
+.project-listing-pills,
+.person-listing-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.project-listing-pill,
+.person-listing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--foundry-nav);
+  color: var(--text);
+  font: 600 14px/1.5 var(--body);
+  white-space: nowrap;
+}
+:is(.project-listing-pill, .person-listing-pill).is-sample {
+  background: var(--foundry-panel);
+  box-shadow: inset 0 0 0 1px var(--foundry-line);
+}
+.person-listing-pill[data-availability="open"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.person-listing-pill[data-availability="limited"] {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.project-listing-summary {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.project-listing-byline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.project-listing-roles {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.project-listing-roles h3,
+.app-content[data-application][data-layout] .foundry-page .project-listing-roles h3 {
+  margin: 0;
+  color: var(--muted);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.project-listing-roles ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.project-listing-roles li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-height: var(--control-44);
+  padding: 6px 0;
+  border-top: var(--rule-hair);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.project-listing-roles li > a,
+.project-listing-role-title {
+  flex: 1 1 200px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.project-listing-roles li > a {
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-underline-offset: 3px;
+}
+.project-listing-role-discipline {
+  flex: 0 1 140px;
+  color: var(--muted);
+}
+.project-listing-role-terms {
+  flex: 0 1 170px;
+}
+.project-listing-role-hours {
+  flex: 0 0 auto;
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.project-listing-terms {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.project-listing-empty {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: var(--rule-hair);
+  color: var(--muted);
+  font-size: 14px;
+}
+.project-listing-roles > .text-link {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.person-listings > li {
+  display: flex;
+  min-width: 0;
+}
+.person-listing {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.person-listing-head {
+  align-items: center;
+  gap: 14px;
+}
+.person-listing-avatar {
+  flex: none;
+  display: block;
+  line-height: 0;
+}
+.person-listing-avatar .avatar.portrait {
+  width: 56px;
+  height: 56px;
+  font-size: 16px;
+}
+.person-listing-identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.person-listing-identity p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.person-listing-pills {
+  min-height: 28px;
+}
+.person-listing-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+.person-listing-actions .button.small {
+  min-height: var(--control-40);
+  padding: 0 14px;
+  font-size: 14px;
+}
+@media (max-width: 520px) {
+  .project-listing {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 4px 16px;
+    padding: 16px;
+  }
 }
 
 /* ---------- The index ---------- */
@@ -455,7 +860,7 @@
 }
 .browse-no-build {
   color: var(--text);
-  font: 800 22px/1.1 var(--display);
+  font: 800 24px/1.1 var(--display);
   letter-spacing: 0;
 }
 .browse-media-caption {
@@ -464,7 +869,7 @@
   justify-content: space-between;
   gap: 2px 10px;
   color: var(--muted);
-  font: 400 13px/1.4 var(--body);
+  font: 400 12px/1.4 var(--body);
   letter-spacing: 0.03em;
 }
 .browse-media-flag {
@@ -481,26 +886,6 @@
   height: 100%;
   object-fit: cover;
 }
-.browse-session-date {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  width: 100%;
-  height: 100%;
-  background: var(--foundry-text);
-  color: var(--foundry-bg);
-  font-family: var(--display);
-}
-.browse-session-date strong {
-  font-size: clamp(28px, 30cqw, 54px);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-}
-.browse-session-date span {
-  margin-top: 6px;
-  font: 600 13px/1.2 var(--body);
-}
 
 .browse-card-title {
   display: flex;
@@ -513,10 +898,10 @@
   min-width: 0;
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(22px, 2.1vw, 28px);
+  font-size: clamp(20px, 2vw, 24px);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.012em;
+  line-height: 1.2;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 .browse-card-title h2 a {
@@ -532,7 +917,7 @@
 }
 .browse-card-secondary {
   color: var(--muted);
-  font: 400 14.5px/1.5 var(--body);
+  font: 400 14px/1.5 var(--body);
 }
 .browse-card-secondary a {
   color: var(--text);
@@ -542,24 +927,26 @@
 }
 .browse-card-description {
   display: -webkit-box;
-  max-width: 62ch;
+  max-width: 64ch;
   overflow: hidden;
   color: var(--muted);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 .browse-card-seeking {
   color: var(--text);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.45;
 }
 .browse-card-seeking > span {
   margin-right: 6px;
-  color: var(--foundry-accent);
-  font: 600 13.5px/1 var(--body);
+  color: var(--muted);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .browse-card-footer {
   color: var(--muted);
@@ -569,7 +956,7 @@
 /* The facts a reader compares from row to row. */
 .browse-facts {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   margin: 0;
 }
 .browse-facts > div {
@@ -586,7 +973,7 @@
   min-width: 0;
   margin: 0;
   color: var(--text);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -599,7 +986,7 @@
 }
 .browse-card-price s {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
 }
 .browse-metadata {
@@ -620,7 +1007,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 15.5px;
+  font-size: 16px;
   cursor: pointer;
 }
 .browse-card-actions .save-control,
@@ -642,7 +1029,7 @@
   align-items: center;
   gap: 6px;
   color: var(--text);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 .project-pulse.live {
@@ -662,22 +1049,23 @@
 .browse-person-portrait .avatar.portrait {
   width: 76px;
   height: 76px;
-  font-size: 26px;
+  font-size: 24px;
 }
 .browse-person-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
 .browse-person-tags li {
-  padding: 2px 10px;
-  border: 1px solid var(--foundry-line);
+  padding: 3px 12px;
   border-radius: 999px;
+  background: var(--foundry-nav);
   color: var(--text);
-  font: 400 14px/1.5 var(--body);
+  font: 600 14px/1.5 var(--body);
+  white-space: nowrap;
 }
 .browse-person-availability {
   display: inline-flex;
@@ -703,7 +1091,7 @@
 }
 .browse-person-demo {
   color: var(--foundry-accent);
-  font: 600 13.5px/1.5 var(--body);
+  font: 600 14px/1.5 var(--body);
 }
 
 /* A full row once the list has room: sample | title and summary | facts and action. */
@@ -714,7 +1102,7 @@
     padding: 28px 0;
   }
   .browse-card-main {
-    gap: 9px;
+    gap: 8px;
   }
   .browse-card-aside {
     grid-column: 3;
@@ -761,9 +1149,9 @@
   }
 }
 
-/* Tablet widths (720px to 800px), where the filter line is a two-column grid. A list with no
- * Filters button (Courses) left its menu indented beside an empty column: there the search, the
- * menu and the count share one line, as they do on wider screens. With a Filters button, the
+/* Tablet widths (720px to 800px), where the toolbar is a two-column grid (mobile.css). A list with
+ * no Filters button (Courses) left its menu indented beside an empty column: there the search,
+ * the menu and the count share one line, as they do on wider screens. With a Filters button, the
  * button lines up with the menu itself when the menu carries its label above it. */
 @media (min-width: 720px) and (max-width: 800px) {
   .app-content .browse-toolbar:has(.browse-search):not(:has(.browse-filter-toggle)) {
@@ -813,15 +1201,11 @@
   .browse-quick-filters {
     column-gap: 16px;
   }
-  .browse-quick-filters a {
-    font-size: 14px;
-  }
 }
 
-/* Tiles: the same listing as a card in a multi-column set (store pages, bookmarks, home). */
+/* Tiles: the same listing as a card in a multi-column set (store pages, bookmarks). */
 .saved-gallery,
-.storefront-gallery,
-.browse-grid.browse-grid-tiles {
+.storefront-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 0 var(--foundry-grid-gap);
@@ -830,17 +1214,16 @@
 .browse-card-gallery,
 .browse-card-compact,
 .saved-gallery > .browse-card,
-.storefront-gallery > .browse-card,
-.browse-grid-tiles > .browse-card {
+.storefront-gallery > .browse-card {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 22px 0 26px;
 }
-:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card, .storefront-gallery > .browse-card, .browse-grid-tiles > .browse-card)
+:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card, .storefront-gallery > .browse-card)
   > * {
   grid-column: 1 / -1;
 }
-:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card, .storefront-gallery > .browse-card, .browse-grid-tiles > .browse-card)
+:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card, .storefront-gallery > .browse-card)
   .browse-card-aside {
   padding-left: 0;
   border-left: 0;
@@ -868,76 +1251,77 @@
 /* ---------- Sparse and empty ---------- */
 .browse-results .empty {
   max-width: none;
-  margin: 24px 0 0;
-  padding: clamp(24px, 4vw, 44px);
+  margin: 0;
+  padding: clamp(24px, 4vw, 40px);
   text-align: left;
   border-radius: var(--radius-panel);
   background: var(--foundry-nav);
 }
 .browse-results .empty .empty-icon {
   justify-content: flex-start;
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   color: var(--text);
 }
 .browse-results .empty h2 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 .browse-results .empty p {
   max-width: 52ch;
   margin: 0 0 24px;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .browse-results > .browse-actions {
-  padding: 16px 0;
+  padding: 0;
 }
 .browse-creator-prompt {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px 32px;
-  margin-top: 40px;
-  padding: 26px 28px;
+  gap: 20px 40px;
+  margin-top: 24px;
+  padding: 32px 40px;
   border: 0;
   border-radius: var(--radius-panel);
   background: var(--foundry-nav);
   box-shadow: none;
 }
 .browse-creator-prompt > div {
-  flex: 1 1 320px;
+  flex: 1 1 420px;
   min-width: 0;
 }
 .browse-creator-prompt h2 {
   margin: 0;
-  font: 800 clamp(21px, 2vw, 26px) / 1.2 var(--display);
-  letter-spacing: -0.015em;
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
 .browse-creator-prompt p {
-  margin: 6px 0 0;
+  max-width: 62ch;
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 16.5px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .browse-page .pagination {
-  padding-block: 28px;
+  padding-block: 24px;
 }
 .browse-page .sponsored-slot {
-  padding: 20px 0;
+  margin-bottom: 28px;
+  padding: 0 0 20px;
   border-bottom: var(--rule-hair);
 }
 
-/* Learning's section tabs when they sit in a browse page. */
-/* The Learning sections sit between a catalog's heading and its filters. */
+/* Learning's section tabs come before or after a catalog's heading. */
 .browse-page .course-learning-navigation {
-  margin: 24px 0 8px;
+  margin: 0 0 24px;
 }
 
 /* ---------- Home lead: the featured project as a plate with its facts ---------- */
 .project-spotlight-card {
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   padding: 0;
   border: 0;
 }
@@ -949,7 +1333,7 @@
 }
 .project-spotlight-initials {
   color: var(--text);
-  font: 900 60px/1 var(--display);
+  font: 900 56px/1 var(--display);
   letter-spacing: -0.03em;
 }
 .project-spotlight-body {
@@ -967,18 +1351,18 @@
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 12px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-bottom: var(--rule-hair);
 }
 .project-spotlight-facts dt {
   color: var(--muted);
-  font: 400 14px/1.6 var(--body);
+  font: 400 14px/1.5 var(--body);
 }
 .project-spotlight-facts dd {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 .project-spotlight-action {
   justify-self: start;
@@ -986,44 +1370,27 @@
 
 @media (max-width: 599px) {
   .browse-header {
-    padding-bottom: 20px;
-  }
-  .browse-toolbar {
-    padding: 12px 0;
-  }
-  .browse-filter-panel {
-    padding: 18px 16px 20px;
+    margin-bottom: 20px;
   }
 }
 
-/* Mobile-only People directory header/toolbar optimization (<720px):
- * Compact header/controls and hide desktop-only Saved Searches toolbar button. */
+/* Phones (<720px), People: a compact head and toolbar, and no Saved Searches buttons. */
 @media (max-width: 719px) {
   .browse-people-page .browse-header {
     gap: 8px;
-    padding-bottom: 10px;
-  }
-  .browse-people-page .browse-header h1 {
-    font-size: 30px;
-    line-height: 1.06;
+    margin-bottom: 16px;
   }
   .browse-people-page .browse-header p {
-    margin-top: 6px;
-    font-size: 15px;
-    line-height: 1.4;
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.5;
   }
   .browse-people-page .browse-toolbar {
-    gap: 10px 8px;
-    min-height: 0;
-    padding: 8px 0 12px;
-  }
-  .browse-people-page .browse-search {
-    min-height: 42px;
-    padding: 0 14px;
+    gap: 12px 8px;
   }
   .browse-people-page .browse-toolbar .button,
   .browse-people-page .browse-toolbar .browse-sort select {
-    min-height: 40px;
+    min-height: var(--control-40);
     font-size: 14px;
   }
   .app-content .browse-people-page .browse-toolbar:has(.browse-search) .browse-actions,
@@ -1034,46 +1401,45 @@
   .browse-people-page .browse-toolbar .browse-result-count {
     grid-column: 1 / -1;
     flex: 1 1 100%;
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 
-/* Mobile-only Learning tabs optimization (<720px):
- * Applies across Courses, Resources, Sessions, Challenges, and Sprints.
- * Keeps tabs on one horizontal line, fixes the indented sort select when no Filters button exists,
- * and hides desktop-only authoring buttons/prompts. */
+/* Phones (<720px), Learning (Courses, Resources, Sessions, Challenges, Sprints): the tabs stay on
+ * one scrolling line, the sort menu takes a full row when there is no Filters button, and the
+ * authoring buttons and prompts wait for a larger screen. */
 @media (max-width: 719px) {
   .browse-learning-page .browse-mobile-hide-create,
   .browse-learning-page .browse-creator-prompt {
     display: none;
   }
   .browse-learning-page .browse-header {
-    gap: 10px;
-    padding-bottom: 8px;
+    gap: 12px;
+    margin-bottom: 16px;
   }
-  .browse-learning-page .browse-header h1 {
-    font-size: 30px;
-    line-height: 1.06;
+  .app-content[data-application][data-layout] .foundry-page.browse-learning-page .browse-header h1 {
+    font-size: 32px;
+    line-height: 1.1;
   }
   .browse-learning-page .browse-header p {
-    margin-top: 6px;
-    font-size: 15px;
-    line-height: 1.4;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.5;
   }
   .browse-learning-page .browse-header .browse-actions:empty,
   .browse-learning-page .browse-header .browse-actions:has(> .browse-mobile-hide-create:only-child) {
     display: none;
   }
   .browse-learning-page .browse-header .button {
-    min-height: 38px;
-    padding: 6px 14px;
+    min-height: var(--control-40);
+    padding: 4px 14px;
     font-size: 14px;
   }
   .browse-learning-page .course-learning-navigation {
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 0 12px;
-    margin: 12px 0 4px;
+    margin: 0 0 16px;
     scrollbar-width: none;
   }
   .browse-learning-page .course-learning-navigation::-webkit-scrollbar {
@@ -1082,9 +1448,9 @@
   .browse-learning-page .course-learning-navigation > a {
     flex: none;
     white-space: nowrap;
-    min-height: 40px;
+    min-height: var(--control-40);
     padding: 8px 0;
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .browse-learning-page .browse-quick-filters {
     gap: 0 16px;
@@ -1094,21 +1460,15 @@
     display: none;
   }
   .browse-learning-page .browse-quick-filters a {
-    min-height: 38px;
+    min-height: var(--control-40);
     font-size: 14px;
   }
   .browse-learning-page .browse-toolbar {
     gap: 8px;
-    min-height: 0;
-    padding: 10px 0 8px;
-  }
-  .browse-learning-page .browse-search {
-    min-height: 42px;
-    padding: 0 14px;
   }
   .browse-learning-page .browse-toolbar .button,
   .browse-learning-page .browse-toolbar .browse-sort select {
-    min-height: 40px;
+    min-height: var(--control-40);
     font-size: 14px;
   }
   .app-content
@@ -1121,14 +1481,23 @@
   .app-content .browse-learning-page .browse-toolbar:has(.browse-search) .browse-result-count,
   .browse-learning-page .browse-toolbar .browse-result-count {
     grid-column: 1 / -1;
-    font-size: 13px;
+    font-size: 14px;
   }
   .app-content[data-application="foundry"][data-layout]
     .browse-learning-page
     .course-catalog-results-heading,
   .browse-learning-page .course-catalog-results-heading {
-    margin: 4px 0 10px;
+    margin: 4px 0 12px;
     font-size: 14px;
     color: var(--muted);
   }
+}
+
+/* A person's handle under their name on gallery cards (home, bookmarks). */
+.browse-person-handle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }

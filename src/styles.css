@@ -28,28 +28,28 @@ html[data-alloy-layout] {
   font-synthesis: none;
   font-size: 100%;
   font-weight: 400;
-  --heading-1: clamp(40px, 4.4vw, 54px);
-  --heading-2: clamp(26px, 2.5vw, 36px);
+  --heading-1: clamp(36px, 5vw, 56px);
+  --heading-2: clamp(24px, 2.4vw, 32px);
   --heading-3: 24px;
-  --heading-4: 18px;
+  --heading-4: 16px;
   --page-gutter: 16px;
   --section-space: 32px;
   --amber: var(--warning);
   --danger: var(--error);
-  --site-header-height: 55px;
+  --site-header-height: 57px;
   color-scheme: light;
-  --foundry-label-size: 15px;
+  --foundry-label-size: 14px;
   --foundry-help-size: 14px;
   --control-compact-height: 36px;
   --control-default-height: 44px;
-  --control-large-height: 48px;
-  --control-icon-size: 44px;
-  --type-meta-size: 13px;
-  --type-meta-compact-size: 13px;
-  --type-badge-size: 13px;
+  --control-large-height: 44px;
+  --control-icon-size: 40px;
+  --type-meta-size: 14px;
+  --type-meta-compact-size: 12px;
+  --type-badge-size: 14px;
   --type-help-size: 14px;
-  --type-count-size: 13px;
-  --type-support-line: 1.43;
+  --type-count-size: 12px;
+  --type-support-line: 1.5;
   --popover-gap: 8px;
   --popover-padding: 6px;
   --popover-bg: var(--panel);
@@ -60,29 +60,29 @@ html[data-alloy-layout] {
 .app-content,
 .site-header,
 .workspace-navigation {
-  --heading-1: clamp(34px, 3.6vw, 48px);
-  --heading-2: 28px;
+  --heading-1: clamp(32px, 4vw, 40px);
+  --heading-2: 24px;
   --heading-3: 20px;
   --section-space: 32px;
   --panel-padding: 24px;
   --layout-gap: 24px;
   --foundry-control-height: 44px;
-  --foundry-control-font-size: 15px;
+  --foundry-control-font-size: 14px;
   --foundry-control-padding: 10px 16px;
-  --foundry-body-size: 17px;
-  --foundry-body-line-height: 1.53;
+  --foundry-body-size: 16px;
+  --foundry-body-line-height: 1.5;
   --foundry-section-gap: 32px;
   --foundry-related-gap: 16px;
   --foundry-small-gap: 12px;
 }
 .app-content {
-  font-size: 17px;
-  line-height: 26px;
+  font-size: 16px;
+  line-height: 24px;
 }
 /* Workspace and tool pages use the smaller workspace title. */
 .app-content[data-workspace],
 .workspace-main {
-  --heading-1: clamp(28px, 2.8vw, 36px);
+  --heading-1: 32px;
 }
 * {
   box-sizing: border-box;
@@ -373,14 +373,14 @@ a:hover {
   padding-block: var(--section-space) var(--foundry-section-gap, 64px);
 }
 p {
-  line-height: 1.7;
+  line-height: 1.5;
 }
 p + p {
   margin-top: 16px;
 }
 small,
 .small {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .muted {
@@ -396,7 +396,7 @@ small,
   max-width: 760px;
 }
 .eyebrow {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.5;
@@ -500,10 +500,10 @@ small,
 .button.large {
   min-height: var(--control-large-height);
   padding: 12px 24px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .button.small {
-  font-size: 13px;
+  font-size: 14px;
   min-height: var(--control-compact-height);
   padding: 5px 10px;
 }
@@ -534,7 +534,7 @@ small,
   color: var(--accent-hover);
 }
 .text-link.small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .icon-button {
   display: inline-flex;
@@ -572,7 +572,7 @@ small,
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   padding-block: var(--space-1);
   line-height: 1.5;
@@ -587,12 +587,12 @@ small,
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-5) var(--space-6);
-  margin-bottom: var(--foundry-section-gap, var(--space-8));
+  gap: var(--space-3) var(--space-8);
+  margin-bottom: var(--space-6);
   flex-wrap: wrap;
 }
 .page-head h1 {
-  margin-bottom: var(--foundry-small-gap, 15px);
+  margin-bottom: 0;
 }
 .page-head > div {
   min-width: 0;
@@ -696,7 +696,7 @@ hr {
   color: var(--ink);
   border: 1px solid var(--muted);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-shadow) 45%, transparent);
@@ -727,7 +727,7 @@ hr {
   background: color-mix(in srgb, var(--nav) 90%, transparent);
   color: var(--muted);
   padding: 5px 8px;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   border: 1px solid var(--line);
 }
@@ -790,7 +790,7 @@ hr {
   color: var(--muted);
   background: var(--panel);
   padding: 4px 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   border-radius: var(--foundry-radius, 6px);
 }
@@ -801,7 +801,7 @@ hr {
   border: 1px solid var(--line);
   padding: 5px 9px;
   border-radius: var(--foundry-radius, 6px);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   font-weight: 500;
   color: var(--muted);
@@ -818,7 +818,7 @@ hr {
   position: relative;
 }
 .inline-error {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--error);
   display: block;
   margin-top: 5px;
@@ -901,7 +901,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   flex-wrap: wrap;
 }
 .pagination span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .empty {
@@ -921,7 +921,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   margin-bottom: 13px;
 }
 .empty p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--muted);
   max-width: 460px;
@@ -956,12 +956,12 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   background: var(--panel);
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: 20px 0;
   line-height: 1.7;
 }
 .info-box p {
-  font-size: 13px;
+  font-size: 14px;
   margin: 9px 0 0;
   line-height: 1.7;
 }
@@ -977,14 +977,14 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: 20px 0;
 }
 .success-box svg {
   flex-shrink: 0;
 }
 .success-box p {
-  font-size: 13px;
+  font-size: 14px;
   margin: 6px 0 0;
 }
 .success-box a {
@@ -1026,7 +1026,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   overflow-x: auto;
   border-bottom: 1px solid var(--line);
   padding: 22px 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1062,7 +1062,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   margin: 8px 0 0;
 }
 .next-block .eyebrow {
-  font-size: 13px;
+  font-size: 14px;
 }
 .evidence-list {
   margin-top: 23px;
@@ -1083,7 +1083,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   margin: 14px 0 9px;
 }
 .evidence-card p {
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 12px;
 }
 .evidence-card:last-child {
@@ -1102,7 +1102,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   margin: 15px 0 12px;
 }
 .role-card p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .role-card .role-pay {
   color: var(--accent);
@@ -1131,7 +1131,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   align-items: center;
 }
 .team-person p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 4px 0 7px;
 }
@@ -1139,7 +1139,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   font-weight: 600;
 }
 .team-person .badge {
-  font-size: 13px;
+  font-size: 14px;
 }
 .project-sidebar {
   padding-top: 32px;
@@ -1152,7 +1152,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   margin-bottom: 23px;
 }
 .sidebar-box .eyebrow {
-  font-size: 13px;
+  font-size: 14px;
 }
 .sidebar-box h3 {
   margin: 0 0 20px;
@@ -1161,7 +1161,7 @@ dl {
   margin: 0;
 }
 dt {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   margin: 19px 0 7px;
@@ -1171,7 +1171,7 @@ dt:first-child {
 }
 dd {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
   color: var(--muted);
 }
@@ -1185,13 +1185,13 @@ dd {
   margin: 24px 0;
   padding-top: 22px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
 }
 .milestone-mini {
   display: flex;
   gap: 13px;
   margin-bottom: 22px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .milestone-mini > span {
@@ -1202,11 +1202,11 @@ dd {
 .milestone-mini small {
   display: block;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 4px;
 }
 .editorial-dl dt {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   margin-top: 24px;
@@ -1226,7 +1226,7 @@ details {
 }
 summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   padding: 4px 0;
   line-height: 1.7;
@@ -1293,7 +1293,7 @@ details[open]:where(
 }
 .application-panel > .muted {
   margin-bottom: 20px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .application-panel .empty {
   padding: 25px 0;
@@ -1302,7 +1302,7 @@ details[open]:where(
   margin-bottom: 18px;
 }
 .application-panel > p {
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 22px;
 }
 .terms-summary h3 {
@@ -1320,12 +1320,12 @@ details[open]:where(
 .terms-summary dt {
   color: var(--text);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   margin: 19px 0 6px;
 }
 .terms-summary dd {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .terms-summary details {
   margin-top: 24px;
@@ -1354,15 +1354,15 @@ details[open]:where(
   margin-bottom: 10px;
 }
 .profile-heading .lede {
-  font-size: 18px;
+  font-size: 16px;
   margin-bottom: 5px;
 }
 .profile-heading .eyebrow {
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 10px;
 }
 .profile-heading > .muted {
-  font-size: 13px;
+  font-size: 14px;
 }
 .profile-header > .actions {
   justify-content: flex-end;
@@ -1388,7 +1388,7 @@ details[open]:where(
   margin: 0 0 9px;
 }
 .portfolio-item p {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0 0 13px;
 }
 .report-actions {
@@ -1438,7 +1438,7 @@ details[open]:where(
 .input-prefix > span {
   padding-left: 13px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .input-prefix > input {
   border: 0;
@@ -1451,7 +1451,7 @@ fieldset {
   min-width: 0;
 }
 legend {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 13px;
   font-weight: 500;
@@ -1589,10 +1589,10 @@ dialog::backdrop {
 }
 dialog > p {
   margin-bottom: 25px;
-  font-size: 13px;
+  font-size: 14px;
 }
 dialog form > .muted {
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 25px;
 }
 dialog > .actions {
@@ -1608,7 +1608,7 @@ dialog > .actions {
   margin: 0;
 }
 .upload-field input {
-  font-size: 13px;
+  font-size: 14px;
   padding: 8px;
 }
 .attachment-preview {
@@ -1616,7 +1616,7 @@ dialog > .actions {
   align-items: center;
   gap: 15px;
   margin-top: 15px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .attachment-preview img {
@@ -1668,7 +1668,7 @@ dialog > .actions {
   border-bottom: 1px solid var(--line);
 }
 .information-contents a {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--muted);
 }
@@ -1678,7 +1678,7 @@ dialog > .actions {
 .policy-version {
   margin: 24px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .faq-list > section {
   padding: 30px 0 12px;
@@ -1710,14 +1710,17 @@ dialog > .actions {
   margin: 20px 0 0;
 }
 .workspace-main .page-head .lede {
-  font-size: 14px;
-  max-width: 650px;
+  font-size: 16px;
+  max-width: 68ch;
 }
 .workspace-main .page-head .eyebrow {
-  font-size: 13px;
+  font-size: 12px;
 }
+/* A Workspace page head carries the 40px size of an action. */
 .workspace-main .page-head .button {
-  font-size: 13px;
+  min-height: var(--control-40);
+  padding: 2px 14px;
+  font-size: 14px;
 }
 .summary-grid {
   display: grid;
@@ -1736,7 +1739,7 @@ dialog > .actions {
 }
 .summary-card > span {
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 14px;
 }
@@ -1778,7 +1781,7 @@ dialog > .actions {
   margin-bottom: 6px;
 }
 .dashboard-project p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.7;
 }
@@ -1808,11 +1811,11 @@ dialog > .actions {
   margin: 14px 0 8px;
 }
 .attention-card p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .attention-card .text-link {
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 14px;
 }
 .attention-notification {
@@ -1827,12 +1830,12 @@ dialog > .actions {
   margin-top: 3px;
 }
 .attention-notification strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.7;
 }
 .attention-notification p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 5px;
 }
@@ -1842,7 +1845,7 @@ dialog > .actions {
   gap: 14px;
   padding: 17px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
   flex-wrap: wrap;
 }
 .compact-row > span:not(.badge):not(.count) {
@@ -1876,7 +1879,7 @@ dialog > .actions {
   overflow-wrap: anywhere;
 }
 .tab-bar span {
-  font-size: 13px;
+  font-size: 14px;
   padding: 2px 5px;
   background: var(--panel2);
   color: var(--muted);
@@ -1884,7 +1887,7 @@ dialog > .actions {
   text-align: center;
 }
 .tab-bar .count {
-  font: 600 13.5px/1.4 var(--body);
+  font: 600 14px/1.4 var(--body);
   background: var(--surface-panel);
   color: var(--outline);
   border-radius: 6px;
@@ -1901,7 +1904,7 @@ dialog > .actions {
   margin-bottom: 18px;
 }
 .workspace-project-card p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.9;
 }
 .workspace-project-card .tags {
@@ -1911,7 +1914,7 @@ dialog > .actions {
   flex-wrap: wrap;
 }
 .workspace-project-card .button {
-  font-size: 13px;
+  font-size: 14px;
 }
 .recruitment-filters {
   display: flex;
@@ -1924,7 +1927,7 @@ dialog > .actions {
   max-width: 100%;
 }
 .recruitment-filters select {
-  font-size: 13px;
+  font-size: 14px;
 }
 .saved-search-row {
   display: flex;
@@ -1989,7 +1992,7 @@ dialog > .actions {
   margin: 6px 0 !important;
 }
 .activity-row p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.8;
 }
@@ -2008,7 +2011,7 @@ dialog > .actions {
   min-width: 0;
 }
 .activity-row .muted {
-  font-size: 13px;
+  font-size: 14px;
 }
 .recruitment-detail {
   display: grid;
@@ -2022,7 +2025,7 @@ dialog > .actions {
   font-size: 14px;
 }
 .recruitment-detail > .panel time {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .recruitment-detail .team-person {
@@ -2035,7 +2038,7 @@ dialog > .actions {
   margin-top: 25px;
 }
 .recruitment-detail .panel > p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.9;
 }
@@ -2049,7 +2052,7 @@ dialog > .actions {
   margin-bottom: 23px;
 }
 .recruitment-detail aside > p {
-  font-size: 13px !important;
+  font-size: 14px !important;
 }
 .recruitment-detail aside > .button.full {
   margin: 18px 0;
@@ -2069,27 +2072,27 @@ dialog > .actions {
   background: var(--panel2);
   border: 1px solid var(--line);
   padding: 5px 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .revision-row > div {
   flex: 1;
   min-width: 0;
 }
 .revision-row strong {
-  font-size: 13px;
+  font-size: 14px;
 }
 .revision-row p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 5px 0;
 }
 .revision-row time {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .revision-row > .text-link {
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .feed {
   max-width: 850px;
@@ -2100,10 +2103,10 @@ dialog > .actions {
   color: var(--muted);
 }
 .feed .section-heading {
-  font-size: 13px;
+  font-size: 14px;
 }
 .feed time {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .notification-row {
@@ -2126,16 +2129,16 @@ dialog > .actions {
   min-width: 0;
 }
 .notification-row strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .notification-row p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 6px 0;
 }
 .notification-row time {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .notification-row > svg {
@@ -2154,10 +2157,10 @@ dialog > .actions {
   margin-top: 0;
 }
 .settings-form > .panel p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .settings-form > p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .settings-form > .field {
   margin-bottom: 25px;
@@ -2166,7 +2169,7 @@ dialog > .actions {
   margin-bottom: 20px;
 }
 .settings-form .panel > .text-link {
-  font-size: 13px;
+  font-size: 14px;
 }
 .settings-form .check-row {
   padding: 12px 0;
@@ -2185,7 +2188,7 @@ dialog > .actions {
   max-width: 265px;
 }
 .editor-page .page-head .actions > .small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .editor-layout {
   display: grid;
@@ -2209,7 +2212,7 @@ dialog > .actions {
   flex-wrap: wrap;
 }
 .editor-footer .button {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .draft-preview > .project-art {
@@ -2221,7 +2224,7 @@ dialog > .actions {
   margin: 20px 0 13px;
 }
 .draft-preview p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 20px;
 }
@@ -2243,7 +2246,7 @@ dialog > .actions {
   margin: 0;
 }
 .management-overview .panel p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 20px 0 28px;
 }
@@ -2291,13 +2294,13 @@ dialog > .actions {
   margin: 0 0 6px;
 }
 .roster-row p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.6;
   margin-bottom: 6px;
 }
 .roster-row .small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .manage-split {
   display: grid;
@@ -2309,17 +2312,17 @@ dialog > .actions {
   min-width: 0;
 }
 .manage-split > .panel > p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .manage-split > section > h2 {
   margin-bottom: 24px;
 }
 .manage-split .panel p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .manage-split .panel time {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .manage-split .panel .section-heading {
@@ -2339,7 +2342,7 @@ dialog > .actions {
   width: 120px;
   flex-shrink: 0;
   padding: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .report-card {
   max-width: 980px;
@@ -2356,7 +2359,7 @@ dialog > .actions {
   color: var(--muted);
 }
 .report-card .small {
-  font-size: 13px;
+  font-size: 14px;
 }
 @media (max-width: 1280px) {
   .dashboard-grid {
@@ -2370,7 +2373,7 @@ dialog > .actions {
     padding: 18px;
   }
   .summary-card > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .workspace-main .page-head {
     gap: 20px;
@@ -2471,7 +2474,7 @@ dialog > .actions {
     gap: 12px;
   }
   .workspace-project-card .button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 10px 12px;
   }
   .activity-row {
@@ -2482,13 +2485,13 @@ dialog > .actions {
     height: 38px;
   }
   .activity-row p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .activity-row .small {
-    font-size: 13px;
+    font-size: 14px;
   }
   .activity-row > .badge {
-    font-size: 13px;
+    font-size: 14px;
     max-width: 90px;
   }
   .editor-layout {
@@ -2511,7 +2514,7 @@ dialog > .actions {
     padding: 20px;
   }
   .small-grid .summary-card > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .manage-split {
     grid-template-columns: 1fr;
@@ -2538,7 +2541,7 @@ dialog > .actions {
     margin-top: var(--foundry-related-gap, 22px);
   }
   .page-head .eyebrow {
-    font-size: 13px;
+    font-size: 14px;
   }
   .page-head .lede {
     font-size: var(--foundry-body-size, 15px);
@@ -2560,16 +2563,16 @@ dialog > .actions {
   .pagination .button {
     padding: 10px 15px;
     min-height: 40px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .pagination span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .empty {
     padding: 38px 12px;
   }
   .empty p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .detail-top {
     padding-top: 25px;
@@ -2590,14 +2593,14 @@ dialog > .actions {
     margin-top: 23px;
   }
   .detail-heading .button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 12px 18px;
   }
   .detail-top .back-link {
     margin-bottom: 25px;
   }
   .back-link {
-    font-size: 13px;
+    font-size: 14px;
   }
   .project-detail-body {
     display: flex;
@@ -2607,7 +2610,7 @@ dialog > .actions {
   .anchor-nav {
     gap: 23px;
     padding: 20px 0;
-    font-size: 13px;
+    font-size: 14px;
   }
   .project-sidebar {
     padding-top: 30px;
@@ -2634,7 +2637,7 @@ dialog > .actions {
     line-height: 1.9;
   }
   .body-large {
-    font-size: 15px !important;
+    font-size: 14px !important;
     line-height: 1.9 !important;
   }
   .next-block {
@@ -2650,23 +2653,23 @@ dialog > .actions {
     margin-top: 12px;
   }
   .evidence-card p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .role-card {
     gap: 15px;
   }
   .role-card p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .role-card .role-pay {
-    font-size: 13px;
+    font-size: 14px;
   }
   .role-card > .icon-button {
     width: 35px;
     height: 38px;
   }
   .editorial-dl dd {
-    font-size: 13px;
+    font-size: 14px;
   }
   .team-grid {
     gap: 25px 20px;
@@ -2679,25 +2682,25 @@ dialog > .actions {
     height: 52px;
   }
   .team-person a {
-    font-size: 13px;
+    font-size: 14px;
   }
   .team-person p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .sidebar-box {
     padding: 21px;
   }
   .sidebar-box dt {
-    font-size: 13px;
+    font-size: 14px;
   }
   .sidebar-box dd {
-    font-size: 13px;
+    font-size: 14px;
   }
   .role-detail h1 {
     margin-top: 22px;
   }
   .role-detail .lede {
-    font-size: 15px;
+    font-size: 14px;
   }
   .application-panel {
     position: static;
@@ -2705,13 +2708,13 @@ dialog > .actions {
     padding: 24px;
   }
   .terms-summary dt {
-    font-size: 13px;
+    font-size: 14px;
   }
   .terms-summary dd {
-    font-size: 13px;
+    font-size: 14px;
   }
   .process-list {
-    font-size: 13px;
+    font-size: 14px;
   }
   .profile-header {
     gap: 18px;
@@ -2724,7 +2727,7 @@ dialog > .actions {
     font-size: 40px;
   }
   .profile-heading .eyebrow {
-    font-size: 13px;
+    font-size: 14px;
     letter-spacing: 0.13em;
     line-height: 1.7;
   }
@@ -2736,7 +2739,7 @@ dialog > .actions {
     gap: 13px;
   }
   .profile-header .button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 12px 16px;
   }
   .profile-body {
@@ -2746,7 +2749,7 @@ dialog > .actions {
     gap: 15px;
   }
   .portfolio-item p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .report-actions {
     gap: 14px;
@@ -2768,7 +2771,7 @@ dialog > .actions {
     font-size: 14px;
   }
   .faq-list details p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .field {
     margin-bottom: 20px;
@@ -2802,25 +2805,25 @@ dialog > .actions {
     padding: 17px;
   }
   .upload-field input {
-    font-size: 13px;
+    font-size: 14px;
   }
   .error-box {
     padding: 14px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .error-box > svg {
     width: 19px;
   }
   .info-box {
     padding: 18px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .info-box p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .success-box {
     padding: 18px;
-    font-size: 13px;
+    font-size: 14px;
   }
   dialog {
     width: calc(100% - 28px);
@@ -2833,7 +2836,7 @@ dialog > .actions {
     min-width: 32px;
   }
   .toast {
-    font-size: 13px;
+    font-size: 14px;
     max-width: calc(100% - 35px);
     width: max-content;
     bottom: 47px;
@@ -2853,7 +2856,7 @@ dialog > .actions {
     padding: 18px;
   }
   .summary-card > span {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
   }
   .summary-card > strong {
@@ -2871,10 +2874,10 @@ dialog > .actions {
     gap: 13px;
   }
   .dashboard-project p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .dashboard-project > .badge {
-    font-size: 13px;
+    font-size: 14px;
     max-width: 100px;
   }
   .dashboard-project > .project-monogram {
@@ -2888,13 +2891,13 @@ dialog > .actions {
     padding: 20px;
   }
   .attention-card p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .attention-notification strong {
-    font-size: 13px;
+    font-size: 14px;
   }
   .attention-notification p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .tab-bar {
     margin-bottom: 23px;
@@ -2913,10 +2916,10 @@ dialog > .actions {
     flex-wrap: nowrap;
   }
   .workspace-project-card p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .workspace-project-card .button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 12px 17px;
   }
   .recruitment-filters {
@@ -2930,7 +2933,7 @@ dialog > .actions {
     font-size: var(--foundry-label-size);
   }
   .recruitment-filters .field select {
-    font-size: 13px;
+    font-size: 14px;
   }
   .activity-row {
     padding: 20px 0;
@@ -2945,15 +2948,15 @@ dialog > .actions {
     flex: 1;
   }
   .activity-row .activity-copy > p {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.8;
     margin-top: 5px;
   }
   .activity-row .activity-copy > .small {
-    font-size: 13px;
+    font-size: 14px;
   }
   .activity-row > .badge {
-    font-size: 13px;
+    font-size: 14px;
   }
   .activity-row > svg {
     width: 16px;
@@ -2973,10 +2976,10 @@ dialog > .actions {
     margin-bottom: 23px;
   }
   .recruitment-detail .terms-summary dd {
-    font-size: 13px;
+    font-size: 14px;
   }
   .recruitment-detail > .panel time {
-    font-size: 13px;
+    font-size: 14px;
   }
   .recruitment-detail .section-heading {
     flex-wrap: wrap;
@@ -3001,19 +3004,19 @@ dialog > .actions {
     width: 18px;
   }
   .notification-row p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .notification-row strong {
-    font-size: 13px;
+    font-size: 14px;
   }
   .notification-row > .badge {
-    font-size: 13px;
+    font-size: 14px;
   }
   .notification-row > svg:last-child {
     margin-left: auto;
   }
   .notification-row time {
-    font-size: 13px;
+    font-size: 14px;
   }
   .settings-form .field {
     margin-bottom: 20px;
@@ -3021,13 +3024,13 @@ dialog > .actions {
   .feed .section-heading {
     gap: 15px;
     flex-wrap: wrap;
-    font-size: 13px;
+    font-size: 14px;
   }
   .feed .panel > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .feed .panel time {
-    font-size: 13px;
+    font-size: 14px;
   }
   .editor-page .page-head {
     display: block;
@@ -3056,7 +3059,7 @@ dialog > .actions {
   }
   .editor-footer .button {
     padding: 11px 16px;
-    font-size: 13px;
+    font-size: 14px;
     min-height: 42px;
   }
 
@@ -3064,7 +3067,7 @@ dialog > .actions {
     padding: 20px 0;
   }
   .draft-preview .terms-summary dd {
-    font-size: 13px;
+    font-size: 14px;
   }
   .draft-preview > .project-art {
     margin-bottom: 20px;
@@ -3073,7 +3076,7 @@ dialog > .actions {
     padding: 23px;
   }
   .management-overview .panel p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .summary-grid.small-grid {
     gap: 11px;
@@ -3082,7 +3085,7 @@ dialog > .actions {
     padding: 15px;
   }
   .small-grid .summary-card > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .small-grid .summary-card > strong {
     font-size: 28px;
@@ -3110,13 +3113,13 @@ dialog > .actions {
   }
   .roster-row > .button {
     margin-left: auto;
-    font-size: 13px;
+    font-size: 14px;
   }
   .manage-split {
     gap: 4px;
   }
   .manage-split > .panel > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .manage-split .panel {
     padding: 22px;
@@ -3138,10 +3141,10 @@ dialog > .actions {
     padding: 23px;
   }
   .report-card > .small {
-    font-size: 13px;
+    font-size: 14px;
   }
   .report-card > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .report-card .actions {
     flex-wrap: wrap;
@@ -3176,19 +3179,19 @@ dialog > .actions {
     gap: 17px;
   }
   .profile-heading .eyebrow {
-    font-size: 13px;
+    font-size: 14px;
   }
   .profile-heading .lede {
-    font-size: 13px;
+    font-size: 14px;
   }
   .profile-heading > .muted {
-    font-size: 13px;
+    font-size: 14px;
   }
   .profile-header > .actions {
     gap: 11px;
   }
   .profile-header .button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 12px 15px;
     gap: 9px;
   }
@@ -3216,7 +3219,7 @@ dialog > .actions {
     font-size: var(--foundry-label-size);
   }
   .compensation-editor .form-row .field > input {
-    font-size: 13px;
+    font-size: 14px;
   }
   .dashboard-grid > aside {
     display: block;
@@ -3234,11 +3237,11 @@ dialog > .actions {
     padding: 17px;
   }
   .summary-card > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .dashboard-project > .badge {
     max-width: 85px;
-    font-size: 13px;
+    font-size: 14px;
     padding: 5px 7px;
   }
   .workspace-project-card {
@@ -3248,10 +3251,10 @@ dialog > .actions {
     padding: 22px 20px;
   }
   .recruitment-detail .terms-summary dd {
-    font-size: 13px;
+    font-size: 14px;
   }
   .recruitment-detail .panel > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .activity-row > .activity-copy + .badge {
     max-width: 130px;
@@ -3266,7 +3269,7 @@ dialog > .actions {
     padding-inline: 9px;
   }
   .editor-page .page-head .actions > .small {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .management-overview .panel {
@@ -3276,7 +3279,7 @@ dialog > .actions {
     padding: 14px 11px;
   }
   .small-grid .summary-card > span {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.65;
   }
   .small-grid .summary-card > strong {
@@ -3292,13 +3295,13 @@ dialog > .actions {
     padding: 22px 20px;
   }
   .roster-row > .text-link {
-    font-size: 13px;
+    font-size: 14px;
   }
   .roster-row > .button {
-    font-size: 13px;
+    font-size: 14px;
   }
   .report-card .actions .button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 12px 15px;
   }
   .report-card .section-heading {
@@ -3332,7 +3335,7 @@ dialog > .actions {
   border: 1px solid var(--accent);
   background: var(--panel);
   padding: 3px 4px 3px 9px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--foundry-selected-text);
 }
 .selected-values button {
@@ -3355,7 +3358,7 @@ dialog > .actions {
   margin: 0 0 15px;
 }
 .profile-signals > span {
-  font-size: 13px;
+  font-size: 14px;
   padding: 5px 7px;
   border: 1px solid var(--line);
   color: var(--muted);
@@ -3372,14 +3375,14 @@ dialog > .actions {
   border-bottom: 1px solid var(--line);
 }
 .preference-summary .openness-item > div {
-  font-size: 13px;
+  font-size: 14px;
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--muted);
 }
 .preference-summary > .small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .openness-public h2 {
   margin-bottom: 25px;
@@ -3403,7 +3406,7 @@ dialog > .actions {
   flex-shrink: 0;
 }
 .openness-item p {
-  font-size: 13px !important;
+  font-size: 14px !important;
   margin-top: 8px;
   color: var(--muted);
 }
@@ -3472,7 +3475,7 @@ dialog > .actions {
   margin: 8px 0 6px;
 }
 .professional-entry > strong {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   font-weight: 500;
 }
@@ -3482,7 +3485,7 @@ dialog > .actions {
   margin: 12px 0 18px;
 }
 .professional-entry > .small {
-  font-size: 13px !important;
+  font-size: 14px !important;
   color: var(--muted);
   margin: 10px 0;
 }
@@ -3492,13 +3495,13 @@ dialog > .actions {
 .professional-entry > .text-link,
 .professional-entry > .actions {
   margin-top: 20px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .professional-entry details {
   margin-top: 20px;
 }
 .professional-entry details p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .technology-entry .section-heading {
   margin-bottom: 8px;
@@ -3507,12 +3510,12 @@ dialog > .actions {
   margin: 0 !important;
 }
 .technology-entry > p {
-  font-size: 13px !important;
+  font-size: 14px !important;
   margin: 12px 0;
   color: var(--muted);
 }
 .technology-entry > .small {
-  font-size: 13px !important;
+  font-size: 14px !important;
   color: var(--muted);
 }
 .example-links {
@@ -3556,12 +3559,12 @@ dialog > .actions {
   color: var(--muted);
 }
 .opportunities-summary strong {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   font-weight: 500;
 }
 .opportunities-summary p {
-  font-size: 13px !important;
+  font-size: 14px !important;
   color: var(--muted);
   line-height: 1.75;
   margin: 7px 0 17px;
@@ -3577,7 +3580,7 @@ dialog > .actions {
   padding-top: 35px;
 }
 .profile-body .sidebar-box .tags > span {
-  font-size: 13px;
+  font-size: 14px;
 }
 .settings-form .tab-bar {
   margin-bottom: 25px;
@@ -3595,10 +3598,10 @@ dialog > .actions {
     gap: 13px;
   }
   .profile-signals > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .preference-summary .openness-item > div {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 @media (max-width: 767px) {
@@ -3609,20 +3612,20 @@ dialog > .actions {
     gap: 7px;
   }
   .record-actions .button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 9px 12px;
   }
   .record-group > .button {
-    font-size: 13px;
+    font-size: 14px;
   }
   .professional-entry > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .technology-entry > p {
-    font-size: 13px !important;
+    font-size: 14px !important;
   }
   .openness-item > div {
-    font-size: 13px;
+    font-size: 14px;
   }
   .openness-editor .choice-chip {
     font-size: var(--foundry-label-size);
@@ -3631,10 +3634,10 @@ dialog > .actions {
     gap: 7px;
   }
   .profile-signals > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .preference-summary .openness-item > div {
-    font-size: 13px;
+    font-size: 14px;
   }
   .page-head:has(> .actions):has(h1) {
     margin-bottom: 28px;
@@ -3681,7 +3684,7 @@ dialog > .actions {
   margin-bottom: 14px;
 }
 .project-evidence-preview p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -3746,7 +3749,7 @@ dialog > .actions {
   margin-bottom: 20px;
 }
 .weekly-editor legend {
-  font-size: 13px;
+  font-size: 14px;
   padding: 0 6px;
 }
 .weekly-editor .field {
@@ -3797,7 +3800,7 @@ dialog > .actions {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .check-label {
@@ -3840,7 +3843,7 @@ dialog > .actions {
   padding: 3px 6px;
   border: 1px solid var(--line);
   font:
-    500 13px/1.2 "IBM Plex Sans",
+    500 14px/1.2 "IBM Plex Sans",
     Arial,
     sans-serif;
   letter-spacing: 0.04em;
@@ -3937,7 +3940,7 @@ dialog > .actions {
   align-items: center;
   gap: 12px;
   margin-top: auto;
-  font-size: 13px;
+  font-size: 14px;
   border-top: 1px solid var(--line);
   padding-top: 12px;
   flex-wrap: wrap;
@@ -3990,7 +3993,7 @@ dialog > .actions {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 0;
   gap: var(--space-3) var(--space-6);
   padding: var(--space-4) 0;
@@ -4094,13 +4097,13 @@ dialog > .actions {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  font-size: 15px;
+  font-size: 14px;
   flex-wrap: wrap;
 }
 .rubric-row strong span {
   color: var(--muted);
   font-weight: 400;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .feedback-note,
@@ -4112,7 +4115,7 @@ dialog > .actions {
 .feedback-note time,
 .confirmation-note time {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .feedback-note .text-link {
@@ -4173,7 +4176,7 @@ dialog > .actions {
   align-items: flex-start;
 }
 .linked-records .record-row p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .seller-setup {
   margin: 28px 0;
@@ -4199,7 +4202,7 @@ dialog > .actions {
 }
 .editor-fieldset legend {
   padding: 0 10px;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 .editor-fieldset > .field:last-child {
@@ -4238,7 +4241,7 @@ dialog > .actions {
 }
 .billing-toggle button {
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .billing-toggle .selected {
   background: var(--accent);
@@ -4268,7 +4271,7 @@ dialog > .actions {
   color: var(--muted);
 }
 .pricing-details p {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--muted);
 }
@@ -4301,7 +4304,7 @@ dialog > .actions {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 .billing-summary .panel p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .billing-summary .compact-definition {
@@ -4314,7 +4317,7 @@ dialog > .actions {
   display: grid;
   grid-template-columns: minmax(150px, 1fr) auto auto;
   gap: 18px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .order-row > .actions {
   grid-column: 1/-1;
@@ -4339,7 +4342,7 @@ dialog > .actions {
   margin: 24px 0;
 }
 .demo-payment-method span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .control-list {
@@ -4361,7 +4364,7 @@ dialog > .actions {
 .dns-records dd {
   margin: 8px 0 22px;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: 14px;
 }
 .business-totals {
   display: grid;
@@ -4374,7 +4377,7 @@ dialog > .actions {
   border-top: 1px solid var(--line);
 }
 .business-totals dt {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 16px;
 }
@@ -4394,7 +4397,7 @@ dialog > .actions {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
 }
 .table-scroll th,
 .table-scroll td {
@@ -4423,12 +4426,12 @@ dialog > .actions {
   margin: 20px 0;
 }
 .comparison-column p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.8;
 }
 .comparison-column .terms-summary {
-  font-size: 13px;
+  font-size: 14px;
 }
 @media (max-width: 1280px) {
   .learning-layout {
@@ -4470,7 +4473,7 @@ dialog > .actions {
     gap: 8px;
   }
   .resource-byline {
-    font-size: 13px;
+    font-size: 14px;
   }
   .resource-body p {
     font-size: 16px;
@@ -4755,12 +4758,12 @@ dialog > .actions {
 .control-compact {
   min-height: var(--control-compact-height);
   padding: 5px 10px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .control-large {
   min-height: var(--control-large-height);
   padding: 12px 24px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .control-icon {
   width: var(--control-icon-size);
@@ -5046,7 +5049,7 @@ dialog > .actions {
 }
 .profile-photo-field[data-application="alloy"] .avatar {
   border-radius: 50%;
-  font: 600 18px/1 var(--body);
+  font: 600 16px/1 var(--body);
 }
 .profile-photo-field[data-application="alloy"] .profile-photo-label {
   font-size: var(--alloy-body-size);

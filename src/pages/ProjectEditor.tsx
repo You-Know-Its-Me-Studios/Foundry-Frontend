@@ -4,6 +4,7 @@ import { projectListingImageIds } from "../domain/project-media";
 import { ListingImageManager } from "../components/ListingImages";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
+import "./foundry-creator.css";
 import { readData } from "../services/data";
 import { skillOptions, toolOptions } from "../domain/profile-options";
 import { DisciplineSelect } from "../components/CollaborationFields";
@@ -16,7 +17,7 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { Plus, Trash } from "@/components/icons";
+import { ArrowLeft, Check, Clock, LinkSimple, Plus, Trash } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Evidence, Project, ProjectInput, RoleInput, Role as ProjectRole } from "../domain/models";
 import { compensationLabel, defaultTerms, publicationChecklist } from "../domain/validation";
@@ -516,13 +517,20 @@ function Editor() {
           </div>
         </Modal>
       )}
+      <Link className="back-link" to="/workspace/projects">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Projects
+      </Link>
       <PageHead
         variant="operational"
         title={savedId ? "Edit Project" : "New Project"}
         body={undefined}
         actions={
           <>
-            <Badge tone={published ? "active" : "neutral"}>
+            <span className="small muted project-save-state" role="status">
+              {dirty ? "Unsaved changes" : savedId ? "All changes saved" : "New draft"}
+            </span>
+            <Badge tone={published ? "active" : "warning"}>
               {published ? "Live" : "Private Draft"}
             </Badge>
             {saved && canDeleteDraft(saved) && (
@@ -533,6 +541,24 @@ function Editor() {
                   navigate("/workspace/projects", { replace: true });
                 }}
               />
+            )}
+            <button form="foundry-project-editor" className="button subtle" disabled={task.pending}>
+              {published ? "Save Changes" : "Keep Private"}
+            </button>
+            {!published && (
+              <button
+                type="button"
+                className="button"
+                disabled={task.pending || missing.length > 0}
+                onClick={() =>
+                  void task.run(
+                    () => save(true),
+                    recruiting ? "Project published and recruiting." : "Showcase published."
+                  )
+                }
+              >
+                {recruiting ? "Publish & Open Recruiting" : "Publish Showcase"}
+              </button>
             )}
           </>
         }
@@ -563,6 +589,7 @@ function Editor() {
           }}
         >
           <div className="project-import-strip">
+            <LinkSimple size={18} aria-hidden="true" />
             <p>
               <strong>Already have a repo?</strong> Auto-fill name, pitch, overview, and link in 3
               seconds.
@@ -604,10 +631,10 @@ function Editor() {
                 <p className="small muted">
                   Pick a starter template to pre-fill basic fields, or start blank.
                 </p>
-                <div className="actions">
+                <div className="project-option-cards">
                   <button
                     type="button"
-                    className="button subtle small"
+                    className="project-option-card"
                     onClick={() =>
                       set({
                         category: "game",
@@ -619,11 +646,12 @@ function Editor() {
                       })
                     }
                   >
-                    Use structure: Game feature
+                    <strong>Game feature</strong>
+                    <span>Playable vertical slice with core loop, controls, and test build.</span>
                   </button>
                   <button
                     type="button"
-                    className="button subtle small"
+                    className="project-option-card"
                     onClick={() =>
                       set({
                         category: "software",
@@ -635,11 +663,12 @@ function Editor() {
                       })
                     }
                   >
-                    Use structure: Software milestone
+                    <strong>Software milestone</strong>
+                    <span>Working end-to-end milestone with test suite and usage notes.</span>
                   </button>
                   <button
                     type="button"
-                    className="button subtle small"
+                    className="project-option-card"
                     onClick={() =>
                       set({
                         name: "",
@@ -649,7 +678,7 @@ function Editor() {
                       })
                     }
                   >
-                    Start blank
+                    <strong>Start blank</strong>
                   </button>
                 </div>
               </section>
@@ -935,16 +964,6 @@ function Editor() {
                 </p>
               ) : (
                 <>
-                  <ul className="project-readiness" aria-label="Recruiting Readiness">
-                    {readiness.map(item => (
-                      <li key={item.label} data-complete={item.complete}>
-                        <span aria-hidden="true">{item.complete ? "✓" : "○"}</span> {item.label}
-                        <span className="sr-only">
-                          {item.complete ? ", complete" : ", not complete"}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
                   <fieldset className="project-access-choice">
                     <legend className="field-label">Who Can Join</legend>
                     <label className="checkbox-label">
@@ -975,13 +994,14 @@ function Editor() {
                         <button
                           key={preset}
                           type="button"
-                          className="button subtle"
+                          className="button subtle small"
                           onClick={() => addRole(preset)}
                         >
                           {label}
                         </button>
                       ))}
-                      <button type="button" className="text-link" onClick={() => addRole()}>
+                      <button type="button" className="button subtle small" onClick={() => addRole()}>
+                        <Plus size={18} aria-hidden="true" />
                         Start From Blank
                       </button>
                     </div>
@@ -1188,27 +1208,6 @@ function Editor() {
                       onChange={e => set({ nextMilestone: e.target.value })}
                     />
                   </Field>
-                  <Field label="AI & Review Rule" name="humanReview" required>
-                    <div className="project-chips" role="group" aria-label="Review Rule Presets">
-                      {REVIEW_RULES.map(([label, text]) => (
-                        <button
-                          key={label}
-                          type="button"
-                          className="project-chip"
-                          aria-pressed={input.humanReview === text}
-                          onClick={() => set({ humanReview: text })}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <input
-                      value={input.humanReview}
-                      aria-label="AI & Review Rule"
-                      maxLength={500}
-                      onChange={e => set({ humanReview: e.target.value })}
-                    />
-                  </Field>
                   <details className="project-shared-terms">
                     <summary>Shared Ownership & Access Terms</summary>
                     <TermsEditor
@@ -1223,6 +1222,39 @@ function Editor() {
                 </>
               )}
             </section>
+            {recruiting && (
+              <section className="project-editor-section">
+                <h2>
+                  AI & Review Rule <span aria-hidden="true">*</span>
+                </h2>
+                <Field label="AI & Review Rule" name="humanReview" required labelHidden>
+                  <div
+                    className="project-option-cards is-stacked"
+                    role="group"
+                    aria-label="Review Rule Presets"
+                  >
+                    {REVIEW_RULES.map(([label, text]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className="project-option-card"
+                        aria-pressed={input.humanReview === text}
+                        onClick={() => set({ humanReview: text })}
+                      >
+                        <strong>{label}</strong>
+                        <span>{text}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    value={input.humanReview}
+                    aria-label="AI & Review Rule"
+                    maxLength={500}
+                    onChange={e => set({ humanReview: e.target.value })}
+                  />
+                </Field>
+              </section>
+            )}
             <ErrorBox
               error={task.error}
               hideFields={task.error?.code === "CONFLICT" && !!task.error.fields.expectedRevision}
@@ -1230,65 +1262,69 @@ function Editor() {
           </fieldset>
         </form>
         <aside className="project-editor-aside" aria-label="Live Card Preview">
-          <p className="small muted">Live Card Preview</p>
-          <article className="browse-card project-card-preview">
-            <ProjectMedia project={model} retryable={false} />
-            <h3>{input.name || "Your Project Name"}</h3>
-            <p className="browse-card-description">
-              {input.tagline || "Your one-sentence pitch appears here."}
-            </p>
-            <p className="browse-card-footer">
-              {[
-                stageLabel,
-                categoryLabel,
-                recruiting && openRoles.length
-                  ? `${openRoles.length} Open ${openRoles.length === 1 ? "Role" : "Roles"}`
-                  : "Not Recruiting"
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </article>
-        </aside>
-      </div>
-      <div className="project-editor-footer">
-        <span className="project-footer-readiness" data-ready={!missing.length}>
-          {missing.length
-            ? `○ ${missing.length} ${missing.length === 1 ? "item" : "items"} left`
-            : `✓ Ready to publish ${recruiting ? "and recruit" : "showcase"}`}
-        </span>
-        {missing.length > 0 && (
-          <p className="project-footer-missing">
-            Missing: {missing.slice(0, 3).join("; ")}
-            {missing.length > 3 && `; and ${missing.length - 3} more`}
-          </p>
-        )}
-        <span className="small muted" role="status">
-          {dirty ? "Unsaved changes" : savedId ? "All changes saved" : "New draft"}
-        </span>
-        <div className="actions">
-          <button form="foundry-project-editor" className="button subtle" disabled={task.pending}>
-            {published ? "Save Changes" : "Keep Private"}
-          </button>
-          <button className="button subtle" type="button" onClick={() => setPreview(true)}>
-            Preview as an Applicant
-          </button>
-          {!published && (
-            <button
-              type="button"
-              className="button"
-              disabled={task.pending || missing.length > 0}
-              onClick={() =>
-                void task.run(
-                  () => save(true),
-                  recruiting ? "Project published and recruiting." : "Showcase published."
-                )
-              }
-            >
-              {recruiting ? "Publish & Open Recruiting" : "Publish Showcase"}
+          <div className="project-preview-panel">
+            <p className="small muted">Live Card Preview</p>
+            <article className="browse-card project-card-preview">
+              <ProjectMedia project={model} retryable={false} />
+              <h3>{input.name || "Your Project Name"}</h3>
+              <p className="browse-card-description">
+                {input.tagline || "Your one-sentence pitch appears here."}
+              </p>
+              <p className="browse-card-footer">
+                {[
+                  stageLabel,
+                  categoryLabel,
+                  recruiting && openRoles.length
+                    ? `${openRoles.length} Open ${openRoles.length === 1 ? "Role" : "Roles"}`
+                    : "Not Recruiting"
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </article>
+            <button className="text-link" type="button" onClick={() => setPreview(true)}>
+              Preview as an Applicant
             </button>
-          )}
-        </div>
+          </div>
+          <div className="project-readiness-panel">
+            {recruiting && (
+              <>
+                <h3>Recruiting Readiness</h3>
+                <ul className="project-readiness" aria-label="Recruiting Readiness">
+                  {readiness.map(item => (
+                    <li key={item.label} data-complete={item.complete}>
+                      {item.complete ? (
+                        <Check size={16} weight="bold" aria-hidden="true" />
+                      ) : (
+                        <Clock size={16} weight="bold" aria-hidden="true" />
+                      )}
+                      <span>{item.label}</span>
+                      <span className="sr-only">
+                        {item.complete ? ", complete" : ", not complete"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p className="project-footer-readiness" data-ready={!missing.length}>
+              {missing.length ? (
+                <Clock size={16} weight="bold" aria-hidden="true" />
+              ) : (
+                <Check size={16} weight="bold" aria-hidden="true" />
+              )}
+              {missing.length
+                ? `${missing.length} ${missing.length === 1 ? "item" : "items"} left`
+                : `Ready to publish ${recruiting ? "and recruit" : "showcase"}`}
+            </p>
+            {missing.length > 0 && (
+              <p className="project-footer-missing">
+                Missing: {missing.slice(0, 3).join("; ")}
+                {missing.length > 3 && `; and ${missing.length - 3} more`}
+              </p>
+            )}
+          </div>
+        </aside>
       </div>
       {preview && (
         <Modal title="Applicant Preview" onClose={() => setPreview(false)}>

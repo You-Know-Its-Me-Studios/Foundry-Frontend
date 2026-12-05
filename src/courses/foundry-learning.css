@@ -1,86 +1,499 @@
 .foundry-page :is(.learning-instruction, .course-page, .course-editor, .learning-activity) {
   min-width: 0;
 }
-.foundry-page :is(.course-page-heading h1, .course-editor h1, .learning-assessment-heading h1) {
+.foundry-page .course-editor h1 {
   font-family: var(--body);
   font-size: 28px;
   font-weight: 600;
   letter-spacing: normal;
   line-height: 1.2;
 }
-.foundry-page
-  :is(
-    .course-overview-main h2,
-    .course-overview-aside h2,
-    .course-reader-content h2,
-    .course-dashboard-section h2
-  ) {
+.foundry-page .course-dashboard-section h2 {
   font-family: var(--body);
   font-size: 20px;
   font-weight: 600;
   letter-spacing: normal;
 }
-.foundry-page :is(.course-overview-main h3, .course-reader-content h3) {
-  font-family: var(--body);
-  font-size: 16px;
-  font-weight: 600;
-}
-.foundry-course-catalog .browse-grid,
 .foundry-course-bookmarks .browse-grid {
   gap: 20px 16px;
 }
-.foundry-course-catalog .browse-media,
 .foundry-course-bookmarks .browse-media {
   aspect-ratio: 2.35;
   border-radius: var(--foundry-radius, 10px);
 }
-.foundry-course-catalog .browse-card-title {
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
+
+/* ---------- Learning catalogues ---------- */
+/* The Learning sections open every catalogue, above its heading. The frame's own attribute keeps
+ * this ahead of the browse frame's spacing for the same navigation. */
+.browse-learning-page[data-layout] > .course-learning-navigation {
+  gap: 0 28px;
+  margin: 0 0 24px;
 }
-.foundry-course-catalog .browse-card {
-  gap: 6px;
-}
-.foundry-course-catalog .browse-card .browse-media {
-  margin-bottom: 0;
+.browse-learning-page[data-layout] > .course-learning-navigation > a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
 }
 /* A label for the results, not a section of the page. The selector is this long so that it outranks
  * the reading-page heading scale in foundry-theme.css. */
 .app-content[data-application="foundry"][data-layout] .foundry-page .course-catalog-results-heading {
-  margin: 8px 0 12px;
-  font: 700 16px/1.4 var(--body);
-  letter-spacing: 0;
+  margin: 8px 0 16px;
+  color: var(--muted);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
+.learning-course-list,
+.learning-results {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Courses: each course is a large listing, its thumbnail shown whole beside its facts. */
+.learning-course-list > li + li {
+  margin-top: 8px;
+  padding-top: 32px;
+  border-top: var(--rule-hair);
+}
+.learning-course {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 32px 56px;
+  padding: 8px 0 24px;
+}
+.learning-course-media {
+  display: grid;
+  flex: 1 1 480px;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
+  color: var(--muted);
+}
+.learning-course-media > .browse-course-thumbnail {
+  width: 100%;
+  height: 100%;
+}
+.learning-course-media .browse-course-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.learning-course-body {
+  display: flex;
+  flex: 1 1 440px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+.learning-course-format {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.learning-course-title {
+  margin: 0;
+  color: var(--text);
+  font: 900 40px/1.15 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.learning-course-title a,
+.learning-row-title a {
+  color: var(--text);
+  text-decoration: none;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.learning-course-title a:hover,
+.learning-row-title a:hover {
+  text-decoration-line: underline;
+}
+.learning-course-summary {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.learning-course-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 20px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.learning-course-facts dt {
+  color: var(--muted);
+}
+.learning-course-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.learning-course-facts s {
+  color: var(--muted);
+  font-weight: 400;
+}
+.learning-course-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 8px;
+}
+
+/* A course as a compact card (the editor's live preview). */
+.course-listing-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.course-listing-card-media {
+  display: grid;
+  align-self: stretch;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-art-card);
+  background: var(--foundry-nav);
+  color: var(--muted);
+}
+.course-listing-card-media > .browse-course-thumbnail {
+  width: 100%;
+  height: 100%;
+}
+.course-listing-card-media .browse-course-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.course-listing-card-title {
+  margin: 0;
+  color: var(--text);
+  font: 800 16px/1.2 var(--display);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.course-listing-card-title a {
+  color: var(--text);
+  text-decoration: none;
+}
+.course-listing-card-title a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.course-listing-card .learning-pills s {
+  font-weight: 400;
+}
+.course-listing-card-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.course-listing-card-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.course-listing-card-facts dt {
+  color: var(--muted);
+}
+.course-listing-card-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.course-listing-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.course-listing-card-actions .text-link {
+  font-size: 14px;
+}
+
+/* Resources, sessions and challenges: an index of rows. The sample | title and summary | facts
+ * and action once the list has room; in a narrow column the facts move under the title. */
+.learning-results {
+  container: learning-results / inline-size;
+}
+.learning-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: var(--rule-hair);
+}
+.learning-row-media {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-art-card);
+  background: var(--foundry-nav);
+  color: var(--muted);
+}
+.learning-row-media > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.learning-row-media > [data-media-state="failed"] {
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+.learning-row-date {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+}
+.learning-row-date strong {
+  color: var(--text);
+  font: 800 24px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+.learning-row-date span {
+  margin-top: 4px;
+  color: var(--muted);
+  font: 600 12px/1.4 var(--body);
+}
+.learning-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.learning-row-title {
+  margin: 0;
+  color: var(--text);
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.learning-row-summary {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.learning-row-topics {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.learning-row-aside {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: 12px;
+  min-width: 0;
+}
+.learning-row-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.learning-row-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: var(--rule-hair);
+}
+.learning-row-facts dt {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-row-facts dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.learning-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.learning-row-actions .text-link {
+  font-size: 14px;
+}
+@container learning-results (min-width: 760px) {
+  .learning-row {
+    grid-template-columns: 172px minmax(0, 1fr) 248px;
+    gap: 16px 28px;
+    padding: 24px 0;
+  }
+  .learning-row-aside {
+    grid-column: auto;
+  }
+  .learning-row-date strong {
+    font-size: 40px;
+  }
+}
+
+/* Pills name a listing's kind, level and price; a free price reads in the success colour. */
+.learning-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learning-pills > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--foundry-nav);
+  color: var(--text);
+  font: 600 14px/1.5 var(--body);
+  white-space: nowrap;
+}
+.learning-pills > li[data-tone="free"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.learning-pills > li[data-tone="demo"] {
+  color: var(--foundry-accent);
+}
+.learning-pills > li[data-tone="sample"] {
+  background: var(--panel);
+}
+.learning-pills > li[data-tone="success"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.learning-pills > li[data-tone="info"] {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.learning-pills > li[data-tone="warning"] {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.learning-byline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.learning-byline a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-underline-offset: 3px;
+}
+
+/* Learning's empty states: the tan panel, its heading, one line and the next step. */
+.learning-empty > div.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+}
+.learning-empty > div.empty > .empty-icon {
+  display: none;
+}
+.learning-empty > div.empty > h2 {
+  margin: 0;
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-empty > div.empty > p {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.learning-empty > div.empty > :is(a, button) {
+  margin-top: 8px;
+}
+/* Phones: the sections scroll on one line (browse.css) with tighter spacing, and a course's title
+ * steps down so a long one does not fill the screen. */
+@media (max-width: 719px) {
+  .browse-learning-page[data-layout] > .course-learning-navigation {
+    gap: 0 20px;
+    margin: 0 0 16px;
+  }
+  .browse-learning-page[data-layout] > .course-learning-navigation > a {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .learning-course {
+    gap: 20px;
+  }
+  .learning-course-title {
+    font-size: 32px;
+  }
+}
+@media (max-width: 480px) {
+  .learning-course-title {
+    font-size: 24px;
+  }
+}
+
 .course-status-filter {
   margin-bottom: 16px;
 }
 .course-catalog-item .course-card-meta + .actions {
   margin-top: 12px;
 }
-.foundry-course-catalog .course-card-creator {
-  font-size: 13px;
-  color: var(--muted);
-  padding-left: 8px;
-  border-left: 1px solid var(--line);
-}
-.foundry-course-catalog .browse-card-title h2 {
-  font-size: 18px;
-  line-height: 1.25;
-}
-.foundry-course-catalog .browse-card-description {
-  font-size: 14px;
-  line-height: 1.4;
-  margin: 0;
-}
-.foundry-course-catalog .browse-card-secondary,
-.foundry-course-catalog .browse-card-price {
-  font-size: 14px;
-}
 .course-bookmark {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
+}
+/* Bookmark and Save, named beside their icon: a quiet button without an outline. */
+.course-bookmark-labelled,
+.learning-save-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-44);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--body);
+  cursor: pointer;
+}
+.course-bookmark-labelled:hover:not(:disabled),
+.learning-save-toggle:hover:not(:disabled) {
+  background: var(--foundry-nav);
 }
 .course-bookmark .icon-button {
   display: grid;
@@ -144,67 +557,138 @@
   border: 1px solid var(--accent);
   border-radius: var(--foundry-radius, 6px);
 }
-.page-frame.learning-course-overview {
-  padding-block: 24px;
-}
-.learning-course-overview > .text-link {
-  display: inline-flex;
-  margin-bottom: 16px;
-  font-size: 13px;
-}
+/* ---------- Course overview ---------- */
 .learning-course-breadcrumb {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
   align-items: center;
-  font-size: 14px;
-  margin: -10px 0 16px;
-}
-.learning-course-overview .course-page-heading {
-  margin-bottom: 16px;
-}
-.learning-course-overview .course-page-heading h1 {
-  font-size: 28px;
-  margin-bottom: 10px;
-}
-.learning-course-overview .course-page-heading p {
-  margin-top: 8px;
+  gap: 8px;
+  margin: 0 0 28px;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
-  color: var(--muted);
 }
+.learning-course-breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.learning-course-breadcrumb a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-underline-offset: 4px;
+}
+.learning-course-overview .course-page-heading {
+  align-items: flex-end;
+  gap: 16px 32px;
+  margin: 0 0 28px;
+}
+.learning-course-overview .course-page-heading > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.learning-course-overview .course-page-heading h1 {
+  margin: 0;
+  color: var(--text);
+  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.learning-course-overview .course-overview-summary {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.5;
+}
+.learning-course-overview .course-overview-byline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* The content column, then the access card beside it; the card moves under the content when the
+ * two no longer fit side by side. */
 .learning-course-overview .course-overview-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 20px;
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 40px 56px;
+  margin-bottom: 48px;
+}
+.learning-course-overview .course-overview-main {
+  display: flex;
+  flex: 999 1 560px;
+  flex-direction: column;
+  gap: 48px;
+  min-width: 0;
+}
+.learning-course-overview .course-overview-main > :is(section, .course-overview-cover) {
+  margin: 0;
 }
 .learning-course-overview .course-overview-main > section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   padding: 0;
-  margin: 0 0 16px;
   border: 0;
 }
-.learning-course-overview .course-overview-main > section:first-child {
-  padding-top: 0;
-}
 .learning-course-overview .course-overview-main h2 {
-  font: 600 20px/1.3 var(--body);
-  margin: 0 0 14px;
+  margin: 0;
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
-.learning-course-overview .course-overview-main ul {
-  padding-left: 20px;
-  line-height: 1.8;
+.learning-course-overview .course-overview-intro h2 {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
-/* The enroll card: a quiet structured panel that stays in view beside the content. */
+.learning-course-overview .course-overview-intro video {
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
+}
+.learning-course-overview .course-overview-main > section > p,
+.learning-course-overview .course-overview-main .learning-instruction {
+  max-width: 68ch;
+}
+.learning-course-overview .course-overview-main > section > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+/* The access card and the update history: two panels that stay in view beside the content. */
 .learning-course-overview .course-overview-aside {
   position: sticky;
-  top: 88px;
-  display: grid;
-  min-inline-size: 0;
-  padding: 20px;
-  gap: 14px;
+  top: calc(var(--site-header-height, 57px) + 24px);
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  max-width: 400px;
+}
+.learning-course-overview .course-overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
+  border-radius: var(--radius-panel);
   background: var(--panel);
+}
+.learning-course-overview .course-overview-card > .course-enrollment {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .course-buy-head {
   display: flex;
@@ -212,6 +696,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.learning-course-overview .course-buy-head {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px;
 }
 .course-buy-specs {
   display: grid;
@@ -234,24 +724,34 @@
   text-align: right;
   overflow-wrap: anywhere;
 }
-.course-overview-eyebrow {
-  margin: 0 0 6px;
-  color: var(--muted);
-  font-size: 13px;
+/* In the access card the disclosure reads as a label over its text, under a rule. */
+.learning-course-overview .course-buy-specs {
+  padding-top: 16px;
+  line-height: 1.5;
+}
+.learning-course-overview .course-buy-specs > div {
+  display: grid;
+  gap: 4px;
+}
+.learning-course-overview .course-buy-specs dt {
   font-weight: 600;
-  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+.learning-course-overview .course-buy-specs dd {
+  color: var(--muted);
+  text-align: left;
 }
 /* A 16:10 cover frame; a draft without a cover shows the frame, not a tall empty box. */
 .learning-course-overview .course-overview-cover {
-  margin: 0 0 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--panel2);
+  min-width: 0;
+  border: 0;
 }
 /* A single cover keeps its 16:10 crop; a carousel needs room for its controls and thumbnails. */
 .learning-course-overview .course-overview-cover:not(:has(.listing-carousel)) {
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
 }
 .learning-course-overview .course-overview-cover:not(:has(.listing-carousel)) > *,
 .learning-course-overview .course-overview-cover:not(:has(.listing-carousel)) > .image-lightbox-trigger > * {
@@ -264,54 +764,84 @@
   height: 100%;
   object-fit: cover;
 }
+/* The reuse terms, with the full licence behind a text link. */
 .course-overview-license > p {
-  margin: 0 0 6px;
-  font-weight: 600;
+  max-width: 68ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 .course-overview-license details {
   padding: 0;
   border-bottom: 0;
 }
+.course-overview-license details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--text);
+  font: 600 14px/1.4 var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  list-style: none;
+  cursor: pointer;
+}
+.course-overview-license details > summary::-webkit-details-marker {
+  display: none;
+}
+.course-overview-license details[open] > summary {
+  margin-bottom: 12px;
+}
 .course-overview-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--line);
-  font-size: 13px;
 }
 .course-overview-links a {
-  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--text);
+  font: 600 14px/1.4 var(--body);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--control-boundary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 .course-overview-links a:hover {
-  color: var(--accent);
+  text-decoration-color: var(--foundry-accent);
 }
 .learning-course-overview .course-overview-cover .course-thumbnail {
   aspect-ratio: auto;
   border-radius: 0;
 }
 .learning-course-overview h2.learning-enrollment-price {
-  font: 600 28px/1.15 var(--body);
-  font-variant-numeric: tabular-nums;
   margin: 0;
+  font: 900 40px/1.05 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.learning-course-overview h2.learning-enrollment-price s {
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .learning-course-overview .course-overview-main .learning-instruction p {
   margin-bottom: 0;
 }
-.learning-course-overview .course-overview-main > section > ul {
-  margin-top: 0;
-  margin-bottom: 0;
+
+/* The update history card: its summary reads as the card's heading. */
+.learning-course-version-tools {
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.5;
 }
-
-.learning-course-version-tools {
-  margin-top: 16px;
-  font-size: 13px;
-  color: var(--muted);
-}
 .learning-course-version-tools > summary {
+  color: var(--text);
+  font: 800 20px/1.2 var(--display);
   cursor: pointer;
 }
 .learning-course-version-tools[open] > .course-version-history {
@@ -324,31 +854,33 @@
 .learning-course-overview .course-enrollment .actions > .button {
   justify-content: center;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control-44);
 }
-.learning-course-overview .course-enrollment .actions > .text-link {
-  justify-self: start;
+/* The card's main action is the large button; reading the free lesson is the outlined one. */
+.learning-course-overview .course-enrollment .actions > .button:not(.subtle) {
+  min-height: 52px;
+  padding-inline: 28px;
+}
+.learning-course-overview .course-enrollment .actions > p {
+  margin: 0;
 }
 .learning-enrollment-facts {
   color: var(--muted);
   font-size: 14px;
   margin: 8px 0 16px;
 }
+.learning-course-overview .learning-enrollment-facts {
+  margin: 0;
+}
 .learning-course-overview .course-version-history {
-  font-size: 13px;
-  margin: 0 0 16px;
+  margin: 0;
+  font-size: 14px;
 }
-.learning-course-outline {
-  display: grid;
-  gap: 8px;
-}
+
+/* The lesson outline: one row per lesson, divided by hairlines, the free lesson marked. */
 .learning-course-outline .learning-outline-items {
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 9px);
-  background: color-mix(in srgb, var(--panel) 55%, transparent);
-}
-.learning-course-outline li a {
-  color: var(--text);
+  border: 0;
+  background: transparent;
 }
 .learning-course-outline ol,
 .learning-reader-outline ol {
@@ -357,24 +889,46 @@
   margin: 0;
   padding: 0;
 }
-.learning-course-outline li + li {
-  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+.learning-course-outline li {
+  border-top: var(--rule-hair);
 }
 .learning-course-outline li a {
-  min-height: 40px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  font-size: 14px;
+  gap: 14px;
+  min-height: 44px;
+  padding: 14px 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.learning-course-outline li a > svg {
+  flex: none;
+  color: var(--muted);
 }
 .learning-course-outline li a > span {
   flex: 1;
   min-width: 0;
 }
+.learning-course-outline li a:hover > span {
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.learning-course-outline li > a > small {
+  flex: none;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success);
+  font: 600 14px/1.5 var(--body);
+  white-space: nowrap;
+}
 .learning-outline-items li small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
 }
 .learning-outline-items li > a > span {
@@ -383,21 +937,34 @@
 }
 .learning-outline-items li > a > span > small {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
 }
-.learning-outline-section {
-  background: var(--panel2);
-  padding: 12px 16px;
+.learning-course-outline .learning-outline-section {
+  padding: 24px 0 8px;
+  background: transparent;
 }
-.learning-outline-section h3 {
-  font: 600 14px/1.4 var(--body);
+.learning-course-outline .learning-outline-section h3 {
   margin: 0;
+  color: var(--muted);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 /* Items inside a section sit indented under its heading; a course without sections stays flat. */
-.learning-course-outline li[data-section] a,
-.learning-reader-outline li[data-section] a {
-  padding-left: 32px;
+.learning-course-outline li[data-section] a {
+  padding-left: 24px;
+}
+/* Course files and the licence's attribution follow the overview's section headings. */
+.learning-course-overview .course-overview-main > .course-downloads > h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.learning-course-overview .course-overview-license h3 {
+  margin: 16px 0 8px;
+  font: 700 16px/1.4 var(--body);
 }
 .learning-reader-page {
   padding: 0 !important;
@@ -410,69 +977,92 @@
 .app-content[data-layout="reading"]:has(.learning-reader-page) > main {
   max-width: 1240px;
 }
+/* The course line over the lesson: back to the course, progress, the outline toggle and Report a
+ * Problem, closed by a rule. */
 .learning-reader-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  min-height: 40px;
-  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 20px;
+  padding: 0 0 20px;
+  border-bottom: var(--rule-hair);
 }
 .learning-reader-heading > div:first-child {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
-}
-.learning-reader-back {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: 500;
 }
 .learning-reader-heading a,
 .learning-reader-heading .text-link {
   color: var(--text);
 }
-.learning-reader-course {
-  margin-left: 28px;
-  font-size: 13px;
-  color: var(--muted);
+.learning-reader-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font: 600 14px/1.4 var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--control-boundary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.learning-reader-back:hover {
+  text-decoration-color: var(--foundry-accent);
+}
+.learning-reader-back > svg {
+  flex: none;
 }
 .learning-reader-progress {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  font-size: 14px;
-  flex: 0 1 400px;
+  gap: 12px;
   min-width: 0;
-  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .learning-reader-progress > span {
   white-space: nowrap;
 }
 .learning-reader-progress progress,
 .learning-test-progress progress {
-  height: 10px;
+  height: 8px;
   accent-color: var(--accent);
 }
 .learning-reader-progress progress {
-  flex: 1 1 160px;
+  flex: 0 1 160px;
   min-width: 80px;
-  max-width: 240px;
+}
+/* Hide Outline: a quiet toolbar button at the end of the line. */
+.learning-outline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-36);
+  margin-left: auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--body);
+  cursor: pointer;
+}
+.learning-outline-toggle:hover {
+  background: var(--foundry-nav);
 }
 .learning-report-problem {
   flex: 0 0 auto;
-  font-size: 13px;
-  margin-left: 16px;
+  font-size: 14px;
 }
 .learning-report-problem > .text-link {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   align-items: center;
+  font-size: 14px;
 }
 .learning-reader-progress progress,
 .learning-test-progress progress {
@@ -498,35 +1088,39 @@
   border-radius: var(--foundry-radius, 6px);
 }
 .learning-lesson-kicker {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.025em;
-  margin: 0 0 7px;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
 }
 .learning-lesson-kicker > svg {
   margin-right: 6px;
   vertical-align: -2px;
 }
+/* The outline rail beside the reading column, which holds a 760px measure. */
 .learning-reader-page .course-reader-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 0;
-  align-items: stretch;
+  grid-template-columns: 300px minmax(0, 760px);
+  gap: 32px 56px;
+  align-items: start;
 }
 .learning-reader-page .course-lesson-nav {
   position: static;
-  border-right: 1px solid var(--line);
-  padding: 16px 0;
-  background: color-mix(in srgb, var(--panel) 25%, transparent);
+  min-width: 0;
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
 }
 .learning-reader-page .course-lesson-nav h2 {
-  margin: 0 16px 16px;
-  font: 600 18px/1.4 var(--body);
+  margin: 0 0 8px;
+  color: var(--text);
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
 .learning-reader-page .course-outline-desktop {
   display: block;
 }
-/* The lesson nav column already draws its own edge, so the outline inside it is not boxed again. */
+/* The rail already draws its own panel, so the outline inside it is not boxed again. */
 .learning-reader-page .course-lesson-nav .learning-reader-outline {
   padding: 0;
 }
@@ -535,7 +1129,7 @@
 }
 @media (min-width: 801px) {
   .learning-reader-page .course-reader-layout[data-outline="collapsed"] {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 760px);
   }
   .learning-reader-page .course-reader-layout[data-outline="collapsed"] > .course-lesson-nav {
     display: none;
@@ -549,94 +1143,175 @@
 .learning-reader-page .course-outline-mobile {
   display: none;
 }
+/* Outline rows: done lessons in ink with their check, the current lesson on an ink plate, the
+ * rest muted. */
+.learning-reader-outline ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .learning-reader-outline li a {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  padding: 12px 16px 12px 20px;
-  font-size: 14px;
-  line-height: 1.35;
-  border-left: 3px solid transparent;
+  min-height: var(--control-44);
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
   color: var(--muted);
+  font: 500 14px/1.3 var(--body);
+  text-decoration: none;
+}
+.learning-reader-outline li a:hover {
+  background: color-mix(in srgb, var(--foundry-text) 7%, transparent);
+  color: var(--text);
 }
 .learning-reader-outline li a > svg {
   flex: 0 0 auto;
-  margin-top: 1px;
 }
-.learning-reader-outline li a > svg[aria-label="Complete"] {
-  color: var(--success);
-}
-.learning-reader-outline a[aria-current="page"] {
+.learning-reader-outline li a:has(> svg[aria-label="Complete"]) {
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-left-color: var(--accent);
-  font-weight: 500;
 }
+.learning-reader-outline a[aria-current="page"],
+.learning-reader-outline a[aria-current="page"]:hover {
+  background: var(--foundry-text);
+  color: var(--foundry-bg);
+  font-weight: 600;
+}
+.learning-reader-outline a[aria-current="page"] small {
+  color: color-mix(in srgb, var(--foundry-bg) 80%, var(--foundry-text));
+}
+/* A section in the rail is a small group label; its lessons sit indented under it. */
+.learning-reader-outline .learning-outline-section {
+  padding: 12px 12px 4px;
+  background: transparent;
+}
+.learning-reader-outline .learning-outline-section h3 {
+  margin: 0;
+  color: var(--muted);
+  font: 700 12px/1.4 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.learning-reader-outline li[data-section] a {
+  padding-left: 24px;
+}
+/* The reading column: kicker, title, then the lesson at 16px on a 1.5 line. */
 .learning-reader-page .course-reader-content {
   max-width: none;
   min-width: 0;
-  padding: 16px 24px;
+  padding: 0;
   font-size: 16px;
+  line-height: 1.5;
 }
 .learning-reader-page .course-reader-content h1 {
-  font: 600 28px/1.2 var(--body);
-  letter-spacing: normal;
-  margin: 0 0 12px;
+  margin: 0 0 16px;
+  color: var(--text);
+  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
 }
-.learning-reader-page .course-reader-content > section {
-  padding: 0;
-  margin: 16px 0;
-  border: 0;
+/* Sections that follow the lesson (course files, companion products) are spaced out from it. The
+ * :where() keeps these defaults below the panels styled on their own (quiz, completion). */
+.learning-reader-page .course-reader-content > :where(section) {
+  margin: 24px 0;
 }
-.learning-reader-page .course-reader-content > section h2 {
-  margin: 0 0 14px;
+.learning-reader-page .course-reader-content > :where(section) > :where(h2) {
+  margin: 0 0 16px;
+}
+.learning-reader-page .course-quiz > h2,
+.learning-reader-page .course-completion-state h2 {
+  margin: 0;
+}
+.learning-reader-page .course-reader-content h2 {
+  color: var(--text);
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-reader-page .course-reader-content h3 {
+  color: var(--text);
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-reader-page .course-content {
+  line-height: 1.5;
+}
+.learning-reader-page .course-content p {
+  margin: 0 0 16px;
+}
+.learning-reader-page .course-content h2 {
+  margin: 32px 0 16px;
+}
+.learning-reader-page .course-content h3 {
+  margin: 24px 0 12px;
+}
+.learning-reader-page .course-content > :first-child {
+  margin-top: 0;
+}
+.learning-reader-page .course-content-media img,
+.learning-reader-page .course-content-media video {
+  border-radius: var(--radius-control);
+  background: var(--foundry-nav);
 }
 .learning-instruction {
   max-width: 74ch;
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .learning-instruction p {
-  margin: 0 0 14px;
-}
-.learning-instruction p {
+  margin: 0 0 16px;
   line-height: inherit;
 }
 .learning-instruction :not(pre) > code {
   font:
-    0.94em/1.3 "IBM Plex Mono",
-    monospace;
+    0.94em/1.3 var(--font-mono);
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 5px);
+  border-radius: var(--radius-small);
   background: var(--panel2);
 }
 .learning-instruction > :is(h2, h3, h4) {
-  margin-top: 16px;
+  margin-top: 24px;
   margin-bottom: 12px;
 }
 .learning-instruction li + li {
-  margin-top: 6px;
+  margin-top: 8px;
 }
+/* Code sits on a dark plate in both themes, with its label and Copy button on the plate. The
+ * syntax colours are the family's light accents, which read on that plate. */
 .learning-code {
-  margin: 16px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  overflow: hidden;
+  --learning-code-plate: var(--foundry-text);
+  --learning-code-ink: var(--foundry-bg);
+  --learning-code-keyword: #ff9a70;
+  --learning-code-string: #9ad4ae;
+  --learning-code-number: #a5ccea;
+  --learning-code-quiet: color-mix(in srgb, var(--learning-code-ink) 72%, var(--learning-code-plate));
   min-width: 0;
-  background: var(--panel);
+  margin: 16px 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--learning-code-plate);
+  color: var(--learning-code-ink);
+}
+:root[data-theme="dark"] .learning-code {
+  --learning-code-plate: var(--foundry-nav);
+  --learning-code-ink: var(--foundry-text);
+  --learning-code-keyword: var(--foundry-accent-hover);
+  --learning-code-string: var(--success);
+  --learning-code-number: var(--info);
 }
 .learning-code figcaption {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  min-height: 31px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--muted);
-  background: var(--panel);
+  min-height: var(--control-40);
+  padding: 2px 8px 2px 20px;
+  border-bottom: 1px solid color-mix(in srgb, var(--learning-code-ink) 16%, transparent);
+  background: transparent;
+  color: var(--learning-code-quiet);
+  font: 600 14px/1.4 var(--body);
 }
 .learning-code-actions {
   display: flex;
@@ -644,57 +1319,60 @@
   gap: 12px;
 }
 .learning-code button {
-  min-height: 44px;
-  min-width: 44px;
   display: flex;
-  gap: 5px;
   align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: var(--control-36);
+  padding: 0 10px;
   border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: var(--muted);
-  padding: 0;
+  color: inherit;
   font: inherit;
   cursor: pointer;
 }
+.learning-code button:hover {
+  background: color-mix(in srgb, var(--learning-code-ink) 12%, transparent);
+  color: var(--learning-code-ink);
+}
 .learning-code pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 16px 0;
+  overflow-x: auto;
   border: 0;
   border-radius: 0;
   background: transparent;
-  margin: 0;
-  padding: 10px 0;
-  overflow-x: auto;
-  max-width: 100%;
-  font:
-    14px/1.2 "IBM Plex Mono",
-    monospace;
+  color: inherit;
+  font: 400 14px/1.6 var(--font-mono);
 }
 .learning-code code {
   font: inherit;
 }
 .learning-syntax-keyword {
-  color: var(--accent);
+  color: var(--learning-code-keyword);
 }
 .learning-syntax-string {
-  color: var(--success);
+  color: var(--learning-code-string);
 }
 .learning-syntax-comment {
-  color: var(--muted);
+  color: var(--learning-code-quiet);
   font-style: italic;
 }
 .learning-syntax-number {
-  color: var(--accent-secondary);
+  color: var(--learning-code-number);
 }
 .learning-check-result {
-  padding: 10px 15px;
+  margin-top: 16px;
+  padding: 12px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: var(--radius-control);
   background: var(--panel);
-  margin-top: 15px;
 }
 .learning-check-result > summary {
   cursor: pointer;
-  font-size: 15px;
-  font-weight: 500;
+  font: 600 16px/1.4 var(--body);
 }
 .learning-check-result[open] > summary {
   margin-bottom: 16px;
@@ -703,36 +1381,38 @@
   display: flex;
   width: max-content;
   min-width: 100%;
-  padding-right: 18px;
+  padding-right: 20px;
 }
 .learning-line-number {
-  flex: 0 0 45px;
-  text-align: right;
+  flex: 0 0 48px;
   padding-right: 16px;
-  color: var(--muted);
+  color: var(--learning-code-quiet);
+  text-align: right;
   user-select: none;
 }
 .learning-code > p {
-  padding: 12px;
-  font-size: 13px;
+  margin: 0;
+  padding: 12px 20px;
+  border-top: 1px solid color-mix(in srgb, var(--learning-code-ink) 16%, transparent);
+  font-size: 14px;
 }
 .foundry-page .course-downloads h3 {
-  font-size: 18px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+  font: 800 20px/1.2 var(--display);
 }
 .foundry-page .course-downloads ul {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 .foundry-page .course-downloads li {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 13px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 7px);
+  border-radius: var(--radius-control);
   font-size: 14px;
   background: var(--panel);
 }
@@ -744,8 +1424,22 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* An exercise inside a lesson: a panel with its numbered steps. */
 .learning-reader-page .course-practical-activity {
-  margin: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.learning-reader-page .course-practical-activity > h2 {
+  margin: 0;
+}
+.learning-reader-page .course-practical-activity > section > h3 {
+  margin: 0 0 8px;
 }
 .learning-reader-page .course-practical-activity .learning-instruction ol {
   list-style: none;
@@ -753,8 +1447,8 @@
 }
 .learning-reader-page .course-practical-activity .learning-instruction ol > li {
   position: relative;
-  padding-left: 34px;
-  min-height: 25px;
+  min-height: 24px;
+  padding-left: 36px;
 }
 .learning-reader-page .course-practical-activity .learning-instruction ol > li::before {
   content: counter(list-item);
@@ -763,43 +1457,75 @@
   top: 0;
   display: grid;
   place-items: center;
-  width: 23px;
-  height: 23px;
-  color: var(--ink);
-  background: var(--accent);
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  font-size: 13px;
-  font-weight: 600;
+  background: var(--accent);
+  color: var(--ink);
+  font: 700 12px/1 var(--body);
 }
+.learning-reader-page .course-practical-activity .learning-check-result {
+  margin-top: 0;
+}
+/* Previous on the left, the next step on the right, over a rule. */
 .learning-reader-page .course-lesson-footer {
-  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 12px;
+  margin: 32px 0 0;
   padding-top: 20px;
-  margin: 16px 0 0;
-  gap: 14px;
+  border-top: var(--rule-hair);
 }
 .learning-reader-page .course-lesson-footer .button {
-  min-height: 40px;
+  min-height: var(--control-44);
 }
 .learning-reader-page .learning-mark-incomplete {
   margin-top: 16px;
-  font-size: 13px;
+  font-size: 14px;
 }
+.learning-reader-page .course-completion-state {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--success-bg);
+}
+.learning-reader-page .course-completion-state h2 {
+  margin: 0;
+  color: var(--success);
+}
+.learning-reader-page .course-completion-state p {
+  margin: 0;
+}
+/* ---------- Course test ---------- */
 .learning-assessment-heading {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+}
+.learning-assessment-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 .learning-assessment-heading h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
+  margin: 0;
+  color: var(--text);
+  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
 }
 .learning-assessment-heading p {
   margin: 0;
   color: var(--muted);
   font-size: 16px;
+  line-height: 1.5;
 }
 .learning-assessment-heading > span {
   color: var(--muted);
@@ -812,182 +1538,230 @@
   padding: 0;
   border: 0;
 }
-.learning-assessment-grid {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 220px;
-  align-items: stretch;
-}
-/* The form shares the question grid's columns, so its status, errors and actions line up with the
-   questions in the middle column. */
 .learning-assessment-page .course-test form {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
-.learning-assessment-page .course-test form > * {
-  grid-column: 1 / -1;
+/* Progress and the question numbers | the question | the test details with Submit. The side
+ * panels take the full width once they wrap under the question. */
+.learning-assessment-grid {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px 40px;
 }
 .learning-question-nav {
-  border-right: 1px solid var(--line);
-  padding: 16px 0;
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
 }
-.learning-question-nav h2 {
-  padding: 0 16px;
-  margin: 0 0 14px;
-  font-size: 20px !important;
+.course-test .learning-question-nav h2 {
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--text);
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
 }
 .learning-question-nav ol {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.learning-question-nav li button {
   display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  min-height: 40px;
-  text-align: left;
-  border: 0;
-  border-left: 3px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  padding: 10px 16px;
-  font-size: 15px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A question's number: answered in the success colour, the current one on an ink plate. */
+.learning-question-nav li button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font: 600 14px/1 var(--body);
   cursor: pointer;
 }
+.learning-question-nav li button[data-answered] {
+  background: var(--success-bg);
+  color: var(--success);
+}
 .learning-question-nav li button[aria-current="step"] {
-  color: var(--text);
-  border-left-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--foundry-text);
+  background: var(--foundry-text);
+  color: var(--foundry-bg);
+}
+.learning-question-nav li button:disabled {
+  cursor: not-allowed;
 }
 .learning-test-progress {
   display: grid;
-  gap: 10px;
-  border-bottom: 1px solid var(--line);
-  margin: 0 16px 16px;
-  padding-bottom: 22px;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
   font-size: 14px;
+  line-height: 1.5;
+}
+.learning-test-progress strong {
+  font-weight: 600;
+  line-height: 1.4;
 }
 .learning-test-progress progress {
   width: 100%;
 }
 .learning-assessment-grid .course-test-questions {
-  display: block;
-  padding: 20px 20px;
+  display: flex;
+  flex: 999 1 420px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
 }
 .learning-question-number {
-  margin: 0 0 16px;
+  margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font: 600 14px/1.4 var(--body);
 }
+.learning-assessment-grid .course-test-questions fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* "Question 3 of 8" above already names the question on screen; the legend still names the group
+ * for assistive technology. */
 .learning-assessment-grid .course-test-questions legend {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   padding: 0;
-  margin: 0 0 14px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.learning-assessment-grid .course-test-questions fieldset > .learning-instruction {
+  max-width: none;
+}
+.learning-assessment-grid .course-test-questions fieldset > .learning-instruction > p:first-child {
+  margin: 0 0 4px;
+  color: var(--text);
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-assessment-grid .course-test-questions fieldset > p {
+  margin: 0 0 4px;
+  font-size: 14px;
 }
 .learning-assessment-grid .course-test-choice {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 60px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 9px);
-  margin-top: 14px;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
   background: var(--panel);
+  font-size: 16px;
+  line-height: 1.4;
 }
 .learning-assessment-grid .course-test-choice[data-selected] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+  padding: 11px 15px;
+  border: 2px solid var(--foundry-text);
 }
 .learning-assessment-grid .course-test-choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
   margin: 0;
-  flex: 0 0 auto;
-  accent-color: var(--accent);
+  accent-color: var(--foundry-accent);
 }
 .learning-question-actions {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 8px;
 }
 .learning-test-details {
-  padding: 16px 16px;
-  border-left: 1px solid var(--line);
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
-.learning-test-details h2 {
+.course-test .learning-test-details h2 {
+  margin: 0;
   color: var(--text);
-  font-size: 20px !important;
-  margin: 0 0 16px;
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
 }
 .learning-test-details dl {
-  margin: 0 0 16px;
-  display: grid;
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
 }
 .learning-test-details dl > div {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: var(--rule-hair);
+}
+.learning-test-details dt {
+  color: var(--muted);
+  font-size: 14px;
 }
 .learning-test-details dd {
   margin: 0;
   color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
 }
-.learning-assessment-page .course-test form > :is(.course-test-save, .actions, .error-box, .course-test-conflict) {
-  grid-column: 2;
-  padding-inline: 30px;
+.learning-test-details p {
+  margin: 0;
 }
-.learning-assessment-page .course-test form > .actions {
-  justify-content: flex-end;
-  padding-bottom: 28px;
+.learning-test-details .actions {
+  display: grid;
+  gap: 12px;
 }
-.learning-assessment-page .course-test-start,
-.learning-assessment-page .course-test-result {
-  padding: 16px 20px;
+.learning-test-details .actions .button {
+  justify-content: center;
+  width: 100%;
 }
+/* Tests inside a lesson stack their parts in the lesson's column. */
 .course-test-embedded .learning-assessment-grid {
-  grid-template-columns: minmax(0, 1fr);
+  flex-direction: column;
+  align-items: stretch;
 }
-.course-test-embedded .learning-question-nav {
-  border-right: 0;
-  border-bottom: 1px solid var(--line);
-  padding: 12px 0;
+.course-test-embedded .learning-assessment-grid > * {
+  flex: none;
 }
-.course-test-embedded .learning-question-nav ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-inline: 12px;
-}
-.course-test-embedded .learning-question-nav li button {
-  min-height: 36px;
-  width: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 5px);
-  padding: 6px 10px;
-}
-.course-test-embedded .learning-test-progress {
-  padding-bottom: 12px;
-  margin-bottom: 12px;
-}
+.course-test-embedded .learning-question-nav,
 .course-test-embedded .learning-test-details {
-  grid-column: auto;
-  border-left: 0;
-  border-top: 1px solid var(--line);
-}
-.course-test-embedded .learning-assessment-grid .course-test-questions {
-  padding: 16px 0;
-}
-.course-test-embedded .learning-assessment-grid .course-test-choice {
-  min-height: 44px;
-  padding: 10px 12px;
-  margin-top: 10px;
+  padding: 20px;
 }
 .foundry-page .course-downloads li > a.icon-button {
   flex: 0 0 auto;
@@ -1148,81 +1922,143 @@
   border-radius: var(--foundry-radius, 9px);
   background: var(--panel);
 }
-.page-frame.learning-record-page {
-  padding-block: 16px;
-}
+/* ---------- Resource, Session and Challenge pages ---------- */
 .learning-record-page > .back-link {
-  font-size: 14px;
-  margin: 0 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-44);
+  margin: 0 0 12px;
+  text-decoration: none;
 }
-.learning-session-composition {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 414px;
-  gap: 16px 20px;
-  align-items: start;
-}
-.learning-session-composition > .community-header {
-  grid-column: 1;
-  grid-row: 1;
+/* The heading block: kind and sample pills, the title, its introduction, Save, then the byline. */
+.learning-record-page .community-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.learning-session-composition > .community-header {
-  gap: 10px;
-}
-.learning-session-composition > .resource-body {
-  grid-column: 1;
-  grid-row: 2;
-  margin: 0;
-  padding: 0;
-  max-width: none;
-}
-.learning-session-composition > .resource-aside {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  margin: 16px 0 0;
-  width: auto;
-  min-width: 0;
-}
 .learning-record-page .community-header .page-head {
+  align-items: flex-end;
+  gap: 16px 32px;
   margin: 0;
-  gap: 16px;
 }
 .learning-record-page .community-header .page-head h1 {
-  font: 600 28px/1.2 var(--body);
-  letter-spacing: normal;
-  margin: 0 0 12px;
+  margin: 0;
+  color: var(--text);
+  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
 }
 .learning-record-page .community-header .page-head .lede {
-  font-size: 16px;
-  line-height: 1.45;
-  max-width: 62ch;
-  margin: 0;
+  max-width: 60ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.5;
 }
 .learning-record-page .community-header .tags {
-  font-size: 13px;
-  margin: 0 0 12px;
+  margin: 0;
+  font-size: 14px;
+}
+.learning-record-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
 }
 .learning-record-page .resource-byline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   color: var(--muted);
-  font-size: 13px;
-  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.learning-record-page .resource-byline a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+.learning-record-page .resource-byline .avatar {
+  width: 24px;
+  height: 24px;
+}
+/* The content column beside the access card; the card moves under the content on narrow screens. */
+.learning-session-composition,
+.learning-resource-composition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: 40px 56px;
+  align-items: start;
+}
+:is(.learning-session-composition, .learning-resource-composition) > .community-header {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+:is(.learning-session-composition, .learning-resource-composition) > .resource-body {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 2;
+  gap: 40px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+}
+:is(.learning-session-composition, .learning-resource-composition) > .resource-aside {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  grid-row: 2;
+  gap: 20px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
-.learning-record-page .resource-byline > a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+.learning-record-page .resource-body p {
+  color: var(--text);
+  line-height: 1.5;
 }
-.learning-record-page .resource-byline .avatar {
-  width: 34px;
-  height: 34px;
+.learning-report-listing {
+  align-self: flex-start;
+  font-size: 14px;
+  text-decoration-color: var(--control-boundary);
+}
+/* Sessions and Challenges: the price card is the panel with its facts as hairline rows. */
+.learning-record-page .resource-aside .bento-pricing-card {
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+}
+.learning-record-page .resource-aside .bento-pricing-card > :is(.bento-pricing-header, .bento-pricing-body, .bento-pricing-content, .bento-pricing-footer) {
+  padding: 0;
+}
+.learning-record-page .resource-aside .bento-pricing-label {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-record-page .resource-aside .bento-price-value {
+  font: 800 24px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.learning-record-page .resource-aside .bento-pricing-content {
+  gap: 16px;
 }
 .learning-session-artwork {
   display: grid;
@@ -1230,85 +2066,72 @@
   aspect-ratio: 4.85;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--panel);
-  margin-bottom: 16px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
 }
 .learning-session-artwork-empty {
-  color: var(--muted);
-  gap: 8px;
   align-content: center;
-  font-size: 13px;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
 }
 .learning-session-image-preview {
   width: min(100%, 600px);
   max-height: 220px;
   object-fit: contain;
-  border-radius: var(--foundry-radius, 9px);
+  border-radius: var(--radius-control);
   display: block;
 }
 .learning-session-booking .session-facts {
-  display: grid;
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
   margin: 0 0 16px;
 }
 .learning-session-booking .session-facts > div {
-  justify-content: flex-start;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0;
-  border: 0;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: var(--rule-hair);
 }
 .learning-session-booking .session-facts dt {
   display: flex;
   align-items: center;
-  flex: 0 0 22px;
+  flex: none;
 }
 .learning-session-booking .session-facts dd {
-  font-size: 14px;
-  text-align: left;
-}
-.learning-session-booking .session-facts .learning-session-capacity {
-  justify-content: space-between;
-  margin-top: 5px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.learning-session-booking .session-facts .learning-session-capacity dt {
-  flex-basis: auto;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 .learning-session-booking .session-facts .learning-session-capacity dd {
-  font-size: 13px;
-  color: var(--muted);
+  color: var(--text);
 }
 .learning-session-booking dt {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .learning-session-booking dd {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .learning-session-booking .actions {
   display: grid;
   gap: 12px;
 }
-.learning-session-booking .button,
-.learning-save-session {
+.learning-session-booking .button {
   width: 100%;
-  min-height: 40px;
+  min-height: var(--control-44);
   justify-content: center;
-}
-.learning-save-session {
-  margin-top: 12px;
 }
 .learning-session-content {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  gap: 16px 20px;
+  gap: 24px 40px;
 }
 .learning-session-content > section:first-child {
   grid-column: 1;
@@ -1323,215 +2146,203 @@
 }
 .learning-record-page .resource-section {
   display: block;
+  margin: 0 0 40px;
   padding: 0;
   border: 0;
-  margin: 0 0 16px;
 }
 .learning-record-page .resource-section h2,
+.learning-record-page .learning-session-content h2,
+.learning-record-page .resource-body .detail-section > h2,
 .learning-session-facilitator h2,
 .learning-session-related h2 {
-  font: 600 20px/1.3 var(--body);
-  letter-spacing: normal;
-  margin: 0 0 14px;
+  margin: 0 0 20px;
+  color: var(--text);
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
-.learning-session-facilitator {
-  border-top: 1px solid var(--line);
-  padding-top: 22px;
-  margin-top: 16px;
+/* The first section of a listing introduces it, a step larger than the rest. */
+.learning-record-page .learning-resource-content > .resource-section:first-child > h2,
+.learning-record-page .learning-session-content > section:first-child > h2 {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 .learning-session-facilitator > a {
   display: flex;
   align-items: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--text);
+  text-decoration: none;
+}
+.learning-session-facilitator .avatar {
+  width: 56px;
+  height: 56px;
 }
 .learning-session-facilitator > a > div {
   display: grid;
-  gap: 6px;
+  gap: 2px;
 }
 .learning-session-facilitator strong {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
 }
 .learning-session-facilitator span {
-  font-size: 14px;
   color: var(--muted);
-}
-.learning-session-related {
-  margin-top: 16px;
+  font-size: 14px;
 }
 .learning-related-resource {
   display: grid;
   gap: 8px;
   max-width: 440px;
-  padding: 16px;
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 9px);
+  border-radius: var(--radius-panel);
   background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
 }
 .learning-related-resource strong {
-  font-size: 15px;
-  font-weight: 500;
+  font: 800 20px/1.2 var(--display);
 }
 .learning-related-resource span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
-}
-.learning-resource-composition > .community-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px 16px;
-  margin-bottom: 20px;
-}
-.learning-resource-composition > .community-header > .tags {
-  grid-column: 1/-1;
-}
-.learning-resource-composition > .community-header > .page-head {
-  grid-column: 1;
-}
-.learning-resource-composition > .community-header > .page-head {
-  grid-row: 1;
-}
-.learning-resource-composition > .community-header > .actions {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-}
-.learning-resource-composition > .community-header > .resource-byline {
-  grid-column: 1/-1;
-  margin-top: 0;
-}
-.learning-resource-composition > .community-header {
-  gap: 8px 16px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 18px;
-  margin-bottom: 16px;
-}
-.learning-resource-page .community-header .page-head h1 {
-  font-size: 28px;
-  margin: 0;
-}
-.learning-resource-composition > .community-header:has(> .tags) > .page-head,
-.learning-resource-composition > .community-header:has(> .tags) > .actions {
-  grid-row: 2;
-}
-.learning-resource-composition > .resource-body {
-  max-width: none;
-  margin: 0;
-  padding: 0;
 }
 /* One column unless the resource has a contents list to sit beside it. */
 .learning-resource-reader {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 32px;
   align-items: start;
 }
 .learning-resource-reader:has(> .learning-resource-contents) {
   grid-template-columns: 232px minmax(0, 1fr);
 }
 .learning-resource-contents {
-  border-right: 1px solid var(--line);
-  padding-right: 24px;
   position: sticky;
-  top: calc(var(--site-header-height) + 22px);
+  top: calc(var(--site-header-height) + 24px);
   min-width: 0;
+  padding: 20px;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
 }
 .learning-resource-contents h2 {
-  font: 600 16px/1.4 var(--body);
-  margin: 0 0 16px;
+  margin: 0 0 12px;
+  color: var(--text);
+  font: 800 20px/1.2 var(--display);
 }
 .learning-resource-contents ol {
-  list-style: none;
+  display: grid;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 2px;
-  color: var(--muted);
+  list-style: none;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+.learning-resource-contents li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
 }
 .learning-resource-content {
   min-width: 0;
 }
 .learning-resource-content .learning-instruction {
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .learning-resource-content .resource-section {
   scroll-margin-top: calc(var(--site-header-height) + 24px);
 }
+/* Files: one hairline row each, the name, its type and size, and Download. */
 .learning-resource-files {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: var(--foundry-radius, 10px);
-  padding: 16px;
   min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
 }
 .learning-resource-files h2 {
-  margin: 0 0 10px;
-  font: 600 18px/1.4 var(--body);
+  margin: 0 0 8px;
+  color: var(--text);
+  font: 800 20px/1.2 var(--display);
 }
 .learning-resource-files > p {
-  font-size: 13px;
-  color: var(--muted);
   margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
 }
 .learning-resource-files ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
-  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .learning-resource-files li {
   display: flex;
-  gap: 10px;
   align-items: center;
-  padding-top: 10px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
+}
+.learning-resource-files li > svg {
+  flex: none;
+  color: var(--muted);
 }
 .learning-resource-files li > div {
   display: grid;
-  gap: 5px;
-  min-width: 0;
   flex: 1;
+  gap: 4px;
+  min-width: 0;
 }
 .learning-resource-files strong {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .learning-resource-files span {
-  font-size: 13px;
   color: var(--muted);
+  font-size: 14px;
 }
 .learning-resource-files .button {
-  padding: 5px 9px;
-  font-size: 13px;
-  min-height: 30px;
+  min-height: var(--control-36);
+  padding: 2px 14px;
+  font-size: 14px;
 }
-.learning-resource-composition > .resource-aside {
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
+/* The resource's access card: price and format, then what the reader can do. */
 .learning-resource-actions {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: 16px;
-  align-items: center;
-  flex-wrap: wrap;
-  font-size: 13px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  font-size: 14px;
 }
 .learning-resource-access {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 .learning-resource-access > strong {
-  font-weight: 500;
+  color: var(--text);
+  font: 800 24px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
 }
 .learning-resource-access > span {
   color: var(--muted);
+  font-size: 14px;
+}
+.learning-resource-actions > .tags {
+  margin: 0;
+}
+.learning-resource-actions > .text-link {
+  align-self: flex-start;
+  font-size: 14px;
 }
 .learning-resource-actions .record-management {
   display: flex;
@@ -1541,15 +2352,55 @@
   padding: 0;
   border: 0;
 }
+/* ---------- Learning Activity (Workspace) ---------- */
+/* The heading with one small action, the tabs, then entry cards for each session, challenge and
+ * piece of practice work. */
+.learning-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.learning-activity > * {
+  margin-block: 0;
+}
 .learning-activity > .page-head {
-  margin-bottom: 16px;
+  margin: 0;
+}
+.learning-activity > .page-head .button {
+  min-height: var(--control-36);
+  padding: 2px 14px;
+  font-size: 14px;
+}
+.learning-activity > .learning-dashboard-tabs {
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 0;
+  overflow-x: visible;
+}
+.learning-activity > .learning-dashboard-tabs button {
+  min-height: 46px;
+  padding: 11px 0 10px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font: 600 16px/1.2 var(--body);
+}
+.learning-activity > .learning-dashboard-tabs button:hover {
+  color: var(--text);
+}
+.learning-activity > .learning-dashboard-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--foundry-accent);
+  color: var(--text);
 }
 .learning-event-group {
-  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
 }
 .learning-event-group > h2 {
-  font: 600 20px/1.3 var(--body);
-  margin: 0 0 14px;
+  margin: 0;
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
 .learning-event-group > div {
   display: grid;
@@ -1557,22 +2408,22 @@
 }
 .learning-event-row {
   display: flex;
-  gap: 16px;
   align-items: center;
+  gap: 16px 20px;
+  padding: 16px 20px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
+  border-radius: var(--radius-panel);
   background: var(--panel);
-  padding: 12px;
 }
 .learning-event-art {
   display: grid;
   place-items: center;
-  width: 210px;
-  min-width: 100px;
   align-self: stretch;
-  min-height: 70px;
-  border-radius: var(--foundry-radius, 7px);
-  background: var(--panel2);
+  width: 120px;
+  min-width: 96px;
+  min-height: 72px;
+  border-radius: var(--radius-control);
+  background: var(--foundry-nav);
   color: var(--muted);
 }
 .learning-event-identity {
@@ -1580,45 +2431,54 @@
   min-width: 0;
 }
 .learning-event-identity h3 {
-  font: 500 16px/1.35 var(--body);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
+  font: 700 16px/1.4 var(--body);
+  letter-spacing: 0;
+}
+.learning-event-identity h3 a {
+  color: var(--text);
 }
 .learning-event-identity p {
+  margin: 0 0 6px;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.4;
-  margin: 0 0 8px;
+  line-height: 1.5;
 }
 .learning-event-identity > span {
   display: flex;
-  gap: 8px;
   align-items: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-.learning-event-row > .button {
-  min-width: 114px;
-  justify-content: center;
-  font-size: 13px;
-  min-height: 40px;
-}
-.learning-no-events {
+  gap: 8px;
   color: var(--muted);
   font-size: 14px;
+}
+.learning-event-row > .button {
+  justify-content: center;
+  min-width: 120px;
+  min-height: var(--control-36);
+  padding: 2px 14px;
+  font-size: 14px;
+}
+.learning-no-events {
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 14px;
 }
 .learning-past-activity,
 .learning-saved-sessions {
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
+  margin: 0;
   padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 .learning-past-activity > summary,
 .learning-saved-sessions > summary {
+  min-height: var(--control-36);
+  font: 600 16px/1.4 var(--body);
   cursor: pointer;
-  font: 500 14px/1.4 var(--body);
+}
+.learning-past-activity[open] > summary {
+  margin-bottom: 16px;
 }
 .learning-saved-sessions > summary {
   display: flex;
@@ -1626,22 +2486,23 @@
   gap: 10px;
 }
 .learning-saved-sessions ul {
-  padding: 0;
   margin: 16px 0;
+  padding: 0;
   list-style: none;
 }
 .learning-saved-sessions li {
   display: flex;
-  gap: 16px;
   align-items: center;
   justify-content: space-between;
-  padding: 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
 }
 .learning-saved-sessions p {
+  margin: 4px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .learning-activity-records {
@@ -1651,10 +2512,10 @@
 .learning-activity-records > article {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px;
+  gap: 16px 20px;
+  padding: 16px 20px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
+  border-radius: var(--radius-panel);
   background: var(--panel);
 }
 .learning-activity-records > article > div {
@@ -1662,45 +2523,34 @@
   min-width: 0;
 }
 .learning-activity-records h2 {
-  font: 500 18px/1.4 var(--body);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 .learning-activity-records p {
-  font-size: 14px;
+  margin: 0 0 6px;
   color: var(--muted);
+  font-size: 14px;
+}
+.learning-activity-records > article > .button {
+  min-height: var(--control-36);
+  padding: 2px 14px;
+  font-size: 14px;
 }
 @media (max-width: 1279px) {
-  .learning-session-composition {
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 16px;
+  .learning-session-composition,
+  .learning-resource-composition {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: 32px 40px;
   }
   .learning-resource-reader {
-    gap: 16px;
+    gap: 24px;
   }
   .learning-resource-reader:has(> .learning-resource-contents) {
     grid-template-columns: 180px minmax(0, 1fr);
   }
-  .learning-course-overview .course-overview-grid {
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 16px;
-  }
   .learning-reader-page .course-reader-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
+    column-gap: 40px;
   }
-  .learning-reader-page .course-reader-content {
-    padding: 16px 20px;
-  }
-  .learning-assessment-grid,
-  .learning-assessment-page .course-test form {
-    grid-template-columns: 220px minmax(0, 1fr);
-  }
-  .learning-test-details {
-    grid-column: 2;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 16px 20px;
-  }
-
 }
 @media (max-width: 800px) {
   .foundry-page .course-table-scroll {
@@ -1736,10 +2586,14 @@
   .learning-activity-records > article > div {
     flex-basis: 100%;
   }
-  .learning-session-composition {
+  /* One column: a session's booking card comes before its details; a resource's card follows its
+   * content. */
+  .learning-session-composition,
+  .learning-resource-composition {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
-  .learning-session-composition > .community-header {
+  :is(.learning-session-composition, .learning-resource-composition) > .community-header {
     grid-column: 1;
     grid-row: 1;
   }
@@ -1752,15 +2606,19 @@
     grid-column: 1;
     grid-row: 3;
   }
+  .learning-resource-composition > .resource-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .learning-resource-composition > .resource-aside {
+    grid-column: 1;
+    grid-row: 3;
+  }
   .learning-session-content {
     grid-template-columns: minmax(0, 1fr);
   }
   .learning-session-content > section:nth-child(2) {
     grid-column: 1;
-  }
-  .learning-resource-composition > .community-header {
-    display: flex;
-    flex-direction: column;
   }
   .learning-resource-reader,
   .learning-resource-reader:has(> .learning-resource-contents) {
@@ -1768,19 +2626,17 @@
   }
   .learning-resource-contents {
     position: static;
-    border-right: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--foundry-radius, 8px);
     padding: 16px;
-  }
-  .learning-resource-contents ol {
-    gap: 10px;
   }
   .learning-resource-files {
     grid-column: 1;
+    padding: 20px;
   }
   .learning-record-page .community-header .page-head h1 {
-    font-size: 28px;
+    font-size: 32px;
+  }
+  .learning-record-page .community-header .page-head .lede {
+    font-size: 16px;
   }
   .learning-dashboard-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1791,28 +2647,21 @@
   .learning-dashboard-tabs {
     gap: 16px;
   }
-  .page-frame.learning-course-overview {
-    padding-block: 16px;
-  }
-  .learning-course-overview .course-overview-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .learning-course-overview .course-overview-aside {
-    grid-row: auto;
-    max-width: none;
-  }
   .learning-course-overview .course-page-heading h1 {
-    font-size: 28px;
+    font-size: 32px;
   }
-  .learning-reader-heading {
-    flex-wrap: wrap;
-    gap: 14px;
-    padding: 16px 16px;
+  .learning-course-overview .course-overview-summary {
+    font-size: 16px;
+  }
+  .learning-course-overview .course-overview-main {
+    gap: 40px;
   }
   .learning-reader-heading {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 14px 10px;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 0 0 16px;
   }
   .learning-reader-heading > div:first-child {
     grid-column: 1;
@@ -1825,8 +2674,8 @@
   .learning-report-problem > .text-link {
     display: grid;
     place-items: center;
-    min-width: 28px;
-    min-height: 28px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .learning-report-problem > .text-link > span {
     position: absolute;
@@ -1840,14 +2689,12 @@
     border: 0;
   }
   .learning-reader-progress {
-    width: 100%;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .learning-reader-progress {
     grid-column: 1/-1;
     grid-row: 2;
+    gap: 8px;
+    width: 100%;
     margin: 0;
   }
   .learning-report-problem {
@@ -1860,10 +2707,12 @@
   }
   .learning-reader-page .course-reader-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
   .learning-reader-page .course-lesson-nav {
-    padding: 0 16px;
+    padding: 0;
     border: 0;
+    border-radius: 0;
     background: transparent;
   }
   .learning-reader-page .course-outline-desktop {
@@ -1871,31 +2720,31 @@
   }
   .learning-reader-page .course-outline-mobile {
     display: block;
-    border: 1px solid var(--line);
-    border-radius: var(--foundry-radius, 7px);
-    padding: 0;
-    margin-top: 16px;
-    background: var(--panel);
+    padding: 0 8px 8px;
+    border: 0;
+    border-radius: var(--radius-panel);
+    background: var(--foundry-nav);
   }
   .course-outline-mobile > summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 14px;
+    padding: 12px 16px;
     font-size: 14px;
     font-weight: 600;
     list-style: none;
   }
   .learning-reader-page .course-outline-mobile > summary {
-    min-height: 30px;
+    min-height: var(--control-44);
     padding: 8px 12px;
-    font: 600 14px/1.2 var(--body);
+    font: 800 16px/1.2 var(--display);
+    cursor: pointer;
   }
   .learning-reader-page .course-reader-content {
-    padding: 16px;
+    padding: 0;
   }
   .learning-reader-page .course-reader-content h1 {
-    font-size: 28px;
+    font-size: 32px;
   }
   .learning-reader-page .course-reader-content h2 {
     font-size: 20px;
@@ -1904,141 +2753,67 @@
     font-size: 16px;
   }
   .learning-assessment-heading {
-    padding: 16px 16px;
+    margin-bottom: 20px;
   }
   .learning-assessment-heading h1 {
-    font-size: 28px;
+    font-size: 32px;
   }
-  .learning-assessment-heading p {
-    font-size: 15px;
+  /* Phones and tablets: the numbers, the question and the details stack in reading order. */
+  .learning-assessment-grid {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
   }
-  .learning-assessment-grid,
-  .learning-assessment-page .course-test form {
-    grid-template-columns: minmax(0, 1fr);
+  .learning-assessment-grid > * {
+    flex: none;
   }
-  .learning-question-nav {
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 16px 16px;
-  }
-  .learning-question-nav h2 {
-    padding: 0;
-  }
-  .learning-question-nav ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .learning-question-nav li button {
-    width: auto;
-    min-height: 44px;
-    border: 1px solid var(--line);
-    border-radius: var(--foundry-radius, 6px);
-    padding: 7px 9px;
-    font-size: 13px;
-    gap: 6px;
-  }
-  .learning-question-nav li button[aria-current="step"] {
-    border-color: var(--accent);
-  }
-  .learning-test-progress {
-    margin: 15px 0 0;
-    padding-top: 15px;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-  }
-  .learning-test-progress progress {
-    grid-column: 1/-1;
-  }
-  .learning-assessment-grid .course-test-questions {
-    padding: 16px;
-  }
-  .learning-assessment-grid .course-test-questions legend {
-    font-size: 20px;
-  }
+  .learning-question-nav,
   .learning-test-details {
-    grid-column: auto;
-    padding: 16px 16px;
+    padding: 20px;
   }
-  .learning-assessment-page .course-test form > :is(.course-test-save, .actions, .error-box, .course-test-conflict) {
-    grid-column: 1;
-    padding-inline: 24px;
+  .learning-assessment-grid .course-test-questions fieldset > .learning-instruction > p:first-child {
+    font-size: 20px;
   }
 }
 @media (max-width: 480px) {
   .learning-reader-heading {
     position: relative;
-    padding: 10px 15px;
-    gap: 8px 10px;
     grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 8px 12px;
   }
   /* Report a Problem stays in its own column instead of floating over the heading. */
   .learning-reader-heading .learning-report-problem {
     position: static;
   }
-  .learning-reader-heading .learning-report-problem > .text-link {
-    min-width: 44px;
-    min-height: 44px;
-  }
   .learning-reader-progress {
-    font-size: 13px;
     gap: 8px;
-  }
-  .learning-reader-back {
-    font-size: 14px;
-    gap: 8px;
-  }
-  .learning-reader-course {
-    font-size: 13px;
-    margin-left: 28px;
-  }
-  .learning-reader-page .course-lesson-nav {
-    padding-inline: 15px;
-  }
-  .learning-reader-page .course-outline-mobile {
-    margin-top: 10px;
   }
   .learning-reader-page .course-outline-mobile > summary {
-    justify-content: center;
     gap: 12px;
   }
-  .learning-reader-page .course-reader-content {
-    padding: 16px;
-    font-size: 16px;
-  }
-  .learning-reader-page .learning-instruction {
-    font-size: 16px;
-    line-height: 1.6;
-  }
   .learning-reader-page .course-reader-content h1 {
-    font-size: 26px;
-    line-height: 1.14;
     max-width: 12.5em;
-    margin-bottom: 6px;
+    margin-bottom: 12px;
+    font-size: 24px;
+    line-height: 1.15;
   }
   .learning-reader-page .learning-lesson-kicker {
-    font-size: 13px;
-    line-height: 1.3;
     margin-bottom: 8px;
-  }
-  .learning-reader-page .course-reader-content h2 {
-    font-size: 20px;
   }
   .learning-reader-page .course-lesson-footer {
     align-items: stretch;
+    margin-top: 24px;
   }
   .learning-reader-page .course-lesson-footer .button {
     justify-content: center;
     flex: 1 1 150px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .learning-code {
-    margin: 10px 0;
+    margin: 12px 0;
   }
   .learning-code figcaption {
-    min-height: 25px;
-    padding: 0 10px;
-    font-size: 13px;
+    padding: 0 4px 0 12px;
   }
   .learning-code figcaption button {
     min-height: 44px;
@@ -2046,47 +2821,49 @@
     height: auto;
   }
   .learning-code pre {
-    font-size: 13px;
-    padding-block: 6px;
+    padding-block: 12px;
   }
-  .learning-reader-page .learning-instruction p {
+  .learning-reader-page .course-reader-content > :where(section) {
+    margin-block: 16px;
+  }
+  .learning-reader-page .course-reader-content > :where(section) > :where(h2) {
     margin-bottom: 8px;
   }
-  .learning-reader-page .course-reader-content > section {
-    margin-block: 14px;
+  .learning-reader-page .course-practical-activity {
+    padding: 16px;
   }
-  .learning-reader-page .course-reader-content > section h2 {
-    margin-bottom: 8px;
-  }
-  .learning-reader-page .course-lesson-footer {
-    margin-block: 14px;
-  }
-
   .learning-line-number {
-    flex-basis: 32px;
-    padding-right: 10px;
+    flex-basis: 36px;
+    padding-right: 12px;
   }
   .foundry-page .course-downloads li {
     flex-wrap: wrap;
-    gap: 7px;
+    gap: 8px;
   }
   .foundry-page .course-page-count {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 
 .learning-activity-toolbar {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 12px 16px;
+  margin-bottom: 0;
 }
 .learning-activity-toolbar h2 {
   margin: 0 auto 0 0;
-  font: 600 20px/1.3 var(--body);
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
 .learning-activity-toolbar select {
-  min-width: 145px;
+  min-width: 160px;
+  min-height: var(--control-40);
+}
+.learning-activity-toolbar .button {
+  min-height: var(--control-36);
+  padding: 2px 14px;
+  font-size: 14px;
 }
 @media (max-width: 760px) {
   .learning-activity-toolbar {
@@ -2145,20 +2922,21 @@
 }
 
 .learning-resource-disclosure {
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 0;
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: var(--radius-control);
 }
 .learning-resource-disclosure > summary {
   display: flex;
   align-items: center;
   gap: 12px;
-  cursor: pointer;
-  padding: 9px 15px;
-  font: 500 15px/1.4 var(--body);
+  min-height: var(--control-44);
+  padding: 8px 16px;
+  font: 600 16px/1.4 var(--body);
   list-style: none;
+  cursor: pointer;
 }
 .learning-resource-disclosure > summary > svg:last-child {
   margin-left: auto;
@@ -2168,8 +2946,8 @@
   transform: rotate(180deg);
 }
 .learning-resource-disclosure > .learning-instruction {
-  padding: 10px 16px;
-  font-size: 14px;
+  padding: 4px 16px 12px;
+  font-size: 16px;
 }
 
 .learning-instruction blockquote {
@@ -2181,9 +2959,9 @@
 }
 
 .learning-reader-page .learning-instruction {
-  max-width: 76ch;
+  max-width: 68ch;
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 @media (max-width: 760px), (pointer: coarse) {
@@ -2203,17 +2981,6 @@
   }
 }
 
-.learning-course-overview .course-overview-grid {
-  margin-bottom: 32px;
-}
-
-.learning-course-overview .course-overview-main {
-  max-width: 76ch;
-}
-.learning-course-overview .course-overview-main > section {
-  margin-bottom: 32px;
-}
-
 @media (pointer: coarse) {
   .learning-code figcaption button {
     min-height: 44px;
@@ -2221,23 +2988,11 @@
   }
 }
 
-.learning-course-overview .learning-course-outline,
-.course-outline-desktop .learning-reader-outline {
-  --ink-fill: var(--surface-panel);
-  --ink-shadow: none;
-  padding: 16px;
-}
-.learning-course-overview .course-page-heading h1 {
-  font-size: clamp(32px, 4.2vw, 52px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
+/* Once the access card sits under the content it no longer stays in view, and takes the full width. */
 @media (max-width: 1000px) {
-  .learning-course-overview .course-overview-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .learning-course-overview .course-overview-aside {
     position: static;
+    max-width: none;
   }
 }
 /* Phones: course rows wrap instead of overflowing. */
@@ -2285,7 +3040,7 @@
     .course-reader-content
     > .course-content
     > :is(p, ul, ol, h2, h3, h4, blockquote) {
-    max-width: 76ch;
+    max-width: 68ch;
   }
 }
 /* The outline toggle exists from 801px. It keeps its label on one line instead of being
@@ -2324,5 +3079,218 @@
 @media (min-width: 720px) {
   .learning-activity-records p {
     max-width: 76ch;
+  }
+}
+
+/* ---------- Learning Start guides ---------- */
+/* One centred reading column: the way back, the heading, numbered steps, then the next step. */
+.app-content .page-frame.learning-start-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.learning-start-page > .back-link,
+.learning-guide-page.prose-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: var(--control-44);
+  text-decoration: none;
+}
+.learning-start-page > .page-head,
+.learning-guide-page.prose-page .page-head {
+  margin: 0;
+}
+.learning-start-page > .page-head .eyebrow,
+.learning-guide-page.prose-page .page-head .eyebrow {
+  margin: 0 0 16px;
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.learning-start-page > .page-head h1,
+.learning-guide-page.prose-page .page-head h1 {
+  margin: 0;
+  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.learning-start-page > .page-head .lede,
+.learning-guide-page.prose-page .page-head .lede {
+  max-width: 60ch;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.5;
+}
+.learning-start-page .learning-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 16px 0 0;
+  counter-reset: learning-step;
+}
+.learning-start-page .learning-guide > section {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 20px;
+  padding: 20px 0;
+  border-top: var(--rule-hair);
+  counter-increment: learning-step;
+}
+.learning-start-page .learning-guide > section::before {
+  content: counter(learning-step);
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--foundry-text);
+  color: var(--foundry-bg);
+  font: 800 16px/1 var(--display);
+}
+.learning-start-page .learning-guide h2 {
+  grid-column: 2;
+  margin: 0;
+  font: 800 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.learning-start-page .learning-guide p {
+  grid-column: 2;
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.learning-start-page > .button {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+/* ---------- Foundry Guides ---------- */
+/* On This Page down the left; the way back, the heading, the sections and Continue Learning in a
+ * 760px column beside it. The contents span the column's first rows so they start at the top. */
+.app-content .page-frame.learning-guide-page.prose-page {
+  max-width: none;
+}
+.learning-guide-page.prose-page > article {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 760px);
+  align-items: start;
+  gap: 16px 64px;
+}
+.learning-guide-page.prose-page > article > * {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+}
+.learning-guide-page.prose-page > article > .information-contents {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  gap: 10px;
+  padding: 6px 0 0;
+  border: 0;
+  background: none;
+}
+.learning-guide-page.prose-page > article > .information-contents > .information-contents-title {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.learning-guide-page.prose-page > article > .information-contents > a {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.learning-guide-page.prose-page > article > .information-contents > a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-underline-offset: 4px;
+}
+.learning-guide-page.prose-page .learning-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.learning-guide-page.prose-page .learning-guide > section,
+.learning-guide-page.prose-page > article > section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: calc(var(--site-header-height) + 24px);
+}
+.learning-guide-page.prose-page article h2 {
+  margin: 16px 0 0;
+  color: var(--text);
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-guide-page.prose-page article :is(p, ul) {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.learning-guide-page.prose-page article blockquote {
+  max-width: 68ch;
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: var(--radius-control);
+  background: var(--foundry-nav);
+}
+.learning-guide-page.prose-page > article > nav[aria-label="Continue Learning"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 8px;
+}
+.learning-guide-page.prose-page > article > nav[aria-label="Continue Learning"] > h2 {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.learning-guide-page.prose-page > article > nav[aria-label="Continue Learning"] > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--text);
+  font: 600 16px/1.4 var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+@media (max-width: 900px) {
+  .learning-guide-page.prose-page > article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-guide-page.prose-page > article > * {
+    grid-column: 1;
+  }
+  .learning-guide-page.prose-page > article > .information-contents {
+    grid-row: auto;
+  }
+}
+@media (max-width: 640px) {
+  .learning-start-page > .page-head h1,
+  .learning-guide-page.prose-page .page-head h1 {
+    font-size: 32px;
+  }
+  .learning-start-page > .page-head .lede,
+  .learning-guide-page.prose-page .page-head .lede {
+    font-size: 16px;
   }
 }

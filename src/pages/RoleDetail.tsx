@@ -43,7 +43,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
   return (
     <PageFrame className="role-detail detail-page">
       <Link className="back-link" to={`/projects/${p.id}#roles`}>
-        <ArrowLeft size={16} />
+        <ArrowLeft size={16} aria-hidden="true" />
         {p.name} / Roles
       </Link>
       <PassageLinks>
@@ -80,14 +80,9 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
         </header>
         <div className="two-column">
           <div className="role-brief">
-            <section className="detail-section">
-              <div className="role-contribution-intro">
-                <ProjectMedia project={p} />
-                <div>
-                  <h2>What You’d Be Responsible For</h2>
-                  <p>{r.responsibilities}</p>
-                </div>
-              </div>
+            <section className="detail-section role-responsibilities">
+              <h2>What You’d Be Responsible For</h2>
+              <p>{r.responsibilities}</p>
               <Tags items={r.skills} />
             </section>
             <RolePlanPanel projectId={p.id} roleId={r.id} />
@@ -134,44 +129,54 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
               </section>
             )}
           </div>
-          <aside
-            className="application-panel"
-            id={recruitment.state === "bid" ? "application-summary" : "application"}
-          >
-            <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
-            <OwnerResponsiveness ownerId={p.ownerId} />
-            <OwnerReliability ownerId={p.ownerId} />
-            <h2>
-              {recruitment.state === "bid" ? "Submit a Project Application" : recruitment.action}
-            </h2>
-            {p.demo && (
-              <p className="small muted">
-                {
-                  "Example project. Whether you can apply depends on this role's status and your account permissions."
-                }
-              </p>
-            )}
-            {recruitment.state === "bid" ? (
-              <a className="button full" href="#application">
-                Apply for role
-                <ArrowRight size={18} aria-hidden="true" />
-              </a>
-            ) : (
-              <>
-                <p>{recruitment.reason}</p>
-                {recruitment.state === "interest" ? (
-                  <InterestAction project={p} />
-                ) : (
-                  recruitment.href && (
-                    <Link className="button full" to={recruitment.href}>
-                      {recruitment.action}
-                      <ArrowRight size={18} />
-                    </Link>
-                  )
-                )}
-              </>
-            )}
-          </aside>
+          <div className="role-aside">
+            <aside
+              className="application-panel"
+              id={recruitment.state === "bid" ? "application-summary" : "application"}
+            >
+              <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
+              <OwnerResponsiveness ownerId={p.ownerId} />
+              <OwnerReliability ownerId={p.ownerId} />
+              <h2>
+                {recruitment.state === "bid" ? "Submit a Project Application" : recruitment.action}
+              </h2>
+              {p.demo && (
+                <p className="small muted">
+                  {
+                    "Example project. Whether you can apply depends on this role's status and your account permissions."
+                  }
+                </p>
+              )}
+              {recruitment.state === "bid" ? (
+                <a className="button full" href="#application">
+                  Apply for role
+                  <ArrowRight size={18} aria-hidden="true" />
+                </a>
+              ) : (
+                <>
+                  <p>{recruitment.reason}</p>
+                  {recruitment.state === "interest" ? (
+                    <InterestAction project={p} />
+                  ) : (
+                    recruitment.href && (
+                      <Link className="button full" to={recruitment.href}>
+                        {recruitment.action}
+                        <ArrowRight size={18} />
+                      </Link>
+                    )
+                  )}
+                </>
+              )}
+            </aside>
+            <section className="role-project-card" aria-labelledby="role-project-title">
+              <h3 id="role-project-title">About the Project</h3>
+              <ProjectMedia project={p} />
+              {p.tagline && <p>{p.tagline}</p>}
+              <Link className="text-link" to={`/projects/${p.id}`}>
+                View project <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </section>
+          </div>
         </div>
       </PassageLinks>
     </PageFrame>

@@ -349,7 +349,7 @@ function ConnectedApps({ areas }: { areas: AgentArea[] }) {
                   Connected {when(app.connectedAt)} · {app.lastUsedAt ? `Last used ${when(app.lastUsedAt)}` : "Not used yet"}
                 </span>
               </div>
-              <button type="button" className="button subtle" onClick={() => setEnding(app)}>
+              <button type="button" className="button subtle small" onClick={() => setEnding(app)}>
                 Disconnect
               </button>
             </li>
@@ -515,7 +515,7 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
                   Created {when(item.createdAt)} · {item.lastUsedAt ? `Last used ${when(item.lastUsedAt)}` : "Not used yet"}
                 </span>
               </div>
-              <button type="button" className="button subtle" onClick={() => setRevoking(item)}>
+              <button type="button" className="button subtle small" onClick={() => setRevoking(item)}>
                 Revoke
               </button>
             </li>
@@ -594,7 +594,7 @@ function ActivityLog() {
         <div className="actions">
           <button
             type="button"
-            className="button subtle"
+            className="button subtle small"
             disabled={task.pending}
             onClick={() =>
               void task.run(async () => {

@@ -1,6 +1,6 @@
 /* Alloy brand mark and wordmark: interlocking copper-and-steel hexagonal bond paired with
  * semi-condensed geometric ALLOY lettering drawn as inline SVG paths so it never waits on a font.
- * Defaults to the dark-surface palette (used on the Foundry homepage card, dark Alloy spine, and
+ * Defaults to the dark-surface palette (used on the Foundry homepage card, the family bar, and the
  * dark Alloy theme), shifting to deeper machined gunmetal-steel and forged copper on light Alloy
  * surfaces. */
 
@@ -31,8 +31,9 @@
 }
 
 /* Light Alloy surfaces (public home, gate, auth, onboarding, pending shell) use deeper gunmetal
- * steel and forged copper so the emblem keeps strong contrast on #eef1f4 / #f7f9fa. */
-:root:not([data-theme="dark"]) :is(.alloy-app, .authentication-alloy, .alloy-setup-shell) :is(.alloy-brand-mark, .alloy-brand-wordmark) {
+ * steel and forged copper so the emblem keeps strong contrast on paper. The family bar keeps the
+ * mark's own colours on every app. */
+:root:not([data-theme="dark"]) :is(.alloy-app, .authentication-alloy, .alloy-setup-shell) :is(.alloy-brand-mark, .alloy-brand-wordmark):not(.family-app-mark) {
   --alloy-brand-copper-base: #c4522c;
   --alloy-brand-copper-upper: #de6e46;
   --alloy-brand-copper-dark: #a13e1d;
@@ -43,8 +44,8 @@
   --alloy-brand-steel-hook: #607487;
 }
 
-/* The Alloy sidebar spine and explicit dark preview frames are always dark steel (#16202a / #080c10). */
-:root:not([data-theme="dark"]) :is(.alloy-spine, [data-theme="dark"]) :is(.alloy-brand-mark, .alloy-brand-wordmark) {
+/* Explicit dark preview frames keep the mark's dark-ground colours. */
+:root:not([data-theme="dark"]) [data-theme="dark"] :is(.alloy-brand-mark, .alloy-brand-wordmark) {
   --alloy-brand-copper-base: #d96940;
   --alloy-brand-copper-upper: #f3926b;
   --alloy-brand-copper-dark: #bd502b;

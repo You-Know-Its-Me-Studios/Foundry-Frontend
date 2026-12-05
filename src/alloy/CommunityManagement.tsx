@@ -1,5 +1,6 @@
 import { alloyPath } from "../domain/origins";
 import { HubBoard } from "./Board";
+import { initials } from "./BoardControls";
 import { RolesPanel, permissionLabels } from "./CommunityRoles";
 import { Invitations, InviteCreator } from "./CommunityInvitations";
 import { TransferOwnership, MembersPanel } from "./CommunityMembers";
@@ -23,7 +24,6 @@ import {
   LockSimple,
   Plus,
   SlidersHorizontal,
-  UsersThree,
   X
 } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
@@ -64,7 +64,7 @@ function HubExport({ community }: { community: Community }) {
   const state = useDataExports();
   const latest = state.latest("hub", community.id);
   return (
-    <section aria-labelledby="hub-export-title">
+    <section className="alloy-hub-panel" aria-labelledby="hub-export-title">
       <h2 id="hub-export-title">Export This Hub</h2>
       <p>
         Download a ZIP archive of this Hub, including settings, members, Rooms, tasks, pins,
@@ -237,9 +237,9 @@ function CommunityAppearanceForm({
         </form>
         <details className="alloy-hub-advanced">
           <summary>
-            <SlidersHorizontal size={22} />
+            <SlidersHorizontal size={16} />
             Advanced
-            <CaretDown size={18} />
+            <CaretDown size={16} />
           </summary>
           <div>
             <Link
@@ -422,7 +422,7 @@ function CommunityWorkspace() {
     />
   );
   return (
-    <div className="alloy-page">
+    <div className="alloy-page alloy-hub-workspace">
       <ErrorNotice error={state.error || action.error || paging.error} />
       {isOverview && community.coverMediaId && (
         <div className="alloy-hub-cover">
@@ -488,6 +488,7 @@ function CommunityWorkspace() {
       ) : (
         <HubWorkbenchCollection
           communityId={communityId}
+          hubName={community.name}
           artifacts={artifacts}
           rooms={roomChoices.data?.conversations || state.data.rooms}
           people={state.data.profiles}
@@ -606,147 +607,153 @@ export function CommunitySettings() {
   return (
     <div className="alloy-hub-settings-screen" data-drawer={!!creating}>
       <div className="alloy-page alloy-hub-settings-page">
-        <Link
-          className="alloy-back"
-          to={alloyPath(
-            `/alloy/communities/${communityId}${section === "ownership" ? "/settings" : ""}`
-          )}
+        <PageTitle
+          title={section === "ownership" ? "Transfer Ownership" : "Hub Settings"}
+          description={
+            section === "ownership"
+              ? "Review the new owner before continuing."
+              : `${community.name} · ${spaceTypeLabel(community.template)}`
+          }
         >
-          <ArrowLeft size={17} /> {section === "ownership" ? "Back to Hub Settings" : "Back to Hub"}
-        </Link>
-        <PageTitle title={section === "ownership" ? "Transfer Ownership" : "Hub Settings"} />
-        <p className="alloy-lede">
-          {section === "ownership"
-            ? "Review the new owner before continuing."
-            : `${community.name} · ${spaceTypeLabel(community.template)}`}
-        </p>
-        <ErrorNotice error={state.error || paging.error || ordering.error} />
-        <div className="alloy-hub-settings">
-          {section !== "ownership" && (
-            <nav className="alloy-hub-settings-nav" aria-label="Hub Settings">
-              {sections
-                .filter(item => item.allowed)
-                .map(item => (
-                  <Link
-                    key={item.id}
-                    className={item.id === section ? "active" : undefined}
-                    aria-current={item.id === section ? "page" : undefined}
-                    to={alloyPath(
-                      `/alloy/communities/${communityId}/settings${item.id === "appearance" ? "" : `/${item.id}`}`
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-            </nav>
-          )}
-          <div className="alloy-settings-content" key={`${person.id}:${communityId}:${section}`}>
-            {!active ? (
-              <Empty icon={LinkBreak} title="This Settings Page Is Unavailable" />
-            ) : !active.allowed ? (
-              <Empty icon={LockSimple} title="You Don’t Have Permission to Open These Settings">
-                <p>Your hub role controls which settings you can manage.</p>
-              </Empty>
-            ) : (
-              <>
-                {section === "appearance" && (
-                  <>
-                    <h2>General</h2>
-                    <CommunityAppearanceForm community={community} done={done} />
-                  </>
-                )}
-                {section === "ownership" && (
-                  <TransferOwnership
-                    community={community}
-                    members={members}
-                    profiles={profiles}
-                    done={done}
-                  />
-                )}
-                {section === "members" && (
-                  <MembersPanel
-                    community={community}
-                    members={members}
-                    profiles={profiles}
-                    canManage={permissions.manageMembers}
-                    query={memberQuery}
-                    search={value => {
-                      const next = new URLSearchParams(query);
-                      value ? next.set("q", value) : next.delete("q");
-                      setQuery(next);
-                    }}
-                    done={done}
-                  />
-                )}
-                {section === "roles" && <RolesPanel community={community} done={done} />}
-                {section === "export" && <HubExport community={community} />}
-                {section === "invitations" && (
-                  <Invitations
-                    community={community}
-                    invites={invites}
-                    done={done}
-                    create={() => setCreation("invitation")}
-                  />
-                )}
-                {section === "rooms" && (
-                  <>
-                    <section className="alloy-hub-rooms">
-                      <div className="alloy-section-title">
-                        <h2>Rooms</h2>
-                        <button
-                          type="button"
-                          className="alloy-primary"
-                          onClick={() => setCreation("room")}
-                        >
-                          <Plus size={20} />
-                          Create a Room
-                        </button>
-                      </div>
-                      <div className="alloy-hub-room-list">
-                        {rooms.map((room, index) => (
-                          <div className="alloy-hub-room-row" key={room.id}>
-                            <Hash size={22} />
-                            <strong>{room.subject}</strong>
-                            <span>
-                              {room.roomPermissions?.read || room.roomPermissions?.send
-                                ? "Selected Roles"
-                                : "Hub Default"}
-                            </span>
-                            <Link to={alloyPath(`/alloy/messages/${room.id}`)}>
-                              Open Room
-                              <ArrowUpRight size={17} />
-                            </Link>
-                            <RoomMenu
-                              room={room}
-                              first={index === 0}
-                              last={index === rooms.length - 1 && !state.data?.next}
-                              move={
-                                community.permissions?.owner && !ordering.pending
-                                  ? direction =>
-                                      void ordering.run(async () => {
-                                        await alloyApi.moveRoom(community.id, room.id, direction);
-                                        await done();
-                                      })
-                                  : undefined
-                              }
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  </>
-                )}
-              </>
+          <Link
+            className="alloy-secondary alloy-hub-settings-back"
+            to={alloyPath(
+              `/alloy/communities/${communityId}${section === "ownership" ? "/settings" : ""}`
             )}
-            {state.data.next && (
-              <button
-                className="alloy-secondary"
-                disabled={paging.pending}
-                onClick={() => void paging.run(loadMore)}
-              >
-                Load More
-              </button>
+          >
+            <ArrowLeft size={16} />{" "}
+            {section === "ownership" ? "Back to Hub Settings" : "Back to Hub"}
+          </Link>
+        </PageTitle>
+        <div className="alloy-hub-settings-body">
+          <ErrorNotice error={state.error || paging.error || ordering.error} />
+          <div className="alloy-hub-settings">
+            {section !== "ownership" && (
+              <nav className="alloy-hub-settings-nav" aria-label="Hub Settings">
+                {sections
+                  .filter(item => item.allowed)
+                  .map(item => (
+                    <Link
+                      key={item.id}
+                      className={item.id === section ? "active" : undefined}
+                      aria-current={item.id === section ? "page" : undefined}
+                      to={alloyPath(
+                        `/alloy/communities/${communityId}/settings${item.id === "appearance" ? "" : `/${item.id}`}`
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+              </nav>
             )}
+            <div className="alloy-settings-content" key={`${person.id}:${communityId}:${section}`}>
+              {!active ? (
+                <Empty icon={LinkBreak} title="This Settings Page Is Unavailable" />
+              ) : !active.allowed ? (
+                <Empty icon={LockSimple} title="You Don’t Have Permission to Open These Settings">
+                  <p>Your hub role controls which settings you can manage.</p>
+                </Empty>
+              ) : (
+                <>
+                  {section === "appearance" && (
+                    <>
+                      <h2>General</h2>
+                      <CommunityAppearanceForm community={community} done={done} />
+                    </>
+                  )}
+                  {section === "ownership" && (
+                    <TransferOwnership
+                      community={community}
+                      members={members}
+                      profiles={profiles}
+                      done={done}
+                    />
+                  )}
+                  {section === "members" && (
+                    <MembersPanel
+                      community={community}
+                      members={members}
+                      profiles={profiles}
+                      canManage={permissions.manageMembers}
+                      query={memberQuery}
+                      search={value => {
+                        const next = new URLSearchParams(query);
+                        value ? next.set("q", value) : next.delete("q");
+                        setQuery(next);
+                      }}
+                      done={done}
+                    />
+                  )}
+                  {section === "roles" && <RolesPanel community={community} done={done} />}
+                  {section === "export" && <HubExport community={community} />}
+                  {section === "invitations" && (
+                    <Invitations
+                      community={community}
+                      invites={invites}
+                      done={done}
+                      create={() => setCreation("invitation")}
+                    />
+                  )}
+                  {section === "rooms" && (
+                    <>
+                      <section className="alloy-hub-rooms">
+                        <div className="alloy-section-title">
+                          <h2>Rooms</h2>
+                          <button
+                            type="button"
+                            className="alloy-primary"
+                            onClick={() => setCreation("room")}
+                          >
+                            <Plus size={16} />
+                            Create a Room
+                          </button>
+                        </div>
+                        <div className="alloy-hub-room-list">
+                          {rooms.map((room, index) => (
+                            <div className="alloy-hub-room-row" key={room.id}>
+                              <Hash size={16} />
+                              <strong>{room.subject}</strong>
+                              <span>
+                                {room.roomPermissions?.read || room.roomPermissions?.send
+                                  ? "Selected Roles"
+                                  : "Hub Default"}
+                              </span>
+                              <Link to={alloyPath(`/alloy/messages/${room.id}`)}>
+                                Open Room
+                                <ArrowUpRight size={16} />
+                              </Link>
+                              <RoomMenu
+                                room={room}
+                                first={index === 0}
+                                last={index === rooms.length - 1 && !state.data?.next}
+                                move={
+                                  community.permissions?.owner && !ordering.pending
+                                    ? direction =>
+                                        void ordering.run(async () => {
+                                          await alloyApi.moveRoom(community.id, room.id, direction);
+                                          await done();
+                                        })
+                                    : undefined
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    </>
+                  )}
+                </>
+              )}
+              {state.data.next && (
+                <button
+                  className="alloy-secondary"
+                  disabled={paging.pending}
+                  onClick={() => void paging.run(loadMore)}
+                >
+                  Load More
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -1243,14 +1250,18 @@ export function InviteScreen() {
       {state.data && (
         <div className="alloy-hub-invite">
           <header>
-            <div className="alloy-hub-invite-artwork">
+            {/* The Hub's artwork, or its initials on a copper tile. */}
+            <div
+              className="alloy-hub-invite-artwork"
+              aria-hidden={state.data.community.artworkMediaId ? undefined : true}
+            >
               {state.data.community.artworkMediaId ? (
                 <CommunityArtwork
                   mediaId={state.data.community.artworkMediaId}
                   name={state.data.community.name}
                 />
               ) : (
-                <UsersThree size={72} weight="light" />
+                initials(state.data.community.name).toLocaleUpperCase()
               )}
             </div>
             <div>

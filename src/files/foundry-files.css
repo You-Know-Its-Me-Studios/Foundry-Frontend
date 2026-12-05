@@ -1,7 +1,19 @@
 .my-files[data-application="foundry"] {
+  max-width: 1080px;
+  margin: 0;
   padding: 0;
   min-height: 520px;
-  --files-control-size: 15px;
+  --files-control-size: 14px;
+}
+/* The Workspace rhythm: heading, views, controls and the ruled file list, 24px apart. */
+.my-files[data-application="foundry"] .my-files-main,
+.my-files[data-application="foundry"] .my-files-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.my-files[data-application="foundry"] .my-files-workspace > * {
+  margin: 0;
 }
 /* With a file open on wide screens, the details panel sits beside the whole main column, so the
    heading and toolbar always stay above the table. */
@@ -14,33 +26,145 @@
 .my-files[data-application="foundry"] .my-files-main {
   min-width: 0;
 }
+.my-files[data-application="foundry"] .my-files-heading {
+  align-items: flex-end;
+  gap: 20px 32px;
+  margin: 0;
+}
+.my-files[data-application="foundry"] .my-files-heading > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
 .my-files[data-application="foundry"] .my-files-heading h1 {
-  font: 700 clamp(28px, 3.6vw, 40px)/1.05 var(--body);
-  letter-spacing: -0.03em;
+  margin: 0;
+  font: 800 32px/1.1 var(--display);
+  letter-spacing: -0.015em;
 }
 .my-files[data-application="foundry"] .my-files-heading p {
-  font-size: 14px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.my-files[data-application="foundry"] .my-files-actions {
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .my-files[data-application="foundry"] .my-files-actions button {
-  min-height: 40px;
-  font-size: 15px;
-  border-radius: var(--foundry-radius, 8px);
+  gap: 10px;
+  min-height: var(--control-44);
+  padding: 0 20px;
+  border-radius: var(--radius-button);
+  font-size: 16px;
 }
+/* The list is ruled rows on the page, like the other Workspace lists. */
 .my-files[data-application="foundry"] .my-files-table-wrap {
   position: relative;
-  border-radius: var(--radius-card);
   overflow: visible;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-sm);
-  background: var(--panel);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
 }
 .my-files[data-application="foundry"] .my-files-table {
-  font-size: 15px;
   min-width: 0;
+  font-size: 16px;
 }
 .my-files[data-application="foundry"] .my-files-table th,
 .my-files[data-application="foundry"] .my-files-table td {
-  padding: 8px 12px;
+  padding: 6px 12px;
+}
+.my-files[data-application="foundry"] .my-files-table th {
+  height: 40px;
+  border-bottom: 0;
+  color: var(--muted);
+  font: 600 14px/1.3 var(--body);
+}
+.my-files[data-application="foundry"] .my-files-table td {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.my-files[data-application="foundry"] .my-files-table :is(th, td):first-child {
+  padding-left: 0;
+}
+.my-files[data-application="foundry"] .my-files-table td:is(:nth-child(4), :nth-child(5)) {
+  color: var(--muted);
+  font-size: 14px;
+}
+.my-files[data-application="foundry"] .my-files-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.my-files[data-application="foundry"] .my-files-in-use-badge {
+  padding: 3px 12px;
+  border: 0;
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Search, the usage filter and the list or grid switch: one row under the views. */
+.my-files[data-application="foundry"] .my-files-topbar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+}
+.my-files[data-application="foundry"] .my-files-views {
+  margin: 0;
+}
+.my-files[data-application="foundry"] .my-files-topbar-controls {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.my-files[data-application="foundry"] .my-files-topbar-controls > .my-files-search {
+  order: -1;
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.my-files[data-application="foundry"] .my-files-usage-filter {
+  padding: 3px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 999px;
+  background: var(--panel);
+  overflow: visible;
+}
+.my-files[data-application="foundry"] .my-files-usage-filter button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 14px;
+}
+.my-files[data-application="foundry"] .my-files-usage-filter button + button {
+  border-left: 0;
+}
+.my-files[data-application="foundry"] .my-files-usage-filter button.active {
+  background: var(--text);
+  color: var(--bg);
+}
+.my-files[data-application="foundry"] .my-files-view {
+  gap: 4px;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+}
+.my-files[data-application="foundry"] .my-files-view button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+}
+.my-files[data-application="foundry"] .my-files-view button:hover,
+.my-files[data-application="foundry"] .my-files-view button[aria-pressed="true"] {
+  background: var(--foundry-nav);
+}
+.my-files[data-application="foundry"] .my-files-toolbar nav button {
+  color: var(--muted);
+  font-size: 14px;
+}
+.my-files[data-application="foundry"] .my-files-toolbar nav > span:last-child button {
+  color: var(--text);
+  font-weight: 600;
 }
 /* Breadcrumbs, search and the view switch share one row. */
 .my-files[data-application="foundry"] .my-files-toolbar {
@@ -53,19 +177,24 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-inline: 10px;
-  border: 1.5px solid var(--control-boundary);
-  border-radius: 8px;
+  gap: 10px;
+  padding-inline: 16px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 999px;
   background: var(--panel);
+  color: var(--muted);
+}
+.my-files[data-application="foundry"] .my-files-search > svg {
+  flex: none;
 }
 .my-files[data-application="foundry"] .my-files-search input {
-  min-height: 40px;
   width: 100%;
-  font-size: 15px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 16px;
 }
 .my-files[data-application="foundry"] .my-files-table tbody td {
-  height: 38px;
+  height: 52px;
 }
 .my-files[data-application="foundry"] .my-files-table th:nth-child(2) {
   width: auto;
@@ -99,11 +228,10 @@
   padding: 8px;
 }
 .my-files[data-application="foundry"] .my-files-bulk {
-  min-height: 40px;
-  margin-bottom: 16px;
+  min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  border: 0;
+  border-radius: var(--radius-control);
   background: var(--panel2);
 }
 .my-files[data-application="foundry"] .my-files-details {
@@ -122,11 +250,12 @@
   margin-bottom: 16px;
 }
 .my-files[data-application="foundry"] .my-files-details h2 {
-  font: 600 20px/1.2 var(--body);
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
   margin: 0 auto 0 0;
 }
 .my-files[data-application="foundry"] .my-files-details h3 {
-  font: 600 16px/1.3 var(--body);
+  font: 800 16px/1.2 var(--display);
   margin: 16px 0 8px;
   overflow-wrap: anywhere;
 }
@@ -140,9 +269,9 @@
   border-radius: var(--foundry-radius, 6px);
 }
 .my-files[data-application="foundry"] .my-files-detail-preview {
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--bg);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--panel2);
   padding: 12px;
 }
 .my-files[data-application="foundry"] .my-files-detail-preview img {
@@ -208,15 +337,23 @@
   .my-files[data-application="foundry"] .my-files-toolbar {
     grid-template-columns: minmax(0, 1fr);
   }
+  .my-files[data-application="foundry"] .my-files-main,
+  .my-files[data-application="foundry"] .my-files-workspace {
+    gap: 16px;
+  }
+  .my-files[data-application="foundry"] .my-files-topbar-controls > .my-files-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
 }
 
 .my-files[data-application="foundry"] .my-files-search {
-  min-height: 40px;
+  min-height: var(--control-44);
 }
 .my-files[data-application="foundry"] .my-files-search input {
   min-height: 0;
-  height: 32px;
-  padding-block: 0;
+  height: 42px;
+  padding: 0;
   border: 0;
   background: transparent;
 }

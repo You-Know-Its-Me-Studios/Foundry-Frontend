@@ -1,37 +1,102 @@
-.alloy-app .alloy-global-search-field {
-  min-height: var(--alloy-input-height);
-  margin: 20px 0 12px;
-  padding-left: 8px;
+/* Search: the field under its label with Clear beside it, the category tabs, then the results
+ * grouped under small labels as 44px rows on hairlines, at most 860px wide. */
+.alloy-app .alloy-global-search-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
-.alloy-app .alloy-global-search-field input {
-  font-size: var(--alloy-input-size);
+.alloy-app .alloy-global-search-control {
+  display: flex;
+  flex: 0 1 520px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.alloy-app .alloy-global-search-control > label {
+  color: var(--alloy-text);
+  font: 600 12px/1.4 var(--font-sans);
+}
+.alloy-app .alloy-global-search .alloy-global-search-field {
+  gap: 2px;
   height: var(--alloy-input-height);
+  padding: 0 2px;
+  border-color: var(--alloy-border);
+  border-radius: 3px;
 }
-.alloy-app .alloy-global-search .alloy-tabs {
-  margin-bottom: 16px;
+.alloy-app .alloy-global-search .alloy-global-search-field:focus-within {
+  border-color: var(--alloy-border-hover);
 }
-.alloy-app .alloy-search-results {
-  display: grid;
-  gap: 20px;
+/* The field draws the keyboard ring for the borderless input inside it. */
+:where(:root:not([data-input-mode="pointer"]))
+  .alloy-app
+  .alloy-global-search-field:has(input:focus-visible) {
+  outline: 2px solid var(--focus-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-inner);
 }
-.alloy-app .alloy-search-section-label {
-  font-size: var(--alloy-section-size);
-  font-weight: 400;
-  margin-bottom: 10px;
+.alloy-app .alloy-global-search .alloy-global-search-field input {
+  height: 100%;
+  min-height: 0;
+  padding: 0 4px;
+  font-size: var(--alloy-input-size);
+}
+.alloy-app .alloy-global-search .alloy-global-search-field .alloy-icon {
+  flex: none;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--alloy-secondary);
+}
+.alloy-global-search-field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.alloy-app .alloy-global-search .alloy-global-search-clear {
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--alloy-secondary);
+}
+
+.alloy-app .alloy-global-search .alloy-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 860px;
+  padding: 0;
+}
+.alloy-app .alloy-global-search .alloy-search-results > section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.alloy-app .alloy-global-search .alloy-search-results section > h2 {
+  margin: 0 0 2px;
+  color: var(--alloy-secondary);
+  font: 600 12px/1.4 var(--font-sans);
 }
 .alloy-app .alloy-search-message-row {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 64px;
-  padding: 12px 6px;
+  min-height: 44px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--alloy-border);
 }
-.alloy-search-message-row > .alloy-avatar {
-  width: var(--alloy-avatar-size);
-  height: var(--alloy-avatar-size);
-  min-width: var(--alloy-avatar-size);
+.alloy-app .alloy-global-search :is(.alloy-search-message-row, .alloy-search-simple-row) > .alloy-avatar {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font: 600 12px/1 var(--font-sans);
 }
 .alloy-search-message-row > div {
   flex: 1;
@@ -41,89 +106,131 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 9px;
-  font-size: var(--alloy-body-size);
-  line-height: var(--alloy-body-line);
+  gap: 6px;
+  color: var(--alloy-secondary);
+  font-size: 12px;
+  line-height: 1.4;
 }
 .alloy-search-message-context strong {
+  color: var(--alloy-text);
   font-weight: 600;
 }
 .alloy-search-excerpt {
-  font-size: var(--alloy-body-size);
-  line-height: var(--alloy-body-line);
   overflow-wrap: anywhere;
+}
+.alloy-app .alloy-search-excerpt mark {
+  background: var(--alloy-accent-soft);
+  color: inherit;
 }
 .alloy-search-message-row > a {
   flex-shrink: 0;
-  min-height: var(--alloy-button-height);
-  font-size: var(--alloy-body-size);
 }
-.alloy-search-simple-row {
+.alloy-app .alloy-search-simple-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 12px 6px;
+  min-height: 44px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--alloy-border);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-search-simple-row:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
 }
 .alloy-search-simple-row > span:not(.alloy-avatar) {
-  display: grid;
+  display: flex;
+  align-items: baseline;
   flex: 1;
+  gap: 12px;
   min-width: 0;
-  gap: 4px;
 }
 .alloy-search-simple-row strong {
-  font-size: var(--alloy-body-size);
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .alloy-search-simple-row small {
-  font-size: var(--alloy-meta-size);
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--alloy-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: right;
 }
-.alloy-search-more {
+.alloy-app .alloy-global-search .alloy-conversation-row {
+  min-height: 44px;
+  padding: 6px 0;
+}
+.alloy-app .alloy-global-search .alloy-conversation-avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+}
+.alloy-app .alloy-global-search .alloy-conversation-row-copy > strong {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.alloy-app .alloy-global-search .alloy-conversation-row-unread {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--alloy-accent-soft);
+  color: var(--alloy-accent-soft-ink);
+  font: 600 12px / 1 var(--font-sans);
+}
+/* Load More runs the width of the results, its label at the start. */
+.alloy-app .alloy-search-more > .alloy-secondary {
+  justify-content: flex-start;
+  width: 100%;
+}
+@media (max-width: 719px), (pointer: coarse) {
+  .alloy-app .alloy-global-search .alloy-global-search-field .alloy-icon {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .alloy-app .alloy-global-search .alloy-global-search-clear {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
 }
 @media (max-width: 767px) {
   .alloy-app .alloy-search-message-row {
     flex-wrap: wrap;
   }
   .alloy-search-message-row > a {
-    margin-left: calc(var(--alloy-avatar-size) + 12px);
+    margin-left: 32px;
   }
-}
-.alloy-global-search-field input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-}
-
-/* Tablet, laptop and desktop (720px and wider). A result group is a grid item: without this it
-   grew to its longest line and pushed Go to Message past the pane's edge. */
-@media (min-width: 720px) {
-  .alloy-app .alloy-search-results > section {
-    min-width: 0;
+  .alloy-search-simple-row > span:not(.alloy-avatar) {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .alloy-search-simple-row small {
+    text-align: left;
   }
 }
 /* Six tabs fit a tablet pane without a sideways scroll bar. */
 @media (min-width: 720px) and (max-width: 859px) {
-  .alloy-app .alloy-global-search .alloy-tabs > :is(a, button) {
-    padding-inline: 6px;
+  .alloy-app .alloy-global-search .alloy-tabs {
+    gap: 0 12px;
   }
 }
-
 /* A result in a tablet pane: the message uses the row's width and Go to Message sits under it. */
 @media (min-width: 720px) and (max-width: 899px) {
   .alloy-app .alloy-search-message-row {
     flex-wrap: wrap;
   }
   .alloy-app .alloy-search-message-row > div {
-    flex-basis: calc(100% - var(--alloy-avatar-size) - 12px);
+    flex-basis: calc(100% - 32px);
   }
   .alloy-app .alloy-search-message-row > a {
-    margin-left: calc(var(--alloy-avatar-size) + 12px);
-  }
-}
-/* Excerpts stay readable on very wide screens. */
-@media (min-width: 720px) {
-  .alloy-app .alloy-search-excerpt {
-    max-width: 90ch;
+    margin-left: 32px;
   }
 }

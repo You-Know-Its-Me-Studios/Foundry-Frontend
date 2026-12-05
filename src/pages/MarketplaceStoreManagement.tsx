@@ -1,4 +1,5 @@
-import { DotsThree, Package } from "@/components/icons";
+import { DotsThree, Package, Plus } from "@/components/icons";
+import "./foundry-creator.css";
 import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { mergeView } from "../app/data";
 import { useExpansion } from "../app/expansion";
@@ -123,7 +124,8 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
           onChange={e => setQuery(e.target.value)}
         />
         <Link className="button" to={`/workspace/marketplace/products/new?store=${store.id}`}>
-          + New Product
+          <Plus size={18} aria-hidden="true" />
+          New Product
         </Link>
       </div>
       <DataState
@@ -194,13 +196,13 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
                     </Badge>
                     <div className="actions">
                       <Link
-                        className="button subtle"
+                        className="text-link"
                         to={`/workspace/marketplace/products/${product.id}`}
                       >
                         Edit
                       </Link>
                       <Link
-                        className="button subtle"
+                        className="text-link commerce-quiet-link"
                         to={`/workspace/marketplace/products/${product.id}?stage=releases`}
                       >
                         New Release

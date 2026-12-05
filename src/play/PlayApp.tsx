@@ -9,20 +9,31 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type KeyboardEvent as ReactKeyboardEvent
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type RefObject
 } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
+  ArrowUp,
   ArrowUpRight,
   Bell,
+  BookOpen,
   Books,
+  CaretDown,
+  Clock,
+  CreditCard,
+  Cube,
+  FolderSimple,
   GameController,
+  ListBullets,
   MagnifyingGlass,
   UsersThree,
   X
 } from "@/components/icons";
 import { useApp } from "../app/state";
 import { setThemePreference, useTheme, type ThemePreference } from "../app/theme";
+import { FamilyBar } from "../components/FamilyBar";
 import {
   FamilyAccountPortrait,
   FamilyOwnershipLine,
@@ -32,7 +43,15 @@ import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
 import { foundryUrl, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
-import { durationLabel, playApi, priceLabel, type PlayCard, type PlayMe } from "./api";
+import {
+  durationLabel,
+  playApi,
+  priceLabel,
+  type PlayCard,
+  type PlayGenre,
+  type PlayMe,
+  type PlayProfile
+} from "./api";
 import { GlintWordmark, PlayEmpty, PlayLoader } from "./brand";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { PlaySurface, usePlayMobileScreen } from "./surface";
@@ -103,6 +122,26 @@ type MeState = { me: PlayMe | null; reload: () => void };
 const MeContext = createContext<MeState>({ me: null, reload: () => {} });
 export const usePlayMe = () => useContext(MeContext);
 
+let genreCache: Promise<PlayGenre[]> | undefined;
+/** Genre names, fetched once per visit. The rail and the pages share them. */
+export function useGenres() {
+  const [genres, setGenres] = useState<PlayGenre[]>();
+  useEffect(() => {
+    let live = true;
+    (genreCache ??= playApi.genres().then(
+      result => result.items,
+      error => {
+        genreCache = undefined;
+        throw error;
+      }
+    )).then(items => live && setGenres(items), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return genres;
+}
+
 /** Sends a signed-out player to Glint sign-in, returning to their current path. */
 export function useSignIn() {
   const navigate = useNavigate(),
@@ -118,19 +157,35 @@ export function useSignIn() {
 
 /** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
 const STUDIO_DESTINATIONS = [
-  { to: "/studio", label: "Releases" },
-  { to: "/studio/orders", label: "Orders" },
-  { to: "/studio/payouts", label: "Payouts" },
-  { to: "/studio/storage", label: "Storage" }
+  { to: "/studio", label: "Releases", Icon: Cube },
+  { to: "/studio/orders", label: "Orders", Icon: ListBullets },
+  { to: "/studio/payouts", label: "Payouts", Icon: CreditCard },
+  { to: "/studio/storage", label: "Storage", Icon: FolderSimple }
 ] as const;
 
-/** The arcade's top edge: the mark, live search dropdown, free time left and notices. Destinations live in the dock. */
-function ArcadeSearchStrip() {
-  const { me } = usePlayMe(),
-    { account } = useApp();
+/** Closes an open menu on Escape and on a press outside `ref`. */
+function useMenuDismiss(open: boolean, close: () => void, ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) close();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open, close, ref]);
+}
+
+/** The family bar's search on Glint: live matches drop down under the field as the player types. */
+function ArcadeSearch() {
   const navigate = useNavigate(),
-    location = useLocation(),
-    signIn = useSignIn();
+    location = useLocation();
   const mobileScreen = usePlayMobileScreen();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -226,173 +281,305 @@ function ArcadeSearchStrip() {
     }
   };
 
-  const profile = me?.signedIn ? me.profile : null;
-  const unread = me?.signedIn ? me.unread : 0;
-  const free = me?.meter && !me.meter.pass ? me.meter.free : null;
-
   return (
-    <header className="play-arcade-strip">
-      <div className="play-arcade-strip-inner">
-        <Link className="play-top-brand" to={playPath("/")} aria-label="Glint">
-          <GlintWordmark decorative />
-          <span className="play-brand-powered">Powered by Foundry</span>
-        </Link>
+    <div className="play-search-wrap" ref={searchRef}>
+      <form className="family-bar-field play-search" role="search" onSubmit={search}>
+        <MagnifyingGlass size={16} aria-hidden="true" />
+        <input
+          ref={inputRef}
+          type="text"
+          inputMode="search"
+          autoComplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open && !!trimmed}
+          value={query}
+          onFocus={() => {
+            if (trimmed) setOpen(true);
+          }}
+          onChange={event => {
+            setQuery(event.target.value);
+            setOpen(true);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder="Search games"
+          aria-label="Search games"
+        />
+        {query && (
+          <button
+            type="button"
+            className="play-search-clear"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery("");
+              setHits([]);
+              setActiveIndex(-1);
+              inputRef.current?.focus();
+            }}
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        )}
+      </form>
 
-        <div className="play-search-wrap" ref={searchRef}>
-          <form className="play-search" role="search" onSubmit={search}>
-            <MagnifyingGlass size={18} aria-hidden="true" />
-            <input
-              ref={inputRef}
-              type="text"
-              inputMode="search"
-              autoComplete="off"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded={open && !!trimmed}
-              value={query}
-              onFocus={() => {
-                if (trimmed) setOpen(true);
-              }}
-              onChange={event => {
-                setQuery(event.target.value);
-                setOpen(true);
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder="Search games"
-              aria-label="Search games"
-            />
-            {query && (
-              <button
-                type="button"
-                className="play-search-clear"
-                aria-label="Clear search"
-                onClick={() => {
-                  setQuery("");
-                  setHits([]);
-                  setActiveIndex(-1);
-                  inputRef.current?.focus();
-                }}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-          </form>
-
-          {open && trimmed && (
-            <div className="play-search-panel" role="listbox" aria-label="Matching games">
-              {loading && hits.length === 0 ? (
-                <div className="play-search-status" role="status">
-                  Searching games…
-                </div>
-              ) : hits.length === 0 ? (
-                <div className="play-search-status" role="status">
-                  No games matching “{trimmed}”.
-                </div>
-              ) : (
-                hits.map((game, index) => (
-                  <Link
-                    key={game.id}
-                    to={playPath(`/games/${game.slug}`)}
-                    role="option"
-                    aria-selected={index === activeIndex}
-                    className={`play-search-hit${index === activeIndex ? " is-active" : ""}`}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => setOpen(false)}
-                  >
-                    <span className="play-search-hit-copy">
-                      <strong>{game.title}</strong>
-                      <small>
-                        {game.genres.length ? game.genres.join(" · ") : "Browser game"}
-                        {game.playingNow ? ` · ${game.playingNow} playing now` : ""}
-                      </small>
-                    </span>
-                    <span className="play-search-hit-meta">
-                      {game.sale ? priceLabel(game.sale.price) : priceLabel(game.price)}
-                    </span>
-                  </Link>
-                ))
-              )}
+      {open && trimmed && (
+        <div className="play-search-panel" role="listbox" aria-label="Matching games">
+          {loading && hits.length === 0 ? (
+            <div className="play-search-status" role="status">
+              Searching games…
             </div>
-          )}
-        </div>
-
-        <div className="play-top-actions">
-          {free && (
-            <Link
-              className={`play-ticket-stub${free.remaining <= (me?.meter?.guest || me?.meter?.needsVerification ? 600 : 1800) ? " is-low" : ""}`}
-              to={playPath("/library")}
-              aria-label={`${durationLabel(free.remaining)} of free play left this month`}
-            >
-              <span className="play-num">{durationLabel(free.remaining)}</span> free
-            </Link>
-          )}
-          {profile ? (
-            <Link
-              className="play-icon-button play-top-notices"
-              to={playPath("/notifications")}
-              aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-            >
-              <Bell size={18} />
-              {unread > 0 && <span className="play-badge play-num">{unread > 9 ? "9+" : unread}</span>}
-            </Link>
+          ) : hits.length === 0 ? (
+            <div className="play-search-status" role="status">
+              No games matching “{trimmed}”.
+            </div>
           ) : (
-            !account && (
-              <button type="button" className="play-button play-button-small" onClick={signIn}>
-                Sign In
-              </button>
-            )
+            hits.map((game, index) => (
+              <Link
+                key={game.id}
+                to={playPath(`/games/${game.slug}`)}
+                role="option"
+                aria-selected={index === activeIndex}
+                className={`play-search-hit${index === activeIndex ? " is-active" : ""}`}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => setOpen(false)}
+              >
+                <span className="play-search-hit-copy">
+                  <strong>{game.title}</strong>
+                  <small>
+                    {game.genres.length ? game.genres.join(" · ") : "Browser game"}
+                    {game.playingNow ? ` · ${game.playingNow} playing now` : ""}
+                  </small>
+                </span>
+                <span className="play-search-hit-meta">
+                  {game.sale ? priceLabel(game.sale.price) : priceLabel(game.price)}
+                </span>
+              </Link>
+            ))
           )}
         </div>
-      </div>
-    </header>
+      )}
+    </div>
   );
 }
 
-/**
- * The dock: Arcade, Rooms, Library and Account. It floats centered from 640px and spans the bottom
- * edge below that. Account opens the product switcher and the account links.
- */
-function ArcadeBottomDock() {
-  const { me, reload } = usePlayMe(),
+/** The bell as an icon link to Glint's notifications, with the unread count. */
+function NotificationsLink({ unread }: { unread: number }) {
+  return (
+    <Link
+      className="family-bar-icon"
+      to={playPath("/notifications")}
+      aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+    >
+      <Bell size={20} aria-hidden="true" />
+      {unread > 0 && (
+        <span className="family-bar-count play-num" aria-hidden="true">
+          {unread > 9 ? "9+" : unread}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/** The arcade's account menu: who is signed in, the product switcher and the account links. */
+function ArcadeAccountMenu({
+  profile,
+  unread,
+  className,
+  onClose
+}: {
+  profile: PlayProfile;
+  unread: number;
+  className?: string;
+  onClose: () => void;
+}) {
+  const { reload } = usePlayMe(),
     { toast } = useApp();
-  const navigate = useNavigate(),
-    location = useLocation(),
-    signIn = useSignIn();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const dockRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname, location.search]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (dockRef.current && !dockRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [menuOpen]);
+  const navigate = useNavigate();
 
   const signOut = async () => {
     try {
       await authClient.logout();
-      setMenuOpen(false);
+      onClose();
       reload();
       navigate(playPath("/"));
     } catch {
       toast("You couldn't be signed out. Try again.");
     }
   };
+
+  return (
+    <div className={`play-menu${className ? ` ${className}` : ""}`} role="menu" aria-label="Account menu">
+      <div className="play-menu-identity">
+        <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
+        <div>
+          <strong>{profile.name}</strong>
+          {profile.handle && <small>@{profile.handle}</small>}
+        </div>
+      </div>
+      <FamilySwitchProduct current="play" onSelect={onClose} />
+      <div className="play-menu-links">
+        <Link role="menuitem" to={playPath("/kids/parent")}>
+          Glint Kids (Parents)
+        </Link>
+        <Link role="menuitem" to={playPath("/account")}>
+          Glint Account &amp; Pass
+        </Link>
+        <Link role="menuitem" to={playPath("/notifications")}>
+          Notifications{unread ? ` (${unread})` : ""}
+        </Link>
+        <button role="menuitem" type="button" onClick={signOut}>
+          Sign Out
+        </button>
+      </div>
+      <FamilyOwnershipLine onNavigate={onClose} />
+    </div>
+  );
+}
+
+/** The account trigger in the family bar. Narrow screens open the same menu from the dock instead. */
+function ArcadeBarAccount({ profile, unread }: { profile: PlayProfile; unread: number }) {
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname, location.search]);
+  useMenuDismiss(open, close, accountRef);
+
+  return (
+    <div className="play-account play-bar-account" ref={accountRef}>
+      <button
+        type="button"
+        className="family-bar-account"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Account, ${profile.name}`}
+        onClick={() => setOpen(value => !value)}
+      >
+        <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
+        <CaretDown size={14} aria-hidden="true" />
+      </button>
+      {open && <ArcadeAccountMenu profile={profile} unread={unread} className="play-bar-menu" onClose={close} />}
+    </div>
+  );
+}
+
+/** The right of the family bar: free time left, then the bell and account, or Sign In and Sign Up. */
+function ArcadeBarActions() {
+  const { me } = usePlayMe(),
+    { account } = useApp();
+  const location = useLocation();
+  const profile = me?.signedIn ? me.profile : null;
+  const unread = me?.signedIn ? me.unread : 0;
+  const free = me?.meter && !me.meter.pass ? me.meter.free : null;
+  const returnTo = location.pathname + location.search;
+
+  return (
+    <>
+      {free && (
+        <Link
+          className={`play-ticket-stub${free.remaining <= (me?.meter?.guest || me?.meter?.needsVerification ? 600 : 1800) ? " is-low" : ""}`}
+          to={playPath("/library")}
+          aria-label={`${durationLabel(free.remaining)} of free play left this month`}
+        >
+          <Clock size={14} aria-hidden="true" />
+          <span>
+            <span className="play-num">{durationLabel(free.remaining)}</span> free
+          </span>
+        </Link>
+      )}
+      {profile ? (
+        <>
+          <NotificationsLink unread={unread} />
+          <ArcadeBarAccount profile={profile} unread={unread} />
+        </>
+      ) : (
+        !account && (
+          <>
+            <Link className="family-bar-signin" to={authenticationPath(playPath("/sign-in"), "foundry", returnTo)}>
+              Sign In
+            </Link>
+            <Link className="family-bar-signup" to={authenticationPath(playPath("/register"), "foundry", returnTo)}>
+              Sign Up
+            </Link>
+          </>
+        )
+      )}
+    </>
+  );
+}
+
+/** The arcade's left rail on wide screens: the three destinations, the genres, and the way to publish. */
+function ArcadeRail() {
+  const genres = useGenres();
+  const location = useLocation();
+  const path = location.pathname.replace(/^\/play(?=\/|$)/, "") || "/";
+  const genre = /^\/genres\/([^/]+)/.exec(path)?.[1];
+  const games = path === "/" || /^\/(?:search|games|creators)(?:\/|$)/.test(path);
+  const current = (match: boolean) => (match ? ("page" as const) : undefined);
+
+  return (
+    <aside className="play-rail">
+      <div className="play-rail-inner">
+        <nav className="play-rail-nav" aria-label="Glint">
+          <Link className="play-rail-link" to={playPath("/")} aria-current={current(games)}>
+            <GameController size={20} aria-hidden="true" />
+            Games
+          </Link>
+          <Link className="play-rail-link" to={playPath("/rooms")} aria-current={current(/^\/rooms(?:\/|$)/.test(path))}>
+            <UsersThree size={20} aria-hidden="true" />
+            Rooms
+          </Link>
+          <Link className="play-rail-link" to={playPath("/library")} aria-current={current(/^\/library(?:\/|$)/.test(path))}>
+            <Books size={20} aria-hidden="true" />
+            Library
+          </Link>
+        </nav>
+        {genres && genres.length > 0 && (
+          <nav className="play-rail-nav" aria-labelledby="play-rail-genres">
+            <h2 className="play-rail-label" id="play-rail-genres">
+              Genres
+            </h2>
+            {genres.map(item => (
+              <Link
+                key={item.value}
+                className="play-rail-genre"
+                to={playPath(`/genres/${item.value}`)}
+                aria-current={current(genre === item.value)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <Link className="play-rail-publish" to={playPath("/studio")}>
+          <ArrowUp size={16} aria-hidden="true" />
+          Publish a game
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * The dock, Glint's navigation on narrow screens where the rail does not fit: Games, Rooms, Library
+ * and Account. It floats centered from 640px and spans the bottom edge below that. Account opens the
+ * product switcher and the account links.
+ */
+function ArcadeBottomDock() {
+  const { me } = usePlayMe();
+  const location = useLocation(),
+    signIn = useSignIn();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.search]);
+  useMenuDismiss(menuOpen, closeMenu, dockRef);
 
   const profile = me?.signedIn ? me.profile : null;
   const unread = me?.signedIn ? me.unread : 0;
@@ -436,45 +623,17 @@ function ArcadeBottomDock() {
           )}
         </div>
       </nav>
-      {profile && menuOpen && (
-        <div className="play-menu" role="menu" aria-label="Account menu">
-          <div className="play-menu-identity">
-            <FamilyAccountPortrait
-              name={profile.name}
-              avatarMediaId={profile.avatarMediaId}
-            />
-            <div>
-              <strong>{profile.name}</strong>
-              {profile.handle && <small>@{profile.handle}</small>}
-            </div>
-          </div>
-          <FamilySwitchProduct current="play" onSelect={() => setMenuOpen(false)} />
-          <div className="play-menu-links">
-            <Link role="menuitem" to={playPath("/kids/parent")}>
-              Glint Kids (Parents)
-            </Link>
-            <Link role="menuitem" to={playPath("/account")}>
-              Glint Account &amp; Pass
-            </Link>
-            <Link role="menuitem" to={playPath("/notifications")}>
-              Notifications{unread ? ` (${unread})` : ""}
-            </Link>
-            <button role="menuitem" type="button" onClick={signOut}>
-              Sign Out
-            </button>
-          </div>
-          <FamilyOwnershipLine onNavigate={() => setMenuOpen(false)} />
-        </div>
-      )}
+      {profile && menuOpen && <ArcadeAccountMenu profile={profile} unread={unread} onClose={closeMenu} />}
     </div>
   );
 }
 
 /**
- * Glint Studio's frame: a dark context strip (which studio, whose, the theme, the way back to the
- * arcade), a utility line of its four destinations, and one register column underneath.
+ * Glint Studio's frame: the family bar (the way back to the arcade, the bell and the account), then
+ * the console rail (whose studio, its four destinations, the theme and the Game Manuals) beside the
+ * register column.
  */
-function StudioShell({ children }: { children: React.ReactNode }) {
+function StudioShell({ children }: { children: ReactNode }) {
   const { me, reload } = usePlayMe(),
     { account, toast } = useApp();
   const theme = useTheme();
@@ -483,30 +642,15 @@ function StudioShell({ children }: { children: React.ReactNode }) {
     signIn = useSignIn();
   const [menu, setMenu] = useState(false);
   const studioMenuRef = useRef<HTMLDivElement>(null);
+  const closeMenu = useCallback(() => setMenu(false), []);
 
   useEffect(() => {
     setMenu(false);
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (!menu) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenu(false);
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (studioMenuRef.current && !studioMenuRef.current.contains(event.target as Node)) {
-        setMenu(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [menu]);
+  useMenuDismiss(menu, closeMenu, studioMenuRef);
 
   const profile = me?.signedIn ? me.profile : null;
+  const unread = me?.signedIn ? me.unread : 0;
   const publisherName = profile?.foundryName || profile?.name || account?.email || null;
   const studioPref = theme.preference;
   const resolvedTheme = theme.value === 1 ? "dark" : "light";
@@ -535,106 +679,117 @@ function StudioShell({ children }: { children: React.ReactNode }) {
       data-theme={resolvedTheme}
       data-density="comfortable"
     >
-      <header className="studio-context-strip">
-        <div className="studio-context-inner">
-          <Link className="studio-brand" to={playPath("/studio")} aria-label="Glint Studio">
-            <GlintWordmark decorative />
-            <span className="studio-brand-title">Studio</span>
-            <span className="play-brand-powered">Powered by Foundry</span>
-          </Link>
-          {publisherName && (
-            <span className="studio-publisher-name" aria-label="Publisher">
-              {publisherName}
-            </span>
-          )}
-
-          <div className="studio-context-right">
-            <div className="studio-theme-switch" role="group" aria-label="Glint Studio theme">
-              {(["light", "dark", "system"] as const).map((pref: ThemePreference) => (
-                <button
-                  key={pref}
-                  type="button"
-                  aria-pressed={studioPref === pref}
-                  className={studioPref === pref ? "is-active" : undefined}
-                  onClick={() => updateStudioPref(pref)}
-                >
-                  {pref[0].toUpperCase() + pref.slice(1)}
-                </button>
-              ))}
-            </div>
-
+      <FamilyBar
+        app="studio"
+        home={playPath("/studio")}
+        actions={
+          <>
             <Link className="studio-live-link" to={playPath("/")}>
-              Glint <ArrowUpRight size={15} aria-hidden="true" />
+              Glint <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
-
             <AmityHeaderButton surface="play-studio" />
-
             {profile ? (
-              <div className="play-account" ref={studioMenuRef}>
-                <button
-                  type="button"
-                  className="studio-account-trigger"
-                  aria-expanded={menu}
-                  aria-haspopup="menu"
-                  aria-label={`Account, ${profile.name}`}
-                  onClick={() => setMenu(open => !open)}
-                >
-                  <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
-                </button>
-                {menu && (
-                  <div className="play-menu studio-account-menu" role="menu" aria-label="Account menu">
-                    <div className="play-menu-identity">
-                      <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
-                      <div>
-                        <strong>{publisherName}</strong>
-                        {profile.handle && <small>@{profile.handle}</small>}
+              <>
+                <NotificationsLink unread={unread} />
+                <div className="play-account" ref={studioMenuRef}>
+                  <button
+                    type="button"
+                    className="family-bar-account"
+                    aria-expanded={menu}
+                    aria-haspopup="menu"
+                    aria-label={`Account, ${profile.name}`}
+                    onClick={() => setMenu(open => !open)}
+                  >
+                    <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
+                    <CaretDown size={14} aria-hidden="true" />
+                  </button>
+                  {menu && (
+                    <div className="play-menu studio-account-menu" role="menu" aria-label="Account menu">
+                      <div className="play-menu-identity">
+                        <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
+                        <div>
+                          <strong>{publisherName}</strong>
+                          {profile.handle && <small>@{profile.handle}</small>}
+                        </div>
                       </div>
+                      <FamilySwitchProduct current="play-studio" onSelect={closeMenu} />
+                      <div className="play-menu-links">
+                        <Link role="menuitem" to={playPath("/account")}>
+                          Account
+                        </Link>
+                        <Link role="menuitem" to={playPath("/help#make-games")}>
+                          Publisher Docs
+                        </Link>
+                        <button role="menuitem" type="button" onClick={signOut}>
+                          Sign Out
+                        </button>
+                      </div>
+                      <FamilyOwnershipLine onNavigate={closeMenu} />
                     </div>
-                    <FamilySwitchProduct current="play-studio" onSelect={() => setMenu(false)} />
-                    <div className="play-menu-links">
-                      <Link role="menuitem" to={playPath("/account")}>
-                        Account
-                      </Link>
-                      <Link role="menuitem" to={playPath("/help#make-games")}>
-                        Publisher Docs
-                      </Link>
-                      <button role="menuitem" type="button" onClick={signOut}>
-                        Sign Out
-                      </button>
-                    </div>
-                    <FamilyOwnershipLine onNavigate={() => setMenu(false)} />
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              </>
             ) : (
               !account && (
-                <button type="button" className="play-button play-button-small" onClick={signIn}>
+                <button type="button" className="family-bar-signin" onClick={signIn}>
                   Sign In
                 </button>
               )
             )}
+          </>
+        }
+      />
+
+      <div className="studio-body">
+        <aside className="studio-rail">
+          <div className="studio-rail-inner">
+            <div className="studio-rail-head">
+              <p className="studio-rail-label">Studio</p>
+              {publisherName && (
+                <span className="studio-publisher-name" aria-label="Publisher">
+                  {publisherName}
+                </span>
+              )}
+            </div>
+            <nav className="studio-rail-nav" aria-label="Glint Studio">
+              {STUDIO_DESTINATIONS.map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={playPath(to)}
+                  className="studio-rail-link"
+                  aria-current={current === to ? "page" : undefined}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <div className="studio-rail-foot">
+              <div className="studio-theme-switch" role="group" aria-label="Glint Studio theme">
+                {(["light", "dark", "system"] as const).map((pref: ThemePreference) => (
+                  <button
+                    key={pref}
+                    type="button"
+                    aria-pressed={studioPref === pref}
+                    className={studioPref === pref ? "is-active" : undefined}
+                    onClick={() => updateStudioPref(pref)}
+                  >
+                    {pref[0].toUpperCase() + pref.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <Link className="studio-rail-manuals" to={playPath("/studio/docs")}>
+                <BookOpen size={16} aria-hidden="true" />
+                Game Manuals
+              </Link>
+            </div>
           </div>
-        </div>
-      </header>
+        </aside>
 
-      <nav className="studio-utility-line" aria-label="Glint Studio">
-        <div className="studio-utility-inner">
-          {STUDIO_DESTINATIONS.map(item => (
-            <Link
-              key={item.to}
-              to={playPath(item.to)}
-              className={`studio-utility-tab${current === item.to ? " is-active" : ""}`}
-              aria-current={current === item.to ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
-
-      <main className="studio-register-main" id="main">
-        {children}
-      </main>
+        <main className="studio-register-main" id="main">
+          {children}
+        </main>
+      </div>
       <AmityWidgetHost surface="play-studio" />
     </div>
   );
@@ -672,7 +827,7 @@ function NotFound() {
         title="Page not found"
         action={
           <Link className="play-button play-button-accent" to={playPath("/")}>
-            Back to Glint
+            Browse Glint
           </Link>
         }
       >
@@ -830,11 +985,16 @@ export function PlayApp() {
     <PlaySurface.Provider value>
       <MeContext.Provider value={{ me, reload }}>
         <div className="play-site play-arcade-site" data-surface="play" data-theme="dark" data-density="comfortable">
-          <ArcadeSearchStrip />
-          <main className="play-main" id="main">
-            {routes}
-          </main>
-          <Footer />
+          <FamilyBar app="glint" home={playPath("/")} search={<ArcadeSearch />} actions={<ArcadeBarActions />} />
+          <div className="play-arcade-body">
+            <ArcadeRail />
+            <div className="play-arcade-column">
+              <main className="play-main" id="main">
+                {routes}
+              </main>
+              <Footer />
+            </div>
+          </div>
           <ArcadeBottomDock />
         </div>
       </MeContext.Provider>

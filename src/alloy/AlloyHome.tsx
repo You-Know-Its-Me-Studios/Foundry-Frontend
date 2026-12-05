@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, ChatCircle, Plus, UsersThree, Cube, Stack } from "@/components/icons";
+import { ArrowRight, Plus, Cube } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { usePerson } from "../app/state";
 import { alloyPath } from "../domain/origins";
@@ -127,6 +127,8 @@ export function HomeScreen() {
       : []
   );
   const radarCount = attentionCount + alerts.length;
+  // Each row leads with what kind of item it is: a copper chip for a person reaching you
+  // directly, a tan one for Hub activity.
   const radarRows: ReactNode[] = [
     ...home.requests.map(item => (
       <Link
@@ -136,14 +138,17 @@ export function HomeScreen() {
           `/alloy/messages/${item.conversationId}?panel=request&request=${encodeURIComponent(item.id)}`
         )}
       >
-        <ChatCircle size={32} />
+        <span className="alloy-radar-kind">
+          {item.kind === "review" ? "Review Request" : "Help Wanted"}
+        </span>
         <span className="alloy-radar-copy">
           <strong>{item.title}</strong>
-          <small>{item.kind === "review" ? "Review Request" : "Help Wanted"}</small>
           <span>{item.body}</span>
         </span>
         <Status value={item.state} />
-        <ArrowRight size={18} />
+        <span className="alloy-radar-open" aria-hidden="true">
+          Open
+        </span>
       </Link>
     )),
     ...invitations.map(item => (
@@ -157,10 +162,11 @@ export function HomeScreen() {
           else invitationRows.current.delete(item.id);
         }}
       >
-        <UsersThree size={32} />
+        <span className="alloy-radar-kind" data-tone="direct">
+          Conversation Invitation
+        </span>
         <span className="alloy-radar-copy">
           <strong>{item.subject}</strong>
-          <small>Conversation Invitation</small>
         </span>
         <div className="alloy-actions">
           <button
@@ -186,12 +192,13 @@ export function HomeScreen() {
         className="alloy-radar-row"
         to={alloyPath(`/alloy/invites/${invite.id}`)}
       >
-        <Stack size={32} />
+        <span className="alloy-radar-kind">Review Invitation</span>
         <span className="alloy-radar-copy">
           <strong>{invite.communityName || "Hub Invitation"}</strong>
-          <small>Review Invitation</small>
         </span>
-        <ArrowRight size={18} />
+        <span className="alloy-radar-open" aria-hidden="true">
+          Open
+        </span>
       </Link>
     )),
     ...pending.map(conversation => (
@@ -200,13 +207,17 @@ export function HomeScreen() {
         className="alloy-radar-row"
         to={alloyPath(`/alloy/messages/${conversation.id}`)}
       >
+        <span className="alloy-radar-kind" data-tone="direct">
+          Direct Message Request
+        </span>
         <ConversationAvatar conversation={conversation} />
         <span className="alloy-radar-copy">
           <strong>{conversation.subject}</strong>
-          <small>Direct Message Request</small>
           <span>{conversation.lastMessage}</span>
         </span>
-        <ArrowRight size={18} />
+        <span className="alloy-radar-open" aria-hidden="true">
+          Open
+        </span>
       </Link>
     )),
     ...alerts.map(({ conversation, alert }) => (
@@ -215,75 +226,80 @@ export function HomeScreen() {
         className="alloy-radar-row"
         to={alloyPath(`/alloy/messages/${conversation.id}?message=${encodeURIComponent(alert.id)}`)}
       >
+        <span
+          className="alloy-radar-kind"
+          data-tone={conversation.communityId ? undefined : "direct"}
+        >
+          {conversation.communityId
+            ? communities.find(hub => hub.id === conversation.communityId)?.name || "Hub Room"
+            : "Direct Message"}
+        </span>
         <span className="alloy-radar-dot" />
         <ConversationAvatar conversation={conversation} />
         <span className="alloy-radar-copy">
           <strong>{conversation.subject}</strong>
-          <small>
-            {conversation.communityId
-              ? communities.find(hub => hub.id === conversation.communityId)?.name || "Hub Room"
-              : "Direct Message"}
-          </small>
           <span>{alert.body}</span>
         </span>
-        <ArrowRight size={18} />
+        <span className="alloy-radar-open" aria-hidden="true">
+          Open
+        </span>
       </Link>
     ))
   ];
   return (
     <div className="alloy-page alloy-home-page">
-      <div className="alloy-home-layout">
-        <div className="alloy-home-primary">
-          <header className="alloy-home-header">
-            <h1>Dashboard</h1>
-            <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
-              <Plus size={18} />
-              New Conversation
-            </Link>
-          </header>
-          <ErrorNotice
-            error={action.error || activity.error || paging.error}
-            retry={() => void activity.refresh()}
-          />
-          {activity.loading && !activity.data && <Loading label="Loading Activity…" />}
-          <section
-            className="alloy-section alloy-home-attention"
-            data-empty={(!radarCount && !activity.loading && !activity.error) || undefined}
-          >
-            <div className="alloy-section-title">
-              <h2>On Your Radar</h2>
-              {radarCount > 0 && (
-                <span className="alloy-count" aria-label={`${radarCount} items`}>
-                  {radarCount}
-                </span>
-              )}
-              {radarRows.length > 3 && (
-                <button
-                  className="alloy-text-action"
-                  aria-expanded={allRadar}
-                  aria-controls="alloy-home-radar"
-                  onClick={() => setAllRadar(value => !value)}
-                >
-                  {allRadar ? "Show less" : "View all"}
-                </button>
-              )}
-            </div>
-            <div className="alloy-radar-list" id="alloy-home-radar">
-              {radarRows.slice(0, allRadar ? undefined : 3)}
-              {!radarCount && !activity.loading && !activity.error && (
-                <p className="alloy-muted">You’re all caught up.</p>
-              )}
-            </div>
-            {activity.data?.next && (
+      <header className="alloy-home-header">
+        <h1>Dashboard</h1>
+        <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
+          <Plus size={16} aria-hidden="true" />
+          New Conversation
+        </Link>
+      </header>
+      <div className="alloy-home-body">
+        <ErrorNotice
+          error={action.error || activity.error || paging.error}
+          retry={() => void activity.refresh()}
+        />
+        {activity.loading && !activity.data && <Loading label="Loading Activity…" />}
+        <section
+          className="alloy-section alloy-home-attention"
+          data-empty={(!radarCount && !activity.loading && !activity.error) || undefined}
+        >
+          <div className="alloy-section-title">
+            <h2>On Your Radar</h2>
+            {radarCount > 0 && (
+              <span className="alloy-count" aria-label={`${radarCount} items`}>
+                {radarCount}
+              </span>
+            )}
+            {radarRows.length > 3 && (
               <button
-                className="alloy-secondary"
-                disabled={paging.pending}
-                onClick={() => void paging.run(loadMore)}
+                className="alloy-text-action"
+                aria-expanded={allRadar}
+                aria-controls="alloy-home-radar"
+                onClick={() => setAllRadar(value => !value)}
               >
-                Load More Activity
+                {allRadar ? "Show less" : "View all"}
               </button>
             )}
-          </section>
+          </div>
+          <div className="alloy-radar-list" id="alloy-home-radar">
+            {radarRows.slice(0, allRadar ? undefined : 3)}
+            {!radarCount && !activity.loading && !activity.error && (
+              <p className="alloy-muted">You’re all caught up.</p>
+            )}
+          </div>
+          {activity.data?.next && (
+            <button
+              className="alloy-secondary"
+              disabled={paging.pending}
+              onClick={() => void paging.run(loadMore)}
+            >
+              Load More Activity
+            </button>
+          )}
+        </section>
+        <div className="alloy-home-columns">
           <section
             className="alloy-section alloy-home-recent"
             aria-labelledby="alloy-home-recent-title"
@@ -291,7 +307,7 @@ export function HomeScreen() {
             <div className="alloy-section-title">
               <h2 id="alloy-home-recent-title">Recent Direct Messages</h2>
               <Link to={alloyPath("/alloy/messages")} aria-label="All Direct Messages">
-                View all <ArrowRight size={20} />
+                View all <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <div className="alloy-home-conversation-list">
@@ -299,21 +315,14 @@ export function HomeScreen() {
                 .filter(conversation => conversation.requestState !== "pending")
                 .slice(0, 3)
                 .map(conversation => (
-                  <ConversationRow
-                    key={conversation.id}
-                    conversation={conversation}
-                    showDestination
-                  />
+                  <ConversationRow key={conversation.id} conversation={conversation} />
                 ))}
               {!recentConversations.length && (
                 <p className="alloy-muted">No direct messages yet.</p>
               )}
             </div>
           </section>
-          <NextSteps key={person.id} dismissible mobileCollapsible />
-        </div>
-        <aside className="alloy-home-supporting">
-          {/* Joined Hubs are in the sidebar; here are the Hub Rooms that want attention. */}
+          {/* Joined Hubs are in the spine; here are the Hub Rooms that want attention. */}
           <section
             className="alloy-section alloy-home-rooms"
             data-empty={!activeRooms.length || undefined}
@@ -323,48 +332,50 @@ export function HomeScreen() {
             </div>
             <div className="alloy-home-conversation-list">
               {activeRooms.map(room => (
-                <ConversationRow key={room.id} conversation={room} showDestination />
+                <ConversationRow key={room.id} conversation={room} />
               ))}
               {!activeRooms.length && (
                 <p className="alloy-muted">Rooms in your Hubs will appear here.</p>
               )}
             </div>
           </section>
-          <section className="alloy-section alloy-home-work">
-            <div className="alloy-section-title">
-              <h2>Workbench</h2>
-            </div>
-            <p className="alloy-muted">Recent contributions</p>
-            <div className="alloy-home-work-grid">
-              {artifacts.slice(0, 2).map(artifact => (
-                <Link
-                  className="alloy-home-work-card"
-                  to={alloyPath(
-                    `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}`
-                  )}
-                  key={artifact.id}
-                >
-                  <Cube size={28} />
-                  <div>
-                    <h3>{artifact.title}</h3>
-                    <p>
-                      {
-                        conversations.find(
-                          conversation => conversation.id === artifact.conversationId
-                        )?.subject
-                      }{" "}
-                      · Iteration {artifact.latestVersion}
-                    </p>
-                  </div>
-                  <ArrowRight size={18} />
-                </Link>
-              ))}
-              {!artifacts.length && (
-                <p className="alloy-muted">Contributions shared with you will appear here.</p>
-              )}
-            </div>
-          </section>
-        </aside>
+        </div>
+        <section className="alloy-section alloy-home-work">
+          <div className="alloy-section-title">
+            <h2>Workbench</h2>
+          </div>
+          <p className="alloy-home-work-label">Recent contributions</p>
+          <div className="alloy-home-work-grid">
+            {artifacts.slice(0, 2).map(artifact => (
+              <Link
+                className="alloy-home-work-card"
+                to={alloyPath(
+                  `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}`
+                )}
+                key={artifact.id}
+              >
+                <span className="alloy-home-work-thumb" aria-hidden="true">
+                  <Cube size={22} />
+                </span>
+                <div>
+                  <h3>{artifact.title}</h3>
+                  <p>
+                    {
+                      conversations.find(
+                        conversation => conversation.id === artifact.conversationId
+                      )?.subject
+                    }{" "}
+                    · Iteration {artifact.latestVersion}
+                  </p>
+                </div>
+              </Link>
+            ))}
+            {!artifacts.length && (
+              <p className="alloy-muted">Contributions shared with you will appear here.</p>
+            )}
+          </div>
+        </section>
+        <NextSteps key={person.id} dismissible mobileCollapsible />
       </div>
     </div>
   );

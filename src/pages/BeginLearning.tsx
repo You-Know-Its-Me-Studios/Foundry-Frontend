@@ -1,15 +1,18 @@
 import { PageFrame } from "../components/PageFrame";
 import { useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { PageHead, Unavailable } from "../components/ui";
 import { paths } from "../content/learning-start";
+import "../courses/foundry-learning.css";
 export function LearningStart() {
   const { path } = useParams(),
     guide = paths[path as keyof typeof paths];
   if (!guide) return <Unavailable label="Guide" />;
   return (
-    <PageFrame className="learning-guide-page">
+    <PageFrame className="learning-guide-page learning-start-page">
       <Link className="back-link" to="/learning">
+        <ArrowLeft size={16} aria-hidden="true" />
         Learning
       </Link>
       <PageHead eyebrow="Getting Started · Foundry" title={guide.title} body={guide.intro} />
@@ -23,6 +26,7 @@ export function LearningStart() {
       </article>
       <Link className="button" to={guide.to}>
         {guide.action}
+        <ArrowRight size={18} aria-hidden="true" />
       </Link>
     </PageFrame>
   );

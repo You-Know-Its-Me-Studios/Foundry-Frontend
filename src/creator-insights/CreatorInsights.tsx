@@ -441,7 +441,7 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
               <option value="month">Month</option>
             </select>
           </label>
-          <button className="button" type="submit">
+          <button className="button subtle" type="submit">
             Apply dates
           </button>
         </form>

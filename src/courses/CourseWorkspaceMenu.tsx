@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { CaretDown } from "@/components/icons";
+import { CaretDown, DotsThree } from "@/components/icons";
 
 export function CourseWorkspaceMenu({
   label,
@@ -33,6 +33,7 @@ export function CourseWorkspaceMenu({
       }}
     >
       <summary>
+        <DotsThree size={18} aria-hidden="true" />
         {label}
         <CaretDown size={15} aria-hidden="true" />
       </summary>

@@ -1,6 +1,6 @@
 import { useApp } from "../app/state";
 import { useRelatedData } from "../app/data";
-import { MediaLink } from "./ui";
+import { Avatar, MediaLink } from "./ui";
 import "./foundry-transcript.css";
 type Message = {
   id: string;
@@ -52,6 +52,9 @@ export function FoundryTranscript({
                 !previous?.automated &&
                 sender === (previous?.senderId || previous?.authorId) &&
                 Math.abs(Date.parse(message.createdAt) - Date.parse(previous.createdAt)) < 300000;
+            const profile =
+              data.profiles.find(profile => profile.id === sender) ||
+              people.data?.profiles.find(profile => profile.id === sender);
             const author =
               sender === data.session.profileId
                 ? "You"
@@ -65,6 +68,12 @@ export function FoundryTranscript({
                   message.automated ? "transcript-event" : grouped ? "is-grouped" : undefined
                 }
               >
+                {!message.automated &&
+                  (grouped ? (
+                    <span className="transcript-avatar-space" aria-hidden="true" />
+                  ) : (
+                    <Avatar person={profile || { name: author }} />
+                  ))}
                 <article>
                   <header>
                     <strong className={grouped ? "sr-only" : undefined}>{author}</strong>

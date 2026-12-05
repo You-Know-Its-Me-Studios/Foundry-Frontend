@@ -38,8 +38,8 @@ export function ConstellationBloom({ petals }: { petals: ConstellationPetal[] })
             cx={cx}
             cy={cy}
             r={r}
+            className="kids-constellation-ring"
             fill="none"
-            stroke="rgba(30, 41, 59, 0.1)"
             strokeDasharray={i < 3 ? "3 4" : undefined}
             strokeWidth="1.2"
           />
@@ -78,7 +78,7 @@ export function ConstellationBloom({ petals }: { petals: ConstellationPetal[] })
             </g>
           );
         })}
-        <circle cx={cx} cy={cy} r="13" fill="#fffdf8" stroke="#0f766e" strokeWidth="2.5" />
+        <circle className="kids-constellation-core" cx={cx} cy={cy} r="13" strokeWidth="2.5" />
       </svg>
 
       <div className="kids-petal-list">
@@ -86,11 +86,11 @@ export function ConstellationBloom({ petals }: { petals: ConstellationPetal[] })
           <div className="kids-petal-item" key={petal.id}>
             <div className="kids-row-between">
               <strong>{petal.label}</strong>
-              <span className="kids-pill" style={{ background: `${petal.color}24`, color: "#1e293b" }}>
+              <span className="kids-pill kids-pill-petal" style={{ background: `${petal.color}24` }}>
                 {STAGE_LABEL[petal.stage]}
               </span>
             </div>
-            <span className="kids-muted" style={{ fontSize: "0.82rem" }}>
+            <span className="kids-meta">
               {petal.evidenceCount > 0
                 ? `${petal.evidenceCount} playful ${petal.evidenceCount === 1 ? "discovery" : "discoveries"} observed`
                 : "Ready for first adventure"}

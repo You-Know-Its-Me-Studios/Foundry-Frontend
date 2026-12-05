@@ -225,11 +225,11 @@ export function KidsPlayer() {
     return (
       <div className="kids-shell" data-surface="kids" data-theme="light" data-phase="tuck_in">
         <div className="kids-container">
-          <div className="kids-hero" style={{ textAlign: "center" }}>
-            <Sparkle size={42} color="#facc15" />
+          <div className="kids-hero kids-hero-center">
+            <Sparkle size={42} className="kids-pause-star" />
             <h1>Time for a Cozy Pause</h1>
             <p className="kids-muted">A parent paused playtime for now. Your world is safely saved.</p>
-            <div className="kids-row" style={{ justifyContent: "center", marginTop: 18 }}>
+            <div className="kids-row kids-hero-block">
               <button type="button" className="kids-btn kids-btn-primary" onClick={() => navigate(playPath("/kids"))}>
                 Back to Kids Home
               </button>
@@ -251,7 +251,7 @@ export function KidsPlayer() {
               Everything you built is tucked in safely. Here is your Explorer&apos;s Field Comic from today&apos;s adventure:
             </p>
             {tuckInReplay.length > 0 ? (
-              <div className="kids-comic-strip" style={{ marginTop: 18 }}>
+              <div className="kids-comic-strip kids-hero-block">
                 {tuckInReplay.map(panel => (
                   <div className="kids-comic-panel" key={panel.panelIndex}>
                     <img src={panel.imageDataUrl} alt={panel.caption} />
@@ -260,11 +260,11 @@ export function KidsPlayer() {
                 ))}
               </div>
             ) : (
-              <div className="kids-card-soft" style={{ marginTop: 16 }}>
+              <div className="kids-card-soft kids-hero-block">
                 Your adventure is safely saved in the cloud for next time.
               </div>
             )}
-            <div className="kids-row" style={{ marginTop: 22 }}>
+            <div className="kids-row kids-hero-block">
               <button type="button" className="kids-btn kids-btn-primary" onClick={() => navigate(playPath("/kids"))}>
                 <ArrowLeft size={16} /> Back to My Games
               </button>
@@ -279,10 +279,10 @@ export function KidsPlayer() {
     return (
       <div className="kids-shell" data-surface="kids" data-theme="light">
         <div className="kids-container">
-          <div className="kids-card">
+          <div className="kids-card kids-stack">
             <h2>Adventure Unavailable</h2>
             <p className="kids-alert">{error}</p>
-            <div className="kids-row" style={{ marginTop: 14 }}>
+            <div className="kids-row">
               <button type="button" className="kids-btn kids-btn-primary" onClick={() => navigate(playPath("/kids"))}>
                 <ArrowLeft size={16} /> Back to Kids Home
               </button>
@@ -303,15 +303,15 @@ export function KidsPlayer() {
           </button>
           {launch && (
             <>
-              <KidAvatarBadge avatarId={launch.kidProfile.avatarId} size={34} />
-              <strong>{launch.gameTitle}</strong>
+              <KidAvatarBadge avatarId={launch.kidProfile.avatarId} size={36} />
+              <strong className="kids-player-title">{launch.gameTitle}</strong>
             </>
           )}
         </div>
         <div className="kids-row">
           {windDown && (
             <span className={`kids-pill ${phase === "golden_hour" || phase === "twilight" ? "kids-pill-warm" : ""}`}>
-              <Sun size={14} /> {phaseLabel(windDown.phase, windDown.remainingSeconds)}
+              <Sun size={16} /> {phaseLabel(windDown.phase, windDown.remainingSeconds)}
             </span>
           )}
           <button
@@ -328,7 +328,7 @@ export function KidsPlayer() {
             aria-label="Parent controls"
             onClick={() => navigate(playPath("/kids/parent"))}
           >
-            <LockSimple size={14} /> Parents
+            <LockSimple size={16} /> Parents
           </button>
         </div>
       </div>

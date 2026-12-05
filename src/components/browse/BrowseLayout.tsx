@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ReactNode } from "react";
-import { SlidersHorizontal, X } from "@/components/icons";
+import { SlidersHorizontal } from "@/components/icons";
 import { Modal } from "../ui";
 import "./browse.css";
 
@@ -77,6 +77,7 @@ export function BrowseFilterToggle({
   );
 }
 
+// Matches mobile.css: at 800px and under the filters move into a dialog opened from the toolbar.
 const MOBILE_QUERY = "(max-width: 800px)";
 const subscribeToMobile = (notify: () => void) => {
   const query = matchMedia(MOBILE_QUERY);
@@ -86,8 +87,9 @@ const subscribeToMobile = (notify: () => void) => {
 const isMobile = () => matchMedia(MOBILE_QUERY).matches;
 const serverIsMobile = () => false;
 
-/** Public catalog layout: full-width centered grid, with optional filters sitting above the grid
- * (anchored panel on wide viewports, bottom/modal sheet on narrow viewports). */
+/** Public catalog layout: the filters in a column on the left and the toolbar and results on the
+ * right. On narrow viewports the column gives way to a dialog the toolbar's Filters button opens;
+ * the server always renders the column and the stylesheet hides it there until startup. */
 export function BrowseLayout({
   children,
   filters,
@@ -103,35 +105,22 @@ export function BrowseLayout({
 }) {
   const mobile = useSyncExternalStore(subscribeToMobile, isMobile, serverIsMobile);
   return (
-    <div className="browse-layout browse-layout-above">
-      {open &&
-        filters &&
-        onClose &&
-        (mobile ? (
-          <Modal title={filterTitle} onClose={onClose}>
-            <div className="browse-filter-content" id="browse-filters">
-              {filters}
-              <button type="button" className="button browse-filter-done" onClick={onClose}>
-                Show Results
-              </button>
-            </div>
-          </Modal>
-        ) : (
-          <section className="browse-filter-panel" id="browse-filters" aria-label={filterTitle}>
-            <div className="browse-filter-panel-bar">
-              <strong className="browse-filter-panel-title">{filterTitle}</strong>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Close ${filterTitle}`}
-                onClick={onClose}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="browse-filter-panel-body">{filters}</div>
-          </section>
-        ))}
+    <div className={`browse-layout${filters ? " has-filters" : ""}`}>
+      {filters && !mobile && (
+        <aside className="browse-filter-panel" id="browse-filters" aria-label={filterTitle}>
+          {filters}
+        </aside>
+      )}
+      {open && filters && onClose && mobile && (
+        <Modal title={filterTitle} onClose={onClose}>
+          <div className="browse-filter-content" id="browse-filters">
+            {filters}
+            <button type="button" className="button browse-filter-done" onClick={onClose}>
+              Show Results
+            </button>
+          </div>
+        </Modal>
+      )}
       <div className="browse-results">{children}</div>
     </div>
   );

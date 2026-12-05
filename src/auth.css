@@ -1,5 +1,10 @@
+/* Sign-in, registration, verification and password recovery (components/AuthenticationFrame.tsx).
+ * Foundry shows one centred panel; Alloy (.authentication-alloy) keeps its own card in its own
+ * palette; Glint's .play-auth is dressed by play.css. Rules shared by Foundry and Alloy use tokens
+ * only, so each app's palette, corners and dark theme carry through. */
+
+/* ---------- Alloy card ---------- */
 .authentication-page {
-  --auth-accent: var(--accent);
   min-height: 100svh;
   background: var(--bg);
   display: flex;
@@ -36,113 +41,175 @@
   margin: auto;
   padding: 32px 0;
 }
-/* Foundry draws its own card; foundry-theme.css would otherwise give it the heavy ink outline
-   layer meant for featured surfaces. */
-.foundry-authentication .foundry-authentication-content {
-  padding: clamp(22px, 4vw, 36px);
+.authentication-form-content h1 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font: 600 32px/1.15 var(--font-condensed);
+}
+.authentication-form-content > p {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.authentication-form-content .form-stack {
+  gap: 16px;
+}
+.authentication-form-content .button {
+  min-height: var(--control-44);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+}
+.authentication-form-content .authentication-divider {
+  margin: 24px 0;
+}
+.authentication-form-content > .authentication-alternative {
+  margin-top: 24px;
+}
+.authentication-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.authentication-footer a {
+  color: inherit;
+}
+
+/* ---------- Foundry panel ----------
+ * Sign-in, sign-up, the emailed code, verification, password recovery and the MFA challenge
+ * (pages/Security.tsx, inside .mfa-challenge) share this 40px panel and its 32px Nunito title.
+ * Alloy and Glint never render .foundry-authentication, so their faces and palettes stay theirs. */
+.app-content .page-frame.foundry-authentication {
+  margin-top: clamp(28px, 4.5vw, 64px);
+}
+.page-frame.foundry-authentication .foundry-authentication-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 40px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel);
-  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
 }
-.foundry-authentication .foundry-authentication-content::before {
-  content: none;
+.app-content[data-application="foundry"][data-layout] .foundry-authentication .foundry-authentication-content h1 {
+  margin: 0;
+  font: 800 32px/1.1 var(--display);
+  letter-spacing: -0.015em;
 }
-.foundry-authentication .foundry-authentication-content h1 {
-  font-size: clamp(32px, 4vw, 44px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+.foundry-authentication-content > p {
+  margin: 0;
 }
-
-/* One form treatment for the Foundry page and the Alloy card. */
-:is(.authentication-form-content, .foundry-authentication-content) h1 {
-  font: 700 clamp(30px, 4vw, 44px)/1.15 var(--body);
-  letter-spacing: -0.03em;
-  margin: 0 0 12px;
+.foundry-authentication-content > p:empty {
+  display: none;
+}
+/* The title and its first line read as one block. */
+.foundry-authentication-content > h1 + p {
+  margin-top: -12px;
+  color: var(--muted);
+}
+.foundry-authentication-content .form-stack {
+  gap: 20px;
+}
+.foundry-authentication-content .field {
+  gap: 6px;
+}
+.foundry-authentication-content .family-ownership-line {
+  padding: 16px 0 0;
+}
+.foundry-authentication-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.foundry-authentication-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--control-boundary);
+  text-underline-offset: 3px;
+}
+.foundry-authentication-footer a:hover {
   color: var(--text);
 }
-:is(.authentication-form-content, .foundry-authentication-content) > p {
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.65;
-  margin: 0 0 26px;
-}
-:is(.authentication-form-content, .foundry-authentication-content) .form-stack {
-  gap: 18px;
-}
+
+/* ---------- Shared form ---------- */
 :is(.authentication-form-content, .foundry-authentication-content) .field {
   margin: 0;
 }
 :is(.authentication-form-content, .foundry-authentication-content) .field > label {
-  font-size: 13px;
   color: var(--text);
+  font: 600 14px/1.4 var(--body);
 }
+/* Digit boxes keep their own size (components/ui/code-input.css). */
 :is(.authentication-form-content, .foundry-authentication-content)
-  input:not([type="checkbox"], [type="radio"]) {
-  background: var(--surface-panel);
-  border: 2px solid var(--control-boundary, #82897e);
-  border-radius: var(--foundry-radius, 5px);
-  min-height: 46px;
+  input:not([type="checkbox"]):not([type="radio"]):not(.code-input input) {
+  min-height: var(--control-44);
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
+  background: var(--panel);
   color: var(--text);
   font-size: 16px;
-}
-:is(.authentication-form-content, .foundry-authentication-content) .button {
-  border-radius: var(--foundry-radius, 5px);
-  min-height: 45px;
-  font-size: 13px;
-  font-weight: 600;
-}
-:is(.authentication-form-content, .foundry-authentication-content) .button:not(.subtle):not(.danger) {
-  --ink-fill: var(--auth-accent, var(--accent));
-}
-:is(.authentication-form-content, .foundry-authentication-content)
-  .button:not(.subtle, .danger):hover:not(:disabled) {
-  --ink-fill: var(--accent-hover);
-}
-:is(.authentication-form-content, .foundry-authentication-content) .button.subtle {
-  --ink-fill: var(--panel);
 }
 :is(.authentication-form-content, .foundry-authentication-content) a:not(.button) {
   color: var(--text);
   text-underline-offset: 3px;
 }
-:is(.authentication-form-content, .foundry-authentication-content) > .authentication-intro {
-  margin: 0 0 24px;
+:is(.authentication-form-content, .foundry-authentication-content) .authentication-intro {
   max-width: 48ch;
+  color: var(--muted);
 }
 :is(.authentication-form-content, .foundry-authentication-content) > .authentication-return-context {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 20px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  background: var(--surface-panel);
-  color: var(--ink-secondary);
+  border-radius: var(--radius-control);
+  background: var(--panel2);
+  color: var(--muted);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+.authentication-form-content > .authentication-return-context {
+  margin: 0 0 20px;
 }
 .authentication-return-context svg {
   flex: none;
   color: var(--accent);
 }
 .authentication-adult {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
+}
+.authentication-form-content .authentication-adult {
   margin: 0 0 20px;
 }
 .authentication-adult .checkbox-label {
-  align-items: center;
-  font-size: 15px;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 28px;
   color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
   cursor: pointer;
 }
 .authentication-adult .checkbox-label input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  flex-basis: 18px;
-  margin: 0;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
 }
 .authentication-password {
   position: relative;
@@ -155,13 +222,15 @@
 }
 .authentication-password .icon-button {
   position: absolute;
-  right: 5px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
   display: grid;
   place-items: center;
   width: 36px;
+  min-width: 36px;
   height: 36px;
+  min-height: 36px;
   padding: 0;
   line-height: 0;
   color: var(--muted);
@@ -175,13 +244,13 @@
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
-  font-size: 12.5px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.4;
 }
 .authentication-password-rules li {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   color: var(--muted);
 }
 .authentication-password-rules li svg {
@@ -189,27 +258,43 @@
   flex: none;
 }
 .authentication-password-rules li[data-met="true"] {
-  color: var(--ok, #1b6e3c);
+  color: var(--success);
 }
 .authentication-password-rules li[data-met="true"] svg {
   opacity: 1;
 }
+/* "Forgot password?" sits under the password field. */
 .authentication-recovery {
   display: flex;
-  justify-content: flex-end;
-  font-size: 13px;
+  justify-content: flex-start;
   margin-top: -8px;
+}
+:is(.authentication-form-content, .foundry-authentication-content) .authentication-recovery a,
+:is(.authentication-form-content, .foundry-authentication-content) .authentication-alternative :is(a, .authentication-text-button) {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--control-boundary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.authentication-recovery a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .authentication-divider {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   color: var(--muted);
-  font-size: 13px;
-  margin: 24px 0;
+  font-size: 14px;
+  line-height: 1.4;
 }
-.authentication-divider:before,
-.authentication-divider:after {
+.authentication-divider::before,
+.authentication-divider::after {
   content: "";
   height: 1px;
   flex: 1;
@@ -217,36 +302,44 @@
 }
 .authentication-providers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
-/* Provider buttons with each provider's mark use Google's required Sign in with Google button:
- * white with a #747775 outline, or #131314 with #8E918F in dark mode; the mark 12px from the
- * left edge and 10px from the text. GitHub's button matches so neither outweighs the other. */
-:is(.authentication-form-content, .foundry-authentication-content) .authentication-providers .button.provider-button {
-  --ink-fill: #ffffff;
-  --ink-line: #747775;
-  --ink-width: 1px;
-  --ink-shadow: none;
+/* Provider buttons that carry the provider's mark use Google's required Sign in with Google
+ * colours: white with a #747775 outline, or #131314 with #8e918f in dark mode, and Google's
+ * text face. GitHub's button matches so neither outweighs the other. */
+.foundry-authentication-content .authentication-providers .button.provider-button {
   gap: 10px;
+  min-height: var(--control-44);
   padding: 0 12px;
-  color: #1f1f1f;
+  border-width: 1px;
+  border-radius: var(--radius-control);
   font: 500 14px / 20px "Google Sans", Roboto, Arial, sans-serif;
 }
-:is(.authentication-form-content, .foundry-authentication-content) .authentication-providers .button.provider-button:hover:not(:disabled) {
-  --ink-fill: #ffffff;
-  --ink-shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+.foundry-authentication-content .authentication-providers .button.provider-button:not(:disabled) {
+  border-color: #747775;
+  background: #ffffff;
   color: #1f1f1f;
 }
-:root[data-theme="dark"] :is(.authentication-form-content, .foundry-authentication-content) .authentication-providers .button.provider-button,
-:root[data-theme="dark"] :is(.authentication-form-content, .foundry-authentication-content) .authentication-providers .button.provider-button:hover:not(:disabled) {
-  --ink-fill: #131314;
-  --ink-line: #8e918f;
+.foundry-authentication-content .authentication-providers .button.provider-button:hover:not(:disabled) {
+  background: #ffffff;
+  color: #1f1f1f;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+}
+:root[data-theme="dark"] .foundry-authentication-content .authentication-providers .button.provider-button:not(:disabled) {
+  border-color: #8e918f;
+  background: #131314;
   color: #e3e3e3;
 }
-.authentication-alternative {
-  margin: 24px 0 0 !important;
-  font-size: 13px !important;
+:is(.authentication-form-content, .foundry-authentication-content) > .authentication-alternative {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* "New here? Create an Account" closes the form, centred. */
+:is(.authentication-form-content, .foundry-authentication-content) > .authentication-alternative.authentication-switch {
+  font-size: 16px;
+  text-align: center;
 }
 /* The password link wait: its countdown keeps a steady width while the seconds change. */
 .authentication-wait-clock {
@@ -263,39 +356,62 @@
   cursor: pointer;
 }
 .authentication-sso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.authentication-form-content .authentication-sso {
   margin-bottom: 24px;
 }
 .authentication-sso p {
-  font-size: 13px;
+  margin: 0;
   color: var(--muted);
-  margin: 8px 0 0;
+  font-size: 14px;
   line-height: 1.5;
 }
 .authentication-sso-disclosure {
-  margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 .authentication-sso-disclosure > summary {
   width: fit-content;
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
-  color: var(--text);
   cursor: pointer;
+}
+.authentication-sso-disclosure[open] > summary {
+  margin-bottom: 12px;
 }
 .authentication-sso-disclosure .authentication-sso {
   margin-bottom: 0;
 }
-.authentication-footer {
-  display: flex;
+/* The emailed sign-up code inside the panel reads left to right like the rest of the form. */
+.foundry-authentication-content .verification-code {
+  justify-items: stretch;
   gap: 20px;
-  font-size: 13px;
+  text-align: left;
+}
+.foundry-authentication-content .verification-code-description {
+  max-width: none;
   color: var(--muted);
-  margin: 0;
 }
-.authentication-footer a {
-  color: inherit;
+.foundry-authentication-content .verification-code .code-input {
+  justify-content: flex-start;
 }
+.foundry-authentication-content .verification-code-actions {
+  justify-items: stretch;
+  gap: 12px;
+}
+.foundry-authentication-content .verification-code-actions > .button {
+  width: 100%;
+  min-width: 0;
+}
+.foundry-authentication-content .verification-code-actions > .text-link {
+  justify-self: start;
+  font-size: 14px;
+}
+
 @media (max-width: 700px) {
   .authentication-page {
     padding: 0;
@@ -313,6 +429,11 @@
   }
   .authentication-form-content {
     padding: 48px 0;
+  }
+}
+@media (max-width: 640px) {
+  .page-frame.foundry-authentication .foundry-authentication-content {
+    padding: 24px 20px;
   }
 }
 .play-auth {

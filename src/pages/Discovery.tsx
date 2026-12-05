@@ -492,6 +492,21 @@ export function Discovery({ people = false }: { people?: boolean }) {
               onClick={() => setShowFilters(true)}
               count={filterCount}
             />
+            {result && (
+              <>
+                <div className="browse-result-count">
+                  <span>
+                    {`${result.total} ${people ? (result.total === 1 ? "Person" : "People") : result.total === 1 ? "Project" : "Projects"}`}
+                  </span>
+                </div>
+                <div className="browse-actions">
+                  <SavedSearchAccess kind={people ? "people" : "projects"} />
+                  {(filterCount > 0 || !!params.get("search")) && (
+                    <SaveSearchButton kind={people ? "people" : "projects"} query={key} />
+                  )}
+                </div>
+              </>
+            )}
             <label className="browse-sort">
               <span>Sort By</span>
               <select
@@ -514,21 +529,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 )}
               </select>
             </label>
-            {result && (
-              <>
-                <div className="browse-result-count">
-                  <span>
-                    {`${result.total} ${people ? (result.total === 1 ? "Person" : "People") : result.total === 1 ? "Project" : "Projects"}`}
-                  </span>
-                </div>
-                <div className="browse-actions">
-                  <SavedSearchAccess kind={people ? "people" : "projects"} />
-                  {(filterCount > 0 || !!params.get("search")) && (
-                    <SaveSearchButton kind={people ? "people" : "projects"} query={key} />
-                  )}
-                </div>
-              </>
-            )}
           </BrowseToolbar>
           {(
             <ActiveFilters

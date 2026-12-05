@@ -49,25 +49,12 @@
 .alloy-app ul {
   font-family: inherit;
 }
-.alloy-app h1 {
+.alloy-app :is(h1, h2, h3) {
   color: var(--alloy-text);
-  font-size: var(--alloy-title-size);
-  line-height: 1.2;
-  font-weight: 600;
 }
-.alloy-app h2 {
-  color: var(--alloy-text);
-  font-size: var(--alloy-section-size);
-  line-height: 1.25;
-  font-weight: 600;
-}
-.alloy-app h3 {
-  color: var(--alloy-text);
-  font-size: calc(15px * var(--alloy-font-scale, 1));
-  line-height: 1.3;
-  font-weight: 600;
-}
-.alloy-app a {
+/* The family bar colours its own links and buttons (family.css), so Alloy's defaults skip it. The
+ * :where() keeps that exclusion from adding weight. */
+.alloy-app a:where(:not(.family-bar *)) {
   color: inherit;
   text-decoration: none;
 }
@@ -93,7 +80,7 @@
     background 0.14s,
     color 0.14s;
 }
-:where(.alloy-app) button:hover {
+:where(.alloy-app) button:where(:not(.family-bar *)):hover {
   color: var(--alloy-text);
 }
 .alloy-app .alloy-text-action {
@@ -113,7 +100,7 @@
 .alloy-app select {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--control-boundary, #82897e);
+  border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
   color: var(--alloy-text);
@@ -149,7 +136,7 @@
   font: inherit;
   color: var(--alloy-text);
   background: var(--alloy-raised);
-  border: 1px solid var(--control-boundary, #82897e);
+  border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-control-radius);
   padding: 8px 12px;
   margin-inline-end: 12px;
@@ -205,13 +192,10 @@
 }
 .alloy-app .alloy-secondary {
   color: var(--alloy-text);
-  border: 1px solid var(--alloy-border-hover);
-  background: var(--alloy-surface);
+  border: 1px solid var(--alloy-border);
+  background: transparent;
   box-shadow: none;
   filter: none;
-}
-.alloy-app .alloy-secondary:hover {
-  background: var(--alloy-raised);
 }
 .alloy-app .alloy-danger {
   background: var(--alloy-danger);
@@ -250,7 +234,7 @@
   position: relative;
   top: -0.55em;
   color: var(--alloy-muted);
-  font-size: calc(10px * var(--alloy-font-scale, 1));
+  font-size: calc(12px * var(--alloy-font-scale, 1));
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1;
@@ -406,7 +390,7 @@
   height: 20px;
   padding: 0 6px;
   border: 1px solid var(--alloy-border);
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--alloy-raised);
   color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
@@ -468,11 +452,12 @@
   justify-content: center;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: var(--alloy-raised);
-  color: var(--alloy-muted);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font-weight: 600;
   object-fit: cover;
   object-position: 50% 40%;
-  border: 1px solid var(--alloy-border);
+  border: 0;
 }
 .alloy-app .alloy-avatar.small {
   width: 28px;
@@ -490,8 +475,10 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--alloy-raised);
-  color: var(--alloy-muted);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font-size: 12px;
+  font-weight: 600;
 }
 .alloy-app .alloy-conversation-avatar.small {
   width: 32px;
@@ -501,6 +488,13 @@
 .alloy-app .alloy-conversation-avatar > .alloy-avatar {
   width: 100%;
   height: 100%;
+}
+/* In a row's name line the name gives way before the labels beside it. */
+.alloy-app .alloy-conversation-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .alloy-app .alloy-error {
   display: flex;
@@ -693,18 +687,6 @@
   padding: 0;
   font-size: var(--alloy-input-size);
   min-height: 0;
-}
-.alloy-app .alloy-search-results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--alloy-section-gap);
-  padding-top: var(--alloy-section-gap);
-}
-.alloy-app .alloy-global-search .alloy-search-results {
-  padding-top: 0;
-}
-.alloy-app .alloy-search-results section > h2 {
-  margin-bottom: 16px;
 }
 .alloy-app .alloy-person-options {
   max-height: 260px;
@@ -1098,13 +1080,10 @@
   max-height: min(88dvh, 920px);
   background: var(--alloy-surface);
   color: var(--alloy-text);
-  box-shadow: 0 8px 24px #00000030;
-}
-html[data-theme="dark"] .alloy-modal {
-  box-shadow: 0 8px 24px #00000066;
+  box-shadow: var(--alloy-shadow);
 }
 .alloy-modal::backdrop {
-  background: var(--theme-backdrop, #1f262366);
+  background: var(--theme-backdrop);
 }
 .alloy-modal > .alloy-modal-content {
   min-height: 0;
@@ -1119,10 +1098,12 @@ html[data-theme="dark"] .alloy-modal {
   padding-bottom: 16px;
 }
 .alloy-modal-content > header h2 {
-  font-size: var(--alloy-section-size);
+  font-family: var(--font-condensed);
+  font-size: var(--alloy-title-size);
+  line-height: 1.2;
 }
 
-.alloy-app a:hover {
+.alloy-app a:where(:not(.family-bar *)):hover {
   color: var(--alloy-text);
 }
 .alloy-app input:focus,
@@ -1144,30 +1125,16 @@ html[data-theme="dark"] .alloy-modal {
   min-width: 0;
 }
 .alloy-app .alloy-room-amity {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
   object-fit: contain;
   background: transparent;
-  opacity: 0.7;
-}
-.alloy-app .alloy-account-trigger {
-  flex: 0 0 auto;
-}
-.alloy-app .alloy-account-trigger[aria-expanded="true"] {
-  background: var(--alloy-raised);
-  color: var(--alloy-text);
 }
 .alloy-app .setup-suggestions {
   --text: var(--alloy-text);
   --muted: var(--alloy-muted);
   --line: var(--alloy-border);
-}
-/* On Home Base, Suggested Next Steps sits apart from the conversations above it. */
-.alloy-app .alloy-home-recent + .setup-suggestions {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-shell-status {
   flex: 0 0 auto;
@@ -1224,7 +1191,7 @@ html[data-theme="dark"] .alloy-modal {
   left: 0;
   width: var(--alloy-avatar-size);
   color: var(--alloy-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   text-align: center;
   opacity: 0;
@@ -1556,7 +1523,7 @@ html[data-theme="dark"] .alloy-modal {
   text-align: left;
   gap: 12px;
   padding: 5px 10px;
-  border: 1px solid var(--control-boundary, #82897e);
+  border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
   color: var(--alloy-text);
@@ -2028,55 +1995,28 @@ html[data-theme="dark"] .alloy-modal {
   }
 }
 
-/* Amity AI renders in its own Pillar 02 Cool Steel + Cyan console surface so human conversation
-   and AI output stay visually distinct at a glance. */
+/* Amity AI's replies sit in a bordered panel, so its answers stand apart from people's messages. */
 .alloy-app .alloy-amity-answer {
   width: fit-content;
   min-width: 0;
-  max-width: min(100%, 76ch);
-  padding: 12px 16px;
-  border: 1px solid var(--p-steel-250, #2b3b44);
-  border-radius: var(--alloy-panel-radius);
-  background: var(--p-steel-100, #101a20);
-  color: var(--p-steel-550, #e6f1f3);
+  max-width: min(100%, 72ch);
+  padding: 10px 14px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
 }
 .alloy-app .alloy-amity-answer a {
-  color: var(--p-cyan-400, #64dfdf);
+  color: var(--alloy-link);
   text-decoration: underline;
   text-underline-offset: 0.16em;
 }
 .alloy-app .alloy-amity-answer code {
-  font-family: var(--font-mono);
-  background: var(--p-steel-200, #1b2830);
   padding: 1px 5px;
-  border-radius: 4px;
-}
-:root[data-theme="light"] .alloy-app .alloy-amity-answer {
-  border-color: var(--p-steel-500, #c7d5d8);
-  background: var(--p-steel-650, #f8fcfd);
-  color: var(--p-steel-150, #14262c);
-}
-:root[data-theme="light"] .alloy-app .alloy-amity-answer a {
-  color: var(--p-cyan-200, #006372);
-}
-:root[data-theme="light"] .alloy-app .alloy-amity-answer code {
-  background: var(--p-steel-600, #eff4f5);
-}
-.alloy-app .alloy-amity-page {
-  min-height: 100%;
-  border-radius: var(--alloy-panel-radius);
-}
-.alloy-app .alloy-amity-page .amity-balance,
-.alloy-app .alloy-amity-page .amity-balance-breakdown dd,
-.alloy-app .alloy-amity-page .amity-credit-activity span {
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-}
-.alloy-app .alloy-amity-page .alloy-amity-section {
-  background: var(--alloy-surface);
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
-  padding: 16px 20px;
+  border-radius: 3px;
+  background: var(--alloy-raised);
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 /* Phones and tablets: dialogs fit above the on-screen keyboard; channel search buttons are 44px. */
 @media (max-width: 768px) {

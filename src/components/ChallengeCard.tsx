@@ -3,19 +3,23 @@ import { ArrowRight, BookOpen } from "@/components/icons";
 import { useApp } from "../app/state";
 import type { LearningChallenge } from "../domain/expansion";
 import { BrowseLink } from "./BrowseReturn";
-import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseFacts, BrowseMedia } from "./browse/BrowseCard";
 import { listingImageIds } from "./ListingImages";
+import { ResponsiveMedia } from "./ResponsiveMedia";
 import { dollars, recordPath } from "./ExpansionUI";
 import { profilePath } from "../domain/profile-path";
+import "../courses/foundry-learning.css";
 
 export function ChallengeCard({
   challenge,
   browse = false,
-  compact = false
+  compact = false,
+  priority = false
 }: {
   challenge: LearningChallenge;
   browse?: boolean;
   compact?: boolean;
+  /** One of the first listings on screen: its image loads at once. */
+  priority?: boolean;
 }) {
   const { data } = useApp(),
     creator = data.profiles.find(person => person.id === challenge.ownerId);
@@ -25,35 +29,51 @@ export function ChallengeCard({
     challenge.access === "free" ? "Free" : `${dollars(challenge.price.amount)} · One-Time Purchase`;
   if (browse)
     return (
-      <article className="browse-card">
-        <BrowseMedia
-          to={to}
-          kind="resource"
-          mediaId={mediaId}
-          media={challenge.images?.find(image => image.id === mediaId)}
-          alt={challenge.title}
-          fallback={<BookOpen size={42} weight="thin" />}
-          badge={challenge.demo ? "Demo" : undefined}
-        />
-        <BrowseCardMain>
-          <BrowseCardTitle to={to} title={challenge.title} />
+      <article className="learning-row">
+        <BrowseLink className="learning-row-media" to={to} tabIndex={-1} aria-hidden="true">
+          {mediaId ? (
+            <ResponsiveMedia
+              mediaId={mediaId}
+              media={challenge.images?.find(image => image.id === mediaId)}
+              alt=""
+              loading={priority ? "eager" : "lazy"}
+              imageWidth={384}
+              sizes="(max-width: 759px) 96px, 172px"
+              retryable={false}
+            />
+          ) : (
+            <BookOpen size={32} weight="thin" />
+          )}
+        </BrowseLink>
+        <div className="learning-row-main">
+          <ul className="learning-pills" aria-label="Challenge details">
+            <li>Challenge</li>
+            {challenge.demo && <li data-tone="demo">Demo</li>}
+          </ul>
+          <h2 className="learning-row-title">
+            <BrowseLink to={to}>{challenge.title}</BrowseLink>
+          </h2>
+          {challenge.summary && <p className="learning-row-summary">{challenge.summary}</p>}
           {creator && (
-            <p className="browse-card-secondary">
-              <Link to={profilePath(creator)}>{creator.name}</Link>
+            <p className="learning-byline">
+              by <Link to={profilePath(creator)}>{creator.name}</Link>
             </p>
           )}
-          <p className="browse-card-description">{challenge.summary}</p>
-        </BrowseCardMain>
-        <BrowseCardAside>
-          <strong className="browse-card-price">{price}</strong>
-          <BrowseFacts facts={[["Type", "Challenge"]]} />
-          <div className="browse-card-actions">
+        </div>
+        <div className="learning-row-aside">
+          <dl className="learning-row-facts">
+            <div>
+              <dt>Access</dt>
+              <dd>{price}</dd>
+            </div>
+          </dl>
+          <div className="learning-row-actions">
             <BrowseLink className="text-link" to={to}>
               View challenge
               <ArrowRight size={16} aria-hidden="true" />
             </BrowseLink>
           </div>
-        </BrowseCardAside>
+        </div>
       </article>
     );
   return (

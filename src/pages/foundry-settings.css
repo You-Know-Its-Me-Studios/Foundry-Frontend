@@ -1,0 +1,1266 @@
+/* Settings pages (profile, account, security, billing and the rest of the account list).
+ * Rules are scoped under each page root class. */
+
+/* ---------- Settings cards ----------
+ * A settings page is a set of cards that pair up on wide screens: 24px inside, an 18px corner,
+ * the lighter panel stock, a 20px Nunito title, then 16px between everything in the card. */
+.foundry-account-settings .account-form-section {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.foundry-account-settings .account-form-section > * {
+  margin: 0;
+}
+.foundry-account-settings .account-form-section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.foundry-account-settings .account-form-section h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.foundry-account-settings .account-form-section > p.muted {
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Buttons size to their label instead of stretching across the card. */
+.foundry-account-settings .account-form-section > :is(.button, a.button) {
+  align-self: flex-start;
+}
+.foundry-account-settings .account-form-section > .actions:empty {
+  display: none;
+}
+.foundry-account-settings .account-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+/* Rows inside a card: a hairline above each, 14px above and below. */
+.foundry-account-settings .account-provider-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-height: 0;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.foundry-account-settings .account-provider-row:last-child {
+  border-bottom: 0;
+}
+.foundry-account-settings .account-provider-row > strong {
+  flex: 1 1 auto;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- Account & Sign-In ---------- */
+.foundry-account-settings .account-settings-columns {
+  display: block;
+  max-width: none;
+}
+.foundry-account-settings .account-settings-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 20px;
+}
+/* Messages, the device list, the export and the help line take the whole row. */
+.foundry-account-settings .account-settings-primary > :is(.error-box, .signed-in-devices, .account-help-line) {
+  flex: 1 1 100%;
+}
+.foundry-account-settings .account-verification,
+.foundry-account-settings .account-provider-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.foundry-account-settings .account-email {
+  display: block;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.foundry-account-settings .account-provider-group {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.foundry-account-settings .account-current-password {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: none;
+}
+.foundry-account-settings .account-current-password > :is(.field, .small) {
+  margin: 0;
+}
+.foundry-account-settings .account-password-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.foundry-account-settings .account-password-form > .field {
+  flex: none;
+  margin: 0;
+}
+.foundry-account-settings .account-password-form > .button {
+  align-self: flex-start;
+  margin: 0;
+}
+.foundry-account-settings .danger-zone {
+  border-color: var(--error);
+}
+.foundry-account-settings .account-help-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.foundry-account-settings .account-help-line .text-link {
+  display: inline;
+  font-size: 14px;
+}
+.foundry-account-settings .account-support-link {
+  text-decoration-color: var(--control-boundary);
+}
+
+/* ---------- Security ----------
+ * Multi-Factor Authentication on the left; Passkeys and Identity Verification stacked on the
+ * right. Messages, setup, new recovery codes and the help links take the whole row. */
+.foundry-security .security-columns {
+  display: block;
+  max-width: none;
+}
+.foundry-security .security-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+.foundry-security .security-primary > * {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+.foundry-security .security-primary > .security-mfa {
+  flex: 1 1 440px;
+}
+.foundry-security .security-primary > .security-side {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.foundry-security .security-primary > :is(.security-enrollment, .security-recovery) {
+  max-width: 760px;
+}
+/* The theme flattens every .panel in a page frame; these sections are the page's cards. */
+.account-page.foundry-security .security-primary :is(.security-mfa, .security-side > .panel, .security-enrollment, .security-recovery) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.account-page.foundry-security .security-primary :is(.security-mfa, .security-side > .panel, .security-enrollment, .security-recovery) > * {
+  margin: 0;
+}
+.foundry-security #identity {
+  scroll-margin-top: calc(var(--site-header-height, 57px) + 16px);
+}
+.foundry-security .security-primary h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.foundry-security .security-primary :is(.security-mfa, .security-passkeys, .security-enrollment, .security-recovery) > p:is(.muted, .security-recovery-count) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.foundry-security .security-primary > .security-help-links {
+  margin: 0;
+}
+/* Each action is a row: what it does on the left, its 36px button on the right. */
+.foundry-security .security-action-list {
+  display: block;
+  margin: 0;
+}
+.foundry-security .security-action-list > section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.foundry-security .security-action-list > section > div {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.foundry-security .security-action-list > section > .button {
+  flex: none;
+}
+.foundry-security .security-action-list h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.foundry-security .security-action-list p {
+  max-width: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.foundry-security .security-action-list .button.danger:not(:disabled) {
+  border-color: var(--text);
+  background: var(--error);
+  color: var(--bg);
+}
+.foundry-security .security-action-list .button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 82%, var(--text));
+}
+
+/* ---------- Builder Presence views ----------
+ * The Builder Presence bar (SurfaceHubBar) on its three settings pages: a pill of segments, the
+ * current view filled with ink. SurfaceHubBar's own module classes are hashed, so its parts are
+ * reached through the bar's label. */
+:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] {
+  justify-content: flex-start;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 3px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 999px;
+  background: var(--panel);
+}
+:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > :is(a, button) {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--font-sans);
+  white-space: nowrap;
+}
+:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > :is(a, button):hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > [aria-current="page"],
+:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > [aria-current="page"]:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ---------- Profile & Privacy ----------
+ * The hub pill, the section tabs, then each section's fields on one card (Privacy shows its
+ * two tan panels instead). The sticky Save bar in account-layout.css stays at the bottom. */
+.account-page.foundry-profile > .account-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account-page.foundry-profile > .account-page-content > * {
+  margin-block: 0;
+}
+.account-page.foundry-profile .section-navigation {
+  margin: 0;
+}
+.account-page.foundry-profile .section-navigation-strip {
+  gap: 0 24px;
+}
+.account-page.foundry-profile .section-navigation-strip > button {
+  align-items: center;
+  min-height: 46px;
+  margin: 0 0 -1px;
+  padding: 11px 0 10px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font: 600 16px/1.2 var(--font-sans);
+}
+.account-page.foundry-profile .section-navigation-strip > button:hover {
+  color: var(--text);
+}
+.account-page.foundry-profile .section-navigation-strip > button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+.account-page.foundry-profile:not(.foundry-profile-privacy) .settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.account-page.foundry-profile.foundry-profile-privacy .settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0;
+}
+.account-page.foundry-profile .settings-form > :is(.field, .form-row, p, .error-box) {
+  margin: 0;
+}
+.account-page.foundry-profile .settings-form h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.account-page.foundry-profile .profile-basics-fields > .form-row {
+  gap: 16px 24px;
+}
+/* Tan panels: Profile Visibility and Blocked People, and the publishing link on Work Samples. */
+.account-page.foundry-profile .profile-quiet-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--panel2);
+}
+.account-page.foundry-profile .profile-quiet-panel > * {
+  margin: 0;
+}
+.account-page.foundry-profile .profile-quiet-panel h2 {
+  margin: 0;
+}
+.account-page.foundry-profile .profile-quiet-panel > p.small {
+  color: var(--muted);
+}
+.account-page.foundry-profile .profile-privacy-row {
+  padding-top: 16px;
+}
+/* The photo: a 96px portrait beside Upload Photo and Remove (phones keep the stacked layout). */
+.account-page.foundry-profile .profile-photo-copy > .button {
+  min-height: var(--control-36);
+  padding: 2px 14px;
+  font-size: 14px;
+}
+@media (min-width: 761px) {
+  .account-page.foundry-profile .profile-photo-field {
+    grid-template-columns: 96px auto auto minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .account-page.foundry-profile .profile-photo-field > .avatar {
+    width: 96px;
+    height: 96px;
+    flex-basis: 96px;
+    margin-right: 12px;
+  }
+}
+
+/* ---------- Portfolio Publishing ----------
+ * The destination card, then the saved portfolio and its preview on the left and the custom
+ * domain on the right. */
+.account-page.portfolio-publishing > .account-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account-page.portfolio-publishing > .account-page-content > * {
+  margin-block: 0;
+}
+/* The theme flattens every .panel inside a page frame; these sections are the page's cards. */
+.account-page.portfolio-publishing > .account-page-content section.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.account-page.portfolio-publishing section.panel > * {
+  margin: 0;
+}
+.account-page.portfolio-publishing section.panel h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.account-page.portfolio-publishing .portfolio-preview > h2 {
+  font-size: 24px;
+}
+.account-page.portfolio-publishing section.panel > p:not(.info-box, .small) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-page.portfolio-publishing section.panel > .badge {
+  align-self: flex-start;
+}
+.account-page.portfolio-publishing .portfolio-publishing-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px 40px;
+}
+.account-page.portfolio-publishing .portfolio-publishing-layout:not(:has(section)) {
+  display: none;
+}
+.account-page.portfolio-publishing .portfolio-publishing-main {
+  flex: 999 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account-page.portfolio-publishing .portfolio-publishing-layout > .portfolio-domain {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+.account-page.portfolio-publishing .portfolio-domain > form.form-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+.account-page.portfolio-publishing .portfolio-domain > form.form-stack > .field {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin: 0;
+}
+/* DNS records: a hairline above each record, its name left and its value right. */
+.account-page.portfolio-publishing .dns-records {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.account-page.portfolio-publishing .dns-records h3 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.account-page.portfolio-publishing .dns-records dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-self: stretch;
+  margin: 0;
+}
+.account-page.portfolio-publishing .dns-records :is(dt, dd) {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.account-page.portfolio-publishing .dns-records dt {
+  padding-right: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.account-page.portfolio-publishing .dns-records dd {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Portfolio Wizard ----------
+ * Numbered step pills, then the current step on one card; the draft preview sits on tan. */
+.account-page.portfolio-editor > .account-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account-page.portfolio-editor > .account-page-content > * {
+  margin-block: 0;
+}
+.account-page.portfolio-editor .portfolio-stepper {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.account-page.portfolio-editor .portfolio-stepper > button {
+  flex: 0 0 auto;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font: 600 14px/1 var(--font-sans);
+}
+.account-page.portfolio-editor .portfolio-stepper > button > span {
+  display: inline;
+  width: auto;
+  height: auto;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.account-page.portfolio-editor .portfolio-stepper > button.active {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.account-page.portfolio-editor .portfolio-step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.account-page.portfolio-editor .portfolio-step > :is(section, .field, p) {
+  margin: 0;
+}
+.account-page.portfolio-editor .portfolio-step > section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.account-page.portfolio-editor .portfolio-step > section > *,
+.account-page.portfolio-editor .portfolio-arrangement > section > :is(h2, p) {
+  margin: 0;
+}
+.account-page.portfolio-editor :is(.portfolio-step > section, .portfolio-arrangement > section) > h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.account-page.portfolio-editor .portfolio-step > section > .button {
+  align-self: flex-start;
+}
+/* Each work sample to choose from is its own tile with its checkbox. */
+.account-page.portfolio-editor .portfolio-selection {
+  display: grid;
+  gap: 12px;
+}
+.account-page.portfolio-editor .portfolio-selection > label.check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.account-page.portfolio-editor .portfolio-selection > label.check-label > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.account-page.portfolio-editor .portfolio-selection > label.check-label strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.account-page.portfolio-editor .portfolio-selection > label.check-label .small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-page.portfolio-editor .portfolio-arrangement > section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.account-page.portfolio-editor .portfolio-order-row {
+  margin: 0;
+  border-radius: 10px;
+}
+.account-page.portfolio-editor .portfolio-order-row p,
+.account-page.portfolio-editor .portfolio-order-media > .text-link {
+  font-size: 14px;
+}
+.account-page.portfolio-editor .portfolio-draft-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--panel2);
+}
+.account-page.portfolio-editor .portfolio-draft-preview > * {
+  margin: 0;
+}
+.account-page.portfolio-editor .portfolio-draft-preview > .eyebrow {
+  font-size: 12px;
+}
+.account-page.portfolio-editor .portfolio-draft-preview > h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.account-page.portfolio-editor .portfolio-draft-preview > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-page.portfolio-editor .portfolio-draft-preview-work {
+  margin: 0;
+}
+.account-page.portfolio-editor .portfolio-draft-preview-work article {
+  border-radius: 10px;
+}
+.account-page.portfolio-editor .portfolio-draft-preview-work h3 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.account-page.portfolio-editor .portfolio-draft-preview-work p {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .account-page.portfolio-editor .portfolio-step {
+    padding: 20px;
+  }
+}
+
+/* ---------- Public portfolio (Foundry route and custom domains) ----------
+ * A reading page on paper: a large title, the introduction, then the selected work in a wide
+ * grid. The editorial and compact presentations keep their own grid rules below. */
+body:has(.page-frame.foundry-public-portfolio) {
+  background: var(--bg);
+}
+.app-content .page-frame.foundry-public-portfolio {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 72px 48px 96px;
+}
+.page-frame.foundry-public-portfolio > * {
+  margin-block: 0;
+}
+.page-frame.foundry-public-portfolio .portfolio-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 76ch;
+  margin: 0;
+  padding: 0;
+}
+.page-frame.foundry-public-portfolio .portfolio-header > * {
+  margin: 0;
+}
+.page-frame.foundry-public-portfolio .portfolio-header > .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.page-frame.foundry-public-portfolio .portfolio-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.page-frame.foundry-public-portfolio .portfolio-header > p:not(.eyebrow) {
+  max-width: 68ch;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.page-frame.foundry-public-portfolio .portfolio-header > .actions {
+  gap: 12px 20px;
+}
+.page-frame.foundry-public-portfolio > h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.page-frame.foundry-public-portfolio > h2 + .portfolio-work-grid {
+  margin-top: -24px;
+}
+.page-frame.foundry-public-portfolio .portfolio-work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 48px;
+  margin: 0;
+}
+.page-frame.foundry-public-portfolio.compact .portfolio-work-grid {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 900px;
+}
+.page-frame.foundry-public-portfolio .portfolio-work {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+}
+.page-frame.foundry-public-portfolio .portfolio-work > * {
+  margin: 0;
+}
+.page-frame.foundry-public-portfolio .portfolio-work :is(.work-sample-media, img) {
+  border-radius: 10px;
+}
+.page-frame.foundry-public-portfolio .portfolio-work h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.page-frame.foundry-public-portfolio .portfolio-work > p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.page-frame.foundry-public-portfolio .portfolio-work details {
+  color: var(--muted);
+  font-size: 14px;
+}
+.page-frame.foundry-public-portfolio .portfolio-work > .text-link {
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  .app-content .page-frame.foundry-public-portfolio {
+    gap: 32px;
+    padding: 40px 16px 64px;
+  }
+  .page-frame.foundry-public-portfolio > h2 + .portfolio-work-grid {
+    margin-top: -16px;
+  }
+  .page-frame.foundry-public-portfolio .portfolio-work-grid {
+    gap: 32px;
+  }
+}
+
+/* ---------- Workspace Projects ----------
+ * Page head, filter tabs, then the member's projects as cards (or the tan empty state). */
+.workspace-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.workspace-projects > :is(.page-head, .tab-bar, .info-box) {
+  margin: 0;
+}
+.workspace-projects > .workspace-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+/* The theme flattens every .panel inside a page frame; a project is a card here. */
+.workspace-projects > .workspace-project-grid > article.workspace-project-card.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.workspace-projects .workspace-project-card > :is(*, .section-heading, .tags) {
+  margin: 0;
+}
+.workspace-projects .workspace-project-card .section-heading {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.workspace-projects .workspace-project-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.workspace-projects .workspace-project-card .section-heading > .actions {
+  gap: 8px;
+}
+.workspace-projects .workspace-project-card > p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.workspace-projects .workspace-project-card > .tags:empty {
+  display: none;
+}
+.workspace-projects .workspace-project-card > .actions {
+  margin-top: auto;
+  gap: 8px 16px;
+}
+.workspace-projects > .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.workspace-projects > .empty > * {
+  margin: 0;
+}
+.workspace-projects > .empty > p {
+  max-width: 60ch;
+  color: var(--text);
+}
+.workspace-projects > .empty > .button {
+  min-height: var(--control-40);
+  margin-top: 8px;
+  padding: 2px 14px;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .workspace-projects > .workspace-project-grid > article.workspace-project-card.panel {
+    padding: 20px;
+  }
+}
+
+/* ---------- Commercial Onboarding ----------
+ * The page head, then the three set-up choices as outline buttons in one column. */
+.commercial-onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.commercial-onboarding > .page-head {
+  margin: 0;
+}
+.commercial-onboarding > .page-head > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+.commercial-onboarding > .page-head .lede {
+  max-width: 68ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.commercial-onboarding > .commercial-onboarding-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* ---------- Agreements ----------
+ * One open list: each agreement is a row with its status pill and its View and Download links. */
+.foundry-agreements .your-agreements {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.foundry-agreements .your-agreements > h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.foundry-agreements .agreement-document {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.foundry-agreements .agreement-document > div:first-child {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.foundry-agreements .agreement-document h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.foundry-agreements .agreement-document p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.foundry-agreements .agreement-document > .actions {
+  gap: 8px 20px;
+}
+.foundry-agreements .agreement-download {
+  text-decoration-color: var(--control-boundary);
+}
+.foundry-agreements .your-agreements > nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+.foundry-agreements .your-agreements > nav > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Notification Preferences ----------
+ * The optional-email switch on a tan inset, then one matrix per group: what the notification is
+ * on the left, an In-app and an Email column of switches on the right. */
+.account-page.notification-preferences .notification-preferences-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account-page.notification-preferences .notification-preferences-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--panel2);
+}
+.account-page.notification-preferences .notification-preferences-summary strong {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.account-page.notification-preferences .notification-email-control {
+  gap: 10px;
+  color: var(--text);
+  font-size: 16px;
+}
+.account-page.notification-preferences .notification-preference-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 900px;
+}
+.account-page.notification-preferences .notification-preferences-table thead th:first-child strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.account-page.notification-preferences .notification-group-channel {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.account-page.notification-preferences .notification-preferences-table tbody th > span {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.account-page.notification-preferences .notification-preferences-table tbody th > p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-page.notification-preferences .notification-group-actions {
+  gap: 8px;
+}
+.account-page.notification-preferences .notification-group-action {
+  padding: 0 10px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.account-page.notification-preferences .notification-switch::before {
+  border-color: var(--control-boundary);
+  background: var(--panel);
+}
+.account-page.notification-preferences .notification-switch > span {
+  background: var(--muted);
+}
+.account-page.notification-preferences .notification-switch[aria-checked="true"]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.account-page.notification-preferences .notification-switch[aria-checked="true"] > span {
+  background: var(--ink);
+}
+@media (min-width: 761px) {
+  .account-page.notification-preferences .notification-preferences-table th:not(:first-child),
+  .account-page.notification-preferences .notification-preferences-table td {
+    width: 128px;
+  }
+  .account-page.notification-preferences .notification-preferences-table thead th {
+    padding: 0 0 8px;
+    vertical-align: bottom;
+  }
+  .account-page.notification-preferences .notification-preferences-table tbody tr {
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .account-page.notification-preferences .notification-preferences-table tbody :is(th, td) {
+    height: 64px;
+    padding: 8px 0;
+    vertical-align: middle;
+  }
+  .account-page.notification-preferences .notification-group-action {
+    min-height: 28px;
+  }
+}
+/* Phones keep the stacked rows from foundry-workspace.css, on the nine type sizes. */
+@media (max-width: 760px) {
+  .account-page.notification-preferences .notification-preferences-summary {
+    padding: 16px;
+  }
+  .account-page.notification-preferences .notification-email-control {
+    font-size: 14px;
+  }
+  .account-page.notification-preferences > .page-head h1 {
+    font-size: 24px;
+  }
+  .account-page.notification-preferences .notification-preferences-table tbody th > span {
+    font-size: 16px;
+  }
+  .account-page.notification-preferences .notification-preferences-table tbody th > p {
+    font-size: 14px;
+  }
+  .account-page.notification-preferences :is(.notification-channel-label, .notification-group-action) {
+    font-size: 14px;
+  }
+}
+
+/* ---------- Billing & Usage ----------
+ * Plan, application allowance, Glint and Amity AI cards in one wrapping row; each history tab
+ * is an open table under the tab bar. Overrides foundry-commerce.css under the page root. */
+.account-page.commerce-billing-page > .account-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account-page.commerce-billing-page > .account-page-content > * {
+  margin-block: 0;
+}
+.account-page.commerce-billing-page .commerce-billing-tabs {
+  margin: 0;
+}
+.account-page.commerce-billing-page .billing-section {
+  margin: 0;
+}
+.account-page.commerce-billing-page .billing-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 20px;
+  margin: 0;
+}
+.account-page.commerce-billing-page .billing-summary > .bento-pricing-card {
+  flex: 1 1 300px;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.account-page.commerce-billing-page .billing-summary > .billing-plan-card {
+  flex-basis: 380px;
+}
+.account-page.commerce-billing-page .bento-pricing-header {
+  align-items: center;
+  gap: 12px 16px;
+  padding: 0;
+}
+.account-page.commerce-billing-page .bento-pricing-label {
+  flex: 1 1 auto;
+  color: var(--text);
+  font: 800 20px/1.15 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.account-page.commerce-billing-page .billing-plan-card .bento-pricing-label {
+  font-size: 24px;
+}
+/* The card's state is a pill: tan by default, green while the plan is in good standing. */
+.account-page.commerce-billing-page .bento-pricing-header > .ui-badge {
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--text);
+  font: 600 14px/1.5 var(--font-sans);
+  white-space: nowrap;
+}
+.account-page.commerce-billing-page .billing-plan-good .bento-pricing-header > .ui-badge {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.account-page.commerce-billing-page .bento-pricing-header > .ui-badge:has(> .badge) {
+  padding: 0;
+  background: none;
+}
+.account-page.commerce-billing-page :is(.bento-pricing-body, .bento-pricing-content) {
+  gap: 16px;
+  padding: 0;
+}
+.account-page.commerce-billing-page .bento-price-value {
+  font: 800 24px/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.account-page.commerce-billing-page .bento-pricing-content > p:not(.info-box) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-page.commerce-billing-page .bento-pricing-content > .actions {
+  gap: 8px 16px;
+}
+/* Figures in a card: a hairline above each row, the label left and the value right. */
+.account-page.commerce-billing-page .bento-pricing-card :is(.compact-definition, .billing-meta) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+.account-page.commerce-billing-page .bento-pricing-card :is(.compact-definition, .billing-meta) > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.account-page.commerce-billing-page .bento-pricing-card :is(.compact-definition, .billing-meta) dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.account-page.commerce-billing-page .bento-pricing-card :is(.compact-definition, .billing-meta) dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+.account-page.commerce-billing-page .billing-amity-packs h3 {
+  font: 800 16px/1.2 var(--font-display);
+}
+.account-page.commerce-billing-page .billing-quiet-link {
+  text-decoration-color: var(--control-boundary);
+}
+/* Purchase history: an open table, its column labels in quiet 14px type. */
+.account-page.commerce-billing-page .order-list {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.account-page.commerce-billing-page .commerce-order-labels {
+  min-height: 40px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.account-page.commerce-billing-page .order-row {
+  min-height: 56px;
+  padding: 12px 0;
+}
+.account-page.commerce-billing-page .billing-section > article.panel {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.account-page.commerce-billing-page #creator-payments {
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.account-page.commerce-billing-page #creator-payments > * {
+  margin: 0;
+}
+.account-page.commerce-billing-page .commerce-billing-help {
+  margin: 0;
+}
+.account-page.commerce-billing-page .commerce-billing-help a {
+  font-size: 14px;
+}
+.account-page.commerce-billing-page .commerce-billing-help .billing-quiet-link {
+  text-decoration-color: var(--control-boundary);
+}

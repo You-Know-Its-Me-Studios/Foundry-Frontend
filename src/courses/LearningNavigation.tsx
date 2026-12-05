@@ -3,8 +3,8 @@ import { PARTNER_TOOLS_FEATURE, useFeature } from "../platform/state";
 
 type LearningView = "courses" | "sessions" | "challenges" | "sprints" | "resources" | "tools";
 
-/** The Learning sections. Every Learning page shows it under its heading, so it stays in view while
- * moving between sections. */
+/** The Learning sections. Every Learning catalogue opens with it, above its heading, so it stays in
+ * the same place while moving between sections. */
 export function LearningNavigation({ active }: { active: LearningView }) {
   const tools = useFeature(PARTNER_TOOLS_FEATURE);
   const item = (key: LearningView, to: string, label: string) => (

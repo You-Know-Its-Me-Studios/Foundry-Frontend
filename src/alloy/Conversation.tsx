@@ -1200,7 +1200,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       data-tooltip="Search"
       onClick={toggleSearch}
     >
-      <MagnifyingGlass size={20} />
+      <MagnifyingGlass size={16} />
     </button>
   );
   const moreToolsButton = (
@@ -1220,7 +1220,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         setHeaderMenu(current => (current ? null : anchor));
       }}
     >
-      <DotsThree size={19} />
+      <DotsThree size={18} />
     </button>
   );
   return (
@@ -1296,7 +1296,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 aria-label={backLabel}
                 to={backTo}
               >
-                <ArrowLeft size={21} />
+                <ArrowLeft size={16} />
               </Link>
             )}
             {(conversation.kind === "dm" || conversation.kind === "group") && (
@@ -1305,9 +1305,9 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             <div className="alloy-channel-title">
               <h1>
                 {conversation.kind === "room" ? (
-                  <Hash size={18} aria-hidden="true" />
+                  <Hash size={16} aria-hidden="true" />
                 ) : conversation.kind === "support" ? (
-                  <ChatCircle size={18} aria-hidden="true" />
+                  <ChatCircle size={16} aria-hidden="true" />
                 ) : null}
                 <span>{conversation.subject}</span>
                 {conversation.service === "amity" && (
@@ -1341,7 +1341,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   data-tooltip="Anchors"
                   onClick={() => sidebar.toggle("anchors")}
                 >
-                  <Anchor size={18} />
+                  <Anchor size={16} />
                   <span className="alloy-room-tool-label">Anchors</span>
                 </button>
               )}
@@ -1354,7 +1354,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   data-tooltip="Workbench"
                   onClick={() => sidebar.toggle("workbench")}
                 >
-                  <FolderOpen size={18} />
+                  <FolderOpen size={16} />
                   <span className="alloy-room-tool-label">Workbench</span>
                 </button>
               )}
@@ -1367,7 +1367,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   data-tooltip="Members"
                   onClick={() => sidebar.toggle("members")}
                 >
-                  <UsersThree size={18} />
+                  <UsersThree size={16} />
                   <span className="alloy-room-tool-label">Members</span>
                 </button>
               )}
@@ -1384,7 +1384,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   data-tooltip="Members"
                   onClick={() => setPanel("members")}
                 >
-                  <UsersThree size={18} />
+                  <UsersThree size={16} />
                   <span className="alloy-room-tool-label">Members</span>
                   {memberCount !== undefined && <span className="sr-only">{memberCount}</span>}
                 </button>
@@ -1691,6 +1691,25 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 </div>
               )}
               <div className="alloy-composer-input">
+                {!support && !amity && (
+                  <button
+                    ref={composerAdd}
+                    type="button"
+                    className="alloy-icon alloy-composer-add"
+                    aria-label="Add Files and Tools"
+                    data-tooltip="Add Files and Tools"
+                    aria-haspopup="menu"
+                    aria-expanded={!!composerMenu}
+                    onClick={event => {
+                      const anchor = event.currentTarget;
+                      setComposePopover(null);
+                      setEmojiAnchor(null);
+                      setComposerMenu(current => (current ? null : anchor));
+                    }}
+                  >
+                    <Plus size={18} />
+                  </button>
+                )}
                 <textarea
                   {...commands.inputProps}
                   aria-label={threadOnly ? "Reply in Thread" : "Message"}
@@ -1710,25 +1729,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   }}
                 />
                 <div className="alloy-composer-controls">
-                  {!support && !amity && (
-                    <button
-                      ref={composerAdd}
-                      type="button"
-                      className="alloy-icon"
-                      aria-label="Add Files and Tools"
-                      data-tooltip="Add Files and Tools"
-                      aria-haspopup="menu"
-                      aria-expanded={!!composerMenu}
-                      onClick={event => {
-                        const anchor = event.currentTarget;
-                        setComposePopover(null);
-                        setEmojiAnchor(null);
-                        setComposerMenu(current => (current ? null : anchor));
-                      }}
-                    >
-                      <Paperclip size={18} />
-                    </button>
-                  )}
                   {!amity && (
                     <button
                       type="button"
@@ -1744,7 +1744,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                         setEmojiAnchor(current => (current ? null : anchor));
                       }}
                     >
-                      <Smiley size={20} />
+                      <Smiley size={18} />
                     </button>
                   )}
                   <button

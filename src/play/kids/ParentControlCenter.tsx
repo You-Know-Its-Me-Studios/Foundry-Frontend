@@ -13,7 +13,6 @@ import {
   Play,
   Plus,
   ShieldCheck,
-  Sparkle,
   Sun,
   Trash,
   X,
@@ -426,30 +425,29 @@ export function ParentControlCenter() {
       <div className="kids-shell" data-surface="kids" data-theme="light">
         <header className="kids-topbar">
           <Link className="kids-brand" to={playPath("/kids")}>
-            <Sparkle size={20} color="#0f766e" />
             Glint Kids
-            <span className="kids-brand-badge">Parents</span>
+            <span className="kids-brand-badge">Calm &amp; Safe</span>
           </Link>
-          <Link className="kids-btn kids-btn-sm" to={playPath("/")}>
-            <ArrowLeft size={15} /> Adult Glint
+          <Link className="kids-btn" to={playPath("/")}>
+            <ArrowLeft size={16} /> Adult Glint
           </Link>
         </header>
         <div className="kids-container">
-          <div className="kids-hero">
+          <div className="kids-page-head">
             <p className="kids-eyebrow">Family Household</p>
             <h1>Sign In With Your Parent Foundry Account</h1>
             <p className="kids-muted">
               Kids sub-accounts live strictly inside a verified parent household with zero child emails, zero storefronts,
               and full COPPA 2026 transparency.
             </p>
-            <div className="kids-row" style={{ marginTop: 18 }}>
-              <button type="button" className="kids-btn kids-btn-primary" onClick={signIn}>
-                Sign In as Parent
-              </button>
-              <Link className="kids-btn" to={playPath("/kids/pair")}>
-                Pair a Child Device Instead
-              </Link>
-            </div>
+          </div>
+          <div className="kids-row">
+            <button type="button" className="kids-btn kids-btn-primary" onClick={signIn}>
+              Sign In as Parent
+            </button>
+            <Link className="kids-btn" to={playPath("/kids/pair")}>
+              Pair a Child Device Instead
+            </Link>
           </div>
         </div>
       </div>
@@ -460,22 +458,21 @@ export function ParentControlCenter() {
     <div className="kids-shell" data-surface="kids" data-theme="light">
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
-          <Sparkle size={20} color="#0f766e" />
           Glint Kids
-          <span className="kids-brand-badge">Parent Control Center</span>
+          <span className="kids-brand-badge">Calm &amp; Safe</span>
         </Link>
         <div className="kids-topbar-actions">
           {status?.kioskLocked ? (
-            <Link className="kids-btn kids-btn-sm" to={playPath("/kids")}>
-              <ArrowLeft size={14} /> Return to Kids Mode
+            <Link className="kids-btn" to={playPath("/kids")}>
+              <ArrowLeft size={16} /> Return to Kids Mode
             </Link>
           ) : (
             <>
-              <Link className="kids-btn kids-btn-sm" to={playPath("/kids")}>
-                <Play size={14} /> Open Kiosk Switcher
+              <Link className="kids-btn" to={playPath("/kids")}>
+                <Play size={16} /> Open Kiosk Switcher
               </Link>
-              <Link className="kids-btn kids-btn-sm" to={playPath("/")}>
-                <ArrowLeft size={14} /> Adult Glint
+              <Link className="kids-btn" to={playPath("/")}>
+                <ArrowLeft size={16} /> Adult Glint
               </Link>
             </>
           )}
@@ -483,20 +480,20 @@ export function ParentControlCenter() {
       </header>
 
       <div className="kids-container">
-        {error && <div className="kids-alert" style={{ marginBottom: 16 }}>{error}</div>}
-        {notice && <div className="kids-notice" style={{ marginBottom: 16 }}>{notice}</div>}
+        {error && <div className="kids-alert">{error}</div>}
+        {notice && <div className="kids-notice">{notice}</div>}
 
         {/* Parent Gate lock screen when Kiosk Mode is active on this shared device */}
         {status?.kioskLocked ? (
-          <div className="kids-card" style={{ maxWidth: 480, margin: "24px auto" }}>
+          <div className="kids-card kids-panel kids-gate-card">
             <div className="kids-row">
-              <LockSimple size={22} color="#0f766e" />
+              <LockSimple size={24} className="kids-accent-icon" />
               <h2>Unlock Parent Gate</h2>
             </div>
             <p className="kids-muted">
               Kids Mode is active on this device. Enter your Parent Gate PIN to manage settings, view insights, or exit Kids Mode.
             </p>
-            <form className="kids-stack" onSubmit={e => void handleUnlockGate(e)} style={{ marginTop: 14 }}>
+            <form className="kids-stack" onSubmit={e => void handleUnlockGate(e)}>
               <div className="kids-field">
                 <label htmlFor="parent-gate-pin">Parent Gate PIN (4-8 digits)</label>
                 <input
@@ -524,8 +521,8 @@ export function ParentControlCenter() {
           </div>
         ) : !status?.configured ? (
           /* COPPA 2026 Verifiable Parental Consent + Parent Gate Setup */
-          <div className="kids-stack">
-            <div className="kids-hero">
+          <>
+            <div className="kids-page-head">
               <p className="kids-eyebrow">Parent Setup &amp; Consent</p>
               <h1>Set Up Family Controls</h1>
               <p className="kids-muted">
@@ -533,9 +530,9 @@ export function ParentControlCenter() {
                 and set a Parent Gate PIN to keep Kids Mode locked on shared devices.
               </p>
               {status?.eligibility && (
-                <div className="kids-row" style={{ marginTop: 12 }}>
+                <div className="kids-row kids-hero-block">
                   <span className="kids-pill">
-                    <ShieldCheck size={14} /> Verification signal:{" "}
+                    <ShieldCheck size={16} /> Verification signal:{" "}
                     {status.eligibility.hasVerifiedIdentity
                       ? "Verified Parent Identity"
                       : status.eligibility.hasVerifiedBilling
@@ -546,11 +543,11 @@ export function ParentControlCenter() {
               )}
             </div>
 
-            <form className="kids-card kids-stack" onSubmit={e => void handleSetup(e)}>
+            <form className="kids-card kids-panel" onSubmit={e => void handleSetup(e)}>
               <h2>Verifiable Parental Consent &amp; Parent Gate</h2>
               <div className="kids-card-soft">
                 <strong>{status?.retention.title}</strong>
-                <p className="kids-muted" style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>
+                <p className="kids-meta" style={{ marginTop: 6 }}>
                   {status?.retention.zeroPiiGuarantee} {status?.retention.retentionSchedule}
                 </p>
               </div>
@@ -572,7 +569,7 @@ export function ParentControlCenter() {
                 </span>
               </label>
 
-              <div className="kids-field" style={{ maxWidth: 320 }}>
+              <div className="kids-field kids-field-short">
                 <label htmlFor="setup-pin">Create Parent Gate PIN (4-8 digits)</label>
                 <input
                   id="setup-pin"
@@ -598,264 +595,260 @@ export function ParentControlCenter() {
                 </button>
               </div>
             </form>
-          </div>
+          </>
         ) : (
           /* Configured Parent Control Center */
           <>
-            <div className="kids-row-between" style={{ marginBottom: 18 }}>
-              <div className="kids-tabs" role="tablist" aria-label="Parent Control Center sections" style={{ marginBottom: 0 }}>
-                <button type="button" role="tab" aria-selected={tab === "insights"} className={`kids-tab ${tab === "insights" ? "is-active" : ""}`} onClick={() => setTab("insights")}>
-                  Play Insights
-                </button>
-                <button type="button" role="tab" aria-selected={tab === "kids"} className={`kids-tab ${tab === "kids" ? "is-active" : ""}`} onClick={() => setTab("kids")}>
-                  Child Profiles ({status.kids.length})
-                </button>
-                <button type="button" role="tab" aria-selected={tab === "devices"} className={`kids-tab ${tab === "devices" ? "is-active" : ""}`} onClick={() => setTab("devices")}>
-                  Pair &amp; Devices ({status.devices.length})
-                </button>
-                <button type="button" role="tab" aria-selected={tab === "coplay"} className={`kids-tab ${tab === "coplay" ? "is-active" : ""}`} onClick={() => setTab("coplay")}>
-                  Co-Play &amp; Notes
-                </button>
-                <button type="button" role="tab" aria-selected={tab === "privacy"} className={`kids-tab ${tab === "privacy" ? "is-active" : ""}`} onClick={() => setTab("privacy")}>
-                  Privacy &amp; Safety
-                </button>
-              </div>
-              <button type="button" className="kids-btn kids-btn-primary kids-btn-sm" onClick={openCreateKid}>
-                <Plus size={15} /> Add Kid Profile
-              </button>
+            <div className="kids-page-head">
+              <p className="kids-eyebrow">Family Household</p>
+              <h1>Parent Control Center</h1>
             </div>
-
-            {/* Child selector bar when multiple kids exist */}
-            {status.kids.length > 0 && (tab === "insights" || tab === "coplay") && (
-              <div className="kids-row" style={{ marginBottom: 18 }}>
-                {status.kids.map(k => (
-                  <button
-                    key={k.id}
-                    type="button"
-                    className={`kids-btn kids-btn-sm ${selectedKidId === k.id ? "kids-btn-primary" : ""}`}
-                    onClick={() => setSelectedKidId(k.id)}
-                  >
-                    <KidAvatarBadge avatarId={k.avatarId} size={24} />
-                    {k.nickname} (Ages {k.ageBand})
+            <div className="kids-parent-body">
+              <div className="kids-row-between">
+                <div className="kids-tabs" role="tablist" aria-label="Parent Control Center sections">
+                  <button type="button" role="tab" aria-selected={tab === "insights"} className={`kids-tab ${tab === "insights" ? "is-active" : ""}`} onClick={() => setTab("insights")}>
+                    Play Insights
                   </button>
-                ))}
+                  <button type="button" role="tab" aria-selected={tab === "kids"} className={`kids-tab ${tab === "kids" ? "is-active" : ""}`} onClick={() => setTab("kids")}>
+                    Child Profiles ({status.kids.length})
+                  </button>
+                  <button type="button" role="tab" aria-selected={tab === "devices"} className={`kids-tab ${tab === "devices" ? "is-active" : ""}`} onClick={() => setTab("devices")}>
+                    Pair &amp; Devices ({status.devices.length})
+                  </button>
+                  <button type="button" role="tab" aria-selected={tab === "coplay"} className={`kids-tab ${tab === "coplay" ? "is-active" : ""}`} onClick={() => setTab("coplay")}>
+                    Co-Play &amp; Notes
+                  </button>
+                  <button type="button" role="tab" aria-selected={tab === "privacy"} className={`kids-tab ${tab === "privacy" ? "is-active" : ""}`} onClick={() => setTab("privacy")}>
+                    Privacy &amp; Safety
+                  </button>
+                </div>
+                <button type="button" className="kids-btn kids-btn-primary" onClick={openCreateKid}>
+                  <Plus size={16} /> Add Kid Profile
+                </button>
               </div>
-            )}
 
-            {tab === "insights" && (
-              <ParentInsightsTab
-                hasKids={status.kids.length > 0}
-                dashLoading={dashLoading}
-                dashboard={dashboard}
-                onCreateKid={openCreateKid}
-              />
-            )}
+              {/* Child selector bar when multiple kids exist */}
+              {status.kids.length > 0 && (tab === "insights" || tab === "coplay") && (
+                <div className="kids-row">
+                  {status.kids.map(k => (
+                    <button
+                      key={k.id}
+                      type="button"
+                      className={`kids-btn kids-btn-sm ${selectedKidId === k.id ? "kids-btn-primary" : ""}`}
+                      onClick={() => setSelectedKidId(k.id)}
+                    >
+                      <KidAvatarBadge avatarId={k.avatarId} size={24} />
+                      {k.nickname} (Ages {k.ageBand})
+                    </button>
+                  ))}
+                </div>
+              )}
 
-            {/* TAB 2: KID PROFILES & SENSOR TOGGLES */}
-            {tab === "kids" && (
-              <div className="kids-grid kids-grid-2">
-                {status.kids.map(kid => (
-                  <div className="kids-card kids-stack" key={kid.id}>
-                    <div className="kids-row-between">
-                      <div className="kids-row">
+              {tab === "insights" && (
+                <ParentInsightsTab
+                  hasKids={status.kids.length > 0}
+                  dashLoading={dashLoading}
+                  dashboard={dashboard}
+                  onCreateKid={openCreateKid}
+                />
+              )}
+
+              {/* TAB 2: KID PROFILES & SENSOR TOGGLES */}
+              {tab === "kids" && (
+                <div className="kids-grid kids-grid-2">
+                  {status.kids.map(kid => (
+                    <div className="kids-card kids-panel" key={kid.id}>
+                      <div className="kids-panel-row">
                         <KidAvatarBadge avatarId={kid.avatarId} size={56} />
-                        <div>
-                          <h3>{kid.nickname}</h3>
-                          <span className="kids-muted" style={{ fontSize: "0.86rem" }}>
-                            Band {kid.ageBand} · {kid.dailyBudgetMinutes}m/day {kid.hasPasscode ? "· 3-Picture Passcode" : ""}
-                          </span>
+                        <div className="kids-panel-identity">
+                          <h2>{kid.nickname}</h2>
+                          <p className="kids-meta">
+                            Ages {kid.ageBand} · {kid.dailyBudgetMinutes}m/day {kid.hasPasscode ? "· 3-Picture Passcode" : ""}
+                          </p>
                         </div>
+                        {kid.paused && <span className="kids-pill kids-pill-danger">Paused</span>}
+                        <button type="button" className="kids-btn" onClick={() => openEditKid(kid)}>
+                          Edit Settings
+                        </button>
                       </div>
-                      {kid.paused && <span className="kids-pill kids-pill-danger">Paused</span>}
-                    </div>
 
-                    <div className="kids-row">
-                      <span className={`kids-pill ${kid.allowedSensors.localMicDSP ? "" : "kids-pill-muted"}`}>
-                        <Microphone size={13} /> Local Mic DSP: {kid.allowedSensors.localMicDSP ? "On" : "Off"}
-                      </span>
-                      <span className={`kids-pill ${kid.allowedSensors.localVision ? "" : "kids-pill-muted"}`}>
-                        <Eye size={13} /> Local Camera Vision: {kid.allowedSensors.localVision ? "On" : "Off"}
-                      </span>
-                      <span className={`kids-pill ${kid.bedtimeWindDownEnabled ? "" : "kids-pill-muted"}`}>
-                        <Sun size={13} /> Bedtime Sunset: {kid.bedtimeWindDownEnabled ? "On" : "Off"}
-                      </span>
-                    </div>
+                      <div className="kids-row">
+                        <span className={`kids-pill ${kid.allowedSensors.localMicDSP ? "" : "kids-pill-muted"}`}>
+                          <Microphone size={14} /> Local Mic DSP: {kid.allowedSensors.localMicDSP ? "On" : "Off"}
+                        </span>
+                        <span className={`kids-pill ${kid.allowedSensors.localVision ? "" : "kids-pill-muted"}`}>
+                          <Eye size={14} /> Local Camera Vision: {kid.allowedSensors.localVision ? "On" : "Off"}
+                        </span>
+                        <span className={`kids-pill ${kid.bedtimeWindDownEnabled ? "" : "kids-pill-muted"}`}>
+                          <Sun size={14} /> Bedtime Sunset: {kid.bedtimeWindDownEnabled ? "On" : "Off"}
+                        </span>
+                      </div>
 
-                    <div className="kids-row">
-                      <button type="button" className="kids-btn kids-btn-sm" onClick={() => openEditKid(kid)}>
-                        Edit Settings
-                      </button>
-                      <button type="button" className="kids-btn kids-btn-sm" onClick={() => void handleTogglePauseKid(kid)}>
-                        {kid.paused ? <Play size={14} /> : <Pause size={14} />}
-                        {kid.paused ? "Resume" : "Pause"}
-                      </button>
-                      <button type="button" className="kids-btn kids-btn-sm" onClick={() => void handleExportKid(kid)}>
-                        <DownloadSimple size={14} /> Export JSON
-                      </button>
-                      <button type="button" className="kids-btn kids-btn-danger kids-btn-sm" onClick={() => setDeleteTarget(kid)}>
-                        <Trash size={14} /> Delete Data
-                      </button>
+                      <div className="kids-row">
+                        <button type="button" className="kids-btn kids-btn-sm" onClick={() => void handleTogglePauseKid(kid)}>
+                          {kid.paused ? <Play size={16} /> : <Pause size={16} />}
+                          {kid.paused ? "Resume" : "Pause"}
+                        </button>
+                        <button type="button" className="kids-btn kids-btn-sm" onClick={() => void handleExportKid(kid)}>
+                          <DownloadSimple size={16} /> Export JSON
+                        </button>
+                        <button type="button" className="kids-btn kids-btn-danger kids-btn-sm" onClick={() => setDeleteTarget(kid)}>
+                          <Trash size={16} /> Delete Data
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
 
-            {/* TAB 3: MAGIC PAIR & ACTIVE DEVICES */}
-            {tab === "devices" && (
-              <div className="kids-grid kids-grid-2">
-                <section className="kids-card kids-stack">
-                  <div>
+              {/* TAB 3: MAGIC PAIR & ACTIVE DEVICES */}
+              {tab === "devices" && (
+                <div className="kids-grid kids-grid-2">
+                  <section className="kids-card kids-panel">
                     <p className="kids-eyebrow">Dedicated Child Tablet or Chromebook</p>
                     <h2>Generate 6-Icon Magic Pair Code</h2>
-                    <p className="kids-muted" style={{ fontSize: "0.9rem" }}>
+                    <p className="kids-meta">
                       Connects your child&apos;s browser with a child-only sign-in. No adult account access, no billing access, and 1-tap remote pause or disconnect.
                     </p>
-                  </div>
-                  <form className="kids-stack" onSubmit={e => void handleGeneratePair(e)}>
-                    <div className="kids-field">
-                      <label htmlFor="pair-kid-select">Child Profile</label>
-                      <select
-                        id="pair-kid-select"
-                        className="kids-select"
-                        value={pairKidId}
-                        onChange={e => setPairKidId(e.target.value)}
-                        required
-                      >
-                        {status.kids.map(k => (
-                          <option key={k.id} value={k.id}>{k.nickname} (Ages {k.ageBand})</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="kids-field">
-                      <label htmlFor="pair-device-label">Device Name</label>
-                      <input
-                        id="pair-device-label"
-                        className="kids-input"
-                        value={pairLabel}
-                        onChange={e => setPairLabel(e.target.value)}
-                        placeholder="e.g. Living Room iPad"
-                        maxLength={60}
-                      />
-                    </div>
-                    <button type="submit" className="kids-btn kids-btn-primary" disabled={pairBusy || !pairKidId}>
-                      {pairBusy ? "Generating..." : "Generate 6-Icon Pair Sequence"}
-                    </button>
-                  </form>
-
-                  {pairResult && (
-                    <div className="kids-card-soft kids-stack">
-                      <strong>Pair code for {pairResult.kidNickname} (expires in 10 min)</strong>
-                      <div className="kids-slot-strip" style={{ justifyContent: "flex-start" }}>
-                        {pairResult.icons.map((icon, idx) => (
-                          <div className="kids-slot is-filled" key={`${icon}-${idx}`}>
-                            <KidSymbolIcon iconId={icon} size={26} />
-                            <span>{SYMBOL_META[icon]?.label || icon}</span>
-                          </div>
-                        ))}
+                    <form className="kids-stack" onSubmit={e => void handleGeneratePair(e)}>
+                      <div className="kids-field">
+                        <label htmlFor="pair-kid-select">Child Profile</label>
+                        <select
+                          id="pair-kid-select"
+                          className="kids-select"
+                          value={pairKidId}
+                          onChange={e => setPairKidId(e.target.value)}
+                          required
+                        >
+                          {status.kids.map(k => (
+                            <option key={k.id} value={k.id}>{k.nickname} (Ages {k.ageBand})</option>
+                          ))}
+                        </select>
                       </div>
-                      <div className="kids-qr-box">
-                        {pairResult.qrDataUrl && (
-                          <img className="kids-qr-img" src={pairResult.qrDataUrl} alt={`QR code to pair ${pairResult.kidNickname}'s device`} />
-                        )}
-                        <div className="kids-stack" style={{ gap: 8 }}>
-                          <span className="kids-muted" style={{ fontSize: "0.84rem" }}>
-                            Open <code>{playPath("/kids/pair")}</code> on the child&apos;s tablet and tap these 6 icons, or scan the QR code.
-                          </span>
-                          <button
-                            type="button"
-                            className="kids-btn kids-btn-sm"
-                            onClick={() => {
-                              void navigator.clipboard?.writeText(pairResult.pairUrl);
-                              setCopiedPair(true);
-                              window.setTimeout(() => setCopiedPair(false), 2000);
-                            }}
-                          >
-                            {copiedPair ? <Check size={14} /> : <Copy size={14} />}
-                            {copiedPair ? "Pair Link Copied" : "Copy Pair Link"}
-                          </button>
+                      <div className="kids-field">
+                        <label htmlFor="pair-device-label">Device Name</label>
+                        <input
+                          id="pair-device-label"
+                          className="kids-input"
+                          value={pairLabel}
+                          onChange={e => setPairLabel(e.target.value)}
+                          placeholder="e.g. Living Room iPad"
+                          maxLength={60}
+                        />
+                      </div>
+                      <button type="submit" className="kids-btn kids-btn-primary" disabled={pairBusy || !pairKidId}>
+                        {pairBusy ? "Generating..." : "Generate 6-Icon Pair Sequence"}
+                      </button>
+                    </form>
+
+                    {pairResult && (
+                      <div className="kids-card-soft kids-stack">
+                        <strong>Pair code for {pairResult.kidNickname} (expires in 10 min)</strong>
+                        <div className="kids-slot-strip">
+                          {pairResult.icons.map((icon, idx) => (
+                            <div className="kids-slot is-filled" key={`${icon}-${idx}`}>
+                              <KidSymbolIcon iconId={icon} size={26} />
+                              <span>{SYMBOL_META[icon]?.label || icon}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="kids-qr-box">
+                          {pairResult.qrDataUrl && (
+                            <img className="kids-qr-img" src={pairResult.qrDataUrl} alt={`QR code to pair ${pairResult.kidNickname}'s device`} />
+                          )}
+                          <div className="kids-stack kids-stack-tight">
+                            <span className="kids-meta">
+                              Open <code>{playPath("/kids/pair")}</code> on the child&apos;s tablet and tap these 6 icons, or scan the QR code.
+                            </span>
+                            <button
+                              type="button"
+                              className="kids-btn kids-btn-sm"
+                              onClick={() => {
+                                void navigator.clipboard?.writeText(pairResult.pairUrl);
+                                setCopiedPair(true);
+                                window.setTimeout(() => setCopiedPair(false), 2000);
+                              }}
+                            >
+                              {copiedPair ? <Check size={16} /> : <Copy size={16} />}
+                              {copiedPair ? "Pair Link Copied" : "Copy Pair Link"}
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
-                </section>
+                    )}
+                  </section>
 
-                <section className="kids-card kids-stack">
-                  <div>
+                  <section className="kids-card kids-panel">
                     <p className="kids-eyebrow">Live Remote Controls</p>
                     <h2>Active Child Devices</h2>
-                    <p className="kids-muted" style={{ fontSize: "0.9rem" }}>
+                    <p className="kids-meta">
                       Pause playtime or disconnect any paired tablet or family kiosk immediately in one tap.
                     </p>
-                  </div>
-                  {status.devices.length === 0 ? (
-                    <div className="kids-card-soft kids-muted">No child devices paired yet.</div>
-                  ) : (
-                    status.devices.map(dev => (
-                      <div className="kids-card-soft kids-row-between" key={dev.id}>
-                        <div className="kids-row">
-                          <Monitor size={20} color="#0f766e" />
-                          <div>
+                    {status.devices.length === 0 ? (
+                      <div className="kids-card-soft kids-muted">No child devices paired yet.</div>
+                    ) : (
+                      status.devices.map(dev => (
+                        <div className="kids-panel-row" key={dev.id}>
+                          <Monitor size={20} className="kids-accent-icon" />
+                          <div className="kids-panel-identity">
                             <strong>{dev.deviceLabel}</strong>
-                            <div className="kids-muted" style={{ fontSize: "0.82rem" }}>
+                            <span className="kids-meta">
                               {dev.kidNickname} · {dev.deviceKind === "paired" ? "Paired Child Device" : "Family Kiosk"}
-                            </div>
+                            </span>
                           </div>
-                        </div>
-                        <div className="kids-row">
                           <span className={`kids-pill ${dev.status === "paused" ? "kids-pill-warm" : ""}`}>
                             {dev.status === "paused" ? "Paused" : "Active"}
                           </span>
                           <button
                             type="button"
-                            className="kids-btn kids-btn-sm"
+                            className="kids-btn"
                             onClick={() => void handleDeviceStatus(dev.id, dev.status === "paused" ? "active" : "paused")}
                           >
                             {dev.status === "paused" ? "Resume" : "Pause"}
                           </button>
                           <button
                             type="button"
-                            className="kids-btn kids-btn-danger kids-btn-sm"
+                            className="kids-btn kids-btn-danger"
                             onClick={() => void handleDeviceStatus(dev.id, "revoked")}
                           >
                             Revoke
                           </button>
                         </div>
-                      </div>
-                    ))
-                  )}
-                </section>
-              </div>
-            )}
+                      ))
+                    )}
+                  </section>
+                </div>
+              )}
 
-            {tab === "coplay" && (
-              <ParentCoPlayTab
-                activeCoPlayRooms={status.activeCoPlayRooms}
-                selectedKidId={selectedKidId}
-                breadcrumbs={breadcrumbs}
-                crumbGameSlug={crumbGameSlug}
-                setCrumbGameSlug={setCrumbGameSlug}
-                crumbKind={crumbKind}
-                setCrumbKind={setCrumbKind}
-                crumbText={crumbText}
-                setCrumbText={setCrumbText}
-                crumbIcon={crumbIcon}
-                setCrumbIcon={setCrumbIcon}
-                crumbBusy={crumbBusy}
-                onCreateBreadcrumb={handleCreateBreadcrumb}
-                onDeleteBreadcrumb={handleDeleteBreadcrumb}
-                onNotice={setNotice}
-                onError={setError}
-              />
-            )}
+              {tab === "coplay" && (
+                <ParentCoPlayTab
+                  activeCoPlayRooms={status.activeCoPlayRooms}
+                  selectedKidId={selectedKidId}
+                  breadcrumbs={breadcrumbs}
+                  crumbGameSlug={crumbGameSlug}
+                  setCrumbGameSlug={setCrumbGameSlug}
+                  crumbKind={crumbKind}
+                  setCrumbKind={setCrumbKind}
+                  crumbText={crumbText}
+                  setCrumbText={setCrumbText}
+                  crumbIcon={crumbIcon}
+                  setCrumbIcon={setCrumbIcon}
+                  crumbBusy={crumbBusy}
+                  onCreateBreadcrumb={handleCreateBreadcrumb}
+                  onDeleteBreadcrumb={handleDeleteBreadcrumb}
+                  onNotice={setNotice}
+                  onError={setError}
+                />
+              )}
 
-            {tab === "privacy" && (
-              <ParentPrivacyTab
-                status={status}
-                onExportKid={handleExportKid}
-                onRequestDeleteKid={setDeleteTarget}
-              />
-            )}
+              {tab === "privacy" && (
+                <ParentPrivacyTab
+                  status={status}
+                  onExportKid={handleExportKid}
+                  onRequestDeleteKid={setDeleteTarget}
+                />
+              )}
+            </div>
           </>
         )}
       </div>
@@ -863,8 +856,8 @@ export function ParentControlCenter() {
       {/* Add / Edit Kid Profile Modal */}
       {showAddKid && (
         <div className="kids-modal-backdrop" role="dialog" aria-modal="true" aria-label={editingKid ? "Edit Kid Profile" : "Add Kid Profile"}>
-          <div className="kids-modal" style={{ maxHeight: "90vh", overflowY: "auto" }}>
-            <div className="kids-row-between" style={{ marginBottom: 14 }}>
+          <div className="kids-modal kids-modal-scroll kids-stack">
+            <div className="kids-row-between">
               <h2>{editingKid ? `Edit ${editingKid.nickname}` : "New Child Profile"}</h2>
               <button type="button" className="kids-btn kids-btn-sm" aria-label="Close" onClick={() => setShowAddKid(false)}>
                 <X size={16} />
@@ -950,7 +943,7 @@ export function ParentControlCenter() {
                 </label>
               </div>
 
-              <div className="kids-card-soft kids-stack" style={{ gap: 8 }}>
+              <div className="kids-card-soft kids-stack kids-stack-tight">
                 <div className="kids-row-between">
                   <strong>Optional 3-Picture Kiosk Passcode</strong>
                   {editingKid?.hasPasscode && (
@@ -966,7 +959,7 @@ export function ParentControlCenter() {
                     </button>
                   )}
                 </div>
-                <div className="kids-slot-strip" style={{ margin: "4px 0" }}>
+                <div className="kids-slot-strip">
                   {[0, 1, 2].map(i => (
                     <div key={i} className={`kids-slot ${kidPasscode[i] ? "is-filled" : ""}`}>
                       {kidPasscode[i] ? <KidSymbolIcon iconId={kidPasscode[i]} size={26} /> : i + 1}

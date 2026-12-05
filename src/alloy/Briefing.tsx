@@ -67,11 +67,11 @@ export function HubBriefing({
         <Link className="alloy-briefing-item" to={item.href}>
           <span className="alloy-briefing-item-icon" aria-hidden="true">
             {section === "decisions" ? (
-              <BookmarkSimple size={24} />
+              <BookmarkSimple size={16} />
             ) : item.kind.includes("artifact") || item.iteration !== undefined ? (
-              <Cube size={26} />
+              <Cube size={16} />
             ) : (
-              <ChatCircle size={26} />
+              <ChatCircle size={16} />
             )}
           </span>
           <div className="alloy-briefing-item-heading">
@@ -104,7 +104,7 @@ export function HubBriefing({
               {humanDate(item.at)}
             </time>
           </div>
-          <ArrowRight className="alloy-briefing-open" size={20} aria-label="Open Source" />
+          <ArrowRight className="alloy-briefing-open" size={16} aria-label="Open Source" />
         </Link>
       </li>
     );
@@ -131,161 +131,163 @@ export function HubBriefing({
         </div>
         {controls}
       </header>
-      <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-      {state.loading && !state.data ? (
-        <Loading page label="Opening Briefing…" />
-      ) : (
-        briefing && (
-          <>
-            <div className="alloy-briefing-grid">
-              {shownSections.map(([key, title, empty]) => {
-                const entries =
-                  key === "catchUp" ? catchUp.data?.sections.catchUp || [] : briefing.sections[key];
-                const showAll = expanded.includes(key),
-                  visible = showAll ? entries : entries.slice(0, 3);
-                return (
-                  <section
-                    key={key}
-                    className={`alloy-briefing-section ${key}`}
-                    aria-labelledby={`briefing-${key}`}
-                  >
-                    <h2 id={`briefing-${key}`}>{title}</h2>
-                    {key === "catchUp" && (
-                      <p className="alloy-briefing-description">Updates since your last visit.</p>
-                    )}
-                    {key === "discussions" && (
-                      <p className="alloy-briefing-description">
-                        Ongoing conversations in this Hub.
-                      </p>
-                    )}
-                    {key === "decisions" && (
-                      <p className="alloy-briefing-description">
-                        Recent decisions in this Hub.
-                      </p>
-                    )}
-                    {key === "catchUp" && (
-                      <ErrorNotice error={catchUp.error} retry={() => void catchUp.refresh()} />
-                    )}
-                    {key === "catchUp" && !catchUp.data ? (
-                      <p className="alloy-muted" role="status">
-                        {catchUp.error ? "Catch Up Is Unavailable" : "Preparing Catch Up…"}
-                      </p>
-                    ) : entries.length ? (
-                      <ul id={`briefing-${key}-items`}>{visible.map(item => render(item, key))}</ul>
-                    ) : (
-                      <p className="alloy-muted">
-                        {key === "catchUp" && !catchUp.data?.visit?.since
-                          ? "No Previous Visit"
-                          : empty}
-                      </p>
-                    )}
-                    {!!entries.length && (
-                      <footer className="alloy-briefing-section-links">
-                        {entries.length > 3 && (
-                          <button
-                            type="button"
-                            aria-expanded={showAll}
-                            aria-controls={`briefing-${key}-items`}
-                            onClick={() =>
-                              setExpanded(previous =>
-                                showAll
-                                  ? previous.filter(section => section !== key)
-                                  : [...previous, key]
-                              )
-                            }
-                          >
-                            {showAll ? "Show Less" : `View All ${title}`}
-                          </button>
-                        )}
-                        {key === "work" && (
-                          <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>
-                            Open Workbench
-                          </Link>
-                        )}
-                        {key === "problems" && (
-                          <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>
-                            Open Kanban Board
-                          </Link>
-                        )}
-                      </footer>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-            {/* Role-aware empty Hub starter state (zero fake activity) or quiet footer */}
-            {shownSections.length === 0 ? (
-              <section className="alloy-briefing-starter" aria-label="Getting started">
-                <h2>
-                  {canManage
-                    ? "No work tracked yet"
-                    : "No task assigned yet"}
-                </h2>
-                <p className="alloy-briefing-prose">
-                  {canManage
-                    ? "Add a task to the Kanban Board or upload a build in Workbench."
-                    : "Browse open tasks on the Kanban Board or start a conversation in a Room."}
-                </p>
-                <div className="alloy-actions">
-                  <Link
-                    className="alloy-primary"
-                    to={alloyPath(`/alloy/communities/${community.id}?view=board`)}
-                  >
-                    {canManage ? "Write the first objective" : "Open Kanban Board"}
-                  </Link>
-                  <Link
-                    className="alloy-secondary"
-                    to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
-                  >
-                    Open Workbench
-                  </Link>
-                </div>
-              </section>
-            ) : (
-              <footer className="alloy-briefing-quiet">
-                {quietSections.length > 0 && (
-                  <p>
-                    <strong>No activity:</strong>{" "}
-                    {quietSections.map(([, , empty]) => empty).join(" · ")}
+      <div className="alloy-briefing-body">
+        <ErrorNotice error={state.error} retry={() => void state.refresh()} />
+        {state.loading && !state.data ? (
+          <Loading page label="Opening Briefing…" />
+        ) : (
+          briefing && (
+            <>
+              <div className="alloy-briefing-grid">
+                {shownSections.map(([key, title, empty]) => {
+                  const entries =
+                    key === "catchUp" ? catchUp.data?.sections.catchUp || [] : briefing.sections[key];
+                  const showAll = expanded.includes(key),
+                    visible = showAll ? entries : entries.slice(0, 3);
+                  return (
+                    <section
+                      key={key}
+                      className={`alloy-briefing-section ${key}`}
+                      aria-labelledby={`briefing-${key}`}
+                    >
+                      <h2 id={`briefing-${key}`}>{title}</h2>
+                      {key === "catchUp" && (
+                        <p className="alloy-briefing-description">Updates since your last visit.</p>
+                      )}
+                      {key === "discussions" && (
+                        <p className="alloy-briefing-description">
+                          Ongoing conversations in this Hub.
+                        </p>
+                      )}
+                      {key === "decisions" && (
+                        <p className="alloy-briefing-description">
+                          Recent decisions in this Hub.
+                        </p>
+                      )}
+                      {key === "catchUp" && (
+                        <ErrorNotice error={catchUp.error} retry={() => void catchUp.refresh()} />
+                      )}
+                      {key === "catchUp" && !catchUp.data ? (
+                        <p className="alloy-muted" role="status">
+                          {catchUp.error ? "Catch Up Is Unavailable" : "Preparing Catch Up…"}
+                        </p>
+                      ) : entries.length ? (
+                        <ul id={`briefing-${key}-items`}>{visible.map(item => render(item, key))}</ul>
+                      ) : (
+                        <p className="alloy-muted">
+                          {key === "catchUp" && !catchUp.data?.visit?.since
+                            ? "No Previous Visit"
+                            : empty}
+                        </p>
+                      )}
+                      {!!entries.length && (
+                        <footer className="alloy-briefing-section-links">
+                          {entries.length > 3 && (
+                            <button
+                              type="button"
+                              aria-expanded={showAll}
+                              aria-controls={`briefing-${key}-items`}
+                              onClick={() =>
+                                setExpanded(previous =>
+                                  showAll
+                                    ? previous.filter(section => section !== key)
+                                    : [...previous, key]
+                                )
+                              }
+                            >
+                              {showAll ? "Show Less" : `View All ${title}`}
+                            </button>
+                          )}
+                          {key === "work" && (
+                            <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>
+                              Open Workbench
+                            </Link>
+                          )}
+                          {key === "problems" && (
+                            <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>
+                              Open Kanban Board
+                            </Link>
+                          )}
+                        </footer>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+              {/* Role-aware empty Hub starter state (zero fake activity) or quiet footer */}
+              {shownSections.length === 0 ? (
+                <section className="alloy-briefing-starter" aria-label="Getting started">
+                  <h2>
+                    {canManage
+                      ? "No work tracked yet"
+                      : "No task assigned yet"}
+                  </h2>
+                  <p className="alloy-briefing-prose">
+                    {canManage
+                      ? "Add a task to the Kanban Board or upload a build in Workbench."
+                      : "Browse open tasks on the Kanban Board or start a conversation in a Room."}
                   </p>
-                )}
-                <span>
-                  <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>
-                    Open Kanban Board
-                  </Link>
-                  <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>
-                    Open Workbench
-                  </Link>
-                </span>
-              </footer>
-            )}
-            {(page > 0 || nextCursor) && (
-              <nav className="alloy-actions" aria-label="Briefing Pages">
-                <button
-                  className="alloy-secondary"
-                  disabled={!page}
-                  onClick={() => changePage({ cursors, page: page - 1 })}
-                >
-                  Previous Rooms
-                </button>
-                {nextCursor && (
+                  <div className="alloy-actions">
+                    <Link
+                      className="alloy-primary"
+                      to={alloyPath(`/alloy/communities/${community.id}?view=board`)}
+                    >
+                      {canManage ? "Write the first objective" : "Open Kanban Board"}
+                    </Link>
+                    <Link
+                      className="alloy-secondary"
+                      to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
+                    >
+                      Open Workbench
+                    </Link>
+                  </div>
+                </section>
+              ) : (
+                <footer className="alloy-briefing-quiet">
+                  {quietSections.length > 0 && (
+                    <p>
+                      <strong>No activity:</strong>{" "}
+                      {quietSections.map(([, , empty]) => empty).join(" · ")}
+                    </p>
+                  )}
+                  <span>
+                    <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>
+                      Open Kanban Board
+                    </Link>
+                    <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>
+                      Open Workbench
+                    </Link>
+                  </span>
+                </footer>
+              )}
+              {(page > 0 || nextCursor) && (
+                <nav className="alloy-actions" aria-label="Briefing Pages">
                   <button
                     className="alloy-secondary"
-                    onClick={() => {
-                      changePage({
-                        cursors: [...cursors.slice(0, page + 1), nextCursor],
-                        page: page + 1
-                      });
-                    }}
+                    disabled={!page}
+                    onClick={() => changePage({ cursors, page: page - 1 })}
                   >
-                    More Rooms
+                    Previous Rooms
                   </button>
-                )}
-              </nav>
-            )}
-          </>
-        )
-      )}
+                  {nextCursor && (
+                    <button
+                      className="alloy-secondary"
+                      onClick={() => {
+                        changePage({
+                          cursors: [...cursors.slice(0, page + 1), nextCursor],
+                          page: page + 1
+                        });
+                      }}
+                    >
+                      More Rooms
+                    </button>
+                  )}
+                </nav>
+              )}
+            </>
+          )
+        )}
+      </div>
     </section>
   );
 }

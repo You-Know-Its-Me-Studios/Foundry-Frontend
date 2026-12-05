@@ -12,7 +12,9 @@ import { CourseReviews } from "./CourseReviews";
 import { CoursePagination } from "./CourseCatalog";
 import { CourseVersions } from "./CourseOverview";
 import { coursePath, courseVersion } from "./coursePaths";
+import { ArrowLeft, ArrowRight, PencilSimple } from "@/components/icons";
 import "./foundry-learning.css";
+import "./course-authoring.css";
 
 export function CourseDashboard() {
   const { courseId = "" } = useParams(),
@@ -56,11 +58,10 @@ export function CourseDashboard() {
   }
   return (
     <div className="course-page course-operational learning-course-dashboard">
-      <div className="learning-course-breadcrumb">
-        <Link to="/workspace/courses">Your Courses</Link>
-        <span>/</span>
-        <span>{data?.course.title || "Course"}</span>
-      </div>
+      <Link className="back-link" to="/workspace/courses">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Your Courses
+      </Link>
       <PageHead
         variant="operational"
         title="Course Dashboard"
@@ -71,17 +72,22 @@ export function CourseDashboard() {
         }
         actions={
           <>
-            <Link className="button" to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}>
+            <Link
+              className="button subtle small"
+              to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}
+            >
+              <PencilSimple size={18} aria-hidden="true" />
               Edit Course
             </Link>
             <Link
-              className="button subtle"
+              className="text-link"
               to={coursePath(
                 courseId,
                 version ? { version } : data?.course.publishedVersion ? {} : { preview: true }
               )}
             >
               View Course
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </>
         }

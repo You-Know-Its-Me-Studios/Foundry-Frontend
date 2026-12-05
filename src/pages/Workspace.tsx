@@ -2,6 +2,7 @@ import { profileTimeZones, profileTimeZoneLabel } from "../domain/profile-timezo
 import { controlLabel } from "../components/ui";
 import { AccountPage } from "../app/AccountLayout";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 import { SectionNavigation } from "../components/SectionNavigation";
 import { ProjectMembershipHistory } from "../components/ProjectMembership";
 import { ProfileNames } from "../components/ProfileNames";
@@ -50,122 +51,124 @@ export function WorkspaceProjects() {
   });
   return (
     <>
-      <PageHead
-        variant="operational"
-        title="Projects"
-        actions={
-          <Link className="button" to="/projects/new">
-            <Plus size={17} />
-            Create Project
-          </Link>
-        }
-      />
-      {activity && (
-        <section className="info-box">
-          <strong>Choose a Project</strong>
-          <p>
-            Pick the project this work belongs to.
-          </p>
-        </section>
-      )}
-      <div className="tab-bar">
-        {["all", "owned", "joined", "drafts"].map(t => (
-          <button
-            className={tab === t ? "active" : ""}
-            aria-pressed={tab === t}
-            key={t}
-            onClick={() =>
-              setParams(
-                p => {
-                  const next = new URLSearchParams(p);
-                  next.set("tab", t);
-                  next.delete("page");
-                  return next;
-                },
-                { preventScrollReset: true }
-              )
-            }
-          >
-            {t === "all" ? "All Projects" : controlLabel(t)}
-          </button>
-        ))}
-      </div>
-      {projects.length ? (
-        <div className="workspace-project-grid">
-          {projects.map(p => (
-            <article className="panel workspace-project-card" key={p.id}>
-              <div className="section-heading">
-                <h2>{p.name || "Untitled Project"}</h2>
-                <div className="actions">
-                  <Badge>{p.ownerId === person.id ? "Owned" : "Joined"}</Badge>
-                  <Badge>
-                    {p.status === "draft"
-                      ? "Draft"
-                      : p.status === "archived"
-                        ? "Archived"
-                        : enumLabel(p.recruitment)}
-                  </Badge>
-                </div>
-              </div>
-              {(p.tagline || (p.ownerId === person.id && p.status === "draft")) && (
-                <p className="muted">
-                  {p.tagline ||
-                    "Add a pitch and overview to get this draft ready for recruiting."}
-                </p>
-              )}
-              <TagsSummary stack={p.stack} />
-              <div className="actions">
-                <Link
-                  className="button subtle"
-                  to={
-                    activity
-                      ? `/manage/${p.id}/work?tab=${encodeURIComponent(activity)}`
-                      : p.status === "draft"
-                        ? `/projects/${p.id}/edit`
-                        : `/manage/${p.id}`
-                  }
-                >
-                  {controlLabel(
-                    activity
-                      ? "Continue with This Project"
-                      : p.status === "draft"
-                        ? "Resume draft"
-                        : "Open workspace"
-                  )}
-                  <ArrowRight size={17} />
-                </Link>
-                <Link className="text-link small" to={`/projects/${p.id}`}>
-                  {p.status === "draft" ? "Preview" : "View Project"}
-                </Link>
-                {p.ownerId === person.id && <DeleteProjectDraft project={p} />}
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <Empty
-          title={
-            tab === "drafts"
-              ? "No Saved Drafts"
-              : tab === "joined"
-                ? "You Haven’t Joined a Project Yet"
-                : tab === "owned"
-                  ? "No Owned Projects Yet"
-                  : "No Projects Yet"
-          }
-          body={
-            tab === "joined"
-              ? "Explore a role that fits your skills."
-              : "Start a draft with just a project name and fill in the rest later."
-          }
-          action={
-            <Link className="button" to={tab === "joined" ? "/projects" : "/projects/new"}>
-              {tab === "joined" ? "Explore Projects" : "Create Project"}
-              <ArrowRight size={17} />
+      <div className="workspace-projects">
+        <PageHead
+          variant="operational"
+          title="Projects"
+          actions={
+            <Link className="button" to="/projects/new">
+              <Plus size={16} />
+              Create Project
             </Link>
           }
         />
-      )}
+        {activity && (
+          <section className="info-box">
+            <strong>Choose a Project</strong>
+            <p>
+              Pick the project this work belongs to.
+            </p>
+          </section>
+        )}
+        <div className="tab-bar">
+          {["all", "owned", "joined", "drafts"].map(t => (
+            <button
+              className={tab === t ? "active" : ""}
+              aria-pressed={tab === t}
+              key={t}
+              onClick={() =>
+                setParams(
+                  p => {
+                    const next = new URLSearchParams(p);
+                    next.set("tab", t);
+                    next.delete("page");
+                    return next;
+                  },
+                  { preventScrollReset: true }
+                )
+              }
+            >
+              {t === "all" ? "All Projects" : controlLabel(t)}
+            </button>
+          ))}
+        </div>
+        {projects.length ? (
+          <div className="workspace-project-grid">
+            {projects.map(p => (
+              <article className="panel workspace-project-card" key={p.id}>
+                <div className="section-heading">
+                  <h2>{p.name || "Untitled Project"}</h2>
+                  <div className="actions">
+                    <Badge>{p.ownerId === person.id ? "Owned" : "Joined"}</Badge>
+                    <Badge tone={p.status === "draft" ? "warning" : undefined}>
+                      {p.status === "draft"
+                        ? "Draft"
+                        : p.status === "archived"
+                          ? "Archived"
+                          : enumLabel(p.recruitment)}
+                    </Badge>
+                  </div>
+                </div>
+                {(p.tagline || (p.ownerId === person.id && p.status === "draft")) && (
+                  <p className="muted">
+                    {p.tagline ||
+                      "Add a pitch and overview to get this draft ready for recruiting."}
+                  </p>
+                )}
+                <TagsSummary stack={p.stack} />
+                <div className="actions">
+                  <Link
+                    className="button subtle small"
+                    to={
+                      activity
+                        ? `/manage/${p.id}/work?tab=${encodeURIComponent(activity)}`
+                        : p.status === "draft"
+                          ? `/projects/${p.id}/edit`
+                          : `/manage/${p.id}`
+                    }
+                  >
+                    {controlLabel(
+                      activity
+                        ? "Continue with This Project"
+                        : p.status === "draft"
+                          ? "Resume draft"
+                          : "Open workspace"
+                    )}
+                    <ArrowRight size={16} />
+                  </Link>
+                  <Link className="text-link small" to={`/projects/${p.id}`}>
+                    {p.status === "draft" ? "Preview" : "View Project"}
+                  </Link>
+                  {p.ownerId === person.id && <DeleteProjectDraft project={p} />}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <Empty
+            title={
+              tab === "drafts"
+                ? "No Saved Drafts"
+                : tab === "joined"
+                  ? "You Haven’t Joined a Project Yet"
+                  : tab === "owned"
+                    ? "No Owned Projects Yet"
+                    : "No Projects Yet"
+            }
+            body={
+              tab === "joined"
+                ? "Explore a role that fits your skills."
+                : "Start a draft with just a project name and fill in the rest later."
+            }
+            action={
+              <Link className="button" to={tab === "joined" ? "/projects" : "/projects/new"}>
+                {tab === "joined" ? "Explore Projects" : "Create Project"}
+                <ArrowRight size={18} />
+              </Link>
+            }
+          />
+        )}
+      </div>
       <ProjectMembershipHistory />
     </>
   );

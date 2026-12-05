@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import { useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -6,20 +6,13 @@ import { PageLoader, SectionLoader } from "../components/loading/Loaders";
 import { MarkdownBody } from "../components/MarkdownBody";
 import { HelpLayout } from "../components/help/HelpLayout";
 import { HelpSearchPanel, useHelpSearchShortcut } from "../components/help/HelpSearch";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChatsCircle, Code, EnvelopeSimple, GameController, ShieldCheck, SquaresFour, WarningCircle } from "@/components/icons";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CaretRight, WarningCircle } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { HELP_TITLE, STATUS_URL, helpArticlePath, helpSectionHeading, helpSectionPath, sectionArticles, type HelpIndex } from "../domain/help";
 import { helpService } from "../services/help";
 import { faq } from "../content/information-copy";
 import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
 import "../help.css";
-
-const SECTION_ICONS: Record<string, ReactNode> = {
-  foundry: <SquaresFour size={22} aria-hidden="true" />,
-  alloy: <ChatsCircle size={22} aria-hidden="true" />,
-  play: <GameController size={22} aria-hidden="true" />,
-  developers: <Code size={22} aria-hidden="true" />
-};
 
 function useHelpIndex() {
   return useExpansion("help-index", () => helpService.index());
@@ -83,12 +76,9 @@ export function HelpHome() {
               const articles = sectionArticles(value, section.id);
               return (
                 <li key={section.id} className="help-card">
-                  <div className="help-card-head">
-                    {SECTION_ICONS[section.id]}
-                    <h3>
-                      <Link to={helpSectionPath(section.id)}>{section.title}</Link>
-                    </h3>
-                  </div>
+                  <h3>
+                    <Link to={helpSectionPath(section.id)}>{section.title}</Link>
+                  </h3>
                   <p>{section.description}</p>
                   <ul className="help-card-links">
                     {articles.slice(0, 4).map(article => (
@@ -134,18 +124,14 @@ export function HelpHome() {
               </a>
             </article>
             <article className="help-support-card">
-              <h3>
-                <ShieldCheck size={20} aria-hidden="true" /> Security &amp; Trust
-              </h3>
+              <h3>Security &amp; Trust</h3>
               <p>How Package X-Ray inspects files, how Proofline is earned, and how payments, accounts and identity data are protected.</p>
               <Link className="text-link" to="/help/foundry/security-and-trust">
                 Read Security &amp; Trust
               </Link>
             </article>
             <article className="help-support-card" id="contact">
-              <h3>
-                <EnvelopeSimple size={20} aria-hidden="true" /> Contact Support
-              </h3>
+              <h3>Contact Support</h3>
               <p>
                 Email <a href={`mailto:${supportContactEmail}`}>{supportContactEmail}</a>. To get an answer faster, include:
               </p>
@@ -206,6 +192,7 @@ export function HelpSectionPage() {
                   return article ? (
                     <li key={slug}>
                       <Link to={helpArticlePath(sectionId, slug)}>{article.title}</Link>
+                      <CaretRight size={16} aria-hidden="true" />
                       <p>{article.description}</p>
                     </li>
                   ) : null;

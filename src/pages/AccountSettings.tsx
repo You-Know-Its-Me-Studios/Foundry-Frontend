@@ -5,7 +5,7 @@ import { AccountExport } from "../components/DataExport";
 import { AccountEmailChange } from "../components/AccountEmailChange";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
-import { CheckCircle, WarningCircle } from "@/components/icons";
+import { Check, WarningCircle } from "@/components/icons";
 import { GitHubLogo, GoogleLogo } from "../components/ProviderLogos";
 import { useApp, useTask } from "../app/state";
 import { AccountPage } from "../app/AccountLayout";
@@ -16,6 +16,7 @@ import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { supportContactEmail } from "../content/legal-contact";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 
 export function AccountSettings() {
   const [current, setCurrent] = useState("");
@@ -42,20 +43,27 @@ export function AccountSettings() {
         <div className="account-settings-columns">
           <div className="account-settings-primary">
             <section className="account-form-section">
-              <h2>Email</h2>
-              <p className="account-email">
-                {a.email}
-                <span className="account-verification" data-verified={a.emailVerified}>
-                  {a.emailVerified ? <CheckCircle size={17} /> : <WarningCircle size={17} />}
+              <div className="account-card-head">
+                <h2>Email</h2>
+                <span
+                  className={`account-verification badge ${a.emailVerified ? "active" : "warning"}`}
+                  data-verified={a.emailVerified}
+                >
+                  {a.emailVerified ? (
+                    <Check size={14} weight="bold" />
+                  ) : (
+                    <WarningCircle size={14} />
+                  )}
                   {a.emailVerified ? "Verified" : "Unverified"}
                 </span>
-              </p>
+              </div>
+              <p className="account-email">{a.email}</p>
               <p className="muted">
                 Used for sign-in, account recovery and required service notices.
               </p>
               {!a.emailVerified && (
                 <Link
-                  className="button subtle"
+                  className="button subtle small"
                   to={authenticationPath("/verify-email", application, accountPath)}
                 >
                   Verify Email
@@ -76,8 +84,8 @@ export function AccountSettings() {
                       {provider === "google" ? <GoogleLogo size={22} /> : <GitHubLogo size={22} />}
                       <strong>{provider === "google" ? "Google" : "GitHub"}</strong>
                       {a.providers.includes(provider) ? (
-                        <span className="account-provider-status">
-                          <CheckCircle size={16} />
+                        <span className="account-provider-status badge active">
+                          <Check size={14} weight="bold" />
                           Connected
                         </span>
                       ) : (
@@ -140,7 +148,7 @@ export function AccountSettings() {
               )}
             </section>
             <section className="account-form-section">
-              <h2>{a.hasPassword ? "Change Password" : "Email Sign-In"}</h2>
+              <h2>{a.hasPassword ? "Password" : "Email Sign-In"}</h2>
               {a.hasPassword ? (
                 <form
                   className="account-password-form"
@@ -171,7 +179,7 @@ export function AccountSettings() {
                 </form>
               ) : (
                 <Link
-                  className="button subtle"
+                  className="button subtle small"
                   to={authenticationPath("/forgot-password", application, accountPath)}
                 >
                   Enable Email Sign-In
@@ -189,12 +197,12 @@ export function AccountSettings() {
             <DangerZone />
             <p className="small muted account-help-line">
               Authenticator and recovery options are in{" "}
-              <Link className="text-link" to={securityPath}>
+              <Link className="text-link small" to={securityPath}>
                 Security
               </Link>
               . Need help?{" "}
               <a
-                className="text-link"
+                className="text-link small account-support-link"
                 href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}
               >
                 Contact Account Support

@@ -1,22 +1,40 @@
+/* Sign-in security on Foundry's Security page and inside Alloy's and Glint's account pages
+ * (SecurityControls), plus the sign-in code step. Colours come from each surface's tokens. */
 .security-settings {
   min-width: 0;
+}
+.security-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.security-card-head > h2 {
+  margin: 0;
+}
+/* The authenticator's state as a pill beside the card title. */
+.security-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.security-state[data-enabled="true"] {
+  background: var(--success-bg);
+  color: var(--success);
 }
 .security-reauth,
 .security-change {
   border-top: 1px solid var(--line);
   padding-top: 20px;
-}
-/* Passkeys follow Multi-Factor Authentication under a divider, as ID Verification does. */
-.foundry-security .security-primary > .panel.security-passkeys {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-@media (max-width: 600px) {
-  .foundry-security .security-primary > .panel.security-passkeys {
-    margin-top: 20px;
-    padding-top: 18px;
-  }
 }
 .passkey-list h3 {
   overflow-wrap: anywhere;
@@ -28,22 +46,125 @@
 .passkey-list > section > .actions {
   flex: 0 0 auto;
 }
+/* Authenticator setup: the QR code beside the setup key and the code field. */
+.authenticator-setup {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px;
+}
 .authenticator-qr {
   display: block;
+  flex: none;
+  width: 200px;
   max-width: 100%;
   height: auto;
+  border: 1px solid var(--control-boundary);
+  border-radius: 10px;
+}
+.authenticator-qr-pending {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 200px;
+  height: 200px;
+  margin: 0;
+  border: 1px solid var(--control-boundary);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.authenticator-setup-fields {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.authenticator-setup-fields > :is(p, .field, .error-box) {
+  margin: 0;
 }
 .authenticator-secret {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
 }
 .recovery-codes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: var(--panel2);
   list-style: none;
-  gap: 0.75rem 1.5rem;
-  padding: 0;
 }
 .recovery-codes code {
   overflow-wrap: anywhere;
-  font-size: 1rem;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+.security-help-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.security-support-link {
+  text-decoration-color: var(--control-boundary);
+}
+@media (max-width: 420px) {
+  .recovery-codes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The sign-in code step: the title with the code request under it, the code field, then
+ * full-width Verify and Cancel buttons. */
+.mfa-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mfa-challenge > .page-head {
+  margin: 0;
+}
+.mfa-challenge > .panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.mfa-challenge > .panel.form-stack {
+  gap: 20px;
+}
+.mfa-challenge > .panel > p {
+  margin: 0;
+  color: var(--muted);
+}
+.mfa-challenge .verification-code {
+  gap: 20px;
+  justify-items: stretch;
+  text-align: start;
+}
+.mfa-challenge .verification-code-description {
+  max-width: none;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.mfa-challenge .verification-code .factor-field {
+  justify-items: start;
+}
+.mfa-challenge .verification-code .code-input {
+  justify-content: flex-start;
+}
+.mfa-challenge .verification-code .factor-field > .field input:not(.code-input input) {
+  text-align: start;
+}
+.mfa-challenge .verification-code-actions {
+  justify-items: stretch;
+  gap: 12px;
+}
+.mfa-challenge :is(.verification-code-actions, .actions) > .button {
+  width: 100%;
+  min-width: 0;
 }

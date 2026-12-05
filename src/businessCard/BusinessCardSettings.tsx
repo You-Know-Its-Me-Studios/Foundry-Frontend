@@ -23,6 +23,7 @@ import { BusinessCardView } from "./BusinessCardView";
 import { CARD_TEMPLATE_LABELS, CARD_TEMPLATES } from "./CardArt";
 import { SharePanel } from "./SharePanel";
 import "../pages/foundry-workspace.css";
+import "../pages/foundry-settings.css";
 import styles from "./BusinessCardSettings.module.css";
 
 const FIELD_COPY: Record<CardField, { label: string; type: string; autoComplete: string; placeholder?: string }> = {
@@ -141,7 +142,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
   return (
     <AccountPage
       title="Business Card"
-      className={styles.editorPage}
+      className={`business-card-settings ${styles.editorPage}`}
       actions={
         <button type="button" className="button" disabled={task.pending} onClick={() => void share()}>
           <ShareNetwork size={20} aria-hidden="true" />
@@ -269,7 +270,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
                     <input type="checkbox" checked={link.include} onChange={event => setLink(index, { include: event.target.checked })} />
                     Include on business card
                   </label>
-                  <button type="button" className="button subtle" onClick={() => update({ links: draft.links.filter((_, at) => at !== index) })}>
+                  <button type="button" className="button subtle small" onClick={() => update({ links: draft.links.filter((_, at) => at !== index) })}>
                     <Trash size={18} aria-hidden="true" />
                     Remove
                   </button>
@@ -277,7 +278,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
               </fieldset>
             ))}
             {draft.links.length < MAX_CARD_LINKS && (
-              <button type="button" className="button subtle" onClick={() => update({ links: [...draft.links, { label: "", url: "", include: true }] })}>
+              <button type="button" className={`button subtle small ${styles.addLink}`} onClick={() => update({ links: [...draft.links, { label: "", url: "", include: true }] })}>
                 <Plus size={18} aria-hidden="true" />
                 Add Link
               </button>

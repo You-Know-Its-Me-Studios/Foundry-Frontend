@@ -36,6 +36,7 @@ import {
   type MarketCategory
 } from "../domain/marketplace";
 import { marketSearchFilters, marketSearchResource } from "../app/pageResources";
+import "../foundry-commerce.css";
 
 const category = (value: MarketCategory, label: string): QuickFilter => ({
   label,
@@ -123,6 +124,8 @@ export function Marketplace() {
     !!get("agents").length ||
     !!get("windows").length;
   const cartCount = cart.data?.items.length || 0;
+  const creatorPrompt =
+    state.data && !state.error && state.data.total < FEW_RESULTS ? <MarketplaceCreatorPrompt /> : null;
   const page = (n: number) => {
     const next = new URLSearchParams(params);
     if (n > 1) next.set("page", String(n));
@@ -146,7 +149,7 @@ export function Marketplace() {
                   ? "Managed Storefronts"
                   : "Start Selling"}
             </Link>
-            <Link className="button" to="/marketplace/cart">
+            <Link className="market-cart-link" to="/marketplace/cart">
               <ShoppingCart size={18} />
               Cart
               {cartCount > 0 && <span className="badge">{cartCount}</span>}
@@ -193,31 +196,49 @@ export function Marketplace() {
               value={get("releases")}
               onChange={v => set("releases", v)}
             />
-            <Field label="Platform / Compatibility">
-              <input
-                value={params.get("platforms") || ""}
-                placeholder="Windows, macOS, Browser"
-                onChange={e => set("platforms", e.target.value)}
-              />
-            </Field>
-            <Field label="Minimum Rating">
-              <select value={params.get("rating") || ""} onChange={e => set("rating", e.target.value)}>
-                <option value="">Any Rating</option>
-                {[5, 4, 3, 2, 1].map(stars => (
-                  <option key={stars} value={stars}>
-                    {stars === 5 ? "5 Stars" : `${stars} Stars & Up`}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="AI Authorship (Creator-declared)">
-              <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
-                <option value="">All Listings</option>
-                <option value="no-ai">No AI Declared</option>
-                <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
-                <option value="includes-ai">Includes AI Involvement</option>
-              </select>
-            </Field>
+            <BrowseFilterSection
+              label="Platform / Compatibility"
+              count={params.get("platforms") ? 1 : 0}
+              open={!!params.get("platforms")}
+            >
+              <Field label="Platform / Compatibility" labelHidden>
+                <input
+                  value={params.get("platforms") || ""}
+                  placeholder="Windows, macOS, Browser"
+                  onChange={e => set("platforms", e.target.value)}
+                />
+              </Field>
+            </BrowseFilterSection>
+            <BrowseFilterSection
+              label="Minimum Rating"
+              count={params.get("rating") ? 1 : 0}
+              open={!!params.get("rating")}
+            >
+              <Field label="Minimum Rating" labelHidden>
+                <select value={params.get("rating") || ""} onChange={e => set("rating", e.target.value)}>
+                  <option value="">Any Rating</option>
+                  {[5, 4, 3, 2, 1].map(stars => (
+                    <option key={stars} value={stars}>
+                      {stars === 5 ? "5 Stars" : `${stars} Stars & Up`}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </BrowseFilterSection>
+            <BrowseFilterSection
+              label="AI Authorship (Creator-declared)"
+              count={params.get("aiFilter") ? 1 : 0}
+              open={!!params.get("aiFilter")}
+            >
+              <Field label="AI Authorship (Creator-declared)" labelHidden>
+                <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
+                  <option value="">All Listings</option>
+                  <option value="no-ai">No AI Declared</option>
+                  <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
+                  <option value="includes-ai">Includes AI Involvement</option>
+                </select>
+              </Field>
+            </BrowseFilterSection>
             {codingFilters && (
               <BrowseFilterSection
                 label="Coding Assistant Tools"
@@ -361,12 +382,11 @@ export function Marketplace() {
                 creators={creators.data?.profiles || []}
                 wishlistedIds={state.data.wishlistedIds || []}
                 onSaved={state.refresh}
+                after={creatorPrompt}
               />
             ))}
         </DataState>
-        {state.data && !state.error && state.data.total < FEW_RESULTS && (
-          <MarketplaceCreatorPrompt />
-        )}
+        {state.data && !state.data.items.length && creatorPrompt}
         {state.data && (
           <PageNavigation
             page={state.data.page}

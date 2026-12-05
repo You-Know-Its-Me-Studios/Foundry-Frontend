@@ -1,19 +1,19 @@
-/* One box per digit; boxes shrink together on narrow screens. */
+/* One box per digit, at the 44px control height; boxes shrink together on narrow screens. */
 .code-input {
   display: flex;
   gap: 8px;
   width: 100%;
-  max-width: calc(var(--code-length, 6) * 52px + (var(--code-length, 6) - 1) * 8px);
+  max-width: calc(var(--code-length, 6) * 48px + (var(--code-length, 6) - 1) * 8px);
 }
 .code-input input {
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
-  max-width: 52px;
-  height: 58px;
+  max-width: 48px;
+  height: var(--control-44, 44px);
   padding: 0;
   text-align: center;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   caret-color: transparent;
@@ -35,7 +35,6 @@
     gap: 6px;
   }
   .code-input input {
-    height: 52px;
     font-size: 20px;
   }
 }

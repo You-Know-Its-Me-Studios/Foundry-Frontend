@@ -1,16 +1,24 @@
-/* Editor on the left, the recipient preview on the right (sticky) on wide screens; one column,
- * preview after the form, on narrow ones. */
+/* Editor cards on the left, the recipient preview on a tan panel on the right (sticky) on wide
+ * screens; one column, preview after the form, on narrow ones. */
 .editorPage {
   min-width: 0;
 }
+.editorPage > :global(.account-page-content) {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.editorPage > :global(.account-page-content) > * {
+  margin-block: 0;
+}
 .layout {
   display: grid;
-  gap: 28px;
+  gap: 24px 40px;
   align-items: start;
 }
 @media (min-width: 1100px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
   }
   .preview {
     position: sticky;
@@ -18,15 +26,50 @@
   }
 }
 .form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   min-width: 0;
+}
+/* Each part of the card is a settings card: 24px inside, an 18px corner, the lighter stock.
+ * Details pair up two to a row; everything else spans the card. */
+.form > section:global(.operational-section) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px 24px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.form > section:global(.operational-section) > :not(.detail) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.form > section > h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .preview {
   display: grid;
-  gap: 8px;
+  gap: 16px;
   min-width: 0;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--panel2);
 }
 .preview h2 {
   margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .preview p {
   margin: 0 0 6px;
@@ -35,7 +78,7 @@
 .designs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 .design {
   position: relative;
@@ -43,12 +86,18 @@
   gap: 8px;
   padding: 8px;
   border: 2px solid var(--line);
-  border-radius: var(--radius-small, 8px);
+  border-radius: 10px;
   cursor: pointer;
 }
 .design[data-selected] {
-  border-color: var(--outline);
-  background: var(--foundry-nav);
+  border-color: var(--text);
+  background: var(--panel2);
+}
+/* The radio is invisible, so its design tile carries the family's keyboard ring. */
+:global(:root:not([data-input-mode="pointer"])) .design:has(input:focus-visible) {
+  outline: 2px solid var(--focus-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-inner);
 }
 .design input {
   position: absolute;
@@ -60,31 +109,35 @@
   pointer-events: none;
 }
 .designLabel {
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   text-align: center;
 }
 
 .detail {
   display: grid;
-  gap: 4px;
-  margin-bottom: 14px;
+  align-content: start;
+  gap: 8px;
+  margin: 0;
 }
 /* Stacked by their container: a grid item is laid out as a block whatever the label's own
  * display, so every checkbox lines up in one column. */
 .options {
   display: grid;
   justify-items: start;
-  gap: 6px;
+  gap: 8px;
 }
 .include {
   align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  font-weight: 600;
+  gap: 10px;
+  min-height: 28px;
+  font-size: 16px;
+  font-weight: 400;
 }
 .include input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
   margin: 0;
 }
 /* The shared checkbox-label style pads labels like chips; here they line up with the fields'
@@ -95,13 +148,18 @@
 .include:has(input:disabled) {
   color: var(--muted);
 }
+/* A link: its name and address side by side, then whether it is on the card and Remove. */
 .link {
   display: grid;
-  gap: 10px;
-  margin: 0 0 16px;
-  padding: 14px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-small, 8px);
+  gap: 16px 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.link + .link {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 @media (min-width: 700px) {
   .link {
@@ -116,7 +174,10 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 16px;
+}
+.addLink {
+  justify-self: start;
 }
 
 /* Share panel */
@@ -131,15 +192,15 @@
 .qr img {
   width: min(280px, 100%);
   height: auto;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-small, 8px);
+  border: 1px solid var(--control-boundary);
+  border-radius: 10px;
   background: #ffffff;
 }
 .qrPending {
   width: 280px;
   max-width: 100%;
   aspect-ratio: 1;
-  border-radius: var(--radius-small, 8px);
+  border-radius: 10px;
   background: var(--line);
 }
 .shareActions button {

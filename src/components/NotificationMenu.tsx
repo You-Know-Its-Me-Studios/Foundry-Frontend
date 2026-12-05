@@ -124,7 +124,7 @@ export function NotificationMenu() {
           }
         }}
       >
-        <Bell size={18} aria-hidden="true" />
+        <Bell size={20} aria-hidden="true" />
         {unread !== undefined && unread > 0 && (
           <span className="notification-count" aria-hidden="true">
             {unread}

@@ -1,16 +1,19 @@
+import { DownloadSimple } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
+import { PageFrame } from "../components/PageFrame";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices } from "../services/marketplace";
 import { PageHead, DateLabel } from "../components/ui";
 import { renderLinkedText } from "../components/ui/linked-text";
 import { DataState } from "../components/ExpansionUI";
+import "./foundry-information.css";
 export function SellerAgreement() {
   const state = useExpansion("policy:marketplace-seller:current", () =>
     marketplaceServices.sellerAgreement()
   );
   const data = state.data;
   return (
-    <div className="container narrow section prose-page">
+    <PageFrame className="prose-page seller-agreement-page">
       <PageHead title="Foundry Marketplace Seller Agreement" />
       <DataState
         loading={state.loading}
@@ -24,11 +27,11 @@ export function SellerAgreement() {
               Version {data.version} · Effective{" "}
               <DateLabel value={data.effectiveAt} />
             </p>
-            <p>
-              <a className="text-link" href={marketplaceServices.agreementUrl()}>
+            <div className="seller-agreement-actions">
+              <a className="button subtle small" href={marketplaceServices.agreementUrl()}>
+                <DownloadSimple size={18} aria-hidden="true" />
                 Download Agreement
               </a>
-              {" · "}
               <Link
                 className="text-link"
                 to="/terms"
@@ -37,7 +40,8 @@ export function SellerAgreement() {
               >
                 Terms of Service
               </Link>
-            </p>
+            </div>
+            <hr className="seller-agreement-rule" />
             <div className="prose-sections">
               {data.sections.map(s => (
                 <section key={s.title}>
@@ -51,6 +55,6 @@ export function SellerAgreement() {
           </>
         )}
       </DataState>
-    </div>
+    </PageFrame>
   );
 }

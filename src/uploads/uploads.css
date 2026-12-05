@@ -10,7 +10,7 @@ dialog:has(.upload-manager) {
   min-width: 0;
 }
 .upload-summary {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 0;
 }
@@ -46,7 +46,7 @@ dialog:has(.upload-manager) {
   display: flex;
   gap: 18px;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 14px;
 }
 .upload-queue-name strong {
   font-weight: 500;
@@ -57,14 +57,14 @@ dialog:has(.upload-manager) {
 .upload-queue-name > span {
   flex: none;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .upload-queue-status {
   display: flex;
   gap: 14px;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .upload-queue-status > span,
@@ -95,7 +95,7 @@ dialog:has(.upload-manager) {
   border: 0;
 }
 .upload-queue-row p {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
   color: var(--muted);
 }
@@ -115,11 +115,11 @@ dialog:has(.upload-manager) {
 }
 .upload-manager-footer > span {
   margin-right: auto;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .upload-manager .button {
-  font-size: 13px;
+  font-size: 14px;
   min-height: 40px;
 }
 .uploads-open {
@@ -141,7 +141,7 @@ dialog:has(.upload-manager) {
   text-align: center;
 }
 .upload-drop-zone small {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   max-width: 440px;
   line-height: 1.5;
@@ -181,7 +181,7 @@ dialog:has(.upload-manager) {
   flex: none;
 }
 .inline-upload-dropzone-text {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .inline-upload-dropzone > .button,

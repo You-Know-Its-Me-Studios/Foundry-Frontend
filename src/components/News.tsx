@@ -35,7 +35,7 @@ export function NewsStory({
   article: NewsArticle;
   featured?: boolean;
   directory?: boolean;
-  variant?: "lead" | "compact" | "card";
+  variant?: "compact" | "card";
 }) {
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;

@@ -3,12 +3,12 @@ import { setThemePreference, useTheme, type ThemePreference } from "../app/theme
 import styles from "./ThemeToggle.module.css";
 
 const options: { value: ThemePreference; label: string }[] = [
-  { value: "system", label: "System" },
   { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" }
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" }
 ];
 
-/** The theme choice (System, Light or Dark). System follows the device. */
+/** The theme choice (Light, Dark or System). System follows the device. */
 export function ThemeToggle({
   disabled,
   compact = false

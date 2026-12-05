@@ -40,14 +40,55 @@
 }
 .course-test-save {
   min-height: 24px;
-  font-size: 0.85rem;
+  margin: 0;
   color: var(--muted);
-  margin-block: 16px 8px;
+  font-size: 14px;
 }
+/* Before a test, after it, and when two devices disagree: a panel with the next step. A result
+ * reads in the success colour when passed and the warning colour when not. */
 .course-test-result,
 .course-test-start,
 .course-test-conflict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   margin-block: 20px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
+}
+.course-test-result p,
+.course-test-start p,
+.course-test-conflict p {
+  margin: 0;
+}
+.course-test-result h3 {
+  margin: 0;
+  color: var(--text);
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.course-test-result h4 {
+  margin: 8px 0 0;
+  font: 700 16px/1.4 var(--body);
+}
+.course-test-result ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.course-test-result[data-result="passed"] {
+  background: var(--success-bg);
+}
+.course-test-result[data-result="passed"] h3 {
+  color: var(--success);
+}
+.course-test-result[data-result="not-passed"],
+.course-test-conflict {
+  background: var(--warning-bg);
+}
+.course-test-result[data-result="not-passed"] h3 {
+  color: var(--warning);
 }
 .course-test .actions {
   flex-wrap: wrap;

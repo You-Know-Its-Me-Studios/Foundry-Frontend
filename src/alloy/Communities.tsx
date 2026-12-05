@@ -1,5 +1,5 @@
 import { alloyPath } from "../domain/origins";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
@@ -37,7 +37,8 @@ export function Communities() {
   const query = params.get("q") || "",
     scope = params.get("view") === "joined" ? "joined" : "explore";
   const [input, setInput] = useState(query),
-    [filtersOpen, setFiltersOpen] = useState(false);
+    [filtersOpen, setFiltersOpen] = useState(false),
+    searchId = useId();
   const action = useAction(refresh);
   const joining =
     scope === "explore" && Object.hasOwn(discoveryJoiningLabels, params.get("joining") || "")
@@ -85,221 +86,227 @@ export function Communities() {
         description="Find the people and spaces you want to build with."
       >
         <Link className="alloy-primary" to={alloyPath("/alloy/communities/new")}>
-          <Plus size={18} /> Create a Hub
+          <Plus size={16} /> Create a Hub
         </Link>
       </PageTitle>
-      <div className="alloy-hub-directory-toolbar">
-        <form
-          className="alloy-hub-search"
-          onSubmit={event => {
-            event.preventDefault();
-            updateFilter("q", input.trim());
-          }}
-        >
-          <MagnifyingGlass size={21} />
-          <input
-            aria-label="Search Hubs"
-            placeholder="Search Hubs"
-            maxLength={200}
-            value={input}
-            onChange={event => setInput(event.target.value)}
-          />
-          {input && (
-            <button
-              type="button"
-              className="alloy-icon"
-              aria-label="Clear Hub Search"
-              onClick={() => {
-                setInput("");
-                updateFilter("q", "");
-              }}
-            >
-              <X size={18} />
-            </button>
-          )}
-        </form>
-        <div className="alloy-hub-directory-scope" aria-label="Hub Collection">
-          {(
-            [
-              ["explore", "Explore"],
-              ["joined", "Your Hubs"]
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={scope === value}
-              onClick={() => {
-                const next = new URLSearchParams(params);
-                if (value === "joined") {
-                  next.set("view", value);
-                  next.delete("joining");
-                } else next.delete("view");
-                setParams(next, { preventScrollReset: true });
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="alloy-secondary"
-          aria-expanded={filtersOpen}
-          aria-controls="alloy-hub-filters"
-          onClick={() => setFiltersOpen(value => !value)}
-        >
-          <SlidersHorizontal size={20} />
-          Filters
-        </button>
-      </div>
-      {filtersOpen && (
-        <div id="alloy-hub-filters" className="alloy-hub-directory-filters">
-          <Field label="Hub Type">
-            <Select
-              value={params.get("type") || ""}
-              onChange={event => updateFilter("type", event.target.value)}
-            >
-              <option value="">All Types</option>
-              {(home?.templates || []).map(template => (
-                <option key={template.id} value={template.id}>
-                  {template.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {scope === "explore" && (
-            <Field label="Joining">
-              <Select
-                value={joining || ""}
-                onChange={event => updateFilter("joining", event.target.value)}
+      <div className="alloy-hub-directory-body">
+        <div className="alloy-hub-directory-toolbar">
+          <form
+            className="alloy-hub-directory-search"
+            onSubmit={event => {
+              event.preventDefault();
+              updateFilter("q", input.trim());
+            }}
+          >
+            <label htmlFor={searchId}>Search Hubs</label>
+            <div className="alloy-hub-directory-search-field">
+              <MagnifyingGlass size={16} aria-hidden="true" />
+              <input
+                id={searchId}
+                placeholder="Search Hubs"
+                maxLength={200}
+                value={input}
+                onChange={event => setInput(event.target.value)}
+              />
+              {input && (
+                <button
+                  type="button"
+                  className="alloy-icon"
+                  aria-label="Clear Hub Search"
+                  onClick={() => {
+                    setInput("");
+                    updateFilter("q", "");
+                  }}
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          </form>
+          <div className="alloy-hub-directory-scope" role="group" aria-label="Hub Collection">
+            {(
+              [
+                ["explore", "Explore"],
+                ["joined", "Your Hubs"]
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={scope === value}
+                onClick={() => {
+                  const next = new URLSearchParams(params);
+                  if (value === "joined") {
+                    next.set("view", value);
+                    next.delete("joining");
+                  } else next.delete("view");
+                  setParams(next, { preventScrollReset: true });
+                }}
               >
-                <option value="">All Joining Options</option>
-                {Object.entries(discoveryJoiningLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="alloy-secondary"
+            aria-expanded={filtersOpen}
+            aria-controls="alloy-hub-filters"
+            onClick={() => setFiltersOpen(value => !value)}
+          >
+            <SlidersHorizontal size={16} />
+            Filters
+          </button>
+        </div>
+        {filtersOpen && (
+          <div id="alloy-hub-filters" className="alloy-hub-directory-filters">
+            <Field label="Hub Type">
+              <Select
+                value={params.get("type") || ""}
+                onChange={event => updateFilter("type", event.target.value)}
+              >
+                <option value="">All Types</option>
+                {(home?.templates || []).map(template => (
+                  <option key={template.id} value={template.id}>
+                    {template.name}
                   </option>
                 ))}
               </Select>
             </Field>
-          )}
-        </div>
-      )}
-      <ErrorNotice
-        error={paging.error || results.error || action.error}
-        retry={() => void results.refresh()}
-      />
-      {results.loading && !results.data ? (
-        <Loading label={query ? "Searching Hubs…" : "Loading Hubs…"} />
-      ) : hubs.length ? (
-        <div className="alloy-hub-cards">
-          {hubs.map(community => (
-            <article className="alloy-hub-card" key={community.id}>
-              <Link
-                className="alloy-hub-card-main"
-                to={alloyPath(`/alloy/communities/${community.id}`)}
-              >
-                <div className="alloy-hub-card-artwork">
-                  {community.artworkMediaId ? (
-                    <CommunityArtwork mediaId={community.artworkMediaId} name={community.name} />
+            {scope === "explore" && (
+              <Field label="Joining">
+                <Select
+                  value={joining || ""}
+                  onChange={event => updateFilter("joining", event.target.value)}
+                >
+                  <option value="">All Joining Options</option>
+                  {Object.entries(discoveryJoiningLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+          </div>
+        )}
+        <ErrorNotice
+          error={paging.error || results.error || action.error}
+          retry={() => void results.refresh()}
+        />
+        {results.loading && !results.data ? (
+          <Loading label={query ? "Searching Hubs…" : "Loading Hubs…"} />
+        ) : hubs.length ? (
+          <div className="alloy-hub-cards">
+            {hubs.map(community => (
+              <article className="alloy-hub-card" key={community.id}>
+                <Link
+                  className="alloy-hub-card-main"
+                  to={alloyPath(`/alloy/communities/${community.id}`)}
+                >
+                  <div className="alloy-hub-card-artwork">
+                    {community.artworkMediaId ? (
+                      <CommunityArtwork mediaId={community.artworkMediaId} name={community.name} />
+                    ) : (
+                      <UsersThree size={20} />
+                    )}
+                  </div>
+                  <div className="alloy-hub-card-copy">
+                    <h2>{community.name}</h2>
+                    <span className="alloy-hub-type">{spaceTypeLabel(community.template)}</span>
+                    <p>
+                      {community.description ||
+                        spacePurposeLabel(community, home?.templates) ||
+                        "No description yet."}
+                    </p>
+                  </div>
+                </Link>
+                <footer>
+                  <span data-joined={!!community.joined}>
+                    {community.joined ? (
+                      <CheckCircle size={14} weight="fill" />
+                    ) : community.visibility === "public" ? (
+                      <UsersThree size={14} />
+                    ) : (
+                      <LockSimple size={14} />
+                    )}
+                    {community.joined ? "Joined" : membershipLabels[community.visibility]}
+                  </span>
+                  {/* A joined Hub opens from the card itself. */}
+                  {community.joined ? null : community.visibility === "private" ? (
+                    <Link
+                      className="alloy-secondary"
+                      to={alloyPath(`/alloy/communities/${community.id}`)}
+                    >
+                      Open Hub
+                    </Link>
                   ) : (
-                    <UsersThree size={42} weight="light" />
+                    <button
+                      className="alloy-primary"
+                      disabled={action.pending || community.requested}
+                      onClick={() =>
+                        void action.run(async () => {
+                          await alloyApi.communityAction(community.id, "join");
+                          await results.refresh();
+                        })
+                      }
+                    >
+                      {community.requested
+                        ? "Requested"
+                        : community.visibility === "restricted"
+                          ? "Request to Join"
+                          : "Join Hub"}
+                    </button>
                   )}
-                </div>
-                <div>
-                  <h2>{community.name}</h2>
-                  <span className="alloy-hub-type">{spaceTypeLabel(community.template)}</span>
-                  <p>
-                    {community.description ||
-                      spacePurposeLabel(community, home?.templates) ||
-                      "No description yet."}
-                  </p>
-                </div>
-              </Link>
-              <footer>
-                <span data-joined={!!community.joined}>
-                  {community.joined ? (
-                    <CheckCircle size={21} weight="fill" />
-                  ) : community.visibility === "public" ? (
-                    <UsersThree size={21} />
-                  ) : (
-                    <LockSimple size={21} />
-                  )}
-                  {community.joined ? "Joined" : membershipLabels[community.visibility]}
-                </span>
-                {/* A joined Hub opens from the card itself. */}
-                {community.joined ? null : community.visibility === "private" ? (
-                  <Link
-                    className="alloy-secondary"
-                    to={alloyPath(`/alloy/communities/${community.id}`)}
-                  >
-                    Open Hub
-                  </Link>
-                ) : (
-                  <button
-                    className="alloy-primary"
-                    disabled={action.pending || community.requested}
-                    onClick={() =>
-                      void action.run(async () => {
-                        await alloyApi.communityAction(community.id, "join");
-                        await results.refresh();
-                      })
-                    }
-                  >
-                    {community.requested
-                      ? "Requested"
-                      : community.visibility === "restricted"
-                        ? "Request to Join"
-                        : "Join Hub"}
-                  </button>
-                )}
-              </footer>
-            </article>
-          ))}
-        </div>
-      ) : (
-        !results.error &&
-        (query || params.has("type") || joining ? (
-          <Empty icon={MagnifyingGlass} title="No Hubs Match These Filters">
-            <p>Try different words or clear the filters to see more Hubs.</p>
-            <button
-              type="button"
-              className="alloy-secondary"
-              onClick={() => {
-                const next = new URLSearchParams(params);
-                next.delete("q");
-                next.delete("type");
-                next.delete("joining");
-                setInput("");
-                setParams(next, { preventScrollReset: true });
-              }}
-            >
-              Clear Search and Filters
-            </button>
-          </Empty>
+                </footer>
+              </article>
+            ))}
+          </div>
         ) : (
-          <Empty
-            icon={Stack}
-            title={scope === "joined" ? "You Haven’t Joined a Hub Yet" : "No Hubs Yet"}
+          !results.error &&
+          (query || params.has("type") || joining ? (
+            <Empty icon={MagnifyingGlass} title="No Hubs Match These Filters">
+              <p>Try different words or clear the filters to see more Hubs.</p>
+              <button
+                type="button"
+                className="alloy-secondary"
+                onClick={() => {
+                  const next = new URLSearchParams(params);
+                  next.delete("q");
+                  next.delete("type");
+                  next.delete("joining");
+                  setInput("");
+                  setParams(next, { preventScrollReset: true });
+                }}
+              >
+                Clear Search and Filters
+              </button>
+            </Empty>
+          ) : (
+            <Empty
+              icon={Stack}
+              title={scope === "joined" ? "You Haven’t Joined a Hub Yet" : "No Hubs Yet"}
+            >
+              <p>
+                Create a Hub for a team, community, or study group. You can add rooms and edit roles
+                later.
+              </p>
+              <Link className="alloy-secondary" to={alloyPath("/alloy/communities/new")}>
+                Create Your First Hub
+              </Link>
+            </Empty>
+          ))
+        )}
+        {results.data?.next && (
+          <button
+            className="alloy-secondary alloy-hub-directory-more"
+            disabled={paging.pending}
+            onClick={() => void paging.run(moreSearch)}
           >
-            <p>
-              Create a Hub for a team, community, or study group. You can add rooms and edit roles later.
-            </p>
-            <Link className="alloy-secondary" to={alloyPath("/alloy/communities/new")}>
-              Create Your First Hub
-            </Link>
-          </Empty>
-        ))
-      )}
-      {results.data?.next && (
-        <button
-          className="alloy-secondary"
-          disabled={paging.pending}
-          onClick={() => void paging.run(moreSearch)}
-        >
-          More Hubs
-        </button>
-      )}
+            More Hubs
+          </button>
+        )}
+      </div>
     </div>
   );
 }

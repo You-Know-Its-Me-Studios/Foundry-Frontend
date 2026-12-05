@@ -1,6 +1,8 @@
+import { ArrowRight } from "@/components/icons";
 import { PublicWorkMedia } from "../components/PublicWorkMedia";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
+import "./foundry-settings.css";
 import { useEffect, useState } from "react";
 import {
   connectionRecovery,
@@ -107,12 +109,9 @@ export function CustomPortfolio() {
                 <p>{site.summary}</p>
                 {site.demo && <Badge>Sample</Badge>}
                 <div className="actions">
-                  <a className="button" href={`https://joinfoundry.xyz${profilePath(person)}`}>
-                    View Foundry Profile
-                  </a>
                   {site.contactUrl && (
                     <a
-                      className="button subtle"
+                      className="button subtle small"
                       href={site.contactUrl}
                       rel="noreferrer"
                       target="_blank"
@@ -120,6 +119,13 @@ export function CustomPortfolio() {
                       Contact
                     </a>
                   )}
+                  <a
+                    className="text-link small"
+                    href={`https://joinfoundry.xyz${profilePath(person)}`}
+                  >
+                    View Foundry Profile
+                    <ArrowRight size={16} />
+                  </a>
                 </div>
               </header>
               <h2>Selected Work</h2>

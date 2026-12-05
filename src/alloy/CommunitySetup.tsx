@@ -214,10 +214,10 @@ function SpaceCreation() {
   );
   return (
     <div className="alloy-page alloy-space-create">
-      <PageTitle title="Create a Hub" />
-      {step !== "review" && (
-        <p className="alloy-lede">
-          {step === "type" ? (
+      <PageTitle
+        title="Create a Hub"
+        description={
+          step === "review" ? undefined : step === "type" ? (
             "Choose the kind of hub you want to create."
           ) : selectedTemplate ? (
             selectedTemplate.name
@@ -225,375 +225,372 @@ function SpaceCreation() {
             "Your created hub"
           ) : (
             <InlineLoader label="Loading hub types…" />
-          )}
-        </p>
-      )}
-      <ol className="alloy-creation-progress" aria-label="Creation Progress">
-        {activeSteps.map((item, index) => (
-          <li
-            key={item}
-            data-current={step === item}
-            data-complete={index < progressIndex}
-            aria-current={step === item ? "step" : undefined}
-          >
-            {index > 0 && (
-              <span className="alloy-creation-arrow" aria-hidden="true">
-                →
-              </span>
-            )}
-            <span className="alloy-creation-step-label">
-              <span className="alloy-creation-step-mark" aria-hidden="true">
-                {index < progressIndex ? <Check size={14} weight="bold" /> : index + 1}
-              </span>
-              {stepLabels[item]}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <ErrorNotice error={action.error || draft.error} />
-      <ErrorNotice error={homeError} retry={() => void refresh()} />
-      {createdId && (
-        <p role="status" className="alloy-form-feedback">
-          Your hub was created.{" "}
-          {step === "review" ? (
-            "Continue to open it."
-          ) : (
-            <button type="button" onClick={() => go("review")}>
-              Continue to Hub
-            </button>
-          )}
-        </p>
-      )}
-      {!!submissionStarted && !createdId && !action.pending && (
-        <p role="status" className="alloy-form-feedback">
-          Creation has not been confirmed. Your answers are kept unchanged so retrying cannot create
-          a second hub.
-          {step !== "review" && (
-            <>
-              {" "}
-              <button type="button" onClick={() => go("review")}>
-                Review and Retry
-              </button>
-            </>
-          )}
-        </p>
-      )}
-      {!templatesReady ? (
-        loading ? (
-          <Loading label="Loading Hub Types…" />
-        ) : (
-          !homeError && (
-            <ErrorNotice error="Hub types could not be loaded." retry={() => void refresh()} />
           )
-        )
-      ) : step === "type" ? (
-        <section className="alloy-creation-step" aria-label="Choose a Hub">
-          <div className="alloy-space-types">
-            {templates.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                className="alloy-space-type-card"
-                data-selected={template === item.id}
-                aria-pressed={template === item.id}
-                disabled={locked}
-                onClick={() => {
-                  draft.update(current => ({
-                    ...current,
-                    template: item.id,
-                    purpose: item.purposes.some(option => option.id === current.purpose)
-                      ? current.purpose
-                      : "",
-                    joiningPolicy: item.joiningPolicies.some(
-                      policy => policy === current.joiningPolicy
-                    )
-                      ? current.joiningPolicy
-                      : ""
-                  }));
-                  setErrors({ name: "", purpose: "" });
-                  setJoiningError("");
-                  action.clearError();
-                  go("details");
-                }}
-              >
-                <strong>{item.name}</strong>
-                <p>{item.description}</p>
+        }
+      />
+      <div className="alloy-space-create-body">
+        <ol className="alloy-creation-progress" aria-label="Creation Progress">
+          {activeSteps.map((item, index) => (
+            <li
+              key={item}
+              data-current={step === item}
+              data-complete={index < progressIndex}
+              aria-current={step === item ? "step" : undefined}
+            >
+              <span className="alloy-creation-step-label">
+                <span className="alloy-creation-step-mark" aria-hidden="true">
+                  {index < progressIndex ? <Check size={12} weight="bold" /> : index + 1}
+                </span>
+                {stepLabels[item]}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <ErrorNotice error={action.error || draft.error} />
+        <ErrorNotice error={homeError} retry={() => void refresh()} />
+        {createdId && (
+          <p role="status" className="alloy-form-feedback">
+            Your hub was created.{" "}
+            {step === "review" ? (
+              "Continue to open it."
+            ) : (
+              <button type="button" onClick={() => go("review")}>
+                Continue to Hub
               </button>
-            ))}
-          </div>
-        </section>
-      ) : step === "details" ? (
-        <form
-          className="alloy-stack alloy-creation-step"
-          aria-label="Hub Details"
-          onSubmit={create}
-          noValidate
-        >
-          <h2 ref={title} tabIndex={-1}>
-            Name, Purpose, Joining &amp; Visibility
-          </h2>
-          <fieldset className="alloy-stack alloy-form-fields" disabled={locked}>
-            <Field label="Name" hint={`${name.length}/${communityNameLimit} characters`}>
-              <input
-                required
-                maxLength={communityNameLimit}
-                value={name}
-                onChange={event => update("name", event.target.value)}
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? "space-name-error" : undefined}
-              />
-            </Field>
-            {errors.name && (
-              <p id="space-name-error" className="alloy-error-text" role="alert">
-                {errors.name}
-              </p>
             )}
-            <Field label="Purpose">
-              <Select
-                aria-label="Purpose"
-                value={selectedPurpose ? purpose : ""}
-                required
-                disabled={locked}
-                aria-invalid={!!errors.purpose}
-                aria-describedby={errors.purpose ? "space-purpose-error" : undefined}
-                onChange={event => update("purpose", event.target.value)}
-              >
-                <option value="" disabled>
-                  Select a Purpose
-                </option>
-                {(selectedTemplate?.purposes || []).map(option => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            {errors.purpose && (
-              <p id="space-purpose-error" className="alloy-error-text" role="alert">
-                {errors.purpose}
-              </p>
+          </p>
+        )}
+        {!!submissionStarted && !createdId && !action.pending && (
+          <p role="status" className="alloy-form-feedback">
+            Creation has not been confirmed. Your answers are kept unchanged so retrying cannot create
+            a second hub.
+            {step !== "review" && (
+              <>
+                {" "}
+                <button type="button" onClick={() => go("review")}>
+                  Review and Retry
+                </button>
+              </>
             )}
-          </fieldset>
-          <fieldset
-            className="alloy-membership-options"
-            disabled={locked}
-            aria-label="How Can People Join?"
-            aria-invalid={!!joiningError}
-            aria-describedby={joiningError ? "space-joining-error" : undefined}
-          >
-            <legend>How Can People Join?</legend>
-            {availableJoiningOptions.map(option => (
-              <label
-                key={option.value}
-                className="alloy-membership-option"
-                data-selected={joiningPolicy === option.value}
-              >
-                <input
-                  type="radio"
-                  name="space-joining"
-                  value={option.value}
-                  checked={joiningPolicy === option.value}
-                  onChange={() => {
+          </p>
+        )}
+        {!templatesReady ? (
+          loading ? (
+            <Loading label="Loading Hub Types…" />
+          ) : (
+            !homeError && (
+              <ErrorNotice error="Hub types could not be loaded." retry={() => void refresh()} />
+            )
+          )
+        ) : step === "type" ? (
+          <section className="alloy-creation-step" aria-label="Choose a Hub">
+            <div className="alloy-space-types">
+              {templates.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="alloy-space-type-card"
+                  data-selected={template === item.id}
+                  aria-pressed={template === item.id}
+                  disabled={locked}
+                  onClick={() => {
                     draft.update(current => ({
                       ...current,
-                      joiningPolicy: option.value
+                      template: item.id,
+                      purpose: item.purposes.some(option => option.id === current.purpose)
+                        ? current.purpose
+                        : "",
+                      joiningPolicy: item.joiningPolicies.some(
+                        policy => policy === current.joiningPolicy
+                      )
+                        ? current.joiningPolicy
+                        : ""
                     }));
+                    setErrors({ name: "", purpose: "" });
                     setJoiningError("");
                     action.clearError();
+                    go("details");
                   }}
+                >
+                  <strong>{item.name}</strong>
+                  <p>{item.description}</p>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : step === "details" ? (
+          <form
+            className="alloy-stack alloy-creation-step"
+            aria-label="Hub Details"
+            onSubmit={create}
+            noValidate
+          >
+            <h2 ref={title} tabIndex={-1}>
+              Name, Purpose, Joining &amp; Visibility
+            </h2>
+            <fieldset className="alloy-stack alloy-form-fields" disabled={locked}>
+              <Field label="Name" hint={`${name.length}/${communityNameLimit} characters`}>
+                <input
                   required
+                  maxLength={communityNameLimit}
+                  value={name}
+                  onChange={event => update("name", event.target.value)}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "space-name-error" : undefined}
                 />
-                <span>
-                  <strong>{option.label}</strong>
-                  <br />
-                  <span className="alloy-muted">{option.description}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          {joiningError && (
-            <p id="space-joining-error" role="alert" className="alloy-error-text">
-              {joiningError}
-            </p>
-          )}
-          {/* Invite-only Hubs are always unlisted, so there is no visibility choice. */}
-          {!inviteOnly && (
-            <>
-              <fieldset
-                className="alloy-membership-options"
-                disabled={locked}
-                aria-label="Where Can People Find This Hub?"
-                aria-invalid={!!visibilityError}
-                aria-describedby={visibilityError ? "space-visibility-error" : undefined}
-              >
-                <legend>Where Can People Find This Hub?</legend>
-                {listingOptions.map(option => (
-                  <label
-                    key={option.value}
-                    className="alloy-membership-option"
-                    data-selected={listingVisibility === option.value}
-                  >
-                    <input
-                      type="radio"
-                      name="space-visibility"
-                      value={option.value}
-                      checked={listingVisibility === option.value}
-                      onChange={() => {
-                        draft.update(current => ({
-                          ...current,
-                          listingVisibility: option.value
-                        }));
-                        setVisibilityError("");
-                        action.clearError();
-                      }}
-                      required
-                    />
-                    <span>
-                      <strong>{option.label}</strong>
-                      <br />
-                      <span className="alloy-muted">{option.description}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-              {visibilityError && (
-                <p id="space-visibility-error" role="alert" className="alloy-error-text">
-                  {visibilityError}
+              </Field>
+              {errors.name && (
+                <p id="space-name-error" className="alloy-error-text" role="alert">
+                  {errors.name}
                 </p>
               )}
-            </>
-          )}
-          {!!selectedTemplate?.rooms.length && (
-            <section className="alloy-space-review-section" aria-labelledby="space-starting-rooms">
-              <h3 id="space-starting-rooms">Starting Rooms</h3>
-              <ul className="alloy-space-review-channels">
-                {selectedTemplate.rooms.map(room => (
-                  <li key={room}>
-                    <ChatCircle size={20} aria-hidden="true" />#{room}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <div className="alloy-actions">
-            <button
-              type="button"
-              className="alloy-secondary"
-              disabled={action.pending}
-              onClick={() => go("type")}
-            >
-              Back
-            </button>
-            <button className="alloy-primary" disabled={locked}>
-              {action.pending ? "Creating Hub…" : "Create Hub"}
-            </button>
-          </div>
-        </form>
-      ) : (
-        <form
-          className="alloy-stack alloy-creation-step"
-          aria-label="Create a Hub"
-          onSubmit={create}
-        >
-          <h2 ref={title} tabIndex={-1}>
-            Review your Hub
-          </h2>
-          <div className="alloy-space-review">
-            <section className="alloy-space-review-section">
-              <header>
-                <h2>Hub Type</h2>
-                {edit("type", "Edit hub type")}
-              </header>
-              <p>{selectedTemplate?.name || "Previously created hub"}</p>
-            </section>
-            <section className="alloy-space-review-section">
-              <header>
-                <h2>Details</h2>
-                {edit("details", "Edit hub details")}
-              </header>
-              <div>
-                <strong>{name.trim()}</strong>
-                <p>{selectedPurpose?.label || "Not set at creation."}</p>
-              </div>
-            </section>
-            <section className="alloy-space-review-section">
-              <header>
-                <h2>Joining</h2>
-                {edit("details", "Edit joining")}
-              </header>
-              <div>
-                <strong>
-                  {createdId && !selectedListing
-                    ? "Open your hub to see how people can join."
-                    : selectedJoining?.label || "Not set at creation."}
-                </strong>
-                <p>
-                  {joiningPolicy === "invite-only"
-                    ? "People join through an invitation."
-                    : joiningPolicy === "request"
-                      ? "Membership requests must be approved."
-                      : "People can join without approval."}
+              <Field label="Purpose">
+                <Select
+                  aria-label="Purpose"
+                  value={selectedPurpose ? purpose : ""}
+                  required
+                  disabled={locked}
+                  aria-invalid={!!errors.purpose}
+                  aria-describedby={errors.purpose ? "space-purpose-error" : undefined}
+                  onChange={event => update("purpose", event.target.value)}
+                >
+                  <option value="" disabled>
+                    Select a Purpose
+                  </option>
+                  {(selectedTemplate?.purposes || []).map(option => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              {errors.purpose && (
+                <p id="space-purpose-error" className="alloy-error-text" role="alert">
+                  {errors.purpose}
                 </p>
-              </div>
-            </section>
-            <section className="alloy-space-review-section">
-              <header>
-                <h2>Visibility</h2>
-                {!inviteOnly && edit("details", "Edit visibility")}
-              </header>
-              <div>
-                <strong>{selectedListing?.label || "Not set at creation."}</strong>
-                <p>
-                  {inviteOnly
-                    ? "Invite-only Hubs are unlisted. People reach this Hub through an invitation."
-                    : selectedListing?.description}
-                </p>
-              </div>
-            </section>
-            <section className="alloy-space-review-section">
-              <header>
-                <h2>Starting Rooms</h2>
-              </header>
-              {selectedTemplate?.rooms.length ? (
-                <div>
-                  <ul className="alloy-space-review-channels">
-                    {selectedTemplate.rooms.map(room => (
-                      <li key={room}>
-                        <ChatCircle size={20} aria-hidden="true" />#{room}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="alloy-muted">Default rooms for this Hub type.</p>
-                </div>
-              ) : (
-                <p>Open your hub to see its rooms.</p>
               )}
-            </section>
-          </div>
-          <div className="alloy-actions">
-            <button
-              type="button"
-              className="alloy-secondary"
-              disabled={action.pending || !!createdId}
-              onClick={() => go("details")}
+            </fieldset>
+            <fieldset
+              className="alloy-membership-options"
+              disabled={locked}
+              aria-label="How Can People Join?"
+              aria-invalid={!!joiningError}
+              aria-describedby={joiningError ? "space-joining-error" : undefined}
             >
-              Back
-            </button>
-            <button className="alloy-primary" disabled={action.pending}>
-              {action.pending
-                ? createdId
-                  ? "Opening Hub…"
-                  : "Creating Hub…"
-                : createdId
-                  ? "Continue to Hub"
-                  : "Create Hub"}
-            </button>
-            {!createdId && (
-              <span className="alloy-muted">You can manage rooms and members after creation.</span>
+              <legend>How Can People Join?</legend>
+              {availableJoiningOptions.map(option => (
+                <label
+                  key={option.value}
+                  className="alloy-membership-option"
+                  data-selected={joiningPolicy === option.value}
+                >
+                  <input
+                    type="radio"
+                    name="space-joining"
+                    value={option.value}
+                    checked={joiningPolicy === option.value}
+                    onChange={() => {
+                      draft.update(current => ({
+                        ...current,
+                        joiningPolicy: option.value
+                      }));
+                      setJoiningError("");
+                      action.clearError();
+                    }}
+                    required
+                  />
+                  <span>
+                    <strong>{option.label}</strong>
+                    <br />
+                    <span className="alloy-muted">{option.description}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {joiningError && (
+              <p id="space-joining-error" role="alert" className="alloy-error-text">
+                {joiningError}
+              </p>
             )}
-          </div>
-        </form>
-      )}
+            {/* Invite-only Hubs are always unlisted, so there is no visibility choice. */}
+            {!inviteOnly && (
+              <>
+                <fieldset
+                  className="alloy-membership-options"
+                  disabled={locked}
+                  aria-label="Where Can People Find This Hub?"
+                  aria-invalid={!!visibilityError}
+                  aria-describedby={visibilityError ? "space-visibility-error" : undefined}
+                >
+                  <legend>Where Can People Find This Hub?</legend>
+                  {listingOptions.map(option => (
+                    <label
+                      key={option.value}
+                      className="alloy-membership-option"
+                      data-selected={listingVisibility === option.value}
+                    >
+                      <input
+                        type="radio"
+                        name="space-visibility"
+                        value={option.value}
+                        checked={listingVisibility === option.value}
+                        onChange={() => {
+                          draft.update(current => ({
+                            ...current,
+                            listingVisibility: option.value
+                          }));
+                          setVisibilityError("");
+                          action.clearError();
+                        }}
+                        required
+                      />
+                      <span>
+                        <strong>{option.label}</strong>
+                        <br />
+                        <span className="alloy-muted">{option.description}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+                {visibilityError && (
+                  <p id="space-visibility-error" role="alert" className="alloy-error-text">
+                    {visibilityError}
+                  </p>
+                )}
+              </>
+            )}
+            {!!selectedTemplate?.rooms.length && (
+              <section className="alloy-space-review-section" aria-labelledby="space-starting-rooms">
+                <h3 id="space-starting-rooms">Starting Rooms</h3>
+                <ul className="alloy-space-review-channels">
+                  {selectedTemplate.rooms.map(room => (
+                    <li key={room}>
+                      <ChatCircle size={16} aria-hidden="true" />#{room}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <div className="alloy-actions">
+              <button
+                type="button"
+                className="alloy-secondary"
+                disabled={action.pending}
+                onClick={() => go("type")}
+              >
+                Back
+              </button>
+              <button className="alloy-primary" disabled={locked}>
+                {action.pending ? "Creating Hub…" : "Create Hub"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form
+            className="alloy-stack alloy-creation-step"
+            aria-label="Create a Hub"
+            onSubmit={create}
+          >
+            <h2 ref={title} tabIndex={-1}>
+              Review your Hub
+            </h2>
+            <div className="alloy-space-review">
+              <section className="alloy-space-review-section">
+                <header>
+                  <h2>Hub Type</h2>
+                  {edit("type", "Edit hub type")}
+                </header>
+                <p>{selectedTemplate?.name || "Previously created hub"}</p>
+              </section>
+              <section className="alloy-space-review-section">
+                <header>
+                  <h2>Details</h2>
+                  {edit("details", "Edit hub details")}
+                </header>
+                <div>
+                  <strong>{name.trim()}</strong>
+                  <p>{selectedPurpose?.label || "Not set at creation."}</p>
+                </div>
+              </section>
+              <section className="alloy-space-review-section">
+                <header>
+                  <h2>Joining</h2>
+                  {edit("details", "Edit joining")}
+                </header>
+                <div>
+                  <strong>
+                    {createdId && !selectedListing
+                      ? "Open your hub to see how people can join."
+                      : selectedJoining?.label || "Not set at creation."}
+                  </strong>
+                  <p>
+                    {joiningPolicy === "invite-only"
+                      ? "People join through an invitation."
+                      : joiningPolicy === "request"
+                        ? "Membership requests must be approved."
+                        : "People can join without approval."}
+                  </p>
+                </div>
+              </section>
+              <section className="alloy-space-review-section">
+                <header>
+                  <h2>Visibility</h2>
+                  {!inviteOnly && edit("details", "Edit visibility")}
+                </header>
+                <div>
+                  <strong>{selectedListing?.label || "Not set at creation."}</strong>
+                  <p>
+                    {inviteOnly
+                      ? "Invite-only Hubs are unlisted. People reach this Hub through an invitation."
+                      : selectedListing?.description}
+                  </p>
+                </div>
+              </section>
+              <section className="alloy-space-review-section">
+                <header>
+                  <h2>Starting Rooms</h2>
+                </header>
+                {selectedTemplate?.rooms.length ? (
+                  <div>
+                    <ul className="alloy-space-review-channels">
+                      {selectedTemplate.rooms.map(room => (
+                        <li key={room}>
+                          <ChatCircle size={16} aria-hidden="true" />#{room}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="alloy-muted">Default rooms for this Hub type.</p>
+                  </div>
+                ) : (
+                  <p>Open your hub to see its rooms.</p>
+                )}
+              </section>
+            </div>
+            <div className="alloy-actions">
+              <button
+                type="button"
+                className="alloy-secondary"
+                disabled={action.pending || !!createdId}
+                onClick={() => go("details")}
+              >
+                Back
+              </button>
+              <button className="alloy-primary" disabled={action.pending}>
+                {action.pending
+                  ? createdId
+                    ? "Opening Hub…"
+                    : "Creating Hub…"
+                  : createdId
+                    ? "Continue to Hub"
+                    : "Create Hub"}
+              </button>
+              {!createdId && (
+                <span className="alloy-muted">You can manage rooms and members after creation.</span>
+              )}
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

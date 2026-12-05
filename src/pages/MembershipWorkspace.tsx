@@ -6,7 +6,8 @@ import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { useTask } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
-import { PageHead, Field, ErrorBox } from "../components/ui";
+import { ArrowLeft, ArrowRight, Plus } from "@/components/icons";
+import { Avatar, PageHead, Field, ErrorBox } from "../components/ui";
 import { FeatureGate, tool, useUpgradeDraft } from "../components/MembershipTools";
 import { PageLoader } from "../components/loading/Loaders";
 import type { Profile } from "../domain/models";
@@ -44,17 +45,20 @@ type SavingsReport = {
 };
 export function Shortlists() {
   return (
-    <>
+    <div className="shortlists-page">
+      <Link className="back-link" to="/workspace/recruitment">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to Recruitment
+      </Link>
       <PageHead
         variant="operational"
         title="Recruiting Shortlists"
         body="Compare public profiles and keep private recruiting notes."
       />
-      <Link to="/workspace/recruitment">Back to Recruitment</Link>
       <FeatureGate feature="recruiting-shortlists">
         <ShortlistManager />
       </FeatureGate>
-    </>
+    </div>
   );
 }
 function ShortlistManager() {
@@ -109,7 +113,7 @@ function ShortlistManager() {
   };
   const compared = state.data?.items.filter(row => selected.includes(row.id)) || [];
   return (
-    <div className="content-stack">
+    <div className="content-stack shortlist-manager">
       <div className="membership-report-filters">
         <Field label="Recruiting project">
           <select value={project} onChange={e => update("project", e.target.value)}>
@@ -125,6 +129,7 @@ function ShortlistManager() {
           <>
             <button
               type="button"
+              className="button subtle small"
               disabled={projectsPage === 1}
               onClick={() => setProjectsPage(projectsPage - 1)}
             >
@@ -132,6 +137,7 @@ function ShortlistManager() {
             </button>
             <button
               type="button"
+              className="button subtle small"
               disabled={projectsPage * 50 >= projects.data.total}
               onClick={() => setProjectsPage(projectsPage + 1)}
             >
@@ -152,15 +158,20 @@ function ShortlistManager() {
       </div>
       <ErrorBox error={projects.error} />
       {!projects.loading && !projects.data?.items.length && (
-        <p>
+        <p className="shortlist-note">
           Create a project before building a recruiting shortlist.{" "}
-          <Link to="/projects/new">Post a project</Link>
+          <Link className="text-link" to="/projects/new">
+            Post a project
+          </Link>
         </p>
       )}
       {project && (
         <>
           <details className="collection-add">
-            <summary>Add a Person</summary>
+            <summary>
+              <Plus size={18} aria-hidden="true" />
+              Add a Person
+            </summary>
             <form
               className="panel form-stack"
               onSubmit={e => {
@@ -220,9 +231,9 @@ function ShortlistManager() {
           >
             {state.data?.items.length ? (
               <>
-                <p>Select up to three people to compare their profiles.</p>
+                <p className="shortlist-note">Select up to three people to compare their profiles.</p>
                 {state.data.items.map(row => (
-                  <div className="activity-row" key={row.id}>
+                  <div className="activity-row shortlist-row" key={row.id}>
                     <label>
                       <input
                         type="checkbox"
@@ -238,7 +249,7 @@ function ShortlistManager() {
                       />{" "}
                       {row.person?.name || "Profile unavailable"}
                     </label>
-                    <span>
+                    <span className="shortlist-row-role">
                       {row.roleId
                         ? state.data?.roles.find(r => r.id === row.roleId)?.title
                         : "Project"}
@@ -270,7 +281,7 @@ function ShortlistManager() {
                       }}
                     />
                     <button
-                      className="text-link"
+                      className="text-link quiet-link"
                       disabled={task.pending}
                       onClick={() =>
                         void task.run(async () => {
@@ -286,16 +297,38 @@ function ShortlistManager() {
                 <div className="candidate-comparison">
                   {compared.map(row => (
                     <article key={row.id}>
-                      <h2>{row.person?.name || "Profile unavailable"}</h2>
+                      <div className="candidate-comparison-person">
+                        {row.person && <Avatar person={row.person} />}
+                        <div>
+                          <h2>{row.person?.name || "Profile unavailable"}</h2>
+                          <p>
+                            {row.roleId
+                              ? state.data?.roles.find(r => r.id === row.roleId)?.title
+                              : "Project"}
+                          </p>
+                        </div>
+                      </div>
                       {row.person && (
                         <>
                           <Link
+                            className="text-link"
                             to={profilePath({ id: row.person.id || "", slug: row.person.slug })}
                           >
                             Published profile
+                            <ArrowRight size={16} aria-hidden="true" />
                           </Link>
                           <h3>Skills</h3>
-                          <p>{row.person.skills?.join(", ") || "Not disclosed"}</p>
+                          {row.person.skills?.length ? (
+                            <div className="candidate-skills">
+                              {row.person.skills.map((skill, index) => (
+                                <span className="pill" key={`${skill}-${index}`}>
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <p>Not disclosed</p>
+                          )}
                           <h3>Availability</h3>
                           <p>
                             {typeof row.person.availability === "string"
@@ -309,7 +342,7 @@ function ShortlistManager() {
                       )}
                       <h3>Recruitment status</h3>
                       {(["applications", "invitations", "offers"] as const).map(kind => (
-                        <div key={kind}>
+                        <p className="candidate-status" key={kind}>
                           {kind}:{" "}
                           {row[kind]?.length
                             ? row[kind].map(record => (
@@ -318,7 +351,7 @@ function ShortlistManager() {
                                 </Link>
                               ))
                             : "No record"}
-                        </div>
+                        </p>
                       ))}
                       <h3>Your private note</h3>
                       <p>{row.note || "No note"}</p>
@@ -326,10 +359,15 @@ function ShortlistManager() {
                   ))}
                 </div>
                 <div className="actions">
-                  <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+                  <button
+                    className="button subtle small"
+                    disabled={page === 1}
+                    onClick={() => setPage(page - 1)}
+                  >
                     Previous
                   </button>
                   <button
+                    className="button subtle small"
                     disabled={page * 25 >= state.data.total}
                     onClick={() => setPage(page + 1)}
                   >
@@ -338,7 +376,7 @@ function ShortlistManager() {
                 </div>
               </>
             ) : (
-              <p>No people saved for this project and role yet.</p>
+              <p className="shortlist-note">No people saved for this project and role yet.</p>
             )}
           </DataState>
           <Suspense fallback={<PageLoader label="Loading Team Radar..." />}>
@@ -469,7 +507,7 @@ export function MembershipAnalytics() {
   // Creator Insights places its Refresh and Export actions in this heading.
   const [actions, setActions] = useState<HTMLDivElement | null>(null);
   return (
-    <>
+    <div className="analytics-page">
       <PageHead
         variant="operational"
         title="Analytics"
@@ -480,7 +518,7 @@ export function MembershipAnalytics() {
           <CreatorInsights actionsTarget={actions} />
         </Suspense>
       </FeatureGate>
-    </>
+    </div>
   );
 }
 export function SellerSavings({ annual }: { annual: boolean }) {

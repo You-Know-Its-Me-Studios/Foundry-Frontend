@@ -1,9 +1,11 @@
 import { useLocation } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { PageHead, Unavailable } from "../components/ui";
 import { editorialGuide } from "../content/editorial-guides";
 import "./foundry-information.css";
+import "../courses/foundry-learning.css";
 
 /** Public authored guidance uses the same escaped React tree on the edge and client. */
 export function EditorialGuide({ path }: { path?: string }) {
@@ -13,9 +15,15 @@ export function EditorialGuide({ path }: { path?: string }) {
   return (
     <PageFrame className="prose-page learning-guide-page">
       <article>
-        <Link className="back-link" to="/learning">Learning</Link>
+        <Link className="back-link" to="/learning">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Learning
+        </Link>
         <PageHead eyebrow="Foundry Guide" title={guide.title} body={guide.description} />
         <nav className="information-contents" aria-label="On This Page">
+          <p className="information-contents-title" aria-hidden="true">
+            On This Page
+          </p>
           {guide.sections.map((section, index) => <a key={section.heading} href={"#guide-section-" + (index + 1)}>{section.heading}</a>)}
         </nav>
         <div className="learning-guide">
@@ -35,7 +43,12 @@ export function EditorialGuide({ path }: { path?: string }) {
         ) : null}
         <nav aria-label="Continue Learning" className="content-stack">
           <h2>Continue Learning</h2>
-          {guide.links.map(link => <Link key={link.href} to={link.href}>{link.label}</Link>)}
+          {guide.links.map(link => (
+            <Link key={link.href} to={link.href}>
+              {link.label}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
         </nav>
       </article>
     </PageFrame>

@@ -1,298 +1,165 @@
-.notification-center-groups {
-  margin-top: 16px;
-}
-/* Start Here: a compact launchpad for a new account's first visit to Workspace. */
-.start-here {
-  display: grid;
-  gap: 10px;
-  margin-top: 16px;
-}
-.start-here h2 {
-  margin: 0;
-  font-size: 20px;
-}
-.start-here-heading {
+/* Notifications: the member's updates, grouped Today and Earlier, one ruled row each. */
+.notifications-page {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1080px;
+}
+.notifications-page > .page-head {
+  gap: 20px 32px;
+  margin: 0;
+}
+.notifications-page > .page-head > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+.notifications-page > .page-head > .actions {
+  align-items: center;
   gap: 12px;
 }
-.start-here-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 12px;
+.notifications-page > .page-head .button.small {
+  min-height: var(--control-36);
 }
-.start-here-card {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--panel);
-  color: var(--text);
-  text-decoration: none;
-}
-.start-here-card:hover {
-  border-color: var(--strong-line, var(--line));
-}
-.start-here-card span {
-  color: var(--muted);
+.notifications-page :is(.page-head .text-link, .notification-center-destination) {
   font-size: 14px;
-  line-height: 1.4;
+  text-decoration-color: var(--control-boundary);
 }
-.notification-center-groups > section + section {
-  margin-top: 20px;
+.notifications-page .notification-center-destination:hover {
+  text-decoration-color: var(--accent);
+}
+.notifications-page > .tab-bar {
+  margin: 0;
+}
+.notifications-page > .pagination {
+  padding-block: 0;
+}
+.notification-center-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.notification-center-groups > section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 .notification-center-groups h2 {
-  font-size: 20px;
-  margin: 0 0 12px;
+  margin: 0;
 }
 .notification-center-item {
   display: flex;
-  gap: 16px;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   min-width: 0;
-  min-height: 48px;
-  padding: 9px 16px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--panel);
   margin: 0;
+  padding: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
-.notification-center-item.unread {
-  background: var(--panel);
-  box-shadow: inset 3px 0 var(--accent);
+.notification-center-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
 }
-.notification-center-destination {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex: 1;
-  min-width: 0;
-  color: var(--text);
-}
-.notification-center-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--panel2);
-  color: var(--text);
-}
-.notification-center-read {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 7px);
-  background: none;
-  color: var(--text);
+.notification-center-item.unread .notification-center-dot {
+  background: var(--accent);
 }
 .notification-center-copy {
   display: flex;
+  flex: 1 1 360px;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
-.notification-center-copy strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-.notification-center-copy > span {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
+.notification-center-copy > strong {
+  font-size: 16px;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
-.notification-center-status {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-end;
-  flex: 0 0 150px;
-  gap: 16px;
-  font-size: 14px;
+.notification-center-item.unread .notification-center-copy > strong {
+  font-weight: 600;
+}
+.notification-center-meta {
+  margin: 0;
   color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-@media (max-width: 1050px) {
-  .notification-center-item {
-    gap: 14px;
-  }
-  .notification-center-status {
-    flex-basis: 110px;
-    gap: 10px;
-  }
+.notification-center-meta > .notification-event-icon {
+  margin: 0 6px 0 0;
+  vertical-align: -3px;
 }
-@media (max-width: 760px) {
-  .notification-center-item {
-    flex-wrap: wrap;
-  }
-  .notification-center-destination {
-    flex-basis: 100%;
-  }
+.notification-center-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-36);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--body);
+  cursor: pointer;
 }
-@media (max-width: 600px) {
-  .notification-center-item {
-    padding: 16px;
-    flex-wrap: wrap;
-    gap: 10px;
+.notification-center-read:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/* Phones: a compact head and rows; the filler description and a disabled Mark All Read give way. */
+@media (max-width: 719px) {
+  .notifications-page {
+    gap: 16px;
   }
-  .notification-center-status {
-    flex: 1;
+  .app-content .notifications-page > .page-head {
     flex-direction: row;
     align-items: center;
-    justify-content: flex-end;
-    padding-left: 0;
+    gap: 8px 12px;
   }
-  .notification-center-copy strong {
-    font-size: 14px;
+  .app-content .notifications-page > .page-head h1 {
+    font-size: 24px;
+    line-height: 1.15;
+  }
+  .app-content .notifications-page > .page-head .lede {
+    display: none;
+  }
+  .app-content .notifications-page > .page-head > .actions {
+    width: auto;
+    flex: 0 1 auto;
+    margin-top: 0;
+  }
+  .app-content .notifications-page > .page-head > .actions > button:disabled {
+    display: none;
+  }
+  .notification-center-groups {
+    gap: 24px;
+  }
+  .notification-center-groups > section {
+    gap: 12px;
+  }
+  /* The dot keeps its own column; the copy takes the line and the actions sit under it. */
+  .notification-center-item {
+    position: relative;
+    gap: 4px 12px;
+    padding: 12px 0 12px 22px;
+  }
+  .notification-center-dot {
+    position: absolute;
+    top: 19px;
+    left: 0;
+  }
+  .notification-center-copy {
+    flex-basis: 100%;
   }
 }
 /* Phones and tablets: 44px touch targets. */
 @media (max-width: 768px) {
   .notification-center-read {
-    width: 44px;
-    height: 44px;
-  }
-}
-
-/* Mobile-only Workspace Notifications optimization (<720px):
- * Compact single-row header, hide filler description and disabled Mark All Read,
- * sleek uppercase group headers, and single-row notification items with right-aligned age. */
-@media (max-width: 719px) {
-  .app-content .notifications-page .page-head {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 10px;
-    margin-bottom: 10px;
-  }
-  .app-content .notifications-page .page-head > div:first-child {
-    flex: 1 1 auto;
-  }
-  .app-content .notifications-page .page-head h1 {
-    margin: 0;
-    font-size: 24px;
-    line-height: 1.15;
-  }
-  .app-content .notifications-page .page-head .lede {
-    display: none;
-  }
-  .app-content .notifications-page .page-head > .actions {
-    width: auto;
-    flex: 0 1 auto;
-    margin-top: 0;
-    gap: 6px;
-  }
-  .app-content .notifications-page .page-head > .actions > .button {
-    flex: 0 0 auto;
-    min-height: 34px;
-    padding: 5px 11px;
-    font-size: 12.5px;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  .app-content .notifications-page .page-head > .actions > button:disabled {
-    display: none;
-  }
-  .notifications-page .tab-bar {
-    margin-top: 0;
-    margin-bottom: 10px;
-  }
-  .notifications-page .start-here {
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .notifications-page .start-here h2 {
-    font-size: 16px;
-  }
-  .notifications-page .start-here-cards {
-    gap: 8px;
-  }
-  .notifications-page .start-here-card {
-    padding: 10px 12px;
-  }
-  .notifications-page .start-here-card span {
-    font-size: 13px;
-  }
-  .notifications-page .notification-center-groups {
-    margin-top: 12px;
-  }
-  .notifications-page .notification-center-groups > section + section {
-    margin-top: 16px;
-  }
-  .notifications-page .notification-center-groups h2 {
-    margin: 0 0 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .notifications-page .notification-list {
-    border: 1px solid var(--line);
-    border-radius: var(--foundry-radius, 8px);
-    overflow: hidden;
-  }
-  .notifications-page .notification-center-item {
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    gap: 10px;
-    min-height: 0;
-    padding: 12px;
-  }
-  .notifications-page .notification-center-item:last-child {
-    border-bottom: 0;
-  }
-  .notifications-page .notification-center-destination {
-    flex: 1 1 auto;
-    flex-basis: auto;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .notifications-page .notification-center-icon {
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
-    border-radius: 8px;
-    margin-top: 1px;
-  }
-  .notifications-page .notification-center-icon svg {
-    width: 17px;
-    height: 17px;
-  }
-  .notifications-page .notification-center-copy {
-    gap: 2px;
-  }
-  .notifications-page .notification-center-copy strong {
-    font-size: 13.5px;
-    line-height: 1.3;
-  }
-  .notifications-page .notification-center-copy > span {
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  .notifications-page .notification-center-status {
-    flex: 0 0 auto;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    padding-top: 1px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .notifications-page .notification-center-read {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
+    min-height: 44px;
   }
 }

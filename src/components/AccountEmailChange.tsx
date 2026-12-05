@@ -142,7 +142,7 @@ export function AccountEmailChange() {
       <div className="account-email-change">
         <button
           type="button"
-          className="button subtle"
+          className="button subtle small"
           onClick={() => {
             setOpen(true);
             setNotice("");

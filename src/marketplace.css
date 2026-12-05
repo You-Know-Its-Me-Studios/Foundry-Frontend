@@ -45,12 +45,6 @@
 .market-form details > p {
   padding-bottom: 0.75rem;
 }
-.market-cart-groups {
-  display: grid;
-  gap: 1.5rem;
-  max-width: 980px;
-}
-
 .market-quote-line {
   border-bottom: 1px solid var(--line);
   padding: 1rem 0;
@@ -312,33 +306,42 @@
   }
 }
 
-/* "Also on Play": the store's browser games, smaller than the listings above them. */
+/* "Also on Glint": the store's browser games, as cards like the products above them. */
 .storefront-play {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1px solid var(--foundry-line);
 }
 .storefront-play-only {
-  margin-top: 8px;
-  padding-top: 0;
-  border-top: 0;
+  margin-top: 0;
 }
 .storefront-play h2 {
   margin: 0;
 }
+.storefront-play > p {
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
 .storefront-play-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 16px;
-  margin: 8px 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 24px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .storefront-play-tile {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 24px;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--radius-card);
+  background: var(--foundry-panel);
   color: var(--foundry-text);
   text-decoration: none;
 }
@@ -347,11 +350,10 @@
   place-items: center;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 8px;
-  background: var(--foundry-panel-raised);
+  border-radius: var(--radius-art-card);
+  background: var(--foundry-nav);
   color: var(--foundry-muted);
-  font-size: 1.6rem;
-  font-weight: 600;
+  font: 800 24px/1 var(--font-display);
 }
 .storefront-play-cover img {
   width: 100%;
@@ -359,7 +361,11 @@
   object-fit: cover;
 }
 .storefront-play-title {
-  font-weight: 600;
+  font: 800 20px/1.2 var(--font-display);
+}
+.storefront-play-tile > .muted {
+  font-size: 14px;
+  line-height: 1.5;
 }
 @media (hover: hover) {
   .storefront-play-tile:hover .storefront-play-title {

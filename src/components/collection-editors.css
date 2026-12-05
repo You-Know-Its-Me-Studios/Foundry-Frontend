@@ -1,6 +1,9 @@
+/* A saved person's private note: its button sits in the row; the open form takes a line. */
 .candidate-note {
-  flex-basis: 100%;
   min-width: 0;
+}
+.candidate-note:has(> form) {
+  flex-basis: 100%;
 }
 .candidate-note form {
   padding: 16px 0;

@@ -51,7 +51,7 @@
 .app-content .page-frame {
   width: 100%;
   max-width: none;
-  margin: clamp(28px, 4vw, 48px) 0 0;
+  margin: clamp(28px, 4vw, 40px) 0 0;
 }
 .app-content .page-frame[data-layout="reading"] {
   max-width: 760px;
@@ -59,7 +59,7 @@
 }
 .app-content .page-frame:is(.workspace-frame, [data-layout="operational"], [data-layout="editor"]),
 .app-content:is([data-layout="operational"], [data-layout="editor"]) > main > .page-frame {
-  margin-top: clamp(24px, 3vw, 36px);
+  margin-top: clamp(24px, 3vw, 32px);
 }
 
 /* A spread: twelve columns that collapse to six, then one. Children choose their share. */

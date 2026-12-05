@@ -1,32 +1,31 @@
-/* The System / Light / Dark choice in the navbar Appearance panel (AppearanceMenu). */
+/* The Light / Dark / System choice: a pill of segments, the chosen one filled with ink. Used on
+   Account & Sign-In, in the navbar Appearance panel (AppearanceMenu) and in the phone drawer. */
 .segments {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-button);
-  background: var(--panel2);
-  font: 500 14px/1.2 var(--body);
-}
-
-.compact {
-  font-size: 13px;
-}
-.compact .segment {
-  min-block-size: 30px;
-  padding: 0 9px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 999px;
+  background: var(--panel);
+  font: 600 14px/1.2 var(--font-sans);
 }
 
 .segment {
   position: relative;
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  min-block-size: 36px;
-  padding: 0 10px;
-  border-radius: var(--radius-small);
-  color: var(--muted);
+  min-block-size: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--text);
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.compact .segment {
+  min-block-size: 32px;
+  padding: 0 12px;
 }
 
 .segment input {
@@ -39,18 +38,28 @@
   cursor: pointer;
 }
 
-.segment:hover {
-  color: var(--text);
+.segment:hover:not(:has(input:checked)):not(:has(input:disabled)) {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .segment:has(input:checked) {
-  background: var(--panel);
-  color: var(--text);
-  box-shadow: var(--shadow-sm);
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* The radio itself is invisible, so its segment carries the family's two-band keyboard ring. */
+:where(:root:not([data-input-mode="pointer"])) .segment:has(input:focus-visible) {
+  outline: 2px solid var(--focus-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-inner);
+}
+
+.segment:has(input:disabled),
+.segment input:disabled {
+  cursor: default;
 }
 
 .segment:has(input:disabled) {
-  cursor: default;
   opacity: 0.6;
 }
 

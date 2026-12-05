@@ -1,301 +1,333 @@
-.alloy-app .alloy-home-page .alloy-home-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
-  gap: 20px;
-  min-width: 0;
+/* Dashboard: a 52px page header over one column of sections on the panel ground. Recent Direct
+ * Messages and the Hub Rooms share a row when there is room for both. */
+.alloy-app .alloy-home-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0;
+  background: var(--alloy-surface);
 }
-.alloy-home-primary {
-  min-width: 0;
-}
-/* One row: the page name and its main action. */
-.alloy-home-header {
+.alloy-app .alloy-home-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 6px 12px;
+  flex: none;
+  min-height: 52px;
+  padding: 6px 20px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-home-header h1 {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.alloy-app .alloy-home-header > .alloy-primary {
+  flex: none;
+  gap: 6px;
+  white-space: nowrap;
+}
+.alloy-app .alloy-home-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px 20px;
 }
 .alloy-app .alloy-home-page .alloy-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 .alloy-app .alloy-home-page .alloy-section-title {
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
 }
-.alloy-app .alloy-home-page h2 {
-  font-size: var(--alloy-section-size);
-  font-weight: 600;
+.alloy-app .alloy-home-page .alloy-section-title > h2 {
+  margin-right: auto;
 }
-.alloy-app .alloy-home-page .alloy-home-attention {
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--alloy-border);
+.alloy-app .alloy-home-page .alloy-section-title > a:not(.alloy-primary) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--alloy-link);
+  font-size: 14px;
+  font-weight: 500;
 }
-.alloy-radar-list {
-  display: grid;
-  gap: 0;
-  border-top: 1px solid var(--alloy-border);
+.alloy-app .alloy-home-page .alloy-section-title > a:not(.alloy-primary):hover {
+  color: var(--alloy-text);
 }
+.alloy-app .alloy-home-page .alloy-count {
+  border: 0;
+  background: var(--alloy-accent-soft);
+  color: var(--alloy-accent-soft-ink);
+}
+.alloy-app .alloy-home-page .alloy-section > .alloy-secondary {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+/* On Your Radar: 44px rows on hairlines, each led by a chip naming its kind. */
 .alloy-app .alloy-radar-row {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
   min-height: 44px;
-  padding: 10px 12px;
+  padding: 6px 0;
   border: 0;
   border-bottom: 1px solid var(--alloy-border);
   border-radius: 0;
   background: transparent;
+  color: var(--alloy-text);
 }
-.alloy-app .alloy-radar-row:hover {
+.alloy-app a.alloy-radar-row:hover {
   background: var(--alloy-hover);
+  color: var(--alloy-text);
 }
-.alloy-radar-row > svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+.alloy-app .alloy-radar-kind {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 40%;
+  height: 20px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 600 12px/1 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.alloy-radar-row > svg:last-child {
-  margin-left: auto;
-  color: var(--alloy-secondary);
+.alloy-app .alloy-radar-kind[data-tone="direct"] {
+  background: var(--alloy-accent-soft);
+  color: var(--alloy-accent-soft-ink);
 }
 .alloy-radar-dot {
-  width: 9px;
-  height: 9px;
-  flex: 0 0 9px;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
   border-radius: 50%;
   background: var(--alloy-accent);
 }
+.alloy-app .alloy-radar-row .alloy-conversation-avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+}
 .alloy-radar-copy {
-  display: grid;
-  gap: 1px;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  line-height: var(--alloy-body-line);
-}
-.alloy-radar-copy strong {
-  font-size: var(--alloy-body-size);
-  font-weight: 600;
-}
-.alloy-radar-copy small {
-  font-size: var(--alloy-meta-size);
-  color: var(--alloy-secondary);
-}
-.alloy-radar-copy > span {
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.alloy-app .alloy-home-page .alloy-home-recent {
-  padding-top: 20px;
+.alloy-radar-copy strong {
+  font-weight: 600;
+}
+.alloy-radar-copy > span {
+  margin-left: 6px;
+}
+.alloy-app .alloy-radar-open {
+  flex: none;
+  color: var(--alloy-link);
+  font-weight: 500;
+}
+.alloy-app a.alloy-radar-row:hover .alloy-radar-open {
+  text-decoration: underline;
+}
+.alloy-app .alloy-radar-row .alloy-actions {
+  flex: none;
+  gap: 8px;
+}
+
+/* Recent Direct Messages and the Hub Rooms: 44px rows on hairlines, a 28px portrait first. */
+.alloy-app .alloy-home-columns {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+}
+.alloy-app .alloy-home-columns > .alloy-section {
+  flex: 1 1 320px;
 }
 .alloy-home-conversation-list {
   display: grid;
 }
-.alloy-home-conversation-list .alloy-conversation-row {
-  padding: 10px 4px;
-  min-height: 56px;
+.alloy-app .alloy-home-conversation-list .alloy-conversation-row {
+  min-height: 44px;
+  padding: 6px 0;
   border: 0;
+  border-bottom: 1px solid var(--alloy-border);
   background: transparent;
+  color: var(--alloy-text);
 }
-.alloy-home-conversation-list .alloy-conversation-row-copy > strong {
-  font-size: var(--alloy-body-size);
+.alloy-app .alloy-home-conversation-list .alloy-conversation-row:hover {
+  background: var(--alloy-hover);
 }
-.alloy-home-supporting {
-  border-left: 1px solid var(--alloy-border);
-  margin-top: calc(var(--alloy-content-padding) * -1);
-  padding: var(--alloy-content-padding) 0 0 20px;
-  min-width: 0;
+.alloy-app .alloy-home-conversation-list .alloy-conversation-avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
 }
-.alloy-app .alloy-home-page .alloy-home-work {
-  border-top: 1px solid var(--alloy-border);
-  margin-top: 20px;
-  padding-top: 20px;
+.alloy-app .alloy-home-conversation-list .alloy-conversation-row-copy > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
 }
-.alloy-home-work .alloy-section-title {
-  margin-bottom: 6px;
+.alloy-app .alloy-home-conversation-list .alloy-conversation-row-unread {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--alloy-accent-soft);
+  color: var(--alloy-accent-soft-ink);
+  font: 600 12px / 1 var(--font-sans);
+}
+.alloy-app .alloy-home-conversation-list .alloy-conversation-row-copy > span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.alloy-app .alloy-home-conversation-list .alloy-conversation-row-meta time {
+  color: var(--alloy-secondary);
+  font-size: 12px;
+}
+
+/* Workbench: contributions as cards with a dark 88 x 56 thumbnail. */
+.alloy-app .alloy-home-work-label {
+  color: var(--alloy-secondary);
+  font: 600 12px/1.4 var(--font-sans);
 }
 .alloy-home-work-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 12px;
-  margin-top: 16px;
 }
 .alloy-app .alloy-home-work-card {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 3px;
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
 }
-.alloy-home-work-card > svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+.alloy-app .alloy-home-work-card:hover {
+  border-color: var(--alloy-border-hover);
+  color: var(--alloy-text);
 }
-.alloy-home-work-card > svg:last-child {
-  margin-left: auto;
+.alloy-home-work-thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 88px;
+  height: 56px;
+  border-radius: 2px;
+  background: var(--alloy-spine);
+  color: var(--alloy-spine-accent);
 }
 .alloy-home-work-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .alloy-app .alloy-home-work-card h3 {
-  font-size: var(--alloy-body-size);
+  overflow: hidden;
+  font-size: 14px;
   line-height: var(--alloy-body-line);
-  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.alloy-home-work-card p {
-  font-size: var(--alloy-meta-size);
+.alloy-app .alloy-home-work-card p {
   color: var(--alloy-secondary);
+  font-size: 12px;
+  line-height: 1.4;
 }
-@media (max-width: 1199px) {
-  .alloy-app .alloy-home-page .alloy-home-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .alloy-home-supporting {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    border: 0;
-    border-top: 1px solid var(--alloy-border);
-    margin-top: 0;
-    padding: 20px 0 0;
-  }
-  .alloy-app .alloy-home-page .alloy-home-work {
-    margin-top: 0;
-    padding-top: 0;
-    border: 0;
-  }
-}
-@media (max-width: 599px) {
-  .alloy-home-supporting {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .alloy-radar-row {
-    flex-wrap: wrap;
-  }
-  .alloy-radar-row .alloy-actions {
-    width: 100%;
-  }
-}
-/* Keep Suggested Next Steps from butting against the recent messages above it. */
-.alloy-app .alloy-home-recent {
-  margin-bottom: 28px;
-}
-/* Phones and tablets: Home's supporting panels stack. */
-@media (max-width: 768px) {
-  .alloy-home-supporting {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.alloy-app .alloy-home-body > .setup-suggestions {
+  padding-top: 16px;
+  border-top: 1px solid var(--alloy-border);
 }
 
-/* Mobile-only Alloy Dashboard optimization (<720px):
- * Compact single-line header, inline empty Radar status, framed conversation cards,
- * collapsible Next Steps bar, and hidden desktop-only Workbench / empty Rooms chrome. */
+/* Phones: a compact header, an inline empty Radar status, framed lists, the collapsible Next
+ * Steps bar, and no Workbench or empty Rooms. */
 @media (max-width: 719px) {
-  .alloy-app .alloy-home-page {
-    padding: 14px 16px 24px;
-  }
-  .alloy-app .alloy-home-page .alloy-home-layout {
-    gap: 14px;
-  }
-  .alloy-home-header {
+  .alloy-app .alloy-home-header {
     flex-wrap: nowrap;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 12px;
+    padding: 6px 16px;
   }
-  .alloy-home-header h1 {
-    margin: 0;
-    font-size: 21px;
-    line-height: 1.15;
+  .alloy-app .alloy-home-header h1 {
+    flex: 1 1 auto;
   }
-  .alloy-home-header > .alloy-primary {
-    flex: 0 0 auto;
-    min-height: 36px;
-    padding: 6px 12px;
-    gap: 6px;
-    font-size: 13.5px;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  .alloy-home-header > .alloy-primary svg {
-    width: 15px;
-    height: 15px;
+  .alloy-app .alloy-home-body {
+    gap: 16px;
+    padding: 16px 16px 24px;
   }
   .alloy-app .alloy-home-page .alloy-loading {
     min-height: 88px;
     padding: 16px;
-    margin-bottom: 12px;
-  }
-  .alloy-app .alloy-home-page .alloy-section-title {
-    margin-bottom: 8px;
-  }
-  .alloy-app .alloy-home-page h2 {
-    font-size: 16px;
-    line-height: 1.25;
-  }
-  .alloy-app .alloy-home-page .alloy-section-title > a:not(.alloy-primary) {
-    font-size: 13.5px;
-    gap: 4px;
-  }
-  .alloy-app .alloy-home-page .alloy-section-title > a svg {
-    width: 16px;
-    height: 16px;
-  }
-  .alloy-app .alloy-home-page .alloy-home-attention {
-    padding-bottom: 14px;
   }
   .alloy-app .alloy-home-page .alloy-home-attention[data-empty] {
-    display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     padding: 10px 12px;
     border: 1px solid var(--alloy-border);
-    border-radius: var(--alloy-panel-radius, 10px);
-    background: var(--alloy-surface);
-  }
-  .alloy-app .alloy-home-page .alloy-home-attention[data-empty] .alloy-section-title {
-    margin: 0;
+    border-radius: 3px;
+    background: var(--alloy-canvas);
   }
   .alloy-app .alloy-home-page .alloy-home-attention[data-empty] h2 {
     font-size: 14px;
   }
-  .alloy-app .alloy-home-page .alloy-home-attention[data-empty] .alloy-radar-list {
-    border-top: 0;
-  }
   .alloy-app .alloy-home-page .alloy-home-attention[data-empty] .alloy-radar-list p {
     margin: 0;
-    font-size: 13px;
+    font-size: 12px;
     white-space: nowrap;
   }
   .alloy-app .alloy-radar-row {
-    padding: 10px 4px;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 10px 0;
   }
-  .alloy-app .alloy-home-page .alloy-home-recent {
-    padding-top: 14px;
-    margin-bottom: 14px;
+  .alloy-radar-copy {
+    flex-basis: 100%;
+    order: 1;
+    white-space: normal;
   }
-  .alloy-home-conversation-list:has(.alloy-conversation-row) {
+  .alloy-app .alloy-radar-row .alloy-actions {
+    order: 2;
+    width: 100%;
+  }
+  .alloy-app .alloy-home-columns {
+    gap: 16px;
+  }
+  .alloy-app .alloy-home-conversation-list:has(.alloy-conversation-row) {
     border: 1px solid var(--alloy-border);
-    border-radius: var(--alloy-panel-radius, 10px);
-    background: var(--alloy-surface);
+    border-radius: 3px;
     overflow: hidden;
   }
-  .alloy-home-conversation-list .alloy-conversation-row {
-    padding: 10px 12px;
-    min-height: 54px;
+  .alloy-app .alloy-home-conversation-list .alloy-conversation-row {
+    min-height: 56px;
+    padding: 8px 12px;
   }
-  .alloy-home-conversation-list .alloy-conversation-row + .alloy-conversation-row {
-    border-top: 1px solid var(--alloy-border);
+  .alloy-app .alloy-home-conversation-list .alloy-conversation-row:last-child {
+    border-bottom: 0;
   }
-  .alloy-app .alloy-home-recent + .setup-suggestions {
-    margin: 0;
-    padding: 12px 14px;
+  .alloy-app .alloy-home-body > .setup-suggestions {
+    padding: 12px;
     border: 1px solid var(--alloy-border);
-    border-radius: var(--alloy-panel-radius, 10px);
-    background: var(--alloy-surface);
+    border-radius: 3px;
   }
   .alloy-app .alloy-home-page .setup-suggestions > header {
     display: flex;
@@ -308,7 +340,7 @@
   }
   .alloy-app .alloy-home-page .setup-suggestions > header h2 {
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.25;
   }
   .alloy-app .alloy-home-page .setup-suggestions > header p {
@@ -317,16 +349,16 @@
   .alloy-app .alloy-home-page .setup-suggestions header > span {
     display: inline;
     margin-top: 0;
-    font-size: 12.5px;
     color: var(--alloy-muted);
+    font-size: 12px;
   }
   .alloy-app .alloy-home-page .setup-suggestions .setup-suggestions-toggle {
     margin-left: auto;
-    font-size: 13px;
+    font-size: 14px;
   }
   .alloy-app .alloy-home-page .setup-suggestions header > button {
     min-height: 32px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .alloy-app .alloy-home-page .setup-suggestions progress {
     margin: 8px 0 0;
@@ -335,27 +367,18 @@
     margin-top: 10px;
   }
   .alloy-app .alloy-home-page .setup-suggestions li {
-    padding: 12px;
     gap: 6px 10px;
+    padding: 12px;
   }
   .alloy-app .alloy-home-page .setup-suggestions li h3 {
-    font-size: 14.5px;
+    font-size: 14px;
   }
   .alloy-app .alloy-home-page .setup-suggestions li p {
-    font-size: 13px;
+    font-size: 12px;
   }
-  .alloy-app .alloy-home-page .alloy-home-work {
-    display: none;
-  }
+  .alloy-app .alloy-home-page .alloy-home-work,
   .alloy-app .alloy-home-page .alloy-home-rooms[data-empty] {
     display: none;
-  }
-  .alloy-app .alloy-home-supporting:has(> .alloy-home-rooms[data-empty]) {
-    display: none;
-  }
-  .alloy-app .alloy-home-supporting {
-    padding-top: 14px;
-    gap: 14px;
   }
 }
 

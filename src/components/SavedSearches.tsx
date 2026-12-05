@@ -7,6 +7,7 @@ import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { Empty, ErrorBox, Field, Modal } from "./ui";
 import { SectionLoader } from "./loading/Loaders";
+import { BookmarkSimple } from "@/components/icons";
 
 export function SaveSearchButton({ kind, query }: { kind: "projects" | "people"; query: string }) {
   const { services } = useApp(),
@@ -17,15 +18,17 @@ export function SaveSearchButton({ kind, query }: { kind: "projects" | "people";
   if (!person)
     return (
       <Link
-        className="button subtle small"
+        className="button subtle small browse-toolbar-button"
         to={`/sign-in?next=${encodeURIComponent(`/${kind}?${query}`)}`}
       >
+        <BookmarkSimple size={18} aria-hidden="true" />
         Save Search
       </Link>
     );
   return (
     <>
-      <button className="button subtle small" onClick={() => setOpen(true)}>
+      <button className="button subtle small browse-toolbar-button" onClick={() => setOpen(true)}>
+        <BookmarkSimple size={18} aria-hidden="true" />
         Save Search
       </button>
       {open && (
@@ -272,7 +275,7 @@ export function SavedSearchAccess({ kind }: { kind: "projects" | "people" }) {
   if (!person || !count) return null;
   return (
     <>
-      <button className="button subtle small" onClick={() => setOpen(true)}>
+      <button className="button subtle small browse-toolbar-button" onClick={() => setOpen(true)}>
         Saved Searches
       </button>
       {open && (

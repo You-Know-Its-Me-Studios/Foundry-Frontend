@@ -100,19 +100,6 @@
   }
 }
 
-.agreement-document {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
-}
-.agreement-document h3,
-.agreement-document p {
-  margin: 0 0 4px;
-}
 .error-box {
   align-items: flex-start;
   gap: 12px;
@@ -179,16 +166,6 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px 0;
-}
-.your-agreements > h2 {
-  margin: 0 0 20px;
-}
-.your-agreements .agreement-document {
-  padding: 18px 0;
-  gap: 16px;
-}
-.your-agreements nav {
-  margin-top: 20px;
 }
 .membership-report-filters {
   display: flex;

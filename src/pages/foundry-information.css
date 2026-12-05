@@ -7,3 +7,151 @@
 .prose-page .prose-sections p {
   max-width: 76ch;
 }
+
+/* Information pages (About, Terms, Privacy, Guidelines, Commercial Access, Biometric Data): the
+ * On This Page column beside one 760px reading column, from the sheet's left edge. This sheet is
+ * bundled before foundry-layout.css and foundry-theme.css, so the frame and heading rules carry
+ * enough of the page's path to outrank theirs. */
+.app-content .page-frame.information-page[data-layout] {
+  max-width: none;
+  margin-inline: 0;
+}
+.information-layout {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 32px 64px;
+}
+.information-page .information-contents {
+  flex: 0 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 0 0;
+  border: 0;
+}
+.information-page .information-contents-title {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.information-page .information-contents a {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.information-page .information-contents a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+.information-page .information-main {
+  flex: 999 1 520px;
+  min-width: 0;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.information-page .information-main > .small {
+  margin: 0;
+  color: var(--muted);
+}
+.information-page .information-links {
+  gap: 8px 20px;
+  margin: 0;
+}
+:is(.information-page, .seller-agreement-page) :is(.information-links, .seller-agreement-actions) .text-link {
+  font-size: 14px;
+}
+.information-page > .information-actions {
+  gap: 16px 24px;
+  margin-top: 40px;
+}
+
+/* The title block, version line and sections shared with the Seller Agreement. */
+:is(.information-page, .seller-agreement-page) .page-head {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:is(.information-page, .seller-agreement-page) .page-head h1 {
+  max-width: none;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.information-page .page-head .lede {
+  margin: 16px 0 0;
+}
+:is(.information-page, .seller-agreement-page) .policy-version {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+:is(.information-page, .seller-agreement-page) .prose-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+}
+:is(.information-page, .seller-agreement-page) .prose-sections > section {
+  padding: 0;
+  border: 0;
+  scroll-margin-top: calc(var(--site-header-height, 57px) + 24px);
+}
+:is(.information-page, .seller-agreement-page) .prose-sections > section > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.app-content[data-application="foundry"][data-layout]
+  :is(.information-page, .seller-agreement-page)
+  .prose-sections
+  h2 {
+  margin: 16px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+:is(.information-page, .seller-agreement-page) .prose-sections p {
+  margin: 0;
+}
+:is(.information-page, .seller-agreement-page) .prose-sections p a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+/* Marketplace Seller Agreement: one 760px reading column. */
+.seller-agreement-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.seller-agreement-page .seller-agreement-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.seller-agreement-page .seller-agreement-rule {
+  width: 100%;
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.app-content[data-application="foundry"][data-layout]
+  .seller-agreement-page
+  .prose-sections
+  > section:first-child
+  h2 {
+  margin-top: 0;
+}
