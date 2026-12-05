@@ -13,7 +13,7 @@ There are ten scopes, a Read and a Write for each of five areas. The consent pag
 | Area | Scope | What it allows |
 | --- | --- | --- |
 | Marketplace and stores | `marketplace:read` | Read your stores, listings with their stats, and your purchases and library. Also read the SDK setup of a game you manage in Glint Studio. |
-| Marketplace and stores | `marketplace:write` | Create, edit, publish and unpublish your listings and releases, upload their files through the normal inspection and Package X-Ray, and edit your store profile. |
+| Marketplace and stores | `marketplace:write` | Create, edit, publish and unpublish your listings and releases, upload their files through the normal inspection and Package X-Ray, and edit your store profile. Also create Glint game drafts and edit a game's details, achievements and leaderboards. |
 | Learning | `learning:read` | Read your enrollments and progress, and the lessons of courses you are enrolled in or wrote. |
 | Learning | `learning:write` | Create and edit your courses, publish and unpublish them, and mark your own lesson progress. |
 | Projects and Hubs | `projects:read` | Read your projects, roles and applications, and your Hubs: team context, card briefs, threads, file scope locks and card comments. |
@@ -23,11 +23,11 @@ There are ten scopes, a Read and a Write for each of five areas. The consent pag
 | Inbox | `inbox:read` | Read your direct, recruitment and support conversations. |
 | Inbox | `inbox:write` | Send messages and replies, and start a direct message. |
 
-Hub Rooms belong to Projects and Hubs, not Inbox. Public tools need no scope. The [Tool Reference](/help/developers/mcp-tools) lists the scope each tool needs.
+Hub Rooms are part of Projects and Hubs. The Inbox area covers only direct, recruitment and support conversations. Public tools need no scope. The [Tool Reference](/help/developers/mcp-tools) lists the scope each tool needs.
 
 ## Read and Write Are Separate
 
-Write doesn't include Read. An area with only Write gets that area's write tools and none of its read tools, with one exception: in Learning, Write also offers `foundry_list_my_courses` and `foundry_get_course_draft`, which read the courses you write. Agents are told to read an item before changing it, so give an area Read as well when you give it Write.
+Write doesn't include Read. An area with only Write gets that area's write tools and none of its read tools, with two exceptions. In Learning, Write also offers `foundry_list_my_courses` and `foundry_get_course_draft`, which read the courses you write. In Marketplace and stores, Write also offers `play_list_my_games` and `play_studio_game_config`, which read the Glint games you manage. Agents are told to read an item before changing it, so give an area Read as well when you give it Write.
 
 A connection's areas are set when you approve it or create the token. To change them, disconnect the app or revoke the token in [AI Agents settings](/workspace/agents), then connect again or create a new token.
 

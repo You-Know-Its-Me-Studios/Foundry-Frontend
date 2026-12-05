@@ -24,7 +24,7 @@ function UploadState({ upload }: { upload: ReturnType<typeof useCourseUpload> })
     <>
       {upload.pending && upload.progress === undefined && (
         <div className="actions">
-          <InlineLoader status label="Inspecting files..." />
+          <InlineLoader status label="Inspecting files…" />
           <button type="button" className="text-link" onClick={() => void upload.cancel()}>
             Cancel Uploads
           </button>

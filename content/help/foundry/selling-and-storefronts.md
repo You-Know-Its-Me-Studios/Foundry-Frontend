@@ -4,7 +4,7 @@ description: "Create a storefront, publish free or paid products, upload release
 keywords: [storefront, sell, publish, seller, release, preorder, license, discount, bundle, seller agreement, stripe]
 ---
 
-You publish and manage Marketplace products from your storefront. Any eligible Foundry account can publish free products, while paid products require seller verification and Stripe setup.
+You publish and manage Marketplace products from your storefront. Any eligible Foundry account can publish free products. Paid products also need identity verification and a Stripe account.
 
 ## Before You Start
 
@@ -13,13 +13,13 @@ You publish and manage Marketplace products from your storefront. Any eligible F
 
 ## Create Your Storefront
 
-Choose [Start Selling](/marketplace/sell), then Create Your Storefront. Add a Storefront Name, a Storefront Handle (its public address), a logo, a banner and these details:
+Choose [Start Selling](/marketplace/sell), then **Create Your Storefront**. Add a **Storefront Name**, a **Storefront Handle** (its public address), a logo, a banner and these details:
 
 - **Description**: at least 30 characters about what you make.
 - **Public Support Email** and **Support Details**: how and when buyers can reach you.
 - **Public Seller Disclosures**: the business or trader information required for your selling status. Your identity verification data stays private.
 
-A new storefront is a private draft. Finish the Publish Your Storefront checklist and select Save & Publish Storefront to make it live. Your storefront must be published before you can publish a product. Store Settings also lets you set a default license, refund policy and update coverage for new products.
+A new storefront is a private draft. Finish the **Publish Your Storefront** checklist and select **Save & Publish Storefront** to make it live. You can't publish a product until your storefront is live. In **Store Settings** you can also set a default license, refund policy and update coverage for new products.
 
 ## Create a Product
 
@@ -35,9 +35,9 @@ A fixed-price product can also offer a Project Team License: a team price above 
 
 ## Upload Releases
 
-Each release has a Version and a Changelog. Add files for each platform as a Full Product Download or an Optional Demo, up to 5 GB in total per release. Files stay private until inspection passes; see [Package X-Ray](/help/foundry/package-xray#inspection-results-for-sellers) for what's checked and how to fix a flagged file. Then choose Publish Full Release, or Schedule Release for a later date.
+Each release has a Version and a Changelog. Add files for each platform as a Full Product Download or an Optional Demo, up to 5 GB in total per release. Files stay private until inspection passes; see [Package X-Ray](/help/foundry/package-xray#inspection-results-for-sellers) for what's checked and how to fix a flagged file. Then choose **Publish Full Release**, or **Schedule Release** for a later date.
 
-When you publish a new release, choose Replace Previous Release, which frees the old files from your storage while buyers keep the downloads they're entitled to, or Keep Both Available. For a rated product you also answer whether the content changed in a way that affects the rating.
+When you publish a new release, choose **Replace Previous Release** or **Keep Both Available**. Replacing frees the old files from your storage, and buyers keep the downloads they're entitled to. For a rated product you also answer whether the content changed in a way that affects the rating.
 
 Browser builds can't be attached to Marketplace products. Publish browser games on Glint instead.
 
@@ -53,16 +53,16 @@ Before your first paid product, you need to:
 2. [Verify your identity](/help/foundry/identity-verification).
 3. Choose your Seller Country and set up payments with Stripe.
 
-Open Store Settings, then Payouts & Legal, and choose Review Selling Requirements, or start publishing a paid product and follow the steps shown. Your draft is kept while you finish. Buyers pay you directly through your own Stripe account; see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
+Open **Store Settings**, then **Payouts & Legal**, and choose **Review Selling Requirements**. You can also start publishing a paid product and follow the steps shown. Your draft is kept while you finish. Buyers pay you directly through your own Stripe account; see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
 Your membership sets how many paid products can be active at once and the Foundry platform fee on each sale. Free products don't count toward the limit. See [Pricing](/pricing) for current prices, fees and limits, and [Memberships and Storage](/help/foundry/memberships-and-storage).
 
 ## Preorders
 
-A preorder needs an announced release date within 180 days and a clear description of what buyers will get. Buyers aren't charged until you publish the full release, and a demo or placeholder can't fulfil it. From the Listing tab you can Announce a Release Delay, which notifies buyers and keeps their price and rights, or Abandon Preorder.
+A preorder needs an announced release date within 180 days and a clear description of what buyers will get. Buyers aren't charged until you publish the full release, and a demo or placeholder can't fulfil it. From the Listing tab you can **Announce a Release Delay**, which notifies buyers and keeps their price and rights, or **Abandon Preorder**.
 
 ## Team, Promotions and Listings
 
 - **Team**: under Store Settings, invite verified members to manage products and answer support. Payment accounts, billing and refunds stay with the owner, and Foundry doesn't split payouts between collaborators.
 - **Promotions**: Pro members can create discount codes, scheduled sales and same-storefront bundles. On a lower plan, existing promotions keep applying and you can still pause them.
-- **Listing**: View Live Product, Promote Product or Delist Product. Delisting stops new sales and claims; existing buyers keep their files.
+- **Listing**: **View Live Product**, **Promote Product** or **Delist Product**. Delisting stops new sales and claims; existing buyers keep their files.

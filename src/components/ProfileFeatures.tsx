@@ -313,7 +313,7 @@ export function ProfessionalSections({
               <h3>{x.role}</h3>
               <strong>{x.organization}</strong>
               <p className="small muted">
-                {calendarLabel(x.startDate)} — {x.current ? "Present" : calendarLabel(x.endDate || "")}
+                {calendarLabel(x.startDate)} – {x.current ? "Present" : calendarLabel(x.endDate || "")}
               </p>
               {x.accomplishments && <p>{x.accomplishments}</p>}
               <details>
@@ -377,7 +377,7 @@ export function ProfessionalSections({
               <p>{x.provider}</p>
               <p className="small muted">
                 {calendarLabel(x.startDate)}
-                {x.endDate ? ` — ${calendarLabel(x.endDate)}` : ""}
+                {x.endDate ? ` – ${calendarLabel(x.endDate)}` : ""}
               </p>
               {x.url && (
                 <a className="text-link small" href={x.url} target="_blank" rel="noreferrer">

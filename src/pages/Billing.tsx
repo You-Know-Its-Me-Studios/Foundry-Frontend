@@ -959,8 +959,8 @@ function AmityCredits() {
       )}
       {u?.enabled && !u.fullAccess && u.eligible && (
         <p className="small muted">
-          Each Amity AI reply is charged for what it actually uses, at Anthropic’s per-token prices:
-          one credit covers $0.01 of processing. Credits set aside while a reply is written come back
+          Each Amity AI reply is charged for the tokens it uses, at Anthropic’s per-token prices.
+          One credit covers $0.01 of processing. Credits set aside while a reply is written come back
           if it doesn’t use them, and replies that fail cost nothing.
         </p>
       )}

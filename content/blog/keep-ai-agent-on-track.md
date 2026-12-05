@@ -1,18 +1,18 @@
 ---
 title: "How to Keep Your AI Coding Agent on Track (and Stop It Undoing Fixes)"
-description: "Stop your AI agent from forgetting decisions, breaking things it already fixed and drifting off task, and check its claimed fixes actually work."
+description: "How to stop your AI agent forgetting decisions, breaking things it already fixed and drifting off task, and how to check its fixes work."
 publishedAt: 2026-11-27
 tags: [ai-agents, claude-code, workflow, testing, vibe-coding]
 author: leviathanisi
 ---
 
-AI coding agents often reintroduce fixed bugs during later refactors, drift away from agreed requirements, or report a bug as fixed when nothing changed.
+AI coding agents bring back bugs you already fixed, drift away from what you agreed on, and sometimes say a bug is fixed when nothing changed.
 
-This happens because agents do not keep memory across sessions, so you have to supply persistent constraints and verification steps yourself.
+Most of that comes from memory. The agent starts every session blank, so the rules and the checking have to come from you.
 
 ## Write decisions down where the agent will read them
 
-Agents don't remember previous sessions. Anything decided in chat is gone next time. Keep a decisions file in your project and point your agent's context file at it.
+Anything decided in chat is gone next session. Keep a decisions file in your project and point your agent's context file at it.
 
 ```markdown
 ## Decisions
@@ -33,19 +33,19 @@ The most reliable way to stop an agent from undoing a fix is a test that fails w
 
 - When a bug gets fixed, ask the agent to write a test that reproduces it first, then fix it so the test passes.
 - Tell it to run all tests before it says it's done.
-- A failing test forces the agent to address a regression, whereas a "don't change this" comment is easy for it to ignore.
+- A "don't change this" comment is easy for the agent to ignore. A failing test makes it deal with the regression.
 
-Even a few tests on the stuff that keeps breaking makes a huge difference.
+Even a few tests on the stuff that keeps breaking helps a lot.
 
 ## Make it prove the fix
 
-"Fixed" means nothing until you see evidence. Ask for it:
+Don't take "fixed" at face value. Ask for evidence:
 
 - "Run it and show me the output."
 - "Show me the test that failed before and passes now."
 - "Explain what caused the bug, then show me the change."
 
-If it can't explain the cause, it probably guessed. And if a fix was "verified" by the agent reading its own code, that's not verification.
+If it can't explain the cause, it probably guessed. And an agent reading back its own code doesn't count as verifying the fix.
 
 ## Keep tasks small and specific
 
@@ -54,7 +54,7 @@ Big vague tasks are where drift happens. "Clean up the code" gives the agent per
 - Vague: "Refactor the networking code."
 - Specific: "Move the request helpers from `net.js` into `net/requests.js`. Don't change behavior. Run the tests after."
 
-Saying what *not* to change is just as important as saying what to change.
+Saying what *not* to change is as important as saying what to change.
 
 ## Use git like a save point
 
@@ -77,4 +77,4 @@ Long sessions get worse over time. The agent is juggling too much and starts mix
 6. Commit.
 7. Update the decisions file if anything new was decided.
 
-This routine adds a couple of minutes per task, but it saves time over repeatedly fixing the same regressions.
+It adds a couple of minutes per task. That's still faster than fixing the same regressions over and over.

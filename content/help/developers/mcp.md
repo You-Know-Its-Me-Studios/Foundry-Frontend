@@ -10,9 +10,9 @@ Foundry runs one Model Context Protocol (MCP) server for the whole site. Connect
 
 Without signing in, an agent can search the Marketplace, courses, projects and open roles, read public profiles and the public Alloy Home feed, and read a product's Package X-Ray summary and its publisher's Proofline. It can also look up the Glint SDK's rules, API and engine guides while it builds a game.
 
-Signed in, it works with your stores and listings, your courses and lessons, your projects, Hubs and Kanban cards, Alloy Home and your inbox, only in the areas you allowed. Every call is checked again against your real permissions on Foundry at that moment, so an agent can never do more than you could do yourself.
+Signed in, it works with your stores and listings, your courses and lessons, your projects, Hubs and Kanban cards, Alloy Home and your inbox, only in the areas you allowed. Every call is checked again against your real permissions on Foundry at that moment. An agent can never do more than you could do yourself.
 
-Foundry runs no AI for this. The app you connect runs the model, and Foundry's server answers its calls.
+Foundry doesn't run an AI model for this. The app you connect runs the model, and Foundry's server answers its calls.
 
 ## Endpoints
 
@@ -51,7 +51,7 @@ The signed-in address needs a credential. A request without one gets `401` with 
 Claude, ChatGPT, Claude Code, Codex and Cursor open Foundry in your browser when you connect them. You sign in with your usual Foundry sign-in, including two-step sign-in, and see a consent page with:
 
 - The app's name, the site that publishes it, and the address it returns to. If it returns to a program on your own computer, Foundry warns you to connect it only if you started this from an app you trust.
-- A Read and a Write checkbox for each area the app asked for, all checked. Uncheck anything it shouldn't have, then choose Allow or Decline. An app that doesn't ask for particular areas is offered every area.
+- A Read and a Write checkbox for each area the app asked for, all checked. Uncheck anything it shouldn't have, then select **Allow** or **Decline**. An app that doesn't ask for particular areas is offered every area.
 
 The app only ever gets areas it asked for and you approved. Every connection is approved on this page, and Foundry never reuses an earlier approval. Your account needs a verified email to approve an app.
 
@@ -97,6 +97,6 @@ Ending a connection removes every token and code it was issued.
 
 ## Activity Log
 
-Every write call is recorded before it runs: the app or token by name, the tool and the time, then the item it changed, or that it didn't complete. You see it under Agent Activity in [AI Agents settings](/workspace/agents), and entries are kept for 180 days. Read tools aren't logged, and neither is `foundry_get_upload_part_url`, which only hands out an upload address; starting and completing the upload are logged.
+Every write call is recorded before it runs: the app or token by name, the tool and the time, then the item it changed, or that it didn't complete. You see it under **Agent Activity** in [AI Agents settings](/workspace/agents), and entries are kept for 180 days. Read tools aren't logged, and neither is `foundry_get_upload_part_url`, which only hands out an upload address; starting and completing the upload are logged.
 
 What Foundry keeps, and how to end access, is in [Privacy and Agent Limits](/help/developers/mcp-privacy). Every tool is listed in the [Tool Reference](/help/developers/mcp-tools).

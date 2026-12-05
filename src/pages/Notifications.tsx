@@ -172,7 +172,7 @@ export function Notifications() {
       ) : !state.loading && !state.error ? (
         <Empty
           icon="notifications"
-          title={unreadOnly ? "You’re up to Date" : "No Notifications Yet"}
+          title={unreadOnly ? "You’re Up to Date" : "No Notifications Yet"}
           body={
             ""
           }

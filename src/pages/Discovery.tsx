@@ -615,7 +615,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                       ? "Public profiles appear here once members share them. Explore projects in the meantime."
                       : "Try another skill or a wider weekly commitment."
                     : !filterCount && !params.get("search")
-                      ? "Share what you're building in 30 seconds, or open roles when you're ready for collaborators."
+                      ? "Post the first project. You can open roles once you're ready for collaborators."
                       : counterfactualHint || "Try fewer filters or a broader search."
                 }
                 action={
@@ -651,8 +651,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
               result.total < FEW_RESULTS &&
               (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
                 <BrowseCreatorPrompt
-                  title="Building a dev tool, agent hook, or game?"
-                  body="Start a project to share what you're building, then open roles when you're ready for collaborators."
+                  title="Post your own project"
+                  body="Share what you're building. You can open roles once you're ready for collaborators."
                   action={
                     <Link className="button subtle" to="/projects/new">
                       + Start a Project

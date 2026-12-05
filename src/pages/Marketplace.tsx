@@ -60,13 +60,10 @@ function MarketplaceCreatorPrompt() {
     { workspace, workspaceLoading } = useWorkspaceSummary();
   if (person && (workspaceLoading || !workspace)) return null;
   const ownsStore = !!workspace?.ownedStoreCount;
-  const title = "Have a dev tool, agent hook, or game kit ready?";
-  const trust =
-    "Package X-Ray inspects every download, and paid sales pay out directly through Stripe.";
   return (
     <BrowseCreatorPrompt
-      title={title}
-      body={`List it free. ${trust}`}
+      title="Sell your own tools and assets"
+      body="Listing is free. Package X-Ray inspects every download, and paid sales pay out through Stripe."
       action={
         <Link
           className="button subtle"

@@ -138,7 +138,7 @@ function InviteForm({
               {roles.map(r => (
                 <option key={r.id} value={r.id}>
                   {enumLabel(data.projects.find(p => p.id === r.projectId)?.name)}
-                  {enumLabel(" ")}— {enumLabel(r.title)}
+                  {" · "}{enumLabel(r.title)}
                 </option>
               ))}
             </select>

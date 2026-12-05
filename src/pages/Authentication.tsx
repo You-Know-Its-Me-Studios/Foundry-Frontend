@@ -234,9 +234,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
           ? play ? "One account works across Glint, Foundry, and Alloy." : "Use one account for Foundry, Alloy, and Glint."
           : play
             ? "Sign in to keep playing."
-            : application === "foundry"
-            ? "Sign in to continue to Foundry."
-            : "Welcome back. Continue with your account."}
+            : `Sign in to continue to ${appName}.`}
       </p>
       <ErrorBox error={providerError} />
       {params.get("error") && (

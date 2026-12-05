@@ -14,7 +14,7 @@ The Glint SDK (`@foundry-play/sdk`) connects a browser game to Play: loading pro
 
 ## Install and Update the CLI
 
-The CLI is the `foundry-play` command in the scoped `@foundry-play/sdk` package. Always make sure you have the latest version before starting a build or uploading, so you get current validation rules and upload improvements.
+The CLI is the `foundry-play` command in the scoped `@foundry-play/sdk` package. Update to the latest version before you start a build or upload one. Newer versions carry the current validation rules.
 
 ```bash
 # Check the latest published version on npm
@@ -25,7 +25,7 @@ npm install --global @foundry-play/sdk@latest
 foundry-play help
 ```
 
-To run the latest CLI from any folder without a global install (and bypass stale `npx` caches), pass `-p @foundry-play/sdk@latest`:
+To run the latest CLI from any folder without a global install or a stale `npx` cache, pass `-p @foundry-play/sdk@latest`:
 
 ```bash
 npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play <command>
@@ -108,16 +108,16 @@ Zip the contents of the build folder so that `index.html` and `foundry-play.json
 
 ## Upload and Publish
 
-You can upload from the command line or directly in Glint Studio (`glint.joinfoundry.xyz/studio`, under **Glint Studio** in the account menu and the footer):
+You can upload from the command line or in Glint Studio (`glint.joinfoundry.xyz/studio`, under **Glint Studio** in the account menu):
 
-1. **From the CLI (fastest):** Create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents), set `FOUNDRY_API_TOKEN`, and run:
+1. **From the CLI:** Create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents), set `FOUNDRY_API_TOKEN`, and run:
    ```bash
    npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish my-game --interactive
    ```
-   This creates or updates your Glint Studio game, uploads your cover and screenshots, packages and uploads the build ZIP, waits for Package X-Ray and automatic Brotli repackaging, and prints your direct Glint Studio link. For subsequent build updates, use `foundry-play upload my-game --game <id-or-slug>`.
-2. **Or in Glint Studio:** Create the game in Glint Studio ([Create a Game](/help/play/create-a-game)) and upload the ZIP in **Build** ([Upload a Build](/help/play/upload-a-build)). Drafts appear at the top of Glint Studio under **Waiting to publish**.
-3. If your game unlocks achievements or submits scores, define their keys in Glint Studio (or via the MCP tools `play_upsert_achievement` / `play_upsert_leaderboard`). See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
-4. Open your game in Glint Studio to complete the Content Rating questionnaire, confirm your publishing rights, add seller details if paid, and click **Publish**. See [Ratings and Publishing](/help/play/ratings-and-publishing).
+   This creates or updates your Glint Studio game, uploads your cover and screenshots, packages and uploads the build ZIP, waits for Package X-Ray and Brotli repackaging, and prints a link to the game in Glint Studio. For later builds, use `foundry-play upload my-game --game <id-or-slug>`.
+2. **Or in Glint Studio:** Create the game in Glint Studio ([Create a Game](/help/play/create-a-game)) and upload the ZIP in **Build & X-Ray** ([Upload a Build](/help/play/upload-a-build)). Drafts appear in the **Releases** list on the Glint Studio home page.
+3. If your game unlocks achievements or submits scores, define their keys in Glint Studio or with the MCP tools `play_upsert_achievement` and `play_upsert_leaderboard`. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
+4. Open your game in Glint Studio, answer the **Content rating** questions, confirm your publishing rights, add seller details if the game is paid, and click **Publish**. See [Ratings and Publishing](/help/play/ratings-and-publishing).
 
 ## Next Steps
 

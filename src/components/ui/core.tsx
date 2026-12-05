@@ -444,7 +444,7 @@ export function ReportButton({ kind, targetId }: { kind: "project" | "person"; t
                   details
                 });
                 setOpen(false);
-              }, "Thanks for your report, we're looking into it.");
+              }, "Thanks for the report. We'll look into it.");
             }}
           >
             <Field label="Reason" required>

@@ -77,7 +77,7 @@ export function NextSteps({
       <header>
         <div>
           <h2 id="next-steps-heading">Suggested Next Steps</h2>
-          <p>A few ways to get started.</p>
+          <p>Optional. Each step is checked off when you finish it.</p>
         </div>
         {state.data && (
           <span>

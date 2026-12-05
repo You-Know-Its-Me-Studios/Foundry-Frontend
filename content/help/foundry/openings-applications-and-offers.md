@@ -13,7 +13,7 @@ Each role lists its disciplines, relationship (Cofounder, Ongoing Collaborator, 
 - **Fixed Openings**: each role has between 1 and 20 seats, and shows as filled when they are taken.
 - **Ongoing Recruitment**: roles stay open without a seat count.
 
-Compensation can combine cash, revenue share, profit share, equity, deferred cash, unpaid work and skill exchange. Revenue share, profit share, equity and deferred cash are not guaranteed cash, so check their conditions, basis and duration.
+Compensation can combine cash, revenue share, profit share, equity, deferred cash, unpaid work and skill exchange. Revenue share, profit share, equity and deferred cash aren't guaranteed cash. Check their conditions, basis and duration.
 
 ## Recruitment Status
 
@@ -30,11 +30,11 @@ An Invite Only project doesn't accept applications you send on your own; the own
 
 ## Apply for a Role
 
-You need a verified email and at least one work sample on your profile. If you have none, the role page offers **Add a Work Sample** and brings you back.
+You need to be signed in with a verified email. Work samples are optional.
 
-1. On the role page, choose **Apply for This Role**.
-2. Under **Why This Role?**, write at least 40 characters about the existing work and the part you could take on.
-3. Select your **Relevant Portfolio Evidence** and check your **Working Availability**.
+1. On the role page, choose **Apply for role**.
+2. Under **Your Written Approach**, write at least 40 characters about the existing work and how you would take on the role.
+3. Tick any **Relevant Work Samples** from your profile and fill in your **Working Availability**.
 4. Choose **Submit Application**.
 
 Your application appears in [Recruitment](/workspace/recruitment). You can't apply if the role is closed or filled, the project isn't accepting applications, you're already a member or have an open application, or either person has blocked the other.
@@ -57,7 +57,7 @@ The application form shows how many you have left, and Billing & Usage shows you
 
 When a project is Open to Interest, choose **Express Interest** and describe a contribution you could make in at least 30 characters. It's free and isn't a role application. The owner can open a conversation or mark it reviewed, and you can **Withdraw Interest** from Recruitment.
 
-An owner with an open role on a published project can choose **Invite to Project** on your profile. Choose **Accept a Conversation** to talk in Alloy, or **Decline Invitation**. An invitation doesn't add you to the team; after you talk, the owner can **Propose an Offer**.
+An owner with an open role on a published project can choose **Invite to Project** on your profile. Choose **Accept and Chat** to talk in Alloy, or **Decline Invitation**. An invitation doesn't add you to the team; after you talk, the owner can **Propose an Offer**.
 
 ## Reviewing Applications
 
@@ -80,7 +80,7 @@ An offer sets out compensation, opportunities, work and collaboration terms and 
 As the recipient:
 
 - Read any revision from **Offer Revision**. Only the current revision can be accepted.
-- Check the box confirming you reviewed the compensation conditions and contribution terms, then choose **Accept Revision** to join the team.
+- Check the box confirming you reviewed the compensation conditions and contribution terms, then choose **Accept revision** (it shows the revision number) to join the team.
 - Or choose **Request Changes** and say what needs changing, or **Decline Offer**.
 
 As the owner, you can **Edit and Send New Revision** or **Withdraw Offer**. Each new revision must be accepted again, and an accepted offer can't be overwritten. Recipients can't accept an offer while the role is closed or recruitment is paused.

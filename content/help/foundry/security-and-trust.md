@@ -4,7 +4,7 @@ description: "How Package X-Ray inspects uploaded files, how Proofline is earned
 keywords: [security, trust, safety, malware, file inspection, scanning, stripe, payments, status, vulnerability, proofline, package x-ray]
 ---
 
-Foundry inspects uploaded files with Package X-Ray, verifies creator activity through Proofline, isolates downloads, processes payments through Stripe, and protects accounts and identity verification data.
+This page explains how Foundry checks uploaded files, awards the Proofline badge, takes payments through Stripe and protects your account and identity verification data.
 
 ## Automated File Inspection & Isolated Delivery
 
@@ -14,18 +14,18 @@ Approved downloads are served from isolated Cloudflare R2 delivery origins using
 
 ## Package X-Ray {#package-xray}
 
-Package X-Ray inspects every Marketplace release file before anyone can download it. It inspects files statically without executing them: archives are opened within fixed size and file-count limits, and binaries and PDFs are read only as data.
+Package X-Ray inspects every Marketplace release file before anyone can download it. It never runs the files. Archives are opened within fixed size and file-count limits, and binaries and PDFs are read only as data.
 
 Each file's Package X-Ray card shows buyers:
 
 - **Source Readability**: whether it holds readable source or compiled binaries, broken down by file extension, and whether obfuscated or heavily minified code was found.
 - **Network Footprint**: public hostnames referenced in the package.
-- **System Touchpoints**: the kinds of system access its code refers to: shell execution, filesystem writes, system or registry configuration, and environment or credential paths.
+- **System Touchpoints**: the kinds of system access its code refers to, such as shell execution, filesystem writes, system or registry configuration, and environment or credential paths.
 - **Cryptographic Integrity**: the file's SHA-256 checksum for download verification.
 - **Publisher Trust**: whether the seller has earned Proofline or verified their identity, and how many products they have shipped on Foundry.
 - A **Files & README** preview of the package, when the seller turns it on.
 
-Package X-Ray never shows a seller's source code, file contents, names or secrets. It reports counts, categories and hostnames only. When very large text files could be read only in part, the card says it is a partial scan.
+Package X-Ray never shows a seller's source code, file contents, names or secrets. It reports counts, categories and hostnames only. When text files are too large to read in full, the card says it is a partial scan.
 
 > [!WARNING]
 > Package X-Ray is an automated static summary, not a guarantee that a file is safe. Review a package before you run it, and report anything suspicious from its listing.
@@ -41,13 +41,13 @@ The green Proofline mark appears on a member's Profile, Storefront and Package X
 3. **Real traction.** 5 unique members across your work through purchases, free claims, downloads or course enrollments, or 1 accepted team role on a public project.
 4. **Complete profile in good standing.** A profile photo and bio, and no active restriction on the account.
 
-Proofline is computed automatically from platform activity each time it is shown. It cannot be bought, requested, or edited manually, and it is removed automatically if you no longer meet any requirement, such as after an account restriction. Track your progress in [Profile Settings](/workspace/settings?tab=profile), and read [Profiles and Proofline](/help/foundry/profiles-and-proofline) for exactly what counts toward each milestone.
+Foundry works out Proofline from platform activity. It can't be bought, requested or edited by hand, and it's removed automatically if you stop meeting a requirement, for example after an account restriction. Track your progress in [Profile Settings](/workspace/settings?tab=profile), and read [Profiles and Proofline](/help/foundry/profiles-and-proofline) for exactly what counts toward each milestone.
 
 ## Direct Stripe Payments & Zero Payout Holds
 
 All paid memberships and Marketplace transactions are processed by Stripe. Foundry never sees or stores full credit card numbers or bank account credentials.
 
-Paid Marketplace sales run as direct charges on the seller's own Stripe Connected Account. Sellers receive payouts directly on Stripe's schedule rather than waiting on Foundry to hold or manually release funds. See [Payouts and Refunds](/help/foundry/payouts-and-refunds).
+Paid Marketplace sales run as direct charges on the seller's own Stripe Connected Account. Stripe pays sellers on its own schedule, and Foundry doesn't hold or release their funds. See [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
 ## Account Protection & Abuse Prevention
 
@@ -61,7 +61,7 @@ Paid selling requires government-ID verification handled by Didit. Foundry recei
 
 ## Live Uptime & Service Status
 
-Check live availability and incident history for Foundry Web, Foundry API and Alloy Workspaces anytime at [status.joinfoundry.xyz](https://status.joinfoundry.xyz).
+Check live availability and incident history for Foundry Web, Foundry API and Alloy Workspaces at [status.joinfoundry.xyz](https://status.joinfoundry.xyz).
 
 ## Reporting Vulnerabilities or Malicious Files
 

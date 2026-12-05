@@ -304,8 +304,8 @@ export function CourseCatalog({
               state.data.total < FEW_RESULTS &&
               (state.data.total > 0 || !!(q || difficulty)) && (
                 <BrowseCreatorPrompt
-                  title="Built something worth teaching?"
-                  body="Turn what you shipped into a hands-on course for other builders."
+                  title="Teach what you know"
+                  body="Write a course for other builders. It stays a private draft until you publish it."
                   action={
                     <button
                       className="button subtle"

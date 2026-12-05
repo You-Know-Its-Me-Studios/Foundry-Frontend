@@ -86,7 +86,7 @@ export function Communities() {
     <div className="alloy-page alloy-pane-page alloy-hub-directory">
       <PageTitle
         title={scope === "joined" ? "Your Hubs" : "Explore Hubs"}
-        description="Find the people and spaces you want to build with."
+        description="Find a Hub to join, or create your own."
       >
         <Link className="alloy-primary" to={alloyPath("/alloy/communities/new")}>
           <Plus size={16} /> Create a Hub

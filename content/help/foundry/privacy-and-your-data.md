@@ -8,23 +8,21 @@ This guide shows the privacy controls in your Foundry account and what happens t
 
 ## The Policies
 
-- Read the [Privacy Policy](/privacy) for full details on data collection, third-party providers, retention, and privacy rights, and the [Terms of Service](/terms) and [Community Guidelines](/guidelines) for platform rules.
+- The [Privacy Policy](/privacy) covers data collection, third-party providers, retention and your privacy rights. The [Terms of Service](/terms) and [Community Guidelines](/guidelines) set the rules for using Foundry.
 
 When a policy changes in a way that needs your attention, Foundry shows you a notice while you're signed in.
 
 ## Profile Visibility
 
-Open **Your Profile**, then **Privacy & Visibility** ([Profile Settings](/workspace/settings?tab=privacy)). Under **Who Can Discover Your Profile?**, choose one:
+Open **Your Profile**, then **Privacy & Visibility** ([Profile Settings](/workspace/settings?tab=privacy)). Under **Who Can Discover Your Profile?**, choose **Private** (only you), **Signed-In Users** (Foundry accounts only), or **Public** (anyone, including visitors and search engines).
 
-Choose **Private** (only you), **Signed-In Users** (Foundry accounts only), or **Public** (anyone, including visitors and search engines).
-
-New profiles start as Private, and you can preview yours before it appears in People. You can also toggle **Show Time Zone** here. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
+New profiles start as Private, and you can preview yours before it appears in People. You can also turn **Show Time Zone** on or off here. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
 
 ## Who Sees Your Activity
 
 - Published public projects and their public evidence can be viewed by anyone and may be indexed by search engines.
 - Project owners see the applications you send them and the material you include.
-- Attachments inherit the visibility permissions of the conversation or channel where you share them.
+- Anyone who can see the conversation or channel where you share an attachment can see the attachment.
 - Lesson problem reports and exercise submissions stay between you and the course creator.
 - Reports and moderation records are seen only by authorized Foundry staff.
 

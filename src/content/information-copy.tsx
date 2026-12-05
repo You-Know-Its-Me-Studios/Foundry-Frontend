@@ -97,13 +97,12 @@ export const pages: Record<string, PageCopy> = {
       },
       {
         id: "learning",
-        title: "Work Can Become Useful Knowledge",
+        title: "Learn From Other Builders",
         body: (
           <p>
-            <Link to="/learning">Learning</Link> connects practical resources, screening templates,
-            practice briefs, and build breakdowns with the people and projects involved. Only
-            content you choose to publish appears publicly; your applications and messages stay
-            private.
+            <Link to="/learning">Learning</Link> holds courses, starter kits, templates, guides, live
+            sessions and practice challenges, each linked to the member who made it. Only content
+            you choose to publish appears publicly; your applications and messages stay private.
           </p>
         )
       },
@@ -328,7 +327,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Should I Evaluate a Match?",
         <p>
-          Compare actual evidence, responsibilities, declared skills, available hours, working
+          Compare work samples, responsibilities, declared skills, available hours, working
           windows, and compensation conditions. A listed timezone does not promise call
           availability.
         </p>
@@ -428,8 +427,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         "What Should We Agree Before Work Starts?",
         <p>
           Confirm deliverables, hours, review, required tools and usage costs, access, compensation
-          conditions, ownership, credit, portfolio use, and departure arrangements. Mentoring should
-          name the support actually offered.
+          conditions, ownership, credit, portfolio use, and departure arrangements. If a role
+          includes mentoring, say what support the mentor will give.
         </p>
       ],
       [

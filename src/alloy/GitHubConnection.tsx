@@ -40,8 +40,8 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
     <section className="alloy-settings-group" aria-labelledby={`github-${conversationId}`}>
       <h3 id={`github-${conversationId}`}>GitHub Webhook</h3>
       <p>
-        Post a repository&apos;s pushes, pull requests and releases in this Room. Foundry receives
-        GitHub&apos;s webhook and never holds a GitHub token, so it cannot change the repository.
+        Post a repository&apos;s pushes, pull requests and releases in this Room. Foundry only receives
+        GitHub&apos;s webhook. It holds no GitHub token and cannot change the repository.
         Write a card&apos;s number, such as ALLOY-12, in a branch, commit message or pull request to
         link the event onto that card.
       </p>

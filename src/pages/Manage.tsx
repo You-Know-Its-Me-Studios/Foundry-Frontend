@@ -462,7 +462,7 @@ function ProjectManagement() {
           <ProjectMembershipHistory projectId={p.id} />
         </div>
       ) : tab === "studio" && owner ? (
-        <Suspense fallback={<PageLoader label="Loading Studio Tools..." />}>
+        <Suspense fallback={<PageLoader label="Loading Studio Tools…" />}>
           <ProjectStudioTools projectId={p.id} />
         </Suspense>
       ) : tab === "updates" ? (

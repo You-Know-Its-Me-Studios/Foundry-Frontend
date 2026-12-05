@@ -11,7 +11,7 @@ One account signs you in to Foundry, Alloy, and Glint. Manage your email, connec
 - **Email and password.** Enter both and choose **Sign In**.
 - **Continue with Google** or **Continue with GitHub.** These open the same account once the provider is connected.
 - **Sign In with a Passkey.** Use your fingerprint, face or device PIN once you have added a passkey. See [Passkeys](/help/foundry/passkeys).
-- **Already signed in to Alloy or Glint?** Then you're signed in to Foundry too. One sign-in covers all three apps, and signing out of one signs you out of all of them.
+- **From Alloy or Glint.** If you're signed in to either one, you're signed in to Foundry too. One sign-in covers all three apps, and signing out of one signs you out of all of them.
 
 If you turned on an authenticator app, Foundry asks for a code after you sign in, except when you sign in with a passkey. See [Two-Factor Authentication](/help/foundry/two-factor-authentication).
 
@@ -28,9 +28,9 @@ The provider must share a verified email address. If a provider reports that its
 
 ## Add or Reset a Password
 
-Use password recovery both to reset a forgotten password and to add a first password to an account that signs in only with Google or GitHub.
+Password recovery resets a forgotten password. It also adds a first password to an account that signs in only with Google or GitHub.
 
-1. Choose **Forgot password?** on the sign-in page. If you're signed in with a provider, you can choose **Enable Email Sign-In** in Account & Sign-In instead.
+1. Choose **Forgot password?** on the sign-in page. If your account has no password yet, you can also choose **Enable Email Sign-In** in Account & Sign-In.
 2. Enter your account email and choose **Email a Password Link**.
 3. Open the link and choose a new password of at least 12 characters, then choose **Update Password**.
 4. Sign in again with your new password.
@@ -45,7 +45,7 @@ A reset signs out your other sessions. It does not turn off two-factor authentic
 
 ## Change Your Password
 
-In **Change Password**, enter your **Current Password** and a **New Password**, then choose **Update Password**. Changing your password signs your account out everywhere, including this browser, so sign in again with the new password.
+In the **Password** section of Account & Sign-In, enter your **Current Password** and a **New Password**, then choose **Update Password**. This signs your account out everywhere, including this browser. Sign in again with the new password.
 
 ## Change Your Email
 
@@ -54,7 +54,7 @@ Your email is used for sign-in, account recovery and required service notices. T
 1. In the **Email** section, choose **Change Email** and enter your **New Email**.
 2. Confirm it's you. Enter your **Current Password**. If your account has no password, choose **Confirm with Google** or **Confirm with GitHub**, then enter the code sent to your current email.
 3. Choose **Send Confirmation Code**.
-4. Enter the 6-digit code sent to your new address and choose **Confirm New Email**. If two-factor authentication is on, also enter an authenticator or recovery code.
+4. Choose **Enter Code**, type the 6-digit code sent to your new address and choose **Confirm New Email**. If two-factor authentication is on, also enter an authenticator or recovery code.
 
 The code expires after 10 minutes. Your current email keeps working until you confirm the new one. Once you do, your other signed-in devices are signed out and Foundry emails your old address to tell you the change was made.
 
@@ -67,8 +67,8 @@ If Account & Sign-In shows your email as **Unverified**, choose **Verify Email**
 **Signed-In Devices** lists your active browser sessions. Linked Foundry and Alloy sessions appear together, and activity updates about every five minutes. Each entry shows the browser and system, **This Device** for the one you're using, and where available the connection IP, when it signed in and its last activity.
 
 - Choose **Sign Out** next to a device to end that session.
-- Choose **Sign Out of All Devices** to sign the account out of Foundry, Alloy and shared sign-in on every device, including this one. Your content and purchases remain available after you sign in again.
-- **Sign Out** in the account menu signs the current browser out of Foundry, Alloy and Play together. Other devices stay signed in.
+- Choose **Sign Out of All Devices** to sign out on every browser and device, including this one. Your content and purchases are still there when you sign in again.
+- **Sign Out** in the account menu signs the current browser out of Foundry, Alloy and Glint together. Other devices stay signed in.
 
 > [!WARNING]
 > If you see a device you don't recognize, sign it out, change your password and turn on [two-factor authentication](/help/foundry/two-factor-authentication).

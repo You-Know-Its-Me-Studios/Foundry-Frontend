@@ -55,7 +55,7 @@ codex mcp login foundry
 }
 ```
 
-Signing in opens Foundry's consent page, where you choose Read and Write for each area and select Allow. What the page shows is in [Foundry MCP Overview](/help/developers/mcp#connect-an-app-with-oauth).
+Signing in opens Foundry's consent page, where you choose Read and Write for each area and select **Allow**. What the page shows is in [Foundry MCP Overview](/help/developers/mcp#connect-an-app-with-oauth).
 
 Any other MCP client that supports MCP's OAuth sign-in connects the same way: give it the address, and it finds Foundry's sign-in from the server's `401` response.
 
@@ -63,10 +63,10 @@ Any other MCP client that supports MCP's OAuth sign-in connects the same way: gi
 
 Use a personal token for any other MCP client, or if you'd rather not sign in from the app.
 
-1. Open [AI Agents settings](/workspace/agents) and find Personal Tokens.
-2. Confirm your sign-in if Foundry asks. A token keeps working after you close the browser, so creating one needs a sign-in confirmed in the last five minutes.
-3. Name the token, choose Read or Write for each area under What It May Do, and select Create Token.
-4. Copy the token. It is shown only once.
+1. Open [AI Agents settings](/workspace/agents) and find **Personal Tokens**.
+2. If Foundry asks you to confirm your sign-in, enter your current password or the code sent to your email and select **Confirm Sign-In**, or select **Confirm with Google** or **Confirm with GitHub**. Foundry asks when your last sign-in confirmation is more than five minutes old, because a token keeps working after you close the browser.
+3. Enter a **Token Name**, check Read, Write or both for each area under **Permissions**, and select **Create Token**.
+4. Select **Copy Token**. The token is shown only once.
 
 After you create a token, settings shows these same commands with your token filled in. Replace `YOUR_TOKEN` with your token. For Codex and Cursor, put the token in the `FOUNDRY_TOKEN` environment variable instead of the config.
 
@@ -99,7 +99,7 @@ For any other client, add a Streamable HTTP server at `https://api.joinfoundry.x
 
 ## Check the Connection
 
-Once connected, the app lists Foundry's tools. It only sees tools for the areas you allowed, so a missing tool usually means its area wasn't granted. A connection's areas can't be changed afterwards: disconnect the app and connect it again, or create a new token, with the areas you want. [Permissions and Scopes](/help/developers/mcp-permissions) shows which area each tool needs.
+Once connected, the app lists Foundry's tools. It sees only the tools for the areas you allowed, and a missing tool usually means its area wasn't granted. A connection's areas can't be changed afterwards. To change them, disconnect the app and connect it again, or create a new token, with the areas you want. [Permissions and Scopes](/help/developers/mcp-permissions) shows which area each tool needs.
 
 ## Troubleshooting
 

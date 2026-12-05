@@ -124,7 +124,7 @@ export function IterationAcceptance({
                 />
               </Field>
               <p className="alloy-muted">
-                We'll notify the contributor and remove this Iteration from their profile, while keeping the acceptance record.
+                We'll notify the contributor and remove this Iteration from their profile. The acceptance record is kept.
               </p>
               <div className={styles.acceptanceActions}>
                 <button className="alloy-primary" disabled={action.pending}>

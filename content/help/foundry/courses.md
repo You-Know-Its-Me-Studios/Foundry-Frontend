@@ -20,7 +20,7 @@ Find your enrolled courses in [My Learning](/workspace/learning/courses).
 
 ## Lessons, Quizzes and Tests
 
-Lessons are labelled Lesson, Lab, Exercise, Exam, Capstone, or Reference, and you can mark lessons complete or incomplete as you go.
+Lessons are labelled Lesson, Lab, Exercise, Practical Exam, Capstone, or Reference. You can mark lessons complete or incomplete as you go.
 
 | Activity | How it works |
 | --- | --- |
@@ -32,8 +32,8 @@ You complete a course by completing every lesson and passing any tests the creat
 
 ## After You Finish
 
-- **Show Course Completed on My Profile** adds the course to Courses Completed on your profile. You can choose **Hide from Profile** at any time, even after a refund.
-- If the course page shows **Graduates Building on Foundry**, you can tick **List me here while I'm building in a published project**. This is a separate choice from your profile, and you're listed only while your profile isn't private and you own or belong to a published public project.
+- Tick **Show this completed course on my profile** to add the course to Courses Completed on your profile. You can choose **Hide from Profile** there at any time, even after a refund.
+- If the course page shows **Graduates Building on Foundry**, you can tick **List me here while I'm building in a published project**. This is separate from your profile setting. You're listed only while your profile isn't private and you own or belong to a published public project.
 - You can review a course once you've completed two of its lessons, or its only lesson. You have one review, which you can edit, and the creator can reply but can't change it.
 
 ## Problems, Reports and Refunds

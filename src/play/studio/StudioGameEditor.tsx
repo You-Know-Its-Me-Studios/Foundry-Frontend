@@ -414,7 +414,7 @@ export function RatingAiTab({
     <div className="studio-entries">
       <Section title="Content rating" id="rating">
         <p className="play-muted">
-          Content rating answers apply immediately when you submit them below, separate from your draft metadata.
+          Rating answers save as soon as you submit them below. They don&apos;t wait for Save draft changes.
         </p>
         <RatingQuestions
           title="Rate your game"

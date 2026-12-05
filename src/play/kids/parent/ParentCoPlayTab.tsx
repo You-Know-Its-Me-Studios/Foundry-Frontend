@@ -57,7 +57,7 @@ export function ParentCoPlayTab({
         opened.opener = null;
         onNotice(`Joined ${room.kidNickname || "your child"}'s Co-Play room (${code}) in a new tab.`);
       } else {
-        onNotice(`Co-Play seat reserved in room ${code}. Click "Open Game Room" below to launch.`);
+        onNotice(`Your seat in room ${code} is saved. Select "Open Game Room" below to join.`);
       }
     } catch (err) {
       onError(err instanceof Error ? err.message : "Could not join Co-Play room.");
@@ -73,7 +73,7 @@ export function ParentCoPlayTab({
           <UsersThree size={24} className="kids-accent-icon" />
           <div className="kids-panel-head">
             <p className="kids-eyebrow">Family Co-Play</p>
-            <h2>Active Family Worlds</h2>
+            <h2>Active Family Rooms</h2>
           </div>
         </div>
         <p className="kids-meta">
@@ -123,7 +123,7 @@ export function ParentCoPlayTab({
         <p className="kids-eyebrow">Family Notes</p>
         <h2>Leave a Note or Clue</h2>
         <p className="kids-meta">
-          Leave a cheerful note or secret quest clue for your child&apos;s next play session.
+          Your child sees it in their next play session.
         </p>
         <form className="kids-stack" onSubmit={e => void onCreateBreadcrumb(e)}>
           <div className="kids-grid kids-grid-2">

@@ -26,7 +26,7 @@ const sections = [
   {
     key: "projects",
     title: "Projects & Roles",
-    summary: "Post what you're building, set clear terms, and recruit collaborators with verified credit.",
+    summary: "Post what you're building, state the terms, and open roles for collaborators.",
     to: "/projects",
     Icon: Users,
     singular: "project",
@@ -53,7 +53,7 @@ const sections = [
   {
     key: "learning",
     title: "Learning",
-    summary: "Practical courses, starter resources, sessions, and challenges built around shipping work.",
+    summary: "Courses, starter resources, live sessions and practice challenges from other builders.",
     to: "/learning",
     Icon: BookOpen,
     singular: "course or resource",
@@ -63,9 +63,9 @@ const sections = [
 
 const dispatches = [
   {
-    title: "Courses built around shipping work",
+    title: "Self-paced courses from Foundry members",
     summary:
-      "Lessons with real code, asset files, and project checkpoints from working engineers and artists.",
+      "Work through lessons, exercises and quizzes at your own pace, then show the completion on your profile.",
     to: "/learning/courses",
     label: "Explore Courses"
   },
@@ -196,9 +196,10 @@ export function HomeView({
               <span className="front-family-brand">
                 <span className="front-family-name">Foundry</span>
               </span>
-              <h3>Team up, learn, and sell.</h3>
+              <h3>Build with a team and sell what you make.</h3>
               <p>
-                Team up on real projects, take hands-on courses, and grab vetted tools and assets.
+                Recruit for your project or join someone else&apos;s. Package X-Ray inspects every
+                Marketplace file before anyone downloads it.
               </p>
               <span className="front-family-link">
                 Explore Marketplace <ArrowRight size={16} aria-hidden="true" />
@@ -209,10 +210,10 @@ export function HomeView({
                 <AlloyMark />
                 <span className="front-family-name">Alloy</span>
               </span>
-              <h3>Community feed, chat, and team workspaces.</h3>
+              <h3>Where your team talks and reviews work.</h3>
               <p>
-                Share progress on Pulse, message builders directly, and run project Hubs with
-                Rooms, Kanban boards, and the Workbench.
+                Post progress on Pulse, message other builders, and run your project&apos;s Hub with
+                Rooms, a Kanban board and the Workbench.
               </p>
               <span className="front-family-link">
                 Open Alloy <ArrowRight size={16} aria-hidden="true" />
@@ -223,9 +224,9 @@ export function HomeView({
                 <GlintMark />
                 <span className="front-family-name">Glint</span>
               </span>
-              <h3>Indie games you play right in your browser.</h3>
+              <h3>Indie games that play in your browser.</h3>
               <p>
-                Play free and paid browser games with zero downloads, or publish your own builds in
+                Play free and paid games without installing anything, or publish your own builds in
                 Glint Studio.
               </p>
               <span className="front-family-link">
@@ -313,11 +314,12 @@ export function HomeView({
         <section className="front-workbench" aria-labelledby="foundry-collaboration-heading">
           <div className="front-workbench-copy">
             <h2 id="foundry-collaboration-heading">
-              Keep discussions, files, and decisions in one workspace.
+              Review each build where your team already talks.
             </h2>
             <p>
-              Keep versioned builds, timestamped audio and image feedback, room threads and task
-              boards together inside Alloy without losing context across tools.
+              Upload each version of a build or asset to the Workbench in Alloy, pin feedback to a
+              spot in an image or a line of code, and track the follow-up tasks on your Hub&apos;s
+              Kanban board.
             </p>
             <Link className="text-link" to="/help/foundry/how-it-works">
               See How Foundry and Alloy Work <ArrowRight size={16} aria-hidden="true" />

@@ -20,8 +20,8 @@ export function ParentInsightsTab({
         <p className="kids-eyebrow">Step 1</p>
         <h2>Create Your First Child Profile</h2>
         <p className="kids-muted">
-          Add a nickname, pick a friendly mascot avatar, choose an age group, and set a daily play limit. No real name or email
-          is collected.
+          Add a nickname, pick an avatar, choose an age group and set a daily play limit. We don&apos;t ask for your child&apos;s
+          real name or email.
         </p>
         <div className="kids-row kids-hero-block">
           <button type="button" className="kids-btn kids-btn-primary" onClick={onCreateKid}>
@@ -85,7 +85,7 @@ export function ParentInsightsTab({
         <p className="kids-eyebrow">Personal Progress (Not a Grade)</p>
         <h2>Strengths &amp; Interests</h2>
         <p className="kids-meta">
-          Shows how {dashboard.kid.nickname} is growing across six areas of play, with no rankings or comparison to other kids.
+          How {dashboard.kid.nickname} is growing across six areas of play. Kids are never ranked or compared with each other.
         </p>
         <ConstellationBloom petals={dashboard.constellation} />
       </section>
@@ -110,7 +110,7 @@ export function ParentInsightsTab({
             <div className="kids-card-soft">
               <strong>Style: {dashboard.thinkingStyle.explorationVsExploitation.label}</strong>
               <p className="kids-meta" style={{ marginTop: 4 }}>
-                Exploration balance: {Math.round(dashboard.thinkingStyle.explorationVsExploitation.ratio * 100)}% open discovery.
+                Time spent exploring new things: {Math.round(dashboard.thinkingStyle.explorationVsExploitation.ratio * 100)}%.
               </p>
             </div>
             {dashboard.thinkingStyle.curiosityMagnets.length > 0 && (
@@ -131,7 +131,7 @@ export function ParentInsightsTab({
             <p className="kids-eyebrow">Adaptive Difficulty</p>
             <h3>Current Challenge Level</h3>
             <p className="kids-meta">
-              Automatically tunes upcoming Glint Kids games so puzzles stay fun and approachable for {dashboard.kid.nickname}.
+              Upcoming Glint Kids games adjust to this level so puzzles stay fun for {dashboard.kid.nickname}.
             </p>
             <div className="kids-row">
               <span className="kids-pill">Counting up to {dashboard.skillHints.subitizingMax}</span>

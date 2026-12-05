@@ -158,7 +158,7 @@ export function WorkspaceProjects() {
             body={
               tab === "joined"
                 ? "Explore a role that fits your skills."
-                : "Start a draft with just a project name and fill in the rest later."
+                : "A draft needs only a project name. Fill in the rest later."
             }
             action={
               <Link className="button" to={tab === "joined" ? "/projects" : "/projects/new"}>

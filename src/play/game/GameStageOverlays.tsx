@@ -163,7 +163,7 @@ export function GameSessionViewport({
           <div className="play-invite-modal">
             <h3>Session active in another tab</h3>
             <p className="play-muted">
-              This game was opened in another tab or device, so this tab was paused to prevent double-counting your time.
+              This game is open in another tab or on another device. We paused it here so your time isn&apos;t counted twice.
             </p>
             <div className="play-actions">
               <button type="button" className="play-button play-button-accent" onClick={onResume}>

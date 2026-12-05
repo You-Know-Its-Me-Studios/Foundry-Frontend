@@ -8,7 +8,7 @@ Every game needs a content rating before it can be published. In Glint Studio yo
 
 ## Rate Your Game
 
-Open your game in Glint Studio and find **Rate your game** in the **Content rating** section.
+Open your game in Glint Studio, choose the **Rating & AI** tab, and find **Rate your game** in the **Content rating** section.
 
 1. Answer each rating question using the provided examples.
 2. Review the calculated rating, badge, and content tags.
@@ -38,7 +38,7 @@ Games rated Mature or Adult need players to verify their identity before playing
 
 ## Disclose AI Use
 
-Answer **Yes** to the AI question if you used an AI tool to generate any part of the game, such as art, music, voices, text, or code. Foundry then adds the **AI-generated** tag. Disclosure is required by the Community Guidelines, which also prohibit attacking or downrating creators for disclosing AI use.
+Answer **Yes** to the AI question if you used an AI tool to generate any part of the game, such as art, music, voices, text, or code. Foundry then adds the **AI-generated** tag. Below the rating questions, the **AI authorship disclosure** section lets you say how AI was used for visuals, audio and text or code. Choose **Save draft changes** to keep it. Disclosure is required by the Community Guidelines, which also prohibit attacking or downrating creators for disclosing AI use.
 
 ## New Builds and the Rating
 
@@ -53,23 +53,23 @@ When you replace the build or demo of a rated game, Glint Studio first asks "Did
 
 | Every game needs | Where |
 | --- | --- |
-| A build that passed inspection | Build |
-| A cover image | Cover and screenshots |
-| An About section of at least 20 characters | Game |
-| At least one genre, and the controls | How it plays |
-| Confirmation that you have the rights to publish it | The checkbox above Save changes |
-| Answers to the rating questions | Content rating |
+| A build that passed inspection | Build & X-Ray |
+| A cover image | Store Page & Media |
+| An About section of at least 20 characters | Store Page & Media |
+| At least one genre, and the controls | Store Page & Media |
+| Confirmation that you have the rights to publish it | The checkbox next to **Save draft changes** |
+| Answers to the rating questions | Rating & AI |
 
 A paid game also needs:
 
-- **Seller details:** a support email and seller disclosure entered by the store owner. Saving these makes your store public for checkout without listing your Play games in the Marketplace.
+- **Seller details:** a support email and seller disclosure, entered by the store owner under **Seller details** in the **Pricing & Payouts** tab. Saving these makes your store public for checkout without listing your Glint games in the Marketplace.
 - **Seller requirements** (same as the Marketplace): a verified identity, an accepted [Marketplace Seller Agreement](/marketplace/seller-agreement), and completed payout setup. See [Identity Verification](/help/foundry/identity-verification) and [Set Up Payouts](/help/play/analytics-and-payouts#set-up-payouts).
 
 ## Preview and Publish
 
-**Preview** opens the game's own page. You and your staff can play an unpublished game there without using hours or counting toward its stats.
+**Private preview** opens the game's own page. You and your staff can play an unpublished game there without using hours or counting toward its stats.
 
-Choose **Publish** when you're ready. Your game then appears under New on Play, in search, on its genre pages, and on your creator page, and your followers are notified the first time you publish.
+When you're ready, choose **Publish**, check the details in **Release Review**, and choose **Publish to Glint**. Your game then appears under New on Glint, in search, on its genre pages, and on your creator page, and your followers are notified the first time you publish.
 
 ## After Publishing
 

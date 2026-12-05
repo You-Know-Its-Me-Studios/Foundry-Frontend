@@ -385,7 +385,7 @@ export function UploadSlot({
         <p className="play-muted">
           {slot === "build"
             ? "No build yet. Upload a ZIP with index.html at its top level."
-            : "No demo yet. A demo is optional: players get 15 minutes of it."}
+            : "No demo yet. Demos are optional, and players get 15 minutes of one."}
         </p>
       )}
 

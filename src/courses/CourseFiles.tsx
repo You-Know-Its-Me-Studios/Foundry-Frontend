@@ -326,7 +326,7 @@ export function CourseFiles({
                       disabled={!!retrying || pending}
                       onClick={() => void inspect(file, inspectionFailed(file))}
                     >
-                      {retrying === id ? "Inspecting..." : inspectionFailed(file) ? (
+                      {retrying === id ? "Inspecting…" : inspectionFailed(file) ? (
                         "Retry Inspection"
                       ) : (
                         "Check File Status"
@@ -558,7 +558,7 @@ export function CourseFiles({
                 )
               }
             >
-              {pending ? "Removing..." : remove.lessonId ? (
+              {pending ? "Removing…" : remove.lessonId ? (
                 "Remove From Lesson"
               ) : (
                 "Remove From Course"

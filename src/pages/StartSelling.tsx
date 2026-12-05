@@ -16,7 +16,7 @@ export function StartSelling() {
         variant="operational"
         eyebrow="Marketplace"
         title="Start Selling"
-        body="Distribute your games, tools and creative assets through Foundry."
+        body="Sell or give away your games, tools and assets on the Foundry Marketplace."
       />
       <ol className="seller-steps">
         <li>

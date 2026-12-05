@@ -65,7 +65,7 @@ function MagicPairScreen() {
       await kidsApi.redeemPairToken(sequence, deviceLabel.trim() || "Child Tablet");
       navigate(playPath("/kids"), { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That 6-icon sequence did not work. Try again!");
+      setError(err instanceof Error ? err.message : "Those 6 pictures did not match. Try again!");
     } finally {
       setBusy(false);
     }
@@ -89,7 +89,7 @@ function MagicPairScreen() {
             <p className="kids-eyebrow">Easy Device Setup</p>
             <h1>Tap Your 6 Magic Pair Icons</h1>
             <p className="kids-muted">
-              Look at the 6 pictures on your parent&apos;s screen and tap them in order to pair this device safely.
+              Look at the 6 pictures on your parent&apos;s screen and tap them in the same order to pair this device.
             </p>
           </div>
 
@@ -290,7 +290,7 @@ function KidsHomeView() {
             <KidAvatarBadge avatarId={session.kid.avatarId} size={96} />
             <h1>Cozy Pause for {session.kid.nickname}</h1>
             <p className="kids-muted">
-              A parent paused playtime on this device. All worlds and discoveries are safely saved.
+              A parent paused playtime on this device. Everything you made is saved.
             </p>
             <div className="kids-row kids-hero-block">
               <button type="button" className="kids-btn kids-btn-primary" onClick={() => void load()}>
@@ -340,17 +340,17 @@ function KidsHomeView() {
             <p className="kids-eyebrow">Explorer Shelf</p>
             <h1>Choose Your Adventure</h1>
             <p className="kids-muted">
-              Every game here is calm, ad-free, and tuned to your exact pace. No ads, no popups, no strangers.
+              Every game here is calm and goes at your pace. You won&apos;t see ads or pop-ups, and strangers can&apos;t reach you.
             </p>
           </div>
 
           {catalog.length === 0 ? (
             <div className="kids-card kids-empty">
               <GameController size={42} />
-              <h2>Your Kids Adventure Shelf Is Ready!</h2>
+              <h2>No Games Here Yet</h2>
               <p className="kids-muted">
-                Glint Kids games published for age bands {session.profile.approvedAgeBands.join(", ")} will
-                appear right here automatically as soon as they launch.
+                Glint Kids games for ages {session.profile.approvedAgeBands.join(", ")} will show up here when
+                they come out.
               </p>
             </div>
           ) : (
@@ -401,10 +401,10 @@ function KidsHomeView() {
         {parentSignedIn && kioskConfigured && kioskKids.length > 0 ? (
           <>
             <div className="kids-page-head">
-              <p className="kids-eyebrow">Shared Family Device · Kiosk Switcher</p>
+              <p className="kids-eyebrow">Shared Family Device</p>
               <h1>Who Is Exploring Today?</h1>
               <p className="kids-muted">
-                Tap your avatar to enter Kids Mode. Exiting back to adult Glint always requires the Parent Gate PIN.
+                Tap your avatar to enter Kids Mode. Leaving Kids Mode always needs the Parent Gate PIN.
               </p>
             </div>
             <div className="kids-avatar-grid">
@@ -435,11 +435,12 @@ function KidsHomeView() {
         ) : (
           <>
             <div className="kids-page-head">
-              <p className="kids-eyebrow">No Ads · No Surprises · Built for Family Privacy</p>
-              <h1>Play That Builds Real Minds</h1>
+              <p className="kids-eyebrow">Ad-Free Games for Kids</p>
+              <h1>Games for Kids, With Parent Controls</h1>
               <p className="kids-muted">
-                Glint Kids keeps every child profile inside your family account: no child emails, no storefronts,
-                strict on-device privacy, gentle bedtime wind-downs, and clear learning summaries for parents.
+                Child profiles live inside your family account. Kids don&apos;t need an email and never see a store, and
+                camera and microphone input stays on the device. You set bedtime wind-downs and get a summary of what
+                each child is learning.
               </p>
             </div>
             <div className="kids-row">

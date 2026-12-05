@@ -37,7 +37,7 @@ export function HomeHeroView({
       </div>
       {signedOut && (
         <p className="small muted">
-          One free account unlocks Foundry projects, courses, and tools, plus{" "}
+          One free account covers Foundry,{" "}
           <a className="text-link" href="#front-family-title">
             Alloy and Glint
           </a>

@@ -203,7 +203,7 @@ export function ParentControlCenter() {
       });
       setStatus(next);
       setSetupPin("");
-      setNotice("Household Verifiable Parental Consent saved and Parent Gate PIN active.");
+      setNotice("Parental consent saved. Your Parent Gate PIN is on.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not complete household setup.");
     } finally {
@@ -275,7 +275,7 @@ export function ParentControlCenter() {
           ...(passcodePayload ? { picturePasscode: passcodePayload } : {}),
         });
         setSelectedKidId(created.kid.id);
-        setNotice(`Created Zero-PII Explorer profile for ${created.kid.nickname}.`);
+        setNotice(`Created a profile for ${created.kid.nickname}.`);
       }
       setShowAddKid(false);
       await loadStatus();
@@ -332,7 +332,7 @@ export function ParentControlCenter() {
       await kidsApi.setDeviceStatus(sessionId, nextStatus);
       setNotice(
         nextStatus === "revoked"
-          ? "Device disconnected immediately."
+          ? "Device disconnected."
           : nextStatus === "paused"
             ? "Device paused."
             : "Device resumed.",
@@ -359,9 +359,9 @@ export function ParentControlCenter() {
       setCrumbText("");
       const refreshed = await kidsApi.listParentBreadcrumbs(selectedKidId);
       setBreadcrumbs(refreshed.items);
-      setNotice("Parent Breadcrumb tucked into their next session.");
+      setNotice("Note saved. It will show up in their next play session.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save Parent Breadcrumb.");
+      setError(err instanceof Error ? err.message : "Could not save the note.");
     } finally {
       setCrumbBusy(false);
     }
@@ -372,7 +372,7 @@ export function ParentControlCenter() {
       await kidsApi.deleteBreadcrumb(id);
       setBreadcrumbs(prev => prev.filter(item => item.id !== id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove breadcrumb.");
+      setError(err instanceof Error ? err.message : "Could not remove the note.");
     }
   };
 
@@ -381,7 +381,7 @@ export function ParentControlCenter() {
     try {
       const payload = await kidsApi.exportKidData(kid.id);
       triggerJsonDownload(`glint-kids-${kid.nickname.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-data.json`, payload);
-      setNotice(`Downloaded complete JSON archive for ${kid.nickname}.`);
+      setNotice(`Downloaded all of ${kid.nickname}'s data as a JSON file.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not export child data.");
     }
@@ -437,8 +437,8 @@ export function ParentControlCenter() {
             <p className="kids-eyebrow">Family Household</p>
             <h1>Sign In With Your Parent Foundry Account</h1>
             <p className="kids-muted">
-              Kids sub-accounts live strictly inside a verified parent household with zero child emails, zero storefronts,
-              and full COPPA 2026 transparency.
+              Child profiles live inside a verified parent household. Kids don&apos;t get an email address or see a store,
+              and Glint Kids follows the 2026 COPPA transparency rules.
             </p>
           </div>
           <div className="kids-row">
@@ -469,7 +469,7 @@ export function ParentControlCenter() {
           ) : (
             <>
               <Link className="kids-btn" to={playPath("/kids")}>
-                <Play size={16} /> Open Kiosk Switcher
+                <Play size={16} /> Open Kids Mode
               </Link>
               <Link className="kids-btn" to={playPath("/")}>
                 <ArrowLeft size={16} /> Adult Glint
@@ -526,13 +526,13 @@ export function ParentControlCenter() {
               <p className="kids-eyebrow">Parent Setup &amp; Consent</p>
               <h1>Set Up Family Controls</h1>
               <p className="kids-muted">
-                Before creating a child profile, confirm your parental consent, review our family privacy commitments,
-                and set a Parent Gate PIN to keep Kids Mode locked on shared devices.
+                Before you add a child, read how we handle family data, give parental consent and set a Parent Gate PIN.
+                The PIN keeps Kids Mode locked on shared devices.
               </p>
               {status?.eligibility && (
                 <div className="kids-row kids-hero-block">
                   <span className="kids-pill">
-                    <ShieldCheck size={16} /> Verification signal:{" "}
+                    <ShieldCheck size={16} /> Verification:{" "}
                     {status.eligibility.hasVerifiedIdentity
                       ? "Verified Parent Identity"
                       : status.eligibility.hasVerifiedBilling
@@ -591,7 +591,7 @@ export function ParentControlCenter() {
                   className="kids-btn kids-btn-primary"
                   disabled={setupBusy || !setupCoppa || !setupOath || setupPin.length < 4}
                 >
-                  {setupBusy ? "Saving Household..." : "Complete Parental Consent & Continue"}
+                  {setupBusy ? "Saving..." : "Give Consent & Continue"}
                 </button>
               </div>
             </form>
@@ -674,13 +674,13 @@ export function ParentControlCenter() {
 
                       <div className="kids-row">
                         <span className={`kids-pill ${kid.allowedSensors.localMicDSP ? "" : "kids-pill-muted"}`}>
-                          <Microphone size={14} /> Local Mic DSP: {kid.allowedSensors.localMicDSP ? "On" : "Off"}
+                          <Microphone size={14} /> Microphone: {kid.allowedSensors.localMicDSP ? "On" : "Off"}
                         </span>
                         <span className={`kids-pill ${kid.allowedSensors.localVision ? "" : "kids-pill-muted"}`}>
-                          <Eye size={14} /> Local Camera Vision: {kid.allowedSensors.localVision ? "On" : "Off"}
+                          <Eye size={14} /> Camera: {kid.allowedSensors.localVision ? "On" : "Off"}
                         </span>
                         <span className={`kids-pill ${kid.bedtimeWindDownEnabled ? "" : "kids-pill-muted"}`}>
-                          <Sun size={14} /> Bedtime Sunset: {kid.bedtimeWindDownEnabled ? "On" : "Off"}
+                          <Sun size={14} /> Bedtime Wind-Down: {kid.bedtimeWindDownEnabled ? "On" : "Off"}
                         </span>
                       </div>
 
@@ -708,7 +708,7 @@ export function ParentControlCenter() {
                     <p className="kids-eyebrow">Dedicated Child Tablet or Chromebook</p>
                     <h2>Generate 6-Icon Magic Pair Code</h2>
                     <p className="kids-meta">
-                      Connects your child&apos;s browser with a child-only sign-in. No adult account access, no billing access, and 1-tap remote pause or disconnect.
+                      Signs your child&apos;s browser in to their child profile only. It can&apos;t reach your account or billing, and you can pause or disconnect it from here at any time.
                     </p>
                     <form className="kids-stack" onSubmit={e => void handleGeneratePair(e)}>
                       <div className="kids-field">
@@ -737,7 +737,7 @@ export function ParentControlCenter() {
                         />
                       </div>
                       <button type="submit" className="kids-btn kids-btn-primary" disabled={pairBusy || !pairKidId}>
-                        {pairBusy ? "Generating..." : "Generate 6-Icon Pair Sequence"}
+                        {pairBusy ? "Generating..." : "Generate Pair Code"}
                       </button>
                     </form>
 
@@ -779,10 +779,10 @@ export function ParentControlCenter() {
                   </section>
 
                   <section className="kids-card kids-panel">
-                    <p className="kids-eyebrow">Live Remote Controls</p>
+                    <p className="kids-eyebrow">Remote Controls</p>
                     <h2>Active Child Devices</h2>
                     <p className="kids-meta">
-                      Pause playtime or disconnect any paired tablet or family kiosk immediately in one tap.
+                      Pause playtime on any paired tablet or shared family device, or disconnect it.
                     </p>
                     {status.devices.length === 0 ? (
                       <div className="kids-card-soft kids-muted">No child devices paired yet.</div>
@@ -793,7 +793,7 @@ export function ParentControlCenter() {
                           <div className="kids-panel-identity">
                             <strong>{dev.deviceLabel}</strong>
                             <span className="kids-meta">
-                              {dev.kidNickname} · {dev.deviceKind === "paired" ? "Paired Child Device" : "Family Kiosk"}
+                              {dev.kidNickname} · {dev.deviceKind === "paired" ? "Paired Child Device" : "Shared Family Device"}
                             </span>
                           </div>
                           <span className={`kids-pill ${dev.status === "paused" ? "kids-pill-warm" : ""}`}>
@@ -865,7 +865,7 @@ export function ParentControlCenter() {
             </div>
             <form className="kids-stack" onSubmit={e => void handleSaveKid(e)}>
               <div className="kids-field">
-                <label htmlFor="kid-nickname">Playful Nickname (no real full name, email, or birthdate)</label>
+                <label htmlFor="kid-nickname">Nickname (not their full name, email, or birthdate)</label>
                 <input
                   id="kid-nickname"
                   className="kids-input"
@@ -909,7 +909,7 @@ export function ParentControlCenter() {
                   </select>
                 </div>
                 <div className="kids-field">
-                  <label htmlFor="kid-budget">Daily Play Budget: {kidBudget} min</label>
+                  <label htmlFor="kid-budget">Daily Play Limit: {kidBudget} min</label>
                   <input
                     id="kid-budget"
                     type="range"
@@ -924,28 +924,28 @@ export function ParentControlCenter() {
 
               <label className="kids-check">
                 <input type="checkbox" checked={kidWindDown} onChange={e => setKidWindDown(e.target.checked)} />
-                <span>Enable Bedtime Sunset Wind-Down (Golden Hour at T-3:00, Twilight at T-1:00, calm Tuck-In at 0:00)</span>
+                <span>Turn on Bedtime Wind-Down (Golden Hour 3 minutes before the daily limit, Twilight at 1 minute, then a calm Tuck-In)</span>
               </label>
 
               <div className="kids-card-soft kids-stack" style={{ gap: 10 }}>
-                <strong>100% On-Device Edge Sensors (Off by Default)</strong>
+                <strong>Sensors (Off by Default, Processed Only on the Device)</strong>
                 <label className="kids-check">
                   <input type="checkbox" checked={kidMic} onChange={e => setKidMic(e.target.checked)} />
-                  <span>Allow Local Microphone DSP (vowel/breath physics in browser RAM, zero cloud audio)</span>
+                  <span>Allow Microphone (games react to voice and breath; audio stays in the browser and is never uploaded)</span>
                 </label>
                 <label className="kids-check">
                   <input type="checkbox" checked={kidVision} onChange={e => setKidVision(e.target.checked)} />
-                  <span>Allow Local Camera Vision (object/pose portals in browser RAM, zero video uploads)</span>
+                  <span>Allow Camera (games react to objects and poses; video stays in the browser and is never uploaded)</span>
                 </label>
                 <label className="kids-check">
                   <input type="checkbox" checked={kidMotion} onChange={e => setKidMotion(e.target.checked)} />
-                  <span>Allow Local Motion Sensors (device tilt on tablets)</span>
+                  <span>Allow Motion Sensors (tilt controls on tablets)</span>
                 </label>
               </div>
 
               <div className="kids-card-soft kids-stack kids-stack-tight">
                 <div className="kids-row-between">
-                  <strong>Optional 3-Picture Kiosk Passcode</strong>
+                  <strong>Optional 3-Picture Passcode</strong>
                   {editingKid?.hasPasscode && (
                     <button
                       type="button"
@@ -995,8 +995,8 @@ export function ParentControlCenter() {
           <div className="kids-modal kids-stack">
             <h2>Permanently Delete {deleteTarget.nickname}&apos;s Data?</h2>
             <p className="kids-muted">
-              This permanently deletes {deleteTarget.nickname}&apos;s profile, paired device sessions, cloud saves,
-              developmental constellation history, Field Comic panels, and Parent Breadcrumbs. This cannot be undone.
+              This deletes {deleteTarget.nickname}&apos;s profile, paired device sessions, cloud saves, growth history,
+              Field Comic panels and your notes and clues. You can&apos;t undo this.
             </p>
             <div className="kids-stack" style={{ gap: 10 }}>
               <button

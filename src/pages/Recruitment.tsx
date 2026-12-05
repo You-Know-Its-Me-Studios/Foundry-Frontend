@@ -126,7 +126,7 @@ export function Recruitment() {
         {tab === "invitations"
           ? "An invitation opens a conversation about a role; it does not add someone to a team."
           : tab === "offers"
-            ? "An offer sets the actual work and terms. Accept the current revision to join."
+            ? "An offer sets the work and terms. Accept the current revision to join."
             : tab === "interest"
               ? "Express interest before a specific opening exists. This is not a role application."
               : "Applications you sent or received for open roles."}

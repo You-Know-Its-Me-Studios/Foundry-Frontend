@@ -306,8 +306,8 @@ export function PlayRoomRail({
       {!room ? (
         <div className="play-room-rail-lobby">
           <p className="play-room-rail-hint">
-            Start an online match inside the game or join an open room below to unlock live room voice and text chat.
-            Playing solo? Collapse this drawer anytime.
+            Start an online match in the game or join an open room below to use room voice and text chat. If you&apos;re
+            playing alone, you can collapse this panel.
           </p>
 
           <form

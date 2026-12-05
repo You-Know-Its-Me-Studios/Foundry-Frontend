@@ -35,6 +35,6 @@ export const editorialGuideMetadata: Record<EditorialPath, { title: string; desc
   "/learning/hive-coding": {
     title: "What Is Hive-Coding?",
     description:
-      "Hive-Coding is building software and games with AI as a team, taking the work seriously and finishing what you start. See how it differs from vibe coding and how a team does it on Foundry."
+      "Hive-Coding is a team building software or games with AI, reviewing each other's changes and finishing what it starts. See how it differs from vibe coding and how a team does it on Foundry."
   }
 };

@@ -435,7 +435,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
       ? `No ${tagLabel(tag)} posts yet.`
       : view === "following"
         ? "Posts from people you follow show here."
-        : "No posts yet. Be the first to share what you are making.";
+        : "No posts yet. Share what you are making.";
   return (
     <HomeShell
       top={

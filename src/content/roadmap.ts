@@ -11,7 +11,7 @@ export type RoadmapItem = {
 
 export const ROADMAP_TITLE = "Roadmap";
 export const ROADMAP_INTRO =
-  "See what shipped, what's next, and help shape what comes after.";
+  "What has shipped on Foundry, what is in progress, and a form to suggest what we build next.";
 export const ROADMAP_STAGES: RoadmapStage[] = ["building", "shipped", "ideas"];
 export const roadmapStageLabels: Record<RoadmapStage, string> = {
   building: "In Progress",
@@ -80,7 +80,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Visual Refresh and Mobile Layout for Foundry and Alloy",
     summary:
-      "Refreshed light and dark themes, a unified Foundry icon set, and updated Google and GitHub sign-in buttons. Every page now works cleanly on mobile with larger tap targets, tap-to-zoom images, and full-card click targets.",
+      "Refreshed light and dark themes, a unified Foundry icon set, and updated Google and GitHub sign-in buttons. Every page now fits phone screens, with larger tap targets, tap-to-zoom images and cards you can tap anywhere to open.",
     area: "Foundry",
     date: "2026-11-25"
   },
@@ -89,7 +89,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Package X-Ray and Proofline",
     summary:
-      "Package X-Ray shows what a Marketplace product’s files contain and how they were inspected before you download. Proofline is Foundry’s earned approval mark for creators with a verified identity, shipped work, real users and good standing, and your Workspace tracks your progress toward it.",
+      "Package X-Ray shows what a Marketplace product’s files contain and how they were inspected before you download. Proofline is Foundry’s earned approval mark for creators with a verified identity, shipped work, traction with other members and a profile in good standing, and your Workspace tracks your progress toward it.",
     area: "Marketplace",
     date: "2026-11-25"
   },
@@ -220,7 +220,7 @@ export const roadmap: RoadmapItem[] = [
     id: "hive-coding-guide",
     stage: "shipped",
     title: "Hive-Coding Guide",
-    summary: "A guide to building with AI as a team, with real review and finished work.",
+    summary: "A guide to building with AI as a team, where someone reviews every change and the team finishes what it starts.",
     area: "Learning",
     date: "2026-11-21"
   }

@@ -240,7 +240,7 @@ export function ReleaseManager({
             if (task.pending || (selected && selected.state !== "draft")) return;
             void task.run(async () => {
               await saveCurrentDraft();
-            }, "Release Saved!");
+            }, "Release Saved");
           }}
         >
           {selected && selected.state !== "draft" && (
@@ -710,7 +710,7 @@ export function ReleaseManager({
                   hasLiveRelease ? replacePrevious : false,
                   asksRating ? ratingChange === "yes" : undefined
                 );
-                toast?.(confirm.scheduled ? "Release Scheduled!" : "Release Published!");
+                toast?.(confirm.scheduled ? "Release Scheduled" : "Release Published");
                 if (!confirm.scheduled && product.state === "published")
                   setShared({ kind: "product", id: product.id, title: product.title, version: version || selected?.version });
               } catch (error) {

@@ -262,8 +262,8 @@ function SpaceCreation() {
         )}
         {!!submissionStarted && !createdId && !action.pending && (
           <p role="status" className="alloy-form-feedback">
-            Creation has not been confirmed. Your answers are kept unchanged so retrying cannot create
-            a second hub.
+            We could not confirm the Hub was created. Your answers are unchanged, and retrying will
+            not create a second Hub.
             {step !== "review" && (
               <>
                 {" "}

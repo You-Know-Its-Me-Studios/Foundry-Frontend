@@ -4,11 +4,11 @@ description: "Every foundry-play command: init, preview with the Local Emulator 
 keywords: [foundry-play, cli, init, preview, validate, upload, local emulator, room lab, performance score, loads fast, error codes, FP001, FP101, json report]
 ---
 
-The `foundry-play` command ships in the `@foundry-play/sdk` package. It scaffolds starters, runs your build in a Local Emulator with Play's exact sandbox, and checks a build against Play's rules before you upload it.
+The `foundry-play` command ships in the `@foundry-play/sdk` package. It scaffolds starters, runs your build in a Local Emulator with Play's sandbox, and checks a build against Play's rules before you upload it.
 
 ## Install and Update the CLI
 
-The CLI needs Node.js 20 or later. Always make sure you are on the latest `@foundry-play/sdk` release before starting or uploading:
+The CLI needs Node.js 20 or later. Update to the latest `@foundry-play/sdk` release before you start a build or upload one:
 
 ```bash
 # Check latest published version on npm
@@ -19,7 +19,7 @@ npm install --global @foundry-play/sdk@latest
 foundry-play help
 ```
 
-Without a global install, run the always-latest release from any folder (bypassing stale `npx` caches):
+Without a global install, this runs the latest release from any folder and skips any stale `npx` cache:
 
 ```bash
 npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play <command>
@@ -169,7 +169,7 @@ Codes from FP001 to FP014 are mostly errors; codes from FP101 to FP104 are alway
 | Code | Severity | Meaning | How to fix it |
 | --- | --- | --- | --- |
 | FP001 | Error | The entry page (`index.html`, or the manifest's `entry`) isn't at the top level of the build. | Put `index.html` at the top level of the folder or ZIP, not inside a subfolder. |
-| FP002 | Warning when `foundry-play.json` is missing; error when it isn't valid JSON or a field is wrong | The manifest is missing or invalid. The message names the problem, such as an unknown property, `schemaVersion must be 1.` or `version must use semver format like "1.0.0".` | Add `foundry-play.json` next to `index.html` and fix the field named. See the [Manifest Reference](/help/developers/play-sdk-manifest). |
+| FP002 | Warning when `foundry-play.json` is missing; error when it isn't valid JSON or a field is wrong | The manifest is missing or invalid. The message names the problem, such as an unknown property, `schemaVersion must be 1 or 2.` or `version must use semver format like "1.0.0".` | Add `foundry-play.json` next to `index.html` and fix the field named. See the [Manifest Reference](/help/developers/play-sdk-manifest). |
 | FP003 | Error | A file loads something from an `http://` or `https://` address: a `src` or `href` attribute, `fetch()`, CSS `url()` or `importScripts()`. | Bundle the script, font or asset into the build and use a relative path such as `./assets/font.woff2`. |
 | FP004 | Error | Code creates a `WebSocket`, `RTCPeerConnection` or `EventSource` directly. The sandbox blocks them. | Use `sdk.multiplayer` rooms for online play. |
 | FP005 | Error | An HTML file uses a root-absolute path, such as `src="/main.js"` or `href="/style.css"`. It breaks under the build's path on Play. | Use relative paths like `./main.js`. In Vite, set `base: "./"`. |
@@ -193,7 +193,7 @@ Codes from FP001 to FP014 are mostly errors; codes from FP101 to FP104 are alway
 foundry-play games [--token <fdy_...>] [--api <url>] [--json]
 ```
 
-Lists the browser games you own or manage in Glint Studio (drafts and published), with each game's ID, slug, state, build status, and Glint Studio URL. Requires a Foundry personal token (`fdy_...`) with `marketplace:read` or `marketplace:write` access, passed via `--token` or `FOUNDRY_API_TOKEN`. Create a token in [AI Agents settings](/workspace/agents).
+Lists the games you own or manage in Glint Studio, drafts and published, with each game's ID, slug, state, build status and Glint Studio URL. You need a Foundry personal token (`fdy_...`) with `marketplace:read` or `marketplace:write` access. Pass it with `--token` or set `FOUNDRY_API_TOKEN`. Create a token in [AI Agents settings](/workspace/agents).
 
 ## `publish`
 
@@ -201,12 +201,12 @@ Lists the browser games you own or manage in Glint Studio (drafts and published)
 foundry-play publish [dir|zip] [options]
 ```
 
-Creates a new Glint Studio draft or updates an existing game, optionally uploads a 16:10 cover image and up to 8 screenshots, packages and uploads the build ZIP, and waits for Package X-Ray and Brotli-11 inspection. Designed for both interactive terminal use (`--interactive`) and coding agents (`--inspect --json` followed by flag-driven `--json`).
+Creates a new Glint Studio draft or updates an existing game, uploads a 16:10 cover image and up to 8 screenshots if you give them, packages and uploads the build ZIP, and waits for Package X-Ray and Brotli repackaging. In a terminal, use `--interactive` to answer prompts. A coding agent runs `--inspect --json` first, then `publish` with flags and `--json`.
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--inspect` | Off | Inspects the project's `foundry-play.json`, build output, candidate cover/screenshot images (with pixel dimensions and 16:10 eligibility), and existing Glint Studio games without modifying anything. |
-| `--interactive` | Auto in TTY with no target flags | Prompts step by step for new vs. existing game, title, version, description, genres, controls, price, and whether to pick a detected project image or upload manually on Glint. |
+| `--interactive` | On in a terminal when you pass no `--create`, `--game`, `--inspect` or `--json` | Prompts step by step for a new or existing game, title, version, description, genres, controls, price, and whether to use a project image or upload one later in Glint Studio. |
 | `--create` | Off | Creates a new Glint Studio draft game. |
 | `--game <id\|slug>` | None | Updates an existing Glint Studio game by ID or slug. |
 | `--title <title>` | Manifest name | Sets the game title and syncs `foundry-play.json` when packaging a folder. |
@@ -221,15 +221,15 @@ Creates a new Glint Studio draft or updates an existing game, optionally uploads
 | `--cover <file>` | None | Local PNG, JPEG, WebP, or GIF image (must be 16:10, at least `640x400`, up to 10 MB). Checked locally before uploading. |
 | `--skip-cover` | Off | Skips uploading a cover image so you can upload it manually in Glint Studio. |
 | `--screenshots <f1,f2>` | None | Comma-separated list of up to 8 screenshot image files. |
-| `--notes <text>` | None | Patch / update notes shown under "What's new" on the game page. |
+| `--notes <text>` | None | Patch notes shown under "What's new" on the game page. |
 | `--content-changed <bool>` | None | Required (`true` or `false`) when replacing a build on an already-rated game. |
 | `--slot <build\|demo>` | `build` | Uploads to the main build or paid-game demo slot. |
-| `--no-wait` | Wait enabled | Returns immediately after upload completes instead of waiting for inspection. |
+| `--no-wait` | Wait enabled | Returns as soon as the upload finishes instead of waiting for inspection. |
 | `--token <fdy_...>` | `FOUNDRY_API_TOKEN` | Personal token with `marketplace:write` scope from [AI Agents settings](/workspace/agents). |
 | `--api <url>` | `https://api.joinfoundry.xyz` | API base URL. |
 | `--json` | Off | Prints structured JSON output including `studioUrl` and `publishChecklist`. |
 
-New games are created as drafts. Finish rights confirmation, the content rating questionnaire, any missing cover art, and paid seller setup in Glint Studio. When updating an already-published game (with `--content-changed false`), the new build goes live automatically once inspection and Brotli-11 repackaging pass.
+New games are created as drafts. Confirm your rights, answer the content rating questions, add any missing cover art and set up seller details for a paid game in Glint Studio. When you update a published game with `--content-changed false`, the new build goes live once inspection and Brotli repackaging pass.
 
 ## `upload`
 
@@ -237,7 +237,7 @@ New games are created as drafts. Finish rights confirmation, the content rating 
 foundry-play upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed true|false] [--no-wait] [--api <url>] [--json]
 ```
 
-Validates the build and stops on errors, zips a folder with standard compression (skipping `node_modules`, `.git` and OS junk), uploads it in parts to an existing game's `build` or `demo` slot using a personal token with `marketplace:write` access, and polls Glint Studio until Package X-Ray and Brotli-11 repackaging finish (pass `--no-wait` to return immediately).
+Validates the build and stops if there are errors. It then zips a folder with standard compression, skipping `node_modules`, `.git` and OS junk, and uploads it in parts to an existing game's `build` or `demo` slot with a personal token that has `marketplace:write` access. It waits until Package X-Ray and Brotli repackaging finish, unless you pass `--no-wait`.
 
 | Flag | Default | Meaning |
 | --- | --- | --- |

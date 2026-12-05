@@ -379,7 +379,7 @@ function ShortlistManager() {
               <p className="shortlist-note">No people saved for this project and role yet.</p>
             )}
           </DataState>
-          <Suspense fallback={<PageLoader label="Loading Team Radar..." />}>
+          <Suspense fallback={<PageLoader label="Loading Team Radar…" />}>
             <TeamRadarPanel projectId={project} />
           </Suspense>
         </>
@@ -458,7 +458,7 @@ export function CandidateNote({
             }, "Private recruiting note saved.");
           }}
         >
-          <Field label={`Private Note — ${row.person?.name || "Unavailable Profile"}`}>
+          <Field label={`Private Note for ${row.person?.name || "Unavailable Profile"}`}>
             <textarea
               autoFocus
               disabled={task.pending}

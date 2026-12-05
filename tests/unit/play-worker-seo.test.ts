@@ -129,7 +129,7 @@ describe("Play Cloudflare Worker SEO, OG cards, and sitemap", () => {
     expect(inviteRes?.headers.get("Cache-Control")).toBe("private, no-store");
     const inviteHtml = await inviteRes!.text();
     expect(inviteHtml).toContain("<title>Join Voltbreach · Glint</title>");
-    expect(inviteHtml).toContain("play Voltbreach together right in your browser.");
+    expect(inviteHtml).toContain("play Voltbreach together in your browser.");
     expect(inviteHtml).not.toContain("AB7K");
     expect(inviteHtml).toContain('rel="canonical" href="https://glint.joinfoundry.xyz/games/voltbreach"');
     expect(inviteHtml).not.toContain('application/ld+json');

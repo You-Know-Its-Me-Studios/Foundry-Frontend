@@ -1,6 +1,6 @@
 ---
 title: "Create Your Account"
-description: "Sign up for Foundry with email, Google or GitHub and confirm your sign-up code to start using Foundry and Alloy."
+description: "Sign up for Foundry with email, Google or GitHub and confirm your sign-up code to start using Foundry, Alloy and Glint."
 keywords: [sign up, register, join, new account, username]
 ---
 

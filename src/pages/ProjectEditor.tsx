@@ -591,8 +591,8 @@ function Editor() {
           <div className="project-import-strip">
             <LinkSimple size={18} aria-hidden="true" />
             <p>
-              <strong>Already have a repo?</strong> Auto-fill name, pitch, overview, and link in 3
-              seconds.
+              <strong>Import from GitHub.</strong> Fill in the name, pitch, overview and links from a
+              public README or pasted Markdown.
             </p>
             <ImportExistingProject
               initiallyOpen={params.get("import") === "1"}
@@ -959,8 +959,8 @@ function Editor() {
               </div>
               {!recruiting ? (
                 <p className="small muted">
-                  Not Recruiting. Your project is shown as a showcase. Switch to Recruiting when
-                  you want people to apply.
+                  Your project appears as a showcase. Switch to Recruiting when you want people to
+                  apply.
                 </p>
               ) : (
                 <>

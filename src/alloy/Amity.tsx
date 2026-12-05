@@ -412,7 +412,7 @@ const AMITY_USES = [
   },
   {
     title: "Find People, Projects and Listings",
-    body: "Describe who or what you need to search Foundry profiles, projects, and listings with any filters you specify."
+    body: "Describe who or what you need, with any filters. Amity AI searches Foundry profiles, projects and listings."
   },
   {
     title: "Prepare a Coding-Agent Handoff",
@@ -420,7 +420,7 @@ const AMITY_USES = [
   },
   {
     title: "Work Through a Development Problem",
-    body: "Get troubleshooting help that clearly separates confirmed facts from best guesses."
+    body: "Get troubleshooting help that keeps confirmed facts apart from guesses."
   },
   {
     title: "Ask About Your Own Account",
@@ -672,7 +672,7 @@ export function AmityUsageScreen() {
               <section className="alloy-amity-section" aria-labelledby="amity-charges-heading">
                 <h2 id="amity-charges-heading">How Credits Are Charged</h2>
                 <p>
-                  Each reply is charged for what it actually uses, at Anthropic’s per-token prices.
+                  Each reply is charged for what it uses, at Anthropic’s per-token prices.
                   One credit covers $0.01 of processing.
                 </p>
                 <ul>

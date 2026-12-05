@@ -46,7 +46,7 @@ export function CustomPortfolio() {
   useEffect(() => subscribeRecoveryRetry(() => setRetry(n => n + 1)), []);
   useEffect(() => {
     if (!data?.portfolio) return;
-    document.title = brandedTitle(`${data.profile.name} — ${data.portfolio.title}`);
+    document.title = brandedTitle(`${data.profile.name} · ${data.portfolio.title}`);
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute("content", data.portfolio.description || data.profile.headline);

@@ -10,7 +10,7 @@ Every game on Glint has a Foundry content rating and content tags that describe 
 
 | Rating | What it can include | Identity check |
 | --- | --- | --- |
-| Everyone | Suitable for all ages: no blood, no sexual content, no swearing, and only cartoon or fantasy violence or mild scares. | No |
+| Everyone | Suitable for all ages. At most cartoon or fantasy violence or mild scares, without blood, sexual content or swearing. | No |
 | Teen | Realistic violence without gore, some blood, mild language, suggestive themes, simulated gambling, references to drugs or alcohol, or intense horror. | No |
 | Mature | Intense or graphic violence, gore, strong language, drug use, nudity, or sexual themes that aren't explicit. | Yes |
 | Adult | Sexually explicit content, or gambling with real money or prizes. | Yes |
@@ -46,7 +46,7 @@ Ratings can change. When a creator uploads a new version that changes the conten
 Anyone can see a Mature or Adult game's page, cover and description. Playing the game, trying its demo or buying it needs a verified identity. In place of the Play button you see a **Rated Mature** or **Rated Adult** panel:
 
 - **Signed out:** choose **Sign In** first.
-- **Signed in:** choose **Verify My Identity**. Verification runs right on the page, and you only do it once.
+- **Signed in:** choose **Verify My Identity**. Verification runs on the page, and you only do it once.
 
 Verification uses Didit, the identity check described in Foundry's Privacy Policy. It approves only adult government IDs. Foundry receives the result of the check, not your ID images or birth date. Your verification counts while the ID you verified with hasn't expired. If it expires, you'll be asked to verify again.
 

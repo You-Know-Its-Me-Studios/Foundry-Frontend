@@ -22,7 +22,7 @@ my-game.zip
 
 - Bundle every script, font and asset in the ZIP, and use relative paths. Games run sandboxed and can't load files from other sites. See [Platform Rules](/help/developers/play-sdk-platform-rules).
 - Use standard ZIP compression, with no password and no links.
-- Every file needs an extension Play supports, and no two names can differ only in capital letters.
+- Every file needs an extension Glint supports, and no two names can differ only in capital letters.
 - Files such as `__MACOSX`, `.DS_Store` and `Thumbs.db` are ignored.
 
 Check a build before uploading with the SDK's validator. See [CLI](/help/developers/play-sdk-cli).
@@ -45,7 +45,7 @@ Your build also counts toward your Foundry storage. See [Memberships and Storage
 
 ## Export Uncompressed
 
-Export from your engine without its own Brotli or gzip compression. Play then compresses the files for you. If you do upload Unity's `.br` or `.gz` files, Play keeps them as they are and serves them with their encoding. Engine-specific steps are in [Godot](/help/developers/play-sdk-godot), [Unity](/help/developers/play-sdk-unity) and [Web Engines](/help/developers/play-sdk-web-engines).
+Export from your engine without its own Brotli or gzip compression. Glint then compresses the files for you. If you do upload Unity's `.br` or `.gz` files, Glint keeps them as they are and serves them with their encoding. Engine-specific steps are in [Godot](/help/developers/play-sdk-godot), [Unity](/help/developers/play-sdk-unity) and [Web Engines](/help/developers/play-sdk-web-engines).
 
 ## Upload From the CLI or Glint Studio
 
@@ -53,37 +53,38 @@ You can upload either from your terminal with the latest `@foundry-play/sdk` CLI
 
 - **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [AI Agents settings](/workspace/agents), then run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play upload <dir-or-zip> --game <id-or-slug>` (for a build update). Always verify you are on the latest `@foundry-play/sdk` release (`npm view @foundry-play/sdk version`).
 - **In Glint Studio:**
-  1. Open **Glint Studio** (`glint.joinfoundry.xyz/studio`) and select your game under **Waiting to publish** or **Published games**.
-  2. In **Build**, choose **Upload build**, or **Replace build** if one is live.
-  3. If the game is rated and already has a live build, first answer "Did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/play/ratings-and-publishing#new-builds-and-the-rating).
-  4. Select your ZIP file (choose **Cancel upload** to stop it early).
-  5. Wait for inspection and Brotli repackaging to finish. If progress stalls for more than 3 minutes, choose **Retry inspection**.
-  6. When the build passes, it goes live and the build it replaced is deleted.
+  1. Open **Glint Studio** (`glint.joinfoundry.xyz/studio`), find your game in **Releases** and choose **Open**.
+  2. In the **Build & X-Ray** tab, choose **Upload build**, or **Replace build** if one is live.
+  3. If the game is rated and already has a live build, first answer "did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/play/ratings-and-publishing#new-builds-and-the-rating).
+  4. Optionally, describe the update under **What's new in this build**. It shows on your game's page and in the update notice buyers get.
+  5. Select your ZIP file (choose **Cancel upload** to stop it early).
+  6. Wait for inspection and Brotli repackaging to finish. If progress stalls for more than 3 minutes, choose **Retry inspection**.
+  7. When the build passes, it goes live and replaces the old one.
 
-The current build keeps playing until the new one passes. A game has one build, with no version history, so keep your own copies. Players who bought a published game get a notification when you replace its build.
+The current build keeps playing until the new one passes. Glint Studio can't go back to an earlier build, so keep your own copies. Players who bought a published game get a notification when you replace its build.
 
-Paid games also have an optional **Demo** section that works the same way. Players get 15 minutes of the demo.
+Paid games also have an optional **Demo build** section that works the same way. Players get 15 minutes of the demo.
 
 ## Inspection and Package X-Ray
 
-Every upload goes through static file inspection (reading files without running them) and generates a Package X-Ray showing file counts, readable source, suspected obfuscation, and external URLs referenced in the code. For Play builds, standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) are expected and not flagged as obfuscation, and URLs inside source code comments or Foundry's `$schema` URLs are ignored. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
+Every upload goes through static file inspection, which reads files without running them. It produces a Package X-Ray with file counts, readable source, suspected obfuscation, and external URLs referenced in the code. For Glint builds, standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) are expected and not flagged as obfuscation, and URLs inside source code comments or Foundry's `$schema` URLs are ignored. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
 
 ## Automatic Brotli Repackaging
 
-After inspection, Play repackages the build once:
+After inspection, Glint repackages the build once:
 
-- Text and code files (`js`, `mjs`, `css`, `json`, `svg`, `gltf`, shaders, etc.) up to 2 MB use Brotli quality 11 (larger text uses quality 6). Binary assets (`wasm`, `glb`, `pck`, `data`, `ttf`, `otf`, etc.) up to 256 KB use quality 9, and larger binary assets (> 256 KB) use quality 5 so multi-MB 3D builds optimize quickly.
+- Text and code files (`js`, `mjs`, `css`, `json`, `svg`, `gltf`, shaders, etc.) up to 2 MB use Brotli quality 11, and larger text uses quality 6. Binary assets (`wasm`, `glb`, `pck`, `data`, `ttf`, `otf`, etc.) up to 256 KB use quality 9. Larger binary assets use quality 5, which keeps multi-MB 3D builds quick to process.
 - A compressed copy is kept only when it's at least 5% smaller and saves at least 256 bytes. Files under 1 KB are left alone.
-- HTML pages, including `index.html`, stay as they are so Play can add its small bridge script.
+- HTML pages, including `index.html`, stay as they are so Glint can add its small bridge script.
 - Images other than SVG, audio, video, WOFF fonts and existing `.br` or `.gz` files are stored as uploaded.
 
 When any files are compressed, the repackaged build replaces your upload, and Glint Studio shows the count and savings, such as "Brotli-11: 42 files (3.1 MB saved)." Uploads over 128 MB aren't repackaged, and a build that can't be repackaged goes live as uploaded.
 
 ## Loads Fast and the Performance Score
 
-Both the CLI validator and Play measure **Loads Fast** and **Performance Score** from your build's initial boot payload (entry `index.html`, `.wasm`/`.pck`/`.unityweb`, and top-level or depth-2 `.js`/`.mjs`/`.css`/`.json`/`.data` bundles; lazy-loaded 3D `.glb` models, audio, and textures in subfolders do not count against initial boot).
+Both the CLI validator and Glint measure **Loads Fast** and **Performance Score** from your build's initial boot payload (entry `index.html`, `.wasm`/`.pck`/`.unityweb`, and top-level or depth-2 `.js`/`.mjs`/`.css`/`.json`/`.data` bundles; lazy-loaded 3D `.glb` models, audio, and textures in subfolders do not count against initial boot).
 
-On Play, the **Loads Fast** badge goes to a build whose initial boot payload is 5 MB or less compressed, with 1,500 files or fewer and no `.wav` or `.bmp` files over 256 KB.
+On Glint, the **Loads Fast** badge goes to a build whose initial boot payload is 5 MB or less compressed, with 1,500 files or fewer and no `.wav` or `.bmp` files over 256 KB.
 
 Each live build gets a score out of 100:
 
@@ -106,9 +107,9 @@ The upload shows **Didn't pass** with the reason. Fix the build and upload it ag
 | Game builds cannot include (file name): its file type is not supported. | Remove it or convert it to a supported type. |
 | Game builds cannot include files without an extension (file name). | Rename or remove the file. |
 | A game build can hold up to 10,000 files and 500 MB once unzipped. | Make the build smaller. |
-| Zip the build with standard compression. | Re-zip the files using your OS's built-in ZIP tool or standard ZIP settings. |
-| Game builds cannot contain encrypted files or links. | Remove the password, and replace links with real files. |
-| Each file in the ZIP needs its own name, whatever its capital letters. | Rename files such as Logo.png and logo.png. |
+| Zip the build with standard store or deflate compression. | Re-zip the files using your OS's built-in ZIP tool or standard ZIP settings. |
+| Game builds cannot contain encrypted files or symlinks. | Remove the password, and replace links with real files. |
+| Each file in the ZIP needs a unique name regardless of uppercase or lowercase letters. | Rename files such as Logo.png and logo.png. |
 | foundry-play.json is invalid | Fix the manifest field the message names. |
 | Package X-Ray couldn't read every file in this build. | Choose **Retry inspection**. |
 | This ZIP could not be read. | Zip the build again and upload it. |

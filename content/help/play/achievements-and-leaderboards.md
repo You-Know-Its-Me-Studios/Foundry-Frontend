@@ -1,6 +1,6 @@
 ---
 title: "Achievements and Leaderboards"
-description: "Define achievements and leaderboards for your game in Glint Studio, set score bounds and anti-spam limits, and see how Play records unlocks and keeps each player's best scores."
+description: "Define achievements and leaderboards for your game in Glint Studio, set score bounds and anti-spam limits, and see how Glint records unlocks and keeps each player's best scores."
 keywords: [achievements, leaderboards, high score, scores, unlock, trophy, ranking, weekly, daily, sdk]
 ---
 
@@ -8,7 +8,7 @@ Define achievements and leaderboards in Glint Studio, then unlock achievements a
 
 ## Before You Start
 
-Your game needs the Glint SDK. Start with the [SDK quickstart](/help/developers/play-sdk). The calls your game makes are in the [SDK API reference](/help/developers/play-sdk-api). Both sections described below are on your game's page in Glint Studio.
+Your game needs the Glint SDK. Start with the [SDK quickstart](/help/developers/play-sdk). The calls your game makes are in the [SDK API reference](/help/developers/play-sdk-api). Both sections described below are in the **Features & Manuals** tab of your game's page in Glint Studio.
 
 ## Achievements
 
@@ -27,12 +27,12 @@ A game can have up to 100 achievements. Saving with a key that already exists up
 
 ### How Players Unlock Them
 
-Your game unlocks an achievement with `sdk.achievements.unlock("key")`. Play then shows an **Achievement unlocked** notice over the game, with its title and description.
+Your game unlocks an achievement with `sdk.achievements.unlock("key")`. Glint then shows an **Achievement unlocked** notice over the game, with its title and description.
 
 - Only keys you've defined in Glint Studio can be unlocked.
 - Each player unlocks each achievement once. Unlocking it again does nothing.
 - A signed-out player's unlocks are kept for their browser, and move to their account when they sign in and play the game again.
-- Play shows players an achievement when they unlock it. It doesn't show a list of your game's achievements.
+- Your game's page lists its achievements, with which ones the player has unlocked and the share of players who have each one. A hidden achievement shows as "Hidden achievement" until the player unlocks it.
 
 **Delete** removes an achievement. Your game can't unlock it after that.
 
@@ -59,22 +59,23 @@ Your game submits a score with `sdk.leaderboards.submit("key", score)`.
 
 - Each leaderboard keeps three lists: all time, this week (weeks start on Monday, UTC) and today (UTC).
 - Each player has one entry per list. A new score replaces it only when it's better, by the leaderboard's sort.
-- A score is rejected when it's outside your range, or when the player hasn't reached the minimum play time yet. Play time counts the same way as free hours: only active play with recent input.
+- Only signed-in players with a verified email can post scores.
+- A score is rejected when it's outside your range, or when the player hasn't reached the minimum play time yet. Play time is counted like free hours, so only active play with recent input counts.
 - Submissions over the per-minute limit are refused for the rest of that minute.
-- Entries show the player's display name on Play, or "Guest" for a signed-out player.
+- Entries show the player's Glint display name.
 
-Leaderboards appear inside your game. Your game reads the top scores, up to 100 at a time, and the player's own rank through the SDK, and draws them however you like.
+Your game's page shows each leaderboard's top scores for all time, this week and today. Your game can also read the top scores, up to 100 at a time, and the player's own rank through the SDK, and draw them however you like.
 
 > [!WARNING]
 > Deleting a leaderboard also deletes all of its scores, and it can't be undone.
 
 ## Test Before You Publish
 
-Use **Preview** on your game's page in Glint Studio to play the game before it's published. Unlocks and scores from Preview are recorded like anyone else's.
+Use **Private preview** on your game's page in Glint Studio to play the game before it's published. Unlocks and scores from a preview are recorded like anyone else's.
 
 > [!TIP]
-> To clear test scores before launch, delete the leaderboard and add it again with the same key. Your game keeps working because the key hasn't changed.
+> To remove a test score, choose **Inspect scores** on the leaderboard, then **Remove** next to the score. To clear them all before launch, delete the leaderboard and add it again with the same key. Your game keeps working because the key hasn't changed.
 
-To test without uploading, the SDK's local emulator can stand in for Play. See [CLI](/help/developers/play-sdk-cli).
+To test without uploading, the SDK's local emulator can stand in for Glint. See [CLI](/help/developers/play-sdk-cli).
 
 For how achievements and scores fit with publishing, see [Rate and Publish Your Game](/help/play/ratings-and-publishing).

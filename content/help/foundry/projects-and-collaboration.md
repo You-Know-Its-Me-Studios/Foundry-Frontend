@@ -4,24 +4,24 @@ description: "Start a project draft, publish it as a showcase or open it for rec
 keywords: [project, draft, showcase, recruiting, project workspace, milestones, project updates, archive project, ownership transfer, leave project, collaboration history, github import]
 ---
 
-A project page shows what you're building, shareable work samples, and any open roles. You can own projects and join other teams from the same Foundry account, with owned projects, joined projects, and drafts organized separately under [Projects](/workspace/projects).
+A project page shows what you're building, your work samples and any open roles. From one Foundry account you can own projects and join other teams. [Projects](/workspace/projects) lists them under separate tabs for owned projects, joined projects and drafts.
 
 ## Start a Project
 
 Choose **Create Project** in Projects, or open [New Project](/projects/new). You need a verified email before you publish.
 
-1. Enter a **Project Name** of at least 3 characters. Foundry creates a private draft as soon as the project has a name and its first image or clip, or when you choose **Save Draft**.
+1. Enter a **Project Name** of at least 3 characters. Foundry creates a private draft as soon as the project has a name and its first image or clip, or when you choose **Keep Private**.
 2. Fill in **What Are You Building?**: the Stage, a One-Sentence Pitch, a Category, an Overview, Cover & Demo Media and Project Links. The first image is the card cover, and you can add a short MP4 or WebM clip.
 3. Add your **Tech Stack / Engine**, **AI Tools Used** and **Platforms**.
 4. Under **Looking for Collaborators?**, choose **Showcase Only** or **Recruiting**.
 
-To import from a public GitHub repository, select **Already have a repo?** at the top of the editor to prefill the name, pitch, overview, and repository link, or paste Markdown directly. Importing doesn't verify that you own the repository.
+To import from a public GitHub repository, use **Already have a repo?** at the top of the editor to fill in the name, pitch, overview and repository link, or paste Markdown instead. Importing doesn't verify that you own the repository.
 
-Drafts stay private under the **Drafts** tab until published, and you can check them using **Live Card Preview** or **Full Preview**. Unpublished drafts can be removed with **Delete Draft**; published projects must be archived instead.
+Drafts stay private under the **Drafts** tab until you publish. The **Live Card Preview** beside the editor shows your project card as you type, and **Preview as an Applicant** shows what applicants will see. You can remove an unpublished draft with **Delete Draft**. A published project can only be archived.
 
 ## Showcase or Recruiting
 
-The editor footer lists any remaining required fields you must complete before publishing.
+The panel beside the editor lists anything still missing before you can publish.
 
 | Mode | What it needs | Publish button |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ The editor footer lists any remaining required fields you must complete before p
 
 A complete role has a title, disciplines, skills, scope, responsibilities, structured compensation and work terms. Roles are covered in [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers).
 
-Include inspectable public evidence such as a prototype, walkthrough, working interface, or finished assets. Because anyone viewing the project can see this material, keep private files out of it.
+For public evidence, add something people can inspect, such as a prototype, a walkthrough, a working interface or finished assets. Anyone viewing the project can see it, so keep private files out.
 
 If any role offers paid work, publishing needs a signed Commercial Access Agreement. See [Paid Roles and the Commercial Access Agreement](/help/foundry/openings-applications-and-offers#paid-roles-and-the-commercial-access-agreement).
 
@@ -38,8 +38,8 @@ If any role offers paid work, publishing needs a signed Commercial Access Agreem
 
 A published project page has these sections:
 
-- **Overview**: What We're Making, the Next Milestone, How AI Fits into the Work, and Collaboration Expectations with the project's ownership, credit, access and departure terms.
-- **Work You Can Inspect**: the public evidence you added.
+- **Overview**: What We're Making, the Next Milestone, How AI Is Used, and Collaboration Expectations with the project's ownership, credit, access and departure terms.
+- **Work Samples**: the public evidence you added.
 - **Roles**: each role with its compensation and weekly hours. A project that is Open to Interest shows **Planned Roles**.
 - **Updates**: the progress updates you publish.
 - **Team**: the owner and the team members.
@@ -48,13 +48,14 @@ The sidebar shows the recruitment state, project details, milestones and a **Sav
 
 ## Manage Your Project
 
-Choose **Manage Project** on the project page, or **Open Workspace** in Projects. The project workspace is open to the owner and accepted team members.
+The project workspace is open to the owner and accepted team members. Choose **Open Workspace** on the project's card in Projects. Owners can also choose **Manage Project** on the project page.
 
 | Tab | What it's for |
 | --- | --- |
 | Overview | The next milestone, key counts and recent updates |
 | Recruitment | Roles, interest messages and each role's applicants |
 | Team | The Team Roster, accepted terms and membership history |
+| Studio Tools | Team time zone and skill coverage, license clearance, a credit roll and a presskit (owner only) |
 | Updates | Publish progress to the public project, or save a private draft |
 | Milestones | Add and track milestones |
 | Terms | Project Collaboration Terms and their history |
@@ -71,7 +72,7 @@ In Settings, the owner sets the **Recruitment Status**, **Application Access** a
 
 ## Share Your Project
 
-From the Recruitment tab, owners can copy a **Live Recruitment Card**, a Markdown or HTML snippet for a README or website that shows the current recruitment state. On the public page, **Get Progress Badge** gives a live image of completed milestones and open roles. The card shows as unavailable when the project is private, hidden or closed, and the badge works only while the project's page is public.
+From the Recruitment tab, owners can copy a **Live Recruitment Card**, a Markdown or HTML snippet for a README or website that shows the current recruitment state. On the public page, owners can choose **Get Progress Badge** under Milestones for a live image of completed milestones and open roles. The card shows as unavailable when the project is private, hidden or closed, and the badge works only while the project's page is public.
 
 ## Team Changes and Archiving
 

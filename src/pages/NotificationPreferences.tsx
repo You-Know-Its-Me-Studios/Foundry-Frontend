@@ -63,7 +63,7 @@ export function NotificationPreferences() {
         initial={state.data}
         onSaved={next => {
           state.update(next);
-          toast?.("Notification Preferences Saved!");
+          toast?.("Notification Preferences Saved");
         }}
       />
     );

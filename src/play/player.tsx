@@ -713,7 +713,7 @@ export function InviteDialog({ invite, onClose }: { invite: SdkRoomInvite | null
             <X size={18} />
           </button>
         </div>
-        <p className="play-muted">Share this room code or link so friends can join your match directly.</p>
+        <p className="play-muted">Share this room code or link so friends can join your match.</p>
         <div className="play-invite-code play-num" aria-label="Room code">{invite.code}</div>
         <div className="play-actions">
           <button type="button" className="play-button play-button-accent" onClick={() => void copy()}>

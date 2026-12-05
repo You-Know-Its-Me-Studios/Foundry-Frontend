@@ -75,7 +75,7 @@ export function KidsPlayer() {
       })
       .catch(err => {
         if (cancelled) return;
-        const message = err instanceof Error ? err.message : "Could not start this adventure.";
+        const message = err instanceof Error ? err.message : "Could not start this game.";
         if (/paused/i.test(message)) setPausedByParent(true);
         else setError(message);
       });
@@ -229,7 +229,7 @@ export function KidsPlayer() {
           <div className="kids-hero kids-hero-center">
             <Sparkle size={42} className="kids-pause-star" />
             <h1>Time for a Cozy Pause</h1>
-            <p className="kids-muted">A parent paused playtime for now. Your world is safely saved.</p>
+            <p className="kids-muted">A parent paused playtime for now. Your world is saved.</p>
             <div className="kids-row kids-hero-block">
               <button type="button" className="kids-btn kids-btn-primary" onClick={() => navigate(playPath("/kids"))}>
                 Back to Kids Home
@@ -246,10 +246,10 @@ export function KidsPlayer() {
       <div className="kids-shell" data-surface="kids" data-theme="dark" data-phase="tuck_in">
         <div className="kids-container">
           <div className="kids-hero">
-            <p className="kids-eyebrow">Bedtime Sunset Complete</p>
+            <p className="kids-eyebrow">Playtime Is Over for Today</p>
             <h1>See You Tomorrow, {launch?.kidProfile.nickname || "Explorer"}!</h1>
             <p className="kids-muted">
-              Everything you built is tucked in safely. Here is your Explorer&apos;s Field Comic from today&apos;s adventure:
+              Everything you built is saved. Here is your Field Comic from today.
             </p>
             {tuckInReplay.length > 0 ? (
               <div className="kids-comic-strip kids-hero-block">
@@ -262,7 +262,7 @@ export function KidsPlayer() {
               </div>
             ) : (
               <div className="kids-card-soft kids-hero-block">
-                Your adventure is safely saved in the cloud for next time.
+                Your game is saved in the cloud for next time.
               </div>
             )}
             <div className="kids-row kids-hero-block">
@@ -281,7 +281,7 @@ export function KidsPlayer() {
       <div className="kids-shell" data-surface="kids">
         <div className="kids-container">
           <div className="kids-card kids-stack">
-            <h2>Adventure Unavailable</h2>
+            <h2>This Game Won&apos;t Open</h2>
             <p className="kids-alert">{error}</p>
             <div className="kids-row">
               <button type="button" className="kids-btn kids-btn-primary" onClick={() => navigate(playPath("/kids"))}>
@@ -351,7 +351,7 @@ export function KidsPlayer() {
             {!ready && (
               <div className="kids-modal-backdrop" style={{ position: "absolute" }} role="status" aria-live="polite">
                 <div className="kids-card" style={{ textAlign: "center", minWidth: 240 }}>
-                  <strong>Loading adventure... {Math.max(10, Math.round(loadingProgress * 100))}%</strong>
+                  <strong>Loading game... {Math.max(10, Math.round(loadingProgress * 100))}%</strong>
                 </div>
               </div>
             )}
@@ -359,7 +359,7 @@ export function KidsPlayer() {
         ) : (
           <div className="kids-modal-backdrop" style={{ position: "absolute" }} role="status" aria-live="polite">
             <div className="kids-card" style={{ textAlign: "center", minWidth: 240 }}>
-              <strong>Preparing your adventure...</strong>
+              <strong>Getting your game ready...</strong>
             </div>
           </div>
         )}

@@ -51,7 +51,7 @@ export function ParentPrivacyTab({
         )}
         {status.kids.length > 0 && (
           <div className="kids-stack" style={{ gap: 10 }}>
-            <strong>Per-Child Privacy &amp; Data Controls</strong>
+            <strong>Each Child&apos;s Data</strong>
             {status.kids.map(k => (
               <div className="kids-card-soft kids-row-between" key={k.id}>
                 <div className="kids-row">

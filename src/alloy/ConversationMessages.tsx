@@ -880,7 +880,7 @@ export function ReportPanel({
       {sent ? (
         <div className="alloy-stack">
           <Check size={28} />
-          <p>Thanks for your report, we're looking into it.</p>
+          <p>Thanks for the report. We'll look into it.</p>
           <button className="alloy-secondary" onClick={close}>
             Close
           </button>

@@ -226,7 +226,7 @@ test("fresh-account workspace and setup", async ({ page }) => {
     .getByRole("button", { name: "Save preferences", exact: true })
     .click();
   await expect(
-    page.getByText("Notification Preferences Saved!", { exact: true }),
+    page.getByText("Notification Preferences Saved", { exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(

@@ -80,7 +80,7 @@ export function MarketFreeDownload({ detail, licenseId }: { detail: MarketProduc
       <ErrorBox error={task.error} />
       {downloaded && (
         <div className="market-save-prompt" role="status">
-          <p>Want to save this in your library? Create a free account now.</p>
+          <p>Create a free account to save this in your library.</p>
           <label className="checkbox-label market-consent">
             <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
             {offer.acceptanceText}

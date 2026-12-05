@@ -33,11 +33,11 @@ Foundry is not an emergency-response service. If someone is in danger, contact y
 
 Say what happened and include evidence you're allowed to share. Leave out unrelated personal information.
 
-Profile and project reports require a **Reason** and at least 20 characters of **Details** describing what moderators should review. Course reports ask you to choose a course-specific category such as Misleading Claims, Missing Instruction, Policy Breach, or Publishing Standards.
+Profile and project reports need a **Reason** and at least 20 characters of **Details** saying what moderators should look at. Course reports ask you to choose a course-specific category such as Misleading Claims, Missing Instruction, Policy Breach, or Publishing Standards.
 
 ## What Happens After You Report
 
-A moderator reviews every report and its context. Reports and automated flags trigger a moderator review without guaranteeing removal or any specific action. Reported content stays up unless a moderator acts on it.
+A moderator reviews every report and its context. A report or an automated flag doesn't guarantee removal or any particular action, and reported content stays up unless a moderator acts on it.
 
 The person who reported isn't told what action was taken. The person reported hears about it only if their content is hidden or removed.
 
@@ -63,7 +63,7 @@ To ask for a decision to be reviewed, email [support@joinfoundry.xyz](mailto:sup
 
 ## Blocking Someone
 
-You can also block a person. On their profile, choose **Block Person**. Blocking someone hides them from your search and discovery results and prevents invitations or messages between you. Undo it from **Blocked People** in your profile's Privacy & Visibility settings. See [Blocking People](/help/foundry/privacy-and-your-data#blocking-people).
+On a person's profile, choose **Block Person** to hide them from your search and discovery results and stop invitations and messages between you. Undo it from **Blocked People** in your profile's Privacy & Visibility settings. See [Blocking People](/help/foundry/privacy-and-your-data#blocking-people).
 
 ## Use Reports Fairly
 

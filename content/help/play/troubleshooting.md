@@ -15,15 +15,15 @@ Use a current version of Chrome, Edge, Firefox or Safari, and allow the page to 
 | What you see | What it means | What to do |
 | --- | --- | --- |
 | "No build yet" | The creator hasn't uploaded a playable version. | Check back later. |
-| "This game is unavailable." | The game isn't published right now, or the address is wrong. | Search for it on Play. |
+| "This game is unavailable." | The game isn't published right now, or the address is wrong. | Search for it on Glint. |
 | "Buy this game to play it." | You haven't bought this paid game yet. | Sign in to buy it or try its demo. |
 | A Rated Mature or Rated Adult panel | The game needs a verified identity. | See [Content Ratings and Identity Checks](/help/play/content-ratings-and-identity). |
 | "Your 30 minutes of guest play are used up." | You reached this month's 30-minute guest limit. | Sign in with a free verified account for 5 hours a month, or get Glint Pass for unlimited play. |
 | "Your free hours for this month are used up." | You've used this month's 5 hours on free games. | Get Glint Pass, or wait for the reset on the 1st. |
 | "Sign in with a free account to play this 15-minute demo." | Paid-game demos require a free verified Foundry account. | Sign in (and verify your email if needed) to play the demo. |
-| "You've played this demo's 15 minutes." or "Demo time used" | Your one-time 15-minute demo limit is over and does not reset. | Buy the full game to keep playing. |
-| "Lost the signal" | Play couldn't load the page. | Choose **Try again** and check your connection. |
-| "Your game session couldn't be renewed. Press Play to continue." | Your play session expired or lost its connection. | Press **Play** to start a new session, or check your connection if it repeats. |
+| "You've played this demo's 15 minutes." or "You've used this game's 15-minute demo." | Your one-time 15-minute demo limit is over and does not reset. | Buy the full game to keep playing. |
+| "Could not load" | Glint couldn't load the page. | Choose **Try again** and check your connection. |
+| "Your game session couldn't be renewed. Press Play to continue." | Your play session expired or lost its connection. | Choose **Play game** to start a new session, or check your connection if it repeats. |
 
 ## The Game Doesn't Respond to Controls
 
@@ -37,27 +37,27 @@ Large games take longer on the first launch while your browser downloads their f
 
 ## Full Screen, Sound and Stopping
 
-The bar under a running game has a mute button, a full screen button and a stop button. Play remembers whether you muted games on this browser.
+The bar above a running game has buttons to mute it, show it full screen and stop playing. Glint remembers whether you muted games on this browser.
 
-Games marked **Opens full screen** need browser features that only work in Play's full-screen player. Choose **Exit** to return to the game's page.
+Games marked **Opens full screen** need browser features that only work in Glint's full-screen player, which opens in a new tab. Choose **Return to game page** to go back.
 
 ## Saves and Progress
 
-- Games that use Play's cloud saves keep your progress with your account when you're signed in, so it follows you to other devices. If you played signed out, that progress is kept for your browser and moves to your account when you sign in and open the game again.
+- Games that use Glint's cloud saves keep your progress with your account when you're signed in, so it follows you to other devices. If you played signed out, that progress is kept for your browser and moves to your account when you sign in and open the game again.
 - Other games may keep progress only in your browser. Clearing your browser's site data, using a private window, or switching browser or device can lose it.
-- All games on Play share one site's browser storage, so data one game saves in your browser may be readable by another game. Only enter personal information in a game you trust.
+- All games on Glint share one site's browser storage, so data one game saves in your browser may be readable by another game. Only enter personal information in a game you trust.
 
 ## Purchases and Glint Pass
 
 - **"Your payment is still being confirmed."** The page updates when the payment lands. You can also refresh it.
 - **Glint Pass still not active after paying.** The Glint Pass page says "Finishing your subscription…" until Stripe confirms the payment, then updates.
-- **"Your last payment didn't go through."** Open **Glint Pass** in your Play account and choose **Change card**.
+- **"Your last payment didn't go through."** Open **Glint Pass** in your Glint account and choose **Change card**.
 
 For buying, refunds and cancelling, see [Glint Pass, Demos and Buying](/help/play/play-pass-and-buying).
 
 ## Multiplayer Invites
 
-Open your friend's invite link and choose **Join Room** on the game page to enter their match.
+Open your friend's invite link and choose **Join room** on the game page to enter their match.
 
 ## Report a Broken Game
 

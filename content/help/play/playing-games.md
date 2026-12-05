@@ -11,15 +11,15 @@ Glint runs games in your browser with free monthly playtime, optional unlimited 
 Playtime on free games is shared across all free games and resets on the 1st of each calendar month at midnight UTC:
 
 - **Signed out (guest):** 30 minutes of free play each month with no account required, tracked in your browser. Your saves and achievements carry over when you sign in.
-- **Free verified account:** 5 hours of free play every month across any device you sign in on, plus persistent cloud saves, achievements, leaderboards, a custom Play display name, and 15-minute paid-game demos.
+- **Free verified account:** 5 hours of free play every month across any device you sign in on, plus persistent cloud saves, achievements, leaderboards, a custom Glint display name, and 15-minute paid-game demos.
 - **Glint Pass:** Unlimited time on every free game.
 
 ## Where to See Your Time
 
-- **At the top of Play**, a pill such as "4h 12m free" or "30m free" shows what's left this month. It's highlighted when time runs low. Select it to open your Library.
+- **At the top of Glint**, a pill such as "4h 12m free" or "30m free" shows what's left this month. It's highlighted when time runs low. Select it to open your Library.
 - **In your Library**, a bar shows the free play left and the date it resets.
-- **While you play a free game**, the bar under the game shows your free time left.
-- **Signed in**, you get a notification once a month when your free time drops below 30 minutes. To also get it by email, turn on "When your free hours are running low" under Email notifications in your Play account.
+- **While you play a free game**, the bar above the game shows your free time left. Choose **When does this refill?** to see the reset date.
+- **Signed in**, you get a notification once a month when your free time drops below 30 minutes. To also get it by email, turn on "When your free hours are running low" under Email notifications in your Glint account.
 
 ## How Time Is Counted
 
@@ -51,13 +51,13 @@ When your time runs out, the game pauses briefly to sync your cloud saves, then 
 
 ## Demos of Paid Games
 
-A paid game can have a demo. Sign in with a free verified Foundry account and choose **Play the demo** on the game's page.
+A paid game can have a demo. Sign in with a free verified Foundry account and choose **Play 15-minute demo** on the game's page.
 
 - Each demo gives you 15 minutes of total playtime. That limit never resets, even if the creator uploads a new demo build.
 - Demo time is separate from your free hours, and Glint Pass doesn't extend it.
-- While you play, the bar under the game shows a countdown such as "Demo 12:34". Your Library shows the demo time left on each game.
-- Some demos end on their own at a point the creator chose, with "You've reached the end of this demo."
-- When the time is up, Play offers **Buy the full game**, and the demo button reads "Demo time used."
+- While you play, the bar above the game shows a countdown such as "Demo 12:34". Your Library shows the demo time left on each game.
+- Some demos end on their own at a point the creator chose, with "You've reached the end of this 15-minute demo."
+- When the time is up, Glint offers to sell you the full game, and the game's page says "You've used this game's 15-minute demo."
 
 To buy a game after trying it, see [Buying a Game](/help/play/play-pass-and-buying#buying-a-game).
 
@@ -65,17 +65,17 @@ To buy a game after trying it, see [Buying a Game](/help/play/play-pass-and-buyi
 
 Games built only for desktop computers are marked **Desktop Only** and are hidden on phones, tablets, and the mobile app (direct links on mobile prompt you to open them on a desktop computer).
 
-Games built only for phones and tablets are marked **Mobile Only** and appear in browse and search only on screens up to 1024 pixels wide. On larger screens, you can open their pages from a link, but you need a phone or tablet to play or buy them.
+Games built only for phones and tablets are marked **Mobile Only** and appear in browse and search only on phones and tablets. On a desktop computer, you can open their pages from a link, but you need a phone or tablet to play or buy them.
 
 ## Your Library
 
-Your Library has four views: **All**, **Owned**, **Recently Played** and **Wishlist**. Games you played recently also appear in **Continue Playing** on Play's home page. Sign in to keep the games you buy and wishlist.
+Your Library has four views: **All**, **Owned**, **Recently Played** and **Wishlist**. Games you played recently also appear in **Continue Playing** on Glint's home page. Sign in to keep the games you buy and wishlist.
 
-Signed in, you can follow creators from their pages. Play notifies you when a creator you follow releases a game, and when a game you own gets a new version. Choose which of these are also emailed under Email notifications in your Play account.
+Signed in, you can follow creators from their pages. Glint notifies you when a creator you follow releases a game, and when a game you own gets a new version. Choose which of these are also emailed under Email notifications in your Glint account.
 
 ## Multiplayer Rooms, Text Chat, and Voice
 
-**Rooms**, in the bar at the bottom of Play, lists online games with the public rooms that have a seat open right now. Choose **Join** to open that game's page with the room selected, then **Join room**. To open a room of your own, pick a game under **Start a room**.
+**Rooms**, in Glint's menu, lists online games with the public rooms that have a seat open right now. Choose **Join** to open that game's page with the room selected, then **Join room**. To open a room of your own, pick a game under **Start a room**.
 
 Online multiplayer games on Glint open with a docked **Room & Chat** sidebar on the right side of the fullscreen player:
 
@@ -90,7 +90,7 @@ Games that support controllers work with USB and Bluetooth gamepads, including X
 
 - **In-game remapping:** Click the **Controller** icon in the player bar to pause and rebind actions, adjust stick deadzone, or invert the Y-axis.
 - **Any controller layout:** In **Account** (`glint.joinfoundry.xyz/account#controller`) or the **Controller layout & settings** tab in-game, you can test buttons and sticks live, calibrate sticks, pick Xbox, PlayStation, Nintendo, or generic button prompts, and remap any physical button on non-standard controllers.
-- **Synced across devices:** When signed in, your controller profiles and per-game button bindings save to your Play account automatically. Signed-out players keep mappings in their browser.
+- **Synced across devices:** When signed in, your controller profiles and per-game button bindings save to your Glint account automatically. Signed-out players keep mappings in their browser.
 
 ## Rating a Game
 

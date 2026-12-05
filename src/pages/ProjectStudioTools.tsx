@@ -175,8 +175,8 @@ function TeamRadarContent({ projectId }: { projectId: string }) {
         <div>
           <h2 id="team-radar-heading">Team Chemistry &amp; Timezone Radar</h2>
           <p>
-            Deterministic working-window overlap, skill bus-factor gaps, and shortlisted candidate
-            risk flags computed directly from disclosed team and candidate records.
+            Shows when your team&apos;s working hours overlap, which skills only one person covers,
+            and warnings for shortlisted candidates, using the hours and skills people have shared.
           </p>
         </div>
         <button type="button" className="button subtle small" onClick={() => void state.refresh()}>
@@ -360,7 +360,7 @@ function TeamRadarContent({ projectId }: { projectId: string }) {
                   <Link to={`/workspace/shortlists?project=${encodeURIComponent(projectId)}`}>
                     Recruiting Shortlists
                   </Link>{" "}
-                  to simulate how they impact team overlap and skill gaps.
+                  to see how they would change team overlap and skill gaps.
                 </p>
               )}
             </div>
@@ -423,8 +423,8 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
             Provenance, License Clearance &amp; Studio Credit Roll
           </h2>
           <p>
-            Verify active Built With asset licenses against your team headcount, review human vs.
-            AI workspace provenance, and export a publisher-ready signed clearance pack.
+            Check your Built With licenses against your team size, review human and AI work in the
+            project Hub, and export a clearance pack for publishers with a SHA-256 digest.
           </p>
         </div>
         <div className="actions">
@@ -434,7 +434,7 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
             disabled={downloading !== null || !report}
             onClick={() => void downloadPack("markdown")}
           >
-            {downloading === "markdown" ? "Exporting..." : "Export Markdown Pack"}
+            {downloading === "markdown" ? "Exporting…" : "Export Markdown Pack"}
           </button>
           <button
             type="button"
@@ -442,7 +442,7 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
             disabled={downloading !== null || !report}
             onClick={() => void downloadPack("json")}
           >
-            {downloading === "json" ? "Exporting..." : "Export JSON"}
+            {downloading === "json" ? "Exporting…" : "Export JSON"}
           </button>
         </div>
       </div>
@@ -519,14 +519,14 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
                 </div>
               ) : (
                 <p className="small muted">
-                  No Marketplace products are linked in Built With yet. Add tools in Project Settings
-                  to track license seats and Package X-Ray compliance automatically.
+                  No Marketplace products are linked in Built With yet. Add them in Project Settings
+                  to track license seats and Package X-Ray results here.
                 </p>
               )}
             </div>
 
             <div>
-              <h3>Cryptographic Studio Credit Roll</h3>
+              <h3>Studio Credit Roll</h3>
               <div className="studio-table-wrap">
                 <table className="studio-table">
                   <thead>
@@ -556,7 +556,7 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
                 </table>
               </div>
               <p className="small muted">
-                Canonical SHA-256 verification digest (computed{" "}
+                SHA-256 digest of this report (computed{" "}
                 <DateLabel value={report.proof.generatedAt} />):
               </p>
               <div className="studio-digest-box">{report.proof.digest}</div>
@@ -597,8 +597,8 @@ function ProjectPresskitStatusContent({ projectId }: { projectId: string }) {
         <div>
           <h2 id="project-presskit-heading">Live Project Presskit</h2>
           <p>
-            Automatically compiles your project overview, public media, milestones, verified team
-            credits, Built With stack, and updates into one clean press page.
+            A public press page built from your project overview, public media, milestones,
+            verified team credits, Built With stack and updates.
           </p>
         </div>
         {info?.live && (
@@ -625,7 +625,7 @@ function ProjectPresskitStatusContent({ projectId }: { projectId: string }) {
               <Link to={info.path}>
                 <code>{info.path}</code>
               </Link>
-              . Updates automatically whenever you edit your project, team, or milestones.
+              . It updates when you edit your project, team or milestones.
             </p>
           ) : (
             <p className="info-box">{info.reason}</p>

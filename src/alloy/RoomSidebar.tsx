@@ -404,8 +404,8 @@ export function AnchorList({
           {pins.data && !rows.length && !pins.error && (
             <p className="alloy-sidebar-empty">
               {conversation.kind === "room"
-                ? "Anchor important messages and content from this room to find them here."
-                : "Anchor important messages and content from this conversation to find them here."}
+                ? "Anchor a message or contribution in this room to find it here."
+                : "Anchor a message or contribution in this conversation to find it here."}
             </p>
           )}
           {next && (

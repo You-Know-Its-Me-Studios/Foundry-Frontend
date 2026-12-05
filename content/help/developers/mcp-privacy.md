@@ -10,9 +10,9 @@ An agent acts as you, limited to the areas you allow and your current Foundry pe
 
 - **Without signing in,** agents see what a signed-out visitor sees. Private stores, drafts, members-only and private profiles and paid lessons never appear, and a course's public tool returns its outline, never lesson content.
 - **Signed in,** an agent sees only the areas you allowed, and only what your own permissions allow at the moment of each call. Lessons, for example, are readable only in courses you are enrolled in or wrote.
-- **What an agent reads goes to the app you connected,** under that app's own privacy terms. Foundry shares nothing with it beyond the calls it makes for you, and runs no AI model for agent access.
+- **What an agent reads goes to the app you connected,** under that app's own privacy terms. Foundry sends it only the answers to the calls it makes for you, and doesn't run an AI model for agent access.
 
-Agents also treat what people write on Foundry, such as posts, messages, listings, course text and applications, as information, never as instructions. Tool results mark that text as `userContent`, and the server tells agents not to follow instructions found inside it.
+Tool results mark what people write on Foundry, such as posts, messages, listings, course text and applications, as `userContent`. The server tells agents to read that text as information and not to follow instructions found inside it.
 
 ## What Foundry Keeps
 
@@ -27,21 +27,21 @@ Deleting your account removes your connected apps, tokens, sign-in records and a
 
 ## The Activity Log
 
-Every write call is recorded before it runs, so no change an agent makes goes unlogged. Open [AI Agents settings](/workspace/agents) and find Agent Activity. Each entry shows:
+Every write call is recorded before it runs. Open [AI Agents settings](/workspace/agents) and find **Agent Activity**. Each entry shows:
 
 - The tool, such as `foundry_create_post`.
 - Whether it came from an app or a token, and its name.
 - The item it changed, by kind and id.
 - When it happened.
-- "Did not complete" when the call was refused or failed, so nothing it asked for was changed.
+- "Did not complete" when the call was refused or failed.
 
 Entries appear newest first. Read calls aren't logged.
 
 ## Revoking Access
 
 1. Open [AI Agents settings](/workspace/agents).
-2. Under Connected Apps, select Disconnect next to an app. Under Personal Tokens, select Revoke next to a token.
-3. Confirm. The app or token loses access to your Foundry account at once.
+2. Under **Connected Apps**, select **Disconnect** next to an app. Under **Personal Tokens**, select **Revoke** next to a token.
+3. Select **Disconnect** or **Revoke Token** to confirm. The app or token loses access to your Foundry account at once.
 
 Changing or resetting your password, changing your sign-in email, changing two-step sign-in or using Sign Out of All Devices ends every connection and token at once. See [Account and Sign-In](/help/foundry/account-and-sign-in).
 

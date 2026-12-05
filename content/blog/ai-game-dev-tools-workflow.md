@@ -1,12 +1,12 @@
 ---
 title: "Which AI Tools to Use for Game Dev, and in What Order"
-description: "A practical AI game dev workflow: picking an engine, a coding agent and art tools, and when placeholders, style and real assets come in."
+description: "How to pick an engine, a coding agent and art tools for an AI-assisted game, and when placeholders, style and real assets come in."
 publishedAt: 2026-11-27
 tags: [workflow, ai-tools, game-engines, claude-code, getting-started]
 author: leviathanisi
 ---
 
-Most "what's your stack?" answers just list tool names, when the order you bring tools into a project matters more. This sequence works for most small AI-assisted games.
+Ask someone for their stack and you usually get a list of tool names. The order you bring tools into a project matters more. This sequence works for most small AI-assisted games.
 
 ## Step 1: Pick an engine your coding agent can actually read
 
@@ -43,7 +43,7 @@ When the loop works, make the style decisions before generating real assets:
 
 - Pick a resolution and perspective (for example 32×32 pixel art, three-quarter top-down).
 - Pick a palette.
-- Collect 5 to 10 reference images that show the look you want. Mood boards from existing games are fine as references for yourself, just don't copy them into your game.
+- Collect 5 to 10 reference images that show the look you want. Mood boards from existing games are fine as references for yourself, but don't copy them into your game.
 - Make one finished "hero asset" in that style and use it as the reference for everything after.
 
 ## Step 5: Replace placeholders in order of what players see most
@@ -77,4 +77,4 @@ If you're using Blender or a game engine with a coding agent, look for MCP serve
 
 ## Summary
 
-Pick an engine your agent can read, add a project context file, get the game playable with placeholders, lock the art style, and replace assets in the order players see them. Specific tools will change over time, while this build order stays reliable.
+Pick an engine your agent can read, add a project context file, get the game playable with placeholders, lock the art style, and replace assets in the order players see them. The specific tools will keep changing, but this order should still hold up.

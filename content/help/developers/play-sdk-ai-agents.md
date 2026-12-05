@@ -4,7 +4,7 @@ description: "Give a coding agent Glint's rules and SDK docs through Foundry's p
 keywords: [ai agent, coding agent, claude code, codex, cursor, mcp, llms.txt, skill, play_sdk_rules, play_sdk_api, play_sdk_engine_guide, play_sdk_diagnose, play_studio_game_config]
 ---
 
-Give your coding agent Glint's rules (no network access, root `index.html` and `foundry-play.json` in the ZIP, size budgets, and SDK lifecycle and mute calls) before it writes code. Foundry provides three ways to supply them: the public MCP server, `llms.txt`, and a skill file bundled with the SDK.
+Give your coding agent Glint's rules (no network access, root `index.html` and `foundry-play.json` in the ZIP, size budgets, and SDK lifecycle and mute calls) before it writes code. You can give them through the public MCP server, `llms.txt`, or the skill file that comes with the SDK.
 
 ## Connect the Public MCP Server
 
@@ -42,7 +42,7 @@ The public address offers four read-only tools. Each returns a short, focused an
 
 | Tool | What it returns | Input |
 | --- | --- | --- |
-| `play_sdk_rules` | Size and rate budgets, Performance Score & Brotli repackaging tiers, Package X-Ray behavior, the zero-network sandbox and CSP, multiplayer + built-in Room chat/voice rules, full CLI installation/update flags, Glint Studio publishing workflow, and the `foundry-play.json` v1 schema. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` |
+| `play_sdk_rules` | Size and rate budgets, Performance Score and Brotli repackaging tiers, Package X-Ray behavior, the zero-network sandbox and CSP, multiplayer and built-in room chat and voice rules, CLI install and update flags, the Glint Studio publishing steps, and the `foundry-play.json` v1 schema. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` |
 | `play_sdk_api` | Exact TypeScript signatures, behavior contracts, and snippets for all modules or a single runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards`, `multiplayer` or `input` |
 | `play_sdk_engine_guide` | Setup, the starter CLI template, export settings, and common pitfalls for one engine. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` |
 | `play_sdk_diagnose` | The meaning and fix for any CLI validator code (`FP001`-`FP014`, `FP101`-`FP104`) or descriptive diagnostic key. An unknown code returns the list of known keys. | `code`: e.g. `FP003` or `FP002_INVALID_MANIFEST` |
@@ -82,7 +82,7 @@ Copy it to wherever your coding agent reads skills or project instructions, or t
 
 ## Upload Directly From Your Coding Agent
 
-Once you create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents) and set `FOUNDRY_API_TOKEN` in your shell, you can simply tell your coding agent:
+Once you create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents) and set `FOUNDRY_API_TOKEN` in your shell, you can tell your coding agent:
 
 > "Upload this to Glint."
 
@@ -92,7 +92,7 @@ Following `SKILL.md`, your agent will:
 2. Run `foundry-play publish --inspect --json` to read `foundry-play.json`, locate your build folder, check existing Glint Studio games, and scan for cover and screenshot images (including checking Play's `16:10`, minimum `640x400` cover requirement).
 3. Ask for any missing details: whether this is a new game or an update, title, semver version, short description, 1 to 3 genres, controls, orientation, free or paid pricing, and whether to use project images for the cover and screenshots or upload them manually on the site.
 4. Update `foundry-play.json`, run `foundry-play validate --json` (fixing any blocking `FP001`-`FP014` errors), and run `foundry-play publish ... --json` to create or update the game, upload media and the build ZIP, and wait for Package X-Ray and Brotli inspection.
-5. Return a direct Glint Studio link (`https://glint.joinfoundry.xyz/studio/games/<gameId>`, also under **Waiting to publish** at `https://glint.joinfoundry.xyz/studio`) and list any remaining checklist items to finish in Glint Studio, such as content rating, rights confirmation, or uploading a cover image.
+5. Return a direct Glint Studio link (`https://glint.joinfoundry.xyz/studio/games/<gameId>`; the game is also in the **Releases** list at `https://glint.joinfoundry.xyz/studio`) and list what's left to finish in Glint Studio, such as content rating, rights confirmation or a cover image.
 
 ## Recommended Workflow
 

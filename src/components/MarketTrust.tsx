@@ -207,7 +207,7 @@ function PackageContents({ productId, preview }: { productId: string; preview: P
           <ErrorBox error={state.error} />
           {state.loading && !state.data && (
             <p className="small muted" role="status">
-              Loading package contents...
+              Loading package contents…
             </p>
           )}
           {state.data?.readme?.text && (

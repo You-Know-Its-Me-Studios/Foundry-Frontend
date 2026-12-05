@@ -1,5 +1,5 @@
 ---
-title: "What AI Models Can You Actually Run on Your Hardware?"
+title: "Which AI Models Can You Run on Your Hardware?"
 description: "A plain guide to running local coding models and image models on 8, 16 and 32 GB machines, including Macs with unified memory."
 publishedAt: 2026-11-27
 tags: [local-ai, hardware, vram, local-llm, stable-diffusion]
@@ -34,9 +34,9 @@ Quantizing shrinks a model by storing its numbers with fewer bits. A 4-bit versi
 | 12 to 16 GB | 14B models at 4-bit, with room for decent context. |
 | 24 GB | 32B models at 4-bit. This is where local coding starts to feel solid. |
 
-If the model doesn't fully fit in VRAM, most runtimes will split it between GPU and system RAM. It works, but it gets a lot slower. With 32 GB RAM and 16 GB VRAM, you can run bigger models that spill into RAM, just expect noticeably slower responses.
+If the model doesn't fully fit in VRAM, most runtimes will split it between GPU and system RAM. It works, but it gets a lot slower. With 32 GB RAM and 16 GB VRAM, you can run bigger models that spill into RAM. You'll be waiting on them more.
 
-Local models work well for privacy, offline work, and small edits, while large hosted models are still noticeably better for multi-file changes. Many developers use local models for quick tasks and hosted models for larger refactors.
+Local models are good for privacy, working offline and small edits. For changes across a bunch of files, the big hosted models are still noticeably better, so a lot of devs use local models for quick stuff and hosted ones for bigger refactors.
 
 ## Image models
 

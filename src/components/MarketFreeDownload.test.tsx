@@ -87,7 +87,7 @@ it("downloads only after verification, then offers the library prompt with the a
   expect(click).toHaveBeenCalled();
   click.mockRestore();
   expect(host.querySelector("[data-reset]")?.getAttribute("data-reset")).toBe("1");
-  expect(host.textContent).toContain("Want to save this in your library? Create a free account now.");
+  expect(host.textContent).toContain("Create a free account to save this in your library.");
   expect((button("Create a Free Account") as HTMLButtonElement).disabled).toBe(true);
   await act(async () => host.querySelector<HTMLInputElement>(".market-save-prompt input[type=checkbox]")!.click());
   const link = button("Create a Free Account") as HTMLAnchorElement;
@@ -104,6 +104,6 @@ it("shows the server's refusal and asks for a fresh check", async () => {
   await act(async () => button("Verify").click());
   await act(async () => button("Download").click());
   expect(host.textContent).toContain("Too many attempts. Try again later.");
-  expect(host.textContent).not.toContain("Want to save this in your library?");
+  expect(host.textContent).not.toContain("Create a free account to save this in your library.");
   expect((button("Download") as HTMLButtonElement).disabled).toBe(true);
 });

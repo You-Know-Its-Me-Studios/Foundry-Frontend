@@ -40,7 +40,7 @@ export function applicationHostRedirect(request: Request): Response | undefined 
     return new Response(null, { status: 308, headers: { Location: url.href, "Cache-Control": "no-store" } });
   }
 }
-const PLAY_DESCRIPTION = "Indie games you play right in your browser. Free games, paid games and Glint Pass.";
+const PLAY_DESCRIPTION = "Free and paid indie games that play in your browser, plus Glint Pass.";
 const PLAY_META_PATH = /^\/(?:$|search$|play-pass$|help$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
 const SAFE_IMAGE_PATH = /^\/presentation-images\/[a-zA-Z0-9_-]{1,160}\/[a-f0-9]{32}\/\d{1,4}\.webp$/;
 const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -225,7 +225,7 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   if (hasRoomInvite && meta?.kind === "game" && meta.gameTitle) {
     title = `Join ${meta.gameTitle} · Glint`;
     // Keep private room invite codes out of link-preview crawlers and social cards.
-    description = `You're invited to play ${meta.gameTitle} together right in your browser.`;
+    description = `You're invited to play ${meta.gameTitle} together in your browser.`;
   }
   const canonicalPath = meta?.canonicalPath || url.pathname;
   const canonical = `${url.origin}${canonicalPath}`;

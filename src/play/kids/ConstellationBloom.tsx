@@ -29,7 +29,7 @@ export function ConstellationBloom({ petals }: { petals: ConstellationPetal[] })
         className="kids-constellation-svg"
         viewBox="0 0 280 280"
         role="img"
-        aria-label="Developmental Constellation Growth Bloom across six learning domains"
+        aria-label="Growth across six areas of play"
       >
         {/* Subtle concentric growth rings */}
         {[36, 56, 76, 94].map((r, i) => (
@@ -92,8 +92,8 @@ export function ConstellationBloom({ petals }: { petals: ConstellationPetal[] })
             </div>
             <span className="kids-meta">
               {petal.evidenceCount > 0
-                ? `${petal.evidenceCount} playful ${petal.evidenceCount === 1 ? "discovery" : "discoveries"} observed`
-                : "Ready for first adventure"}
+                ? `${petal.evidenceCount} ${petal.evidenceCount === 1 ? "discovery" : "discoveries"} so far`
+                : "No discoveries yet"}
             </span>
           </div>
         ))}

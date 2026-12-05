@@ -65,7 +65,7 @@ test("course authoring preserves drafts, inspected images and consistent saved t
     await saveDraft.scrollIntoViewIfNeeded();
     const y = await page.evaluate(() => window.scrollY);
     await saveDraft.click();
-    await expect(page.getByText("Course Draft Saved!", { exact: true })).toBeVisible();
+    await expect(page.getByText("Course Draft Saved", { exact: true })).toBeVisible();
     await expect(page.locator(".course-workspace-status").getByRole("status")).toHaveText("Saved");
     await expect(page).toHaveURL(new RegExp(`/courses/${draft.courseId}/edit\\?area=course-page$`));
     expect(Math.abs(await page.evaluate(() => window.scrollY) - y)).toBeLessThanOrEqual(3);

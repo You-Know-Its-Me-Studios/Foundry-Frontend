@@ -21,23 +21,23 @@ Browse the [Marketplace](/marketplace) or choose [Start Selling](/marketplace/se
 
 Recruit collaborators, record written terms, and build together with your team and coding agents.
 
-- Find collaborators on [People](/people) and [Projects](/projects). Apply with relevant work. Project owners shortlist, discuss and offer terms. Applying requires you to be signed in with a verified email.
+- Find collaborators on [People](/people) and [Projects](/projects), and apply with relevant work. Project owners shortlist, discuss and offer terms. To apply, you need to be signed in with a verified email.
 - Agree on scope, responsibilities and compensation before work starts. Accepting an offer records that exact revision and your team membership.
 - Discuss work in Alloy Hubs and Rooms, track tasks on the Kanban Board, and use Scope Locks to show who is editing which files.
 - Upload builds and iterations to the Workbench for review, with feedback pinned to specific areas or timestamps.
 - Session Capsules carry context between work sessions. Foundry's MCP server lets Claude, ChatGPT, Claude Code, Codex, and Cursor read team context, claim file scope, and post capsules within the areas you allow. [Connect an AI agent](/help/developers/mcp).
-- Amity AI assists inside Alloy workspaces, while team members retain control over approvals, reviews, and permissions.
+- Amity AI helps inside Alloy workspaces. Approvals, reviews and permissions stay with your team.
 
 Learn more in [Projects and Collaboration](/help/foundry/projects-and-collaboration), [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers) and [What Is Alloy](/help/alloy/what-is-alloy).
 
 ## Earn Your Proofline
 
-Your profile displays activity automatically verified from Foundry records.
+Your profile shows activity that Foundry confirms from its own records.
 
-- Shipped products and courses, acquisitions, enrollments, team roles and Alloy activity appear on your profile automatically.
+- Shipped products and courses, acquisitions, enrollments, team roles and Alloy activity appear on your profile without you adding them.
 - Public projects show a Project Pulse: how recently the team closed tasks, shipped builds or posted updates.
 - Proofline Approved takes four milestones: a verified identity, shipped work, real traction (5 unique members across your work, or an accepted team role) and a complete profile in good standing.
-- The badge appears on your Profile, Storefront, and Package X-Ray cards, and is automatically removed if you no longer meet a milestone. Track your progress in [Workspace profile settings](/workspace/settings).
+- The badge appears on your Profile, Storefront, and Package X-Ray cards. It comes off if you stop meeting a milestone. Track your progress in [Workspace profile settings](/workspace/settings).
 
 To get started, [edit your profile](/workspace/settings), [start a project](/projects/new), or [open your Workspace](/workspace). See [Profiles and Proofline](/help/foundry/profiles-and-proofline) and [Security & Trust](/help/foundry/security-and-trust#proofline) for full milestone details.
 

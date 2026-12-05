@@ -109,16 +109,16 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 | `supported` | array of strings | 1 to 4 of `keyboard`, `mouse`, `gamepad`, `touch` | `["keyboard"]` |
 | `primary` | string | One of `keyboard`, `mouse`, `gamepad`, `touch` | `"keyboard"` |
 | `touchPlayable` | boolean | `true` if the game is fully playable by touch | `false` |
-| `mobileOptimized` | boolean | `true` when the game also runs great on mobile screens and touch controls (it stays playable on desktop). Adds the **Optimized for Mobile** tag on Play. | Falls back to `touchPlayable` on draft uploads |
+| `mobileOptimized` | boolean | `true` when the game works well on phone screens with touch controls. It stays playable on desktop. Adds the **Optimized for Mobile** tag on Play. | Falls back to `touchPlayable` on draft uploads |
 | `gamepad` | object | Optional controller setup and default remappable actions (see `inputs.gamepad` below) | None |
 
 ### inputs.gamepad
 
-Declare named controller actions to show your default controls on the game page and let players rebind them in-game or in their Play Account.
+Declare named controller actions to show your default controls on the game page. Players can rebind them in the game or in the **Controller** section of Glint Account.
 
 | Field | Type | Allowed values | Default |
 | --- | --- | --- | --- |
-| `enabled` | boolean | `true` or `false` (automatically enables Controller on the game listing) | `true` |
+| `enabled` | boolean | `true` or `false`. `true` adds Controller to the game's controls. | `true` |
 | `deadzone` | number | `0` to `0.5` | `0.15` |
 | `actions` | array of objects | Up to 32 unique actions (`id`, `label`, optional `kind`: `button` / `trigger` / `axis2d`, `default`, optional `description`) | `[]` |
 
@@ -213,8 +213,8 @@ Each key starts with a lowercase letter or digit and has up to 64 lowercase lett
 ## How Play Uses the Manifest
 
 - **On upload.** Play validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
-- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Glint Studio. A demo build's manifest doesn't change them. **Mobile Only** isn't part of the manifest: choose it under Where It Plays in Glint Studio.
-- **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and populate Play's in-game Controller remapper.
+- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Glint Studio. A demo build's manifest doesn't change them. **Mobile Only** isn't part of the manifest. Choose it under **Where It Plays** in Glint Studio.
+- **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and in Play's in-game controller remapper.
 - **Rooms.** `multiplayer.online.maxPlayers` and `allowSpectators` are the defaults for rooms your game creates.
 - **Everything else** is validated and stored with the build.
 

@@ -18,7 +18,7 @@ Every Hub has a type and a purpose. The purpose describes how you plan to use th
 
 ## Creating a Hub
 
-Open **Hubs**, then **Create a Hub**. Choose the Hub type, then give it a name and purpose, answer **How Can People Join?** and **Where Can People Find This Hub?**, and choose **Create Hub**. You become the Hub's owner and its starter Rooms are created for you. You can add Rooms and members afterwards.
+Choose **Create a Hub** under Hubs in the sidebar. Choose the Hub type, then give it a name and purpose, answer **How Can People Join?** and **Where Can People Find This Hub?**, and choose **Create Hub**. You become the Hub's owner and its starter Rooms are created for you. You can add Rooms and members afterwards.
 
 ### Joining and Visibility
 
@@ -30,7 +30,7 @@ Separately, a Hub is **Listed**, so it appears in Explore Hubs and Hub search, o
 
 ## Finding, Joining and Leaving
 
-**Explore Hubs** lists listed Hubs, with search and filters for Hub type and joining option. Choose **Join Hub** for an open Hub or **Request to Join** for one that approves members. For an invite-only Hub, open the invitation link you were sent.
+**Explore Hubs**, under Hubs in the sidebar, shows every listed Hub, with search and filters for Hub type and joining option. Choose **Join Hub** for an open Hub or **Request to Join** for one that approves members. For an invite-only Hub, open the invitation link you were sent.
 
 To leave, use **More Hub Actions** on the Hub's Briefing. The owner has to transfer ownership before leaving.
 
@@ -47,7 +47,7 @@ Members with Manage Rooms permission create Rooms from **Manage Rooms** and set 
 
 ## Threads
 
-Choose **Thread** on a message to start a side conversation without cluttering the main Room timeline.
+Choose **Thread** on a message to start a side conversation about it. Thread replies stay out of the main Room timeline.
 
 ## Anchors
 
@@ -55,7 +55,7 @@ Anchors keep important messages and work easy to find. Choose **Anchor Message**
 
 ## Briefing
 
-A Hub opens on its **Briefing**, a summary of the Rooms you can read: **Catch Up** (updates since your last visit), **Active Discussions**, **Problems and Blockers**, **Current Work**, and **Decisions**. Items come from marked messages and open or blocked Kanban cards. From a message's **More** menu, choose **Mark as Action Item** or **Mark as Blocker**, then update status with **Take Ownership** or **Resolve Work**. Opening the Briefing doesn't mark messages as read.
+A Hub opens on its **Briefing**, a summary of the Rooms you can read: **Catch Up** (updates since your last visit), **Active Discussions**, **Problems and Blockers**, **Current Work**, and **Decisions**. Items come from marked messages and open or blocked Kanban cards. From a message's **More** menu, choose **Mark as Action Item** or **Mark as Blocker**, then update status with **Take Ownership**, **Resolve Work** or **Reopen Work**. Opening the Briefing doesn't mark messages as read.
 
 ## Kanban Board
 

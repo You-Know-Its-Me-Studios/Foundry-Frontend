@@ -4,16 +4,16 @@ description: "Share work in Alloy as Contributions, post Iterations, pin Observa
 keywords: [workbench, contribution, iteration, observation, feedback, review, compare, playable build, web build, spritesheet, 3d model, glb, accept iteration, project-confirmed contribution]
 ---
 
-Workbench is where work gets shared and reviewed in Alloy. You share a piece of work as a Contribution, post each new version as an Iteration, and people leave Observations attached to the exact spot they're about. Each Hub's Workbench collects the Contributions from the Rooms you can read, and direct conversations have their own.
+Workbench is where you share and review work in Alloy. You share a piece of work as a Contribution, post each new version as an Iteration, and people leave Observations attached to the exact spot they're about. Each Hub's Workbench collects the Contributions from the Rooms you can read, and direct conversations have their own.
 
 ## Adding a Contribution
 
 Choose **Add to Workbench** from a conversation's tools, from the composer's **Add Files and Tools** menu, or from a Hub's Workbench, where you first choose the Room to share it in. Then fill in:
 
 - **Title** and **Contribution Type** (see the table below).
-- **Sharing Purpose**: **Take a Look** when you're just sharing, **Help Shape This** when you want feedback, or **Ready for a Closer Look** when it's ready for review.
+- **Sharing Purpose**: **Take a Look**, **Feedback Wanted** or **Ready for Review**, depending on what you want from people.
 - **Content**: write text or code in Alloy, upload a file, or pick one with **Choose From My Files**.
-- **Context** that helps people know what to look at.
+- **Context** (optional), to tell people what to look at.
 
 Everyone who can read the Room or conversation can see the Contribution. Regular chat attachments aren't added to the Workbench.
 
@@ -62,7 +62,7 @@ Upload a ZIP of a web build with `index.html` at the top, or inside the ZIP's on
 | Files once unzipped | 2,000 |
 | Size once unzipped | 250 MB |
 
-Encrypted files and symlinks inside the ZIP aren't accepted. Anyone who can read the Room can run the build in the browser with **Play Build** (with a fullscreen option). Builds run on an isolated origin with no access to your Foundry or Alloy session. Play links expire after one hour; choose **Play Build** again for a new one, or download the ZIP.
+Encrypted files and symlinks inside the ZIP aren't accepted. Anyone who can read the Room can run the build in the browser with **Play Build** (with a fullscreen option). Builds run on a separate, isolated site with no access to your Foundry or Alloy session. Play links expire after one hour; choose **Play Build** again for a new one, or download the ZIP.
 
 ## Asking for Help or a Review
 
@@ -74,7 +74,7 @@ Other members choose **Offer to Help**, or **Stop Helping** to withdraw. The aut
 
 When a Contribution is shared in a project's conversation or in a Hub linked to a Foundry project, the project owner can accept one exact Iteration of it from a current member of the project team. The owner chooses **Accept Iteration**, reviews the **Agreed Portfolio Use** term from the accepted offer, and says whether that term allows showing the Iteration publicly. Accepting records the Iteration, the contributor, their role and their disclosed AI workflow in a receipt.
 
-If public display is allowed, the contributor can choose **Add to Profile** to list it on their profile, portfolio, and resume as a Project-Confirmed Contribution, and **View Receipt** opens its public verification page. The owner can **Withdraw Acceptance** with a reason: the contributor is notified, the item is removed from their profile, and the record stays logged. If anything in a receipt changes later, verification fails. See [Projects and Collaboration](/help/foundry/projects-and-collaboration) and [Profiles and Proofline](/help/foundry/profiles-and-proofline).
+If public display is allowed, the contributor can choose **Add to Profile** to list it on their profile, portfolio, and resume as a Project-Confirmed Contribution, and **View Receipt** opens its public verification page. The owner can **Withdraw Acceptance** with a reason. The contributor is notified, the item is removed from their profile, and the record stays logged. If anything in a receipt changes later, verification fails. See [Projects and Collaboration](/help/foundry/projects-and-collaboration) and [Profiles and Proofline](/help/foundry/profiles-and-proofline).
 
 ## Files and Storage
 

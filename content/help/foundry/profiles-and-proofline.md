@@ -4,7 +4,7 @@ description: "Edit your Foundry profile, choose who can see it, add work samples
 keywords: [profile, visibility, portfolio, work samples, availability, badge, proofline approved, verified, block]
 ---
 
-Your profile displays your work, skills, experience, and availability across Foundry and Alloy. The Proofline section lists milestones verified directly from Foundry's records. You edit everything in [Profile Settings](/workspace/settings).
+Your profile shows your work, skills, experience and availability across Foundry and Alloy. Its Proofline section lists milestones taken from Foundry's own records. You edit everything in [Profile Settings](/workspace/settings).
 
 ## Edit Your Profile
 
@@ -20,7 +20,7 @@ Profile Settings is split into five sections:
 
 Use **View Profile** to preview your page, **Save Changes** to save, or **Reset** to discard edits. Foundry warns you before leaving with unsaved changes.
 
-Tool proficiency is self-assessed. Confirmed contributions verify only that specific project work, not every skill listed on your profile.
+Tool proficiency is your own assessment. A confirmed contribution verifies only that project work, not every skill listed on your profile.
 
 ## Who Can See Your Profile
 
@@ -30,13 +30,13 @@ Tool proficiency is self-assessed. Confirmed contributions verify only that spec
 | Signed-In Users | Anyone signed in with a Foundry account |
 | Public | Anyone, including visitors without an account |
 
-When you change a private profile to Signed-In Users or Public, Foundry asks for a few details first and shows you a preview before the profile appears in People:
+To change a private profile to Signed-In Users or Public, it needs:
 
 - A headline of 3 to 200 characters.
 - A bio of 20 to 12,000 characters.
 - At least one discipline, or a work sample.
 
-Select **Preview & Publish Profile** to review your page before selecting **Publish Profile**. If required fields are missing, use **Edit Highlighted Fields** to return and fix them.
+Select **Preview & Publish Profile** to check your page, then select **Publish Profile** to make it appear in People. If a required field is missing, use **Edit Highlighted Fields** to go back and fix it.
 
 ## Availability and What I'm Open To
 
@@ -46,7 +46,7 @@ Use **What I'm Open To** to list the compensation models and professional opport
 
 ## Proofline on Your Profile
 
-The Proofline section at the top of your profile displays milestones verified by Foundry. Unreached milestones stay hidden, so new profiles don't show zero counts.
+The Proofline section on your profile shows the milestones Foundry has recorded for you. A milestone you haven't reached stays hidden, so a new profile doesn't show zero counts.
 
 | Fact | What it counts |
 | --- | --- |
@@ -80,7 +80,7 @@ Proofline can't be bought, requested, or edited manually. The badge is removed a
 
 ## Track Your Progress
 
-Track your milestones in the **Proofline Progress** card at the top of Profile Settings. It links directly to incomplete steps (**Verify Identity**, **Publish Work**, or **Edit Profile**) and updates to **Proofline Approved** once all four are met.
+The **Proofline Progress** card at the top of Profile Settings shows each milestone. Unfinished ones link to the next step (**Verify Identity**, **Publish Work** or **Edit Profile**), and the card changes to **Proofline Approved** once all four are met.
 
 Your progress is private. Other people only ever see whether you've earned Proofline, never your milestones or your account standing.
 
@@ -92,4 +92,4 @@ Your progress is private. Other people only ever see whether you've earned Proof
 
 ## Block Someone
 
-Choose **Block** on a person's profile. To undo it, open **Privacy & Visibility** in Profile Settings and choose **Unblock** under **Blocked People**. To report a profile instead, see [Reporting and Moderation](/help/foundry/reporting-and-moderation).
+Choose **Block Person** on a person's profile. To undo it, open **Privacy & Visibility** in Profile Settings and choose **Unblock** under **Blocked People**. To report a profile instead, see [Reporting and Moderation](/help/foundry/reporting-and-moderation).

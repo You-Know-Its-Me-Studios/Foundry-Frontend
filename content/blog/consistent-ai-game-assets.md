@@ -6,7 +6,7 @@ tags: [ai-art, game-assets, sprites, consistency, workflow]
 author: leviathanisi
 ---
 
-When you generate a second pose for an AI-made character, the face, armor, and gear often shift because image models start from scratch on every generation. They carry no memory between outputs, so keeping a character consistent requires passing the same visual and text references every time.
+Generate a second pose for an AI-made character and the face, armor and gear usually shift. Image models start from scratch on every generation and don't remember the last one. To keep a character consistent, you have to give the model the same image and text references every time.
 
 ## Lock the character before you make anything else
 
@@ -46,7 +46,7 @@ Generating every frame of a walk cycle separately is where most people lose cons
 - Generate the key poses (contact, passing, etc.) and fill in-betweens by hand or with a frame interpolation tool.
 - Keep the camera angle, scale and lighting identical in every prompt.
 - Put all frames on the same canvas size and line them up on a grid before you judge them. Jitter you can't see in a single image shows up immediately when it plays.
-- Always preview animations at real game speed in your engine, since static frames hide timing and jitter issues.
+- Always preview animations at real game speed in your engine. Static frames hide timing and jitter problems.
 
 ## Rigging characters with odd proportions
 
@@ -61,11 +61,11 @@ Auto-riggers expect a normal humanoid. If your character is chibi, has huge hand
 If your menus and environments clash with your characters, define the visual style before generating UI assets:
 
 - Make a one-page style sheet: palette, outline thickness, texture level, a couple of example assets.
-- Generate UI using that sheet as the reference, not just "sci-fi menu."
+- Generate UI with that sheet as the reference instead of a prompt like "sci-fi menu."
 - Keep a fixed palette and snap everything to it afterwards. Palette mapping alone fixes a lot of mismatched AI art.
 
 ## Expect manual cleanup
 
-You will still clean things up by hand. AI gets you 80% of the way fast, and the last 20% is you making sure every frame lines up and every asset uses the same palette. Developers shipping polished AI-assisted games still do this cleanup pass; generation mainly saves time on the earlier drafts.
+You will still clean things up by hand. AI gets you 80% of the way fast, and the last 20% is you making sure every frame lines up and every asset uses the same palette. Devs shipping polished AI-assisted games still do this cleanup pass. The time AI saves is mostly in the early drafts.
 
-If you want to avoid maintaining consistency for certain asset types, buy a matching asset pack and build around it.
+For some asset types it's easier to buy a matching asset pack and build around it than to keep generated ones consistent.

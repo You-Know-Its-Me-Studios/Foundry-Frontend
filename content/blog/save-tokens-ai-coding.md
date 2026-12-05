@@ -1,12 +1,12 @@
 ---
 title: "How to Stop Burning Through Tokens on AI Coding Projects"
-description: "Why AI coding agents eat your usage limits so fast, and practical ways to finish a real project without paying for another plan."
+description: "Why AI coding agents eat your usage limits so fast, and how to finish a real project without paying for another plan."
 publishedAt: 2026-11-27
 tags: [tokens, claude-code, usage-limits, workflow, vibe-coding]
 author: leviathanisi
 ---
 
-Burning through a weekly usage allowance in a couple of days on a single repo is usually caused by session habits rather than project size.
+If you burn through a weekly usage allowance in a couple of days on one repo, your session habits are the likely cause. Project size usually has less to do with it.
 
 ## Why tokens disappear so fast
 
@@ -41,7 +41,7 @@ Short is the point. A huge context file gets sent every session and costs you ev
 
 ## Don't paste giant logs
 
-A thousand lines of console output costs a lot and mostly gets ignored. Paste the actual error and the few lines around it. If you need the agent to look at a big log, have it search for the error instead of reading the whole thing.
+A thousand lines of console output costs a lot and mostly gets ignored. Paste the error and the few lines around it. If you need the agent to look at a big log, have it search for the error instead of reading the whole thing.
 
 ## Plan first, then build
 
@@ -61,7 +61,7 @@ Every connected MCP server adds something to each request. Claude Code now loads
 
 ## Should you upgrade?
 
-Upgrading buys more room, but if your sessions are long and unfocused, a bigger plan just runs out a little later. Try the habits above for a few days first. If you're still running out with short, focused sessions, then the project really does need more, and upgrading is worth it.
+Upgrading buys more room, but if your sessions are long and unfocused, a bigger plan runs out a little later. Try the habits above for a few days first. If you're still running out with short, focused sessions, then the project does need more, and upgrading is worth it.
 
 ## Summary
 

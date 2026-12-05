@@ -248,7 +248,7 @@ function AlloyContent() {
             </h1>
             <p>
               {emailUnverified
-                ? "Confirm your email address to unlock Alloy rooms, hubs, and direct messages."
+                ? "Confirm your email address to open Hubs, Rooms, and direct messages."
                 : "Sign in to continue."}
             </p>
             <Link

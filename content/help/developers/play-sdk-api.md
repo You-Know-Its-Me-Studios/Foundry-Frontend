@@ -4,7 +4,7 @@ description: "Every member of the Glint SDK: FoundryPlay.init(), lifecycle, mete
 keywords: [FoundryPlay.init, sdk.lifecycle, ready, onPause, onResume, loadingProgress, sdk.saves, sdk.achievements, sdk.leaderboards, sdk.multiplayer, createRoom, joinRoom, quickJoin, onHostChange, Uint8Array, typescript, signatures]
 ---
 
-This is the reference for the browser SDK in `@foundry-play/sdk`, protocol version 1. Signatures are copied from the TypeScript declarations that ship with the package (`dist/index.d.ts`), which are the source of truth if anything here ever differs.
+This is the reference for the browser SDK in `@foundry-play/sdk`, protocol version 1. Signatures are copied from the TypeScript declarations that ship with the package (`dist/index.d.ts`). If anything here differs, the declarations are correct.
 
 ## Load the SDK
 
@@ -329,7 +329,7 @@ const me = await sdk.leaderboards.getPlayerRank("high_score", { scope: "weekly" 
 
 ## Multiplayer Rooms
 
-Online multiplayer runs through rooms that Play relays for you. Your game never opens a connection itself: Play's page holds the connection and passes messages to and from your frame, and players never see each other's IP addresses. Set `multiplayer.online.enabled` to `true` in `foundry-play.json` (see the [Manifest Reference](/help/developers/play-sdk-manifest#multiplayeronline)).
+Online multiplayer runs through rooms that Play relays for you. Your game doesn't open a connection itself. Play's page holds the connection and passes messages to and from your frame, and players never see each other's IP addresses. Set `multiplayer.online.enabled` to `true` in `foundry-play.json` (see the [Manifest Reference](/help/developers/play-sdk-manifest#multiplayeronline)).
 
 ```ts
 sdk.multiplayer.getPendingInviteCode(): string | null;
@@ -579,7 +579,7 @@ A room closes 60 seconds after its last member leaves or times out.
 
 ## Controller Input and Remapping
 
-`sdk.input` provides synchronous, remappable controller input for USB and Bluetooth controllers (Xbox, PlayStation, Nintendo Switch, 8BitDo, and generic pads). Players can remap physical buttons and sticks per controller, rebind game actions in the in-game Controller modal or Play Account, adjust deadzone and invert-Y, and sync settings across devices when signed in.
+`sdk.input` gives you synchronous, remappable input from USB and Bluetooth controllers (Xbox, PlayStation, Nintendo Switch, 8BitDo and generic pads). Players can remap buttons and sticks for each controller, rebind your game's actions from the controller button in the player or the **Controller** section of Glint Account, and set the deadzone and invert-Y. Signed-in players' settings follow them across devices.
 
 ```ts
 type GamepadButtonId =
@@ -633,7 +633,7 @@ function update() {
 jumpHint.textContent = `Press ${sdk.input.getActionLabel("jump")} to jump`;
 ```
 
-Call `sdk.input.openRemapper()` from your own Settings menu to open Play's built-in Controller remapper overlay, and subscribe to `sdk.input.onConfigChange(...)` to refresh on-screen button prompts live when the player changes a binding.
+Call `sdk.input.openRemapper()` from your own settings menu to open Play's controller remapper. Subscribe to `sdk.input.onConfigChange(...)` to update on-screen button prompts when the player changes a binding.
 
 ## Local Gamepads
 

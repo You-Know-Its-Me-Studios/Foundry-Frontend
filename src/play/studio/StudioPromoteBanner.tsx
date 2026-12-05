@@ -60,7 +60,7 @@ export function StudioPromoteBanner({
         slot: "build",
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       });
-      toast("Alloy build imported into new Glint draft. Running Package X-Ray & Brotli optimization.");
+      toast("Alloy build imported into a new Glint draft. Package X-Ray and compression are running now.");
       navigate(playPath(`/studio/games/${created.game.id}`), { replace: true });
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not promote this build right now. Try again.");
@@ -85,7 +85,7 @@ export function StudioPromoteBanner({
         ...(needsRatingAnswer ? { contentChanged: contentChanged === "yes" } : {}),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       });
-      toast(`Alloy build imported into ${selectedGame.title}. Running Package X-Ray & Brotli optimization.`);
+      toast(`Alloy build imported into ${selectedGame.title}. Package X-Ray and compression are running now.`);
       navigate(playPath(`/studio/games/${selectedGame.id}`), { replace: true });
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not import into that game right now. Try again.");
@@ -143,8 +143,8 @@ export function StudioPromoteBanner({
             <form className="studio-promote-card" onSubmit={promoteToNew}>
               <h3>Start a new Glint draft</h3>
               <p className="play-muted">
-                Creates a private draft game and sends this exact verified ZIP straight into Glint&apos;s security scan, Package
-                X-Ray, and Brotli-11 pipeline.
+                Creates a private draft game and runs this verified ZIP through Glint&apos;s security scan, Package X-Ray and
+                Brotli-11 compression.
               </p>
               <label className="play-field">
                 <span>Game title</span>

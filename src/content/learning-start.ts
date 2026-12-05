@@ -33,7 +33,7 @@ export const paths = {
         "Start with a name. Describe what you are making, who it serves and what already exists as you develop the draft."
       ],
       [
-        "Show Real Early Work",
+        "Show Early Work",
         "Link a prototype, walkthrough, working UI, asset pack, or technical design doc, and explain what it shows. A cover image or pitch alone is not enough to start recruiting."
       ],
       [

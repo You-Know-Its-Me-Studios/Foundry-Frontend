@@ -186,7 +186,7 @@ function PortfolioEditor() {
         setNotice("Portfolio published.");
       } else setNotice("Portfolio saved.");
       return saved;
-    }, publish ? "Portfolio Published!" : "Portfolio Saved!");
+    }, publish ? "Portfolio Published" : "Portfolio Saved");
   };
   const addSample = () =>
     void task.run(async () => {

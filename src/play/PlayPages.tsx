@@ -1004,7 +1004,7 @@ export function Proofline({ proofline }: { proofline: { earned: boolean; identit
       <h2>Proofline</h2>
       <p>
         {proofline.earned
-          ? "This creator has earned Proofline: a verified identity, published work, an active community, and good standing."
+          ? "This creator has earned Proofline. Their identity is verified, they have published work and an active community, and their account is in good standing."
           : "This creator hasn't earned Proofline yet."}
       </p>
       <p className="play-muted">{proofline.identityVerified ? "Identity verified" : "Identity not verified"}</p>
@@ -1137,7 +1137,7 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
       ) : meter.needsVerification ? (
         <p className="play-muted">
           {durationLabel(limit)} each month until your email is verified.{" "}
-          <Link to={playPath("/verify-email")}>Verify your email</Link> to unlock 5 hours every month on free games.
+          <Link to={playPath("/verify-email")}>Verify your email</Link> to get 5 hours every month on free games.
         </p>
       ) : (
         <p className="play-muted">
@@ -1324,7 +1324,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     guide: "/help/play/playing-games",
     body: [
       "Play any free game without an account for 15 minutes each month. Sign in with a free verified Foundry account for 5 hours every month, cloud saves, achievements, leaderboards, and a custom Glint display name. Hours reset on the 1st of the month (UTC).",
-      "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
+      "Only active play counts. The game's tab has to be open and focused, and you must have used the keyboard, mouse, touch or a controller in the last minute.",
       "Glint Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
     ],
   },

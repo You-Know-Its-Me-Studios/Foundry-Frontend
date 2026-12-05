@@ -745,7 +745,7 @@ export function MarketplaceEditor() {
               hidden={editorStage !== "product"}
               onSubmit={e => {
                 e.preventDefault();
-                void task.run(saveDraft, "Product Saved!");
+                void task.run(saveDraft, "Product Saved");
               }}
             >
               <section className="market-product-section" id="market-section-product">
@@ -1524,7 +1524,7 @@ export function MarketplaceEditor() {
               }
               await market.productAction(targetId, confirm);
               if (confirm === "publish") {
-                toast?.(published ? "Product Changes Published!" : "Product Published!");
+                toast?.(published ? "Product Changes Published" : "Product Published");
                 setConfirm(undefined);
                 navigated = true;
                 navigate(`/marketplace/products/${targetId}`, shareOnLaunch(targetId));
@@ -1556,7 +1556,7 @@ export function MarketplaceEditor() {
             }
             const targetId = id === "new" || dirty ? await ensureSaved() : id;
             await market.productAction(targetId, "publish");
-            toast?.(published ? "Product Changes Published!" : "Product Published!");
+            toast?.(published ? "Product Changes Published" : "Product Published");
             navigate(`/marketplace/products/${targetId}`, shareOnLaunch(targetId));
           }}
         />

@@ -564,7 +564,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
             await market.saveDiscount(store.id, form, editing);
             setEditing(undefined);
             await state.refresh();
-          }, "Promotion Saved!");
+          }, "Promotion Saved");
         }}
       >
         <h3>{editing ? "Edit Discount" : "Create Discount"}</h3>

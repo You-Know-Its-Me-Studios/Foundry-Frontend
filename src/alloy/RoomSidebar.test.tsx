@@ -256,7 +256,7 @@ it("opens Members, Anchors and Workbench as one docked column without unmounting
   await settle();
   expect(heading()).toBe("Anchors");
   expect(sidebar()?.textContent).toContain(
-    "Anchor important messages and content from this room to find them here."
+    "Anchor a message or contribution in this room to find it here."
   );
   expect(sidebar()?.textContent).not.toContain("Add Anchor");
   await act(async () => workbenchButton().click());

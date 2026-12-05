@@ -1112,7 +1112,7 @@ function CommunityEditorContent() {
               noValidate={materialEditor}
               onSubmit={e => {
                 e.preventDefault();
-                void task.run(() => save(), id === "new" ? "Draft Saved!" : "Changes Saved!");
+                void task.run(() => save(), id === "new" ? "Draft Saved" : "Changes Saved");
               }}
             >
               <fieldset
@@ -1379,7 +1379,7 @@ function CommunityEditorContent() {
                     onClick={e => {
                       if (!materialEditor && !e.currentTarget.form?.reportValidity())
                         return;
-                      void task.run(() => save(true), "Published!");
+                      void task.run(() => save(true), "Published");
                     }}
                   >
                     {kind === "sessions" && form?.kind === "challenge"

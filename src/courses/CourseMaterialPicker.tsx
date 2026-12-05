@@ -209,8 +209,9 @@ export function CourseMaterialPicker({
           }}
         >
           <p>
-            Permanently delete <strong>{deleting.name}</strong>? This deletes the stored file, not
-            just an attachment. Files used by a saved draft or published version cannot be deleted.
+            Permanently delete <strong>{deleting.name}</strong>? The uploaded file is
+            deleted from this course. Files used by a saved draft or published version cannot be
+            deleted.
           </p>
           <ErrorBox error={error} />
           <div className="actions end">
@@ -245,7 +246,7 @@ export function CourseMaterialPicker({
                   });
               }}
             >
-              {pending ? "Deleting..." : "Delete Uploaded File"}
+              {pending ? "Deleting…" : "Delete Uploaded File"}
             </button>
           </div>
         </Modal>

@@ -37,7 +37,7 @@ const router = createBrowserRouter([
   {
     path: "/identity/complete",
     element: (
-      <React.Suspense fallback={<PlayLoader page label="Opening identity…" />}>
+      <React.Suspense fallback={<PlayLoader page label="Finishing verification…" />}>
         <IdentityComplete />
       </React.Suspense>
     ),
@@ -50,7 +50,7 @@ const router = createBrowserRouter([
       {
         path: "*",
         element: (
-          <React.Suspense fallback={<PlayLoader page label="Tuning in…" />}>
+          <React.Suspense fallback={<PlayLoader page label="Loading Glint…" />}>
             <PlayApp />
           </React.Suspense>
         )

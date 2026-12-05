@@ -248,7 +248,7 @@ test("F08: candidate notes retain selection and failed edits on both hosts", asy
         .nth(1)
         .click();
       const note = page.getByRole("textbox", {
-        name: "Private Note — Second Candidate",
+        name: "Private Note for Second Candidate",
         exact: true,
       });
       await note.fill("Second candidate private note ".repeat(40));

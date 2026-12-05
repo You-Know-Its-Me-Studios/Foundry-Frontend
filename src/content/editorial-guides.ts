@@ -22,7 +22,7 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
         "Ask for samples that match the task, like a playable build, code snippet, art breakdown, design note, or recording. Ask what they built themselves versus what came from teammates, store assets, or AI. A polished finished game does not tell you who solved the problem you need help with."
       ] },
       { heading: "Walk through the work together", paragraphs: [
-        "Ask the collaborator to walk through a decision they made, a trade-off or bug they ran into, and something they changed after feedback. You want to see how they work, not grill them on tool lists or expect a spotless portfolio.",
+        "Ask the collaborator to walk through a decision they made, a trade-off or bug they ran into, and something they changed after feedback. The goal is to see how they work. A list of tools or a spotless portfolio tells you little about that.",
         "For AI-assisted work, ask what the tool wrote, what they reviewed or edited, and what they tested. A good answer explains how the generated output made it into the final build and what still needs work. Do not ask anyone to share private client files or confidential code."
       ], example: "For an inventory interface, ask: How does selection move between slots? What happens when an item disappears while selected? Which behavior did you check with a controller, and which is still a known gap?" },
       { heading: "Discuss capacity and collaboration habits", paragraphs: [
@@ -66,7 +66,7 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
       ] },
       { heading: "Start with a reviewable handoff", paragraphs: [
         "After joining, confirm where the work will be tracked, which artifact the reviewer needs, and when to raise blockers. Share progress early enough to correct a misunderstanding before the whole milestone is complete.",
-        "When handing off, link the exact version, explain what changed, list the checks you actually performed, and identify unresolved decisions. A concise handoff helps a remote teammate continue without reconstructing your entire conversation."
+        "When handing off, link the exact version, explain what changed, list the checks you ran, and identify unresolved decisions. A concise handoff helps a remote teammate continue without reconstructing your entire conversation."
       ] }
     ],
     links: [
@@ -81,10 +81,10 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
     sections: [
       { heading: "Create a private draft around the next outcome", paragraphs: [
         "Name what you are making, who it serves, and what exists today. A private draft gives you space to improve the brief before asking other people to commit. Write the next outcome in plain language instead of describing every feature you might eventually add.",
-        "For an indie game, that outcome might be a short playable encounter. For an application, it might be one complete user journey with a defined failure state. Explain what is deliberately outside the milestone so collaborators can judge the scope."
+        "For an indie game, that outcome might be a short playable encounter. For an application, it might be one complete user flow with a defined failure state. Explain what is deliberately outside the milestone so collaborators can judge the scope."
       ] },
-      { heading: "Show real early work", paragraphs: [
-        "Link a working UI, playable build, finished assets, code prototype, or detailed design doc. Say what each link shows and what is still missing. A cover image helps people spot your project, not judge the work behind it.",
+      { heading: "Show early work", paragraphs: [
+        "Link a working UI, playable build, finished assets, code prototype, or detailed design doc. Say what each link shows and what is still missing. A cover image helps people find your project but says little about the work behind it.",
         "Say who made the work and note any AI tools, third-party assets, or external libraries you used. Keep secrets and private data out of public links so collaborators can review the project without production access."
       ] },
       { heading: "Define a first contribution with a finish line", paragraphs: [
@@ -150,7 +150,7 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
     description: "Evaluate an AI-assisted developer's reasoning, code ownership, security habits, review evidence, and handoff quality before starting an application project together.",
     sections: [
       { heading: "Evaluate the person behind the generated output", paragraphs: [
-        "AI tools can spin up a convincing UI fast, so ask how a collaborator turns vague requirements into code they actually understand and can support. Knowing the tools helps, but listing agents and models does not prove someone can maintain the app.",
+        "AI tools can spin up a convincing UI fast, so ask how a collaborator turns vague requirements into code they understand and can support. Knowing the tools helps, but listing agents and models does not prove someone can maintain the app.",
         "Start with a small existing feature. Ask the person to trace a user's action through the interface, API, authorization, stored data, and failure response. A good discussion can include a bug they found, an output they rejected, or a limitation they have not resolved. Honest uncertainty is more useful than an unsupported claim that the tool checked everything."
       ] },
       { heading: "Ask for a reviewable trail of decisions", paragraphs: [
@@ -205,7 +205,7 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
         "When a new iteration is ready, identify what changed in response to the review. Keep unresolved findings visible rather than marking every comment complete because a new version exists. Ask for another review only where the change or remaining uncertainty warrants it."
       ] },
       { heading: "Close with a handoff a teammate can use", paragraphs: [
-        "A good handoff lists the current status, exact version, what you tested, open issues, and the next step. Say clearly whether you only read the code or actually ran it, and note that a green build does not mean the whole user flow was tested. Include rollback steps if the change affects a live service.",
+        "A good handoff lists the current status, exact version, what you tested, open issues, and the next step. Say clearly whether you only read the code or also ran it, and note that a green build does not mean the whole user flow was tested. Include rollback steps if the change affects a live service.",
         "Check in on how your review process is working. If decisions keep getting lost, pick fewer places to record them. If every comment turns into a meeting, add more context to review requests first so the team stays aligned without extra chat."
       ] }
     ],
@@ -216,20 +216,20 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   },
   "/learning/hive-coding": {
     title: "What Is Hive-Coding?",
-    description: "Hive-Coding is building software and games with AI as a team, taking the work seriously and finishing what you start. See how it differs from vibe coding and how a team does it on Foundry.",
+    description: "Hive-Coding is a team building software or games with AI, reviewing each other's changes and finishing what it starts. See how it differs from vibe coding and how a team does it on Foundry.",
     publishedAt: "2026-11-21T00:00:00.000Z",
     sections: [
       { heading: "Hive-Coding, defined", paragraphs: [
-        "Hive-Coding is building with AI as a team. Like vibe coding, it uses AI tools to move quickly from an idea to working software or a playable game. The difference is that a group of people does it together, takes it seriously and puts real effort into what gets built.",
-        "In a Hive-Coding team, AI drafts code, explores options, and handles repetitive tasks while people decide what to build, review the output, test it, and ship something real users can rely on."
+        "Hive-Coding is building with AI as a team. Like vibe coding, it uses AI tools to move quickly from an idea to working software or a playable game. The difference is that a group of people does it together, reviews each other's work and sees the project through.",
+        "In a Hive-Coding team, AI drafts code, explores options, and handles repetitive tasks while people decide what to build, review the output, test it, and ship something people can rely on."
       ] },
       { heading: "How it differs from vibe coding", paragraphs: [
         "Vibe coding is usually one person prompting an AI tool and keeping whatever works for the moment. It is a fast way to test an idea, though the result is often throwaway code that no one else has read, tested for edge cases, or plans to maintain.",
-        "Hive-Coding keeps the speed while holding a higher bar. Designers, programmers, and artists each use AI in their own area, someone else reviews every change, and the team writes down decisions so the project can actually ship and stay maintained."
+        "Hive-Coding keeps the speed while holding a higher bar. Designers, programmers, and artists each use AI in their own area, someone else reviews every change, and the team writes down its decisions. That record is what lets the project ship and stay maintained."
       ] },
       { heading: "What a Hive-Coding team agrees on", paragraphs: [
         "Agree on what you are building and what \"done\" means for the next milestone. A short, specific goal, such as a playable first level or a working sign-in flow, gives everyone something to review.",
-        "Agree on how AI is used. Say which tools the team uses, what kinds of work they handle and what must always be checked by a person, such as security, payments, accessibility and anything that touches user data. When someone shares AI-assisted work, they say what was generated, what they changed and what they actually tested.",
+        "Agree on how AI is used. Say which tools the team uses, what kinds of work they handle and what must always be checked by a person, such as security, payments, accessibility and anything that touches user data. When someone shares AI-assisted work, they say what was generated, what they changed and what they tested.",
         "Agree on review. Every meaningful change gets a second pair of eyes before it is accepted. Reviewers comment on behavior and decisions, not only on whether the code runs."
       ] },
       { heading: "How a team Hive-Codes on Foundry", paragraphs: [

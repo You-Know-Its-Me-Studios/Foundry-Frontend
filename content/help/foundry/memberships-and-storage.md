@@ -12,9 +12,9 @@ Each plan sets an amount for each of these, shown on Pricing:
 
 - **Project applications per month.** One is used only when you submit a new project or role proposal. Interest messages, invitations, replies and edits are free.
 - **Amity AI credits per month.** Free includes Fast mode with a verified email; Plus and Pro include Fast and Deep modes. See [Amity](/help/alloy/amity).
-- **Shared storage** across Foundry, Alloy, courses and the Marketplace.
+- **Shared storage** across Foundry, Alloy, Glint, courses and the Marketplace.
 - **Active paid Marketplace products.** Free products never count.
-- **The Foundry platform fee** on each paid product sale.
+- **The Foundry platform fee** on paid sales of products, courses, sessions and Glint games.
 
 Plans also differ in features:
 
@@ -30,7 +30,7 @@ Plans also differ in features:
 | Advanced reporting and CSV exports | No | No | Yes |
 | Storefront bundles, discount codes and scheduled sales | No | No | Yes |
 
-Alloy (Pulse, direct and group messages, Hubs, Rooms, Kanban Boards and Workbench) is included on every plan, including Free; see [What Is Alloy](/help/alloy/what-is-alloy).
+For what Alloy includes, see [What Is Alloy](/help/alloy/what-is-alloy).
 
 ## Billing and Plan Changes
 
@@ -41,17 +41,17 @@ Plus and Pro bill monthly or annually. On an annual plan you pay once a year, an
 - **Change tier**: a change between Plus and Pro keeps your billing interval and starts at your next confirmed renewal.
 - **Cancel**: choose Cancel Membership. Your benefits continue through the paid period, and your profile, projects, messages and purchases are kept.
 
-If a renewal payment fails, paid benefits stop when your billing period ends, while your profile, projects, messages, and purchases remain intact. Existing Foundry Plus subscriptions retain their original price and benefits.
+If a renewal payment fails, paid benefits stop when your billing period ends, and your profile, projects, messages and purchases are kept. Existing Foundry Plus subscriptions keep their original price and benefits.
 
 ## What Counts Toward Storage
 
-One storage allowance covers the files you upload and own across Foundry, Alloy, courses and the Marketplace, including:
+One storage allowance covers the files you upload and own across Foundry, Alloy, Glint, courses and the Marketplace, including:
 
 - Earlier versions of files that are kept.
 - Original uploads and the image sizes generated from them.
 - Marketplace release files and demos, and unpacked browser-game builds.
 
-Products you buy or claim don't count, and neither do Foundry's own records. Reusing a file you've already stored doesn't count it twice, but a copy does. An upload in progress reserves its space. Deleting a file frees its space once the file is actually removed.
+Products you buy or claim don't count, and neither do Foundry's own records. Reusing a file you've already stored doesn't count it twice, but a copy does. An upload in progress reserves its space. Deleting a file frees its space once the file is removed.
 
 When you publish a new Marketplace release, Replace Previous Release stops the old files counting toward your storage, while buyers keep the downloads they're entitled to. Keep Both Available keeps them counting.
 

@@ -83,7 +83,7 @@ test("Course Files are explicit learning materials, persist independently of pre
     await saveDraft.scrollIntoViewIfNeeded();
     const before = await page.evaluate(() => window.scrollY), url = page.url();
     await saveDraft.click();
-    await expect(page.getByText("Course Draft Saved!", { exact: true })).toBeVisible();
+    await expect(page.getByText("Course Draft Saved", { exact: true })).toBeVisible();
     await expect(page.locator(".course-workspace-status").getByRole("status")).toHaveText("Saved");
     await expect(page).toHaveURL(url);
     expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThanOrEqual(3);

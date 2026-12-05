@@ -40,9 +40,9 @@ After you sign in with your password, Google or GitHub, the **Verify Your Sign-I
 1. Enter the 6-digit code from your authenticator app.
 2. Choose **Verify Sign-In**.
 
-A [passkey](/help/foundry/passkeys) sign-in skips this screen: your device already verified you, so Foundry does not ask for a code.
+A [passkey](/help/foundry/passkeys) sign-in skips this screen, because your device already verified you.
 
-Select **Use a recovery code** if you don't have your authenticator handy. Sign-in requests expire after five minutes; if yours times out, select **Return to Sign In** and try again.
+Select **Use a recovery code** if you don't have your authenticator with you. Sign-in requests expire after five minutes. If yours times out, select **Return to Sign In** and try again.
 
 ## Confirming It's You
 

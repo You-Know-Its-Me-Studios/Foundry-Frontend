@@ -4,7 +4,7 @@ description: "Register for live online Sessions and what happens when you or the
 keywords: [session, workshop, demonstration, troubleshooting, register, cancel registration, session refund, challenge, challenge solution, suggested prep, sprints, game jam]
 ---
 
-Sessions are scheduled, hosted online events. Challenges are practice materials you work through at your own pace. Find both alongside Sprints under Community Formats in [Learning](/learning).
+Sessions are scheduled, hosted online events. Challenges are practice materials you work through at your own pace. Both have their own tab at the top of [Learning](/learning), next to Sprints.
 
 ## Sessions
 
@@ -49,9 +49,9 @@ While you host an upcoming paid session that has registrations, you can't delete
 
 ## Challenges
 
-[Challenges](/learning/challenges) are evergreen practice materials you can work through whenever you like. They have no dates, registration, prizes or grading. Filter by Access to see free or paid ones.
+[Challenges](/learning/challenges) are practice materials you can work through whenever you like. They don't have dates, registration, prizes or grading. Filter by Access to see free or paid ones.
 
-Free Challenge materials are available right away. Paid Challenges require a one-time purchase via **Review Challenge Purchase**.
+Free Challenge materials are available right away. A paid Challenge is a one-time purchase through **Review Challenge Purchase**.
 
 To publish one, choose **Create a Challenge** and set its Access, Price and File Versions. A paid Challenge needs at least one material file, plus **Verify Your Identity** and **Set Up Payments**. Every file passes Foundry's file inspection before anyone can download it.
 

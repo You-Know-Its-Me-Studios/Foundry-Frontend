@@ -630,7 +630,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     });
                     setDialog(undefined);
                   },
-                  dialog === "report" ? "Thanks for your report, we're looking into it." : undefined
+                  dialog === "report" ? "Thanks for the report. We'll look into it." : undefined
                 );
               }}
             >

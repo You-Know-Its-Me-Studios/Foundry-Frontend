@@ -88,8 +88,8 @@ function SellerFeeCalculator({
         <div>
           <h2 id="fee-calculator-heading">See when Plus or Pro pays for itself</h2>
           <p className="muted">
-            Estimate monthly paid sales across Marketplace products, courses, sessions, and Foundry
-            Glint games. Excludes standard Stripe card processing fees.
+            Enter your monthly paid sales across Marketplace products, courses, sessions, and Glint
+            games. Stripe&apos;s card processing fees are not included.
           </p>
         </div>
         {(plusBreakEven !== null || proVsPlusBreakEven !== null) && (
@@ -831,8 +831,8 @@ export function Pricing() {
                 <details>
                   <summary>How does shared storage work?</summary>
                   <p>
-                    Storage is shared across Foundry, Alloy, courses, Marketplace, and Foundry
-                    Glint. When you publish a newer version of a Marketplace product and choose
+                    Storage is shared across Foundry, Alloy, courses, Marketplace, and Glint. When
+                    you publish a newer version of a Marketplace product and choose
                     Replace Previous Release, old files stop counting toward your storage limit.
                   </p>
                 </details>

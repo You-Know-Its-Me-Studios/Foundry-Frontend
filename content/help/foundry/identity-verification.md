@@ -4,7 +4,7 @@ description: "When Foundry needs a verified identity, how to verify with a gover
 keywords: [id verification, kyc, didit, government id, selfie, liveness, verify identity, biometric]
 ---
 
-Some Foundry features require a verified identity. Foundry's verification partner, Didit, checks a government-issued photo ID and a live selfie to confirm your identity. Verification is optional if you only use features that don't require it.
+Some Foundry features need a verified identity. Foundry's verification partner, Didit, checks a government-issued photo ID and a live selfie to confirm who you are. If you don't use those features, you don't need to verify.
 
 ## When You Need a Verified Identity
 
@@ -16,12 +16,12 @@ Some Foundry features require a verified identity. Foundry's verification partne
 | Playing, downloading or buying anything rated Mature or Adult | See [Content Ratings](/help/foundry/content-ratings). |
 | Earning Proofline | A verified identity is the first milestone. See [Profiles and Proofline](/help/foundry/profiles-and-proofline). |
 
-Free storefronts, free products and free courses don't need a verified identity. When a task needs one, Foundry shows the verification step right inside that task, so you don't have to leave the page.
+Free storefronts, free products and free courses don't need a verified identity. When a task needs one, Foundry shows the verification step inside that task, on the same page.
 
 ## What You Need
 
 - A valid government-issued photo ID. Only adult government IDs are approved.
-- A working device camera.
+- A working, uncovered camera.
 - A few minutes to take photos of your ID and a quick live selfie check.
 - A verified email.
 
@@ -29,10 +29,10 @@ You don't type in your legal name. Didit reads what it needs from the ID.
 
 ## Verify Your Identity
 
-1. Open [Security](/workspace/security#identity) and find **ID Verification**.
+1. Open [Security](/workspace/security#identity) and find **Identity Verification**.
 2. Read the consent statement, which explains what Didit collects and when it is deleted, with links to the [Biometric Data Policy](/biometric-data-policy) and Didit's privacy policy.
-4. Check the box to agree, then choose **Continue**.
-5. Didit's verification opens inside the page. Follow its prompts to photograph your ID and take the live selfie.
+3. Check the box to agree, then choose **Continue**.
+4. Didit's verification opens inside the page. Follow its prompts to photograph your ID and take the live selfie.
 
 Verification usually takes a few minutes. When it is approved, the card shows **Your identity is verified.** Choose **Cancel** to stop a verification that is open. Closing it doesn't count as a declined check.
 
@@ -62,7 +62,7 @@ The [Biometric Data Policy](/biometric-data-policy) has the full retention sched
 
 ## Verification and Signing Agreements
 
-Verifying your identity never signs an agreement. When a task needs the Commercial Access Agreement, you review it and check **I have read and agree to the Foundry Commercial Access Agreement. I consent to sign it electronically.**, then choose **Sign Agreement**.
+Verifying your identity never signs an agreement. When a task needs the Commercial Access Agreement, you review it and check **I have read and agree to the Foundry Commercial Access Agreement. I consent to sign it electronically.**, then choose **Sign Commercial Access Agreement**.
 
 Your accepted and signed agreements are listed on the [Agreements](/workspace/agreements) page of your account, where you can **View** or **Download** each one.
 

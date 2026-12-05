@@ -4,11 +4,11 @@ description: "Build Foundry courses in the course editor or connect an AI agent 
 keywords: [course api, courses, course editor, learning, lessons, foundry_create_course, foundry_save_course_draft, authoring]
 ---
 
-Foundry doesn't offer a separate Course SDK package, library or API key for your own code. Courses are built in Foundry's course editor, and an AI agent connected to [Foundry MCP](/help/developers/mcp) can read and write them for you through the same checks.
+Foundry has no separate Course SDK package or API key for your own code. You build courses in Foundry's course editor, and an AI agent connected to [Foundry MCP](/help/developers/mcp) can read and write them for you through the same checks.
 
 ## Build in the Course Editor
 
-Create and manage your courses from Courses in your Workspace. The editor has three areas: Lessons, Course Page and Publish. Drafts can stay incomplete while you work, and learners see nothing until you publish. How courses work for creators and learners is in [Courses](/help/foundry/courses).
+Create and manage your courses from the **Courses** tab of **Store & Courses** in your Workspace. The editor has two tabs, **1. Course Details & Pricing** and **2. Lessons**, and you can publish from either one. Drafts can stay incomplete while you work, and learners see nothing until you publish. How courses work for creators and learners is in [Courses](/help/foundry/courses).
 
 ## Work on Courses With an AI Agent
 

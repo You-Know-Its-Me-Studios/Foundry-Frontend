@@ -1327,7 +1327,7 @@ export function InviteScreen() {
                 Cancel
               </Link>
             </div>
-            <p className="alloy-muted">You’ll gain access to this Hub’s Rooms after joining.</p>
+            <p className="alloy-muted">After you join, you can open this Hub’s Rooms.</p>
           </section>
         </div>
       )}

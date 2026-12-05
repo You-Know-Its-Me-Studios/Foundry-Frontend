@@ -7,7 +7,7 @@ export async function openStripeWindow(
   if (!tab) throw new Error("Allow a new tab to continue Stripe setup, then try again.");
   tab.opener = null;
   const doc = tab.document;
-  doc.title = "Opening Stripe — Foundry";
+  doc.title = "Opening Stripe | Foundry";
   doc.documentElement.style.colorScheme = "light";
   doc.body.style.cssText =
     "margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F2EB;color:#1F2623;font:16px/1.6 system-ui,sans-serif";
@@ -54,7 +54,7 @@ export async function openStripeWindow(
     tab.location.replace(url.href);
   } catch (error) {
     if (!tab.closed) {
-      doc.title = "Stripe Setup — Foundry";
+      doc.title = "Stripe Setup | Foundry";
       heading.textContent = "Couldn’t Open Stripe";
       message.textContent =
         error instanceof Error ? error.message : "Return to Foundry and try again.";

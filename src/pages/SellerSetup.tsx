@@ -269,7 +269,7 @@ export function StorefrontForm({
         className={settings ? "market-form store-settings-form" : "panel market-form"}
         onSubmit={e => {
           e.preventDefault();
-          void task.run(save, "Store Settings Saved!");
+          void task.run(save, "Store Settings Saved");
         }}
       >
         {!onboarding && !store && <h2>Your Storefront Name and Address</h2>}

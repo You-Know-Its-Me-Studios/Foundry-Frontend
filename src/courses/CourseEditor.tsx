@@ -379,7 +379,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   }
   async function saveDraft() {
     await editor.flush();
-    toast?.("Course Draft Saved!");
+    toast?.("Course Draft Saved");
   }
   function createFirstLesson() {
     const lessonId = crypto.randomUUID();

@@ -427,7 +427,7 @@ for (const { app, host } of hosts)
         .nth(1);
       await edit.click();
       const note = page.getByRole("textbox", {
-        name: "Private Note — Candidate 2",
+        name: "Private Note for Candidate 2",
         exact: true,
       });
       await expect(note).toBeFocused();

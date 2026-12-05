@@ -4,7 +4,7 @@ description: "How paid Marketplace sales reach the seller's Stripe account, what
 keywords: [payout, stripe, refund, dispute, chargeback, platform fee, tax, merchant of record, escalate, refund policy, preorder cancellation]
 ---
 
-Paid Marketplace sales are charged directly through the seller's Stripe account, where payouts, taxes, and refunds are processed.
+Paid Marketplace sales are charged on the seller's own Stripe account. This guide covers what Foundry deducts, when sellers get paid, and how refunds work for buyers and sellers.
 
 ## How Paid Sales Work
 
@@ -15,9 +15,9 @@ Paid Marketplace sales are charged directly through the seller's Stripe account,
 
 ## Payouts
 
-Stripe pays your sales proceeds to your bank on your own Stripe account's payout schedule, which you manage in your Stripe Dashboard. Foundry doesn't hold your proceeds and doesn't schedule or delay your payouts. Stripe's own requirements for your account still apply. The [Marketplace Seller Agreement](/marketplace/seller-agreement) sets out these terms.
+Stripe pays your sales proceeds to your bank on your Stripe account's payout schedule, which you manage in your Stripe Dashboard. Foundry doesn't hold your proceeds or schedule your payouts, though Stripe's own requirements for your account still apply. The [Marketplace Seller Agreement](/marketplace/seller-agreement) sets out these terms.
 
-Only the storefront owner manages the payment account, under Store Settings, then Payouts & Legal. Your storefront's Orders tab shows each sale's Foundry platform fee, Processing Cost and Seller Proceeds; a value shows as pending until Stripe confirms it. Foundry doesn't split payouts between collaborators.
+Only the storefront owner manages the payment account, under **Store Settings**, then **Payouts & Legal**. Your storefront's Orders tab shows each sale's Foundry platform fee, Processing Cost and Seller Proceeds; a value shows as pending until Stripe confirms it. Foundry doesn't split payouts between collaborators.
 
 ## Taxes
 
@@ -38,24 +38,24 @@ Before you download a paid file, you confirm that you're requesting immediate di
 
 ## Request a Refund
 
-1. In [Your Library](/workspace/library), open Orders & Preorders and choose Support or Refund Request on the order.
-2. Choose Refund Request as the Request Type, add a subject and details, and choose Submit Request.
+1. In [Your Library](/workspace/library), open **Orders & Preorders** and choose **Support or Refund Request** on the order.
+2. Choose **Refund Request** as the **Request Type**, add a subject and details, and choose **Submit Request**.
 
 The request goes to the seller. If the seller hasn't given a real reply within 7 calendar days of your last message, choose **Escalate to Foundry**. Fraud, safety, security, rights, and wrong-rating reports can go straight to Foundry; see [Reporting and Moderation](/help/foundry/reporting-and-moderation).
 
 A refund is complete only when Stripe confirms it. A full refund of a product removes your access to it; a partial refund leaves your access in place.
 
-To cancel a preorder before its release, choose Cancel Preorder on the order. A preorder that hasn't been charged is voided, and a payment that was collected is refunded.
+To cancel a preorder before its release, choose **Cancel Preorder** on the order. A preorder that hasn't been charged is voided, and a payment that was collected is refunded.
 
 ## Issue a Refund
 
 Only the storefront owner can issue refunds.
 
-1. Open the buyer's request in Product Support, or choose Order Support & Refunds on an order in your storefront's Orders tab.
-2. Choose Review Product Refund, enter the amount for each product, up to what remains, and record your decision and reason.
-3. Choose Request Provider Refund.
+1. Open the buyer's request in Product Support, or choose **Order Support & Refunds** on an order in your storefront's **Orders** tab.
+2. Choose **Review Product Refund**, enter the amount for each product, up to what remains, and fill in **Refund Decision and Reason**.
+3. Choose **Submit Refund**.
 
-Foundry adds the matching tax adjustment and returns its platform fee in proportion to the refunded amount. Stripe's processing fees may not be returned. If a refund is interrupted, opening it again in the same browser session continues the same operation instead of creating a second refund. A refund made directly in your Stripe Dashboard is reviewed by Foundry to match it to the order.
+Foundry adds the matching tax adjustment and returns its platform fee in proportion to the refunded amount. Stripe's processing fees may not be returned. If a refund is interrupted, open it again in the same browser session and choose **Retry Refund**. Foundry continues the same refund instead of creating a second one. A refund made directly in your Stripe Dashboard is reviewed by Foundry to match it to the order.
 
 Your responsibilities for refunds, disputes and chargebacks are set out in the [Marketplace Seller Agreement](/marketplace/seller-agreement).
 

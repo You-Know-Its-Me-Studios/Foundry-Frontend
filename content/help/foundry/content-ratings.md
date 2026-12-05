@@ -19,7 +19,7 @@ A product published before ratings existed shows Not Rated until its seller answ
 
 A rating can also carry content tags: Violence, Blood and gore, Sexual content, Nudity, Language, Drugs, alcohol and tobacco, Gambling, Horror, Players interact, In-game purchases and AI-generated.
 
-Hover over or tap any rating badge to view what the rating and its content tags mean.
+Hover over or tap a rating badge to see what the rating means and which content tags it has.
 
 ## Rate Your Product
 
@@ -55,7 +55,7 @@ A moderator can change a product's rating, with a reason, and the seller is noti
 
 ## Mature and Adult Products
 
-Anyone can view Mature and Adult product pages, but getting, buying, or downloading them (including demos) requires a [verified adult identity](/help/foundry/identity-verification) using an unexpired government ID. You can verify once right from the product page. Bundles apply the highest rating of any product they include.
+Anyone can view Mature and Adult product pages, but getting, buying, or downloading them (including demos) needs a [verified adult identity](/help/foundry/identity-verification) from an unexpired government ID. You verify once, from the product page. Bundles apply the highest rating of any product they include.
 
 The storefront's own team doesn't need to verify to work on its products.
 
