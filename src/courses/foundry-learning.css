@@ -1147,12 +1147,10 @@
 .learning-reader-outline li a:has(> svg[aria-label="Complete"]) {
   color: var(--text);
 }
-/* The open lesson takes the rail's current item: the accent tint with a 3px accent bar at its
- * left edge, in ink. */
+/* The open lesson takes the rail's current item: the accent tint, in ink. */
 .learning-reader-outline a[aria-current="page"],
 .learning-reader-outline a[aria-current="page"]:hover {
   background: var(--accent-tint);
-  box-shadow: inset 3px 0 0 var(--accent);
   color: var(--ink);
   font-weight: 600;
 }

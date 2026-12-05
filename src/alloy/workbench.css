@@ -253,10 +253,11 @@
 .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item > p {
   padding-left: 0;
 }
-/* A blocker keeps its status edge. */
+/* A blocker sits on the error tint. */
 .alloy-app .alloy-briefing-section.problems .alloy-briefing-item {
-  padding-left: 12px;
-  border-left: 3px solid var(--error);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--error-bg);
 }
 
 /* Workbench: a fluid app view inside the page gutters. The 32px page head, then search and the
@@ -1190,15 +1191,13 @@
   overflow: auto;
   font: var(--alloy-body-size) / 1.6 var(--font-mono);
 }
-/* The chosen line: the selection tint and an accent edge. */
+/* The chosen line: the selection tint. */
 .alloy-app .alloy-text-preview pre > div {
   display: flex;
   align-items: baseline;
-  border-left: 3px solid transparent;
 }
 .alloy-app .alloy-text-preview pre > div.selected {
   background: var(--alloy-selected);
-  border-left-color: var(--alloy-accent);
 }
 .alloy-app .alloy-text-preview pre > div > button {
   width: 46px;

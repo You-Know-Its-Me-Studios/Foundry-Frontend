@@ -2164,8 +2164,7 @@ dialog > .actions {
   flex-wrap: wrap;
 }
 .notification-row.unread {
-  background: var(--panel);
-  border-left: 2px solid var(--accent);
+  background: var(--accent-tint);
 }
 .notification-row > div {
   flex: 1 1 12rem;

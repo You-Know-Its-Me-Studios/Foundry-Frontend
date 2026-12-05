@@ -163,7 +163,8 @@
   margin-left: -12px;
 }
 .course-lesson-canvas .foundry-rich-text-editor.is-invalid .foundry-rich-text-input {
-  box-shadow: inset 2px 0 var(--error);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--error);
   padding-left: 12px;
 }
 .course-lesson-canvas .lesson-writing-editor[data-empty="true"] .foundry-rich-text-input::before {
@@ -353,11 +354,9 @@
   font: 500 12px/18px var(--body);
   white-space: nowrap;
 }
-/* The open lesson takes the rail's current item: the accent tint with a 3px accent bar at its
- * left edge, in ink. */
+/* The open lesson takes the rail's current item: the accent tint, in ink. */
 .lesson-outline-link[aria-current="page"] {
   background: var(--accent-tint);
-  box-shadow: inset 3px 0 0 var(--accent);
   color: var(--ink);
   font-weight: 600;
 }

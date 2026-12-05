@@ -219,7 +219,7 @@
 
 /* The option the arrow keys reached. */
 .root .optionActive {
-  box-shadow: inset 2px 0 0 var(--accent-text);
+  background: var(--accent-tint);
 }
 
 .optionCopy {

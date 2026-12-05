@@ -97,24 +97,10 @@
   color: var(--ink);
   text-decoration: none;
 }
-/* The current item: the accent tint, a 3px accent bar on its left edge, ink text. */
+/* The current item: the accent tint and ink text. */
 .app-rail-item[aria-current] {
   background: var(--accent-tint);
   color: var(--ink);
-}
-.app-rail-item[aria-current]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 3px;
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
-  background: var(--accent);
-}
-/* Glint's lime is a fill; on the tint its darker text green carries the mark. */
-[data-surface="play"] .app-rail-item[aria-current]::before {
-  background: var(--accent-text);
 }
 .app-rail-icon {
   position: relative;

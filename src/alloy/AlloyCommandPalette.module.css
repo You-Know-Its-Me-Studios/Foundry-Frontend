@@ -129,7 +129,6 @@
 .itemActive,
 .itemActive:hover {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 
 .itemIcon {

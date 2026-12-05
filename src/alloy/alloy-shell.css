@@ -121,10 +121,9 @@
   background: var(--alloy-hover);
   color: var(--alloy-text);
 }
-/* The current row: the accent tint and a 3px accent edge, as in the rail. */
+/* The current row: the accent tint, as in the rail. */
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > a:is(.active, [aria-current="page"]) {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
   color: var(--alloy-text);
 }
 /* A room or conversation with unread messages reads bold beside its count. */
@@ -285,7 +284,6 @@
 }
 .alloy-hub-menu nav [role="menuitem"][aria-current="page"] {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 .alloy-hub-menu nav [role="menuitem"] > span:first-child {
   display: grid;
@@ -626,7 +624,6 @@
 .alloy-app.alloy-layout .alloy-message[data-thread-selected] {
   border-radius: 0;
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 0 var(--alloy-accent);
 }
 .alloy-app.alloy-layout .alloy-composer {
   min-height: 48px;

@@ -195,7 +195,6 @@
   padding: 8px 0 8px 12px;
   border: 0;
   border-bottom: 1px solid var(--alloy-border);
-  border-left: 3px solid transparent;
   border-radius: 0;
   background: transparent;
 }
@@ -223,9 +222,6 @@
   border-radius: var(--radius-sm);
   background: var(--alloy-raised);
   font-size: 12px;
-}
-.heard {
-  border-left-color: var(--alloy-accent);
 }
 .heard > button strong {
   background: var(--alloy-accent);
@@ -315,7 +311,6 @@
   display: flex;
   align-items: baseline;
   min-height: 100%;
-  border-left: 4px solid transparent;
 }
 .diffLine code {
   flex: 1;
@@ -338,7 +333,8 @@
   background: var(--alloy-surface);
 }
 .selected {
-  border-left-color: var(--alloy-accent);
+  outline: 1px solid var(--alloy-accent);
+  outline-offset: -1px;
 }
 .diffNumber,
 .diffLine > button {

@@ -466,7 +466,6 @@
 }
 .alloy-app .alloy-space-type-card[aria-pressed="true"] {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 /* Joining and visibility: a label, then one ruled row per choice. */
 .alloy-app .alloy-membership-options {
@@ -523,7 +522,6 @@
 }
 .alloy-app .alloy-membership-option[data-selected="true"] {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 @media (max-width: 899px), (pointer: coarse) {
   .alloy-app :is(.alloy-space-type-card, .alloy-membership-option) {
@@ -1091,7 +1089,6 @@
 .alloy-app .alloy-hub-member-row[data-editing="true"] {
   padding-inline: 12px;
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 .alloy-app .alloy-hub-member-role-editor {
   display: flex;
@@ -1155,7 +1152,6 @@
 }
 .alloy-app .alloy-hub-role-option[aria-pressed="true"] {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 .alloy-app .alloy-hub-role-option[aria-pressed="true"] > svg {
   color: var(--alloy-text);

@@ -1390,7 +1390,7 @@
   }
   .market-support-page .market-thread-choice.active {
     padding-left: 12px;
-    box-shadow: inset 3px 0 0 var(--foundry-accent);
+    background: var(--accent-tint);
   }
 }
 @media (max-width: 600px) {

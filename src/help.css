@@ -354,8 +354,8 @@
 .help-nav-overview {
   display: block;
   margin: 2px 0 0 12px;
-  padding: 5px 10px;
-  border-left: 2px solid var(--line);
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
@@ -382,8 +382,8 @@
 .help-nav-group a,
 .help-toc a {
   display: block;
-  padding: 5px 10px;
-  border-left: 2px solid var(--line);
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
@@ -391,7 +391,7 @@
 }
 .help-nav-group a[aria-current="page"],
 .help-nav-overview[aria-current="page"] {
-  border-left-color: var(--accent);
+  background: var(--accent-tint);
   color: var(--text);
   font-weight: 600;
 }
@@ -423,7 +423,6 @@
   padding-left: 22px;
 }
 .help-toc a[aria-current="location"] {
-  border-left-color: var(--accent);
   color: var(--text);
   font-weight: 600;
 }

@@ -81,9 +81,10 @@ Conventions that hold across all surfaces:
 
 - Labels are sentence case. Group labels and eyebrows are small capitals: 12px, 600,
   `0.08em` tracking.
-- A colored left edge means status or selection (a blocked task, an unread row,
-  the current tree entry, a quotation, a reply thread, a diff). It is not
-  decoration on a notice or card.
+- No coloured bars on the left edge of anything. A current or selected item (the rail, an
+  outline, a list row, a search result) uses the accent tint with ink text; an unread or
+  attention row uses the accent tint; a status row uses its status tint or a coloured label.
+  Quotations and reply previews keep a neutral 2px rule in the line colour.
 - Numbers appear where order or quantity matters (release steps, form steps,
   ranks, prices). Sections of a page are not numbered.
 - No textures, hard offset shadows, or colored plates behind controls.

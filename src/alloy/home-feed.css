@@ -688,7 +688,6 @@
 }
 .alloy-home-post.is-focused {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 /* A tagged post opens with its tag (spec 5: a 24px tag, 12px/600 on surface-2, its icon beside the
  * name); it opens that tag's filter, so its target reaches 32px. An untagged post has none. */
@@ -1283,7 +1282,6 @@
 }
 .alloy-home-activity > li.is-new {
   background: var(--alloy-selected);
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 .alloy-home-activity > li > svg {
   width: 16px;
