@@ -68,10 +68,13 @@ test("desktop and narrow Direct Messages labels, paging, refresh and Back/Forwar
   const data = await fixture(context); await login(context);
   await page.goto("/alloy/messages");
   await expect(page.getByRole("heading", { name: "Direct Messages", level: 1, exact: true })).toBeVisible();
-  await expect(page.locator('.alloy-workspace-nav a[href="/alloy/messages"]')).toContainText("Direct Messages");
+  await expect(page.locator('.alloy-rail a[href="/alloy/messages"]')).toContainText("Direct Messages");
   await expect(page.locator('.alloy-workspace-nav a[href="/alloy/messages"]')).toHaveAttribute("aria-current", "page");
-  await expect(page.locator("#alloy-sidebar-people")).toContainText(`${data.marker} Direct Invitation`);
-  await expect(page.locator("#alloy-sidebar-people")).not.toContainText(`${data.marker} Context Invitation`);
+  const views = page.getByRole("navigation", { name: "Direct Messages Views", exact: true });
+  await views.getByRole("link", { name: /^Requests/ }).click();
+  await expect(page.locator(".alloy-dm-requests")).toContainText(`${data.marker} Direct Invitation`);
+  await expect(page.locator(".alloy-dm-requests")).not.toContainText(`${data.marker} Context Invitation`);
+  await views.getByRole("link", { name: "Conversations", exact: true }).click();
   await expectOnlyDirect(page, data); await screenshot(page, "direct-messages-desktop");
   await page.getByRole("button", { name: "Load More Direct Messages", exact: true }).click();
   await expect(page.getByRole("button", { name: "Load More Direct Messages", exact: true })).toHaveCount(0);
@@ -79,14 +82,13 @@ test("desktop and narrow Direct Messages labels, paging, refresh and Back/Forwar
   await expect(directList(page).locator(`a[href="/alloy/messages/${data.group}"]`)).toBeVisible();
   await expect(directList(page).locator(`a[href="/alloy/messages/${data.amity}"]`)).toBeVisible();
   await expectOnlyDirect(page, data);
-  await page.getByRole("link", { name: "Search Direct Messages", exact: true }).click();
-  await expect(page).toHaveURL("/alloy/search?scope=messages");
+  await page.getByRole("searchbox", { name: "Find a Direct Message", exact: true }).fill(data.marker);
+  await page.getByRole("button", { name: "Search Direct Messages", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/alloy/search\\?scope=messages&q=${data.marker}$`));
   await expect(page.getByRole("heading", { name: "Search Direct Messages", exact: true })).toBeVisible();
-  await page.getByRole("textbox", { name: "Search Direct Messages", exact: true }).fill(data.marker);
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`q=${data.marker}`));
+  await expect(page.getByRole("searchbox", { name: "Search Direct Messages", exact: true })).toHaveValue(data.marker);
   await expect(page.locator(".alloy-search-results")).toBeVisible();
-  const messages = page.locator(".alloy-search-results section").filter({ has: page.getByRole("heading", { name: "Messages", exact: true }) });
+  const messages = page.locator(".alloy-search-results section").filter({ has: page.getByRole("heading", { name: /^Messages matching/ }) });
   await expect(messages.getByText(`${data.marker} direct message 54`, { exact: true })).toBeVisible();
   await expect(page.getByText(`${data.marker} Hub-only message 0`, { exact: true })).toHaveCount(0);
   let releasePage!: () => void, pageStarted!: () => void;
@@ -95,7 +97,7 @@ test("desktop and narrow Direct Messages labels, paging, refresh and Back/Forwar
     pageStarted(); await heldPage;
     try { await route.continue(); } catch (error) { if (!route.request().failure()) throw error; }
   });
-  await page.getByRole("button", { name: "More Results", exact: true }).click();
+  await page.getByRole("button", { name: "Load More", exact: true }).click();
   await pendingPage;
   const reconciled = page.waitForResponse(response => new URL(response.url()).pathname === "/api/alloy/reconcile"), summary = page.waitForResponse(response => new URL(response.url()).pathname === "/api/alloy/summary");
   try {
@@ -103,23 +105,22 @@ test("desktop and narrow Direct Messages labels, paging, refresh and Back/Forwar
     await (await reconciled).finished(); await (await summary).finished();
   } finally { releasePage(); }
   await expect(messages.getByText(`${data.marker} direct message 0`, { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "More Results", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Load More", exact: true })).toHaveCount(0);
   await screenshot(page, "direct-search-desktop");
   await page.setViewportSize({ width: 390, height: 844 }); await screenshot(page, "direct-search-mobile");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.reload(); await expect(page.getByRole("heading", { name: "Search Direct Messages", exact: true })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Search Direct Messages", exact: true })).toHaveValue(data.marker);
-  await page.goBack(); await expect(page).toHaveURL("/alloy/search?scope=messages");
-  await page.goForward(); await expect(page.getByRole("textbox", { name: "Search Direct Messages", exact: true })).toHaveValue(data.marker);
+  await expect(page.getByRole("searchbox", { name: "Search Direct Messages", exact: true })).toHaveValue(data.marker);
+  await page.goBack(); await expect(page).toHaveURL("/alloy/messages");
+  await page.goForward(); await expect(page.getByRole("searchbox", { name: "Search Direct Messages", exact: true })).toHaveValue(data.marker);
   await page.goto("/alloy/messages"); await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("heading", { name: "Direct Messages", level: 1, exact: true })).toBeVisible();
-  await expect(page.locator(".alloy-context-path")).toContainText("Direct Messages");
-  await page.getByRole("button", { name: "Navigation", exact: true }).click();
+  await page.getByRole("button", { name: "Show Navigation", exact: true }).click();
   await expect(page.locator('.alloy-workspace-nav a[href="/alloy/messages"]')).toBeVisible();
-  await page.getByRole("button", { name: "Back", exact: true }).click(); await expect(page.getByRole("button", { name: "Navigation", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Back to Direct Messages", exact: true }).click(); await expect(page.getByRole("button", { name: "Show Navigation", exact: true })).toBeFocused();
   await page.keyboard.press("Tab"); await page.keyboard.press("Shift+Tab");
-  expect(await page.getByRole("button", { name: "Navigation", exact: true }).evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe("none");
+  expect(await page.getByRole("button", { name: "Show Navigation", exact: true }).evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe("none");
   await screenshot(page, "direct-messages-mobile"); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -127,7 +128,7 @@ test("authorized contextual deep links remain outside the direct list and live H
   const data = await fixture(context); await login(context);
   for (const id of data.contextIds) {
     await page.goto(`/alloy/messages/${id}`); await expect(page.locator("#alloy-main")).toContainText(id === data.room ? "welcome-mat" : id === data.project ? "Recruitment Context" : "Purchase Support");
-    expect(await page.locator(`#alloy-sidebar-people a[href="/alloy/messages/${id}"]`).count()).toBe(0);
+    expect(await page.locator(`#alloy-sidebar-dms a[href="/alloy/messages/${id}"]`).count()).toBe(0);
   }
   await page.goto("/alloy/messages"); await expectOnlyDirect(page, data);
   const beforeOrder = await directList(page).locator("a[href]").evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
@@ -135,19 +136,19 @@ test("authorized contextual deep links remain outside the direct list and live H
   const before = await read(context, "/summary");
   const hubs = await read(context, "/navigation?scope=hubs"), beforeHubUnread = hubs.communities.find((hub: { id: string }) => hub.id === data.hub)?.unread || 0;
   await page.evaluate(() => {
-    const state = window as Window & { directQaLiveEvents: number }; state.directQaLiveEvents = 0;
+    const state = window as unknown as Window & { directQaLiveEvents: number }; state.directQaLiveEvents = 0;
     window.addEventListener("foundry-data-mutated", event => { if ((event as CustomEvent<{ path?: string }>).detail?.path === "/notifications/live") state.directQaLiveEvents++; });
   });
   const sender = await browser.newContext(); await login(sender, "bob_alloy");
   const sent = await post(sender, `/conversations/${data.room}/messages`, { clientId: crypto.randomUUID(), body: `${data.marker} live Hub-only ${crypto.randomUUID()}`, mediaIds: [] });
   await expect.poll(async () => (await read(context, "/summary")).unread).toBe(before.unread + 1);
-  await expect.poll(() => page.evaluate(() => (window as Window & { directQaLiveEvents: number }).directQaLiveEvents)).toBeGreaterThan(0);
-  await expect(page.locator(`#alloy-sidebar-people a[href="/alloy/messages/${data.room}"]`)).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Window & { directQaLiveEvents: number }).directQaLiveEvents)).toBeGreaterThan(0);
+  await expect(page.locator(`#alloy-sidebar-dms a[href="/alloy/messages/${data.room}"]`)).toHaveCount(0);
   expect(await directList(page).locator("a[href]").evaluateAll(nodes => nodes.map(node => node.getAttribute("href")))).toEqual(beforeOrder);
   expect(await nav.locator(".alloy-sidebar-unread").textContent()).toBe(beforeBadge);
   expect((await read(context, "/summary")).directUnread).toBe(before.directUnread);
-  await page.getByRole("button", { name: "Switch Hub", exact: true }).click();
-  await expect(page.getByRole("menuitem").filter({ hasText: `${data.marker} Hub` }).locator(".alloy-hub-unread")).toHaveAttribute("aria-label", `${beforeHubUnread + 1} Unread`);
+  await page.locator(".alloy-rail").getByRole("button", { name: /^Jump to/ }).click();
+  await expect(page.getByRole("dialog", { name: "Search Alloy", exact: true }).getByRole("option").filter({ hasText: `${data.marker} Hub` })).toContainText(`${beforeHubUnread + 1} unread`);
   await page.keyboard.press("Escape");
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expectOnlyDirect(page, data); expect(await nav.locator(".alloy-sidebar-unread").textContent()).toBe(beforeBadge);
@@ -157,20 +158,23 @@ test("authorized contextual deep links remain outside the direct list and live H
 test("People actions and New Conversation remain explicit while account replacement clears prior private identities", async ({ browser, page, context }) => {
   const data = await fixture(context); await login(context);
   const preparation = await browser.newContext(); await login(preparation, "casey_alloy"); await preparation.close();
-  await page.goto("/alloy/people"); await expect(page.getByRole("heading", { name: "People", exact: true })).toBeVisible();
+  await page.goto("/alloy/people"); await expect(page.getByRole("heading", { name: "People", level: 1, exact: true })).toBeVisible();
   await expect(page.locator(".alloy-people-page").getByRole("link", { name: "Message Bob Chen", exact: true })).toHaveAttribute("href", `/alloy/messages/${data.dm}`);
   await page.locator(".alloy-people-page").getByRole("link", { name: "Message Bob Chen", exact: true }).click(); await expect(page).toHaveURL(`/alloy/messages/${data.dm}`);
   await page.goto("/alloy/messages"); await page.getByRole("link", { name: "New Conversation", exact: true }).first().click();
   await expect(page).toHaveURL("/alloy/messages/new"); await expect(page.getByRole("link", { name: "Back to Direct Messages", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Select Recipients", exact: true })).toBeDisabled();
-  await page.goto("/alloy/settings/account"); await page.getByRole("button", { name: "Sign Out", exact: true }).click();
-  await page.getByRole("link", { name: "Sign In to Alloy", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Open Conversation", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: /^Account, / }).click();
+  await page.getByRole("navigation", { name: "Account menu", exact: true }).getByRole("button", { name: "Sign Out", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Sign In to Alloy", exact: true })).toBeVisible();
+  // Without a return page, Alloy's sign-in falls back to the production Alloy origin on localhost.
+  await page.goto("/sign-in?app=alloy&next=%2Falloy");
   await expect(page.getByRole("heading", { name: "Sign In to Alloy", exact: true })).toBeVisible();
   const credentials = await (await context.request.get(`${control}/fixture`)).json(), casey = credentials.users.find((user: { handle: string }) => user.handle === "casey_alloy");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(casey.email); await page.getByLabel("Password", { exact: true }).fill(casey.password);
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
-  await expect(page.locator('.alloy-workspace-nav a[href="/alloy/messages"]')).toBeVisible();
-  await page.locator('.alloy-workspace-nav a[href="/alloy/messages"]').click();
+  await expect(page.locator('.alloy-rail a[href="/alloy/messages"]')).toBeVisible();
+  await page.locator('.alloy-rail a[href="/alloy/messages"]').click();
   await expect(page.getByRole("heading", { name: "Direct Messages", level: 1, exact: true })).toBeVisible();
   await expect(directList(page).locator(`a[href="/alloy/messages/${data.dm}"]`)).toHaveCount(0);
   await expect(directList(page).locator(`a[href="/alloy/messages/${data.amity}"]`)).toHaveCount(0);
@@ -199,8 +203,7 @@ test("pending, failed, retried-empty and no-match direct views use truthful dist
   await expect(page.getByRole("heading", { name: "Direct Messages", level: 1, exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No Direct Messages Yet", exact: true })).toBeVisible();
   await screenshot(page, "direct-messages-empty");
-  await page.getByRole("link", { name: "Search Direct Messages", exact: true }).click();
-  await page.getByRole("textbox", { name: "Search Direct Messages", exact: true }).fill("nonexistent-direct-fixture-result");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "No Matches Yet", exact: true })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Find a Direct Message", exact: true }).fill("nonexistent-direct-fixture-result");
+  await page.getByRole("button", { name: "Search Direct Messages", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "No Matches", exact: true })).toBeVisible();
 });

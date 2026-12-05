@@ -35,19 +35,18 @@ test("Learning directories explain their purpose and render populated and empty 
 }) => {
   const tabs = [
     {
-      path: "/learning",
+      path: "/learning/resources",
       title: "Resources",
       intro:
-        "Guides, templates, workflows, and project breakdowns you can use in your own work.",
-      search: "Search Resources",
+        "Starter kits, templates, guides, examples, and references you can use in your own work.",
+      empty: "No matching resources",
       slug: "resources",
     },
     {
       path: "/learning/sessions",
-      title: "Sessions & Challenges",
-      intro:
-        "Join workshops and demonstrations, or practice your skills through challenges.",
-      search: "Search Sessions & Challenges",
+      title: "Sessions",
+      intro: "Live, interactive sessions.",
+      empty: "No matching sessions",
       slug: "sessions",
     },
   ];
@@ -57,9 +56,7 @@ test("Learning directories explain their purpose and render populated and empty 
       page.getByRole("heading", { name: tab.title, exact: true }),
     ).toBeVisible();
     await expect(page.getByText(tab.intro, { exact: true })).toBeVisible();
-    await expect(
-      page.locator(".learning-card,.directory-list .record-row").first(),
-    ).toBeVisible();
+    await expect(page.locator(".learning-row").first()).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Add Tool", exact: true }),
     ).toHaveCount(0);
@@ -67,26 +64,19 @@ test("Learning directories explain their purpose and render populated and empty 
       await screen(page, `${tab.slug}-populated`, width);
     await page.goto(`${tab.path}?q=an-unmatched-isolated-needle`);
     await expect(
-      page.getByRole("heading", {
-        name:
-          tab.slug === "sessions"
-            ? "No Matching Sessions or Challenges"
-            : "No Matching Results",
-        exact: true,
-      }),
+      page.getByRole("heading", { name: tab.empty, exact: true }),
     ).toBeVisible();
     for (const width of [1440, 375])
       await screen(page, `${tab.slug}-empty`, width);
+    // At 800px and under the filters, with Reset Filters, move into a dialog.
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await page
       .getByRole("button", { name: "Reset Filters", exact: true })
-      .last()
       .click();
     await expect(page).toHaveURL(
       new RegExp(`${tab.path.replaceAll("/", "\\/")}$`),
     );
-    await expect(
-      page.locator(".learning-card,.directory-list .record-row").first(),
-    ).toBeVisible();
+    await expect(page.locator(".learning-row").first()).toBeVisible();
   }
 });
 
@@ -96,7 +86,7 @@ test("Challenge search and fixed creation stay separate from timed Sessions", as
   const search = page.getByRole("textbox", { name: "Search Challenges", exact: true });
   await search.fill("Offline Reconciliation");
   await expect(page).toHaveURL(/q=Offline/);
-  await expect(page.locator(".browse-card")).toContainText("Offline Reconciliation Challenge");
+  await expect(page.locator(".learning-row")).toContainText("Offline Reconciliation Challenge");
   await page.reload(); await expect(search).toHaveValue("Offline Reconciliation");
   await page.getByRole("link", { name: "Create a Challenge", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Create a Challenge", exact: true })).toBeVisible();
@@ -113,7 +103,7 @@ test("Challenge search and fixed creation stay separate from timed Sessions", as
 test("resource creation starts with types, preserves drafts and publishes through the API", async ({
   page,
 }) => {
-  await page.goto("/learning");
+  await page.goto("/learning/resources");
   await page
     .getByRole("link", { name: "Create Resource", exact: true })
     .first()
@@ -126,15 +116,13 @@ test("resource creation starts with types, preserves drafts and publishes throug
   await expect(
     page.getByRole("heading", { name: "Create Resource", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("radio")).toHaveCount(6);
+  await expect(page.getByRole("radio")).toHaveCount(5);
   await expect(
     page.getByRole("option", { name: "Course", exact: true }),
   ).toHaveCount(0);
-  await page
-    .getByRole("radio", { name: "Workshop Materials", exact: true })
-    .check();
+  await page.getByRole("radio", { name: "Templates", exact: true }).check();
   await expect(
-    page.getByRole("radio", { name: "Workshop Materials", exact: true }),
+    page.getByRole("radio", { name: "Templates", exact: true }),
   ).toBeChecked();
   await page.getByLabel("Format", { exact: true }).selectOption("video");
   await expect(
@@ -144,12 +132,12 @@ test("resource creation starts with types, preserves drafts and publishes throug
   ).toBeVisible();
   await screen(page, "resource-types", 1440);
   await screen(page, "resource-types", 375);
-  await page.getByRole("radio", { name: "Guide", exact: true }).focus();
+  await page.getByRole("radio", { name: "Guides", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("radio", { name: "Screening Template", exact: true }),
+    page.getByRole("radio", { name: "Examples & Samples", exact: true }),
   ).toBeChecked();
-  await page.getByRole("radio", { name: "Guide", exact: true }).check();
+  await page.getByRole("radio", { name: "Guides", exact: true }).check();
   await page.getByLabel("Format", { exact: true }).selectOption("article");
   await page
     .getByLabel("Title", { exact: true })
@@ -160,19 +148,16 @@ test("resource creation starts with types, preserves drafts and publishes throug
       "An isolated guide created through the real resource editor and publishing workflow.",
     );
   await page
-    .getByLabel("Contents", { exact: true })
+    .getByLabel(/^What.s Included$/)
     .fill("Check the Recovery Path");
-  await page.getByRole("button", { name: "Add Section", exact: true }).click();
+  // A resource needs a thumbnail before it can be published.
+  await page.getByRole("button", { name: "Thumbnail", exact: true }).click();
   await page
-    .getByLabel("Heading", { exact: true })
-    .fill("Check the Recovery Path");
-  await page
-    .getByLabel("Content", { exact: true })
-    .fill(
-      "Interrupt the write, inspect the saved result, compare it with the original observation, and document the human review decisions. ".repeat(
-        4,
-      ),
-    );
+    .getByRole("dialog", { name: "Upload File(s)", exact: true })
+    .locator('input[type="file"]')
+    .setInputFiles("public/media/products/patchwork-component-inspector.webp");
+  await expect(page.locator(".listing-image-list > li")).toHaveCount(1);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Save Draft", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Save Changes", exact: true }),
@@ -181,6 +166,7 @@ test("resource creation starts with types, preserves drafts and publishes throug
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
     "QA: Browser-Published Guide",
   );
+  await expect(page.locator(".listing-image-list > li")).toHaveCount(1);
   await page
     .getByRole("button", { name: "Publish Resource", exact: true })
     .click();
@@ -190,11 +176,11 @@ test("resource creation starts with types, preserves drafts and publishes throug
       exact: true,
     }),
   ).toBeVisible();
-  await page.goto("/learning?q=Browser-Published");
-  await expect(page.locator(".learning-card")).toHaveCount(1);
-  await page.goto("/learning?q=Unpublished%20Local%20Resource");
+  await page.goto("/learning/resources?q=Browser-Published");
+  await expect(page.locator(".learning-row")).toHaveCount(1);
+  await page.goto("/learning/resources?q=Unpublished%20Local%20Resource");
   await expect(
-    page.getByRole("heading", { name: "No Matching Results", exact: true }),
+    page.getByRole("heading", { name: "No matching resources", exact: true }),
   ).toBeVisible();
   await page.goto("/workspace/creator?tab=resources");
   await expect(

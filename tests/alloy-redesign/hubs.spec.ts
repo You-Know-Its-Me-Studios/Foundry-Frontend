@@ -37,27 +37,27 @@ test("Hub reference compositions, real settings mutations and contextual drawers
   await expect(page.locator(".alloy-hub-row")).toHaveCount(6);
 
   await page.goto("/alloy/communities/new");
-  await page.getByRole("button", { name: /^Team/ }).click();
+  await page.getByRole("button", { name: /^Project Hub/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Name, Purpose, Joining & Visibility", exact: true })
+  ).toBeVisible();
   await page.getByRole("textbox", { name: /^Name/ }).fill("Moss & Mechanics");
   const purpose = page.getByRole("combobox", { name: "Purpose", exact: true });
   await purpose.click();
   const option = page.getByRole("option").filter({ hasNotText: "Select a Purpose" }).first();
   await option.click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("radio", { name: /^Invite Only/ }).check();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("radio", { name: /^Unlisted/ }).check();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Review your Hub", exact: true })).toBeVisible();
+  // Invite-only Hubs are always unlisted, so no visibility choice is offered.
+  await expect(page.getByRole("radio", { name: /^Unlisted/ })).toHaveCount(0);
   await expect(page.locator(".alloy-space-review-channels li")).toHaveCount(4);
   await capture(page, "08-Create-a-Hub.png");
 
   await page.goto(settings);
-  await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "General", exact: true })).toBeVisible();
   await capture(page, "25-Hub-Settings.png");
 
   await page.goto(`${settings}/members`);
-  await expect(page.getByRole("heading", { name: "Members", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Members / })).toBeVisible();
   await page.getByRole("button", { name: "Member Actions: Imani Chen", exact: true }).click();
   await page.getByRole("menuitem", { name: "Edit Roles", exact: true }).click();
   await capture(page, "26-Hub-Members.png");
@@ -262,11 +262,8 @@ test("Hub creation, requests, Room permissions, failed saves and ownership revie
   await page.getByRole("textbox", { name: /^Name/ }).fill(hubName);
   await page.getByRole("combobox", { name: "Purpose", exact: true }).click();
   await page.getByRole("option").filter({ hasNotText: "Select a Purpose" }).first().click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("radio", { name: /^Request to Join/ }).check();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("radio", { name: /^Unlisted/ }).check();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
   const creation = page.waitForResponse(
     response =>
       response.request().method() === "POST" &&

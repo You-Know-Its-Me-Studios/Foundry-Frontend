@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 // Uses a disposable Mongo replica set and memory-only mail/blob adapters created
 // by Backend/tests/alloy-browser-server.ts. No production network service runs.
 async function signIn(page: Page, email: string) {
-  await page.goto("/sign-in?next=%2Falloy");
+  await page.goto("/sign-in?app=alloy&next=%2Falloy");
   await page.getByLabel("Email", { exact: false }).fill(email);
   await page
     .getByLabel("Password", { exact: false })
@@ -13,7 +13,7 @@ async function signIn(page: Page, email: string) {
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page).toHaveURL(/\/alloy$/);
   await expect(
-    page.getByRole("heading", { name: /Good to see you/ }),
+    page.getByRole("heading", { name: "Dashboard", level: 1, exact: true }),
   ).toBeVisible();
 }
 async function screenshot(
@@ -59,11 +59,13 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   bob.on("pageerror", (e) => errors.push(e.message));
   await signIn(alice, "alice@alloy.test");
   await signIn(bob, "bob@alloy.test");
+  // A new member's Dashboard has no conversations yet and offers to start one.
+  const aliceHome = alice.locator("#alloy-main");
   await expect(
-    alice.getByRole("heading", {
-      name: "Start with a conversation",
-      exact: true,
-    }),
+    aliceHome.getByText("No direct messages yet.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    aliceHome.getByRole("link", { name: "New Conversation", exact: true }),
   ).toBeVisible();
   await expect(
     alice
@@ -74,38 +76,38 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   const bobId = fixture.users.find(
     (user: { email: string }) => user.email === "bob@alloy.test",
   ).id;
+  // Message on a Foundry profile opens the Messages panel on that page; the started conversation
+  // continues in Alloy in a new tab with no opener or referrer.
   await alice.goto(`/people/${bobId}`);
+  await alice.getByRole("button", { name: "Message", exact: true }).click();
+  const dock = alice.getByRole("dialog", { name: "Messages", exact: true });
+  await dock
+    .getByRole("textbox", { name: "Message Bob Chen", exact: true })
+    .fill("A real direct request opened from Bob’s Foundry profile.");
+  await dock.getByRole("button", { name: "Send", exact: true }).click();
   const dmTabReady = alice.waitForEvent("popup");
-  await alice
-    .getByRole("link", {
-      name: "Message Bob Chen in Alloy (opens in a new tab)",
-      exact: true,
-    })
+  await dock
+    .locator(".messages-thread-head")
+    .getByRole("link", { name: "Open in Alloy" })
     .click();
   const dmTab = await dmTabReady;
   dmTab.on("pageerror", (error) => errors.push(error.message));
-  await expect(dmTab).toHaveURL(
-    new RegExp(`/alloy/messages/new\\?to=${bobId}$`),
-  );
+  await expect(dmTab).toHaveURL(/\/alloy\/messages\/[^/?]+$/);
   expect(
     await dmTab.evaluate(
       () => window.opener === null && document.referrer === "",
     ),
   ).toBe(true);
   await expect(
-    dmTab.locator("#alloy-main").getByText("Bob Chen", { exact: true }),
+    dmTab
+      .locator("#alloy-main")
+      .getByRole("heading", { name: "Bob Chen", level: 1, exact: true }),
   ).toBeVisible();
-  await dmTab
-    .locator("#alloy-main")
-    .getByRole("button", { name: "Open Conversation", exact: true })
-    .click();
-  await expect(dmTab).toHaveURL(/\/alloy\/messages\/[^/?]+$/);
-  await dmTab
-    .getByRole("textbox", { name: "Message", exact: true })
-    .fill("A real direct request opened from Bob’s Foundry profile.");
-  await dmTab
-    .getByRole("button", { name: "Send", exact: true })
-    .click();
+  await expect(
+    dmTab.locator(".alloy-message-text").filter({
+      hasText: "A real direct request opened from Bob’s Foundry profile.",
+    }),
+  ).toBeVisible();
   await bob.goto(dmTab.url());
   await expect(
     bob.locator(".alloy-message-text").filter({
@@ -127,64 +129,82 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await alice.goto("/alloy/communities");
   const createTrigger = alice
     .locator("#alloy-main")
-    .getByRole("link", { name: "Create community", exact: true });
+    .getByRole("link", { name: "Create a Hub", exact: true });
   await createTrigger.click();
   await expect(alice).toHaveURL(/\/alloy\/communities\/new$/);
   await expect(alice.getByRole("dialog")).toHaveCount(0);
   const create = alice.locator("#alloy-main");
+  // Create a Hub starts with the Hub type, then its name, purpose and joining.
+  await create.getByRole("button", { name: /^Project Hub / }).click();
   await create
-    .getByLabel("Name", { exact: true })
+    .getByRole("textbox", { name: /^Name/ })
     .fill("Isolated browser studio");
-  await create
-    .getByLabel("What brings you together?")
-    .fill("A disposable test community for persistent collaboration checks.");
-  await alice.locator(".alloy-back").click();
+  await create.getByRole("combobox", { name: "Purpose", exact: true }).click();
+  await alice
+    .getByRole("option", {
+      name: "Ongoing Work across Multiple Projects",
+      exact: true,
+    })
+    .click();
+  // Leaving the page and coming back keeps the answers.
+  await alice
+    .getByRole("navigation", { name: "Current Location", exact: true })
+    .getByRole("link", { name: "Hubs", exact: true })
+    .click();
   await expect(alice).toHaveURL(/\/alloy\/communities$/);
   await alice.goBack();
-  await expect(create.getByLabel("Name", { exact: true })).toHaveValue(
+  await expect(create.getByRole("textbox", { name: /^Name/ })).toHaveValue(
     "Isolated browser studio",
   );
-  await expect(create.getByLabel("What brings you together?")).toHaveValue(
-    "A disposable test community for persistent collaboration checks.",
-  );
-  await create.getByRole("combobox", { name: "Start with" }).click();
-  await alice.getByRole("option", { name: "Project", exact: true }).click();
-  await create
-    .getByLabel("Community artwork")
-    .setInputFiles(resolve("public/media/woodland.webp"));
   await expect(
-    create.getByText("woodland.webp", { exact: false }).first(),
-  ).toBeVisible();
-  await expect(alice.locator(".alloy-community-preview img")).toBeVisible();
+    create.getByRole("combobox", { name: "Purpose", exact: true }),
+  ).toHaveText("Ongoing Work across Multiple Projects");
+  await create.getByRole("radio", { name: /^Invite Only/ }).check();
   await screenshot(alice, "community-setup", 1488);
-  await create
-    .getByRole("button", { name: "Create community", exact: true })
-    .click();
-  await expect(alice).toHaveURL(/\/alloy\/communities\/alloy-community-/);
+  await create.getByRole("button", { name: "Create Hub", exact: true }).click();
+  // A new Hub opens on its first starting room.
+  await expect(alice).toHaveURL(/\/alloy\/messages\/alloy-room-[^/?]+$/);
+  const aliceTree = alice.locator(".alloy-sidebar-space");
+  await aliceTree.getByRole("link", { name: "Briefing", exact: true }).click();
+  await expect(alice).toHaveURL(
+    /\/alloy\/communities\/alloy-community-[^/?]+$/,
+  );
   const communityURL = alice.url();
-  await alice.getByRole("link", { name: "Invite", exact: true }).click();
+  await aliceTree
+    .getByRole("link", { name: "Hub Settings", exact: true })
+    .click();
+  await alice
+    .getByRole("navigation", { name: "Hub Settings", exact: true })
+    .getByRole("link", { name: "Invitations", exact: true })
+    .click();
   await alice
     .locator("#alloy-main")
-    .getByRole("button", { name: "Create invitation", exact: true })
+    .getByRole("button", { name: "Create Invitation", exact: true })
     .click();
-  const inviteURL = await alice
-    .getByLabel("Invitation link", { exact: true })
+  const invitation = alice.getByRole("dialog", {
+    name: "Create Invitation",
+    exact: true,
+  });
+  await invitation
+    .getByRole("button", { name: "Create Invitation", exact: true })
+    .click();
+  const inviteURL = await invitation
+    .getByLabel("Invitation Link", { exact: true })
     .inputValue();
-  await alice.goto(communityURL);
   await bob.goto(inviteURL);
-  await bob
-    .getByRole("button", { name: "Accept invitation", exact: true })
-    .click();
+  await bob.getByRole("button", { name: "Join Hub", exact: true }).click();
   await expect(bob).toHaveURL(communityURL);
-  await expect(
-    bob
-      .locator(".alloy-community-heading")
-      .getByText("2 members", { exact: true }),
-  ).toBeVisible();
-  await alice
+  await bob
     .locator(".alloy-sidebar-space")
-    .getByRole("link", { name: "general", exact: true })
+    .getByRole("link", { name: "Members & Info", exact: true })
     .click();
+  await expect(
+    bob.getByRole("heading", { name: "Members · 2", exact: true }),
+  ).toBeVisible();
+  await aliceTree
+    .getByRole("link", { name: "open-floor", exact: true })
+    .click();
+  await expect(alice).toHaveURL(/\/alloy\/messages\/alloy-room-[^/?]+$/);
   const roomURL = alice.url();
   await bob.goto(roomURL);
   await alice
@@ -231,50 +251,68 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     bob.getByRole("textbox", { name: "Message", exact: true }),
   ).toHaveValue("");
   await screenshot(alice, "ordinary-chat", 1488);
-  await alice.getByRole("button", { name: "Add to workbench", exact: true }).click();
+  // Add to Workbench is in the composer's Add Files and Tools menu and opens its own page.
+  const editor = alice.locator(".alloy-contribution-editor");
   await alice
-    .locator("#alloy-main")
-    .getByLabel("Title", { exact: true })
-    .fill("Lighting notes");
+    .getByRole("button", { name: "Add Files and Tools", exact: true })
+    .click();
   await alice
-    .locator("#alloy-main")
-    .getByRole("combobox", { name: "Contribution type" })
+    .getByRole("menuitem", { name: "Add to Workbench", exact: true })
+    .click();
+  await editor.getByLabel("Title", { exact: true }).fill("Lighting notes");
+  await editor
+    .getByRole("combobox", { name: "Contribution Type", exact: true })
     .click();
   await alice.getByRole("option", { name: "Writing", exact: true }).click();
-  await alice
+  await editor
     .getByLabel("Text", { exact: true })
     .fill(
       "Lighting review\nKeep the path readable.\nCompare the clearing with the surrounding trees.",
     );
-  await alice
-    .locator("#alloy-main")
-    .getByRole("button", { name: "Add to workbench", exact: true })
+  await editor
+    .getByRole("button", { name: "Add to Workbench", exact: true })
     .click();
-  await expect(
-    alice.getByRole("button", { name: "Close Contribution", exact: true }),
-  ).toBeVisible();
+  // The new contribution opens in place of the room; its back button returns to the room.
+  const backToRoom = alice
+    .locator(".alloy-worktable")
+    .getByRole("button", { name: "Back to Room", exact: true });
+  await expect(backToRoom).toBeVisible();
+  await backToRoom.click();
   await alice
-    .getByRole("button", { name: "Close Contribution", exact: true })
+    .getByRole("button", { name: "Add Files and Tools", exact: true })
     .click();
-  await alice.getByRole("button", { name: "Add to workbench", exact: true }).click();
   await alice
-    .locator("#alloy-main")
+    .getByRole("menuitem", { name: "Add to Workbench", exact: true })
+    .click();
+  await editor
     .getByLabel("Title", { exact: true })
     .fill("A shared woodland study");
-  await alice
-    .locator("#alloy-main")
-    .getByRole("combobox", { name: "Sharing purpose" })
+  await editor
+    .getByRole("combobox", { name: "Sharing Purpose", exact: true })
     .click();
   await alice
-    .getByRole("option", { name: "Help shape this", exact: true })
+    .getByRole("option", { name: "Feedback Wanted", exact: true })
     .click();
-  await alice
-    .locator("#alloy-main")
+  await editor.getByText("Upload File(s)", { exact: true }).click();
+  const uploads = alice.getByRole("dialog", {
+    name: "Upload File(s)",
+    exact: true,
+  });
+  await uploads
     .locator('input[type="file"]')
-    .setInputFiles(resolve("public/media/woodland.webp"));
-  await alice
-    .locator("#alloy-main")
-    .getByRole("button", { name: "Add to workbench", exact: true })
+    .setInputFiles(resolve("public/media/products/patchwork-component-inspector.webp"));
+  await expect(
+    uploads
+      .locator(".upload-queue-row")
+      .filter({ hasText: "patchwork-component-inspector.webp" })
+      .getByText("Uploaded", { exact: true }),
+  ).toBeVisible();
+  await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
+  await expect(
+    editor.getByText("patchwork-component-inspector.webp uploaded", { exact: true }),
+  ).toBeVisible();
+  await editor
+    .getByRole("button", { name: "Add to Workbench", exact: true })
     .click();
   await expect(alice.locator(".alloy-image-canvas img")).toBeVisible();
   const artifactURL = alice.url();
@@ -285,23 +323,32 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await bob
     .getByLabel("Observation", { exact: true })
     .fill("A real point comment, attached to this image version.");
-  await bob.getByRole("button", { name: "Add an observation", exact: true }).click();
+  await bob
+    .getByRole("button", { name: "Add an Observation", exact: true })
+    .click();
   await expect(
     bob.getByText("A real point comment, attached to this image version.", {
       exact: true,
     }),
   ).toBeVisible();
+  // The observation never lands in the room's message composer.
+  await bob
+    .locator(".alloy-worktable")
+    .getByRole("button", { name: "Back to Room", exact: true })
+    .click();
   await expect(
     bob.getByRole("textbox", { name: "Message", exact: true }),
   ).toHaveValue("");
+  await bob.goto(artifactURL);
+  await expect(image).toBeVisible();
   await expect(
     alice.getByText("A real point comment, attached to this image version.", {
       exact: true,
     }),
   ).toBeVisible();
-  await alice.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await alice.getByRole("button", { name: "Zoom In", exact: true }).click();
   await expect(alice.getByText("125%", { exact: true })).toBeVisible();
-  await alice.getByRole("button", { name: "Zoom out", exact: true }).click();
+  await alice.getByRole("button", { name: "Zoom Out", exact: true }).click();
   await screenshot(alice, "image-worktable", 1488);
   await screenshot(alice, "image-worktable-wide", 1920, 1080);
   await alice.setViewportSize({ width: 1488, height: 1058 });
@@ -316,6 +363,8 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   const zoomPage = await zoomContext.newPage();
   await zoomPage.goto(artifactURL);
   await expect(zoomPage.locator(".alloy-image-canvas img")).toBeVisible();
+  // The message composer belongs to the room page, which the contribution replaces.
+  await zoomPage.goto(roomURL);
   await zoomPage
     .getByRole("textbox", { name: "Message", exact: true })
     .scrollIntoViewIfNeeded();
@@ -327,6 +376,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await zoomContext.close();
   await screenshot(alice, "image-worktable-tablet", 820, 1180);
   await screenshot(alice, "image-worktable-mobile", 390, 844);
+  await backToRoom.click();
   await alice
     .getByRole("textbox", { name: "Message", exact: true })
     .scrollIntoViewIfNeeded();
@@ -337,22 +387,22 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await screenshot(alice, "composer-focused-mobile", 390, 844);
   await alice.setViewportSize({ width: 1488, height: 1058 });
   await alice
-    .getByRole("button", { name: "Close Contribution", exact: true })
+    .getByRole("button", { name: "Conversation Tools", exact: true })
     .click();
   await alice
-    .getByRole("button", { name: "Conversation settings", exact: true })
+    .getByRole("menuitem", { name: "Room Settings", exact: true })
     .click();
   await alice
-    .getByRole("button", { name: "Room permissions", exact: true })
+    .getByRole("button", { name: "Room Permissions", exact: true })
     .click();
   await alice
-    .getByRole("group", { name: "Deny access entirely", exact: true })
+    .getByRole("group", { name: "Deny Access Entirely", exact: true })
     .getByLabel("Member", { exact: true })
     .check();
   await alice
-    .getByRole("button", { name: "Save room permissions", exact: true })
+    .getByRole("button", { name: "Save Room Permissions", exact: true })
     .click();
-  await expect(bob.getByRole("alert")).toBeVisible();
+  await expect(bob.getByRole("alert").first()).toBeVisible();
   await expect(bob.locator(".alloy-image-canvas img")).toHaveCount(0);
   await expect(bob.locator(".alloy-message-text")).toHaveCount(0);
   await expect(

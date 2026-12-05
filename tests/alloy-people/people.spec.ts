@@ -36,7 +36,7 @@ const search = (page: Page) =>
   page.getByRole("searchbox", { name: "Search people by name or handle" });
 async function searchFor(page: Page, query: string) {
   await search(page).fill(query);
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "Search People", exact: true }).click();
 }
 
 test("real initial directory, name/handle search, no results and responsive keyboard navigation", async ({
@@ -66,7 +66,9 @@ test("real initial directory, name/handle search, no results and responsive keyb
     "page"
   );
   await expect(directory(page).getByRole("heading", { name: "People", level: 1 })).toBeVisible();
-  await expect(directory(page).getByText("AI assistant · Private chat")).toBeVisible();
+  const amity = directory(page).locator(".alloy-directory-bot");
+  await expect(amity.getByText("AI assistant", { exact: true })).toBeVisible();
+  await expect(amity.getByText("Private text conversation", { exact: true })).toBeVisible();
   await expect(directory(page).locator('input[type="checkbox"], textarea')).toHaveCount(0);
   await capture(page, "directory-desktop");
   await search(page).focus();
@@ -75,10 +77,11 @@ test("real initial directory, name/handle search, no results and responsive keyb
       .locator(".alloy-directory-search-field")
       .evaluate(e => getComputedStyle(e).outlineStyle)
   ).not.toBe("none");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeFocused();
+  // The search button comes before the field.
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: "Search People", exact: true })).toBeFocused();
   const outline = await page
-    .getByRole("button", { name: "Search", exact: true })
+    .getByRole("button", { name: "Search People", exact: true })
     .evaluate(e => getComputedStyle(e).outlineStyle);
   expect(outline).not.toBe("none");
   await searchFor(page, "bob_alloy");
@@ -89,7 +92,7 @@ test("real initial directory, name/handle search, no results and responsive keyb
   await capture(page, "directory-search-results");
   await searchFor(page, "nobody-matches-this-query");
   await expect(directory(page).getByRole("heading", { name: "No Matching People" })).toBeVisible();
-  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("button", { name: "Clear Search", exact: true }).click();
   await expect(
     directory(page).getByRole("button", { name: "Open Chat with Amity AI" })
   ).toBeVisible();
@@ -138,9 +141,9 @@ test("explicit user actions reuse a DM or select a new recipient without sending
   await expect(checkbox).toBeChecked();
   await checkbox.uncheck();
   await expect(page).toHaveURL(`/alloy/messages/new?to=${casey.id}`);
-  await expect(page.getByRole("button", { name: "Select Recipients", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Open Conversation", exact: true })).toBeDisabled();
   await checkbox.check();
-  await expect(page.getByRole("textbox", { name: "Message Casey Park" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open Conversation", exact: true })).toBeEnabled();
   expect(sends).toBe(0);
   await page.getByRole("link", { name: "Back to Direct Messages", exact: true }).click();
   await page.getByRole("link", { name: "New Conversation", exact: true }).first().click();
@@ -184,7 +187,7 @@ test("Amity opens only explicitly, retains private history and supports its exis
   expect(opens).toBe(1);
   expect(prompts).toBe(0);
   await page.goto("/alloy/messages/new?to=amity-ai");
-  await expect(page).toHaveURL(`/alloy/messages/${seeded.conversationId}`);
+  await expect(page).toHaveURL("/alloy/amity");
   expect(prompts).toBe(0);
 });
 
@@ -260,9 +263,9 @@ test("bounded page merging and superseded search responses respect the current q
   });
   await page.goto("/alloy/people");
   await expect(directory(page).locator(".alloy-directory-row")).toHaveCount(30);
-  await page.getByRole("button", { name: "Load More People", exact: true }).click();
+  await page.getByRole("button", { name: "Load More", exact: true }).click();
   await expect(directory(page).locator(".alloy-directory-row")).toHaveCount(31);
-  await expect(page.getByRole("button", { name: "Load More People", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Load More", exact: true })).toHaveCount(0);
   await searchFor(page, "old-query");
   await expect(directory(page).getByText("Searching people…", { exact: true })).toBeVisible();
   await searchFor(page, "current-query");

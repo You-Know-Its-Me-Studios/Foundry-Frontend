@@ -49,6 +49,21 @@ async function select(page: Page, label: string, option: string) {
   await page.getByRole("combobox", { name: label, exact: true }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
 }
+/** Appearance choices are pressed buttons that save to the account as they change. */
+async function choose(page: Page, group: string, option: string) {
+  const saved = page.waitForResponse(
+    response =>
+      response.url().includes("/api/alloy/preferences") &&
+      response.request().method() === "PATCH" &&
+      response.ok()
+  );
+  const button = page
+    .getByRole("group", { name: group, exact: true })
+    .getByRole("button", { name: option, exact: true });
+  await button.click();
+  await saved;
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+}
 
 test("repair: rail label semantics, contrast geometry and message accessibility", async ({
   page,
@@ -397,7 +412,7 @@ test("@compat isolated startup, deep links, exact branding, responsive layouts a
     "/alloy/settings",
     "/alloy/settings/notifications",
     "/alloy/settings/communication",
-    "/alloy/settings/account",
+    "/alloy/settings/profile",
     "/alloy/amity"
   ]) {
     await page.goto(route);
@@ -787,7 +802,7 @@ test("accessibility, report validation, time formatting and source coverage", as
   const results: any[] = [];
   for (const route of [
     "/alloy/messages",
-    "/alloy/settings/account",
+    "/alloy/settings/profile",
     `/alloy/communities/${h.community.id}/settings/invitations`,
     `/alloy/messages/${room.id}`
   ]) {
@@ -967,38 +982,41 @@ test("Contribution iterations, version-bound observations, comparison and refres
   expect(saved.annotations[0].versionId).toBe(saved.versions.find((v: any) => v.version === 1).id);
 });
 
-test("Alloy settings density, failed persistence, profile visibility and account edit/cancel", async ({
-  page,
-  context
-}) => {
+// Alloy's settings keep appearance and the display name. Profile visibility and the rest of the
+// account are managed in Foundry, so they are not tested here.
+test("Alloy settings density, display name edit and failed persistence", async ({ page }) => {
   await page.goto("/alloy/settings");
-  await select(page, "Spacing", "Comfortable");
-  await expect(page.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
+  await choose(page, "Layout Density", "Comfortable");
   const comfortable = await page
     .locator(".alloy-app")
     .evaluate(e => getComputedStyle(e).getPropertyValue("--alloy-content-padding"));
-  await select(page, "Spacing", "Compact");
-  await expect(page.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
+  await choose(page, "Layout Density", "Compact");
   const compact = await page
     .locator(".alloy-app")
     .evaluate(e => getComputedStyle(e).getPropertyValue("--alloy-content-padding"));
   expect(compact).not.toBe(comfortable);
   await page.reload();
-  await expect(page.getByRole("combobox", { name: "Spacing", exact: true })).toHaveText("Compact");
-  await page.goto("/alloy/settings/account");
-  const name = page.getByRole("textbox", { name: "Name", exact: true });
+  await expect(
+    page
+      .getByRole("group", { name: "Layout Density", exact: true })
+      .getByRole("button", { name: "Compact", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/alloy/settings/profile");
+  const name = page.getByRole("textbox", { name: "Display Name", exact: true }),
+    saveName = page.getByRole("button", { name: "Save Display Name", exact: true });
   await expect(name).toHaveValue("Alice Rivera");
+  // An edit that is never saved is discarded.
   await name.fill("Unsaved name");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.reload();
   await expect(name).toHaveValue("Alice Rivera");
   await name.fill("Alice QA Updated");
-  await page.getByRole("button", { name: "Save Changes", exact: true }).click();
-  await expect(page.locator(".alloy-sidebar-account")).toContainText("Alice QA Updated");
+  await saveName.click();
+  await expect(page.getByRole("status").filter({ hasText: "Display name saved." })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Account, Alice QA Updated", exact: true })
+  ).toBeVisible();
   await page.reload();
   await expect(name).toHaveValue("Alice QA Updated");
-  await page.goto("/alloy/settings/communication");
-  await select(page, "Profile Visibility", "Private");
-  await expect(page.getByText("Profile visibility saved.", { exact: true })).toBeVisible();
   await page.route("**/api/alloy/profile", async route => {
     if (route.request().method() === "PATCH")
       await route.fulfill({
@@ -1010,17 +1028,22 @@ test("Alloy settings density, failed persistence, profile visibility and account
       });
     else await route.continue();
   });
-  await select(page, "Profile Visibility", "Public");
-  await expect(page.getByRole("combobox", { name: "Profile Visibility", exact: true })).toHaveText(
-    "Private"
-  );
-  await expect(page.getByRole("alert")).toContainText("QA controlled profile save failure");
-  await page.unroute("**/api/alloy/profile");
-  await select(page, "Profile Visibility", "Foundry Members");
-  await page.goto("/alloy/settings/account");
   await name.fill("Alice Rivera");
-  await page.getByRole("button", { name: "Save Changes", exact: true }).click();
-  await expect(page.locator(".alloy-sidebar-account")).toContainText("Alice Rivera");
+  await saveName.click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "QA controlled profile save failure" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Account, Alice QA Updated", exact: true })
+  ).toBeVisible();
+  await page.unroute("**/api/alloy/profile");
+  await page.reload();
+  await expect(name).toHaveValue("Alice QA Updated");
+  await name.fill("Alice Rivera");
+  await saveName.click();
+  await expect(
+    page.getByRole("button", { name: "Account, Alice Rivera", exact: true })
+  ).toBeVisible();
 });
 
 test("group DM creation, recipient acceptance and same-browser account draft isolation", async ({
@@ -1029,12 +1052,16 @@ test("group DM creation, recipient acceptance and same-browser account draft iso
 }) => {
   const fixture = await auth(context);
   await page.goto("/alloy/messages/new");
-  await page.getByRole("textbox", { name: "Find People", exact: true }).fill("bob");
+  // Recipients are searched from the To field; choosing two or more opens a group. A new group has
+  // no name field; it can be renamed later in its settings.
+  const recipients = page.getByRole("searchbox", { name: "To", exact: true });
+  await recipients.fill("bob");
+  await recipients.press("Enter");
   await page.getByRole("checkbox", { name: /Bob Chen/ }).check();
-  await page.getByRole("textbox", { name: "Find People", exact: true }).fill("casey");
+  await recipients.fill("casey");
+  await recipients.press("Enter");
   await page.getByRole("checkbox", { name: /Casey Park/ }).check();
-  await page.getByRole("textbox", { name: "Group Name", exact: true }).fill("QA group 日本語");
-  await page.getByRole("button", { name: "Open Group Conversation", exact: true }).click();
+  await page.getByRole("button", { name: "Open Conversation", exact: true }).click();
   await expect(page).toHaveURL(/\/alloy\/messages\/(?!new$)[^/]+$/);
   const id = new URL(page.url()).pathname.split("/")[3];
   const details = await (await context.request.get(`${api}/alloy/conversations/${id}`)).json();
@@ -1052,9 +1079,7 @@ test("group DM creation, recipient acceptance and same-browser account draft iso
   await page.reload();
   await expect(input).toHaveValue("");
   await page.goto("/alloy/messages");
-  await expect(
-    page.locator(".alloy-conversation-row").filter({ hasText: "QA group 日本語" })
-  ).toBeVisible();
+  await expect(page.locator(`.alloy-conversation-row[href="/alloy/messages/${id}"]`)).toBeVisible();
   expect(fixture.users).toHaveLength(3);
 });
 

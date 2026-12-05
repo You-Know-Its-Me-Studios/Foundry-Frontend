@@ -25,14 +25,18 @@ test("public recruitment follows roles while owner/team retain the same project 
   await expect(publicPage.getByText("Private instructions must not appear", { exact: false })).toHaveCount(0);
   await expect(publicPage.getByRole("button", { name: /Follow Updates/ })).toHaveCount(0);
   await publicPage.screenshot({ path: "artifacts/project-decisions/public-open-roles.png", fullPage: true });
+  await page.getByRole("link", { name: "Recruitment Settings", exact: true }).click();
   await page.getByLabel("Recruitment Status", { exact: true }).selectOption("interest");
   await page.getByRole("button", { name: "Save Recruitment Settings", exact: true }).click();
   await expect(page.getByText("Recruitment settings saved.", { exact: true })).toBeVisible();
   await publicPage.reload();
-  await expect(publicPage.getByText("The owner is accepting introductions before opening applications.", { exact: true }).first()).toBeVisible();
+  await expect(publicPage.getByText("Applications aren't open yet, but you can let the owner know you're interested.", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Recruitment Status", { exact: true }).selectOption("active");
+  const restored = page.waitForResponse(response => new URL(response.url()).pathname === `/api/projects/${fixture.projectId}` && response.request().method() === "PATCH");
   await page.getByRole("button", { name: "Save Recruitment Settings", exact: true }).click();
+  expect((await restored).ok()).toBe(true);
   await expect(page.getByLabel("Recruitment Status", { exact: true })).toHaveValue("active");
+  await page.goto(managePath);
 
   await first.getByRole("button", { name: "Close Role", exact: true }).click();
   await expect(first.getByRole("button", { name: "Reopen Role", exact: true })).toBeVisible();
@@ -59,11 +63,11 @@ test("public recruitment follows roles while owner/team retain the same project 
   await publicPage.reload();
   await expect(publicPage.getByRole("heading", { name: "Long-Lived Browser Project", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Edit Roles", exact: true }).click();
-  await expect(page).toHaveURL(/step=5/);
+  await expect(page).toHaveURL(new RegExp(`${projectPath}/edit$`));
   await expect(page.getByRole("heading", { name: "Open Roles", exact: true })).toBeVisible();
   await expect(page.getByText("What Already Exists", { exact: true })).toHaveCount(0);
   await page.screenshot({ path: "artifacts/project-decisions/project-editor-roles.png", fullPage: true });
-  await page.goto(`${projectPath}/edit?step=1`);
+  await page.goto(`${projectPath}/edit`);
   await page.getByRole("button", { name: "Add Image", exact: true }).click();
   const uploaded = page.waitForResponse(response => new URL(response.url()).pathname === "/api/media" && response.request().method() === "POST");
   await page.getByRole("dialog").locator('input[type="file"]').setInputFiles({ name: "project-save-race.png", mimeType: "image/png", buffer: Buffer.from(fixture.image, "base64") });
@@ -72,7 +76,7 @@ test("public recruitment follows roles while owner/team retain the same project 
   let releaseSave!: () => void;
   const saveHeld = new Promise<void>(resolve => { releaseSave = resolve; });
   await page.route(`**/api/projects/${fixture.projectId}`, async route => {
-    if (route.request().method() !== "PUT") { await route.continue(); return; }
+    if (route.request().method() !== "PATCH") { await route.continue(); return; }
     const response = await route.fetch();
     await saveHeld;
     await route.fulfill({ response });

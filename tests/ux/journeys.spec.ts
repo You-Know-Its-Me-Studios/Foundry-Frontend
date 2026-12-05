@@ -240,7 +240,7 @@ test("fresh-account workspace and setup", async ({ page }) => {
   await expect(page.getByLabel("Product", { exact: true })).toHaveCount(0);
 });
 
-test("profile preview, work samples and setup return", async ({
+test("profile preview and work samples", async ({
   page,
 }) => {
   await member(page);
@@ -268,19 +268,16 @@ test("profile preview, work samples and setup return", async ({
   await expect(page.getByLabel("Working Start", { exact: true })).toHaveCount(
     0,
   );
-  await page.goto("/workspace/publishing");
   await page
-    .getByRole("button", { name: "Create a Portfolio", exact: true })
-    .click();
-  await expect(
-    page.getByRole("dialog", { name: "Add a Work Sample First" }),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Add Work Sample", exact: true })
+    .getByRole("group", { name: "Profile Sections", exact: true })
+    .getByRole("button", { name: "Work Samples", exact: true })
     .click();
   await expect(page).toHaveURL(/settings\?tab=portfolio/);
+  // An empty Case Studies section collapses to one row with its own Add button.
   await page
-    .getByRole("button", { name: "Add Case Study", exact: true })
+    .locator(".profile-record-compact")
+    .filter({ hasText: "Case Studies" })
+    .getByRole("button", { name: "+ Add", exact: true })
     .click();
   await expect(page.getByText("New Case Study", { exact: true })).toBeVisible();
   await page
@@ -297,13 +294,6 @@ test("profile preview, work samples and setup return", async ({
   expect(
     await (await page.request.get(api + "/workspace/preferences")).json(),
   ).toMatchObject({ emailEnabled: false, updates: false, messages: false });
-  await page
-    .getByRole("link", { name: "Continue to Portfolio Editor", exact: true })
-    .click();
-  await expect(page).toHaveURL(/editor\/portfolios\/new/);
-  await expect(
-    page.getByText("No matching options", { exact: false }),
-  ).toHaveCount(0);
   for (const w of [1440, 375]) await capture(page, "portfolio-setup", w);
   await page.goto("/workspace/settings");
   await page

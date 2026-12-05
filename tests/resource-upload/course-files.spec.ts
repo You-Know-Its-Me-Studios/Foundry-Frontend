@@ -41,58 +41,75 @@ test("Course Files are explicit learning materials, persist independently of pre
   await save(other, { ...other.data, title: "Second isolated course", downloadIds: [otherId] });
   const draft = await create();
   const unattachedId = await upload(draft.courseId, "unattached-owner-upload.txt", Buffer.from("Uploaded but deliberately not associated with any lesson or Course Files."));
-  await page.goto(`/workspace/courses/${draft.courseId}/edit?stage=0`);
+  await page.goto(`/workspace/courses/${draft.courseId}/edit?area=course-page`);
   await page.getByLabel("Course Title", { exact: true }).fill("Explicit course learning materials");
-  await page.getByLabel("Summary", { exact: true }).fill("A course with intentionally selected downloadable learning materials.");
+  await page.getByLabel("Short Summary", { exact: true }).fill("A course with intentionally selected downloadable learning materials.");
   const courseFiles = page.getByRole("region", { name: "Course Files", exact: true });
   const gallery = page.locator('section[data-course-path="imageIds"]');
-  await gallery.getByRole("button", { name: "Upload File(s)", exact: true }).click();
-  await page.getByRole("dialog").locator('input[type="file"]').setInputFiles([1, 2, 3].map(index => ({ name: `promotional-image-${index}.png`, mimeType: "image/png", buffer: Buffer.from(index === 2 ? fixture.replacementImage : fixture.image, "base64") })));
-  await expect(page.getByRole("dialog").getByText("Inspection Passed", { exact: true })).toHaveCount(3, { timeout: 30000 });
+  const editorTabs = page.getByRole("navigation", { name: "Course Editor" });
+  // Course Files live in the Lessons tab's sidebar, behind its Files tab.
+  const openCourseFiles = async () => {
+    await editorTabs.getByRole("button", { name: "2. Lessons", exact: true }).click();
+    await page.getByRole("tablist", { name: "Course Sidebar" }).getByRole("tab", { name: "Files", exact: true }).click();
+    await expect(courseFiles).toBeVisible();
+  };
+  // The course page has one cover image; it is a presentation upload, not a Course File.
+  await gallery.getByRole("button", { name: "Upload Cover", exact: true }).click();
+  await page.getByRole("dialog").locator('input[type="file"]').setInputFiles({ name: "promotional-image-1.png", mimeType: "image/png", buffer: Buffer.from(fixture.image, "base64") });
+  await expect(page.getByRole("dialog").getByText("Inspection Passed", { exact: true })).toHaveCount(1, { timeout: 30000 });
   await page.keyboard.press("Escape");
-  await expect(gallery.locator("img")).toHaveCount(3);
+  await expect(gallery.locator("img")).toHaveCount(1);
+  await expect(gallery.locator(".course-file-status")).toHaveCount(0);
+  await openCourseFiles();
   await expect(courseFiles.locator(".course-file-list li")).toHaveCount(0);
   await expect(courseFiles).not.toContainText("other-course-only");
   expect((await (await page.request.get(`${api}/courses/${draft.courseId}/files`, { headers })).json()).files).toEqual([]);
 
   const materialName = "course-practice-material.zip", material = Buffer.from(fixture.sample, "base64");
-  await courseFiles.getByRole("button", { name: "Upload File(s)", exact: true }).click();
+  await courseFiles.getByRole("button", { name: "Add Files", exact: true }).click();
+  await courseFiles.getByRole("button", { name: "Upload From Device", exact: true }).click();
   await page.getByRole("dialog").locator('input[type="file"]').setInputFiles({ name: materialName, mimeType: "application/zip", buffer: material });
   await expect(page.getByRole("dialog").getByRole("article").filter({ hasText: materialName }).getByText("Inspection Passed", { exact: true })).toBeVisible({ timeout: 30000 });
   await page.keyboard.press("Escape");
-  await expect(courseFiles.getByRole("link", { name: materialName, exact: true })).toBeVisible();
+  const materialRow = courseFiles.locator(".course-file-list li").filter({ hasText: materialName });
+  await expect(materialRow.locator(".course-file-state")).toHaveText("Ready");
+  await expect(materialRow.getByRole("link", { name: "Open File", exact: true })).toBeVisible();
+  await expect(courseFiles.locator(".course-file-status")).toHaveCount(0);
   await expect(courseFiles.locator(".course-file-list li")).toHaveCount(1);
   await expect(courseFiles.locator(".course-file-list")).not.toContainText(/promotional-image|unattached-owner-upload|other-course-only/);
-  const footer = page.locator(".course-stage-actions").getByRole("button", { name: "Save Draft", exact: true });
+  const saveDraft = page.locator(".course-workspace-header").getByRole("button", { name: "Save Draft", exact: true });
+  // The draft also saves itself shortly after each edit, so Save Draft may have nothing left to send.
   const saveAtCurrentPosition = async () => {
-    await footer.scrollIntoViewIfNeeded();
-    const before = await page.evaluate(() => window.scrollY);
-    const response = page.waitForResponse(response => response.request().method() === "PUT" && new URL(response.url()).pathname.endsWith("/draft"));
-    await footer.click(); expect((await response).status()).toBe(200);
-    await expect(page.getByText("Draft Saved", { exact: true })).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`${draft.courseId}/edit\\?stage=0$`));
+    await saveDraft.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY), url = page.url();
+    await saveDraft.click();
+    await expect(page.getByText("Course Draft Saved!", { exact: true })).toBeVisible();
+    await expect(page.locator(".course-workspace-status").getByRole("status")).toHaveText("Saved");
+    await expect(page).toHaveURL(url);
     expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThanOrEqual(3);
   };
   await saveAtCurrentPosition();
-  await page.getByLabel("Summary", { exact: true }).fill("A saved course whose selected materials stay separate from its promotional images.");
+  await editorTabs.getByRole("button", { name: "1. Course Details & Pricing", exact: true }).click();
+  await page.getByLabel("Short Summary", { exact: true }).fill("A saved course whose selected materials stay separate from its promotional images.");
   await saveAtCurrentPosition();
   await page.reload();
-  await expect(courseFiles.getByRole("link", { name: materialName, exact: true })).toBeVisible();
-  await expect(gallery.locator("img")).toHaveCount(3);
+  await expect(gallery.locator("img")).toHaveCount(1);
+  await openCourseFiles();
+  await expect(materialRow).toBeVisible();
   const saved = await (await page.request.get(`${api}/courses/${draft.courseId}/draft`, { headers })).json();
   const associated = (await (await page.request.get(`${api}/courses/${draft.courseId}/files`, { headers })).json()).files;
   const uploads = (await (await page.request.get(`${api}/courses/${draft.courseId}/uploads`, { headers })).json()).files;
   expect(associated.map((file: any) => file.name)).toEqual([materialName]);
   expect(saved.data.downloadIds).toEqual([associated[0].id]);
-  expect(saved.data.imageIds).toHaveLength(3);
+  expect(saved.data.imageIds).toHaveLength(1);
   expect(uploads.map((file: any) => file.id)).toContain(unattachedId);
   expect(uploads.map((file: any) => file.id)).not.toContain(otherId);
-  expect(uploads).toHaveLength(5);
+  expect(uploads).toHaveLength(3);
   await mkdir("artifacts/resource-upload", { recursive: true });
   for (const width of [1024, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     await courseFiles.scrollIntoViewIfNeeded();
-    await expect(courseFiles.getByRole("link", { name: materialName, exact: true })).toBeVisible();
+    await expect(materialRow).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: `artifacts/resource-upload/course-files-${width}.png` });
   }
@@ -100,13 +117,13 @@ test("Course Files are explicit learning materials, persist independently of pre
 
   const lessonId = crypto.randomUUID();
   const complete = {
-    ...saved.data, description: "Use the selected exercise material to produce a visible, repeatable browser result.", difficulty: "beginner", categories: ["developer-tools"], outcomes: ["Inspect a browser result"], prerequisites: "Basic browser use.", tools: [{ name: "Web browser" }], additionalCosts: "None.", rightsAttested: true, testedAttested: true, outcomeCompleteAttested: true,
+    ...saved.data, description: "Use the selected exercise material to produce a visible, repeatable browser result.", difficulty: "beginner", categories: ["developer-tools"], outcomes: ["Inspect a browser result"], prerequisites: "Basic browser use.", tools: [{ name: "Web browser" }], rightsAttested: true, testedAttested: true, outcomeCompleteAttested: true,
     lessons: [{ id: lessonId, title: "Inspect the supplied example", body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Observe the supplied example. Download the course material and inspect its example file. Explain the observed greeting in your own words. Compare an observable result with the stated goal." }] }] } }],
     exercises: [{ id: crypto.randomUUID(), lessonId, title: "Explain the result", instructions: "Identify the greeting and explain how the example produces it.", solution: "", checkingCriteria: "The explanation identifies the greeting and the exported value." }],
   };
   const ready = await save(saved, complete);
-  await page.goto(`/workspace/courses/${draft.courseId}/edit?stage=1`);
-  await expect(page.getByLabel("Lesson Title", { exact: true })).toHaveValue("Inspect the supplied example");
+  await page.goto(`/workspace/courses/${draft.courseId}/edit?area=lessons`);
+  await expect(page.getByLabel("Lesson title (required)", { exact: true })).toHaveValue("Inspect the supplied example");
   await expect(page.locator(".course-editor")).not.toContainText(/Starter Files|Needs Starter|starting material is required/i);
   const published = await page.request.post(`${api}/courses/${draft.courseId}/publish`, { headers, data: { revision: ready.revision, updateMessage: "" } });
   expect(published.status(), await published.text()).toBe(200);
@@ -122,7 +139,7 @@ test("Course Files are explicit learning materials, persist independently of pre
     const beforeEnrollment = await (await learner.request.get(`${api}/courses/${draft.courseId}`, { headers: learnerHeaders })).json();
     expect(beforeEnrollment.details).not.toHaveProperty("downloadIds");
     expect(beforeEnrollment.materials).toBeUndefined();
-    await learnerPage.getByRole("button", { name: "Enroll Free", exact: true }).click();
+    await learnerPage.getByRole("button", { name: "Start Free Course", exact: true }).click();
     await expect(learnerPage.getByRole("link", { name: "Start Learning", exact: true })).toBeVisible();
     const delivered = await learner.request.get(contentUrl, { headers: learnerHeaders });
     expect(delivered.status()).toBe(200);
@@ -144,5 +161,5 @@ test("Course Files are explicit learning materials, persist independently of pre
     await expect(learnerPage.getByRole("heading", { name: "Inspect the supplied example", exact: true })).toBeVisible();
     await expect(learnerPage.locator("main")).not.toContainText(/Starter Files|Needs Starter/);
   } finally { await anonymous.close(); await learner.close(); }
-  console.log("COURSE_FILES_VERIFIED", JSON.stringify({ courses: 2, presentationImagesExcluded: 3, unattachedUploadExcluded: true, otherCourseExcluded: true, selectedFiles: saved.data.downloadIds, draftSaveScrollPreserved: true, widths: [1024, 390], anonymousStatus: 404, nonEnrolledStatus: 404, enrolledStatus: 200, downloadedBytes: material.length }));
+  console.log("COURSE_FILES_VERIFIED", JSON.stringify({ courses: 2, presentationImagesExcluded: 1, unattachedUploadExcluded: true, otherCourseExcluded: true, selectedFiles: saved.data.downloadIds, draftSaveScrollPreserved: true, widths: [1024, 390], anonymousStatus: 404, nonEnrolledStatus: 404, enrolledStatus: 200, downloadedBytes: material.length }));
 });

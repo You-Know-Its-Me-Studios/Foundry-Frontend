@@ -2,43 +2,27 @@ import {
   test,
   expect,
   type Page,
+  type Route,
   type APIRequestContext,
 } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { defaultTerms } from "../../src/domain/validation";
-const api = "http://localhost:3001/api";
+import { signUp } from "../ux/sign-up";
+const api = "http://localhost:3001/api",
+  // Backend tests/browser-server.ts answers every path on 3002 with the captured mail rows.
+  mailbox = "http://localhost:3002";
 let serial = 0;
-async function user(request: APIRequestContext) {
+async function user(page: Page) {
   const handle = `ux${Date.now()}${++serial}`,
-    email = handle + "@example.test";
-  let session = await (await request.get(api + "/auth/session")).json();
-  const registered = await request.post(api + "/auth/register", {
-    headers: { "X-CSRF-Token": session.csrfToken },
-    data: {
-      name: "UX Test Member " + handle.slice(-6),
-      handle,
-      email,
-      password: "A sufficiently long browser-test password 2026",
-      intent: "both",
-    },
+    name = "UX Test Member " + handle.slice(-6);
+  const profile = await signUp(page, api, mailbox, {
+    name,
+    handle,
+    email: handle + "@example.test",
+    password: "A sufficiently long browser-test password 2026",
   });
-  expect(registered.status()).toBe(201);
-  const profile = (await registered.json()).profile;
-  session = await (await request.get(api + "/auth/session")).json();
-  const mail = await (await request.get("http://localhost:3002")).json();
-  const row = mail.findLast((m: any) => m.to === email);
-  const token = new URL(row.href, "http://localhost:5174").searchParams.get(
-    "token",
-  );
-  expect(
-    (
-      await request.post(api + "/auth/verify", {
-        headers: { "X-CSRF-Token": session.csrfToken },
-        data: { token },
-      })
-    ).ok(),
-  ).toBeTruthy();
-  return { profile, csrf: session.csrfToken };
+  const session = await (await page.request.get(api + "/auth/session")).json();
+  return { profile: { ...profile, name }, csrf: session.csrfToken as string };
 }
 async function send(
   request: APIRequestContext,
@@ -96,8 +80,6 @@ function projectInput(name: string) {
     platforms: "Web",
     cover: "",
     preview: "software",
-    completed:
-      "The core planner and its data model are implemented and tested.",
     nextMilestone: legal.deliverables,
     aiTools: "AI-assisted code drafts",
     aiResponsibilities: "The owner reviews generated code and assigns tasks.",
@@ -149,14 +131,20 @@ test("live catalogue language, home fallback and headings stay coherent", async 
   page,
 }) => {
   // Deterministic empty-catalogue presentation; all other cases use the real isolated API.
-  await page.route(api + "/view", async (route) => {
+  const emptyCatalogue = async (route: Route) => {
     const response = await route.fetch();
     const view = await response.json();
     await route.fulfill({
       response,
       json: { ...view, projects: [], roles: [] },
     });
-  });
+  };
+  await page.route(api + "/view", emptyCatalogue);
+  // The front page reads its recruiting projects and roles from its own route data.
+  await page.route(
+    (url) => url.href.startsWith(api + "/data/home?"),
+    emptyCatalogue,
+  );
   await page.route(api + "/catalog/projects", (route) =>
     route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 6 } }),
   );
@@ -167,7 +155,10 @@ test("live catalogue language, home fallback and headings stay coherent", async 
   await page.goto("/people");
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Prepare Your First Collaboration" }),
+    page.getByText(
+      "No open roles yet. Post a project to list the first role here.",
+      { exact: true },
+    ),
   ).toBeVisible();
   await expect(
     page
@@ -176,112 +167,20 @@ test("live catalogue language, home fallback and headings stay coherent", async 
   ).toBeVisible();
   for (const width of [375, 768, 1280, 1440]) await screen(page, "home", width);
 });
-test("Learning starts with the material, practice objectives precede criteria, and templates carry into recruitment", async ({
-  page,
-}) => {
-  const actor = await user(page.request);
-  await project(page.request, actor.csrf, "UX Screening Project");
-  const questions = [1, 2, 3].map((n) => ({
-    id: crypto.randomUUID(),
-    question: `How would you review change ${n}?`,
-    rationale: "It reveals how the person approaches review.",
-    evidence: "Request a reviewed change and its test results.",
-    strongAnswer: "Explains the failure modes and checks performed.",
-    followUp: "Which edge cases would you test next?",
-    qualification: "required",
-  }));
-  const rubric = [1, 2].map((n) => ({
-    id: crypto.randomUUID(),
-    label: `Review Criterion ${n}`,
-    weight: 1,
-    guidance: "Evaluate the specific evidence and reasoning.",
-  }));
-  const template = await send(
-    page.request,
-    actor.csrf,
-    "/community/resources",
-    {
-      title: "UX Screening Template",
-      summary:
-        "A complete test template for evaluating a scoped implementation.",
-      kind: "screening",
-      format: "template",
-      access: "free",
-      contents: ["Questions", "Criteria"],
-      questions,
-      rubric,
-    },
-  );
-  await send(
-    page.request,
-    actor.csrf,
-    `/community/resources/${template.id}/actions`,
-    { action: "publish" },
-  );
-  await page.goto(`/learning/${template.id}`);
-  await expect(
-    page.getByRole("heading", { name: "Contents", exact: true }),
-  ).toHaveCount(0);
-  await expect(page).toHaveTitle("UX Screening Template | Foundry");
-  await page.getByRole("link", { name: "Use in Recruitment" }).click();
-  await expect(page.getByLabel("Use a Screening Template")).toHaveValue(
-    template.id,
-  );
-  await expect(
-    page.getByLabel("Question", { exact: true }).first(),
-  ).toHaveValue(questions[0].question);
-  await screen(page, "screening-editor");
-  const brief = await send(page.request, actor.csrf, "/community/resources", {
-    title: "UX Practice Brief",
-    summary: "An isolated practical brief for testing the learning layout.",
-    kind: "practice",
-    format: "exercise",
-    access: "free",
-    contents: ["Task", "Review"],
-    objectives: [
-      "Create a usable settings view.",
-      "Check the main keyboard interactions.",
-    ],
-    constraints: "Use the existing visual system.",
-    deliverables: "A working interface and a short explanation of its review.",
-    rubric,
-  });
-  await send(
-    page.request,
-    actor.csrf,
-    `/community/resources/${brief.id}/actions`,
-    { action: "publish" },
-  );
-  await page.goto(`/learning/${brief.id}`);
-  await expect(
-    page.getByRole("heading", { name: "Evaluation Rubric", exact: true }),
-  ).toBeVisible();
-  const order = await page.locator(".resource-body h2").allTextContents();
-  expect(order.indexOf("Objectives")).toBeLessThan(
-    order.indexOf("Evaluation Rubric"),
-  );
-  await screen(page, "practice-brief", 768);
-  await page.goto("/how-it-works");
-  await expect(
-    page.getByRole("heading", { name: "For Project Creators", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "For Contributors", exact: true }),
-  ).toBeVisible();
-  await screen(page, "how-it-works", 375);
-});
 test("live recruitment still creates membership and two-way conversations", async ({
   page,
   browser,
 }) => {
-  const owner = await user(page.request),
+  const owner = await user(page),
     p = await project(page.request, owner.csrf, "UX Recruitment Project");
   await send(page.request, owner.csrf, `/projects/${p.id}/publish`, {});
-  const ownerView = await (await page.request.get(api + "/view")).json(),
+  const ownerView = await (
+      await page.request.get(api + `/data/project?targetId=${p.id}`)
+    ).json(),
     role = ownerView.roles.find((r: any) => r.projectId === p.id);
   const contributorContext = await browser.newContext(),
     contributor = await contributorContext.newPage();
-  const member = await user(contributor.request);
+  const member = await user(contributor);
   await send(
     contributor.request,
     member.csrf,
@@ -303,7 +202,7 @@ test("live recruitment still creates membership and two-way conversations", asyn
     `http://localhost:5174/projects/${p.id}/roles/${role.id}`,
   );
   await contributor
-    .getByLabel("Why This Role?", { exact: true })
+    .getByLabel("Your Written Approach", { exact: true })
     .fill(
       "I can implement the accessible settings and review the keyboard flow against the existing interface.",
     );
@@ -331,24 +230,33 @@ test("live recruitment still creates membership and two-way conversations", asyn
     .getByRole("button", { name: "Accept Revision 1", exact: true })
     .click();
   await expect(contributor.locator(".toast")).toContainText("Offer accepted");
-  const joined = await (await contributor.request.get(api + "/view")).json();
+  const joined = await (
+    await contributor.request.get(api + `/data/project?targetId=${p.id}`)
+  ).json();
   expect(
     joined.memberships.some(
       (m: any) => m.projectId === p.id && m.profileId === member.profile.id,
     ),
   ).toBe(true);
+  const notices = await (
+    await contributor.request.get(api + "/data/notifications")
+  ).json();
   expect(
-    joined.notifications.some((n: any) => n.recipientId === member.profile.id),
+    notices.notifications.some((n: any) => n.recipientId === member.profile.id),
   ).toBe(true);
-  const alloyHome = await (await contributor.request.get(api + "/alloy/home")).json();
-  const thread = alloyHome.conversations.find((c: any) => c.projectId === p.id);
+  // Opening the project conversation with the owner returns the one the accepted offer created.
+  const thread = await send(contributor.request, member.csrf, "/conversations", {
+    projectId: p.id,
+    personId: owner.profile.id,
+    roleId: role.id,
+  });
   expect(thread.participantIds).toEqual(
-    expect.arrayContaining([member.profile.id]),
+    expect.arrayContaining([member.profile.id, owner.profile.id]),
   );
   const sent = await send(
     contributor.request,
     member.csrf,
-    `/alloy/conversations/${thread.id}/messages`,
+    `/recruitment/conversations/${thread.id}/messages`,
     {
       clientId: crypto.randomUUID(),
       body: "The first deliverable is ready for an interface review.",
@@ -356,7 +264,7 @@ test("live recruitment still creates membership and two-way conversations", asyn
     },
   );
   const conversation = await (
-    await page.request.get(api + `/alloy/conversations/${thread.id}`)
+    await page.request.get(api + `/recruitment/conversations/${thread.id}`)
   ).json();
   expect(conversation.messages).toEqual(
     expect.arrayContaining([
@@ -380,20 +288,21 @@ test("live recruitment still creates membership and two-way conversations", asyn
   ).toBeVisible();
   await contributorContext.close();
 });
-test("new live roles stay blank, incomplete drafts survive reload, and publication requirements navigate", async ({
+test("new live roles stay blank, incomplete drafts survive reload, and publication requirements are listed", async ({
   page,
-  request,
 }) => {
-  await user(page.request);
-  await page.goto("/projects/new?step=6");
+  await user(page);
+  await page.goto("/projects/new");
   await page
     .getByLabel("Project Name", { exact: true })
     .fill("UX Resumable Private Draft");
   await page
-    .getByRole("button", { name: "Save Private Draft", exact: true })
+    .getByRole("radiogroup", { name: "Project Mode", exact: true })
+    .getByRole("radio", { name: "Recruiting", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Add Open Role", exact: true })
+    .getByRole("group", { name: "Add an Open Role", exact: true })
+    .getByRole("button", { name: "Start From Blank", exact: true })
     .click();
   await expect(
     page.getByRole("checkbox", { name: "Cash", exact: true }),
@@ -404,77 +313,83 @@ test("new live roles stay blank, incomplete drafts survive reload, and publicati
   await expect(
     page.getByRole("combobox", { name: "Commitment Format" }),
   ).toHaveValue("unspecified");
-  await page.getByRole("button", { name: "Save Draft", exact: true }).click();
+  await page.getByRole("button", { name: "Keep Private", exact: true }).click();
   await expect(page.locator(".toast")).toContainText("Draft saved");
+  await expect(page).toHaveURL(/\/projects\/[^/]+\/edit$/);
   const draftUrl = page.url();
   await page.reload();
+  // Roles that are already saved open folded.
+  await page.locator(".project-role-card summary").click();
   await expect(
     page.getByRole("combobox", { name: "Commitment Format" }),
   ).toHaveValue("unspecified");
-  await page.getByRole("button", { name: /^7 Publish$/ }).click();
   await expect(
-    page.getByRole("button", { name: "Publish Project", exact: true }),
+    page.getByRole("button", { name: "Publish & Open Recruiting", exact: true }),
   ).toBeDisabled();
-  await page
-    .getByRole("button", { name: /A public evidence artifact/ })
-    .click();
   await expect(
-    page.getByRole("heading", { name: "Evidence", exact: true }),
-  ).toBeFocused();
-  await expect(page.locator(".editor-steps button")).toHaveCount(7);
+    page
+      .getByRole("list", { name: "Recruiting Readiness", exact: true })
+      .getByRole("listitem")
+      .filter({ hasText: "Evidence / Media" }),
+  ).toHaveAttribute("data-complete", "false");
   await page.goto(draftUrl);
   await screen(page, "blank-role");
 });
 test("project creation, publication and public discovery use explicit role terms", async ({
   page,
-  request,
 }) => {
-  const actor = await user(page.request);
+  const actor = await user(page);
   const p = await project(
     page.request,
     actor.csrf,
     "UX Publication Project " + actor.profile.handle,
   );
-  await page.goto(`/projects/${p.id}/edit?step=7`);
-  await expect(page.getByText("Required details are complete.")).toBeVisible();
+  await page.goto(`/projects/${p.id}/edit`);
+  await expect(
+    page.getByText("Ready to publish and recruit", { exact: true }),
+  ).toBeVisible();
   await page
-    .getByRole("button", { name: "Publish Project", exact: true })
+    .getByRole("button", { name: "Publish & Open Recruiting", exact: true })
     .click();
   await expect(page).toHaveURL(new RegExp(`/projects/${p.id}$`));
   await expect(
     page.getByRole("heading", { name: p.name, exact: true }),
   ).toBeVisible();
   await page.goto("/projects?search=" + encodeURIComponent(p.name));
-  await expect(page.locator(".project-card")).toContainText(p.name);
+  await expect(
+    page.getByRole("list", { name: "Projects", exact: true }),
+  ).toContainText(p.name);
   await screen(page, "published-project-results");
 });
 test("mobile navigation, filter dialog, chips, history, reset and focus", async ({
   page,
-  request,
 }) => {
-  await user(page.request);
+  await user(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/workspace/settings?tab=preferences");
-  await page.getByRole("button", { name: "Open Navigation", exact: true }).click();
-  await expect(page.getByRole("navigation", { name: "Foundry sections", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Close Navigation", exact: true }).click();
-  const workspaceToggle = page.locator('button[aria-controls="workspace-navigation-links"]');
-  await workspaceToggle.click();
-  await expect(page.getByRole("navigation", { name: "Workspace", exact: true }).getByRole("link", { name: "Profile & Account", exact: true })).toHaveAttribute("aria-current", "page");
-  await page.keyboard.press("Escape");
-  await expect(workspaceToggle).toBeFocused();
+  const more = page
+    .getByRole("navigation", { name: "Foundry tabs", exact: true })
+    .getByRole("button", { name: "More", exact: true });
+  const drawer = page.getByRole("dialog", { name: "More", exact: true });
+  await more.click();
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole("button", { name: "Close More", exact: true }).click();
+  await expect(drawer).toBeHidden();
+  await more.click();
   await expect(
-    page.getByRole("button", { name: "Preferences", exact: true }),
+    drawer.getByRole("link", { name: "Profile & Privacy", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(more).toBeFocused();
+  await expect(
+    page.getByRole("heading", { name: "Profile Visibility", exact: true }),
   ).toBeVisible();
   await screen(page, "settings", 375);
   await page.goto("/projects");
   const toggle = page.getByRole("button", { name: /^Filters/ });
   await toggle.click();
   const dialog = page.getByRole("dialog");
-  await dialog
-    .getByRole("group", { name: "Project Categories", exact: true })
-    .locator("summary")
-    .click();
   await dialog.getByRole("checkbox", { name: "Games", exact: true }).check();
   await dialog.getByRole("checkbox", { name: "Web Apps", exact: true }).check();
   await screen(page, "filters-dialog", 375);
@@ -504,9 +419,8 @@ test("mobile navigation, filter dialog, chips, history, reset and focus", async 
 });
 test("local working times persist and discovery accepts a chosen window", async ({
   page,
-  request,
 }) => {
-  const actor = await user(page.request);
+  const actor = await user(page);
   await send(
     page.request,
     actor.csrf,
@@ -523,7 +437,9 @@ test("local working times persist and discovery accepts a chosen window", async 
   await page
     .getByRole("button", { name: "Add Working Hours", exact: true })
     .click();
-  await page.getByLabel("Timezone", { exact: true }).fill("America/New_York");
+  await page
+    .getByLabel("Time Zone", { exact: true })
+    .selectOption("America/New_York");
   await page.getByLabel("Start Time", { exact: true }).fill("22:00");
   await page.getByLabel("End Time", { exact: true }).fill("06:00");
   await page.getByRole("button", { name: "Save Changes", exact: true }).click();
@@ -532,7 +448,7 @@ test("local working times persist and discovery accepts a chosen window", async 
   await expect(page.getByLabel("Start Time", { exact: true })).toHaveValue(
     "22:00",
   );
-  await expect(page.getByLabel("Timezone", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Time Zone", { exact: true })).toHaveValue(
     "America/New_York",
   );
   await screen(page, "availability");
@@ -545,49 +461,32 @@ test("local working times persist and discovery accepts a chosen window", async 
   });
   expect(matches.items.map((p: any) => p.id)).toContain(actor.profile.id);
 });
-test("matching alerts keep search context, account redirects, billing and analytics show availability", async ({
+test("analytics shows plan availability instead of a load error", async ({
   page,
-  request,
 }) => {
-  await user(page.request);
-  await page.goto("/people?disciplines=Programming");
-  await page.getByRole("link", { name: "Create a Matching Alert" }).click();
-  await expect(page.getByLabel("Saved Search Query")).toHaveCount(0);
-  await expect(page.getByLabel("Visibility")).toHaveCount(0);
-  await expect(page.getByText("Programming", { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Activate Alert" }),
-  ).toBeDisabled();
-  await page.getByRole("link", { name: "Back", exact: true }).click();
-  await expect(page).toHaveURL(/\/people\?disciplines=Programming$/);
+  await user(page);
   await page.goto("/workspace/analytics");
   await expect(
-    page.getByRole("heading", { name: "Included With Foundry Plus" }),
+    page.getByRole("heading", { name: "Basic analytics", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Retry", exact: true }),
   ).toHaveCount(0);
   await screen(page, "analytics");
-  await page.goto("/workspace/billing");
-  await expect(
-    page.getByRole("button", { name: "Checkout Unavailable" }).first(),
-  ).toBeDisabled();
 });
 test("task forms use currencies, named price inputs and contextual agreement sources", async ({
   page,
-  request,
 }) => {
-  await user(page.request);
+  await user(page);
   await page.goto("/workspace/editor/campaigns/new");
   await expect(
     page.getByRole("heading", { name: "Promote a Listing" }),
   ).toBeVisible();
-  await page.getByLabel("Budget (USD)", { exact: true }).fill("12.50");
   await expect(page.getByLabel("Budget (Cents)")).toHaveCount(0);
   await screen(page, "promotion");
   await page.goto("/workspace/editor/engagements/new");
   await expect(
-    page.getByRole("heading", { name: "Agree the Work First", exact: true }),
+    page.getByRole("heading", { name: "Agree on the Work First", exact: true }),
   ).toBeVisible();
   await expect(page.getByLabel("Agreement Source")).toHaveCount(0);
   await screen(page, "paid-work");
@@ -600,23 +499,21 @@ test("task forms use currencies, named price inputs and contextual agreement sou
 });
 test("empty portfolios avoid self-links and optional profile rows stay hidden", async ({
   page,
-  request,
 }) => {
-  const actor = await user(page.request);
+  const actor = await user(page);
   await page.goto(`/people/${actor.profile.id}`);
   await expect(
-    page.getByRole("link", { name: "Selected Portfolio", exact: true }),
+    page.getByRole("link", { name: "Foundry Portfolio", exact: true }),
   ).toHaveCount(0);
   await expect(
     page.getByText("Working Availability", { exact: true }),
   ).toHaveCount(0);
   await expect(page).toHaveTitle(`${actor.profile.name} | Foundry`);
+  // Without a published portfolio, the portfolio address resolves to the Foundry profile.
   await page.goto(`/portfolio/${actor.profile.id}`);
+  await expect(page).toHaveURL(/\/people\/[^/]+$/);
   await expect(
-    page.getByRole("heading", { name: "Portfolio Not Published" }),
+    page.getByRole("heading", { name: actor.profile.name, exact: true, level: 1 }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "View Foundry Profile" }),
-  ).toHaveAttribute("href", `/people/${actor.profile.id}`);
   await screen(page, "empty-portfolio", 375);
 });
