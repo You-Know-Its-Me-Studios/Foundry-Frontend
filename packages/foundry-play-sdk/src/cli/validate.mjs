@@ -391,7 +391,6 @@ export function validateBuild(targetPath) {
   score -= errors.length * 20;
   score -= warnings.length * 5;
   if (initialBootBytes > LIMITS.warnBootBytes) score -= 15;
-  else if (initialBootBytes > LIMITS.fastBootBytes) score -= 5;
   if (fileMap.size > 500) score -= 5;
   score = Math.max(0, Math.min(100, score));
 

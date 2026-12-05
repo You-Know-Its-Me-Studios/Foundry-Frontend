@@ -126,7 +126,7 @@ export function OAuthConsent() {
               </button>
             </div>
             <p className="small muted">
-              You can change or end this connection anytime in <Link to="/workspace/agents">AI Agents</Link>.
+              You can disconnect this app anytime in <Link to="/workspace/agents">AI Agents</Link>. To change what it can do, disconnect it and connect it again.
             </p>
           </>
         )}
