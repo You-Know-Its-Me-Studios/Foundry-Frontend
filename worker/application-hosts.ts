@@ -104,6 +104,7 @@ function playHead(
     `<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5efe3" />`,
     `<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15120e" />`,
     `<meta name="description" content="${description}" />`,
+    `<link rel="canonical" href="${page}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
     `<meta property="og:site_name" content="Glint" />`,
     `<meta property="og:title" content="${title}" />`,
@@ -282,7 +283,7 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
     .on('meta[name="robots"]', drop)
     .on('meta[property^="og:"]', drop)
     .on('meta[name^="twitter:"]', drop)
-    .on('link[rel="canonical"]', { element: element => { element.setAttribute("href", canonical); } })
+    .on('link[rel="canonical"]', drop)
     .on("head", {
       element: element => {
         element.append(
