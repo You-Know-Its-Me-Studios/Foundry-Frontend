@@ -10,7 +10,7 @@ Glint runs games in your browser with free monthly playtime, optional unlimited 
 
 Playtime on free games is shared across all free games and resets on the 1st of each calendar month at midnight UTC:
 
-- **Signed out (guest):** 30 minutes of free play each month with no account required, tracked in your browser. Your saves and achievements carry over when you sign in.
+- **Signed out (guest):** 15 minutes of free play each month with no account required, tracked in your browser. Your saves and achievements carry over when you sign in.
 - **Free verified account:** 5 hours of free play every month across any device you sign in on, plus persistent cloud saves, achievements, leaderboards, a custom Glint display name, and 15-minute paid-game demos.
 - **Glint Pass:** Unlimited time on every free game.
 
@@ -46,7 +46,7 @@ A creator can't make a free game unlimited for everyone. Only Glint Pass removes
 
 When your time runs out, the game pauses briefly to sync your cloud saves, then closes:
 
-- **Signed out (30 minutes used):** Sign in with a free verified Foundry account for 5 hours every month (your guest saves and achievements carry over), or get Glint Pass for unlimited play.
+- **Signed out (15 minutes used):** Sign in with a free verified Foundry account for 5 hours every month (your guest saves and achievements carry over), or get Glint Pass for unlimited play.
 - **Signed in (5 hours used):** Get Glint Pass for unlimited free play, or wait for your hours to reset on the 1st.
 
 ## Demos of Paid Games

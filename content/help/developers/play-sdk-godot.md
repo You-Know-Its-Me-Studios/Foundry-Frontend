@@ -223,7 +223,7 @@ foundry-play validate build
 > [!NOTE]
 > The validator scans HTML and JavaScript, not GDScript inside the `.pck`. An online Godot game shows warning [FP014](/help/developers/play-sdk-cli#fp014) even when it handles `host_changed`.
 
-The `.wasm` and `.pck` files count toward the initial boot payload. Keep the first scene light and strip unused export features to stay near the 5 MB Loads Fast budget; see [Budgets](/help/developers/play-sdk-platform-rules#budgets).
+The `.wasm` and `.pck` files count toward the initial boot payload. Keep the first scene light and strip unused export features to stay near the 2 MB Loads Fast budget; see [Budgets](/help/developers/play-sdk-platform-rules#budgets).
 
 ## Threads
 

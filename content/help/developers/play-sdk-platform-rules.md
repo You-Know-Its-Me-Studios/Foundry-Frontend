@@ -83,12 +83,12 @@ Any of these can also be pre-compressed with a `.br` or `.gz` suffix, like Unity
 
 | Budget | Limit | Checked by |
 | --- | --- | --- |
-| Initial boot payload for the Loads Fast badge | 5 MB compressed | The validator's estimate. Play decides the badge itself on upload; see [Loads Fast and Performance Score](#loads-fast-and-performance-score). |
-| Initial boot payload, recommended | 15 MB compressed | The validator warns above this ([FP006](/help/developers/play-sdk-cli#fp006)). |
+| Initial boot payload for the Loads Fast badge | 2 MB compressed | The validator's estimate. Play decides the badge itself on upload; see [Loads Fast and Performance Score](#loads-fast-and-performance-score). |
+| Initial boot payload, recommended | 1.6 MB compressed | The validator warns above this ([FP006](/help/developers/play-sdk-cli#fp006)). |
 | Initial boot payload, hard cap | 30 MB compressed | The validator fails the build above this ([FP006](/help/developers/play-sdk-cli#fp006)). |
-| Total build | 250 MB compressed | Validator ([FP007](/help/developers/play-sdk-cli#fp007)) |
+| Total build | 500 MB compressed | Validator ([FP007](/help/developers/play-sdk-cli#fp007)) |
 | Any single file | 30 MB | Validator ([FP008](/help/developers/play-sdk-cli#fp008)) |
-| Number of files | 1,500 | Validator ([FP009](/help/developers/play-sdk-cli#fp009)) |
+| Number of files | 10,000 | Validator ([FP009](/help/developers/play-sdk-cli#fp009)) |
 | Uploaded ZIP | 500 MB | Play |
 | Unzipped build | 500 MB and 10,000 files | Play |
 | `foundry-play.json` | 64 KB | Play |
@@ -132,8 +132,8 @@ The CLI validator and Play's upload server both evaluate **Loads Fast** and **Pe
 
 | | `foundry-play validate` | Play, on upload |
 | --- | --- | --- |
-| Loads Fast | No errors, and an estimated initial boot payload of 5 MB or less. | Initial boot payload of 5 MB or less compressed, 1,500 files or fewer, and no `.wav` or `.bmp` files over 256 KB. |
-| Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if initial boot is over 15 MB (or 5 if over 5 MB); minus 5 for more than 500 files. | Minus 5 if initial boot is over 5 MB, 15 if over 15 MB, or 25 if over 30 MB; minus 5 for more than 500 files and 15 for more than 1,500 files; minus 5 per `.wav` or `.bmp` file over 256 KB, up to 20. |
+| Loads Fast | No errors, and an estimated initial boot payload of 2 MB or less. | Initial boot payload of 2 MB or less compressed, and no `.wav` or `.bmp` files over 256 KB. |
+| Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if initial boot is over 1.6 MB; minus 5 for more than 500 files. | Minus 15 if initial boot is over 1.6 MB, or 25 if over 30 MB; minus 5 for more than 500 files; minus 5 per `.wav` or `.bmp` file over 256 KB, up to 20. |
 
 Play's result is the one players see: a game with the badge shows **Loads Fast** on its page, and Glint Studio shows the badge and score for the live build. Use standard ZIP compression rather than storing files uncompressed in the ZIP.
 

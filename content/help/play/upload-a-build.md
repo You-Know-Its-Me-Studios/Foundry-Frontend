@@ -29,16 +29,16 @@ Check a build before uploading with the SDK's validator. See [CLI](/help/develop
 
 ## Size and File Budgets
 
-Glint Studio lists the 250 MB and 1,500-file budgets under the upload button, and the SDK's validator checks every budget below. The startup download is the validator's estimate of what a player downloads, compressed, before the game starts. Glint Studio's upload check itself stops only at the hard limits in the last row.
+Glint Studio lists the 500 MB and 10,000-file limits and the 2 MB Loads Fast budget under the upload button, and the SDK's validator checks every budget below. The startup download is the validator's estimate of what a player downloads, compressed, before the game starts. Glint Studio's upload check itself stops only at the hard limits in the last row.
 
 | Budget | Limit | Checked by |
 | --- | --- | --- |
-| Startup download, Loads Fast | 5 MB or less | SDK validator |
-| Startup download, recommended | 15 MB or less (warning above) | SDK validator |
+| Startup download, Loads Fast | 2 MB or less | SDK validator |
+| Startup download, recommended | 1.6 MB or less (warning above) | SDK validator |
 | Startup download, maximum | 30 MB | SDK validator |
 | Any single file | 30 MB | SDK validator |
-| Whole build, compressed | 250 MB | SDK validator |
-| Number of files | 1,500 | SDK validator |
+| Whole build, compressed | 500 MB | SDK validator |
+| Number of files | 10,000 | SDK validator |
 | Hard upload limits | 500 MB ZIP, 500 MB unzipped, 10,000 files | Glint Studio |
 
 Your build also counts toward your Foundry storage. See [Memberships and Storage](/help/foundry/memberships-and-storage).
@@ -84,17 +84,15 @@ When any files are compressed, the repackaged build replaces your upload, and Gl
 
 Both the CLI validator and Glint measure **Loads Fast** and **Performance Score** from your build's initial boot payload (entry `index.html`, `.wasm`/`.pck`/`.unityweb`, and top-level or depth-2 `.js`/`.mjs`/`.css`/`.json`/`.data` bundles; lazy-loaded 3D `.glb` models, audio, and textures in subfolders do not count against initial boot).
 
-On Glint, the **Loads Fast** badge goes to a build whose initial boot payload is 5 MB or less compressed, with 1,500 files or fewer and no `.wav` or `.bmp` files over 256 KB.
+On Glint, the **Loads Fast** badge goes to a build whose initial boot payload is 2 MB or less compressed, with no `.wav` or `.bmp` files over 256 KB.
 
 Each live build gets a score out of 100:
 
 | What lowers the score | Points off |
 | --- | --- |
-| Initial boot payload over 5 MB | 5 |
-| Initial boot payload over 15 MB | 15 (instead of 5) |
+| Initial boot payload over 1.6 MB | 15 |
 | Initial boot payload over 30 MB | 25 (instead of 15) |
 | More than 500 files | 5 |
-| More than 1,500 files | 15 (instead of 5) |
 | Each `.wav` or `.bmp` file over 256 KB | 5, up to 20 |
 
 ## When an Upload Doesn't Pass

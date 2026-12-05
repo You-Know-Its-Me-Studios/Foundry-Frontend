@@ -35,8 +35,8 @@ Foundry exposes complete, progressive-disclosure SDK docs on its **unauthenticat
 1. **Zero External Network:** `games.joinfoundry.xyz` enforces `connect-src 'self'` and `script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:`. Bundle EVERY script, font, texture, shader, and audio file inside the ZIP using relative paths (`./assets/...`). Never load Google Fonts, CDNs, analytics, or external APIs.
 2. **ZIP Root Layout:** Put `index.html` and `foundry-play.json` (`$schema`: `https://play.joinfoundry.xyz/schemas/play-manifest-v1.json`) at the ZIP root. Strip `.DS_Store`, `__MACOSX`, `Thumbs.db`, and `.map` files.
 3. **Performance Budgets:**
-   - Initial boot: `<= 5 MB` compressed earns the **"Loads Fast"** badge; `> 15 MB` warns; `> 30 MB` is rejected.
-   - Total build: `<= 250 MB` compressed (`<= 500 MB` unzipped), `<= 30 MB` per file, `<= 1,500` files, `sdk.lifecycle.ready()` within 15s.
+   - Initial boot: `<= 2 MB` compressed earns the **"Loads Fast"** badge; `> 1.6 MB` warns; `> 30 MB` is rejected.
+   - Total build: `<= 500 MB` compressed and unzipped, `<= 30 MB` per file, `<= 10,000` files, `sdk.lifecycle.ready()` within 15s.
    - Export **uncompressed** by default so Play automatically applies **Brotli-11** repackaging once on upload.
 4. **Mandatory Lifecycle & Master Mute:**
    - Call `const sdk = await FoundryPlay.init()`, report `sdk.lifecycle.loadingProgress(0..1)`, and call `sdk.lifecycle.ready()` once the first frame is interactive.

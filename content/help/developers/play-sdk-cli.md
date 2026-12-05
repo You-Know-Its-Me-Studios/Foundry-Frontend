@@ -115,15 +115,15 @@ The command exits with code 1 if there are errors, so you can use it in scripts 
 ```text
 Glint Build Validation: PASS
 Target: /home/me/my-game
-Files: 4 / 1500 | Est. Initial Boot: 0.01 MB | Est. Total: 0.01 MB
-Performance Score: 100/100 | Loads Fast Badge: YES (<= 5 MB)
+Files: 4 / 10000 | Est. Initial Boot: 0.01 MB | Est. Total: 0.01 MB
+Performance Score: 100/100 | Loads Fast Badge: YES (<= 2 MB)
 ```
 
 Errors (blocking) and Warnings (recommended) follow, one per line, with the code, the message and the file when there is one.
 
 - **Est. Initial Boot** and **Est. Total** are compressed size estimates. How they're measured is in [Budgets](/help/developers/play-sdk-platform-rules#budgets).
-- **Performance Score** starts at 100 and loses 20 points per error, 5 per warning, 15 if the initial boot estimate is over 15 MB (or 5 if it's over 5 MB) and 5 for more than 500 files.
-- **Loads Fast Badge** is YES when there are no errors and the initial boot estimate is 5 MB or less.
+- **Performance Score** starts at 100 and loses 20 points per error, 5 per warning, 15 if the initial boot estimate is over 1.6 MB and 5 for more than 500 files.
+- **Loads Fast Badge** is YES when there are no errors and the initial boot estimate is 2 MB or less.
 
 Play works out its own score and badge when you upload. See [Loads Fast and Performance Score](/help/developers/play-sdk-platform-rules#loads-fast-and-performance-score).
 
@@ -173,10 +173,10 @@ Codes from FP001 to FP014 are mostly errors; codes from FP101 to FP104 are alway
 | FP003 | Error | A file loads something from an `http://` or `https://` address: a `src` or `href` attribute, `fetch()`, CSS `url()` or `importScripts()`. | Bundle the script, font or asset into the build and use a relative path such as `./assets/font.woff2`. |
 | FP004 | Error | Code creates a `WebSocket`, `RTCPeerConnection` or `EventSource` directly. The sandbox blocks them. | Use `sdk.multiplayer` rooms for online play. |
 | FP005 | Error | An HTML file uses a root-absolute path, such as `src="/main.js"` or `href="/style.css"`. It breaks under the build's path on Play. | Use relative paths like `./main.js`. In Vite, set `base: "./"`. |
-| FP006 | Warning over 15 MB; error over 30 MB | The estimated compressed initial boot payload is too large. | Load later levels, music and video after `ready()`, compress textures and audio, and strip unused engine modules. Aim for 5 MB or less. |
-| FP007 | Error | The estimated compressed size of the whole build is over 250 MB. | Remove unused assets and compress textures, audio and video. |
+| FP006 | Warning over 1.6 MB; error over 30 MB | The estimated compressed initial boot payload is too large. | Load later levels, music and video after `ready()`, compress textures and audio, and strip unused engine modules. Aim for 2 MB or less. |
+| FP007 | Error | The estimated compressed size of the whole build is over 500 MB. | Remove unused assets and compress textures, audio and video. |
 | FP008 | Error | A single file is over 30 MB. | Split the file, or compress the asset inside it. |
-| FP009 | Error | The build has more than 1,500 files. | Pack sprites into atlases and combine small data files. |
+| FP009 | Error | The build has more than 10,000 files. | Pack sprites into atlases and combine small data files. |
 | FP010 | Error | A file has an unsupported extension, or none. | Remove source and tool files such as `.ts`, `.psd` or `.blend` from the build output. See [Supported File Types](/help/developers/play-sdk-platform-rules#supported-file-types). |
 | FP011 | Warning | OS archive junk was found: `.DS_Store`, `__MACOSX`, `Thumbs.db` or `._` files. | Delete them before zipping. Play ignores them, but they waste upload size. |
 | FP012 | Error when `SharedArrayBuffer` or `Atomics.wait` is used without `"capabilities": { "threads": true }`; warning when `threads` is `true` but nothing uses them | The build's thread use and its manifest don't match. | Use a single-threaded export (recommended), or set `capabilities.threads` to `true` only if the game needs threads. |

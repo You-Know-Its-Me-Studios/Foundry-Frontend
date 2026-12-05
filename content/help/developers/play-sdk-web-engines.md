@@ -379,7 +379,7 @@ void start();
 
 Each example also calls `sdk.saves.flush()` on pause. The SDK flushes pending saves on pause by itself, so this is a safeguard for engines that keep running briefly.
 
-Pass your loader's real progress to `sdk.lifecycle.loadingProgress()`. In Phaser, report the preloader's progress events and call `ready()` in the first scene's `create()`, as the example does. Keep the first scene small and load later levels after `ready()` to stay within the 5 MB Loads Fast budget.
+Pass your loader's real progress to `sdk.lifecycle.loadingProgress()`. In Phaser, report the preloader's progress events and call `ready()` in the first scene's `create()`, as the example does. Keep the first scene small and load later levels after `ready()` to stay within the 2 MB Loads Fast budget.
 
 ## Multiplayer
 

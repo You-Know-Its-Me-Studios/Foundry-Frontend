@@ -299,12 +299,12 @@ export function validateBuild(targetPath) {
     add("error", "FP009", `Build contains ${fileMap.size} files (limit: ${LIMITS.maxFileCount}).`);
   }
   if (totalTransferBytes > LIMITS.maxTotalBytes) {
-    add("error", "FP007", `Estimated compressed build size ${(totalTransferBytes / 1e6).toFixed(1)} MB exceeds 250 MB cap.`);
+    add("error", "FP007", `Estimated compressed build size ${(totalTransferBytes / 1e6).toFixed(1)} MB exceeds ${LIMITS.maxTotalBytes / 1e6} MB cap.`);
   }
   if (initialBootBytes > LIMITS.maxBootBytes) {
     add("error", "FP006", `Estimated initial boot payload ${(initialBootBytes / 1e6).toFixed(1)} MB exceeds 30 MB hard cap.`);
   } else if (initialBootBytes > LIMITS.warnBootBytes) {
-    add("warn", "FP006", `Estimated initial boot payload is ${(initialBootBytes / 1e6).toFixed(1)} MB (target <= 15 MB, <= 5 MB for "Loads Fast").`);
+    add("warn", "FP006", `Estimated initial boot payload is ${(initialBootBytes / 1e6).toFixed(1)} MB (target <= ${LIMITS.warnBootBytes / 1e6} MB, <= ${LIMITS.fastBootBytes / 1e6} MB for "Loads Fast").`);
   }
 
   // FP001: index.html
@@ -418,7 +418,7 @@ export function formatValidationReport(report) {
     `Foundry Play Build Validation: ${report.ok ? "PASS" : "FAIL"}`,
     `Target: ${report.target}`,
     `Files: ${report.fileCount} / ${LIMITS.maxFileCount} | Est. Initial Boot: ${mb(report.estimatedInitialBootBytes)} | Est. Total: ${mb(report.estimatedTransferBytes)}`,
-    `Performance Score: ${report.performanceScore}/100 | Loads Fast Badge: ${report.loadsFast ? "YES (<= 5 MB)" : "NO"}`,
+    `Performance Score: ${report.performanceScore}/100 | Loads Fast Badge: ${report.loadsFast ? `YES (<= ${LIMITS.fastBootBytes / 1e6} MB)` : "NO"}`,
   ];
   if (report.errors.length) {
     lines.push("\nErrors (blocking):");

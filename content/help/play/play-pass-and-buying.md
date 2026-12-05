@@ -55,7 +55,7 @@ Glint Pass is a subscription that gives you unlimited time on every free game on
 
 | | Guest (signed out) | Free verified account | With Glint Pass |
 | --- | --- | --- | --- |
-| Free games | 30 minutes a month | 5 hours a month | Unlimited |
+| Free games | 15 minutes a month | 5 hours a month | Unlimited |
 | Cloud saves & leaderboards | Migrates on sign-in | Included | Included |
 | Demos of paid games | Sign in required | 15 minutes each | 15 minutes each |
 | Paid games | Buy to play | Buy to play | Buy to play |
