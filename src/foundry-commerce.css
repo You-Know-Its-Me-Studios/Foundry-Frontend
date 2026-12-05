@@ -154,10 +154,6 @@
 .market-card-labels > .badge {
   white-space: nowrap;
 }
-.market-card-trust > span {
-  display: inline-flex;
-  align-items: center;
-}
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-aside {
   display: flex;
   flex-wrap: wrap;
@@ -791,12 +787,10 @@
   font-size: 14px;
   text-decoration-color: var(--control-boundary);
 }
-/* Package X-Ray: the mark and its line open the inspection summary, laid out like the other rows
- * so the mark sits in the same column as their icons; hovering runs the mark's sheen. */
+/* Package X-Ray: the badge opens the inspection summary; hovering lifts it. */
 .market-xray-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   padding: 0;
   font: inherit;
   line-height: inherit;
@@ -805,12 +799,10 @@
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
 }
-.market-xray-trigger:hover > span {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.market-xray-trigger:hover > .xray-badge {
+  box-shadow: inset 0 0 0 1px rgba(32, 28, 21, 0.35), 0 2px 6px rgba(32, 28, 21, 0.12);
 }
 .market-xray-trigger:focus-visible {
   outline: 2px solid var(--accent);

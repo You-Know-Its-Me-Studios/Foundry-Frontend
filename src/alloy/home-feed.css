@@ -766,7 +766,7 @@
 .alloy-app .alloy-home-name:hover strong {
   text-decoration: underline;
 }
-.alloy-home-name .proofline-mark {
+.alloy-home-name .proofline-badge {
   flex: 0 0 auto;
 }
 .alloy-app .alloy-home-time {
@@ -1051,15 +1051,6 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-}
-/* Package X-Ray mark sits in an 18px box centered in the row. */
-.alloy-home-embed-trust > * {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  line-height: 0;
 }
 .alloy-home-pulse {
   display: inline-flex;

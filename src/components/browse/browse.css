@@ -1042,12 +1042,6 @@
   min-width: 40px;
   min-height: 40px;
 }
-.market-card-trust {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--success);
-}
 .project-pulse {
   display: inline-flex;
   align-items: center;

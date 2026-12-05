@@ -260,7 +260,6 @@
   .pillarValue {
     padding-inline-start: var(--xray-text);
   }
-  .proofline,
   .verified {
     margin-inline-start: calc(-1 * var(--xray-text));
   }
@@ -285,12 +284,4 @@
   .fileButton {
     min-height: 44px;
   }
-}
-.proofline {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--xray-icon-gap);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--proofline-approved);
 }

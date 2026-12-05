@@ -3,7 +3,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { ArrowRight, MagnifyingGlass, X } from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { PackageXRayMark, ProoflineMark } from "../components/BrandMarks";
+import { PackageXRayBadge, ProoflineBadge } from "../components/BrandMarks";
 import { useApp } from "../app/state";
 import { authenticationPath } from "../domain/application";
 import { pulseIsLive, pulseLabel } from "../domain/project-pulse";
@@ -201,12 +201,7 @@ function Builder({ person, onFollow }: { person: RailBuilder; onFollow: (on: boo
           <strong>
             <span>{person.name}</span>
             {person.prooflineEarned && (
-              <ProoflineMark
-                earned
-                size={15}
-                label="Proofline Approved"
-                title="Proofline Approved"
-              />
+              <ProoflineBadge size="small" />
             )}
           </strong>
           {person.handle && <small>@{person.handle}</small>}
@@ -255,13 +250,7 @@ export function HomeRightRail() {
                     <small>{[item.ownerName, item.priceLabel].filter(Boolean).join(" · ")}</small>
                   </span>
                   {item.hasXRay && (
-                    <span
-                      title="Package X-Ray inspected"
-                      aria-label="Package X-Ray inspected"
-                      role="img"
-                    >
-                      <PackageXRayMark size={16} />
-                    </span>
+                    <PackageXRayBadge size="small" />
                   )}
                 </RailProductLink>
               </li>

@@ -53,7 +53,7 @@ import { QuickStart, RelatedCourses, UsedInProjects, usePackagePreviews, useProd
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { PackageXRay, useProductXRay } from "../components/PackageXRay";
 import { LightboxImage } from "../components/ImageLightbox";
-import { PackageXRayMark } from "../components/BrandMarks";
+import { PackageXRayBadge } from "../components/BrandMarks";
 import { InteractiveAssetPreview } from "../components/InteractiveAssetPreview";
 import { marketProductResource } from "../app/pageResources";
 import { ShareToAlloyAfterPublish } from "../components/ShareToAlloyModal";
@@ -301,10 +301,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <ContentRatingSummary value={p.contentRating} />
                   {/* As on the product's card: a preorder has no files to inspect yet. */}
                   {p.releaseState !== "preorder" && (
-                    <span className="badge active market-card-trust">
-                      <Check size={14} weight="bold" />
-                      Inspected
-                    </span>
+                    <PackageXRayBadge size="large" />
                   )}
                 </div>
                 <div className="commerce-product-title-row detail-title-row">
@@ -597,14 +594,10 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         title="Package X-Ray: View inspection summary"
                         onClick={openPackageXRay}
                       >
-                        <PackageXRayMark size={18} />
-                        <span>Package X-Ray inspected</span>
+                        <PackageXRayBadge size="large" title="Package X-Ray: View inspection summary" />
                       </button>
                     ) : (
-                      <>
-                        <PackageXRayMark size={18} />
-                        <span>Package X-Ray inspected</span>
-                      </>
+                      <PackageXRayBadge size="large" />
                     )}
                   </li>
                   {!free && (

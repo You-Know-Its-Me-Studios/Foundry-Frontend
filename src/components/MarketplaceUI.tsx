@@ -4,7 +4,6 @@ import { Link, useNavigate } from "./ApplicationNavigation";
 import { RatingBadge } from "./RatingBadge";
 import {
   ArrowRight,
-  Check,
   ShoppingCart,
   DownloadSimple,
   BookmarkSimple
@@ -24,6 +23,7 @@ import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseMedia } from ".
 import { BrowseLink } from "./BrowseReturn";
 import { profilePath } from "../domain/profile-path";
 import { RatingStars } from "./StarRating";
+import { PackageXRayBadge } from "./BrandMarks";
 export const marketLabels: Record<string, string> = {
   "small-games": "Small Games",
   "tools-utilities": "Tools & Utilities",
@@ -221,12 +221,7 @@ export function MarketCard({
           ) : null}
           {/* A preorder has no files yet; anything else downloads through Package X-Ray inspection. */}
           {product.releaseState !== "preorder" && (
-            <span className="badge active market-card-trust">
-              <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
-                <Check size={14} weight="bold" />
-              </span>
-              Inspected
-            </span>
+            <PackageXRayBadge size="small" />
           )}
         </div>
       </BrowseCardMain>

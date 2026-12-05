@@ -39,7 +39,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { LoadingIcon } from "../components/loading/Loaders";
 import { ImageLightbox } from "../components/ImageLightbox";
-import { ProoflineMark } from "../components/BrandMarks";
+import { ProoflineBadge } from "../components/BrandMarks";
 import { useApp, usePerson } from "../app/state";
 import { alloyPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
@@ -492,12 +492,7 @@ export function PostCard({
               <Link to={personPath(post.author.id)} className="alloy-home-name">
                 <strong>{post.author.name}</strong>
                 {post.author.prooflineEarned && (
-                  <ProoflineMark
-                    earned
-                    size={16}
-                    label="Proofline Approved"
-                    title="Proofline Approved"
-                  />
+                  <ProoflineBadge size="small" />
                 )}
               </Link>
               <p className="alloy-home-meta">

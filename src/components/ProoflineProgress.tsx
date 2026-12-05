@@ -3,7 +3,7 @@ import { CheckCircle, Circle } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { trustApi, type ProoflineStatus } from "../services/trust";
 import { Link } from "./ApplicationNavigation";
-import { ProoflineMark } from "./BrandMarks";
+import { ProoflineBadge } from "./BrandMarks";
 import { ErrorBox } from "./ui";
 import styles from "./ProoflineProgress.module.css";
 
@@ -97,9 +97,9 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
       aria-labelledby="proofline-progress-heading"
     >
       <header className={styles.header}>
-        <ProoflineMark earned={status.earned} size={32} />
+        {!status.earned && <ProoflineBadge size="icon" earned={false} iconSize={32} />}
         <div>
-          <h2 id="proofline-progress-heading">{status.earned ? "Proofline Approved" : "Proofline Progress"}</h2>
+          <h2 id="proofline-progress-heading">{status.earned ? <ProoflineBadge size="hero" /> : "Proofline Progress"}</h2>
           <p className="small muted">
             {status.earned
               ? "Your Proofline badge is live on your Profile, Storefront and Package X-Ray cards."

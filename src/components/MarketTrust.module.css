@@ -116,7 +116,7 @@
   font: 600 14px/1.4 var(--font-sans);
   letter-spacing: 0;
 }
-.proofTitle svg {
+.proofTitle > svg {
   color: var(--accent);
 }
 .proofFacts {

@@ -10,7 +10,7 @@ import {
   SealCheck,
   Warning
 } from "@/components/icons";
-import { PackageXRayMark, PROOFLINE_APPROVED_LABEL, ProoflineMark } from "./BrandMarks";
+import { PackageXRayBadge, ProoflineBadge } from "./BrandMarks";
 import { useExpansion } from "../app/expansion";
 import type { ResourceOptions } from "../app/resources";
 import { ServiceError } from "../domain/models";
@@ -189,12 +189,7 @@ function FileXRay({
         <Pillar icon={<SealCheck aria-hidden="true" />} label="Publisher Trust">
           <span className={styles.publisher}>
             {publisher.prooflineEarned && (
-              <span className={styles.proofline}>
-                <IconSlot>
-                  <ProoflineMark earned label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
-                </IconSlot>
-                Proofline Approved
-              </span>
+              <ProoflineBadge size="hero" />
             )}
             {publisher.verified && (
               <span className={styles.verified}>
@@ -231,7 +226,7 @@ export function PackageXRay({ productId, creator }: { productId: string; creator
     <section className={styles.xray} aria-labelledby="package-xray-heading">
       <div className={styles.header}>
         <h3 id="package-xray-heading">
-          <PackageXRayMark size={24} /> Package X-Ray
+          <PackageXRayBadge size="hero" sha256={file.sha256} />
         </h3>
         {state.data.releaseVersion && (
           <p className={`small muted ${styles.version}`}>Version {state.data.releaseVersion}</p>

@@ -1,7 +1,7 @@
 import { BookOpen, FileText, Package, UsersThree, X } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { PackageXRayMark } from "../components/BrandMarks";
+import { PackageXRayBadge } from "../components/BrandMarks";
 import { usePublicApiBase } from "../app/publicApiBase";
 import { courseFileUrl } from "../services/courses";
 import { pulseIsLive, pulseLabel } from "../domain/project-pulse";
@@ -54,11 +54,7 @@ function EmbedFacts({ embed }: { embed: FoundryEmbed }) {
       <span className="alloy-home-embed-meta">
         <strong>{embed.priceLabel}</strong>
         {embed.hasXRay && (
-          <span className="alloy-home-embed-trust">
-            <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
-              <PackageXRayMark size={18} />
-            </span>
-          </span>
+          <PackageXRayBadge size="small" className="alloy-home-embed-trust" />
         )}
       </span>
     );

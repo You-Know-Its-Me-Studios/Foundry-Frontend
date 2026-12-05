@@ -16,7 +16,7 @@ import {
   X
 } from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ProoflineMark } from "../components/BrandMarks";
+import { ProoflineBadge } from "../components/BrandMarks";
 import { LoadingIcon } from "../components/loading/Loaders";
 import { useApp } from "../app/state";
 import { RootFlag } from "../app/rootFlags";
@@ -770,12 +770,7 @@ export function HomeProfilePage() {
             <h1>
               <span>{profile.person.name}</span>
               {profile.person.prooflineEarned && (
-                <ProoflineMark
-                  earned
-                  size={20}
-                  label="Proofline Approved"
-                  title="Proofline Approved"
-                />
+                <ProoflineBadge size="small" />
               )}
             </h1>
             {profile.person.handle && <p className="alloy-muted">@{profile.person.handle}</p>}

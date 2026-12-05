@@ -28,7 +28,7 @@ import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
 import { playUrl } from "../domain/origins";
 import type { MediaAttachment } from "../domain/models";
-import { PROOFLINE_APPROVED_LABEL, ProoflineMark } from "../components/BrandMarks";
+import { ProoflineBadge } from "../components/BrandMarks";
 import { useProfileProof } from "../components/MarketTrust";
 
 /** The creator's browser games, which live on Glint, below the Marketplace listings. */
@@ -137,7 +137,7 @@ export function MarketplaceStore() {
                   <div className="inline-badges">
                     <h1>{s.name}</h1>
                     {ownerProof.data?.proofline?.earned && (
-                      <ProoflineMark earned size={24} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
+                      <ProoflineBadge size="small" />
                     )}
                     {s.demo && <Badge>Sample</Badge>}
                   </div>
