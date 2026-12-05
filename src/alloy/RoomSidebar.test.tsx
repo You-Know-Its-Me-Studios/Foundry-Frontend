@@ -19,7 +19,7 @@ vi.mock("../app/state", () => ({
   useApp: () => ({
     services: mocks.services,
     data: { session: { profileId: "me" } },
-    account: { id: "account", profileId: "me", emailVerified: true, onboardingRequired: false }
+    account: { id: "account", profileId: "me", emailVerified: true }
   }),
   usePerson: () => ({ id: "me", name: "Current Member" })
 }));

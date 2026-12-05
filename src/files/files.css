@@ -1,7 +1,7 @@
 .my-files {
   position: relative;
   min-height: 650px;
-  color: var(--text, #1f2623);
+  color: var(--ink);
   padding: 24px;
   max-width: 1600px;
   margin: auto;
@@ -29,7 +29,7 @@
 .my-files-heading p {
   margin: 0;
   font-size: var(--files-control-size, 13px);
-  color: var(--muted, #1f2623);
+  color: var(--ink-2);
 }
 .my-files-actions {
   display: flex;
@@ -90,16 +90,16 @@
   height: 34px;
   min-height: 40px;
   width: 230px;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--line, #d9dcd2);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
   font-size: var(--files-control-size, 13px);
 }
 .my-files-view {
   display: flex;
   gap: 2px;
   padding: 2px;
-  background: var(--surface, #ffffff);
-  border-radius: var(--foundry-radius, 5px);
+  background: var(--surface-1);
+  border-radius: var(--radius-md);
 }
 .my-files-view button {
   border: 0;
@@ -111,14 +111,14 @@
   height: 29px;
 }
 .my-files-view button[aria-pressed="true"] {
-  background: var(--line, #ffffff);
-  border-radius: var(--foundry-radius, 3px);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
 }
 .my-files-table-wrap {
-  border: 1px solid var(--line, #d9dcd2);
-  border-radius: var(--foundry-radius, 5px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   overflow: visible;
-  background: var(--bg, #ffffff);
+  background: var(--ground);
 }
 .my-files-table {
   width: 100%;
@@ -129,14 +129,14 @@
 .my-files-table th,
 .my-files-table td {
   text-align: left;
-  border-bottom: 1px solid var(--line, #d9dcd2);
+  border-bottom: 1px solid var(--line);
   padding: 10px 12px;
   vertical-align: middle;
 }
 .my-files-table th {
   font-size: var(--type-meta-size, 13px);
   font-weight: 400;
-  color: var(--muted, #1f2623);
+  color: var(--ink-2);
 }
 .my-files-table th:first-child {
   width: 34px;
@@ -190,7 +190,7 @@
 }
 .my-files-name svg {
   flex: none;
-  color: var(--muted, #1f2623);
+  color: var(--ink-2);
 }
 .my-files-name > button > span {
   min-width: 0;
@@ -201,7 +201,7 @@
 .my-files-name small {
   display: block;
   font-size: var(--type-meta-size, 13px);
-  color: var(--muted, #60665f);
+  color: var(--ink-2);
   margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -210,12 +210,12 @@
   padding: 4px;
   border: 0;
   background: none;
-  color: var(--muted, #1f2623);
+  color: var(--ink-2);
   display: grid;
   place-items: center;
 }
 .my-files-keep[aria-pressed="true"] svg {
-  color: var(--foundry-selected-text);
+  color: var(--ink);
 }
 .my-files-row-menu {
   position: relative;
@@ -230,12 +230,12 @@
   right: 0;
   top: 100%;
   z-index: 12;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--line, #d9dcd2);
-  border-radius: var(--foundry-radius, 5px);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   min-width: 160px;
   padding: 5px;
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
+  box-shadow: var(--shadow-float);
 }
 .my-files-row-menu button,
 .my-files-row-menu a {
@@ -253,7 +253,7 @@
 }
 .my-files-row-menu button:hover,
 .my-files-row-menu a:hover {
-  background: var(--line, #ffffff);
+  background: var(--surface-2);
 }
 .my-files-bulk {
   display: flex;
@@ -273,23 +273,24 @@
 .my-files-bulk strong {
   margin-right: auto;
 }
+/* No files: the platform's empty state, flush left where the list would start. */
 .my-files-empty {
   display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 12px;
-  padding: 90px 20px;
-  color: var(--muted, #1f2623);
+  justify-items: start;
+  text-align: left;
+  gap: 8px;
+  padding: 24px 0;
+  color: var(--ink-2);
 }
 .my-files-empty h2 {
-  font: 500 18px var(--body);
+  font: 600 20px/1.2 var(--font-condensed);
   margin: 0;
-  color: var(--text, #1f2623);
+  color: var(--ink);
 }
 .my-files-empty p {
-  max-width: 440px;
-  line-height: 1.6;
-  font-size: var(--files-control-size, 13px);
+  max-width: 66ch;
+  line-height: 1.5;
+  font-size: 16px;
   margin: 0;
 }
 .my-files-pagination {
@@ -303,9 +304,9 @@
 .my-files-drop {
   position: absolute;
   inset: 0;
-  background: #fffffff5;
+  background: color-mix(in srgb, var(--surface-1) 96%, transparent);
   border: 2px dashed var(--accent);
-  border-radius: var(--foundry-radius, 7px);
+  border-radius: var(--radius-md);
   z-index: 20;
   display: flex;
   align-items: center;
@@ -313,9 +314,6 @@
   gap: 14px;
   pointer-events: none;
   font-size: 17px;
-}
-html[data-theme="dark"] .my-files-drop {
-  background: #202522f5;
 }
 .my-files-preview {
   display: grid;
@@ -334,8 +332,8 @@ html[data-theme="dark"] .my-files-drop {
 .my-files-preview iframe {
   width: 100%;
   height: 60vh;
-  border: 1px solid var(--line, #d9dcd2);
-  background: var(--bg);
+  border: 1px solid var(--line);
+  background: var(--ground);
 }
 .my-files-preview > a {
   justify-self: start;
@@ -352,12 +350,12 @@ html[data-theme="dark"] .my-files-drop {
 }
 .file-reference-list li {
   padding: 10px 0;
-  border-bottom: 1px solid var(--line, #d9dcd2);
+  border-bottom: 1px solid var(--line);
 }
 .file-reference-list small {
   display: block;
   font-size: var(--type-meta-size, 13px);
-  color: var(--muted);
+  color: var(--ink-2);
   margin-top: 5px;
 }
 .file-reference-check {
@@ -374,7 +372,7 @@ html[data-theme="dark"] .my-files-drop {
   min-width: 0;
 }
 .file-reference-replace-note {
-  color: var(--danger, #d96b43);
+  color: var(--error);
 }
 .file-delete-agree {
   display: flex;
@@ -393,7 +391,7 @@ html[data-theme="dark"] .my-files-drop {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.35;
@@ -401,24 +399,24 @@ html[data-theme="dark"] .my-files-drop {
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
-  border: 1px solid color-mix(in srgb, var(--accent, #d97a54) 48%, var(--line, #d9dcd2));
-  background: color-mix(in srgb, var(--accent, #d97a54) 16%, var(--panel, #ffffff));
-  color: var(--text, #1f2623);
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--line));
+  background: var(--accent-tint);
+  color: var(--ink);
   flex: 0 0 auto;
 }
 .my-files-usage-filter {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  border: 1px solid var(--control-boundary, var(--line, #d9dcd2));
-  border-radius: 8px;
-  background: var(--panel, #ffffff);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
   overflow: hidden;
 }
 .my-files-usage-filter button {
   border: 0;
   background: transparent;
-  color: var(--muted, #60665f);
+  color: var(--ink-2);
   padding: 7px 11px;
   font-size: 13px;
   font-weight: 600;
@@ -427,11 +425,11 @@ html[data-theme="dark"] .my-files-drop {
   cursor: pointer;
 }
 .my-files-usage-filter button + button {
-  border-left: 1px solid var(--line, #d9dcd2);
+  border-left: 1px solid var(--line);
 }
 .my-files-usage-filter button.active {
-  background: color-mix(in srgb, var(--accent, #d97a54) 18%, var(--panel, #ffffff));
-  color: var(--text, #1f2623);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 .file-folder-chooser,
 .file-existing-picker {
@@ -448,7 +446,7 @@ html[data-theme="dark"] .my-files-drop {
   gap: 12px;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--line, #d9dcd2);
+  border-bottom: 1px solid var(--line);
   padding: 12px 2px;
   color: inherit;
   text-align: left;
@@ -488,9 +486,9 @@ html[data-theme="dark"] .my-files-drop {
   display: grid;
   grid-template-columns: 28px 1fr 30px;
   gap: 9px;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--line, #d9dcd2);
-  border-radius: var(--foundry-radius, 6px);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   padding: 14px;
   min-width: 0;
 }
@@ -506,12 +504,12 @@ html[data-theme="dark"] .my-files-drop {
 .my-files-grid-table td:nth-child(3) {
   grid-column: 1/3;
   font-size: var(--type-meta-size, 13px);
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .my-files-grid-table td:nth-child(4) {
   grid-column: 1/3;
   font-size: var(--type-meta-size, 13px);
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .my-files-grid-table td:last-child {
   grid-column: 3;
@@ -581,12 +579,12 @@ html[data-theme="dark"] .my-files-drop {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--panel);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
 .my-files-mobile-cards > li[data-selected] {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  background: var(--accent-tint);
 }
 .my-files-mobile-check {
   display: grid;
@@ -604,14 +602,14 @@ html[data-theme="dark"] .my-files-drop {
   padding: 8px 0;
   background: transparent;
   border: 0;
-  color: var(--text);
+  color: var(--ink);
   text-align: start;
   font: 500 15px/1.5 var(--body);
 }
 .my-files-mobile-open > svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .my-files-mobile-open > span {
   min-width: 0;
@@ -620,7 +618,7 @@ html[data-theme="dark"] .my-files-drop {
 .my-files-mobile-open small {
   display: block;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--ink-2);
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
@@ -630,7 +628,7 @@ html[data-theme="dark"] .my-files-drop {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 13px;
 }
 .my-files-mobile-meta .my-files-keep {
@@ -685,8 +683,8 @@ html[data-theme="dark"] .my-files-drop {
     padding: 12px;
     margin-block: 12px;
     border: 1px solid var(--line);
-    border-radius: var(--foundry-radius, 8px);
-    background: var(--panel);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
   }
   .my-files .my-files-bulk button {
     min-height: 44px;
@@ -711,7 +709,7 @@ html[data-theme="dark"] .my-files-drop {
     width: auto;
     min-width: 0;
     padding: 8px;
-    border-radius: var(--foundry-radius, 12px);
+    border-radius: var(--radius-lg);
     max-height: 60dvh;
     overflow-y: auto;
   }
@@ -733,7 +731,7 @@ html[data-theme="dark"] .my-files-drop {
   height: 36px;
   padding: 0;
   list-style: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   box-sizing: border-box;
   line-height: 1;
 }
@@ -747,9 +745,9 @@ html[data-theme="dark"] .my-files-drop {
 }
 .my-files .file-thumbnail {
   object-fit: contain;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   flex: none;
-  background: var(--panel);
+  background: var(--surface-1);
 }
 .my-files .my-files-grid-table tbody {
   grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
@@ -833,8 +831,8 @@ html[data-theme="dark"] .my-files-drop {
   width: 36px;
   height: 36px;
   border: 0;
-  background: var(--panel);
-  border-radius: 4px;
+  background: var(--surface-1);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .my-files .my-files-table .my-files-name > .file-thumbnail-action {
@@ -872,7 +870,7 @@ html[data-theme="dark"] .my-files-drop {
 
 .file-preview-loading {
   margin: 0;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 14px;
 }
 .my-files-preview > img[aria-busy="true"] {
@@ -905,9 +903,9 @@ html[data-theme="dark"] .my-files-drop {
   min-height: 32px;
   padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--muted);
+  color: var(--ink-2);
   font: inherit;
   font-size: 13px;
   line-height: 1;
@@ -915,12 +913,12 @@ html[data-theme="dark"] .my-files-drop {
   cursor: pointer;
 }
 .my-files .my-files-keep:hover:not(:disabled) {
-  color: var(--text);
-  border-color: var(--control-boundary);
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 .my-files .my-files-keep[aria-pressed="true"] {
-  color: var(--foundry-selected-text);
-  background: var(--foundry-selected);
+  color: var(--ink);
+  background: var(--accent-tint);
   border-color: transparent;
 }
 .my-files .my-files-keep svg {

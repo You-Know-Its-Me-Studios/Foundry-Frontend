@@ -238,7 +238,7 @@
     height: 22px;
     padding: 0 6px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--accent);
     color: var(--foundry-ink);
     font-size: 12px;
@@ -309,7 +309,7 @@
   }
   .messages-request {
     margin: 12px 14px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     background: var(--panel);
   }
   .messages-request .actions {
@@ -331,7 +331,7 @@
     min-height: 42px;
     max-height: 120px;
     padding: 9px 12px;
-    border-radius: 18px;
+    border-radius: var(--radius-sm);
     font-size: 16px;
     line-height: 1.35;
   }
@@ -339,7 +339,7 @@
     flex-shrink: 0;
     min-height: 42px;
     padding: 0 16px;
-    border-radius: 999px;
+    border-radius: var(--radius-md);
   }
   .messages-thread > .error-box {
     margin: 8px 14px;

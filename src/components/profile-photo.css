@@ -99,7 +99,7 @@ dialog.profile-photo-dialog {
   position: absolute;
   inset: 10%;
   border-radius: 50%;
-  border: 2px solid var(--ink, var(--panel));
+  border: 2px solid var(--on-accent);
   box-shadow: 0 0 0 200vmax var(--theme-backdrop);
   pointer-events: none;
 }

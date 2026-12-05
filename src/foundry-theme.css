@@ -1,149 +1,88 @@
-/* Foundry: the maker skin (paper, tan, panel, ink) in Foundry's own voice: Nunito headings,
- * pills, 10px controls, 18px panels, ember action.
- * Faces, the nine type sizes and the three control heights come from styles/tokens.css. */
+/* Foundry on the platform tokens (styles/tokens.css): Foundry's older variable names mapped onto
+ * the one palette, shape scale and type, then Foundry's page, type, control and surface rules.
+ * Every colour comes from the tokens, so light and dark need no rules of their own here. */
 
-:root {
-  /* Cream stock */
-  --foundry-bg: #f5efe3;
-  --foundry-nav: #ece2d0;
-  --foundry-panel: #fdf9f1;
-  --foundry-panel-raised: #ece2d0;
-  --foundry-floating: #fdf9f1;
-  /* The wordmark's outline */
-  --foundry-text: #201c15;
-  --foundry-muted: #5a4f43;
-  --foundry-line: #d7cbb5;
-  --control-boundary: #85775f;
-  --strong-line: #201c15;
-  /* The wordmark's terracotta */
-  --foundry-accent: #bf3b12;
-  --foundry-accent-hover: #a6300c;
-  --foundry-accent-pressed: #8b2708;
-  --foundry-ink: #fff8ee;
-  --foundry-secondary-accent: #2c5e4a;
-  --foundry-accent-soft: #f3dccf;
-  --foundry-selected: #ece2d0;
-  --foundry-selected-text: #201c15;
-  /* Status */
-  --success: #2a6444;
-  --warning: #855309;
-  --error: #a3242f;
-  --info: #2b5c84;
-  --success-bg: #e3eee2;
-  --warning-bg: #f6ead0;
-  --error-bg: #f7e1dd;
-  --info-bg: #e2ebf1;
-  --error-border: var(--error);
-  --warning-border: var(--warning);
-  --live-signal: var(--foundry-accent);
-
-  /* Shared semantic contract */
-  --surface-canvas: var(--foundry-bg);
-  --surface-panel: var(--foundry-nav);
-  --surface-elevated: var(--foundry-panel);
-  --surface-nav: var(--foundry-nav);
-  --ink-primary: var(--foundry-text);
-  --ink-secondary: var(--foundry-muted);
-  --ink-on-accent: var(--foundry-ink);
-  --border-subtle: var(--foundry-line);
-  --border-control: var(--control-boundary);
-  --action-primary: var(--foundry-accent);
-  --action-primary-hover: var(--foundry-accent-hover);
-  --action-primary-pressed: var(--foundry-accent-pressed);
-  --action-primary-ink: var(--foundry-ink);
-  --accent-secondary: var(--foundry-secondary-accent);
+/* Mapped at the root and again on any element that sets its own theme, so a light or dark island
+ * resolves these names on its own ground. */
+:root,
+[data-theme] {
+  /* Older names for the semantic tokens. alloy/theme.css and play/brand.css map the same names
+   * the same way for the Alloy and Glint entries. */
+  --surface-canvas: var(--ground);
+  --surface-panel: var(--surface-2);
+  --surface-elevated: var(--surface-1);
+  --surface-nav: var(--surface-2);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--ink-2);
+  --ink-on-accent: var(--on-accent);
+  --border-subtle: var(--line);
+  --border-control: var(--line-strong);
+  --action-primary: var(--accent);
+  --action-primary-hover: var(--accent-hover);
+  --action-primary-pressed: var(--accent-pressed);
+  --action-primary-ink: var(--on-accent);
+  --accent-secondary: var(--ink-2);
   --status-success: var(--success);
   --status-warning: var(--warning);
   --status-error: var(--error);
   --status-info: var(--info);
+  --bg: var(--ground);
+  --nav: var(--surface-2);
+  --surface: var(--surface-1);
+  --panel: var(--surface-1);
+  --panel2: var(--surface-2);
+  --text: var(--ink);
+  --outline: var(--ink);
+  --muted: var(--ink-2);
+  --border: var(--line);
+  --control-boundary: var(--line-strong);
+  --strong-line: var(--line-strong);
+  --accent-soft: var(--accent-tint);
+  --highlight-fill: var(--accent-tint);
+  --popover-bg: var(--surface-1);
+  --popover-border: var(--line);
+  --rule-ink: 1px solid var(--line);
+  --rule-hair: 1px solid var(--line);
+  --foundry-bg: var(--ground);
+  --foundry-nav: var(--surface-2);
+  --foundry-panel: var(--surface-1);
+  --foundry-panel-raised: var(--surface-2);
+  --foundry-floating: var(--surface-1);
+  --foundry-text: var(--ink);
+  --foundry-muted: var(--ink-2);
+  --foundry-line: var(--line);
+  --foundry-accent: var(--accent);
+  --foundry-accent-hover: var(--accent-hover);
+  --foundry-accent-pressed: var(--accent-pressed);
+  --foundry-accent-soft: var(--accent-tint);
+  --foundry-secondary-accent: var(--ink-2);
+  --foundry-ink: var(--on-accent);
+  --foundry-selected: var(--accent-tint);
+  --foundry-selected-text: var(--ink);
+  --family-portrait-ground: var(--ink);
+  --family-portrait-ink: var(--ground);
 
-  /* Compatibility aliases derived from the semantic layer */
-  --bg: var(--surface-canvas);
-  --nav: var(--surface-nav);
-  --surface: var(--surface-elevated);
-  --panel: var(--surface-elevated);
-  --panel2: var(--surface-panel);
-  --panel-alt: var(--surface-panel);
-  --highlight-fill: var(--foundry-accent-soft);
-  --popover-bg: var(--foundry-floating);
-  --popover-border: var(--ink-primary);
-  --text: var(--ink-primary);
-  --outline: var(--ink-primary);
-  --muted: var(--ink-secondary);
-  --line: var(--border-subtle);
-  --border: var(--border-subtle);
-  --accent: var(--action-primary);
-  --accent-hover: var(--action-primary-hover);
-  --accent-pressed: var(--action-primary-pressed);
-  --accent-soft: var(--foundry-accent-soft);
-  --ink: var(--action-primary-ink);
+  /* Names only Foundry's sheets read */
+  --panel-alt: var(--surface-2);
+  --live-signal: var(--accent);
+  --error-border: var(--error);
+  --warning-border: var(--warning);
 
-  /* Corners, by role: 10px controls, 18px panels, pills for chips and search. */
-  --foundry-radius: 10px;
-  --radius-control: 10px;
-  --radius-button: 10px;
-  --radius-small: 6px;
-  --radius-card: 18px;
-  --radius-panel: 18px;
-  --radius-art-card: 10px;
-  --radius-modal: 18px;
-  --control-radius: 10px;
-  --popover-radius: 14px;
+  /* Corners on the shared scale */
+  --foundry-radius: var(--radius-md);
+  --radius-control: var(--radius-md);
+  --radius-button: var(--radius-md);
+  --radius-small: var(--radius-sm);
+  --radius-card: var(--radius-lg);
+  --radius-panel: var(--radius-lg);
+  --radius-art-card: var(--radius-lg);
+  --radius-modal: var(--radius-lg);
+  --control-radius: var(--radius-md);
+  --popover-radius: var(--radius-md);
   --foundry-control-height: 44px;
 
-  /* Hairlines */
-  --rule-ink: 1px solid var(--border-subtle);
-  --rule-hair: 1px solid var(--border-subtle);
-
-  --family-portrait-ground: var(--foundry-text);
-  --family-portrait-ink: var(--foundry-bg);
-
-  /* The family bar in the maker skin, with Foundry's corners. */
-  --family-bar-bg: var(--foundry-nav);
-  --family-bar-ink: var(--foundry-text);
-  --family-bar-muted: var(--foundry-muted);
-  --family-bar-line: var(--foundry-line);
-  --family-bar-accent: var(--foundry-accent);
-  --family-bar-accent-hover: var(--foundry-accent-hover);
-  --family-bar-on-accent: var(--foundry-ink);
-  --family-bar-hover: color-mix(in srgb, var(--foundry-text) 9%, transparent);
-  --family-bar-field-bg: var(--foundry-panel);
-  --family-bar-field-edge: var(--control-boundary);
-  --family-bar-field-radius: 999px;
-  --family-bar-radius: 10px;
-  --family-bar-portrait-radius: 50%;
-  --family-bar-portrait-ground: var(--foundry-text);
-  --family-bar-portrait-ink: var(--foundry-nav);
-}
-
-:root[data-theme="dark"] {
-  --foundry-bg: #16130f;
-  --foundry-nav: #221d17;
-  --foundry-panel: #29241e;
-  --foundry-panel-raised: #221d17;
-  --foundry-floating: #29241e;
-  --foundry-text: #f4ecdd;
-  --foundry-muted: #c2b5a0;
-  --foundry-line: #3d352b;
-  --control-boundary: #9a8d78;
-  --strong-line: #f4ecdd;
-  --foundry-accent: #ff7d4a;
-  --foundry-accent-hover: #ff9a70;
-  --foundry-accent-pressed: #e96a38;
-  --foundry-ink: #1d0d05;
-  --foundry-secondary-accent: #9ad4ae;
-  --foundry-accent-soft: #3a2218;
-  --foundry-selected: #29241e;
-  --foundry-selected-text: #f4ecdd;
-  --success: #9ad4ae;
-  --warning: #ebc271;
-  --error: #f5a3a0;
-  --info: #a5ccea;
-  --success-bg: #1c2a20;
-  --warning-bg: #2e2514;
-  --error-bg: #351d1b;
-  --info-bg: #172531;
-  color-scheme: dark;
+  /* The family bar draws itself (styles/family.css); each app gives it only its accent. */
+  --family-bar-accent: var(--bar-accent);
 }
 
 /* ---------- Page ---------- */
@@ -152,7 +91,7 @@ body {
   color: var(--text);
   font-family: var(--body);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -162,30 +101,37 @@ body {
 }
 
 /* ---------- Type ---------- */
+/* Headings are the condensed cut in sentence case: 600, and 700 once a title reaches 40px. */
 :where(h1, h2, h3) {
   font-family: var(--display);
   font-style: normal;
   color: var(--text);
 }
 :where(h1) {
-  font-weight: 900;
-  font-size: clamp(36px, 5vw, 56px);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
+/* 5vw reaches 40px at 800px wide. */
+@media (min-width: 800px) {
+  :where(h1) {
+    font-weight: 700;
+  }
+}
 :where(h2) {
-  font-weight: 800;
+  font-weight: 600;
   font-size: clamp(24px, 2.4vw, 32px);
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 :where(h3) {
-  font-weight: 800;
+  font-weight: 600;
   font-size: 20px;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 :where(h4) {
   font-family: var(--body);
@@ -198,26 +144,32 @@ body {
 /* A section's own page (Projects, People, Marketplace, Learning) is titled at 40px. */
 .page-head h1 {
   font-size: clamp(32px, 4vw, 40px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
+}
+/* 4vw reaches 40px at 1000px wide. */
+@media (min-width: 1000px) {
+  .page-head h1 {
+    font-weight: 700;
+  }
 }
 /* Workspace and tool pages keep a calmer title so the work, not the heading, leads. */
 .app-content[data-workspace] :where(h1),
 .workspace-main :where(h1),
 .page-head-operational h1 {
   font-family: var(--display);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 32px;
   line-height: 1.1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 .app-content[data-workspace] :where(h2),
 .workspace-main :where(h2) {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 .app-content[data-workspace] :where(h3),
 .workspace-main :where(h3) {
@@ -232,8 +184,8 @@ body {
 .foundry-kicker {
   margin: 0 0 8px;
   color: var(--muted);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .lede {
@@ -271,9 +223,11 @@ time {
 }
 
 /* ---------- Links ---------- */
+/* Link underlines and link-coloured text use --accent-text, which holds text contrast on both
+ * grounds. */
 a {
   color: var(--text);
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
 }
 :where(
   p a:not(.button):not(.badge):not(.tag),
@@ -282,7 +236,7 @@ a {
 ) {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
@@ -297,13 +251,13 @@ a {
   font-weight: 600;
   line-height: 1.4;
   text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
   transition: color var(--motion-editorial) var(--ease-editorial);
 }
 .text-link:hover {
-  color: var(--foundry-accent);
+  color: var(--accent-text);
 }
 .text-link > svg {
   transition: transform var(--motion-editorial) var(--ease-editorial);
@@ -318,78 +272,81 @@ a {
 .back-link:hover {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
   text-underline-offset: 4px;
 }
 
 /* ---------- Buttons ---------- */
-/* The wordmark's own treatment: a filled shape inside a dark outline. */
+/* The platform button (styles/tokens.css): 40px by default, 36px small, 44px large, 6px corners
+ * (4px when small), 14px/600 Plex Sans and 16px either side. */
 .button,
 button.button,
 a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: var(--control-44);
-  padding: 4px 20px;
-  border: 2px solid var(--foundry-text);
+  gap: 8px;
+  min-height: var(--control-40);
+  padding: 0 16px;
+  border: 1px solid var(--foundry-accent);
   border-radius: var(--radius-button);
   background: var(--foundry-accent);
   color: var(--foundry-ink);
-  font-family: var(--display);
-  font-size: 16px;
-  font-weight: 800;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   box-shadow: none;
   cursor: pointer;
   transition:
     background-color 120ms ease,
+    border-color 120ms ease,
     color 120ms ease;
 }
 .button:hover:not(:disabled) {
+  border-color: var(--foundry-accent-hover);
   background: var(--foundry-accent-hover);
   color: var(--foundry-ink);
 }
 .button:active:not(:disabled) {
+  border-color: var(--foundry-accent-pressed);
   background: var(--foundry-accent-pressed);
 }
-/* A secondary action keeps the outline and gives up the fill. */
+/* A secondary action sits on surface-1 inside a strong line, in ink. */
 .button.subtle,
 .button.secondary,
 button.button.subtle,
 a.button.subtle {
-  background: transparent;
+  border-color: var(--line-strong);
+  background: var(--surface-1);
   color: var(--foundry-text);
   text-decoration: none;
 }
 .button.subtle:hover:not(:disabled),
 .button.secondary:hover:not(:disabled) {
-  background: var(--foundry-nav);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
   color: var(--foundry-text);
 }
 .button.subtle:active:not(:disabled) {
-  background: var(--foundry-line);
+  background: var(--surface-3);
 }
 .button.selected {
-  background: var(--foundry-text);
-  color: var(--foundry-bg);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--foundry-text);
 }
 .button.large {
-  min-height: 52px;
-  padding: 6px 28px;
-  font-size: 16px;
+  min-height: var(--control-44);
 }
 .button.small {
   min-height: var(--control-36);
-  padding: 2px 14px;
-  border-radius: var(--radius-control);
-  font-size: 14px;
+  border-radius: var(--radius-sm);
 }
 .button.danger {
   border-color: var(--error);
-  background: transparent;
+  background: var(--surface-1);
   color: var(--error);
 }
 .button.danger:hover:not(:disabled) {
@@ -417,8 +374,8 @@ button:disabled:not(.button):not(.icon-button):not(.play-button):not(.kids-btn) 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--control-40);
+  min-height: var(--control-40);
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
@@ -429,15 +386,17 @@ button:disabled:not(.button):not(.icon-button):not(.play-button):not(.kids-btn) 
   transition: background-color 120ms ease;
 }
 :where(.icon-button):hover:not(:disabled) {
-  background: var(--foundry-nav);
+  background: var(--surface-2);
 }
 :where(.icon-button)[aria-expanded="true"],
 :where(.icon-button)[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--surface-3);
+  color: var(--text);
 }
 
 /* ---------- Fields ---------- */
+/* 40px, 4px corners, surface-1 inside a strong line; 14px text, 16px on phones and coarse
+ * pointers so iOS does not zoom. */
 :where(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(
       [type="color"]
@@ -445,17 +404,28 @@ button:disabled:not(.button):not(.icon-button):not(.play-button):not(.kids-btn) 
   select,
   textarea
 ) {
-  min-height: var(--control-44);
-  padding: 9px 14px;
+  min-height: var(--control-40);
+  padding: 9px 12px;
   border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-sm);
   background: var(--foundry-panel);
   color: var(--text);
   font-family: var(--body);
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.4;
   box-shadow: none;
   transition: border-color 120ms ease;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(
+        [type="color"]
+      ),
+    select,
+    textarea
+  ) {
+    font-size: 16px;
+  }
 }
 :where(input, select, textarea):hover:not(:disabled) {
   border-color: var(--text);
@@ -478,7 +448,7 @@ input[type="radio"] {
   color: var(--text);
   font-family: var(--body);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
 }
 .field small,
@@ -488,7 +458,7 @@ input[type="radio"] {
   line-height: 1.5;
 }
 
-/* Search inside a page is a 40px field with a control's corners; the family bar's is a pill. */
+/* Search inside a page is a 40px field. */
 .search-input {
   display: flex;
   align-items: center;
@@ -496,7 +466,7 @@ input[type="radio"] {
   min-height: var(--control-40);
   padding: 0 12px;
   border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-sm);
   background: var(--foundry-panel);
   box-shadow: none;
   transition: border-color 120ms ease;
@@ -600,6 +570,7 @@ img {
 }
 
 /* ---------- Badges, tags, chips ---------- */
+/* 24px, 4px corners, 12px/600 on surface-2. A status badge takes its status colour on its tint. */
 .badge,
 .pill,
 .status-badge,
@@ -608,17 +579,20 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 12px;
+  min-height: 24px;
+  padding: 2px 8px;
   border: 0;
-  border-radius: 999px;
-  background: var(--foundry-nav);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: var(--text);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.4;
   white-space: normal;
 }
+/* styles/tokens.css sets these too; styles.css, which loads between it and this sheet, tints
+ * .badge.active with the accent, so Foundry restates the status tints here. */
 .badge.active,
 .status-badge.active {
   background: var(--success-bg);
@@ -635,17 +609,19 @@ img {
 }
 .tags > span:not(.badge),
 .chips > span {
-  padding: 3px 12px;
-  border: 1px solid var(--foundry-line);
-  border-radius: 999px;
-  background: transparent;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: var(--text);
   font-family: var(--body);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 .choice-chip {
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-family: var(--body);
   font-size: 14px;
 }
@@ -666,20 +642,21 @@ img {
   padding: 0;
   border-bottom: var(--rule-hair);
 }
+/* Text tabs: the current one carries a 2px accent underline. */
 [role="tab"],
 .tab,
 .tab-bar > a,
 .tab-bar > button {
-  min-height: 46px;
-  padding: 11px 0 10px;
+  min-height: 44px;
+  padding: 10px 0;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--muted);
   font-family: var(--body);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   transition: color var(--motion-editorial) var(--ease-editorial);
@@ -710,28 +687,29 @@ img {
 }
 
 /* ---------- Dialogs, menus, notices ---------- */
+/* Floating layers: surface-1, a line edge and the floating shadow. */
 .modal,
 .dialog,
 .app-dialog,
 [role="dialog"].foundry-dialog {
-  border: 2px solid var(--foundry-text);
+  border: 1px solid var(--line);
   border-radius: var(--radius-modal);
   background: var(--foundry-floating);
-  box-shadow: none;
+  box-shadow: var(--shadow-float);
 }
 .modal,
 .dialog,
 [role="dialog"].foundry-dialog {
   width: calc(100% - 32px);
   max-width: 560px;
-  padding: 28px;
+  padding: 24px;
 }
 .toast {
-  border: 0;
-  border-radius: var(--radius-button);
-  background: var(--text);
-  color: var(--bg);
-  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
 }
 /* A notice is a tinted block. Its colour says what kind it is. */
 .success-box,
@@ -754,45 +732,43 @@ img {
 .warning-box {
   background: var(--warning-bg);
 }
-.empty {
-  padding: clamp(24px, 4vw, 40px);
+/* An empty list says so where the list would have started: a 24px icon in ink-2, one sentence
+ * and one action, flush left in the column and never boxed. The page-not-found state is a page of
+ * its own and lays itself out (page-not-found.css). */
+.empty:where(:not(.page-not-found)) {
+  max-width: none;
+  margin: 0;
+  padding: 24px 0;
   border: 0;
-  border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.empty:where(:not(.page-not-found)) .empty-icon {
+  justify-content: flex-start;
+  margin: 0 0 8px;
+  color: var(--muted);
 }
 .empty h2 {
   font-family: var(--display);
-  font-size: 24px;
-  font-weight: 800;
+  font-size: 20px;
+  font-weight: 600;
   line-height: 1.2;
 }
-.empty p {
+.empty:where(:not(.page-not-found)) p {
+  max-width: 66ch;
+  margin: 0 0 16px;
   font-size: 16px;
   line-height: 1.5;
-}
-/* An empty list says so where the list would have started: flush left, across the column.
- * The page-not-found state is a page of its own and lays itself out (page-not-found.css). */
-:where(.app-content[data-application="foundry"]) .empty:where(:not(.page-not-found)) {
-  max-width: none;
-  margin-inline: 0;
-  text-align: left;
-}
-:where(.app-content[data-application="foundry"]) .empty:where(:not(.page-not-found)) .empty-icon {
-  justify-content: flex-start;
-  margin: 0 0 16px;
-}
-:where(.app-content[data-application="foundry"]) .empty:where(:not(.page-not-found)) p {
-  max-width: 60ch;
-  margin-inline: 0;
 }
 /* A notice standing in for missing content keeps a notice's heading, even when it is the page's h1. */
 .app-content[data-application="foundry"] .data-state :is(h1, h2) {
   margin: 0 0 6px;
   font-family: var(--display);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 .analytics-consent {
   position: fixed;
@@ -805,11 +781,11 @@ img {
   max-width: 560px;
   margin-left: auto;
   padding: 20px;
-  border: 2px solid var(--foundry-text);
+  border: 1px solid var(--line);
   border-radius: var(--radius-panel);
   background: var(--foundry-floating);
   color: var(--text);
-  box-shadow: none;
+  box-shadow: var(--shadow-float);
   text-align: left;
 }
 .analytics-consent p {
@@ -846,7 +822,7 @@ td {
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font-family: var(--display);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -875,7 +851,7 @@ td {
 .family-ownership-line a {
   color: var(--text);
   font-weight: 700;
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
 }
 
 /* ---------- Reading pages ----------
@@ -885,24 +861,24 @@ td {
   .foundry-page {
   & h1 {
     font-family: var(--display);
-    font-size: clamp(36px, 5vw, 56px);
-    font-weight: 900;
-    line-height: 1.04;
-    letter-spacing: -0.025em;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
   }
   & h2 {
     font-family: var(--display);
     font-size: clamp(24px, 2.4vw, 32px);
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
   & h3 {
     font-family: var(--display);
     font-size: 20px;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
   & .lede {
     max-width: 60ch;
@@ -931,9 +907,9 @@ td {
   }
   & .data-state :is(h1, h2) {
     font-size: 24px;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
   & details > summary {
     font-weight: 700;
@@ -950,6 +926,14 @@ td {
     color: var(--text);
     font-size: 16px;
     line-height: 1.5;
+  }
+}
+/* The reading-page title reaches 40px at 800px wide, and takes 700 from there. */
+@media (min-width: 800px) {
+  .app-content[data-application="foundry"]:is([data-layout="public"], [data-layout="discovery"], [data-layout="reading"], [data-layout="detail"])
+    .foundry-page
+    h1 {
+    font-weight: 700;
   }
 }
 

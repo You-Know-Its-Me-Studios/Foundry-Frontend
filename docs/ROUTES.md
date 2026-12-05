@@ -50,7 +50,6 @@ All Foundry-host routes below use Layout. Custom portfolio hosts deliberately by
 | `/how-it-works`, `/about`, `/guidelines`, `/terms`, `/privacy`, `/commercial-access-agreement` | LiveInformation: public information and published policies | Consistent section structure; shared headings/actions corrected. |
 | `/help` | Help sections, expanded details/support links | Consistent sections; shared controls corrected. |
 | `/sign-in`, `/register` | Account authentication | Changed content-driven account grid and vertical forms. |
-| `/onboarding` | Optional onboarding, profile/privacy, Later, Preview Profile dialog | Changed field/action spacing; defaults and existing preview behavior retained. |
 | `/sign-in/mfa` | MfaChallenge: TOTP/recovery/error/retry | Existing form-stack/actions consistent; shared padding/gaps apply. |
 | `/verify-email`, `/forgot-password`, `/reset-password` | Confirmation/password setup/recovery/status/error | Changed account-status stack and forms. |
 | `*`, router error boundary | Unavailable/RouteError | Changed explicit separated recovery actions/content stack. |

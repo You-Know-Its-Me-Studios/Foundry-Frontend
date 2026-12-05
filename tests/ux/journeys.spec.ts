@@ -71,7 +71,6 @@ test("fresh-account workspace and setup", async ({ page }) => {
   if (process.env.FOUNDRY_UX_BASELINE) {
     for (const [name, path] of [
       ["storefront", "/workspace/storefront"],
-      ["onboarding", "/onboarding"],
       ["project", "/projects/new"],
       ["profile", "/workspace/settings"],
     ]) {
@@ -262,11 +261,10 @@ test("fresh-account workspace and setup", async ({ page }) => {
   await expect(page.getByLabel("Product", { exact: true })).toHaveCount(0);
 });
 
-test("optional onboarding, profile preview, work samples and setup return", async ({
+test("profile preview, work samples and setup return", async ({
   page,
 }) => {
   await member(page);
-  await page.goto("/onboarding");
   const changeNotifications = async (changes: Record<string, boolean>) => {
     const current = await (
       await page.request.get(api + "/workspace/preferences")
@@ -281,15 +279,6 @@ test("optional onboarding, profile preview, work samples and setup return", asyn
     expect(response.ok()).toBe(true);
   };
   await changeNotifications({ emailEnabled: false, updates: false });
-  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
-  await expect(
-    page.getByLabel("Keep My Profile Private", { exact: true }),
-  ).toBeChecked();
-  await page.getByLabel("Buying Products", { exact: true }).check();
-  await page
-    .getByRole("button", { name: "Save Preferences", exact: true })
-    .click();
-  await expect(page).toHaveURL(/workspace$/);
   expect(
     await (await page.request.get(api + "/workspace/preferences")).json(),
   ).toMatchObject({ emailEnabled: false, updates: false });

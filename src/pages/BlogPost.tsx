@@ -11,7 +11,7 @@ import { MarkdownBody } from "../components/MarkdownBody";
 import { useExpansion } from "../app/expansion";
 import { useBlogFeedLink } from "../app/blogFeed";
 import { brandedTitle } from "../domain/page-title";
-import { blogDate } from "../domain/blog";
+import { blogDate, blogTagLabel } from "../domain/blog";
 import { blogService } from "../services/blog";
 import "../blog.css";
 
@@ -66,7 +66,7 @@ export function BlogPost() {
             {value.tags.map(tag => (
               <li key={tag}>
                 <Link className="blog-tag" to={`/blog?tag=${encodeURIComponent(tag)}`}>
-                  {tag}
+                  {blogTagLabel(tag)}
                 </Link>
               </li>
             ))}

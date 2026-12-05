@@ -1,8 +1,9 @@
 (function () {
-  // Startup theme and branding for the four interfaces: Foundry, Alloy, Foundry Play and Play Studio.
-  // This script only marks the document (data-surface, data-theme, data-density, color-scheme).
-  // Every palette lives in CSS under those attributes, so each surface owns its own colors.
-  // Each surface keeps its own theme preference; the Play arcade is dark-only and stores nothing.
+  // Startup theme and branding for every interface: Foundry, Alloy, Glint, Glint Studio and Glint Kids.
+  // This script only marks the document (data-surface, data-theme, data-density, color-scheme) before paint.
+  // The one palette lives in CSS under those attributes (src/styles/tokens.css); a surface adds only its accent.
+  // One Light, Dark or System choice serves every surface on every subdomain: the foundry_theme cookie,
+  // shared across joinfoundry.xyz, and localStorage foundry-theme. Without a saved choice the device decides.
   const root = document.documentElement;
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -10,7 +11,7 @@
   const playHost = root.hasAttribute("data-play");
   const playByPath = !shareDomain;
   const alloyHost = location.hostname === "alloy.joinfoundry.xyz";
-  const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/i;
+  const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password)\/?$/i;
 
   const onPlay = path => playHost || (playByPath && /^\/play(?:\/|$)/i.test(path));
   const onPlayKids = path => onPlay(path) && /^\/(?:play\/)?kids(?:\/|$)/i.test(path);
@@ -28,19 +29,11 @@
     return "foundry";
   }
 
-  // The page ground of each surface, for the browser's own chrome. Keep in step with the CSS tokens.
-  const grounds = {
-    foundry: ["#f5efe3", "#16130f"],
-    alloy: ["#f3eee3", "#0e141a"],
-    play: ["#0a1224", "#0a1224"],
-    "play-studio": ["#f5efe3", "#101520"],
-    kids: ["#f6f2e8", "#f6f2e8"]
-  };
+  // The page ground, light then dark, for the browser's own chrome. Keep in step with --ground in tokens.css.
+  const grounds = ["#f5efe3", "#15120e"];
 
-  const cookieNameFor = surface =>
-    surface === "alloy" ? "alloy_theme" : surface === "play-studio" ? "play_studio_theme" : "foundry_theme";
-  const storageKeyFor = surface =>
-    surface === "alloy" ? "alloy-theme" : surface === "play-studio" ? "play-studio-theme" : "foundry-theme";
+  const cookieName = "foundry_theme";
+  const storageKey = "foundry-theme";
 
   function fromStorage(key) {
     try {
@@ -70,37 +63,31 @@
     return undefined;
   }
 
-  function readPreference(surface) {
-    if (surface === "play") return "dark";
-    if (surface === "kids") return "light";
+  function readPreference() {
     try {
-      const cookie = document.cookie.match(new RegExp(`(?:^|;\\s*)${cookieNameFor(surface)}=([^;]*)`))?.[1];
+      const cookie = document.cookie.match(new RegExp(`(?:^|;\\s*)${cookieName}=([^;]*)`))?.[1];
       const shared = parse(cookie);
       if (shared !== undefined) return shared;
     } catch {
       // Cookie access can be restricted.
     }
-    const stored = parse(fromStorage(storageKeyFor(surface)));
-    if (stored !== undefined) return stored;
-    if (surface === "play-studio") return parse(fromStorage("foundry.play-studio-theme"));
-    return undefined;
+    return parse(fromStorage(storageKey));
   }
 
-  function persistPreference(surface, value) {
-    if (surface === "play" || surface === "kids") return;
+  function persistPreference(value) {
     const domain = shareDomain ? "; Domain=joinfoundry.xyz" : "";
     const secure = location.protocol === "https:" ? "; Secure" : "";
     try {
-      document.cookie = `${cookieNameFor(surface)}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`;
+      document.cookie = `${cookieName}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`;
     } catch {
       // Local storage is the fallback for the current origin.
     }
-    toStorage(storageKeyFor(surface), value);
+    toStorage(storageKey, value);
   }
 
   let activeSurface = detectSurface(location.pathname, location.search);
-  let persisted = readPreference(activeSurface);
-  let preference = persisted ?? (activeSurface === "play" ? "dark" : activeSurface === "kids" ? "light" : "system");
+  let persisted = readPreference();
+  let preference = persisted ?? "system";
   let snapshot;
   const subscribers = new Set();
   let started = false;
@@ -113,7 +100,7 @@
     root.dataset.surface = activeSurface;
     root.dataset.density = activeSurface === "alloy" ? "compact" : "comfortable";
     root.style.colorScheme = dark ? "dark" : "light";
-    const ground = grounds[activeSurface][dark ? 1 : 0];
+    const ground = grounds[dark ? 1 : 0];
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta && document.head) {
       meta = document.createElement("meta");
@@ -124,10 +111,7 @@
   }
 
   function applyPreference(force = false) {
-    const dark =
-      activeSurface === "kids"
-        ? false
-        : activeSurface === "play" || (preference === "system" ? !!darkQuery?.matches : preference === "dark");
+    const dark = preference === "system" ? !!darkQuery?.matches : preference === "dark";
     const value = dark ? 1 : 0;
     if (!force && snapshot?.preference === preference && snapshot.value === value && root.dataset.surface === activeSurface) return;
     mark(dark);
@@ -138,9 +122,6 @@
   function switchSurface(next) {
     if (next === activeSurface) return;
     activeSurface = next;
-    persisted = readPreference(activeSurface);
-    preference = persisted ?? (activeSurface === "play" ? "dark" : activeSurface === "kids" ? "light" : "system");
-    snapshot = undefined;
     applyPreference(true);
   }
 
@@ -156,9 +137,9 @@
 
   function refresh() {
     if (document.visibilityState !== "hidden") {
-      const next = readPreference(activeSurface);
+      const next = readPreference();
       if (next !== persisted) {
-        preference = next ?? (activeSurface === "play" ? "dark" : activeSurface === "kids" ? "light" : "system");
+        preference = next ?? "system";
         persisted = next;
       }
       applyPreference();
@@ -178,22 +159,20 @@
       window.addEventListener("focus", refresh);
       window.addEventListener("pageshow", refresh);
       window.addEventListener("storage", event => {
-        if (event.key === storageKeyFor(activeSurface) || event.key === null) refresh();
+        if (event.key === storageKey || event.key === null) refresh();
       });
       document.addEventListener("visibilitychange", refresh);
       darkQuery?.addEventListener("change", () => applyPreference());
       window.cookieStore?.addEventListener("change", event => {
-        const name = cookieNameFor(activeSurface);
-        if ([...event.changed, ...event.deleted].some(cookie => cookie.name === name)) refresh();
+        if ([...event.changed, ...event.deleted].some(cookie => cookie.name === cookieName)) refresh();
       });
       refresh();
     },
     setPreference(next) {
-      if (activeSurface === "play" || activeSurface === "kids") return;
       if (parse(next) !== next) return;
       preference = next;
-      persistPreference(activeSurface, preference);
-      persisted = readPreference(activeSurface);
+      persistPreference(preference);
+      persisted = readPreference();
       applyPreference(true);
     }
   };

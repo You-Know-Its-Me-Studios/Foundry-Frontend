@@ -35,7 +35,7 @@
   border: 0;
   background: var(--family-portrait-ground, var(--text));
   color: var(--family-portrait-ink, var(--bg));
-  font: 800 12px/1 var(--display);
+  font: 600 12px/1 var(--display);
 }
 .foundry-transcript article {
   flex: 1 1 auto;
@@ -55,7 +55,7 @@
   font-size: 14px;
 }
 .foundry-transcript p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 4px 0 0;
   color: var(--text);
   font-size: 16px;

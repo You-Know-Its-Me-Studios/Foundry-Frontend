@@ -4,7 +4,6 @@ export function routePattern(path: string): string {
     "/",
     "/register",
     "/sign-in",
-    "/onboarding",
     "/verify-email",
     "/marketplace",
     "/marketplace/cart",

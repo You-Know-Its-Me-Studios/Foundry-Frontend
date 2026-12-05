@@ -7,7 +7,6 @@ import {
 import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   MagnifyingGlass,
   Tag,
@@ -205,13 +204,7 @@ export function HomeView({
                 Explore Marketplace <ArrowRight size={16} aria-hidden="true" />
               </span>
             </Link>
-            <a
-              className="front-family-alloy"
-              href={alloyPath("/alloy")}
-              target="_blank"
-              rel="noopener noreferrer"
-              suppressHydrationWarning
-            >
+            <a className="front-family-alloy" href={alloyPath("/alloy")} suppressHydrationWarning>
               <span className="front-family-brand">
                 <AlloyMark />
                 <span className="front-family-name">Alloy</span>
@@ -222,16 +215,10 @@ export function HomeView({
                 Rooms, Kanban boards, and the Workbench.
               </p>
               <span className="front-family-link">
-                Open Alloy <ArrowUpRight size={16} aria-hidden="true" />
+                Open Alloy <ArrowRight size={16} aria-hidden="true" />
               </span>
             </a>
-            <a
-              className="front-family-play"
-              href={playUrl("/")}
-              target="_blank"
-              rel="noopener noreferrer"
-              suppressHydrationWarning
-            >
+            <a className="front-family-play" href={playUrl("/")} suppressHydrationWarning>
               <span className="front-family-brand">
                 <GlintMark />
                 <span className="front-family-name">Glint</span>
@@ -242,7 +229,7 @@ export function HomeView({
                 Glint Studio.
               </p>
               <span className="front-family-link">
-                Play on Glint <ArrowUpRight size={16} aria-hidden="true" />
+                Play on Glint <ArrowRight size={16} aria-hidden="true" />
               </span>
             </a>
           </div>

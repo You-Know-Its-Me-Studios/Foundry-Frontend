@@ -45,7 +45,7 @@ export function applicationRequestScope(application: Application, signal?: Abort
   };
 }
 export function dispatchAccountEvent(
-  name: "foundry-account-changed" | "foundry-session-expired" | "foundry-onboarding-required",
+  name: "foundry-account-changed" | "foundry-session-expired",
   application = currentApplication()
 ) {
   window.dispatchEvent(new CustomEvent(name, { detail: { application } }));

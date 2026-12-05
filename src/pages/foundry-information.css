@@ -1,11 +1,11 @@
 .prose-page.page-frame {
-  max-width: 960px;
+  --page-frame-width: 960px;
 }
 .prose-page .prose-sections {
   max-width: 960px;
 }
 .prose-page .prose-sections p {
-  max-width: 76ch;
+  max-width: 66ch;
 }
 
 /* Information pages (About, Terms, Privacy, Guidelines, Commercial Access, Biometric Data): the
@@ -13,8 +13,7 @@
  * bundled before foundry-layout.css and foundry-theme.css, so the frame and heading rules carry
  * enough of the page's path to outrank theirs. */
 .app-content .page-frame.information-page[data-layout] {
-  max-width: none;
-  margin-inline: 0;
+  --page-frame-width: var(--page-frame-max);
 }
 .information-layout {
   display: flex;
@@ -81,7 +80,7 @@
 :is(.information-page, .seller-agreement-page) .page-head h1 {
   max-width: none;
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .information-page .page-head .lede {
   margin: 16px 0 0;
@@ -115,7 +114,7 @@
   h2 {
   margin: 16px 0 0;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }

@@ -25,8 +25,9 @@ function formatHandle(handle: string): string {
   return cleaned ? `@${cleaned}` : "";
 }
 
-/** One person as the catalog's card: portrait, name and handle with Save, their availability and
- * disciplines, then View profile and Message. */
+/** One person as the catalog's card: portrait, name and handle, their availability and
+ * disciplines, then View profile, Message and Save on a ruled foot. The name has the card's full
+ * width beside the portrait, so ordinary names wrap between words, never inside one. */
 function PersonListing({ person }: { person: Profile }) {
   const actor = usePerson();
   const navigate = useNavigate();
@@ -79,7 +80,6 @@ function PersonListing({ person }: { person: Profile }) {
           </h2>
           {handle && <p>{handle}</p>}
         </div>
-        <SaveButton kind="person" targetId={person.id} />
       </div>
       <div className="person-listing-pills">
         {person.demo && <span className="person-listing-pill is-sample">Sample</span>}
@@ -106,10 +106,11 @@ function PersonListing({ person }: { person: Profile }) {
             aria-label={`Message ${person.name}`}
             onClick={handleMessage}
           >
-            <ChatCircle size={18} aria-hidden="true" />
+            <ChatCircle size={16} aria-hidden="true" />
             Message
           </button>
         )}
+        <SaveButton kind="person" targetId={person.id} />
       </div>
     </article>
   );

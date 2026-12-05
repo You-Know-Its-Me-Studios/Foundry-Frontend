@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { safeAuthenticationDestination } from "./authentication";
+import { safeApplicationDestination } from "./application";
 it("preserves internal destinations while rejecting redirect escapes and sign-in loops", () => {
-  expect(safeAuthenticationDestination("/alloy/messages?thread=isolated")).toBe("/workspace");
-  expect(safeAuthenticationDestination("/alloy/messages?thread=isolated", "alloy")).toBe(
+  expect(safeApplicationDestination("/alloy/messages?thread=isolated", "foundry")).toBe("/workspace");
+  expect(safeApplicationDestination("/alloy/messages?thread=isolated", "alloy")).toBe(
     "/alloy/messages?thread=isolated"
   );
   for (const value of [
@@ -15,5 +15,5 @@ it("preserves internal destinations while rejecting redirect escapes and sign-in
     "/\nexample.com",
     "/\t/example.com"
   ])
-    expect(safeAuthenticationDestination(value)).toBe("/workspace");
+    expect(safeApplicationDestination(value, "foundry")).toBe("/workspace");
 });

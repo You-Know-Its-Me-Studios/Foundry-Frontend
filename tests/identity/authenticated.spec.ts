@@ -51,27 +51,6 @@ test("verified member signs in, saves a chart, reloads it, and signs out", async
       })
     ).ok()
   ).toBe(true);
-  let setup = await (
-    await page.request.get(`${api}/workspace/onboarding`, { headers: await headers() })
-  ).json();
-  for (const fields of [
-    { step: "goals", goals: ["learn"] },
-    { step: "profile", profile: { headline: "", bio: "", disciplines: [], visibility: "private" } },
-    { step: "finish" }
-  ]) {
-    const response = await page.request.put(`${api}/workspace/onboarding`, {
-      headers: await headers(),
-      data: {
-        revision: setup.revision,
-        requestId: crypto.randomUUID(),
-        action: "continue",
-        ...fields
-      }
-    });
-    expect(response.ok()).toBe(true);
-    setup = await response.json();
-  }
-  expect(setup.complete).toBe(true);
   expect(
     (
       await page.request.post(`${controls}/scenario`, { data: { profileId, membership: "pro" } })

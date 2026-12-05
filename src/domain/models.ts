@@ -549,8 +549,6 @@ export type ProjectInput = Omit<
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
   | "USAGE_LIMIT"
-  | "NO_SSO_SESSION"
-  | "ONBOARDING_REQUIRED"
   | "MFA_REQUIRED"
   | "VALIDATION"
   | "NOT_FOUND"

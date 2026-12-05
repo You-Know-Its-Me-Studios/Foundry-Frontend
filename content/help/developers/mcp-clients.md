@@ -110,5 +110,4 @@ Once connected, the app lists Foundry's tools. It only sees tools for the areas 
 | `403` "This origin is not allowed." | The request came from a web page on another site. Call the server from an MCP client instead. |
 | `429` "Too many requests. Try again in a minute." | The connection made more than 120 calls in a minute. |
 | `503` "Sign-in for AI apps is temporarily unavailable. Try again shortly." | Foundry couldn't check an app's sign-in. Personal tokens keep working. |
-| "Finish setting up your Foundry account first" | Your account setup isn't finished. Open the link in the message and complete it. |
 | "Review and accept the updated Terms of Service on Foundry before publishing" | Publishing needs your agreement to the current Terms, which only you can give on Foundry. |

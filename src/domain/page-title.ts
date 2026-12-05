@@ -88,8 +88,7 @@ export function foundryPageLabel(path: string, search = ""): string {
     register: "Create an Account",
     "verify-email": "Verify Email",
     "forgot-password": "Password Recovery",
-    "reset-password": "Reset Password",
-    onboarding: "Account Setup"
+    "reset-password": "Reset Password"
   };
   return auth[parts[0]] || words(parts[0]);
 }

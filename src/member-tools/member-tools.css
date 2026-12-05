@@ -91,7 +91,7 @@
   z-index: 1;
   margin-top: 16px;
   padding-block: 12px;
-  background: var(--bg);
+  background: var(--surface-1);
   border-top: 1px solid var(--line);
 }
 .resume-choice-group {
@@ -102,11 +102,11 @@
 .resume-choice-group > legend {
   margin-bottom: 4px;
   font-size: inherit;
-  color: var(--text);
+  color: var(--ink);
   font-weight: 600;
 }
 .resume-choice-group > legend .check-row {
-  color: var(--text);
+  color: var(--ink);
   padding-block: 4px;
 }
 .resume-choice-group .check-row {
@@ -266,7 +266,7 @@
   padding: 6px 10px;
   margin-block: 12px 20px;
   border: 1px solid currentColor;
-  border-radius: var(--foundry-radius, 5px);
+  border-radius: var(--radius-sm);
   font-size: 13px;
 }
 .responsiveness-badge::before {

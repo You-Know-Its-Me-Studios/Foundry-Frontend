@@ -83,7 +83,7 @@ export function IdentityComplete() {
   }, [receipt, retry]);
   const message =
     result?.status === "verified"
-      ? "Your identity has been verified. Please return to your original browser to complete sign up."
+      ? "Your identity has been verified. Please return to your original browser to continue."
       : result?.status === "failed"
         ? result.outcome === "cancelled"
           ? "Verification was cancelled. Return to your original browser to continue."

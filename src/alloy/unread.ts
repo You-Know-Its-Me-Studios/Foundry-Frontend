@@ -35,7 +35,7 @@ const countSummary = (signal: AbortSignal) =>
  * and again when the tab returns to view or the connection returns. */
 export function FoundryAlloyUnread() {
   const { data, appLoading, account } = useApp();
-  const profileId = account?.onboardingRequired ? null : data.session.profileId;
+  const profileId = data.session.profileId;
   const verified = !!profileId && account?.emailVerified !== false;
   useEffect(() => {
     publishAlloyUnreadError("");

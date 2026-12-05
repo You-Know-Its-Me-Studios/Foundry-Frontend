@@ -1,5 +1,5 @@
 /* Content HTML built by scripts/markdown-content.mjs (blog posts and Help articles), rendered by
-   components/MarkdownBody.tsx. Blocks sit 16px apart on a 68ch measure; section headings get
+   components/MarkdownBody.tsx. Blocks sit 16px apart on a 66ch measure; section headings get
    32px above them. */
 .md-body {
   color: var(--text);
@@ -17,7 +17,7 @@
   margin-top: 32px;
 }
 .md-body > :is(p, ul, ol, blockquote) {
-  max-width: 68ch;
+  max-width: 66ch;
 }
 .md-body h2,
 .md-body h3,
@@ -28,7 +28,7 @@
  * section headings carry the page prefix to keep the reading size. */
 .app-content[data-application="foundry"][data-layout] .foundry-page .md-body h2 {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -48,12 +48,12 @@
 .md-body a:not(.md-anchor) {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
 .md-body a:not(.md-anchor):hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .md-anchor {
   margin-left: 0.4em;
@@ -75,7 +75,7 @@
   display: block;
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius-control, 10px);
+  border-radius: var(--radius-lg);
 }
 .md-body blockquote {
   margin-left: 0;
@@ -85,14 +85,14 @@
 }
 .md-body :not(pre) > code {
   padding: 0.1em 0.35em;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--foundry-panel-raised);
   font-size: 0.92em;
 }
 .md-table {
   overflow-x: auto;
   border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-control, 10px);
+  border-radius: var(--radius-lg);
 }
 .md-table table {
   width: 100%;
@@ -136,7 +136,7 @@
 .md-callout {
   padding: 12px 16px;
   border: 1px solid var(--md-callout-edge, var(--foundry-line));
-  border-radius: var(--radius-control, 10px);
+  border-radius: var(--radius-md);
   background: var(--foundry-panel-raised);
 }
 .md-callout > * {
@@ -146,7 +146,7 @@
   margin-bottom: 0;
 }
 .md-callout-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 .md-callout-note {
@@ -156,15 +156,18 @@
   --md-callout-edge: var(--proofline-approved, var(--foundry-muted));
 }
 .md-callout-warning {
-  --md-callout-edge: var(--foundry-accent);
+  --md-callout-edge: var(--warning);
 }
 
-/* Code blocks: one dark palette in both themes. */
+/* Code blocks: a surface-2 plate inside a line, in IBM Plex Mono, on the platform palette in both
+ * themes. Syntax takes the accent text and the status colours, which hold text contrast on that
+ * plate; comments are quiet and italic. */
 .md-code {
   overflow: hidden;
-  border-radius: 10px;
-  background: #15181c;
-  color: #e6e9ee;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .md-code-bar {
   display: flex;
@@ -172,27 +175,23 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px 6px 14px;
-  border-bottom: 1px solid #2a2f36;
-  color: #9aa3ad;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
   font-size: 12px;
 }
 .md-copy {
   min-height: 30px;
   padding: 2px 12px;
-  border: 1px solid #3a414a;
-  border-radius: 6px;
-  background: transparent;
-  color: #e6e9ee;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
-.md-copy:focus-visible {
-  outline: 2px solid #e6e9ee;
-  outline-offset: 2px;
-}
 @media (hover: hover) {
   .md-copy:hover {
-    background: #222830;
+    background: var(--surface-3);
   }
 }
 .md-code pre {
@@ -207,80 +206,82 @@
 }
 .md-code .hljs-comment,
 .md-code .hljs-quote {
-  color: #7f8b96;
+  color: var(--ink-3);
   font-style: italic;
 }
 .md-code .hljs-keyword,
 .md-code .hljs-selector-tag,
 .md-code .hljs-built_in,
 .md-code .hljs-name {
-  color: #ff9e7a;
+  color: var(--accent-text);
 }
 .md-code .hljs-string,
 .md-code .hljs-attr,
 .md-code .hljs-template-variable,
 .md-code .hljs-addition {
-  color: #a5d6a7;
+  color: var(--success);
 }
 .md-code .hljs-number,
 .md-code .hljs-literal,
 .md-code .hljs-symbol {
-  color: #f6c177;
+  color: var(--warning);
 }
 .md-code .hljs-title,
 .md-code .hljs-title.function_,
 .md-code .hljs-section {
-  color: #8ec7ff;
+  color: var(--info);
 }
 .md-code .hljs-type,
 .md-code .hljs-class .hljs-title,
 .md-code .hljs-variable {
-  color: #d6b3ff;
+  color: var(--ink);
+  font-weight: 600;
 }
 .md-code .hljs-meta,
 .md-code .hljs-property {
-  color: #9ccfd8;
+  color: var(--ink-2);
 }
 .md-code .hljs-deletion {
-  color: #ff8a8a;
+  color: var(--error);
 }
 
-/* Tabbed code: the tab list sits on the dark code bar; the code block's own label is hidden. */
+/* Tabbed code: text tabs on the code plate's bar; the code block's own label is hidden. */
 .md-tabs {
   overflow: hidden;
-  border-radius: 10px;
-  background: #15181c;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.md-tabs .md-code {
+  border: 0;
 }
 .md-tabs-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 6px 6px 0;
-  border-bottom: 1px solid #2a2f36;
+  gap: 0 16px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
 }
 .md-tabs-list [role="tab"] {
-  min-height: 34px;
-  padding: 4px 12px;
+  min-height: 36px;
+  margin-bottom: -1px;
+  padding: 4px 0;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: #9aa3ad;
+  color: var(--ink-2);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 .md-tabs-list [role="tab"][aria-selected="true"] {
-  border-bottom-color: #e6e9ee;
-  color: #e6e9ee;
+  border-bottom-color: var(--accent);
+  color: var(--ink);
   font-weight: 600;
-}
-.md-tabs-list [role="tab"]:focus-visible {
-  outline: 2px solid #e6e9ee;
-  outline-offset: -2px;
 }
 @media (hover: hover) {
   .md-tabs-list [role="tab"]:hover {
-    color: #e6e9ee;
+    color: var(--ink);
   }
 }
 .md-tab-panel .md-code {

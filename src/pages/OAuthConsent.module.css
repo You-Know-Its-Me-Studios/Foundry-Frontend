@@ -19,13 +19,13 @@
 }
 .card h1 {
   margin: 0;
-  font: 800 32px/1.1 var(--display);
+  font: 600 32px/1.1 var(--display);
   letter-spacing: -0.015em;
 }
 /* The public-page heading rules in foundry-theme.css would otherwise set the page's 56px title. */
 :global(.app-content[data-application="foundry"][data-layout] .foundry-page) .card h1 {
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.015em;
 }

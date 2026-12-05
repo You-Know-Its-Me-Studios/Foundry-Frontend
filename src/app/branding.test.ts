@@ -15,7 +15,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("preserves authorized initial titles and switches all four surfaces independently", () => {
+it("preserves authorized initial titles and switches between the surfaces", () => {
   document.head.innerHTML = '<title data-foundry-path="/">Projects | Foundry</title>';
   window.eval(script);
   expect(document.title).toBe("Projects | Foundry");
@@ -37,10 +37,10 @@ it("preserves authorized initial titles and switches all four surfaces independe
   expect(document.documentElement.dataset.density).toBe("compact");
   expect(document.documentElement.dataset.theme).toBe("light");
 
-  // Product C Consumer Arcade (Glint) is dark-only
+  // The Glint arcade follows the same theme choice as every surface (light in jsdom unless dark)
   apply()("/play", document, "Glint");
   expect(document.documentElement.dataset.surface).toBe("play");
-  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(document.documentElement.dataset.theme).toBe("light");
   expect(document.documentElement.hasAttribute("data-play")).toBe(true);
 
   // Product C Publisher Portal (Glint Studio) is a separate surface following OS system preference

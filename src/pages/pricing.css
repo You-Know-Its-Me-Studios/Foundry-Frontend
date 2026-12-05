@@ -49,39 +49,42 @@
   line-height: 1.5;
   text-align: right;
 }
+/* Monthly or yearly is a segmented control: surface-2 behind the chosen period, edged in the
+ * strong line. */
 .pricing-page .billing-toggle {
   display: inline-flex;
-  gap: 0;
-  padding: 3px;
-  border: 1px solid var(--control-boundary);
-  border-radius: 999px;
-  background: var(--panel);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
 }
 .pricing-page .billing-toggle > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text);
+  color: var(--ink-2);
   font: 600 14px/1.2 var(--body);
   cursor: pointer;
 }
 .pricing-page .billing-toggle > button:not(.selected):hover {
-  background: var(--panel2);
+  color: var(--ink);
 }
 .pricing-page .billing-toggle > button.selected {
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .pricing-page .billing-toggle .commerce-pricing-save {
   margin: 0;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel2);
   color: var(--text);
   font-size: 12px;
@@ -136,13 +139,13 @@
   .commerce-plan-title
   :is(h2, h3) {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .pricing-page .commerce-plan-badge {
   padding: 3px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel2);
   color: var(--text);
   font: 600 14px/1.5 var(--body);
@@ -154,7 +157,7 @@
   align-items: baseline;
   gap: 6px;
   margin: 0;
-  font: 900 40px/1.05 var(--display);
+  font: 700 40px/1.05 var(--display);
 }
 .pricing-page .commerce-plan-price small {
   color: var(--muted);
@@ -232,7 +235,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   font-weight: 600;
   line-height: 1.5;
@@ -266,11 +269,11 @@
   .commerce-fee-calculator-head
   h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .pricing-page .commerce-fee-calculator-head > div > p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--muted);
   font-size: 16px;
@@ -367,7 +370,7 @@
 }
 .pricing-page .commerce-fee-breakdown .commerce-fee-total dd {
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .pricing-page .commerce-fee-breakdown .commerce-fee-total dt {
   color: var(--muted);
@@ -389,7 +392,7 @@
   :is(.commerce-comparison-head, .commerce-amity-packs, .commerce-commercial-copy)
   > h2 {
   font-family: var(--display);
-  font-weight: 900;
+  font-weight: 600;
   font-size: clamp(24px, 2.4vw, 32px);
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -406,7 +409,7 @@
   font-size: clamp(24px, 2.4vw, 32px);
 }
 .pricing-page .commerce-commercial-copy > p {
-  max-width: 68ch;
+  max-width: 66ch;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -490,7 +493,7 @@
   cursor: pointer;
 }
 .pricing-page .commerce-pricing-faq details p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 8px 0 0;
   color: var(--text);
   font-size: 16px;

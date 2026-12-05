@@ -7,7 +7,7 @@ import { discoveryDocument, discoveryResource, siteOrigin } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirectResponse } from "./public-redirect";
 import { publicPermanentRedirect } from "./permanent-redirects";
-import { initialHeaderFitScript } from "../src/app/headerFit";
+import { RAIL_STATE_SCRIPT } from "../src/components/shell/railState";
 import { publicReadHeaders } from "./edge-identity";
 import { presentationImage } from "./presentation-images";
 import { portfolioMedia } from "./portfolio-media";
@@ -57,7 +57,7 @@ const securityHeaders = {
   "Content-Security-Policy": buildContentSecurityPolicy(false),
 };
 
-let headerScriptHash: Promise<string> | undefined;
+let railScriptHash: Promise<string> | undefined;
 async function withSecurityHeaders(response: Response, allowDevDelivery = false): Promise<Response> {
   const copy = new Response(response.body, response);
   for (const [name, value] of Object.entries(securityHeaders)) {
@@ -65,10 +65,10 @@ async function withSecurityHeaders(response: Response, allowDevDelivery = false)
     if (name === "Permissions-Policy" && copy.headers.has(name)) continue;
     copy.headers.set(name, name === "Content-Security-Policy" ? buildContentSecurityPolicy(allowDevDelivery) : value);
   }
-  // Hash the exact emitted script after bundling, so formatting changes cannot
-  // invalidate the policy or add a round trip before the first header layout.
-  headerScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(initialHeaderFitScript())).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
-  const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}'`;
+  // index.html marks a collapsed rail before first paint with this inline script, allowed by its
+  // hash alone, so edge-rendered pages draw the rail at the member's width.
+  railScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(RAIL_STATE_SCRIPT)).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
+  const scriptPolicy = `script-src 'self' 'sha256-${await railScriptHash}'`;
   copy.headers.set(
     "Content-Security-Policy",
     copy.headers.get("Content-Security-Policy")!.replace("script-src 'self'", scriptPolicy),
@@ -277,7 +277,7 @@ export default {
       return request.method === "HEAD" ? new Response(null, secured) : secured;
     }
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
-      const alloy = /^\/alloy(?:\/|$)/.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
+      const alloy = /^\/alloy(?:\/|$)/.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
       if (platform) {
         // Public records are re-authorized on every HTML request, including the
         // homepage, so privacy changes and unpublishing cannot survive a body cache.

@@ -1,9 +1,7 @@
-import { ChatCircle } from "@/components/icons";
 import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Conversation, Message, Person } from "../alloy/api";
 import { usePerson } from "../app/state";
-import { request } from "../services/api";
 import "./messages.css";
 
 /** Foundry messaging. These are the member's one-to-one Alloy conversations, so a conversation
@@ -38,65 +36,7 @@ export const openMessages = (next: MessageTarget) => {
 };
 export const closeMessages = () => publish(null);
 
-let unreadTotal: number | undefined;
-const unreadListeners = new Set<() => void>();
-const setUnread = (conversations: Conversation[]) => {
-  unreadTotal = conversations.reduce((sum, c) => sum + (c.unread || 0), 0);
-  unreadListeners.forEach(listener => listener());
-};
-export const loadInbox = async () => {
-  const inbox = await request<Inbox>("/messages");
-  setUnread(inbox.conversations);
-  return inbox;
-};
-
-/** The header button: opens or closes the inbox and shows the unread count. */
-export function MessagesButton() {
-  const open = useSyncExternalStore(subscribe, () => target !== null, () => false);
-  const unread = useSyncExternalStore(
-    listener => {
-      unreadListeners.add(listener);
-      return () => void unreadListeners.delete(listener);
-    },
-    () => unreadTotal,
-    () => undefined
-  );
-  useEffect(() => {
-    let last = 0;
-    const refresh = (event?: Event) => {
-      if (document.visibilityState !== "visible") return;
-      // Returning to the tab rechecks at most every 20 seconds.
-      if (event?.type === "focus" && Date.now() - last < 20_000) return;
-      last = Date.now();
-      void loadInbox().catch(() => undefined);
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 60000);
-    window.addEventListener("focus", refresh);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("focus", refresh);
-    };
-  }, []);
-  return (
-    <span className="notification-menu">
-      <button
-        type="button"
-        className="icon-button notification-link"
-        aria-label={`Messages${unread ? `, ${unread} unread` : ""}`}
-        aria-expanded={open}
-        onClick={() => (open ? closeMessages() : openMessages("inbox"))}
-      >
-        <ChatCircle size={20} />
-        {!!unread && (
-          <span className="notification-count" aria-hidden="true">
-            {unread > 99 ? "99+" : unread}
-          </span>
-        )}
-      </button>
-    </span>
-  );
-}
+export { loadInbox } from "./MessagesButton";
 
 /** Mounted once in Foundry. Opens from the header, a profile, or a `?message=` link. */
 export function MessagesHost() {

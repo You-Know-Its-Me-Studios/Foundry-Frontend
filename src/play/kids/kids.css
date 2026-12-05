@@ -1,25 +1,29 @@
-/* Glint Kids: the children's skin (light only, large touch targets, no family bar). */
+/* Glint Kids on the platform tokens (styles/tokens.css): the one palette in the chosen theme, the
+ * teal accent ([data-surface="kids"]), 48px targets, 10px corners on controls and 16px UI text. No
+ * family bar. */
 .kids-shell {
-  --kids-bg: #f6f2e8;
-  --kids-surface: #fffdf8;
-  --kids-surface-soft: #f9f5eb;
-  --kids-border: rgba(30, 41, 59, 0.12);
-  --kids-border-strong: rgba(30, 41, 59, 0.24);
-  --kids-ink: #1e293b;
-  --kids-muted: #556275;
-  --kids-accent: #0f766e;
-  --kids-accent-strong: #115e59;
-  --kids-accent-soft: rgba(15, 118, 110, 0.11);
-  --kids-on-accent: #ffffff;
-  --kids-warm-soft: rgba(217, 119, 6, 0.12);
-  --kids-warm-ink: #92400e;
-  --kids-rose: #be123c;
-  --kids-rose-soft: rgba(190, 18, 60, 0.1);
+  --kids-bg: var(--ground);
+  --kids-surface: var(--surface-1);
+  --kids-surface-soft: var(--surface-2);
+  --kids-border: var(--line);
+  --kids-border-strong: var(--line-strong);
+  --kids-ink: var(--ink);
+  --kids-muted: var(--ink-2);
+  --kids-accent: var(--accent);
+  --kids-accent-strong: var(--accent-text);
+  --kids-accent-soft: var(--accent-tint);
+  --kids-on-accent: var(--on-accent);
+  --kids-warm-soft: var(--warning-bg);
+  --kids-warm-ink: var(--warning);
+  --kids-rose: var(--error);
+  --kids-rose-soft: var(--error-bg);
+  /* The pause star is illustration, drawn in its own yellow on either ground. */
   --kids-star: #facc15;
-  --kids-stage: #0f172a;
-  --kids-scrim: rgba(15, 23, 42, 0.62);
-  --kids-radius: 20px;
-  --kids-radius-sm: 12px;
+  --kids-stage: var(--ground);
+  --kids-scrim: var(--theme-backdrop, rgba(23, 20, 15, 0.5));
+  --kids-radius: var(--radius-lg);
+  --kids-radius-sm: var(--radius-md);
+  --kids-target: 48px;
   --kids-topbar-bg: var(--kids-bg);
   min-height: 100vh;
   background: var(--kids-bg);
@@ -29,32 +33,11 @@
   line-height: 1.5;
 }
 
-/* Wind-down phases dim the ground toward bedtime while a child plays. */
+/* Wind-down phases dim the ground toward bedtime while a child plays: golden hour warms it, then
+ * twilight and tuck-in turn the shell to the dark palette (KidsApp and KidsPlayer set its
+ * data-theme for those phases). */
 .kids-shell[data-phase="golden_hour"] {
-  --kids-topbar-bg: rgba(255, 253, 248, 0.82);
-  background: radial-gradient(circle at top center, #fef3c7 0%, #fde68a 45%, #fed7aa 100%);
-}
-
-.kids-shell[data-phase="twilight"] {
-  --kids-surface: #252b45;
-  --kids-surface-soft: #1f253d;
-  --kids-ink: #f8fafc;
-  --kids-muted: #cbd5e1;
-  --kids-border: rgba(255, 255, 255, 0.14);
-  --kids-border-strong: rgba(255, 255, 255, 0.28);
-  --kids-topbar-bg: rgba(15, 23, 42, 0.85);
-  background: radial-gradient(circle at top center, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
-}
-
-.kids-shell[data-phase="tuck_in"] {
-  --kids-surface: #1b2238;
-  --kids-surface-soft: #141a2d;
-  --kids-ink: #f8fafc;
-  --kids-muted: #cbd5e1;
-  --kids-border: rgba(255, 255, 255, 0.14);
-  --kids-border-strong: rgba(255, 255, 255, 0.28);
-  --kids-topbar-bg: rgba(15, 23, 42, 0.85);
-  background: radial-gradient(circle at top center, #1e293b 0%, #0f172a 70%, #090d1a 100%);
+  --kids-bg: var(--warning-bg);
 }
 
 .kids-topbar {
@@ -388,10 +371,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--kids-target);
   padding: 0 24px;
   border: 1px solid var(--kids-border-strong);
-  border-radius: 999px;
+  border-radius: var(--kids-radius);
   background: var(--kids-surface);
   color: var(--kids-ink);
   font-family: var(--font-display);
@@ -425,8 +408,8 @@
 }
 
 .kids-btn-primary:hover:not(:disabled) {
-  border-color: var(--kids-accent-strong);
-  background: var(--kids-accent-strong);
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
 
 .kids-btn-danger {
@@ -435,7 +418,7 @@
   color: var(--kids-rose);
 }
 
-/* Compact buttons keep the 44px touch target; only the padding and text shrink. */
+/* Compact buttons keep the 48px touch target; only the padding and text shrink. */
 .kids-btn-sm {
   padding: 0 16px;
   font-size: var(--type-14);
@@ -475,7 +458,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--kids-accent-soft);
   color: var(--kids-accent-strong);
   font-size: var(--type-14);
@@ -626,7 +609,7 @@
   min-height: 52px;
   padding: 0 16px;
   border: 1px solid var(--kids-border-strong);
-  border-radius: var(--kids-radius-sm);
+  border-radius: var(--kids-radius);
   background: var(--kids-surface);
   color: var(--kids-ink);
   font: inherit;
@@ -641,7 +624,7 @@
 }
 
 .kids-field input[type="range"] {
-  min-height: 44px;
+  min-height: var(--kids-target);
   accent-color: var(--kids-accent);
 }
 
@@ -695,10 +678,10 @@
 .kids-tab {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--kids-target);
   padding: 0 20px;
   border: 1px solid var(--kids-border-strong);
-  border-radius: 999px;
+  border-radius: var(--kids-radius);
   background: var(--kids-surface);
   color: var(--kids-ink);
   font-family: var(--font-display);

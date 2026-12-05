@@ -1,28 +1,30 @@
+/* Colours come from the platform tokens, so the box reads the same in Foundry and Glint, with each
+ * app's accent from [data-surface]. */
 .purchase-safeguard-box {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border: 1px solid var(--control-boundary, var(--line, #c9c0b5));
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--panel, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
 
 .purchase-safeguard-heading {
   margin: 0;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text, inherit);
+  color: var(--ink);
 }
 
 .purchase-safeguard-note {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--muted, inherit);
+  color: var(--ink-2);
 }
 
 .purchase-safeguard-check {
@@ -31,7 +33,7 @@
   gap: 10px;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--text, inherit);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -53,13 +55,13 @@
 .purchase-safeguard-type label {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text, inherit);
+  color: var(--ink);
 }
 
 .purchase-safeguard-type code {
   padding: 1px 6px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
-  border-radius: var(--radius-small, 6px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   font-weight: 700;
   letter-spacing: 0.05em;
 }
@@ -68,11 +70,11 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid var(--control-boundary, var(--line, #c9c0b5));
-  border-radius: var(--radius-control, 10px);
-  background: var(--bg, transparent);
-  color: var(--text, inherit);
-  font-family: var(--font-mono, monospace);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -80,48 +82,7 @@
 }
 
 .purchase-safeguard-type input.is-matched {
-  border-color: var(--success, #2a6444);
-}
-
-/* Glint theme override (night enamel + lime, 0px arcade corners) */
-.purchase-safeguard-box.is-play {
-  border: 2px solid var(--play-control-edge, #93a0be);
-  border-radius: 0;
-  background: var(--play-plate, #060a14);
-  color: var(--play-title, #fbf5ff);
-}
-
-.purchase-safeguard-box.is-play .purchase-safeguard-heading {
-  color: var(--play-lime, #c8ff2e);
-}
-
-.purchase-safeguard-box.is-play .purchase-safeguard-note {
-  color: var(--play-muted, #bdc6db);
-}
-
-.purchase-safeguard-box.is-play .purchase-safeguard-check {
-  color: var(--play-title, #fbf5ff);
-}
-
-.purchase-safeguard-box.is-play .purchase-safeguard-type label {
-  color: var(--play-title, #fbf5ff);
-}
-
-.purchase-safeguard-box.is-play .purchase-safeguard-type code {
-  border-color: var(--play-control-edge, #93a0be);
-  border-radius: 0;
-  color: var(--play-lime, #c8ff2e);
-}
-
-.purchase-safeguard-box.is-play .purchase-safeguard-type input {
-  border: 2px solid var(--play-control-edge, #93a0be);
-  border-radius: 0;
-  background: var(--play-bg, #0a1224);
-  color: var(--play-title, #fbf5ff);
-}
-
-.purchase-safeguard-box.is-play .purchase-safeguard-type input.is-matched {
-  border-color: var(--play-lime, #c8ff2e);
+  border-color: var(--success);
 }
 
 .play-pass-confirm {

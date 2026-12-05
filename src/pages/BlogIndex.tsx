@@ -6,7 +6,7 @@ import { Empty, PageHead } from "../components/ui";
 import { ErrorBox } from "../components/ui/errors";
 import { PageLoader } from "../components/loading/Loaders";
 import { useExpansion } from "../app/expansion";
-import { BLOG_FEED_PATH, BLOG_TITLE, blogDate, blogPostPath } from "../domain/blog";
+import { BLOG_FEED_PATH, BLOG_TITLE, blogDate, blogPostPath, blogTagLabel } from "../domain/blog";
 import { blogService } from "../services/blog";
 import { useBlogFeedLink } from "../app/blogFeed";
 import "../blog.css";
@@ -24,7 +24,7 @@ export function BlogIndex() {
   const counts = useExpansion(`blog-counts:${slugs.join(",")}`, () => blogService.counts(slugs), { enabled: slugs.length > 0 });
   useBlogFeedLink();
   useEffect(() => {
-    document.title = tag ? `${BLOG_TITLE}: ${tag} | Foundry` : `${BLOG_TITLE} | Foundry`;
+    document.title = tag ? `${BLOG_TITLE}: ${blogTagLabel(tag)} | Foundry` : `${BLOG_TITLE} | Foundry`;
   }, [tag]);
   const tags = [...new Set(posts.flatMap(post => post.tags))].sort();
   const shown = tag ? posts.filter(post => post.tags.includes(tag)) : posts;
@@ -44,7 +44,7 @@ export function BlogIndex() {
               </Link>
               {tags.map(value => (
                 <Link key={value} className="blog-tag" to={`/blog?tag=${encodeURIComponent(value)}`} aria-current={tag === value ? "page" : undefined}>
-                  {value}
+                  {blogTagLabel(value)}
                 </Link>
               ))}
             </nav>
@@ -71,7 +71,7 @@ export function BlogIndex() {
                         {post.tags.map(value => (
                           <li key={value}>
                             <Link className="blog-tag" to={`/blog?tag=${encodeURIComponent(value)}`}>
-                              {value}
+                              {blogTagLabel(value)}
                             </Link>
                           </li>
                         ))}

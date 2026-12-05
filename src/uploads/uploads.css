@@ -11,13 +11,13 @@ dialog:has(.upload-manager) {
 }
 .upload-summary {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
   margin: 0;
 }
 .upload-queue {
-  background: var(--bg, #ffffff);
-  border: 1px solid var(--line, #d9dcd2);
-  border-radius: var(--foundry-radius, 6px);
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   padding: 0 14px;
   max-height: 55vh;
   overflow: auto;
@@ -30,11 +30,11 @@ dialog:has(.upload-manager) {
   min-width: 0;
 }
 .upload-queue-row + .upload-queue-row {
-  border-top: 1px solid var(--line, #d9dcd2);
+  border-top: 1px solid var(--line);
 }
 .upload-queue-row > svg {
   flex: none;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .upload-queue-copy {
   flex: 1;
@@ -56,7 +56,7 @@ dialog:has(.upload-manager) {
 }
 .upload-queue-name > span {
   flex: none;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 14px;
 }
 .upload-queue-status {
@@ -65,7 +65,7 @@ dialog:has(.upload-manager) {
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .upload-queue-status > span,
 .upload-queue-status a {
@@ -97,15 +97,15 @@ dialog:has(.upload-manager) {
 .upload-queue-row p {
   font-size: 14px;
   margin: 0;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .upload-failed .upload-queue-copy p,
 .upload-inspection-failed .upload-queue-copy p,
 .upload-threat-detected .upload-queue-copy p {
-  color: var(--danger, #b42318);
+  color: var(--error);
 }
 .upload-failed progress {
-  accent-color: var(--danger, #b42318);
+  accent-color: var(--error);
 }
 .upload-manager-footer {
   display: flex;
@@ -116,7 +116,7 @@ dialog:has(.upload-manager) {
 .upload-manager-footer > span {
   margin-right: auto;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .upload-manager .button {
   font-size: 14px;
@@ -135,19 +135,19 @@ dialog:has(.upload-manager) {
   justify-items: center;
   gap: 10px;
   padding: 28px 18px;
-  border: 1px dashed var(--line, #d9dcd2);
-  border-radius: var(--foundry-radius, 6px);
-  background: var(--bg, #ffffff);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--ground);
   text-align: center;
 }
 .upload-drop-zone small {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
   max-width: 440px;
   line-height: 1.5;
 }
 .upload-drop-zone > svg {
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .upload-destination {
   font-size: 14px;
@@ -164,9 +164,9 @@ dialog:has(.upload-manager) {
   justify-content: center;
   gap: 10px;
   padding: 20px 18px;
-  border: 1px dashed var(--strong-line, var(--line, #d9dcd2));
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--panel2, var(--bg, #ffffff));
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   text-align: center;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
@@ -177,12 +177,12 @@ dialog:has(.upload-manager) {
   padding: 12px 14px;
 }
 .inline-upload-dropzone > svg {
-  color: var(--muted);
+  color: var(--ink-2);
   flex: none;
 }
 .inline-upload-dropzone-text {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .inline-upload-dropzone > .button,
 .inline-upload-dropzone > .alloy-secondary {
@@ -193,17 +193,17 @@ dialog:has(.upload-manager) {
 .inline-upload-dropzone.is-dragging {
   border-style: solid;
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--panel2, var(--bg, #ffffff)));
+  background: var(--accent-tint);
 }
 .inline-upload-dropzone.is-dragging > svg,
 .inline-upload-dropzone.is-dragging .inline-upload-dropzone-text {
-  color: var(--text);
+  color: var(--ink);
 }
 .inline-upload-dropzone.is-disabled {
   opacity: 0.65;
 }
 .field-invalid .inline-upload-dropzone {
-  border-color: var(--error-border, var(--error));
+  border-color: var(--error);
 }
 .upload-field .inline-error {
   max-width: none;
@@ -211,5 +211,5 @@ dialog:has(.upload-manager) {
 .course-page-thumbnail-empty.is-dragging,
 .course-files.is-dragging {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--panel2, transparent));
+  background: var(--accent-tint);
 }

@@ -105,7 +105,6 @@ export function resourceAffected(key: string, path: string) {
     return /^\/(?:profiles|projects|applications|courses|community|marketplace|alloy)(?:\/|$)/.test(
       path
     );
-  if (/^onboarding:/.test(key)) return /^\/(?:workspace\/onboarding|auth)(?:\/|$)/.test(path);
   if (key === "workspace-navigation")
     return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles|courses)/.test(
       path

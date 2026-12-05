@@ -8,7 +8,7 @@ export const PUBLIC_CRAWLER_GROUP = [
  * response rather than retaining an uninspectable URL in the index. */
 export const PRIVATE_CRAWL_PATHS = [
   "/alloy/", "/workspace", "/manage",
-  "/api/", "/sign-in", "/register", "/onboarding", "/identity/",
+  "/api/", "/sign-in", "/register", "/identity/",
   "/forgot-password", "/reset-password", "/verify-email",
   "/marketplace/cart", "/marketplace/sell$", "/projects/new",
   "/projects/*/edit", "/learning/courses/*/tests/", "/card/"

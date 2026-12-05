@@ -100,23 +100,26 @@
   font-weight: 400;
   color: var(--muted);
 }
+/* Records are a ruled list: a line between rows, no boxes. */
 .profile-record-list {
   display: grid;
-  gap: 10px;
+  gap: 0;
   margin: 16px 0;
+  border-bottom: 1px solid var(--line);
 }
 .profile-record {
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 7px);
-  background: var(--panel);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   overflow: hidden;
 }
 .profile-record-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 36px;
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 8px 0;
 }
 .profile-record-identity {
   display: flex;
@@ -130,7 +133,7 @@
   font-size: 14px;
 }
 .profile-record-fields {
-  padding: 16px;
+  padding: 16px 0;
   border-top: 1px solid var(--line);
 }
 .profile-record-fields .record-actions {
@@ -140,7 +143,7 @@
   margin: 0 0 16px;
 }
 .record-empty {
-  font-size: 15px;
+  font-size: 16px;
   margin: 12px 0 16px;
 }
 .foundry-profile .profile-record-section h2 {
@@ -155,31 +158,18 @@
 .foundry-profile .profile-record-section {
   padding: 16px 0;
 }
-.profile-record-list {
-  gap: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  overflow: hidden;
-}
-.profile-record {
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-}
-.profile-record:last-child {
-  border-bottom: 0;
-}
+
 .profile-record-row > .button {
   border: 0;
   --ink-fill: transparent;
   --ink-shadow: none;
   --ink-width: 0px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   text-decoration: underline;
 }
 .profile-record-identity > .small {
-  font-size: 15px;
+  font-size: 14px;
 }
 /* Profile sections: a compact underline row that rests on the divider. */
 .foundry-profile .section-navigation {
@@ -340,7 +330,7 @@
   width: 40px;
   height: 22px;
   border: 1px solid var(--muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .notification-preferences .notification-switch > span {
   position: absolute;
@@ -880,14 +870,14 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .recruitment-record .recruitment-detail .panel > h3 {
   margin-top: 8px;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .recruitment-record .recruitment-detail .panel > h3:first-child {
   margin-top: 0;
 }
 .recruitment-record .recruitment-detail .panel > p:not(.small) {
-  max-width: 68ch;
+  max-width: 66ch;
   color: var(--text);
   font-size: 16px;
   line-height: 1.5;
@@ -1307,7 +1297,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   border-radius: var(--radius-button);
   background: transparent;
   color: var(--foundry-text);
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
   list-style: none;
   cursor: pointer;
 }
@@ -1349,14 +1339,16 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   margin: 0;
   font-size: 14px;
 }
+/* An editor section hangs from a rule rather than sitting in a box. */
 .project-editor-section {
   display: grid;
   gap: 14px;
   min-width: 0;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--panel);
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .project-editor-section h2 {
   margin: 0;
@@ -1615,7 +1607,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 @media (min-width: 720px) {
   .foundry-management .panel > p,
   .recruitment-detail .panel p {
-    max-width: 76ch;
+    max-width: 66ch;
   }
 }
 
@@ -1823,7 +1815,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .commerce-library-page .commerce-library-summary h2 {
   margin: 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .commerce-library-page .commerce-library-summary h2 a {
@@ -1847,7 +1839,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .commerce-library-page .commerce-library-status > .badge {
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--foundry-nav);
   color: var(--text);
   font-size: 14px;
@@ -1983,7 +1975,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   object-fit: cover;
 }
 .compare-page .comparison-column > h2 {
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .compare-page .comparison-column > h2 a {
@@ -1999,7 +1991,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .compare-page .comparison-column :is(h3, .comparison-plan h3) {
   margin: 4px 0 0;
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
 }
 .compare-page .comparison-column p {
   color: var(--muted);
@@ -2121,7 +2113,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .collaboration-history-detail > h3 {
   margin-top: 4px;
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
 }
 @media (max-width: 600px) {
   .page-frame .collaboration-history-detail {
@@ -2129,18 +2121,12 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
 }
 
-/* Workspace Overview. The Alloy and Glint Studio tiles keep their own app grounds in both
- * themes, like the apps in the family bar. */
+/* Workspace Overview: ruled sections, a ruled strip of figures, and the other apps as ruled rows
+ * on the same palette as the rest of the page. */
 .workspace-overview {
-  --overview-alloy-ground: #201c15;
-  --overview-alloy-ink: #f5efe3;
-  --overview-alloy-muted: #d2c7b3;
-  --overview-glint-ground: #0a1224;
-  --overview-glint-ink: #fbf5ff;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  max-width: 1080px;
+  gap: 32px;
 }
 .workspace-overview > .page-head {
   gap: 20px 32px;
@@ -2188,7 +2174,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
 }
 .workspace-overview-row-copy {
@@ -2206,29 +2192,42 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .workspace-overview-clear > .workspace-overview-meta {
   flex: 1 1 320px;
 }
+/* The figures read across one ruled strip, each under its label, divided by rules. */
 .workspace-overview-stats {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .workspace-overview-stat {
   display: flex;
-  flex: 1 1 200px;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  padding: 16px 24px 16px 0;
+}
+.workspace-overview-stat + .workspace-overview-stat {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
 }
 .workspace-overview-stat > .eyebrow {
   margin: 0;
 }
 .workspace-overview-figure {
   margin: 0;
-  font: 900 40px/1 var(--display);
+  font: 600 32px/1 var(--display);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 599px) {
+  .workspace-overview-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-overview-stat + .workspace-overview-stat {
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
 }
 .workspace-overview-stat-action {
   margin-top: auto;
@@ -2241,9 +2240,8 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background: var(--panel2);
+  padding: 16px 0 0;
+  border-top: 2px solid var(--ink);
 }
 .start-here .workspace-overview-meta {
   margin: 0;
@@ -2272,7 +2270,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   cursor: pointer;
 }
 .start-here-dismiss:hover {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  background: var(--surface-2);
 }
 .start-here-steps {
   display: grid;
@@ -2284,37 +2282,26 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   flex-direction: column;
   gap: 4px;
 }
+/* Alloy and Glint Studio as ruled rows: the app's mark and name, what is waiting there, and the
+ * way in. They open in this tab, like every link between the apps. */
 .workspace-overview-apps {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 16px;
+  display: grid;
+  border-bottom: 1px solid var(--line);
 }
 .workspace-overview-app {
   display: flex;
-  flex: 1 1 280px;
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 64px;
-  padding: 0 20px;
+  min-height: 56px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
   text-decoration: none;
 }
-.workspace-overview-app.is-alloy {
-  border-radius: 3px;
-  background: var(--overview-alloy-ground);
-  color: var(--overview-alloy-ink);
-}
-.workspace-overview-app.is-glint {
-  border-radius: 0;
-  background: var(--overview-glint-ground);
-  color: var(--overview-glint-ink);
-}
-.workspace-overview-app.is-alloy:hover {
-  color: var(--overview-alloy-ink);
-}
-.workspace-overview-app.is-glint:hover {
-  color: var(--overview-glint-ink);
+.workspace-overview-app:hover {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .workspace-overview-app .alloy-brand-mark {
   width: 25px;
@@ -2325,27 +2312,23 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   height: 20px;
 }
 .workspace-overview-app-name {
-  font: 600 16px/1.2 var(--font-condensed);
-  letter-spacing: 0.1em;
+  font: 600 14px/1.2 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.workspace-overview-app.is-glint .workspace-overview-app-name {
-  font-weight: 700;
 }
 .workspace-overview-app-meta {
   min-width: 0;
   margin-left: auto;
+  color: var(--ink-2);
   font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.workspace-overview-app.is-alloy .workspace-overview-app-meta {
-  color: var(--overview-alloy-muted);
-}
 .workspace-overview-app > svg:last-child {
   flex: none;
   margin-left: auto;
+  color: var(--ink-2);
   transition: transform var(--motion-editorial) var(--ease-editorial);
 }
 .workspace-overview-app-meta + svg:last-child {
@@ -2354,8 +2337,29 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .workspace-overview-app:hover > svg:last-child {
   transform: translateX(3px);
 }
-:root[data-theme="dark"] .workspace-overview-app.is-alloy {
-  box-shadow: inset 0 0 0 1px var(--line);
+/* The marks are drawn for dark grounds; on paper they take the light-ground colourways their own
+ * apps use (alloy/brand.css, play/brand.css). */
+:root:not([data-theme="dark"]) .workspace-overview-app .alloy-brand-mark {
+  --alloy-brand-copper-base: #c4522c;
+  --alloy-brand-copper-upper: #de6e46;
+  --alloy-brand-copper-dark: #a13e1d;
+  --alloy-brand-copper-hook: #d05f37;
+  --alloy-brand-steel-base: #6f8396;
+  --alloy-brand-steel-lower: #536679;
+  --alloy-brand-steel-dark: #405264;
+  --alloy-brand-steel-hook: #607487;
+}
+:root:not([data-theme="dark"]) .workspace-overview-app .glint-mark {
+  --glint-lime-hi: #278a4e;
+  --glint-lime-mid: #1b6b3a;
+  --glint-lime-base: #1f7a43;
+  --glint-lime-lo: #124d29;
+  --glint-silver-hi: #7a6d5c;
+  --glint-silver-mid: #5a4f43;
+  --glint-silver-base: #695d4f;
+  --glint-silver-lo: #3f372e;
+  --glint-pink: #bf3b12;
+  --glint-core: #201c15;
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-overview-app > svg:last-child {
@@ -2381,6 +2385,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     flex-basis: 100%;
   }
   .workspace-overview .start-here {
-    padding: 16px;
+    padding-top: 16px;
   }
 }

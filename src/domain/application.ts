@@ -28,9 +28,7 @@ export function resolveApplication(
   if (isAlloyHostname(hostname)) return "alloy";
   if (path && /^\/alloy(?:\/|$)/.test(path)) return "alloy";
   const requested = new URLSearchParams(search).get("app");
-  return (isAuthenticationPath(pathname) || path === "/onboarding") && isApplication(requested)
-    ? requested
-    : "foundry";
+  return isAuthenticationPath(pathname) && isApplication(requested) ? requested : "foundry";
 }
 export function safeApplicationDestination(
   value: string | null | undefined,
@@ -50,8 +48,7 @@ export function safeApplicationDestination(
   const parsed = new URL(value, "https://application.invalid");
   const path = canonicalPath(parsed.pathname);
   if (!path) return fallback;
-  if (isAuthenticationPath(path) || path === "/onboarding" || path === "/alloy/onboarding")
-    return fallback;
+  if (isAuthenticationPath(path)) return fallback;
   const alloy =
     /^\/alloy(?:\/|$)/.test(path) ||
     (isAlloyHostname(browserHostname()) &&
@@ -75,56 +72,12 @@ export function authenticationPath(
   if (next) params.set("next", safeApplicationDestination(next, application));
   return `${path}?${params}`;
 }
-export const onboardingPath = (application: Application, next?: string) =>
-  authenticationPath(
-    application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding",
-    application,
-    next
-  );
 
-/** A same-tab policy detour may carry orientation, scoped to the current account/app. */
-export function setupReturnDestination(
-  state: unknown,
-  application: Application,
-  profileId: string | null | undefined
-) {
-  if (!profileId || !state || typeof state !== "object" || !("setupReturn" in state)) return;
-  const value = state.setupReturn;
-  if (
-    !value ||
-    typeof value !== "object" ||
-    !("profileId" in value) ||
-    value.profileId !== profileId ||
-    !("application" in value) ||
-    value.application !== application ||
-    !("next" in value) ||
-    typeof value.next !== "string"
-  )
-    return;
-  return onboardingPath(
-    application,
-    value.next ? safeApplicationDestination(value.next, application) : undefined
-  );
-}
-
-/** Canonicalize the server's authenticated redirect, including its onboarding gate. */
+/** Canonicalize the server's authenticated redirect. */
 export function authenticationResultDestination(
   value: string | undefined,
   application: Application,
   fallback?: string
 ) {
-  if (
-    value &&
-    [
-      application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding",
-      ...(application === "alloy" ? ["/alloy/onboarding"] : [])
-    ].includes(value.split("?", 1)[0])
-  ) {
-    const params = new URLSearchParams(value.split("?")[1]);
-    return onboardingPath(
-      application,
-      params.get("next") || (application === "foundry" ? undefined : fallback)
-    );
-  }
   return safeApplicationDestination(value || fallback, application);
 }

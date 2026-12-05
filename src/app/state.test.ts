@@ -43,7 +43,7 @@ vi.mock("../services/data", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/data")>()),
   notificationServices: { list: mocks.notifications, summary: mocks.notificationSummary }
 }));
-import { AppProvider, useApp, useNotificationSummary } from "./state";
+import { AppProvider, useApp } from "./state";
 import { RequireSession } from "../components/ui";
 
 function deferred<T>() {
@@ -131,12 +131,11 @@ function view(profileId: string | null, revision = 1): ViewData {
   };
 }
 let root: Root, container: HTMLDivElement;
-let latest: ReturnType<typeof useApp>, latestSummary: ReturnType<typeof useNotificationSummary>;
+let latest: ReturnType<typeof useApp>;
 let observed: string[];
 function Probe() {
   const state = useApp();
   latest = state;
-  latestSummary = useNotificationSummary();
   useEffect(() => {
     observed.push(`${state.data.session.profileId || "none"}/${state.account?.email || "none"}`);
   }, [state.data, state.account]);
@@ -463,55 +462,4 @@ it("cancels a dismissed notification read and cannot install its late result", a
     await completion;
   });
   expect(latest.data.notifications).toEqual([]);
-});
-
-it("does not start optional notification reads during required setup and resumes them after authoritative completion", async () => {
-  mocks.user = "member-a";
-  mocks.session.mockImplementation(async () => {
-    const value = session(mocks.user);
-    return { ...value, account: { ...value.account!, onboardingRequired: true } };
-  });
-  await mount();
-  await act(async () => {
-    await latestSummary.refreshNotificationSummary();
-    await latest.refreshNotifications();
-  });
-  expect(mocks.notificationSummary).not.toHaveBeenCalled();
-  expect(mocks.notifications).not.toHaveBeenCalled();
-  expect(latest.account?.onboardingRequired).toBe(true);
-  mocks.session.mockImplementation(async () => session(mocks.user));
-  await act(async () => {
-    await latest.refresh();
-    await latestSummary.refreshNotificationSummary();
-  });
-  expect(mocks.notificationSummary).toHaveBeenCalledOnce();
-  expect(latestSummary.notificationSummary?.profileId).toBe("member-a");
-});
-
-it("rechecks newly required onboarding in place without clearing the authenticated interface", async () => {
-  mocks.user = "member-a";
-  await mount();
-  const reads = mocks.view.mock.calls.length,
-    next = deferred<AuthSession>();
-  mocks.session.mockReturnValueOnce(next.promise);
-  await act(async () => {
-    window.dispatchEvent(
-      new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })
-    );
-  });
-  expect(latest.appLoading).toBe(false);
-  expect(latest.data.session.profileId).toBe("member-a");
-  await act(async () => {
-    const value = session("member-a");
-    next.resolve({ ...value, account: { ...value.account!, onboardingRequired: true } });
-  });
-  expect(latest.account?.onboardingRequired).toBe(true);
-  expect(mocks.view).toHaveBeenCalledTimes(reads);
-  const checks = mocks.session.mock.calls.length;
-  await act(async () => {
-    window.dispatchEvent(
-      new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })
-    );
-  });
-  expect(mocks.session).toHaveBeenCalledTimes(checks);
 });

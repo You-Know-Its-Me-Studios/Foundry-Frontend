@@ -1,11 +1,4 @@
-import {
-  alloyPath,
-  legacyAlloyPath,
-  isAlloyHostname,
-  browserHostname,
-  foundryUrl,
-  FOUNDRY_ORIGIN
-} from "../domain/origins";
+import { alloyPath, legacyAlloyPath } from "../domain/origins";
 import { HomeScreen } from "./AlloyHome";
 import { AlloyPublicHome, HomeFeedPage, HomeProfilePage, HomeThreadPage } from "./AlloyHomeFeed";
 import { isSharePath, shareReturnPath, shareValues } from "./homeShare";
@@ -20,8 +13,6 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { Link, NavLink, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import {
-  ArrowUpRight,
-  Bell,
   ChatCircle,
   Compass,
   Pulse,
@@ -31,15 +22,12 @@ import {
   UsersThree,
   GearSix,
   Hash,
-  List,
   ArrowLeft,
   FileText,
   Cube,
   Stack,
   Kanban,
   CaretDown,
-  CaretLeft,
-  CaretRight,
   LinkBreak,
   SidebarSimple,
   SignIn
@@ -56,7 +44,15 @@ import {
   spaceTypeLabel
 } from "./ui";
 import { ShellPending } from "./ShellPending";
-import { FamilyBar } from "../components/FamilyBar";
+import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { AppRail } from "../components/shell/AppRail";
+import { PhoneNav } from "../components/shell/PhoneNav";
+import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
+import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import { NotificationMenu } from "../components/NotificationMenu";
+import { MessagesButton } from "../messaging/MessagesButton";
+import { AmityHeaderLink } from "../amity/AmityWidget";
+import { profilePath } from "../domain/profile-path";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { AmityScreen, AmityUsageScreen } from "./Amity";
@@ -68,21 +64,13 @@ import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
-import { AppearanceMenu } from "../components/AppearanceMenu";
-import { FeedbackButton } from "../platform/FeedbackButton";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
-import {
-  FamilyAccountPortrait,
-  FamilyOwnershipLine,
-  FamilySwitchProduct
-} from "../components/FamilyAccountCues";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyCommandPalette } from "./AlloyCommandPalette";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
 import { PageLoadingScope } from "../components/loading/Loaders";
 import { RootFlag } from "../app/rootFlags";
-import type { Profile } from "../domain/models";
 
 // Screens outside messaging and Home Base load when first opened.
 const Communities = lazy(() =>
@@ -188,20 +176,10 @@ function AlloyContent() {
           home={alloyPath("/alloy")}
           actions={
             !person && !mfaChallenge ? (
-              <>
-                <Link
-                  className="family-bar-signin"
-                  to={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
-                >
-                  Sign In
-                </Link>
-                <Link
-                  className="family-bar-signup"
-                  to={authenticationPath("/register", "alloy", location.pathname + location.search)}
-                >
-                  Sign Up
-                </Link>
-              </>
+              <FamilyBarSignedOut
+                signIn={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
+                signUp={authenticationPath("/register", "alloy", location.pathname + location.search)}
+              />
             ) : undefined
           }
         />
@@ -219,7 +197,7 @@ function AlloyContent() {
             <p>
               {emailUnverified
                 ? "Confirm your email address to unlock Alloy rooms, hubs, and direct messages."
-                : "Use your Foundry account to open Alloy."}
+                : "Sign in to continue."}
             </p>
             <Link
               className="alloy-primary"
@@ -231,7 +209,7 @@ function AlloyContent() {
                     : authenticationPath("/sign-in", "alloy", location.pathname + location.search)
               }
             >
-              {emailUnverified ? "Verify Email" : "Sign In to Alloy"} <ArrowUpRight size={18} />
+              {emailUnverified ? "Verify Email" : mfaChallenge ? "Complete Sign-In" : "Sign In"}
             </Link>
           </Empty>
         </div>
@@ -381,27 +359,6 @@ function Shell() {
   const settings = useAlloyPreferences();
   const shell = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const viewport = window.visualViewport;
-    const element = shell.current;
-    if (!viewport || !element) return;
-    const resize = () => {
-      if (Math.abs(viewport.scale - 1) < 0.01) {
-        element.style.setProperty("--alloy-viewport-height", `${viewport.height}px`);
-        element.style.setProperty("--alloy-viewport-top", `${viewport.offsetTop}px`);
-      } else {
-        element.style.removeProperty("--alloy-viewport-height");
-        element.style.removeProperty("--alloy-viewport-top");
-      }
-    };
-    resize();
-    viewport.addEventListener("resize", resize);
-    viewport.addEventListener("scroll", resize);
-    return () => {
-      viewport.removeEventListener("resize", resize);
-      viewport.removeEventListener("scroll", resize);
-    };
-  }, []);
 
   const { home, loading, error, routeContext, refresh, loadPage } = useAlloy(),
     person = usePerson()!,
@@ -423,36 +380,20 @@ function Shell() {
       return false;
     }
   });
-  const desktop = () => window.matchMedia?.("(min-width: 720px)").matches ?? true;
+  // From 768px the tree is a column beside the rail; on phones it opens as a page of its own.
+  const desktop = () => window.matchMedia?.("(min-width: 768px)").matches ?? true;
   const [wideViewport, setWideViewport] = useState(desktop);
   useEffect(() => {
-    const media = window.matchMedia?.("(min-width: 720px)");
+    const media = window.matchMedia?.("(min-width: 768px)");
     if (!media) return;
     const update = () => setWideViewport(media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  // The spine is wide from 1200px. Collapsing it back to its strip of icons is the member's choice
-  // and is kept the same way as the tree's.
-  const spineKey = `foundry:alloy:spine-collapsed:${person.id}`;
-  const [spineCollapsed, setSpineCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(spineKey) === "true";
-    } catch {
-      return false;
-    }
-  });
-  const collapseSpine = (collapsed: boolean) => {
-    setSpineCollapsed(collapsed);
-    try {
-      localStorage.setItem(spineKey, String(collapsed));
-    } catch {
-      // Storage unavailable
-    }
-  };
-  // Alloy's tree is how Dashboard, People and Amity are reached, so it follows the same saved choice.
+  // Alloy's tree is how Dashboard, People and Amity are reached; hiding it is the member's choice.
   const sidebarCollapsed = collapsedPreference && wideViewport;
+  const navigate = useNavigate();
   const collapseSidebar = (collapsed: boolean) => {
     setSidebarCollapsed(collapsed);
     try {
@@ -461,6 +402,7 @@ function Shell() {
       // Storage unavailable
     }
   };
+  const treeHidden = wideViewport ? sidebarCollapsed : !navigationOpen;
   const [pageContext, setPageContext] = useState<AlloyPageContext>();
   const toggle = useRef<HTMLButtonElement>(null),
     back = useRef<HTMLButtonElement>(null);
@@ -579,7 +521,7 @@ function Shell() {
   useEffect(() => {
     if (!navigationOpen) return;
     back.current?.focus();
-    const viewport = window.matchMedia("(min-width: 720px)");
+    const viewport = window.matchMedia("(min-width: 768px)");
     const resize = () => {
       if (viewport.matches) setNavigationOpen(false);
     };
@@ -590,30 +532,85 @@ function Shell() {
     setNavigationOpen(false);
     requestAnimationFrame(() => toggle.current?.focus());
   }
-  const mobileNavigation = (
-    <button
-      ref={toggle}
-      type="button"
-      className="alloy-navigation-toggle family-bar-icon"
-      onClick={() => (navigationOpen ? returnToContent() : setNavigationOpen(true))}
-      aria-controls="alloy-navigation"
-      aria-expanded={navigationOpen}
-      aria-label="Navigation"
-    >
-      <List size={18} />
-    </button>
-  );
-  const foundryLink = (
-    <Link
-      className="alloy-foundry-link"
-      to={isAlloyHostname(browserHostname()) ? FOUNDRY_ORIGIN : "/"}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Open Foundry (Opens in a New Tab)"
-    >
-      Foundry <ArrowUpRight size={15} />
-    </Link>
-  );
+  const amityPath = alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity");
+  const hubsCurrent = mode === "hub" || mode === "explore" || mode === "create";
+  const icon = (Glyph: typeof Pulse) => <Glyph size={20} />;
+  const homeLink: ShellLinkItem = {
+    href: alloyPath("/alloy"),
+    label: "Home",
+    icon: icon(SquaresFour),
+    current: mode === "alloy" && !amityRoute ? (dashboardRoute ? "page" : "true") : undefined
+  };
+  const directMessages: ShellLinkItem = {
+    href: alloyPath("/alloy/messages"),
+    label: "Direct Messages",
+    icon: icon(ChatCircle),
+    count: unread,
+    current:
+      mode === "messages"
+        ? location.pathname === alloyPath("/alloy/messages")
+          ? "page"
+          : "true"
+        : undefined
+  };
+  const pulse: ShellLinkItem = {
+    href: alloyPath("/alloy/pulse"),
+    label: "Pulse",
+    icon: icon(Pulse),
+    current: mode === "pulse" ? (pulseIndex ? "page" : "true") : undefined
+  };
+  // Alloy's rail: its modes and Amity, then the member's Hubs with Explore Hubs and Create a Hub.
+  const railGroups: ShellGroup[] = [
+    {
+      id: "alloy",
+      items: [
+        homeLink,
+        directMessages,
+        pulse,
+        {
+          href: amityPath,
+          label: "Amity AI",
+          icon: <img src={AMITY_AVATAR} alt="" width={20} height={20} />,
+          current: amityRoute ? "page" : undefined
+        }
+      ]
+    },
+    {
+      id: "hubs",
+      label: "Hubs",
+      items: [
+        ...communities.slice(0, 8).map(hub => ({
+          href: alloyPath(`/alloy/communities/${hub.id}`),
+          label: hub.name,
+          icon: <span className="app-rail-monogram">{hubMonogram(hub.name)}</span>,
+          count: hub.unread,
+          current: hub.id === communityId ? ("true" as const) : undefined
+        })),
+        {
+          href: alloyPath("/alloy/communities"),
+          label: "Explore Hubs",
+          icon: icon(Compass),
+          current: mode === "explore" ? "page" : undefined
+        },
+        {
+          href: alloyPath("/alloy/communities/new"),
+          label: "Create a Hub",
+          icon: icon(Plus),
+          current: mode === "create" ? "page" : undefined
+        }
+      ]
+    }
+  ];
+  const railSettings: ShellLinkItem = {
+    href: alloyPath("/alloy/settings"),
+    label: "Settings",
+    icon: icon(GearSix),
+    current: mode === "settings" ? "page" : undefined
+  };
+  const alloyLinks: AccountLinkGroup = {
+    label: "Alloy",
+    links: [{ label: "Alloy Settings", href: alloyPath("/alloy/settings"), Icon: GearSix }]
+  };
   const fallbackCrumbs: AlloyBreadcrumb[] = community
     ? [
         { label: "Hubs", to: alloyPath("/alloy/communities") },
@@ -671,6 +668,15 @@ function Shell() {
                   ? [{ label: "Invitation" }]
                   : [{ label: title }];
   const crumbs = pageContext?.key === location.key ? pageContext.crumbs : fallbackCrumbs;
+  const routePending = !settings.appearanceReady ? !settings.error : contextPending;
+  // Entering Alloy shows one loading state: the bar and one loader, as before the account was
+  // known, until the member's settings and the addressed Hub or conversation are ready. Later
+  // waits load inside the frame.
+  const entered = useRef(false);
+  const entering = !entered.current && routePending;
+  useLayoutEffect(() => {
+    if (!entering) entered.current = true;
+  });
   const contextPath = useRef<HTMLElement>(null);
   const breadcrumbKey = crumbs.map(crumb => `${crumb.label}:${crumb.to || ""}`).join("|");
   useLayoutEffect(() => {
@@ -683,8 +689,29 @@ function Shell() {
     const observer = new ResizeObserver(revealDestination);
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [breadcrumbKey]);
-  const routePending = !settings.appearanceReady ? !settings.error : contextPending;
+  }, [breadcrumbKey, entering]);
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const element = shell.current;
+    if (!viewport || !element) return;
+    const resize = () => {
+      if (Math.abs(viewport.scale - 1) < 0.01) {
+        element.style.setProperty("--alloy-viewport-height", `${viewport.height}px`);
+        element.style.setProperty("--alloy-viewport-top", `${viewport.offsetTop}px`);
+      } else {
+        element.style.removeProperty("--alloy-viewport-height");
+        element.style.removeProperty("--alloy-viewport-top");
+      }
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", resize);
+    };
+  }, [entering]);
+
   const content = !settings.appearanceReady ? (
     settings.error ? (
       <div className="alloy-page">
@@ -697,6 +724,7 @@ function Shell() {
     <PagePending label={contextLabel} />
   ) : undefined;
 
+  if (entering) return <ShellPending label="Opening Alloy…" />;
   return (
     <AlloyPageContextSetter.Provider value={setPageContext}>
       <div
@@ -706,7 +734,6 @@ function Shell() {
         data-font-scale={appearance.textSize}
         data-density={appearance.density}
         data-sidebar={sidebarCollapsed ? "collapsed" : "expanded"}
-        data-spine={spineCollapsed ? "collapsed" : undefined}
         data-tree={treeShown ? undefined : "none"}
         data-navigation={navigationOpen ? "navigation" : "content"}
         onKeyDown={event => {
@@ -722,14 +749,11 @@ function Shell() {
           Skip to content
         </a>
 
-        {/* The family bar spans the top: its Alloy name is the brand. Search opens the command
-            palette. Alloy has no notification count of its own, so the bell leads to the inbox on
-            Foundry without one. On phones it also carries the Navigation button. */}
+        {/* The family bar spans the top. Search opens the command palette. */}
         <FamilyBar
           app="alloy"
           home={alloyPath("/alloy")}
           className="alloy-bar"
-          leading={mobileNavigation}
           search={
             <div className="family-bar-field alloy-bar-search" role="search">
               <MagnifyingGlass size={16} aria-hidden="true" />
@@ -749,166 +773,32 @@ function Shell() {
           }
           actions={
             <>
-              <a
-                className="family-bar-icon"
-                href={foundryUrl("/workspace/notifications")}
-                aria-label="Notifications"
-                data-tooltip="Notifications"
-              >
-                <Bell size={20} aria-hidden="true" />
-              </a>
-              <AlloyAccountMenu person={person} />
+              <AmityHeaderLink to={amityPath} current={amityRoute} />
+              <MessagesButton href={alloyPath("/alloy/messages")} crossApp={false} unread={unread} />
+              <NotificationMenu app="alloy" />
+              <AccountMenu
+                app="alloy"
+                person={{
+                  name: person.name,
+                  handle: person.handle,
+                  avatar: person.avatar,
+                  avatarMediaId: person.avatarMediaId,
+                  profilePath: profilePath(person)
+                }}
+                appLinks={alloyLinks}
+                onSignOut={async () => {
+                  await authClient.logout();
+                  navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
+                }}
+              />
             </>
           }
         />
 
-        {/* Spine: the three modes; then the Hubs: joined Hubs, Explore Hubs and Create a Hub. Amity
-            and Settings sit at its foot. Only the current entry is marked. From 1200px it is wide
-            enough to name every entry beside its icon, and the member can collapse it; collapsed,
-            or under that width, it is a strip of icons and the names (alloy-spine-name) are left to
-            the tooltips. */}
-        <aside className="alloy-spine" aria-label="Workspaces">
-          <div className="alloy-spine-modes">
-            <Link
-              to={alloyPath("/alloy")}
-              className="alloy-spine-item alloy-spine-mode"
-              aria-label="Alloy Studio Floor"
-              aria-current={mode === "alloy" && !amityRoute ? (dashboardRoute ? "page" : "true") : undefined}
-            >
-              <SquaresFour size={20} aria-hidden="true" />
-              <span className="alloy-spine-label" aria-hidden="true">
-                Alloy
-              </span>
-            </Link>
-            <Link
-              to={alloyPath("/alloy/messages")}
-              className="alloy-spine-item alloy-spine-mode"
-              aria-label={
-                unread > 0 ? `DMs, Direct Messages, ${unread} unread` : "DMs, Direct Messages"
-              }
-              aria-current={
-                mode === "messages"
-                  ? location.pathname === alloyPath("/alloy/messages")
-                    ? "page"
-                    : "true"
-                  : undefined
-              }
-            >
-              <ChatCircle size={20} aria-hidden="true" />
-              {unread > 0 && (
-                <span className="alloy-spine-badge" aria-hidden="true">
-                  {unread > 99 ? "99+" : unread}
-                </span>
-              )}
-              <span className="alloy-spine-label alloy-spine-short" aria-hidden="true">
-                DMs
-              </span>
-              <span className="alloy-spine-name" aria-hidden="true">
-                Direct Messages
-              </span>
-            </Link>
-            <Link
-              to={alloyPath("/alloy/pulse")}
-              className="alloy-spine-item alloy-spine-mode"
-              aria-current={mode === "pulse" ? (pulseIndex ? "page" : "true") : undefined}
-            >
-              <Pulse size={20} aria-hidden="true" />
-              <span className="alloy-spine-label">Pulse</span>
-            </Link>
-          </div>
-          <nav className="alloy-spine-hubs" aria-label="Your Hubs">
-            {communities.slice(0, 8).map(hub => (
-              <Link
-                key={hub.id}
-                to={alloyPath(`/alloy/communities/${hub.id}`)}
-                className="alloy-spine-item alloy-spine-hub"
-                aria-label={hub.unread ? `${hub.name}, ${hub.unread} unread` : hub.name}
-                data-tooltip={hub.name}
-                aria-current={hub.id === communityId ? "page" : undefined}
-              >
-                <span>{hubMonogram(hub.name)}</span>
-                {!!hub.unread && (
-                  <span className="alloy-spine-badge" aria-hidden="true">
-                    {hub.unread > 99 ? "99+" : hub.unread}
-                  </span>
-                )}
-                <span className="alloy-spine-name" aria-hidden="true">
-                  {hub.name}
-                </span>
-              </Link>
-            ))}
-            <Link
-              to={alloyPath("/alloy/communities")}
-              className="alloy-spine-item"
-              aria-label="Explore Hubs"
-              data-tooltip="Explore Hubs"
-              aria-current={mode === "explore" ? "page" : undefined}
-            >
-              <Compass size={20} aria-hidden="true" />
-              <span className="alloy-spine-name" aria-hidden="true">
-                Explore Hubs
-              </span>
-            </Link>
-            <Link
-              to={alloyPath("/alloy/communities/new")}
-              className="alloy-spine-item"
-              aria-label="Create a Hub"
-              data-tooltip="Create a Hub"
-              aria-current={mode === "create" ? "page" : undefined}
-            >
-              <Plus size={20} aria-hidden="true" />
-              <span className="alloy-spine-name" aria-hidden="true">
-                Create a Hub
-              </span>
-            </Link>
-          </nav>
-          <div className="alloy-spine-foot">
-            <button
-              type="button"
-              className="alloy-spine-item alloy-spine-toggle"
-              aria-label={spineCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-              aria-expanded={!spineCollapsed}
-              data-tooltip={spineCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-              onClick={() => collapseSpine(!spineCollapsed)}
-            >
-              {spineCollapsed ? (
-                <CaretRight size={20} aria-hidden="true" />
-              ) : (
-                <CaretLeft size={20} aria-hidden="true" />
-              )}
-              <span className="alloy-spine-name" aria-hidden="true">
-                Collapse
-              </span>
-            </button>
-            <Link
-              to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
-              className="alloy-spine-item"
-              aria-label="Amity AI"
-              data-tooltip="Amity AI"
-              aria-current={amityRoute ? "page" : undefined}
-            >
-              <img src={AMITY_AVATAR} alt="" width={20} height={20} />
-              <span className="alloy-spine-name" aria-hidden="true">
-                Amity AI
-              </span>
-            </Link>
-            <Link
-              to={alloyPath("/alloy/settings")}
-              className="alloy-spine-item"
-              aria-label="Alloy Settings"
-              data-tooltip="Alloy Settings"
-              aria-current={mode === "settings" ? "page" : undefined}
-            >
-              <GearSix size={20} aria-hidden="true" />
-              <span className="alloy-spine-name" aria-hidden="true">
-                Settings
-              </span>
-            </Link>
-          </div>
-        </aside>
+        <AppRail className="alloy-rail" label="Alloy" groups={railGroups} settings={railSettings} />
 
-        {/* Tree: the contents of the current mode when it has any (Alloy, Direct Messages or a Hub).
-            On phones it is also the Navigation page, which keeps Back and the utilities in every mode. */}
+        {/* Tree: the contents of the current mode when it has any (Alloy, Direct Messages or a Hub), a
+            column beside the rail. On phones the context bar's Navigation button opens it as a page. */}
         <aside
           className="alloy-sidebar"
           id="alloy-navigation"
@@ -933,11 +823,6 @@ function Shell() {
             <ArrowLeft size={18} aria-hidden="true" />
             Back to {title}
           </button>
-          <div className="alloy-drawer-actions">
-            <FeedbackButton className="alloy-icon" size={16} />
-            {foundryLink}
-            <AppearanceMenu buttonClassName="alloy-icon" iconSize={16} />
-          </div>
           {treeShown && (
             <>
               <header className="alloy-tree-head">
@@ -1182,7 +1067,7 @@ function Shell() {
           )}
         </aside>
 
-        {/* Context bar: where you are, Send Feedback and Appearance. */}
+        {/* Context bar: the tree's button and where you are. */}
         <header
           className="alloy-toolbar alloy-context-toolbar"
           data-context-pending={contextPending || undefined}
@@ -1190,14 +1075,21 @@ function Shell() {
         >
           {treeShown && (
             <button
+              ref={toggle}
               type="button"
               className="alloy-icon alloy-sidebar-collapse"
-              aria-label={sidebarCollapsed ? "Show Navigation" : "Hide Navigation"}
+              aria-label={treeHidden ? "Show Navigation" : "Hide Navigation"}
               aria-controls="alloy-navigation"
-              aria-expanded={!sidebarCollapsed}
-              aria-keyshortcuts={sidebarShortcut}
-              data-tooltip={sidebarCollapsed ? "Show Navigation" : "Hide Navigation"}
-              onClick={() => collapseSidebar(!sidebarCollapsed)}
+              aria-expanded={!treeHidden}
+              aria-keyshortcuts={wideViewport ? sidebarShortcut : undefined}
+              data-tooltip={treeHidden ? "Show Navigation" : "Hide Navigation"}
+              onClick={() =>
+                wideViewport
+                  ? collapseSidebar(!sidebarCollapsed)
+                  : navigationOpen
+                    ? returnToContent()
+                    : setNavigationOpen(true)
+              }
             >
               <SidebarSimple size={16} aria-hidden="true" />
             </button>
@@ -1217,10 +1109,6 @@ function Shell() {
             ))}
           </nav>
           <div id="alloy-mobile-toolbar-actions" className="alloy-mobile-toolbar-actions" />
-          <div className="alloy-context-actions">
-            <FeedbackButton className="alloy-icon" size={16} />
-            <AppearanceMenu buttonClassName="alloy-icon" iconSize={16} />
-          </div>
         </header>
 
         {/* The work itself. */}
@@ -1300,111 +1188,24 @@ function Shell() {
         />
         <UsageLimitNotice />
         <UploadManagerHost />
+        <PhoneNav
+          app="alloy"
+          label="Alloy"
+          tabs={[
+            homeLink,
+            { ...directMessages, label: "Messages" },
+            pulse,
+            {
+              href: alloyPath("/alloy/communities"),
+              label: "Hubs",
+              icon: icon(UsersThree),
+              current: hubsCurrent ? (mode === "explore" ? "page" : "true") : undefined
+            }
+          ]}
+          groups={[...railGroups, { id: "settings", label: "Settings", items: [railSettings] }]}
+          account={<DrawerAccount app="alloy" signedIn appLinks={alloyLinks} />}
+        />
       </div>
     </AlloyPageContextSetter.Provider>
-  );
-}
-
-/** The family bar's account trigger (portrait and caret) opening Switch Product, Alloy Settings,
- * Sign Out and the account ownership line. */
-function AlloyAccountMenu({ person }: { person: Profile }) {
-  const navigate = useNavigate(),
-    location = useLocation(),
-    [pending, setPending] = useState(false),
-    [error, setError] = useState<string>();
-  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
-  useEffect(() => {
-    setAnchor(null);
-  }, [location.key]);
-  const logout = async () => {
-    if (pending) return;
-    setPending(true);
-    setError(undefined);
-    try {
-      await authClient.logout();
-      setAnchor(null);
-      navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Sign out could not be completed. Try again."
-      );
-    } finally {
-      setPending(false);
-    }
-  };
-  return (
-    <>
-      <button
-        type="button"
-        className="family-bar-account"
-        aria-label={`Account, ${person.name}`}
-        data-tooltip={`Account, ${person.name}`}
-        aria-haspopup="menu"
-        aria-expanded={!!anchor}
-        onClick={event => {
-          const trigger = event.currentTarget;
-          setAnchor(current => (current ? null : trigger));
-        }}
-        onKeyDown={event => {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            setAnchor(event.currentTarget);
-          }
-        }}
-      >
-        <FamilyAccountPortrait
-          name={person.name}
-          avatarUrl={person.avatar}
-          avatarMediaId={person.avatarMediaId}
-        />
-        <CaretDown size={14} weight="bold" aria-hidden="true" />
-      </button>
-      <ActionPopover
-        anchor={anchor}
-        title="Account"
-        close={() => setAnchor(null)}
-        menu
-        placement="bottom"
-        align="end"
-        width={300}
-        className="alloy-account-actions"
-        topLayer
-      >
-        <div className="alloy-account-identity">
-          <FamilyAccountPortrait
-            name={person.name}
-            avatarUrl={person.avatar}
-            avatarMediaId={person.avatarMediaId}
-          />
-          <div>
-            <strong>{person.name}</strong>
-            {person.handle && <small>@{person.handle}</small>}
-          </div>
-        </div>
-        <FamilySwitchProduct current="alloy" onSelect={() => setAnchor(null)} />
-        <div className="alloy-account-links">
-          <Link
-            role="menuitem"
-            tabIndex={-1}
-            to={alloyPath("/alloy/settings")}
-            onClick={() => setAnchor(null)}
-          >
-            Alloy Settings
-          </Link>
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            className="is-danger"
-            disabled={pending}
-            onClick={() => void logout()}
-          >
-            {pending ? "Signing Out…" : "Sign Out"}
-          </button>
-          {error && <p role="alert">{error}</p>}
-        </div>
-        <FamilyOwnershipLine onNavigate={() => setAnchor(null)} />
-      </ActionPopover>
-    </>
   );
 }

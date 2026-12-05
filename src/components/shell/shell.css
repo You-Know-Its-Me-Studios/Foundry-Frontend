@@ -1,0 +1,627 @@
+/* The shell every app shares under the family bar (styles/family.css):
+ * - the app rail: 248px from 1024px wide, or the 64px strip of icons when the member collapses it
+ *   (:root[data-rail="collapsed"], kept by railState.ts); tablets always get the strip,
+ * - on phones (under 768px) the bottom tab bar and the More drawer in its place,
+ * - the account menu.
+ * Each app only places the rail in its own layout. */
+
+:root {
+  --app-rail-width: 248px;
+  --phone-tabs-height: 56px;
+}
+:root[data-rail="collapsed"] {
+  --app-rail-width: 64px;
+}
+@media (max-width: 1023px) {
+  :root {
+    --app-rail-width: 64px;
+  }
+}
+@media (max-width: 767px) {
+  :root,
+  :root[data-rail="collapsed"] {
+    --app-rail-width: 0px;
+  }
+}
+
+/* ---------- The app rail ---------- */
+.app-rail {
+  position: sticky;
+  top: var(--site-header-height, 57px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  align-self: flex-start;
+  width: var(--app-rail-width);
+  height: calc(100dvh - var(--site-header-height, 57px));
+  box-sizing: border-box;
+  border-right: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  container: app-rail / inline-size;
+}
+.app-rail-head {
+  flex: none;
+  padding: 16px 20px 4px;
+}
+.app-rail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 8px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.app-rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 16px;
+}
+.app-rail-group-label {
+  margin: 0 0 4px;
+  padding: 0 12px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.app-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px/1.2 var(--font-sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-rail-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+/* The current item: the accent tint, a 3px accent bar on its left edge, ink text. */
+.app-rail-item[aria-current] {
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+.app-rail-item[aria-current]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--accent);
+}
+/* Glint's lime is a fill; on the tint its darker text green carries the mark. */
+[data-surface="play"] .app-rail-item[aria-current]::before {
+  background: var(--accent-text);
+}
+.app-rail-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-2);
+}
+.app-rail-item:is(:hover, [aria-current]) .app-rail-icon {
+  color: var(--ink);
+}
+.app-rail-icon > :is(svg, img) {
+  width: 20px;
+  height: 20px;
+}
+.app-rail-icon > img {
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+/* A monogram in place of an icon, such as an Alloy Hub's initials. */
+.app-rail-monogram {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 12px/1 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.app-rail-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-rail-count {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 12px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.app-rail-foot {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 2px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.app-rail-collapse {
+  color: var(--ink-2);
+}
+/* Tablets always show the strip, so there is nothing to collapse. */
+@media (max-width: 1023px) {
+  .app-rail-collapse {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .app-rail {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .app-rail-item {
+    min-height: 44px;
+  }
+}
+
+/* The strip: icons alone, centred; group labels give way to a rule and counts to a dot. Names
+ * stay readable to assistive technology and show as tooltips. */
+@container app-rail (width < 120px) {
+  .app-rail-head {
+    display: none;
+  }
+  .app-rail-group + .app-rail-group {
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .app-rail-group-label {
+    display: none;
+  }
+  .app-rail-item {
+    justify-content: center;
+    padding: 0;
+  }
+  .app-rail-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app-rail-count {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    min-width: 0;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+  }
+}
+.app-rail-tooltip {
+  position: fixed;
+  z-index: 70;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--surface-1);
+  font: 600 12px/1.3 var(--font-sans);
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ---------- Phones: the tab bar and the More drawer ---------- */
+.phone-tabs {
+  display: none;
+}
+@media (max-width: 767px) {
+  .phone-tabs {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--phone-tabs-height) + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: var(--surface-1);
+    color: var(--ink-2);
+  }
+  /* The page keeps its last lines clear of the tab bar. */
+  html[data-phone-tabs] body {
+    padding-bottom: calc(var(--phone-tabs-height) + env(safe-area-inset-bottom));
+  }
+}
+.phone-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 12px/1.2 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.phone-tab:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+.phone-tab:is([aria-current], [aria-expanded="true"]) {
+  color: var(--accent-text);
+}
+.phone-tab-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.phone-tab-icon > svg {
+  width: 22px;
+  height: 22px;
+}
+.phone-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.phone-tab[aria-current] .phone-tab-label {
+  font-weight: 600;
+}
+.phone-tab-count {
+  position: absolute;
+  top: -4px;
+  left: 16px;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 12px/16px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.phone-drawer {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(88dvh, 760px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.phone-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.phone-drawer::backdrop {
+  background: var(--theme-backdrop, rgba(0, 0, 0, 0.45));
+}
+.phone-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 8px 8px 8px 20px;
+  border-bottom: 1px solid var(--line);
+}
+/* Doubled classes keep the drawer's headings ahead of an app's own heading rules. */
+.phone-drawer .phone-drawer-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 20px/1.2 var(--font-condensed);
+}
+.phone-drawer-head .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.phone-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 12px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.phone-drawer-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.phone-drawer .phone-drawer-group > h3 {
+  margin: 8px 8px 4px;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.phone-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font: 500 16px/1.3 var(--font-sans);
+  text-decoration: none;
+}
+.phone-drawer-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.phone-drawer-link[aria-current] {
+  background: var(--accent-tint);
+}
+.phone-drawer-link > svg,
+.phone-drawer-icon,
+.phone-drawer-icon > :is(svg, img) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-2);
+}
+.phone-drawer-icon {
+  display: inline-grid;
+  place-items: center;
+}
+.phone-drawer-icon > img {
+  border-radius: var(--radius-pill);
+}
+.phone-drawer-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.phone-drawer-count,
+.account-menu-count {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 12px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.phone-drawer-theme {
+  padding: 4px 8px 8px;
+}
+.phone-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 8px 8px;
+}
+.phone-drawer-actions > .button {
+  flex: 1 1 140px;
+  min-height: var(--control-44);
+}
+.phone-drawer .family-switch-group {
+  padding: 4px 0 8px;
+}
+.phone-drawer .family-switch-heading {
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.phone-drawer .family-switch-item {
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+}
+.phone-drawer .family-switch-item[aria-current] {
+  background: var(--accent-tint);
+}
+.phone-drawer .family-switch-copy strong {
+  font: 600 16px/1.3 var(--font-sans);
+}
+.phone-drawer .family-switch-copy small {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* ---------- The account menu ---------- */
+.account-menu {
+  position: relative;
+  display: flex;
+}
+.account-menu-panel {
+  position: fixed;
+  z-index: 60;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font: 400 14px/1.4 var(--font-sans);
+  white-space: normal;
+}
+.account-menu-identity,
+.account-menu-group > :is(a, button),
+.account-menu-panel .family-switch-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  box-sizing: border-box;
+  width: calc(100% - 12px);
+  margin: 0 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+:is(.account-menu-identity, .account-menu-group > :is(a, button), .account-menu-panel .family-switch-item):hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.account-menu-group > :is(a, button) > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+.account-menu-group > :is(a, button):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.account-menu-identity {
+  gap: 12px;
+  margin-block: 6px;
+  padding-block: 10px;
+}
+.account-menu-panel .account-menu-identity .family-account-portrait {
+  width: 40px;
+  height: 40px;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 14px;
+}
+.account-menu-identity-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.account-menu-identity-copy strong {
+  font: 600 20px/1.2 var(--font-condensed);
+  overflow-wrap: anywhere;
+}
+.account-menu-handle {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.account-menu-view {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.account-menu-group,
+.account-menu-panel .family-switch-group {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.account-menu-heading,
+.account-menu-panel .family-switch-heading {
+  margin: 0;
+  padding: 6px 16px 4px;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.account-menu-panel .family-switch-item {
+  justify-content: space-between;
+  min-height: 40px;
+}
+.account-menu-panel .family-switch-item.is-nested {
+  padding-inline-start: 26px;
+}
+.account-menu-panel .family-switch-item[aria-current] {
+  background: var(--accent-tint);
+}
+.account-menu-panel .family-switch-copy strong {
+  font-weight: 600;
+}
+.account-menu-panel .family-switch-copy small {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.account-menu-sign-out > button,
+.account-menu-sign-out > button > svg {
+  color: var(--error);
+}
+.account-menu-feedback {
+  padding: 0 16px 10px;
+  overflow-wrap: anywhere;
+}
+.account-menu-feedback p {
+  margin: 0;
+}
+.account-menu-feedback [role="alert"] {
+  color: var(--error);
+}
+.account-menu-panel .family-ownership-line {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.account-menu-panel .family-ownership-line a {
+  justify-self: start;
+  color: var(--ink);
+}
+@media (pointer: coarse) {
+  .account-menu-group > :is(a, button),
+  .account-menu-panel .family-switch-item {
+    min-height: 44px;
+  }
+}

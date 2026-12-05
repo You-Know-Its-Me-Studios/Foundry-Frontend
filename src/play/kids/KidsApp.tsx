@@ -15,6 +15,7 @@ import { MediaImage } from "../../components/ui/media";
 import { useSignIn } from "../PlayApp";
 import {
   kidsApi,
+  windDownTheme,
   type KidCatalogGame,
   type KidSessionResponse,
 } from "./api";
@@ -70,7 +71,7 @@ function MagicPairScreen() {
   };
 
   return (
-    <div className="kids-shell" data-surface="kids" data-theme="light">
+    <div className="kids-shell" data-surface="kids">
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           Glint Kids
@@ -232,7 +233,7 @@ function KidsHomeView() {
 
   if (loading) {
     return (
-      <div className="kids-shell" data-surface="kids" data-theme="light">
+      <div className="kids-shell" data-surface="kids">
         <div className="kids-container">
           <div className="kids-card">Opening Glint Kids...</div>
         </div>
@@ -282,7 +283,7 @@ function KidsHomeView() {
   // 1. Paused-by-Parent state
   if (session?.state === "paused") {
     return (
-      <div className="kids-shell" data-surface="kids" data-theme="light" data-phase="tuck_in">
+      <div className="kids-shell" data-surface="kids" data-theme="dark" data-phase="tuck_in">
         <div className="kids-container">
           <div className="kids-hero kids-hero-center">
             <KidAvatarBadge avatarId={session.kid.avatarId} size={96} />
@@ -309,7 +310,12 @@ function KidsHomeView() {
   if (session?.state === "active") {
     const minsLeft = Math.max(0, Math.ceil(session.windDown.remainingSeconds / 60));
     return (
-      <div className="kids-shell" data-surface="kids" data-theme="light" data-phase={session.windDown.phase}>
+      <div
+        className="kids-shell"
+        data-surface="kids"
+        data-theme={windDownTheme(session.windDown.phase)}
+        data-phase={session.windDown.phase}
+      >
         <header className="kids-topbar">
           <div className="kids-brand kids-brand-kid">
             <KidAvatarBadge avatarId={session.profile.avatarId} size={40} />
@@ -372,7 +378,7 @@ function KidsHomeView() {
 
   // 3. Shared Family Device Kiosk Switcher (parent signed in) OR Child Device Welcome
   return (
-    <div className="kids-shell" data-surface="kids" data-theme="light">
+    <div className="kids-shell" data-surface="kids">
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           Glint Kids
@@ -511,7 +517,7 @@ export function KidsApp() {
   return (
     <Suspense
       fallback={
-        <div className="kids-shell" data-surface="kids" data-theme="light">
+        <div className="kids-shell" data-surface="kids">
           <div className="kids-container">
             <div className="kids-card">Opening Glint Kids...</div>
           </div>

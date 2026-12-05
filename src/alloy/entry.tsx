@@ -7,8 +7,11 @@ import "../styles/tokens.css";
 import "../styles/family.css";
 import "./theme.css";
 import "./shell-frame.css";
-import { AppProvider } from "../app/state";
-import { OnboardingGate, OnboardingShell } from "../onboarding/Gate";
+import { AppProvider, useApp, usePerson } from "../app/state";
+import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { PageLoader } from "../components/loading/Loaders";
+import { authenticationPath } from "../domain/application";
+import { alloyPath } from "../domain/origins";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "../uploads/UploadManager";
 import { ShellPending } from "./ShellPending";
@@ -32,9 +35,6 @@ const PasswordRecovery = lazyPage(() =>
 const MfaChallenge = lazyPage(() =>
   import("../pages/Security").then(module => ({ default: module.MfaChallenge }))
 );
-const RequiredOnboarding = lazyPage(() =>
-  import("../onboarding/Onboarding").then(module => ({ default: module.RequiredOnboarding }))
-);
 const IdentityComplete = lazyPage(() =>
   import("../pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
 );
@@ -44,23 +44,32 @@ function SignUpRedirect() {
   return <Navigate replace to={`/register${location.search}${location.hash}`} />;
 }
 
+/** Sign-in pages keep the family bar (spec 11): the apps, the theme and, for a visitor, Sign In and
+ * Sign Up. The page itself is the shared sign-in form. */
 function AlloyAuthFrame() {
   return (
-    <main id="main">
-      <React.Suspense fallback={<ShellPending label="Opening Alloy…" />}>
-        <Outlet />
-      </React.Suspense>
-    </main>
+    <>
+      <FamilyBar app="alloy" home={alloyPath("/alloy")} actions={<AlloyAuthBarActions />} />
+      <main id="main">
+        <React.Suspense fallback={<PageLoader label="Opening Alloy…" />}>
+          <Outlet />
+        </React.Suspense>
+      </main>
+    </>
   );
 }
 
-function AlloyOnboardingFrame() {
+function AlloyAuthBarActions() {
+  const { appLoading } = useApp();
+  const person = usePerson();
+  const location = useLocation();
+  if (appLoading || person) return null;
+  const next = new URLSearchParams(location.search).get("next") || undefined;
   return (
-    <OnboardingShell>
-      <React.Suspense fallback={<ShellPending label="Opening setup…" />}>
-        <Outlet />
-      </React.Suspense>
-    </OnboardingShell>
+    <FamilyBarSignedOut
+      signIn={authenticationPath("/sign-in", "alloy", next)}
+      signUp={authenticationPath("/register", "alloy", next)}
+    />
   );
 }
 
@@ -74,11 +83,10 @@ function AlloyRoute() {
 
 function AlloyRoot() {
   const location = useLocation();
-  const onboarding = /^\/(?:alloy\/)?onboarding(?:\/|$)/.test(location.pathname);
   const authRoute = /^\/(?:sign-in|register|sign-up|verify-email|forgot-password|reset-password)(?:\/|$)/.test(
     location.pathname
   );
-  const alloyWorkspace = !onboarding && !authRoute;
+  const alloyWorkspace = !authRoute;
   return (
     <AppProvider key="alloy" application="alloy">
       <NavigationTelemetry />
@@ -120,23 +128,7 @@ const router = createBrowserRouter([
           { path: "reset-password", element: <PasswordRecovery reset /> }
         ]
       },
-      {
-        path: "onboarding",
-        element: (
-          <OnboardingGate>
-            <AlloyOnboardingFrame />
-          </OnboardingGate>
-        ),
-        children: [{ index: true, element: <RequiredOnboarding /> }]
-      },
-      {
-        path: "*",
-        element: (
-          <OnboardingGate>
-            <AlloyRoute />
-          </OnboardingGate>
-        )
-      }
+      { path: "*", element: <AlloyRoute /> }
     ]
   }
 ]);

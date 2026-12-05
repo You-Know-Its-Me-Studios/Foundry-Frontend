@@ -3,9 +3,9 @@
   gap: 16px;
   margin: 0;
   padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card, 18px);
-  background: var(--surface, var(--panel, #fff));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
 
 .interactive-preview-header {
@@ -27,39 +27,43 @@
 .interactive-preview-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 16px;
 }
 
-/* --ink is the text on the accent colour, so the chips read in --text. */
+/* Text tabs: the current one takes a 2px accent underline. */
 .interactive-preview-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: var(--control-36, 36px);
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  min-height: var(--control-36);
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--ink-2);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
+.interactive-preview-tab:hover {
+  color: var(--ink);
+}
+
 .interactive-preview-tab[aria-selected="true"] {
-  border-color: var(--text);
-  background: var(--panel2);
-  color: var(--text);
+  border-bottom-color: var(--accent);
+  color: var(--ink);
 }
 
 .interactive-preview-stage {
   position: relative;
   width: 100%;
   min-height: 320px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control, 10px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--bg);
+  background: var(--ground);
 }
 
 .interactive-model-stage {
@@ -68,16 +72,18 @@
   touch-action: none;
 }
 
+/* The backdrop is the viewer's choice for judging the model, so Studio, Dark and Light stay the
+ * same in either theme: the platform's dark surface, dark ground and light ground. */
 .interactive-model-stage.is-backdrop-dark {
-  background: #14171f;
+  background: #15120e;
 }
 
 .interactive-model-stage.is-backdrop-light {
-  background: #f3f5f8;
+  background: #f5efe3;
 }
 
 .interactive-model-stage.is-backdrop-studio {
-  background: radial-gradient(circle at 50% 35%, #2b3140 0%, #161a23 100%);
+  background: #312a21;
 }
 
 .interactive-preview-toolbar {
@@ -89,29 +95,29 @@
 
 .interactive-preview-toolbar select,
 .interactive-preview-toolbar input[type="number"] {
-  min-height: var(--control-36, 36px);
+  min-height: var(--control-36);
   padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control, 10px);
-  background: var(--surface, #fff);
-  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
   font-size: 14px;
 }
 
 .interactive-preview-pill-group {
   display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control, 10px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .interactive-preview-pill-group button {
-  min-height: var(--control-36, 36px);
+  min-height: var(--control-36);
   padding: 0 12px;
   border: 0;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--line);
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -123,13 +129,13 @@
 
 .interactive-preview-pill-group button[aria-pressed="true"] {
   background: var(--accent);
-  color: var(--ink, #fff);
+  color: var(--on-accent);
 }
 
 .interactive-preview-meta {
   margin: 0;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 /* Audio preview player */
@@ -137,18 +143,18 @@
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control, 10px);
-  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--ground);
 }
 
 .interactive-audio-wave {
   width: 100%;
   height: 92px;
   display: block;
-  border-radius: var(--radius-small, 6px);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  background: color-mix(in srgb, var(--text) 4%, transparent);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .interactive-audio-scrubber {
@@ -161,7 +167,7 @@
 .interactive-audio-time {
   font-variant-numeric: tabular-nums;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 .interactive-audio-volume {
@@ -170,7 +176,7 @@
   gap: 6px;
   margin-left: auto;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 /* Texture & sprite inspector */
@@ -178,8 +184,8 @@
   position: relative;
   width: 100%;
   height: 360px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control, 10px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -201,23 +207,25 @@
   touch-action: pan-x pan-y;
 }
 
+/* The transparency checkerboard follows the theme; Dark and Light below are fixed like the 3D
+ * backdrops. */
 .interactive-texture-viewport.is-bg-checker {
-  background-color: #d7dce4;
+  background-color: var(--surface-1);
   background-image:
-    linear-gradient(45deg, #b8c0cc 25%, transparent 25%),
-    linear-gradient(-45deg, #b8c0cc 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #b8c0cc 75%),
-    linear-gradient(-45deg, transparent 75%, #b8c0cc 75%);
+    linear-gradient(45deg, var(--line) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--line) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--line) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--line) 75%);
   background-size: 24px 24px;
   background-position: 0 0, 0 12px, 12px -12px, -12px 0;
 }
 
 .interactive-texture-viewport.is-bg-dark {
-  background: #14171f;
+  background: #15120e;
 }
 
 .interactive-texture-viewport.is-bg-light {
-  background: #f5f7fa;
+  background: #f5efe3;
 }
 
 .interactive-texture-tile-surface {
@@ -261,9 +269,9 @@
   gap: 14px;
   margin-top: 20px;
   padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card, 18px);
-  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--ground);
 }
 
 .interactive-preview-editor-list {
@@ -278,9 +286,9 @@
   display: grid;
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control, 10px);
-  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
 
 .interactive-preview-editor-item-head {
@@ -296,11 +304,11 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
 }
 
 .interactive-preview-editor-options {
@@ -314,5 +322,5 @@
   display: grid;
   gap: 10px;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }

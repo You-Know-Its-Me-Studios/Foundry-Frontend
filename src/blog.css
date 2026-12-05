@@ -29,14 +29,14 @@
 .blog-tags {
   margin: 0 0 28px;
 }
-/* Filter pills: the current tag is filled with ink. */
+/* Filter chips, by their readable names: the current tag takes the accent tint and edge. */
 .blog-tags .blog-tag {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-36);
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   font: 600 14px/1.2 var(--body);
@@ -44,25 +44,26 @@
   white-space: nowrap;
 }
 .blog-tags .blog-tag[aria-current="page"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 @media (hover: hover) {
   .blog-tags .blog-tag:hover:not([aria-current="page"]) {
     border-color: var(--control-boundary);
   }
 }
-/* Tags on a post: tan pills. */
+/* Tags on a post: 24px chips on surface-2. */
 .blog-item-tags .blog-tag,
 .blog-post-tags .blog-tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: var(--panel2);
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: var(--text);
-  font: 600 14px/1.5 var(--body);
+  font: 600 12px/1.4 var(--body);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -88,7 +89,7 @@
 .app-content[data-application="foundry"][data-layout] .blog-page .blog-item h2 {
   margin: 0;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -105,7 +106,7 @@
   }
 }
 .blog-item-description {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--muted);
   font-size: 16px;
@@ -148,7 +149,7 @@
 }
 .blog-post h1 {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .blog-post-description {
   max-width: 60ch;
@@ -190,7 +191,7 @@
 .app-content[data-application="foundry"][data-layout] .blog-post-page .blog-comments h2 {
   margin: 0;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }

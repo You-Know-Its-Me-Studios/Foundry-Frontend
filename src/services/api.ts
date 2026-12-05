@@ -11,7 +11,6 @@ import {
 import { safeApplicationDestination } from "../domain/application";
 import { isPlayHostname } from "../domain/origins";
 import { bindPendingSave, clearPendingSave } from "../domain/pending-library-save";
-import { clearApplicationSetupReturns, clearSetupReturn } from "./setupReturn";
 import { clearAccountRefundIntents } from "./refundIntent";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { announceUsageLimit, parseUsageLimit } from "../usage/events";
@@ -51,12 +50,10 @@ export type Account = AccountIdentity & {
   hasPassword: boolean;
   providers: string[];
   emailNotifications: boolean;
-  onboardingRequired?: boolean;
 };
 export type AuthSession = {
   application: Application;
   providers: ("google" | "github")[];
-  onboardingRequired?: boolean;
   profileId: string | null;
   csrfToken: string;
   account: Account | null;
@@ -137,9 +134,6 @@ function clearSession(application = currentApplication()) {
   state.initialization = undefined;
 }
 subscribeSessionControl((applications, profileId, reason) => {
-  applications.forEach(application =>
-    profileId ? clearSetupReturn(application, profileId) : clearApplicationSetupReturns(application)
-  );
   applications.forEach(application => clearAccountRefundIntents(application, profileId));
   const affected = applications.filter(
     application => !profileId || sessions[application].profileId === profileId
@@ -322,12 +316,10 @@ export async function request<T = void>(
     if (appScope.signal.aborted || epoch !== sessions[application].epoch) throw abortSession();
     if (!response.ok) {
       const error = responseError(data);
-      if (response.status === 401 && error?.code !== "NO_SSO_SESSION") {
+      if (response.status === 401) {
         clearSession(application);
         dispatchAccountEvent("foundry-session-expired", application);
       }
-      if (error?.code === "ONBOARDING_REQUIRED")
-        dispatchAccountEvent("foundry-onboarding-required", application);
       const uncertain = method !== "GET" && [408, 502, 503, 504].includes(response.status);
       const usageLimit =
         error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
@@ -345,7 +337,7 @@ export async function request<T = void>(
     }
     if (
       method !== "GET" &&
-      /^\/auth\/(?:login|sso|register|logout|reset-password|password|registration|alloy\/email\/confirm|passkeys\/authentication\/verify|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
+      /^\/auth\/(?:login|register|logout|reset-password|password|registration|alloy\/email\/confirm|passkeys\/authentication\/verify|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
         path
       )
     )
@@ -531,8 +523,6 @@ export async function uploadBody<T>(
             clearSession(application);
             dispatchAccountEvent("foundry-session-expired", application);
           }
-          if (error?.code === "ONBOARDING_REQUIRED")
-            dispatchAccountEvent("foundry-onboarding-required", application);
           const usageLimit =
             error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
           if (usageLimit) announceUsageLimit({ application, profileId, notice: usageLimit });
@@ -646,20 +636,6 @@ export const authClient = {
       { application }
     );
     bindPendingSave(value.profile.id);
-    await reinitialize(application);
-    return value;
-  },
-  async sso(next?: string) {
-    const application = currentApplication();
-    const value = await request<LoginResult>(
-      "/auth/sso",
-      "POST",
-      next || application === "alloy"
-        ? { next: safeApplicationDestination(next, application) }
-        : {},
-      { application }
-    );
-    clearPendingSave();
     await reinitialize(application);
     return value;
   },

@@ -1,4 +1,7 @@
+/* The course writer runs edge to edge: a fluid frame with no gutter of its own. */
 .workspace-frame.page-frame.course-writing-frame {
+  --page-frame-width: 100vw;
+  --page-frame-gutter: 0px;
   width: 100%;
   max-width: none;
   margin: 0 auto 32px;
@@ -103,7 +106,7 @@
 }
 .course-workspace-sidebar :is(h2, h3) {
   margin: 0;
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
 }
 .course-workspace-sidebar p {
   margin: 0;
@@ -188,12 +191,12 @@
 }
 .course-area-heading h2 {
   margin: 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .course-area-heading p {
   margin: 8px 0 0;
-  max-width: 68ch;
+  max-width: 66ch;
   color: var(--muted);
 }
 .course-first-lesson {
@@ -211,7 +214,7 @@
 }
 .course-first-lesson h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .course-validation-summary {
@@ -306,7 +309,7 @@
 }
 .course-publish :is(h2, h3) {
   margin: 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .course-publish > section {
@@ -319,7 +322,7 @@
 }
 .course-publish-access p {
   margin: 0;
-  max-width: 72ch;
+  max-width: 66ch;
 }
 .course-access-fields {
   display: grid;
@@ -539,7 +542,7 @@
  * live catalog card. */
 .course-workspace-title {
   margin: 0;
-  font: 800 32px/1.1 var(--display);
+  font: 600 32px/1.1 var(--display);
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
@@ -594,7 +597,7 @@
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
@@ -652,7 +655,7 @@
   gap: 6px;
   padding: 3px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--warning-bg);
   color: var(--warning);
   font: 600 14px/1.5 var(--body);
@@ -683,7 +686,7 @@
   margin: 0;
   padding: 3px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--warning-bg);
   color: var(--warning);
   font: 600 14px/1.5 var(--body);
@@ -722,7 +725,7 @@
   width: 100%;
   padding: 7px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
   font-size: 14px;
@@ -844,42 +847,24 @@
 }
 .learning-course-dashboard > .course-dashboard-stats dd {
   margin: 0;
-  font: 900 32px/1.1 var(--display);
+  font: 600 32px/1.1 var(--display);
 }
 .learning-course-dashboard > .course-dashboard-stats dd .rating-summary {
   font-size: 20px;
 }
+/* The course dashboard's views are the platform's text tabs (foundry-learning.css), flush with
+ * the page's rhythm. */
 .learning-course-dashboard > .learning-dashboard-tabs {
-  justify-self: start;
+  justify-self: stretch;
   flex-wrap: wrap;
-  gap: 0;
+  gap: 0 24px;
   max-width: 100%;
-  padding: 3px;
-  border: 1px solid var(--control-boundary);
-  border-radius: 999px;
-  background: var(--panel);
+  margin: 0;
   overflow: visible;
 }
 .learning-course-dashboard > .learning-dashboard-tabs > button {
-  min-height: 38px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  font: 600 14px/1 var(--body);
-}
-.learning-course-dashboard > .learning-dashboard-tabs > button[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--bg);
-}
-.learning-course-dashboard > .learning-dashboard-tabs > button > span {
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--foundry-nav);
-  color: var(--text);
-  font-size: 12px;
-  line-height: 18px;
+  min-height: 44px;
+  padding: 10px 0;
 }
 .learning-course-dashboard > .learning-dashboard-layout {
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -892,12 +877,12 @@
 }
 .learning-course-dashboard .course-dashboard-section h2 {
   margin: 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-course-dashboard .course-dashboard-section h3 {
   margin: 0 0 8px;
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
 }
 /* Result tables: a muted header row, then hairline rows. */
 .learning-course-dashboard .learning-dashboard-layout .course-table-scroll {
@@ -932,7 +917,7 @@
 }
 .learning-course-dashboard .learning-dashboard-summary h2 {
   margin: 0;
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
 }
 .learning-course-dashboard .learning-dashboard-summary p {
   margin: 0;

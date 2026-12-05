@@ -18,7 +18,7 @@
   gap: 20px 16px;
 }
 .foundry-course-bookmarks .browse-media {
-  aspect-ratio: 2.35;
+  aspect-ratio: 16 / 9;
   border-radius: var(--foundry-radius, 10px);
 }
 
@@ -39,8 +39,8 @@
 .app-content[data-application="foundry"][data-layout] .foundry-page .course-catalog-results-heading {
   margin: 8px 0 16px;
   color: var(--muted);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .learning-course-list,
@@ -100,9 +100,9 @@
 .learning-course-title {
   margin: 0;
   color: var(--text);
-  font: 900 40px/1.15 var(--display);
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
+  font: 600 24px/1.2 var(--display);
+  letter-spacing: 0;
+  overflow-wrap: break-word;
 }
 .learning-course-title a,
 .learning-row-title a {
@@ -123,20 +123,30 @@
   font-size: 16px;
   line-height: 1.5;
 }
+/* Facts as a two-column table: each label on its value's line. The global dt margin (styles.css)
+ * is for stacked lists; in a grid row it pushed every label after the first below its value. */
 .learning-course-facts {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
   gap: 6px 20px;
   margin: 0;
   font-size: 16px;
   line-height: 1.5;
 }
 .learning-course-facts dt {
+  margin: 0;
   color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
 }
 .learning-course-facts dd {
   margin: 0;
+  color: var(--text);
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 .learning-course-facts s {
   color: var(--muted);
@@ -180,7 +190,7 @@
 .course-listing-card-title {
   margin: 0;
   color: var(--text);
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -206,17 +216,23 @@
 .course-listing-card-facts {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
   gap: 4px 16px;
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
 }
 .course-listing-card-facts dt {
+  margin: 0;
   color: var(--muted);
+  font-weight: 400;
 }
 .course-listing-card-facts dd {
   margin: 0;
+  color: var(--text);
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.5;
 }
 .course-listing-card-actions {
   display: flex;
@@ -271,7 +287,7 @@
 }
 .learning-row-date strong {
   color: var(--text);
-  font: 800 24px/1 var(--display);
+  font: 600 24px/1 var(--display);
   letter-spacing: -0.02em;
 }
 .learning-row-date span {
@@ -288,7 +304,7 @@
 .learning-row-title {
   margin: 0;
   color: var(--text);
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
@@ -327,8 +343,10 @@
 }
 .learning-row-facts dt {
   flex: none;
+  margin: 0;
   color: var(--muted);
   font-size: 14px;
+  font-weight: 400;
 }
 .learning-row-facts dd {
   min-width: 0;
@@ -375,7 +393,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--foundry-nav);
   color: var(--text);
   font: 600 14px/1.5 var(--body);
@@ -416,25 +434,26 @@
   text-underline-offset: 3px;
 }
 
-/* Learning's empty states: the tan panel, its heading, one line and the next step. */
+/* Learning's empty states: the platform's empty state (its icon in ink-2, the heading, one line
+ * and the next step), flush left and unboxed. */
 .learning-empty > div.empty {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 8px;
   margin: 0;
 }
 .learning-empty > div.empty > .empty-icon {
-  display: none;
+  margin: 0;
 }
 .learning-empty > div.empty > h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
-  letter-spacing: -0.01em;
+  font: 600 20px/1.2 var(--display);
+  letter-spacing: 0;
 }
 .learning-empty > div.empty > p {
   margin: 0;
-  color: var(--text);
+  color: var(--ink-2);
   font-size: 16px;
   line-height: 1.5;
 }
@@ -456,12 +475,7 @@
     gap: 20px;
   }
   .learning-course-title {
-    font-size: 32px;
-  }
-}
-@media (max-width: 480px) {
-  .learning-course-title {
-    font-size: 24px;
+    font-size: 20px;
   }
 }
 
@@ -557,31 +571,14 @@
   border: 1px solid var(--accent);
   border-radius: var(--foundry-radius, 6px);
 }
-/* ---------- Course overview ---------- */
-.learning-course-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 28px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.learning-course-breadcrumb a {
-  color: var(--muted);
-  text-decoration: none;
-}
-.learning-course-breadcrumb a:hover {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
-  text-underline-offset: 4px;
-}
+/* ---------- Course overview ----------
+ * The detail-page pattern in styles.css (.detail-*) sets the breadcrumb, the title row, the two
+ * columns and the access panel, as it does for a Marketplace product. These rules dress the
+ * course's own parts. */
 .learning-course-overview .course-page-heading {
   align-items: flex-end;
   gap: 16px 32px;
-  margin: 0 0 28px;
+  margin: 0 0 32px;
 }
 .learning-course-overview .course-page-heading > div:first-child {
   display: flex;
@@ -593,15 +590,15 @@
 .learning-course-overview .course-page-heading h1 {
   margin: 0;
   color: var(--text);
-  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
+  font: 600 32px / 1.1 var(--display);
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
 }
 .learning-course-overview .course-overview-summary {
-  max-width: 60ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--muted);
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .learning-course-overview .course-overview-byline {
@@ -610,21 +607,15 @@
   font-size: 14px;
   line-height: 1.5;
 }
-/* The content column, then the access card beside it; the card moves under the content when the
- * two no longer fit side by side. */
 .learning-course-overview .course-overview-grid {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 40px 56px;
   margin-bottom: 48px;
 }
-.learning-course-overview .course-overview-main {
-  display: flex;
-  flex: 999 1 560px;
-  flex-direction: column;
-  gap: 48px;
-  min-width: 0;
+@media (min-width: 1001px) {
+  .learning-course-overview .course-overview-main {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
 }
 .learning-course-overview .course-overview-main > :is(section, .course-overview-cover) {
   margin: 0;
@@ -638,13 +629,11 @@
 }
 .learning-course-overview .course-overview-main h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-course-overview .course-overview-intro h2 {
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-size: 24px;
 }
 .learning-course-overview .course-overview-intro video {
   border-radius: var(--radius-panel);
@@ -652,38 +641,23 @@
 }
 .learning-course-overview .course-overview-main > section > p,
 .learning-course-overview .course-overview-main .learning-instruction {
-  max-width: 68ch;
+  max-width: 66ch;
 }
 .learning-course-overview .course-overview-main > section > ul {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   padding-left: 22px;
   font-size: 16px;
   line-height: 1.5;
 }
-/* The access card and the update history: two panels that stay in view beside the content. */
+/* The access panel and the update history stay in view beside the content. */
 .learning-course-overview .course-overview-aside {
-  position: sticky;
-  top: calc(var(--site-header-height, 57px) + 24px);
   display: flex;
-  flex: 1 1 320px;
   flex-direction: column;
   gap: 20px;
-  min-width: 0;
-  max-width: 400px;
-}
-.learning-course-overview .course-overview-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: var(--panel);
 }
 .learning-course-overview .course-overview-card > .course-enrollment {
   display: flex;
@@ -741,14 +715,15 @@
   color: var(--muted);
   text-align: left;
 }
-/* A 16:10 cover frame; a draft without a cover shows the frame, not a tall empty box. */
+/* A 16:9 cover frame, as a product's gallery; a draft without a cover shows the frame, not a tall
+ * empty box. */
 .learning-course-overview .course-overview-cover {
   min-width: 0;
   border: 0;
 }
-/* A single cover keeps its 16:10 crop; a carousel needs room for its controls and thumbnails. */
+/* A single cover keeps its 16:9 crop; a carousel needs room for its controls and thumbnails. */
 .learning-course-overview .course-overview-cover:not(:has(.listing-carousel)) {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--radius-panel);
   background: var(--foundry-nav);
@@ -766,7 +741,7 @@
 }
 /* The reuse terms, with the full licence behind a text link. */
 .course-overview-license > p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   font-size: 16px;
   line-height: 1.5;
@@ -819,9 +794,9 @@
 }
 .learning-course-overview h2.learning-enrollment-price {
   margin: 0;
-  font: 900 40px/1.05 var(--display);
+  font: 700 40px/1.05 var(--display);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 .learning-course-overview h2.learning-enrollment-price s {
   font-family: var(--body);
@@ -841,7 +816,7 @@
 }
 .learning-course-version-tools > summary {
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   cursor: pointer;
 }
 .learning-course-version-tools[open] > .course-version-history {
@@ -920,7 +895,7 @@
 .learning-course-outline li > a > small {
   flex: none;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--success-bg);
   color: var(--success);
   font: 600 14px/1.5 var(--body);
@@ -946,8 +921,8 @@
 .learning-course-outline .learning-outline-section h3 {
   margin: 0;
   color: var(--muted);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -967,12 +942,13 @@
   font: 700 16px/1.4 var(--body);
 }
 .learning-reader-page {
-  padding: 0 !important;
+  padding-block: 0;
   overflow: clip;
 }
-/* Lessons use a wider frame than other reading pages; the prose itself keeps a readable measure. */
+/* Lessons use a wider frame than other reading pages (--page-frame-width, components/page-frame.css);
+ * the prose itself keeps a readable measure. */
 .page-frame.learning-reader-page[data-layout] {
-  max-width: 1240px;
+  --page-frame-width: 1240px;
 }
 .app-content[data-layout="reading"]:has(.learning-reader-page) > main {
   max-width: 1240px;
@@ -1114,7 +1090,7 @@
 .learning-reader-page .course-lesson-nav h2 {
   margin: 0 0 8px;
   color: var(--text);
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-reader-page .course-outline-desktop {
@@ -1171,14 +1147,17 @@
 .learning-reader-outline li a:has(> svg[aria-label="Complete"]) {
   color: var(--text);
 }
+/* The open lesson takes the rail's current item: the accent tint with a 3px accent bar at its
+ * left edge, in ink. */
 .learning-reader-outline a[aria-current="page"],
 .learning-reader-outline a[aria-current="page"]:hover {
-  background: var(--foundry-text);
-  color: var(--foundry-bg);
+  background: var(--accent-tint);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--ink);
   font-weight: 600;
 }
 .learning-reader-outline a[aria-current="page"] small {
-  color: color-mix(in srgb, var(--foundry-bg) 80%, var(--foundry-text));
+  color: var(--ink-2);
 }
 /* A section in the rail is a small group label; its lessons sit indented under it. */
 .learning-reader-outline .learning-outline-section {
@@ -1188,8 +1167,8 @@
 .learning-reader-outline .learning-outline-section h3 {
   margin: 0;
   color: var(--muted);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -1207,7 +1186,7 @@
 .learning-reader-page .course-reader-content h1 {
   margin: 0 0 16px;
   color: var(--text);
-  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  font: 700 clamp(36px, 5vw, 56px) / 1.04 var(--display);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
@@ -1225,12 +1204,12 @@
 }
 .learning-reader-page .course-reader-content h2 {
   color: var(--text);
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-reader-page .course-reader-content h3 {
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-reader-page .course-content {
@@ -1254,7 +1233,7 @@
   background: var(--foundry-nav);
 }
 .learning-instruction {
-  max-width: 74ch;
+  max-width: 66ch;
   font-size: 16px;
   line-height: 1.5;
 }
@@ -1277,29 +1256,22 @@
 .learning-instruction li + li {
   margin-top: 8px;
 }
-/* Code sits on a dark plate in both themes, with its label and Copy button on the plate. The
- * syntax colours are the family's light accents, which read on that plate. */
+/* Code sits on surface-2 inside a line, with its label and Copy button on the plate. Syntax takes
+ * the accent text and two status colours, which hold text contrast on that plate in both themes. */
 .learning-code {
-  --learning-code-plate: var(--foundry-text);
-  --learning-code-ink: var(--foundry-bg);
-  --learning-code-keyword: #ff9a70;
-  --learning-code-string: #9ad4ae;
-  --learning-code-number: #a5ccea;
-  --learning-code-quiet: color-mix(in srgb, var(--learning-code-ink) 72%, var(--learning-code-plate));
+  --learning-code-plate: var(--surface-2);
+  --learning-code-ink: var(--ink);
+  --learning-code-keyword: var(--accent-text);
+  --learning-code-string: var(--success);
+  --learning-code-number: var(--info);
+  --learning-code-quiet: var(--ink-2);
   min-width: 0;
   margin: 16px 0;
   overflow: hidden;
-  border: 0;
-  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--learning-code-plate);
   color: var(--learning-code-ink);
-}
-:root[data-theme="dark"] .learning-code {
-  --learning-code-plate: var(--foundry-nav);
-  --learning-code-ink: var(--foundry-text);
-  --learning-code-keyword: var(--foundry-accent-hover);
-  --learning-code-string: var(--success);
-  --learning-code-number: var(--info);
 }
 .learning-code figcaption {
   display: flex;
@@ -1398,7 +1370,7 @@
 }
 .foundry-page .course-downloads h3 {
   margin: 0 0 12px;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .foundry-page .course-downloads ul {
   padding: 0;
@@ -1461,7 +1433,7 @@
   height: 24px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font: 700 12px/1 var(--body);
 }
 .learning-reader-page .course-practical-activity .learning-check-result {
@@ -1517,7 +1489,7 @@
 .learning-assessment-heading h1 {
   margin: 0;
   color: var(--text);
-  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  font: 700 clamp(36px, 5vw, 56px) / 1.04 var(--display);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
@@ -1567,7 +1539,7 @@
   margin: 4px 0 0;
   padding: 0;
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .learning-question-nav ol {
@@ -1597,9 +1569,9 @@
   color: var(--success);
 }
 .learning-question-nav li button[aria-current="step"] {
-  border-color: var(--foundry-text);
-  background: var(--foundry-text);
-  color: var(--foundry-bg);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .learning-question-nav li button:disabled {
   cursor: not-allowed;
@@ -1657,7 +1629,7 @@
 .learning-assessment-grid .course-test-questions fieldset > .learning-instruction > p:first-child {
   margin: 0 0 4px;
   color: var(--text);
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-assessment-grid .course-test-questions fieldset > p {
@@ -1713,7 +1685,7 @@
 .course-test .learning-test-details h2 {
   margin: 0;
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .learning-test-details dl {
@@ -1784,23 +1756,33 @@
   align-items: center;
   gap: 8px;
   white-space: nowrap;
+  margin-bottom: -1px;
   padding: 0 0 15px;
   border: 0;
   border-bottom: 2px solid transparent;
+  border-radius: 0;
   color: var(--muted);
   background: transparent;
-  font: 500 15px/1.4 var(--body);
+  font: 500 14px/1.4 var(--body);
   cursor: pointer;
+}
+.learning-dashboard-tabs button:hover {
+  color: var(--text);
 }
 .learning-dashboard-tabs button[aria-pressed="true"] {
   border-bottom-color: var(--accent);
   color: var(--text);
 }
+/* A tab's count is a count badge. */
 .learning-dashboard-tabs button > span {
-  border-radius: var(--foundry-radius, 5px);
-  background: var(--panel2);
-  padding: 2px 6px;
-  font-size: 13px;
+  min-width: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 1px 7px;
+  font: 600 12px/18px var(--body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 .learning-dashboard-layout {
   display: grid;
@@ -1949,7 +1931,7 @@
 .learning-record-page .community-header .page-head h1 {
   margin: 0;
   color: var(--text);
-  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  font: 700 clamp(36px, 5vw, 56px) / 1.04 var(--display);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
@@ -2050,11 +2032,11 @@
   border: 0;
   background: none;
   color: var(--text);
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-record-page .resource-aside .bento-price-value {
-  font: 800 24px/1.2 var(--display);
+  font: 600 24px/1.2 var(--display);
   font-variant-numeric: tabular-nums;
 }
 .learning-record-page .resource-aside .bento-pricing-content {
@@ -2157,14 +2139,14 @@
 .learning-session-related h2 {
   margin: 0 0 20px;
   color: var(--text);
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 /* The first section of a listing introduces it, a step larger than the rest. */
 .learning-record-page .learning-resource-content > .resource-section:first-child > h2,
 .learning-record-page .learning-session-content > section:first-child > h2 {
   font-size: 32px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .learning-session-facilitator > a {
@@ -2203,7 +2185,7 @@
   text-decoration: none;
 }
 .learning-related-resource strong {
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .learning-related-resource span {
   color: var(--muted);
@@ -2231,7 +2213,7 @@
 .learning-resource-contents h2 {
   margin: 0 0 12px;
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .learning-resource-contents ol {
   display: grid;
@@ -2266,7 +2248,7 @@
 .learning-resource-files h2 {
   margin: 0 0 8px;
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .learning-resource-files > p {
   margin: 0 0 16px;
@@ -2330,7 +2312,7 @@
 }
 .learning-resource-access > strong {
   color: var(--text);
-  font: 800 24px/1.2 var(--display);
+  font: 600 24px/1.2 var(--display);
   font-variant-numeric: tabular-nums;
 }
 .learning-resource-access > span {
@@ -2399,7 +2381,7 @@
 }
 .learning-event-group > h2 {
   margin: 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-event-group > div {
@@ -2647,15 +2629,7 @@
   .learning-dashboard-tabs {
     gap: 16px;
   }
-  .learning-course-overview .course-page-heading h1 {
-    font-size: 32px;
-  }
-  .learning-course-overview .course-overview-summary {
-    font-size: 16px;
-  }
-  .learning-course-overview .course-overview-main {
-    gap: 40px;
-  }
+
   .learning-reader-heading {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -2737,7 +2711,7 @@
   .learning-reader-page .course-outline-mobile > summary {
     min-height: var(--control-44);
     padding: 8px 12px;
-    font: 800 16px/1.2 var(--display);
+    font: 600 16px/1.2 var(--display);
     cursor: pointer;
   }
   .learning-reader-page .course-reader-content {
@@ -2853,7 +2827,7 @@
 }
 .learning-activity-toolbar h2 {
   margin: 0 auto 0 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-activity-toolbar select {
@@ -2959,7 +2933,7 @@
 }
 
 .learning-reader-page .learning-instruction {
-  max-width: 68ch;
+  max-width: 66ch;
   font-size: 16px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -2988,13 +2962,6 @@
   }
 }
 
-/* Once the access card sits under the content it no longer stays in view, and takes the full width. */
-@media (max-width: 1000px) {
-  .learning-course-overview .course-overview-aside {
-    position: static;
-    max-width: none;
-  }
-}
 /* Phones: course rows wrap instead of overflowing. */
 @media (max-width: 600px) {
   .learning-course-breadcrumb,
@@ -3026,13 +2993,12 @@
   }
 }
 
-/* Lessons are meant to use a 1240px frame (above), but the Foundry layout's rule for reading
- * pages has the same weight and loads later, so the reader was held to 760px with the outline
- * inside it: on a laptop the lesson text got a 470px column between two empty margins. */
+/* Lessons use a 1240px frame (above), wider than other reading pages, so the outline sits beside
+ * the lesson text rather than squeezing it. */
 @media (min-width: 720px) {
   .app-content .page-frame.learning-reader-page[data-layout="reading"],
   .app-content .page-frame[data-layout="reading"]:has(> .learning-reader-page) {
-    max-width: 1240px;
+    --page-frame-width: 1240px;
   }
   /* In that wider frame the lesson's text keeps a reading measure. Pictures, video, code and
    * exercises use the full column. */
@@ -3040,7 +3006,7 @@
     .course-reader-content
     > .course-content
     > :is(p, ul, ol, h2, h3, h4, blockquote) {
-    max-width: 68ch;
+    max-width: 66ch;
   }
 }
 /* The outline toggle exists from 801px. It keeps its label on one line instead of being
@@ -3078,18 +3044,18 @@
  * screens instead of running the length of the row in small text. */
 @media (min-width: 720px) {
   .learning-activity-records p {
-    max-width: 76ch;
+    max-width: 66ch;
   }
 }
 
 /* ---------- Learning Start guides ---------- */
 /* One centred reading column: the way back, the heading, numbered steps, then the next step. */
 .app-content .page-frame.learning-start-page {
+  --page-frame-width: 760px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  max-width: 760px;
   margin-inline: auto;
 }
 .learning-start-page > .back-link,
@@ -3115,7 +3081,7 @@
 .learning-start-page > .page-head h1,
 .learning-guide-page.prose-page .page-head h1 {
   margin: 0;
-  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  font: 700 clamp(36px, 5vw, 56px) / 1.04 var(--display);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
@@ -3150,15 +3116,15 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--foundry-text);
   color: var(--foundry-bg);
-  font: 800 16px/1 var(--display);
+  font: 600 16px/1 var(--display);
 }
 .learning-start-page .learning-guide h2 {
   grid-column: 2;
   margin: 0;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .learning-start-page .learning-guide p {
@@ -3178,7 +3144,7 @@
 /* On This Page down the left; the way back, the heading, the sections and Continue Learning in a
  * 760px column beside it. The contents span the column's first rows so they start at the top. */
 .app-content .page-frame.learning-guide-page.prose-page {
-  max-width: none;
+  --page-frame-width: var(--page-frame-max);
 }
 .learning-guide-page.prose-page > article {
   display: grid;
@@ -3233,18 +3199,18 @@
 .learning-guide-page.prose-page article h2 {
   margin: 16px 0 0;
   color: var(--text);
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .learning-guide-page.prose-page article :is(p, ul) {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--text);
   font-size: 16px;
   line-height: 1.5;
 }
 .learning-guide-page.prose-page article blockquote {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   padding: 16px 20px;
   border-radius: var(--radius-control);

@@ -8,7 +8,6 @@ Glint Studio is where you create and manage games on Glint. Open it from **Glint
 
 ## Before You Start
 
-- **Your Foundry setup.** Publishing games requires a completed Foundry creator profile. If yours isn't finished yet, Glint Studio prompts you to complete it first.
 - **Your store.** Your games belong to your Foundry store. If you don't have one, Play makes a private one for you with your first game. It doesn't list your games in the Marketplace.
 - **Paid games** need a few more steps before they can be published: seller details, payout setup and the same paid-selling requirements as the Marketplace. See [Rate and Publish Your Game](/help/play/ratings-and-publishing#before-you-publish).
 

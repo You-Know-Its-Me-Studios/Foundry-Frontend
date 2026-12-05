@@ -1,4 +1,3 @@
-import { MegaphoneSimple } from "@/components/icons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { routePattern } from "../app/activityRoute";
@@ -9,37 +8,10 @@ import { browserHostname, isAlloyHostname } from "../domain/origins";
 import { request } from "../services/api";
 import "./feedback.css";
 
-/** The header feedback button in Foundry and Alloy. Feedback is reviewed in the local Admin app.
- * Only the message and the page's route pattern are sent, never query strings or page content. */
-export function FeedbackButton({
-  className = "icon-button notification-link",
-  size = 20,
-  label
-}: {
-  className?: string;
-  size?: number;
-  /** Visible text beside the icon, as in the phone navigation menu. */
-  label?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button
-        type="button"
-        className={className}
-        aria-label={label ? undefined : "Send Feedback"}
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-      >
-        <MegaphoneSimple size={size} aria-hidden={label ? true : undefined} />
-        {label}
-      </button>
-      {open && <FeedbackDialog onClose={() => setOpen(false)} />}
-    </>
-  );
-}
-
-function FeedbackDialog({ onClose }: { onClose: () => void }) {
+/** Send Feedback, opened from the account menu in every app. Feedback is reviewed in the local
+ * Admin app. Only the message and the page's route pattern are sent, never query strings or page
+ * content. */
+export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const location = useLocation();
   const task = useTask();
   const [message, setMessage] = useState("");

@@ -8,7 +8,7 @@ const mocked = vi.hoisted(() => ({
     data: { session: { profileId: "first" }, blockedPeople: [] },
     appLoading: false,
     resources: { get: () => ({ snapshot: () => ({ data: undefined }) }) },
-    account: undefined as undefined | { emailVerified?: boolean; onboardingRequired?: boolean }
+    account: undefined as undefined | { emailVerified?: boolean }
   },
   connections: 0,
   accountEvent: vi.fn(),

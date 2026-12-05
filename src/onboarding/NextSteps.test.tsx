@@ -12,8 +12,7 @@ const mocked = vi.hoisted(() => ({
   }
 }));
 vi.mock("../app/state", () => ({
-  usePerson: () => ({ id: "person" }),
-  useApp: () => ({ account: { onboardingRequired: false } })
+  usePerson: () => ({ id: "person" })
 }));
 vi.mock("../app/expansion", () => ({ useExpansion: () => mocked.state }));
 vi.mock("../services/api", () => ({  request: vi.fn() }));

@@ -79,10 +79,8 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     vi.clearAllMocks();
   });
 
-  it("isolates theme preferences across all four surfaces with Play dark-only and Studio independent", () => {
-    localStorage.setItem("foundry-theme", "light");
-    localStorage.setItem("alloy-theme", "dark");
-    localStorage.setItem("play-studio-theme", "light");
+  it("shares one theme preference across every surface, the Glint arcade and Kids included", () => {
+    localStorage.setItem("foundry-theme", "dark");
     window.eval(brandingScript);
     const apply = (
       window as Window & {
@@ -92,30 +90,32 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
 
     apply("/", document, "Foundry");
     expect(document.documentElement.dataset.surface).toBe("foundry");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("dark");
 
     apply("/play", document);
     expect(document.documentElement.dataset.surface).toBe("play");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.title).toBe("Glint");
-    expect(localStorage.getItem("foundry-theme")).toBe("light");
-    expect(localStorage.getItem("alloy-theme")).toBe("dark");
-    expect(localStorage.getItem("play-studio-theme")).toBe("light");
 
     apply("/play/studio", document);
     expect(document.documentElement.dataset.surface).toBe("play-studio");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+
+    apply("/play/kids", document);
+    expect(document.documentElement.dataset.surface).toBe("kids");
+    expect(document.documentElement.dataset.theme).toBe("dark");
 
     apply("/alloy/messages", document);
     expect(document.documentElement.dataset.surface).toBe("alloy");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.documentElement.dataset.density).toBe("compact");
 
-    // Unset Alloy preference defaults to OS system theme (light in jsdom).
-    localStorage.removeItem("alloy-theme");
-    apply("/", document);
-    apply("/alloy/messages", document);
+    // A choice made on one surface is saved once and holds on every other.
+    window.foundryTheme?.setPreference("light");
+    expect(localStorage.getItem("foundry-theme")).toBe("light");
+    apply("/play", document);
     expect(document.documentElement.dataset.theme).toBe("light");
+    document.cookie = "foundry_theme=; Path=/; Max-Age=0";
   });
 
   it("renders unauthorized Studio deep-link screen without leaking private game titles", async () => {

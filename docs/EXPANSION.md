@@ -14,7 +14,7 @@ The React/TypeScript/Vite application uses Foundry's authenticated API. The desi
 | `/portfolio/:personId`, `/workspace/publishing`, custom portfolio root | Curated profile work, presentation, metadata/social previews, domain claims/verification and downgrade fallback |
 | `/workspace/compare`, `/workspace/analytics` | Saved role comparison and actual signed-in member engagement |
 | `/manage/:projectId/:tab` | Existing team/recruitment/progress/terms/settings plus screening, first deliverable, mentoring/setup and wrap-up entry points |
-| Existing auth/onboarding/settings/help/about/guidelines/terms/privacy routes | API-backed account workflows and public information/policies |
+| Existing auth/settings/help/about/guidelines/terms/privacy routes | API-backed account workflows and public information/policies |
 
 Shared display labels remain explicit; no CSS capitalization rule is used. New forms preserve input after errors, protect unsaved edits and retain saved draft IDs when publication validation fails. Central UI dialogs provide keyboard focus and Escape behavior. Screens consume typed async services; no fixture/storage imports were added to presentation components.
 

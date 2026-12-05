@@ -2,7 +2,7 @@ import { BookmarkSimple } from "@/components/icons";
 import { GitHubLogo, GoogleLogo } from "../components/ProviderLogos";
 import { currentApplication } from "../services/application";
 import { ProfileNames } from "../components/ProfileNames";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
@@ -16,7 +16,6 @@ import { AuthenticationFrame, AuthenticationPassword } from "../components/Authe
 import {
   authenticationPath,
   authenticationResultDestination,
-  onboardingPath,
   safeApplicationDestination
 } from "../domain/application";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -54,8 +53,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       safeApplicationDestination(params.get("next"), application) === params.get("next")
         ? next
         : undefined;
-  const [providerError, setProviderError] = useState<Error>(),
-    [ssoNotice, setSsoNotice] = useState("");
+  const [providerError, setProviderError] = useState<Error>();
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [name, setName] = useState(""),
@@ -121,7 +119,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       return;
     }
     navigate(
-      result.emailVerified || (application === "foundry" && result.next?.startsWith("/onboarding"))
+      result.emailVerified
         ? authenticationResultDestination(
             result.next,
             application,
@@ -130,56 +128,27 @@ export function Authentication({ register = false }: { register?: boolean }) {
         : authenticationPath("/verify-email", application, next)
     );
   }
-  const ssoControl = (
-    <div className="authentication-sso">
-      <button
-        type="button"
-        className="button subtle full"
-        disabled={task.pending || appLoading}
-        onClick={() =>
-          void task.run(async () => {
-            setSsoNotice("");
-            try {
-              await finish(await authClient.sso(application === "foundry" ? requestedNext : next));
-            } catch (error) {
-              if (
-                error &&
-                typeof error === "object" &&
-                "code" in error &&
-                error.code === "NO_SSO_SESSION"
-              )
-                setSsoNotice(
-                  providers.length
-                    ? "Enter your email and password, or use a sign-in provider below."
-                    : "Enter your email and password to continue."
-                );
-              else throw error;
-            }
-          })
-        }
-      >
-        Continue with Your Signed-In Account
-      </button>
-      <p role={ssoNotice ? "status" : undefined}>
-        {ssoNotice ||
-          `Already signed in to ${application === "alloy" ? "Foundry" : "Alloy"}? Continue without entering your password.`}
-      </p>
-    </div>
-  );
   // A provider link waits for the session bootstrap so both requests share this browser's cookies.
-  // Foundry's provider buttons carry each provider's mark, so they take Google's required button
-  // colours (auth.css).
-  const providerClass = application === "foundry" ? "button subtle provider-button" : "button subtle";
-  const providerLink = (provider: (typeof providers)[number], destination: string, label: ReactNode) =>
-    appLoading ? (
-      <button key={provider} type="button" className={providerClass} disabled>
+  // Every app shows the same provider buttons, each with its provider's mark, so they take Google's
+  // required button colours (auth.css). Foundry returns to the page that was asked for; Alloy and
+  // Glint return to their own destination.
+  const providerDestination = application === "foundry" ? requestedNext || "" : next;
+  const providerLink = (provider: (typeof providers)[number]) => {
+    const label = (
+      <>
+        {provider === "google" ? <GoogleLogo /> : <GitHubLogo />}
+        Continue with {provider === "google" ? "Google" : "GitHub"}
+      </>
+    );
+    return appLoading ? (
+      <button key={provider} type="button" className="button subtle provider-button" disabled>
         {label}
       </button>
     ) : (
       <a
         key={provider}
-        className={providerClass}
-        href={authClient.providerURL(provider, destination)}
+        className="button subtle provider-button"
+        href={authClient.providerURL(provider, providerDestination)}
         onClick={event => {
           if (!signUpBlocked) return;
           event.preventDefault();
@@ -189,34 +158,13 @@ export function Authentication({ register = false }: { register?: boolean }) {
         {label}
       </a>
     );
+  };
   const providerControls =
     !providerRegistration && providers.length > 0 ? (
-      application === "foundry" ? (
-        <>
-          <div className="authentication-providers">
-            {providers.map(provider =>
-              providerLink(
-                provider,
-                requestedNext || "",
-                <>
-                  {provider === "google" ? <GoogleLogo /> : <GitHubLogo />}
-                  Continue with {provider === "google" ? "Google" : "GitHub"}
-                </>
-              )
-            )}
-          </div>
-          <div className="authentication-divider">or use email</div>
-        </>
-      ) : (
-        <>
-          <div className="authentication-divider">Or Continue with</div>
-          <div className="authentication-providers">
-            {providers.map(provider =>
-              providerLink(provider, next, provider === "google" ? "Google" : "GitHub")
-            )}
-          </div>
-        </>
-      )
+      <>
+        <div className="authentication-providers">{providers.map(providerLink)}</div>
+        <div className="authentication-divider">or use email</div>
+      </>
     ) : null;
   const adultConfirmation = register && (
     <div className="authentication-adult">
@@ -296,9 +244,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
           {providerErrors[params.get("error")!] || "Sign-in could not be completed."}
         </p>
       )}
-      {application === "alloy" && !register && ssoControl}
       {adultConfirmation}
-      {application === "foundry" && providerControls}
+      {providerControls}
       <form
         className="form-stack"
         onSubmit={event => {
@@ -465,7 +412,6 @@ export function Authentication({ register = false }: { register?: boolean }) {
           </button>
         )}
       </form>
-      {application === "alloy" && providerControls}
       {appLoading && !loadError && (
         <p className="small muted">
           <InlineLoader status label="Loading Sign-In Options…" />
@@ -491,12 +437,6 @@ export function Authentication({ register = false }: { register?: boolean }) {
           {register ? "Sign In" : "Create an Account"}
         </Link>
       </p>
-      {application === "foundry" && !register && (
-        <details className="authentication-sso-disclosure">
-          <summary>Already Signed In to Alloy?</summary>
-          {ssoControl}
-        </details>
-      )}
     </AuthenticationFrame>
   );
 }
@@ -560,12 +500,7 @@ export function EmailVerification() {
                             application,
                             application === "foundry" ? result.next || requestedNext : final
                           )
-                        : session.account?.onboardingRequired
-                          ? onboardingPath(
-                              application,
-                              application === "foundry" ? result.next || requestedNext : final
-                            )
-                          : final
+                        : final
                     );
                     setDone(true);
                   } else await authClient.resend(application === "foundry" ? requestedNext : next);

@@ -24,25 +24,15 @@ type Notice = {
   effectiveAt: string;
   delivered: boolean;
 };
-export function PolicyNotices({ onboarding = false }: { onboarding?: boolean } = {}) {
-  const { data, account } = useApp();
-  if (!data.session.profileId || (account?.onboardingRequired && !onboarding)) return null;
-  return <MemberNotices key={data.session.profileId} onboarding={onboarding} />;
+export function PolicyNotices() {
+  const { data } = useApp();
+  if (!data.session.profileId) return null;
+  return <MemberNotices key={data.session.profileId} />;
 }
-function MemberNotices({ onboarding }: { onboarding: boolean }) {
+function MemberNotices() {
   const task = useTask(),
     state = useExpansion("policy-notices", () => request<Notice[]>("/auth/policy-notices"));
-  const notices = useMemo(
-    () =>
-      state.data?.filter(
-        notice =>
-          !onboarding ||
-          (notice.policyKind === "terms" &&
-            notice.kind === "express" &&
-            Date.parse(notice.effectiveAt) <= Date.now())
-      ),
-    [state.data, onboarding]
-  );
+  const notices = state.data;
   const unseen = useMemo(() => notices?.filter(notice => !notice.delivered) || [], [notices]);
   const refresh = state.refresh;
   const [deliveryError, setDeliveryError] = useState<Error>();
@@ -88,8 +78,7 @@ function MemberNotices({ onboarding }: { onboarding: boolean }) {
       {notices.map(n => (
         <section className="info-box form-stack" key={n.id}>
           <strong>
-            {n.title}
-            {onboarding ? "" : " Updated"} · Version {n.version}
+            {n.title} Updated · Version {n.version}
           </strong>
           <p>
             Effective for your account from <DateLabel value={n.effectiveAt} />.

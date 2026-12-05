@@ -6,7 +6,7 @@
 
 ## Account and Workflow Routes
 
-Public discovery and detail routes remain unchanged. Account screens are `/sign-in`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, and `/workspace/account`. The intended relative destination survives sign-in. `/onboarding` and profile settings use the authenticated profile service.
+Public discovery and detail routes remain unchanged. Account screens are `/sign-in`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, and `/workspace/account`. The intended relative destination survives sign-in. Profile settings use the authenticated profile service.
 
 Every existing project editor, recruitment, offer, conversation, saved item, follow, notification, report, and moderator interaction calls its API service. Uploaded files use the media contract; attachment links obtain a fresh authorized URL when opened. Private account email/provider settings are separate from public profiles.
 

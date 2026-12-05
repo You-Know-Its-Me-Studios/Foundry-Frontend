@@ -49,7 +49,7 @@
   width: 40px;
   height: 22px;
   border: 1px solid var(--muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--panel2);
 }
 .creator-own-visits-switch > span {
@@ -156,7 +156,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 .creator-analytics-body > h3 {
   margin: 0;
   color: var(--text);
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .creator-analytics-period {
@@ -209,7 +209,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   max-width: 100%;
   align-self: center;
   color: var(--text);
-  font: 900 32px/1.1 var(--display);
+  font: 600 32px/1.1 var(--display);
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -233,7 +233,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   height: 28px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--muted);
   font-size: 1.35rem;
@@ -292,7 +292,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-metric-options button:last-child {
   border-top: 1px solid var(--line);
-  border-radius: 0 0 4px 4px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   margin-top: 2px;
 }
 .creator-metric--donut,
@@ -406,12 +406,12 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-analytics-card h3 {
   margin: 0;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .creator-analytics-card h4 {
   margin: 0;
-  font: 800 16px/1.2 var(--display);
+  font: 600 16px/1.2 var(--display);
   letter-spacing: 0;
 }
 .creator-analytics-card > .creator-analytics-heading {
@@ -439,7 +439,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-chart figcaption strong {
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .creator-chart > div {
   width: 100%;
@@ -559,7 +559,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-analytics-flow span {
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--foundry-nav);
   font-size: 14px;
   font-weight: 600;
@@ -574,7 +574,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-analytics-lock h3 {
   margin: 0;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 @media (max-width: 760px) {
   .creator-analytics-heading {

@@ -1,33 +1,21 @@
 import type { ReactNode } from "react";
-import { useLocation } from "react-router-dom";
 import { PageLoader } from "../components/loading/Loaders";
 import { FamilyBar } from "../components/FamilyBar";
 import { alloyPath } from "../domain/origins";
 import { RootFlag } from "../app/rootFlags";
-import { treelessMode } from "./spineModes";
 import "./shell-frame.css";
 
-/** The same shell geometry before the lazy module or account is ready, with the tree left out where
- * the address has none (Pulse, Settings, Explore Hubs, Create a Hub). The family bar shows the
- * apps only; no private content mounts. */
+/** Alloy's one loading state on entry, before its code, the account or the member's settings are
+ * ready: the family bar (the apps and the theme only) over one loader. Nothing assumes a signed-in
+ * member, so a visitor never sees a Hub layout first. */
 export function ShellPending({ label, children }: { label: string; children?: ReactNode }) {
-  const { pathname } = useLocation();
   return (
-    <div
-      className="alloy-app alloy-layout alloy-layout-pending"
-      data-tree={treelessMode(pathname) ? "none" : undefined}
-    >
+    <div className="alloy-app alloy-pending">
       <RootFlag name="alloySurface" />
-      <RootFlag name="alloyLayout" />
       <FamilyBar app="alloy" home={alloyPath("/alloy")} className="alloy-bar" />
-      <div className="alloy-spine" aria-hidden="true" />
-      <div className="alloy-toolbar alloy-context-toolbar" aria-hidden="true" />
-      <div className="alloy-sidebar" aria-hidden="true" />
-      <div className="alloy-content">
-        <main id="alloy-main" className="alloy-main" tabIndex={-1}>
-          {children || <PageLoader label={label} />}
-        </main>
-      </div>
+      <main id="alloy-main" className="alloy-main" tabIndex={-1}>
+        {children || <PageLoader label={label} />}
+      </main>
     </div>
   );
 }

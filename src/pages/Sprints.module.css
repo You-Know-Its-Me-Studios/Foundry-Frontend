@@ -15,7 +15,7 @@
 }
 .section > h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .card {
@@ -29,7 +29,7 @@
 }
 .card h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
@@ -118,7 +118,7 @@
 }
 .page :global(.page-head) h1 {
   margin: 0;
-  font: 900 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  font: 700 clamp(36px, 5vw, 56px) / 1.04 var(--display);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
@@ -150,20 +150,20 @@
 }
 .page :global(.recruitment-detail) > :global(.form-stack) > section > h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .page :global(.recruitment-detail) > :global(.form-stack) > section:first-child > h2 {
   font-size: 32px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .page :global(.recruitment-detail) > :global(.form-stack) h3 {
   margin: 8px 0 0;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .page :global(.recruitment-detail) > :global(.form-stack) > section > p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--text);
   font-size: 16px;
@@ -195,12 +195,12 @@
 }
 .page :global(.recruitment-detail) > aside > :global(.panel) > h2 {
   margin: 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .page :global(.recruitment-detail) > aside > :global(.panel) h3 {
   margin: 0;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .page :global(.recruitment-detail) > aside > :global(.panel) > :global(.button) {
   justify-content: center;

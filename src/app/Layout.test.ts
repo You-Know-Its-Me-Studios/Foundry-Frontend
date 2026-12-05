@@ -77,21 +77,23 @@ beforeEach(() => {
   state.loadError = undefined;
   state.mfaChallenge = undefined;
 });
+const current = (href: string) =>
+  new RegExp(`<a(?=[^>]*class="app-rail-item")(?=[^>]*href="${href.replace(/\//g, "\\/")}")(?=[^>]*aria-current="(?:page|true)")[^>]*>`);
 it("keeps public navigation and anonymous account links available while the session resolves", () => {
   state.appLoading = true;
   const html = render("/", "Welcome to Foundry");
-  expect(html).toContain('aria-label="Foundry sections"');
+  expect(html).toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
   expect(html).not.toContain('class="connection-status"');
   expect(html).toContain('href="/sign-in?app=foundry"');
   expect(html).toContain('href="/register?app=foundry"');
-  expect(html).not.toContain('class="icon-button account-avatar-button"');
+  expect(html).not.toContain('class="family-bar-account"');
   expect(html).toContain('aria-busy="true"');
   expect(html).toContain("Welcome to Foundry");
 });
 it("keeps unresolved direct routes gated instead of rendering false missing-record or sign-in states", () => {
   state.appLoading = true;
   const html = render("/projects/not-loaded", "This Project Is Unavailable");
-  expect(html).toContain('aria-label="Foundry sections"');
+  expect(html).toContain('aria-label="Foundry"');
   expect(html).not.toContain('class="connection-status"');
   expect(html).not.toContain("This Project Is Unavailable");
 });
@@ -109,19 +111,20 @@ it("leaves the MFA route to its authentication view without exposing normal acco
   };
   const html = render("/sign-in/mfa");
   expect(html).toContain("Route Content");
-  expect(html).toContain('class="site-header"');
-  expect(html).not.toContain('class="header-account-menu"');
-  expect(html).not.toContain('class="icon-button account-avatar-button"');
+  expect(html).toContain('class="family-bar"');
+  // Sign-in pages keep the bar and leave the rail out.
+  expect(html).not.toContain("app-rail");
+  expect(html).not.toContain('class="account-menu-panel');
+  expect(html).not.toContain('class="family-bar-account"');
   expect(html).not.toContain('aria-label="Workspace"');
 });
-it("provides one primary navigation and one responsive control for public destinations", () => {
+it("provides one rail and one phone tab bar for public destinations", () => {
   const html = render("/news");
-  expect(html.match(/aria-label="Foundry sections"/g)).toHaveLength(1);
-  expect(html).toContain('aria-controls="app-navigation"');
-  expect(html).toContain('aria-expanded="false"');
-  expect(html).toMatch(/aria-current="page"[^>]*href="\/news"/);
+  expect(html.match(/<nav class="app-rail foundry-rail" aria-label="Foundry">/g)).toHaveLength(1);
+  expect(html.match(/<nav class="phone-tabs" aria-label="Foundry tabs">/g)).toHaveLength(1);
+  expect(html).toContain('aria-haspopup="dialog"');
+  expect(html).toMatch(current("/news"));
   expect(html).not.toContain('aria-label="Workspace"');
-  expect(html).not.toContain('workspace-nav"');
 });
 const alloyLink =
   /<a(?=[^>]*class="family-app family-app-is-alloy")(?=[^>]*href="https:\/\/alloy\.joinfoundry\.xyz")(?=[^>]*aria-label="Alloy")(?![^>]*target=)[^>]*>/;
@@ -134,21 +137,14 @@ it("shows the Alloy link in the family bar for all accounts and visitors, and re
   expect(html).toContain('<nav class="family-apps" aria-label="Apps">');
   expect(html).not.toContain('href="/workspace/messages"');
 });
-it("uses a horizontal header without retaining the retired rail containers", () => {
+it("lists Discover and More on the rail without the retired section strip or Workspace rail", () => {
   const html = render("/projects");
-  expect(html).toContain('class="site-header"');
-  expect(html).toContain('class="site-navigation"');
-  for (const retired of [
-    "navigation-rail",
-    "rail-scroll",
-    "rail-account",
-    "app-brand",
-    "navigation-scrim"
-  ])
+  expect(html).toContain('class="family-bar"');
+  for (const retired of ["site-header", "site-navigation", "site-section", "workspace-sidebar", "workspace-shell"])
     expect(html).not.toContain(retired);
-  expect(html).toContain('aria-label="About Foundry"');
-  expect(html).toContain('href="/pricing"');
-  expect(html).toContain('href="/help/foundry/how-it-works"');
+  for (const path of ["/", "/projects", "/people", "/marketplace", "/learning", "/help/foundry/how-it-works", "/pricing", "/help", "/blog", "/news", "/roadmap"])
+    expect(html).toContain(`href="${path}"`);
+  expect(html).toMatch(current("/projects"));
 });
 it("leaves the homepage footer to the homepage and retains the shared footer elsewhere", () => {
   expect(render("/")).not.toContain('class="foundry-footer"');
@@ -165,43 +161,39 @@ it("does not expose a loaded account's tools while MFA is pending", () => {
   };
   const html = render("/workspace/settings");
   expect(html).toContain("Complete Sign-In");
-  expect(html).not.toContain('class="icon-button account-avatar-button"');
+  expect(html).not.toContain('class="family-bar-account"');
   expect(html).not.toContain('aria-label="Workspace"');
-  expect(html).not.toContain('aria-label="Notifications"');
+  expect(html).not.toContain('aria-label="Notifications');
 });
 it("keeps first-time editors correctly located without granting unrelated management areas", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/editor/sessions/new");
   expect(html).toContain('aria-label="Workspace"');
-  expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/learning")(?=[^>]*aria-current="page")[^>]*>/);
+  expect(html).toMatch(current("/workspace/learning"));
   expect(html).toContain('href="/workspace/projects"');
   expect(html).toContain('href="/workspace/store"');
   expect(html).not.toContain('href="/workspace/storefront"');
   expect(html).not.toContain('href="/moderation"');
   expect(html.match(/aria-label="Notifications(?:, [^"]*)?"/g)).toHaveLength(1);
 });
-it("keeps workspace subsections and account pages accurately highlighted in the left sidebar", () => {
+it("keeps workspace subsections and account pages accurately highlighted in the rail", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
     areas: ["storefront"],
     stores: [{ owner: false, invitation: false }]
   };
   const html = render("/workspace/account");
-  expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/account")(?=[^>]*aria-current="page")[^>]*>/);
-  // A settings page lists the settings, with a way back to the Workspace in place of its areas.
-  expect(html).toContain('<nav id="workspace-navigation-links" class="workspace-sidebar-nav" aria-label="Settings">');
-  expect(html).toMatch(/<a(?=[^>]*href="\/workspace")(?=[^>]*class="workspace-sidebar-back")(?=[^>]*aria-label="Back to Workspace")[^>]*>/);
-  expect(html).toContain('<p class="workspace-sidebar-heading">Settings</p>');
-  expect(html).not.toContain("My Store");
-  expect(html).not.toContain("Glint Studio");
+  expect(html).toMatch(current("/workspace/account"));
+  // A settings page adds the settings to the rail.
+  expect(html).toContain('aria-label="Builder Presence"');
   expect(html).not.toContain('href="/workspace/storefront"');
   for (const path of ["/workspace/courses", "/workspace/storefront", "/workspace/marketplace/products/new"]) {
     const page = render(path);
-    expect(page).toMatch(/<a(?=[^>]*href="\/workspace\/store")(?=[^>]*aria-current="page")[^>]*>/);
+    expect(page).toMatch(current("/workspace/store"));
     expect(page).toContain("Glint Studio");
   }
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
-    expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/recruitment")(?=[^>]*aria-current="page")[^>]*>/);
+    expect(render(path)).toMatch(current("/workspace/recruitment"));
 });
 it("renders the three workspace groups with Settings at the rail's foot, and the settings groups on settings pages", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
@@ -210,16 +202,11 @@ it("renders the three workspace groups with Settings at the rail's foot, and the
     stores: []
   };
   const html = render("/workspace/notifications");
-  expect(html).toContain('class="workspace-shell"');
-  expect(html).toContain('class="workspace-mobile-toggle"');
-  for (const group of ["work", "studio", "library"]) {
-    expect(html).toContain(`data-group="${group}"`);
-  }
-  for (const group of ["presence", "account"]) {
-    expect(html).not.toContain(`data-group="${group}"`);
-  }
-  expect(html).toMatch(/<a(?=[^>]*class="workspace-sidebar-link")(?=[^>]*href="\/workspace")[^>]*>/);
+  for (const group of ["Discover", "Workspace", "Creator Studio", "Library &amp; Saved", "More"])
+    expect(html).toContain(`role="group" aria-label="${group}"`);
+  for (const group of ["Builder Presence", "Account"]) expect(html).not.toContain(`role="group" aria-label="${group}"`);
   for (const path of [
+    "/workspace",
     "/workspace/notifications",
     "/workspace/projects",
     "/workspace/recruitment",
@@ -234,18 +221,10 @@ it("renders the three workspace groups with Settings at the rail's foot, and the
     expect(html).toContain(`href="${path}"`);
   }
   expect(html).toMatch(
-    /<div class="workspace-sidebar-foot"><a(?=[^>]*href="\/workspace\/settings")[^>]*>(?:(?!<\/a>)[\s\S])*<span class="workspace-sidebar-link-label">Settings<\/span><\/a>/
+    /<div class="app-rail-foot"><a(?=[^>]*href="\/workspace\/settings")[^>]*>(?:(?!<\/a>)[\s\S])*Settings(?:(?!<\/a>)[\s\S])*<\/a>/
   );
   const settings = render("/workspace/settings");
-  expect(settings).toMatch(
-    /class="workspace-mobile-toggle"[^>]*>(?:(?!<\/button>)[\s\S])*<span>Settings<\/span><\/button>/
-  );
-  for (const group of ["presence", "account"]) {
-    expect(settings).toContain(`data-group="${group}"`);
-  }
-  for (const group of ["work", "studio", "library"]) {
-    expect(settings).not.toContain(`data-group="${group}"`);
-  }
+  for (const group of ["Builder Presence", "Account"]) expect(settings).toContain(`role="group" aria-label="${group}"`);
   for (const path of [
     "/workspace/settings",
     "/workspace/publishing",
@@ -259,5 +238,4 @@ it("renders the three workspace groups with Settings at the rail's foot, and the
   ]) {
     expect(settings).toContain(`href="${path}"`);
   }
-  expect(settings).toMatch(/<a(?=[^>]*href="\/workspace")(?=[^>]*aria-label="Back to Workspace")[^>]*>/);
 });

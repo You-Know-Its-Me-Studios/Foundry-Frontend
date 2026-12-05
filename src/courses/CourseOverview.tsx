@@ -74,10 +74,10 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
       {preview ? (
         <CoursePreviewBar courseId={courseId} returnTo={returnTo} />
       ) : (
-        <nav className="learning-course-breadcrumb" aria-label="Breadcrumb">
+        <nav className="learning-course-breadcrumb detail-breadcrumb" aria-label="Breadcrumb">
           <Link to="/learning">Courses</Link>
-          <span>/</span>
-          <span>{data?.details.title || "Course"}</span>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{data?.details.title || "Course"}</span>
         </nav>
       )}
 
@@ -100,7 +100,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         ))}
                       </ul>
                     )}
-                    <div className="page-head-title">
+                    <div className="page-head-title detail-title-row">
                       <h1>
                         {preview ? courseAuthoringTitle(data.details.title) : data.details.title}
                       </h1>
@@ -130,10 +130,10 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     </Link>
                   )}
                 </header>
-                <div className="course-overview-grid">
-                  <div className="course-overview-main">
-                    {/* The cover keeps its 16:10 frame, even on a draft without one. */}
-                    <div className="course-overview-cover">
+                <div className="course-overview-grid detail-layout">
+                  <div className="course-overview-main detail-main">
+                    {/* The cover keeps its 16:9 frame, even on a draft without one. */}
+                    <div className="course-overview-cover detail-media">
                       {data.details.imageIds?.length ? (
                         <ListingImageCarousel
                           title={data.details.title}
@@ -303,12 +303,12 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       </details>
                     </section>
                   </div>
-                  <aside className="course-overview-aside" aria-label="Course Access">
-                    <div className="course-overview-card">
+                  <aside className="course-overview-aside detail-aside" aria-label="Course Access">
+                    <div className="course-overview-card detail-panel">
                       {preview && (
                         <>
                           <div className="course-buy-head">
-                            <h2 className="learning-enrollment-price">
+                            <h2 className="learning-enrollment-price detail-price">
                               {data.details.pricing.mode === "paid"
                                 ? dollars(data.details.pricing.amount)
                                 : "Free"}
@@ -353,7 +353,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       )}
                     </div>
                     {!preview && (
-                      <details className="learning-course-version-tools course-overview-card">
+                      <details className="learning-course-version-tools course-overview-card detail-panel">
                         <summary>Version {data.version} &amp; Update History</summary>
                         <CourseVersions
                           courseId={courseId}
@@ -506,7 +506,7 @@ export function CourseEnrollment({
   return (
     <section className="course-enrollment" aria-label="Course Access">
       <div className="course-buy-head">
-        <h2 className="learning-enrollment-price">
+        <h2 className="learning-enrollment-price detail-price">
           {paid ? dollars(price) : "Free"}
           {paid && data.course.price && price < data.course.price.amount && (
             <>

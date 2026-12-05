@@ -4,6 +4,10 @@ import { isPlayMobileScreen } from "../surface";
 
 export type KidAgeBand = "2-4" | "4-6" | "6-8";
 export type WindDownPhase = "active" | "golden_hour" | "twilight" | "tuck_in";
+
+/** Twilight and tuck-in dim a child's screen to the dark palette; other phases follow the theme. */
+export const windDownTheme = (phase: WindDownPhase) =>
+  phase === "twilight" || phase === "tuck_in" ? "dark" : undefined;
 export type GrowthStage = "emerging" | "exploring" | "confident" | "teaching";
 
 export interface KidAllowedSensors {

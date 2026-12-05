@@ -13,13 +13,13 @@ html[data-alloy-layout] {
   visibility: hidden;
 }
 :root {
-  /* Theme colors, fonts, radii, and shadows live in foundry-theme.css. */
-  --alloy-hover: #e7edf2;
-  --alloy-input: #ffffff;
-  /* Light values; application-branding.js sets both themes. */
-  --alloy-meter-calm: #798796;
-  --alloy-meter-warn: #805214;
-  --alloy-meter-hot: #a12f43;
+  /* Theme colors, fonts, radii, and shadows live in styles/tokens.css and foundry-theme.css. Alloy
+   * pieces Foundry renders (its home feed) read these names; alloy/theme.css maps them the same way. */
+  --alloy-hover: var(--surface-2);
+  --alloy-input: var(--surface-1);
+  --alloy-meter-calm: var(--line-strong);
+  --alloy-meter-warn: var(--warning);
+  --alloy-meter-hot: var(--error);
   --alloy-meter-over: var(--error);
 
   font-family: var(--font-sans);
@@ -29,7 +29,9 @@ html[data-alloy-layout] {
   font-size: 100%;
   font-weight: 400;
   --heading-1: clamp(36px, 5vw, 56px);
+  --heading-1-weight: 600;
   --heading-2: clamp(24px, 2.4vw, 32px);
+  --heading-2-tracking: 0;
   --heading-3: 24px;
   --heading-4: 16px;
   --page-gutter: 16px;
@@ -56,12 +58,34 @@ html[data-alloy-layout] {
   --popover-border: var(--control-boundary);
   --panel-padding: 24px;
   --layout-gap: 24px;
+  /* The content frame right of the rail (components/page-frame.css): document pages are at most
+   * 1200px wide inside 32px gutters, 20px on phones. */
+  --page-frame-max: 1200px;
+  --page-frame-gutter: 32px;
+}
+@media (max-width: 767px) {
+  :root {
+    --page-frame-gutter: 20px;
+  }
+}
+/* 5vw reaches 40px at 800px wide; 2.4vw reaches 32px at 1334px. */
+@media (min-width: 800px) {
+  :root {
+    --heading-1-weight: 700;
+  }
+}
+@media (min-width: 1334px) {
+  :root {
+    --heading-2-tracking: -0.01em;
+  }
 }
 .app-content,
 .site-header,
 .workspace-navigation {
   --heading-1: clamp(32px, 4vw, 40px);
+  --heading-1-weight: 600;
   --heading-2: 24px;
+  --heading-2-tracking: 0;
   --heading-3: 20px;
   --section-space: 32px;
   --panel-padding: 24px;
@@ -80,9 +104,18 @@ html[data-alloy-layout] {
   line-height: 24px;
 }
 /* Workspace and tool pages use the smaller workspace title. */
+/* 4vw reaches 40px at 1000px wide. */
+@media (min-width: 1000px) {
+  .app-content,
+  .site-header,
+  .workspace-navigation {
+    --heading-1-weight: 700;
+  }
+}
 .app-content[data-workspace],
 .workspace-main {
   --heading-1: 32px;
+  --heading-1-weight: 600;
 }
 * {
   box-sizing: border-box;
@@ -140,8 +173,8 @@ button {
 ) {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--control-boundary, #82897e);
-  border-radius: var(--foundry-radius, 6px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   padding: 12px 13px;
   background: var(--panel);
   color: var(--text);
@@ -173,11 +206,31 @@ select {
     select:not([multiple]):not([size]),
     select:not([multiple])[size="1"]
   ) {
-  height: var(--foundry-control-height);
-  min-height: var(--foundry-control-height);
+  /* Fields (spec 5): 40px, level with the 40px buttons beside them, 14px text and 16px on phones
+   * and coarse pointers so iOS does not zoom. */
+  height: var(--control-40);
+  min-height: var(--control-40);
   padding: 8px 12px;
-  font-size: 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
   line-height: 1.375;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .app-content
+    :where(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="color"],
+        [type="hidden"]
+      ),
+      select:not([multiple]):not([size]),
+      select:not([multiple])[size="1"]
+    ) {
+    font-size: 16px;
+  }
 }
 .app-content select {
   padding-right: 30px;
@@ -192,11 +245,11 @@ select {
 :where(.app-content, .site-header, [data-application="foundry"]) select {
   background-color: var(--panel);
   color: var(--text);
-  border: 1px solid var(--control-boundary, #82897e);
+  border: 1px solid var(--line-strong);
 }
 :where(.app-content, .site-header, [data-application="foundry"])
   select:where(:hover:not(:disabled)) {
-  border-color: color-mix(in srgb, var(--text) 30%, var(--control-boundary, #82897e));
+  border-color: color-mix(in srgb, var(--text) 30%, var(--line-strong));
 }
 :where(.app-content, .site-header, [data-application="foundry"])
   select:where(:focus-visible, :open) {
@@ -287,7 +340,7 @@ input[type="radio"] {
   margin: 0;
   accent-color: var(--accent);
 }
-/* Focus uses the distinct blue focus token (#075B96 light / #88CBFF dark), 2px solid at 2px offset, 0ms. */
+/* Keyboard focus is the platform's two-band ring (styles/family.css); this is its fallback. */
 :focus {
   outline: none;
 }
@@ -299,7 +352,7 @@ html[data-input-mode="keyboard"] :focus-visible {
 }
 ::selection {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 /* Inline prose links are always underlined and allow wrapping (Brand Architecture color contract). */
 :where(
@@ -318,23 +371,26 @@ h4,
 p {
   margin: 0;
 }
+/* Headings are the condensed cut: 600 below 40px and 700 from 40px, tracked -0.01em from 32px.
+ * Each scope that sets --heading-1 also says whether its title has reached 40px. Long words wrap
+ * at the edge (break-word) without letting a grid squeeze a heading into mid-word breaks. */
 h1,
 h2 {
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 h1 {
   font-size: var(--heading-1);
+  font-weight: var(--heading-1-weight, 600);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 h2 {
   font-size: var(--heading-2);
-  font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: var(--heading-2-tracking, 0);
 }
 h3,
 h4,
@@ -345,7 +401,7 @@ h6 {
   letter-spacing: 0;
   line-height: 1.3;
   color: var(--text);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 h3 {
   font-size: var(--heading-3);
@@ -466,7 +522,7 @@ small,
   padding: 8px 16px;
   min-height: var(--control-default-height);
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   border: 1px solid var(--accent);
   border-radius: var(--foundry-radius, 6px);
   font-size: 14px;
@@ -669,7 +725,7 @@ hr {
   left: 12px;
   padding: 12px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   z-index: 100;
 }
 .skip-link:focus {
@@ -692,14 +748,14 @@ hr {
   align-items: center;
   justify-content: center;
   padding: 10px 20px;
-  background: var(--text);
+  background: var(--surface-1);
   color: var(--ink);
-  border: 1px solid var(--muted);
-  border-radius: 999px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-shadow) 45%, transparent);
+  box-shadow: var(--shadow-float);
   z-index: 100;
   opacity: 0;
   pointer-events: none;
@@ -840,8 +896,8 @@ hr {
   align-items: center;
   gap: 12px;
   background: var(--bg);
-  border: 1px solid var(--control-boundary, #82897e);
-  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   padding: 0 14px;
   height: var(--foundry-control-height, 40px);
   min-height: var(--foundry-control-height, 40px);
@@ -854,7 +910,7 @@ hr {
   max-width: none;
 }
 .directory-search .field > input {
-  border-radius: 9999px;
+  border-radius: var(--radius-sm);
   padding-inline: 14px;
 }
 .search-input > svg {
@@ -904,28 +960,30 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   font-size: 14px;
   color: var(--muted);
 }
+/* An empty state (spec 5): a 24px icon in ink-2, one sentence and one action, flush left in the
+ * content column and never boxed. */
 .empty {
-  padding: clamp(24px, 4vw, 40px);
-  text-align: center;
-  max-width: 650px;
-  margin: auto;
+  padding: 24px 0;
+  text-align: left;
+  max-width: none;
+  margin: 0;
 }
 .empty-icon {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  margin: 0 auto 20px;
+  justify-content: flex-start;
+  color: var(--ink-2);
+  margin: 0 0 8px;
 }
 .empty h2 {
-  margin-bottom: 13px;
+  margin-bottom: 8px;
 }
 .empty p {
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--muted);
-  max-width: 460px;
-  margin: 0 auto 24px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 66ch;
+  margin: 0 0 16px;
 }
 .error-box {
   display: flex;
@@ -1432,7 +1490,7 @@ details[open]:where(
   display: flex;
   align-items: center;
   background: var(--bg);
-  border: 1px solid var(--control-boundary, #82897e);
+  border: 1px solid var(--line-strong);
 }
 .input-prefix > span {
   padding-left: 13px;
@@ -1710,7 +1768,7 @@ dialog > .actions {
 }
 .workspace-main .page-head .lede {
   font-size: 16px;
-  max-width: 68ch;
+  max-width: 66ch;
 }
 .workspace-main .page-head .eyebrow {
   font-size: 12px;
@@ -1889,7 +1947,7 @@ dialog > .actions {
   font: 600 14px/1.4 var(--body);
   background: var(--surface-panel);
   color: var(--outline);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 .workspace-project-card p {
   font-size: 14px;
@@ -3976,7 +4034,7 @@ dialog > .actions {
 }
 .resource-body {
   min-width: 0;
-  max-width: 72ch;
+  max-width: 66ch;
   line-height: 1.75;
 }
 .resource-body h2 {
@@ -4366,7 +4424,7 @@ dialog > .actions {
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
 }
 .comparison-column > .project-art {
@@ -4821,7 +4879,7 @@ dialog > .actions {
   margin-top: 0;
 }
 .alloy-app {
-  --focus-ring: var(--alloy-primary, #f5f2eb);
+  --focus-ring: var(--alloy-primary, var(--accent));
   --control-radius: var(--alloy-control-radius, 5px);
   --type-meta-size: var(--alloy-meta-size, 12px);
   --type-help-size: var(--alloy-body-size, 13px);
@@ -4838,16 +4896,15 @@ dialog > .actions {
   --nav: var(--alloy-sidebar, var(--foundry-nav));
   --accent: var(--alloy-primary, var(--foundry-accent));
   --accent-hover: var(--alloy-accent-hover, var(--foundry-accent-hover));
-  --ink: var(--foundry-ink);
   --amber: var(--warning);
   --focus-ring: var(--accent);
-  --control-radius: 6px;
-  --popover-radius: 8px;
+  --control-radius: var(--radius-md);
+  --popover-radius: var(--radius-md);
   --control-default-height: var(--alloy-button-height, 40px);
   --control-icon-size: var(--alloy-button-height, 40px);
   --type-meta-size: var(--alloy-meta-size, 13px);
   --type-help-size: var(--alloy-body-size, 15px);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   padding: var(--alloy-panel-padding, 24px);
   font-family: var(--body);
   font-size: var(--alloy-body-size, 15px);
@@ -4952,7 +5009,7 @@ dialog > .actions {
 .app-dialog[data-application="alloy"] .button:not(.subtle):not(.danger) {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 .my-files[data-application="alloy"] .button:not(.subtle):not(.danger):hover:not(:disabled),
 .app-dialog[data-application="alloy"] .button:not(.subtle):not(.danger):hover:not(:disabled) {
@@ -5175,4 +5232,148 @@ dialog > .actions {
 }
 .multi-select-summary .multi-select-toggle {
   margin-left: auto;
+}
+
+/* ---------- Detail pages: one pattern for products and courses ----------
+ * A 14px breadcrumb, the title with its Share button, then the content column beside a sticky
+ * 360px panel whose top is level with the media. The panel is the page's one box: price and the
+ * main action are unmissable there (R9). In one column the media leads, the panel follows it, and
+ * the rest of the page comes after. */
+.detail-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 24px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.detail-breadcrumb a,
+.detail-breadcrumb .text-link {
+  min-height: 0;
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-sans);
+  text-decoration: none;
+}
+.detail-breadcrumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+.detail-breadcrumb > span[aria-hidden="true"] {
+  color: var(--ink-3);
+}
+.detail-breadcrumb [aria-current="page"] {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.detail-title-row h1 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.detail-title-row > :not(h1) {
+  flex: none;
+}
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  align-items: start;
+  gap: 40px 48px;
+}
+.detail-layout > .detail-main {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.detail-layout > .detail-aside {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--family-bar-height, 56px) + 24px);
+  min-width: 0;
+}
+/* Doubled with the layout so it outranks the theme's flat inset for .commerce-purchase-panel. */
+.detail-layout .detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.detail-price {
+  margin: 0;
+  color: var(--ink);
+  font: 700 40px/1.05 var(--font-condensed);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* A scannable spec sheet: label and value on one ruled line each. */
+.detail-specs {
+  display: grid;
+  margin: 0;
+}
+.detail-specs > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.detail-specs dt {
+  flex: none;
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 14px/1.5 var(--font-sans);
+}
+.detail-specs dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+@media (max-width: 1000px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  /* The content column's own children join the page's one column so the panel can follow the
+   * media rather than the whole page. */
+  .detail-layout > .detail-main {
+    display: contents;
+  }
+  .detail-layout > .detail-main > * {
+    order: 2;
+    min-width: 0;
+  }
+  .detail-layout > .detail-main > .detail-media {
+    order: 0;
+  }
+  .detail-layout > .detail-aside {
+    order: 1;
+    grid-column: auto;
+    grid-row: auto;
+    position: static;
+  }
 }

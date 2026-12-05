@@ -350,12 +350,12 @@
 .storefront-play-cover {
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--radius-art-card);
   background: var(--foundry-nav);
   color: var(--foundry-muted);
-  font: 800 24px/1 var(--font-display);
+  font: 600 24px/1 var(--font-display);
 }
 .storefront-play-cover img {
   width: 100%;
@@ -363,7 +363,7 @@
   object-fit: cover;
 }
 .storefront-play-title {
-  font: 800 20px/1.2 var(--font-display);
+  font: 600 20px/1.2 var(--font-display);
 }
 .storefront-play-tile > .muted {
   font-size: 14px;
@@ -392,7 +392,7 @@
   gap: 8px;
   padding: 16px;
   border: 1px solid var(--foundry-line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--foundry-panel-raised);
 }
 .identity-gate h3,

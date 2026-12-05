@@ -1,33 +1,31 @@
 /* Alloy's frame: the family bar across the top, then fixed tool panes over the rest of the
  * viewport, with no page maximum.
- * - 720px and up: 56px spine, 232px tree, flexible centre. The tree can be hidden, and Pulse,
- *   Explore Hubs, Create a Hub and Settings have none, so their page takes its place.
- * - 1200px and up: the spine is 216px, wide enough to name its entries, unless the member
- *   collapsed it (data-spine="collapsed"), which keeps the 56px strip of icons.
- * - Under 720px: one pane fills the space under the bar; Navigation opens the spine and tree as a
- *   full page.
+ * - 768px and up: the shared app rail (components/shell), the 232px tree and a flexible centre.
+ *   The tree can be hidden, and Pulse, Explore Hubs, Create a Hub and Settings have none, so
+ *   their page takes its place.
+ * - Under 768px: one pane fills the space between the bar and the tab bar; the context bar's
+ *   Navigation button opens the tree as a full page.
  * Panes are flush and square, divided by 1px seams. Overlays that start under the frame's bars
  * offset by --alloy-bar-height plus --alloy-header-height. */
 
 html[data-alloy-layout] body {
-  background: var(--alloy-bg, #f3eee3);
+  background: var(--alloy-bg, var(--ground));
 }
 
 .alloy-app.alloy-layout {
   --alloy-bar-height: calc(var(--family-bar-height, 56px) + 1px);
   --alloy-header-height: 44px;
-  --alloy-spine-width: 56px;
   --alloy-sidebar-width: 232px;
   --alloy-inspector-width: 336px;
   position: relative;
   top: var(--alloy-viewport-top, 0px);
   display: grid;
-  grid-template-columns: var(--alloy-spine-width) var(--alloy-sidebar-width) minmax(0, 1fr);
+  grid-template-columns: var(--app-rail-width) var(--alloy-sidebar-width) minmax(0, 1fr);
   grid-template-rows: auto var(--alloy-header-height) minmax(0, 1fr);
   grid-template-areas:
     "bar bar bar"
-    "spine tree toolbar"
-    "spine tree content";
+    "rail tree toolbar"
+    "rail tree content";
   width: 100%;
   max-width: none;
   height: var(--alloy-viewport-height, 100dvh);
@@ -42,9 +40,13 @@ html[data-alloy-layout] body {
   grid-area: bar;
   min-width: 0;
 }
-.alloy-app .alloy-spine {
-  grid-area: spine;
-  background: var(--alloy-spine);
+/* The shared rail is a pane here, not a sticky column. */
+.alloy-app.alloy-layout > .alloy-rail {
+  grid-area: rail;
+  position: static;
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
 }
 .alloy-app .alloy-sidebar {
   grid-area: tree;
@@ -78,35 +80,36 @@ html[data-alloy-layout] body {
   scrollbar-width: thin;
   scrollbar-color: var(--alloy-border-hover) transparent;
 }
-/* While Alloy loads, the panes keep their grounds and seams so nothing jumps when they fill. */
-.alloy-layout-pending .alloy-sidebar {
-  border-right: 1px solid var(--alloy-border);
-  background: var(--alloy-sidebar);
+
+/* Entering Alloy: the bar over one loader, filling the window. */
+.alloy-app.alloy-pending {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
-.alloy-layout-pending .alloy-context-toolbar {
-  border-bottom: 1px solid var(--alloy-border);
-  background: var(--alloy-surface);
+.alloy-app.alloy-pending > .alloy-main {
+  display: grid;
+  flex: 1 0 auto;
+  place-items: center;
+  min-width: 0;
 }
 
-@media (min-width: 1200px) {
-  .alloy-app.alloy-layout:not([data-spine="collapsed"]) {
-    --alloy-spine-width: 216px;
-  }
-}
-@media (min-width: 720px) {
+@media (min-width: 768px) {
   .alloy-app.alloy-layout:is([data-sidebar="collapsed"], [data-tree="none"]) {
-    grid-template-columns: var(--alloy-spine-width) minmax(0, 1fr);
+    grid-template-columns: var(--app-rail-width) minmax(0, 1fr);
     grid-template-areas:
       "bar bar"
-      "spine toolbar"
-      "spine content";
+      "rail toolbar"
+      "rail content";
   }
   .alloy-app.alloy-layout:is([data-sidebar="collapsed"], [data-tree="none"]) .alloy-sidebar {
     display: none;
   }
 }
 
-@media (max-width: 719px) {
+@media (max-width: 767px) {
+  /* The frame ends at the tab bar (components/shell/shell.css). */
   .alloy-app.alloy-layout {
     --alloy-header-height: 48px;
     grid-template-columns: minmax(0, 1fr);
@@ -115,20 +118,18 @@ html[data-alloy-layout] body {
       "bar"
       "toolbar"
       "content";
+    height: calc(var(--alloy-viewport-height, 100dvh) - var(--phone-tabs-height) - env(safe-area-inset-bottom));
   }
-  .alloy-app.alloy-layout:not([data-navigation="navigation"]) :is(.alloy-spine, .alloy-sidebar) {
+  .alloy-app.alloy-layout:not([data-navigation="navigation"]) .alloy-sidebar {
     display: none;
   }
-  /* Navigation as a full page: the spine runs across the top, the tree fills the rest. */
+  /* Navigation as a full page: the tree fills the space under the context bar. */
   .alloy-app.alloy-layout[data-navigation="navigation"] {
-    grid-template-rows: auto auto auto minmax(0, 1fr);
     grid-template-areas:
       "bar"
       "toolbar"
-      "spine"
       "tree";
   }
-  .alloy-app[data-navigation="navigation"] .alloy-spine,
   .alloy-app[data-navigation="navigation"] .alloy-sidebar {
     display: flex;
   }

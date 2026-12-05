@@ -15,31 +15,6 @@ async function auth(context: BrowserContext) {
     data: { email: "alice@alloy.test", password: "Alloy browser test password 2026!" }
   });
   expect(login.status(), await login.text()).toBe(200);
-  const session = await (await context.request.get(`${api}/auth/session`, { headers })).json();
-  if (session.account?.onboardingRequired) {
-    let state = await (
-      await context.request.get(`${api}/workspace/onboarding`, { headers })
-    ).json();
-    for (const [step, fields] of [
-      ["goals", { goals: ["learn"] }],
-      ["profile", { profile: { headline: "", bio: "", disciplines: [], visibility: "members" } }],
-      ["finish", {}]
-    ] as const) {
-      const saved = await context.request.put(`${api}/workspace/onboarding`, {
-        headers: { ...headers, "X-CSRF-Token": session.csrfToken },
-        data: {
-          revision: state.revision,
-          requestId: crypto.randomUUID(),
-          action: "continue",
-          step,
-          ...fields
-        }
-      });
-      expect(saved.ok(), await saved.text()).toBe(true);
-      state = await saved.json();
-    }
-    expect(state.complete).toBe(true);
-  }
   return fixture;
 }
 async function post(context: BrowserContext, path: string, data: object) {

@@ -63,7 +63,7 @@
   object-fit: contain;
 }
 .bookmarks-page .saved-gallery .browse-card-title h2 {
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .bookmarks-page .saved-gallery .browse-card-description {
@@ -106,7 +106,7 @@
   margin: 0;
 }
 .bookmarks-page .feed > .panel > h2 {
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .bookmarks-page .feed > .panel > h2 a {
@@ -146,10 +146,10 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--family-portrait-ground, var(--text));
   color: var(--family-portrait-ink, var(--bg));
-  font: 800 16px/1 var(--display);
+  font: 600 16px/1 var(--display);
 }
 .following-copy {
   display: flex;

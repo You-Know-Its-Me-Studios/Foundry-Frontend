@@ -51,7 +51,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -67,7 +67,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -86,7 +86,7 @@
   gap: 8px;
   padding: 8px;
   border: 2px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   cursor: pointer;
 }
 .design[data-selected] {
@@ -193,14 +193,15 @@
   width: min(280px, 100%);
   height: auto;
   border: 1px solid var(--control-boundary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
+  /* A QR code needs a white quiet zone to scan, whatever the theme. */
   background: #ffffff;
 }
 .qrPending {
   width: 280px;
   max-width: 100%;
   aspect-ratio: 1;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--line);
 }
 .shareActions button {

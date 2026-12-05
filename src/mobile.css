@@ -319,16 +319,6 @@
     max-width: 100%;
     overflow-x: auto;
   }
-  .authentication-page[data-application="foundry"] .authentication-form-side {
-    padding: 24px 20px;
-  }
-  .authentication-page[data-application="foundry"] .authentication-providers {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .authentication-page[data-application="foundry"] .authentication-footer {
-    flex-wrap: wrap;
-    gap: 12px 20px;
-  }
 }
 
 @media (max-width: 420px) {
@@ -382,17 +372,6 @@
     margin-bottom: 32px;
   }
 
-  /* The course and sign-in pages added a second side inset inside the page gutter. */
-  .app-content .page-frame:is(.course-page, .foundry-authentication) {
-    padding-inline: 0;
-  }
-  /* foundry-learning.css sets this padding with !important, so only !important can narrow it. */
-  .app-content .page-frame.learning-course-overview {
-    padding-inline: 0 !important;
-  }
-  .foundry-authentication .authentication-providers {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   /* The purchase box's card background is drawn by a layer positioned against the box itself.
      The narrow-screen rule made the box static, so that layer covered the product title. */

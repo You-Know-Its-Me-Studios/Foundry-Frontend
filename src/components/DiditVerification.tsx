@@ -1,7 +1,6 @@
 import { InlineLoader } from "./loading/Loaders";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ErrorBox } from "./ui/errors";
-import "../onboarding/onboarding.css";
 export type VerificationSession = {
   session_id: string;
   verification_url: string;

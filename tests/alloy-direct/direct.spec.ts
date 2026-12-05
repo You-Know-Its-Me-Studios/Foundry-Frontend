@@ -14,14 +14,6 @@ async function login(context: BrowserContext, handle = "alice_alloy") {
   const session = await (await context.request.get(`${api}/auth/session`, { headers })).json();
   const result = await context.request.post(`${api}/auth/login`, { headers: { ...headers, "X-CSRF-Token": session.csrfToken }, data: { email: user.email, password: user.password } });
   expect(result.status(), await result.text()).toBe(200);
-  const current = await (await context.request.get(`${api}/auth/session`, { headers })).json();
-  if (current.account?.onboardingRequired) {
-    let state = await (await context.request.get(`${api}/workspace/onboarding`, { headers })).json();
-    for (const [step, fields] of [["goals", { goals: ["learn"] }], ["profile", { profile: { headline: "", bio: "", disciplines: [], visibility: "members" } }], ["finish", {}]] as const) {
-      const saved = await context.request.put(`${api}/workspace/onboarding`, { headers: { ...headers, "X-CSRF-Token": current.csrfToken }, data: { revision: state.revision, requestId: crypto.randomUUID(), action: "continue", step, ...fields } });
-      expect(saved.ok(), await saved.text()).toBe(true); state = await saved.json();
-    }
-  }
   return user;
 }
 async function read(context: BrowserContext, path: string) {

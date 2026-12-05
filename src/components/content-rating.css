@@ -14,7 +14,7 @@
 .rating-badge:focus-visible {
   outline: 2px solid var(--foundry-text, var(--play-title, var(--text)));
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 .rating-badge-tip {
   display: none;
@@ -76,7 +76,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--foundry-nav);
   color: var(--foundry-text);
   font: 600 14px/1.5 var(--font-sans);

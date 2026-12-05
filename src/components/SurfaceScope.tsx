@@ -15,7 +15,8 @@ export interface SurfaceScopeProps extends HTMLAttributes<HTMLDivElement> {
 /**
  * Establishes an explicit Pillar 02 surface boundary (`data-surface`, `data-theme`, `data-density`)
  * so nested cross-surface regions (Amity inside Alloy, Alloy inside Foundry, Play previews inside
- * Foundry) resolve their own locked palette and density without mutating the document root.
+ * Foundry) resolve their own accent, theme and density without mutating the document root. The
+ * theme follows the platform choice unless a caller sets one.
  */
 export function SurfaceScope({
   surface,
@@ -25,8 +26,7 @@ export function SurfaceScope({
   ...rest
 }: SurfaceScopeProps) {
   const rootDark = useThemeValue() === 1;
-  const resolvedTheme: SurfaceTheme =
-    surface === "play" ? "dark" : (theme ?? (rootDark ? "dark" : "light"));
+  const resolvedTheme: SurfaceTheme = theme ?? (rootDark ? "dark" : "light");
   const resolvedDensity: SurfaceDensity =
     density ?? (surface === "alloy" ? "compact" : "comfortable");
 

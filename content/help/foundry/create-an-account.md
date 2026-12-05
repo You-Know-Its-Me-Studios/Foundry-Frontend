@@ -1,7 +1,7 @@
 ---
 title: "Create Your Account"
-description: "Sign up for Foundry with email, Google or GitHub, confirm your sign-up code, and finish account setup so you can start using Foundry and Alloy."
-keywords: [sign up, register, join, new account, onboarding, account setup, username]
+description: "Sign up for Foundry with email, Google or GitHub and confirm your sign-up code to start using Foundry and Alloy."
+keywords: [sign up, register, join, new account, username]
 ---
 
 One free Foundry account works across Foundry, Alloy, and Glint, with no credit card required.
@@ -45,36 +45,6 @@ After too many wrong codes or resends, the sign-up expires and you start again f
 3. Back on Foundry, choose your display name and username, read the consent notice and choose **Create Account**.
 
 If the provider's email already belongs to a Foundry account, Foundry asks you to sign in to that account first. You can then connect the provider from Account & Sign-In, as described in [Your Account and Sign-In](/help/foundry/account-and-sign-in#connect-google-or-github).
-
-## Finish Account Setup
-
-Account Setup opens as soon as your account exists. Your progress is saved as you go. If you close it, Foundry brings you back to setup when you open most pages, until you finish.
-
-### Choose Your Goals
-
-Under **What Would You Like to Do?**, select all goals that match how you plan to use Foundry (collaborating, recruiting, learning, teaching, buying, or selling). Sharing free products uses a storefront; paid selling adds identity verification and payment setup later.
-
-Your goals decide where setup takes you when you finish, and whether setup includes a storefront step.
-
-### Verify Your Email
-
-This step appears only if your email isn't verified yet. Open the link in the verification email, then choose **Check Verification**. Choose **Resend Verification Email** if it didn't arrive.
-
-### Set Up Your Profile
-
-- **Time Zone**, and whether to **Show Time Zone on My Profile**.
-- **Profile Visibility**: **Private** (only you), **Members** (signed-in Foundry accounts) or **Public** (anyone).
-- Your display name and username, only if one is missing or was rejected.
-
-You can change all of this later. [Profiles and Proofline](/help/foundry/profiles-and-proofline) explains visibility and the rest of your profile.
-
-### Name Your Storefront
-
-This step appears only if you chose **Distribute or Sell Products**. Give your storefront a name and a web address. This storefront can share free products right away. Paid selling is set up later, when you first publish a paid product. See [Selling and Storefronts](/help/foundry/selling-and-storefronts).
-
-### Finish Setup
-
-Choose **Finish Setup**. Foundry takes you to the page for your first goal. If you get stuck, choose **Setup Help** to email support.
 
 ## What to Do Next
 

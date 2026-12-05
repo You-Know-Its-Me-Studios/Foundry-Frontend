@@ -31,7 +31,7 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
           if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "https://joinfoundry.xyz", "access-control-allow-credentials": "true", "access-control-allow-headers": "*" } });
           if (path === "/auth/session") {
             if (state.holdSession) await new Promise(resolve => { state.releaseSession = resolve; });
-            return send({ application, providers: [], profileId: actor, account: actor ? { id: `fixture-${actor}`, emailVerified: true, onboardingRequired: false } : null, csrfToken: "isolated-account-menu-fixture" });
+            return send({ application, providers: [], profileId: actor, account: actor ? { id: `fixture-${actor}`, emailVerified: true } : null, csrfToken: "isolated-account-menu-fixture" });
           }
           if (path === "/auth/logout") {
             state.calls.push({ path, application, method: request.method() });

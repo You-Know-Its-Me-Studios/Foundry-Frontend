@@ -1,0 +1,320 @@
+/* The platform search in every app's bar.
+ * - The field belongs to the family bar, which is forge ink in every app and both themes: 40px,
+ *   6px corners, a #221d17 ground inside a #3d352b edge. Focused, its edge takes the app's bar
+ *   accent.
+ * - The results drop down as a popover on the page's own theme: surface-1, a line edge, 6px
+ *   corners, the floating shadow and a 6px inset, with ruled groups and text-tab scopes. */
+
+.root {
+  /* The bar's field colours. They do not follow the theme: the bar is always dark. */
+  --search-field-ground: #221d17;
+  --search-field-edge: #3d352b;
+  --search-field-ink: #f4ecdd;
+  --search-field-muted: #a3957f;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---------- Field ---------- */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.fieldIcon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--search-field-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-40);
+  min-height: 0;
+  margin: 0;
+  padding: 0 40px 0 36px;
+  border: 1px solid var(--search-field-edge);
+  border-radius: var(--radius-md);
+  background: var(--search-field-ground);
+  color: var(--search-field-ink);
+  font: 400 var(--type-14) / 1.2 var(--font-sans);
+  appearance: none;
+}
+
+.input::placeholder {
+  color: var(--search-field-muted);
+  opacity: 1;
+}
+
+.input:focus {
+  border-color: var(--bar-accent, var(--search-field-ink));
+}
+
+/* Phones zoom into a focused field whose text is under 16px. */
+@media (max-width: 767px), (pointer: coarse) {
+  .input {
+    font-size: var(--type-16);
+  }
+}
+
+.clear {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--search-field-muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: color-mix(in srgb, var(--search-field-ink) 10%, transparent);
+  color: var(--search-field-ink);
+}
+
+/* ---------- Results panel ---------- */
+.panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 160;
+  width: max(100%, min(440px, calc(100vw - 24px)));
+  max-height: min(560px, calc(100dvh - var(--family-bar-height, 56px) - 24px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  text-align: left;
+  white-space: normal;
+}
+
+/* Scopes are text tabs: the current one carries a 2px accent underline. They wrap rather than
+ * hide any scope when the panel is narrow. */
+.scopes {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -6px -6px 6px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 var(--type-14) / 1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scope:hover {
+  color: var(--ink);
+}
+
+.scope[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent-text);
+}
+
+.count {
+  color: var(--ink-3);
+  font-size: var(--type-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: grid;
+}
+
+.group {
+  display: grid;
+  gap: 2px;
+}
+
+.group + .group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.groupLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 4px;
+  color: var(--ink-2);
+  font: 600 var(--type-12) / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.groupMore {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------- Options ---------- */
+.option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.option:hover,
+.optionActive {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The option the arrow keys reached. */
+.optionActive {
+  box-shadow: inset 2px 0 0 var(--accent-text);
+}
+
+.optionCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionTitle {
+  min-width: 0;
+  overflow: hidden;
+  font: 600 var(--type-14) / 1.3 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionMeta {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font: 400 var(--type-12) / 1.4 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionTag {
+  color: var(--ink-2);
+  font: 600 var(--type-12) / 1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quick {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.quick .optionTitle {
+  font-weight: 500;
+}
+
+.quickIcon {
+  color: var(--ink-2);
+}
+
+.quickApp {
+  color: var(--ink-3);
+  font: 500 var(--type-12) / 1 var(--font-sans);
+}
+
+/* ---------- States ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--ink-2);
+  font: 400 var(--type-14) / 1.4 var(--font-sans);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--error-bg);
+  color: var(--error);
+  font: 400 var(--type-14) / 1.4 var(--font-sans);
+}
+
+.notice p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-36);
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 var(--type-14) / 1 var(--font-sans);
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: var(--surface-2);
+}
+
+@media (forced-colors: active) {
+  .optionActive {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .scope[aria-pressed="true"] {
+    text-decoration: underline;
+  }
+}

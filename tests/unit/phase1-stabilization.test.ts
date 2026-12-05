@@ -134,9 +134,8 @@ describe("Phase 1 stabilization checks", () => {
     expect(isPlayMobileScreen()).toBe(true);
   });
 
-  it("brands Glint Kids as a light surface and syncs Glint Studio theme preferences", () => {
-    localStorage.setItem("foundry.play-studio-theme", "dark");
-    stubMatchMedia({ "(prefers-color-scheme: dark)": false });
+  it("brands Glint Kids and Glint Studio and keeps one theme choice for both", () => {
+    stubMatchMedia({ "(prefers-color-scheme: dark)": true });
     document.head.innerHTML = "<title>Foundry</title>";
     window.eval(brandingScript);
 
@@ -146,18 +145,21 @@ describe("Phase 1 stabilization checks", () => {
       }
     ).applyApplicationBranding!;
 
-    // Kids runs light-only cream ground instead of dark arcade.
+    // With no saved choice, Kids follows the device like every other surface.
     apply("/play/kids", document);
     expect(document.documentElement.dataset.surface).toBe("kids");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.title).toBe("Glint Kids");
 
-    // Glint Studio inherits legacy foundry.play-studio-theme and persists updates via foundryTheme.
+    // A choice made in Glint Studio is stored once (foundry-theme) and carries over to Kids.
     apply("/play/studio", document);
     expect(document.documentElement.dataset.surface).toBe("play-studio");
     expect(document.documentElement.dataset.theme).toBe("dark");
     window.foundryTheme?.setPreference("light");
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(localStorage.getItem("play-studio-theme")).toBe("light");
+    expect(localStorage.getItem("foundry-theme")).toBe("light");
+    apply("/play/kids", document);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    document.cookie = "foundry_theme=; Path=/; Max-Age=0";
   });
 });

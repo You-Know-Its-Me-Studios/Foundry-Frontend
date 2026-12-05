@@ -1,27 +1,31 @@
-/* Foundry, Alloy and Glint as one family: one skeleton, one skin per audience, one small voice
- * per app. Shared across Foundry (index.html), Alloy (alloy.html), and Glint (glint.html).
+/* One platform: Foundry, Alloy and Glint (with Glint Studio and Glint Kids) are rooms in one
+ * building. This file is the building. Every entry loads it first: index.html, alloy.html and
+ * glint.html.
  *
- * The skeleton (this file and family.css) is the same everywhere: the family bar, IBM Plex Sans
- * for reading and control text, nine type sizes, three control heights, a 4px spacing step.
- * The skin changes with the audience:
- *   - Makers (Foundry, Alloy, Glint Studio): paper #f5efe3, tan #ece2d0, panel #fdf9f1, ink #201c15.
- *   - Players (Glint arcade): navy #0a1224, panel #111b31, plate #060a14, text #fbf5ff.
- *   - Children (Glint Kids): ground #f6f2e8, teal #0f766e, ink #1e293b.
- * The voice is each app's own and small on purpose:
- *   - Foundry: Nunito headings, pills, 10px controls, 18px panels, ember action.
- *   - Alloy: condensed titles, 14px text, 3px corners, dark hub spine, copper action.
- *   - Glint: condensed capitals, square with one cut corner, lime action.
- *   - Glint Studio: the maker skin with its own emerald. */
+ *   - One palette, light and dark, keyed by [data-theme]. application-branding.js sets it on <html>
+ *     before paint; light is the default without it. Paper and ink in light, one warm dark.
+ *   - One accent per app, keyed by [data-surface]: Foundry ember, Alloy copper, Glint lime, Glint
+ *     Studio emerald, Glint Kids teal. The accent marks primary actions, the current item, links
+ *     (--accent-text), selection and progress. Everything else is neutral.
+ *   - One type family, IBM Plex: Sans for reading and controls, Sans Condensed for headings and
+ *     display, Mono for code.
+ *   - One shape scale: 4px for inputs, chips and small buttons, 6px for buttons, menus and toasts,
+ *     10px for panels, media and dialogs. Pills only for avatars, toggles and count badges.
+ *     Content casts no shadow; floating layers take --shadow-float.
+ *
+ * An element that sets its own data-theme also sets its data-surface, so its accent is chosen on
+ * the same ground. App stylesheets (foundry-theme.css, alloy/theme.css, play/brand.css and
+ * play/kids/kids.css) map their older variable names onto these tokens and define no colours. */
 
 :root {
   /* Type faces */
-  --font-display: "Nunito", "Nunito Fallback", "IBM Plex Sans", system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, sans-serif;
   --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-condensed);
   --display: var(--font-display);
-  --body: var(--font-sans);
   --heading: var(--font-display);
+  --body: var(--font-sans);
 
   /* Nine type sizes */
   --type-12: 12px;
@@ -62,12 +66,151 @@
   --motion-disclosure: 180ms;
   --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  /* Shared zero-elevation defaults (surfaces opt in explicitly when needed) */
+  /* Corners */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+
+  /* Content sits flat. Floating layers use --shadow-float, set with each theme below. */
   --shadow-sm: none;
   --shadow: none;
   --shadow-md: none;
   --shadow-lg: none;
   --shadow-xl: none;
+
+  /* The family bar is always dark, so each app's bar accent is its dark-ground accent. */
+  --app-foundry-bar-accent: #ff7d4a;
+  --app-alloy-bar-accent: #f08c66;
+  --app-play-bar-accent: #c8ff2e;
+  --app-play-studio-bar-accent: #5fcf8a;
+  --app-kids-bar-accent: #5eead4;
+}
+
+/* ---------- Palette ---------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f5efe3;
+  --surface-1: #fdf9f1;
+  --surface-2: #ece2d0;
+  --surface-3: #e2d5be;
+  --ink: #201c15;
+  --ink-2: #5a4f43;
+  --ink-3: #776a59;
+  --line: #d7cbb5;
+  --line-strong: #85775f;
+  --success: #2f6b3a;
+  --warning: #8a5a00;
+  --error: #a3242f;
+  --info: #2b5a87;
+  --success-bg: #e3efe2;
+  --warning-bg: #f6ead2;
+  --error-bg: #f7e1dd;
+  --info-bg: #e2ebf4;
+  --shadow-float: 0 8px 24px rgba(23, 20, 15, 0.18);
+  /* Hover and pressed accents step toward black on a light ground. */
+  --accent-shift: #000000;
+
+  /* Each app's accent on this ground; [data-surface] below picks one. */
+  --app-foundry-accent: #bf3b12;
+  --app-foundry-on-accent: #ffffff;
+  --app-foundry-accent-text: #a8330f;
+  --app-alloy-accent: #b5472e;
+  --app-alloy-on-accent: #ffffff;
+  --app-alloy-accent-text: #9c3b24;
+  /* Lime is a fill on light grounds, never text: links take the darker --accent-text. */
+  --app-play-accent: #c8ff2e;
+  --app-play-on-accent: #17140f;
+  --app-play-accent-text: #4d7c0f;
+  --app-play-studio-accent: #1b6b3a;
+  --app-play-studio-on-accent: #ffffff;
+  --app-play-studio-accent-text: #1b6b3a;
+  --app-kids-accent: #0f766e;
+  --app-kids-on-accent: #ffffff;
+  --app-kids-accent-text: #0f766e;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #15120e;
+  --surface-1: #1d1914;
+  --surface-2: #26211a;
+  --surface-3: #312a21;
+  --ink: #f4ecdd;
+  --ink-2: #c9bca6;
+  --ink-3: #a3957f;
+  --line: #362f26;
+  --line-strong: #8d7f68;
+  --success: #7fc48a;
+  --warning: #e0b354;
+  --error: #f08a8a;
+  --info: #8fb6e0;
+  --success-bg: #1e2a1f;
+  --warning-bg: #2e2513;
+  --error-bg: #33191a;
+  --info-bg: #18222e;
+  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.5);
+  /* Hover and pressed accents step toward white on a dark ground. */
+  --accent-shift: #ffffff;
+
+  --app-foundry-accent: #ff7d4a;
+  --app-foundry-on-accent: #1b0d06;
+  --app-foundry-accent-text: #ff9a70;
+  --app-alloy-accent: #f08c66;
+  --app-alloy-on-accent: #1f0f08;
+  --app-alloy-accent-text: #f5a584;
+  --app-play-accent: #c8ff2e;
+  --app-play-on-accent: #17140f;
+  --app-play-accent-text: #c8ff2e;
+  --app-play-studio-accent: #5fcf8a;
+  --app-play-studio-on-accent: #0d1f14;
+  --app-play-studio-accent-text: #7fdca3;
+  --app-kids-accent: #5eead4;
+  --app-kids-on-accent: #0b1f1d;
+  --app-kids-accent-text: #5eead4;
+}
+
+/* ---------- Accent: the one colour that changes between apps ---------- */
+:root,
+[data-surface="foundry"] {
+  --accent: var(--app-foundry-accent);
+  --on-accent: var(--app-foundry-on-accent);
+  --accent-text: var(--app-foundry-accent-text);
+  --bar-accent: var(--app-foundry-bar-accent);
+}
+[data-surface="alloy"] {
+  --accent: var(--app-alloy-accent);
+  --on-accent: var(--app-alloy-on-accent);
+  --accent-text: var(--app-alloy-accent-text);
+  --bar-accent: var(--app-alloy-bar-accent);
+}
+[data-surface="play"] {
+  --accent: var(--app-play-accent);
+  --on-accent: var(--app-play-on-accent);
+  --accent-text: var(--app-play-accent-text);
+  --bar-accent: var(--app-play-bar-accent);
+}
+[data-surface="play-studio"] {
+  --accent: var(--app-play-studio-accent);
+  --on-accent: var(--app-play-studio-on-accent);
+  --accent-text: var(--app-play-studio-accent-text);
+  --bar-accent: var(--app-play-studio-bar-accent);
+}
+[data-surface="kids"] {
+  --accent: var(--app-kids-accent);
+  --on-accent: var(--app-kids-on-accent);
+  --accent-text: var(--app-kids-accent-text);
+  --bar-accent: var(--app-kids-bar-accent);
+}
+/* Derived where the accent is chosen: hover and pressed are 8% and 16% toward the theme's shift
+ * colour, and the tint (selected rows, the rail's current item) is the accent at 14% over
+ * surface-1. */
+:root,
+[data-surface] {
+  --accent-hover: color-mix(in srgb, var(--accent) 92%, var(--accent-shift));
+  --accent-pressed: color-mix(in srgb, var(--accent) 84%, var(--accent-shift));
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, var(--surface-1));
 }
 
 /* Universal low-specificity base resets shared by all 3 surface entry points. */
@@ -78,12 +221,16 @@
 }
 
 html {
+  background-color: var(--ground);
+  color: var(--ink);
   font-synthesis: none;
 }
 
 body {
   margin: 0;
   min-width: 320px;
+  background-color: var(--ground);
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -104,6 +251,13 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Headings and display type: the condensed cut at 600, sentence case. App sheets set the sizes. */
+:where(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -122,10 +276,10 @@ select {
   top: 8px;
   z-index: 200;
   padding: 10px 14px;
-  background: var(--surface-elevated, var(--panel, #fdf9f1));
-  color: var(--ink-primary, var(--text, #201c15));
-  border: 2px solid var(--action-primary, var(--accent, #bf3b12));
-  border-radius: var(--radius-control, 8px);
+  background: var(--surface-1);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
   font-weight: 600;
   text-decoration: none;
 }
@@ -139,11 +293,12 @@ select {
   bottom: 20px;
   z-index: 160;
   max-width: min(420px, calc(100vw - 32px));
-  padding: 12px 18px;
-  border: 1px solid var(--border-control, var(--line, currentColor));
-  border-radius: var(--radius-control, 10px);
-  background: var(--surface-elevated, var(--panel, #201c15));
-  color: var(--ink-primary, var(--text, #fff));
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
@@ -162,10 +317,10 @@ select {
 
 .error-box {
   padding: 12px 14px;
-  border: 1px solid var(--status-error, var(--error, #a3242f));
-  border-radius: var(--radius-control, 10px);
-  background: var(--error-bg, #f7e1dd);
-  color: var(--status-error, var(--error, #a3242f));
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--error-bg);
+  color: var(--error);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -176,13 +331,13 @@ select {
 .field-error {
   display: block;
   margin-top: 4px;
-  color: var(--status-error, var(--error, #a3242f));
+  color: var(--error);
   font-size: 14px;
   line-height: 1.4;
 }
 
 /* Minimal shared layout, utility, and dialog primitives used by cross-surface
- * flows (Authentication, Security, Identity, Onboarding, UploadManager, ProfilePhoto,
+ * flows (Authentication, Security, Identity, UploadManager, ProfilePhoto,
  * UsageLimitNotice). Loaded first in every entry so surface sheets override cleanly. */
 .container {
   width: calc(100% - var(--page-gutter, 24px) * 2);
@@ -201,17 +356,20 @@ small,
   line-height: 1.6;
 }
 .muted {
-  color: var(--muted, var(--play-muted, var(--alloy-muted, #5c574d)));
+  color: var(--ink-2);
 }
+/* A short label over a heading or a group: small capitals, quiet. */
 .eyebrow {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--muted, var(--play-muted, var(--alloy-muted, #5c574d)));
   margin-bottom: 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .required {
-  color: var(--accent, var(--play-accent, var(--alloy-primary, #bf3b12)));
+  color: var(--accent-text);
 }
 .full {
   width: 100%;
@@ -256,18 +414,19 @@ small,
   margin-bottom: var(--foundry-related-gap, 18px);
   min-width: 0;
 }
+/* Labels keep the ink of the text around them. */
 .field > label {
   font-size: var(--foundry-label-size, 14px);
   font-weight: 500;
-  color: var(--muted, var(--alloy-muted, var(--play-muted)));
-  line-height: 1.5;
+  line-height: 1.4;
 }
 .field small {
-  font-size: var(--foundry-help-size, 13px);
-  color: var(--muted, var(--alloy-muted, var(--play-muted)));
+  font-size: var(--foundry-help-size, 14px);
+  color: var(--ink-2);
   line-height: 1.5;
   font-weight: 400;
 }
+/* Fields: 40px, 4px corners and a boundary that reads at 3:1. */
 :where(
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
   select,
@@ -275,13 +434,25 @@ small,
 ) {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--control-boundary, var(--line, var(--alloy-border, var(--play-rule))));
-  border-radius: var(--radius-control, 6px);
-  padding: 10px 12px;
-  background: var(--panel, var(--alloy-surface, var(--play-surface)));
-  color: var(--text, var(--alloy-text, var(--play-ink)));
+  min-height: var(--control-40);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 14px;
   outline: none;
-  line-height: 1.45;
+  line-height: 1.4;
+}
+/* Phones zoom into a focused field whose text is under 16px. */
+@media (max-width: 767px), (pointer: coarse) {
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+    select,
+    textarea
+  ) {
+    font-size: 16px;
+  }
 }
 :where(textarea) {
   resize: vertical;
@@ -302,30 +473,50 @@ small,
   min-height: 0;
   flex: 0 0 16px;
   margin: 3px 0 0;
-  accent-color: var(--accent, var(--alloy-primary, var(--play-accent)));
+  accent-color: var(--accent);
 }
+/* Chips and tags: 24px, small corners, a quiet fill. */
 .tags > span:not(.badge) {
-  display: inline-block;
-  border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
-  color: var(--muted, var(--play-muted, var(--alloy-muted)));
-  background: var(--panel, var(--play-surface, var(--alloy-surface)));
-  padding: 4px 8px;
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border: 0;
+  color: var(--ink);
+  background: var(--surface-2);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.4;
-  border-radius: var(--radius-control, 6px);
+  border-radius: var(--radius-sm);
 }
+/* Badges: neutral by default; a status badge takes its colour on that status's tint. */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
-  padding: 5px 9px;
-  border-radius: var(--radius-control, 6px);
-  font-size: 14px;
+  gap: 6px;
+  min-height: 24px;
+  border: 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 12px;
   line-height: 1.4;
-  font-weight: 500;
-  color: var(--muted, var(--play-muted, var(--alloy-muted)));
+  font-weight: 600;
+  color: var(--ink);
   white-space: normal;
+}
+.badge.active {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.badge.warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.badge.error,
+.badge.danger {
+  background: var(--error-bg);
+  color: var(--error);
 }
 .date-label {
   font-variant-numeric: tabular-nums;
@@ -344,43 +535,67 @@ small,
 }
 .info-box {
   padding: 16px 20px;
-  background: var(--panel, var(--play-surface, var(--alloy-surface)));
-  border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
-  border-radius: var(--radius-control, 8px);
-  color: var(--muted, var(--play-muted, var(--alloy-muted)));
+  background: var(--info-bg);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--ink);
   font-size: 14px;
   margin: 16px 0;
   line-height: 1.6;
 }
+/* Buttons: 36, 40 or 44px tall, 6px corners, 14px/600 Plex Sans, 16px either side, and an 8px
+ * gap beside an icon. Primary is the accent; secondary sits on surface-1 inside a strong line. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: var(--control-default-height, 38px);
-  padding: 8px 16px;
-  border: 1px solid var(--accent, var(--play-accent, var(--alloy-primary, #bf3b12)));
-  border-radius: var(--radius-control, 8px);
-  background: var(--accent, var(--play-accent, var(--alloy-primary, #bf3b12)));
-  color: var(--on-accent, var(--play-accent-ink, #fff));
+  min-height: var(--control-default-height, var(--control-40));
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
 }
-.button.subtle {
-  color: var(--text, var(--play-ink, var(--alloy-text)));
-  background: transparent;
-  border-color: var(--line, var(--play-rule, var(--alloy-border)));
+.button:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
-.button.subtle:hover:not(:disabled) {
-  background: var(--panel2, var(--play-surface-2, var(--alloy-raised)));
+.button:active:not(:disabled) {
+  border-color: var(--accent-pressed);
+  background: var(--accent-pressed);
+}
+.button.small {
+  min-height: var(--control-36);
+}
+.button.large {
+  min-height: var(--control-44);
+}
+.button.subtle,
+.button.secondary {
+  color: var(--ink);
+  background: var(--surface-1);
+  border-color: var(--line-strong);
+}
+.button.subtle:hover:not(:disabled),
+.button.secondary:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
 }
 .button.danger {
-  background: var(--panel, var(--play-surface, var(--alloy-surface)));
-  border-color: var(--error-border, var(--status-error, #a3242f));
-  color: var(--error, var(--status-error, #a3242f));
+  background: var(--surface-1);
+  border-color: var(--error);
+  color: var(--error);
+}
+.button.danger:hover:not(:disabled) {
+  border-color: var(--error);
+  background: var(--error-bg);
 }
 .button:disabled {
   opacity: 0.55;
@@ -396,36 +611,44 @@ small,
   padding: 3px 0;
   background: transparent;
   line-height: 1.5;
-  color: var(--accent, var(--play-accent, var(--alloy-primary, #bf3b12)));
+  color: var(--accent-text);
   text-decoration: none;
   cursor: pointer;
 }
+/* Icon buttons: 40px, 44px under a coarse pointer, quiet until hovered. */
 .icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--control-icon-size, 34px);
-  min-height: var(--control-icon-size, 34px);
-  border-radius: var(--radius-control, 6px);
-  color: var(--muted, var(--play-muted, var(--alloy-muted)));
+  min-width: var(--control-icon-size, var(--control-40));
+  min-height: var(--control-icon-size, var(--control-40));
+  border-radius: var(--radius-md);
+  color: var(--ink-2);
   background: transparent;
   border: 1px solid transparent;
   flex-shrink: 0;
   cursor: pointer;
 }
 .icon-button:hover:not(:disabled) {
-  background: var(--panel2, var(--play-surface-2, var(--alloy-raised)));
-  color: var(--text, var(--play-title, var(--alloy-text)));
-  border-color: var(--line, var(--play-rule, var(--alloy-border)));
+  background: var(--surface-2);
+  color: var(--ink);
 }
+@media (pointer: coarse) {
+  .icon-button {
+    min-width: var(--control-44);
+    min-height: var(--control-44);
+  }
+}
+/* Dialogs float: surface-1, 10px corners, a 24px pad, a line edge and the floating shadow. */
 .app-dialog {
-  color: var(--text, var(--play-ink, var(--alloy-text)));
-  background: var(--panel, var(--play-surface, var(--alloy-surface)));
-  border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
-  border-radius: var(--radius-card, 12px);
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
   width: calc(100% - 32px);
   max-width: 540px;
-  padding: var(--panel-padding, 20px);
+  padding: var(--panel-padding, 24px);
   max-height: 90dvh;
   overflow-y: auto;
 }
@@ -446,39 +669,45 @@ small,
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-weight: 600;
+  line-height: 1.2;
 }
 .avatar.initials {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--panel2, var(--play-surface-2, var(--alloy-raised)));
-  color: var(--text, var(--play-title, var(--alloy-text)));
-  border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
   font-weight: 600;
   flex-shrink: 0;
 }
+/* An empty state: a 24px icon in ink-2, one sentence and one action, flush left in the column
+ * rather than boxed. */
 .empty {
   display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: 40px 24px;
-  border: 1px solid var(--line, var(--play-rule, var(--alloy-border)));
-  border-radius: var(--radius-card, 12px);
-  background: var(--panel, var(--play-surface, var(--alloy-surface)));
+  justify-items: start;
+  gap: 8px;
+  padding: 24px 0;
+  text-align: left;
+}
+.empty > h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.empty > p {
+  max-width: 66ch;
+  margin: 0;
 }
 .empty-icon {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--panel2, var(--play-surface-2, var(--alloy-raised)));
-  color: var(--muted, var(--play-muted, var(--alloy-muted)));
+  color: var(--ink-2);
+}
+.empty-icon > svg {
+  width: 24px;
+  height: 24px;
 }
 .status-dot {
   width: 7px;
@@ -489,7 +718,7 @@ small,
 }
 .attachment-preview {
   max-width: 100%;
-  border-radius: var(--radius-control, 8px);
+  border-radius: var(--radius-lg);
 }
 .upload-field-actions {
   display: flex;

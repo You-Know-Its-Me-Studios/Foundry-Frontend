@@ -1,11 +1,13 @@
 /* What every Foundry interface shares, and nothing else:
- * 0. the family bar: apps on the left, search in the middle, inbox and account on the right,
+ * 0. the family bar: apps on the left, search in the middle, then the theme control, Amity,
+ *    Messages, Notifications and the account on the right,
  * 1. the account portrait,
  * 2. the Switch product list inside Account,
  * 3. the two-band keyboard focus ring,
- * 4. the account ownership line.
- * Palette, type, geometry, density and motion belong to each surface's own stylesheet. The family
- * bar reads its colours and corners from --family-bar-* custom properties that each surface sets. */
+ * 4. the account ownership line,
+ * 5. the floating layer every bar control opens (menus, popovers, the phone drawer).
+ * The bar is defined once here, the same in every app and both themes; an app sets only
+ * --family-bar-accent (its dark-ground accent). */
 
 :root {
   --focus-inner: #ffffff;
@@ -14,8 +16,7 @@
   --theme-shadow: #1c181426;
   --theme-backdrop: #1c181480;
 }
-:root[data-theme="dark"],
-:root[data-surface="play"] {
+:root[data-theme="dark"] {
   --focus-inner: #000000;
   --focus-outer: #ffffff;
   --theme-shadow: #00000066;
@@ -34,63 +35,81 @@
   transition: none;
 }
 
-/* Cue 0. The family bar. Same order and metrics on every app; the skin comes from the surface. */
+/* Cue 0. The family bar: forge ink in every app and both themes, 56px tall over a 1px line, full
+ * width, 16px in from each side (12px on phones). It sticks to the top of the page. */
 .family-bar {
+  --family-bar-bg: #17140f;
+  --family-bar-line: #2c261e;
+  --family-bar-ink: #f4ecdd;
+  --family-bar-muted: #c9bca6;
+  --family-bar-hover: #26211a;
+  --family-bar-field-bg: #221d17;
+  --family-bar-field-edge: #3d352b;
+  --family-bar-placeholder: #a3957f;
+  --family-bar-on-accent: #17140f;
+  /* The dark ground's warning, for a status shown in the bar. */
+  --family-bar-warning: #e0b354;
+  --family-bar-pad: 16px;
+  /* The bar is always dark, so its own controls take the dark ground's ring. */
+  --focus-inner: #000000;
+  --focus-outer: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   flex: none;
-  border-bottom: 1px solid var(--family-bar-line, currentColor);
-  background: var(--family-bar-bg, transparent);
-  color: var(--family-bar-ink, inherit);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--family-bar-line);
+  background: var(--family-bar-bg);
+  color: var(--family-bar-ink);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
 }
 .family-bar-inner {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px 20px;
-  min-height: var(--family-bar-height, 56px);
+  gap: 16px;
+  height: var(--family-bar-height, 56px);
   box-sizing: border-box;
-  padding: 0 var(--family-bar-pad, 10px);
-}
-.family-bar-leading {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  flex: none;
+  padding: 0 var(--family-bar-pad);
 }
 .family-apps {
   display: flex;
   align-items: stretch;
   align-self: stretch;
-  gap: 4px;
   flex: none;
   min-width: 0;
+  /* The first app's name, not its padding, starts 16px in. */
+  margin-left: -12px;
 }
 .family-app {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--family-bar-height, 56px);
-  padding: 0 14px;
-  color: var(--family-bar-muted, inherit);
+  padding: 0 12px;
+  color: var(--family-bar-muted);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
 }
 .family-app:hover {
-  color: var(--family-bar-ink, inherit);
+  color: var(--family-bar-ink);
   text-decoration: none;
 }
+/* The current app: full ink over a 2px line in its accent. */
 .family-app[aria-current="page"] {
-  box-shadow: inset 0 -3px 0 var(--family-bar-accent, currentColor);
-  color: var(--family-bar-ink, inherit);
+  box-shadow: inset 0 -2px 0 var(--family-bar-accent, currentColor);
+  color: var(--family-bar-ink);
 }
 .family-app-foundry-wordmark {
   display: block;
   width: auto;
   max-width: none;
-  height: 30px;
+  height: 28px;
 }
 .family-app-word {
   font-family: var(--font-condensed);
@@ -105,7 +124,7 @@
 .family-app-sub {
   margin-left: 2px;
   padding-left: 10px;
-  border-left: 1px solid var(--family-bar-field-edge, currentColor);
+  border-left: 1px solid var(--family-bar-field-edge);
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
@@ -131,19 +150,21 @@
   height: 16px;
   box-sizing: border-box;
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--family-bar-accent, currentColor);
-  color: var(--family-bar-on-accent, inherit);
-  font: 700 11px/16px var(--font-sans);
+  color: var(--family-bar-on-accent);
+  font: 700 12px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
+
+/* The middle: the app's search, at most 560px, centred in the room the sides leave. */
 .family-bar-search {
   position: relative;
   flex: 1 1 280px;
-  max-width: 520px;
+  max-width: 560px;
   min-width: 0;
   margin: 0 auto;
-  color: var(--family-bar-muted, inherit);
+  color: var(--family-bar-muted);
 }
 .family-bar-spacer {
   flex: 1 1 0;
@@ -154,9 +175,18 @@
   gap: 4px;
   flex: none;
   min-width: 0;
+  margin-left: auto;
+}
+.family-bar-status {
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+}
+.family-bar-search-toggle {
+  display: none;
 }
 
-/* The bar's own controls. An app may use these classes or dress its existing controls the same way. */
+/* A search field in the bar: 40px, 6px corners, a dark field with a warm edge. */
 .family-bar-field {
   position: relative;
   display: block;
@@ -169,29 +199,29 @@
   top: 50%;
   left: 12px;
   display: flex;
-  color: var(--family-bar-muted, inherit);
+  color: var(--family-bar-placeholder);
   transform: translateY(-50%);
   pointer-events: none;
 }
 .family-bar-field :is(input, .family-bar-field-button) {
   width: 100%;
-  height: 38px;
+  height: 40px;
   min-height: 0;
   box-sizing: border-box;
   padding: 0 14px 0 36px;
-  border: 1px solid var(--family-bar-field-edge, currentColor);
-  border-radius: var(--family-bar-field-radius, 0);
-  background: var(--family-bar-field-bg, transparent);
-  color: var(--family-bar-ink, inherit);
+  border: 1px solid var(--family-bar-field-edge);
+  border-radius: var(--radius-md);
+  background: var(--family-bar-field-bg);
+  color: var(--family-bar-ink);
   font: 400 14px/1.2 var(--font-sans);
   text-align: left;
 }
 .family-bar-field :is(input, .family-bar-field-button)::placeholder {
-  color: var(--family-bar-muted, inherit);
+  color: var(--family-bar-placeholder);
   opacity: 1;
 }
 /* Phones zoom into a focused field whose text is under 16px. */
-@media (max-width: 719px), (pointer: coarse) {
+@media (max-width: 767px), (pointer: coarse) {
   .family-bar-field input {
     font-size: 16px;
   }
@@ -199,7 +229,7 @@
 .family-bar-field .family-bar-field-button {
   display: flex;
   align-items: center;
-  color: var(--family-bar-muted, inherit);
+  color: var(--family-bar-placeholder);
   cursor: pointer;
 }
 .family-bar-field:has(kbd) :is(input, .family-bar-field-button) {
@@ -210,49 +240,52 @@
   top: 50%;
   right: 10px;
   padding: 2px 6px;
-  border: 1px solid var(--family-bar-field-edge, currentColor);
-  border-radius: var(--family-bar-radius, 0);
-  color: var(--family-bar-muted, inherit);
+  border: 1px solid var(--family-bar-field-edge);
+  border-radius: var(--radius-sm);
+  color: var(--family-bar-muted);
   font: 400 12px/1.2 var(--font-mono);
   transform: translateY(-50%);
   pointer-events: none;
 }
+
+/* Signed out: Sign In as text, then Sign Up, the bar's one filled control, 36px tall. */
 .family-bar-signin,
 .family-bar-signup {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 38px;
+  height: var(--control-36, 36px);
   box-sizing: border-box;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--family-bar-radius, 0);
+  border-radius: var(--radius-md);
   font: 600 14px/1 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 .family-bar-signin {
-  padding: 0 14px;
   background: transparent;
-  color: var(--family-bar-ink, inherit);
+  color: var(--family-bar-ink);
 }
 .family-bar-signin:hover {
-  background: var(--family-bar-hover, transparent);
-  color: var(--family-bar-ink, inherit);
+  background: var(--family-bar-hover);
+  color: var(--family-bar-ink);
 }
 .family-bar-signup {
   padding: 0 16px;
   background: var(--family-bar-accent, currentColor);
-  color: var(--family-bar-on-accent, inherit);
-  font-weight: 700;
+  color: var(--family-bar-on-accent);
 }
 .family-bar-signup:hover {
-  background: var(--family-bar-accent-hover, var(--family-bar-accent, currentColor));
-  color: var(--family-bar-on-accent, inherit);
+  background: color-mix(in srgb, var(--family-bar-accent, currentColor) 88%, #ffffff);
+  color: var(--family-bar-on-accent);
 }
 .family-bar-signin + .family-bar-signup {
   margin-left: 4px;
 }
+
+/* Icon controls: 40px with a 20px icon (44px under a coarse pointer), quiet until hovered. */
 .family-bar-icon {
   position: relative;
   display: inline-flex;
@@ -260,19 +293,33 @@
   justify-content: center;
   flex: none;
   width: 40px;
+  min-width: 40px;
   height: 40px;
+  min-height: 40px;
   padding: 0;
   border: 0;
-  border-radius: var(--family-bar-radius, 0);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--family-bar-ink, inherit);
+  color: var(--family-bar-ink);
   text-decoration: none;
   cursor: pointer;
 }
+.family-bar-icon > svg {
+  width: 20px;
+  height: 20px;
+}
 .family-bar-icon:hover,
-.family-bar-icon[aria-expanded="true"] {
-  background: var(--family-bar-hover, transparent);
-  color: var(--family-bar-ink, inherit);
+.family-bar-icon:is([aria-expanded="true"], [aria-current="page"]) {
+  background: var(--family-bar-hover);
+  color: var(--family-bar-ink);
+}
+.family-bar-icon:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.family-bar-icon .amity-launcher-avatar {
+  width: 22px;
+  height: 22px;
 }
 .family-bar-count {
   position: absolute;
@@ -282,62 +329,125 @@
   height: 16px;
   box-sizing: border-box;
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--family-bar-accent, currentColor);
-  color: var(--family-bar-on-accent, inherit);
-  font: 700 11px/16px var(--font-sans);
+  color: var(--family-bar-on-accent);
+  font: 700 12px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* The account: a round 32px portrait and a caret. */
 .family-bar-account {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex: none;
   height: 40px;
   margin-left: 4px;
   padding: 0 6px 0 4px;
   border: 0;
-  border-radius: var(--family-bar-radius, 0);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--family-bar-ink, inherit);
+  color: var(--family-bar-ink);
   font: inherit;
   cursor: pointer;
 }
 .family-bar-account:hover,
 .family-bar-account[aria-expanded="true"] {
-  background: var(--family-bar-hover, transparent);
+  background: var(--family-bar-hover);
 }
-/* The account portrait inside the bar: 32px, cornered like the app's own controls. */
 .family-bar .family-account-portrait {
   width: 32px;
   height: 32px;
-  border-radius: var(--family-bar-portrait-radius, var(--family-bar-radius, 0));
-  background: var(--family-bar-portrait-ground, var(--family-bar-ink, currentColor));
-  color: var(--family-bar-portrait-ink, var(--family-bar-bg, inherit));
-  font-size: 13px;
+  border-radius: var(--radius-pill);
+  background: var(--family-bar-ink);
+  color: var(--family-bar-bg);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
 }
 .family-bar .family-account-portrait > span {
   color: inherit;
 }
+@media (pointer: coarse) {
+  .family-bar-icon {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .family-bar-account {
+    height: 44px;
+  }
+}
 
-/* Narrow screens keep the current app's name; the others stay one tap away in Account. */
-@media (max-width: 719px) {
+/* Phones: the current app's name, then search, Amity, Notifications and the account. The other
+ * apps, the theme and Messages are in the More drawer; search opens as a sheet under the bar. */
+@media (max-width: 767px) {
+  .family-bar {
+    --family-bar-pad: 12px;
+  }
   .family-bar-inner {
     gap: 8px;
-    padding-inline: var(--family-bar-pad-narrow, 8px);
+  }
+  .family-apps {
+    margin-left: -8px;
   }
   .family-app {
     padding-inline: 8px;
   }
-  .family-app:not([aria-current="page"]) {
+  .family-app:not([aria-current="page"]),
+  .family-bar-status,
+  .family-bar-actions > .appearance-menu,
+  .family-bar-messages,
+  .family-bar-signup {
     display: none;
   }
-  .family-bar-leading {
-    display: flex;
+  .family-bar-search-toggle {
+    display: inline-flex;
   }
+  .family-bar-account {
+    margin-left: 0;
+    padding: 0 2px;
+  }
+  .family-bar-account > svg {
+    display: none;
+  }
+  .family-bar-search {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    max-width: none;
+    margin: 0;
+    padding: 8px 12px 12px;
+    border-bottom: 1px solid var(--family-bar-line);
+    background: var(--family-bar-bg);
+  }
+  .family-bar[data-search="open"] .family-bar-search {
+    display: block;
+  }
+}
+
+/* Cue 5. Menus, popovers and the phone drawer float over the page in the page's own theme:
+ * surface-1, a 1px line, 6px corners and the floating shadow. Inside the always-dark bar they
+ * restore the page's ink and focus ring. */
+.family-popover {
+  --focus-inner: #ffffff;
+  --focus-outer: #000000;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  text-align: left;
+}
+:root[data-theme="dark"] .family-popover {
+  --focus-inner: #000000;
+  --focus-outer: #ffffff;
 }
 
 /* Cue 1. */

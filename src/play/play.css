@@ -1,7 +1,7 @@
 /* Glint. Tokens and fonts are in brand.css.
  * Order in this file:
  *   1. Shared structure: resets, buttons, fields, cards, tabs and chips, driven by the surface tokens.
- *   2. The arcade (.play-arcade-site): top strip, dock, marquee, shelves, walls and every player page.
+ *   2. The arcade (.play-arcade-site): its frame, marquee, shelves, walls and every player page.
  *   3. Shared widgets: sign-in and account forms, the player, rooms, purchases, ratings, the controller.
  *   4. Glint Studio (.play-studio-site): the release log. */
 
@@ -33,9 +33,9 @@
   line-height: 1.15;
 }
 
-/* The family bar's links keep the bar's own colours and decoration (styles/family.css); the
+/* The shared shell (the family bar, the rail and the phone navigation) styles its own links; the
  * :where() keeps that exclusion from adding weight to this rule. */
-.play-site a:where(:not(.family-bar *)),
+.play-site a:where(:not(.family-bar *, .app-rail *, .phone-tabs *, .phone-drawer *)),
 .play-fullscreen a {
   color: var(--play-text);
   text-decoration: underline;
@@ -458,14 +458,12 @@
 .play-arcade-site {
   --arcade-edge: 16px;
   --arcade-card: 248px;
-  --arcade-dock: 60px;
   line-height: 1.5;
 }
 @media (min-width: 640px) {
   .play-arcade-site {
     --arcade-edge: 28px;
     --arcade-card: 280px;
-    --arcade-dock: 64px;
   }
 }
 @media (min-width: 900px) {
@@ -515,16 +513,7 @@
   letter-spacing: 0.1em;
 }
 
-/* ---------- The family bar ---------- */
-/* The bar stays in reach on both Glint surfaces; the rails below stick under it. */
-.play-site > .family-bar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-}
-.play-arcade-site .family-bar-actions {
-  gap: 8px;
-}
+/* ---------- The family bar's search and free play left ---------- */
 .play-arcade-site .play-search-wrap {
   position: relative;
   width: 100%;
@@ -617,81 +606,31 @@
   font: 700 14px/1 var(--play-body);
   white-space: nowrap;
 }
-/* Free play left this month, beside the bell or Sign In. */
-.play-ticket-stub,
+/* Free play left this month, ahead of the bar's controls, in the always-dark bar's colours. */
 .play-arcade-site a.play-ticket-stub {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid var(--play-rule);
+  border: 1px solid var(--family-bar-field-edge);
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--play-title);
-  font: 600 14px/1 var(--play-body);
+  color: var(--family-bar-ink);
+  font: 600 14px/1 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
 }
 .play-arcade-site a.play-ticket-stub:hover {
-  border-color: var(--play-control-edge);
-  color: var(--play-title);
+  border-color: var(--family-bar-muted);
+  background: var(--family-bar-hover);
+  color: var(--family-bar-ink);
 }
 .play-arcade-site a.play-ticket-stub.is-low {
-  color: var(--play-warning);
-  border-color: var(--play-warning);
+  border-color: var(--family-bar-warning);
+  color: var(--family-bar-warning);
 }
-.play-account {
-  position: relative;
-}
-/* Narrow screens open the account from the dock, which carries the destinations there. */
-.play-bar-account {
-  display: none;
-}
-.play-bar-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 60;
-}
-.play-arcade-site .play-bar-menu {
-  width: min(340px, calc(100vw - 32px));
-}
-@media (min-width: 900px) {
-  .play-bar-account {
-    display: block;
-  }
-}
-/* Under 640px the search takes its own row under the apps and actions. */
-@media (max-width: 639px) {
-  .play-arcade-site {
-    --play-bar-height: 107px;
-  }
-  .play-arcade-site .family-bar-inner {
-    flex-wrap: wrap;
-    row-gap: 4px;
-    padding-bottom: 8px;
-  }
-  .play-arcade-site .family-bar-search {
-    flex-basis: 100%;
-    order: 3;
-    max-width: none;
-  }
-  .play-arcade-site .family-bar-actions {
-    gap: 6px;
-    margin-left: auto;
-  }
-  .play-arcade-site :is(.family-bar-signin, .family-bar-signup) {
-    padding-inline: 10px;
-  }
-}
-@media (max-width: 419px) {
-  .play-arcade-site .play-ticket-stub svg,
-  .play-arcade-site .family-bar-signup {
-    display: none;
-  }
-}
-
-/* ---------- The rail, the floor and the dock ---------- */
+/* ---------- The floor beside the shared rail ---------- */
 .play-arcade-body {
   display: flex;
   flex: 1 0 auto;
@@ -704,96 +643,13 @@
   flex-direction: column;
   min-width: 0;
 }
-/* The rail: the three destinations, the genres, and Publish a game at its foot. */
-.play-rail {
-  display: none;
-}
-.play-rail-inner {
-  position: sticky;
-  top: var(--play-bar-height);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  height: calc(100dvh - var(--play-bar-height));
-  padding: 16px 0 24px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.play-rail-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.play-arcade-site .play-rail-label {
-  margin: 0 0 4px;
-  padding: 0 20px;
-  color: var(--play-control-edge);
-  font: 700 14px/1.4 var(--play-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.play-arcade-site a.play-rail-link,
-.play-arcade-site a.play-rail-genre {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 16px 0 20px;
-  color: var(--play-title);
-  font: 700 16px/1 var(--play-body);
-  text-decoration: none;
-}
-.play-arcade-site a.play-rail-genre {
-  min-height: 36px;
-  color: var(--play-muted);
-  font: 500 14px/1.2 var(--play-body);
-}
-.play-arcade-site :is(a.play-rail-link, a.play-rail-genre):hover {
-  background: var(--play-panel);
-  color: var(--play-title);
-}
-.play-arcade-site :is(a.play-rail-link, a.play-rail-genre)[aria-current="page"] {
-  box-shadow: inset 4px 0 0 var(--play-lime);
-  background: var(--play-raised);
-  color: var(--play-lime);
-}
-.play-arcade-site a.play-rail-publish {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin: auto 12px 0;
-  padding: 0 12px;
-  border: 2px solid var(--play-rule);
-  color: var(--play-title);
-  font: 700 14px/1.2 var(--play-body);
-  text-decoration: none;
-}
-.play-arcade-site a.play-rail-publish:hover {
-  border-color: var(--play-control-edge);
-  color: var(--play-lime);
-}
-@media (min-width: 900px) {
-  .play-rail {
-    display: block;
-    flex: 0 0 208px;
-    border-right: 2px solid var(--play-rule);
-    background: var(--play-plate);
-  }
-}
-
 /* The page: the game first, everything else after. */
 .play-main {
   flex: 1 0 auto;
   width: 100%;
   max-width: 1480px;
   margin: 0 auto;
-  padding: 28px var(--arcade-edge) calc(var(--arcade-dock) + 72px);
-}
-@media (min-width: 900px) {
-  .play-main {
-    padding-bottom: 48px;
-  }
+  padding: 28px var(--arcade-edge) 48px;
 }
 .play-page {
   display: flex;
@@ -805,196 +661,7 @@
   max-width: 820px;
   margin-inline: auto;
 }
-.play-dock-wrap {
-  position: fixed;
-  right: 0;
-  bottom: 16px;
-  left: 0;
-  z-index: 45;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 16px;
-  pointer-events: none;
-}
-.play-dock {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: 100%;
-  max-width: 520px;
-  height: var(--arcade-dock);
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-plate);
-  box-shadow: none;
-  pointer-events: auto;
-}
-.play-dock-account {
-  display: grid;
-}
-.play-dock-item,
-.play-arcade-site a.play-dock-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 0 6px;
-  border: 0;
-  border-left: 2px solid var(--play-rule);
-  border-radius: 0;
-  background: transparent;
-  color: var(--play-muted);
-  font: 700 12px/1 var(--play-body);
-  text-decoration: none;
-  cursor: pointer;
-}
-.play-arcade-site .play-dock > a.play-dock-item:first-child {
-  border-left: 0;
-}
-.play-arcade-site .play-dock-item:hover {
-  background: var(--play-panel);
-  color: var(--play-title);
-}
-.play-arcade-site .play-dock-item:is(.active, [aria-current="page"], [aria-expanded="true"]) {
-  background: var(--play-raised);
-  color: var(--play-lime);
-}
-/* The current destination is notched along the dock's bottom edge. */
-.play-dock-item:is(.active, [aria-current="page"])::after {
-  content: "";
-  position: absolute;
-  right: 22%;
-  bottom: 0;
-  left: 22%;
-  height: 4px;
-  background: var(--play-lime);
-}
-.play-menu {
-  width: min(100%, 340px);
-  max-height: calc(100dvh - 88px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  white-space: normal;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-raised);
-  box-shadow: none;
-  pointer-events: auto;
-}
-.play-menu-identity {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-}
-.play-menu-identity > div {
-  display: grid;
-  min-width: 0;
-}
-.play-menu-identity strong {
-  overflow: hidden;
-  color: var(--play-title);
-  font-size: 16px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.play-menu-identity small {
-  color: var(--play-muted);
-  font: 400 14px/1.4 var(--play-body);
-}
-.play-menu-links {
-  display: grid;
-  padding: 6px;
-}
-.play-site .play-menu-links :is(a, button) {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--play-title);
-  font: 600 16px/1.3 var(--play-body);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.play-site .play-menu-links :is(a, button):hover {
-  background: var(--play-bg);
-  color: var(--play-lime);
-}
-.play-site .family-switch-group {
-  border-block: 2px solid var(--play-rule);
-}
-.play-site .family-switch-heading {
-  color: var(--play-muted);
-  font: 700 12px/1.4 var(--play-body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.play-site .family-ownership-line {
-  color: var(--play-muted);
-  font: 600 12px/1.4 var(--play-body);
-}
-.play-site a.family-switch-item {
-  text-decoration: none;
-}
-.play-site .family-switch-item:is(:hover, :focus-visible) {
-  background: var(--play-bg);
-}
-.play-site .family-switch-copy strong {
-  color: var(--play-title);
-  font: 700 16px/1.3 var(--play-body);
-}
-.play-site .family-switch-copy small {
-  color: var(--play-muted);
-  font-size: 12px;
-}
-.play-site .family-ownership-line {
-  border-top: 2px solid var(--play-rule);
-  letter-spacing: 0;
-  text-transform: none;
-}
-.play-site .family-ownership-line a {
-  color: var(--play-title);
-}
-/* The account menu opens over the Account end of the dock. */
-@media (min-width: 640px) {
-  .play-dock-wrap > .play-menu {
-    transform: translateX(90px);
-  }
-}
-/* From 900px the rail carries the destinations and the family bar the account. */
-@media (min-width: 900px) {
-  .play-dock-wrap {
-    display: none;
-  }
-}
-@media (max-width: 639px) {
-  .play-dock-wrap {
-    bottom: 0;
-    padding-inline: 0;
-  }
-  .play-dock {
-    max-width: none;
-    height: calc(var(--arcade-dock) + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-    border-width: 2px 0 0;
-    box-shadow: none;
-  }
-  .play-menu {
-    margin-inline: 16px;
-  }
-}
-
 .play-footer {
-  padding-bottom: calc(var(--arcade-dock) + 40px);
   border-top: 2px solid var(--play-rule);
   background: var(--play-plate);
 }
@@ -1010,9 +677,6 @@
   padding: 28px var(--arcade-edge);
 }
 @media (min-width: 900px) {
-  .play-footer {
-    padding-bottom: 0;
-  }
   .play-footer-inner {
     padding-inline: 48px;
   }
@@ -3548,10 +3212,6 @@
     font-size: 14px;
   }
 
-  /* Compact arcade footer sitting cleanly above the fixed mobile bottom dock */
-  .play-arcade-site .play-footer {
-    padding-bottom: calc(var(--arcade-dock) + env(safe-area-inset-bottom) + 12px);
-  }
   .play-arcade-site .play-footer-inner {
     gap: 10px 16px;
     padding: 16px var(--arcade-edge) 14px;
@@ -5417,8 +5077,8 @@
 
 /* =========================================================================
  * 4. GLINT STUDIO
- * The makers' console: the family bar on tan, a console rail on paper (Releases, Orders, Payouts,
- * Storage, then the theme and the Game Manuals) and one 1080px register column. Page titles are
+ * The makers' console: the shared family bar and rail (Releases, Orders, Payouts, Storage and
+ * Docs) and one 1080px register column. Page titles are
  * large condensed titles over a 3px ink rule. Everything else is a row or a ledger entry printed on
  * the page ground. Labels are sentence case, fields sit on a baseline, controls have 10px corners,
  * and the one filled button on a sheet is the step that moves a release forward.
@@ -5464,152 +5124,32 @@
   gap: 28px;
 }
 
-/* ---------- The family bar ---------- */
-.play-studio-site a.studio-live-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 38px;
-  padding: 0 10px;
-  border-radius: var(--family-bar-radius);
-  color: var(--family-bar-ink);
-  font: 600 14px/1 var(--play-body);
-  text-decoration: underline;
-  text-decoration-color: var(--family-bar-accent);
-  text-underline-offset: 4px;
-}
-.play-studio-site a.studio-live-link:hover {
-  background: var(--family-bar-hover);
-  color: var(--family-bar-ink);
-}
-.play-studio-site .play-menu {
-  border: 1px solid var(--play-text);
-  border-radius: var(--play-radius-control);
-  box-shadow: none;
-}
-.studio-account-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 60;
-  width: min(320px, calc(100vw - 32px));
-}
-
-/* ---------- The console rail ---------- */
+/* ---------- Beside the shared rail ---------- */
 .studio-body {
   display: flex;
   flex: 1 0 auto;
   align-items: stretch;
   min-width: 0;
 }
-.studio-rail {
-  flex: 0 0 248px;
-  border-right: 1px solid var(--play-rule);
-  background: var(--play-bg);
-}
-.studio-rail-inner {
-  position: sticky;
-  top: var(--play-bar-height);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  height: calc(100dvh - var(--play-bar-height));
-  padding: 24px 16px 32px 34px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.studio-rail-head {
+/* The publisher, named at the head of the rail. */
+.studio-publisher {
   display: grid;
   gap: 2px;
-  margin: 0 0 6px;
-  padding: 0 12px;
-}
-.studio-rail-label {
   margin: 0;
-  color: var(--play-muted);
-  font: 700 12px/1.4 var(--play-body);
-  letter-spacing: 0.06em;
+}
+.studio-publisher-label {
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .studio-publisher-name {
   overflow: hidden;
   min-width: 0;
-  color: var(--play-muted);
-  font: 500 14px/1.4 var(--play-body);
+  color: var(--ink);
+  font: 500 14px/1.4 var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.studio-rail-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.play-studio-site a.studio-rail-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: var(--play-radius-control);
-  color: var(--play-title);
-  font: 500 14px/1.2 var(--play-body);
-  text-decoration: none;
-}
-.play-studio-site a.studio-rail-link:hover {
-  background: var(--play-panel);
-  color: var(--play-title);
-}
-.play-studio-site a.studio-rail-link[aria-current="page"] {
-  background: var(--play-text);
-  color: var(--play-bg);
-  font-weight: 700;
-}
-.studio-rail-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 20px;
-}
-.studio-theme-switch {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-}
-.studio-theme-switch button {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--play-muted);
-  font: 600 14px/1 var(--play-body);
-  cursor: pointer;
-}
-.studio-theme-switch button:hover {
-  color: var(--play-title);
-}
-.studio-theme-switch button.is-active {
-  background: var(--play-text);
-  color: var(--play-bg);
-}
-.play-studio-site a.studio-rail-manuals {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 12px 12px 0;
-  border-top: 1px solid var(--play-rule);
-  color: var(--play-muted);
-  font: 600 14px/1.2 var(--play-body);
-  text-decoration: none;
-}
-.play-studio-site a.studio-rail-manuals:hover {
-  color: var(--play-title);
 }
 
 .studio-register-main {
@@ -5621,61 +5161,9 @@
   max-width: var(--studio-column);
 }
 
-/* Under 900px the rail becomes one scrolling line under the bar. */
 @media (max-width: 899px) {
-  .studio-body {
-    flex-direction: column;
-  }
-  .studio-rail {
-    flex: none;
-    border-right: 0;
-    border-bottom: 1px solid var(--play-rule);
-  }
-  .studio-rail-inner {
-    position: static;
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    height: auto;
-    padding: 8px var(--studio-edge);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-  }
-  .studio-rail-inner::-webkit-scrollbar {
-    display: none;
-  }
-  .studio-rail-head {
-    display: none;
-  }
-  .studio-rail-nav {
-    flex: none;
-    flex-direction: row;
-    gap: 4px;
-  }
-  .studio-rail-foot {
-    flex: none;
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    margin: 0 0 0 auto;
-    padding: 0 0 0 8px;
-  }
-  .play-studio-site :is(a.studio-rail-link, a.studio-rail-manuals) {
-    flex: none;
-    white-space: nowrap;
-  }
-  .play-studio-site a.studio-rail-manuals {
-    padding: 0 12px;
-    border-top: 0;
-  }
   .studio-register-main {
     padding: 28px var(--studio-edge) 80px;
-  }
-}
-@media (max-width: 719px) {
-  .play-studio-site a.studio-live-link {
-    display: none;
   }
 }
 
@@ -6666,13 +6154,6 @@
   .studio-release-sequence li.is-current {
     background: Canvas;
     color: CanvasText;
-  }
-  .play-arcade-site :is(a.play-rail-link, a.play-rail-genre)[aria-current="page"] {
-    border-left: 4px solid Highlight;
-  }
-  .play-studio-site a.studio-rail-link[aria-current="page"] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
   }
   .play-studio-site .studio-tabs .studio-tab.is-active {
     border-bottom: 3px solid Highlight;

@@ -22,7 +22,7 @@ interface PlayPublicMeta {
   ssrHtml?: string | null;
 }
 
-const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password|onboarding)\/?$/;
+const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password)\/?$/;
 const playStaticAsset = /^\/play\/(?:fonts\/|.*\.(?:woff2?|svg|png|jpe?g|webp|ico|css|js|json|webmanifest)$)/i;
 export function applicationHostRedirect(request: Request): Response | undefined {
   const url = new URL(request.url), foundry = ["joinfoundry.xyz", "www.joinfoundry.xyz"].includes(url.hostname);
@@ -65,7 +65,6 @@ async function fetchPlayMeta(request: Request, url: URL, env?: ApplicationShellE
 
 /** Play's own head: name, icons, theme color, per-game share card, JSON-LD, and above-the-fold fonts. */
 function playHead(
-  url: URL,
   resolved: {
     title: string;
     description: string;
@@ -85,17 +84,14 @@ function playHead(
   const card = escapeAttribute(resolved.image);
   const imageType = escapeAttribute(resolved.imageType);
   const imageAlt = escapeAttribute(resolved.imageAlt);
-  const isStudio = /^\/(?:play\/)?studio(?:\/|$)/i.test(url.pathname);
-  const isKids = /^\/(?:play\/)?kids(?:\/|$)/i.test(url.pathname);
   const parts = [
     `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg?v=glint" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png?v=glint" />`,
     `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png?v=glint" />`,
-    ...(isKids
-      ? [`<meta name="theme-color" content="#f6f2e8" />`]
-      : isStudio
-        ? [`<meta name="theme-color" content="#f5efe3" />`]
-        : [`<meta name="theme-color" content="#0a1224" />`]),
+    // Every Glint page (the arcade, Studio and Kids) uses the platform's grounds and follows the
+    // device until application-branding.js applies the member's own choice.
+    `<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5efe3" />`,
+    `<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15120e" />`,
     `<meta name="description" content="${description}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
     `<meta property="og:site_name" content="Glint" />`,
@@ -263,15 +259,19 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
     .on("head", {
       element: element => {
         element.append(
-          playHead(url, { title, description, canonical, image, imageWidth, imageHeight, imageType, imageAlt, noindex, jsonLd: meta?.jsonLd || null }),
+          playHead({ title, description, canonical, image, imageWidth, imageHeight, imageType, imageAlt, noindex, jsonLd: meta?.jsonLd || null }),
           { html: true },
         );
       },
     })
+    // The game player fills the screen with no family bar, so its first paint has none either.
+    .on("#family-bar-static", { element: element => { if (isPlayLaunchPage) element.remove(); } })
     .on("#root", {
       element: element => {
+        // A plain copy of the page for crawlers that run no scripts. glint.html hides this class
+        // for every browser that does, before first paint; the app replaces it once it starts.
         if (meta?.ssrHtml && !isPlayLaunchPage) {
-          element.setInnerContent(meta.ssrHtml, { html: true });
+          element.setInnerContent(`<div class="glint-crawler-fallback">${meta.ssrHtml}</div>`, { html: true });
         }
       },
     })

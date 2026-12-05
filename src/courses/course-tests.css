@@ -66,7 +66,7 @@
 .course-test-result h3 {
   margin: 0;
   color: var(--text);
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .course-test-result h4 {

@@ -25,22 +25,16 @@ function MoonIcon({ size }: { size: number }) {
   );
 }
 
-/** The navbar's Appearance button and panel in Foundry and Alloy. The panel holds the
- * theme choice (System, Light or Dark). */
+/** The family bar's theme control in every app: a button that opens the Light, Dark or System
+ * choice. The phone drawer carries the same choice. */
 export function AppearanceMenu({
   buttonClassName,
   iconSize = 20,
-  disabled = false,
-  label,
-  showThemeLabel = false
+  disabled = false
 }: {
   buttonClassName: string;
   iconSize?: number;
   disabled?: boolean;
-  /** Visible text beside the icon, as in the phone navigation menu. */
-  label?: string;
-  /** Show the active Light/Dark word beside the icon on desktop navbar triggers. */
-  showThemeLabel?: boolean;
 }) {
   const { value } = useTheme();
   const isDark = value === 1;
@@ -124,8 +118,8 @@ export function AppearanceMenu({
         type="button"
         ref={trigger}
         className={buttonClassName}
-        aria-label={label ? undefined : "Appearance"}
-        title={label ? undefined : "Appearance (Light / Dark)"}
+        aria-label="Appearance"
+        title="Appearance (Light / Dark / System)"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         disabled={disabled}
@@ -136,13 +130,12 @@ export function AppearanceMenu({
         ) : (
           <MoonIcon size={iconSize} />
         )}
-        {label || (showThemeLabel && <span className="appearance-trigger-label" aria-hidden="true">{isDark ? "Dark" : "Light"}</span>)}
       </button>
       {open && (
         <div
           id={id}
           ref={surface}
-          className="appearance-panel"
+          className="appearance-panel family-popover"
           role="dialog"
           aria-labelledby={headingId}
           data-shortcut-boundary

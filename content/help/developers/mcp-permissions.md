@@ -36,7 +36,6 @@ A connection's areas are set when you approve it or create the token. To change 
 A scope only decides which tools are offered. Each call then runs through the same services and checks as the matching page on Foundry:
 
 - **Your permissions now.** Store roles, course ownership and enrollment, project ownership, Hub roles and Room permissions are checked at the moment of the call, so a tool can still refuse.
-- **Account setup.** If your account setup isn't finished, tools refuse with a link to finish it.
 - **Terms.** Publishing a listing, release or course needs your agreement to the current Terms of Service, which only you can give on Foundry.
 - **Site limits.** Writes such as posts, messages and new courses also count toward the site's own limit for that action.
 

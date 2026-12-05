@@ -1,5 +1,4 @@
 import { FoundryHeader } from "../src/app/FoundryHeader";
-import { initialHeaderFitScript } from "../src/app/headerFit";
 import type { PublicSnapshot } from "../src/app/publicSnapshot";
 import { PublicDocument } from "./PublicDocument";
 
@@ -25,10 +24,5 @@ export function HomeDocument({ snapshot, apiBase }: { snapshot: PublicSnapshot; 
 }
 
 export function PublicHeader({ pathname }: { pathname: string }) {
-  return (
-    <>
-      <FoundryHeader pathname={pathname} />
-      <script dangerouslySetInnerHTML={{ __html: initialHeaderFitScript() }} />
-    </>
-  );
+  return <FoundryHeader pathname={pathname} />;
 }

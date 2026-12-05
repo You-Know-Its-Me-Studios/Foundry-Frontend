@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
-import { useApp, usePerson } from "../app/state";
+import { usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { ErrorBox } from "../components/ui/errors";
 import { request } from "../services/api";
@@ -31,9 +31,8 @@ export function NextSteps({
   mobileCollapsible = false
 }: { dismissible?: boolean; mobileCollapsible?: boolean } = {}) {
   const person = usePerson(),
-    { account } = useApp(),
     application = currentApplication();
-  const enabled = !!person && !account?.onboardingRequired;
+  const enabled = !!person;
   const hiddenKey = `foundry:${application}:next-steps-hidden:${person?.id || "public"}`;
   const [hidden, setHidden] = useState(() => {
     if (!dismissible) return false;

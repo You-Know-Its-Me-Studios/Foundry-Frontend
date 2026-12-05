@@ -22,26 +22,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe("HTTP Service Boundary", () => {
-  it("reports onboarding restrictions without broadcasting an account change or losing the session", async () => {
-    const dispatch = browserWindow();
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            error: { code: "ONBOARDING_REQUIRED", message: "Complete account setup." }
-          }),
-          { status: 403 }
-        )
-      );
-    vi.stubGlobal("fetch", fetcher);
-    const { request } = await import("./api");
-    await expect(request("/restricted")).rejects.toMatchObject({ code: "ONBOARDING_REQUIRED" });
-    expect(dispatch).toHaveBeenCalledOnce();
-    expect(dispatch.mock.calls[0][0].type).toBe("foundry-onboarding-required");
-    // A GET carries no CSRF token, so it does not wait for the session request.
-    expect(fetcher).toHaveBeenCalledTimes(1);
-  });
   it.each([
     {},
     { error: "Proxy response" },

@@ -23,7 +23,7 @@ Free storefronts, free products and free courses don't need a verified identity.
 - A valid government-issued photo ID. Only adult government IDs are approved.
 - A working device camera.
 - A few minutes to take photos of your ID and a quick live selfie check.
-- A verified email and a finished account setup.
+- A verified email.
 
 You don't type in your legal name. Didit reads what it needs from the ID.
 

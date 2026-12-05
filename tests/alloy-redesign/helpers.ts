@@ -17,14 +17,6 @@ export async function login(context:BrowserContext,who="alice") {
   const csrf=(await (await context.request.get(`${api}/auth/session`,{headers})).json()).csrfToken;
   const response=await context.request.post(`${api}/auth/login`,{headers:{...headers,"X-CSRF-Token":csrf},data:{email:`${who}@alloy.test`,password:"Alloy browser test password 2026!"}});
   expect(response.ok(),await response.text()).toBe(true);
-  const session=await (await context.request.get(`${api}/auth/session`,{headers})).json();
-  if(session.account?.onboardingRequired) {
-    let state=await (await context.request.get(`${api}/workspace/onboarding`,{headers})).json();
-    for(const [step,fields] of [["goals",{goals:["learn"]}],["profile",{profile:{headline:"",bio:"",disciplines:[],visibility:"members"}}],["finish",{}]] as const) {
-      const saved=await context.request.put(`${api}/workspace/onboarding`,{headers:{...headers,"X-CSRF-Token":session.csrfToken},data:{revision:state.revision,requestId:crypto.randomUUID(),action:"continue",step,...fields}});
-      expect(saved.ok(),await saved.text()).toBe(true);state=await saved.json();
-    }
-  }
   return fixture;
 }
 export async function read(context:BrowserContext,path:string) { const response=await context.request.get(`${api}/alloy${path}`,{headers});expect(response.ok(),await response.text()).toBe(true);return response.json(); }

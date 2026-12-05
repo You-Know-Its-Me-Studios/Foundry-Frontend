@@ -1,16 +1,21 @@
 /* Brand marks (components/BrandMarks.tsx). Each mark is a bold 24x24 vector drawing used as a
  * mask, so it stays crisp at any size, its colour and finish come from CSS, and it never shows
  * a background box in either theme. */
+/* Proofline Approved is the success colour, set wherever a theme is set so a light or dark island
+ * resolves it on its own ground. PackageXRay and ProoflineProgress read it too. */
+:root,
+[data-theme] {
+  --proofline-approved: var(--success);
+}
 /* Package X-Ray metal: brushed silver that never reaches white, so the sweep always shows on it.
- * On a light page the sweep brightens the silver without washing the mark into the page. */
+ * On a light page the sweep brightens the silver without washing the mark into the page. The
+ * metal and its sheen are the mark's artwork, so they keep their own colours. */
 :root {
-  --proofline-approved: #15803d;
   --package-xray-metal: linear-gradient(135deg, #5b6472 0%, #9aa3b0 30%, #6a7381 52%, #a6aebb 74%, #57606d 100%);
   --package-xray-sheen: rgba(255, 255, 255, 0.8);
   --package-xray-glow: rgba(255, 255, 255, 0.35);
 }
 :root[data-theme="dark"] {
-  --proofline-approved: #22c55e;
   --package-xray-metal: linear-gradient(135deg, #9aa3b1 0%, #d3d9e1 30%, #a7afbc 52%, #dbe0e7 74%, #969fad 100%);
   --package-xray-sheen: #ffffff;
   --package-xray-glow: rgba(255, 255, 255, 0.55);
@@ -83,7 +88,7 @@
 
 /* Proofline: approved green when earned, muted while in progress. */
 .proofline-mark {
-  background: var(--muted);
+  background: var(--ink-2);
   -webkit-mask-image: url("../assets/icons/proofline.svg");
   mask-image: url("../assets/icons/proofline.svg");
 }

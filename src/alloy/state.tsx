@@ -181,7 +181,7 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
   const { data, appLoading, account, resources } = useApp(),
     location = useLocation();
   const application = currentApplication();
-  const profileId = account?.onboardingRequired ? null : data.session.profileId;
+  const profileId = data.session.profileId;
   const active =
     isAlloyHostname(browserHostname()) ||
     location.pathname === "/alloy" ||

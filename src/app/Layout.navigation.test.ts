@@ -128,69 +128,38 @@ async function click(node: HTMLElement) {
   });
 }
 
-it("closes the public navigation on Escape and returns focus to its trigger", async () => {
+it("collapses the rail to its strip of icons and remembers the choice on <html>", async () => {
   await mount();
-  const trigger = button('[aria-controls="app-navigation"]');
-  await click(trigger);
-  expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  expect(document.activeElement).toBe(container.querySelector(".primary-navigation a"));
-  expect(container.querySelector("#app-navigation")?.getAttribute("data-open")).toBe("true");
-  await act(async () =>
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
-  );
-  expect(trigger.getAttribute("aria-expanded")).toBe("false");
-  expect(document.activeElement).toBe(trigger);
-});
-
-it("closes public navigation after a destination change and keeps the active destination", async () => {
-  await mount();
-  const trigger = button('[aria-controls="app-navigation"]');
-  await click(trigger);
-  // A member's strip carries the Workspace; the guides sit under More.
-  expect(container.querySelector('.primary-navigation a[href="/pricing"]')).toBeNull();
-  await click(container.querySelector<HTMLAnchorElement>('.site-more a[href="/pricing"]')!);
-  expect(trigger.getAttribute("aria-expanded")).toBe("false");
-  expect(
-    container.querySelector('.site-more a[href="/pricing"]')?.getAttribute("aria-current")
-  ).toBe("page");
+  const toggle = button(".app-rail-collapse");
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  await click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(document.documentElement.getAttribute("data-rail")).toBe("collapsed");
+  expect(localStorage.getItem("foundry-rail")).toBe("collapsed");
+  await click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(document.documentElement.hasAttribute("data-rail")).toBe(false);
 });
 
 it("retains a first-time editor's contextual activity without exposing unrelated management areas", async () => {
   await mount();
-  const link = container.querySelector('#workspace-navigation-links a[href="/workspace/creator"]');
+  const link = container.querySelector('.app-rail a[href="/workspace/creator"]');
   expect(link?.textContent).toContain("Your Content");
-  expect(link?.getAttribute("aria-current")).toBe("page");
-  expect(
-    container.querySelector('#workspace-navigation-links a[href="/workspace/storefront"]')
-  ).toBeNull();
+  expect(link?.getAttribute("aria-current")).toBe("true");
+  expect(container.querySelector('.app-rail a[href="/workspace/storefront"]')).toBeNull();
 });
 
-it("opens account tools while closing public navigation and follows the existing settings route", async () => {
+it("opens account tools from the portrait and follows the existing settings route", async () => {
   await mount();
-  const navigation = button('[aria-controls="app-navigation"]'),
-    account = button(".account-avatar-button");
-  await click(navigation);
+  const account = button(".family-bar-account");
   await click(account);
-  expect(navigation.getAttribute("aria-expanded")).toBe("false");
   expect(account.getAttribute("aria-expanded")).toBe("true");
-  expect(container.querySelector('.header-account-menu a[href="/workspace"]')).not.toBeNull();
+  expect(container.querySelector('.account-menu-panel a[href="/workspace"]')).not.toBeNull();
   await click(
-    container.querySelector<HTMLAnchorElement>(
-      '.header-account-menu a[href="/workspace/settings"]'
-    )!
+    container.querySelector<HTMLAnchorElement>('.account-menu-panel a[href="/workspace/settings"]')!
   );
   expect(account.getAttribute("aria-expanded")).toBe("false");
   expect(
-    container
-      .querySelector('#workspace-navigation-links a[href="/workspace/settings"]')
-      ?.getAttribute("aria-current")
+    container.querySelector('.app-rail a[href="/workspace/settings"]')?.getAttribute("aria-current")
   ).toBe("page");
-});
-
-it("dismisses the public disclosure when keyboard focus leaves the header", async () => {
-  await mount();
-  const trigger = button('[aria-controls="app-navigation"]');
-  await click(trigger);
-  await act(async () => button("#page-action").focus());
-  expect(trigger.getAttribute("aria-expanded")).toBe("false");
 });

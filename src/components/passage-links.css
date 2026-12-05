@@ -23,6 +23,6 @@
 }
 /* Arriving from a passage link: the browser marks the matched text. */
 ::target-text {
-  background: var(--accent-soft, #f3dccf);
-  color: var(--ink-primary, #201c15);
+  background: var(--accent-tint);
+  color: var(--ink);
 }

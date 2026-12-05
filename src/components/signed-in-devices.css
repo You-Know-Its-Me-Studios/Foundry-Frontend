@@ -28,7 +28,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
 }
 .device-row p {
@@ -49,8 +49,8 @@
 }
 .device-row dt {
   color: var(--muted);
-  font: 700 12px/1.4 var(--font-sans);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .device-row dd {
@@ -62,7 +62,7 @@
   align-items: center;
   margin-left: 8px;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel2);
   color: var(--text);
   font-size: 14px;

@@ -1,4 +1,6 @@
-/* Amity AI chat widget for Foundry, Play Arcade, and Glint Studio.
+/* Amity AI chat widget for Foundry, the Glint arcade and Glint Studio. Its colours are the platform
+ * tokens: the launcher and panel carry the host app's data-surface, so the accent is that app's,
+ * and the panel's data-theme picks the shared light or dark palette.
  * Desktop (>=720px): bottom-right floating launcher and docked panel.
  * Mobile (<720px): top-bar icon trigger and full-screen opaque sheet. */
 
@@ -6,7 +8,7 @@
   display: block;
   width: 22px;
   height: 22px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   object-fit: cover;
   flex: none;
 }
@@ -30,39 +32,24 @@
   gap: 8px;
   min-height: 44px;
   padding: 8px 16px 8px 10px;
-  border: 1px solid var(--control-boundary, var(--line, #d0c8bd));
-  border-radius: 999px;
-  background: var(--popover-bg, var(--panel, #fff));
-  color: var(--text, #1c1917);
-  font-family: var(--font-sans, inherit);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   cursor: pointer;
   transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
 }
 .amity-floating-launcher:hover,
 .amity-floating-launcher:focus-visible {
-  border-color: var(--accent, #ff8d63);
+  border-color: var(--accent);
   transform: translateY(-1px);
 }
 
-/* Play Arcade desktop launcher: crisp 0px arcade plate, clear of the centered bottom dock. */
-.amity-floating-launcher[data-surface="play"] {
-  border: 2px solid var(--play-control-edge, #93a0be);
-  border-radius: 0;
-  background: var(--play-plate, #060a14);
-  color: var(--play-title, #fbf5ff);
-  font-family: var(--play-body, inherit);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-.amity-floating-launcher[data-surface="play"]:hover,
-.amity-floating-launcher[data-surface="play"]:focus-visible {
-  border-color: var(--play-lime, #c8ff2e);
-  background: var(--play-raised, #1a2642);
-  color: var(--play-lime, #c8ff2e);
-}
+/* Glint arcade: the launcher sits clear of the centred bottom dock. */
 @media (min-width: 720px) and (max-width: 1019px) {
   .amity-floating-launcher[data-surface="play"] {
     bottom: 92px;
@@ -70,37 +57,8 @@
   }
 }
 
-/* Glint Studio desktop launcher: matches Glint Studio capsule buttons and celadon/spruce tokens. */
-.amity-floating-launcher[data-surface="play-studio"] {
-  border: 1px solid var(--play-control-edge, #586f60);
-  border-radius: 999px;
-  background: var(--play-raised, #f8fcf7);
-  color: var(--play-title, #162b23);
-  font-family: var(--play-body, inherit);
-}
-.amity-floating-launcher[data-surface="play-studio"]:hover,
-.amity-floating-launcher[data-surface="play-studio"]:focus-visible {
-  border-color: var(--play-lime, #14593d);
-  color: var(--play-lime, #14593d);
-}
-
 /* ---------- Docked Panel (Desktop) ---------- */
 .amity-widget-panel {
-  --amity-bg: var(--popover-bg, var(--bg, #ffffff));
-  --amity-surface: var(--panel, #f5f2ed);
-  --amity-raised: var(--foundry-nav, var(--panel, #ece7df));
-  --amity-border: var(--line, #d8d0c5);
-  --amity-control: var(--control-boundary, var(--line, #b8afa2));
-  --amity-text: var(--text, #1c1917);
-  --amity-muted: var(--muted, #665f56);
-  --amity-accent: var(--accent, #e06a3f);
-  --amity-on-accent: var(--ink, #171412);
-  --amity-error: var(--error, #c83e4d);
-  --amity-radius: var(--foundry-radius, 12px);
-  --amity-card-radius: 8px;
-  --amity-control-radius: 8px;
-  --amity-font: var(--font-sans, system-ui, sans-serif);
-
   position: fixed;
   right: 20px;
   bottom: 20px;
@@ -110,70 +68,24 @@
   width: min(420px, calc(100vw - 32px));
   height: min(640px, calc(100dvh - 48px));
   overflow: hidden;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-radius);
-  background: var(--amity-bg);
-  color: var(--amity-text);
-  font-family: var(--amity-font);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.45;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+  box-shadow: var(--shadow-float);
 }
 
 .amity-widget-panel * {
   box-sizing: border-box;
 }
 
+/* Glint arcade: the panel sits clear of the centred bottom dock. */
 .amity-widget-panel[data-surface="play"] {
-  --amity-bg: #0a1224;
-  --amity-surface: #111b31;
-  --amity-raised: #1a2642;
-  --amity-border: #3c4968;
-  --amity-control: #93a0be;
-  --amity-text: #fbf5ff;
-  --amity-muted: #bdc6db;
-  --amity-accent: #c8ff2e;
-  --amity-on-accent: #130f1e;
-  --amity-error: #ff96a8;
-  --amity-radius: 0px;
-  --amity-card-radius: 0px;
-  --amity-control-radius: 0px;
-  --amity-font: var(--font-sans);
   bottom: 92px;
   height: min(600px, calc(100dvh - 116px));
-  border-width: 2px;
-  border-color: var(--amity-control);
-}
-
-.amity-widget-panel[data-surface="play-studio"] {
-  --amity-bg: #f5efe3;
-  --amity-surface: #ece2d0;
-  --amity-raised: #fdf9f1;
-  --amity-border: #d7cbb5;
-  --amity-control: #85775f;
-  --amity-text: #201c15;
-  --amity-muted: #5a4f43;
-  --amity-accent: #1b6b3a;
-  --amity-on-accent: #f6fff7;
-  --amity-error: #a3242f;
-  --amity-radius: 14px;
-  --amity-card-radius: 10px;
-  --amity-control-radius: 10px;
-  --amity-font: var(--font-sans);
-}
-
-.amity-widget-panel[data-surface="play-studio"][data-theme="dark"] {
-  --amity-bg: #101520;
-  --amity-surface: #161d2c;
-  --amity-raised: #1f283b;
-  --amity-border: #2c3852;
-  --amity-control: #8d9ab5;
-  --amity-text: #f4f1ea;
-  --amity-muted: #b6c0d4;
-  --amity-accent: #c8ff2e;
-  --amity-on-accent: #130f1e;
-  --amity-on-accent: #0b2518;
-  --amity-error: #f4a4a1;
 }
 
 /* Header */
@@ -184,8 +96,8 @@
   gap: 10px;
   flex: none;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--amity-border);
-  background: var(--amity-surface);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .amity-widget-head-brand {
   display: flex;
@@ -197,7 +109,7 @@
   display: block;
   width: 28px;
   height: 28px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   object-fit: cover;
   flex: none;
 }
@@ -209,20 +121,20 @@
 }
 .amity-widget-head h2 {
   margin: 0;
-  color: var(--amity-text);
+  color: var(--ink);
   font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
 }
 .amity-widget-credits-link {
-  color: var(--amity-muted);
+  color: var(--ink-2);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
 }
 .amity-widget-credits-link:hover {
-  color: var(--amity-accent);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 .amity-widget-head-actions {
@@ -236,28 +148,28 @@
   align-items: center;
   gap: 3px;
   padding: 4px 8px;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-control-radius);
-  background: var(--amity-bg);
-  color: var(--amity-text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
 }
 .amity-widget-open-alloy:hover {
-  border-color: var(--amity-accent);
-  color: var(--amity-accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 /* New Chat is a button in the same dress as the Alloy link beside it. */
 .amity-widget-panel .amity-widget-new {
-  font-family: var(--amity-font);
+  font-family: var(--font-sans);
   line-height: inherit;
   white-space: nowrap;
   cursor: pointer;
 }
 .amity-widget-panel .amity-widget-new:disabled {
-  border-color: var(--amity-border);
-  color: var(--amity-muted);
+  border-color: var(--line);
+  color: var(--ink-2);
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -267,7 +179,7 @@
   align-items: center;
   gap: 10px;
   margin: 4px 0 12px;
-  color: var(--amity-muted);
+  color: var(--ink-2);
   font-size: 11px;
   font-weight: 600;
 }
@@ -276,7 +188,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--amity-border);
+  background: var(--line);
 }
 .amity-widget-close {
   display: grid;
@@ -284,15 +196,15 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-control-radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--amity-text);
+  color: var(--ink);
   cursor: pointer;
 }
 .amity-widget-close:hover {
-  border-color: var(--amity-accent);
-  color: var(--amity-accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Loading & Gate states */
@@ -315,11 +227,11 @@
   display: block;
   width: 44px;
   height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .amity-widget-gate h3 {
   margin: 0;
-  color: var(--amity-text);
+  color: var(--ink);
   font-size: 17px;
   line-height: 1.25;
 }
@@ -344,22 +256,22 @@
   gap: 6px;
   min-height: 38px;
   padding: 6px 14px;
-  border: 1px solid var(--amity-control);
-  border-radius: var(--amity-control-radius);
-  background: var(--amity-surface);
-  color: var(--amity-text);
-  font: 700 13.5px/1.2 var(--amity-font);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 700 13.5px/1.2 var(--font-sans);
   text-decoration: none;
   cursor: pointer;
 }
 .amity-widget-btn-primary {
-  border-color: var(--amity-accent);
-  background: var(--amity-accent);
-  color: var(--amity-on-accent);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .amity-widget-btn-secondary:hover {
-  border-color: var(--amity-accent);
-  color: var(--amity-accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 .amity-widget-btn:disabled {
   opacity: 0.55;
@@ -367,11 +279,11 @@
 }
 
 .amity-widget-muted {
-  color: var(--amity-muted);
+  color: var(--ink-2);
 }
 .amity-widget-error-text {
   margin: 0;
-  color: var(--amity-error);
+  color: var(--error);
   font-size: 13px;
   font-weight: 600;
 }
@@ -400,7 +312,7 @@
 }
 .amity-widget-welcome-copy {
   margin: 0;
-  color: var(--amity-muted);
+  color: var(--ink-2);
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -412,17 +324,17 @@
 .amity-widget-starter {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-card-radius);
-  background: var(--amity-surface);
-  color: var(--amity-text);
-  font: 600 13px/1.35 var(--amity-font);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 13px/1.35 var(--font-sans);
   text-align: left;
   cursor: pointer;
 }
 .amity-widget-starter:hover {
-  border-color: var(--amity-accent);
-  background: var(--amity-raised);
+  border-color: var(--accent);
+  background: var(--surface-2);
 }
 
 .amity-widget-turn {
@@ -444,7 +356,7 @@
   width: 24px;
   height: 24px;
   margin-top: 2px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   object-fit: cover;
   flex: none;
 }
@@ -458,9 +370,9 @@
 .amity-widget-msg.is-self .amity-widget-msg-body {
   max-width: 86%;
   padding: 9px 12px;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-card-radius);
-  background: var(--amity-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 .amity-widget-msg.is-amity .amity-widget-msg-body {
   flex: 1 1 auto;
@@ -472,7 +384,7 @@
   flex-wrap: wrap;
 }
 .amity-widget-msg-head strong {
-  color: var(--amity-text);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 700;
 }
@@ -502,23 +414,23 @@
   margin: 0 0 8px;
 }
 .amity-widget-answer a {
-  color: var(--amity-accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .amity-widget-answer code {
   padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--amity-surface);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   font-size: 0.9em;
 }
 .amity-widget-answer pre {
   margin: 6px 0;
   padding: 8px 10px;
   overflow-x: auto;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-card-radius);
-  background: var(--amity-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   font-size: 12.5px;
 }
 .amity-widget-stop {
@@ -536,12 +448,12 @@
   gap: 8px;
   margin-top: 6px;
   padding: 10px 12px;
-  border: 1px solid var(--amity-control);
-  border-radius: var(--amity-card-radius);
-  background: var(--amity-surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 .amity-widget-change strong {
-  color: var(--amity-text);
+  color: var(--ink);
   font-size: 13.5px;
 }
 .amity-widget-change p {
@@ -552,9 +464,9 @@
   margin: 0;
   padding: 8px;
   overflow-x: auto;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-card-radius);
-  background: var(--amity-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
   font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -576,19 +488,19 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px 12px;
-  border-top: 1px solid var(--amity-border);
-  background: var(--amity-surface);
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .amity-widget-notice {
   padding: 8px 10px;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-card-radius);
-  background: var(--amity-bg);
-  color: var(--amity-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink-2);
   font-size: 12.5px;
 }
 .amity-widget-notice a {
-  color: var(--amity-accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .amity-widget-composer-meta {
@@ -600,34 +512,34 @@
 .amity-widget-modes {
   display: inline-flex;
   padding: 2px;
-  border: 1px solid var(--amity-border);
-  border-radius: var(--amity-control-radius);
-  background: var(--amity-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
   gap: 2px;
 }
 .amity-widget-modes button {
   min-height: 28px;
   padding: 2px 10px;
   border: 0;
-  border-radius: calc(var(--amity-control-radius) - 2px);
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--amity-muted);
-  font: 700 12px/1 var(--amity-font);
+  color: var(--ink-2);
+  font: 700 12px/1 var(--font-sans);
   cursor: pointer;
 }
 .amity-widget-modes button.is-active {
-  background: var(--amity-accent);
-  color: var(--amity-on-accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .amity-widget-panel .amity-widget-composer .amity-widget-modes button:disabled {
   border: 0;
   background: transparent;
-  color: var(--amity-muted);
+  color: var(--ink-2);
   opacity: 0.55;
   cursor: not-allowed;
 }
 .amity-widget-estimate {
-  color: var(--amity-muted);
+  color: var(--ink-2);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -646,19 +558,19 @@
   min-height: 42px;
   max-height: 120px;
   padding: 9px 12px;
-  border: 1px solid var(--amity-control);
-  border-radius: var(--amity-card-radius);
-  background: var(--amity-bg);
-  color: var(--amity-text);
-  font: 400 16px/1.35 var(--amity-font);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 400 16px/1.35 var(--font-sans);
   resize: none;
   outline: none;
 }
 .amity-widget-input-row textarea:focus {
-  border-color: var(--amity-accent);
+  border-color: var(--accent);
 }
 .amity-widget-input-row textarea::placeholder {
-  color: var(--amity-muted);
+  color: var(--ink-3);
 }
 .amity-widget-send {
   display: grid;
@@ -667,16 +579,16 @@
   width: 42px;
   height: 42px;
   padding: 0;
-  border: 1px solid var(--amity-accent);
-  border-radius: var(--amity-control-radius);
-  background: var(--amity-accent);
-  color: var(--amity-on-accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
   cursor: pointer;
 }
 .amity-widget-panel .amity-widget-input-row button.amity-widget-send:disabled {
-  border: 1px solid var(--amity-border);
-  background: var(--amity-raised);
-  color: var(--amity-muted);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
   opacity: 0.7;
   cursor: not-allowed;
 }
@@ -773,25 +685,25 @@
     min-width: 38px;
     min-height: 38px;
     padding: 0;
-    border: 2px solid var(--play-control-edge, #93a0be);
-    border-radius: var(--play-radius-control, 0);
-    background: var(--play-plate, #060a14);
-    color: var(--play-title, #fbf5ff);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink);
     flex: none;
     cursor: pointer;
     transition: background-color 120ms ease, border-color 120ms ease;
   }
   .play-amity-header-btn:hover,
   .play-amity-header-btn.is-open {
-    border-color: var(--play-lime, #c8ff2e);
-    color: var(--play-lime, #c8ff2e);
+    border-color: var(--accent);
+    color: var(--accent-text);
   }
   .studio-amity-header-btn {
     width: 36px;
     height: 36px;
     padding: 0;
     border: 1px solid var(--family-bar-line);
-    border-radius: 999px;
+    border-radius: var(--radius-md);
     background: transparent;
     cursor: pointer;
   }

@@ -60,7 +60,7 @@ async function basics(page: Page) {
     .getByRole("checkbox", { name: "Programming", exact: true })
     .check();
 }
-test("fresh registration, captured email and Choose Later preserve private defaults", async ({
+test("fresh registration and captured email preserve private defaults", async ({
   page,
 }) => {
   const handle = "fresh" + Date.now(),
@@ -95,230 +95,6 @@ test("fresh registration, captured email and Choose Later preserve private defau
   await expect(
     page.getByText("Your email is verified.", { exact: true }),
   ).toBeVisible();
-  await page.goto("/onboarding");
-  await expect(
-    page.getByRole("radio", { name: "Keep My Profile Private" }),
-  ).toBeChecked();
-  await page.getByRole("radio", { name: "Everyone in People" }).check();
-  await page.getByLabel("Headline", { exact: true }).fill("x");
-  await page.getByRole("button", { name: "Choose Later", exact: true }).click();
-  await expect(page).toHaveURL(/workspace$/);
-  await page.reload();
-  expect(await own(page)).toMatchObject({
-    visibility: "private",
-    headline: "",
-    bio: "",
-    availability: "unset",
-    onboardingComplete: true,
-  });
-  await capture(page, "private-later");
-});
-test("blank, partial, short and long publication inputs are corrected before Preview", async ({
-  page,
-}) => {
-  await member(page);
-  await page.goto("/onboarding");
-  await page.getByRole("radio", { name: "Everyone in People" }).check();
-  let saves = 0;
-  page.on("request", (r) => {
-    if (r.url().endsWith("/profiles/me") && r.method() === "PATCH") saves++;
-  });
-  const preview = () =>
-      page
-        .getByRole("button", { name: "Preview Profile", exact: true })
-        .click(),
-    headline = page.getByLabel("Headline", { exact: true }),
-    description = page.getByLabel("Bio", { exact: true });
-  await preview();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(headline).toBeFocused();
-  await expect(headline).toHaveAttribute("aria-invalid", "true");
-  await expect(headline).toHaveAccessibleDescription(/Headline is required/);
-  await expect(description).toHaveAccessibleDescription(/Bio is required/);
-  await expect(
-    page.getByRole("group", { name: "Disciplines", exact: true }),
-  ).toHaveAccessibleDescription(/at least one discipline/);
-  await capture(page, "blank-fields", [1440, 1280, 768, 375]);
-  await headline.fill("ab");
-  await description.fill("too short");
-  await preview();
-  await expect(headline).toHaveAccessibleDescription(/at least 3 characters/);
-  await expect(description).toHaveAccessibleDescription(
-    /at least 20 characters/,
-  );
-  await headline.fill("h".repeat(201));
-  await description.fill("b".repeat(12001));
-  await preview();
-  await expect(headline).toHaveAccessibleDescription(/no more than 200/);
-  await expect(description).toHaveAccessibleDescription(/no more than 12,000/);
-  await capture(page, "too-long-fields");
-  await headline.fill("Indie Game Developer");
-  await description.fill(bio);
-  await preview();
-  await expect(
-    page.getByRole("searchbox", { name: "Search Disciplines", exact: true }),
-  ).toBeFocused();
-  expect(saves).toBe(0);
-  expect((await own(page)).visibility).toBe("private");
-  await basics(page);
-  await preview();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.route("**/api/profiles/me", (r) =>
-    r.fulfill({
-      status: 422,
-      contentType: "application/json",
-      body: JSON.stringify({
-        error: {
-          code: "VALIDATION",
-          message: "Review the highlighted profile fields.",
-          fields: { bio: "Describe your contribution in the bio." },
-        },
-      }),
-    }),
-  );
-  await page
-    .getByRole("button", { name: "Publish Profile", exact: true })
-    .click();
-  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
-    "Describe your contribution",
-  );
-  await capture(page, "dialog-validation", [1440, 375], true);
-  await page
-    .getByRole("button", { name: "Edit Highlighted Fields", exact: true })
-    .click();
-  await expect(description).toBeFocused();
-  await expect(description).toHaveValue(bio);
-  await expect(description).toHaveAccessibleDescription(
-    /Describe your contribution/,
-  );
-  await page.unroute("**/api/profiles/me");
-  await description.fill(bio + " I documented my contribution.");
-  await preview();
-  await page
-    .getByRole("button", { name: "Publish Profile", exact: true })
-    .click();
-  await expect(page).toHaveURL(/workspace$/);
-  expect((await own(page)).visibility).toBe("public");
-});
-for (const audience of ["members", "public"] as const)
-  test(`publishes to ${audience}, refreshes state and enforces audience after reload`, async ({
-    page,
-    browser,
-  }) => {
-    const p = await member(page);
-    await page.goto("/onboarding");
-    const choice =
-      audience === "public" ? "Everyone in People" : "Signed-In Members";
-    await page.getByRole("radio", { name: choice }).check();
-    await basics(page);
-    await page
-      .getByRole("button", { name: "Preview Profile", exact: true })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText(
-      audience === "public" ? "visible to anyone" : "signed-in members",
-    );
-    let submissions = 0;
-    await page.route("**/api/profiles/me", async (r) => {
-      submissions++;
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      await r.continue();
-    });
-    await dialog
-      .getByRole("button", { name: "Publish Profile", exact: true })
-      .evaluate((button: HTMLButtonElement) => {
-        button.click();
-        button.click();
-      });
-    await expect(
-      dialog.getByRole("button", { name: "Publishing…", exact: true }),
-    ).toBeDisabled();
-    await expect(page).toHaveURL(/workspace$/);
-    expect(submissions).toBe(1);
-    await expect(
-      page.getByText("Profile published.", { exact: true }),
-    ).toBeVisible();
-    await page.goto("/workspace/settings?tab=privacy");
-    await expect(page.getByRole("radio", { name: choice })).toBeChecked();
-    await page.reload();
-    expect(await own(page)).toMatchObject({
-      visibility: audience,
-      onboardingComplete: true,
-      headline: "Indie Game Developer",
-    });
-    await capture(page, "saved-" + audience, [1440, 768, 375]);
-    const ctx = await browser.newContext(),
-      visitor = await ctx.newPage();
-    await visitor.goto("http://localhost:5179/people/" + p.id);
-    if (audience === "public")
-      await expect(
-        visitor.getByRole("heading", { name: p.name, exact: true }),
-      ).toBeVisible();
-    else
-      await expect(
-        visitor.getByRole("heading", { name: p.name, exact: true }),
-      ).toHaveCount(0);
-    await member(visitor);
-    await visitor.goto("http://localhost:5179/people/" + p.id);
-    await expect(
-      visitor.getByRole("heading", { name: p.name, exact: true }),
-    ).toBeVisible();
-    await ctx.close();
-  });
-test("network, server and conflict failures stay visible and retry without data loss", async ({
-  page,
-}) => {
-  await member(page);
-  await page.goto("/onboarding");
-  await page.getByRole("radio", { name: "Signed-In Members" }).check();
-  await basics(page);
-  await page
-    .getByRole("button", { name: "Preview Profile", exact: true })
-    .click();
-  const dialog = page.getByRole("dialog");
-  for (const failure of ["network", "server", "conflict"]) {
-    await page.route("**/api/profiles/me", (r) =>
-      failure === "network"
-        ? r.abort("failed")
-        : r.fulfill({
-            status: failure === "server" ? 503 : 409,
-            contentType: "application/json",
-            body: JSON.stringify({
-              error: {
-                code: failure === "server" ? "STORAGE" : "CONFLICT",
-                message:
-                  failure === "server"
-                    ? "Foundry is temporarily unavailable. Please try again shortly."
-                    : "Another change was saved at the same time. Your input is intact; please try saving again.",
-              },
-            }),
-          }),
-    );
-    await dialog
-      .getByRole("button", { name: /Publish Profile|Retry Publication/ })
-      .click();
-    await expect(dialog.getByRole("alert")).toContainText(
-      failure === "network"
-        ? "could not be reached"
-        : failure === "server"
-          ? "temporarily unavailable"
-          : "Another change",
-    );
-    await expect(dialog).toContainText(bio);
-    expect((await own(page)).visibility).toBe("private");
-    await capture(page, "dialog-" + failure, [1440, 375], true);
-    await page.unroute("**/api/profiles/me");
-  }
-  await dialog
-    .getByRole("button", { name: "Retry Publication", exact: true })
-    .click();
-  await expect(page).toHaveURL(/workspace$/);
-  await page.reload();
-  expect(await own(page)).toMatchObject({
-    visibility: "members",
-    bio,
-    onboardingComplete: true,
-  });
 });
 test("settings correction, portfolio prerequisite and destination-specific return", async ({
   page,
@@ -385,16 +161,20 @@ test("database recreation while running recovers registration and publication", 
     ).ok(),
   ).toBe(true);
   const p = await member(page);
-  await page.goto("/onboarding");
+  await page.goto("/workspace/settings?tab=privacy");
   await page.getByRole("radio", { name: "Everyone in People" }).check();
+  await page
+    .getByRole("button", { name: "Preview & Publish Profile", exact: true })
+    .click();
+  await expect(page).toHaveURL(/tab=profile/);
   await basics(page);
   await page
-    .getByRole("button", { name: "Preview Profile", exact: true })
+    .getByRole("button", { name: "Preview & Publish Profile", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Publish Profile", exact: true })
     .click();
-  await expect(page).toHaveURL(/workspace$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
   expect(await own(page)).toMatchObject({
     id: p.id,

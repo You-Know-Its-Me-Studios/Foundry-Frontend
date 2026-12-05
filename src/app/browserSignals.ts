@@ -4,7 +4,7 @@ import { trackClientError, trackPageView } from "./siteActivity";
 export function pageArea(path = window.location.pathname) {
   if (window.location.hostname.startsWith("alloy.") || path.startsWith("/alloy")) return "alloy";
   if (path === "/") return "home";
-  if (/^\/(?:register|onboarding)/.test(path)) return "registration";
+  if (/^\/register/.test(path)) return "registration";
   if (/^\/(?:sign-in|forgot-password|reset-password)/.test(path)) return "sign-in";
   if (/^\/projects\/(?:new|[^/]+\/edit)/.test(path)) return "project-editor";
   if (/^\/projects\/[^/]+/.test(path)) return "project";

@@ -63,7 +63,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .notification-center-item.unread .notification-center-dot {
   background: var(--accent);

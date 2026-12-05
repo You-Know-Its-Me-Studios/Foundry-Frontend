@@ -306,7 +306,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
   const [support, setSupport] = useState(false);
 
   const verified = Boolean(account?.emailVerified);
-  const resolvedTheme = surface === "play" ? "dark" : theme.value === 1 ? "dark" : "light";
+  const resolvedTheme = theme.value === 1 ? "dark" : "light";
 
   // Restore focus on close and lock background scroll on mobile full-screen sheet.
   useEffect(() => {

@@ -1,9 +1,9 @@
 /* Settings pages (profile, account, security, billing and the rest of the account list).
  * Rules are scoped under each page root class. */
 
-/* ---------- Settings cards ----------
- * A settings page is a set of cards that pair up on wide screens: 24px inside, an 18px corner,
- * the lighter panel stock, a 20px Nunito title, then 16px between everything in the card. */
+/* ---------- Settings sections ----------
+ * A settings page is a set of ruled sections that pair up on wide screens: each hangs from a 1px
+ * rule with its 20px condensed title, then 16px between everything in it. Nothing is boxed. */
 .foundry-account-settings .account-form-section {
   flex: 1 1 360px;
   min-width: 0;
@@ -12,10 +12,11 @@
   align-items: stretch;
   gap: 16px;
   margin: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .foundry-account-settings .account-form-section > * {
   margin: 0;
@@ -24,7 +25,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -32,7 +33,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
 }
 .foundry-account-settings .account-form-section > p.muted {
@@ -179,16 +180,17 @@
 .foundry-security .security-primary > :is(.security-enrollment, .security-recovery) {
   max-width: 760px;
 }
-/* The theme flattens every .panel in a page frame; these sections are the page's cards. */
+/* The theme flattens every .panel in a page frame; these are the page's ruled sections. */
 .account-page.foundry-security .security-primary :is(.security-mfa, .security-side > .panel, .security-enrollment, .security-recovery) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 16px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .account-page.foundry-security .security-primary :is(.security-mfa, .security-side > .panel, .security-enrollment, .security-recovery) > * {
   margin: 0;
@@ -200,7 +202,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -238,7 +240,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0;
 }
@@ -259,44 +261,11 @@
 }
 
 /* ---------- Builder Presence views ----------
- * The Builder Presence bar (SurfaceHubBar) on its three settings pages: a pill of segments, the
- * current view filled with ink. SurfaceHubBar's own module classes are hashed, so its parts are
- * reached through the bar's label. */
+ * The Builder Presence tabs (SurfaceHubBar) on its three settings pages sit in the page's own
+ * 24px rhythm, so they drop the bar's bottom margin. Its module classes are hashed, so the bar is
+ * reached through its label. */
 :is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] {
-  justify-content: flex-start;
-  gap: 8px 16px;
   margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0;
-  padding: 3px;
-  border: 1px solid var(--control-boundary);
-  border-radius: 999px;
-  background: var(--panel);
-}
-:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > :is(a, button) {
-  min-height: 38px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  font: 600 14px/1.2 var(--font-sans);
-  white-space: nowrap;
-}
-:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > :is(a, button):hover {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-}
-:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > [aria-current="page"],
-:is(.foundry-profile, .business-card-settings, .portfolio-publishing) nav[aria-label="Builder Presence views"] > div > [aria-current="page"]:hover {
-  background: var(--text);
-  color: var(--bg);
 }
 
 /* ---------- Profile & Privacy ----------
@@ -336,10 +305,11 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .account-page.foundry-profile.foundry-profile-privacy .settings-form {
   display: flex;
@@ -353,7 +323,7 @@
 .account-page.foundry-profile .settings-form h2 {
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -413,17 +383,18 @@
 .account-page.portfolio-publishing > .account-page-content > * {
   margin-block: 0;
 }
-/* The theme flattens every .panel inside a page frame; these sections are the page's cards. */
+/* The theme flattens every .panel inside a page frame; these are the page's ruled sections. */
 .account-page.portfolio-publishing > .account-page-content section.panel {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 16px;
   margin: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .account-page.portfolio-publishing section.panel > * {
   margin: 0;
@@ -431,7 +402,7 @@
 .account-page.portfolio-publishing section.panel h2 {
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -488,7 +459,7 @@
   margin: 8px 0 0;
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
 }
 .account-page.portfolio-publishing .dns-records dl {
@@ -537,7 +508,7 @@
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--panel);
   color: var(--muted);
   font: 600 14px/1 var(--font-sans);
@@ -554,9 +525,9 @@
   font-variant-numeric: tabular-nums;
 }
 .account-page.portfolio-editor .portfolio-stepper > button.active {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 .account-page.portfolio-editor .portfolio-step {
   display: flex;
@@ -584,7 +555,7 @@
 .account-page.portfolio-editor :is(.portfolio-step > section, .portfolio-arrangement > section) > h2 {
   font-family: var(--font-display);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -603,7 +574,7 @@
   width: 100%;
   padding: 16px 20px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
 }
 .account-page.portfolio-editor .portfolio-selection > label.check-label > span {
@@ -614,7 +585,7 @@
 .account-page.portfolio-editor .portfolio-selection > label.check-label strong {
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
 }
 .account-page.portfolio-editor .portfolio-selection > label.check-label .small {
@@ -629,7 +600,7 @@
 }
 .account-page.portfolio-editor .portfolio-order-row {
   margin: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .account-page.portfolio-editor .portfolio-order-row p,
 .account-page.portfolio-editor .portfolio-order-media > .text-link {
@@ -653,7 +624,7 @@
 .account-page.portfolio-editor .portfolio-draft-preview > h2 {
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -666,12 +637,12 @@
   margin: 0;
 }
 .account-page.portfolio-editor .portfolio-draft-preview-work article {
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .account-page.portfolio-editor .portfolio-draft-preview-work h3 {
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
 }
 .account-page.portfolio-editor .portfolio-draft-preview-work p {
@@ -694,9 +665,8 @@ body:has(.page-frame.foundry-public-portfolio) {
   display: flex;
   flex-direction: column;
   gap: 48px;
-  max-width: 1200px;
   margin: 0 auto;
-  padding: 72px 48px 96px;
+  padding-block: 72px 96px;
 }
 .page-frame.foundry-public-portfolio > * {
   margin-block: 0;
@@ -705,7 +675,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 76ch;
+  max-width: 66ch;
   margin: 0;
   padding: 0;
 }
@@ -714,19 +684,16 @@ body:has(.page-frame.foundry-public-portfolio) {
 }
 .page-frame.foundry-public-portfolio .portfolio-header > .eyebrow {
   font-size: 12px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .page-frame.foundry-public-portfolio .portfolio-header h1 {
   font-family: var(--font-display);
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 900;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
+  line-height: 1.1;
+  overflow-wrap: break-word;
 }
 .page-frame.foundry-public-portfolio .portfolio-header > p:not(.eyebrow) {
-  max-width: 68ch;
+  max-width: 66ch;
   color: var(--text);
   font-size: 16px;
   line-height: 1.5;
@@ -737,7 +704,7 @@ body:has(.page-frame.foundry-public-portfolio) {
 .page-frame.foundry-public-portfolio > h2 {
   font-family: var(--font-display);
   font-size: 32px;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -765,12 +732,12 @@ body:has(.page-frame.foundry-public-portfolio) {
   margin: 0;
 }
 .page-frame.foundry-public-portfolio .portfolio-work :is(.work-sample-media, img) {
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .page-frame.foundry-public-portfolio .portfolio-work h3 {
   font-family: var(--font-display);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
 }
 .page-frame.foundry-public-portfolio .portfolio-work > p {
@@ -788,7 +755,7 @@ body:has(.page-frame.foundry-public-portfolio) {
 @media (max-width: 720px) {
   .app-content .page-frame.foundry-public-portfolio {
     gap: 32px;
-    padding: 40px 16px 64px;
+    padding-block: 40px 64px;
   }
   .page-frame.foundry-public-portfolio > h2 + .portfolio-work-grid {
     margin-top: -16px;
@@ -837,7 +804,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
@@ -896,7 +863,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   min-width: 0;
 }
 .commercial-onboarding > .page-head .lede {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 8px 0 0;
   color: var(--muted);
 }
@@ -921,7 +888,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -944,7 +911,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   margin: 0;
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
 }
 .foundry-agreements .agreement-document p {
@@ -1012,7 +979,7 @@ body:has(.page-frame.foundry-public-portfolio) {
 .account-page.notification-preferences .notification-preferences-table thead th:first-child strong {
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -1038,7 +1005,7 @@ body:has(.page-frame.foundry-public-portfolio) {
 .account-page.notification-preferences .notification-group-action {
   padding: 0 10px;
   border: 1px solid var(--control-boundary);
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
   font: 600 14px/1.2 var(--font-sans);
@@ -1056,7 +1023,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   background: var(--accent);
 }
 .account-page.notification-preferences .notification-switch[aria-checked="true"] > span {
-  background: var(--ink);
+  background: var(--on-accent);
 }
 @media (min-width: 761px) {
   .account-page.notification-preferences .notification-preferences-table th:not(:first-child),
@@ -1129,10 +1096,11 @@ body:has(.page-frame.foundry-public-portfolio) {
 .account-page.commerce-billing-page .billing-summary > .bento-pricing-card {
   flex: 1 1 300px;
   gap: 16px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .account-page.commerce-billing-page .billing-summary > .billing-plan-card {
   flex-basis: 380px;
@@ -1145,7 +1113,7 @@ body:has(.page-frame.foundry-public-portfolio) {
 .account-page.commerce-billing-page .bento-pricing-label {
   flex: 1 1 auto;
   color: var(--text);
-  font: 800 20px/1.15 var(--font-display);
+  font: 600 20px/1.15 var(--font-display);
   letter-spacing: -0.01em;
 }
 .account-page.commerce-billing-page .billing-plan-card .bento-pricing-label {
@@ -1155,7 +1123,7 @@ body:has(.page-frame.foundry-public-portfolio) {
 .account-page.commerce-billing-page .bento-pricing-header > .ui-badge {
   padding: 3px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel2);
   color: var(--text);
   font: 600 14px/1.5 var(--font-sans);
@@ -1174,7 +1142,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   padding: 0;
 }
 .account-page.commerce-billing-page .bento-price-value {
-  font: 800 24px/1.2 var(--font-display);
+  font: 600 24px/1.2 var(--font-display);
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
@@ -1213,7 +1181,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   text-align: right;
 }
 .account-page.commerce-billing-page .billing-amity-packs h3 {
-  font: 800 16px/1.2 var(--font-display);
+  font: 600 16px/1.2 var(--font-display);
 }
 .account-page.commerce-billing-page .billing-quiet-link {
   text-decoration-color: var(--control-boundary);
@@ -1247,10 +1215,11 @@ body:has(.page-frame.foundry-public-portfolio) {
 }
 .account-page.commerce-billing-page #creator-payments {
   gap: 16px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .account-page.commerce-billing-page #creator-payments > * {
   margin: 0;

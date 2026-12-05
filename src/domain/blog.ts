@@ -8,6 +8,46 @@ export const BLOG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** /blog, or /blog/<slug>. */
 export const BLOG_PATH = /^\/blog(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?$/;
 export const blogPostPath = (slug: string) => `/blog/${slug}`;
+
+/** Names spelt their own way inside a tag; every other word is lowercase. */
+const TAG_WORDS: Record<string, string> = {
+  ai: "AI",
+  api: "API",
+  apis: "APIs",
+  cli: "CLI",
+  gpu: "GPU",
+  llm: "LLM",
+  llms: "LLMs",
+  mcp: "MCP",
+  mcps: "MCPs",
+  ui: "UI",
+  ux: "UX",
+  vram: "VRAM",
+  "2d": "2D",
+  "3d": "3D",
+  claude: "Claude",
+  godot: "Godot",
+  unity: "Unity",
+  unreal: "Unreal",
+  blender: "Blender",
+  github: "GitHub",
+  stable: "Stable",
+  diffusion: "Diffusion"
+};
+/** Proper names whose every word is capitalised. */
+const TAG_NAMES: Record<string, string> = {
+  "claude-code": "Claude Code",
+  "stable-diffusion": "Stable Diffusion"
+};
+/** A tag's slug as people read it, in sentence case: "ai-agents" is "AI agents", "claude-code" is
+ * "Claude Code". The slug stays the address (/blog?tag=ai-agents). */
+export function blogTagLabel(tag: string): string {
+  if (TAG_NAMES[tag]) return TAG_NAMES[tag];
+  const words = tag.split("-").filter(Boolean).map(word => TAG_WORDS[word] ?? word);
+  if (!words.length) return tag;
+  words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+  return words.join(" ");
+}
 export const BLOG_FEED_PATH = "/blog/rss.xml";
 
 export interface BlogPostSummary {

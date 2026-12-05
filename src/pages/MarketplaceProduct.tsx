@@ -266,7 +266,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   return (
     <PageFrame className="market-page market-product-page">
       {!preview && <ShareToAlloyAfterPublish />}
-      <nav className="commerce-breadcrumb" aria-label="Breadcrumb">
+      <nav className="commerce-breadcrumb detail-breadcrumb" aria-label="Breadcrumb">
         <BrowseReturn
           paths={["/marketplace"]}
           fallback="/marketplace"
@@ -307,7 +307,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </span>
                   )}
                 </div>
-                <div className="commerce-product-title-row">
+                <div className="commerce-product-title-row detail-title-row">
                   <h1>{p.title}</h1>
                   {!preview && p.state === "published" && (
                     <ShareButton
@@ -371,9 +371,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 </Link>
               </p>
             )}
-            <div className="market-product-layout">
-              <aside className="market-purchase commerce-purchase-panel">
-                <h2>
+            <div className="market-product-layout detail-layout">
+              <aside className="market-purchase commerce-purchase-panel detail-aside detail-panel">
+                <h2 className="detail-price">
                   {p.pricing === "pay-what-you-want"
                     ? "Pay What You Want"
                     : p.pricing === "free"
@@ -527,20 +527,31 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </div>
                 )}
                 <div className="commerce-purchase-facts">
-                  <div className="commerce-purchase-metadata">
-                    <p>
-                      <Cube size={16} />
-                      {marketLabel(p.releaseState)}
-                      {d.releases[0]?.version && <> · v{d.releases[0].version}</>}
-                    </p>
-                    <p>
-                      <FileText size={16} />
-                      Digital Product
-                    </p>
-                    <p>
-                      <DateLabel value={p.updatedAt} />
-                    </p>
-                  </div>
+                  <dl className="commerce-purchase-metadata detail-specs">
+                    <div>
+                      <dt>
+                        <Cube size={16} aria-hidden="true" />
+                        Release
+                      </dt>
+                      <dd>
+                        {marketLabel(p.releaseState)}
+                        {d.releases[0]?.version && <> · v{d.releases[0].version}</>}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <FileText size={16} aria-hidden="true" />
+                        Delivery
+                      </dt>
+                      <dd>Digital Product</dd>
+                    </div>
+                    <div>
+                      <dt>Updated</dt>
+                      <dd>
+                        <DateLabel value={p.updatedAt} />
+                      </dd>
+                    </div>
+                  </dl>
                   <details className="commerce-license-terms">
                     <summary>View License</summary>
                     <p className="preserve-lines">{license?.text}</p>
@@ -621,8 +632,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   )}
                 </div>
               </aside>
-              <div className="commerce-product-main">
-                <div className="commerce-product-gallery">
+              <div className="commerce-product-main detail-main">
+                <div className="commerce-product-gallery detail-media">
                   <div
                     className={`commerce-product-preview${!media || failedPreview ? " commerce-product-preview-message" : ""}`}
                   >

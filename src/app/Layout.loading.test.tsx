@@ -15,7 +15,6 @@ import { AppContext, useApp, NotificationSummaryContext, WorkspaceSummaryContext
 import type { WorkspaceSummary } from "../services/workspace";
 import { PageResourceCache } from "./resources";
 import { Layout, WorkspaceLayout } from "./Layout";
-import { OnboardingGate } from "../onboarding/Gate";
 
 const PROJECTS_KEY = 'data:workspace-projects:{"page":1,"pageSize":20,"collection":"all"}';
 function deferred<T>() {
@@ -50,9 +49,7 @@ function routes(editor?: ComponentType): RouteObject[] {
         <AppContext.Provider value={app}>
           <NotificationSummaryContext.Provider value={{ refreshNotificationSummary: async () => {} }}>
             <WorkspaceSummaryContext.Provider value={{ workspace, workspaceLoading: false }}>
-              <OnboardingGate>
-                <Layout />
-              </OnboardingGate>
+              <Layout />
             </WorkspaceSummaryContext.Provider>
           </NotificationSummaryContext.Provider>
         </AppContext.Provider>
@@ -78,8 +75,9 @@ async function mount(path: string, editor?: ComponentType) {
   return router;
 }
 const frame = () => container.querySelector(".workspace-frame");
-const header = () => container.querySelector("header.site-header");
-const workspaceNavigation = () => container.querySelector('nav[aria-label="Workspace"]');
+const header = () => container.querySelector("header.family-bar");
+const workspaceNavigation = () =>
+  container.querySelector('.app-rail [role="group"][aria-label="Workspace"]');
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

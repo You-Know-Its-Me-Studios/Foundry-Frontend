@@ -10,7 +10,6 @@ const state = vi.hoisted(() => ({
     profileId: string;
     email: string;
     emailVerified: boolean;
-    onboardingRequired?: boolean;
   },
   mfaChallenge: null as unknown,
   request: vi.fn()

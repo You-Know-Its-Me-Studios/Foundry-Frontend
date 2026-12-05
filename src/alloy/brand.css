@@ -30,10 +30,10 @@
   height: 18px;
 }
 
-/* Light Alloy surfaces (public home, gate, auth, onboarding, pending shell) use deeper gunmetal
+/* Light Alloy surfaces (public home, gate, auth, pending shell) use deeper gunmetal
  * steel and forged copper so the emblem keeps strong contrast on paper. The family bar keeps the
  * mark's own colours on every app. */
-:root:not([data-theme="dark"]) :is(.alloy-app, .authentication-alloy, .alloy-setup-shell) :is(.alloy-brand-mark, .alloy-brand-wordmark):not(.family-app-mark) {
+:root:not([data-theme="dark"]) :is(.alloy-app, .authentication-alloy) :is(.alloy-brand-mark, .alloy-brand-wordmark):not(.family-app-mark) {
   --alloy-brand-copper-base: #c4522c;
   --alloy-brand-copper-upper: #de6e46;
   --alloy-brand-copper-dark: #a13e1d;

@@ -188,7 +188,7 @@
 }
 .portfolio-selection .check-label {
   padding: 16px;
-  border: 1px solid var(--control-boundary, #82897e);
+  border: 1px solid var(--line-strong);
 }
 .learning-page .page-head,
 .market-page > .page-head {
@@ -223,6 +223,6 @@
  * measure instead of running the full width of the sheet (130 to 170 characters a line). */
 @media (min-width: 720px) {
   .learning-guide :is(p, ul, ol) {
-    max-width: 76ch;
+    max-width: 66ch;
   }
 }

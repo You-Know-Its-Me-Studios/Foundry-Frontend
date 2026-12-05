@@ -16,14 +16,15 @@
   flex: 1 1 28rem;
   min-width: 0;
 }
+/* A catalogue landing is titled at 40px (page-frame.css sets the size for every page title). */
 .browse-header h1 {
   margin: 0;
   color: var(--text);
   font-family: var(--display);
   font-size: clamp(32px, 4vw, 40px);
-  font-weight: 800;
+  font-weight: var(--heading-1-weight, 600);
   line-height: 1.1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 .browse-header p {
   max-width: 60ch;
@@ -40,15 +41,8 @@
   flex-wrap: wrap;
   gap: 12px;
 }
-/* The theme sizes every .foundry-page heading at specificity (0,4,1). A section page is titled at
- * 40px (Learning keeps the theme's reading title), and the catalog's own headings keep their
- * sizes, so these carry the full .app-content prefix. */
-.app-content[data-application][data-layout] .foundry-page.browse-page:not(.browse-learning-page) .browse-header h1 {
-  font-size: clamp(32px, 4vw, 40px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-}
+/* The theme sizes every .foundry-page heading at specificity (0,4,1). The catalog's own headings
+ * keep their sizes, so these carry the full .app-content prefix. */
 .app-content[data-application][data-layout] .foundry-page .browse-filter-heading h2 {
   font-size: 20px;
   line-height: 1.2;
@@ -60,12 +54,12 @@
   letter-spacing: 0;
 }
 .app-content[data-application][data-layout] .foundry-page .browse-creator-prompt h2 {
-  font-size: 24px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 .app-content[data-application][data-layout] .foundry-page .browse-results .empty h2 {
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.2;
 }
 
@@ -219,7 +213,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font: 700 12px/1 var(--body);
@@ -247,7 +241,10 @@
   }
 }
 
-/* Quick filters: a ruled line of plain words. */
+/* Quick filters: the platform's text tabs, a ruled line of plain words with a 2px accent
+ * underline under the current one. On phones the line scrolls sideways: its trailing edge fades
+ * out so a cut-off word reads as "more this way", and the end padding lets the last tab scroll
+ * clear of the fade. */
 .browse-quick-filters {
   display: flex;
   gap: 4px 24px;
@@ -255,16 +252,26 @@
   padding: 0;
   border-bottom: var(--rule-hair);
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+.browse-quick-filters::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 719px) {
+  .browse-quick-filters {
+    padding-inline-end: 40px;
+    mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+  }
 }
 .browse-quick-filters a {
   display: inline-flex;
   align-items: center;
   flex: none;
   min-height: var(--control-44);
-  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
   color: var(--muted);
-  font: 600 14px/1.2 var(--body);
+  font: 500 14px/1.2 var(--body);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -287,7 +294,7 @@
 }
 .browse-filter-heading h2 {
   margin: 0;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
 }
 .browse-filter-heading span {
@@ -348,7 +355,7 @@
 }
 .browse-filter-count {
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font: 700 12px/1.6 var(--body);
@@ -430,24 +437,23 @@
   margin-top: 16px;
 }
 
-/* Learning's catalogues keep the larger reading-page title and carry their filters on a tan
- * panel beside the results. */
+/* Learning's catalogues carry their filters in the same column as the other catalogues. */
 .browse-learning-page .browse-header {
   align-items: flex-end;
   gap: 20px 32px;
   margin-bottom: 24px;
 }
 .browse-learning-page .browse-header h1 {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .browse-learning-page .browse-header p {
-  margin-top: 16px;
-  font-size: 20px;
+  margin-top: 4px;
+  font-size: 16px;
 }
 .browse-learning-page .browse-search {
   min-height: var(--control-44);
   padding: 0 4px 0 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 .browse-learning-page .browse-search input {
   font-size: 16px;
@@ -474,8 +480,8 @@
 
 /* ---------- Project and people listings ----------
  * Projects as stacked cards (cover, title and Save, pills, summary, byline, then the open roles
- * as 44px lines); people as a grid of cards (portrait, name and handle with Save, availability
- * and discipline pills, then View profile and Message). */
+ * as 44px lines); people as a grid of cards (portrait beside name and handle, availability and
+ * discipline pills, then View profile, Message and Save on a ruled foot). */
 .project-listings,
 .person-listings {
   margin: 0;
@@ -495,21 +501,22 @@
 .project-listing,
 .person-listing {
   min-width: 0;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-panel);
-  background: var(--foundry-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
 .project-listing {
   display: grid;
-  grid-template-columns: 136px minmax(0, 1fr);
+  grid-template-columns: 176px minmax(0, 1fr);
   align-items: start;
   gap: 4px 20px;
   padding: 20px;
 }
+/* Every catalogue's art sits in one 16:9 frame (R10): projects, products and courses alike. */
 .project-listing-cover {
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--radius-art-card);
   background: var(--foundry-nav);
@@ -530,7 +537,7 @@
 }
 .project-listing-monogram {
   color: var(--text);
-  font: 800 32px/1 var(--display);
+  font: 600 32px/1 var(--display);
   letter-spacing: 0.02em;
 }
 .project-listing-main {
@@ -549,15 +556,18 @@
   align-items: flex-start;
   justify-content: space-between;
 }
+/* Titles wrap between words. break-word splits a word only when that one word is wider than the
+ * whole line, and unlike anywhere it never lets the grid shrink a title into mid-word breaks. */
 .project-listing-head h2,
 .person-listing-identity h2 {
   min-width: 0;
   margin: 0;
   font-family: var(--display);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .project-listing-head h2 {
   font-size: 24px;
@@ -616,11 +626,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: var(--foundry-nav);
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: var(--text);
-  font: 600 14px/1.5 var(--body);
+  font: 600 12px/1.4 var(--body);
   white-space: nowrap;
 }
 :is(.project-listing-pill, .person-listing-pill).is-sample {
@@ -656,8 +667,8 @@
 .app-content[data-application][data-layout] .foundry-page .project-listing-roles h3 {
   margin: 0;
   color: var(--muted);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .project-listing-roles ul {
@@ -723,16 +734,18 @@
   display: flex;
   min-width: 0;
 }
+/* A person's card: the content runs from the top and the actions sit on a ruled foot at the
+ * bottom, so cards in one row end together and nothing leaves an empty band between them. */
 .person-listing {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
+  padding: 16px;
 }
 .person-listing-head {
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 .person-listing-avatar {
   flex: none;
@@ -740,8 +753,8 @@
   line-height: 0;
 }
 .person-listing-avatar .avatar.portrait {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   font-size: 16px;
 }
 .person-listing-identity {
@@ -749,12 +762,14 @@
   min-width: 0;
 }
 .person-listing-identity p {
-  margin: 0;
-  color: var(--muted);
+  margin: 2px 0 0;
+  color: var(--ink-2);
   font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
 }
-.person-listing-pills {
-  min-height: 28px;
+.person-listing-pills:empty {
+  display: none;
 }
 .person-listing-actions {
   display: flex;
@@ -762,15 +777,24 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 .person-listing-actions .button.small {
-  min-height: var(--control-40);
-  padding: 0 14px;
+  min-height: var(--control-36);
+  padding: 0 12px;
   font-size: 14px;
+}
+.person-listing-actions > .save-control {
+  margin-left: auto;
+}
+.person-listing-actions .save-control .button {
+  min-height: var(--control-36);
+  padding: 0 12px;
 }
 @media (max-width: 520px) {
   .project-listing {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 120px minmax(0, 1fr);
     gap: 4px 16px;
     padding: 16px;
   }
@@ -831,7 +855,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   border: 0;
   background: var(--foundry-nav);
   color: var(--muted);
@@ -860,7 +884,7 @@
 }
 .browse-no-build {
   color: var(--text);
-  font: 800 24px/1.1 var(--display);
+  font: 600 24px/1.1 var(--display);
   letter-spacing: 0;
 }
 .browse-media-caption {
@@ -899,10 +923,10 @@
   margin: 0;
   font-family: var(--display);
   font-size: clamp(20px, 2vw, 24px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .browse-card-title h2 a {
   color: var(--text);
@@ -944,8 +968,8 @@
 .browse-card-seeking > span {
   margin-right: 6px;
   color: var(--muted);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .browse-card-footer {
@@ -976,11 +1000,11 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .browse-card-price {
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
@@ -1061,7 +1085,7 @@
 }
 .browse-person-tags li {
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--foundry-nav);
   color: var(--text);
   font: 600 14px/1.5 var(--body);
@@ -1248,17 +1272,18 @@
 }
 
 /* ---------- Sparse and empty ---------- */
+/* No results: the platform's empty state where the first result would be, not a panel. */
 .browse-results .empty {
   max-width: none;
   margin: 0;
-  padding: clamp(24px, 4vw, 40px);
+  padding: 24px 0;
   text-align: left;
-  border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
+  border-radius: 0;
+  background: transparent;
 }
 .browse-results .empty .empty-icon {
   justify-content: flex-start;
-  margin: 0 0 16px;
+  margin: 0 0 8px;
   color: var(--text);
 }
 .browse-results .empty h2 {
@@ -1274,17 +1299,20 @@
 .browse-results > .browse-actions {
   padding: 0;
 }
+/* A builder's next step under sparse results: a ruled block hanging from a 2px ink rule, its
+ * invitation on the left and the action on the right. */
 .browse-creator-prompt {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 20px 40px;
-  margin-top: 24px;
-  padding: 32px 40px;
+  margin-top: 32px;
+  padding: 20px 0 0;
   border: 0;
-  border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
 }
 .browse-creator-prompt > div {
@@ -1293,8 +1321,8 @@
 }
 .browse-creator-prompt h2 {
   margin: 0;
-  font: 800 24px/1.15 var(--display);
-  letter-spacing: -0.01em;
+  font: 600 20px/1.2 var(--display);
+  letter-spacing: 0;
 }
 .browse-creator-prompt p {
   max-width: 62ch;
@@ -1328,11 +1356,11 @@
   grid-column: 1 / -1;
 }
 .project-spotlight-card .browse-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
 }
 .project-spotlight-initials {
   color: var(--text);
-  font: 900 56px/1 var(--display);
+  font: 700 56px/1 var(--display);
   letter-spacing: -0.03em;
 }
 .project-spotlight-body {
@@ -1498,5 +1526,5 @@
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }

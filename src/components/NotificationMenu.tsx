@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { Bell, ChatCircle, Checks, Megaphone, Users } from "@/components/icons";
@@ -7,9 +7,12 @@ import { useNotificationSummary } from "../app/state";
 import { notificationServices, subscribeMutations } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "./useNotificationRead";
-import { ErrorBox } from "./ui";
+import { ErrorBox } from "./ui/errors";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { SectionLoader } from "./loading/Loaders";
+import { foundryUrl } from "../domain/origins";
+import type { ShellApp } from "./shell/ShellLink";
+import "./notifications.css";
 
 export function notificationAge(value: string, now: number) {
   const elapsed = Math.max(0, now - Date.parse(value));
@@ -33,7 +36,25 @@ export function NotificationEventIcon({ kind, size = 15 }: { kind: string; size?
   return <Icon className="notification-event-icon" size={size} aria-hidden="true" />;
 }
 
-export function NotificationMenu() {
+/** Where a notice opens from this app, always in this tab: inside the app through its router, or
+ * another app's page by an ordinary link. Notices name Foundry paths and Alloy addresses. */
+function noticeDestination(href: string, app: ShellApp): { inApp: string } | { href: string } {
+  const alloy = alloyDestination(href);
+  if (app === "alloy") return alloy ? { inApp: alloy } : { href: foundryUrl(href) };
+  if (alloy) return { href: alloy };
+  return app === "foundry" ? { inApp: href } : { href: foundryUrl(href) };
+}
+
+/** The one notifications popover, in every app's family bar: the shared notifications and their
+ * unread count, with Open notification center leading to Foundry's notification center. */
+export function NotificationMenu({
+  app = "foundry",
+  footer
+}: {
+  app?: ShellApp;
+  /** An app's own notices page, linked beside the notification center (Glint's game notices). */
+  footer?: ReactNode;
+}) {
   const { notificationSummary, notificationSummaryError, refreshNotificationSummary } = useNotificationSummary();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -111,7 +132,7 @@ export function NotificationMenu() {
       <button
         ref={trigger}
         type="button"
-        className="icon-button notification-link"
+        className="family-bar-icon notification-bell"
         aria-label={`Notifications${notificationSummaryError ? ", unread count could not refresh" : unread !== undefined ? `, ${unread} unread` : ", unread count loading"}`}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -126,15 +147,15 @@ export function NotificationMenu() {
       >
         <Bell size={20} aria-hidden="true" />
         {unread !== undefined && unread > 0 && (
-          <span className="notification-count" aria-hidden="true">
-            {unread}
+          <span className="family-bar-count" aria-hidden="true">
+            {unread > 99 ? "99+" : unread}
           </span>
         )}
       </button>
       {open && (
         <section
           id={id}
-          className="notification-popover"
+          className="notification-popover family-popover"
           role="dialog"
           aria-label="Recent notifications"
         >
@@ -230,7 +251,7 @@ export function NotificationMenu() {
             {!!items.length && (
               <ul className="notification-recent">
                 {items.map(notice => {
-                  const external = alloyDestination(notice.href);
+                  const destination = noticeDestination(notice.href, app);
                   const content = (
                     <>
                       <NotificationEventIcon kind={notice.kind} />
@@ -262,20 +283,14 @@ export function NotificationMenu() {
                   };
                   return (
                     <li key={notice.id}>
-                      {external ? (
-                        <a
-                          {...props}
-                          href={external}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${notice.title}: ${notice.body} (opens in a new tab)`}
-                        >
-                          {content}
-                        </a>
-                      ) : (
-                        <Link {...props} to={notice.href}>
+                      {"inApp" in destination ? (
+                        <Link {...props} to={destination.inApp}>
                           {content}
                         </Link>
+                      ) : (
+                        <a {...props} href={destination.href}>
+                          {content}
+                        </a>
                       )}
                     </li>
                   );
@@ -283,13 +298,22 @@ export function NotificationMenu() {
               </ul>
             )}
           </div>
-          <Link
-            className="notification-center-link"
-            to="/workspace/notifications"
-            onClick={() => close()}
-          >
-            Open notification center
-          </Link>
+          <div className="notification-footer">
+            {app === "foundry" ? (
+              <Link
+                className="notification-center-link"
+                to="/workspace/notifications"
+                onClick={() => close()}
+              >
+                Open notification center
+              </Link>
+            ) : (
+              <a className="notification-center-link" href={foundryUrl("/workspace/notifications")}>
+                Open notification center
+              </a>
+            )}
+            {footer}
+          </div>
         </section>
       )}
     </div>

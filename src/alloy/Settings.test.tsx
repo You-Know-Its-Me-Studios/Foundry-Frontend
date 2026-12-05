@@ -89,8 +89,7 @@ beforeEach(() => {
       id: "account-me",
       profileId: "me",
       email: "test@example.test",
-      emailVerified: true,
-      onboardingRequired: false
+      emailVerified: true
     },
     services: { profiles: { update: mocks.profileUpdate, block: mocks.block } },
     act: vi.fn(async (task: () => Promise<unknown>) => task()),

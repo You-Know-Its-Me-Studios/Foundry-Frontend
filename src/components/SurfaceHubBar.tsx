@@ -1,4 +1,4 @@
-import { ArrowUpRight, type Icon } from "@/components/icons";
+import type { Icon } from "@/components/icons";
 import { Link } from "./ApplicationNavigation";
 import styles from "./SurfaceHubBar.module.css";
 
@@ -12,7 +12,8 @@ export type SurfaceHubLink = {
 };
 
 /** Compact cross-room hub bar uniting related Foundry/Glint destinations under one mental model
- * (Creator Studio, Unified Library, Builder Presence). */
+ * (Creator Studio, Unified Library, Builder Presence). An `external` item is a full URL in another
+ * app of the platform, so it opens in the same tab like every link between apps. */
 export function SurfaceHubBar({
   label,
   ariaLabel,
@@ -37,23 +38,16 @@ export function SurfaceHubBar({
                 aria-current={item.active ? "page" : undefined}
                 onClick={item.onClick}
               >
-                {item.Icon && <item.Icon size={15} aria-hidden="true" />}
+                {item.Icon && <item.Icon size={16} aria-hidden="true" />}
                 <span>{item.label}</span>
               </button>
             );
           }
           if (item.external) {
             return (
-              <a
-                key={item.to}
-                href={item.to}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={className}
-              >
-                {item.Icon && <item.Icon size={15} aria-hidden="true" />}
+              <a key={item.to} href={item.to} className={className}>
+                {item.Icon && <item.Icon size={16} aria-hidden="true" />}
                 <span>{item.label}</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
               </a>
             );
           }
@@ -65,7 +59,7 @@ export function SurfaceHubBar({
               className={className}
               aria-current={item.active ? "page" : undefined}
             >
-              {item.Icon && <item.Icon size={15} aria-hidden="true" />}
+              {item.Icon && <item.Icon size={16} aria-hidden="true" />}
               <span>{item.label}</span>
             </Link>
           );

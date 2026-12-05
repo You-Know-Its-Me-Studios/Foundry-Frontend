@@ -1,24 +1,35 @@
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import { MagnifyingGlass, X } from "@/components/icons";
 import { AlloyMark } from "../alloy/AlloyBrand";
+import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { alloyPath, foundryUrl, playUrl } from "../domain/origins";
 import { GlintMark, GlintWordmark } from "../play/brand";
 import { Link } from "./ApplicationNavigation";
+import { AppearanceMenu } from "./AppearanceMenu";
+import type { ShellApp } from "./shell/ShellLink";
 
 /** The app a family bar belongs to. Glint Studio is Glint's maker side and keeps Glint current. */
-export type FamilyBarApp = "foundry" | "alloy" | "glint" | "studio";
+export type FamilyBarApp = ShellApp;
 
 /**
- * The one bar every app shares: the three apps on the left, search in the middle, the inbox and
- * account on the right. The bar fixes that order and the apps themselves; each app supplies its
- * own search and account controls, and its own stylesheet colours the bar (--family-bar-*).
- * Glint Kids has no family bar inside a child profile.
+ * The one bar every app shares, drawn once in styles/family.css: always forge ink, 56px tall and
+ * full width. On the left the three apps; in the middle the app's search; on the right, in this
+ * order, the theme control, Amity, Messages, Notifications and the account (or Sign In and Sign Up).
+ * Each app supplies only the controls' data. Glint Kids has no family bar inside a child profile.
+ * index.html, alloy.html and glint.html paint a static copy of the left side before the app loads;
+ * keep their markup in step with this one.
  */
 export function FamilyBar({
   app,
   home,
   search,
+  status,
+  amity,
+  messages,
+  notifications,
+  account,
   actions,
-  leading,
   alloyHref,
   alloyUnread = 0,
   alloyUnreadError,
@@ -28,12 +39,18 @@ export function FamilyBar({
   app: FamilyBarApp;
   /** Where the current app's own name leads, as a path in this app's router. */
   home: string;
-  /** The middle of the bar. Apps without search (Glint Studio) leave it out. */
+  /** The middle of the bar. Apps without search (Glint Studio) leave it out. On phones it opens
+   * from the search button as a full-width sheet under the bar. */
   search?: ReactNode;
-  /** Inbox and account, or Sign In and Sign Up. */
+  /** A short app status before the theme control, such as Glint's free play left. */
+  status?: ReactNode;
+  amity?: ReactNode;
+  messages?: ReactNode;
+  notifications?: ReactNode;
+  /** The account menu. */
+  account?: ReactNode;
+  /** In place of the account: Sign In and Sign Up, or a page's own entry such as Verify Email. */
   actions?: ReactNode;
-  /** A control that leads the bar on narrow screens, such as Foundry's Sections button. */
-  leading?: ReactNode;
   /** Overrides Alloy's address where the caller already resolved it. */
   alloyHref?: string;
   /** Unread Alloy messages, shown on the Alloy name outside Alloy itself. */
@@ -42,12 +59,38 @@ export function FamilyBar({
   element?: "header" | "div";
   className?: string;
 }) {
+  const location = useLocation();
+  const [searching, setSearching] = useState(false);
+  const searchId = useId();
+  const sheet = useRef<HTMLDivElement>(null),
+    searchToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => setSearching(false), [location.key]);
+  useEffect(() => {
+    if (!searching) return;
+    sheet.current?.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!sheet.current?.contains(target) && !searchToggle.current?.contains(target)) setSearching(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (!shouldDismissOnEscape(event, sheet.current)) return;
+      event.preventDefault();
+      setSearching(false);
+      searchToggle.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [searching]);
   const onGlint = app === "glint" || app === "studio";
   const alloyLabel =
     app === "alloy"
       ? "Alloy"
       : `Alloy${alloyUnreadError ? ", Unread Count Unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`;
-  // Foundry's wordmark (cream letters in a dark outline) reads on every app's bar, light or dark.
+  // Foundry's wordmark (cream letters in a dark outline) is drawn for dark grounds like this bar.
   const foundryName = (
     <img
       className="family-app-foundry-wordmark"
@@ -80,9 +123,12 @@ export function FamilyBar({
       </>
     );
   return (
-    <Element className={`family-bar${className ? ` ${className}` : ""}`} data-family-app={app}>
+    <Element
+      className={`family-bar${className ? ` ${className}` : ""}`}
+      data-family-app={app}
+      data-search={searching ? "open" : undefined}
+    >
       <div className="family-bar-inner">
-        {leading && <div className="family-bar-leading">{leading}</div>}
         <nav className="family-apps" aria-label="Apps">
           {app === "foundry" ? (
             <Link className="family-app family-app-is-foundry" to={home} prefetch="intent" aria-current="page" aria-label="Foundry Home">
@@ -123,9 +169,51 @@ export function FamilyBar({
             </a>
           )}
         </nav>
-        {search ? <div className="family-bar-search">{search}</div> : <span className="family-bar-spacer" aria-hidden="true" />}
-        {actions && <div className="family-bar-actions">{actions}</div>}
+        {search ? (
+          <div className="family-bar-search" id={searchId} ref={sheet}>
+            {search}
+          </div>
+        ) : (
+          <span className="family-bar-spacer" aria-hidden="true" />
+        )}
+        <div className="family-bar-actions">
+          {search && (
+            <button
+              ref={searchToggle}
+              type="button"
+              className="family-bar-icon family-bar-search-toggle"
+              aria-label={searching ? "Close Search" : "Search"}
+              aria-expanded={searching}
+              aria-controls={searchId}
+              onClick={() => setSearching(value => !value)}
+            >
+              {searching ? <X size={20} aria-hidden="true" /> : <MagnifyingGlass size={20} aria-hidden="true" />}
+            </button>
+          )}
+          {status && <div className="family-bar-status">{status}</div>}
+          <AppearanceMenu buttonClassName="family-bar-icon family-bar-theme" />
+          {amity}
+          {messages}
+          {notifications}
+          {account ?? actions}
+        </div>
       </div>
     </Element>
+  );
+}
+
+/** Sign In and Sign Up in the bar for a visitor: text, then the one filled control. */
+export function FamilyBarSignedOut({ signIn, signUp }: { signIn: string; signUp?: string }) {
+  return (
+    <>
+      <Link className="family-bar-signin" to={signIn}>
+        Sign In
+      </Link>
+      {signUp && (
+        <Link className="family-bar-signup" to={signUp}>
+          Sign Up
+        </Link>
+      )}
+    </>
   );
 }

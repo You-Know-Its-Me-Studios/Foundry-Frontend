@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { FoundryHeader } from "../app/FoundryHeader";
+import { FamilyBar } from "./FamilyBar";
 import { AppearanceMenu } from "./AppearanceMenu";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -67,26 +67,18 @@ it("closes on Escape and returns focus to the button, and closes on a click outs
   expect(panel()).toBeNull();
 });
 
-it("places Appearance then account controls in the family bar and More on the section strip", async () => {
+it("leads the family bar's controls as an icon button, ahead of the account", async () => {
   await act(async () =>
     root.render(
       <MemoryRouter>
-        <FoundryHeader pathname="/" collapsed={false} onToggle={() => {}} />
+        <FamilyBar app="alloy" home="/alloy" actions={<a href="/sign-in">Sign In</a>} />
       </MemoryRouter>
     )
   );
-  const actions = host.querySelector(".family-bar-actions > .header-actions")!;
-  expect(Array.from(actions.children, child => child.className)).toEqual([
-    "notification-menu header-mobile-overflow-item",
-    "header-account-slot"
-  ]);
-  // The Appearance trigger is an icon button: the current theme is not spelled out beside it.
-  expect(button().className).toBe("icon-button appearance-header-button");
+  const actions = host.querySelector(".family-bar-actions")!;
+  expect(Array.from(actions.children, child => child.className)).toEqual(["appearance-menu", ""]);
+  // The current theme is not spelled out beside the icon.
+  expect(button().className).toBe("family-bar-icon family-bar-theme");
   expect(button().textContent).toBe("");
-  const sectionLine = host.querySelector(".site-section-line .site-navigation")!;
-  expect(sectionLine.querySelector(".secondary-navigation > a")).toBeNull();
-  expect(
-    Array.from(sectionLine.querySelectorAll(".site-more a"), link => link.getAttribute("href"))
-  ).toEqual(["/blog", "/news", "/roadmap"]);
   expect(host.querySelectorAll('[role="switch"]')).toHaveLength(0);
 });

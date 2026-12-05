@@ -22,7 +22,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -37,7 +37,7 @@
 }
 .agent-setup-head p {
   margin: 0;
-  max-width: 68ch;
+  max-width: 66ch;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -55,7 +55,7 @@
 .agent-snippet {
   min-width: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--text);
   color: var(--bg);
 }
@@ -89,8 +89,8 @@
 }
 .agent-snippet-caption {
   color: inherit;
-  font: 700 12px / 1.4 var(--font-sans);
-  letter-spacing: 0.06em;
+  font: 600 12px / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.8;
 }
@@ -117,7 +117,7 @@
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid currentColor;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
   font: 600 14px / 1 var(--body);
@@ -137,39 +137,43 @@
 }
 
 /* The app choice is a pill of segments, the chosen app filled with ink. */
+/* The AI apps are text tabs over one rule; the chosen app carries the 2px accent underline. */
 .agent-client-tabs {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
-  align-self: flex-start;
-  justify-self: start;
-  gap: 0;
+  align-self: stretch;
+  justify-self: stretch;
+  gap: 0 24px;
   max-width: 100%;
-  padding: 3px;
-  border: 1px solid var(--control-boundary);
-  border-radius: 999px;
-  background: var(--panel);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .agent-client-tabs > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
-  padding: 0 16px;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
-  color: var(--text);
-  font: 600 14px / 1.2 var(--body);
+  color: var(--ink-2);
+  font: 500 14px / 1.4 var(--body);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: color 120ms ease;
 }
 .agent-client-tabs > button:hover:not(.is-active) {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--ink);
 }
 .agent-client-tabs > button.is-active {
-  background: var(--text);
-  color: var(--bg);
+  border-bottom-color: var(--accent);
+  color: var(--ink);
 }
 
 .agent-client-panel {
@@ -217,7 +221,7 @@
 .agent-step-body > p code,
 .agent-token-setup .agent-client-panel p code {
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--panel2);
   color: var(--text);
   font: 400 14px / 1.4 var(--font-mono);
@@ -249,7 +253,7 @@
   gap: 6px;
   padding: 12px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .agent-area label {
   display: flex;

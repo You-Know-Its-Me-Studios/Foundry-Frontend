@@ -1,5 +1,4 @@
 import { PageResourceCache, resourceEntity, resourceReferences } from "./resources";
-import { clearSetupReturn } from "../services/setupReturn";
 import { clearAccountRefundIntents } from "../services/refundIntent";
 import type { PublicSnapshot } from "./publicSnapshot";
 import { useFleetingBoil } from "./fleetingBoil";
@@ -148,10 +147,8 @@ export function AppProvider({
   const install = useCallback(
     (next: BootstrapState | undefined) => {
       const previousProfile = installed.current?.data.session.profileId;
-      if (previousProfile && (!next || previousProfile !== next.data.session.profileId)) {
-        clearSetupReturn(application, previousProfile);
+      if (previousProfile && (!next || previousProfile !== next.data.session.profileId))
         clearAccountRefundIntents(application, previousProfile);
-      }
       if (
         !next ||
         (!initialPresentation.current &&
@@ -316,12 +313,8 @@ export function AppProvider({
   const refreshNotificationSummary = useCallback(
     (fresh = false): Promise<void> => {
       const profileId = installed.current?.data.session.profileId;
-      if (
-        !profileId ||
-        application !== "foundry" ||
-        installed.current?.session.account?.onboardingRequired
-      )
-        return Promise.resolve();
+      // Every app's family bar shows the shared notifications; Alloy's session may read them too.
+      if (!profileId) return Promise.resolve();
       const previous = summaryRun.current;
       if (previous?.profileId === profileId) {
         if (fresh) previous.again = true;
@@ -381,13 +374,7 @@ export function AppProvider({
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refreshNotifications = useCallback(
     async (signal?: AbortSignal) => {
-      if (
-        application !== "foundry" ||
-        !installed.current ||
-        installed.current.session.account?.onboardingRequired ||
-        signal?.aborted
-      )
-        return;
+      if (!installed.current || signal?.aborted) return;
       const generation = ++notificationGeneration.current;
       notificationSummaryGeneration.current++;
       const profileId = installed.current.data.session.profileId;
@@ -519,28 +506,6 @@ export function AppProvider({
     };
     window.addEventListener("foundry-session-expired", accountChanged);
     window.addEventListener("foundry-account-changed", accountChanged);
-    let checkingOnboarding = false;
-    const onboardingRequired = (event: Event) => {
-      if (
-        !eventForApplication(event, application) ||
-        installed.current?.session.account?.onboardingRequired ||
-        checkingOnboarding
-      )
-        return;
-      checkingOnboarding = true;
-      const epoch = scope.current;
-      void refreshAccount()
-        .catch(error => {
-          if (epoch === scope.current && !isRequestCancelled(error))
-            reportError(
-              error instanceof Error ? error.message : "Couldn't check your account setup. Try again."
-            );
-        })
-        .finally(() => {
-          checkingOnboarding = false;
-        });
-    };
-    window.addEventListener("foundry-onboarding-required", onboardingRequired);
     resources.onDenied = (entry, error) => {
       if ("code" in error && ["AUTH", "UNAUTHENTICATED"].includes(String(error.code)))
         dispatchAccountEvent("foundry-session-expired", application);
@@ -625,7 +590,6 @@ export function AppProvider({
       document.removeEventListener("visibilitychange", focus);
       window.removeEventListener("foundry-session-expired", accountChanged);
       window.removeEventListener("foundry-account-changed", accountChanged);
-      window.removeEventListener("foundry-onboarding-required", onboardingRequired);
     };
   }, [
     application,

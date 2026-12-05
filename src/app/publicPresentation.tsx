@@ -2,7 +2,6 @@ import { isPublicPortfolioPath } from "../domain/site-hosts";
 import type { ReactNode } from "react";
 import { FoundryHeader } from "./FoundryHeader";
 import { FoundryFooter } from "../components/FoundryFooter";
-import { initialHeaderFitScript } from "./headerFit";
 export { PublicApiBase, usePublicApiBase } from "./publicApiBase";
 
 /** The server and the browser's first hydrated render use this exact shell. */
@@ -11,10 +10,7 @@ export function PublicPageFrame({ pathname, children }: { pathname: string; chil
   const standalonePortfolio = isPublicPortfolioPath(pathname);
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    {!standalonePortfolio && <>
-      <FoundryHeader pathname={pathname} />
-      <script dangerouslySetInnerHTML={{ __html: initialHeaderFitScript() }} />
-    </>}
+    {!standalonePortfolio && <FoundryHeader pathname={pathname} />}
     <div className={home ? "app-content foundry-home-content" : "app-content"} data-application="foundry">
       <main id="main">{children}</main>
       {!home && !standalonePortfolio && <FoundryFooter />}

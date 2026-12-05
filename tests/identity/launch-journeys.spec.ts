@@ -42,25 +42,12 @@ async function newMember(page: Page) {
   const registration = page.waitForResponse(r => r.url() === `${api}/auth/register` && r.request().method() === "POST");
   await page.getByRole("button", { name: "Create Account", exact: true }).click();
   expect((await registration).status()).toBe(201);
-  await expect(page).toHaveURL(/\/onboarding/);
-  const setup = await (await page.request.get(`${api}/workspace/onboarding`)).json();
-  const learn = setup.options.find((goal: { id: string }) => goal.id === "learn");
-  expect(learn).toBeTruthy();
-  await page.getByRole("checkbox", { name: learn.label, exact: true }).check();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Check Verification", exact: true })).toBeVisible();
-  await page.goto(await capturedLink(page, email, "verify-email"));
-  await page.getByRole("button", { name: "Verify Email", exact: true }).click();
-  await expect(page.getByText("Your email is verified.", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Continue", exact: true }).click();
-  await page.getByLabel("Profile Visibility", { exact: true }).selectOption("private");
-  await page.getByRole("button", { name: "Finish Setup", exact: true }).click();
-  await expect.poll(async () => (await session(page)).account?.onboardingRequired).toBe(false);
-  await expect(page).toHaveURL(/\/learning\/courses$/);
+  // A new member lands straight in Foundry.
+  await expect(page).toHaveURL(/\/workspace$/);
   return { email, handle };
 }
 
-test("fresh member completes browser registration, verification, setup and password recovery", async ({ page }) => {
+test("fresh member completes browser registration and password recovery", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   const { email } = await newMember(page);

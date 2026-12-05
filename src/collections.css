@@ -32,7 +32,7 @@
 }
 .detail-section > p,
 .resource-body > p {
-  max-width: 72ch;
+  max-width: 66ch;
 }
 .market-gallery {
   display: grid;
@@ -124,7 +124,7 @@
 }
 .portfolio-work p {
   color: var(--muted);
-  max-width: 68ch;
+  max-width: 66ch;
 }
 .portfolio-work .work-sample-image,
 .profile-work-gallery .work-sample-image {
@@ -177,7 +177,7 @@
 .activity-timeline article > p:not(.eyebrow) {
   font-size: 14px;
   color: var(--muted);
-  max-width: 72ch;
+  max-width: 66ch;
 }
 .activity-timeline .text-link {
   margin-top: 14px;

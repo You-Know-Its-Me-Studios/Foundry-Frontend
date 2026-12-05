@@ -1,134 +1,254 @@
-import { forwardRef, type FocusEventHandler, type ReactNode, type Ref } from "react";
-import { List, X } from "@/components/icons";
-import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
-import { FamilyBar } from "../components/FamilyBar";
-import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
+import type { ReactNode } from "react";
+import {
+  Bell,
+  BookmarkSimple,
+  BookOpen,
+  Books,
+  Briefcase,
+  ChartLine,
+  Compass,
+  File,
+  Flag,
+  Folder,
+  FolderOpen,
+  GameController,
+  Gear,
+  GearSix,
+  GraduationCap,
+  House,
+  IdentificationCard,
+  Megaphone,
+  Notebook,
+  Question,
+  ShieldCheck,
+  ShoppingBag,
+  Signature,
+  Sparkle,
+  SquaresFour,
+  Storefront,
+  Tag,
+  UserCircle,
+  Users,
+  UsersThree,
+  Wallet
+} from "@/components/icons";
+import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
 import { HeaderSearch } from "../components/HeaderSearch";
-import { AppearanceMenu } from "../components/AppearanceMenu";
-import { ThemeToggle } from "../components/ThemeToggle";
-import { FeedbackButton } from "../platform/FeedbackButton";
-import { alloyPath, playUrl } from "../domain/origins";
-import { AlloyMark } from "../alloy/AlloyBrand";
-import { GlintMark } from "../play/brand";
+import { AppRail } from "../components/shell/AppRail";
+import { PhoneNav } from "../components/shell/PhoneNav";
+import { DrawerAccount } from "../components/shell/AccountMenu";
+import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import { authenticationPath } from "../domain/application";
+import { playUrl } from "../domain/origins";
+import { publicDestination, workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
+import { isAccountDestination } from "./AccountLayout";
 
-/** Foundry's header: the family bar (the three apps, search, inbox and account) stays at the top
- * of the page, and the section strip under it carries Foundry's four sections, the guides and a
- * member's Workspace. When the strip no longer fits, its links move into the Sections drawer. */
-export const FoundryHeader = forwardRef<
-  HTMLElement,
-  {
-    pathname: string;
-    open?: boolean;
-    collapsed?: boolean;
-    signedIn?: boolean;
-    alloy?: string;
-    unread?: number;
-    unreadError?: string;
-    account?: ReactNode;
-    toggleRef?: Ref<HTMLButtonElement>;
-    onToggle?: () => void;
-    onBlur?: FocusEventHandler<HTMLElement>;
-    onAccountFocus?: FocusEventHandler<HTMLDivElement>;
+const icon = (Icon: typeof House) => <Icon size={20} />;
+
+/** The rail's destination for a path: a member's own area while working in it, otherwise the
+ * public section, guide or page it belongs to. */
+function currentDestination(pathname: string, signedIn: boolean) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (signedIn) {
+    if (isAccountDestination(pathname))
+      return pathname.startsWith("/workspace/portfolio/") ? "/workspace/publishing" : path;
+    if (workspaceProjectSection(pathname) === "recruitment") return "/workspace/recruitment";
+    const context = path === "/workspace" ? "/workspace" : workspaceContext(pathname);
+    if (context) return context;
+    if (/^\/workspace\//.test(path)) return path;
   }
->(function FoundryHeader(
-  {
-    pathname,
-    open = false,
-    collapsed,
-    signedIn,
-    alloy,
-    unread = 0,
-    unreadError,
-    account,
-    toggleRef,
-    onToggle,
-    onBlur,
-    onAccountFocus
-  },
-  ref
-) {
+  if (path === "/") return "/";
+  const section = publicDestination(pathname);
+  if (section) return section;
+  if (/^\/blog(?:\/|$)/.test(path)) return "/blog";
+  if (path === "/roadmap") return "/roadmap";
+  if (/^\/help(?:\/|$)/.test(path)) return "/help";
+  return undefined;
+}
+
+/** Foundry's rail: Discover for everyone, a member's Workspace (and, on a settings page, the
+ * settings), then More. */
+function foundryRail({
+  pathname,
+  signedIn,
+  notificationCount,
+  content
+}: {
+  pathname: string;
+  signedIn: boolean;
+  notificationCount?: number;
+  content: boolean;
+}) {
+  const current = currentDestination(pathname, signedIn);
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const link = (href: string, label: string, glyph: ReactNode, extra: Partial<ShellLinkItem> = {}): ShellLinkItem => ({
+    href,
+    label,
+    icon: glyph,
+    prefetch: true,
+    current: current === href ? (path === href ? "page" : "true") : undefined,
+    ...extra
+  });
+  const groups: ShellGroup[] = [
+    {
+      id: "discover",
+      label: "Discover",
+      items: [
+        link("/", "Home", icon(House)),
+        link("/projects", "Projects", icon(Briefcase)),
+        link("/people", "People", icon(Users)),
+        link("/marketplace", "Marketplace", icon(ShoppingBag)),
+        link("/learning", "Learning", icon(GraduationCap))
+      ]
+    }
+  ];
+  if (signedIn) {
+    groups.push(
+      {
+        id: "workspace",
+        label: "Workspace",
+        items: [
+          link("/workspace", "Overview", icon(SquaresFour)),
+          link("/workspace/notifications", "Notifications", icon(Bell), { count: notificationCount }),
+          link("/workspace/projects", "Projects", icon(Folder)),
+          link("/workspace/recruitment", "Recruitment", icon(UsersThree)),
+          link("/workspace/learning", "Learning Activity", icon(BookOpen)),
+          link("/workspace/files", "My Files", icon(File))
+        ]
+      },
+      {
+        id: "creator",
+        label: "Creator Studio",
+        items: [
+          link("/workspace/store", "My Store", icon(Storefront)),
+          ...(content || current === "/workspace/creator"
+            ? [link("/workspace/creator", "Your Content", icon(FolderOpen))]
+            : []),
+          link("/workspace/analytics", "Analytics", icon(ChartLine)),
+          { href: playUrl("/studio"), label: "Glint Studio", icon: icon(GameController), crossApp: true }
+        ]
+      },
+      {
+        id: "library",
+        label: "Library & Saved",
+        items: [
+          link("/workspace/library", "Library", icon(Books)),
+          link("/workspace/saved", "Bookmarks", icon(BookmarkSimple))
+        ]
+      }
+    );
+    // Settings live behind the rail's Settings link and the account menu; their own pages list them.
+    if (isAccountDestination(pathname))
+      groups.push(
+        {
+          id: "presence",
+          label: "Builder Presence",
+          items: [
+            link("/workspace/settings", "Profile & Privacy", icon(UserCircle)),
+            link("/workspace/publishing", "Portfolio Publishing", icon(Notebook)),
+            link("/workspace/business-card", "Business Card", icon(IdentificationCard))
+          ]
+        },
+        {
+          id: "account",
+          label: "Account",
+          items: [
+            link("/workspace/account", "Account & Sign-In", icon(Gear)),
+            link("/workspace/security", "Security", icon(ShieldCheck)),
+            link("/workspace/billing", "Billing & Usage", icon(Wallet)),
+            link("/workspace/notifications/preferences", "Notification Preferences", icon(Bell)),
+            link("/workspace/agents", "AI Agents", icon(Sparkle)),
+            link("/workspace/agreements", "Agreements", icon(Signature))
+          ]
+        }
+      );
+  }
+  groups.push({
+    id: "more",
+    label: "More",
+    items: [
+      link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
+      link("/pricing", "Pricing", icon(Tag)),
+      link("/help", "Help", icon(Question)),
+      link("/blog", "Blog", icon(Notebook)),
+      link("/news", "News", icon(Megaphone)),
+      link("/roadmap", "Roadmap", icon(Flag))
+    ]
+  });
+  const settings = signedIn
+    ? {
+        href: "/workspace/settings",
+        label: "Settings",
+        icon: icon(GearSix),
+        prefetch: true,
+        current: isAccountDestination(pathname) ? ("true" as const) : undefined
+      }
+    : undefined;
+  const tab = (href: string) => groups[0].items.find(item => item.href === href)!;
+  return { groups, settings, tabs: ["/", "/projects", "/marketplace", "/learning"].map(tab) };
+}
+
+/** Foundry's shell around every page but the standalone ones: the family bar, the rail and, on
+ * phones, the tab bar with More. The edge renders it too (worker/, publicPresentation.tsx) for a
+ * visitor, so its first render must match for any account. */
+export function FoundryHeader({
+  pathname,
+  signedIn = false,
+  account,
+  drawerAccount,
+  alloy,
+  unread = 0,
+  unreadError,
+  notificationCount,
+  content = false,
+  rail = true
+}: {
+  pathname: string;
+  signedIn?: boolean;
+  /** The bar's member controls (HeaderAccount); a visitor gets Sign In and Sign Up. */
+  account?: ReactNode;
+  /** The account section of the phone drawer. */
+  drawerAccount?: ReactNode;
+  alloy?: string;
+  unread?: number;
+  unreadError?: string;
+  /** Unread notifications, shown on the rail's Notifications. */
+  notificationCount?: number;
+  /** Whether the member has a content area (Your Content). */
+  content?: boolean;
+  /** Sign-in pages keep the bar and leave the rail out. */
+  rail?: boolean;
+}) {
+  const navigation = foundryRail({ pathname, signedIn, notificationCount, content });
+  const signIn = authenticationPath("/sign-in", "foundry"),
+    signUp = authenticationPath("/register", "foundry");
   return (
-    <header
-      className="site-header"
-      ref={ref}
-      data-navigation={collapsed === undefined ? undefined : collapsed ? "collapsed" : "inline"}
-      onBlur={onBlur}
-    >
+    <>
       <FamilyBar
         app="foundry"
         home="/"
-        element="div"
         alloyHref={alloy}
         alloyUnread={unread}
         alloyUnreadError={unreadError}
-        leading={
-          <button
-            ref={toggleRef}
-            className="site-navigation-toggle"
-            type="button"
-            aria-label={open ? "Close Sections" : "Open Sections"}
-            aria-expanded={open}
-            aria-controls="app-navigation"
-            disabled={!onToggle}
-            aria-busy={!onToggle || undefined}
-            onClick={onToggle}
-          >
-            {open ? <X size={18} aria-hidden="true" /> : <List size={18} aria-hidden="true" />}
-            <span>Sections</span>
-          </button>
-        }
         search={<HeaderSearch id="foundry-masthead-search" className="site-masthead-search" />}
-        actions={
-          <div className="header-actions" onFocusCapture={onAccountFocus}>
-            <span className="notification-menu header-mobile-overflow-item">
-              <AppearanceMenu
-                buttonClassName="icon-button appearance-header-button"
-                iconSize={20}
-                disabled={!onToggle}
-              />
-            </span>
-            <HeaderAccountSlot>{account}</HeaderAccountSlot>
-          </div>
-        }
+        actions={account ?? <FamilyBarSignedOut signIn={signIn} signUp={signUp} />}
       />
-      <div className="site-section-line">
-        <div className="site-header-inner">
-          <HeaderNavigation pathname={pathname} open={open} signedIn={signedIn}>
-            <HeaderAboutNavigation open={open} signedIn={signedIn} />
-            {/* In the Sections drawer the bar's search and the utilities come along. */}
-            <div className="site-drawer-extras">
-              <HeaderSearch id="foundry-drawer-search" className="site-drawer-search" />
-              <div className="site-drawer-apps">
-                <p className="site-drawer-heading">Apps</p>
-                <nav className="site-products" aria-label="More from Foundry">
-                  <a href={alloy || alloyPath("/alloy")} className="alloy-entry" suppressHydrationWarning>
-                    <AlloyMark decorative />
-                    <span>Alloy</span>
-                    {unread > 0 && !unreadError && (
-                      <span className="alloy-entry-unread" aria-hidden="true">
-                        {unread > 99 ? "99+" : unread}
-                      </span>
-                    )}
-                  </a>
-                  <a href={playUrl("/")} className="play-entry" suppressHydrationWarning>
-                    <GlintMark decorative />
-                    <span>Glint</span>
-                  </a>
-                </nav>
-              </div>
-              <div className="site-drawer-theme">
-                <p className="site-drawer-heading">Appearance</p>
-                <ThemeToggle disabled={!onToggle} compact />
-              </div>
-              {signedIn && (
-                <div className="mobile-nav-utilities">
-                  <FeedbackButton className="button subtle small mobile-nav-utility" label="Send Feedback" />
-                </div>
-              )}
-            </div>
-          </HeaderNavigation>
-        </div>
-      </div>
-    </header>
+      {rail && (
+        <>
+          <AppRail className="foundry-rail" label="Foundry" groups={navigation.groups} settings={navigation.settings} />
+          <PhoneNav
+            app="foundry"
+            label="Foundry"
+            tabs={navigation.tabs}
+            groups={
+              navigation.settings
+                ? [...navigation.groups, { id: "settings", label: "Settings", items: [navigation.settings] }]
+                : navigation.groups
+            }
+            account={drawerAccount ?? <DrawerAccount app="foundry" signedIn={false} signIn={signIn} signUp={signUp} />}
+          />
+        </>
+      )}
+    </>
   );
-});
+}

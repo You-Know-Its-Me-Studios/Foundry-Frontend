@@ -10,47 +10,50 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
-  type RefObject
+  type ReactNode
 } from "react";
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUp,
-  ArrowUpRight,
   Bell,
   BookOpen,
   Books,
-  CaretDown,
   Clock,
   CreditCard,
   Cube,
   FolderSimple,
   GameController,
+  GearSix,
+  Hash,
   ListBullets,
   MagnifyingGlass,
+  Smiley,
+  Star,
+  UserCircle,
   UsersThree,
   X
 } from "@/components/icons";
 import { useApp } from "../app/state";
-import { setThemePreference, useTheme, type ThemePreference } from "../app/theme";
-import { FamilyBar } from "../components/FamilyBar";
-import {
-  FamilyAccountPortrait,
-  FamilyOwnershipLine,
-  FamilySwitchProduct
-} from "../components/FamilyAccountCues";
+import { useTheme } from "../app/theme";
+import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { NotificationMenu } from "../components/NotificationMenu";
+import { AppRail } from "../components/shell/AppRail";
+import { PhoneNav } from "../components/shell/PhoneNav";
+import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
+import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import { MessagesButton } from "../messaging/MessagesButton";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
-import { foundryUrl, playPath } from "../domain/origins";
+import { alloyPath, canonicalDestination, foundryUrl, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
+import { profilePath } from "../domain/profile-path";
 import {
   durationLabel,
   playApi,
   priceLabel,
   type PlayCard,
   type PlayGenre,
-  type PlayMe,
-  type PlayProfile
+  type PlayMe
 } from "./api";
 import { GlintWordmark, PlayEmpty, PlayLoader } from "./brand";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
@@ -153,33 +156,6 @@ export function useSignIn() {
       ),
     [navigate, location]
   );
-}
-
-/** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
-const STUDIO_DESTINATIONS = [
-  { to: "/studio", label: "Releases", Icon: Cube },
-  { to: "/studio/orders", label: "Orders", Icon: ListBullets },
-  { to: "/studio/payouts", label: "Payouts", Icon: CreditCard },
-  { to: "/studio/storage", label: "Storage", Icon: FolderSimple }
-] as const;
-
-/** Closes an open menu on Escape and on a press outside `ref`. */
-function useMenuDismiss(open: boolean, close: () => void, ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) close();
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open, close, ref]);
 }
 
 /** The family bar's search on Glint: live matches drop down under the field as the player types. */
@@ -362,316 +338,197 @@ function ArcadeSearch() {
   );
 }
 
-/** The bell as an icon link to Glint's notifications, with the unread count. */
-function NotificationsLink({ unread }: { unread: number }) {
-  return (
-    <Link
-      className="family-bar-icon"
-      to={playPath("/notifications")}
-      aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-    >
-      <Bell size={20} aria-hidden="true" />
-      {unread > 0 && (
-        <span className="family-bar-count play-num" aria-hidden="true">
-          {unread > 9 ? "9+" : unread}
-        </span>
-      )}
-    </Link>
-  );
-}
-
-/** The arcade's account menu: who is signed in, the product switcher and the account links. */
-function ArcadeAccountMenu({
-  profile,
-  unread,
-  className,
-  onClose
-}: {
-  profile: PlayProfile;
-  unread: number;
-  className?: string;
-  onClose: () => void;
-}) {
-  const { reload } = usePlayMe(),
-    { toast } = useApp();
-  const navigate = useNavigate();
-
-  const signOut = async () => {
-    try {
-      await authClient.logout();
-      onClose();
-      reload();
-      navigate(playPath("/"));
-    } catch {
-      toast("You couldn't be signed out. Try again.");
-    }
-  };
-
-  return (
-    <div className={`play-menu${className ? ` ${className}` : ""}`} role="menu" aria-label="Account menu">
-      <div className="play-menu-identity">
-        <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
-        <div>
-          <strong>{profile.name}</strong>
-          {profile.handle && <small>@{profile.handle}</small>}
-        </div>
-      </div>
-      <FamilySwitchProduct current="play" onSelect={onClose} />
-      <div className="play-menu-links">
-        <Link role="menuitem" to={playPath("/kids/parent")}>
-          Glint Kids (Parents)
-        </Link>
-        <Link role="menuitem" to={playPath("/account")}>
-          Glint Account &amp; Pass
-        </Link>
-        <Link role="menuitem" to={playPath("/notifications")}>
-          Notifications{unread ? ` (${unread})` : ""}
-        </Link>
-        <button role="menuitem" type="button" onClick={signOut}>
-          Sign Out
-        </button>
-      </div>
-      <FamilyOwnershipLine onNavigate={onClose} />
-    </div>
-  );
-}
-
-/** The account trigger in the family bar. Narrow screens open the same menu from the dock instead. */
-function ArcadeBarAccount({ profile, unread }: { profile: PlayProfile; unread: number }) {
-  const location = useLocation();
-  const [open, setOpen] = useState(false);
-  const accountRef = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [location.pathname, location.search]);
-  useMenuDismiss(open, close, accountRef);
-
-  return (
-    <div className="play-account play-bar-account" ref={accountRef}>
-      <button
-        type="button"
-        className="family-bar-account"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={`Account, ${profile.name}`}
-        onClick={() => setOpen(value => !value)}
-      >
-        <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
-        <CaretDown size={14} aria-hidden="true" />
-      </button>
-      {open && <ArcadeAccountMenu profile={profile} unread={unread} className="play-bar-menu" onClose={close} />}
-    </div>
-  );
-}
-
-/** The right of the family bar: free time left, then the bell and account, or Sign In and Sign Up. */
-function ArcadeBarActions() {
-  const { me } = usePlayMe(),
+/** The right of the family bar after the theme control: Amity (Glint Studio), Messages,
+ * Notifications and the account, or Sign In and Sign Up. */
+function GlintBarActions({ studio = false }: { studio?: boolean }) {
+  const { me, reload } = usePlayMe(),
     { account } = useApp();
-  const location = useLocation();
+  const navigate = useNavigate(),
+    location = useLocation();
   const profile = me?.signedIn ? me.profile : null;
   const unread = me?.signedIn ? me.unread : 0;
-  const free = me?.meter && !me.meter.pass ? me.meter.free : null;
   const returnTo = location.pathname + location.search;
-
+  if (!profile)
+    return account ? null : (
+      <FamilyBarSignedOut
+        signIn={authenticationPath(playPath("/sign-in"), "foundry", returnTo)}
+        signUp={authenticationPath(playPath("/register"), "foundry", returnTo)}
+      />
+    );
   return (
     <>
-      {free && (
-        <Link
-          className={`play-ticket-stub${free.remaining <= (me?.meter?.guest || me?.meter?.needsVerification ? 600 : 1800) ? " is-low" : ""}`}
-          to={playPath("/library")}
-          aria-label={`${durationLabel(free.remaining)} of free play left this month`}
-        >
-          <Clock size={14} aria-hidden="true" />
-          <span>
-            <span className="play-num">{durationLabel(free.remaining)}</span> free
-          </span>
-        </Link>
-      )}
-      {profile ? (
-        <>
-          <NotificationsLink unread={unread} />
-          <ArcadeBarAccount profile={profile} unread={unread} />
-        </>
-      ) : (
-        !account && (
-          <>
-            <Link className="family-bar-signin" to={authenticationPath(playPath("/sign-in"), "foundry", returnTo)}>
-              Sign In
-            </Link>
-            <Link className="family-bar-signup" to={authenticationPath(playPath("/register"), "foundry", returnTo)}>
-              Sign Up
-            </Link>
-          </>
-        )
-      )}
+      {studio && <AmityHeaderButton surface="play-studio" />}
+      <MessagesButton href={alloyMessages()} />
+      <NotificationMenu
+        app={studio ? "studio" : "glint"}
+        footer={
+          <Link to={playPath("/notifications")}>
+            Glint notifications{unread ? ` (${unread > 99 ? "99+" : unread})` : ""}
+          </Link>
+        }
+      />
+      <AccountMenu
+        app={studio ? "studio" : "glint"}
+        person={{
+          name: profile.name,
+          handle: profile.handle,
+          avatarMediaId: profile.avatarMediaId,
+          profilePath: profilePath(profile)
+        }}
+        appLinks={studio ? studioLinks() : glintLinks(unread)}
+        onSignOut={async () => {
+          await authClient.logout();
+          reload();
+          navigate(playPath("/"));
+        }}
+      />
     </>
   );
 }
 
-/** The arcade's left rail on wide screens: the three destinations, the genres, and the way to publish. */
-function ArcadeRail() {
+/** Alloy's direct messages, from Glint: Alloy's own address, opened in this tab. */
+const alloyMessages = () => canonicalDestination(alloyPath("/alloy/messages"));
+
+/** Glint's own pages in the account menu and the phone drawer. */
+function glintLinks(unread: number): AccountLinkGroup {
+  return {
+    label: "Glint",
+    links: [
+      { label: "Library", href: playPath("/library"), Icon: Books },
+      { label: "Glint Pass", href: playPath("/play-pass"), Icon: Star },
+      { label: "Glint Account", href: playPath("/account"), Icon: UserCircle },
+      { label: "Glint Notifications", href: playPath("/notifications"), Icon: Bell, count: unread },
+      { label: "Glint Kids (Parents)", href: playPath("/kids/parent"), Icon: Smiley }
+    ]
+  };
+}
+function studioLinks(): AccountLinkGroup {
+  return {
+    label: "Glint Studio",
+    links: [
+      { label: "Glint Account", href: playPath("/account"), Icon: UserCircle },
+      { label: "Publisher Docs", href: playPath("/help#make-games"), Icon: BookOpen }
+    ]
+  };
+}
+
+/** The account section of Glint's phone drawer. */
+function GlintDrawerAccount({ studio = false }: { studio?: boolean }) {
+  const { me } = usePlayMe();
+  const location = useLocation();
+  const returnTo = location.pathname + location.search;
+  const signedIn = !!(me?.signedIn && me.profile);
+  const unread = me?.signedIn ? me.unread : 0;
+  return (
+    <DrawerAccount
+      app={studio ? "studio" : "glint"}
+      signedIn={signedIn}
+      messages={signedIn ? { href: alloyMessages(), crossApp: true } : undefined}
+      appLinks={studio ? studioLinks() : glintLinks(unread)}
+      signIn={authenticationPath(playPath("/sign-in"), "foundry", returnTo)}
+      signUp={authenticationPath(playPath("/register"), "foundry", returnTo)}
+    />
+  );
+}
+
+/** Free play left this month, ahead of the bar's controls. */
+function FreePlayLeft() {
+  const { me } = usePlayMe();
+  const free = me?.meter && !me.meter.pass ? me.meter.free : null;
+  if (!free) return null;
+  return (
+    <Link
+      className={`play-ticket-stub${free.remaining <= (me?.meter?.guest || me?.meter?.needsVerification ? 600 : 1800) ? " is-low" : ""}`}
+      to={playPath("/library")}
+      aria-label={`${durationLabel(free.remaining)} of free play left this month`}
+    >
+      <Clock size={14} aria-hidden="true" />
+      <span>
+        <span className="play-num">{durationLabel(free.remaining)}</span> free
+      </span>
+    </Link>
+  );
+}
+
+const glyph = (Icon: typeof GameController) => <Icon size={20} />;
+
+/** Glint's navigation, on the rail and on phones: the arcade's destinations, its genres and the
+ * way to publish, with the Glint account as its settings. */
+function useArcadeNavigation() {
   const genres = useGenres();
   const location = useLocation();
   const path = location.pathname.replace(/^\/play(?=\/|$)/, "") || "/";
   const genre = /^\/genres\/([^/]+)/.exec(path)?.[1];
   const games = path === "/" || /^\/(?:search|games|creators)(?:\/|$)/.test(path);
-  const current = (match: boolean) => (match ? ("page" as const) : undefined);
-
-  return (
-    <aside className="play-rail">
-      <div className="play-rail-inner">
-        <nav className="play-rail-nav" aria-label="Glint">
-          <Link className="play-rail-link" to={playPath("/")} aria-current={current(games)}>
-            <GameController size={20} aria-hidden="true" />
-            Games
-          </Link>
-          <Link className="play-rail-link" to={playPath("/rooms")} aria-current={current(/^\/rooms(?:\/|$)/.test(path))}>
-            <UsersThree size={20} aria-hidden="true" />
-            Rooms
-          </Link>
-          <Link className="play-rail-link" to={playPath("/library")} aria-current={current(/^\/library(?:\/|$)/.test(path))}>
-            <Books size={20} aria-hidden="true" />
-            Library
-          </Link>
-        </nav>
-        {genres && genres.length > 0 && (
-          <nav className="play-rail-nav" aria-labelledby="play-rail-genres">
-            <h2 className="play-rail-label" id="play-rail-genres">
-              Genres
-            </h2>
-            {genres.map(item => (
-              <Link
-                key={item.value}
-                className="play-rail-genre"
-                to={playPath(`/genres/${item.value}`)}
-                aria-current={current(genre === item.value)}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        )}
-        <Link className="play-rail-publish" to={playPath("/studio")}>
-          <ArrowUp size={16} aria-hidden="true" />
-          Publish a game
-        </Link>
-      </div>
-    </aside>
-  );
+  const at = (match: boolean, exact: boolean) => (match ? (exact ? ("page" as const) : ("true" as const)) : undefined);
+  const destinations: ShellLinkItem[] = [
+    { href: playPath("/"), label: "Games", icon: glyph(GameController), current: at(games, path === "/") },
+    { href: playPath("/rooms"), label: "Rooms", icon: glyph(UsersThree), current: at(/^\/rooms(?:\/|$)/.test(path), path === "/rooms") },
+    { href: playPath("/library"), label: "Library", icon: glyph(Books), current: at(/^\/library(?:\/|$)/.test(path), path === "/library") },
+    { href: playPath("/play-pass"), label: "Glint Pass", icon: glyph(Star), current: at(path === "/play-pass", true) }
+  ];
+  const groups: ShellGroup[] = [
+    { id: "glint", items: destinations },
+    {
+      id: "genres",
+      label: "Genres",
+      items: (genres || []).map(item => ({
+        href: playPath(`/genres/${item.value}`),
+        label: item.label,
+        icon: glyph(Hash),
+        current: genre === item.value ? ("page" as const) : undefined
+      }))
+    },
+    {
+      id: "make",
+      label: "Make",
+      items: [{ href: playPath("/studio"), label: "Publish a game", icon: glyph(ArrowUp) }]
+    }
+  ];
+  const settings: ShellLinkItem = {
+    href: playPath("/account"),
+    label: "Settings",
+    icon: glyph(GearSix),
+    current: at(/^\/account(?:\/|$)/.test(path), true)
+  };
+  return { groups, settings, tabs: destinations };
 }
 
-/**
- * The dock, Glint's navigation on narrow screens where the rail does not fit: Games, Rooms, Library
- * and Account. It floats centered from 640px and spans the bottom edge below that. Account opens the
- * product switcher and the account links.
- */
-function ArcadeBottomDock() {
-  const { me } = usePlayMe();
-  const location = useLocation(),
-    signIn = useSignIn();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const dockRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname, location.search]);
-  useMenuDismiss(menuOpen, closeMenu, dockRef);
-
-  const profile = me?.signedIn ? me.profile : null;
-  const unread = me?.signedIn ? me.unread : 0;
-
-  return (
-    <div className="play-dock-wrap" ref={dockRef}>
-      <nav className="play-dock" aria-label="Glint navigation">
-        <NavLink className="play-dock-item" to={playPath("/")} end>
-          <GameController size={20} aria-hidden="true" />
-          <span>Games</span>
-        </NavLink>
-        <NavLink className="play-dock-item" to={playPath("/rooms")}>
-          <UsersThree size={20} aria-hidden="true" />
-          <span>Rooms</span>
-        </NavLink>
-        <NavLink className="play-dock-item" to={playPath("/library")}>
-          <Books size={20} aria-hidden="true" />
-          <span>Library</span>
-        </NavLink>
-        <div className="play-dock-account">
-          {profile ? (
-            <button
-              type="button"
-              className="play-dock-item"
-              aria-expanded={menuOpen}
-              aria-haspopup="menu"
-              aria-label={`Account, ${profile.name}`}
-              onClick={() => setMenuOpen(open => !open)}
-            >
-              <FamilyAccountPortrait
-                name={profile.name}
-                avatarMediaId={profile.avatarMediaId}
-              />
-              <span>Account</span>
-            </button>
-          ) : (
-            <button type="button" className="play-dock-item" onClick={signIn}>
-              <FamilyAccountPortrait name="?" />
-              <span>Account</span>
-            </button>
-          )}
-        </div>
-      </nav>
-      {profile && menuOpen && <ArcadeAccountMenu profile={profile} unread={unread} onClose={closeMenu} />}
-    </div>
-  );
-}
+/** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
+const STUDIO_DESTINATIONS = [
+  { to: "/studio", label: "Releases", Icon: Cube },
+  { to: "/studio/orders", label: "Orders", Icon: ListBullets },
+  { to: "/studio/payouts", label: "Payouts", Icon: CreditCard },
+  { to: "/studio/storage", label: "Storage", Icon: FolderSimple },
+  { to: "/studio/docs", label: "Docs", Icon: BookOpen }
+] as const;
 
 /**
- * Glint Studio's frame: the family bar (the way back to the arcade, the bell and the account), then
- * the console rail (whose studio, its four destinations, the theme and the Game Manuals) beside the
- * register column.
+ * Glint Studio's frame: the family bar with GLINT Studio current, then the shared rail (whose
+ * studio, Releases, Orders, Payouts, Storage and Docs) beside the register column.
  */
 function StudioShell({ children }: { children: ReactNode }) {
-  const { me, reload } = usePlayMe(),
-    { account, toast } = useApp();
+  const { me } = usePlayMe(),
+    { account } = useApp();
   const theme = useTheme();
-  const navigate = useNavigate(),
-    location = useLocation(),
-    signIn = useSignIn();
-  const [menu, setMenu] = useState(false);
-  const studioMenuRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => setMenu(false), []);
-
-  useEffect(() => {
-    setMenu(false);
-  }, [location.pathname]);
-  useMenuDismiss(menu, closeMenu, studioMenuRef);
-
+  const location = useLocation();
   const profile = me?.signedIn ? me.profile : null;
-  const unread = me?.signedIn ? me.unread : 0;
   const publisherName = profile?.foundryName || profile?.name || account?.email || null;
-  const studioPref = theme.preference;
   const resolvedTheme = theme.value === 1 ? "dark" : "light";
-  const updateStudioPref = (next: ThemePreference) => {
-    setThemePreference(next);
-  };
   const studioPath = location.pathname.replace(/^\/play(?=\/)/, "");
   const current =
     STUDIO_DESTINATIONS.find(item => item.to !== "/studio" && studioPath.startsWith(item.to))?.to || "/studio";
-
-  const signOut = async () => {
-    try {
-      await authClient.logout();
-      setMenu(false);
-      reload();
-      navigate(playPath("/"));
-    } catch {
-      toast("You couldn't be signed out. Try again.");
-    }
+  const destinations: ShellLinkItem[] = STUDIO_DESTINATIONS.map(({ to, label, Icon }) => ({
+    href: playPath(to),
+    label,
+    icon: glyph(Icon),
+    current: current === to ? (studioPath.replace(/\/+$/, "") === to ? "page" : "true") : undefined
+  }));
+  const settings: ShellLinkItem = {
+    href: playPath("/account"),
+    label: "Settings",
+    icon: glyph(GearSix)
   };
-
   return (
     <div
       className="play-site play-studio-site"
@@ -679,117 +536,35 @@ function StudioShell({ children }: { children: ReactNode }) {
       data-theme={resolvedTheme}
       data-density="comfortable"
     >
-      <FamilyBar
-        app="studio"
-        home={playPath("/studio")}
-        actions={
-          <>
-            <Link className="studio-live-link" to={playPath("/")}>
-              Glint <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-            <AmityHeaderButton surface="play-studio" />
-            {profile ? (
-              <>
-                <NotificationsLink unread={unread} />
-                <div className="play-account" ref={studioMenuRef}>
-                  <button
-                    type="button"
-                    className="family-bar-account"
-                    aria-expanded={menu}
-                    aria-haspopup="menu"
-                    aria-label={`Account, ${profile.name}`}
-                    onClick={() => setMenu(open => !open)}
-                  >
-                    <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
-                    <CaretDown size={14} aria-hidden="true" />
-                  </button>
-                  {menu && (
-                    <div className="play-menu studio-account-menu" role="menu" aria-label="Account menu">
-                      <div className="play-menu-identity">
-                        <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
-                        <div>
-                          <strong>{publisherName}</strong>
-                          {profile.handle && <small>@{profile.handle}</small>}
-                        </div>
-                      </div>
-                      <FamilySwitchProduct current="play-studio" onSelect={closeMenu} />
-                      <div className="play-menu-links">
-                        <Link role="menuitem" to={playPath("/account")}>
-                          Account
-                        </Link>
-                        <Link role="menuitem" to={playPath("/help#make-games")}>
-                          Publisher Docs
-                        </Link>
-                        <button role="menuitem" type="button" onClick={signOut}>
-                          Sign Out
-                        </button>
-                      </div>
-                      <FamilyOwnershipLine onNavigate={closeMenu} />
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : (
-              !account && (
-                <button type="button" className="family-bar-signin" onClick={signIn}>
-                  Sign In
-                </button>
-              )
-            )}
-          </>
-        }
-      />
-
+      <FamilyBar app="studio" home={playPath("/studio")} actions={<GlintBarActions studio />} />
       <div className="studio-body">
-        <aside className="studio-rail">
-          <div className="studio-rail-inner">
-            <div className="studio-rail-head">
-              <p className="studio-rail-label">Studio</p>
-              {publisherName && (
-                <span className="studio-publisher-name" aria-label="Publisher">
-                  {publisherName}
-                </span>
-              )}
-            </div>
-            <nav className="studio-rail-nav" aria-label="Glint Studio">
-              {STUDIO_DESTINATIONS.map(({ to, label, Icon }) => (
-                <Link
-                  key={to}
-                  to={playPath(to)}
-                  className="studio-rail-link"
-                  aria-current={current === to ? "page" : undefined}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  {label}
-                </Link>
-              ))}
-            </nav>
-            <div className="studio-rail-foot">
-              <div className="studio-theme-switch" role="group" aria-label="Glint Studio theme">
-                {(["light", "dark", "system"] as const).map((pref: ThemePreference) => (
-                  <button
-                    key={pref}
-                    type="button"
-                    aria-pressed={studioPref === pref}
-                    className={studioPref === pref ? "is-active" : undefined}
-                    onClick={() => updateStudioPref(pref)}
-                  >
-                    {pref[0].toUpperCase() + pref.slice(1)}
-                  </button>
-                ))}
-              </div>
-              <Link className="studio-rail-manuals" to={playPath("/studio/docs")}>
-                <BookOpen size={16} aria-hidden="true" />
-                Game Manuals
-              </Link>
-            </div>
-          </div>
-        </aside>
-
+        <AppRail
+          label="Glint Studio"
+          groups={[{ id: "studio", items: destinations }]}
+          settings={settings}
+          head={
+            publisherName && (
+              <p className="studio-publisher">
+                <span className="studio-publisher-label">Publisher</span>
+                <span className="studio-publisher-name">{publisherName}</span>
+              </p>
+            )
+          }
+        />
         <main className="studio-register-main" id="main">
           {children}
         </main>
       </div>
+      <PhoneNav
+        app="studio"
+        label="Glint Studio"
+        tabs={destinations.slice(0, 4)}
+        groups={[
+          { id: "studio", label: "Glint Studio", items: destinations },
+          { id: "settings", label: "Settings", items: [settings] }
+        ]}
+        account={<GlintDrawerAccount studio />}
+      />
       <AmityWidgetHost surface="play-studio" />
     </div>
   );
@@ -848,6 +623,8 @@ export function PlayApp() {
 
   const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
   const isKidsRoute = /^\/(?:play\/)?kids(?:\/|$)/i.test(location.pathname);
+  // A parent's pages in Glint Kids sit in the arcade's frame; a child's profile has no family bar.
+  const isKidsParentRoute = /^\/(?:play\/)?kids\/parent(?:\/|$)/i.test(location.pathname);
   const isStudioRoute = /^\/(?:play\/)?studio(?:\/|$)/i.test(location.pathname);
   const wasKidsRoute = useRef(isKidsRoute);
 
@@ -890,6 +667,11 @@ export function PlayApp() {
     return () => controller.abort();
   }, [account?.email, version, isKidsRoute, navigate]);
 
+  // glint.html paints a static family bar before the app loads; from here the app draws its own.
+  useLayoutEffect(() => {
+    document.getElementById("family-bar-static")?.remove();
+  }, []);
+
   // The document's surface (arcade or Studio) and theme follow the route before paint.
   useLayoutEffect(() => {
     (
@@ -910,7 +692,7 @@ export function PlayApp() {
     }
   }, [isFullscreenPlayer, isKidsRoute, isStudioRoute, location.pathname]);
 
-  if (isKidsRoute) {
+  if (isKidsRoute && !isKidsParentRoute) {
     return (
       <PlaySurface.Provider value>
         <MeContext.Provider value={{ me, reload }}>
@@ -952,6 +734,7 @@ export function PlayApp() {
         <Route path="notifications" element={<PlayNotifications />} />
         <Route path="account" element={<PlayAccount />} />
         <Route path="help/*" element={<PlayHelp />} />
+        <Route path="kids/*" element={<PlayKids />} />
         <Route path="studio" element={<StudioHome />} />
         <Route path="studio/orders" element={<StudioOrdersPage />} />
         <Route path="studio/payouts" element={<StudioPayoutsPage />} />
@@ -984,20 +767,46 @@ export function PlayApp() {
   return (
     <PlaySurface.Provider value>
       <MeContext.Provider value={{ me, reload }}>
-        <div className="play-site play-arcade-site" data-surface="play" data-theme="dark" data-density="comfortable">
-          <FamilyBar app="glint" home={playPath("/")} search={<ArcadeSearch />} actions={<ArcadeBarActions />} />
-          <div className="play-arcade-body">
-            <ArcadeRail />
-            <div className="play-arcade-column">
-              <main className="play-main" id="main">
-                {routes}
-              </main>
-              <Footer />
-            </div>
-          </div>
-          <ArcadeBottomDock />
-        </div>
+        <ArcadeShell>{routes}</ArcadeShell>
       </MeContext.Provider>
     </PlaySurface.Provider>
+  );
+}
+
+/** The arcade's frame: the family bar, the shared rail beside the page, and on phones the tab bar
+ * with More. Glint Kids' parent pages use it too. */
+function ArcadeShell({ children }: { children: ReactNode }) {
+  const navigation = useArcadeNavigation();
+  const { pathname } = useLocation();
+  // Sign-in pages keep the bar and leave the rail and tabs out.
+  const signIn = /^\/(?:play\/)?(?:sign-in|register|sign-up|verify-email|forgot-password|reset-password)(?:\/|$)/.test(pathname);
+  return (
+    <div className="play-site play-arcade-site" data-surface="play" data-density="comfortable">
+      <FamilyBar
+        app="glint"
+        home={playPath("/")}
+        search={<ArcadeSearch />}
+        status={<FreePlayLeft />}
+        actions={<GlintBarActions />}
+      />
+      <div className="play-arcade-body">
+        {!signIn && <AppRail label="Glint" groups={navigation.groups} settings={navigation.settings} />}
+        <div className="play-arcade-column">
+          <main className="play-main" id="main">
+            {children}
+          </main>
+          <Footer />
+        </div>
+      </div>
+      {!signIn && (
+        <PhoneNav
+          app="glint"
+          label="Glint"
+          tabs={navigation.tabs}
+          groups={[...navigation.groups, { id: "settings", label: "Settings", items: [navigation.settings] }]}
+          account={<GlintDrawerAccount />}
+        />
+      )}
+    </div>
   );
 }

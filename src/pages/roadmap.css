@@ -41,7 +41,7 @@
   margin: 0;
   font-family: var(--display);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -51,8 +51,8 @@
   align-items: baseline;
   gap: 4px 8px;
   color: var(--muted);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .roadmap-when strong {
@@ -69,8 +69,8 @@
 .roadmap-stage {
   margin: 0 0 6px;
   color: var(--accent);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .roadmap-building > p:last-child {
@@ -94,7 +94,7 @@
 }
 .roadmap-today {
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--success-bg);
   color: var(--success);
   font: 600 14px/1.5 var(--body);
@@ -123,7 +123,7 @@
 }
 .roadmap-update-heading span {
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel2);
   color: var(--text);
   font: 600 14px/1.5 var(--body);

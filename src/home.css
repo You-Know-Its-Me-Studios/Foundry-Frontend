@@ -1,23 +1,25 @@
 /* Foundry's front page.
- * One sheet, 48px between sections on a desktop: the headline beside what Foundry holds today
- * (or the project recruiting now), the three apps, the people, the open-role index beside
- * Learning and the Marketplace, the Workbench example and a closing invitation. */
+ * One sheet in the document frame, 48px between sections on a desktop: the headline beside what
+ * Foundry holds today (or the project recruiting now), the three apps, the people, the open-role
+ * index beside Learning and the Marketplace, the Workbench example and a closing invitation.
+ * Sections hang from 2px ink rules and their rows are ruled; only people (with portraits) are
+ * cards. */
 .foundry-home-page {
   min-width: 0;
 }
 /* The front page sets its own headings; they do not pass through the reading-page rules. */
 .foundry-home-page :is(h2, h3) {
   font-family: var(--display);
-  font-weight: 800;
+  font-weight: 600;
 }
 .front-sheet {
   display: flex;
   flex-direction: column;
   gap: 32px;
   width: 100%;
-  max-width: var(--foundry-sheet);
+  max-width: calc(var(--page-frame-max, 1200px) + 2 * var(--page-frame-gutter, 32px));
   margin-inline: auto;
-  padding: 24px var(--foundry-layout-gutter) 48px;
+  padding: 24px var(--page-frame-gutter, 32px) 48px;
 }
 .front-sheet > * {
   min-width: 0;
@@ -26,11 +28,6 @@
   .front-sheet {
     gap: 48px;
     padding-block: 40px 88px;
-  }
-  .front-family,
-  .front-people,
-  .front-spread {
-    margin-top: 24px;
   }
 }
 
@@ -53,9 +50,9 @@
   max-width: 15ch;
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(40px, 5vw, 68px);
-  font-weight: 900;
-  line-height: 1.04;
+  font-size: clamp(40px, 5vw, 56px);
+  font-weight: 700;
+  line-height: 1.05;
   letter-spacing: -0.01em;
 }
 .front-standfirst {
@@ -79,8 +76,8 @@
   margin-inline-start: 8px;
 }
 
-/* Beside the headline: what Foundry holds today, or the project recruiting now. Both sit in the
- * same outlined plate with a tan head. */
+/* Beside the headline: what Foundry holds today, or the project recruiting now. Both hang from a
+ * 2px ink rule with a small-capitals label, and their rows are ruled, not boxed. */
 .front-lead > :is(.front-today, .front-plate) {
   flex: 1 1 440px;
   max-width: 560px;
@@ -88,24 +85,23 @@
 .front-today,
 .front-plate {
   min-width: 0;
-  overflow: hidden;
-  border: 2px solid var(--foundry-text);
-  border-radius: var(--radius-panel);
-  background: var(--foundry-panel);
+  border-top: 2px solid var(--ink);
 }
 .front-today-head,
 .front-plate > .foundry-kicker {
   margin: 0;
-  padding: 14px 20px;
-  border-bottom: 2px solid var(--foundry-text);
-  background: var(--foundry-nav);
-  color: var(--foundry-text);
-  font: 700 12px/1.4 var(--body);
-  letter-spacing: 0.06em;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .front-plate > .project-spotlight-card {
-  padding: 20px;
+  padding: 20px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .front-today ul {
   margin: 0;
@@ -120,7 +116,7 @@
   align-items: center;
   gap: 16px;
   min-height: 72px;
-  padding: 12px 20px;
+  padding: 12px 0;
   color: var(--text);
   text-decoration: none;
 }
@@ -129,7 +125,7 @@
 }
 .front-today a:hover strong {
   text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
@@ -147,8 +143,9 @@
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-control);
-  background: var(--foundry-nav);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .front-today-copy {
   display: flex;
@@ -158,25 +155,21 @@
   min-width: 0;
 }
 .front-today-copy strong {
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
 }
 .front-today-copy span {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
 }
-/* Under a recruiting project the section doors run across the sheet. */
+/* Under a recruiting project the section doors run across the sheet as ruled columns. */
 @media (min-width: 640px) {
   .front-today.is-across ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--foundry-line);
+    column-gap: 32px;
   }
-  .front-today.is-across li {
-    background: var(--foundry-panel);
-  }
-  .front-today.is-across li + li {
+  .front-today.is-across li:nth-child(2) {
     border-top: 0;
   }
   .front-today.is-across a {
@@ -187,6 +180,9 @@
   .front-today.is-across ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .front-today.is-across li + li {
+    border-top: 0;
+  }
 }
 
 /* The next-steps slot is always present; when it has nothing to show it takes no row. */
@@ -194,68 +190,105 @@
   display: none;
 }
 
-/* ---------- Sections ---------- */
+/* ---------- Sections ----------
+ * Every section hangs from a 2px ink rule: its title at 24px on the left, its way onward on the
+ * right. */
 .front-section-head {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 24px;
   margin-bottom: 20px;
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
 }
 .front-section-head h2 {
   margin: 0;
-  font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 900;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 
-/* ---------- One account, three apps: each app in its own colours ---------- */
+/* ---------- One account, three apps ----------
+ * Three columns of one index, divided by rules rather than boxed: each app's mark and name, what
+ * it is for, and the way in, underlined in that app's own accent. Phones stack them as ruled rows.
+ * All three open in this tab. */
 .front-family-set {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: var(--foundry-grid-gap);
-}
-.front-family-set > a,
-.front-family-set > a:hover {
-  color: var(--front-family-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .front-family-set > a {
+  --front-app-accent: var(--app-foundry-accent-text);
   display: flex;
-  flex: 1 1 300px;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  min-height: 280px;
-  padding: 28px;
-  border: 2px solid var(--front-family-ground);
-  border-radius: var(--radius-panel);
-  background: var(--front-family-ground);
+  padding: 20px 0;
+  color: var(--ink);
   text-decoration: none;
+}
+.front-family-set > a + a {
+  border-top: 1px solid var(--line);
+}
+.front-family-set > a:hover {
+  color: var(--ink);
+}
+@media (min-width: 840px) {
+  .front-family-set {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .front-family-set > a {
+    padding: 4px 32px 8px;
+  }
+  .front-family-set > a:first-child {
+    padding-left: 0;
+  }
+  .front-family-set > a:last-child {
+    padding-right: 0;
+  }
+  .front-family-set > a + a {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+.front-family-set > .front-family-play {
+  --front-app-accent: var(--app-play-accent-text);
+}
+.front-family-set > .front-family-alloy {
+  --front-app-accent: var(--app-alloy-accent-text);
 }
 .front-family-brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
+  min-height: 28px;
 }
 .front-family-name {
-  font: 600 20px/1 var(--font-condensed);
-  letter-spacing: 0.1em;
+  font: 600 14px/1 var(--body);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.front-family-alloy .alloy-brand-mark {
+  width: 31px;
+  height: 20px;
+}
+.front-family-play .glint-mark {
+  width: 22px;
+  height: 22px;
+}
 .front-family-set h3 {
-  margin: 4px 0 0;
+  margin: 0;
   color: inherit;
   font-size: 24px;
   line-height: 1.2;
   letter-spacing: 0;
 }
 .front-family-set p {
+  max-width: 44ch;
   margin: 0;
-  color: var(--front-family-muted);
+  color: var(--ink-2);
   font-size: 16px;
   line-height: 1.5;
 }
@@ -264,74 +297,48 @@
   align-items: center;
   align-self: flex-start;
   gap: 8px;
-  height: var(--control-44);
+  min-height: 28px;
   margin-top: auto;
-  padding: 0 18px;
-  font: 700 16px/1 var(--body);
-  transition: background-color 120ms ease;
+  padding-top: 4px;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--front-app-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
-.front-family-foundry {
-  --front-family-ground: var(--foundry-panel);
-  --front-family-ink: var(--foundry-text);
-  --front-family-muted: var(--muted);
+.front-family-link > svg {
+  transition: transform var(--motion-editorial) var(--ease-editorial);
 }
-.front-family-set > .front-family-foundry {
-  border-color: var(--foundry-text);
+.front-family-set > a:hover .front-family-link {
+  color: var(--front-app-accent);
 }
-.front-family-foundry .front-family-name {
-  font: 800 24px/1 var(--display);
-  letter-spacing: 0;
-  text-transform: none;
+.front-family-set > a:hover .front-family-link > svg {
+  transform: translateX(3px);
 }
-.front-family-foundry .front-family-link {
-  border: 2px solid var(--foundry-text);
-  border-radius: var(--radius-button);
-  background: var(--foundry-accent);
-  color: var(--foundry-ink);
+/* The Alloy and Glint marks are drawn for dark grounds. On paper they take the light-ground
+ * colourways their own apps use (alloy/brand.css, play/brand.css). */
+:root:not([data-theme="dark"]) .front-family .alloy-brand-mark {
+  --alloy-brand-copper-base: #c4522c;
+  --alloy-brand-copper-upper: #de6e46;
+  --alloy-brand-copper-dark: #a13e1d;
+  --alloy-brand-copper-hook: #d05f37;
+  --alloy-brand-steel-base: #6f8396;
+  --alloy-brand-steel-lower: #536679;
+  --alloy-brand-steel-dark: #405264;
+  --alloy-brand-steel-hook: #607487;
 }
-.front-family-foundry:hover .front-family-link {
-  background: var(--foundry-accent-hover);
-}
-/* Alloy and Glint keep their own skins in both themes. */
-.front-family-alloy {
-  --front-family-ground: #201c15;
-  --front-family-ink: #f5efe3;
-  --front-family-muted: #d2c7b3;
-}
-:root[data-theme="dark"] .front-family-set > .front-family-alloy {
-  border-color: var(--foundry-line);
-}
-.front-family-alloy .alloy-brand-mark {
-  width: 25px;
-  height: 16px;
-}
-.front-family-alloy .front-family-link {
-  border-radius: 3px;
-  background: #f08c66;
-  color: #201c15;
-}
-.front-family-alloy:hover .front-family-link {
-  background: #f5a584;
-}
-.front-family-play {
-  --front-family-ground: #0a1224;
-  --front-family-ink: #fbf5ff;
-  --front-family-muted: #bdc6db;
-}
-.front-family-play .glint-mark {
-  width: 20px;
-  height: 20px;
-}
-.front-family-play .front-family-name {
-  font-weight: 700;
-}
-.front-family-play .front-family-link {
-  background: #c8ff2e;
-  color: #130f1e;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-}
-.front-family-play:hover .front-family-link {
-  background: #dbff73;
+:root:not([data-theme="dark"]) .front-family .glint-mark {
+  --glint-lime-hi: #278a4e;
+  --glint-lime-mid: #1b6b3a;
+  --glint-lime-base: #1f7a43;
+  --glint-lime-lo: #124d29;
+  --glint-silver-hi: #7a6d5c;
+  --glint-silver-mid: #5a4f43;
+  --glint-silver-base: #695d4f;
+  --glint-silver-lo: #3f372e;
+  --glint-pink: #bf3b12;
+  --glint-core: #201c15;
 }
 
 /* ---------- People ---------- */
@@ -359,9 +366,12 @@
   align-items: center;
   gap: 12px 14px;
   padding: 16px;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-card);
-  background: var(--foundry-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.foundry-home-page .front-people-set > .browse-person-card:hover {
+  background: var(--surface-2);
 }
 .foundry-home-page .front-people-set > .browse-person-card > .browse-person-portrait {
   grid-column: 1;
@@ -390,7 +400,7 @@
 }
 .foundry-home-page .front-people-set .browse-card-title h2 {
   font-size: 20px;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .foundry-home-page .front-people-set .browse-card-description {
   font-size: 14px;
@@ -514,11 +524,7 @@
 .front-sparse {
   max-width: 56ch;
   margin: 0;
-  padding: 20px;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-card);
-  background: var(--foundry-panel);
-  color: var(--text);
+  color: var(--ink-2);
   font-size: 16px;
 }
 .front-load-state {
@@ -544,14 +550,14 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-small);
-  background: var(--foundry-text);
-  color: var(--foundry-bg);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
   cursor: pointer;
 }
 .front-search button:hover {
-  background: var(--foundry-accent);
-  color: var(--foundry-ink);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .front-topics {
   display: flex;
@@ -564,31 +570,32 @@
   align-items: center;
   min-height: var(--control-36);
   padding: 0 12px;
-  border-radius: 999px;
-  background: var(--foundry-nav);
-  color: var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
 .front-topics a:hover {
-  background: var(--foundry-line);
-  color: var(--text);
+  background: var(--surface-3);
+  color: var(--ink);
 }
 
-/* Learning and the Marketplace beside the roles */
+/* Learning and the Marketplace beside the roles: ruled entries under the same 2px rule as a
+ * section head, never boxed. */
 .front-dispatches {
   display: grid;
-  gap: 16px;
+  border-top: 2px solid var(--ink);
 }
 .front-dispatches article {
   display: grid;
   justify-items: start;
   gap: 8px;
-  padding: 24px;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-card);
-  background: var(--foundry-panel);
+  padding: 20px 0;
+}
+.front-dispatches article + article {
+  border-top: 1px solid var(--line);
 }
 .front-dispatches h3 {
   margin: 0;
@@ -602,11 +609,12 @@
 .front-dispatches h3 a:hover {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
 .front-dispatches p {
+  max-width: 52ch;
   margin: 0;
   color: var(--muted);
   font-size: 16px;
@@ -630,10 +638,10 @@
 }
 .front-workbench-copy h2 {
   margin: 0;
-  font-size: clamp(32px, 3.4vw, 40px);
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 .front-workbench-copy p {
   max-width: 46ch;
@@ -647,29 +655,16 @@
   min-width: 0;
 }
 
-/* ---------- Closing invitation ---------- */
-.front-closing {
-  padding: 0 var(--foundry-layout-gutter) 48px;
-}
-@media (min-width: 960px) {
-  .front-closing {
-    padding-bottom: 88px;
-  }
-}
-/* The band is ink on paper in the light theme and turns over with the theme; its link underline
- * and the dark theme's button keep enough contrast on the inverted ground. */
+/* ---------- Closing invitation ----------
+ * The last section hangs from the same 2px ink rule: the invitation at 40px on the left, the
+ * account action and the Marketplace on the right. */
 .front-closing-band {
-  --front-closing-accent: #ff7d4a;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 18px;
-  max-width: 1344px;
-  margin: 0 auto;
-  padding: clamp(28px, 5vw, 72px);
-  border-radius: var(--radius-panel);
-  background: var(--foundry-text);
-  color: var(--foundry-bg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 16px 48px;
+  padding-top: 24px;
+  border-top: 2px solid var(--ink);
 }
 .front-closing-band > * {
   max-width: 100%;
@@ -677,46 +672,45 @@
 .front-closing-band h2 {
   max-width: 20ch;
   margin: 0;
-  color: var(--foundry-bg);
-  font-size: clamp(32px, 4.6vw, 56px);
-  font-weight: 900;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 .front-closing-band p {
   max-width: 50ch;
   margin: 0;
-  color: color-mix(in srgb, var(--foundry-bg) 93%, var(--foundry-text));
+  color: var(--ink-2);
   font-size: 20px;
   line-height: 1.5;
 }
 .front-closing-band .front-actions {
-  gap: 14px 24px;
-  margin-top: 8px;
+  gap: 12px 24px;
+  margin-top: 0;
 }
-.front-closing-band .button {
-  border-color: var(--foundry-bg);
-}
-.front-closing-band .text-link,
-.front-closing-band .text-link:hover {
-  color: var(--foundry-bg);
-  text-decoration-color: var(--front-closing-accent);
-}
-.front-closing-band .text-link:hover {
-  text-decoration-thickness: 3px;
-}
-:root[data-theme="dark"] .front-closing-band {
-  --front-closing-accent: #bf3b12;
-}
-:root[data-theme="dark"] .front-closing-band .button {
-  border-color: var(--foundry-bg);
-  background: #bf3b12;
-  color: #fff8ee;
+@media (min-width: 960px) {
+  .front-closing-band {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .front-closing-band h2 {
+    font-weight: 700;
+  }
+  .front-closing-band p {
+    grid-column: 1;
+  }
+  .front-closing-band .front-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
 }
 
 /* Phones (<720px): a shorter lead, the next steps as a compact strip, the topic chips on one
- * scrolling line, and no closing band (the header already offers the same account action). */
+ * scrolling line, and no closing section (the bar already offers the same account action). */
 @media (max-width: 719px) {
+  .foundry-home-page .front-sheet {
+    padding-inline: var(--page-frame-gutter, 20px);
+  }
   .foundry-home-page .front-lead {
     gap: 24px;
     padding: 0;
@@ -744,17 +738,12 @@
   .foundry-home-page .front-closing {
     display: none;
   }
-  .foundry-home-page .front-today-head,
-  .foundry-home-page .front-plate > .foundry-kicker {
-    padding: 12px 16px;
-  }
   .foundry-home-page .front-today a {
     gap: 12px;
     min-height: 64px;
-    padding: 12px 16px;
   }
   .foundry-home-page .front-plate > .project-spotlight-card {
-    padding: 16px;
+    padding-top: 16px;
   }
   /* Compact collapsible Next Steps strip */
   .foundry-home-page .setup-suggestions {
@@ -811,34 +800,19 @@
     font-size: 14px;
   }
   .foundry-home-page .front-section-head {
-    align-items: baseline;
     gap: 8px 16px;
     margin-bottom: 16px;
   }
-  .foundry-home-page .front-section-head h2 {
-    font-size: 24px;
-    line-height: 1.15;
-  }
-  .foundry-home-page .front-family-set {
-    gap: 12px;
-  }
   .foundry-home-page .front-family-set > a {
-    gap: 10px;
-    min-height: 0;
-    padding: 20px;
+    gap: 8px;
+    padding: 16px 0;
   }
   .foundry-home-page .front-family-set h3 {
-    margin-top: 2px;
     font-size: 20px;
   }
   .foundry-home-page .front-family-set p {
     font-size: 14px;
     line-height: 1.5;
-  }
-  .foundry-home-page .front-family-link {
-    height: var(--control-40);
-    margin-top: 4px;
-    font-size: 14px;
   }
   .foundry-home-page .front-people-set {
     gap: 12px;
@@ -854,7 +828,6 @@
     gap: 24px;
   }
   .foundry-home-page .front-sparse {
-    padding: 16px;
     font-size: 14px;
     line-height: 1.5;
   }
@@ -876,12 +849,9 @@
     flex: none;
     white-space: nowrap;
   }
-  .foundry-home-page .front-dispatches {
-    gap: 12px;
-  }
   .foundry-home-page .front-dispatches article {
     gap: 8px;
-    padding: 16px;
+    padding: 16px 0;
   }
   .foundry-home-page .front-dispatches p {
     font-size: 14px;

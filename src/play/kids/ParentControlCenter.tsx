@@ -412,7 +412,7 @@ export function ParentControlCenter() {
 
   if (loading) {
     return (
-      <div className="kids-shell" data-surface="kids" data-theme="light">
+      <div className="kids-shell" data-surface="kids">
         <div className="kids-container">
           <div className="kids-card">Loading Parent Control Center...</div>
         </div>
@@ -422,7 +422,7 @@ export function ParentControlCenter() {
 
   if (signedOut) {
     return (
-      <div className="kids-shell" data-surface="kids" data-theme="light">
+      <div className="kids-shell" data-surface="kids">
         <header className="kids-topbar">
           <Link className="kids-brand" to={playPath("/kids")}>
             Glint Kids
@@ -455,7 +455,7 @@ export function ParentControlCenter() {
   }
 
   return (
-    <div className="kids-shell" data-surface="kids" data-theme="light">
+    <div className="kids-shell" data-surface="kids">
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           Glint Kids

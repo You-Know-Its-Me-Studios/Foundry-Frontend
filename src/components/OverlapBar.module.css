@@ -21,7 +21,7 @@
 }
 .cells span {
   height: 16px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--line, var(--outline));
   opacity: 0.45;
 }

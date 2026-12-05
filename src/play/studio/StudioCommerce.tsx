@@ -17,7 +17,7 @@ import {
   type StudioOrder,
 } from "../api";
 import { GameDocuments } from "./StudioFeatures";
-import { needsSetup, Section, SetupRequired, StudioSheet, StudioSignedOut } from "./shared";
+import { Section, StudioSheet, StudioSignedOut } from "./shared";
 
 export function SellerDetails({ studio, onSaved }: { studio: StudioGame; onSaved: (value: StudioGame) => void }) {
   const { toast } = useApp();
@@ -199,7 +199,6 @@ function Payouts({ returning = false }: { returning?: boolean }) {
     };
   }, [returning, statusValue, payouts]);
   if (payouts.loading && !payouts.value) return <PlayLoader label="Loading payouts…" />;
-  if (needsSetup(payouts)) return <SetupRequired embedded />;
   if (payouts.error || !payouts.value)
     return <PlayError message={payouts.error || "Payouts couldn't load."} retry={payouts.retry} />;
   const { status, available, countries, requirements } = payouts.value;
@@ -474,7 +473,6 @@ function Orders() {
   }, [orders.value]);
 
   if (orders.loading && !orders.value) return <PlayLoader label="Loading orders…" />;
-  if (needsSetup(orders)) return <SetupRequired embedded />;
   if (orders.error || !orders.value)
     return <PlayError message={orders.error || "Orders couldn't load."} retry={orders.retry} />;
   const items = [...orders.value.items, ...extra];
@@ -523,7 +521,6 @@ function Orders() {
 function Storage() {
   const storage = usePlayResource(() => studioApi.storage(), []);
   if (storage.loading && !storage.value) return <PlayLoader label="Loading storage…" />;
-  if (needsSetup(storage)) return <SetupRequired embedded />;
   if (storage.error || !storage.value)
     return <PlayError message={storage.error || "Storage couldn't load."} retry={storage.retry} />;
   const { usedBytes, limitBytes } = storage.value;
@@ -609,8 +606,6 @@ export function StudioDocsPage() {
     <StudioSheet title="Game Manuals" lede="PDF manuals, controls guides, and terms attached to each game's page.">
       {games.loading && !games.value ? (
         <PlayLoader label="Loading your games…" />
-      ) : needsSetup(games) ? (
-        <SetupRequired embedded />
       ) : !games.value ? (
         <PlayError message={games.error || "Your games couldn't load."} retry={games.retry} />
       ) : !selected ? (

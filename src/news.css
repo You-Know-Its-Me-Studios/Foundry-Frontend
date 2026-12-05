@@ -52,7 +52,7 @@
   font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
-  max-width: 72ch;
+  max-width: 66ch;
   overflow-wrap: anywhere;
 }
 .news-credits {
@@ -97,7 +97,7 @@
   min-height: var(--control-36);
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   font: 600 14px/1.2 var(--body);
@@ -108,9 +108,9 @@
   border-color: var(--control-boundary);
 }
 .news-topics .chip[aria-pressed="true"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 
 .news-layout {
@@ -126,7 +126,7 @@
 .app-content[data-application="foundry"][data-layout] .news-directory :is(.news-count, .news-story-card h3) {
   font-family: var(--display);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -187,7 +187,7 @@
 .app-content[data-application="foundry"][data-layout] .news-directory .news-headlines > h2 {
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }

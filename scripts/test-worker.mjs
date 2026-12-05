@@ -256,15 +256,15 @@ try {
     assert.deepEqual(await readFile(`dist${source}`), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
     checks++;
   }
-  // Text-first font preload policy (Three Rooms of One House): preload body/UI
-  // weights (IBM Plex Sans 400 and 600) ahead of display headings (Nunito variable),
-  // reusing the exact hashed Vite assets from CSS with font-display: swap.
+  // Text-first font preload policy: preload body/UI weights (IBM Plex Sans 400 and 600)
+  // ahead of display headings (IBM Plex Sans Condensed 600), reusing the exact hashed
+  // Vite assets from CSS with font-display: swap.
   const fontPreloads = [...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')];
   assert.equal(fontPreloads.length, 3, "Preload only the primary body, label and heading fonts");
   for (const [slug, label] of [
     ["ibm-plex-sans-latin-400-normal-", "IBM Plex Sans 400 body"],
     ["ibm-plex-sans-latin-600-normal-", "IBM Plex Sans 600 label"],
-    ["nunito-latin-wght-normal-", "Nunito variable display"],
+    ["ibm-plex-sans-condensed-latin-600-normal-", "IBM Plex Sans Condensed 600 display"],
   ]) {
     const preload = fontPreloads.find(link => link.href.includes(slug));
     assert.ok(preload, `Preload ${label}`);
@@ -275,15 +275,15 @@ try {
   }
   assert.ok(
     faces
-      .filter(face => !/Fallback/.test(face) && /Nunito|IBM Plex (?:Sans|Mono)/.test(face))
+      .filter(face => !/Fallback/.test(face) && /IBM Plex (?:Sans|Mono)/.test(face))
       .every(face => /font-display:\s*swap/.test(face)),
     "Foundry, Alloy, and Glint text must remain visible while fonts download",
   );
   checks++;
-  assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
+  assert.ok(homeDocument.querySelector("#root > nav.app-rail.foundry-rail"));
   assert.equal(homeDocument.querySelector(".foundry-home-header"), null);
-  assert.ok(homeDocument.querySelector('.site-header .family-bar a.family-app-is-foundry[href="/"]'));
-  assert.ok(homeDocument.querySelector('.primary-navigation a[href="/help/foundry/how-it-works"]'));
+  assert.ok(homeDocument.querySelector('#root > header.family-bar a.family-app-is-foundry[href="/"]'));
+  assert.ok(homeDocument.querySelector('.app-rail a[href="/help/foundry/how-it-works"]'));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
   assert.ok(homeDocument.querySelector('.foundry-home-opening .foundry-home-hero h1'));

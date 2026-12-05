@@ -21,8 +21,7 @@ import {
   useRouteError,
   Outlet,
   useParams,
-  useLocation,
-  useMatch
+  useLocation
 } from "react-router-dom";
 import { Link, Navigate } from "./components/ApplicationNavigation";
 import "./fonts.css";
@@ -50,8 +49,6 @@ import { setSharedDestinationPreload } from "./app/sharedElements";
 import { registerPrefetchRoutes } from "./app/routePrefetch";
 import { ContentLoading, RequireSession } from "./components/ui";
 import { PageNotFound } from "./components/PageNotFound";
-
-import { OnboardingGate } from "./onboarding/Gate";
 
 import "./marketplace.css";
 import "./journeys.css";
@@ -85,13 +82,6 @@ void browserSignals.then(module => {
 function SignUpRedirect() {
   const location = useLocation();
   return <Navigate replace to={`/register${location.search}${location.hash}`} />;
-}
-function LegacyAlloyRoute() {
-  return (
-    <OnboardingGate>
-      <AlloyRoute />
-    </OnboardingGate>
-  );
 }
 function AlloyRoute() {
   return (
@@ -138,9 +128,6 @@ const Information = lazyPage(() =>
 const HelpHome = lazyPage(() => import("./pages/HelpCenter").then(module => ({ default: module.HelpHome })));
 const HelpSectionPage = lazyPage(() => import("./pages/HelpCenter").then(module => ({ default: module.HelpSectionPage })));
 const HelpArticlePage = lazyPage(() => import("./pages/HelpCenter").then(module => ({ default: module.HelpArticlePage })));
-const RequiredOnboarding = lazyPage(() =>
-  import("./onboarding/Onboarding").then(module => ({ default: module.RequiredOnboarding }))
-);
 const CustomPortfolio = lazyPage(() =>
   import("./pages/CustomPortfolio").then(module => ({ default: module.CustomPortfolio }))
 );
@@ -212,7 +199,7 @@ const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
 const PlayApp = lazyPage(() => import("./play/PlayApp").then(module => ({ default: module.PlayApp })));
-/** Play's own shell. It needs only an account: Foundry's setup is never asked for here. */
+/** Play's own shell. It needs only an account. */
 function PlayRoute() {
   return (
     <React.Suspense
@@ -503,12 +490,9 @@ function ApplicationRoot() {
   const location = useLocation();
   const application = resolveApplication(location.pathname, location.search);
   // Workspace overlays inherit Alloy appearance from its persistent shell.
-  // Authentication and onboarding keep their application-level hosts.
-  const alloyOnboarding = useMatch("/alloy/onboarding");
+  // Authentication keeps its application-level host.
   const alloyWorkspace =
     application === "alloy" &&
-    !alloyOnboarding &&
-    location.pathname !== "/onboarding" &&
     !/^\/(?:sign-in|register|verify-email|forgot-password|reset-password)(?:\/|$)/.test(
       location.pathname
     );
@@ -540,27 +524,14 @@ const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       {
-        path: "alloy/onboarding",
-        element: (
-          <OnboardingGate>
-            <Layout />
-          </OnboardingGate>
-        ),
-        children: [{ index: true, element: <RequiredOnboarding /> }]
-      },
-      {
         path: "alloy/*",
-        element: <LegacyAlloyRoute />,
+        element: <AlloyRoute />,
         errorElement: <RouteError />
       },
       // Locally and on the dev preview, Play is served under /play; production has its own host.
       ...(servesPlayUnderPath() ? [{ path: "play/*", element: <PlayRoute />, errorElement: <RouteError /> }] : []),
       {
-        element: (
-          <OnboardingGate>
-            <Layout />
-          </OnboardingGate>
-        ),
+        element: <Layout />,
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Home /> },
@@ -659,7 +630,6 @@ const routes: RouteObject[] = [
           { path: "sign-in/mfa", element: <MfaChallenge /> },
           { path: "register", element: <Authentication register /> },
           { path: "sign-up", element: <SignUpRedirect /> },
-          { path: "onboarding", element: <RequiredOnboarding /> },
           { path: "verify-email", element: <EmailVerification /> },
           { path: "forgot-password", element: <PasswordRecovery /> },
           { path: "reset-password", element: <PasswordRecovery reset /> },
@@ -776,23 +746,7 @@ const hostRoutes: RouteObject[] = isPlayHostname(window.location.hostname)
         errorElement: <RouteError />,
         children: [
           { element: <Layout />, children: accountRoutes },
-          {
-            path: "onboarding",
-            element: (
-              <OnboardingGate>
-                <Layout />
-              </OnboardingGate>
-            ),
-            children: [{ index: true, element: <RequiredOnboarding /> }]
-          },
-          {
-            path: "*",
-            element: (
-              <OnboardingGate>
-                <AlloyRoute />
-              </OnboardingGate>
-            )
-          }
+          { path: "*", element: <AlloyRoute /> }
         ]
       }
     ]

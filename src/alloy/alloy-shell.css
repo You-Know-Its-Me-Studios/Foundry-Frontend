@@ -1,9 +1,10 @@
-/* Alloy's shell: the family bar's Alloy controls, the spine, the tree, the context bar, and the
- * bench's shared controls. */
+/* Alloy's shell: the family bar's search, the tree, the context bar, and the bench's shared
+ * controls. The bar, the rail and the phone navigation are the shared ones (styles/family.css,
+ * components/shell). */
 
 /* ---------- Family bar ----------
- * family.css draws the bar; Alloy fills its slots. Search is a field-shaped button that opens the
- * command palette. On phones it shrinks to its icon and the Navigation button leads the bar. */
+ * family.css draws the bar; Alloy's search is a field-shaped button that opens the command
+ * palette. */
 .alloy-app .alloy-bar-search .family-bar-field-button {
   overflow: hidden;
   white-space: nowrap;
@@ -13,168 +14,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-@media (max-width: 719px) {
-  .alloy-app .alloy-bar .family-bar-search {
-    flex: none;
-    margin: 0 0 0 auto;
-  }
-  .alloy-app .alloy-bar-search .family-bar-field-button {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-  }
-  .alloy-app .alloy-bar-search > svg:first-child {
-    left: 12px;
-  }
-  .alloy-app .alloy-bar-search kbd {
-    display: none;
-  }
-  .alloy-app .alloy-bar-search-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
 @media (hover: none) and (pointer: coarse) {
   .alloy-app .alloy-bar-search kbd {
     display: none;
   }
-}
-
-/* ---------- Spine ----------
- * The three modes (Alloy, DMs, Pulse), each named under its icon, then a divider and the Hubs:
- * joined Hubs, Explore Hubs and Create a Hub. Collapse, Amity and Settings sit at the foot. These
- * rules are the 56px strip of icons; "Wide spine" at the end of this file names every entry. */
-.alloy-app .alloy-spine {
-  z-index: 35;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-height: 0;
-  padding: 8px 0;
-  background: var(--alloy-spine);
-  color: var(--alloy-spine-ink);
-}
-.alloy-spine-modes {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: none;
-  gap: 4px;
-  width: 100%;
-}
-.alloy-spine-hubs {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1 1 auto;
-  gap: 4px;
-  width: 100%;
-  min-height: 0;
-  margin-top: 4px;
-  padding-top: 8px;
-  overflow-y: auto;
-  border-top: 1px solid var(--alloy-spine-line);
-  scrollbar-width: none;
-}
-.alloy-spine-hubs::-webkit-scrollbar {
-  display: none;
-}
-.alloy-app .alloy-spine-item {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--alloy-spine-ink);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 100ms cubic-bezier(0.2, 0, 0, 1);
-}
-/* A mode is 48px square, its one-word name under the icon. */
-.alloy-app .alloy-spine-item.alloy-spine-mode {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: 48px;
-  height: 48px;
-}
-.alloy-spine-label {
-  font: 600 12px/1 var(--font-sans);
-  white-space: nowrap;
-}
-/* An entry's full name, shown only by the wide spine. */
-.alloy-spine-name {
-  display: none;
-}
-.alloy-app .alloy-spine-item:hover {
-  background: var(--alloy-spine-hover);
-  color: #ffffff;
-}
-/* The current entry: a lighter row with a coral edge on the spine's outer side. */
-.alloy-app .alloy-spine-item[aria-current] {
-  background: var(--alloy-spine-selected);
-  color: #ffffff;
-}
-.alloy-app .alloy-spine-item[aria-current]::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: -8px;
-  width: 3px;
-  background: var(--alloy-spine-accent);
-}
-.alloy-app .alloy-spine-item.alloy-spine-mode[aria-current]::before {
-  left: -4px;
-}
-/* Each Hub is a copper monogram. */
-.alloy-app .alloy-spine-hub > span:first-child {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 3px;
-  background: var(--alloy-accent);
-  color: var(--alloy-accent-ink);
-  font: 600 12px/1 var(--font-sans);
-}
-.alloy-spine-badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 3px;
-  background: var(--alloy-spine-accent);
-  color: var(--alloy-spine-on-accent);
-  font: 700 12px/1 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-}
-.alloy-spine-foot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: none;
-  gap: 4px;
-  width: 100%;
-  padding-top: 8px;
-  border-top: 1px solid var(--alloy-spine-line);
 }
 
 /* ---------- Tree ---------- */
@@ -414,39 +257,13 @@
   color: var(--alloy-text);
   font-weight: 600;
 }
-.alloy-app .alloy-context-actions {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 4px;
-}
-/* Foundry in a new tab, among the Navigation page's utilities on phones. */
-.alloy-app .alloy-foundry-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: var(--alloy-button-height);
-  padding: 0 10px;
-  border: 1px solid var(--alloy-border);
-  border-radius: 3px;
-  color: var(--alloy-text);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-}
-.alloy-app .alloy-foundry-link:hover {
-  border-color: var(--alloy-border-hover);
-  background: var(--alloy-hover);
-}
 .alloy-app .alloy-navigation-back,
-.alloy-app .alloy-drawer-actions,
 .alloy-app .alloy-mobile-toolbar-actions {
   display: none;
 }
 
 /* ---------- Menus ---------- */
-.alloy-app .alloy-hub-menu,
-.alloy-account-actions {
+.alloy-app .alloy-hub-menu {
   border: 1px solid var(--alloy-border-hover);
   border-radius: var(--alloy-popup-radius, 4px);
   background: var(--alloy-surface);
@@ -502,64 +319,6 @@
   color: var(--alloy-text);
   text-decoration: none;
 }
-.alloy-account-actions {
-  padding: 0;
-}
-.alloy-account-identity {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-}
-.alloy-account-identity .family-account-portrait {
-  width: 32px;
-  height: 32px;
-  border-radius: 3px;
-  font-size: 12px;
-}
-.alloy-account-identity > div {
-  display: grid;
-  min-width: 0;
-}
-.alloy-account-identity strong {
-  font: 600 16px/1.2 var(--font-condensed);
-}
-.alloy-account-identity small {
-  color: var(--alloy-secondary);
-  font: 400 12px/1.4 var(--font-sans);
-}
-.alloy-account-links {
-  display: grid;
-  gap: 1px;
-  padding: 6px;
-}
-.alloy-account-links :is(a, button) {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: var(--alloy-row-height, 32px);
-  padding: 0 8px;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--alloy-text);
-  font: 500 14px/1.3 var(--font-sans);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.alloy-account-links :is(a, button):hover {
-  background: var(--alloy-hover);
-}
-.alloy-account-links .is-danger {
-  color: var(--alloy-danger);
-}
-.alloy-account-links p {
-  padding: 6px 8px;
-  color: var(--alloy-danger);
-  font-size: 12px;
-}
-
 /* ---------- Pages inside the bench ---------- */
 .alloy-app .alloy-page {
   width: 100%;
@@ -814,20 +573,13 @@
     > :is(a, button) {
     min-height: 44px;
   }
-  .alloy-app .alloy-spine-item {
-    width: 44px;
-    height: 44px;
-  }
 }
 @media (max-width: 719px), (hover: none) and (pointer: coarse) {
   .alloy-app .alloy-sidebar kbd {
     display: none;
   }
 }
-@media (max-width: 719px) {
-  .alloy-app .alloy-sidebar-collapse {
-    display: none;
-  }
+@media (max-width: 767px) {
   .alloy-app .alloy-context-toolbar {
     gap: 8px;
     height: auto;
@@ -836,9 +588,6 @@
   .alloy-app .alloy-context-path {
     overflow-x: auto;
     scrollbar-width: none;
-  }
-  .alloy-app .alloy-context-actions {
-    display: none;
   }
   .alloy-app .alloy-mobile-toolbar-actions {
     display: flex;
@@ -859,53 +608,8 @@
     border-radius: var(--alloy-control-radius, 3px);
     background: transparent;
   }
-  /* Navigation page: the spine becomes a strip of workspaces across the top. */
-  .alloy-app[data-navigation="navigation"] .alloy-spine {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .alloy-app[data-navigation="navigation"] .alloy-spine-modes {
-    flex-direction: row;
-    width: auto;
-  }
-  .alloy-app[data-navigation="navigation"] .alloy-spine-hubs {
-    flex-direction: row;
-    width: auto;
-    margin: 0;
-    padding: 0 0 0 6px;
-    overflow: visible;
-    border-top: 0;
-    border-left: 1px solid var(--alloy-spine-line);
-  }
-  .alloy-app[data-navigation="navigation"] .alloy-spine-foot {
-    flex-direction: row;
-    width: auto;
-    margin-left: auto;
-    padding: 0 0 0 6px;
-    border-top: 0;
-    border-left: 1px solid var(--alloy-spine-line);
-  }
-  .alloy-app[data-navigation="navigation"] .alloy-spine-item[aria-current]::before {
-    top: auto;
-    right: 6px;
-    bottom: -6px;
-    left: 6px;
-    width: auto;
-    height: 3px;
-  }
   .alloy-app .alloy-sidebar {
     border-right: 0;
-  }
-  .alloy-app .alloy-drawer-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 6px 12px 0;
   }
   .alloy-app .alloy-navigation-back {
     display: flex;
@@ -968,88 +672,6 @@
   border-top: 1px solid var(--alloy-border);
   border-radius: 0;
   background: var(--alloy-surface);
-}
-
-/* ---------- Wide spine ----------
- * From 1200px the spine is 216px (shell-frame.css) and names everything in it: each mode, Hub and
- * utility as an icon and its name on one 36px row. Its first utility collapses it back to the
- * strip of icons above, and expands it again; the choice is the member's and is kept
- * (data-spine="collapsed"). Under 1200px it is always the strip. */
-.alloy-app .alloy-spine-item.alloy-spine-toggle {
-  display: none;
-}
-@media (min-width: 1200px) {
-  .alloy-app .alloy-spine-item.alloy-spine-toggle {
-    display: grid;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine {
-    align-items: stretch;
-  }
-  .alloy-app:not([data-spine="collapsed"]) :is(.alloy-spine-modes, .alloy-spine-hubs, .alloy-spine-foot) {
-    align-items: stretch;
-    gap: 2px;
-    padding-inline: 8px;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item,
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item.alloy-spine-mode {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    width: auto;
-    height: 36px;
-    padding: 0 8px;
-    color: var(--alloy-spine-ink);
-    font: 500 14px/1.2 var(--font-sans);
-    text-align: left;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item:hover,
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item[aria-current] {
-    color: #ffffff;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item > :is(svg, img),
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-hub > span:first-child {
-    flex: none;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-name {
-    display: block;
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* Pulse and Alloy keep their one word, set as the row's name; DMs gives way to its full name. */
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-label {
-    flex: 1 1 auto;
-    min-width: 0;
-    font: inherit;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-short {
-    display: none;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-badge {
-    position: static;
-    flex: none;
-    order: 2;
-  }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-hub > span:first-child {
-    width: 24px;
-    height: 24px;
-    font-size: 12px;
-  }
-  /* Rows are inset 8px, so the current entry's copper edge sits on the spine's outer side. */
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item[aria-current]::before,
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item.alloy-spine-mode[aria-current]::before {
-    left: -8px;
-  }
-}
-@media (min-width: 1200px) and (pointer: coarse) {
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item,
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item.alloy-spine-mode {
-    height: 44px;
-  }
 }
 
 /* Tablet, laptop and desktop (720px and wider). A page title's action keeps its label on one line. */

@@ -133,15 +133,13 @@ export function ScopedData({
   query = {},
   enabled = true,
   children,
-  wait = false,
-  refreshBootstrap = false
+  wait = false
 }: {
   scope?: DataScope;
   query?: DataQuery;
   enabled?: boolean;
   children: ReactNode;
   wait?: boolean;
-  refreshBootstrap?: boolean;
 }) {
   const app = useApp();
   const active = enabled && !!scope;
@@ -165,9 +163,9 @@ export function ScopedData({
       await refreshApplication();
       return;
     }
-    if (refreshBootstrap || loadError) await refreshApplication();
+    if (loadError) await refreshApplication();
     await refreshScoped({ background: true, reportError: true });
-  }, [active, refreshBootstrap, appLoading, loadError, refreshApplication, refreshScoped]);
+  }, [active, appLoading, loadError, refreshApplication, refreshScoped]);
   const act = useCallback(
     async <T,>(task: () => Promise<T>, message?: string) => {
       const result = await task();
@@ -245,8 +243,6 @@ function routeQuery(
   const query: DataQuery = { page: Math.max(1, Number(params.get("page")) || 1), pageSize: 20 };
   const parts = path.split("/").filter(Boolean);
 
-  if (path === "/alloy/onboarding")
-    return { scope: "profile-edit", query: { collection: "profile" } };
   if (path === "/") return { scope: "home", query: { pageSize: 1 } };
   if (parts[0] === "projects" && parts[1] && parts[1] !== "new") {
     if (!SAFE_ROUTE_ID.test(parts[1])) return undefined;
@@ -400,11 +396,7 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
     pathname === "/projects/new" ||
     /^\/projects\/[^/]+\/edit$/.test(pathname);
   const workspace = useExpansion("workspace-navigation", () => workspaceServices.summary(), {
-    enabled:
-      workspaceRoute &&
-      !!app.data.session.profileId &&
-      !app.account?.onboardingRequired &&
-      !app.appLoading
+    enabled: workspaceRoute && !!app.data.session.profileId && !app.appLoading
   });
   const summary = useMemo(
     () => ({ workspace: workspace.data, workspaceLoading: workspace.loading }),
@@ -417,7 +409,6 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
       <ScopedData
         scope={route?.scope}
         query={route?.query}
-        refreshBootstrap={pathname === "/onboarding" || pathname === "/alloy/onboarding"}
         enabled={
           !!route &&
           (![

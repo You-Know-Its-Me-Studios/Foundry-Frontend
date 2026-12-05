@@ -1,0 +1,73 @@
+import type { FocusEventHandler, PointerEventHandler, ReactNode } from "react";
+import { Link } from "../ApplicationNavigation";
+import type { FamilySurface } from "../FamilyAccountCues";
+
+/** The apps that share the shell. Glint Studio is Glint's maker side and keeps Glint current. */
+export type ShellApp = "foundry" | "alloy" | "glint" | "studio";
+/** Each app's entry in the app switcher. */
+export const SWITCHER_SURFACE: Record<ShellApp, FamilySurface> = {
+  foundry: "foundry",
+  alloy: "alloy",
+  glint: "play",
+  studio: "play-studio"
+};
+
+/** One destination in the rail, the phone tabs or the More drawer. */
+export type ShellLinkItem = {
+  label: string;
+  href: string;
+  icon: ReactNode;
+  /** "page" on the destination itself, "true" anywhere inside it. */
+  current?: boolean | "page" | "true";
+  /** Unread or waiting items, shown as a count beside the label. */
+  count?: number;
+  /** Another app's page (or this app on another host): an ordinary link, in this tab. */
+  crossApp?: boolean;
+  /** Load the page's code and data once the person clearly means to open it. */
+  prefetch?: boolean;
+};
+
+export type ShellGroup = { id: string; label?: string; items: ShellLinkItem[] };
+
+export const countLabel = (count: number) => (count > 99 ? "99+" : String(count));
+
+/** An in-app link through the router, or a plain link for another app. Either way it opens here. */
+export function ShellLink({
+  item,
+  className,
+  onClick,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  children
+}: {
+  item: ShellLinkItem;
+  className?: string;
+  onClick?: () => void;
+  onPointerEnter?: PointerEventHandler<HTMLAnchorElement>;
+  onPointerLeave?: PointerEventHandler<HTMLAnchorElement>;
+  onFocus?: FocusEventHandler<HTMLAnchorElement>;
+  onBlur?: FocusEventHandler<HTMLAnchorElement>;
+  children: ReactNode;
+}) {
+  const current = item.current === true ? "page" : item.current || undefined;
+  const props = {
+    className,
+    "aria-current": current,
+    onClick,
+    onPointerEnter,
+    onPointerLeave,
+    onFocus,
+    onBlur
+  } as const;
+  return item.crossApp ? (
+    <a {...props} href={item.href} suppressHydrationWarning>
+      {children}
+    </a>
+  ) : (
+    <Link {...props} to={item.href} prefetch={item.prefetch ? "intent" : undefined}>
+      {children}
+    </Link>
+  );
+}

@@ -19,66 +19,50 @@ import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
 import { RootFlag } from "../app/rootFlags";
 
+/** Sign-in, registration, verification and recovery: one 400px column for every app, under the
+ * family bar. Each app keeps its own help links and account destination; Alloy keeps its wordmark
+ * as the way back to Alloy's home. */
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
   const { application } = useApp(),
     play = usePlaySurface(),
-    alloy = application === "alloy",
-    name = alloy ? "Alloy" : "Foundry";
-  if (play)
-    return (
-      <section className="play-auth" aria-label="Glint account">
-        <div className="play-auth-body">{children}</div>
-        <FamilyOwnershipLine manageHref={`${FOUNDRY_ORIGIN}/workspace/account`} />
-        <nav className="play-auth-footer" aria-label="Account help">
-          <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
-          <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
-          <Link to={playPath("/help")}>Help</Link>
-          <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>Contact Support</a>
-        </nav>
-      </section>
-    );
-  if (!alloy)
-    return (
-      <PageFrame className="foundry-authentication">
-        <section className="foundry-authentication-content" aria-label="Foundry Account">
-          {children}
-          <FamilyOwnershipLine manageHref="/workspace/account" />
-          <nav className="foundry-authentication-footer" aria-label="Account Help">
-            <Link to="/terms">Terms</Link>
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/help">Help</Link>
-            <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Support</a>
-          </nav>
-        </section>
-      </PageFrame>
-    );
-  return (
-    <div
-      data-application={application}
-      className={`authentication-page authentication-${application}`}
+    app = play ? "play" : application === "alloy" ? "alloy" : "foundry",
+    name = app === "play" ? "Glint" : app === "alloy" ? "Alloy" : "Foundry";
+  const sheet = (
+    <section
+      className={`authentication-sheet authentication-${app}`}
+      data-application={app === "alloy" ? application : undefined}
+      aria-label={`${name} Account`}
     >
-      {application === "alloy" && <RootFlag name="alloySurface" />}
-      <div className="authentication-card">
-        <section className="authentication-form-side" aria-label={`${name} Account`}>
-          <Link
-            className="authentication-brand"
-            to={alloyPath("/alloy")}
-            aria-label={`${name} Home`}
-          >
-            <AlloyWordmark decorative />
-          </Link>
-          <div className="authentication-form-content">{children}</div>
-          <FamilyOwnershipLine manageHref={`${FOUNDRY_ORIGIN}/workspace/account`} />
-          <p className="authentication-footer">
-            <Link to="/privacy">Privacy</Link>
+      {app === "alloy" && <RootFlag name="alloySurface" />}
+      {app === "alloy" && (
+        <Link className="authentication-brand" to={alloyPath("/alloy")} aria-label="Alloy Home">
+          <AlloyWordmark decorative />
+        </Link>
+      )}
+      <div className="authentication-content">{children}</div>
+      <FamilyOwnershipLine
+        manageHref={app === "foundry" ? "/workspace/account" : `${FOUNDRY_ORIGIN}/workspace/account`}
+      />
+      <nav className="authentication-footer" aria-label="Account Help">
+        {app === "play" ? (
+          <>
+            <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
+            <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
+            <Link to={playPath("/help")}>Help</Link>
+            <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>Contact Support</a>
+          </>
+        ) : (
+          <>
             <Link to="/terms">Terms</Link>
+            <Link to="/privacy">Privacy</Link>
             <Link to="/help">Help</Link>
             <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Support</a>
-          </p>
-        </section>
-      </div>
-    </div>
+          </>
+        )}
+      </nav>
+    </section>
   );
+  return app === "foundry" ? <PageFrame className="foundry-authentication">{sheet}</PageFrame> : sheet;
 }
 
 export function AuthenticationPassword({

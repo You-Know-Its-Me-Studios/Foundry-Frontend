@@ -1,6 +1,7 @@
-/* Interactive Alloy workspace preview for the Foundry homepage. Drawn in Alloy's dark steel
- * and copper palette with Alloy's voice (condensed titles, 14px text, 12px meta, 3px corners) so
- * visitors feel how Workbench, Board, Rooms + Amity AI, and Pulse work together. */
+/* Interactive Alloy workspace preview for the Foundry homepage, drawn in the platform palette with
+ * Alloy's voice (condensed titles, 14px text, 12px meta) so visitors feel how Workbench, Board,
+ * Rooms + Amity AI, and Pulse work together. The frame sets data-surface="alloy", so --accent is
+ * Alloy's copper, and its data-theme picks the ground. */
 
 .alloy-showcase {
   display: grid;
@@ -13,10 +14,10 @@
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
   overflow: hidden;
-  border: 1px solid #263340;
-  border-radius: 6px;
-  background: #0e141a;
-  color: #e7eef4;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--ground);
+  color: var(--ink);
   font: 400 14px/1.45 var(--font-sans);
 }
 .alloy-showcase-bar {
@@ -26,23 +27,23 @@
   gap: 10px;
   min-height: 40px;
   padding: 0 12px;
-  border-bottom: 1px solid #263340;
-  background: #0b1117;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .alloy-showcase-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  color: #f1f5f8;
+  color: var(--ink);
 }
 .alloy-showcase-brand .alloy-brand-wordmark {
   height: 17px;
 }
 .alloy-showcase-hub {
   padding-left: 10px;
-  border-left: 1px solid #263340;
-  color: #c9d4de;
+  border-left: 1px solid var(--line);
+  color: var(--ink-2);
   font: 600 14px/1 var(--font-condensed);
   white-space: nowrap;
   overflow: hidden;
@@ -53,14 +54,14 @@
   align-items: center;
   gap: 6px;
   flex: none;
-  color: #9daebf;
+  color: var(--ink-2);
   font: 400 12px/1 var(--font-sans);
 }
 .alloy-showcase-dot {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
-  background: #86d6ac;
+  border-radius: var(--radius-pill);
+  background: var(--success);
 }
 
 .alloy-showcase-body {
@@ -74,15 +75,15 @@
 .alloy-showcase-nav {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid #263340;
-  background: #111921;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 2px;
   padding: 8px;
-  border-right: 1px solid #263340;
+  border-right: 1px solid var(--line);
   border-bottom: 0;
 }
 .alloy-showcase-nav button {
@@ -95,7 +96,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #9daebf;
+  color: var(--ink-2);
   font: 600 14px/1 var(--font-sans);
   text-align: left;
   cursor: pointer;
@@ -103,23 +104,23 @@
 }
 .alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav button {
   justify-content: flex-start;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   padding: 0 10px;
 }
 .alloy-showcase-nav button:hover {
-  background: #17212b;
-  color: #e7eef4;
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .alloy-showcase-nav button.is-active {
-  background: #1b2530;
-  color: #f1f5f8;
-  box-shadow: inset 0 -2px 0 #f08c66;
+  background: var(--accent-tint);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 .alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav button.is-active {
-  box-shadow: inset 2px 0 0 #f08c66;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .alloy-showcase-nav button.is-active svg {
-  color: #f08c66;
+  color: var(--accent);
 }
 
 .alloy-showcase-pane {
@@ -144,11 +145,11 @@
   min-width: 0;
 }
 .alloy-showcase-pane-head strong {
-  color: #f1f5f8;
+  color: var(--ink);
   font: 600 16px/1.15 var(--font-condensed);
 }
 .alloy-showcase-pane-head span {
-  color: #9daebf;
+  color: var(--ink-2);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -160,20 +161,20 @@
   min-height: 28px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 3px;
-  background: #f08c66;
-  color: #1f0f08;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
   font: 600 12px/1 var(--font-sans);
   cursor: pointer;
   transition: background-color 120ms ease;
 }
 .alloy-showcase-accept:hover {
-  background: #f5a584;
+  background: var(--accent-hover);
 }
 .alloy-showcase-accept.is-accepted {
-  background: #14261d;
-  color: #86d6ac;
-  border: 1px solid #2b5a42;
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success);
 }
 
 /* ---------- Workbench Wipe Compare ---------- */
@@ -189,9 +190,9 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  border: 1px solid #263340;
-  border-radius: 3px;
-  background: #080d14;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
   user-select: none;
 }
 .alloy-showcase-layer {
@@ -208,10 +209,10 @@
   top: 8px;
   z-index: 2;
   padding: 4px 8px;
-  border: 1px solid #263340;
-  border-radius: 2px;
-  background: #0a1017;
-  color: #c9d4de;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink-2);
   font: 600 12px/1 var(--font-sans);
   pointer-events: none;
 }
@@ -220,8 +221,8 @@
 }
 .alloy-showcase-badge.is-right {
   right: 8px;
-  border-color: #8a5540;
-  color: #f5a584;
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 .alloy-showcase-metric {
   position: absolute;
@@ -229,9 +230,9 @@
   bottom: 8px;
   z-index: 2;
   padding: 3px 6px;
-  border-radius: 2px;
-  background: #0a1017;
-  color: #86d6ac;
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--success);
   font: 400 12px/1.2 var(--font-sans);
   pointer-events: none;
 }
@@ -242,7 +243,7 @@
   z-index: 3;
   width: 2px;
   margin-left: -1px;
-  background: #f08c66;
+  background: var(--accent);
   pointer-events: none;
 }
 .alloy-showcase-knob {
@@ -253,10 +254,10 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 2px solid #f08c66;
-  border-radius: 999px;
-  background: #0e141a;
-  color: #f5a584;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--accent-text);
   font: 700 12px/1 var(--font-sans);
   letter-spacing: -1px;
   transform: translate(-50%, -50%);
@@ -280,10 +281,10 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border: 2px solid #f1f5f8;
-  border-radius: 999px;
-  background: #16202a;
-  color: #f1f5f8;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--ink);
   font: 700 12px/1 var(--font-sans);
   transform: translate(-50%, -50%);
   cursor: pointer;
@@ -293,9 +294,9 @@
   transform: translate(-50%, -50%) scale(1.1);
 }
 .alloy-showcase-pin.is-selected {
-  border-color: #1f0f08;
-  background: #f08c66;
-  color: #1f0f08;
+  border-color: var(--on-accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .alloy-showcase-pin-note {
   display: grid;
@@ -305,32 +306,32 @@
   min-height: 70px;
   margin-top: 10px;
   padding: 10px 12px;
-  border: 1px solid #263340;
-  border-left: 2px solid #f08c66;
-  background: #131c25;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  background: var(--surface-1);
 }
 .alloy-showcase-pin-tag {
   padding: 2px 6px;
-  border-radius: 2px;
-  background: #3a2118;
-  color: #f5a584;
+  border-radius: var(--radius-sm);
+  background: var(--accent-tint);
+  color: var(--accent-text);
   font: 700 12px/1.3 var(--font-sans);
   white-space: nowrap;
 }
 .alloy-showcase-pin-note p {
   margin: 0;
-  color: #e7eef4;
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.4;
 }
 .alloy-showcase-role {
-  color: #9daebf;
+  color: var(--ink-2);
   font-weight: 500;
 }
 .alloy-showcase-pin-note small {
   display: block;
   margin-top: 2px;
-  color: #9daebf;
+  color: var(--ink-2);
   font: 400 12px/1.3 var(--font-sans);
 }
 
@@ -343,10 +344,10 @@
 }
 .alloy-showcase-pill {
   padding: 3px 8px;
-  border: 1px solid #263340;
-  border-radius: 3px;
-  background: #151e27;
-  color: #86d6ac;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--success);
   font: 600 12px/1.2 var(--font-sans);
 }
 .alloy-showcase-columns {
@@ -356,7 +357,7 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #354759 transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .alloy-showcase-col {
   display: grid;
@@ -364,16 +365,16 @@
   gap: 6px;
   min-height: 100%;
   padding: 8px;
-  border: 1px solid #263340;
-  background: #111921;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .alloy-showcase-col-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #9daebf;
+  color: var(--ink-2);
   font: 600 12px/1 var(--font-condensed);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .alloy-showcase-cards {
@@ -385,21 +386,21 @@
   gap: 6px;
   width: 100%;
   padding: 8px;
-  border: 1px solid #263340;
-  border-radius: 3px;
-  background: #18232e;
-  color: #e7eef4;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
   text-align: left;
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 .alloy-showcase-card:hover {
-  border-color: #f08c66;
-  background: #1e2b38;
+  border-color: var(--accent);
+  background: var(--surface-3);
 }
 .alloy-showcase-card.is-done {
-  border-color: #264a37;
-  background: #12211a;
+  border-color: color-mix(in srgb, var(--success) 40%, var(--line));
+  background: var(--success-bg);
 }
 .alloy-showcase-card-title {
   font: 600 14px/1.3 var(--font-sans);
@@ -408,7 +409,7 @@
   display: flex;
   justify-content: space-between;
   gap: 4px;
-  color: #9daebf;
+  color: var(--ink-2);
   font: 400 12px/1.2 var(--font-sans);
 }
 
@@ -430,7 +431,7 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #354759 transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .alloy-showcase-msg {
   display: grid;
@@ -438,17 +439,16 @@
   align-items: start;
   gap: 10px;
   padding: 8px 10px;
-  border: 1px solid #1e2a36;
-  background: #131c25;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .alloy-showcase-msg.is-amity {
-  border-color: #3d3464;
-  background: #161829;
+  background: var(--surface-2);
 }
 .alloy-showcase-msg img {
   width: 24px;
   height: 24px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   object-fit: cover;
 }
 .alloy-showcase-avatar {
@@ -456,18 +456,18 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 3px;
-  background: #3a2118;
-  color: #f5a584;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent-text);
   font: 700 12px/1 var(--font-sans);
 }
 .alloy-showcase-avatar.is-alt {
-  background: #1b2f44;
-  color: #7fb8f5;
+  background: var(--surface-3);
+  color: var(--ink);
 }
 .alloy-showcase-msg p {
   margin: 0;
-  color: #d6e0ea;
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -478,18 +478,18 @@
   margin-bottom: 2px;
 }
 .alloy-showcase-msg-head strong {
-  color: #f1f5f8;
+  color: var(--ink);
   font-size: 14px;
 }
 .alloy-showcase-msg-head span {
-  color: #8496a8;
+  color: var(--ink-3);
   font: 400 12px/1 var(--font-sans);
 }
 .alloy-showcase-msg code {
   padding: 1px 4px;
-  border-radius: 2px;
-  background: #232c3b;
-  color: #c3b3f7;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--ink);
   font: 500 12px/1 var(--font-mono);
 }
 .alloy-showcase-inline-chip {
@@ -498,15 +498,15 @@
   gap: 5px;
   margin-top: 5px;
   padding: 3px 8px;
-  border: 1px solid #f08c6666;
-  border-radius: 3px;
-  background: #3a2118;
-  color: #f5a584;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-tint);
+  color: var(--accent-text);
   font: 600 12px/1.2 var(--font-sans);
   cursor: pointer;
 }
 .alloy-showcase-inline-chip:hover {
-  background: #4e2b1f;
+  border-color: var(--accent);
 }
 .alloy-showcase-composer {
   padding-top: 2px;
@@ -519,15 +519,15 @@
   justify-content: center;
   min-height: 32px;
   padding: 0 10px;
-  border: 1px solid #5a4a9c;
-  border-radius: 3px;
-  background: #1c1931;
-  color: #d7ccff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
   font: 600 12px/1 var(--font-sans);
   cursor: pointer;
 }
 .alloy-showcase-amity-btn:hover {
-  background: #272245;
+  background: var(--surface-2);
 }
 
 /* ---------- Pulse Feed ---------- */
@@ -544,14 +544,14 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #354759 transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .alloy-showcase-post {
   display: grid;
   gap: 6px;
   padding: 10px 12px;
-  border: 1px solid #263340;
-  background: #131c25;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .alloy-showcase-post-head {
   display: flex;
@@ -560,29 +560,30 @@
   gap: 8px;
 }
 .alloy-showcase-post-head strong {
-  color: #f1f5f8;
+  color: var(--ink);
   font-size: 14px;
 }
 .alloy-showcase-tag {
   padding: 2px 6px;
-  border-radius: 2px;
-  background: #14261d;
-  color: #86d6ac;
-  font: 700 12px/1.3 var(--font-sans);
-  letter-spacing: 0.06em;
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--success);
+  font: 600 12px/1.3 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* A playtest runs on Glint, so its tag takes Glint's accent. */
 .alloy-showcase-tag.is-playtest {
-  background: #1e2810;
-  color: #c8ff2e;
+  background: color-mix(in srgb, var(--app-play-accent) 14%, var(--surface-1));
+  color: var(--app-play-accent-text);
 }
 .alloy-showcase-tag.is-devlog {
-  background: #142233;
-  color: #7fb8f5;
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .alloy-showcase-post p {
   margin: 0;
-  color: #c9d4de;
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -599,27 +600,27 @@
   width: fit-content;
   min-height: 26px;
   padding: 0 8px;
-  border: 1px solid #263340;
-  border-radius: 3px;
-  background: #18232e;
-  color: #9daebf;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink-2);
   font: 600 12px/1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .alloy-showcase-like.is-liked {
-  border-color: #f08c66;
-  color: #f08c66;
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 .alloy-showcase-glint-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 4px 8px;
-  border: 1px solid #3c4968;
-  border-radius: 2px;
-  background: #0a1224;
-  color: #c8ff2e;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--app-play-accent-text);
   font: 700 12px/1 var(--font-sans);
   text-decoration: none;
 }
@@ -627,7 +628,7 @@
   height: 13px;
 }
 .alloy-showcase-glint-chip:hover {
-  border-color: #c8ff2e;
+  border-color: var(--app-play-accent);
 }
 
 /* ---------- Showcase Footer ---------- */
@@ -638,9 +639,9 @@
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 12px;
-  border-top: 1px solid #263340;
-  background: #0b1117;
-  color: #9daebf;
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--ink-2);
   font-size: 12px;
 }
 .alloy-showcase-foot > span {
@@ -652,13 +653,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #f08c66;
+  color: var(--accent-text);
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 .alloy-showcase-foot a:hover {
-  color: #f5a584;
   text-decoration: underline;
 }
 
@@ -670,7 +670,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 0;
     border-right: 0;
-    border-bottom: 1px solid #263340;
+    border-bottom: 1px solid var(--line);
   }
   .alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav button {
     justify-content: center;

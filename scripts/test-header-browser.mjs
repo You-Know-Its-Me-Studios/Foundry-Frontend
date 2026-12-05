@@ -26,7 +26,7 @@ export async function checkHeaderBrowser({ port, fixturePort, publicData }) {
             const data = { ...publicData(), session: { profileId: actor } };
             const send = json => route.fulfill({ json, headers: { "access-control-allow-origin": "https://joinfoundry.xyz", "access-control-allow-credentials": "true" } });
             if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "https://joinfoundry.xyz", "access-control-allow-credentials": "true", "access-control-allow-headers": "*" } });
-            if (path === "/auth/session") { await sessionGate; return send({ application: request.headers()["x-foundry-app"] || "foundry", providers: [], profileId: actor, account: actor ? { id: "fixture", emailVerified: true, onboardingRequired: false } : null, csrfToken: "isolated-header-fixture" }); }
+            if (path === "/auth/session") { await sessionGate; return send({ application: request.headers()["x-foundry-app"] || "foundry", providers: [], profileId: actor, account: actor ? { id: "fixture", emailVerified: true } : null, csrfToken: "isolated-header-fixture" }); }
             if (path === "/view") return send(data);
             if (path.startsWith("/data/")) return send({ ...data, pages: {}, counts: {} });
             if (path.startsWith("/catalog/")) return send({ items: path.endsWith("people") ? data.profiles : data.projects, total: 1, page: 1, pageSize: 6, related: data });

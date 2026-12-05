@@ -107,8 +107,7 @@ export function Learning({
   const filtered = ["q", "kind", "disciplines", "categories", "access", "difficulty", "tools"].some(
     key => get(key).some(value => value.trim())
   );
-  const canHost =
-    !!person && !!app.account?.emailVerified && !app.account.onboardingRequired && !app.appLoading;
+  const canHost = !!person && !!app.account?.emailVerified && !app.appLoading;
   const directory = LEARNING_TABS[kind as keyof typeof LEARNING_TABS];
   const heading =
     kind === "sessions" ? (challenges ? "Challenges" : "Sessions") : directory?.title || "Learning";

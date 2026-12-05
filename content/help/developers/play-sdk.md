@@ -9,7 +9,7 @@ The Glint SDK (`@foundry-play/sdk`) connects a browser game to Play: loading pro
 ## What You Need
 
 - Node.js 20 or later.
-- A Foundry account that can use Glint Studio. Making games needs Foundry's account setup; playing doesn't. See [Create a Game](/help/play/create-a-game).
+- A Foundry account that can use Glint Studio. See [Create a Game](/help/play/create-a-game).
 - A game. You can start from one of the starters below or bring an existing browser build.
 
 ## Install and Update the CLI

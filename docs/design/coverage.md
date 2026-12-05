@@ -18,8 +18,7 @@ All entries below receive the family and shared-state treatment. “Implemented�
 
 | Route                                                    | Family       | Registered presentation                                   | Implementation |
 | -------------------------------------------------------- | ------------ | --------------------------------------------------------- | -------------- |
-| `/alloy/onboarding`                                      | public       | RequiredOnboarding                                        | Implemented    |
-| `/alloy/*`                                               | public       | OnboardingGate › AlloyRoute                               | Implemented    |
+| `/alloy/*`                                               | public       | AlloyRoute                                                | Implemented    |
 | `/`                                                      | public       | Home                                                      | Implemented    |
 | `/news`                                                  | discovery    | News                                                      | Implemented    |
 | `/projects`                                              | discovery    | Discovery                                                 | Implemented    |
@@ -56,7 +55,6 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/sign-in`                                               | public       | SignIn                                                    | Implemented    |
 | `/sign-in/mfa`                                           | public       | MfaChallenge                                              | Implemented    |
 | `/register`                                              | public       | SignIn                                                    | Implemented    |
-| `/onboarding`                                            | public       | Onboarding › RequiredOnboarding                           | Implemented    |
 | `/preview`                                               | public       | Preview                                                   | Implemented    |
 | `/verify-email`                                          | public       | EmailVerification                                         | Implemented    |
 | `/forgot-password`                                       | public       | PasswordRecovery                                          | Implemented    |
@@ -183,7 +181,7 @@ The production Alloy host and `/alloy/*` compatibility paths share these compone
 
 | Host              | Registered views                                                                                                              | Presentation                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Alloy             | `/`, `/onboarding`, shared authentication routes, normal Alloy routes and intercepted account/security/agreements             | Alloy wordmark, appearance-aware warm shell or focused account/setup surface |
+| Alloy             | `/`, shared authentication routes, normal Alloy routes and intercepted account/security/agreements                            | Alloy wordmark, appearance-aware warm shell or focused account surface       |
 | Custom portfolios | Session-free root and existing destination redirects; `/portfolio-media/:id` and attachment download                          | Work-led portfolio, selected media, retry and unavailable states             |
 
 Final contextual browser run: 45 views at five widths passed page-overflow checks; narrow task drawers retained the inert Board. Saved appearance reached shared account pages. A real local composer send settled into the transcript; a controlled failed task save retained edits. These are local runtime observations, not production-provider certification.

@@ -40,7 +40,7 @@
 .foundry-page.detail-page :is(.detail-section, .sidebar-box, .role-project-card) .tags > span:not(.badge) {
   padding: 3px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--foundry-nav);
   color: var(--text);
   font: 600 14px/1.5 var(--body);
@@ -112,14 +112,14 @@
   margin: 0;
   font-family: var(--display);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
 .app-content[data-application][data-layout] .foundry-page.project-detail-page #overview > h2,
 .app-content[data-application][data-layout] .foundry-page.role-detail .detail-section.role-responsibilities > h2 {
   font-size: 32px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .foundry-page.detail-page .detail-section > p,
@@ -258,7 +258,7 @@
 }
 .app-content[data-application][data-layout] .foundry-page.project-detail-page .detail-heading h1 {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .project-detail-page .detail-heading .lede,
 .project-detail-page .detail-heading .small,
@@ -570,7 +570,7 @@
 .app-content[data-application][data-layout] .foundry-page.project-detail-page .project-metadata > summary {
   padding: 0;
   color: var(--text);
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   cursor: pointer;
 }
 .project-detail-page .project-metadata[open] > summary {
@@ -657,13 +657,13 @@
 }
 .app-content[data-application][data-layout] .foundry-page.role-detail .role-identity h1 {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .role-detail .role-identity .lede {
   margin: 0;
 }
 .role-detail .role-proposition {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--text);
   font-size: 16px;
@@ -722,7 +722,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   padding-left: 22px;
   color: var(--text);
@@ -865,7 +865,7 @@
 }
 .app-content[data-application][data-layout] .foundry-page.person-detail .profile-heading h1 {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .person-detail .profile-heading .lede {
   margin: 0;

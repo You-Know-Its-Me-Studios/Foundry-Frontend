@@ -1,0 +1,121 @@
+import { useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import { CaretLeft, CaretRight } from "@/components/icons";
+import { countLabel, ShellLink, type ShellGroup, type ShellLinkItem } from "./ShellLink";
+import { setRailCollapsed, useRailCollapsed } from "./railState";
+import "./shell.css";
+
+type Tip = { label: string; top: number; left: number };
+
+/**
+ * Every app's own navigation: one left rail, the same in Foundry, Alloy, Glint and Glint Studio.
+ * 248px from 1024px wide, or the 64px strip of icons (with tooltips) when the member collapses it,
+ * which every app remembers. Tablets always get the strip; phones use PhoneNav instead.
+ */
+export function AppRail({
+  label,
+  groups,
+  settings,
+  head,
+  className
+}: {
+  /** The navigation landmark's name, usually the app's name. */
+  label: string;
+  groups: ShellGroup[];
+  /** The rail's foot: the app's settings, above the collapse button. */
+  settings?: ShellLinkItem;
+  /** A line above the groups, such as Glint Studio's publisher. */
+  head?: ReactNode;
+  className?: string;
+}) {
+  const collapsed = useRailCollapsed();
+  const rail = useRef<HTMLElement>(null);
+  const [tip, setTip] = useState<Tip | null>(null);
+  // Only the strip of icons needs names on hover or focus; the wide rail shows them.
+  const show = (event: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>, text: string) => {
+    if ("pointerType" in event && event.pointerType !== "mouse") return;
+    const width = rail.current?.getBoundingClientRect().width || 0;
+    if (width > 120) return setTip(null);
+    const box = event.currentTarget.getBoundingClientRect();
+    setTip({ label: text, top: box.top + box.height / 2, left: box.right + 8 });
+  };
+  const hide = () => setTip(null);
+  const item = (link: ShellLinkItem) => (
+    <ShellLink
+      key={link.href}
+      item={link}
+      className="app-rail-item"
+      onPointerEnter={event => show(event, link.label)}
+      onPointerLeave={hide}
+      onFocus={event => show(event, link.label)}
+      onBlur={hide}
+      onClick={hide}
+    >
+      <span className="app-rail-icon" aria-hidden="true">
+        {link.icon}
+      </span>
+      <span className="app-rail-label">
+        {link.label}
+        {!!link.count && <span className="sr-only">, {link.count} unread</span>}
+      </span>
+      {!!link.count && (
+        <span className="app-rail-count" aria-hidden="true">
+          {countLabel(link.count)}
+        </span>
+      )}
+    </ShellLink>
+  );
+  const toggleLabel = collapsed ? "Expand Sidebar" : "Collapse Sidebar";
+  return (
+    <nav ref={rail} className={`app-rail${className ? ` ${className}` : ""}`} aria-label={label}>
+      {head && <div className="app-rail-head">{head}</div>}
+      <div className="app-rail-scroll" onScroll={hide}>
+        {groups
+          .filter(group => group.items.length)
+          .map(group => (
+            <div
+              key={group.id}
+              className="app-rail-group"
+              role="group"
+              aria-label={group.label || undefined}
+            >
+              {group.label && (
+                <p className="app-rail-group-label" aria-hidden="true">
+                  {group.label}
+                </p>
+              )}
+              {group.items.map(item)}
+            </div>
+          ))}
+      </div>
+      <div className="app-rail-foot">
+        {settings && item(settings)}
+        <button
+          type="button"
+          className="app-rail-item app-rail-collapse"
+          aria-label={toggleLabel}
+          aria-expanded={!collapsed}
+          onPointerEnter={event => show(event, toggleLabel)}
+          onPointerLeave={hide}
+          onFocus={event => show(event, toggleLabel)}
+          onBlur={hide}
+          onClick={() => {
+            hide();
+            setRailCollapsed(!collapsed);
+          }}
+        >
+          <span className="app-rail-icon" aria-hidden="true">
+            {collapsed ? <CaretRight size={20} /> : <CaretLeft size={20} />}
+          </span>
+          <span className="app-rail-label" aria-hidden="true">
+            Collapse
+          </span>
+        </button>
+      </div>
+      {tip && (
+        <span className="app-rail-tooltip" aria-hidden="true" style={{ top: tip.top, left: tip.left }}>
+          {tip.label}
+        </span>
+      )}
+    </nav>
+  );
+}

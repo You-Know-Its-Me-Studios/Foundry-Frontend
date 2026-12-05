@@ -1,133 +1,127 @@
-/* Alloy: the maker skin (paper, tan, panel, ink) in Alloy's own voice: condensed pane titles,
- * 14px text, 3px corners, flush panes on 1px seams, a dark hub spine, and copper actions.
- * Faces come from styles/tokens.css (IBM Plex Sans, IBM Plex Sans Condensed, IBM Plex Mono). */
+/* Alloy on the platform tokens (styles/tokens.css): Alloy's variable names mapped onto the one
+ * palette and shape scale, then Alloy's bench metrics (14px text, 32px controls for a fine pointer,
+ * 44px under a coarse one) and the shared primitives at that scale. Every colour comes from the
+ * tokens; [data-surface="alloy"] picks Alloy's copper accent. */
+
+/* Colours are mapped where the theme is set: the Alloy root, and any Alloy island that sets its
+ * own data-theme. Alloy's shell, panes and dialogs inherit the resolved colours. */
+:root[data-surface="alloy"],
+[data-surface="alloy"][data-theme] {
+  --alloy-bg: var(--ground);
+  --alloy-canvas: var(--ground);
+  --alloy-surface: var(--surface-1);
+  --alloy-raised: var(--surface-2);
+  --alloy-sidebar: var(--surface-1);
+  /* The hub spine is the platform rail: surface-1 and ink, with the accent on the current item. */
+  --alloy-spine: var(--surface-1);
+  --alloy-spine-ink: var(--ink-2);
+  --alloy-spine-title: var(--ink);
+  --alloy-spine-muted: var(--ink-2);
+  --alloy-spine-hover: var(--surface-2);
+  --alloy-spine-selected: var(--accent-tint);
+  --alloy-spine-line: var(--line);
+  --alloy-spine-edge: var(--line-strong);
+  --alloy-spine-accent: var(--accent);
+  --alloy-spine-on-accent: var(--on-accent);
+  --alloy-hover: var(--surface-2);
+  --alloy-selected: var(--accent-tint);
+  --alloy-input: var(--surface-1);
+  --alloy-border: var(--line);
+  --alloy-border-hover: var(--line-strong);
+  --alloy-text: var(--ink);
+  --alloy-secondary: var(--ink-2);
+  --alloy-muted: var(--ink-2);
+  --alloy-accent: var(--accent);
+  --alloy-accent-hover: var(--accent-hover);
+  --alloy-accent-pressed: var(--accent-pressed);
+  --alloy-accent-ink: var(--on-accent);
+  --alloy-accent-soft: var(--accent-tint);
+  --alloy-accent-soft-ink: var(--accent-text);
+  --alloy-primary: var(--accent);
+  --alloy-primary-hover: var(--accent-hover);
+  --alloy-primary-pressed: var(--accent-pressed);
+  --alloy-primary-ink: var(--on-accent);
+  --alloy-link: var(--accent-text);
+  /* The annotation violet is retired; annotations are neutral. */
+  --alloy-annotation: var(--ink-2);
+  --alloy-success: var(--success);
+  --alloy-warning: var(--warning);
+  --alloy-warning-bg: var(--warning-bg);
+  --alloy-warning-border: var(--warning);
+  --alloy-error-text: var(--error);
+  --alloy-danger: var(--error);
+  --alloy-info: var(--info);
+  --alloy-meter-calm: var(--line-strong);
+  --alloy-meter-warn: var(--warning);
+  --alloy-meter-hot: var(--error);
+  --alloy-meter-over: var(--error);
+  --alloy-shadow: var(--shadow-float);
+
+  /* Older names for the semantic tokens, mapped as in foundry-theme.css for shared components. */
+  --surface-canvas: var(--ground);
+  --surface-panel: var(--surface-2);
+  --surface-elevated: var(--surface-1);
+  --surface-nav: var(--surface-2);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--ink-2);
+  --ink-on-accent: var(--on-accent);
+  --border-subtle: var(--line);
+  --border-control: var(--line-strong);
+  --action-primary: var(--accent);
+  --action-primary-hover: var(--accent-hover);
+  --action-primary-pressed: var(--accent-pressed);
+  --action-primary-ink: var(--on-accent);
+  --accent-secondary: var(--ink-2);
+  --status-success: var(--success);
+  --status-warning: var(--warning);
+  --status-error: var(--error);
+  --status-info: var(--info);
+  --bg: var(--ground);
+  --nav: var(--surface-2);
+  --surface: var(--surface-1);
+  --panel: var(--surface-1);
+  --panel2: var(--surface-2);
+  --text: var(--ink);
+  --outline: var(--ink);
+  --muted: var(--ink-2);
+  --border: var(--line);
+  --control-boundary: var(--line-strong);
+  --strong-line: var(--line-strong);
+  --accent-soft: var(--accent-tint);
+  --highlight-fill: var(--accent-tint);
+  --popover-bg: var(--surface-1);
+  --popover-border: var(--line);
+  --rule-ink: 1px solid var(--line);
+  --rule-hair: 1px solid var(--line);
+  --foundry-bg: var(--ground);
+  --foundry-nav: var(--surface-2);
+  --foundry-panel: var(--surface-1);
+  --foundry-panel-raised: var(--surface-2);
+  --foundry-floating: var(--surface-1);
+  --foundry-text: var(--ink);
+  --foundry-muted: var(--ink-2);
+  --foundry-line: var(--line);
+  --foundry-accent: var(--accent);
+  --foundry-accent-hover: var(--accent-hover);
+  --foundry-accent-pressed: var(--accent-pressed);
+  --foundry-accent-soft: var(--accent-tint);
+  --foundry-secondary-accent: var(--ink-2);
+  --foundry-ink: var(--on-accent);
+  --foundry-selected: var(--accent-tint);
+  --foundry-selected-text: var(--ink);
+  --family-portrait-ground: var(--ink);
+  --family-portrait-ink: var(--ground);
+
+  /* The family bar draws itself (styles/family.css); each app gives it only its accent. */
+  --family-bar-accent: var(--bar-accent);
+}
 
 [data-surface="alloy"],
-html[data-alloy-surface] body,
-html[data-surface="alloy"] body,
 .alloy-app:not(.alloy-modal-content),
 .alloy-modal,
 .authentication-alloy,
-.alloy-setup-shell,
 .app-dialog[data-application="alloy"] {
-  --alloy-bg: #f3eee3;
-  --alloy-canvas: #f8f3e9;
-  --alloy-surface: #fdf9f1;
-  --alloy-raised: #ece2d0;
-  --alloy-sidebar: #ece2d0;
-  --alloy-spine: #201c15;
-  --alloy-spine-ink: #d9cfbd;
-  --alloy-spine-title: #f5efe3;
-  --alloy-spine-muted: #d2c7b3;
-  --alloy-spine-hover: #2e271e;
-  --alloy-spine-selected: #3b3227;
-  --alloy-spine-line: #40372c;
-  --alloy-spine-edge: #8a7c66;
-  --alloy-spine-accent: #f08c66;
-  --alloy-spine-on-accent: #201c15;
-  --alloy-hover: #e4d9c3;
-  --alloy-selected: #dccfb6;
-  --alloy-input: #fffdf8;
-  --alloy-border: #d7cbb5;
-  --alloy-border-hover: #85775f;
-  --alloy-text: #201c15;
-  --alloy-secondary: #5a4f43;
-  --alloy-muted: #5a4f43;
-  --alloy-accent: #b5472e;
-  --alloy-accent-hover: #9c3b24;
-  --alloy-accent-pressed: #83301c;
-  --alloy-accent-ink: #ffffff;
-  --alloy-accent-soft: #f4e3dc;
-  --alloy-accent-soft-ink: #8a3320;
-  --alloy-primary: var(--alloy-accent);
-  --alloy-primary-hover: var(--alloy-accent-hover);
-  --alloy-primary-pressed: var(--alloy-accent-pressed);
-  --alloy-primary-ink: var(--alloy-accent-ink);
-  --alloy-link: #1b5e9b;
-  --alloy-annotation: #5a4a9c;
-  --alloy-success: #1f6b45;
-  --alloy-warning: #865608;
-  --alloy-warning-bg: #f7efdd;
-  --alloy-warning-border: #865608;
-  --alloy-error-text: #a3242f;
-  --alloy-danger: #a3242f;
-  --alloy-info: #1b5e9b;
-  --alloy-meter-calm: #85775f;
-  --alloy-meter-warn: #865608;
-  --alloy-meter-hot: #a3242f;
-  --alloy-meter-over: var(--alloy-danger);
-  --alloy-shadow: 0 8px 24px #201c1530;
-
-  --foundry-selected: var(--alloy-selected);
-  --foundry-selected-text: var(--alloy-text);
-
-  /* Shared semantic contract */
-  --surface-canvas: var(--alloy-bg);
-  --surface-panel: var(--alloy-raised);
-  --surface-elevated: var(--alloy-surface);
-  --surface-nav: var(--alloy-sidebar);
-  --ink-primary: var(--alloy-text);
-  --ink-secondary: var(--alloy-secondary);
-  --ink-on-accent: var(--alloy-primary-ink);
-  --border-subtle: var(--alloy-border);
-  --border-control: var(--alloy-border-hover);
-  --action-primary: var(--alloy-primary);
-  --action-primary-hover: var(--alloy-primary-hover);
-  --action-primary-pressed: var(--alloy-primary-pressed);
-  --action-primary-ink: var(--alloy-primary-ink);
-  --accent-secondary: var(--alloy-annotation);
-  --status-success: var(--alloy-success);
-  --status-warning: var(--alloy-warning);
-  --status-error: var(--alloy-danger);
-  --status-info: var(--alloy-info);
-
-  /* Shared component compatibility bridge */
-  --bg: var(--surface-canvas);
-  --nav: var(--surface-nav);
-  --panel: var(--surface-elevated);
-  --panel2: var(--surface-panel);
-  --surface: var(--surface-elevated);
-  --text: var(--ink-primary);
-  --outline: var(--ink-primary);
-  --muted: var(--ink-secondary);
-  --line: var(--border-subtle);
-  --border: var(--border-subtle);
-  --control-boundary: var(--border-control);
-  --strong-line: var(--border-control);
-  --accent: var(--action-primary);
-  --accent-hover: var(--action-primary-hover);
-  --accent-pressed: var(--action-primary-pressed);
-  --accent-soft: var(--alloy-accent-soft);
-  --foundry-bg: var(--surface-canvas);
-  --foundry-nav: var(--surface-panel);
-  --foundry-panel: var(--surface-elevated);
-  --foundry-panel-raised: var(--surface-panel);
-  --foundry-floating: var(--surface-elevated);
-  --foundry-text: var(--ink-primary);
-  --foundry-muted: var(--ink-secondary);
-  --foundry-line: var(--border-subtle);
-  --foundry-accent: var(--action-primary);
-  --foundry-accent-hover: var(--action-primary-hover);
-  --foundry-accent-pressed: var(--action-primary-pressed);
-  --foundry-accent-soft: var(--alloy-accent-soft);
-  --foundry-secondary-accent: var(--alloy-link);
-  --foundry-ink: var(--action-primary-ink);
-  --ink: var(--action-primary-ink);
-  --popover-bg: var(--surface-elevated);
-  --popover-border: var(--border-control);
-  --success: var(--status-success);
-  --warning: var(--status-warning);
-  --error: var(--status-error);
-  --info: var(--status-info);
-  --success-bg: #dfeee5;
-  --warning-bg: var(--alloy-warning-bg);
-  --error-bg: #f7e1dd;
-  --info-bg: #e2ebf1;
-  --highlight-fill: var(--alloy-accent-soft);
-  --rule-ink: 1px solid var(--border-control);
-  --rule-hair: 1px solid var(--border-subtle);
-
-  /* Bench metrics: 4px unit, 32px controls for a fine pointer, 3px corners, square panes. */
+  /* Bench metrics: a 4px unit, 32px controls for a fine pointer and 14px text. */
   --alloy-font-scale: 1;
   --alloy-panel-padding: 12px;
   --alloy-message-gap: 8px;
@@ -146,95 +140,17 @@ html[data-surface="alloy"] body,
   --alloy-section-size: calc(16px * var(--alloy-font-scale));
   --alloy-meta-size: calc(12px * var(--alloy-font-scale));
   --alloy-nav-size: calc(14px * var(--alloy-font-scale));
-  --alloy-control-radius: 3px;
-  --alloy-panel-radius: 0px;
-  --alloy-popup-radius: 4px;
-  --radius-card: 0px;
-  --radius-panel: 0px;
-  --radius-small: 3px;
-  --radius-button: 3px;
-  --radius-control: 3px;
-  --foundry-radius: 3px;
-  --control-radius: 3px;
-  --shadow-sm: none;
-  --shadow: none;
-
-  --family-portrait-ground: var(--alloy-raised);
-  --family-portrait-ink: var(--alloy-text);
-
-  /* The family bar continues the dark spine across the top, with Alloy's 3px corners. */
-  --family-bar-bg: var(--alloy-spine);
-  --family-bar-ink: var(--alloy-spine-title);
-  --family-bar-muted: var(--alloy-spine-muted);
-  --family-bar-line: var(--alloy-spine-line);
-  --family-bar-accent: var(--alloy-spine-accent);
-  --family-bar-accent-hover: var(--alloy-spine-accent);
-  --family-bar-on-accent: var(--alloy-spine-on-accent);
-  --family-bar-hover: var(--alloy-spine-hover);
-  --family-bar-field-bg: var(--alloy-spine-hover);
-  --family-bar-field-edge: var(--alloy-spine-edge);
-  --family-bar-field-radius: 3px;
-  --family-bar-radius: 3px;
-  --family-bar-portrait-radius: 3px;
-  --family-bar-portrait-ground: var(--alloy-spine-title);
-  --family-bar-portrait-ink: var(--alloy-spine);
-}
-
-[data-surface="alloy"][data-theme="dark"],
-:root[data-theme="dark"] [data-surface="alloy"],
-:root[data-theme="dark"] body[data-alloy-surface],
-html[data-alloy-surface][data-theme="dark"] body,
-html[data-surface="alloy"][data-theme="dark"] body,
-:root[data-theme="dark"] .alloy-app:not(.alloy-modal-content),
-:root[data-theme="dark"] .alloy-modal,
-:root[data-theme="dark"] .authentication-alloy,
-:root[data-theme="dark"] .alloy-setup-shell,
-:root[data-theme="dark"] .app-dialog[data-application="alloy"] {
-  --alloy-bg: #0e141a;
-  --alloy-canvas: #0e141a;
-  --alloy-surface: #151e27;
-  --alloy-raised: #1b2530;
-  --alloy-sidebar: #111921;
-  --alloy-spine: #080c10;
-  --alloy-spine-ink: #9daebf;
-  --alloy-spine-title: #e7eef4;
-  --alloy-spine-muted: #9daebf;
-  --alloy-spine-hover: #17212b;
-  --alloy-spine-selected: #1b2530;
-  --alloy-spine-line: #1b2530;
-  --alloy-spine-edge: #7a8b9c;
-  --alloy-spine-accent: #f08c66;
-  --alloy-spine-on-accent: #1f0f08;
-  --alloy-hover: #1a2530;
-  --alloy-selected: #223040;
-  --alloy-input: #0b1117;
-  --alloy-border: #263340;
-  --alloy-border-hover: #7a8b9c;
-  --alloy-text: #e7eef4;
-  --alloy-secondary: #9daebf;
-  --alloy-muted: #9daebf;
-  --alloy-accent: #f08c66;
-  --alloy-accent-hover: #f5a584;
-  --alloy-accent-pressed: #db7750;
-  --alloy-accent-ink: #1f0f08;
-  --alloy-accent-soft: #3a2118;
-  --alloy-accent-soft-ink: var(--alloy-accent);
-  --alloy-link: #7fb8f5;
-  --alloy-annotation: #c3b3f7;
-  --alloy-success: #86d6ac;
-  --alloy-warning: #e9c47e;
-  --alloy-warning-bg: #2b2414;
-  --alloy-warning-border: #e9c47e;
-  --alloy-error-text: #f7a3b4;
-  --alloy-danger: #f7a3b4;
-  --alloy-info: #7fb8f5;
-  --alloy-meter-calm: #7a8b9c;
-  --alloy-meter-warn: #e9c47e;
-  --alloy-meter-hot: #f7a3b4;
-  --alloy-shadow: 0 8px 24px #00000080;
-  --success-bg: #14261d;
-  --error-bg: #33181e;
-  --info-bg: #12222f;
+  /* Corners on the shared scale */
+  --alloy-control-radius: var(--radius-md);
+  --alloy-panel-radius: var(--radius-lg);
+  --alloy-popup-radius: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --radius-panel: var(--radius-lg);
+  --radius-small: var(--radius-sm);
+  --radius-button: var(--radius-md);
+  --radius-control: var(--radius-md);
+  --foundry-radius: var(--radius-md);
+  --control-radius: var(--radius-md);
 }
 
 .alloy-app {
@@ -309,8 +225,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
   color: var(--alloy-link);
   text-decoration-color: currentColor;
 }
-.alloy-app .lede,
-.alloy-app .eyebrow {
+.alloy-app .lede {
   font-family: var(--font-sans);
   letter-spacing: 0;
   text-transform: none;
@@ -327,11 +242,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
 :is(.alloy-app, .app-dialog[data-application="alloy"]) .button {
   padding: 4px 12px;
   border-width: 1px;
-  font-weight: 500;
-}
-/* Foundry outlines its buttons in ink. In the bench a filled button's edge is its own fill. */
-:is(.alloy-app, .app-dialog[data-application="alloy"]) .button:not(.subtle, .secondary, .danger) {
-  border-color: var(--foundry-accent);
+  font-weight: 600;
 }
 :is(.alloy-app, .app-dialog[data-application="alloy"]) .button.subtle {
   border-color: var(--alloy-border-hover);
@@ -349,24 +260,36 @@ html[data-surface="alloy"][data-theme="dark"] body,
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+/* The shared primitives that draw in ink take Alloy's text colour here: alloy.css and styles.css
+ * give --ink its older meaning (text on the accent) inside the bench and Alloy's dialogs. */
+:is(.alloy-app, .app-dialog[data-application="alloy"]) :is(.tags > span:not(.badge), .info-box),
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .icon-button:hover:not(:disabled) {
+  color: var(--alloy-text);
+}
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .avatar.initials {
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+}
 :is(.alloy-app, .app-dialog[data-application="alloy"])
   :is(small, .small:not(.button):not(.text-link), .field > label, .field small) {
   font-size: var(--alloy-meta-size);
 }
-.alloy-app :is(.badge, .status-badge, .alloy-tag) {
+/* The platform chip: 24px, 4px corners, 12px/600 on surface-2. The :where() keeps a status badge's
+ * tint (.badge.active and its siblings in styles/tokens.css) ahead of this neutral default. */
+.alloy-app :where(.badge, .status-badge, .alloy-tag) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 20px;
-  padding: 1px 6px;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: 3px;
-  background: transparent;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
+  font-weight: 600;
+  line-height: 1.4;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -376,28 +299,24 @@ html[data-surface="alloy"][data-theme="dark"] body,
 .alloy-app :is(.panel, .card, .detail-section) {
   padding: var(--alloy-panel-padding);
   border: 1px solid var(--alloy-border);
-  border-radius: 0;
+  border-radius: var(--alloy-panel-radius);
   background: var(--alloy-surface);
 }
 .alloy-app :is(.alloy-card, .alloy-panel) {
-  border-radius: 0;
+  border-radius: var(--alloy-panel-radius);
   box-shadow: none;
 }
 .alloy-app :is(button, input, select, textarea) {
   border-radius: var(--alloy-control-radius);
-}
-.alloy-app .empty {
-  border: 0;
-  background: transparent;
 }
 .alloy-app :is(.primary-navigation, .tab-bar) a {
   font-family: var(--font-sans);
 }
 
 .app-dialog[data-application="alloy"] {
-  padding: 16px;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-popup-radius);
+  padding: 24px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
   background: var(--alloy-surface);
   box-shadow: var(--alloy-shadow);
   color: var(--alloy-text);
@@ -413,16 +332,15 @@ html[data-surface="alloy"][data-theme="dark"] body,
 .app-dialog[data-application="alloy"]
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   min-height: var(--alloy-input-height);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   font-size: var(--alloy-input-size);
 }
 
-/* The assistant's conversation uses the annotation violet as its accent. */
+/* The assistant's conversation keeps Alloy's accent, on Alloy's ground. */
 .alloy-app [data-surface="amity"],
 [data-surface="amity"].alloy-amity-conversation {
-  --alloy-accent: var(--alloy-annotation);
   --amity-surface: var(--alloy-raised);
-  --amity-accent: var(--alloy-annotation);
+  --amity-accent: var(--alloy-accent);
   --amity-border: var(--alloy-border);
   --amity-ink: var(--alloy-text);
   background: var(--alloy-bg);
@@ -444,7 +362,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
 }
 :is(.alloy-app, .alloy-account-actions) .family-switch-item {
   min-height: 40px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   color: var(--alloy-text);
 }
 :is(.alloy-app, .alloy-account-actions) .family-switch-item:is(:hover, :focus-visible) {

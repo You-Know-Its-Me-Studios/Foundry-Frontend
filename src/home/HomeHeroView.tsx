@@ -35,13 +35,15 @@ export function HomeHeroView({
           Browse Learning <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
-      <p className="small muted">
-        One free account unlocks Foundry projects, courses, and tools, plus{" "}
-        <a className="text-link" href="#front-family-title">
-          Alloy and Glint
-        </a>
-        .
-      </p>
+      {signedOut && (
+        <p className="small muted">
+          One free account unlocks Foundry projects, courses, and tools, plus{" "}
+          <a className="text-link" href="#front-family-title">
+            Alloy and Glint
+          </a>
+          .
+        </p>
+      )}
     </section>
   );
 }

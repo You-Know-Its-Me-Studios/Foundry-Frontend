@@ -5,7 +5,7 @@ import { crc32 } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
-import { testEnvironment, testConfig, applicationAgent, completeTestOnboarding } from "../../../Backend/tests/support";
+import { testEnvironment, testConfig, applicationAgent } from "../../../Backend/tests/support";
 import { withRegistrationTerms } from "../../../Backend/tests/registration-terms-fixture";
 import { createApp } from "../../../Backend/src/app";
 import { CommunityService } from "../../../Backend/src/expansion/community";
@@ -29,7 +29,6 @@ if (registered.status !== 201) throw Error(`Registration failed: ${registered.st
 csrf = (await agent.get("/api/auth/session")).body.csrfToken;
 const verified = await agent.post("/api/auth/verify").set("X-CSRF-Token", csrf).send({ token: env.mailer.token(email) });
 if (verified.status !== 200) throw Error("Verification failed.");
-await completeTestOnboarding(agent);
 const owner = registered.body.profile.id;
 const courseLearner = { email: "course-files-learner@example.test", password: "Isolated course files learner 2026!", name: "Course Files Learner" };
 const learnerAgent = applicationAgent(env.app);
@@ -38,7 +37,6 @@ const learnerRegistration = await learnerAgent.post("/api/auth/register").set("X
 if (learnerRegistration.status !== 201) throw Error(`Course learner registration failed: ${learnerRegistration.status}`);
 learnerCsrf = (await learnerAgent.get("/api/auth/session")).body.csrfToken;
 if ((await learnerAgent.post("/api/auth/verify").set("X-CSRF-Token", learnerCsrf).send({ token: env.mailer.token(courseLearner.email) })).status !== 200) throw Error("Course learner verification failed.");
-await completeTestOnboarding(learnerAgent);
 const sharp = createRequire(new URL("../../../Backend/package.json", import.meta.url))("sharp");
 const imageBytes = await sharp({ create: { width: 960, height: 420, channels: 3, background: "#d4a42d" } }).png().toBuffer();
 const replacementBytes = await sharp({ create: { width: 960, height: 420, channels: 3, background: "#346b8b" } }).png().toBuffer();

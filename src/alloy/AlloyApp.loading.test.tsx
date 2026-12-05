@@ -19,8 +19,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../app/state", () => ({
   AppContext: createContext(null),
   useApp: () => mocks.app,
-  usePerson: () => (mocks.app.appLoading ? undefined : { id: "me", name: "Morgan Lee", avatar: "" })
+  usePerson: () => (mocks.app.appLoading ? undefined : { id: "me", name: "Morgan Lee", avatar: "" }),
+  useWorkspaceSummary: () => ({ workspaceLoading: false })
 }));
+vi.mock("../components/NotificationMenu", () => ({ NotificationMenu: () => null }));
 vi.mock("../app/usePageScroll", () => ({ usePageScroll: () => {} }));
 vi.mock("./state", () => ({
   useAlloy: () => mocks.alloy,
@@ -68,7 +70,6 @@ vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../uploads/UploadManager", () => ({ UploadManagerHost: () => null }));
 vi.mock("../usage/UsageLimitNotice", () => ({ UsageLimitNotice: () => null }));
 import { AlloyApp } from "./AlloyApp";
-import { OnboardingGate } from "../onboarding/Gate";
 
 let root: Root, container: HTMLDivElement;
 const home = { profileId: "me", conversations: [], communities: [], requests: [], pages: {} };
@@ -78,14 +79,7 @@ const render = (path: string) =>
     root.render(
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route
-            path="alloy/*"
-            element={
-              <OnboardingGate>
-                <AlloyApp />
-              </OnboardingGate>
-            }
-          />
+          <Route path="alloy/*" element={<AlloyApp />} />
         </Routes>
       </MemoryRouter>
     )
@@ -95,14 +89,7 @@ const rerender = () =>
     root.render(
       <MemoryRouter>
         <Routes>
-          <Route
-            path="alloy/*"
-            element={
-              <OnboardingGate>
-                <AlloyApp />
-              </OnboardingGate>
-            }
-          />
+          <Route path="alloy/*" element={<AlloyApp />} />
         </Routes>
       </MemoryRouter>
     )
@@ -110,9 +97,10 @@ const rerender = () =>
 const sidebar = () => container.querySelector("#alloy-navigation");
 const main = () => container.querySelector<HTMLElement>("#alloy-main")!;
 
+// On phones (matchMedia answers false here) the context bar's button opens the tree as a page.
 it("closes mobile navigation with its toggle or Escape and restores focus", async () => {
   await render("/alloy/messages");
-  const toggle = container.querySelector<HTMLButtonElement>('[aria-label="Navigation"]')!;
+  const toggle = container.querySelector<HTMLButtonElement>(".alloy-sidebar-collapse")!;
   const back = container.querySelector<HTMLButtonElement>(".alloy-navigation-back")!;
   await act(async () => toggle.click());
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
@@ -132,7 +120,7 @@ it("closes mobile navigation with its toggle or Escape and restores focus", asyn
 
 it("does not consume Escape intended for a nested menu", async () => {
   await render("/alloy/messages");
-  const toggle = container.querySelector<HTMLButtonElement>('[aria-label="Navigation"]')!;
+  const toggle = container.querySelector<HTMLButtonElement>(".alloy-sidebar-collapse")!;
   await act(async () => toggle.click());
   const menu = document.createElement("div");
   menu.setAttribute("role", "menu");
@@ -184,14 +172,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-it("keeps the shell mounted and loads inside the content area while a conversation's context resolves", async () => {
+it("shows one loading state on entry while a conversation's context resolves, then the shell", async () => {
   await render("/alloy/messages/launch");
-  const navigation = sidebar(),
-    toolbar = container.querySelector(".alloy-context-toolbar");
-  expect(navigation?.querySelector('a[href="/alloy/messages"]')).not.toBeNull();
-  expect(toolbar?.getAttribute("aria-busy")).toBe("true");
-  expect(main().getAttribute("aria-busy")).toBe("true");
-  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Conversation…");
+  expect(sidebar()).toBeNull();
+  expect(container.querySelector(".alloy-pending .family-bar")).not.toBeNull();
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
   expect(container.textContent).not.toContain("Conversation Screen");
   mocks.alloy = {
     ...mocks.alloy,
@@ -204,16 +189,16 @@ it("keeps the shell mounted and loads inside the content area while a conversati
     }
   };
   await rerender();
-  expect(sidebar()).toBe(navigation);
+  expect(sidebar()?.querySelector('a[href="/alloy/messages"]')).not.toBeNull();
+  expect(container.querySelector(".alloy-pending")).toBeNull();
   expect(main().hasAttribute("aria-busy")).toBe(false);
   expect(main().querySelector("h1")?.textContent).toBe("Conversation Screen");
 });
 
-it("keeps the shell mounted while a Hub's context resolves", async () => {
+it("shows one loading state on entry while a Hub's context resolves, then the shell", async () => {
   await render("/alloy/communities/orbit");
-  const navigation = sidebar();
-  expect(navigation).not.toBeNull();
-  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Hub…");
+  expect(sidebar()).toBeNull();
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
   expect(container.textContent).not.toContain("Hub Screen");
   mocks.alloy = {
     ...mocks.alloy,
@@ -225,22 +210,21 @@ it("keeps the shell mounted while a Hub's context resolves", async () => {
     }
   };
   await rerender();
-  expect(sidebar()).toBe(navigation);
   expect(sidebar()?.getAttribute("aria-label")).toBe("Orbit Crew navigation");
   expect(main().querySelector("h1")?.textContent).toBe("Hub Screen");
 });
 
-it("renders the shell before a first-visit appearance arrives and reports its failure inline with retry", async () => {
+it("waits for a first-visit appearance in its one loading state and reports a failure inside the shell with retry", async () => {
   mocks.settings = { ...mocks.settings, appearanceReady: false };
   await render("/alloy/settings");
-  const navigation = sidebar();
-  expect(navigation).not.toBeNull();
-  expect(main().querySelector('[role="status"]')?.textContent).toBe("Loading Your Alloy Settings…");
+  expect(sidebar()).toBeNull();
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
   expect(main().querySelector("h1")).toBeNull();
   const refresh = vi.fn(async () => {});
   mocks.settings = { ...mocks.settings, error: "Your Alloy settings could not load.", refresh };
   await rerender();
-  expect(sidebar()).toBe(navigation);
+  const rail = container.querySelector(".app-rail");
+  expect(rail).not.toBeNull();
   expect(main().hasAttribute("aria-busy")).toBe(false);
   const alert = main().querySelector('[role="alert"]');
   expect(alert?.textContent).toContain("Your Alloy settings could not load.");
@@ -248,7 +232,7 @@ it("renders the shell before a first-visit appearance arrives and reports its fa
   expect(refresh).toHaveBeenCalledOnce();
   mocks.settings = { ...mocks.settings, appearanceReady: true, error: "" };
   await rerender();
-  expect(sidebar()).toBe(navigation);
+  expect(container.querySelector(".app-rail")).toBe(rail);
   expect(main().querySelector("h1")?.textContent).toBe("Alloy Settings");
 });
 
@@ -270,10 +254,11 @@ it("shows the operator's maintenance notice above the page content and removes i
   expect(container.querySelector(".maintenance-notice")).toBeNull();
 });
 
-it("lays out the shell's own grid while the session first loads instead of a centered gate", async () => {
+it("shows the bar over one loader while the session first loads, with no Hub layout or gate", async () => {
   mocks.app.appLoading = true;
   await render("/alloy");
-  expect(container.querySelector(".alloy-layout .alloy-sidebar")).not.toBeNull();
+  expect(container.querySelector(".alloy-pending .family-bar")).not.toBeNull();
+  expect(container.querySelector(".alloy-sidebar, .app-rail, .alloy-context-toolbar")).toBeNull();
   expect(container.querySelector(".alloy-gate")).toBeNull();
   expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
   mocks.app.loadError = "Alloy could not load. Please retry.";

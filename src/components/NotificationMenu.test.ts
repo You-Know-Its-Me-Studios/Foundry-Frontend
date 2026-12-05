@@ -85,7 +85,7 @@ async function render() {
     )
   );
 }
-const bell = () => host.querySelector<HTMLButtonElement>(".notification-link")!;
+const bell = () => host.querySelector<HTMLButtonElement>(".notification-bell")!;
 const byText = (text: string) =>
   [...host.querySelectorAll<HTMLButtonElement>("button")].find(
     button => button.textContent === text
@@ -122,7 +122,7 @@ afterEach(async () => {
 it("opens in place, loads recent data only on open, and exposes the exact unread count", async () => {
   await render();
   expect(mock.list).not.toHaveBeenCalled();
-  expect(host.querySelector(".notification-count")?.textContent).toBe("3");
+  expect(host.querySelector(".notification-bell .family-bar-count")?.textContent).toBe("3");
   await act(async () => bell().click());
   expect(host.querySelector("[role=dialog]")).not.toBeNull();
   expect(host.textContent).toContain("Application received");
@@ -177,7 +177,7 @@ it("navigates immediately while the independent read write is pending and expose
   expect(mock.read).toHaveBeenCalledTimes(2);
   expect(host.textContent).not.toContain("Read update unavailable");
 });
-it("keeps a real Alloy destination as a native new-tab link without waiting for read bookkeeping", async () => {
+it("opens a real Alloy destination in this tab as a native link without waiting for read bookkeeping", async () => {
   const href = "/alloy/messages/room?message=message-1#alloy-message-message-1";
   mock.list.mockResolvedValue({
     profileId: "member",
@@ -188,8 +188,8 @@ it("keeps a real Alloy destination as a native new-tab link without waiting for 
   await render();
   await act(async () => bell().click());
   const link = host.querySelector<HTMLAnchorElement>(".notification-preview")!;
-  expect(link.target).toBe("_blank");
-  expect(link.rel).toBe("noopener noreferrer");
+  // Links between apps open in the same tab.
+  expect(link.target).toBe("");
   expect(link.getAttribute("href")).toContain(href);
   const event = new MouseEvent("click", { bubbles: true, cancelable: true });
   await act(async () => link.dispatchEvent(event));

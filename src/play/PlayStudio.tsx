@@ -8,14 +8,11 @@ import { PlayLoader } from "./brand";
 import { dollars, sizeLabel, studioApi, type PlayGame, type StudioGame } from "./api";
 import { PlayError, usePlayResource } from "./PlayPages";
 import {
-  needsSetup,
   Section,
-  SetupRequired,
   STATE_LABELS,
   StudioError,
   StudioSignedOut,
   StudioUnauthorized,
-  useStudioAccess,
   VisibilityPill,
   working,
 } from "./studio/shared";
@@ -60,10 +57,8 @@ export function StudioHome() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const setup = useStudioAccess(error);
 
   if (!account) return <StudioSignedOut />;
-  if (setup || needsSetup(list)) return <SetupRequired />;
   // Payout setup returns here; its status lives on the Payouts page.
   if (params.get("payment") === "return") {
     return <Navigate to={`${playPath("/studio/payouts")}?payment=return`} replace />;
@@ -178,7 +173,7 @@ export function StudioHome() {
           <button type="submit" className="play-button play-button-accent" disabled={busy || title.trim().length < 2}>
             Create draft game
           </button>
-          {error !== undefined && !setup && (
+          {error !== undefined && (
             <p className="play-form-error" role="alert">
               {error instanceof Error ? error.message : "The game couldn't be created."}
             </p>
@@ -629,7 +624,6 @@ export function StudioGamePage() {
   if (studio.loading && !value) return <PlayLoader label="Loading Studio page…" />;
 
   if (!value) {
-    if (needsSetup(studio)) return <SetupRequired />;
     const unauthorized =
       !account ||
       studio.code === "PERMISSION" ||

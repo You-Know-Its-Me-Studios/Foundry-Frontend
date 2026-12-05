@@ -21,7 +21,7 @@
   margin: 0;
   color: var(--muted);
   font-size: 14px;
-  max-width: 68ch;
+  max-width: 66ch;
 }
 .studio-stat-row {
   display: grid;
@@ -68,7 +68,7 @@
 .studio-utc-bar {
   width: 100%;
   min-height: 6px;
-  border-radius: 3px 3px 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--line);
 }
 .studio-utc-bar.is-active {
@@ -111,7 +111,7 @@
 }
 .studio-chip {
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--panel);
   font-size: 12px;
@@ -258,7 +258,7 @@
 .app-content[data-application][data-layout] .foundry-page.presskit-page :is(.presskit-facts, .presskit-main) h2 {
   margin: 0;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -314,7 +314,7 @@
   background: var(--foundry-panel);
 }
 .presskit-main > .panel > p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--text);
   font-size: 16px;

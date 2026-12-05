@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useApp } from "../app/state";
+import { Link } from "../components/ApplicationNavigation";
 import {
   closeAmityWidget,
   toggleAmityWidget,
@@ -25,57 +26,38 @@ function AmityAvatarMark() {
   );
 }
 
-/** Mobile-only (<720px) top-bar icon trigger for Amity AI. Hidden on desktop where the floating
- * bottom-right launcher sits. */
+/** Amity in the family bar of every app that offers the widget (Foundry and Glint Studio): opens
+ * and closes the Amity panel. */
 export function AmityHeaderButton({ surface }: { surface: AmityWidgetSurface }) {
   const open = useAmityWidgetOpen();
   const { account, mfaChallenge } = useApp();
   if (!account || mfaChallenge) return null;
-  if (surface === "foundry" && account.onboardingRequired) return null;
-
-  if (surface === "play") {
-    return (
-      <button
-        type="button"
-        className={`play-amity-header-btn amity-mobile-header-btn${open ? " is-open" : ""}`}
-        aria-label={open ? "Close Amity AI" : "Open Amity AI"}
-        aria-expanded={open}
-        aria-controls="amity-widget-dialog"
-        onClick={toggleAmityWidget}
-      >
-        <AmityAvatarMark />
-      </button>
-    );
-  }
-
-  if (surface === "play-studio") {
-    return (
-      <button
-        type="button"
-        className={`studio-amity-header-btn amity-mobile-header-btn${open ? " is-open" : ""}`}
-        aria-label={open ? "Close Amity AI" : "Open Amity AI"}
-        aria-expanded={open}
-        aria-controls="amity-widget-dialog"
-        onClick={toggleAmityWidget}
-      >
-        <AmityAvatarMark />
-      </button>
-    );
-  }
-
   return (
-    <span className="notification-menu amity-mobile-header-slot">
-      <button
-        type="button"
-        className={`icon-button notification-link amity-mobile-header-btn${open ? " is-open" : ""}`}
-        aria-label={open ? "Close Amity AI" : "Open Amity AI"}
-        aria-expanded={open}
-        aria-controls="amity-widget-dialog"
-        onClick={toggleAmityWidget}
-      >
-        <AmityAvatarMark />
-      </button>
-    </span>
+    <button
+      type="button"
+      className="family-bar-icon family-bar-amity"
+      data-surface={surface}
+      aria-label={open ? "Close Amity AI" : "Open Amity AI"}
+      aria-expanded={open}
+      aria-controls="amity-widget-dialog"
+      onClick={toggleAmityWidget}
+    >
+      <AmityAvatarMark />
+    </button>
+  );
+}
+
+/** Amity in Alloy's family bar, where Amity is a conversation of its own: the same mark, as a link. */
+export function AmityHeaderLink({ to, current }: { to: string; current?: boolean }) {
+  return (
+    <Link
+      className="family-bar-icon family-bar-amity"
+      to={to}
+      aria-label="Amity AI"
+      aria-current={current ? "page" : undefined}
+    >
+      <AmityAvatarMark />
+    </Link>
   );
 }
 
@@ -84,7 +66,7 @@ export function AmityHeaderButton({ surface }: { surface: AmityWidgetSurface }) 
 export function AmityWidgetHost({ surface }: { surface: AmityWidgetSurface }) {
   const open = useAmityWidgetOpen();
   const { account, mfaChallenge } = useApp();
-  const allowed = Boolean(account && !mfaChallenge && (surface !== "foundry" || !account.onboardingRequired));
+  const allowed = Boolean(account && !mfaChallenge);
 
   useEffect(() => {
     if (!allowed && open) closeAmityWidget();

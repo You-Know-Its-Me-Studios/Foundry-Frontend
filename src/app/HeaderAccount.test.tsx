@@ -36,8 +36,8 @@ async function render() {
     )
   );
 }
-const avatar = () => host.querySelector<HTMLButtonElement>(".account-avatar-button")!;
-const menu = () => host.querySelector<HTMLElement>(".header-account-menu");
+const avatar = () => host.querySelector<HTMLButtonElement>(".family-bar-account")!;
+const menu = () => host.querySelector<HTMLElement>(".account-menu-panel");
 async function click(node: HTMLElement) {
   await act(async () => node.click());
 }
@@ -62,7 +62,7 @@ afterEach(async () => {
 
 it("opens from the avatar without navigating and exposes approved identity, product switcher and destinations", async () => {
   await render();
-  expect(host.querySelector(".header-profile a")).toBeNull();
+  expect(host.querySelector(".account-menu a")).toBeNull();
   // The portrait, then one decorative caret: no generic account icon.
   expect(Array.from(avatar().children, child => child.getAttribute("class") || child.tagName)).toEqual([
     "family-account-portrait",
@@ -73,7 +73,7 @@ it("opens from the avatar without navigating and exposes approved identity, prod
   await click(avatar());
   expect(host.querySelector("output")?.textContent).toBe("/projects");
   expect(avatar().getAttribute("aria-controls")).toBe(menu()?.id);
-  expect(menu()?.querySelector(".header-account-identity")?.textContent).toContain(
+  expect(menu()?.querySelector(".account-menu-identity")?.textContent).toContain(
     "Avery Studio@averyView Profile"
   );
   // Family Cue #02: ordered Switch product group directly below identity
@@ -91,7 +91,7 @@ it("opens from the avatar without navigating and exposes approved identity, prod
   expect(
     [...menu()!.querySelectorAll("a:not(.family-switch-item):not(.family-ownership-line a)")].map(
       link => [
-        link.querySelector(".header-account-identity-copy")?.textContent || link.textContent,
+        link.querySelector(".account-menu-identity-copy")?.textContent || link.textContent,
         link.getAttribute("href")
       ]
     )
@@ -108,6 +108,8 @@ it("opens from the avatar without navigating and exposes approved identity, prod
     ["Help & Docs", "/help"]
   ]);
   expect(menu()?.querySelector('[href="/workspace/notifications/preferences"]')).toBeNull();
+  // Feedback is in the account menu in every app.
+  expect(menu()?.querySelector(".account-menu-group button")?.textContent).toBe("Send Feedback");
 });
 
 it.each([
@@ -147,7 +149,7 @@ it("supports ArrowDown opening, Escape focus return, outside dismissal and remov
     host.querySelector("#outside")!.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }))
   );
   expect(menu()).toBeNull();
-  expect(host.querySelectorAll(".header-profile a")).toHaveLength(0);
+  expect(host.querySelectorAll(".account-menu a")).toHaveLength(0);
 });
 
 it("signs out once, blocks duplicate submission and reports failure before retry", async () => {
@@ -161,7 +163,7 @@ it("signs out once, blocks duplicate submission and reports failure before retry
   );
   await render();
   await click(avatar());
-  const buttons = [...menu()!.querySelectorAll<HTMLButtonElement>("button")];
+  const buttons = [...menu()!.querySelectorAll<HTMLButtonElement>(".account-menu-sign-out button")];
   await act(async () => {
     buttons[0].click();
     buttons[0].click();
@@ -214,7 +216,7 @@ it("clears an open account menu through initialization, MFA and account changes"
   await click(avatar());
   expect(menu()?.textContent).toContain("Other Member");
   expect(menu()?.textContent).not.toContain("Avery");
-  expect(menu()?.querySelector(".header-account-identity")?.getAttribute("href")).toBe(
+  expect(menu()?.querySelector(".account-menu-identity")?.getAttribute("href")).toBe(
     "/people/other"
   );
   app = { ...app, data: { ...app.data, session: { profileId: null } } };

@@ -82,18 +82,21 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
 
   it("defines the unified 3-font contract and retires legacy sketch/bento tokens and /play/fonts/", () => {
     const tokens = fs.readFileSync(path.join(root, "src/styles/tokens.css"), "utf8");
-    expect(tokens).toContain('"Nunito"');
+    expect(tokens).not.toContain("Nunito");
     expect(tokens).toContain('"IBM Plex Sans"');
+    expect(tokens).toContain('"IBM Plex Sans Condensed"');
     expect(tokens).toContain('"IBM Plex Mono"');
+    expect(tokens).toContain("--ground: #f5efe3");
+    expect(tokens).toContain("--ground: #15120e");
 
     const playBrand = fs.readFileSync(path.join(root, "src/play/brand.css"), "utf8");
     expect(playBrand).not.toContain("/play/fonts/");
     expect(playBrand).not.toContain("@font-face");
-    expect(playBrand).toContain("#f5efe3");
-    expect(playBrand).toContain("#101520");
+    expect(playBrand).not.toContain("#0a1224");
+    expect(playBrand).not.toContain("#101520");
 
     const brandingScript = fs.readFileSync(path.join(root, "public/application-branding.js"), "utf8");
-    expect(brandingScript).toContain('"play-studio": ["#f5efe3", "#101520"]');
+    expect(brandingScript).toContain('const grounds = ["#f5efe3", "#15120e"]');
 
     expect(fs.existsSync(path.join(root, "public/play/fonts"))).toBe(false);
 
@@ -105,7 +108,8 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
       expect(html).not.toContain("Source Sans 3");
       expect(html).not.toContain("/play/fonts/");
       expect(html).toContain("ibm-plex-sans");
-      expect(html).toContain("nunito");
+      expect(html).toContain("ibm-plex-sans-condensed");
+      expect(html).not.toContain("nunito");
     }
   });
 });

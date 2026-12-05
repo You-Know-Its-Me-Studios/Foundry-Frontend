@@ -84,7 +84,7 @@
   font: 500 14px/1.5 var(--font-mono);
 }
 .note {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--muted);
   font-size: 14px;

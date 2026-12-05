@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
   amity: vi.fn(),
   app: {
     data: { session: { profileId: "me" } },
-    account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false },
+    account: { id: "account-me", profileId: "me", emailVerified: true },
     services: { media: { url: vi.fn() } },
     resources: undefined as unknown as PageResourceCache,
     application: "alloy",

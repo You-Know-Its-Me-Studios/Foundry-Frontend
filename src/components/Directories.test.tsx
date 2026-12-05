@@ -187,7 +187,7 @@ describe("Directories & 15-per-page pagination", () => {
     expect(portrait?.getAttribute("href")).toBe("/people/ada-lovelace");
     expect(portrait?.getAttribute("aria-hidden")).toBe("true");
     expect(
-      first.querySelector(".person-listing-head .save-control button")?.getAttribute("aria-label")
+      first.querySelector(".person-listing-actions .save-control button")?.getAttribute("aria-label")
     ).toBe("Save person");
     expect(texts(first.querySelectorAll(".person-listing-pill"))).toEqual([
       "Open to Projects",

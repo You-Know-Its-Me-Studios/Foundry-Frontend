@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import worker from "../../worker/index";
 import { createHash } from "node:crypto";
-import { initialHeaderFitScript } from "../../src/app/headerFit";
+import { RAIL_STATE_SCRIPT } from "../../src/components/shell/railState";
 
 describe("public edge security", () => {
   it("redirects plaintext requests before assets or public APIs and preserves task context", async () => {
@@ -19,7 +19,7 @@ describe("public edge security", () => {
     const policy = result.headers.get("Content-Security-Policy")!;
     const scriptPolicy = policy.split(";").find((directive) => directive.trim().startsWith("script-src"))!;
     expect(scriptPolicy).toContain("script-src 'self'");
-    expect(scriptPolicy).toContain(`'sha256-${createHash("sha256").update(initialHeaderFitScript()).digest("base64")}'`);
+    expect(scriptPolicy).toContain(`'sha256-${createHash("sha256").update(RAIL_STATE_SCRIPT).digest("base64")}'`);
     expect(scriptPolicy).not.toContain("unsafe-inline");
     expect(scriptPolicy).toContain("https://static.cloudflareinsights.com");
     expect(policy).toContain("connect-src");

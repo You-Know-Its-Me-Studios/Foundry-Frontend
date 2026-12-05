@@ -2,8 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Check, LockSimple, Warning } from "@/components/icons";
 import { useApp } from "../../app/state";
-import { ServiceError } from "../../domain/models";
-import { FOUNDRY_ORIGIN, playPath } from "../../domain/origins";
+import { playPath } from "../../domain/origins";
 import { authClient } from "../../services/api";
 import { PlayEmpty } from "../brand";
 import { PlayError } from "../PlayPages";
@@ -62,32 +61,6 @@ export function VisibilityPill({ state }: { state: PlayGame["state"] }) {
 
 export function StudioError({ error, retry }: { error: string; retry?: () => void }) {
   return <PlayError message={error} retry={retry} />;
-}
-
-export function useStudioAccess(error?: unknown) {
-  return error instanceof ServiceError && error.code === "ONBOARDING_REQUIRED";
-}
-
-/** A Studio request refused because the account has not finished Foundry setup. */
-export const needsSetup = (resource: { code?: string; error?: string }) =>
-  resource.code === "ONBOARDING_REQUIRED" || /setup/i.test(resource.error || "");
-
-/** `embedded` is for a page that already has its own heading above this notice. */
-export function SetupRequired({ embedded = false }: { embedded?: boolean }) {
-  const notice = (
-    <PlayEmpty
-      heading={embedded ? "h2" : "h1"}
-      title="Finish your Foundry setup to publish games"
-      action={
-        <a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>
-          Finish setup
-        </a>
-      }
-    >
-      <p>Publishing games uses your Foundry creator profile. Finish Foundry setup first.</p>
-    </PlayEmpty>
-  );
-  return embedded ? notice : <div className="play-page">{notice}</div>;
 }
 
 /** Unauthorized Studio deep-link screen: leaks zero private game titles or metadata. */

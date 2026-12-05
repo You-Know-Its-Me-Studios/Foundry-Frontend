@@ -1,31 +1,35 @@
-/* Foundry commerce presentation. Alloy and the homepage hero use their own scopes. */
+/* Foundry commerce presentation. Alloy and the homepage hero use their own scopes. The product
+ * page and the store cart share the detail-page breadcrumb (.detail-breadcrumb in styles.css); the
+ * cart's breadcrumb, which has no detail class, takes the same look here. */
 .commerce-breadcrumb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  margin: 0 0 28px;
-  color: var(--foundry-muted);
+  margin: 0 0 24px;
+  color: var(--ink-2);
   font-size: 14px;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .commerce-breadcrumb > span[aria-hidden="true"] {
-  color: var(--control-boundary);
+  color: var(--ink-3);
 }
 .commerce-breadcrumb .text-link {
-  color: var(--foundry-muted);
-  font-weight: 400;
+  min-height: 0;
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-sans);
   text-decoration: none;
 }
 .commerce-breadcrumb .text-link:hover {
-  color: var(--foundry-text);
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 3px;
 }
 .commerce-breadcrumb [aria-current="page"] {
-  color: var(--foundry-text);
+  color: var(--ink);
   font-weight: 600;
 }
 /* Product cards (MarketCard) in the catalogue and store grids: a panel with the cover across its
@@ -52,26 +56,33 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* The platform card: a 16:9 cover, a 16px title, 14px facts in ink-2, a 1px line and 10px corners,
+ * no shadow, and surface-2 under the pointer. */
 :is(.commerce-marketplace-page, .storefront-page) .market-grid > .market-card {
   display: flex;
   flex-direction: column;
   gap: 0;
   min-width: 0;
   padding: 0;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-card);
-  background: var(--foundry-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  transition: background-color 120ms ease;
+}
+:is(.commerce-marketplace-page, .storefront-page) .market-grid > .market-card:hover {
+  background: var(--surface-2);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media-frame {
   position: relative;
   display: block;
 }
-/* The card keeps its overflow visible for the rating badge's tip, so the cover rounds itself. */
+/* The card keeps its overflow visible for the rating badge's tip, so the cover rounds itself. Product
+ * art sits in the catalogue's one 16:9 frame (R10). */
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   min-height: 0;
-  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
-  background: var(--foundry-nav);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  background: var(--surface-2);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media-caption {
   position: absolute;
@@ -83,12 +94,13 @@
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media-flag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 12px;
-  border: 1px solid var(--foundry-line);
-  border-radius: 999px;
-  background: var(--foundry-panel);
-  color: var(--foundry-text);
-  font: 600 14px/1.5 var(--font-sans);
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 12px/1.4 var(--font-sans);
   letter-spacing: 0;
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-main {
@@ -100,20 +112,20 @@
 }
 .market-card-category {
   margin: 0;
-  color: var(--foundry-muted);
-  font: 700 12px/1.4 var(--font-sans);
-  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* The public pages' theme sizes every h2 for a reading page; a card names one product. */
+/* The public pages' theme sizes every h2 for a reading page; a card names one product, at 16px. */
 .app-content[data-application="foundry"] :is(.commerce-marketplace-page, .storefront-page) {
   & .market-card .browse-card-title h2 {
-    font: 800 20px/1.25 var(--font-display);
+    font: 600 16px/1.3 var(--font-sans);
     letter-spacing: 0;
   }
   & .market-grid > .browse-creator-prompt h2 {
     margin: 0;
-    font: 800 24px/1.15 var(--font-display);
+    font: 600 24px/1.15 var(--font-display);
     letter-spacing: -0.01em;
   }
 }
@@ -158,7 +170,8 @@
   border-top: 1px solid var(--foundry-line);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-price {
-  font: 900 24px/1 var(--font-display);
+  font: 600 20px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-actions {
   flex-wrap: nowrap;
@@ -170,7 +183,8 @@
   padding: 0 14px;
   white-space: nowrap;
 }
-/* Few results: the invitation to sell fills the rest of the last row of cards. */
+/* Few results: the invitation to sell fills the rest of the last row of cards, a ruled block
+ * rather than a dashed box. */
 .commerce-marketplace-page .market-grid > .browse-creator-prompt {
   grid-column: 1 / -1;
   display: flex;
@@ -179,9 +193,10 @@
   justify-content: center;
   gap: 12px;
   margin: 0;
-  padding: 32px;
-  border: 2px dashed var(--control-boundary);
-  border-radius: var(--radius-card);
+  padding: 24px 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
   background: transparent;
 }
 .commerce-marketplace-page .market-grid > .browse-creator-prompt > div {
@@ -287,7 +302,7 @@
 .market-compatibility li {
   padding: 2px 12px;
   border: 1px solid var(--foundry-line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -298,14 +313,14 @@
 }
 /* ---------- Product page ----------
  * Labels, title and byline across the top with the follow controls opposite; then the gallery,
- * tabs and sections beside a sticky purchase card. */
+ * tabs and sections beside the sticky purchase panel (the detail-page pattern in styles.css). */
 .commerce-product-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px 24px;
-  margin: 0 0 28px;
+  margin: 0 0 32px;
 }
 .commerce-product-identity {
   display: flex;
@@ -323,17 +338,6 @@
 .commerce-product-labels > .badge {
   white-space: nowrap;
 }
-.commerce-product-title-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-.commerce-product-title-row h1 {
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 .commerce-product-byline {
   margin: 0;
   color: var(--foundry-muted);
@@ -346,7 +350,7 @@
   text-underline-offset: 3px;
 }
 .commerce-product-summary {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--foundry-muted);
   font-size: 16px;
@@ -383,27 +387,13 @@
 .commerce-quiet-button:hover:not(:disabled) {
   background: var(--foundry-nav);
 }
-.market-product-page .market-product-layout {
-  display: grid;
-  align-items: start;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
-  gap: 40px 56px;
-}
-.market-product-layout > .market-purchase {
-  grid-column: 2;
-  grid-row: 1;
-  position: sticky;
-  top: calc(var(--site-header-height, 57px) + 24px);
-}
-.market-product-layout > .commerce-product-main {
-  grid-column: 1;
-  grid-row: 1;
-}
-.commerce-product-main {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  min-width: 0;
+@media (min-width: 1001px) {
+  .commerce-product-main {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+  }
 }
 .commerce-product-gallery {
   display: flex;
@@ -411,15 +401,17 @@
   gap: 12px;
   min-width: 0;
 }
+/* The gallery: a 16:9 stage with the art centred and whole, then 16:9 thumbnails of every
+ * preview, the one shown edged in the accent (R9, R10). */
 .commerce-product-preview {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   padding: 12px;
   overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--foundry-nav);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
 }
 .commerce-product-preview > img,
 .commerce-product-preview > .image-lightbox-trigger > img {
@@ -450,25 +442,28 @@
   justify-items: center;
   gap: 2px;
   width: 112px;
-  height: 71px;
+  aspect-ratio: 16 / 9;
   padding: 0;
   overflow: hidden;
   border: 2px solid transparent;
-  border-radius: var(--radius-control);
-  background: var(--foundry-nav);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   background-clip: padding-box;
-  color: var(--foundry-muted);
+  color: var(--ink-2);
   font-size: 12px;
   cursor: pointer;
 }
+.commerce-preview-thumbnails > button:hover:not([aria-pressed="true"]) {
+  border-color: var(--line-strong);
+}
 .commerce-preview-thumbnails > button[aria-pressed="true"] {
-  border-color: var(--foundry-text);
+  border-color: var(--accent);
 }
 .commerce-preview-thumbnails img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: calc(var(--radius-control) - 2px);
+  border-radius: var(--radius-sm);
 }
 .commerce-preview-error {
   display: grid;
@@ -493,7 +488,7 @@
   min-width: 0;
 }
 .commerce-product-overview p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--foundry-text);
   font-size: 16px;
@@ -520,7 +515,7 @@
 .app-content[data-application="foundry"] .market-product-page .market-product-layout {
   & .commerce-product-main h2 {
     margin: 0;
-    font: 800 20px/1.15 var(--font-display);
+    font: 600 20px/1.15 var(--font-display);
     letter-spacing: -0.01em;
   }
   & .commerce-product-main .commerce-product-receive > h2 {
@@ -528,11 +523,12 @@
   }
   & .market-purchase > h2 {
     margin: 0;
-    font: 900 40px/1.05 var(--font-display);
-    letter-spacing: 0;
+    font: 700 40px/1.05 var(--font-display);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
   }
   & .market-purchase .market-free-download > h3 {
-    font: 800 16px/1.2 var(--font-display);
+    font: 600 16px/1.2 var(--font-display);
     letter-spacing: 0;
   }
   & .market-purchase .commerce-purchase-facts summary {
@@ -571,7 +567,7 @@
   font-size: 14px;
 }
 .commerce-product-deliverables .commerce-deliverables-note {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0;
   color: var(--foundry-text);
   font-size: 16px;
@@ -629,20 +625,12 @@
   min-width: 0;
   --ink-fill: var(--surface-panel);
 }
-/* The purchase card: price, license, the main action, then the terms and trust lines. */
-.market-product-page .commerce-purchase-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-card);
-  background: var(--foundry-panel);
-}
-/* Long license, team-seat and preorder controls scroll inside the panel on desktop. */
+/* The purchase panel (.detail-panel): price, license, the main action, the spec sheet and terms,
+ * then the trust lines. Long license, team-seat and preorder controls scroll inside it on a
+ * desktop. */
 @media (min-width: 1001px) {
   .market-product-layout > .market-purchase.commerce-purchase-panel {
-    max-height: calc(100dvh - var(--site-header-height) - 32px);
+    max-height: calc(100dvh - var(--family-bar-height, 56px) - 48px);
     overflow-y: auto;
   }
 }
@@ -673,17 +661,17 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 2px solid var(--foundry-line);
-  border-radius: var(--radius-control);
-  background: var(--foundry-panel);
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
   box-shadow: none;
-  color: var(--foundry-text);
+  color: var(--ink);
 }
 .market-license-choice .market-pricing-card[data-selected="true"] {
-  border-color: var(--foundry-text);
-  background: var(--foundry-panel);
+  border-color: var(--accent);
+  background: var(--accent-tint);
   box-shadow: none;
 }
 /* Here the radio itself shows the choice, as in any form. */
@@ -716,10 +704,11 @@
   justify-self: stretch;
 }
 .market-product-page .commerce-purchase-actions .button {
-  min-height: 52px;
-  padding: 0 28px;
+  min-height: var(--control-44);
+  padding: 0 20px;
 }
-/* Release, delivery and date, then the license and refund terms, read as one line of facts. */
+/* Release, delivery and date as a ruled spec sheet (.detail-specs), then the license and refund
+ * terms as two text disclosures on one line. */
 .commerce-purchase-facts {
   display: flex;
   flex-wrap: wrap;
@@ -727,18 +716,17 @@
   gap: 6px 16px;
 }
 .commerce-purchase-metadata {
-  display: contents;
+  flex-basis: 100%;
+  border-bottom: 1px solid var(--line);
 }
-.commerce-purchase-metadata p {
+.commerce-purchase-metadata dt {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--foundry-muted);
-  font-size: 14px;
-  line-height: 1.5;
 }
 .commerce-purchase-metadata svg {
   flex: none;
+  color: var(--ink-3);
 }
 .commerce-purchase-facts > details {
   min-width: 0;
@@ -817,7 +805,7 @@
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 .market-xray-trigger:hover > span {
   color: var(--text);
@@ -902,10 +890,10 @@
 }
 /* Without a logo, the store's initial on an ink circle. */
 .storefront-page .commerce-store-initial {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--foundry-text);
   color: var(--foundry-bg);
-  font: 800 16px/1 var(--font-display);
+  font: 600 16px/1 var(--font-display);
 }
 .commerce-store-title {
   display: flex;
@@ -961,7 +949,7 @@
   min-height: var(--control-44);
   gap: 10px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 .storefront-page .commerce-store-toolbar .browse-search > svg {
   width: 18px;
@@ -1016,7 +1004,7 @@
   & .commerce-store-about h2.storefront-section-title,
   & .storefront-play > h2.storefront-section-title {
     margin: 0;
-    font: 800 24px/1.15 var(--font-display);
+    font: 600 24px/1.15 var(--font-display);
     letter-spacing: -0.01em;
   }
 }
@@ -1032,7 +1020,7 @@
   padding: 24px;
 }
 .storefront-page .market-card .browse-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-art-card);
 }
 .storefront-page .market-card .browse-card-main {
@@ -1050,7 +1038,7 @@
   border-top: 0;
 }
 .storefront-page .market-card .browse-card-price {
-  font: 800 20px/1.2 var(--font-display);
+  font: 600 20px/1.2 var(--font-display);
 }
 .storefront-page .market-card .browse-card-actions .button {
   min-height: var(--control-40);
@@ -1179,7 +1167,7 @@
   gap: 6px;
 }
 .commerce-cart-price > strong {
-  font: 800 20px/1.2 var(--font-display);
+  font: 600 20px/1.2 var(--font-display);
 }
 /* Remove reads as a quiet link, underlined in the control edge. */
 .commerce-cart-remove {
@@ -1247,7 +1235,7 @@
 }
 .commerce-cart-checkout > p > strong {
   color: var(--foundry-text);
-  font: 800 20px/1.2 var(--font-display);
+  font: 600 20px/1.2 var(--font-display);
 }
 .commerce-checkout-guide {
   display: flex;
@@ -1275,12 +1263,12 @@
   & .market-cart-groups .commerce-cart-seller h2,
   & .commerce-cart-layout .commerce-checkout-guide h2 {
     margin: 0;
-    font: 800 20px/1.15 var(--font-display);
+    font: 600 20px/1.15 var(--font-display);
     letter-spacing: -0.01em;
   }
   & .commerce-cart-layout .commerce-checkout-guide h3 {
     margin: 0;
-    font: 800 16px/1.2 var(--font-display);
+    font: 600 16px/1.2 var(--font-display);
     letter-spacing: 0;
   }
   & .empty > .empty-icon + h2 {
@@ -1332,10 +1320,10 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--foundry-text);
   color: var(--foundry-bg);
-  font: 800 20px/1 var(--font-display);
+  font: 600 20px/1 var(--font-display);
 }
 .seller-start .seller-steps p {
   max-width: 62ch;
@@ -1346,7 +1334,7 @@
 .app-content[data-application="foundry"] .seller-start {
   & .seller-steps > li h2 {
     margin: 0;
-    font: 800 24px/1.15 var(--font-display);
+    font: 600 24px/1.15 var(--font-display);
     letter-spacing: -0.01em;
   }
 }
@@ -1983,30 +1971,14 @@
 }
 
 @media (max-width: 1200px) {
-  .market-product-page .market-product-layout {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 40px;
-  }
   .commerce-cart-layout {
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: 24px;
   }
 }
 @media (max-width: 1000px) {
-  .market-product-layout > .market-purchase,
-  .market-product-layout > .commerce-product-main {
-    grid-column: auto;
-    grid-row: auto;
-    width: 100%;
-  }
-  .market-product-page .market-product-layout,
   .commerce-cart-layout {
     grid-template-columns: 1fr;
-  }
-  /* One column: the panel stops sticking and flows with the page. */
-  .market-product-page .market-purchase {
-    position: relative;
-    top: auto;
   }
   .commerce-library-page .market-library-grid {
     grid-template-columns: 1fr;
@@ -2263,7 +2235,6 @@
 @media (max-width: 600px) {
   .commerce-product-title-row {
     align-items: start;
-    flex-wrap: wrap;
   }
 }
 @media (max-width: 900px) {
@@ -2423,10 +2394,10 @@
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .store-readiness-pills button[data-complete="true"] {
@@ -2450,15 +2421,16 @@
   min-height: 34px;
   padding: 4px 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   font-size: 14px;
   cursor: pointer;
 }
 .commerce-filter-pills > button.active {
-  background: var(--panel2);
-  border-color: var(--strong-line, var(--line));
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
   font-weight: 600;
 }
 .commerce-products-toolbar {
@@ -3119,6 +3091,6 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
 /* Billing sections: explanatory paragraphs keep a reading measure instead of the full page width. */
 @media (min-width: 720px) {
   .commerce-billing-page .billing-section > p {
-    max-width: 76ch;
+    max-width: 66ch;
   }
 }

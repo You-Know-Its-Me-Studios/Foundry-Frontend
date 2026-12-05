@@ -1,46 +1,41 @@
-/* Foundry's sheet: one centred 1440px page with twelve columns.
- * 320-599: 16px margins, one column. 600-959: 28px margins, six columns, 20px gaps.
- * 960 and up: 48px margins, twelve columns, 24px gaps. Wider screens centre the same sheet. */
+/* Foundry's content area, beside the app rail. Page frames set a document page's width; these are
+ * the gutters and the colophon's sheet (1200px between 32px gutters, 20px on phones). Grids keep
+ * twelve columns from 960px, six from 600px and one below. */
 :root {
-  --foundry-sheet: 1440px;
-  --foundry-layout-gutter: 16px;
+  --foundry-sheet: 1264px;
+  --foundry-layout-gutter: 20px;
   --foundry-grid-gap: 16px;
   --foundry-section-space: 40px;
-  --page-gutter: 16px;
+  --page-gutter: 20px;
 }
 @media (min-width: 600px) {
   :root {
-    --foundry-layout-gutter: 28px;
     --foundry-grid-gap: 20px;
-    --page-gutter: 28px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --foundry-layout-gutter: 32px;
+    --page-gutter: 32px;
   }
 }
 @media (min-width: 960px) {
   :root {
-    --foundry-layout-gutter: 48px;
     --foundry-grid-gap: 24px;
     --foundry-section-space: 64px;
-    --page-gutter: 48px;
   }
 }
 
 .app-content[data-application="foundry"] {
   min-width: 0;
 }
-/* The home page lays out its own full-width bands (home.css). */
-.app-content[data-application="foundry"]:not(.foundry-home-content) {
-  padding-inline: var(--foundry-layout-gutter);
-}
-.app-content[data-application="foundry"]:not(.foundry-home-content) > main {
-  width: 100%;
-  max-width: calc(var(--foundry-sheet) - 2 * var(--foundry-layout-gutter));
+/* Page frames own their width and gutters (components/page-frame.css); the content area beside
+ * the rail adds none, and the home page lays out its own full-width bands (home.css). */
+.app-content[data-application="foundry"] > main {
   min-width: 0;
-  margin-inline: auto;
 }
 .app-content .container {
-  width: 100%;
-  max-width: calc(var(--foundry-sheet) - 2 * var(--foundry-layout-gutter));
-  margin-inline: auto;
+  max-width: var(--page-frame-max, 1200px);
 }
 .container.narrow {
   max-width: 760px;

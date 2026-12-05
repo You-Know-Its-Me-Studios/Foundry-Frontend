@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   background: var(--panel);
   overflow: hidden;
 }
@@ -107,7 +107,7 @@
   top: 8px;
   left: 8px;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   color: var(--text);
@@ -124,7 +124,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   color: var(--muted);
@@ -187,7 +187,7 @@
     grid-row: span 1;
   }
   .preview-gallery-tile.is-main .preview-gallery-media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     min-height: 180px;
   }
 }

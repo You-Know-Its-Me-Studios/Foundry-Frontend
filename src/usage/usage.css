@@ -3,12 +3,11 @@ dialog:has(.usage-limit-notice) {
   max-width: 680px;
   max-height: calc(100dvh - 32px);
   overflow: auto;
-  box-shadow: 0 18px 60px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
 }
 .usage-limit-notice {
   width: 100%;
   max-width: 100%;
-  color: var(--text, #1f2623);
+  color: var(--ink);
   display: grid;
   gap: 16px;
   padding: 4px 0 8px;
@@ -21,7 +20,7 @@ dialog:has(.usage-limit-notice) {
 .usage-limit-intro svg {
   flex: none;
   margin-top: 3px;
-  color: var(--muted, #60665f);
+  color: var(--ink-2);
 }
 .usage-limit-intro p {
   margin: 0;
@@ -29,9 +28,9 @@ dialog:has(.usage-limit-notice) {
   font-size: 14px;
 }
 .usage-limit-card {
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #d9dcd2);
-  border-radius: var(--foundry-radius, 10px);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 .usage-limit-metric {
@@ -40,7 +39,7 @@ dialog:has(.usage-limit-notice) {
   gap: 8px;
 }
 .usage-limit-metric + .usage-limit-metric {
-  border-top: 1px solid var(--border, #d9dcd2);
+  border-top: 1px solid var(--line);
 }
 .usage-limit-count {
   display: flex;
@@ -56,34 +55,35 @@ dialog:has(.usage-limit-notice) {
 }
 .usage-limit-metric small {
   font-size: 14px;
-  color: var(--muted, #60665f);
+  color: var(--ink-2);
 }
+/* The meter: an error-coloured fill on a surface-3 track, so both read on the card. */
 .usage-limit-metric meter {
   appearance: none;
   display: block;
   inline-size: 100%;
-  block-size: 7px;
+  block-size: 8px;
   border: 0;
-  background: var(--panel);
-  border-radius: 0;
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .usage-limit-metric meter::-webkit-meter-bar {
-  background: var(--panel);
+  background: var(--surface-3);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
 }
 .usage-limit-metric meter::-webkit-meter-optimum-value {
-  background: var(--error-bg);
+  background: var(--error);
 }
 .usage-limit-metric meter::-moz-meter-bar {
-  background: var(--error-bg);
+  background: var(--error);
 }
 .usage-limit-reset {
   margin: 0;
   padding: 0 20px 16px;
   font-size: 14px;
-  color: var(--muted, #60665f);
+  color: var(--ink-2);
 }
 .usage-limit-resolution {
   padding: 20px;
@@ -97,7 +97,7 @@ dialog:has(.usage-limit-notice) {
   font-size: 14px;
   line-height: 1.5;
   margin: 0 0 16px;
-  color: var(--muted, #60665f);
+  color: var(--ink-2);
 }
 .usage-limit-actions {
   display: flex;
@@ -112,7 +112,7 @@ dialog:has(.usage-limit-notice) {
 .usage-limit-actions small {
   max-width: 260px;
   font-size: 14px;
-  color: var(--muted, #60665f);
+  color: var(--ink-2);
 }
 .usage-limit-footer {
   display: flex;

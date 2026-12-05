@@ -54,7 +54,7 @@ vi.mock("../app/state", async importOriginal => ({
     appLoading: false,
     services: mocks.services,
     data: { session: { profileId: "me" }, media: [] },
-    account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }
+    account: { id: "account-me", profileId: "me", emailVerified: true }
   })
 }));
 vi.mock("../services/api", async importOriginal => ({

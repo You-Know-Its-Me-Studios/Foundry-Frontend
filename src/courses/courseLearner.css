@@ -47,7 +47,7 @@
   left: 12px;
   padding: 3px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   font: 600 14px/1.5 var(--body);
@@ -101,7 +101,7 @@
 }
 .course-library .course-catalog-item h3 {
   margin: 0;
-  font: 800 20px/1.2 var(--display);
+  font: 600 20px/1.2 var(--display);
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -304,7 +304,7 @@
 }
 .learning-course-overview .course-reviews > h2 {
   margin: 0 0 20px;
-  font: 800 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .course-review-reply,
@@ -448,7 +448,7 @@ body.lesson-pop-out-body {
 }
 .lesson-pop-out h1 {
   margin: 4px 0 12px;
-  font: 900 24px/1.15 var(--display);
+  font: 600 24px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .lesson-pop-out :is(img, video, iframe, pre, table) {

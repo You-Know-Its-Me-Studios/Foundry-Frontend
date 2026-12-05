@@ -61,7 +61,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--text);
-  font: 800 24px/1.2 var(--display);
+  font: 600 24px/1.2 var(--display);
   letter-spacing: -0.01em;
   resize: none;
   overflow: hidden;
@@ -177,7 +177,7 @@
   max-width: 100%;
 }
 .course-lesson-canvas .foundry-rich-text-input > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote) {
-  max-width: 76ch;
+  max-width: 66ch;
 }
 .course-lesson-canvas .foundry-rich-text-input pre {
   min-width: 0;
@@ -281,7 +281,7 @@
 .lesson-outline .lesson-outline-heading h2 {
   flex: 1;
   margin: 0;
-  font: 800 20px/1.15 var(--display);
+  font: 600 20px/1.15 var(--display);
   letter-spacing: -0.01em;
 }
 .lesson-outline-heading > span {
@@ -353,10 +353,12 @@
   font: 500 12px/18px var(--body);
   white-space: nowrap;
 }
-/* The open lesson is filled in ink, as the current Workspace rail link is. */
+/* The open lesson takes the rail's current item: the accent tint with a 3px accent bar at its
+ * left edge, in ink. */
 .lesson-outline-link[aria-current="page"] {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--accent-tint);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--ink);
   font-weight: 600;
 }
 .lesson-outline-link[aria-current="page"] > svg,
@@ -817,7 +819,7 @@
   max-height: none;
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid var(--control-boundary, #82897e);
+  border: 1px solid var(--line-strong);
   border-radius: 0 0 var(--foundry-radius, 7px) var(--foundry-radius, 7px);
   background: var(--panel);
   font: 14px/1.6 var(--body);
