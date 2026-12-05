@@ -321,8 +321,10 @@ export function PlatformSearch({
     if (event.key !== "Escape" || !open) return;
     event.preventDefault();
     event.stopPropagation();
-    close();
+    // Focus first: returning focus from a scope to the field opens the list, so closing must come
+    // after it or the list reopens.
     inputRef.current?.focus();
+    close();
   };
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
