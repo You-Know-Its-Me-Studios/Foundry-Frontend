@@ -25,7 +25,7 @@ import { usePageScroll } from "../app/usePageScroll";
 import { alloyPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { Avatar, ErrorNotice, Loading } from "./ui";
-import { AlloyWordmark } from "./AlloyBrand";
+import { FamilyBar } from "../components/FamilyBar";
 import { errorText, useAction } from "./state";
 import {
   HOME_TAGS,
@@ -849,33 +849,40 @@ export function AlloyPublicHome({
   return (
     <div className="alloy-app alloy-public-home" data-surface="alloy">
       <RootFlag name="alloySurface" />
-      <header className="alloy-public-head">
-        <Link className="alloy-wordmark" to={alloyPath("/alloy")} aria-label="Alloy, Powered by Foundry">
-          <AlloyWordmark decorative />
-          <span className="alloy-wordmark-powered" aria-hidden="true">
-            Powered by Foundry
-          </span>
-        </Link>
-        {verifyRequired ? (
-          <Link
-            className="alloy-primary"
-            to={authenticationPath("/verify-email", "alloy", location.pathname + location.search)}
-          >
-            Verify Email
-          </Link>
-        ) : signedIn ? (
-          <Link className="alloy-secondary" to={alloyPath("/alloy/dashboard")}>
-            Dashboard
-          </Link>
-        ) : (
-          <Link
-            className="alloy-primary"
-            to={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
-          >
-            Sign In
-          </Link>
-        )}
-      </header>
+      <FamilyBar
+        app="alloy"
+        home={alloyPath("/alloy")}
+        className="alloy-public-head"
+        actions={
+          verifyRequired ? (
+            <Link
+              className="family-bar-signup"
+              to={authenticationPath("/verify-email", "alloy", location.pathname + location.search)}
+            >
+              Verify Email
+            </Link>
+          ) : signedIn ? (
+            <Link className="family-bar-signin" to={alloyPath("/alloy/dashboard")}>
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                className="family-bar-signin"
+                to={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
+              >
+                Sign In
+              </Link>
+              <Link
+                className="family-bar-signup"
+                to={authenticationPath("/register", "alloy", location.pathname + location.search)}
+              >
+                Sign Up
+              </Link>
+            </>
+          )
+        }
+      />
       <main id="alloy-main" className="alloy-main alloy-public-main" tabIndex={-1}>
         <HomeRoutes />
       </main>

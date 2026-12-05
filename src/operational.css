@@ -146,41 +146,6 @@
 }
 .seller-steps {
   list-style: none;
-  display: grid;
-  gap: 20px;
-  margin: 20px 0 20px;
-  padding: 0;
-}
-.seller-steps > li {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  padding: 16px;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-card);
-  background: var(--panel);
-  box-shadow: var(--shadow-sm);
-}
-.seller-step-number {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  font: 600 14px/1 var(--body);
-  border: 2px solid var(--outline);
-  background: var(--accent-soft);
-  color: var(--ink-primary);
-}
-.seller-steps h2 {
-  font: 600 18px/1.4 var(--body);
-  margin: 0 0 8px;
-}
-.seller-steps p {
-  font: 14px/1.7 var(--body);
-  color: var(--muted);
-  max-width: 65ch;
 }
 @media (max-width: 760px) {
   .app-content .workspace-main > .operational-page {
@@ -221,13 +186,5 @@
   .detail-page :is(.detail-heading, .profile-header) {
     gap: 16px;
     margin-bottom: 16px;
-  }
-  .seller-steps > li {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 14px;
-  }
-  .seller-step-number {
-    width: 36px;
-    height: 36px;
   }
 }

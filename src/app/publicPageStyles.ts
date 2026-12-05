@@ -29,4 +29,5 @@ import "../courses/course-tests.css";
 import "../components/TeamLicense.module.css";
 import "../pages/roadmap.css";
 import "../markdown.css";
+import "../blog.css";
 import "../help.css";

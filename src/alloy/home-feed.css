@@ -1600,8 +1600,8 @@
   text-decoration: underline;
 }
 
-/* The public frame for signed-out visitors and members without Alloy access. Its header stays at
- * the top, so Home's sticky parts sit below it. */
+/* The public frame for signed-out visitors and members without Alloy access. Its header (the 56px
+ * family bar and its 1px edge) stays at the top, so Home's sticky parts sit below it. */
 .alloy-public-home {
   --alloy-public-head-height: 57px;
   --alloy-home-sticky-top: var(--alloy-public-head-height);
@@ -1609,19 +1609,11 @@
   background: var(--alloy-bg);
   color: var(--alloy-text);
 }
+/* The family bar is the header here; it stays at the top. */
 .alloy-public-head {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  box-sizing: border-box;
-  height: var(--alloy-public-head-height);
-  padding: 0 16px;
-  border-bottom: 1px solid var(--alloy-border);
-  background: var(--alloy-surface);
 }
 .alloy-public-main {
   padding: 0;

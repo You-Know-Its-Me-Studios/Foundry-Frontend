@@ -1262,7 +1262,6 @@ details[open]:where(
         .course-readiness,
         .charts-card-menu,
         .my-files-row-menu,
-        .market-readiness,
         .commerce-studio-product details
       )
   )
@@ -1892,23 +1891,9 @@ dialog > .actions {
   color: var(--outline);
   border-radius: 6px;
 }
-.workspace-project-grid {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-}
-.workspace-project-card {
-  margin: 0;
-}
-.workspace-project-card .section-heading {
-  margin-bottom: 18px;
-}
 .workspace-project-card p {
   font-size: 14px;
   line-height: 1.9;
-}
-.workspace-project-card .tags {
-  margin: 22px 0;
 }
 .workspace-project-card .actions {
   flex-wrap: wrap;
@@ -2463,16 +2448,6 @@ dialog > .actions {
   .recruitment-detail > aside > .panel {
     margin-bottom: 0;
   }
-  .workspace-project-grid {
-    gap: 18px;
-  }
-  .workspace-project-card {
-    padding: 21px;
-  }
-  .workspace-project-card .section-heading {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
   .workspace-project-card .button {
     font-size: 14px;
     padding: 10px 12px;
@@ -2906,15 +2881,6 @@ dialog > .actions {
   .tab-bar > a {
     padding-block: 13px;
   }
-  .workspace-project-grid {
-    gap: 20px;
-  }
-  .workspace-project-card {
-    padding: 23px;
-  }
-  .workspace-project-card .section-heading {
-    flex-wrap: nowrap;
-  }
   .workspace-project-card p {
     font-size: 14px;
   }
@@ -3243,9 +3209,6 @@ dialog > .actions {
     max-width: 85px;
     font-size: 14px;
     padding: 5px 7px;
-  }
-  .workspace-project-card {
-    padding: 23px;
   }
   .recruitment-detail .panel {
     padding: 22px 20px;
@@ -4354,17 +4317,6 @@ dialog > .actions {
   padding: 26px;
   border: 1px solid var(--line);
   margin: 30px 0;
-}
-.portfolio-preview {
-  margin: 28px 0;
-}
-.dns-records {
-  margin: 26px 0;
-}
-.dns-records dd {
-  margin: 8px 0 22px;
-  overflow-wrap: anywhere;
-  font-size: 14px;
 }
 .business-totals {
   display: grid;

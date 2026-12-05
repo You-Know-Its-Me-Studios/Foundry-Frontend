@@ -146,14 +146,12 @@ it("closes public navigation after a destination change and keeps the active des
   await mount();
   const trigger = button('[aria-controls="app-navigation"]');
   await click(trigger);
-  await click(
-    container.querySelector<HTMLAnchorElement>('.primary-navigation a[href="/pricing"]')!
-  );
+  // A member's strip carries the Workspace; the guides sit under More.
+  expect(container.querySelector('.primary-navigation a[href="/pricing"]')).toBeNull();
+  await click(container.querySelector<HTMLAnchorElement>('.site-more a[href="/pricing"]')!);
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(
-    container
-      .querySelector('.primary-navigation a[href="/pricing"]')
-      ?.getAttribute("aria-current")
+    container.querySelector('.site-more a[href="/pricing"]')?.getAttribute("aria-current")
   ).toBe("page");
 });
 

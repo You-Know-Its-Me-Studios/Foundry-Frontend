@@ -1,20 +1,5 @@
-.foundry-profile h2,
-.foundry-account-settings h2,
-.foundry-security h2,
-.foundry-agreements h2,
-.portfolio-editor h2,
-.foundry-management h2 {
+.foundry-profile h2 {
   font-family: var(--font-sans, "IBM Plex Sans", sans-serif);
-  font-size: 20px;
-  line-height: 1.3;
-  font-weight: 600;
-  letter-spacing: normal;
-}
-.foundry-profile h3,
-.foundry-account-settings h3,
-.portfolio-editor h3 {
-  font-family: var(--font-sans, "IBM Plex Sans", sans-serif);
-  font-weight: 600;
 }
 .account-save-footer {
   display: flex;
@@ -29,7 +14,6 @@
 }
 .foundry-profile .settings-form {
   max-width: none;
-  padding: 16px 0 0;
 }
 .profile-basics-fields {
   display: grid;
@@ -197,18 +181,16 @@
 .profile-record-identity > .small {
   font-size: 15px;
 }
-/* Profile sections: a compact underline row. The underline sits a few px below the label and rests on the divider; padding keeps a ~36px target. */
+/* Profile sections: a compact underline row that rests on the divider. */
 .foundry-profile .section-navigation {
   border: 0;
   border-radius: 0;
   border-bottom: 1px solid var(--line);
   padding: 0;
-  margin: 0;
 }
 .foundry-profile .section-navigation-strip {
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0 20px;
   min-height: 0;
   margin: 0;
   padding: 0;
@@ -218,14 +200,7 @@
 }
 .foundry-profile .section-navigation-strip > button {
   display: inline-flex;
-  align-items: flex-end;
-  min-height: 36px;
-  margin: 0 0 -1px;
-  padding: 9px 2px 4px;
-  font-size: 14px;
-  line-height: 20px;
   border: 0;
-  border-bottom: 3px solid transparent;
   border-radius: 0;
   background: none;
   box-shadow: none;
@@ -234,8 +209,6 @@
   background: none;
 }
 .foundry-profile .section-navigation-strip > button[aria-pressed="true"] {
-  color: var(--foundry-selected-text);
-  border-bottom-color: var(--accent);
   background: none;
   box-shadow: none;
 }
@@ -244,33 +217,14 @@
   line-height: 1.5;
   margin-bottom: 16px;
 }
-/* Account and security forms read as one focused column. */
-.account-settings-columns,
+/* Security forms read as one focused column. */
 .security-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   max-width: 780px;
 }
-.account-help-line {
-  margin-top: 16px;
-}
 .account-settings-primary {
   min-width: 0;
-}
-.account-form-section {
-  padding: 4px 0 16px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 16px;
-}
-.account-form-section h2 {
-  font-size: 20px;
-  margin: 0 0 10px;
-}
-.danger-zone {
-  margin-top: 24px;
-  padding: 16px;
-  border: 1px solid var(--error);
-  border-radius: 12px;
 }
 .danger-zone h2 {
   color: var(--error);
@@ -281,89 +235,24 @@
   margin: 0 0 12px;
   padding-left: 20px;
 }
-.danger-zone-confirm h3 {
-  margin: 4px 0 0;
-  font-size: 16px;
-}
 .danger-zone-confirm ul {
   margin: 0;
   padding-left: 20px;
 }
-.account-form-section > p {
-  margin: 8px 0 12px;
-}
-.account-email {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  font-size: 16px;
-}
-.account-verification {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--warning);
-  font-size: 14px;
-}
-.account-verification[data-verified="true"] {
-  color: var(--success);
-}
-.account-provider-group {
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 7px);
-  overflow: hidden;
-  background: var(--panel);
-}
 .account-provider-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 36px;
-  padding: 8px 12px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: 0;
   margin: 0;
   background: none;
-}
-.account-provider-row:last-child {
-  border-bottom: 0;
-}
-.account-provider-row > strong {
-  flex: 1;
-  font-size: 14px;
-}
-.account-provider-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.account-current-password {
-  max-width: 540px;
-  margin-top: 16px;
 }
 .account-current-password > .field > label {
   font-size: 16px;
   font-weight: 600;
 }
-.account-current-password > .small {
-  margin: 8px 0 0;
-}
-.account-password-form {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
 .account-password-form > .field {
-  flex: 1;
   min-width: 0;
-  margin: 0;
 }
 .account-password-form > .button {
   flex: 0 0 auto;
-  margin: 29px 0 0;
 }
 
 .notification-preferences .notification-preferences-panel {
@@ -372,18 +261,6 @@
   border: 0;
   border-radius: 0;
   max-width: none;
-}
-.notification-preferences .notification-preferences-summary {
-  min-height: 48px;
-  padding: 15px 16px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: var(--foundry-radius, 7px);
-  margin: 0 0 16px;
-}
-.notification-preferences .notification-preferences-summary strong {
-  font-size: 14px;
-  font-weight: 500;
 }
 .notification-preferences {
   display: block;
@@ -395,27 +272,11 @@
   overflow: visible;
 }
 .notification-preferences-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  padding: 16px 16px;
-  margin-bottom: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--panel);
   font-size: 15px;
 }
 .notification-email-control {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
-}
-.notification-preference-groups {
-  display: grid;
-  gap: 16px;
 }
 .notification-preferences-table {
   width: 100%;
@@ -436,23 +297,10 @@
 }
 .notification-preferences-table th:not(:first-child),
 .notification-preferences-table td {
-  width: 224px;
   text-align: center;
 }
-.notification-preferences-table thead th:first-child strong {
-  font-size: 20px;
-  font-weight: 600;
-}
-.notification-preferences-table tbody th > span {
-  font-size: 14px;
-  font-weight: 600;
-}
 .notification-preferences .notification-preferences-table tbody th > p {
-  font-size: 15px;
   font-weight: 400;
-  color: var(--muted);
-  line-height: 1.45;
-  margin: 5px 0 0;
   max-width: 540px;
 }
 .notification-preferences .notification-preferences-table tbody :is(th, td) {
@@ -461,25 +309,14 @@
 .notification-group-actions {
   display: flex;
   justify-content: center;
-  gap: 12px;
 }
 .notification-group-channel {
   display: block;
   margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: 600;
 }
 .notification-mobile-group-actions,
 .notification-channel-label {
   display: none;
-}
-.notification-preferences .notification-group-action {
-  font-size: 14px;
-  border: 1px solid var(--line);
-  padding: 5px 12px;
-  border-radius: var(--foundry-radius, 5px);
-  background: var(--panel);
-  color: var(--text);
 }
 .notification-preferences .notification-switch {
   display: inline-flex;
@@ -504,7 +341,6 @@
   height: 22px;
   border: 1px solid var(--muted);
   border-radius: 999px;
-  background: var(--panel2);
 }
 .notification-preferences .notification-switch > span {
   position: absolute;
@@ -513,15 +349,10 @@
   top: 9px;
   left: 3px;
   border-radius: 50%;
-  background: var(--bg);
   transition: transform 120ms ease;
 }
 html[data-theme="dark"] .notification-preferences .notification-switch > span {
   background: var(--text);
-}
-.notification-preferences .notification-switch[aria-checked="true"]::before {
-  background: var(--accent);
-  border-color: var(--accent);
 }
 .notification-preferences .notification-switch[aria-checked="true"] > span {
   transform: translateX(18px);
@@ -546,46 +377,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .security-primary {
   min-width: 0;
-}
-.foundry-security .security-primary > .panel {
-  --ink-fill: transparent;
-  --ink-shadow: none;
-  --ink-width: 0px;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-}
-/* ID Verification follows Multi-Factor Authentication under a divider. A link to #identity
- * lands it below the sticky header. */
-.foundry-security .security-primary > #identity {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-  scroll-margin-top: calc(var(--site-header-height, 68px) + 16px);
-}
-@media (max-width: 600px) {
-  .foundry-security .security-primary > #identity {
-    margin-top: 20px;
-    padding-top: 18px;
-  }
-}
-.security-status {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 16px 0;
-}
-.security-status > svg {
-  color: var(--muted);
-}
-.security-status strong {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--accent);
-}
-.security-status p {
-  font-size: 15px;
-  margin: 9px 0;
 }
 .security-action-list {
   display: grid;
@@ -621,46 +412,12 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .portfolio-stepper {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 24px;
-  margin-bottom: 16px;
-  gap: 0;
 }
 .portfolio-stepper > button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex: 1;
   position: relative;
-  min-height: 40px;
-  background: none;
-  border: 0;
-  color: var(--muted);
-  font-size: 15px;
   text-align: left;
-}
-.portfolio-stepper > button > span {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--panel);
-}
-.portfolio-stepper > button.active {
-  color: var(--text);
-}
-.portfolio-stepper > button.active > span {
-  color: var(--ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.portfolio-editor .portfolio-step {
-  padding: 0;
-  border: 0;
-  min-width: 0;
 }
 .portfolio-arrangement {
   display: grid;
@@ -707,7 +464,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   justify-content: center;
   height: 100%;
   padding: 8px;
-  font-size: 13px;
   overflow-wrap: anywhere;
 }
 .portfolio-arrangement > section {
@@ -723,7 +479,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   font-size: 14px;
 }
 .portfolio-order-row p {
-  font-size: 13px;
   line-height: 1.5;
   margin: 7px 0 0;
 }
@@ -740,15 +495,9 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   align-self: flex-start;
   padding-top: 5px;
 }
-.portfolio-arrangement > section > h2 {
-  font-size: 20px;
-  margin-bottom: 8px;
-}
 .portfolio-order-row {
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 9px);
   padding: 12px 16px;
-  margin: 14px 0;
   background: var(--panel);
 }
 .portfolio-order-row > .actions {
@@ -761,35 +510,13 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   min-width: 34px;
   min-height: 40px;
 }
-.portfolio-draft-preview {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 9px);
-  padding: 16px;
-}
-.portfolio-draft-preview > .eyebrow {
-  font-size: 13px;
-  margin-bottom: 16px;
-}
-.portfolio-draft-preview > h2 {
-  font-family: var(--body);
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.15;
-}
-.portfolio-draft-preview > p {
-  font-size: 14px;
-  line-height: 1.6;
-}
 .portfolio-draft-preview-work {
   display: grid;
   gap: 16px;
-  margin-top: 16px;
 }
 .portfolio-draft-preview-work article {
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 6px);
   background: var(--bg);
 }
 .portfolio-draft-preview-work img {
@@ -799,11 +526,9 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   border-radius: var(--foundry-radius, 4px);
 }
 .portfolio-draft-preview-work h3 {
-  font-size: 16px;
   margin: 12px 0 8px;
 }
 .portfolio-draft-preview-work p {
-  font-size: 13px;
   line-height: 1.5;
   margin: 0;
 }
@@ -819,41 +544,10 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 
 .foundry-management .management-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
   align-self: start;
 }
-.foundry-management .management-overview > .panel {
-  min-height: 110px;
-  margin: 0;
-}
-.foundry-management .management-overview > .panel > .eyebrow {
-  font-size: 15px;
-  text-transform: none;
-  letter-spacing: 0;
-  margin: 0 0 8px;
-}
-.foundry-management .management-overview > .panel h2 {
-  font-size: 20px;
-  margin: 0 0 8px;
-}
-.foundry-management .management-overview > .panel p {
-  font-size: 15px;
-  line-height: 1.45;
-  margin-bottom: 12px;
-}
-.foundry-management .management-activity-grid aside > .actions {
-  display: grid;
-  gap: 12px;
-}
 .foundry-management .management-activity-grid aside > .actions > .text-link {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 7px);
-  background: var(--panel2);
   color: var(--text);
-  font-size: 15px;
 }
 
 .project-draft-preview > :is(.project-preview, .project-art) {
@@ -864,17 +558,11 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 
 .management-project-header {
   display: flex;
-  align-items: center;
-  gap: 16px;
   margin: 8px 0 14px;
-}
-.foundry-management > .back-link {
-  margin-bottom: 8px;
 }
 .management-project-media {
   width: 210px;
   height: 84px;
-  border-radius: var(--foundry-radius, 8px);
   flex: 0 0 274px;
   overflow: hidden;
 }
@@ -886,58 +574,23 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .management-project-header > .page-head {
   flex: 1;
-  margin: 0;
   min-width: 0;
-  align-items: center;
-}
-.management-project-header .page-head h1 {
-  font-size: 28px;
 }
 .foundry-management .management-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 16px;
-  margin: 16px 0;
 }
 .foundry-management .management-overview > .panel {
-  padding: 16px 16px;
   min-width: 0;
 }
-.foundry-management .management-overview .management-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
 .foundry-management .management-stat {
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 9px);
-  background: var(--panel);
-  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  min-height: 110px;
   justify-content: flex-start;
   text-decoration: none;
-  color: var(--text);
-}
-.foundry-management .management-stat > span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.foundry-management .management-stat > strong {
-  font-family: var(--body);
-  font-size: 24px;
-  font-weight: 600;
 }
 .foundry-management .panel {
   border-radius: var(--foundry-radius, 9px);
   margin-bottom: 16px;
-}
-.management-activity-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 16px;
 }
 .management-update + .management-update {
   border-top: 1px solid var(--line);
@@ -1416,30 +1069,11 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     min-width: 700px;
   }
 }
-.foundry-public-portfolio .portfolio-header {
-  display: block;
-  max-width: 1100px;
-  margin: 0 0 20px;
-  padding: 0 0 20px;
-}
 .foundry-public-portfolio .portfolio-header > .eyebrow {
   color: var(--muted);
-  font-size: 14px;
-  text-transform: none;
-  letter-spacing: 0;
   margin-bottom: 12px;
 }
-.foundry-public-portfolio .portfolio-header h1 {
-  font-family: var(--body);
-  font-size: clamp(30px, 3.6vw, 44px);
-  font-weight: 500;
-  line-height: 1.1;
-  margin: 0 0 16px;
-}
 .foundry-public-portfolio .portfolio-header > p:not(.eyebrow) {
-  font-size: 16px;
-  line-height: 1.55;
-  max-width: 1100px;
   margin-bottom: 16px;
 }
 .foundry-public-portfolio > h2,
@@ -1448,30 +1082,12 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   font-size: 20px;
   font-weight: 500;
 }
-.foundry-public-portfolio .portfolio-work-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 16px 0 20px;
-}
-.foundry-public-portfolio .portfolio-work {
-  padding: 16px;
-  min-width: 0;
-  --ink-radius: 6px;
-}
 .foundry-public-portfolio .portfolio-work :is(.work-sample-media, img) {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: var(--foundry-radius, 6px);
   overflow: hidden;
-}
-.foundry-public-portfolio .portfolio-work h3 {
-  font-family: var(--body);
-  font-size: 18px;
-  font-weight: 500;
-  margin: 16px 0 12px;
 }
 .foundry-public-portfolio .portfolio-work p {
   font-size: 14px;
@@ -1485,9 +1101,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     border-left: 0;
     border-top: 1px solid var(--line);
     padding: 16px 0;
-  }
-  .foundry-management .management-overview {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 1200px) {
@@ -1510,33 +1123,12 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
 
   .management-project-header {
-    align-items: flex-start;
-    gap: 16px;
     flex-wrap: wrap;
   }
   .management-project-header > .management-project-media {
     width: 100%;
     flex-basis: 100%;
     height: 155px;
-  }
-  .management-project-header .page-head h1 {
-    font-size: 28px;
-  }
-  .management-activity-grid {
-    grid-template-columns: 1fr;
-  }
-  .foundry-management .management-overview .management-stats {
-    gap: 8px;
-  }
-  .foundry-management .management-stat {
-    padding: 14px;
-    gap: 16px;
-  }
-  .foundry-management .management-stat > span {
-    font-size: 13px;
-  }
-  .foundry-management .management-stat > strong {
-    font-size: 24px;
   }
   .recruitment-page {
     gap: 16px;
@@ -1559,12 +1151,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
   .portfolio-stepper {
     overflow-x: auto;
-    gap: 12px;
-    padding-bottom: 16px;
-  }
-  .portfolio-stepper > button {
-    flex: 0 0 auto;
-    font-size: 13px;
   }
   .portfolio-order-row :is(.portfolio-order-media, .portfolio-order-fallback) {
     width: 90px;
@@ -1576,18 +1162,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
   .portfolio-order-row strong {
     font-size: 14px;
-  }
-  .portfolio-order-row p {
-    font-size: 13px;
-  }
-  .foundry-public-portfolio .portfolio-header > p:not(.eyebrow) {
-    font-size: 14px;
-  }
-  .foundry-public-portfolio .portfolio-work-grid {
-    grid-template-columns: 1fr;
-  }
-  .foundry-public-portfolio .portfolio-work h3 {
-    font-size: 18px;
   }
 
   .account-save-footer {
@@ -1635,30 +1209,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     font-size: 13px;
     padding: 6px 8px;
   }
-  .account-password-form {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .account-email {
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 14px;
-  }
-  .notification-preferences .notification-preferences-summary {
-    padding: 10px 12px;
-    min-height: 44px;
-    gap: 6px 10px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-  .notification-preferences .notification-preferences-summary strong {
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  .notification-preferences .notification-email-control {
-    font-size: 13px;
-    gap: 6px;
-  }
   .notification-email-control > svg {
     display: none;
   }
@@ -1674,10 +1224,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     padding: 12px 0 10px;
     width: 100%;
   }
-  .notification-preferences .notification-preferences-table thead th:first-child strong {
-    font-size: 16px;
-    line-height: 1.3;
-  }
   .notification-preferences .notification-preferences-table thead th:not(:first-child) {
     display: none;
   }
@@ -1685,11 +1231,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     display: flex;
     gap: 8px;
     margin-top: 10px;
-  }
-  .notification-preferences .notification-group-action {
-    padding: 5px 14px;
-    font-size: 13px;
-    min-height: 28px;
   }
   .notification-preferences .notification-preferences-table tbody tr {
     display: grid;
@@ -1700,14 +1241,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   .notification-preferences .notification-preferences-table tbody th {
     grid-column: 1/-1;
     padding: 0 0 6px;
-  }
-  .notification-preferences .notification-preferences-table tbody th > span {
-    font-size: 15px;
-  }
-  .notification-preferences .notification-preferences-table tbody th > p {
-    font-size: 13px;
-    line-height: 1.45;
-    margin-top: 3px;
   }
   .notification-preferences .notification-preferences-table tbody td {
     width: auto;
@@ -1724,7 +1257,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
   .notification-channel-label {
     display: inline;
-    font-size: 13px;
     font-weight: 500;
   }
   .notification-preferences .notification-switch {
@@ -1749,7 +1281,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     transform: translateX(17px);
   }
   .notification-preferences > .page-head h1 {
-    font-size: 26px;
     line-height: 1.2;
   }
   .notification-preferences > .page-head p {
@@ -1758,10 +1289,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
   .notification-preferences > .page-head {
     margin-bottom: 16px;
-  }
-
-  .account-password-form > .button {
-    margin-top: 0;
   }
 }
 
@@ -1794,28 +1321,14 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   margin-bottom: 16px;
 }
 
-.foundry-public-portfolio .portfolio-header h1 {
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-body:has(.foundry-public-portfolio) {
-  background: var(--surface-panel);
-}
 /* Deleting a draft is permanent, so the control reads as a quiet warning. */
 .button.subtle.project-delete-draft {
   color: var(--error);
 }
-/* Project editor: one page in three sections, a live card preview and a sticky footer. */
-.project-editor-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 20px;
-  align-items: start;
-}
+/* Project editor: one page in three sections and a live card preview. */
 .project-editor-form,
 .project-editor-fields {
   display: grid;
-  gap: 16px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -1871,22 +1384,9 @@ body:has(.foundry-public-portfolio) {
 .project-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
 }
 .project-chip {
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 14px;
   cursor: pointer;
-}
-.project-chip[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--panel2);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .project-chip-other {
   display: flex;
@@ -1899,19 +1399,12 @@ body:has(.foundry-public-portfolio) {
 }
 .project-media-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 14px;
   align-items: start;
 }
 .project-media-panel,
 .project-links-panel {
   display: grid;
-  gap: 10px;
   min-width: 0;
-  padding: 14px;
-  border: 1px dashed var(--strong-line, var(--line));
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--surface-panel, var(--panel2));
 }
 .project-media-panel p {
   margin: 0;
@@ -1922,7 +1415,6 @@ body:has(.foundry-public-portfolio) {
 .project-link-row {
   display: grid;
   grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr) auto;
-  gap: 8px;
   align-items: center;
 }
 .project-link-row :is(input, select) {
@@ -1937,43 +1429,15 @@ body:has(.foundry-public-portfolio) {
 }
 .project-mode-toggle {
   display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
 }
 .project-mode-toggle button {
-  min-height: 32px;
-  padding: 4px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--muted);
-  font-size: 14px;
   cursor: pointer;
-}
-.project-mode-toggle button[aria-checked="true"] {
-  background: var(--panel2);
-  color: var(--text);
-  font-weight: 600;
 }
 .project-readiness {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.project-readiness li {
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
-  font-size: 13px;
-}
-.project-readiness li[data-complete="true"] {
-  color: var(--success);
 }
 .project-access-choice {
   display: flex;
@@ -2024,66 +1488,13 @@ body:has(.foundry-public-portfolio) {
   padding: 0;
   border-bottom: 0;
 }
-.project-editor-aside {
-  position: sticky;
-  top: 88px;
-  display: grid;
-  gap: 8px;
-}
-.project-editor-aside > p {
-  margin: 0;
-}
 .project-card-preview h3 {
   margin: 0;
   font-size: 18px;
   overflow-wrap: anywhere;
 }
-.project-editor-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-top: 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--bg);
-}
-.project-footer-readiness {
-  padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel2);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.project-footer-readiness[data-ready="true"] {
-  color: var(--success);
-}
 .project-footer-missing {
-  flex: 1 1 260px;
   min-width: 0;
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.project-editor-footer > .actions {
-  margin-left: auto;
-}
-@media (max-width: 1000px) {
-  .project-editor-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .project-editor-aside {
-    position: static;
-  }
-  .project-media-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (max-width: 600px) {
   .project-link-row {
@@ -2091,9 +1502,6 @@ body:has(.foundry-public-portfolio) {
   }
   .project-link-row select {
     grid-column: 1 / -1;
-  }
-  .project-editor-footer > .actions {
-    margin-left: 0;
   }
 }
 /* The preview pitch keeps two whole lines; nothing caps its height below that. */
@@ -2133,10 +1541,6 @@ body:has(.foundry-public-portfolio) {
   min-width: 0;
 }
 .foundry-profile .profile-quiet-panel {
-  --ink-shadow: none;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--panel);
   box-shadow: none;
   filter: none;
 }
@@ -2172,11 +1576,8 @@ body:has(.foundry-public-portfolio) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Phones: two stats per row, portfolio rows and sign-in provider rows wrap instead of squeezing. */
+/* Phones: portfolio rows wrap instead of squeezing. */
 @media (max-width: 600px) {
-  .foundry-management .management-overview .management-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .portfolio-order-row {
     flex-wrap: wrap;
   }
@@ -2185,27 +1586,10 @@ body:has(.foundry-public-portfolio) {
     width: 100%;
     flex-wrap: wrap;
   }
-  .account-provider-row {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-}
-/* Phones: the sticky project footer stays compact; its readiness pill replaces the sentence. */
-@media (max-width: 600px) {
-  .project-editor-footer {
-    gap: 8px;
-    padding: 8px 12px;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-  .project-footer-missing {
-    display: none;
-  }
 }
 /* Phones and tablets: 44px touch targets. */
 @media (max-width: 768px) {
-  .notification-preferences .notification-group-action,
-  .project-chip,
-  .project-mode-toggle button {
+  .notification-preferences .notification-group-action {
     min-height: 44px;
   }
   .notification-preferences .notification-switch {

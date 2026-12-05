@@ -35,8 +35,10 @@
 .workspace-main details {
   overflow-wrap: anywhere;
 }
-.market-page details:not(.market-readiness) > summary,
-.market-form details:not(.market-readiness) > summary {
+/* The attribute test matches every details element; it keeps this rule's weight above the package
+ * drawer's own summary padding (MarketTrust.module.css). */
+.market-page details:is([open], :not([open])) > summary,
+.market-form details:is([open], :not([open])) > summary {
   cursor: pointer;
   padding: 0.8rem 0;
   font-weight: 600;

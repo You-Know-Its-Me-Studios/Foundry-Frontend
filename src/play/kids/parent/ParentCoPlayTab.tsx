@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Compass, UsersThree, X } from "@/components/icons";
 import { playPath } from "../../../domain/origins";
 import { kidsApi, type ParentBreadcrumb, type ParentStatusResponse } from "../api";
-import { KidSymbolIcon } from "../KidsIcons";
+import { KidSymbolIcon, SYMBOL_META } from "../KidsIcons";
 import "../kids.css";
 
 const PAIR_ICONS = ["sun", "boat", "owl", "moon", "drum", "leaf"];
@@ -164,12 +164,14 @@ export function ParentCoPlayTab({
               required
             />
           </div>
-          <div className="kids-row">
+          <div className="kids-row" role="group" aria-label="Note picture">
             {PAIR_ICONS.map(symbol => (
               <button
                 key={symbol}
                 type="button"
                 className={crumbIcon === symbol ? "kids-btn kids-btn-sm kids-btn-primary" : "kids-btn kids-btn-sm"}
+                aria-label={SYMBOL_META[symbol]?.label ?? symbol}
+                aria-pressed={crumbIcon === symbol}
                 onClick={() => setCrumbIcon(symbol)}
               >
                 <KidSymbolIcon iconId={symbol} size={18} />

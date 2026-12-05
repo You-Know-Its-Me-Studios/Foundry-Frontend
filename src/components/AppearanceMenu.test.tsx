@@ -34,12 +34,12 @@ it("starts closed and opens a panel holding Line Boil, Theme by Time and the tim
   expect(button().getAttribute("aria-expanded")).toBe("true");
   expect(button().getAttribute("aria-controls")).toBe(panel()!.id);
   expect(panel()!.querySelector("h2")?.textContent).toBe("Appearance");
-  // Wave 1: one theme choice, System, Light or Dark. Line boil has no setting.
+  // Wave 1: one theme choice, Light, Dark or System. Line boil has no setting.
   const themes = panel()!.querySelector('[role="radiogroup"][aria-label="Theme"]')!;
   expect(Array.from(themes.querySelectorAll("label"), item => item.textContent)).toEqual([
-    "System",
     "Light",
-    "Dark"
+    "Dark",
+    "System"
   ]);
   expect(panel()!.querySelectorAll('[role="switch"], input[type="range"]')).toHaveLength(0);
 });
@@ -67,7 +67,7 @@ it("closes on Escape and returns focus to the button, and closes on a click outs
   expect(panel()).toBeNull();
 });
 
-it("places Appearance then account controls on the masthead and More on the ruled section line", async () => {
+it("places Appearance then account controls in the family bar and More on the section strip", async () => {
   await act(async () =>
     root.render(
       <MemoryRouter>
@@ -75,12 +75,15 @@ it("places Appearance then account controls on the masthead and More on the rule
       </MemoryRouter>
     )
   );
-  const actions = host.querySelector(".header-actions")!;
+  const actions = host.querySelector(".family-bar-actions > .header-actions")!;
   expect(Array.from(actions.children, child => child.className)).toEqual([
     "notification-menu header-mobile-overflow-item",
     "header-account-slot"
   ]);
-  const sectionLine = host.querySelector(".site-navigation")!;
+  // The Appearance trigger is an icon button: the current theme is not spelled out beside it.
+  expect(button().className).toBe("icon-button appearance-header-button");
+  expect(button().textContent).toBe("");
+  const sectionLine = host.querySelector(".site-section-line .site-navigation")!;
   expect(sectionLine.querySelector(".secondary-navigation > a")).toBeNull();
   expect(
     Array.from(sectionLine.querySelectorAll(".site-more a"), link => link.getAttribute("href"))

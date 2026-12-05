@@ -93,7 +93,7 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
       await open(page);
       assert.equal(new URL(page.url()).pathname, "/projects", "Avatar navigated instead of opening");
       assert.equal(await page.locator(".header-profile > button").count(), 1);
-      assert.equal(await page.locator(".account-avatar-button svg").count(), 0, "Separate chevron remains");
+      assert.deepEqual(await page.locator(".account-avatar-button svg").evaluateAll(icons => icons.map(icon => icon.getAttribute("aria-hidden"))), ["true"], "The trigger holds the portrait and one decorative caret");
       assert.deepEqual(await page.locator(".header-account-menu a").evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))), destinations);
       assert.equal(await page.locator('.header-account-menu a[href="/workspace/notifications/preferences"]').count(), 0);
       let geometry = await fit(page);
@@ -120,7 +120,7 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
       for (const path of [...destinations, "/"]) {
         await open(page);
         if (path === "/") {
-          await page.keyboard.press("Escape"); await page.locator(".brand").click();
+          await page.keyboard.press("Escape"); await page.locator(".family-bar .family-app-is-foundry").click();
         } else await page.locator(`.header-account-menu a[href="${path}"]`).click();
         await page.waitForURL(`https://joinfoundry.xyz${path}`);
         await expect(page.locator(".account-avatar-button")).toHaveAttribute("aria-expanded", "false");

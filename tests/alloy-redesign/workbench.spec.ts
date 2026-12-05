@@ -89,7 +89,7 @@ test("references 09 and 13–18: Briefing, Workbench, exact iterations, creation
   await expect(drawer.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("Verify garden save compatibility");
   await capture(page, "18-Kanban-Board-and-Task-Details.png");
   const drawerWidth = await drawer.evaluate(node => node.getBoundingClientRect().width);
-  expect(drawerWidth).toBe(420);
+  expect(drawerWidth).toBe(400);
   const saveBounds = await drawer.getByRole("button", { name: "Save Changes", exact: true }).boundingBox();
   expect(saveBounds!.y + saveBounds!.height).toBeLessThanOrEqual(992);
   const title = drawer.getByRole("textbox", { name: "Title", exact: true });
@@ -201,7 +201,7 @@ test("Board persists create, archive, restore and pointer move, and preserves a 
     const drawer = page.locator(".alloy-task-drawer");
     await expect(drawer.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("Verify garden save compatibility");
     await capture(page, "18-Kanban-Board-and-Task-Details.png");
-    expect(await drawer.evaluate(node => node.getBoundingClientRect().width)).toBe(420);
+    expect(await drawer.evaluate(node => node.getBoundingClientRect().width)).toBe(400);
     const valueOffset = await drawer.locator(".alloy-task-status-field").evaluate(node => {
       const value = node.lastElementChild!; return value.getBoundingClientRect().x - node.getBoundingClientRect().x;
     });

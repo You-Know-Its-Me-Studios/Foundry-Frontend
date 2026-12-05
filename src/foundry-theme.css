@@ -955,14 +955,7 @@ td {
 
 /* ---------- Sign-in ---------- */
 .foundry-authentication .foundry-authentication-content {
-  padding: clamp(24px, 4vw, 40px);
-  border: 0;
-  border-radius: var(--radius-modal);
-  background: var(--foundry-nav);
   box-shadow: none;
-}
-.app-content[data-application="foundry"] .foundry-authentication .foundry-authentication-content h1 {
-  font-size: clamp(32px, 4vw, 40px);
 }
 :is(.authentication-form-content, .foundry-authentication-content)
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {

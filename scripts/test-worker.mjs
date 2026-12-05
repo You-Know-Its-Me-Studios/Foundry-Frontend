@@ -282,7 +282,7 @@ try {
   checks++;
   assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
   assert.equal(homeDocument.querySelector(".foundry-home-header"), null);
-  assert.ok(homeDocument.querySelector('.site-header a.brand[href="/"]'));
+  assert.ok(homeDocument.querySelector('.site-header .family-bar a.family-app-is-foundry[href="/"]'));
   assert.ok(homeDocument.querySelector('.primary-navigation a[href="/help/foundry/how-it-works"]'));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);

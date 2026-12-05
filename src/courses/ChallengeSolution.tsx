@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { CheckCircle, FileText, LinkSimple } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
@@ -68,7 +68,9 @@ export function ChallengeSolutionPanel({
 }) {
   const person = usePerson(),
     { services } = useApp(),
-    task = useTask();
+    task = useTask(),
+    // The router's location, not window.location: this panel also renders on the server.
+    location = useLocation();
   const state = useExpansion(
     `challenge-solution:${challengeId}`,
     () => challengeSolutionsApi.mineFor(challengeId),
@@ -93,7 +95,7 @@ export function ChallengeSolutionPanel({
       <section className="detail-section">
         <h2>Your Solution</h2>
         <p>
-          <Link to={`/sign-in?next=${encodeURIComponent(window.location.pathname)}`}>Sign in</Link>{" "}
+          <Link to={`/sign-in?next=${encodeURIComponent(location.pathname)}`}>Sign in</Link>{" "}
           to submit your solution to {challengeTitle}.
         </p>
       </section>

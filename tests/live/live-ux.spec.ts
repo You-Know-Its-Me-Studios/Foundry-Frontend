@@ -170,7 +170,9 @@ test("live catalogue language, home fallback and headings stay coherent", async 
     page.getByRole("heading", { name: "Prepare Your First Collaboration" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Explore Learning" }),
+    page
+      .getByRole("navigation", { name: "On Foundry today", exact: true })
+      .getByRole("link", { name: "Learning" }),
   ).toBeVisible();
   for (const width of [375, 768, 1280, 1440]) await screen(page, "home", width);
 });
@@ -454,7 +456,7 @@ test("mobile navigation, filter dialog, chips, history, reset and focus", async 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/workspace/settings?tab=preferences");
   await page.getByRole("button", { name: "Open Navigation", exact: true }).click();
-  await expect(page.getByRole("navigation", { name: "Main Navigation", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Foundry sections", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Close Navigation", exact: true }).click();
   const workspaceToggle = page.locator('button[aria-controls="workspace-navigation-links"]');
   await workspaceToggle.click();

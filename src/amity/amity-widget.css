@@ -12,12 +12,10 @@
 }
 
 /* Mobile-only top-bar triggers: hidden on desktop (>=720px). High specificity ensures they stay
- * hidden against surface button classes like .play-icon-button and .icon-button. */
+ * hidden against surface button classes like .icon-button. */
 .amity-mobile-header-slot,
 .header-account .amity-mobile-header-slot,
-.amity-mobile-header-btn,
-.play-arcade-site .play-top-actions .amity-mobile-header-btn,
-.play-studio-site .studio-context-right .amity-mobile-header-btn {
+.amity-mobile-header-btn {
   display: none;
 }
 
@@ -683,18 +681,14 @@
   cursor: not-allowed;
 }
 
-/* Foundry's pinned action bars (course, product and project editors, store settings, account
- * forms) sit at the bottom of the window, where the launcher floats, so the launcher covered their
- * last button (Publish). While the launcher is on the page, a pinned bar keeps its right end clear
- * for it. Past 1620px the bars end short of the launcher and need no room. */
+/* Foundry's pinned action bars (the product editor's release bar and account forms) sit at the
+ * bottom of the window, where the launcher floats, so the launcher covered their last button
+ * (Publish). While the launcher is on the page, a pinned bar keeps its right end clear for it.
+ * Past 1620px the bars end short of the launcher and need no room. */
 @media (min-width: 720px) and (max-width: 1619px) {
   :root:has(.amity-floating-launcher[data-surface="foundry"])
     :is(
-      .course-editor-footer,
-      .market-publish-bar,
-      .project-editor-footer,
       .commerce-editor-footer,
-      .store-settings-bar,
       .account-page-footer:has(> .account-save-footer[data-dirty])
     ) {
     padding-right: 94px;
@@ -703,52 +697,26 @@
 /* Under 1024px that room would push a bar's buttons onto another line. There the launcher shows
  * its mark alone beside a pinned bar, and the bar's buttons are a little narrower. */
 @media (min-width: 720px) and (max-width: 1023px) {
-  :root:has(
-      :is(
-        .course-editor-footer,
-        .market-publish-bar,
-        .project-editor-footer,
-        .commerce-editor-footer,
-        .store-settings-bar,
-        .account-save-footer[data-dirty]
-      )
-    )
+  :root:has(:is(.commerce-editor-footer, .account-save-footer[data-dirty]))
     .amity-floating-launcher[data-surface="foundry"] {
     gap: 0;
     padding: 8px 10px;
   }
-  :root:has(
-      :is(
-        .course-editor-footer,
-        .market-publish-bar,
-        .project-editor-footer,
-        .commerce-editor-footer,
-        .store-settings-bar,
-        .account-save-footer[data-dirty]
-      )
-    )
+  :root:has(:is(.commerce-editor-footer, .account-save-footer[data-dirty]))
     .amity-floating-launcher[data-surface="foundry"]
     > span {
     display: none;
   }
   :root:has(.amity-floating-launcher[data-surface="foundry"])
     :is(
-      .course-editor-footer,
-      .market-publish-bar,
-      .project-editor-footer,
       .commerce-editor-footer,
-      .store-settings-bar,
       .account-page-footer:has(> .account-save-footer[data-dirty])
     ) {
     padding-right: 28px;
   }
   :root:has(.amity-floating-launcher[data-surface="foundry"])
     :is(
-      .course-editor-footer,
-      .market-publish-bar,
-      .project-editor-footer,
       .commerce-editor-footer,
-      .store-settings-bar,
       .account-page-footer:has(> .account-save-footer[data-dirty])
     )
     .button:not(.small, .large) {
@@ -759,11 +727,7 @@
 @media (min-width: 720px) and (max-width: 959px) {
   :root:has(.amity-floating-launcher[data-surface="foundry"])
     :is(
-      .course-editor-footer,
-      .market-publish-bar,
-      .project-editor-footer,
       .commerce-editor-footer,
-      .store-settings-bar,
       .account-page-footer:has(> .account-save-footer[data-dirty])
     ) {
     padding-right: 48px;
@@ -798,9 +762,7 @@
     display: inline-flex;
     align-items: center;
   }
-  .amity-mobile-header-btn,
-  .play-arcade-site .play-top-actions .amity-mobile-header-btn,
-  .play-studio-site .studio-context-right .amity-mobile-header-btn {
+  .amity-mobile-header-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -828,13 +790,13 @@
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 1px solid var(--studio-strip-rule, #3c5a4a);
+    border: 1px solid var(--family-bar-line);
     border-radius: 999px;
     background: transparent;
     cursor: pointer;
   }
   .studio-amity-header-btn.is-open {
-    border-color: var(--studio-strip-mark, #9fe6ba);
+    border-color: var(--family-bar-accent);
   }
 
   .amity-widget-panel,

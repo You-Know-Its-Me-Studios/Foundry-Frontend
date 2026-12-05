@@ -22,8 +22,10 @@ afterEach(() => {
 });
 
 const alloyApp = "https://alloy.joinfoundry.xyz";
+// Where Foundry's own address for Alloy leads on this (local) host.
+const localAlloy = "/alloy";
 const playApp = "/play/";
-// The nameplate product links, the section line navigation, then the drawer product links.
+// The section strip: the four sections, the two guides, then More.
 const sectionDestinations = [
   "/projects",
   "/people",
@@ -35,9 +37,11 @@ const sectionDestinations = [
   "/news",
   "/roadmap"
 ];
-const destinations = [playApp, alloyApp, ...sectionDestinations, playApp, alloyApp];
+// The family bar's apps, the section strip, then the Sections drawer's app links.
+const destinationsWith = (alloy: string) => ["/", alloy, playApp, ...sectionDestinations, alloy, playApp];
+const destinations = destinationsWith(alloyApp);
 
-it("keeps Alloy navigation gated on initial delivery", () => {
+it("offers all three apps on initial delivery, before Alloy's address is resolved", () => {
   for (const collapsed of [false, true]) {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(
@@ -45,11 +49,21 @@ it("keeps Alloy navigation gated on initial delivery", () => {
         <FoundryHeader pathname="/" collapsed={collapsed} open={collapsed} unread={4} />
       </MemoryRouter>
     );
-    expect(host.querySelector(".alloy-entry")).toBeNull();
-    expect(host.querySelector('a[href="/alloy"]')).toBeNull();
-    expect(host.querySelector(`a[href="${alloyApp}"]`)).toBeNull();
+    expect(
+      Array.from(host.querySelectorAll(".family-apps .family-app"), link => [
+        link.getAttribute("aria-label"),
+        link.getAttribute("href")
+      ])
+    ).toEqual([
+      ["Foundry Home", "/"],
+      ["Alloy, 4 unread messages", localAlloy],
+      ["Glint", playApp]
+    ]);
+    expect(host.querySelector(".family-app-unread")?.textContent).toBe("4");
+    expect(host.querySelector(".alloy-entry")?.getAttribute("href")).toBe(localAlloy);
+    expect(host.querySelector(".alloy-entry-unread")?.textContent).toBe("4");
     expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(
-      destinations.filter(path => path !== alloyApp)
+      destinationsWith(localAlloy)
     );
   }
 });
@@ -65,15 +79,32 @@ it("delivers the same complete navigation inventory on Home and ordinary pages",
     expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(
       destinations
     );
-    expect(host.querySelector(".brand")?.getAttribute("href")).toBe("/");
+    const home = host.querySelector(".family-bar .family-app-is-foundry");
+    expect(home?.getAttribute("href")).toBe("/");
+    expect(home?.getAttribute("aria-current")).toBe("page");
+    expect(home?.querySelector("img")?.getAttribute("alt")).toBe("Foundry");
     expect(host.querySelector(`nav a[href="${pathname}"]`)?.getAttribute("aria-current")).toBe(
       "page"
     );
-    expect(host.querySelector(".alloy-entry")?.getAttribute("target")).toBe("_blank");
-    expect(host.querySelector(".alloy-entry")?.getAttribute("rel")).toBe("noopener noreferrer");
+    // Alloy and Glint open in the same tab, from the bar and from the Sections drawer.
+    expect(
+      Array.from(
+        host.querySelectorAll(".family-app-is-alloy, .family-app-is-glint, .alloy-entry, .play-entry"),
+        link => [link.getAttribute("href"), link.getAttribute("target")]
+      )
+    ).toEqual([
+      [alloyApp, null],
+      [playApp, null],
+      [alloyApp, null],
+      [playApp, null]
+    ]);
+    expect(host.querySelector(".family-app-is-alloy")?.getAttribute("aria-label")).toBe(
+      "Alloy, 4 unread messages"
+    );
+    expect(host.querySelector(".family-app-unread")?.textContent).toBe("4");
     expect(host.querySelector(".alloy-entry-unread")?.textContent).toBe("4");
-    expect(host.querySelector('.header-account-slot a[href="/sign-in?app=foundry"]')?.textContent).toBe("Sign In");
-    expect(host.querySelector('.header-account-slot a[href="/register?app=foundry"]')?.textContent).toBe("Sign Up");
+    expect(host.querySelector('.family-bar-actions .header-account-slot a[href="/sign-in?app=foundry"]')?.textContent).toBe("Sign In");
+    expect(host.querySelector('.family-bar-actions .header-account-slot a[href="/register?app=foundry"]')?.textContent).toBe("Sign Up");
     expect(host.querySelector(".header-account-slot .account-avatar-button,.header-account-slot .notification-link")).toBeNull();
     expect(host.querySelector("header")?.className).toBe("site-header");
   }
@@ -214,17 +245,25 @@ it("refreshes bootstrap on an unscoped route without invoking its disabled scope
   await act(async () => root.unmount());
 });
 
-it("includes the compact F logo home link inside the section bar for the single-line mobile header", () => {
+it("leads the family bar with the Sections toggle, then the Foundry wordmark home link", () => {
   const host = document.createElement("div");
   host.innerHTML = renderToStaticMarkup(
     <MemoryRouter initialEntries={["/projects"]}>
       <FoundryHeader pathname="/projects" collapsed open={false} />
     </MemoryRouter>
   );
-  const mobileMark = host.querySelector(".site-header-inner > .site-mobile-mark");
-  expect(mobileMark?.getAttribute("href")).toBe("/");
-  expect(mobileMark?.getAttribute("aria-label")).toBe("Foundry Home");
-  expect(mobileMark?.querySelector("img")?.getAttribute("src")).toBe("/media/foundry-f.png");
-  const toggle = host.querySelector(".site-header-inner > .site-navigation-toggle");
-  expect(mobileMark?.nextElementSibling).toBe(toggle);
+  const bar = host.querySelector("header.site-header > .family-bar > .family-bar-inner")!;
+  expect(Array.from(bar.children, child => child.className)).toEqual([
+    "family-bar-leading",
+    "family-apps",
+    "family-bar-search",
+    "family-bar-actions"
+  ]);
+  const toggle = bar.querySelector(".family-bar-leading > .site-navigation-toggle");
+  expect(toggle?.getAttribute("aria-label")).toBe("Open Sections");
+  expect(toggle?.getAttribute("aria-controls")).toBe("app-navigation");
+  const home = bar.querySelector(".family-apps")?.firstElementChild;
+  expect(home?.getAttribute("href")).toBe("/");
+  expect(home?.getAttribute("aria-label")).toBe("Foundry Home");
+  expect(home?.querySelector("img")?.getAttribute("src")).toBe("/media/foundry-wordmark.png");
 });

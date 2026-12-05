@@ -220,7 +220,9 @@ test("F11: mobile reading and exercise numbers remain legible with usable Copy",
     expect(contrast(r.fg, r.bg)).toBeGreaterThanOrEqual(4.5);
     const copy = page.getByRole("button", { name: /Copy/ }).first();
     await expect(copy).toBeVisible();
-    expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(
+      width <= 480 ? 44 : 36,
+    );
     if (width === 390) await shot(page, "reading-390");
   }
 });

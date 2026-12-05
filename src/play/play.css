@@ -3683,17 +3683,6 @@
   display: block;
 }
 
-.play-site .security-status {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--play-success);
-}
-
-.play-site .security-status strong {
-  color: var(--play-title);
-}
-
 .play-site .recovery-codes {
   font-family: var(--play-mono);
   font-variant-numeric: tabular-nums;
@@ -5437,9 +5426,6 @@
 .play-studio-site {
   --studio-column: 1080px;
   --studio-edge: 16px;
-  /* The Amity header button (amity/amity-widget.css) reads these two. */
-  --studio-strip-rule: var(--play-rule);
-  --studio-strip-mark: var(--play-lime);
   line-height: 1.55;
 }
 @media (min-width: 640px) {

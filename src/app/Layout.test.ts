@@ -80,7 +80,7 @@ beforeEach(() => {
 it("keeps public navigation and anonymous account links available while the session resolves", () => {
   state.appLoading = true;
   const html = render("/", "Welcome to Foundry");
-  expect(html).toContain('aria-label="Main Navigation"');
+  expect(html).toContain('aria-label="Foundry sections"');
   expect(html).not.toContain('class="connection-status"');
   expect(html).toContain('href="/sign-in?app=foundry"');
   expect(html).toContain('href="/register?app=foundry"');
@@ -91,7 +91,7 @@ it("keeps public navigation and anonymous account links available while the sess
 it("keeps unresolved direct routes gated instead of rendering false missing-record or sign-in states", () => {
   state.appLoading = true;
   const html = render("/projects/not-loaded", "This Project Is Unavailable");
-  expect(html).toContain('aria-label="Main Navigation"');
+  expect(html).toContain('aria-label="Foundry sections"');
   expect(html).not.toContain('class="connection-status"');
   expect(html).not.toContain("This Project Is Unavailable");
 });
@@ -116,7 +116,7 @@ it("leaves the MFA route to its authentication view without exposing normal acco
 });
 it("provides one primary navigation and one responsive control for public destinations", () => {
   const html = render("/news");
-  expect(html.match(/aria-label="Main Navigation"/g)).toHaveLength(1);
+  expect(html.match(/aria-label="Foundry sections"/g)).toHaveLength(1);
   expect(html).toContain('aria-controls="app-navigation"');
   expect(html).toContain('aria-expanded="false"');
   expect(html).toMatch(/aria-current="page"[^>]*href="\/news"/);
@@ -124,14 +124,14 @@ it("provides one primary navigation and one responsive control for public destin
   expect(html).not.toContain('workspace-nav"');
 });
 const alloyLink =
-  /<a(?=[^>]*href="https:\/\/alloy\.joinfoundry\.xyz")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/;
-it("shows the Alloy link in the top header for all accounts and visitors, and removes the retired workspace inbox", () => {
+  /<a(?=[^>]*class="family-app family-app-is-alloy")(?=[^>]*href="https:\/\/alloy\.joinfoundry\.xyz")(?=[^>]*aria-label="Alloy")(?![^>]*target=)[^>]*>/;
+it("shows the Alloy link in the family bar for all accounts and visitors, and removes the retired workspace inbox", () => {
   expect(render("/projects")).toMatch(alloyLink);
-  expect(render("/projects")).toContain('class="site-products"');
+  expect(render("/projects")).toContain('<nav class="family-apps" aria-label="Apps">');
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/notifications");
   expect(html).toMatch(alloyLink);
-  expect(html).toContain('class="site-products"');
+  expect(html).toContain('<nav class="family-apps" aria-label="Apps">');
   expect(html).not.toContain('href="/workspace/messages"');
 });
 it("uses a horizontal header without retaining the retired rail containers", () => {
@@ -188,15 +188,22 @@ it("keeps workspace subsections and account pages accurately highlighted in the 
   };
   const html = render("/workspace/account");
   expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/account")(?=[^>]*aria-current="page")[^>]*>/);
-  expect(html).toContain("My Store");
-  expect(html).toContain("Glint Studio");
+  // A settings page lists the settings, with a way back to the Workspace in place of its areas.
+  expect(html).toContain('<nav id="workspace-navigation-links" class="workspace-sidebar-nav" aria-label="Settings">');
+  expect(html).toMatch(/<a(?=[^>]*href="\/workspace")(?=[^>]*class="workspace-sidebar-back")(?=[^>]*aria-label="Back to Workspace")[^>]*>/);
+  expect(html).toContain('<p class="workspace-sidebar-heading">Settings</p>');
+  expect(html).not.toContain("My Store");
+  expect(html).not.toContain("Glint Studio");
   expect(html).not.toContain('href="/workspace/storefront"');
-  for (const path of ["/workspace/courses", "/workspace/storefront", "/workspace/marketplace/products/new"])
-    expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/store")(?=[^>]*aria-current="page")[^>]*>/);
+  for (const path of ["/workspace/courses", "/workspace/storefront", "/workspace/marketplace/products/new"]) {
+    const page = render(path);
+    expect(page).toMatch(/<a(?=[^>]*href="\/workspace\/store")(?=[^>]*aria-current="page")[^>]*>/);
+    expect(page).toContain("Glint Studio");
+  }
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
     expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/recruitment")(?=[^>]*aria-current="page")[^>]*>/);
 });
-it("renders all five workspace groups and keeps every destination reachable on mobile via the workspace drawer", () => {
+it("renders the three workspace groups with Settings at the rail's foot, and the settings groups on settings pages", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
     areas: ["projects", "learning", "storefront", "library", "content"],
@@ -205,9 +212,13 @@ it("renders all five workspace groups and keeps every destination reachable on m
   const html = render("/workspace/notifications");
   expect(html).toContain('class="workspace-shell"');
   expect(html).toContain('class="workspace-mobile-toggle"');
-  for (const group of ["work", "studio", "library", "presence", "account"]) {
+  for (const group of ["work", "studio", "library"]) {
     expect(html).toContain(`data-group="${group}"`);
   }
+  for (const group of ["presence", "account"]) {
+    expect(html).not.toContain(`data-group="${group}"`);
+  }
+  expect(html).toMatch(/<a(?=[^>]*class="workspace-sidebar-link")(?=[^>]*href="\/workspace")[^>]*>/);
   for (const path of [
     "/workspace/notifications",
     "/workspace/projects",
@@ -218,14 +229,35 @@ it("renders all five workspace groups and keeps every destination reachable on m
     "/workspace/creator",
     "/workspace/analytics",
     "/workspace/library",
-    "/workspace/saved",
+    "/workspace/saved"
+  ]) {
+    expect(html).toContain(`href="${path}"`);
+  }
+  expect(html).toMatch(
+    /<div class="workspace-sidebar-foot"><a(?=[^>]*href="\/workspace\/settings")[^>]*>(?:(?!<\/a>)[\s\S])*<span class="workspace-sidebar-link-label">Settings<\/span><\/a>/
+  );
+  const settings = render("/workspace/settings");
+  expect(settings).toMatch(
+    /class="workspace-mobile-toggle"[^>]*>(?:(?!<\/button>)[\s\S])*<span>Settings<\/span><\/button>/
+  );
+  for (const group of ["presence", "account"]) {
+    expect(settings).toContain(`data-group="${group}"`);
+  }
+  for (const group of ["work", "studio", "library"]) {
+    expect(settings).not.toContain(`data-group="${group}"`);
+  }
+  for (const path of [
     "/workspace/settings",
     "/workspace/publishing",
     "/workspace/business-card",
     "/workspace/account",
     "/workspace/security",
-    "/workspace/billing"
+    "/workspace/billing",
+    "/workspace/notifications/preferences",
+    "/workspace/agents",
+    "/workspace/agreements"
   ]) {
-    expect(html).toContain(`href="${path}"`);
+    expect(settings).toContain(`href="${path}"`);
   }
+  expect(settings).toMatch(/<a(?=[^>]*href="\/workspace")(?=[^>]*aria-label="Back to Workspace")[^>]*>/);
 });

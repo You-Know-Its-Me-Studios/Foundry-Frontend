@@ -63,8 +63,12 @@ afterEach(async () => {
 it("opens from the avatar without navigating and exposes approved identity, product switcher and destinations", async () => {
   await render();
   expect(host.querySelector(".header-profile a")).toBeNull();
-  expect(avatar().querySelector("svg")).toBeNull();
-  expect(avatar().querySelector(".family-account-portrait")).not.toBeNull();
+  // The portrait, then one decorative caret: no generic account icon.
+  expect(Array.from(avatar().children, child => child.getAttribute("class") || child.tagName)).toEqual([
+    "family-account-portrait",
+    "svg"
+  ]);
+  expect(avatar().querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   expect(avatar().getAttribute("aria-expanded")).toBe("false");
   await click(avatar());
   expect(host.querySelector("output")?.textContent).toBe("/projects");

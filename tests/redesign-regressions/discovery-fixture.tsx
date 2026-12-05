@@ -12,6 +12,7 @@ import { MarketplaceProduct } from "../../src/pages/MarketplaceProduct";
 import { LearningInstruction } from "../../src/courses/LearningInstruction";
 import { CourseExerciseContent } from "../../src/courses/CourseExerciseContent";
 import "../../src/fonts.css";
+import "../../src/styles/tokens.css";
 import "../../src/styles.css";
 import "../../src/foundry-theme.css";
 import "../../src/foundry-layout.css";

@@ -57,13 +57,13 @@ export async function checkHeaderBrowser({ port, fixturePort, publicData }) {
         await page.goto("https://joinfoundry.xyz/", { waitUntil: "domcontentloaded" });
         await page.locator(".site-header .header-account-loading").waitFor();
         await page.waitForFunction(() => !document.querySelector(".site-navigation-toggle")?.disabled);
-        const pending = await page.locator(".site-header").boundingBox();
+        const pending = await page.locator(".site-header > .family-bar").boundingBox();
         const pendingSlot = await page.locator(".header-account-slot").boundingBox();
         if (width === 1920 || width === 390) await page.screenshot({ path: join(artifacts, `${width}-${signedIn ? "member" : "guest"}-pending.png`) });
         releaseSession();
         await page.locator(signedIn ? ".header-profile .account-avatar-button" : ".header-sign-in").waitFor();
         await page.evaluate(() => document.fonts.ready);
-        const header = await page.locator(".site-header").boundingBox();
+        const header = await page.locator(".site-header > .family-bar").boundingBox();
         const slot = await page.locator(".header-account-slot").boundingBox();
         assert.deepEqual(header, pending, `Header changed geometry after ${signedIn ? "member" : "guest"} initialization at ${width}`);
         assert.deepEqual(slot, pendingSlot, `Account slot shifted after initialization at ${width}`);
@@ -89,7 +89,7 @@ export async function checkHeaderBrowser({ port, fixturePort, publicData }) {
           assert.deepEqual(await page.locator(".site-header-inner").boundingBox(), geometry, `Header frame changed at ${path}`);
           assert.deepEqual(await page.locator(".site-navigation nav a").evaluateAll(nodes => nodes.map(node => new URL(node.href).pathname)), inventory);
           assert.equal(await page.locator(`.site-navigation a[href="${activePath}"]`).getAttribute("aria-current"), "page");
-          assert.equal(await page.locator(".site-header").evaluate(node => node.scrollWidth <= window.innerWidth), true, `Header overflow at ${width} ${path}`);
+          assert.equal(await page.locator(".site-header > .family-bar, .site-header > .site-section-line").evaluateAll(nodes => nodes.length === 2 && nodes.every(node => node.scrollWidth <= window.innerWidth)), true, `Header overflow at ${width} ${path}`);
           if (width === 1920 || width === 390) await page.screenshot({ path: join(artifacts, `${width}-${signedIn ? "member" : "guest"}-${path.replaceAll("/", "") || "home"}.png`) });
         }
         await page.goBack();

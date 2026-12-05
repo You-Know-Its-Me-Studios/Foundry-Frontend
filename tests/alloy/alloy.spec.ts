@@ -336,19 +336,24 @@ test("mobile worktable wraps and the composer stays reachable", async ({
     page.getByRole("button", { name: "Send message", exact: true }),
   ).toBeVisible();
 });
-test("Foundry navigation opens Alloy in a new tab below News without a duplicate workspace inbox", async ({
+test("Foundry's family bar opens Alloy in the same tab after Foundry without a duplicate workspace inbox", async ({
   page,
 }) => {
   await fixture(page);
   await page.goto("/workspace/notifications");
-  const nav = page.getByRole("navigation", { name: "Main Navigation" });
-  const alloy = nav.getByRole("link", { name: /Alloy, opens in a new tab/ });
-  await expect(alloy).toHaveAttribute("target", "_blank");
-  await expect(alloy).toHaveAttribute("rel", "noopener noreferrer");
+  const nav = page.getByRole("navigation", { name: "Apps", exact: true });
+  const alloy = nav.getByRole("link", {
+    name: /^Alloy(?:, (?:Unread Count Unavailable|\d+ unread messages))?$/,
+  });
   await expect(alloy).toHaveAttribute("href", "/alloy");
-  const texts = await nav.locator("a").allTextContents();
-  expect(texts.findIndex((text) => text.startsWith("Alloy"))).toBe(
-    texts.findIndex((text) => text === "News") + 1,
+  await expect(alloy).not.toHaveAttribute("target");
+  const labels = await nav
+    .locator("a")
+    .evaluateAll((links) =>
+      links.map((link) => link.getAttribute("aria-label") ?? ""),
+    );
+  expect(labels.findIndex((label) => label.startsWith("Alloy"))).toBe(
+    labels.indexOf("Foundry Home") + 1,
   );
   await expect(
     page
@@ -364,8 +369,8 @@ test("a canonical conversation notification opens a secure new tab after its asy
   await page.goto("/workspace/notifications");
   const pendingPopup = page.waitForEvent("popup");
   await page
-    .getByRole("button", {
-      name: "Fixture conversation update (opens in a new tab)",
+    .getByRole("link", {
+      name: "Review Fixture conversation update (opens in a new tab)",
       exact: true,
     })
     .click();

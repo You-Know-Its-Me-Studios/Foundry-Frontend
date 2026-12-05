@@ -47,19 +47,17 @@ export function FamilyBar({
     app === "alloy"
       ? "Alloy"
       : `Alloy${alloyUnreadError ? ", Unread Count Unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`;
-  const foundryName =
-    app === "foundry" ? (
-      <img
-        className="family-app-foundry-wordmark"
-        src="/media/foundry-wordmark.png"
-        alt="Foundry"
-        width="431"
-        height="144"
-        decoding="async"
-      />
-    ) : (
-      <span className="family-app-foundry">Foundry</span>
-    );
+  // Foundry's wordmark (cream letters in a dark outline) reads on every app's bar, light or dark.
+  const foundryName = (
+    <img
+      className="family-app-foundry-wordmark"
+      src="/media/foundry-wordmark.png"
+      alt="Foundry"
+      width="431"
+      height="144"
+      decoding="async"
+    />
+  );
   const alloyName = (
     <>
       <AlloyMark className="family-app-mark" decorative />

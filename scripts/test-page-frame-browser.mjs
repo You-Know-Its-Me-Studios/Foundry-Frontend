@@ -74,7 +74,8 @@ export async function checkPageFrameBrowser({ port, fixturePort, publicData }) {
     return page.evaluate(() => {
       const node = document.querySelector("main .page-frame");
       const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
-      const header = document.querySelector(".site-header").getBoundingClientRect();
+      // The header element makes no box of its own; its section line is the last row it draws.
+      const header = document.querySelector(".site-header > .site-section-line").getBoundingClientRect();
       return { x: rect.x, width: rect.width, topOffset: rect.top - header.bottom, padding: style.padding, radius: style.borderRadius, border: `${style.borderWidth} ${style.borderColor}`, surface: style.backgroundColor };
     });
   }

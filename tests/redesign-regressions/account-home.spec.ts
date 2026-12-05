@@ -214,7 +214,7 @@ test("F14: actual balances, allowance, usage events, unavailable and retry state
           }
       : undefined
   );
-  await expect(page.getByRole("heading", { name: "Usage", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Amity AI Usage", exact: true })).toBeVisible();
   await expect(page.getByText("No credits are currently available.")).toBeVisible();
   await expect(page.getByText("No credit activity is recorded yet.")).toBeVisible();
   const manage = page.getByRole("link", { name: "Manage Membership" });

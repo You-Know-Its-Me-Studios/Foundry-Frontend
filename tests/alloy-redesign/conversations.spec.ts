@@ -100,7 +100,7 @@ test("personal, direct, Room, anchors, request, Search and Amity reference state
   await expect(page.locator(".alloy-work-request-detail")).toHaveCount(0);
   await page.goto("/alloy/search?q=save%20compatibility&type=messages");
   await expect(page.locator(".alloy-search-message-row").first()).toBeVisible();
-  await page.getByRole("heading", { name: "Search", level: 1, exact: true }).click();
+  await page.getByRole("heading", { name: "Search Alloy", level: 1, exact: true }).click();
   await capture(page, "20-Global-Search.png");
   await page.goto(`/alloy/messages/${data.amity}`);
   await expect(page.locator(".alloy-amity-conversation")).toBeVisible();

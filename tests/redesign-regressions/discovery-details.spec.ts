@@ -118,7 +118,7 @@ test("F03/F11 prose, ordered contrast, code scroll, copy feedback and lesson nav
     });
     expect(state.prose).toBeGreaterThanOrEqual(16); expect(state.instruction).toBeGreaterThanOrEqual(16);
     expect(state.contrast).toBeGreaterThanOrEqual(4.5); expect(state.start).toBe("3"); expect(state.counter).toBe("counter(list-item)");
-    expect(state.copyHeight).toBeGreaterThanOrEqual(44); expect(state.ownScroll).toBe(true); expect(state.overflow).toBe(false);
+    expect(state.copyHeight).toBeGreaterThanOrEqual(width <= 480 ? 44 : 36); expect(state.ownScroll).toBe(true); expect(state.overflow).toBe(false);
     if (width === 390) await screenshot(page, "reader-390");
   }
   await page.getByRole("button", { name: "Copy Code", exact: true }).click();

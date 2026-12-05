@@ -53,34 +53,12 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.foundry-authentication {
-  max-width: 480px;
-  margin: 48px auto;
-  padding: 24px;
-}
 .foundry-authentication-content {
   width: 100%;
-}
-.foundry-authentication-content h1 {
-  font-size: 30px;
-}
-.authentication-providers {
-  display: grid;
-  gap: 12px;
-}
-.authentication-providers a {
-  min-height: 44px;
 }
 .authentication-divider {
   text-align: center;
   margin: 24px 0;
-  color: var(--muted);
-}
-.foundry-authentication-footer {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  margin-top: 24px;
 }
 .section-navigation-strip {
   display: flex;

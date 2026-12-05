@@ -18,6 +18,7 @@ import {
 import { AmityUsageScreen } from "../../src/alloy/Amity";
 import { Modal } from "../../src/components/ui";
 import "../../src/fonts.css";
+import "../../src/styles/tokens.css";
 import "../../src/styles.css";
 import "../../src/foundry-theme.css";
 import "../../src/foundry-layout.css";

@@ -56,7 +56,6 @@ import {
   spaceTypeLabel
 } from "./ui";
 import { ShellPending } from "./ShellPending";
-import { AlloyWordmark } from "./AlloyBrand";
 import { FamilyBar } from "../components/FamilyBar";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
@@ -184,40 +183,58 @@ function AlloyContent() {
     return (
       <div className="alloy-app alloy-gate" data-surface="alloy">
         <RootFlag name="alloySurface" />
-        <Link className="alloy-wordmark" to={alloyPath("/alloy")} aria-label="Alloy, Powered by Foundry">
-          <AlloyWordmark decorative />
-          <span className="alloy-wordmark-powered" aria-hidden="true">
-            Powered by Foundry
-          </span>
-        </Link>
-        <Empty
-          icon={SignIn}
-          title={
-            emailUnverified
-              ? "Verify Your Email to Open Alloy"
-              : mfaChallenge
-                ? "Complete Your Sign-in"
-                : "A Place to Make Things Together"
+        <FamilyBar
+          app="alloy"
+          home={alloyPath("/alloy")}
+          actions={
+            !person && !mfaChallenge ? (
+              <>
+                <Link
+                  className="family-bar-signin"
+                  to={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
+                >
+                  Sign In
+                </Link>
+                <Link
+                  className="family-bar-signup"
+                  to={authenticationPath("/register", "alloy", location.pathname + location.search)}
+                >
+                  Sign Up
+                </Link>
+              </>
+            ) : undefined
           }
-        >
-          <p>
-            {emailUnverified
-              ? "Confirm your email address to unlock Alloy rooms, hubs, and direct messages."
-              : "Use your Foundry account to open Alloy."}
-          </p>
-          <Link
-            className="alloy-primary"
-            to={
+        />
+        <div className="alloy-gate-body">
+          <Empty
+            icon={SignIn}
+            title={
               emailUnverified
-                ? authenticationPath("/verify-email", "alloy", location.pathname + location.search)
+                ? "Verify Your Email to Open Alloy"
                 : mfaChallenge
-                  ? authenticationPath("/sign-in/mfa", "alloy", location.pathname + location.search)
-                  : authenticationPath("/sign-in", "alloy", location.pathname + location.search)
+                  ? "Complete Your Sign-in"
+                  : "A Place to Make Things Together"
             }
           >
-            {emailUnverified ? "Verify Email" : "Sign In to Alloy"} <ArrowUpRight size={18} />
-          </Link>
-        </Empty>
+            <p>
+              {emailUnverified
+                ? "Confirm your email address to unlock Alloy rooms, hubs, and direct messages."
+                : "Use your Foundry account to open Alloy."}
+            </p>
+            <Link
+              className="alloy-primary"
+              to={
+                emailUnverified
+                  ? authenticationPath("/verify-email", "alloy", location.pathname + location.search)
+                  : mfaChallenge
+                    ? authenticationPath("/sign-in/mfa", "alloy", location.pathname + location.search)
+                    : authenticationPath("/sign-in", "alloy", location.pathname + location.search)
+              }
+            >
+              {emailUnverified ? "Verify Email" : "Sign In to Alloy"} <ArrowUpRight size={18} />
+            </Link>
+          </Empty>
+        </div>
       </div>
     );
   return (

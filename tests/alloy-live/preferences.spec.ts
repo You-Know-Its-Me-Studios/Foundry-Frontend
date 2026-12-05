@@ -157,11 +157,14 @@ test("real saved preferences, theme boundaries, opened menus and search focus", 
       .evaluate((node) => getComputedStyle(node).outlineStyle),
   ).not.toBe("none");
   await capture(page, "search-keyboard");
-  const headerSearch = page.getByRole("textbox", {
-    name: "Search Alloy",
-    exact: true,
-  });
-  await headerSearch.click();
+  await page
+    .locator(".alloy-bar-search")
+    .getByRole("button", { name: "Search Alloy", exact: true })
+    .click();
+  const headerSearch = page
+    .getByRole("dialog", { name: "Search Alloy", exact: true })
+    .getByRole("combobox");
+  await expect(headerSearch).toBeFocused();
   await headerSearch.fill("Bob");
   expect(
     await headerSearch.evaluate((node) => getComputedStyle(node).outlineStyle),

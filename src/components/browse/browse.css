@@ -1206,25 +1206,24 @@
 /* Tiles: the same listing as a card in a multi-column set (store pages, bookmarks). */
 .saved-gallery,
 .storefront-gallery {
+  container-type: normal;
+}
+.saved-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 0 var(--foundry-grid-gap);
-  container-type: normal;
 }
 .browse-card-gallery,
 .browse-card-compact,
-.saved-gallery > .browse-card,
-.storefront-gallery > .browse-card {
+.saved-gallery > .browse-card {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 22px 0 26px;
 }
-:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card, .storefront-gallery > .browse-card)
-  > * {
+:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card) > * {
   grid-column: 1 / -1;
 }
-:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card, .storefront-gallery > .browse-card)
-  .browse-card-aside {
+:is(.browse-card-gallery, .browse-card-compact, .saved-gallery > .browse-card) .browse-card-aside {
   padding-left: 0;
   border-left: 0;
 }
