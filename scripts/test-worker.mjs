@@ -312,7 +312,7 @@ try {
     assert.equal(response.headers["cache-control"], "no-store");
     assert.equal(publicDocument.title, `${profile.name} | Foundry`, path); checks++;
   }
-  for (const [path, location] of [["/learning", "/learning/courses"], ["/learning?kind=guide", "/learning/resources?kind=guide"], ["/projects?page=1", "/projects"]]) {
+  for (const [path, location] of [["/learning", "/learning/courses"], ["/learning?kind=guide", "/learning/resources?kind=guide"], ["/projects?page=1", "/projects"], ["/help/play", "/help/glint"], ["/help/play/create-a-game", "/help/glint/create-a-game"], ["/help/play/create-a-game.md", "/help/glint/create-a-game.md"], ["/help/developers/play-sdk", "/help/developers/glint-sdk"], ["/help/developers/play-sdk-api.md", "/help/developers/glint-sdk-api.md"]]) {
     const response = await get(path); assert.equal(response.status, 301, path); assert.equal(response.headers.location, `https://joinfoundry.xyz${location}`, path); checks++;
   }
   const second = await get("/projects?page=2"), secondDocument = new JSDOM(second.body).window.document;
@@ -455,6 +455,13 @@ try {
   for (const rule of robots.body.split("\n").filter(line => line.startsWith("Disallow: ")).map(line => line.slice(10).replace(/[*$].*$/, "")))
     assert.ok(!rule || !keyPath.startsWith(rule), `robots.txt excludes the IndexNow key with ${rule}`);
   checks++;
+  // The same key file on Glint's and Alloy's hosts, and Alloy's robots.txt allows it and its public pages only.
+  for (const host of ["glint.joinfoundry.xyz", "alloy.joinfoundry.xyz"]) {
+    const response = await get(keyPath, host); assert.equal(response.status, 200, host); assert.match(response.headers["content-type"], /text\/plain/); assert.equal(response.body, "fee4b80b6a7d4fbfac0459f20ff95ea3", host); checks++;
+  }
+  const alloyRobots = (await get("/robots.txt", "alloy.joinfoundry.xyz")).body;
+  for (const rule of ["Allow: /pulse", "Allow: /posts/", "Allow: /people/", `Allow: ${keyPath}`, "Disallow: /"]) assert.ok(alloyRobots.split(/\r?\n/).includes(rule), rule);
+  checks++;
   const groups = []; let group = { agents: [], rules: [] };
   for (const line of robots.body.split("\n")) {
     const match = /^(User-agent|Allow|Disallow):\s*(.*)$/i.exec(line); if (!match) continue;
@@ -474,6 +481,10 @@ try {
   checks++;
   for (const [path, expression] of [["/llms.txt", /^# Foundry/], ["/agents.txt", /v1.0 draft/]]) { const response = await get(path); assert.equal(response.status, 200); assert.match(response.headers["content-type"], /text\/plain/); assert.match(response.body, expression); assert.doesNotMatch(response.body, /<!doctype/i); checks++; }
   assert.doesNotMatch((await get("/agents.txt")).body, /^(Protocols|Authorization|MCP|Skills|A2A):/m);
+  // llms-full.txt is built from the Help Center and guides, and llms.txt links to it.
+  assert.match((await get("/llms.txt")).body, /\(https:\/\/joinfoundry\.xyz\/llms-full\.txt\)/);
+  const llmsFull = await get("/llms-full.txt"); assert.equal(llmsFull.status, 200); assert.match(llmsFull.headers["content-type"], /text\/plain/);
+  assert.match(llmsFull.body, /^# Foundry Help Center and Guides/); assert.match(llmsFull.body, /Source: https:\/\/joinfoundry\.xyz\/help\/glint\/create-a-game\n/); assert.match(llmsFull.body, /Source: https:\/\/joinfoundry\.xyz\/learning\/hive-coding\n/); checks++;
   const build = await readFile("dist/index.html", "utf8"); const script = build.match(/src="(\/assets\/[^\"]+\.js)"/)[1];
   const count = calls.length;
   for (const [path, type] of [[script, "javascript"], ["/media/foundry-f.png", "image/png"]]) { const response = await get(path); assert.equal(response.status, 200); assert.ok(response.headers["content-type"].includes(type)); security(response); checks++; }

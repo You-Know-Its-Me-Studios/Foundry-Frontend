@@ -250,16 +250,19 @@ export type PlayBrowseQuery = {
   page?: number;
 };
 
+/** A page of Browse results as /play/games returns it. */
+export type PlayBrowseResults = { items: PlayCard[]; page: number; pageSize: number; total: number; nextCursor?: string | null; trendingStale?: boolean };
+/** The query string of a Browse request: every set field. */
+export const playBrowseParams = (query: PlayBrowseQuery) =>
+  new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => [key, String(value)]));
+
 const id = (value: string) => encodeURIComponent(value);
 const screenQuery = (mobile: boolean) => (mobile ? "?screen=mobile" : "");
 export const playApi = {
   genres: () => request<{ items: PlayGenre[] }>("/play/genres"),
   me: (signal?: AbortSignal) => request<PlayMe>("/play/me", "GET", undefined, { signal }),
   home: (mobile: boolean) => request<PlayHome>(`/play/home${screenQuery(mobile)}`),
-  list: (query: PlayBrowseQuery) => {
-    const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => [key, String(value)]));
-    return request<{ items: PlayCard[]; page: number; pageSize: number; total: number; nextCursor?: string | null; trendingStale?: boolean }>(`/play/games?${params}`);
-  },
+  list: (query: PlayBrowseQuery) => request<PlayBrowseResults>(`/play/games?${playBrowseParams(query)}`),
   game: (slug: string, mobile: boolean) => request<PlayGamePage>(`/play/games/${id(slug)}${screenQuery(mobile)}`),
   achievements: (slug: string) => request<{ total: number; unlockedCount: number; items: PlayPublicAchievement[] }>(`/play/games/${id(slug)}/achievements`),
   leaderboards: (slug: string) => request<{ items: PlayPublicLeaderboardDef[] }>(`/play/games/${id(slug)}/leaderboards`),

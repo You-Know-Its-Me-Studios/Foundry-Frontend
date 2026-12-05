@@ -38,9 +38,9 @@ In the Editor, every call does nothing, `LoadSlot()` returns an empty slot, and 
 
 In **Project Settings > Player > Resolution and Presentation**, on the WebGL tab, pick the **FoundryPlay** template. The template:
 
-- fills Play's frame with the Unity canvas;
+- fills Glint's frame with the Unity canvas;
 - loads `./foundry-play.js`, then Unity's loader;
-- starts the SDK and passes Unity's loading progress to Play's loading bar, up to 95%;
+- starts the SDK and passes Unity's loading progress to Glint's loading bar, up to 95%;
 - caps Unity's pixel ratio at `Math.min(2, maxDpr)`;
 - calls `sdk.lifecycle.ready()` when Unity has loaded.
 
@@ -79,9 +79,9 @@ If your game needs more loading after Unity starts, such as downloading a first 
 
 ## Build Uncompressed
 
-In **Project Settings > Player > Publishing Settings**, set **Compression Format** to **Disabled**. Play compresses the `.wasm`, `.data` and `.js` files with Brotli when you upload, so there's no reason to do it twice. See [Uncompressed Export and Brotli Repackaging](/help/developers/play-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
+In **Project Settings > Player > Publishing Settings**, set **Compression Format** to **Disabled**. Glint compresses the `.wasm`, `.data` and `.js` files with Brotli when you upload, so there's no reason to do it twice. See [Uncompressed Export and Brotli Repackaging](/help/developers/glint-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
 
-If you keep Brotli or Gzip, Play serves Unity's `.br` and `.gz` files as stored, with the right `Content-Encoding`, and doesn't compress them again.
+If you keep Brotli or Gzip, Glint serves Unity's `.br` and `.gz` files as stored, with the right `Content-Encoding`, and doesn't compress them again.
 
 ## Call the SDK From C#
 
@@ -126,7 +126,7 @@ public class FoundryBoot : MonoBehaviour
 
 The component already handles pause and mute:
 
-- On pause it sets `Time.timeScale = 0` and `AudioListener.pause = true`. On resume it sets `Time.timeScale = 1` and restores audio unless Play is muted.
+- On pause it sets `Time.timeScale = 0` and `AudioListener.pause = true`. On resume it sets `Time.timeScale = 1` and restores audio unless Glint is muted.
 - On master mute changes it sets `AudioListener.pause` to match, and updates `IsMuted`.
 
 ### Methods
@@ -158,7 +158,7 @@ The component already handles pause and mute:
 | `event Action<string> OnRoomJoinedJson` | JSON: `{"id":...,"code":...,"selfId":...,"hostId":...,"isHost":...}` |
 | `event Action<string> OnRoomMessageJson` | JSON: `{"from":...,"type":...,"payload":...}` |
 | `event Action<string> OnHostChangedJson` | JSON: `{"hostId":...,"isSelfHost":...}` |
-| `bool IsMuted` | Play's current master mute |
+| `bool IsMuted` | Glint's current master mute |
 | `static FoundryPlay Instance` | The component |
 
 `OnReady` can fire before your `Start()` runs. Subscribe to it in `Awake()`, as the next example does, or skip it and read `IsMuted` and call `LoadSlot()` from `Start()`, as the example above does.
@@ -205,7 +205,7 @@ public class FoundryRooms : MonoBehaviour
 
 Put this script on the same GameObject as the FoundryPlay component, so its `Awake()` can subscribe before `OnReady` fires.
 
-The plugin covers the calls above. For anything else, such as `quickJoin`, room state or binary frames, it keeps the SDK in `window.__fpUnitySdk` and the current room in `window.__fpUnityRoom`, so your own `.jslib` functions can call the rest of the [JavaScript API](/help/developers/play-sdk-api).
+The plugin covers the calls above. For anything else, such as `quickJoin`, room state or binary frames, it keeps the SDK in `window.__fpUnitySdk` and the current room in `window.__fpUnityRoom`, so your own `.jslib` functions can call the rest of the [JavaScript API](/help/developers/glint-sdk-api).
 
 ## Preview, Validate and Zip
 
@@ -216,9 +216,9 @@ foundry-play preview path/to/build
 foundry-play validate path/to/build
 ```
 
-Check that `index.html`, `foundry-play.js` and `foundry-play.json` are at the top of the build folder, then zip its contents with standard ZIP compression and upload it in Glint Studio. See [Upload a Build](/help/play/upload-a-build).
+Check that `index.html`, `foundry-play.js` and `foundry-play.json` are at the top of the build folder, then zip its contents with standard ZIP compression and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
 
 ## Size and Threads
 
-- Unity's `.wasm`, `.data` and framework files count toward the initial boot payload, which has a 30 MB hard cap ([FP006](/help/developers/play-sdk-cli#fp006)). Setting **Managed Stripping Level** to **High** removes unused managed code. Load extra content after `ready()`.
-- Leave WebAssembly multithreading off. If your game needs it, set `"capabilities": { "threads": true }` in `foundry-play.json`, and Play runs it in [advanced mode](/help/developers/play-sdk-platform-rules#advanced-mode-for-threads).
+- Unity's `.wasm`, `.data` and framework files count toward the initial boot payload, which has a 30 MB hard cap ([FP006](/help/developers/glint-sdk-cli#fp006)). Setting **Managed Stripping Level** to **High** removes unused managed code. Load extra content after `ready()`.
+- Leave WebAssembly multithreading off. If your game needs it, set `"capabilities": { "threads": true }` in `foundry-play.json`, and Glint runs it in [advanced mode](/help/developers/glint-sdk-platform-rules#advanced-mode-for-threads).

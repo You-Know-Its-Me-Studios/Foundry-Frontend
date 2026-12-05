@@ -9,7 +9,8 @@
   // Keeps the dev preview URL on. Left unset, every deploy switches Preview URLs off to match workers_dev.
   "preview_urls": true,
   "r2_buckets": [{ "binding": "SITEMAPS", "bucket_name": "foundry-public-sitemaps" }],
-  "triggers": { "crons": ["*/15 * * * *"] },
+  // */15 runs payment jobs; hourly runs the IndexNow submission (worker/indexnow.ts).
+  "triggers": { "crons": ["*/15 * * * *", "0 * * * *"] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

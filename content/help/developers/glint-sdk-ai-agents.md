@@ -36,7 +36,7 @@ codex mcp add foundry-play --url https://api.joinfoundry.xyz/mcp/public
 
 Claude and ChatGPT add it as a custom connector. Setup for every client is in [Connect an AI Client](/help/developers/mcp-clients).
 
-## The Play SDK Tools
+## The Glint SDK Tools
 
 The public address offers four read-only tools. Each returns a short, focused answer, so an agent can ask for only the part it needs.
 
@@ -89,7 +89,7 @@ Once you create a Foundry personal token with **Marketplace write** (`marketplac
 Following `SKILL.md`, your agent will:
 
 1. Check that you are using the latest `@foundry-play/sdk` (via `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play ...`, or by updating with `npm install @foundry-play/sdk@latest`).
-2. Run `foundry-play publish --inspect --json` to read `foundry-play.json`, locate your build folder, check existing Glint Studio games, and scan for cover and screenshot images (including checking Play's `16:10`, minimum `640x400` cover requirement).
+2. Run `foundry-play publish --inspect --json` to read `foundry-play.json`, locate your build folder, check existing Glint Studio games, and scan for cover and screenshot images (including checking Glint's `16:10`, minimum `640x400` cover requirement).
 3. Ask for any missing details: whether this is a new game or an update, title, semver version, short description, 1 to 3 genres, controls, orientation, free or paid pricing, and whether to use project images for the cover and screenshots or upload them manually on the site.
 4. Update `foundry-play.json`, run `foundry-play validate --json` (fixing any blocking `FP001`-`FP014` errors), and run `foundry-play publish ... --json` to create or update the game, upload media and the build ZIP, and wait for Package X-Ray and Brotli inspection.
 5. Return a direct Glint Studio link (`https://glint.joinfoundry.xyz/studio/games/<gameId>`; the game is also in the **Releases** list at `https://glint.joinfoundry.xyz/studio`) and list what's left to finish in Glint Studio, such as content rating, rights confirmation or a cover image.
@@ -98,9 +98,9 @@ Following `SKILL.md`, your agent will:
 
 1. Make sure you're on the latest `@foundry-play/sdk` (`npm view @foundry-play/sdk version`, `npm install @foundry-play/sdk@latest`, or use `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play ...`).
 2. Have the agent read the rules and API signatures first: `play_sdk_rules(section="all")` (or targeted sections `limits`, `sandbox`, `cli`, `publishing`) and `play_sdk_api(topic="all")`.
-3. Scaffold with the CLI for your engine and build the smallest playable version. The commands are in the [Play SDK Quickstart](/help/developers/play-sdk).
-4. Run the build in the local emulator, then run `foundry-play validate --json` and fix every error. The codes and fixes are in [CLI and Local Emulator](/help/developers/play-sdk-cli).
+3. Scaffold with the CLI for your engine and build the smallest playable version. The commands are in the [Glint SDK Quickstart](/help/developers/glint-sdk).
+4. Run the build in the local emulator, then run `foundry-play validate --json` and fix every error. The codes and fixes are in [CLI and Local Emulator](/help/developers/glint-sdk-cli).
 5. Tell your agent to upload the build (`foundry-play publish`), answer its metadata and cover-image questions, and open the returned Glint Studio link to complete content rating and click **Publish**.
 6. Use `play_upsert_achievement` / `play_upsert_leaderboard` and `play_studio_game_config` to keep your game's achievements and leaderboards in sync with Glint Studio.
 
-Keep the platform rules in your project's instruction file too, so a new session starts with them. [Platform Rules and Budgets](/help/developers/play-sdk-platform-rules) has the full list.
+Keep the platform rules in your project's instruction file too, so a new session starts with them. [Platform Rules and Budgets](/help/developers/glint-sdk-platform-rules) has the full list.

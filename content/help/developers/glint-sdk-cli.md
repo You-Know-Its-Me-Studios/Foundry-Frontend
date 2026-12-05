@@ -4,7 +4,7 @@ description: "Every foundry-play command: init, preview with the Local Emulator 
 keywords: [foundry-play, cli, init, preview, validate, upload, local emulator, room lab, performance score, loads fast, error codes, FP001, FP101, json report]
 ---
 
-The `foundry-play` command ships in the `@foundry-play/sdk` package. It scaffolds starters, runs your build in a Local Emulator with Play's sandbox, and checks a build against Play's rules before you upload it.
+The `foundry-play` command ships in the `@foundry-play/sdk` package. It scaffolds starters, runs your build in a Local Emulator with Glint's sandbox, and checks a build against Glint's rules before you upload it.
 
 ## Install and Update the CLI
 
@@ -53,10 +53,10 @@ Copies a starter into `dir` (default: the current folder) and adds `foundry-play
 | `phaser` | `package.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `foundry-play.json` | `npm install`, `npm run build`, then preview `dist` |
 | `threejs` | Same layout as `phaser` | Same as `phaser` |
 | `kaplay` | Same layout as `phaser` | Same as `phaser` |
-| `godot` | `FoundryPlay.gd`, `export_presets.cfg`, `foundry-shell.html`, `foundry-play.json` | See [Godot 4.3+](/help/developers/play-sdk-godot) |
-| `unity` | `FoundryPlay.jslib`, `FoundryPlay.cs`, `WebGLTemplate/index.html`, `foundry-play.json` | See [Unity WebGL](/help/developers/play-sdk-unity) |
+| `godot` | `FoundryPlay.gd`, `export_presets.cfg`, `foundry-shell.html`, `foundry-play.json` | See [Godot 4.3+](/help/developers/glint-sdk-godot) |
+| `unity` | `FoundryPlay.jslib`, `FoundryPlay.cs`, `WebGLTemplate/index.html`, `foundry-play.json` | See [Unity WebGL](/help/developers/glint-sdk-unity) |
 
-The Vite starters need a build before you preview them, because their `index.html` loads TypeScript source. See [Web Engines](/help/developers/play-sdk-web-engines).
+The Vite starters need a build before you preview them, because their `index.html` loads TypeScript source. See [Web Engines](/help/developers/glint-sdk-web-engines).
 
 ## `preview`
 
@@ -70,11 +70,11 @@ Starts the Local Emulator for the build in `dir` (default: the current folder) a
 | --- | --- | --- |
 | `--port <port>` | `4173` | Port for the Emulator page. Your game is served from the next port up, as a separate origin. |
 | `--players <n>` | `1` | How many player panes to open at the start, 1 to 4. |
-| `--advanced` | Off | Serves the game and the Emulator with `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy`, as Play does for [advanced mode](/help/developers/play-sdk-platform-rules#advanced-mode-for-threads). It's also on when `capabilities.threads` is `true` in `foundry-play.json`. |
+| `--advanced` | Off | Serves the game and the Emulator with `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy`, as Glint does for [advanced mode](/help/developers/glint-sdk-platform-rules#advanced-mode-for-threads). It's also on when `capabilities.threads` is `true` in `foundry-play.json`. |
 
-With the defaults, the Emulator is at `http://127.0.0.1:4173` and your game at `http://127.0.0.1:4174`. Your files are served with Play's production Content Security Policy and caching turned off, so reload after each change. The entry page comes from `entry` in `foundry-play.json`, or `index.html`.
+With the defaults, the Emulator is at `http://127.0.0.1:4173` and your game at `http://127.0.0.1:4174`. Your files are served with Glint's production Content Security Policy and caching turned off, so reload after each change. The entry page comes from `entry` in `foundry-play.json`, or `index.html`.
 
-If the build folder has no `foundry-play.js`, the Emulator serves the package's own copy. Play doesn't, so make sure the file is in your build if `index.html` loads it.
+If the build folder has no `foundry-play.js`, the Emulator serves the package's own copy. Glint doesn't, so make sure the file is in your build if `index.html` loads it.
 
 ### Multi-Player Room Lab
 
@@ -95,10 +95,10 @@ The side panel shows the sandbox status, the current saves and unlocked achievem
 
 ### What the Emulator Simulates
 
-- **Same as Play:** the Content Security Policy, the frame's sandbox and permissions, a separate origin for your game, the SDK handshake, pause, mute and meter events, and the room message format, including binary frames and host migration.
+- **Same as Glint:** the Content Security Policy, the frame's sandbox and permissions, a separate origin for your game, the SDK handshake, pause, mute and meter events, and the room message format, including binary frames and host migration.
 - **Simplified:** saves, achievements and leaderboards live in memory, are shared by all panes and are cleared when the Emulator stops. Any achievement or leaderboard key works, defined in Glint Studio or not. `demo.isDemo()` is `true` for panes that start while Demo mode is selected. Meter times don't count down. `openPurchaseModal()` resolves with `{ purchased: false }`.
 - **Not enforced:** the 15-second `ready()` limit, save slot and size limits, and the relay's rate and state size limits (the SDK's own 20-per-second and 4 KB checks on `send()` still apply). Locked rooms still accept joins, and `invite_only` rooms show up in quick join.
-- **Different:** room codes are 6 characters instead of 4, and a message sent to `"all"` also comes back to its sender. On Play, `"all"` reaches everyone except the sender.
+- **Different:** room codes are 6 characters instead of 4, and a message sent to `"all"` also comes back to its sender. On Glint, `"all"` reaches everyone except the sender.
 
 ## `validate`
 
@@ -121,11 +121,11 @@ Performance Score: 100/100 | Loads Fast Badge: YES (<= 2 MB)
 
 Errors (blocking) and Warnings (recommended) follow, one per line, with the code, the message and the file when there is one.
 
-- **Est. Initial Boot** and **Est. Total** are compressed size estimates. How they're measured is in [Budgets](/help/developers/play-sdk-platform-rules#budgets).
+- **Est. Initial Boot** and **Est. Total** are compressed size estimates. How they're measured is in [Budgets](/help/developers/glint-sdk-platform-rules#budgets).
 - **Performance Score** starts at 100 and loses 20 points per error, 5 per warning, 15 if the initial boot estimate is over 1.6 MB and 5 for more than 500 files.
 - **Loads Fast Badge** is YES when there are no errors and the initial boot estimate is 2 MB or less.
 
-Play works out its own score and badge when you upload. See [Loads Fast and Performance Score](/help/developers/play-sdk-platform-rules#loads-fast-and-performance-score).
+Glint works out its own score and badge when you upload. See [Loads Fast and Performance Score](/help/developers/glint-sdk-platform-rules#loads-fast-and-performance-score).
 
 ### JSON Output
 
@@ -169,22 +169,22 @@ Codes from FP001 to FP014 are mostly errors; codes from FP101 to FP104 are alway
 | Code | Severity | Meaning | How to fix it |
 | --- | --- | --- | --- |
 | FP001 | Error | The entry page (`index.html`, or the manifest's `entry`) isn't at the top level of the build. | Put `index.html` at the top level of the folder or ZIP, not inside a subfolder. |
-| FP002 | Warning when `foundry-play.json` is missing; error when it isn't valid JSON or a field is wrong | The manifest is missing or invalid. The message names the problem, such as an unknown property, `schemaVersion must be 1 or 2.` or `version must use semver format like "1.0.0".` | Add `foundry-play.json` next to `index.html` and fix the field named. See the [Manifest Reference](/help/developers/play-sdk-manifest). |
+| FP002 | Warning when `foundry-play.json` is missing; error when it isn't valid JSON or a field is wrong | The manifest is missing or invalid. The message names the problem, such as an unknown property, `schemaVersion must be 1 or 2.` or `version must use semver format like "1.0.0".` | Add `foundry-play.json` next to `index.html` and fix the field named. See the [Manifest Reference](/help/developers/glint-sdk-manifest). |
 | FP003 | Error | A file loads something from an `http://` or `https://` address: a `src` or `href` attribute, `fetch()`, CSS `url()` or `importScripts()`. | Bundle the script, font or asset into the build and use a relative path such as `./assets/font.woff2`. |
 | FP004 | Error | Code creates a `WebSocket`, `RTCPeerConnection` or `EventSource` directly. The sandbox blocks them. | Use `sdk.multiplayer` rooms for online play. |
-| FP005 | Error | An HTML file uses a root-absolute path, such as `src="/main.js"` or `href="/style.css"`. It breaks under the build's path on Play. | Use relative paths like `./main.js`. In Vite, set `base: "./"`. |
+| FP005 | Error | An HTML file uses a root-absolute path, such as `src="/main.js"` or `href="/style.css"`. It breaks under the build's path on Glint. | Use relative paths like `./main.js`. In Vite, set `base: "./"`. |
 | FP006 | Warning over 1.6 MB; error over 30 MB | The estimated compressed initial boot payload is too large. | Load later levels, music and video after `ready()`, compress textures and audio, and strip unused engine modules. Aim for 2 MB or less. |
 | FP007 | Error | The estimated compressed size of the whole build is over 500 MB. | Remove unused assets and compress textures, audio and video. |
 | FP008 | Error | A single file is over 30 MB. | Split the file, or compress the asset inside it. |
 | FP009 | Error | The build has more than 10,000 files. | Pack sprites into atlases and combine small data files. |
-| FP010 | Error | A file has an unsupported extension, or none. | Remove source and tool files such as `.ts`, `.psd` or `.blend` from the build output. See [Supported File Types](/help/developers/play-sdk-platform-rules#supported-file-types). |
-| FP011 | Warning | OS archive junk was found: `.DS_Store`, `__MACOSX`, `Thumbs.db` or `._` files. | Delete them before zipping. Play ignores them, but they waste upload size. |
+| FP010 | Error | A file has an unsupported extension, or none. | Remove source and tool files such as `.ts`, `.psd` or `.blend` from the build output. See [Supported File Types](/help/developers/glint-sdk-platform-rules#supported-file-types). |
+| FP011 | Warning | OS archive junk was found: `.DS_Store`, `__MACOSX`, `Thumbs.db` or `._` files. | Delete them before zipping. Glint ignores them, but they waste upload size. |
 | FP012 | Error when `SharedArrayBuffer` or `Atomics.wait` is used without `"capabilities": { "threads": true }`; warning when `threads` is `true` but nothing uses them | The build's thread use and its manifest don't match. | Use a single-threaded export (recommended), or set `capabilities.threads` to `true` only if the game needs threads. |
 | FP013 | Error when `multiplayer.online.enabled` is `true`; otherwise warning | No SDK integration was found: no `FoundryPlay.init`, `@foundry-play/sdk` or SDK handshake in any scanned file. | Load `./foundry-play.js` or import `@foundry-play/sdk`, call `FoundryPlay.init()` and call `sdk.lifecycle.ready()`. |
-| FP014 | Warning | Online multiplayer is enabled, but no `room.onHostChange` handler was found. | Register `room.onHostChange((newHostId, isSelfHost) => ...)` so matches survive a host leaving. See [Host Migration](/help/developers/play-sdk-api#host-migration). |
+| FP014 | Warning | Online multiplayer is enabled, but no `room.onHostChange` handler was found. | Register `room.onHostChange((newHostId, isSelfHost) => ...)` so matches survive a host leaving. See [Host Migration](/help/developers/glint-sdk-api#host-migration). |
 | FP101 | Warning | A `.wav` file (or `.bmp` image) is larger than 256 KB. | Convert audio to OGG or MP3, and images to WebP. |
 | FP102 | Warning | A file reads `window.devicePixelRatio` without `Math.min(` or `maxDpr` anywhere in the same file. | Clamp the pixel ratio to `Math.min(2, sdk.system.getHints().maxDpr)`. |
-| FP103 | Warning | A file calls `localStorage.getItem` or `localStorage.setItem`. Every game on Play shares the same origin, so other games can read it. | Keep progress in `sdk.saves`. A build that bundles the SDK from npm into its own script also shows this warning, because the SDK's standalone fallback uses `localStorage`; you can ignore it then. |
+| FP103 | Warning | A file calls `localStorage.getItem` or `localStorage.setItem`. Every game on Glint shares the same origin, so other games can read it. | Keep progress in `sdk.saves`. A build that bundles the SDK from npm into its own script also shows this warning, because the SDK's standalone fallback uses `localStorage`; you can ignore it then. |
 | FP104 | Warning | The build contains `.map` source map files. | Turn off source maps for production builds. In Vite, set `build.sourcemap: false`. |
 
 ## `games`
@@ -213,7 +213,7 @@ Creates a new Glint Studio draft or updates an existing game, uploads a 16:10 co
 | `--version <semver>` | Manifest version | Sets the semver version (such as `1.0.0`) in `foundry-play.json` before zipping. |
 | `--slug <slug>` | Auto from title | Sets the game's URL slug before first publish. |
 | `--description <text>` | None | Sets the About text (at least 20 characters required to publish). |
-| `--genres <g1,g2>` | None | Comma-separated list of 1 to 3 Play genres. |
+| `--genres <g1,g2>` | None | Comma-separated list of 1 to 3 Glint genres. |
 | `--controls <c1,c2>` | Manifest inputs | Comma-separated subset of `keyboard`, `gamepad`, `touch`. |
 | `--orientation <mode>` | Manifest display | `landscape`, `portrait`, or `any`. |
 | `--mobile-optimized <bool>` | `false` | Set `true` to add the **Optimized for Mobile** tag (the game stays playable on desktop). Also synced to `inputs.mobileOptimized` in `foundry-play.json`. |

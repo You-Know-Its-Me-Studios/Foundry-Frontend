@@ -1,8 +1,8 @@
 {
   "name": "@foundry-play/sdk",
-  "version": "1.1.0",
-  "description": "Foundry Play Platform SDK, CLI validator, local emulator, Multi-Player Room Lab, and engine adapters for browser games on play.joinfoundry.xyz.",
-  "homepage": "https://play.joinfoundry.xyz",
+  "version": "1.1.1",
+  "description": "Glint Platform SDK, CLI validator, local emulator, Multi-Player Room Lab, and engine adapters for browser games on glint.joinfoundry.xyz.",
+  "homepage": "https://glint.joinfoundry.xyz",
   "license": "MIT",
   "publishConfig": {
     "access": "public"

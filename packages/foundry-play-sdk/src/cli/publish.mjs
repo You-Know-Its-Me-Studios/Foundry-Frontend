@@ -70,12 +70,12 @@ export function parsePriceToCents(raw) {
     const dollars = Number(text.replace(/^\$/, ""));
     if (!Number.isFinite(dollars) || dollars < 0) throw new Error(`Invalid price "${raw}". Use "free" or a dollar amount like 4.99.`);
     const cents = Math.round(dollars * 100);
-    if (cents > 0 && cents < 50) throw new Error("Paid games on Foundry Play cost at least $0.50 (50 cents), or use free.");
+    if (cents > 0 && cents < 50) throw new Error("Paid games on Glint cost at least $0.50 (50 cents), or use free.");
     return cents;
   }
   const num = Number(text);
   if (!Number.isInteger(num) || num < 0) throw new Error(`Invalid price "${raw}". Use "free", a dollar amount like 4.99, or integer cents.`);
-  if (num > 0 && num < 50) throw new Error("Paid games on Foundry Play cost at least $0.50 (50 cents), or use free.");
+  if (num > 0 && num < 50) throw new Error("Paid games on Glint cost at least $0.50 (50 cents), or use free.");
   return num;
 }
 
@@ -170,14 +170,14 @@ export async function inspectProjectForPublish({
     allowedControls: PLAY_CONTROLS,
     allowedOrientations: PLAY_ORIENTATIONS,
     questionsForDeveloper: [
-      "New game or updating an existing Foundry Play game (and if updating, patch notes + whether content changed for rated games)?",
+      "New game or updating an existing Glint game (and if updating, patch notes + whether content changed for rated games)?",
       "Title, semver Version (e.g. 1.0.0), and URL slug?",
       "Short About / description (at least 20 characters), 1-3 genres, controls (keyboard/gamepad/touch), orientation, whether it is Optimized for Mobile (all games remain playable on desktop), and free vs. paid price?",
       coverCandidates.length > 0
-        ? `Cover image (16:10, at least 640x400): found ${coverCandidates.map(c => `${c.path} (${c.width}x${c.height})`).join(", ")}. Use one of these, another file, or skip and upload manually on Play Studio?`
+        ? `Cover image (16:10, at least 640x400): found ${coverCandidates.map(c => `${c.path} (${c.width}x${c.height})`).join(", ")}. Use one of these, another file, or skip and upload manually on Glint Studio?`
         : candidateImages.length > 0
-          ? `Found images in the project (${candidateImages.slice(0, 5).map(c => `${c.path} [${c.width}x${c.height}]`).join(", ")}), none matching 16:10 >= 640x400 yet. Resize/use one, provide a 16:10 image path, or skip and upload manually on Play Studio?`
-          : "Cover image (16:10, at least 640x400): provide a file path in the project, or skip and upload manually once it is on Foundry Play?",
+          ? `Found images in the project (${candidateImages.slice(0, 5).map(c => `${c.path} [${c.width}x${c.height}]`).join(", ")}), none matching 16:10 >= 640x400 yet. Resize/use one, provide a 16:10 image path, or skip and upload manually on Glint Studio?`
+          : "Cover image (16:10, at least 640x400): provide a file path in the project, or skip and upload manually once it is on Glint?",
       "Any screenshots from the project to upload (up to 8), or skip for now?",
     ],
   };
@@ -250,7 +250,7 @@ async function promptInteractive(options) {
       token: options.token,
       apiBase: options.apiBase,
     });
-    console.log(`\nFoundry Play Publisher\nProject: ${inspection.projectDir}\nBuild target: ${inspection.buildTarget}\n`);
+    console.log(`\nGlint Publisher\nProject: ${inspection.projectDir}\nBuild target: ${inspection.buildTarget}\n`);
     let token = options.token;
     if (!token) {
       console.log(`Create a personal token with Marketplace write access at: ${TOKEN_SETTINGS_URL}`);
@@ -273,7 +273,7 @@ async function promptInteractive(options) {
     let create = !!options.create;
     if (!gameId && !create) {
       if (existingGames.length > 0) {
-        console.log("\nYour Play Studio games:");
+        console.log("\nYour Glint Studio games:");
         existingGames.forEach((g, idx) => console.log(`  ${idx + 1}. ${g.title} (${g.slug}, ${g.state})`));
         const choice = await ask("Enter a number to update an existing game, or 'new' to create a new game", "new");
         const index = Number(choice);
@@ -323,7 +323,7 @@ async function promptInteractive(options) {
           const badge = img.coverEligible ? " [16:10 OK]" : ` [${img.width}x${img.height}, needs 16:10 >=640x400]`;
           console.log(`  ${idx + 1}. ${img.path}${badge}`);
         });
-        const pick = await ask("Cover image (number, path, or 'manual' to upload later on Foundry Play)", "manual");
+        const pick = await ask("Cover image (number, path, or 'manual' to upload later on Glint)", "manual");
         if (!pick || pick.toLowerCase() === "manual" || pick.toLowerCase() === "skip") {
           skipCover = true;
         } else {
@@ -335,7 +335,7 @@ async function promptInteractive(options) {
           }
         }
       } else {
-        const pick = await ask("Cover image path (16:10, >=640x400) or 'manual' to upload later on Play Studio", "manual");
+        const pick = await ask("Cover image path (16:10, >=640x400) or 'manual' to upload later on Glint Studio", "manual");
         if (!pick || pick.toLowerCase() === "manual" || pick.toLowerCase() === "skip") {
           skipCover = true;
         } else {
@@ -406,10 +406,10 @@ export async function publishGame(rawOptions = {}) {
         console.log("Project images (none currently 16:10 >=640x400):");
         for (const img of inspection.candidateImages.slice(0, 6)) console.log(`  - ${img.path} (${img.coverNote})`);
       } else {
-        console.log("Project images: none found (developer can upload manually in Play Studio).");
+        console.log("Project images: none found (developer can upload manually in Glint Studio).");
       }
       if (inspection.existingGames) {
-        console.log(`Existing Play Studio games: ${inspection.existingGames.length}`);
+        console.log(`Existing Glint Studio games: ${inspection.existingGames.length}`);
         for (const g of inspection.existingGames) console.log(`  - ${g.title} [${g.slug}] (${g.state})`);
       }
     }
@@ -456,11 +456,11 @@ export async function publishGame(rawOptions = {}) {
     mobileOptimized: options.mobileOptimized,
   });
 
-  // Validate build BEFORE creating/modifying anything on Foundry Play.
+  // Validate build BEFORE creating/modifying anything on Glint.
   const preCheck = validateBuild(detected.buildDir);
   if (!preCheck.ok) {
     const errList = preCheck.errors.map(e => `${e.code}: ${e.message}${e.file ? ` (${e.file})` : ""}`).join("\n");
-    throw new Error(`Build failed Foundry Play validation. Fix blocking errors first:\n${errList}`);
+    throw new Error(`Build failed Glint validation. Fix blocking errors first:\n${errList}`);
   }
 
   let studio;
@@ -470,7 +470,7 @@ export async function publishGame(rawOptions = {}) {
     if (title.length < 2) {
       throw new Error("Missing --title (at least 2 characters) for creating a new game.");
     }
-    if (!quiet) console.log(`Creating Play Studio draft "${title}"...`);
+    if (!quiet) console.log(`Creating Glint Studio draft "${title}"...`);
     studio = await createStudioGame({ title, slug: options.slug, token, apiBase });
     created = true;
   } else {
@@ -525,7 +525,7 @@ export async function publishGame(rawOptions = {}) {
   }
   if (Object.keys(patch).length > 0) {
     patch.revision = revision;
-    if (!quiet) console.log("Saving game metadata to Play Studio...");
+    if (!quiet) console.log("Saving game metadata to Glint Studio...");
     studio = await updateStudioGame({ gameId, patch, token, apiBase });
     revision = studio.game.revision;
   }
@@ -571,11 +571,11 @@ export async function publishGame(rawOptions = {}) {
     console.log(JSON.stringify(summary, null, 2));
   } else {
     console.log(`\nUploaded "${summary.title}" (${summary.slug})`);
-    console.log(`Play Studio: ${summary.studioUrl}`);
+    console.log(`Glint Studio: ${summary.studioUrl}`);
     if (summary.state === "published") {
       console.log(`Live page:   ${summary.playUrl}`);
     } else if (summary.publishChecklist?.missing?.length) {
-      console.log("\nRemaining items to publish in Play Studio:");
+      console.log("\nRemaining items to publish in Glint Studio:");
       for (const item of summary.publishChecklist.missing) {
         console.log(`  - ${item}`);
       }

@@ -1,6 +1,6 @@
 ---
 title: "Manifest Reference"
-description: "Every field of foundry-play.json version 1: type, whether it's required, allowed values, defaults, examples, and how Play and the validator use it."
+description: "Every field of foundry-play.json version 1: type, whether it's required, allowed values, defaults, examples, and how Glint and the validator use it."
 keywords: [foundry-play.json, manifest, schema, schemaVersion, json schema, engine, orientation, aspect ratio, capabilities, threads, multiplayer, devMock]
 ---
 
@@ -8,7 +8,7 @@ keywords: [foundry-play.json, manifest, schema, schemaVersion, json schema, engi
 
 ## Where the File Goes
 
-Put `foundry-play.json` at the top level of the build, next to `index.html`. Play reads it when you upload a build; the file can be up to 64 KB. A build without one still uploads, but `foundry-play validate` warns ([FP002](/help/developers/play-sdk-cli#fp002)).
+Put `foundry-play.json` at the top level of the build, next to `index.html`. Glint reads it when you upload a build; the file can be up to 64 KB. A build without one still uploads, but `foundry-play validate` warns ([FP002](/help/developers/glint-sdk-cli#fp002)).
 
 Add `$schema` so your editor can check and complete the file as you type:
 
@@ -109,7 +109,7 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 | `supported` | array of strings | 1 to 4 of `keyboard`, `mouse`, `gamepad`, `touch` | `["keyboard"]` |
 | `primary` | string | One of `keyboard`, `mouse`, `gamepad`, `touch` | `"keyboard"` |
 | `touchPlayable` | boolean | `true` if the game is fully playable by touch | `false` |
-| `mobileOptimized` | boolean | `true` when the game works well on phone screens with touch controls. It stays playable on desktop. Adds the **Optimized for Mobile** tag on Play. | Falls back to `touchPlayable` on draft uploads |
+| `mobileOptimized` | boolean | `true` when the game works well on phone screens with touch controls. It stays playable on desktop. Adds the **Optimized for Mobile** tag on Glint. | Falls back to `touchPlayable` on draft uploads |
 | `gamepad` | object | Optional controller setup and default remappable actions (see `inputs.gamepad` below) | None |
 
 ### inputs.gamepad
@@ -146,7 +146,7 @@ The `multiplayer` object has two optional parts, `local` and `online`. Leave the
 
 ### multiplayer.local
 
-Players sharing one device, for example with several gamepads. Read connected pads with [Local Gamepads](/help/developers/play-sdk-api#local-gamepads).
+Players sharing one device, for example with several gamepads. Read connected pads with [Local Gamepads](/help/developers/glint-sdk-api#local-gamepads).
 
 | Field | Type | Allowed values | Default |
 | --- | --- | --- | --- |
@@ -169,18 +169,18 @@ Online rooms through `sdk.multiplayer`. Set `enabled` to `true` whenever your ga
 | `allowSpectators` | boolean | `true` or `false` | `true` |
 | `matchmaking` | string | `invite_only`, `public`, `both` | `"both"` |
 
-When a game creates a room without setting `maxPlayers` or `allowSpectators`, Play uses the values from `multiplayer.online`. With `enabled: true`, the validator also treats a missing SDK integration as an error ([FP013](/help/developers/play-sdk-cli#fp013)) and warns if no `room.onHostChange` handler is found ([FP014](/help/developers/play-sdk-cli#fp014)).
+When a game creates a room without setting `maxPlayers` or `allowSpectators`, Glint uses the values from `multiplayer.online`. With `enabled: true`, the validator also treats a missing SDK integration as an error ([FP013](/help/developers/glint-sdk-cli#fp013)) and warns if no `room.onHostChange` handler is found ([FP014](/help/developers/glint-sdk-cli#fp014)).
 
 ## capabilities
 
 | Field | Type | Meaning | Default |
 | --- | --- | --- | --- |
-| `threads` | boolean | The game needs `SharedArrayBuffer` or multithreaded WebAssembly. Turns on [advanced mode](/help/developers/play-sdk-platform-rules#advanced-mode-for-threads): cross-origin isolation headers and a full-screen player. | `false` |
+| `threads` | boolean | The game needs `SharedArrayBuffer` or multithreaded WebAssembly. Turns on [advanced mode](/help/developers/glint-sdk-platform-rules#advanced-mode-for-threads): cross-origin isolation headers and a full-screen player. | `false` |
 | `pointerLock` | boolean | The game uses pointer lock. | `false` |
 | `webgl2` | boolean | The game uses WebGL 2. | `false` |
 | `webgpu` | boolean | The game uses WebGPU. | `false` |
 
-Keep `threads` set to `false` unless the game can't run without threads. The validator checks it against your code ([FP012](/help/developers/play-sdk-cli#fp012)), and `foundry-play preview` turns on the isolation headers when it's `true`.
+Keep `threads` set to `false` unless the game can't run without threads. The validator checks it against your code ([FP012](/help/developers/glint-sdk-cli#fp012)), and `foundry-play preview` turns on the isolation headers when it's `true`.
 
 ## sdk
 
@@ -196,7 +196,7 @@ Keep `threads` set to `false` unless the game can't run without threads. The val
 | `devMock.achievements` | array of strings | Up to 100 keys |
 | `devMock.leaderboards` | array of strings | Up to 20 keys |
 
-Each key starts with a lowercase letter or digit and has up to 64 lowercase letters, digits, hyphens or underscores, the same format as keys in Glint Studio. The Local Emulator accepts any key whether or not it's listed here; on Play, a key works only after you define it in Glint Studio. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
+Each key starts with a lowercase letter or digit and has up to 64 lowercase letters, digits, hyphens or underscores, the same format as keys in Glint Studio. The Local Emulator accepts any key whether or not it's listed here; on Glint, a key works only after you define it in Glint Studio. See [Achievements and Leaderboards](/help/glint/achievements-and-leaderboards).
 
 ```json
 {
@@ -210,17 +210,17 @@ Each key starts with a lowercase letter or digit and has up to 64 lowercase lett
 }
 ```
 
-## How Play Uses the Manifest
+## How Glint Uses the Manifest
 
-- **On upload.** Play validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
+- **On upload.** Glint validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
 - **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Glint Studio. A demo build's manifest doesn't change them. **Mobile Only** isn't part of the manifest. Choose it under **Where It Plays** in Glint Studio.
-- **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and in Play's in-game controller remapper.
+- **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and in Glint's in-game controller remapper.
 - **Rooms.** `multiplayer.online.maxPlayers` and `allowSpectators` are the defaults for rooms your game creates.
 - **Everything else** is validated and stored with the build.
 
-## Validation in the CLI and on Play
+## Validation in the CLI and on Glint
 
-Play checks the whole manifest against the schema and rejects unknown fields at every level, including inside `display`, `inputs`, `multiplayer`, `capabilities` and `sdk`. The validator is lighter. It checks:
+Glint checks the whole manifest against the schema and rejects unknown fields at every level, including inside `display`, `inputs`, `multiplayer`, `capabilities` and `sdk`. The validator is lighter. It checks:
 
 - that the file is valid JSON and a JSON object;
 - that every top-level field is a known one;
@@ -230,4 +230,4 @@ Play checks the whole manifest against the schema and rejects unknown fields at 
 - `inputs.gamepad` (`deadzone`, unique action IDs, labels, kinds, and valid default targets);
 - `multiplayer.online.minPlayers` and `maxPlayers` when online play is enabled.
 
-Problems show as [FP002](/help/developers/play-sdk-cli#fp002). A manifest can pass the validator and still fail on Play, for example with a misspelled field inside `display`, so keep `$schema` in the file and let your editor check the rest.
+Problems show as [FP002](/help/developers/glint-sdk-cli#fp002). A manifest can pass the validator and still fail on Glint, for example with a misspelled field inside `display`, so keep `$schema` in the file and let your editor check the rest.

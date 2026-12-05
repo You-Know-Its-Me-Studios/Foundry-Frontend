@@ -23,7 +23,8 @@ import {
 } from "../domain/password";
 import { dollars, playApi } from "./api";
 import { PlayError, usePlayResource } from "./PlayPages";
-import { usePlayMe, useSignIn } from "./PlayApp";
+import { usePlayMe } from "./PlayApp";
+import { useSignIn } from "./sign-in";
 
 const SecurityControls = lazy(() => import("../pages/Security").then(module => ({ default: module.SecurityControls })));
 /** Updates the player's separate Play display name and shared profile photo. */

@@ -1,7 +1,7 @@
 {
-  "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "$schema": "https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json",
   "schemaVersion": 1,
-  "name": "Foundry Play Starter",
+  "name": "Glint Starter",
   "version": "1.0.0",
   "entry": "index.html",
   "engine": "vanilla",

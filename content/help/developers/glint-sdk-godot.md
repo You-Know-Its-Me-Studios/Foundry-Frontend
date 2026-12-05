@@ -56,14 +56,14 @@ html/experimental_virtual_keyboard=false
 progressive_web_app/enabled=false
 ```
 
-- `variant/thread_support=false` makes a single-threaded build. It needs no `SharedArrayBuffer`, so `capabilities.threads` stays `false` and the game runs in Play's standard sandbox on more browsers and devices.
+- `variant/thread_support=false` makes a single-threaded build. It needs no `SharedArrayBuffer`, so `capabilities.threads` stays `false` and the game runs in Glint's standard sandbox on more browsers and devices.
 - `html/custom_html_shell` points at the Foundry shell.
-- `html/canvas_resize_policy=2` resizes the canvas to fill Play's frame.
+- `html/canvas_resize_policy=2` resizes the canvas to fill Glint's frame.
 - `export_path` writes the export to `build/` with `index.html` as its entry page.
 
 ## The HTML Shell
 
-`foundry-shell.html` replaces Godot's default page. It fills the frame, loads `./foundry-play.js` before the engine, starts the SDK and passes the engine's download progress to Play's loading bar, up to 95%:
+`foundry-shell.html` replaces Godot's default page. It fills the frame, loads `./foundry-play.js` before the engine, starts the SDK and passes the engine's download progress to Glint's loading bar, up to 95%:
 
 ```html
 <canvas id="canvas"></canvas>
@@ -149,9 +149,9 @@ The adapter already handles pause and mute for you:
 | Signal | When |
 | --- | --- |
 | `sdk_ready(player_info: Dictionary)` | The SDK is connected. `player_info` has `isSignedIn`, `id`, `displayName` and `avatarUrl`. |
-| `host_paused(reason: String)` | Play paused the game: `tab_hidden`, `host_overlay`, `demo` or `free-hours`. |
+| `host_paused(reason: String)` | Glint paused the game: `tab_hidden`, `host_overlay`, `demo` or `free-hours`. |
 | `host_resumed` | The game may continue. |
-| `mute_changed(muted: bool)` | Play's master mute changed. |
+| `mute_changed(muted: bool)` | Glint's master mute changed. |
 | `save_loaded(slot: String, data: Variant)` | A `load_slot()` finished. `data` is `null` for an empty slot. |
 | `room_joined(room_info: Dictionary)` | A room was created or joined: `id`, `code`, `selfId`, `hostId`, `isHost` and `players`. |
 | `room_state_changed(state: Dictionary)` | The room's shared state changed. |
@@ -166,7 +166,7 @@ The adapter already handles pause and mute for you:
 | --- | --- |
 | `is_web` | `true` in a Web export. |
 | `is_initialized` | `true` once the SDK is connected. |
-| `is_muted` | Play's current master mute. |
+| `is_muted` | Glint's current master mute. |
 | `player_info` | The player, as passed to `sdk_ready`. |
 | `pending_invite_code` | The room code from an invite link, or an empty string. |
 
@@ -205,12 +205,12 @@ func set_round(round_number: int) -> void:
 		JavaScriptBridge.eval("window.__fpRoom?.setRoomState(%s)" % JSON.stringify({"round": round_number}))
 ```
 
-See [Multiplayer Rooms](/help/developers/play-sdk-api#multiplayer-rooms) for what each call does.
+See [Multiplayer Rooms](/help/developers/glint-sdk-api#multiplayer-rooms) for what each call does.
 
 ## Export and Package
 
 1. Export with the **Glint (Web Single-Threaded)** preset. Godot writes `index.html`, the `.js`, `.wasm` and `.pck` files to `build/`.
-2. Copy `foundry-play.js` and `foundry-play.json` into `build/`, next to `index.html`. The preset's include filter adds both files to the game's data, but the shell loads `foundry-play.js` from the export folder and Play reads `foundry-play.json` from the top of the ZIP. Without `foundry-play.js` there, `sdk_ready` never fires on the Web.
+2. Copy `foundry-play.js` and `foundry-play.json` into `build/`, next to `index.html`. The preset's include filter adds both files to the game's data, but the shell loads `foundry-play.js` from the export folder and Glint reads `foundry-play.json` from the top of the ZIP. Without `foundry-play.js` there, `sdk_ready` never fires on the Web.
 3. Preview and validate the export:
 
 ```bash
@@ -218,13 +218,13 @@ foundry-play preview build
 foundry-play validate build
 ```
 
-4. Zip the contents of `build/` with standard ZIP compression and upload it in Glint Studio. Don't pre-compress the exported files; Play compresses them with Brotli on upload. See [Uncompressed Export and Brotli Repackaging](/help/developers/play-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
+4. Zip the contents of `build/` with standard ZIP compression and upload it in Glint Studio. Don't pre-compress the exported files; Glint compresses them with Brotli on upload. See [Uncompressed Export and Brotli Repackaging](/help/developers/glint-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
 
 > [!NOTE]
-> The validator scans HTML and JavaScript, not GDScript inside the `.pck`. An online Godot game shows warning [FP014](/help/developers/play-sdk-cli#fp014) even when it handles `host_changed`.
+> The validator scans HTML and JavaScript, not GDScript inside the `.pck`. An online Godot game shows warning [FP014](/help/developers/glint-sdk-cli#fp014) even when it handles `host_changed`.
 
-The `.wasm` and `.pck` files count toward the initial boot payload. Keep the first scene light and strip unused export features to stay near the 2 MB Loads Fast budget; see [Budgets](/help/developers/play-sdk-platform-rules#budgets).
+The `.wasm` and `.pck` files count toward the initial boot payload. Keep the first scene light and strip unused export features to stay near the 2 MB Loads Fast budget; see [Budgets](/help/developers/glint-sdk-platform-rules#budgets).
 
 ## Threads
 
-Leave **Thread Support** off. Turn it on only if the game needs `WorkerThreadPool` or other multithreading, and then set `"capabilities": { "threads": true }` in `foundry-play.json`. Play then runs the game in [advanced mode](/help/developers/play-sdk-platform-rules#advanced-mode-for-threads), full screen with cross-origin isolation. The validator fails a threaded build that doesn't set the flag ([FP012](/help/developers/play-sdk-cli#fp012)).
+Leave **Thread Support** off. Turn it on only if the game needs `WorkerThreadPool` or other multithreading, and then set `"capabilities": { "threads": true }` in `foundry-play.json`. Glint then runs the game in [advanced mode](/help/developers/glint-sdk-platform-rules#advanced-mode-for-threads), full screen with cross-origin isolation. The validator fails a threaded build that doesn't set the flag ([FP012](/help/developers/glint-sdk-cli#fp012)).

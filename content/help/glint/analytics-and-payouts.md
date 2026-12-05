@@ -43,7 +43,7 @@ You need payouts set up before you can publish a paid game. Free games don't nee
 
 Once Stripe confirms your account, the Payouts page says "Payouts are set up. Paid games can be published." If Stripe needs more details, choose **Finish payout setup**. If paid selling is temporarily paused, the page says "Payouts aren't available right now."
 
-A paid game also needs seller details before you publish it. See [Rate and Publish Your Game](/help/play/ratings-and-publishing#before-you-publish).
+A paid game also needs seller details before you publish it. See [Rate and Publish Your Game](/help/glint/ratings-and-publishing#before-you-publish).
 
 ### How Money Reaches You
 

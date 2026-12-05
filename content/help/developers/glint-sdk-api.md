@@ -38,18 +38,18 @@ function init(opts?: { timeoutMs?: number }): Promise<FoundryPlaySdk>;
 const FoundryPlay: { init: typeof init };
 ```
 
-Call it once at startup to connect to the Play host page and resolve the SDK instance. Later calls return the same promise, so calling it from multiple modules is safe.
+Call it once at startup to connect to the Glint host page and resolve the SDK instance. Later calls return the same promise, so calling it from multiple modules is safe.
 
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `timeoutMs` | number | `1500` | How long to wait for Play to answer before falling back to standalone mode. |
+| `timeoutMs` | number | `1500` | How long to wait for Glint to answer before falling back to standalone mode. |
 
 The resolved object also has two read-only fields:
 
 | Field | Type | Value |
 | --- | --- | --- |
 | `sdk.protocol` | `1` | The bridge protocol version. |
-| `sdk.slug` | string | The game's address on Play. `"local-preview"` in the Local Emulator, `"standalone"` outside Play. |
+| `sdk.slug` | string | The game's address on Glint. `"local-preview"` in the Local Emulator, `"standalone"` outside Glint. |
 
 ### Standalone Mode
 
@@ -80,11 +80,11 @@ sdk.lifecycle.onResume(cb: () => void): Unsubscribe;
 
 | Member | What it does |
 | --- | --- |
-| `loadingProgress(progress)` | Reports loading from `0` to `1`. Values outside that range are clamped. Play shows it on its loading bar. |
-| `ready()` | Says the first screen is interactive. Play hides its loader and shows the game. Call it within 15 seconds; after that, Play shows the game anyway. |
-| `gameplayStart()` | Tells Play that active gameplay started, for example when a level begins. |
-| `gameplayStop()` | Tells Play that active gameplay stopped, for example on a menu or game over screen. |
-| `onPause(cb)` | Runs `cb` when Play pauses the game. Stop your loop, physics and audio at once. |
+| `loadingProgress(progress)` | Reports loading from `0` to `1`. Values outside that range are clamped. Glint shows it on its loading bar. |
+| `ready()` | Says the first screen is interactive. Glint hides its loader and shows the game. Call it within 15 seconds; after that, Glint shows the game anyway. |
+| `gameplayStart()` | Tells Glint that active gameplay started, for example when a level begins. |
+| `gameplayStop()` | Tells Glint that active gameplay stopped, for example on a menu or game over screen. |
+| `onPause(cb)` | Runs `cb` when Glint pauses the game. Stop your loop, physics and audio at once. |
 | `onResume(cb)` | Runs `cb` when the game may continue. |
 
 Pause reasons:
@@ -92,11 +92,11 @@ Pause reasons:
 | Reason | When |
 | --- | --- |
 | `tab_hidden` | The player switched tabs or hid the browser. `onResume` fires when the tab is visible again. |
-| `host_overlay` | The player closed the game in Play's player. |
+| `host_overlay` | The player closed the game in Glint's player. |
 | `demo` | The demo's 15 minutes ran out, or the game called `sdk.demo.triggerDemoEnd()`. |
 | `free-hours` | The player's free hours for the month ran out. |
 
-On every pause, the SDK flushes pending saves for you. After `demo` and `free-hours`, Play removes the game about 1.2 seconds later.
+On every pause, the SDK flushes pending saves for you. After `demo` and `free-hours`, Glint removes the game about 1.2 seconds later.
 
 ```js
 let paused = false;
@@ -140,7 +140,7 @@ sdk.meter.onUpdate(cb: (state: MeterState) => void): Unsubscribe;
 | `pass` | The player has Glint Pass. | `null` |
 | `preview` | The game's creator or staff previewing, or standalone mode. | `null` |
 
-Play sends updates while time is counting. Use them to warn the player before time runs out.
+Glint sends updates while time is counting. Use them to warn the player before time runs out.
 
 ## Demo
 
@@ -155,8 +155,8 @@ sdk.demo.openPurchaseModal(): Promise<{ purchased: boolean }>;
 | --- | --- |
 | `isDemo()` | `true` when the running build is the game's demo. |
 | `getRemainingSeconds()` | Seconds left in the demo when the meter kind is `demo`, otherwise `null`. |
-| `triggerDemoEnd()` | Ends the demo now, for example at the end of the demo's content. Play pauses the game with reason `demo` and shows the demo's end screen, which offers the full game. |
-| `openPurchaseModal()` | Opens Play's purchase flow for the game. It resolves right away with `{ purchased: false }`; the purchase itself happens on Play's page. |
+| `triggerDemoEnd()` | Ends the demo now, for example at the end of the demo's content. Glint pauses the game with reason `demo` and shows the demo's end screen, which offers the full game. |
+| `openPurchaseModal()` | Opens Glint's purchase flow for the game. It resolves right away with `{ purchased: false }`; the purchase itself happens on Glint's page. |
 
 ```js
 if (sdk.demo.isDemo() && levelCompleted === 1) {
@@ -190,10 +190,10 @@ sdk.system.onMuteChange(cb: (muted: boolean) => void): Unsubscribe;
 | `reducedMotion` | The player asked their system for reduced motion. Tone down shaking and flashing. |
 | `maxDpr` | The highest canvas pixel ratio to use: 2 on phones, otherwise the screen's ratio up to 2. |
 | `locale` | The browser's language, such as `en-US`. |
-| `environment` | `production` on Play, `local_emulator` in `foundry-play preview`, `standalone` elsewhere. |
-| `muted` | Play's master mute at the time of the call. |
+| `environment` | `production` on Glint, `local_emulator` in `foundry-play preview`, `standalone` elsewhere. |
+| `muted` | Glint's master mute at the time of the call. |
 
-Play's player bar has a mute button that applies to every game. Read `isMuted()` at startup and follow `onMuteChange()`:
+Glint's player bar has a mute button that applies to every game. Read `isMuted()` at startup and follow `onMuteChange()`:
 
 ```js
 const hints = sdk.system.getHints();
@@ -220,7 +220,7 @@ interface PlayerIdentity {
 sdk.player.get(): PlayerIdentity;
 ```
 
-`id` is an opaque ID that starts with `fp_` and is different for every game, so games can't follow a player across Play. It is never the player's Foundry account ID. Signed-out players get an ID tied to Play's visitor cookie and the display name `Guest`. `avatarUrl` is the player's profile photo, or `null`.
+`id` is an opaque ID that starts with `fp_` and is different for every game, so games can't follow a player across Glint. It is never the player's Foundry account ID. Signed-out players get an ID tied to Glint's visitor cookie and the display name `Guest`. `avatarUrl` is the player's profile photo, or `null`.
 
 ## Saves
 
@@ -238,7 +238,7 @@ sdk.saves.delete(slot: string): Promise<void>;
 sdk.saves.flush(): Promise<void>;
 ```
 
-Saves are stored per player and per game on Play's servers, so they follow the player to any device and no other game can read them.
+Saves are stored per player and per game on Glint's servers, so they follow the player to any device and no other game can read them.
 
 | Rule | Limit |
 | --- | --- |
@@ -274,14 +274,14 @@ sdk.achievements.listUnlocked(): Promise<string[]>;
 sdk.achievements.unlock(key: string): Promise<{ newlyUnlocked: boolean }>;
 ```
 
-Define achievements in Glint Studio first, up to 100 per game. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards). Keys use lowercase letters, digits, hyphens and underscores; the SDK trims and lowercases the key you pass.
+Define achievements in Glint Studio first, up to 100 per game. See [Achievements and Leaderboards](/help/glint/achievements-and-leaderboards). Keys use lowercase letters, digits, hyphens and underscores; the SDK trims and lowercases the key you pass.
 
 | Member | What it does |
 | --- | --- |
 | `listUnlocked()` | The keys the player has unlocked in this game. |
-| `unlock(key)` | Unlocks the achievement. `newlyUnlocked` is `true` the first time; repeat calls return `false` without contacting Play again. A key that isn't defined in Glint Studio rejects with an error. |
+| `unlock(key)` | Unlocks the achievement. `newlyUnlocked` is `true` the first time; repeat calls return `false` without contacting Glint again. A key that isn't defined in Glint Studio rejects with an error. |
 
-When an achievement is newly unlocked, Play shows its own "Achievement unlocked" toast with the name and description from Glint Studio, so you don't need your own. Guest unlocks move to the player's account when they sign in.
+When an achievement is newly unlocked, Glint shows its own "Achievement unlocked" toast with the name and description from Glint Studio, so you don't need your own. Guest unlocks move to the player's account when they sign in.
 
 ```js
 const { newlyUnlocked } = await sdk.achievements.unlock("first_win");
@@ -311,11 +311,11 @@ sdk.leaderboards.getTop(boardKey: string, opts?: { scope?: LeaderboardScope; lim
 sdk.leaderboards.getPlayerRank(boardKey: string, opts?: { scope?: LeaderboardScope }): Promise<LeaderboardEntry | null>;
 ```
 
-Define each board in Glint Studio first, up to 20 per game, with its sort order, lowest and highest allowed score, submissions per minute and minimum play time. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
+Define each board in Glint Studio first, up to 20 per game, with its sort order, lowest and highest allowed score, submissions per minute and minimum play time. See [Achievements and Leaderboards](/help/glint/achievements-and-leaderboards).
 
 | Member | What it does |
 | --- | --- |
-| `submit(boardKey, score, metadata)` | Submits a score. Play keeps each player's best score for all time, the current week (from Monday, UTC) and the current day (UTC). `accepted` is `false` when the score is outside the board's range or the player hasn't played for the board's minimum time. `rank` is the all-time rank of this score. |
+| `submit(boardKey, score, metadata)` | Submits a score. Glint keeps each player's best score for all time, the current week (from Monday, UTC) and the current day (UTC). `accepted` is `false` when the score is outside the board's range or the player hasn't played for the board's minimum time. `rank` is the all-time rank of this score. |
 | `getTop(boardKey, opts)` | The top entries for a scope. `scope` defaults to `"all"`; `limit` is 1 to 100 and defaults to 10. Ties go to the earlier submission. |
 | `getPlayerRank(boardKey, opts)` | The player's own entry and rank for a scope, or `null` if they have none. `entryId` is only set on `getTop()` entries. |
 
@@ -329,7 +329,7 @@ const me = await sdk.leaderboards.getPlayerRank("high_score", { scope: "weekly" 
 
 ## Multiplayer Rooms
 
-Online multiplayer runs through rooms that Play relays for you. Your game doesn't open a connection itself. Play's page holds the connection and passes messages to and from your frame, and players never see each other's IP addresses. Set `multiplayer.online.enabled` to `true` in `foundry-play.json` (see the [Manifest Reference](/help/developers/play-sdk-manifest#multiplayeronline)).
+Online multiplayer runs through rooms that Glint relays for you. Your game doesn't open a connection itself. Glint's page holds the connection and passes messages to and from your frame, and players never see each other's IP addresses. Set `multiplayer.online.enabled` to `true` in `foundry-play.json` (see the [Manifest Reference](/help/developers/glint-sdk-manifest#multiplayeronline)).
 
 ```ts
 sdk.multiplayer.getPendingInviteCode(): string | null;
@@ -375,9 +375,9 @@ interface QuickJoinOptions {
 | `visibility` | `"invite_only"` | `"public"` rooms can be found by quick join. `"invite"` is the same as `"invite_only"`. |
 | `locked` | `false` | A locked room refuses new players. |
 | `allowSpectators` | `multiplayer.online.allowSpectators`, or `true` | Whether others can join to watch. |
-| `allowJoinInProgress` | `multiplayer.online.allowJoinInProgress`, or `true` | Stored with the room. Play doesn't enforce it yet; to stop players joining a match in progress, lock the room. |
+| `allowJoinInProgress` | `multiplayer.online.allowJoinInProgress`, or `true` | Stored with the room. Glint doesn't enforce it yet; to stop players joining a match in progress, lock the room. |
 | `initialState` | `{}` | The room's starting shared state, up to 64 KB. |
-| `metadata` | None | Accepted, but Play doesn't store it yet. |
+| `metadata` | None | Accepted, but Glint doesn't store it yet. |
 
 `joinRoom(code, opts)` joins a room by its code. Codes are 4 characters and not case-sensitive. Pass `{ asSpectator: true }` to watch instead of play. Joining again with the same player while still in the room reconnects to the same seat.
 
@@ -394,7 +394,7 @@ const room = invite
 
 ### Invites
 
-`openInviteDialog()` opens Play's "Invite players" dialog for the current room. It shows the room code and a Copy invite link button, and resolves with the code and the link. The link is the game's page with `?room=CODE` added. It rejects if the player isn't in a room.
+`openInviteDialog()` opens Glint's "Invite players" dialog for the current room. It shows the room code and a Copy invite link button, and resolves with the code and the link. The link is the game's page with `?room=CODE` added. It rejects if the player isn't in a room.
 
 When someone opens an invite link and starts the game, `getPendingInviteCode()` returns the code. Check it once at startup and join that room, as in the example above.
 
@@ -456,7 +456,7 @@ interface MultiplayerRoom {
 | `selfId` | This player's ID, the same as `sdk.player.get().id`. |
 | `hostId`, `isHost` | The current host, and whether that's this player. |
 | `players` | Active players, kept up to date as players join, leave and change state. `seat` is a 0-based seat number. |
-| `spectators` | Spectators in the room when this player joined. Play doesn't announce spectators joining or leaving. |
+| `spectators` | Spectators in the room when this player joined. Glint doesn't announce spectators joining or leaving. |
 | `state` | The room's shared state. |
 | `serverNow()` | The relay's clock in milliseconds, using the offset measured when you joined. Use it to schedule events at the same moment for everyone. |
 | `leave()` | Leaves the room and removes this room's listeners. Other players get `onPlayerLeave` with reason `"left"`. |
@@ -523,18 +523,18 @@ room.onMessage((from, type, payload, binary) => {
 ```
 
 - A frame can carry up to 4 KB (4,096 bytes).
-- When the array covers its whole buffer, the SDK hands that buffer to Play without copying it, and the buffer is then detached: you can't read or reuse it. Create a new array for each send, as above, or send a `subarray()`, which the SDK copies.
+- When the array covers its whole buffer, the SDK hands that buffer to Glint without copying it, and the buffer is then detached: you can't read or reuse it. Create a new array for each send, as above, or send a `subarray()`, which the SDK copies.
 - `reliable: false` marks a frame that can be dropped. Today every message travels over the same ordered connection either way; JSON messages ignore the option.
 
 ### Host Migration
 
-The host is the player who runs the authoritative game logic. Play picks a new host when:
+The host is the player who runs the authoritative game logic. Glint picks a new host when:
 
 - the host's connection drops: the earliest-joined active player becomes host right away;
 - the host's tab stays hidden for 10 seconds: the host moves to another active player;
 - the host leaves the room.
 
-Always handle `onHostChange`. The validator warns when an online game has no `onHostChange` handler ([FP014](/help/developers/play-sdk-cli#fp014)).
+Always handle `onHostChange`. The validator warns when an online game has no `onHostChange` handler ([FP014](/help/developers/glint-sdk-cli#fp014)).
 
 ```js
 room.onHostChange((newHostId, isSelfHost) => {
@@ -553,7 +553,7 @@ Keep anything the next host needs in `setRoomState()`, so the match survives a h
 | Event | When |
 | --- | --- |
 | `onPlayerJoin(player)` | A new player joined. Spectators aren't announced. |
-| `onPlayerStatus(playerId, "away")` | That player's tab is hidden. Play sends this for them when it pauses their game. |
+| `onPlayerStatus(playerId, "away")` | That player's tab is hidden. Glint sends this for them when it pauses their game. |
 | `onPlayerStatus(playerId, "active")` | They're back, or they reconnected. |
 | `onPlayerStatus(playerId, "reconnecting")` | Their connection dropped. They keep their seat for 30 seconds. |
 | `onPlayerLeave(playerId, reason)` | They left (`"left"`) or didn't reconnect within 30 seconds (`"timeout"`). |
@@ -575,7 +575,7 @@ A room closes 60 seconds after its last member leaves or times out.
 | Reconnect grace | 30 seconds |
 | Host away before migration | 10 seconds |
 
-`onError(cb)` reports problems in the room as `{ code, message }`. When a member goes over the message rate, or a message or state change is too large, Play drops it and reports the code `FP013_MP_LIMIT_EXCEEDED`. This is a room error, separate from the validator's FP013 code.
+`onError(cb)` reports problems in the room as `{ code, message }`. When a member goes over the message rate, or a message or state change is too large, Glint drops it and reports the code `FP013_MP_LIMIT_EXCEEDED`. This is a room error, separate from the validator's FP013 code.
 
 ## Controller Input and Remapping
 
@@ -633,7 +633,7 @@ function update() {
 jumpHint.textContent = `Press ${sdk.input.getActionLabel("jump")} to jump`;
 ```
 
-Call `sdk.input.openRemapper()` from your own settings menu to open Play's controller remapper. Subscribe to `sdk.input.onConfigChange(...)` to update on-screen button prompts when the player changes a binding.
+Call `sdk.input.openRemapper()` from your own settings menu to open Glint's controller remapper. Subscribe to `sdk.input.onConfigChange(...)` to update on-screen button prompts when the player changes a binding.
 
 ## Local Gamepads
 
@@ -644,7 +644,7 @@ interface LocalMultiplayerHelper {
 }
 ```
 
-For players sharing one device, `sdk.multiplayer.local` wraps the browser's Gamepad API. `getConnectedGamepads()` returns the connected pads, and `onGamepadChange(cb)` calls `cb` with the current list whenever a pad connects or disconnects. Play's frame allows gamepad access. Declare local play in `multiplayer.local` in `foundry-play.json`.
+For players sharing one device, `sdk.multiplayer.local` wraps the browser's Gamepad API. `getConnectedGamepads()` returns the connected pads, and `onGamepadChange(cb)` calls `cb` with the current list whenever a pad connects or disconnects. Glint's frame allows gamepad access. Declare local play in `multiplayer.local` in `foundry-play.json`.
 
 ```js
 const seats = new Map();

@@ -14,7 +14,7 @@ A paid game can have a demo. On the game's page, choose **Play 15-minute demo**.
 - Demo time is separate from your free hours. Glint Pass doesn't extend it.
 - You can play a demo signed out. Your demo time is then kept for your browser.
 
-For how the countdown works, see [Demos of Paid Games](/help/play/playing-games#demos-of-paid-games).
+For how the countdown works, see [Demos of Paid Games](/help/glint/playing-games#demos-of-paid-games).
 
 ## Buying a Game
 
@@ -28,7 +28,7 @@ The price is shown on the game's page, on its **Buy game** button. To buy:
 
 When you return from Stripe, the game's page confirms your purchase automatically (refresh if it takes a moment) and unlocks **Play game**. If you cancel checkout, you aren't charged.
 
-Games rated Mature or Adult need a verified identity before you can buy them. See [Content Ratings and Identity Checks](/help/play/content-ratings-and-identity).
+Games rated Mature or Adult need a verified identity before you can buy them. See [Content Ratings and Identity Checks](/help/glint/content-ratings-and-identity).
 
 ## What You Get
 

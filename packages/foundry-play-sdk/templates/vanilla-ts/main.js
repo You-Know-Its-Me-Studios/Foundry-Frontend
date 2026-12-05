@@ -1,4 +1,4 @@
-// Zero-dependency Foundry Play starter (passes 100/100 validation & Loads Fast out of the box).
+// Zero-dependency Glint starter (passes 100/100 validation & Loads Fast out of the box).
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 

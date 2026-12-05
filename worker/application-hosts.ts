@@ -1,5 +1,8 @@
 import { ALLOY_ORIGIN, PLAY_ORIGIN, isAlloyHostname, isPlayHostname } from "../src/domain/origins";
 import { publicReadHeaders } from "./edge-identity";
+import { glintAgentPresentation, glintPublicPage, glintRoute } from "./glint-pages";
+import { alloyPage, alloyRobots, renderAlloyPage } from "./alloy-public";
+import { isPrerenderCrawler } from "./crawler-policy";
 
 export interface ApplicationShellEnv {
   API_BASE_URL?: string;
@@ -45,7 +48,11 @@ const PLAY_META_PATH = /^\/(?:$|search$|play-pass$|help$|games\/[a-z0-9-]{3,48}(
 const SAFE_IMAGE_PATH = /^\/presentation-images\/[a-zA-Z0-9_-]{1,160}\/[a-f0-9]{32}\/\d{1,4}\.webp$/;
 const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-async function fetchPlayMeta(request: Request, url: URL, env?: ApplicationShellEnv): Promise<PlayPublicMeta | null> {
+/** The meta read's answer for a game or creator page whose game or creator doesn't exist. */
+const PLAY_PAGE_MISSING = "missing";
+const PLAY_RECORD_PATH = /^\/(?:games\/[a-z0-9-]{3,48}|creators\/[a-zA-Z0-9_.-]{1,60})$/;
+
+async function fetchPlayMeta(request: Request, url: URL, env?: ApplicationShellEnv): Promise<PlayPublicMeta | typeof PLAY_PAGE_MISSING | null> {
   if (!env?.API_BASE_URL || !PLAY_META_PATH.test(url.pathname)) return null;
   try {
     const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/play/public/meta`);
@@ -55,6 +62,10 @@ async function fetchPlayMeta(request: Request, url: URL, env?: ApplicationShellE
     }
     const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
     const res = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (res.status === 404 && PLAY_RECORD_PATH.test(url.pathname)) {
+      const body = (await res.json().catch(() => null)) as { error?: { code?: unknown } } | null;
+      return body?.error?.code === "NOT_FOUND" ? PLAY_PAGE_MISSING : null;
+    }
     if (!res.ok) return null;
     const data = (await res.json()) as PlayPublicMeta;
     return data && typeof data === "object" ? data : null;
@@ -138,13 +149,13 @@ Before scaffolding, validating, or publishing, verify you have the newest @found
 1. Bundle everything locally with relative paths (./assets/...). Zero external URLs, CDN scripts, Google Fonts, raw WebSockets, or WebRTC.
 2. Put index.html and foundry-play.json (schema: https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json) at the ZIP root.
 3. Budgets: <= 2.0 MB compressed initial boot ("Loads Fast" badge; warning at 1.6 MB; excludes lazy-loaded 3D models/audio/textures), <= 30 MB hard initial boot cap, <= 500 MB total, <= 30 MB per file, <= 10,000 files, ready within 15s.
-4. Export uncompressed by default; Play repackages uploads (<= 128 MB) with Brotli automatically (quality 11 for text/code <= 2 MB, quality 6 for larger text, quality 9 for binary <= 256 KB, quality 5 for binary > 256 KB).
+4. Export uncompressed by default; Glint repackages uploads (<= 128 MB) with Brotli automatically (quality 11 for text/code <= 2 MB, quality 6 for larger text, quality 9 for binary <= 256 KB, quality 5 for binary > 256 KB).
 5. Package X-Ray inspects every build: normal minified web-game JS bundles are allowed (not flagged as obfuscation), and URLs inside source code comments and Foundry's $schema are ignored.
 6. Call await FoundryPlay.init(), report sdk.lifecycle.loadingProgress(0..1), call sdk.lifecycle.ready(), halt rendering/audio on onPause, clamp DPR with Math.min(window.devicePixelRatio || 1, sdk.system.getHints().maxDpr), and obey sdk.system.isMuted() / onMuteChange().
 7. Use sdk.saves (4 slots, 1 MB total) instead of localStorage for isolated cloud saves.
-8. Use sdk.multiplayer (2-16 players + up to 32 spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer. Play automatically renders a collapsible Room, Text Chat, and Voice Chat sidebar beside the game iframe when multiplayer.online.enabled=true; do not build duplicate chat/voice UI, just handle live iframe resize smoothly.
+8. Use sdk.multiplayer (2-16 players + up to 32 spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer. Glint automatically renders a collapsible Room, Text Chat, and Voice Chat sidebar beside the game iframe when multiplayer.online.enabled=true; do not build duplicate chat/voice UI, just handle live iframe resize smoothly.
 9. Keep capabilities.threads: false unless SharedArrayBuffer / multithreaded WASM is strictly required.
-10. Controller support & remapping: declare inputs.gamepad.actions in foundry-play.json (or call sdk.input.defineActions) and read remapped inputs with sdk.input.poll(0). Play provides an in-game Controller button and Play Account controller hub where players can use any USB/Bluetooth controller, remap physical buttons and sticks, rebind game actions, choose Xbox/PlayStation/Nintendo glyphs, and sync mappings across devices.
+10. Controller support & remapping: declare inputs.gamepad.actions in foundry-play.json (or call sdk.input.defineActions) and read remapped inputs with sdk.input.poll(0). Glint provides an in-game Controller button and Glint Account controller hub where players can use any USB/Bluetooth controller, remap physical buttons and sticks, rebind game actions, choose Xbox/PlayStation/Nintendo glyphs, and sync mappings across devices.
 11. Where It Plays (Desktop Only / Desktop and Mobile / Mobile Only): Desktop Only games are strictly hidden and blocked on mobile web and the mobile app. If your game supports mobile screens and touch controls, set inputs.mobileOptimized: true (or --mobile-optimized true / Desktop and Mobile under Where It Plays in Glint Studio) so it appears on desktop, mobile web, and the mobile app with the Optimized for Mobile badge.
 
 ## CLI Workflow (Build, Validate, and Agent-Assisted Publish)
@@ -200,11 +211,20 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   if (url.pathname === "/llms.txt") return new Response(request.method === "HEAD" ? null : PLAY_LLMS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
   if (/^\/(?:assets|media|presentation-images|play|schemas|sdk)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  const [asset, meta] = await Promise.all([
+  // Search and AI crawlers get a public page itself in #root (glint-pages.tsx); everyone else
+  // gets the shell with its short summary and no further reads.
+  const crawlerPage = !!glintRoute(url.pathname);
+  const [asset, metaRead, rendered] = await Promise.all([
     assets.fetch(new Request(new URL("/glint.html", url.origin), { headers: { Accept: "text/html" } })),
     fetchPlayMeta(request, url, env),
+    crawlerPage && isPrerenderCrawler(request) ? glintPublicPage(request, url, env) : undefined,
   ]);
-  const response = new Response(asset.body, asset);
+  // A game or creator that doesn't exist answers 404 for everyone; the app shows its own not-found page.
+  const missing = metaRead === PLAY_PAGE_MISSING;
+  const meta = missing ? null : metaRead;
+  const page = missing ? undefined : rendered;
+  const response = new Response(asset.body, missing ? { status: 404, statusText: "Not Found", headers: asset.headers } : asset);
+  if (crawlerPage) response.headers.append("Vary", "User-Agent");
   response.headers.set("Cache-Control", "no-store"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
   const isPlayLaunchPage = /^\/(?:games\/[a-z0-9-]{3,48}\/play|kids\/play\/[a-z0-9-]{3,48})$/.test(url.pathname);
   if (isPlayLaunchPage) {
@@ -243,6 +263,11 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   } else if (noindex) {
     response.headers.set("X-Robots-Tag", "noindex, follow");
   }
+  const agentPage = page && (await glintAgentPresentation(request, url, { html: page, title, description, canonical, noindex, jsonLd: meta?.jsonLd || null }));
+  if (agentPage) {
+    await response.body?.cancel();
+    return agentPage;
+  }
 
   const drop = { element: (element: Element) => { element.remove(); } };
   const result = new HTMLRewriter()
@@ -268,10 +293,13 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
     .on("#family-bar-static", { element: element => { if (isPlayLaunchPage) element.remove(); } })
     .on("#root", {
       element: element => {
-        // A plain copy of the page for crawlers that run no scripts. glint.html hides this class
-        // for every browser that does, before first paint; the app replaces it once it starts.
-        if (meta?.ssrHtml && !isPlayLaunchPage) {
-          element.setInnerContent(`<div class="glint-crawler-fallback">${meta.ssrHtml}</div>`, { html: true });
+        // A plain copy of the page for crawlers that run no scripts: the page itself for search and
+        // AI crawlers (glint-pages.tsx), otherwise or when it can't be read its short summary.
+        // glint.html hides this class for every browser that runs scripts, before first paint;
+        // the app replaces it once it starts.
+        const crawlerCopy = page ?? meta?.ssrHtml;
+        if (crawlerCopy && !isPlayLaunchPage) {
+          element.setInnerContent(`<div class="glint-crawler-fallback">${crawlerCopy}</div>`, { html: true });
         }
       },
     })
@@ -282,12 +310,16 @@ export async function applicationShell(request: Request, assets: Fetcher, env?: 
   const url = new URL(request.url), alloy = isAlloyHostname(url.hostname);
   if (isPlayHostname(url.hostname)) return playShell(request, assets, url, env);
   if (!alloy) return;
-  if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : "User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : alloyRobots(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   if (/^\/(?:assets|media|presentation-images|evidence|licenses)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  const asset = await assets.fetch(new Request(new URL("/alloy.html", url.origin), { headers: { Accept: "text/html" } }));
+  // Search and AI crawlers get the page read from the public API as plain HTML (dynamic rendering,
+  // worker/alloy-public.ts). People get the shell as before, with no API read.
+  const crawler = isPrerenderCrawler(request);
+  const [asset, page] = await Promise.all([assets.fetch(new Request(new URL("/alloy.html", url.origin), { headers: { Accept: "text/html" } })), crawler ? alloyPage(request, url, env) : undefined]);
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("X-Robots-Tag", "noindex, nofollow"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
-  const result = new HTMLRewriter().on("title", { element: element => { element.setInnerContent("Alloy"); } }).on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/alloy-mark.svg?v=bond"); } }).on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } }).transform(response);
+  response.headers.append("Vary", "User-Agent");
+  const result = page ? renderAlloyPage(response, page) : new HTMLRewriter().on("title", { element: element => { element.setInnerContent("Alloy"); } }).on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/alloy-mark.svg?v=bond"); } }).on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } }).transform(response);
   return request.method === "HEAD" ? new Response(null, result) : result;
 }

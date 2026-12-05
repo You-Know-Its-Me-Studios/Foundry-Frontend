@@ -5,8 +5,8 @@ using UnityEngine;
 namespace FoundryPlaySdk
 {
     /// <summary>
-    /// Official Foundry Play Unity WebGL wrapper. Attach to a persistent GameObject (e.g. "FoundryPlay").
-    /// Automatically enforces Play's host Pause/Resume and Master Mute contracts.
+    /// Official Glint Unity WebGL wrapper. Attach to a persistent GameObject (e.g. "FoundryPlay").
+    /// Automatically enforces Glint's host Pause/Resume and Master Mute contracts.
     /// </summary>
     public class FoundryPlay : MonoBehaviour
     {

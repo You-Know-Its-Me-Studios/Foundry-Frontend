@@ -1,4 +1,4 @@
-// Foundry Play Online Multiplayer starter (binary 20 Hz position relay + host migration + invite links).
+// Glint Online Multiplayer starter (binary 20 Hz position relay + host migration + invite links).
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const statusEl = document.getElementById("status");

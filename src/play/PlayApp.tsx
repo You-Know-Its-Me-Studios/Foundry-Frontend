@@ -41,7 +41,7 @@ import { PlatformSearch } from "../components/search/PlatformSearch";
 import { MessagesButton } from "../messaging/MessagesButton";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
-import { alloyPath, canonicalDestination, foundryUrl, playPath } from "../domain/origins";
+import { alloyPath, canonicalDestination, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
 import {
@@ -50,7 +50,8 @@ import {
   type PlayGenre,
   type PlayMe
 } from "./api";
-import { GlintWordmark, PlayEmpty, PlayLoader } from "./brand";
+import { PlayEmpty, PlayLoader } from "./brand";
+import { GlintFooter } from "./footer";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { PlaySurface } from "./surface";
 import "./play.css";
@@ -138,19 +139,6 @@ export function useGenres() {
     };
   }, []);
   return genres;
-}
-
-/** Sends a signed-out player to Glint sign-in, returning to their current path. */
-export function useSignIn() {
-  const navigate = useNavigate(),
-    location = useLocation();
-  return useCallback(
-    () =>
-      navigate(
-        authenticationPath(playPath("/sign-in"), "foundry", location.pathname + location.search)
-      ),
-    [navigate, location]
-  );
 }
 
 /** The right of the family bar after the theme control: Amity (Glint Studio), Messages,
@@ -390,30 +378,6 @@ function StudioShell({ children }: { children: ReactNode }) {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="play-footer">
-      <div className="play-footer-inner">
-        <div className="play-footer-brand">
-          <GlintWordmark decorative />
-          <span className="play-footer-parent">
-            Browser games that start in seconds. Nothing to install. · A product of You Know Its Me Studios.
-          </span>
-        </div>
-        <nav aria-label="About Glint">
-          <Link to={playPath("/search")}>All Games</Link>
-          <Link to={playPath("/rooms")}>Rooms</Link>
-          <Link to={playPath("/play-pass")}>Glint Pass</Link>
-          <Link to={playPath("/studio")}>Publish a game</Link>
-          <Link to={playPath("/help")}>Help</Link>
-          <a href={foundryUrl("/terms")}>Terms</a>
-          <a href={foundryUrl("/privacy")}>Privacy</a>
-        </nav>
-      </div>
-    </footer>
-  );
-}
-
 function NotFound() {
   return (
     <div className="play-page">
@@ -615,7 +579,7 @@ function ArcadeShell({ children }: { children: ReactNode }) {
           <main className="play-main" id="main">
             {children}
           </main>
-          <Footer />
+          <GlintFooter />
         </div>
       </div>
       {!signIn && (

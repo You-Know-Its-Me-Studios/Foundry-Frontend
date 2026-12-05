@@ -41,7 +41,7 @@ export async function initProject(templateName = "vanilla-ts", targetDir = ".") 
     }
   }
 
-  console.log(`Initialized Foundry Play "${templateName}" starter in ${destDir}`);
+  console.log(`Initialized Glint "${templateName}" starter in ${destDir}`);
   console.log(`Next steps:`);
   if (entry.kind === "template") {
     console.log(`  1. Preview in the Local Emulator: npx foundry-play preview ${targetDir}${templateName === "multiplayer-ts" ? " --players 2" : ""}`);

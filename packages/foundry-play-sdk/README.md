@@ -1,10 +1,10 @@
 # @foundry-play/sdk
 
-The official Platform SDK, CLI validator, Local Emulator, Multi-Player Room Lab, and engine adapters for building browser games on **Foundry Play** (`https://play.joinfoundry.xyz`).
+The official Platform SDK, CLI validator, Local Emulator, Multi-Player Room Lab, and engine adapters for building browser games on **Glint** (`https://glint.joinfoundry.xyz`).
 
 - **Zero runtime dependencies** in the browser SDK (`< 7 KB` Brotli-11).
 - **Zero-network sandbox ready** (`games.joinfoundry.xyz` strict CSP & relative asset paths).
-- **Full v1 runtime:** Lifecycle (`ready`, `loadingProgress`, `onPause`/`onResume`), Meter & Demo hooks, Host Master Mute, Privacy-safe Player ID, Isolated Cloud Saves (4 slots / 1 MB), Achievements, Bounded Leaderboards, Universal Controller & Remappable Button Input (`sdk.input`, with Play's in-game and Account remapper + Xbox/PlayStation/Nintendo prompt glyphs), and Host-Bridged Online + Local Multiplayer (2-16 players + up to 32 spectators, binary `Uint8Array` frames, host migration, plus built-in Room Text & Voice Chat beside the game iframe).
+- **Full v1 runtime:** Lifecycle (`ready`, `loadingProgress`, `onPause`/`onResume`), Meter & Demo hooks, Host Master Mute, Privacy-safe Player ID, Isolated Cloud Saves (4 slots / 1 MB), Achievements, Bounded Leaderboards, Universal Controller & Remappable Button Input (`sdk.input`, with Glint's in-game and Account remapper + Xbox/PlayStation/Nintendo prompt glyphs), and Host-Bridged Online + Local Multiplayer (2-16 players + up to 32 spectators, binary `Uint8Array` frames, host migration, plus built-in Room Text & Voice Chat beside the game iframe).
 - **First-class Engine Coverage:** Vanilla TypeScript, Phaser, Three.js, KAPLAY, Godot 4.3+ (`FoundryPlay.gd`), and Unity WebGL (`FoundryPlay.jslib` + `FoundryPlay.cs`).
 - **AI-Agent Native:** Live progressive-disclosure docs on `https://api.joinfoundry.xyz/mcp/public` + portable `SKILL.md`.
 
@@ -46,12 +46,12 @@ npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish my-ga
 # Interactive or agent-driven publish (creates/updates draft, uploads cover + build ZIP)
 npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish my-game --create --title "My Game" --version "1.0.0" --description "A fast browser arcade game." --genres "arcade" --cover ./cover.png
 
-# List your Play Studio games or upload a new build to an existing game
+# List your Glint Studio games or upload a new build to an existing game
 npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play games
 npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play upload my-game --game <game-id-or-slug> --notes "Bug fixes"
 ```
 
-Create a personal token (`fdy_...`) with **Marketplace write** access at `https://joinfoundry.xyz/workspace/agents` and set `FOUNDRY_API_TOKEN` in your shell (or pass `--token fdy_...`). Uploaded drafts appear in **Play Studio** at `https://play.joinfoundry.xyz/studio` under **Waiting to publish**.
+Create a personal token (`fdy_...`) with **Marketplace write** access at `https://joinfoundry.xyz/workspace/agents` and set `FOUNDRY_API_TOKEN` in your shell (or pass `--token fdy_...`). Uploaded drafts appear in **Glint Studio** at `https://glint.joinfoundry.xyz/studio` under **Waiting to publish**.
 
 ## Browser Usage
 

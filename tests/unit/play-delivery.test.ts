@@ -97,7 +97,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("Foundry Play edge & delivery fixes", () => {
+describe("Glint edge & delivery fixes", () => {
   it("allows framing https://games.joinfoundry.xyz in the frontend Worker CSP and sets COOP/COEP on the full-screen player", async () => {
     class MockRewriter {
       on() { return this; }

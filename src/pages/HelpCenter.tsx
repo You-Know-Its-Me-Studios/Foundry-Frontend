@@ -65,7 +65,7 @@ export function HelpHome() {
       <div ref={root} className="help-home">
         <header className="help-hero">
           <h1>{HELP_TITLE}</h1>
-          <p className="lede">Guides for Foundry, Alloy and Glint, and docs for developers building with Foundry MCP and the Play SDK.</p>
+          <p className="lede">Guides for Foundry, Alloy and Glint, and docs for developers building with Foundry MCP and the Glint SDK.</p>
           <HelpSearchPanel index={value} inputRef={input} shortcutHint="/" />
         </header>
 

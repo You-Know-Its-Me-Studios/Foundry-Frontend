@@ -42,24 +42,24 @@ function parseBoolFlag(value) {
 }
 
 function printHelp() {
-  console.log(`Foundry Play CLI (@foundry-play/sdk)
+  console.log(`Glint CLI (@foundry-play/sdk)
 
 Usage:
   foundry-play init [template] [dir]       Scaffold a starter game or engine adapter
                                            Templates: vanilla-ts, phaser, threejs, kaplay,
                                                       multiplayer-ts, godot, unity
-  foundry-play preview [dir] [options]     Start Local Foundry Play Emulator + Multi-Player Room Lab
+  foundry-play preview [dir] [options]     Start Local Glint Emulator + Multi-Player Room Lab
       --port <port>                        Emulator shell port (default: 4173)
       --players <n>                        Initial multiplayer panes (1-4, default: 1)
       --advanced                           Force COOP/COEP cross-origin isolation headers
-  foundry-play validate [dir|zip] [--json] Run Foundry Play certification checks & Performance Score
+  foundry-play validate [dir|zip] [--json] Run Glint certification checks & Performance Score
   foundry-play games [--token <fdy_...>] [--api <url>] [--json]
-                                           List the games in your Foundry Play Studio account
-  foundry-play publish [dir|zip] [options] Create or update a Play Studio game, upload cover/screenshots, and push a build
+                                           List the games in your Glint Studio account
+  foundry-play publish [dir|zip] [options] Create or update a Glint Studio game, upload cover/screenshots, and push a build
       --inspect                            Inspect project manifest, build target, candidate images, and Studio games (no changes)
       --interactive                        Prompt interactively for title, version, metadata, and cover image
-      --create                             Create a new Play Studio draft game
-      --game <id|slug>                     Update an existing Play Studio game
+      --create                             Create a new Glint Studio draft game
+      --game <id|slug>                     Update an existing Glint Studio game
       --title <title>                      Game title (also synced into foundry-play.json)
       --version <semver>                   Game version like 1.0.0 (synced into foundry-play.json)
       --slug <slug>                        URL slug (3-48 lowercase letters, digits, single hyphens)
@@ -70,7 +70,7 @@ Usage:
       --mobile-optimized <true|false>      Tag game as Optimized for Mobile (still playable on desktop)
       --price <free|4.99|cents>            free or one-time price (min $0.50)
       --cover <file>                       16:10 cover image (>= 640x400, PNG/JPEG/WebP/GIF)
-      --skip-cover                         Skip cover upload (upload manually later in Play Studio)
+      --skip-cover                         Skip cover upload (upload manually later in Glint Studio)
       --screenshots <f1,f2,...>            Up to 8 screenshot image files (comma-separated)
       --notes <text>                       Patch / update notes ("What's new")
       --content-changed <true|false>       Required when replacing a build on an already-rated game
@@ -128,7 +128,7 @@ export async function main(argv) {
     if (flags.json) {
       console.log(JSON.stringify(listed, null, 2));
     } else if (!listed.items?.length) {
-      console.log("No Foundry Play games yet. Run `foundry-play publish --create` to upload your first game.");
+      console.log("No Glint games yet. Run `foundry-play publish --create` to upload your first game.");
     } else {
       for (const game of listed.items) {
         const status = game.build ? `${game.state}, build ready` : `${game.state}, no build`;

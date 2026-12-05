@@ -31,9 +31,9 @@ No sign-in and no scope. Every result shows what a signed-out visitor sees, so p
 | `foundry_get_post` | Read an Alloy Home post with its thread: the first post and its replies, oldest first. | `postId`, `next` optional | Read |
 | `foundry_get_restricted_action_link` | For an action agents can never take, return the Foundry page where you do it yourself. | `action`: `purchase`, `checkout`, `credit_packs`, `subscription`, `payouts`, `refunds`, `disputes`, `paid_offers`, `account_deletion`, `email`, `password`, `security`, `agent_access`, `moderation` or `terms` | Read |
 
-## Play SDK Tools
+## Glint SDK Tools
 
-Reference for building a Glint game, on both addresses with no sign-in. How to use them while you build is in [Glint SDK for AI Agents](/help/developers/play-sdk-ai-agents), and the SDK itself in [Glint SDK](/help/developers/play-sdk).
+Reference for building a Glint game, on both addresses with no sign-in. How to use them while you build is in [Glint SDK for AI Agents](/help/developers/glint-sdk-ai-agents), and the SDK itself in [Glint SDK](/help/developers/glint-sdk).
 
 | Tool | What it does | Inputs | Access |
 | --- | --- | --- | --- |

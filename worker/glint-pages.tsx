@@ -1,0 +1,391 @@
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server.browser";
+import { StaticRouter } from "react-router-dom";
+import { AppContext, type AppState } from "../src/app/state";
+import { PageResourceCache } from "../src/app/resources";
+import { PublicApiBase } from "../src/app/publicApiBase";
+import { emptyPublicView } from "../src/app/publicSnapshot";
+import { services } from "../src/services";
+import { renderingOnHost } from "../src/domain/origins";
+import type { RobotsDirective } from "../src/domain/seo";
+import {
+  playBrowseParams,
+  type PlayBrowseResults,
+  type PlayGamePage,
+  type PlayGenre,
+  type PlayHome,
+  type PlayLeaderboardEntry,
+  type PlayPublicAchievement,
+  type PlayReview,
+} from "../src/play/api";
+import {
+  AccessActionView,
+  AchievementsView,
+  BrowseHeader,
+  BrowseResults,
+  GameCreator,
+  GameDetailSections,
+  GameFactsPanel,
+  GameHeadCopy,
+  GameScreenshots,
+  GenreChips,
+  LeaderboardsView,
+  MoreFromCreator,
+  PassBandView,
+  PassDetails,
+  PassHeader,
+  PassIncluded,
+  PassOfferView,
+  PassReviewButton,
+  PlayCreatorView,
+  PlayHomeView,
+  Proofline,
+  RatingsView,
+  StageCover,
+  XRayCard,
+  browseLabel,
+  hasBrowseFilters,
+  readBrowseQuery,
+  type PlayCreatorChannel,
+  type PlayPassState,
+} from "../src/play/public-view";
+import { GLINT_SITE_LINKS, GlintFooter } from "../src/play/footer";
+import { projectContent, renderAgentDocument, type AgentSite } from "./agent-document";
+import { identifyAgent } from "./agent-identity";
+import { recordAgentRequest } from "./agent-metrics";
+import { publicReadHeaders } from "./edge-identity";
+
+/*
+ * Glint's public pages for search and AI crawlers (dynamic rendering: isPrerenderCrawler in
+ * crawler-policy.ts). The page is rendered from the same public endpoints the app reads and with
+ * the app's own components (src/play/public-view.tsx), at the same URL, so it says what a
+ * signed-out visitor on a desktop computer sees, less controls that only work with scripts.
+ * People get the application shell. Any failed read leaves a crawler the short summary from
+ * /play/public/meta.
+ */
+
+type GlintEnv = { API_BASE_URL?: string; PAYMENT_JOB_SECRET?: string };
+export type GlintRoute =
+  | { kind: "home" }
+  | { kind: "browse"; genre?: string }
+  | { kind: "game"; slug: string }
+  | { kind: "creator"; handle: string }
+  | { kind: "pass" };
+
+/** The public Glint page an address shows, if the edge renders it. The game player is not one. */
+export function glintRoute(pathname: string): GlintRoute | undefined {
+  if (pathname === "/") return { kind: "home" };
+  if (pathname === "/search") return { kind: "browse" };
+  if (pathname === "/play-pass") return { kind: "pass" };
+  const genre = /^\/genres\/([a-z0-9-]+)$/.exec(pathname);
+  if (genre) return { kind: "browse", genre: genre[1] };
+  const game = /^\/games\/([a-z0-9-]{3,48})$/.exec(pathname);
+  if (game) return { kind: "game", slug: game[1] };
+  const creator = /^\/creators\/([a-zA-Z0-9_.-]{1,60})$/.exec(pathname);
+  if (creator) return { kind: "creator", handle: creator[1] };
+}
+
+/** One page's reads share this budget, so the page waits no longer than the reads allow. */
+const READ_BUDGET_MS = 3000;
+const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+const id = (value: string) => encodeURIComponent(value);
+
+function reader(request: Request, env: GlintEnv & { API_BASE_URL: string }) {
+  const base = env.API_BASE_URL.replace(/\/+$/, "");
+  const signal = AbortSignal.timeout(READ_BUDGET_MS);
+  return async function read<T>(path: string, valid: (value: unknown) => boolean): Promise<T> {
+    const endpoint = new URL(`${base}${path}`);
+    const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
+    const response = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
+      await response.body?.cancel();
+      throw new Error(`${endpoint.pathname} answered ${response.status}`);
+    }
+    const text = await response.text();
+    if (text.length > 2_000_000) throw new Error(`${endpoint.pathname} is too large`);
+    const value: unknown = JSON.parse(text);
+    if (!valid(value)) throw new Error(`${endpoint.pathname} has an unexpected shape`);
+    return value as T;
+  };
+}
+
+const isCard = (value: unknown) =>
+  isObject(value) &&
+  typeof value.slug === "string" &&
+  typeof value.title === "string" &&
+  typeof value.description === "string" &&
+  typeof value.price === "number" &&
+  Array.isArray(value.genres) &&
+  Array.isArray(value.screenshots) &&
+  Array.isArray(value.controls) &&
+  isObject(value.creator) &&
+  isObject(value.rating);
+const isCards = (value: unknown) => Array.isArray(value) && value.every(isCard);
+const isGenres = (value: unknown) =>
+  isObject(value) && Array.isArray(value.items) && value.items.every(item => isObject(item) && typeof item.value === "string" && typeof item.label === "string");
+const isHome = (value: unknown) =>
+  isObject(value) &&
+  (value.featured === null || isCard(value.featured)) &&
+  ["continuing", "trending", "newest"].every(key => isCards(value[key])) &&
+  ["activeNow", "multiplayer", "onSale", "rising", "topRated"].every(key => value[key] === undefined || isCards(value[key])) &&
+  Array.isArray(value.genres) &&
+  Array.isArray(value.rows) &&
+  value.rows.every(row => isObject(row) && typeof row.genre === "string" && isCards(row.items));
+const isPass = (value: unknown) =>
+  isObject(value) && isObject(value.offer) && typeof value.offer.monthly === "number" && typeof value.offer.annual === "number" && isObject(value.status);
+const isResults = (value: unknown) => isObject(value) && isCards(value.items) && typeof value.total === "number";
+const isGamePage = (value: unknown) =>
+  isObject(value) &&
+  isCard(value.game) &&
+  isObject(value.creator) &&
+  isObject(value.creator.proofline) &&
+  isObject(value.viewer) &&
+  isObject(value.meter) &&
+  typeof value.plays === "number" &&
+  typeof value.updatedAt === "string" &&
+  isCards(value.more);
+const isChannel = (value: unknown) =>
+  isObject(value) && isObject(value.creator) && isObject(value.creator.proofline) && typeof value.creator.name === "string" && isCards(value.games);
+const isReviews = (value: unknown) => isObject(value) && Array.isArray(value.items);
+const isAchievements = (value: unknown) => isObject(value) && Array.isArray(value.items) && typeof value.total === "number";
+const isScores = (value: unknown) => isObject(value) && Array.isArray(value.entries);
+
+const noAction = async (): Promise<never> => {
+  throw new Error("Glint's crawler pages do not perform account actions.");
+};
+const ignore = () => {};
+
+/** The arcade's frame around a page, as ArcadeShell draws it without the signed-in navigation. */
+function GlintDocument({ location, apiBase, children }: { location: string; apiBase: string; children: ReactNode }) {
+  const app: AppState = {
+    application: "foundry",
+    data: emptyPublicView(),
+    resources: new PageResourceCache(),
+    providers: [],
+    account: null,
+    appLoading: false,
+    publicPresentation: true,
+    services,
+    refresh: noAction,
+    refreshAccount: noAction,
+    refreshNotifications: noAction,
+    act: noAction,
+    toast: ignore,
+  };
+  return (
+    <StaticRouter location={location}>
+      <PublicApiBase.Provider value={apiBase}>
+        <AppContext.Provider value={app}>
+          <div className="play-site play-arcade-site" data-surface="play" data-density="comfortable">
+            <div className="play-arcade-body">
+              <div className="play-arcade-column">
+                <main className="play-main" id="main">
+                  {children}
+                </main>
+                <GlintFooter />
+              </div>
+            </div>
+          </div>
+        </AppContext.Provider>
+      </PublicApiBase.Provider>
+    </StaticRouter>
+  );
+}
+
+async function pageBody(route: GlintRoute, url: URL, read: ReturnType<typeof reader>): Promise<ReactNode> {
+  const genresOf = () => read<{ items: PlayGenre[] }>("/play/genres", isGenres).then(value => value.items);
+  switch (route.kind) {
+    case "home": {
+      const [home, pass] = await Promise.all([
+        read<PlayHome>("/play/home", isHome),
+        read<PlayPassState>("/play/pass", isPass).catch(() => undefined),
+      ]);
+      // As in the app, the Glint Pass band is left out when its offer can't be read.
+      return <PlayHomeView home={home} passBand={<PassBandView pass={pass} />} />;
+    }
+    case "browse": {
+      const query = readBrowseQuery(url.searchParams);
+      const [genres, results] = await Promise.all([
+        genresOf(),
+        read<PlayBrowseResults>(`/play/games?${playBrowseParams({ ...query, genre: route.genre })}`, isResults),
+      ]);
+      return (
+        <div className="play-page play-browse">
+          <BrowseHeader back={!!(query.q || route.genre)} label={browseLabel(genres, route.genre, query.q)} total={results.total} />
+          <GenreChips genres={genres} active={route.genre} />
+          <BrowseResults items={results.items} genres={genres} hasFilters={hasBrowseFilters(query)} q={query.q} />
+        </div>
+      );
+    }
+    case "creator": {
+      const [channel, genres] = await Promise.all([read<PlayCreatorChannel>(`/play/creators/${id(route.handle)}`, isChannel), genresOf()]);
+      return <PlayCreatorView channel={channel} genres={genres} onFollowChange={ignore} />;
+    }
+    case "pass": {
+      const { offer } = await read<PlayPassState>("/play/pass", isPass);
+      return (
+        <div className="play-page play-pass">
+          <PassHeader />
+          <div className="play-pass-layout">
+            <PassOfferView offer={offer} annual={false} action={<PassReviewButton offer={offer} annual={false} />} />
+            <PassIncluded />
+          </div>
+          <PassDetails />
+        </div>
+      );
+    }
+    case "game": {
+      const slug = id(route.slug);
+      const [data, genres, reviews] = await Promise.all([
+        read<PlayGamePage>(`/play/games/${slug}`, isGamePage),
+        genresOf(),
+        read<{ items: PlayReview[] }>(`/play/games/${slug}/reviews?page=1`, isReviews),
+      ]);
+      const boards = Array.isArray(data.leaderboards) ? data.leaderboards : [];
+      const achievementCount = data.achievementCount || 0;
+      const [achievements, scores] = await Promise.all([
+        achievementCount > 0
+          ? read<{ total: number; unlockedCount: number; items: PlayPublicAchievement[] }>(`/play/games/${slug}/achievements`, isAchievements)
+          : undefined,
+        boards[0]
+          ? read<{ entries: PlayLeaderboardEntry[] }>(`/play/games/${slug}/sdk/leaderboards/${id(boards[0].key)}?scope=all&limit=25`, isScores)
+          : undefined,
+      ]);
+      const { game } = data;
+      return (
+        <div className="play-page play-game">
+          <header className="play-game-head">
+            <GameHeadCopy data={data} genres={genres} />
+            <GameCreator creator={data.creator} onFollowChange={ignore} />
+          </header>
+          <div className="play-game-layout">
+            <div className="play-game-stage">
+              <div className="play-stage">
+                <StageCover game={game} />
+              </div>
+              <GameScreenshots game={game} />
+            </div>
+            <aside className="play-game-side" aria-label="Play this game">
+              <div className="play-game-panel">
+                <AccessActionView
+                  data={data}
+                  identityVerified={false}
+                  me={{ signedIn: false }}
+                  mobileScreen={false}
+                  passOffer={null}
+                  isPreview={false}
+                  inviteCode={url.searchParams.get("room")}
+                  roomFullNotice={false}
+                  purchasePending={false}
+                  buying={false}
+                  busy={false}
+                  buyPanel={null}
+                  onSignIn={ignore}
+                />
+              </div>
+              <GameFactsPanel data={data} />
+            </aside>
+            <div className="play-game-body">
+              <GameDetailSections game={game} />
+              <LeaderboardsView
+                boards={boards}
+                activeKey={boards[0]?.key || ""}
+                scope="all"
+                loading={false}
+                entries={scores?.entries || []}
+                me={null}
+              />
+              <AchievementsView count={achievementCount} loading={false} value={achievements} />
+              <RatingsView loading={false} items={reviews.items} />
+              <div className="play-game-plates">
+                <XRayCard xray={data.xray} />
+                <Proofline proofline={data.creator.proofline} />
+              </div>
+            </div>
+          </div>
+          <MoreFromCreator data={data} />
+        </div>
+      );
+    }
+  }
+}
+
+/** The page's controls do nothing until the app starts, so a reader without scripts sees them off. */
+const disableControls = (html: string) =>
+  html.replace(/<(button|input|select|textarea)\b([^>]*?)(\/?)>/g, (tag, name: string, attributes: string, slash: string) =>
+    /\sdisabled(?:=|\s|$)/.test(attributes) ? tag : `<${name}${attributes} disabled=""${slash}>`,
+  );
+
+/** The crawler copy of a public Glint page (its <main> inside the arcade frame), or undefined when
+ * the address isn't one or a read fails. */
+export async function glintPublicPage(request: Request, url: URL, env?: GlintEnv): Promise<string | undefined> {
+  const route = glintRoute(url.pathname);
+  if (!route || !env?.API_BASE_URL) return undefined;
+  const apiBase = env.API_BASE_URL;
+  try {
+    const body = await pageBody(route, url, reader(request, { ...env, API_BASE_URL: apiBase }));
+    const markup = renderingOnHost(url.hostname, () =>
+      renderToStaticMarkup(
+        <GlintDocument location={url.pathname + url.search} apiBase={apiBase}>
+          {body}
+        </GlintDocument>,
+      ),
+    );
+    return disableControls(markup);
+  } catch (error) {
+    console.error("Glint crawler page unavailable", url.pathname, error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
+    return undefined;
+  }
+}
+
+/** Glint's name and its footer's destinations, for the agent presentation's header. */
+const GLINT_SITE: AgentSite = { name: "Glint", links: GLINT_SITE_LINKS };
+
+/** The agent presentation of a public Glint page for a verified AI agent, built from the same
+ * crawler copy, title, description, canonical URL and robots directive everyone else receives.
+ * Unverified agents, search engines and people get the standard page; so does any address with a
+ * query string. */
+export async function glintAgentPresentation(
+  request: Request,
+  url: URL,
+  page: {
+    html?: string;
+    title: string;
+    description: string;
+    canonical: string;
+    noindex: boolean;
+    jsonLd: Record<string, unknown> | null;
+  },
+): Promise<Response | undefined> {
+  if (!page.html || url.search || !glintRoute(url.pathname)) return undefined;
+  const started = Date.now();
+  const identity = await identifyAgent(request);
+  if (!identity) return undefined;
+  if (!identity.verified) {
+    recordAgentRequest({ identity, representation: "standard", path: url.pathname, durationMs: Date.now() - started });
+    return undefined;
+  }
+  const robots: RobotsDirective = page.noindex ? "noindex, follow" : "index, follow";
+  const html = renderAgentDocument({
+    title: page.title,
+    description: page.description,
+    canonical: page.canonical,
+    robots,
+    content: projectContent(page.html),
+    structuredData: page.jsonLd && !page.noindex ? JSON.stringify(page.jsonLd).replace(/</g, "\\u003c") : undefined,
+    site: GLINT_SITE,
+  });
+  const body = new TextEncoder().encode(html);
+  recordAgentRequest({ identity, representation: "agent", path: url.pathname, status: 200, bytes: body.byteLength, durationMs: Date.now() - started });
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 200,
+    headers: {
+      "Cache-Control": "no-store",
+      Vary: "User-Agent",
+      "X-Foundry-Representation": "agent",
+      "Content-Type": "text/html; charset=utf-8",
+      Link: `<${page.canonical}>; rel="canonical"`,
+      ...(page.noindex ? { "X-Robots-Tag": robots } : {}),
+    },
+  });
+}

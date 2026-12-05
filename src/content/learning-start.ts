@@ -73,3 +73,7 @@ export const paths = {
     to: "/workspace/settings?tab=portfolio"
   }
 };
+
+/** A starting guide as markdown, for agents (/learning/start/<guide>.md) and llms-full.txt. */
+export const startingGuideMarkdown = (guide: { title: string; intro: string; steps: string[][] }) =>
+  `# ${guide.title}\n\n${guide.intro}\n\n${guide.steps.map(([heading, body]) => `## ${heading}\n\n${body}`).join("\n\n")}\n`;

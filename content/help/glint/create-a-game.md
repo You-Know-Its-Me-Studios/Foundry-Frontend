@@ -4,12 +4,12 @@ description: "Start a game in Glint Studio and fill in its page: title, address,
 keywords: [play studio, share a game, new game, cover image, screenshots, genres, price, paid game, ai disclosure, address, slug]
 ---
 
-Glint Studio is where you create and manage games on Glint. Open it from **Glint Studio** in the account menu, from **Publish a game** in Glint's menu or footer, or go directly to `https://glint.joinfoundry.xyz/studio`. Set up your game's store page here, then see [Upload a Build](/help/play/upload-a-build) to upload your game files.
+Glint Studio is where you create and manage games on Glint. Open it from **Glint Studio** in the account menu, from **Publish a game** in Glint's menu or footer, or go directly to `https://glint.joinfoundry.xyz/studio`. Set up your game's store page here, then see [Upload a Build](/help/glint/upload-a-build) to upload your game files.
 
 ## Before You Start
 
 - **Your store.** Your games belong to your Foundry store. If you don't have one, Glint makes a private one for you with your first game. It doesn't list your games in the Marketplace.
-- **Paid games** need a few more steps before they can be published: seller details, payout setup and the same paid-selling requirements as the Marketplace. See [Rate and Publish Your Game](/help/play/ratings-and-publishing#before-you-publish).
+- **Paid games** need a few more steps before they can be published: seller details, payout setup and the same paid-selling requirements as the Marketplace. See [Rate and Publish Your Game](/help/glint/ratings-and-publishing#before-you-publish).
 
 ## Create the Game
 
@@ -46,7 +46,7 @@ Images can be PNG, JPEG, WebP or GIF. Each one passes Foundry's file inspection 
   - **Mobile Only**: built for phones and tablets. It's hidden on desktop computers, where its page asks visitors to open it on a phone or tablet. You and your store's team can still test it on any screen.
 - **Needs advanced browser features**: tick this if the game needs threads or SharedArrayBuffer, as Godot 4 and some Unity builds do. The game then opens in Glint's full-screen player.
 
-If your build includes a foundry-play.json manifest, Glint fills in the controls, orientation, Optimized for Mobile tag and advanced setting from it while the game is still a draft. Mobile Only is chosen here in Glint Studio and a manifest never changes it. See [Manifest](/help/developers/play-sdk-manifest).
+If your build includes a foundry-play.json manifest, Glint fills in the controls, orientation, Optimized for Mobile tag and advanced setting from it while the game is still a draft. Mobile Only is chosen here in Glint Studio and a manifest never changes it. See [Manifest](/help/developers/glint-sdk-manifest).
 
 ## Free or Paid
 
@@ -65,7 +65,7 @@ AI disclosure is in the **Rating & AI** tab, in two places:
 - **Content rating**: answer "Did AI generate any part of it?" Answering **Yes** adds the **AI-generated** tag to your game.
 - **AI authorship disclosure**: for **Visuals / Art**, **Audio / Voice** and **Text / Code**, choose **No AI used**, **AI-assisted, human-edited** or **AI-generated in shipped work**. You can also say whether the game generates AI content live, or whether you used AI only during development, and describe your human review. Your game's page shows this as **Creator-declared**.
 
-Disclosure is required by the Community Guidelines, which also prohibit harassing creators over disclosures. See [Rate Your Game](/help/play/ratings-and-publishing#rate-your-game).
+Disclosure is required by the Community Guidelines, which also prohibit harassing creators over disclosures. See [Rate Your Game](/help/glint/ratings-and-publishing#rate-your-game).
 
 ## Rights and Saving
 
@@ -75,8 +75,8 @@ If a new build goes live or a teammate saves changes while you're editing, Glint
 
 ## Next Steps
 
-1. [Upload a Build](/help/play/upload-a-build).
-2. [Rate and Publish Your Game](/help/play/ratings-and-publishing).
-3. Add [Achievements and Leaderboards](/help/play/achievements-and-leaderboards) if your game uses them.
+1. [Upload a Build](/help/glint/upload-a-build).
+2. [Rate and Publish Your Game](/help/glint/ratings-and-publishing).
+3. Add [Achievements and Leaderboards](/help/glint/achievements-and-leaderboards) if your game uses them.
 
-For building the game itself, start with the [Glint SDK quickstart](/help/developers/play-sdk).
+For building the game itself, start with the [Glint SDK quickstart](/help/developers/glint-sdk).

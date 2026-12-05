@@ -5,7 +5,7 @@ interface DeliveryEnv {
   LIVE_ORIGIN: string;
   /** Comma-separated origins whose backend may issue access links. */
   ALLOWED_ORIGINS?: string;
-  /** The host Foundry Play games are served from. It serves only games, and no other host serves
+  /** The host Glint games are served from. It serves only games, and no other host serves
    * them. Unset on the dev worker, whose one workers.dev host serves both. */
   GAMES_HOST?: string;
 }
@@ -32,7 +32,7 @@ interface BuildGrant {
   exp: number;
   origin: string;
 }
-/** A Foundry Play launch, issued by the backend's `play/launch.ts`: one game build, briefly. */
+/** A Glint launch, issued by the backend's `play/launch.ts`: one game build, briefly. */
 interface LaunchGrant {
   v: 1;
   scope: "play-launch";
@@ -301,7 +301,7 @@ function accessCookie(grant: LaunchGrant & { token: string }) {
   return `${ACCESS_COOKIE}=${grant.token}; Path=/${grant.slug}/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=None; Partitioned`;
 }
 const script = (value: string) => JSON.stringify(value).replace(/</g, "\\x3c");
-/** Added to the game's page: tells Foundry Play the player is active (throttled), and renews
+/** Added to the game's page: tells Glint the player is active (throttled), and renews
  * access when Play asks. It talks only to the Play site that launched the game. */
 function bridge(grant: LaunchGrant) {
   return `<script>(()=>{const parentOrigin=${script(grant.origin)},renew=location.origin+"/"+${script(grant.slug)}+"/renew?t=";let last=0;const active=()=>{const now=Date.now();if(now-last<5000)return;last=now;try{parent.postMessage({type:"foundry-play:activity"},parentOrigin)}catch{}};for(const name of["keydown","pointerdown","pointermove","touchstart","wheel"])addEventListener(name,active,{capture:true,passive:true});let pads="";setInterval(()=>{const list=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const state=list.map(pad=>pad.timestamp).join();if(list.length&&state!==pads)active();pads=state},1000);addEventListener("message",event=>{const data=event.data;if(event.origin!==parentOrigin||event.source!==parent||!data||data.type!=="foundry-play:renew"||typeof data.url!=="string"||!data.url.startsWith(renew))return;fetch(data.url,{credentials:"same-origin",cache:"no-store"}).then(response=>response.ok,()=>false).then(ok=>parent.postMessage({type:"foundry-play:renewed",ok},parentOrigin))})})();</script>`;
@@ -321,7 +321,7 @@ async function launchGrant(token: string, env: DeliveryEnv, allowed: string[], s
   if (!grant.key.startsWith("marketplace/") || !/^[a-f0-9]{24}$/.test(grant.hash)) throw Error("Invalid game scope.");
   return { ...grant, token };
 }
-/** Foundry Play games on their own host: /<slug>/launch sets the game's access cookie and opens its
+/** Glint games on their own host: /<slug>/launch sets the game's access cookie and opens its
  * build at a stable path, whose files browsers keep, so a second launch downloads nothing again. */
 async function playGame(
   request: Request,
@@ -352,10 +352,10 @@ async function playGame(
   const cacheablePublicAsset = isPublicRoute && !rangeHeader && request.method === "GET";
   const edgeCache = typeof caches !== "undefined" ? (caches as unknown as { default?: Cache }).default : undefined;
   const grant = await launchGrant(cookieValue(request, ACCESS_COOKIE), env, allowed, slug).catch(() => {
-    throw Error("Open this game from Foundry Play.");
+    throw Error("Open this game from Glint.");
   });
   if (grant.hash !== hash || (mode === "x") !== grant.advanced || (isPublicRoute && !grant.public))
-    throw Error("This game was updated. Open it again from Foundry Play.");
+    throw Error("This game was updated. Open it again from Glint.");
   const path = rest ? safePath(rest) : grant.entry,
     normalized = path.normalize("NFC"),
     kind = normalized === PLAY_BROTLI_INDEX || normalized === PLAY_OFFSET_INDEX ? undefined : gameType(path),

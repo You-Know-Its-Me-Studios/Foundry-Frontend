@@ -1,7 +1,8 @@
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
 import { DEV_PREVIEW_HOST, isFoundryHost } from "../src/domain/site-hosts";
-import { isAlloyHostname, isPlayHostname } from "../src/domain/origins";
+import { ALLOY_ORIGIN, isAlloyHostname, isPlayHostname } from "../src/domain/origins";
+import { alloyRecentPosts } from "./alloy-public";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource, siteOrigin } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
@@ -12,6 +13,7 @@ import { publicReadHeaders } from "./edge-identity";
 import { presentationImage } from "./presentation-images";
 import { portfolioMedia } from "./portfolio-media";
 import { agentPresentation } from "./agent-presentation";
+import { INDEXNOW_CRON, indexNowKeyFile, submitRecentChanges } from "./indexnow";
 
 interface Env {
   ASSETS: Fetcher;
@@ -38,7 +40,7 @@ function buildContentSecurityPolicy(allowDevDelivery: boolean) {
     "font-src 'self'",
     "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
     "media-src 'self' https: blob:",
-    // games.joinfoundry.xyz serves Foundry Play games; foundry-delivery-dev plays Workbench builds on dev preview only.
+    // games.joinfoundry.xyz serves Glint games; foundry-delivery-dev plays Workbench builds on dev preview only.
     `frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://games.joinfoundry.xyz${allowDevDelivery ? ` ${DEV_DELIVERY_FRAME_ORIGIN}` : ""} https://challenges.cloudflare.com`,
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -141,9 +143,17 @@ function readMetadata(
   };
 }
 
-export default {
-  async scheduled(controller: ScheduledController, env: Env) {
+const worker = {
+  async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext) {
     if (controller.cron === "*/15 * * * *") await runPaymentJobs(controller, env);
+    // The job reads the sitemaps through this worker's own routes, exactly as crawlers get them.
+    else if (controller.cron === INDEXNOW_CRON)
+      await submitRecentChanges(
+        controller.scheduledTime,
+        (address: string): Promise<Response> => worker.fetch(new Request(address), env, context),
+        fetch,
+        site => (site.origin === ALLOY_ORIGIN ? alloyRecentPosts(env) : Promise.resolve([])),
+      );
     else throw new Error("Unexpected scheduled operation.");
   },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
@@ -186,6 +196,8 @@ export default {
       forwarded.headers.set("X-Foundry-Return-Origin", url.origin);
       return fetch(forwarded, { redirect: "manual" });
     }
+    const keyFile = indexNowKeyFile(request);
+    if (keyFile) return withSecurityHeaders(keyFile);
     const redirect = applicationHostRedirect(request);
     if (redirect) return withSecurityHeaders(redirect);
     if (/\.workers\.dev$/.test(url.hostname) && !isFoundryHost(url.hostname)) return withSecurityHeaders(new Response("This application is available on joinfoundry.xyz.\n", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));
@@ -375,3 +387,4 @@ export default {
     }
   },
 } satisfies ExportedHandler<Env>;
+export default worker;

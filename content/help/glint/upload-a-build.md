@@ -8,7 +8,7 @@ A build is a single ZIP containing your playable game that Glint serves directly
 
 ## Package Your Build
 
-Put `index.html` at the top level of the ZIP, not inside a folder. A foundry-play.json manifest is optional and goes next to it. See [Manifest](/help/developers/play-sdk-manifest).
+Put `index.html` at the top level of the ZIP, not inside a folder. A foundry-play.json manifest is optional and goes next to it. See [Manifest](/help/developers/glint-sdk-manifest).
 
 ```text
 my-game.zip
@@ -20,12 +20,12 @@ my-game.zip
     music.ogg
 ```
 
-- Bundle every script, font and asset in the ZIP, and use relative paths. Games run sandboxed and can't load files from other sites. See [Platform Rules](/help/developers/play-sdk-platform-rules).
+- Bundle every script, font and asset in the ZIP, and use relative paths. Games run sandboxed and can't load files from other sites. See [Platform Rules](/help/developers/glint-sdk-platform-rules).
 - Use standard ZIP compression, with no password and no links.
 - Every file needs an extension Glint supports, and no two names can differ only in capital letters.
 - Files such as `__MACOSX`, `.DS_Store` and `Thumbs.db` are ignored.
 
-Check a build before uploading with the SDK's validator. See [CLI](/help/developers/play-sdk-cli).
+Check a build before uploading with the SDK's validator. See [CLI](/help/developers/glint-sdk-cli).
 
 ## Size and File Budgets
 
@@ -45,7 +45,7 @@ Your build also counts toward your Foundry storage. See [Memberships and Storage
 
 ## Export Uncompressed
 
-Export from your engine without its own Brotli or gzip compression. Glint then compresses the files for you. If you do upload Unity's `.br` or `.gz` files, Glint keeps them as they are and serves them with their encoding. Engine-specific steps are in [Godot](/help/developers/play-sdk-godot), [Unity](/help/developers/play-sdk-unity) and [Web Engines](/help/developers/play-sdk-web-engines).
+Export from your engine without its own Brotli or gzip compression. Glint then compresses the files for you. If you do upload Unity's `.br` or `.gz` files, Glint keeps them as they are and serves them with their encoding. Engine-specific steps are in [Godot](/help/developers/glint-sdk-godot), [Unity](/help/developers/glint-sdk-unity) and [Web Engines](/help/developers/glint-sdk-web-engines).
 
 ## Upload From the CLI or Glint Studio
 
@@ -55,7 +55,7 @@ You can upload either from your terminal with the latest `@foundry-play/sdk` CLI
 - **In Glint Studio:**
   1. Open **Glint Studio** (`glint.joinfoundry.xyz/studio`), find your game in **Releases** and choose **Open**.
   2. In the **Build & X-Ray** tab, choose **Upload build**, or **Replace build** if one is live.
-  3. If the game is rated and already has a live build, first answer "did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/play/ratings-and-publishing#new-builds-and-the-rating).
+  3. If the game is rated and already has a live build, first answer "did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/glint/ratings-and-publishing#new-builds-and-the-rating).
   4. Optionally, describe the update under **What's new in this build**. It shows on your game's page and in the update notice buyers get.
   5. Select your ZIP file (choose **Cancel upload** to stop it early).
   6. Wait for inspection and Brotli repackaging to finish. If progress stalls for more than 3 minutes, choose **Retry inspection**.

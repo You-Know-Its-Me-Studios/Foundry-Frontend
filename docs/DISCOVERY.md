@@ -28,6 +28,12 @@ The backend's existing background process drains committed changes with a resuma
 
 `/robots.txt`, `/llms.txt`, `/agents.txt` and selected public `.md` routes still return actual text/Markdown. Robots retains `Sitemap: https://joinfoundry.xyz/sitemap.xml` and has no `Content-Signal` line, which Bing Webmaster Tools reports as an error. Explicit crawler groups share the same private-route restrictions. `/agents.txt` follows the documented agents-txt v1.0 draft comment-only format and advertises no nonexistent action protocol.
 
+`/llms-full.txt` is built with the site (`scripts/build-llms-full.mjs`) from every Help Center article and public guide, and `/llms.txt` links to it. The "Questions and answers" and "How Foundry compares" sections of both files come only from `src/content/llms-sections.ts`; an empty list adds nothing.
+
+The home and pricing pages' JSON-LD describes Foundry, Alloy and Glint as `SoftwareApplication`s published by the Organization, with the Free, Plus and Pro prices from the pricing API (`/discovery/pricing`, the pricing page's own source) as Offers. Glint also lists Glint Pass's monthly and annual prices from the Glint Pass API (`/play/pass`, the Glint Pass page's own source), in the membership currency. When the membership prices can't be read, the applications are described without Offers; when the Glint Pass prices can't be read or Glint Pass can't be bought, Glint leaves them out.
+
+IndexNow uses one key (`worker/indexnow.ts`), served at `/<key>.txt` on joinfoundry.xyz, glint.joinfoundry.xyz and alloy.joinfoundry.xyz. The worker's hourly cron covers glint.joinfoundry.xyz and alloy.joinfoundry.xyz only: Glint's sitemap URLs whose lastmod is in the last 65 minutes, and the Pulse posts on the first page of the public feed posted in that window (Alloy has no sitemap). joinfoundry.xyz is submitted by the backend as it publishes sitemaps, with the same key (Backend `src/discovery/indexnow.ts`). `node scripts/indexnow-submit.mjs` submits every URL of all three hosts once.
+
 Public HTML rendering still uses shared application copy and the anonymous backend page projection. This separate content path is not a sitemap fallback. Important public pages have initial headings, links, canonical metadata and exact Foundry branding. Alloy app routes keep their exact Alloy title/favicon and private/noindex shell. Private/withdrawn detail pages retain truthful statuses and authenticated access is decided by client APIs. Google verification assets remain untouched.
 
 ## Release Preparation and Verification Limits

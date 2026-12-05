@@ -147,7 +147,7 @@ function validateManifestObject(raw) {
   }
   for (const key of Object.keys(raw)) {
     if (!ALLOWED_MANIFEST_TOP_KEYS.has(key)) {
-      errors.push(`Unknown manifest property "${key}" (see https://play.joinfoundry.xyz/schemas/play-manifest-v2.json).`);
+      errors.push(`Unknown manifest property "${key}" (see https://glint.joinfoundry.xyz/schemas/play-manifest-v2.json).`);
     }
   }
   if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) errors.push("schemaVersion must be 1 or 2.");
@@ -414,7 +414,7 @@ export function validateBuild(targetPath) {
 export function formatValidationReport(report) {
   const mb = b => `${(b / (1024 * 1024)).toFixed(2)} MB`;
   const lines = [
-    `Foundry Play Build Validation: ${report.ok ? "PASS" : "FAIL"}`,
+    `Glint Build Validation: ${report.ok ? "PASS" : "FAIL"}`,
     `Target: ${report.target}`,
     `Files: ${report.fileCount} / ${LIMITS.maxFileCount} | Est. Initial Boot: ${mb(report.estimatedInitialBootBytes)} | Est. Total: ${mb(report.estimatedTransferBytes)}`,
     `Performance Score: ${report.performanceScore}/100 | Loads Fast Badge: ${report.loadsFast ? `YES (<= ${LIMITS.fastBootBytes / 1e6} MB)` : "NO"}`,

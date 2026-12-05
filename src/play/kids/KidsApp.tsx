@@ -13,7 +13,7 @@ import {
 import { playPath } from "../../domain/origins";
 import { MediaImage } from "../../components/ui/media";
 import { SectionLoader } from "../../components/loading/Loaders";
-import { useSignIn } from "../PlayApp";
+import { useSignIn } from "../sign-in";
 import {
   kidsApi,
   windDownTheme,

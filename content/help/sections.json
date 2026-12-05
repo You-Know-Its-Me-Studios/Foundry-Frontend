@@ -26,7 +26,7 @@
       ]
     },
     {
-      "id": "play",
+      "id": "glint",
       "title": "Glint",
       "description": "Playing games on Glint, Glint Pass, and publishing your own games with Glint Studio.",
       "groups": [
@@ -40,7 +40,7 @@
       "description": "Foundry MCP for AI agents, the Glint SDK and the Course SDK.",
       "groups": [
         { "title": "Foundry MCP and AI Agents", "articles": ["mcp", "mcp-clients", "mcp-permissions", "mcp-tools", "mcp-privacy"] },
-        { "title": "Glint SDK", "articles": ["play-sdk", "play-sdk-platform-rules", "play-sdk-manifest", "play-sdk-api", "play-sdk-cli", "play-sdk-web-engines", "play-sdk-godot", "play-sdk-unity", "play-sdk-ai-agents"] },
+        { "title": "Glint SDK", "articles": ["glint-sdk", "glint-sdk-platform-rules", "glint-sdk-manifest", "glint-sdk-api", "glint-sdk-cli", "glint-sdk-web-engines", "glint-sdk-godot", "glint-sdk-unity", "glint-sdk-ai-agents"] },
         { "title": "Course SDK", "articles": ["course-sdk"] }
       ]
     }

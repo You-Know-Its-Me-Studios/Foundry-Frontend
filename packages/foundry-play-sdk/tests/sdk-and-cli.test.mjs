@@ -279,8 +279,8 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
       state.created = parsed;
       return json(201, {
         game: { id: "game-1", slug: "orbit-rush", title: parsed.title, state: "draft", revision: 1, screenshots: [], manifest: null },
-        studioUrl: "https://play.joinfoundry.xyz/studio/game-1",
-        playUrl: "https://play.joinfoundry.xyz/games/orbit-rush",
+        studioUrl: "https://glint.joinfoundry.xyz/studio/game-1",
+        playUrl: "https://glint.joinfoundry.xyz/games/orbit-rush",
         publishChecklist: { ready: false, missing: ["a build", "a cover image"] },
         uploads: {},
       });
@@ -302,8 +302,8 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
           cover: parsed.coverMediaId ? { id: parsed.coverMediaId } : undefined,
           screenshots: [],
         },
-        studioUrl: "https://play.joinfoundry.xyz/studio/game-1",
-        playUrl: "https://play.joinfoundry.xyz/games/orbit-rush",
+        studioUrl: "https://glint.joinfoundry.xyz/studio/game-1",
+        playUrl: "https://glint.joinfoundry.xyz/games/orbit-rush",
         publishChecklist: { ready: false, missing: ["answers to the content rating questions"] },
         uploads: {},
       });
@@ -333,8 +333,8 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
           manifest: { version: "1.2.0" },
           build: state.uploadDone ? { size: state.uploadedBuildBytes, loadsFast: true, performanceScore: 100 } : undefined,
         },
-        studioUrl: "https://play.joinfoundry.xyz/studio/game-1",
-        playUrl: "https://play.joinfoundry.xyz/games/orbit-rush",
+        studioUrl: "https://glint.joinfoundry.xyz/studio/game-1",
+        playUrl: "https://glint.joinfoundry.xyz/games/orbit-rush",
         publishChecklist: { ready: false, missing: ["confirmation that you have the rights to publish it", "answers to the content rating questions"] },
         uploads: state.uploadDone ? { build: { id: "upload-1", state: "inspection_passed" } } : {},
       });
@@ -374,7 +374,7 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
       create: true,
       title: "Orbit Rush",
       version: "1.2.0",
-      description: "Fast-paced orbital arcade shooter built for Foundry Play.",
+      description: "Fast-paced orbital arcade shooter built for Glint.",
       genres: "action,arcade",
       controls: "keyboard,gamepad",
       orientation: "landscape",
@@ -392,7 +392,7 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
     assert.equal(published.coverUploaded, true);
     assert.equal(published.coverSkipped, false);
     assert.equal(published.upload.live, true);
-    assert.equal(published.studioUrl, "https://play.joinfoundry.xyz/studio/game-1");
+    assert.equal(published.studioUrl, "https://glint.joinfoundry.xyz/studio/game-1");
     assert.equal(state.patched[0].coverMediaId, "media-1");
     assert.deepEqual(state.patched[0].genres, ["action", "arcade"]);
     assert.equal(state.patched[0].mobileOptimized, true);
@@ -451,8 +451,8 @@ test("progress bar formatting and server-stage progress estimates advance monoto
   const bar68 = formatProgressBar(68, { width: 10, label: "Brotli-11 repackaging (84/159 files)", elapsedSec: 18, etaSec: 9 });
   assert.equal(bar68, "[#######---]  68% | Brotli-11 repackaging (84/159 files) | 18s (~9s left)");
 
-  const bar100 = formatProgressBar(100, { width: 10, label: "Build ready in Play Studio", elapsedSec: 27, etaSec: 0 });
-  assert.equal(bar100, "[##########] 100% | Build ready in Play Studio | 27s");
+  const bar100 = formatProgressBar(100, { width: 10, label: "Build ready in Glint Studio", elapsedSec: 27, etaSec: 0 });
+  assert.equal(bar100, "[##########] 100% | Build ready in Glint Studio | 27s");
 
   const s1 = estimateBuildProgress({ state: "quarantined", processing: { stage: "queued", percent: 5, detail: "Queued for security scan" } }, { elapsedMs: 1000, previousPercent: 0 });
   const s2 = estimateBuildProgress({ state: "inspecting", processing: { stage: "scanning", percent: 25, detail: "Running security scan & Package X-Ray" } }, { elapsedMs: 6000, previousPercent: s1.percent });

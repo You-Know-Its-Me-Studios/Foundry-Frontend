@@ -197,7 +197,7 @@ export async function updateStudioGame({ gameId, patch, token, apiBase = "https:
 }
 
 /**
- * Upload a cover or screenshot image to Play Studio and wait until inspection passes
+ * Upload a cover or screenshot image to Glint Studio and wait until inspection passes
  * so its mediaId can immediately be attached to a game.
  */
 export async function uploadStudioImage({
@@ -217,7 +217,7 @@ export async function uploadStudioImage({
   }
   const info = inspectImageFile(filePath);
   if (kind === "cover" && !info.coverEligible) {
-    throw new Error(`Cover image "${filePath}" does not meet Play requirements: ${info.coverNote}`);
+    throw new Error(`Cover image "${filePath}" does not meet Glint requirements: ${info.coverNote}`);
   }
   const base = normalizeApiBase(apiBase);
   const bytes = readFileSync(info.path);
@@ -388,7 +388,7 @@ export async function waitForBuildUpload({
     const elapsedSec = Math.max(0, Math.round((nowMs - startedAt) / 1000));
 
     if (liveUpload?.id === uploadId) {
-      reporter.finish(formatProgressBar(100, { label: "Build ready in Play Studio", elapsedSec }));
+      reporter.finish(formatProgressBar(100, { label: "Build ready in Glint Studio", elapsedSec }));
       return {
         live: true,
         state: "live",
@@ -401,11 +401,11 @@ export async function waitForBuildUpload({
       if (failedStates.includes(pendingUpload.state) || failedStates.includes(pendingUpload.inspectionState)) {
         reporter.finish();
         throw new Error(
-          `Uploaded ${slot} failed Play inspection: ${pendingUpload.validationError || pendingUpload.inspectionState || pendingUpload.state}`,
+          `Uploaded ${slot} failed Glint inspection: ${pendingUpload.validationError || pendingUpload.inspectionState || pendingUpload.state}`,
         );
       }
       if (lastStudio.ratingDue?.includes(slot)) {
-        reporter.finish(formatProgressBar(100, { label: "Waiting for content rating answers in Play Studio", elapsedSec }));
+        reporter.finish(formatProgressBar(100, { label: "Waiting for content rating answers in Glint Studio", elapsedSec }));
         return {
           live: false,
           state: "awaiting_rating_answers",
@@ -434,7 +434,7 @@ export async function waitForBuildUpload({
         }),
       );
     } else if (!pendingUpload && lastStudio.game?.[slot]) {
-      reporter.finish(formatProgressBar(100, { label: "Build ready in Play Studio", elapsedSec }));
+      reporter.finish(formatProgressBar(100, { label: "Build ready in Glint Studio", elapsedSec }));
       return {
         live: true,
         state: "live",
@@ -487,7 +487,7 @@ export async function uploadBuild({
   const report = validateBuild(target);
   if (!quiet) console.log(formatValidationReport(report));
   if (!report.ok) {
-    throw new Error("Build failed Foundry Play validation. Fix blocking errors before uploading.");
+    throw new Error("Build failed Glint validation. Fix blocking errors before uploading.");
   }
 
   const abs = resolve(target);
@@ -588,7 +588,7 @@ export async function uploadBuild({
 
   if (!wait) {
     if (!quiet) {
-      console.log(`Upload accepted (id: ${done.id}, state: ${done.state}). Play will inspect and Brotli-11 repackage it automatically.`);
+      console.log(`Upload accepted (id: ${done.id}, state: ${done.state}). Glint will inspect and Brotli-11 repackage it automatically.`);
     }
     return {
       uploadId: done.id,
@@ -614,14 +614,14 @@ export async function uploadBuild({
     if (settled.live) {
       const score = settled.build?.performanceScore != null ? ` | Performance Score: ${settled.build.performanceScore}/100` : "";
       const fast = settled.build?.loadsFast ? " | Loads Fast: YES" : "";
-      console.log(`Build is ready in Play Studio${score}${fast}`);
-      if (studioUrl) console.log(`Open in Play Studio: ${studioUrl}`);
+      console.log(`Build is ready in Glint Studio${score}${fast}`);
+      if (studioUrl) console.log(`Open in Glint Studio: ${studioUrl}`);
     } else if (settled.state === "awaiting_rating_answers") {
-      console.log("Build passed upload and is waiting for updated content rating answers in Play Studio.");
-      if (studioUrl) console.log(`Open in Play Studio: ${studioUrl}`);
+      console.log("Build passed upload and is waiting for updated content rating answers in Glint Studio.");
+      if (studioUrl) console.log(`Open in Glint Studio: ${studioUrl}`);
     } else {
-      console.log("Upload completed; inspection is still running in the background. Check Play Studio shortly.");
-      if (studioUrl) console.log(`Open in Play Studio: ${studioUrl}`);
+      console.log("Upload completed; inspection is still running in the background. Check Glint Studio shortly.");
+      if (studioUrl) console.log(`Open in Glint Studio: ${studioUrl}`);
     }
   }
   return {

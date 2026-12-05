@@ -18,7 +18,7 @@ import {
   X,
 } from "@/components/icons";
 import { playPath } from "../../domain/origins";
-import { useSignIn } from "../PlayApp";
+import { useSignIn } from "../sign-in";
 import {
   kidsApi,
   type KidAgeBand,

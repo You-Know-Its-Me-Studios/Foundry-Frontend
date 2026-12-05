@@ -4,8 +4,20 @@ export const FOUNDRY_ORIGIN = "https://joinfoundry.xyz";
 export const ALLOY_ORIGIN = "https://alloy.joinfoundry.xyz";
 export const isAlloyHostname = (hostname: string) =>
   hostname.toLowerCase() === "alloy.joinfoundry.xyz";
+let renderHostname: string | undefined;
 export const browserHostname = () =>
-  typeof window === "undefined" ? "joinfoundry.xyz" : window.location.hostname;
+  renderHostname ?? (typeof window === "undefined" ? "joinfoundry.xyz" : window.location.hostname);
+/** Renders a page at the edge with the addresses it has on `hostname` (Glint's links on Glint's
+ * host). `render` is synchronous, so no other request's render runs while the host is set. */
+export function renderingOnHost<T>(hostname: string, render: () => T): T {
+  const previous = renderHostname;
+  renderHostname = hostname;
+  try {
+    return render();
+  } finally {
+    renderHostname = previous;
+  }
+}
 export const PLAY_ORIGIN = "https://glint.joinfoundry.xyz";
 /** Glint: a Foundry-account browser-game site on its own host (PLAY_ORIGIN). */
 export const isPlayHostname = (hostname: string) =>

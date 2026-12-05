@@ -1,5 +1,5 @@
 extends Node
-## Official Foundry Play SDK AutoLoad singleton for Godot 4.3+ Web exports.
+## Official Glint SDK AutoLoad singleton for Godot 4.3+ Web exports.
 ## Add this script as an AutoLoad named "FoundryPlay" in Project Settings.
 
 signal sdk_ready(player_info: Dictionary)

@@ -21,7 +21,7 @@ const checks = [
     validate: async (res) => res.status === 200 && (res.headers.get("content-type") || "").includes("text/html"),
   },
   {
-    name: "Foundry Play homepage (glint.joinfoundry.xyz)",
+    name: "Glint homepage (glint.joinfoundry.xyz)",
     url: process.env.SYNTH_PLAY_URL || "https://glint.joinfoundry.xyz/",
     validate: async (res) => res.status === 200 && (await res.text()).includes("data-play"),
   },

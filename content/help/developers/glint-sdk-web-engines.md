@@ -42,7 +42,7 @@ The Canvas starter has no build step: its folder is the build. The Phaser, Three
 > [!NOTE]
 > The build script copies the manifest with `cp`. On Windows, where npm runs scripts with `cmd.exe`, that step fails; copy `foundry-play.json` into `dist` yourself after `vite build`.
 
-`npm run dev` starts Vite's dev server, where the SDK runs in [standalone mode](/help/developers/play-sdk-api#standalone-mode). Use `foundry-play preview dist` to test against Play's sandbox.
+`npm run dev` starts Vite's dev server, where the SDK runs in [standalone mode](/help/developers/glint-sdk-api#standalone-mode). Use `foundry-play preview dist` to test against Glint's sandbox.
 
 ## Bundler Settings
 
@@ -60,9 +60,9 @@ export default defineConfig({
 });
 ```
 
-- `base: "./"` makes every asset path relative, which Play requires ([FP005](/help/developers/play-sdk-cli#fp005)).
-- `sourcemap: false` keeps `.map` files out of the build ([FP104](/help/developers/play-sdk-cli#fp104)).
-- Install the engine from npm and let Vite bundle it. Loading Phaser, Three.js or KAPLAY from a CDN is blocked by the sandbox ([FP003](/help/developers/play-sdk-cli#fp003)).
+- `base: "./"` makes every asset path relative, which Glint requires ([FP005](/help/developers/glint-sdk-cli#fp005)).
+- `sourcemap: false` keeps `.map` files out of the build ([FP104](/help/developers/glint-sdk-cli#fp104)).
+- Install the engine from npm and let Vite bundle it. Loading Phaser, Three.js or KAPLAY from a CDN is blocked by the sandbox ([FP003](/help/developers/glint-sdk-cli#fp003)).
 
 ## index.html
 
@@ -390,7 +390,7 @@ foundry-play init multiplayer-ts my-arena
 foundry-play preview my-arena --players 2
 ```
 
-The same room code works in any engine. See [Multiplayer Rooms](/help/developers/play-sdk-api#multiplayer-rooms) for the API and [Multi-Player Room Lab](/help/developers/play-sdk-cli#multi-player-room-lab) for testing.
+The same room code works in any engine. See [Multiplayer Rooms](/help/developers/glint-sdk-api#multiplayer-rooms) for the API and [Multi-Player Room Lab](/help/developers/glint-sdk-cli#multi-player-room-lab) for testing.
 
 ## Other Web Engines
 
@@ -417,7 +417,7 @@ npm run build
 npx foundry-play validate dist
 ```
 
-Then zip the contents of the folder you validated, so `index.html` and `foundry-play.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/play/upload-a-build).
+Then zip the contents of the folder you validated, so `index.html` and `foundry-play.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
 
 > [!TIP]
-> A Vite build bundles the SDK into your script, and the SDK's standalone fallback uses `localStorage`, so `validate` shows warning [FP103](/help/developers/play-sdk-cli#fp103) even when your own code uses `sdk.saves`. You can ignore it in that case.
+> A Vite build bundles the SDK into your script, and the SDK's standalone fallback uses `localStorage`, so `validate` shows warning [FP103](/help/developers/glint-sdk-cli#fp103) even when your own code uses `sdk.saves`. You can ignore it in that case.

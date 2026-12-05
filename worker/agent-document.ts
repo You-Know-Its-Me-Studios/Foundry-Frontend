@@ -150,11 +150,17 @@ export function projectContent(html: string): string {
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
 
+/** A site's name and primary public destinations, as on its pages' navigation. */
+export type AgentSite = { name: string; links: readonly (readonly [string, string])[] };
+
 /** Foundry's primary public destinations, as on every page's navigation. */
-const SITE_LINKS: [string, string][] = [
-  ["/", "Home"], ["/projects", "Projects"], ["/people", "People"], ["/learning/courses", "Learning"],
-  ["/marketplace", "Marketplace"], ["/pricing", "Pricing"], ["/help/foundry/how-it-works", "How It Works"], ["/about", "About"], ["/help", "Help"]
-];
+const FOUNDRY_SITE: AgentSite = {
+  name: "Foundry",
+  links: [
+    ["/", "Home"], ["/projects", "Projects"], ["/people", "People"], ["/learning/courses", "Learning"],
+    ["/marketplace", "Marketplace"], ["/pricing", "Pricing"], ["/help/foundry/how-it-works", "How It Works"], ["/about", "About"], ["/help", "Help"]
+  ]
+};
 
 export function renderAgentDocument(input: {
   title: string;
@@ -164,7 +170,9 @@ export function renderAgentDocument(input: {
   content: string;
   markdown?: string;
   structuredData?: string;
+  site?: AgentSite;
 }) {
+  const site = input.site || FOUNDRY_SITE;
   const body = /<h1[\s>]/.test(input.content) ? input.content : `<h1>${escapeHtml(input.title)}</h1>\n${input.content}`;
   const head = [
     '<meta charset="utf-8">',
@@ -181,7 +189,7 @@ export function renderAgentDocument(input: {
     '<html lang="en">',
     `<head>\n${head.join("\n")}\n</head>`,
     "<body>",
-    `<header>\n<p><a href="/">Foundry</a></p>\n<nav aria-label="Foundry">\n<ul>\n${SITE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("\n")}\n</ul>\n</nav>\n</header>`,
+    `<header>\n<p><a href="/">${escapeHtml(site.name)}</a></p>\n<nav aria-label="${escapeHtml(site.name)}">\n<ul>\n${site.links.map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("\n")}\n</ul>\n</nav>\n</header>`,
     `<main>\n${body}\n</main>`,
     `<footer>\n<p>Canonical page: <a href="${escapeHtml(input.canonical)}">${escapeHtml(input.canonical)}</a></p>\n<p><a href="/llms.txt">Site guide for AI agents</a> · <a href="/sitemap.xml">Sitemap</a></p>\n</footer>`,
     "</body>",

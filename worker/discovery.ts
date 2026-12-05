@@ -2,13 +2,14 @@ import { createElement, isValidElement, type ReactNode } from "react";
 import { renderToString, renderToStaticMarkup } from "react-dom/server.browser";
 import { StaticRouter } from "react-router-dom";
 import { pages } from "../src/content/information-copy";
-import { paths as learningGuides } from "../src/content/learning-start";
+import { paths as learningGuides, startingGuideMarkdown } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
-import { editorialGuide } from "../src/content/editorial-guides";
-import { pageStructuredData, serializeStructuredData, SOCIAL_IMAGE } from "../src/content/structured-data";
+import { editorialGuide, editorialGuideMarkdown } from "../src/content/editorial-guides";
+import { pageStructuredData, readGlintPass, readMembershipPlans, serializeStructuredData, SOCIAL_IMAGE, type GlintPassPrices, type MembershipPlans } from "../src/content/structured-data";
 import { readBreadcrumbs, readPublicFacts, type Breadcrumb, type PublicFacts } from "../src/domain/public-facts";
 import { canonicalPathFor, indexes, paginationSuffix, robotsFor, type RobotsDirective } from "../src/domain/seo";
 import { ROADMAP_INTRO, roadmapMarkdown } from "../src/content/roadmap";
+import { llmsSections } from "../src/content/llms-sections";
 import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicPageDocument } from "./PublicDocument";
@@ -32,7 +33,7 @@ export const siteOrigin = (url: URL) => (url.hostname === DEV_PREVIEW_HOST ? url
 const disallowed = PRIVATE_CRAWL_PATHS;
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request; ASSETS?: Fetcher };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
-export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[] }
+export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[]; plans?: MembershipPlans; glintPass?: GlintPassPrices }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
 export function escape(value: string) { return value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
 export function canonicalPath(value: unknown): string | undefined {
@@ -50,7 +51,7 @@ export function robots(production = true): string {
   return ["# Public content may be indexed for search and retrieved by user-requested agents; model training or fine-tuning on member content is not authorized without explicit creator permission.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
 }
 export function llms(): string {
-  return `# Foundry\n\n> Foundry is a site for indie builders making software, developer tools, coding-agent hooks and MCPs, automation utilities and games, and any software or game creator can join. Hive-Coding, as Foundry uses the term, means building with AI as a team and reviewing every change.Alloy is Foundry's chat and team workspace, and Glint is its browser-game arcade. One account signs in to all three, and each Alloy conversation keeps its own access rules.\n\nPublic information may be indexed for search and retrieved by user-requested AI agents. Crawling member content for foundation model training or fine-tuning is not authorized without explicit creator permission. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline and learning.\n- [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy and Glint, and developer docs.\n- [Foundry MCP](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions and tools.\n- [Play SDK Quickstart](${CANONICAL_ORIGIN}/help/developers/play-sdk.md): Build and publish browser games on Glint.\n- [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.\n\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
+  return `# Foundry\n\n> Foundry is a site for indie builders making software, developer tools, coding-agent hooks and MCPs, automation utilities and games, and any software or game creator can join. Hive-Coding, as Foundry uses the term, means building with AI as a team and reviewing every change.Alloy is Foundry's chat and team workspace, and Glint is its browser-game arcade. One account signs in to all three, and each Alloy conversation keeps its own access rules.\n\nPublic information may be indexed for search and retrieved by user-requested AI agents. Crawling member content for foundation model training or fine-tuning is not authorized without explicit creator permission. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline and learning.\n- [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy and Glint, and developer docs.\n- [Full Help Center and Guides](${CANONICAL_ORIGIN}/llms-full.txt): The full text of every Help Center article and public guide in one file.\n- [Foundry MCP](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions and tools.\n- [Glint SDK Quickstart](${CANONICAL_ORIGIN}/help/developers/glint-sdk.md): Build and publish browser games on Glint.\n- [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.\n${llmsSections()}\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
 }
 export function agents(): string {
   // agents-txt/agents-txt v1.0 draft permits a comment-only file when no action protocol is implemented.
@@ -59,11 +60,19 @@ export function agents(): string {
 function textResponse(body: string, type: string, status = 200, cache = "public, max-age=300") {
   return new Response(body, { status, headers: { "Content-Type": `${type}; charset=utf-8`, "Cache-Control": cache, "X-Content-Type-Options": "nosniff" } });
 }
-async function api(env: Env, path: string): Promise<unknown> {
+/** The Glint Pass prices the Glint Pass page shows (GET /play/pass), or undefined when they can't be
+ * read in time; the structured data then leaves the Glint Pass offers out. */
+const glintPassPrices = (env: Env): Promise<GlintPassPrices | undefined> =>
+  api(env, "/play/pass", 2500).then(
+    value => readGlintPass(isObject(value) ? value.offer : undefined),
+    error => { console.error("Glint Pass prices unavailable", error instanceof Error ? error.message : "Unknown failure"); return undefined; }
+  );
+
+async function api(env: Env, path: string, timeoutMs = 10000): Promise<unknown> {
   let endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}${path}`);
   const policyRead = Object.values(policies).some(kind => path.split("?")[0] === `/policies/${kind}`);
   const seen = new Set([endpoint.href]);
-  const signal = AbortSignal.timeout(10000);
+  const signal = AbortSignal.timeout(timeoutMs);
   for (let redirects = 0; redirects <= 3; redirects++) {
     // Sign each exact destination separately. All other API redirects remain
     // unavailable; only a withdrawn public policy may select a replacement.
@@ -112,13 +121,13 @@ function staticContent(path: string, query = "", apiBase = ""): PageContent | un
   const editorial = editorialGuide(path);
   if (editorial) {
     const snapshot = publicSnapshot(path, query);
-    return { path, title: editorial.title, description: editorial.description, snapshot, html: renderPublic(snapshot, apiBase), markdown: `# ${editorial.title}\n\n${editorial.description}\n\n${editorial.sections.map(section => `## ${section.heading}\n\n${section.paragraphs.join("\n\n")}${section.example ? `\n\n${section.example}` : ""}`).join("\n\n")}\n` };
+    return { path, title: editorial.title, description: editorial.description, snapshot, html: renderPublic(snapshot, apiBase), markdown: editorialGuideMarkdown(editorial) };
   }
   const guide = /^\/learning\/start\/(join|project|work)$/.exec(path);
   if (guide) {
     const value = learningGuides[guide[1] as keyof typeof learningGuides];
     const snapshot = publicSnapshot(path, query);
-    return { path, title: value.title, description: value.intro, snapshot, html: renderPublic(snapshot, apiBase), markdown: `# ${value.title}\n\n${value.intro}\n\n${value.steps.map(([heading, body]) => `## ${heading}\n\n${body}`).join("\n\n")}\n` };
+    return { path, title: value.title, description: value.intro, snapshot, html: renderPublic(snapshot, apiBase), markdown: startingGuideMarkdown(value) };
   }
   if (path === "/roadmap") {
     const snapshot = publicSnapshot(path, query);
@@ -246,10 +255,10 @@ async function content(env: Env, path: string, version?: string | null, query = 
     return page;
   }
   if (path === "/pricing") {
-    const value = await api(env, "/discovery/pricing");
+    const [value, glintPass] = await Promise.all([api(env, "/discovery/pricing"), glintPassPrices(env)]);
     const pricing = isObject(value) && value.pricing;
     if (!isObject(pricing) || ["freeIntroductions", "plusIntroductions", "plusMonthly", "plusAnnual"].some(key => !Number.isSafeInteger(pricing[key]) || Number(pricing[key]) < 0)) throw new DiscoveryFailure(503);
-    const page: PageContent = { path, title: "Plans & Pricing", description: "Compare Foundry's Free, Plus and Pro memberships by project applications, Amity AI credits, storage, paid product limits and platform fees.", html: "" };
+    const page: PageContent = { path, title: "Plans & Pricing", description: "Compare Foundry's Free, Plus and Pro memberships by project applications, Amity AI credits, storage, paid product limits and platform fees.", html: "", plans: readMembershipPlans(pricing), glintPass };
     page.snapshot = publicSnapshot(path, query, [{ key: "pricing", data: value }]);
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
@@ -293,12 +302,21 @@ async function content(env: Env, path: string, version?: string | null, query = 
   if (/^\/learning\/sprints\/(?!new$)[a-zA-Z0-9_-]+$/.test(path))
     return readPublicPage(await api(env, `/discovery/page?${new URLSearchParams({ path })}`), path);
   if (path === "/" || publicDynamicPath(path)) {
-    const value = await api(env, `/discovery/representation?${new URLSearchParams({ path, query })}`);
+    // The home page's structured data lists the current plan prices from the pricing page's own source,
+    // and the Glint Pass prices from the Glint Pass page's. Without them the page still renders, and its
+    // structured data leaves those offers out.
+    const [value, pricing, glintPass] = await Promise.all([
+      api(env, `/discovery/representation?${new URLSearchParams({ path, query })}`),
+      path === "/" ? api(env, "/discovery/pricing", 2500).catch(error => { console.error("Home page pricing unavailable", error instanceof Error ? error.message : "Unknown failure"); return undefined; }) : undefined,
+      path === "/" ? glintPassPrices(env) : undefined
+    ]);
     if (!isObject(value)) throw new DiscoveryFailure(503);
     const page = readPublicPage(value.page, path);
     if (path === "/") {
       page.title = informationMetadata["/"].title;
       page.description = informationMetadata["/"].description;
+      page.plans = readMembershipPlans(isObject(pricing) ? pricing.pricing : undefined);
+      page.glintPass = glintPass;
     }
     if (page.redirect) return page;
     if (!isObject(value.snapshot)) throw new DiscoveryFailure(503);

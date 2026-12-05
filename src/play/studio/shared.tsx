@@ -6,7 +6,8 @@ import { playPath } from "../../domain/origins";
 import { authClient } from "../../services/api";
 import { PlayEmpty } from "../brand";
 import { PlayError } from "../PlayPages";
-import { usePlayMe, useSignIn } from "../PlayApp";
+import { usePlayMe } from "../PlayApp";
+import { useSignIn } from "../sign-in";
 import type { PlayGame, StudioUpload } from "../api";
 
 export const CONTROLS = [

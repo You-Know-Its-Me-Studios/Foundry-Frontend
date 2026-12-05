@@ -340,7 +340,7 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Foundry Play Local Emulator &amp; Room Lab</title>
+  <title>Glint Local Emulator &amp; Room Lab</title>
   <style>
     :root { --bg: #0b0a1a; --raised: #16142e; --lime: #c6ff2e; --lav: #b9a5f2; --text: #f3f2ff; --muted: #9893b8; --red: #ff5a5f; }
     * { box-sizing: border-box; }
@@ -366,7 +366,7 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
 </head>
 <body>
   <header>
-    <h1>Foundry Play Emulator</h1>
+    <h1>Glint Emulator</h1>
     <button id="btn-mute">Mute: OFF</button>
     <button id="btn-pause">Pause</button>
     <button id="btn-spawn" class="accent">+ Spawn Player</button>
@@ -376,7 +376,7 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
         <option value="free">Free (5h/mo)</option>
         <option value="demo">Demo (15m)</option>
         <option value="owned">Owned</option>
-        <option value="pass">Play Pass</option>
+        <option value="pass">Glint Pass</option>
       </select>
     </label>
     <label>Latency
@@ -615,7 +615,7 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
             const idx = arr.findIndex(e => e.playerId === session.playerId);
             reply(true, idx >= 0 ? { rank: idx + 1, ...arr[idx] } : null);
           } else if (a === "demo:openPurchase") {
-            showToast("Purchase Modal", "Simulated Play checkout modal");
+            showToast("Purchase Modal", "Simulated Glint checkout modal");
             reply(true, { purchased: false });
           } else if (a === "mp:listRooms") {
             const m = p.mode || p.bucket || "";
@@ -857,7 +857,7 @@ export async function startPreview({ dir = ".", port = 4173, players = 1, advanc
 
   const hostUrl = `http://127.0.0.1:${hostPort}`;
   const gamesUrl = `http://127.0.0.1:${gamesPort}`;
-  console.log(`Foundry Play Local Emulator running:`);
+  console.log(`Glint Local Emulator running:`);
   console.log(`  Emulator + Room Lab: ${hostUrl}`);
   console.log(`  Isolated Games CDN:  ${gamesUrl} (strict zero-network CSP${useAdvanced ? ", COOP/COEP" : ""})`);
   console.log(`  Serving build dir:   ${gameRoot}`);

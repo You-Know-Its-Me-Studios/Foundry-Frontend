@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowsIn,
@@ -12,38 +12,26 @@ import {
   X,
 } from "@/components/icons";
 import { useApp } from "../app/state";
-import { Avatar } from "../components/ui/avatar";
-import { AiDisclosureSummary } from "../components/AiDisclosure";
-import { MediaImage } from "../components/ui/media";
-import { ContentRatingSummary, RatingBadge } from "../components/RatingBadge";
+import { RatingBadge } from "../components/RatingBadge";
 import { playPath } from "../domain/origins";
-import {
-  dollars,
-  playApi,
-  playDocumentUrl,
-  priceLabel,
-  sizeLabel,
-  type PlayCard,
-  type PlayGamePage as GamePageData,
-} from "./api";
-import { PlayLoader, SectionHead } from "./brand";
-import { formatBindingLabel, type PlayGamepadActionDef } from "./controller";
+import { playApi, type PlayGamePage as GamePageData } from "./api";
+import { PlayLoader } from "./brand";
 import { MuteIcon, SessionEnded, useGameSession } from "./player";
 import { PlayRoomRail } from "./PlayRoomRail";
 import { PURCHASE_MESSAGES, usePurchaseReturn } from "./purchase";
+import { PlayError, usePlayResource } from "./PlayPages";
 import {
-  Cover,
-  FollowButton,
-  GameTile,
-  PlayError,
-  PresenceBadge,
+  GameCreator,
+  GameDetailSections,
+  GameFactsPanel,
+  GameHeadCopy,
+  GameScreenshots,
+  MoreFromCreator,
   Proofline,
-  Rating,
-  SaleBadge,
-  genreLabel,
-  usePlayResource,
-} from "./PlayPages";
-import { useSignIn } from "./PlayApp";
+  StageCover,
+  XRayCard,
+} from "./public-view";
+import { useSignIn } from "./sign-in";
 import { usePlayMobileScreen, usePlayTouchDevice } from "./surface";
 import { AccessActionBox } from "./game/GameAccessBox";
 import {
@@ -53,7 +41,6 @@ import {
   Ratings,
   ReportBroken,
   ScreenshotLightbox,
-  XRayCard,
 } from "./game/GameCommunitySections";
 import {
   GameSessionViewport,
@@ -61,9 +48,6 @@ import {
   PreviewFrameBanner,
   shareOrCopy,
 } from "./game/GameStageOverlays";
-
-const CONTROL_LABELS = { keyboard: "Keyboard", gamepad: "Controller", touch: "Touch" } as const;
-const ORIENTATION_LABELS = { landscape: "Landscape", portrait: "Portrait", any: "Any orientation" } as const;
 
 /**
  * Clean 16:9 stage on the game detail page.
@@ -243,9 +227,7 @@ function PlayerStage({
           <SessionEnded end={session.ended} onBuy={onBuy} onSignIn={signIn} onPlayWithoutRoom={onPlayWithoutRoom} />
         </div>
       ) : (
-        <div className="play-stage-idle">
-          <Cover game={game} priority sizes="(max-width: 960px) 100vw, 68vw" />
-        </div>
+        <StageCover game={game} />
       )}
     </div>
   );
@@ -353,57 +335,22 @@ export function PlayGamePage() {
   };
 
   const paid = game.price > 0;
-  const changelog = game.changelog || [];
-  const latestNote = game.buildNotes || changelog[0]?.notes || "";
-  const playingNow = data.playingNow || 0;
-  const waitingPlayers = data.waitingPlayers || 0;
-  const openRooms = data.openRooms || 0;
 
   return (
     <div className="play-page play-game">
       {game.sample && <meta name="robots" content="noindex" />}
       {isPreview && <PreviewFrameBanner buildLabel={buildLabel} studioHref={studioBack} />}
       <header className="play-game-head">
-        <div className="play-game-head-copy">
-          {game.genres.length > 0 && (
-            <p className="play-genres">
-              {game.genres.map(value => (
-                <Link key={value} className="play-chip" to={playPath(`/genres/${value}`)}>
-                  {genreLabel(genres.value?.items, value)}
-                </Link>
-              ))}
-            </p>
-          )}
-          <h1>{game.title}</h1>
-          {(playingNow > 0 || waitingPlayers > 0 || openRooms > 0 || game.sale || game.mobileOptimized) && (
-            <div className="play-side-badges">
-              {game.mobileOptimized && (
-                <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
-              )}
-              {waitingPlayers > 0 && <PresenceBadge waitingPlayers={waitingPlayers} />}
-              {openRooms > 0 && <PresenceBadge openRooms={openRooms} />}
-              {playingNow > 0 && <PresenceBadge playingNow={playingNow} />}
-              <SaleBadge sale={game.sale} />
-            </div>
-          )}
-        </div>
-        <div className="play-creator">
-          <Link to={playPath(`/creators/${creator.handle}`)} className="play-creator-link">
-            <Avatar person={creator} size="small" />
-            <span>{creator.name}</span>
-          </Link>
-          <FollowButton
-            creatorId={creator.id}
-            following={creator.viewerFollows}
-            self={creator.self}
-            onChange={on =>
-              page.set({
-                ...data,
-                creator: { ...creator, viewerFollows: on, followers: creator.followers + (on ? 1 : -1) },
-              })
-            }
-          />
-        </div>
+        <GameHeadCopy data={data} genres={genres.value?.items} />
+        <GameCreator
+          creator={creator}
+          onFollowChange={on =>
+            page.set({
+              ...data,
+              creator: { ...creator, viewerFollows: on, followers: creator.followers + (on ? 1 : -1) },
+            })
+          }
+        />
       </header>
 
       <div className="play-game-layout">
@@ -422,30 +369,13 @@ export function PlayGamePage() {
             }}
           />
 
-          {game.screenshots.length > 0 && (
-            <div className="play-shots" aria-label="Screenshots">
-              {game.screenshots.map((shot, idx) => (
-                <button
-                  key={shot.id}
-                  type="button"
-                  className="play-shot-button"
-                  aria-label={`View screenshot ${idx + 1} of ${game.screenshots.length}`}
-                  onClick={event => {
-                    lightboxReturnRef.current = event.currentTarget;
-                    setLightboxIndex(idx);
-                  }}
-                >
-                  <MediaImage
-                    mediaId={shot.id}
-                    media={shot}
-                    alt={`${game.title} screenshot ${idx + 1}`}
-                    className="play-shot"
-                    sizes="(max-width: 700px) 80vw, 360px"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
+          <GameScreenshots
+            game={game}
+            onOpen={(index, button) => {
+              lightboxReturnRef.current = button;
+              setLightboxIndex(index);
+            }}
+          />
         </div>
 
         <aside className="play-game-side" aria-label="Play this game">
@@ -481,166 +411,11 @@ export function PlayGamePage() {
             </div>
           </div>
 
-          <div className="play-game-panel">
-            <ul className="play-facts">
-              <li>
-                <span>Rating</span>
-                <Rating rating={game.rating} />
-              </li>
-              {playingNow > 0 && (
-                <li>
-                  <span>Playing now</span>
-                  <span className="play-num">{playingNow.toLocaleString("en-US")}</span>
-                </li>
-              )}
-              {waitingPlayers > 0 && (
-                <li>
-                  <span>Looking for a match</span>
-                  <span className="play-num">{waitingPlayers.toLocaleString("en-US")}</span>
-                </li>
-              )}
-              {openRooms > 0 && (
-                <li>
-                  <span>Open rooms</span>
-                  <span className="play-num">{openRooms.toLocaleString("en-US")}</span>
-                </li>
-              )}
-              <li>
-                <span>Plays</span>
-                <span className="play-num">{data.plays.toLocaleString("en-US")}</span>
-              </li>
-              <li>
-                <span>Updated</span>
-                <time dateTime={data.updatedAt}>
-                  {new Date(data.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                </time>
-              </li>
-              <li>
-                <span>Price</span>
-                <span className="play-num">
-                  {viewer.owned ? (
-                    "Owned"
-                  ) : game.sale ? (
-                    <>
-                      <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
-                      <strong className="play-price-sale">{dollars(game.sale.price)}</strong>
-                    </>
-                  ) : (
-                    priceLabel(game.price)
-                  )}
-                </span>
-              </li>
-              {game.build?.loadsFast && (
-                <li>
-                  <span>Startup</span>
-                  <span className="play-fast-badge">Loads Fast</span>
-                </li>
-              )}
-              {game.mobileOptimized && (
-                <li>
-                  <span>Mobile</span>
-                  <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
-                </li>
-              )}
-            </ul>
-
-            {game.sale && !viewer.owned && (
-              <p className="play-note">
-                Sale ends {new Date(game.sale.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
-              </p>
-            )}
-            <ContentRatingSummary value={game.contentRating} />
-          </div>
+          <GameFactsPanel data={data} />
         </aside>
 
         <div className="play-game-body">
-          <section className="play-section">
-            <h2>About</h2>
-            <p className="play-about">{game.description || "The creator hasn't written about this game yet."}</p>
-          </section>
-
-          <AiDisclosureSummary variant="play" value={game.aiDisclosure} />
-
-          {latestNote && (
-            <section className="play-section play-changelog" aria-label="What's new">
-              <h2>What's new</h2>
-              <p className="play-about">{latestNote}</p>
-              {changelog.length > 1 && (
-                <details className="play-policy">
-                  <summary>Previous updates ({changelog.length - 1})</summary>
-                  <ul className="play-changelog-list">
-                    {changelog.slice(1).map((entry, idx) => (
-                      <li key={`${entry.at}-${idx}`}>
-                        <p className="play-muted play-num">
-                          {new Date(entry.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                          {entry.version ? ` · v${entry.version}` : ""}
-                        </p>
-                        <p>{entry.notes}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </section>
-          )}
-
-          {!!game.documents?.length && (
-            <section className="play-section play-documents" aria-labelledby="play-documents-heading">
-              <h2 id="play-documents-heading">Documents</h2>
-              <ul className="play-documents-list">
-                {game.documents.map(item => (
-                  <li key={item.id}>
-                    <a href={playDocumentUrl(game.id, item.id)} rel="noopener">
-                      {item.title}
-                    </a>
-                    <span className="play-muted play-num">PDF · {sizeLabel(item.size)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className="play-section play-controls" aria-label="Controls">
-            <h2>Controls</h2>
-            <p>
-              <GameController size={18} aria-hidden="true" />{" "}
-              {game.controls.map(control => CONTROL_LABELS[control]).join(", ")} · {ORIENTATION_LABELS[game.orientation]}
-              {game.mobileOnly ? " · Mobile Only" : game.mobileOptimized ? " · Optimized for Mobile" : " · Desktop Only"}
-              {game.multiplayer ? " · Multiplayer" : ""}
-              {game.advanced ? " · Opens full screen" : ""}
-            </p>
-            <p className="play-muted">
-              {game.mobileOnly
-                ? "Built for phones and tablets. Not playable on desktop."
-                : game.mobileOptimized
-                  ? "Playable on desktop browsers and optimized for mobile screens."
-                  : "Built for desktop computers. Not playable on mobile."}
-            </p>
-            {(() => {
-              const manifestInputs = (game.manifest as { inputs?: { gamepad?: { actions?: PlayGamepadActionDef[] } } } | undefined)
-                ?.inputs;
-              const actions = Array.isArray(manifestInputs?.gamepad?.actions) ? manifestInputs!.gamepad!.actions : [];
-              if (!game.controls.includes("gamepad") && !actions.length) return null;
-              return (
-                <div className="play-controls-gamepad">
-                  {actions.length > 0 && (
-                    <ul className="play-controls-actions" aria-label="Default controller bindings">
-                      {actions.map(act => (
-                        <li key={act.id}>
-                          <span>{act.label}</span>
-                          <span className="play-ctrl-badge">{formatBindingLabel(act.default, "xbox")}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <p className="play-muted">
-                    Use any USB or Bluetooth controller and remap buttons in-game or in{" "}
-                    <Link to={playPath("/account#controller")}>Account controller settings</Link>.
-                  </p>
-                </div>
-              );
-            })()}
-          </section>
+          <GameDetailSections game={game} />
 
           <GameLeaderboards slug={game.slug} boards={data.leaderboards || []} />
           <GameAchievements slug={game.slug} count={data.achievementCount || 0} />
@@ -655,16 +430,7 @@ export function PlayGamePage() {
         </div>
       </div>
 
-      {data.more.length > 0 && (
-        <section className="play-row play-game-more" aria-label={`More from ${creator.name}`}>
-          <SectionHead title={`More from ${creator.name}`} />
-          <div className="play-grid">
-            {data.more.map((other: PlayCard) => (
-              <GameTile key={other.id} game={other} />
-            ))}
-          </div>
-        </section>
-      )}
+      <MoreFromCreator data={data} />
 
       {lightboxIndex !== null && (
         <ScreenshotLightbox

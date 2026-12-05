@@ -936,8 +936,8 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
 let cachedInit: Promise<FoundryPlaySdk> | null = null;
 
 /**
- * Initializes the Foundry Play SDK inside the sandboxed game iframe.
- * Automatically falls back to a standalone local mock when opened directly outside Foundry Play.
+ * Initializes the Glint SDK inside the sandboxed game iframe.
+ * Automatically falls back to a standalone local mock when opened directly outside Glint.
  */
 export function init(opts?: { timeoutMs?: number }): Promise<FoundryPlaySdk> {
   if (cachedInit) return cachedInit;

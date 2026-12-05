@@ -93,7 +93,7 @@ function parseJpeg(buf) {
 
 /**
  * Inspect a local PNG, JPEG, WebP, or GIF image file without external dependencies.
- * Checks exact pixel dimensions and whether it meets Foundry Play's 16:10 (>= 640x400) cover rule.
+ * Checks exact pixel dimensions and whether it meets Glint's 16:10 (>= 640x400) cover rule.
  */
 export function inspectImageFile(filePath) {
   const abs = resolve(filePath);
@@ -116,7 +116,7 @@ export function inspectImageFile(filePath) {
     Math.abs(parsed.width / parsed.height - COVER_TARGET_RATIO) <= COVER_RATIO_TOLERANCE;
   const coverNote = coverEligible
     ? `Valid 16:10 cover (${parsed.width}x${parsed.height})`
-    : `${parsed.width}x${parsed.height} (${aspectRatio}:1) - Foundry Play covers require 16:10, at least 640x400`;
+    : `${parsed.width}x${parsed.height} (${aspectRatio}:1) - Glint covers require 16:10, at least 640x400`;
   return {
     path: abs,
     mime: parsed.mime,
@@ -144,7 +144,7 @@ function candidateScore(relPath, info) {
 
 /**
  * Scan a project folder for candidate cover and screenshot images so an agent or user
- * can pick an existing product image or choose to upload manually on Foundry Play.
+ * can pick an existing product image or choose to upload manually on Glint.
  */
 export function scanProjectImages(projectDir, { maxDepth = 4, limit = 20 } = {}) {
   const root = resolve(projectDir);

@@ -30,7 +30,7 @@ You can't edit the rating directly, only your answers. View them under **Your sa
 | Can players buy anything inside it with real money? | The In-game purchases tag |
 | Did AI generate any part of it? | The AI-generated tag |
 
-The rating is the highest one your answers give, with every tag they add. For what each rating means to players, see [Content Ratings and Identity Checks](/help/play/content-ratings-and-identity).
+The rating is the highest one your answers give, with every tag they add. For what each rating means to players, see [Content Ratings and Identity Checks](/help/glint/content-ratings-and-identity).
 
 Answer truthfully and completely. Inaccurate or misleading answers break the Terms and Community Guidelines, and Foundry can change the rating, restrict or remove the game, and act on your account. If Foundry's moderators change your rating, you get a notification with the reason, and your answers can't lower it again. To ask for a review, contact Foundry support with a link to the game. If Foundry updates the questions, you're asked to answer again.
 
@@ -63,7 +63,7 @@ When you replace the build or demo of a rated game, Glint Studio first asks "Did
 A paid game also needs:
 
 - **Seller details:** a support email and seller disclosure, entered by the store owner under **Seller details** in the **Pricing & Payouts** tab. Saving these makes your store public for checkout without listing your Glint games in the Marketplace.
-- **Seller requirements** (same as the Marketplace): a verified identity, an accepted [Marketplace Seller Agreement](/marketplace/seller-agreement), and completed payout setup. See [Identity Verification](/help/foundry/identity-verification) and [Set Up Payouts](/help/play/analytics-and-payouts#set-up-payouts).
+- **Seller requirements** (same as the Marketplace): a verified identity, an accepted [Marketplace Seller Agreement](/marketplace/seller-agreement), and completed payout setup. See [Identity Verification](/help/foundry/identity-verification) and [Set Up Payouts](/help/glint/analytics-and-payouts#set-up-payouts).
 
 ## Preview and Publish
 

@@ -15,6 +15,12 @@ const publisher = {
   brand: { "@type": "Brand", name: "Foundry", url: origin + "/" }
 };
 
+/** Membership prices in cents, as the pricing API sends them (pricing.memberships). */
+export interface PlanPrice { id: "free" | "plus" | "pro"; name: string; monthly: number; annual: number }
+export interface MembershipPlans { currency: string; plans: PlanPrice[] }
+/** Glint Pass prices in cents, as the Glint Pass API sends them (/play/pass offer). */
+export interface GlintPassPrices { monthly: number; annual: number }
+
 /** What a page shows, as the discovery API or the static content describes it. */
 export interface StructuredPage {
   title: string;
@@ -22,7 +28,84 @@ export interface StructuredPage {
   image?: string;
   facts?: PublicFacts;
   breadcrumbs?: Breadcrumb[];
+  /** The home and pricing pages describe the three applications with the current plan prices. */
+  plans?: MembershipPlans;
+  /** And Glint with the current Glint Pass prices. */
+  glintPass?: GlintPassPrices;
 }
+
+/** The membership prices from a pricing API answer; undefined when they aren't all present and valid. */
+export function readMembershipPlans(pricing: unknown): MembershipPlans | undefined {
+  if (!pricing || typeof pricing !== "object") return undefined;
+  const { currency, memberships } = pricing as { currency?: unknown; memberships?: Record<string, unknown> };
+  if (typeof currency !== "string" || !/^[a-z]{3}$/.test(currency) || !memberships || typeof memberships !== "object") return undefined;
+  const plans: PlanPrice[] = [];
+  for (const id of ["free", "plus", "pro"] as const) {
+    const plan = memberships[id] as Record<string, unknown> | undefined;
+    if (!plan || plan.id !== id || typeof plan.name !== "string" || !plan.name.trim() || ![plan.monthly, plan.annual].every(value => Number.isSafeInteger(value) && Number(value) >= 0)) return undefined;
+    plans.push({ id, name: plan.name, monthly: Number(plan.monthly), annual: Number(plan.annual) });
+  }
+  return { currency, plans };
+}
+
+/** The Glint Pass prices from a Glint Pass API offer; undefined when it can't be bought now or a
+ * price is missing. */
+export function readGlintPass(offer: unknown): GlintPassPrices | undefined {
+  if (!offer || typeof offer !== "object") return undefined;
+  const { available, monthly, annual } = offer as Record<string, unknown>;
+  if (available !== true || ![monthly, annual].every(value => Number.isSafeInteger(value) && Number(value) > 0)) return undefined;
+  return { monthly: Number(monthly), annual: Number(annual) };
+}
+
+const amount = (cents: number) => (cents / 100).toFixed(2);
+const periodOffer = (name: string, period: "monthly" | "annual", cents: number, priceCurrency: string, url: string) => ({
+  "@type": "Offer", name: `${name} (${period})`, price: amount(cents), priceCurrency, url,
+  priceSpecification: {
+    "@type": "UnitPriceSpecification", price: amount(cents), priceCurrency,
+    referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: period === "monthly" ? "MON" : "ANN" }
+  }
+});
+/** One Offer for the free plan, and a monthly and an annual Offer for each paid plan. */
+function planOffers({ currency, plans }: MembershipPlans) {
+  const priceCurrency = currency.toUpperCase(), url = `${origin}/pricing`;
+  return plans.flatMap(plan => plan.monthly === 0 && plan.annual === 0
+    ? [{ "@type": "Offer", name: plan.name, price: "0.00", priceCurrency, url }]
+    : [periodOffer(plan.name, "monthly", plan.monthly, priceCurrency, url), periodOffer(plan.name, "annual", plan.annual, priceCurrency, url)]);
+}
+/** Glint Pass is billed through the same account as the memberships, so in their currency. */
+const glintPassOffers = (pass: GlintPassPrices, currency: string) => {
+  const priceCurrency = currency.toUpperCase(), url = "https://glint.joinfoundry.xyz/play-pass";
+  return [periodOffer("Glint Pass", "monthly", pass.monthly, priceCurrency, url), periodOffer("Glint Pass", "annual", pass.annual, priceCurrency, url)];
+};
+
+/** Foundry, Alloy and Glint share one account and one membership, so each lists the same plans.
+ * Glint also lists Glint Pass, its own subscription. */
+const APPLICATIONS = [
+  {
+    name: "Foundry", url: `${origin}/`, applicationCategory: "DeveloperApplication", description: homeCopy.description,
+    featureList: ["Profiles and work samples", "Projects with openings, applications and offers", "Courses, sessions and challenges", "Marketplace for software, developer tools and games", "Storefronts and seller payouts", "Foundry MCP server for AI agents"]
+  },
+  {
+    name: "Alloy", url: "https://alloy.joinfoundry.xyz/", applicationCategory: "CommunicationApplication",
+    description: "Alloy is Foundry's chat and team workspace: messages, a builder feed, and project Hubs with Rooms, Kanban boards and Workbench reviews.",
+    featureList: ["Direct messages", "Pulse feed of build logs and community updates", "Hubs with Rooms and threads", "Kanban boards", "Workbench reviews of shared builds", "Amity AI assistant"]
+  },
+  {
+    name: "Glint", url: "https://glint.joinfoundry.xyz/", applicationCategory: "GameApplication",
+    description: "Free and paid indie games that play in your browser, plus Glint Pass.",
+    featureList: ["Free and paid browser games", "Demos of paid games", "Glint Pass for unlimited time on free games", "Achievements and leaderboards", "Online multiplayer rooms with text and voice chat", "Glint Studio for publishing games", "Glint SDK and CLI for game developers"]
+  }
+];
+const applications = (plans?: MembershipPlans, pass?: GlintPassPrices) => {
+  const offers = plans ? planOffers(plans) : [];
+  return APPLICATIONS.map(application => {
+    const listed = application.name === "Glint" && plans && pass ? [...offers, ...glintPassOffers(pass, plans.currency)] : offers;
+    return {
+      "@type": "SoftwareApplication", "@id": `${application.url}#application`, ...application, operatingSystem: "Web",
+      publisher: { "@id": publisher["@id"] }, ...(listed.length ? { offers: listed } : {})
+    };
+  });
+};
 
 const breadcrumbList = (path: string, crumbs: Breadcrumb[]) => ({
   "@type": "BreadcrumbList",
@@ -62,8 +145,9 @@ export function pageStructuredData(path: string, page?: StructuredPage): Record<
       "@type": "WebSite", "@id": `${origin}/#website`, name: "Foundry",
       url: origin + "/", headline: HOME_TITLE, description: homeCopy.description,
       publisher: { "@id": publisher["@id"] }
-    }]
+    }, ...applications(page?.plans, page?.glintPass)]
   };
+  if (path === "/pricing") return { "@context": "https://schema.org", "@graph": [publisher, ...applications(page?.plans, page?.glintPass)] };
   const editorial = editorialGuide(path);
   const start = /^\/learning\/start\/(join|project|work)$/.exec(path);
   const existing = start ? startingGuides[start[1] as keyof typeof startingGuides] : undefined;

@@ -3,7 +3,7 @@
  * The edge renders /help, /help/<section> and /help/<section>/<slug> from those files, and the
  * browser reads the same files when it navigates. */
 export const HELP_TITLE = "Help Center";
-export const HELP_DESCRIPTION = "Guides and developer docs for Foundry, Alloy and Glint: accounts, projects, the Marketplace, Glint Studio, Foundry MCP and the Play SDK.";
+export const HELP_DESCRIPTION = "Guides and developer docs for Foundry, Alloy and Glint: accounts, projects, the Marketplace, Glint Studio, Foundry MCP and the Glint SDK.";
 export const HELP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** /help, /help/<section> or /help/<section>/<slug>. */
 export const HELP_PATH = /^\/help(?:\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?)?$/;
@@ -17,6 +17,19 @@ export const HELP_MOVES: Record<string, string> = {
   "/security": "/help/foundry/security-and-trust",
   "/developers/mcp": "/help/developers/mcp"
 };
+/** Help sections that were renamed. The old section address, its articles and their markdown
+ * versions redirect to the same place in the new section. */
+export const HELP_SECTION_MOVES: Record<string, string> = {
+  play: "glint"
+};
+/** Help articles that were renamed, as "<section>/<slug>". The old address and its markdown
+ * version redirect to the new article. */
+export const HELP_ARTICLE_MOVES: Record<string, string> = Object.fromEntries(
+  ["", "-platform-rules", "-manifest", "-api", "-cli", "-web-engines", "-godot", "-unity", "-ai-agents"].map(suffix => [
+    `developers/play-sdk${suffix}`,
+    `developers/glint-sdk${suffix}`
+  ])
+);
 
 export interface HelpGroup {
   title: string;
@@ -153,7 +166,7 @@ export function readHelpSearch(value: unknown): HelpSearchData {
   return { version: 1, entries };
 }
 
-/** A section page's heading and title: "Foundry Help", "Play Help", "Developer Docs". */
+/** A section page's heading and title: "Foundry Help", "Glint Help", "Developer Docs". */
 export const helpSectionHeading = (section: Pick<HelpSection, "id" | "title">) =>
   section.id === "developers" ? "Developer Docs" : `${section.title} Help`;
 

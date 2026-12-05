@@ -254,3 +254,7 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
 export function editorialGuide(path: string): EditorialGuideDocument | undefined {
   return Object.prototype.hasOwnProperty.call(editorialGuides, path) ? editorialGuides[path as EditorialPath] : undefined;
 }
+
+/** A guide as markdown, for agents (<path>.md) and llms-full.txt. */
+export const editorialGuideMarkdown = (guide: EditorialGuideDocument) =>
+  `# ${guide.title}\n\n${guide.description}\n\n${guide.sections.map(section => `## ${section.heading}\n\n${section.paragraphs.join("\n\n")}${section.example ? `\n\n${section.example}` : ""}`).join("\n\n")}\n`;

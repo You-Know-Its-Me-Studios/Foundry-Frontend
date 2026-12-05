@@ -8,7 +8,7 @@ Define achievements and leaderboards in Glint Studio, then unlock achievements a
 
 ## Before You Start
 
-Your game needs the Glint SDK. Start with the [SDK quickstart](/help/developers/play-sdk). The calls your game makes are in the [SDK API reference](/help/developers/play-sdk-api). Both sections described below are in the **Features & Manuals** tab of your game's page in Glint Studio.
+Your game needs the Glint SDK. Start with the [SDK quickstart](/help/developers/glint-sdk). The calls your game makes are in the [SDK API reference](/help/developers/glint-sdk-api). Both sections described below are in the **Features & Manuals** tab of your game's page in Glint Studio.
 
 ## Achievements
 
@@ -76,6 +76,6 @@ Use **Private preview** on your game's page in Glint Studio to play the game bef
 > [!TIP]
 > To remove a test score, choose **Inspect scores** on the leaderboard, then **Remove** next to the score. To clear them all before launch, delete the leaderboard and add it again with the same key. Your game keeps working because the key hasn't changed.
 
-To test without uploading, the SDK's local emulator can stand in for Glint. See [CLI](/help/developers/play-sdk-cli).
+To test without uploading, the SDK's local emulator can stand in for Glint. See [CLI](/help/developers/glint-sdk-cli).
 
-For how achievements and scores fit with publishing, see [Rate and Publish Your Game](/help/play/ratings-and-publishing).
+For how achievements and scores fit with publishing, see [Rate and Publish Your Game](/help/glint/ratings-and-publishing).

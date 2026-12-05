@@ -3,7 +3,7 @@
   "name": "foundry-delivery",
   "main": "delivery-worker/index.ts",
   "compatibility_date": "2026-10-26",
-  // Buyers download from Foundry's own domain, never a workers.dev address. Foundry Play games
+  // Buyers download from Foundry's own domain, never a workers.dev address. Glint games
   // are served from their own host, which serves nothing else.
   "workers_dev": false,
   "preview_urls": false,
