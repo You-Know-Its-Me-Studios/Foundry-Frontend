@@ -389,14 +389,10 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
   }, [resources, signedIn]);
   const params = new URLSearchParams(search),
     route = routeQuery(pathname, params);
-  const workspaceRoute =
-    pathname === "/marketplace" ||
-    pathname === "/marketplace/sell" ||
-    /^\/(?:workspace|manage)(?:\/|$)/.test(pathname) ||
-    pathname === "/projects/new" ||
-    /^\/projects\/[^/]+\/edit$/.test(pathname);
+  // Loaded on every page for a signed-in member: the rail and the account menu read it, and they
+  // must show the same items wherever the member is.
   const workspace = useExpansion("workspace-navigation", () => workspaceServices.summary(), {
-    enabled: workspaceRoute && !!app.data.session.profileId && !app.appLoading
+    enabled: !!app.data.session.profileId && !app.appLoading
   });
   const summary = useMemo(
     () => ({ workspace: workspace.data, workspaceLoading: workspace.loading }),
