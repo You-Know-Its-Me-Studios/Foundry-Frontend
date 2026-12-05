@@ -1,12 +1,15 @@
+/* Alloy's command palette is a floating dialog (spec 5): surface-1, a line edge, 10px corners and
+ * the floating shadow, with 36px rows on a 6px inset. */
 .dialog {
   width: min(620px, calc(100vw - 24px));
   max-width: 620px;
   padding: 0;
   margin-top: min(12vh, 96px);
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-popup-radius, 4px);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
   background: var(--alloy-surface);
   color: var(--alloy-text);
+  font-family: var(--font-sans);
   overflow: hidden;
   box-shadow: var(--alloy-shadow);
 }
@@ -15,13 +18,14 @@
   background: var(--theme-backdrop);
 }
 
+/* The field runs the dialog's width on its own rule. */
 .head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 12px;
+  padding: 4px 16px;
   border-bottom: 1px solid var(--alloy-border);
-  background: var(--alloy-input);
+  background: var(--alloy-surface);
 }
 
 .searchIcon {
@@ -33,15 +37,22 @@
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   border: 0;
   border-radius: 0;
-  padding: 4px 0;
+  padding: 0;
   background: transparent;
   box-shadow: none;
   color: var(--alloy-text);
-  font: 400 16px/1.4 var(--font-sans);
+  font: 400 14px/1.4 var(--font-sans);
   outline: none;
+}
+/* Phones zoom into a focused field whose text is under 16px. */
+@media (max-width: 767px), (pointer: coarse) {
+  .dialog .head .input {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }
 
 .dialog .head .input:focus,
@@ -58,8 +69,8 @@
 .escKey {
   padding: 2px 6px;
   border: 1px solid var(--alloy-border);
-  border-radius: 3px;
-  background: var(--alloy-surface);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
   color: var(--alloy-muted);
   font: 400 12px/1.2 var(--font-mono);
 }
@@ -67,41 +78,48 @@
 .list {
   max-height: min(62vh, 440px);
   overflow-y: auto;
-  padding: 8px;
+  padding: 6px;
 }
 
 .group {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .group:last-child {
   margin-bottom: 0;
 }
 
+/* Group labels: 12px/600 capitals, as in the rail. */
 .groupLabel {
   margin: 0;
-  padding: 6px 10px 4px;
+  padding: 8px 10px 4px;
   color: var(--alloy-muted);
-  font: 700 12px/1.4 var(--font-sans);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-/* A choice is a 32px-plus row; the active one is the selected row: tan with a copper edge. */
+/* A choice is a 36px row; the active one is the current row: the accent tint with a 3px accent
+ * edge. */
 .item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   min-height: 36px;
-  padding: 6px 10px;
+  padding: 4px 10px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
   font: 500 14px/1.35 var(--font-sans);
   text-align: left;
   cursor: pointer;
+}
+@media (pointer: coarse) {
+  .item {
+    min-height: 44px;
+  }
 }
 
 .item:hover {
@@ -111,7 +129,7 @@
 .itemActive,
 .itemActive:hover {
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 0 var(--alloy-accent);
+  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 
 .itemIcon {
@@ -141,8 +159,8 @@
 }
 
 .empty {
-  padding: 24px 16px;
-  text-align: center;
+  margin: 0;
+  padding: 16px 10px;
   color: var(--alloy-muted);
   font-size: 14px;
 }
@@ -152,9 +170,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border-top: 1px solid var(--alloy-border);
-  background: var(--alloy-raised);
+  background: var(--alloy-surface);
   color: var(--alloy-muted);
   font-size: 12px;
 }

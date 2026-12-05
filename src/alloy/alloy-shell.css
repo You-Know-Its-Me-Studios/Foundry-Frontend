@@ -1,26 +1,11 @@
-/* Alloy's shell: the family bar's search, the tree, the context bar, and the bench's shared
- * controls. The bar, the rail and the phone navigation are the shared ones (styles/family.css,
- * components/shell). */
+/* Alloy's shell: the tree, the context bar, and the bench's shared controls. The bar, its
+ * platform search, the rail and the phone navigation are the shared ones (styles/family.css,
+ * components/search, components/shell). */
 
-/* ---------- Family bar ----------
- * family.css draws the bar; Alloy's search is a field-shaped button that opens the command
- * palette. */
-.alloy-app .alloy-bar-search .family-bar-field-button {
-  overflow: hidden;
-  white-space: nowrap;
-}
-.alloy-app .alloy-bar-search-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@media (hover: none) and (pointer: coarse) {
-  .alloy-app .alloy-bar-search kbd {
-    display: none;
-  }
-}
-
-/* ---------- Tree ---------- */
+/* ---------- Tree ----------
+ * The secondary column inside the content area: surface-1, ruled from the content, its rows in
+ * the rail's item style (components/shell/shell.css): 40px, 6px corners, a 20px icon and a 14px/500
+ * label in ink; the current row on the accent tint with a 3px accent edge. */
 .alloy-app .alloy-sidebar {
   display: flex;
   flex-direction: column;
@@ -56,11 +41,11 @@
   gap: 8px;
   width: 100%;
   min-width: 0;
-  min-height: 32px;
-  margin-left: -6px;
-  padding: 0 6px;
+  min-height: 36px;
+  margin-left: -8px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
   font: 600 20px/1 var(--font-condensed);
@@ -89,34 +74,41 @@
 .alloy-app .alloy-sidebar-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 4px 8px 12px;
+  padding: 8px 8px 16px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--alloy-border-hover) transparent;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) {
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) > :is(a, button),
 .alloy-app .alloy-context-rooms > :is(a, button) {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   width: 100%;
   min-width: 0;
-  min-height: var(--alloy-row-height);
-  padding: 0 8px;
+  min-height: 40px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--alloy-secondary);
-  font: 500 var(--alloy-nav-size) / 1.3 var(--font-sans);
+  color: var(--alloy-text);
+  font: 500 14px/1.2 var(--font-sans);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 100ms cubic-bezier(0.2, 0, 0, 1);
+}
+.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button) > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--alloy-secondary);
+}
+.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button):is(:hover, .active, [aria-current="page"]) > svg {
+  color: var(--alloy-text);
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button) > span:not(.alloy-sidebar-unread) {
   flex: 1 1 auto;
@@ -129,16 +121,14 @@
   background: var(--alloy-hover);
   color: var(--alloy-text);
 }
-/* Selection changes at once: a darker row with a copper edge and bold label. */
+/* The current row: the accent tint and a 3px accent edge, as in the rail. */
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > a:is(.active, [aria-current="page"]) {
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 0 var(--alloy-accent);
+  box-shadow: inset 3px 0 0 var(--alloy-accent);
   color: var(--alloy-text);
-  font-weight: 600;
 }
-/* A room or conversation with unread messages reads in ink, bold, beside its count. */
+/* A room or conversation with unread messages reads bold beside its count. */
 .alloy-app .alloy-context-rooms > a:has(> .alloy-sidebar-unread) {
-  color: var(--alloy-text);
   font-weight: 600;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) :is(a, button) > :is(svg, img) {
@@ -152,16 +142,23 @@
   max-width: 100%;
   height: 20px;
 }
+/* Group labels as in the rail: 12px/600 capitals, 16px above and 4px below. Rooms is also the
+ * button that folds its list, so it keeps a 36px target. */
 .alloy-app .alloy-sidebar-section-label,
 .alloy-app .alloy-rooms-trigger.alloy-sidebar-section-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 28px;
-  margin: 12px 0 2px;
-  padding: 0 8px;
+  margin: 16px 0 4px;
+  padding: 0 12px;
   color: var(--alloy-secondary);
-  font: 600 12px/1 var(--font-sans);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.alloy-app .alloy-rooms-trigger.alloy-sidebar-section-label {
+  min-height: 36px;
+  margin-top: 12px;
 }
 .alloy-app .alloy-rooms-trigger > svg:last-child {
   transition: transform 100ms cubic-bezier(0.2, 0, 0, 1);
@@ -170,29 +167,18 @@
   transform: rotate(-90deg);
 }
 .alloy-app .alloy-context-rooms > p {
-  padding: 6px 8px;
+  padding: 8px 12px;
 }
 .alloy-app .alloy-sidebar-space > .alloy-tree-foot-link {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 .alloy-app .alloy-sidebar-space > .alloy-tree-foot-link::before {
   content: "";
   position: absolute;
-  top: -7px;
+  top: -9px;
   right: 0;
   left: 0;
   border-top: 1px solid var(--alloy-border);
-}
-.alloy-app :is(.alloy-sidebar-unread, .alloy-hub-unread) {
-  flex: none;
-  min-width: 18px;
-  min-height: 18px;
-  padding: 0 5px;
-  border-radius: 3px;
-  background: var(--alloy-accent);
-  color: var(--alloy-accent-ink);
-  font: 600 12px/18px var(--font-sans);
-  text-align: center;
 }
 .alloy-app .alloy-sidebar-dms > a .alloy-conversation-avatar {
   flex: none;
@@ -210,6 +196,14 @@
   padding: 0 12px;
   border-bottom: 1px solid var(--alloy-border);
   background: var(--alloy-surface);
+}
+/* With nothing to hold (no tree button, no crumbs and no phone actions) the context bar folds
+ * away, and its grid row with it (shell-frame.css). */
+.alloy-app
+  .alloy-context-toolbar:not(
+    :has(> .alloy-sidebar-collapse, > .alloy-context-path, > .alloy-mobile-toolbar-actions:not(:empty))
+  ) {
+  display: none;
 }
 .alloy-app .alloy-sidebar-collapse {
   flex: none;
@@ -264,8 +258,8 @@
 
 /* ---------- Menus ---------- */
 .alloy-app .alloy-hub-menu {
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-popup-radius, 4px);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
   background: var(--alloy-surface);
   box-shadow: var(--alloy-shadow);
   color: var(--alloy-text);
@@ -274,6 +268,8 @@
   padding: 8px 10px 4px;
   color: var(--alloy-secondary);
   font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .alloy-hub-menu nav [role="menuitem"] {
   display: flex;
@@ -282,14 +278,14 @@
   gap: 10px;
   min-height: 40px;
   padding: 6px 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   color: var(--alloy-text);
   text-decoration: none;
   white-space: normal;
 }
 .alloy-hub-menu nav [role="menuitem"][aria-current="page"] {
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 0 var(--alloy-accent);
+  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 .alloy-hub-menu nav [role="menuitem"] > span:first-child {
   display: grid;
@@ -313,9 +309,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--alloy-row-height);
+  min-height: 36px;
   padding: 4px 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   color: var(--alloy-text);
   text-decoration: none;
 }
@@ -326,102 +322,71 @@
   margin: 0;
   padding: var(--alloy-content-padding);
 }
-.alloy-app .alloy-page-title {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.alloy-app .alloy-page-title h1 {
-  font-family: var(--font-condensed);
-  font-weight: 600;
-}
-.alloy-app .alloy-page-description {
-  margin-top: 2px;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-body-size);
-  line-height: 20px;
-}
-/* A page that fills its pane: a flush 52px header band (title, a 12px description, actions) on
- * the panel ground, over a padded body. */
+/* The content frame (spec 1): Alloy's document pages (Dashboard, Direct Messages, People, Search,
+ * Settings, Amity, Explore Hubs and a Hub's settings) sit on the ground, centred in a 1200px
+ * column with 32px gutters (20px on phones), under a page head with the 32px title. Rooms, the
+ * board and the workbench stay fluid. */
 .alloy-app .alloy-pane-page {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
-  padding: 0;
-  background: var(--alloy-surface);
+  width: 100%;
+  max-width: calc(1200px + 64px);
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+  background: transparent;
 }
-.alloy-app .alloy-pane-page > .alloy-page-title {
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-height: 52px;
-  margin: 0;
-  padding: 6px 20px;
-  border-bottom: 1px solid var(--alloy-border);
-}
-.alloy-app .alloy-pane-page > .alloy-page-title > div:first-child {
+.alloy-app .alloy-page-title {
   display: flex;
-  flex: 1 1 240px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 24px;
+}
+.alloy-app .alloy-page-title > div:first-child {
+  display: flex;
+  flex: 1 1 320px;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
 }
-.alloy-app .alloy-pane-page > .alloy-page-title .alloy-page-description {
-  margin: 0;
-  font-size: var(--alloy-meta-size);
-  line-height: 1.4;
+.alloy-app .alloy-page-title h1 {
+  font: 600 32px/1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
-.alloy-app .alloy-pane-page > .alloy-page-title > :is(a, button, div) {
+.alloy-app .alloy-page-description {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--alloy-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.alloy-app .alloy-page-title > :is(a, button, div) {
   flex: none;
 }
 .alloy-app .alloy-pane-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 14px;
+  gap: 24px;
   min-width: 0;
-  padding: 16px 20px;
 }
 .alloy-app .alloy-pane-body > :is(.alloy-error, .alloy-empty, .alloy-section, .alloy-tabs, .alloy-settings-nav) {
   margin: 0;
 }
 @media (max-width: 719px) {
-  .alloy-app .alloy-pane-page > .alloy-page-title {
-    padding: 6px 16px;
-  }
-  .alloy-app .alloy-pane-body {
-    padding: 16px 16px 24px;
+  .alloy-app .alloy-pane-page {
+    padding: 16px 20px 32px;
   }
 }
 
-/* ---------- Controls: 32px, 3px corners ----------
- * Copper with white for the action, a hairline outline for the rest. */
-.alloy-app :is(.alloy-primary, .alloy-secondary, .alloy-send) {
-  gap: 6px;
-  min-height: var(--alloy-button-height);
-  padding: 4px 12px;
-  border-radius: 3px;
-  font: 500 14px/20px var(--font-sans);
-  text-decoration: none;
-  transition: background-color 100ms cubic-bezier(0.2, 0, 0, 1);
-}
-.alloy-app :is(.alloy-primary, .alloy-send) {
+/* ---------- Controls ----------
+ * Buttons, icon buttons and fields are on the family scale (alloy.css): 36px buttons and 40px
+ * fields at least, 6px corners for buttons and 4px for fields. */
+.alloy-app .alloy-send {
   font-weight: 600;
-}
-.alloy-app .alloy-primary:active:not(:disabled) {
-  border-color: var(--alloy-primary-pressed);
-  background: var(--alloy-primary-pressed);
-}
-.alloy-app .alloy-secondary {
-  border-color: var(--alloy-border);
-  background: transparent;
-}
-.alloy-app .alloy-secondary:hover:not(:disabled) {
-  border-color: var(--alloy-border-hover);
-  background: var(--alloy-hover);
+  text-decoration: none;
 }
 .alloy-app .alloy-icon {
   display: inline-flex;
@@ -429,8 +394,8 @@
   justify-content: center;
   min-width: var(--alloy-button-height);
   min-height: var(--alloy-button-height);
-  padding: 5px;
-  border-radius: 3px;
+  padding: 6px;
+  border-radius: var(--radius-md);
   color: var(--alloy-secondary);
 }
 .alloy-app .alloy-icon:hover:not(:disabled) {
@@ -438,11 +403,12 @@
   color: var(--alloy-text);
 }
 .alloy-app :is(input, select, textarea, .alloy-select-trigger) {
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--alloy-input);
 }
 
-/* Tabs: 36px labels 20px apart on a hairline, the current one in ink over a 2px copper line. */
+/* Tabs (spec 5): text labels 20px apart on a hairline, the current one in ink over a 2px accent
+ * line. Page tabs are 40px; the narrow side panels' tabs are 36px. */
 .alloy-app
   :is(.alloy-tabs, .alloy-settings-nav, .alloy-hub-settings-nav, .alloy-room-sidebar-tabs, .alloy-inspector-tabs) {
   display: flex;
@@ -463,8 +429,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  gap: 6px;
-  min-height: 36px;
+  gap: 8px;
+  min-height: 40px;
   padding: 0 2px;
   border: 0;
   border-radius: 0;
@@ -494,10 +460,11 @@
 }
 .alloy-app :is(.alloy-room-sidebar-tabs, .alloy-inspector-tabs) {
   flex-wrap: wrap;
+  gap: 0 16px;
 }
 .alloy-app :is(.alloy-room-sidebar-tabs, .alloy-inspector-tabs) > button {
-  padding-inline: 10px;
-  font-size: 12px;
+  min-height: 36px;
+  padding-inline: 2px;
 }
 .alloy-app .alloy-room-sidebar-tabs {
   flex: 1;
@@ -513,8 +480,8 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: 3px;
-  background: var(--alloy-bg);
+  border-radius: var(--radius-pill);
+  background: var(--alloy-raised);
   appearance: none;
   cursor: pointer;
 }
@@ -525,7 +492,7 @@
   left: 2px;
   width: 16px;
   height: 16px;
-  border-radius: 2px;
+  border-radius: 50%;
   background: var(--alloy-text);
 }
 .alloy-app .alloy-toggle input[type="checkbox"]:checked {
@@ -545,7 +512,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--alloy-input);
   appearance: none;
   cursor: pointer;
@@ -570,7 +537,8 @@
 @media (max-width: 719px), (pointer: coarse) {
   .alloy-app
     :is(.alloy-tabs, .alloy-settings-nav, .alloy-hub-settings-nav, .alloy-room-sidebar-tabs, .alloy-inspector-tabs)
-    > :is(a, button) {
+    > :is(a, button),
+  .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button) {
     min-height: 44px;
   }
 }
@@ -604,8 +572,8 @@
     width: 44px;
     min-height: 44px;
     height: 44px;
-    border: 1px solid var(--alloy-border);
-    border-radius: var(--alloy-control-radius, 3px);
+    border: 1px solid var(--alloy-border-hover);
+    border-radius: var(--radius-md);
     background: transparent;
   }
   .alloy-app .alloy-sidebar {
@@ -635,16 +603,12 @@
   height: 24px;
   font-size: 12px;
 }
-/* Board lanes are 272px wide with 12px gaps; a wide board scrolls sideways. */
+/* Board lanes are 272px wide with 16px gaps; a wide board scrolls sideways. */
 .alloy-app.alloy-layout .alloy-board-columns {
   grid-template-columns: none;
   grid-auto-columns: 272px;
   grid-auto-flow: column;
   justify-content: start;
-}
-.alloy-app.alloy-layout .alloy-board-column {
-  padding: 0 8px;
-  background: var(--alloy-bg);
 }
 /* A room: a 44px header over the log, and a composer pinned on its own seam. */
 .alloy-app.alloy-layout .alloy-conversation-heading {

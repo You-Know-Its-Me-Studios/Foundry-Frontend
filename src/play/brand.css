@@ -216,27 +216,6 @@
   opacity: 0.9;
 }
 
-.play-loader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 220px;
-  padding: 32px 16px;
-  color: var(--play-muted);
-  font-family: var(--play-body);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-}
-.play-loader-page {
-  position: fixed;
-  inset: 0;
-  min-height: 0;
-  background: var(--play-bg);
-}
-
 /* A shelf heading: the title, a rule, and a named way to see the rest. */
 .play-section-head {
   display: flex;

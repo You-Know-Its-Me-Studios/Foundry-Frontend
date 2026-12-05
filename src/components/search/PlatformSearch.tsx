@@ -314,20 +314,14 @@ export function PlatformSearch({
     setActiveKey(options[next].key);
   };
 
-  // Escape closes the list from the field or a scope; pressed again in the field, it clears it.
+  // Escape closes the list from the field or a scope. With the list closed it is left alone, so
+  // the bar's phone search sheet closes on the next Escape.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape") return;
-    if (open) {
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-      inputRef.current?.focus();
-    } else if (event.target === inputRef.current && query) {
-      event.preventDefault();
-      event.stopPropagation();
-      setQuery("");
-      setScope("all");
-    }
+    if (event.key !== "Escape" || !open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+    inputRef.current?.focus();
   };
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
@@ -416,7 +410,10 @@ export function PlatformSearch({
 
       {open && (
         // Pressing inside the panel keeps focus in the field, so the list stays open.
-        <div className={styles.panel} onMouseDown={event => event.preventDefault()}>
+        <div
+          className={`family-popover ${styles.panel}`}
+          onMouseDown={event => event.preventDefault()}
+        >
           {trimmed && (
             <div className={styles.scopes} role="group" aria-label="Show results from">
               {(["all", ...GROUPS.map(group => group.id)] as Scope[]).map(item => {

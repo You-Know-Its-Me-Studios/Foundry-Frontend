@@ -13,16 +13,6 @@
   --alloy-raised: var(--surface-2);
   --alloy-sidebar: var(--surface-1);
   /* The hub spine is the platform rail: surface-1 and ink, with the accent on the current item. */
-  --alloy-spine: var(--surface-1);
-  --alloy-spine-ink: var(--ink-2);
-  --alloy-spine-title: var(--ink);
-  --alloy-spine-muted: var(--ink-2);
-  --alloy-spine-hover: var(--surface-2);
-  --alloy-spine-selected: var(--accent-tint);
-  --alloy-spine-line: var(--line);
-  --alloy-spine-edge: var(--line-strong);
-  --alloy-spine-accent: var(--accent);
-  --alloy-spine-on-accent: var(--on-accent);
   --alloy-hover: var(--surface-2);
   --alloy-selected: var(--accent-tint);
   --alloy-input: var(--surface-1);
@@ -186,10 +176,9 @@
   color: var(--alloy-accent-ink);
 }
 
-/* Type: condensed 20px pane titles, never the page-sized headings of a reading surface. Sections
- * inside a pane are headed in the reading face. */
+/* Type: the platform's condensed headings, sized for panes rather than reading pages. */
 .alloy-app :is(h1, h2, h3) {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-style: normal;
   font-weight: 600;
   font-variation-settings: normal;
@@ -218,7 +207,7 @@
 .alloy-app :is(code, pre, kbd) {
   font-family: var(--font-mono);
 }
-.alloy-app :is(time, .alloy-num, .alloy-sidebar-unread, .alloy-hub-unread) {
+.alloy-app :is(time, .alloy-sidebar-unread, .alloy-hub-unread) {
   font-variant-numeric: tabular-nums;
 }
 .alloy-app a:where(:not(.family-bar *)) {
@@ -260,16 +249,6 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
-/* The shared primitives that draw in ink take Alloy's text colour here: alloy.css and styles.css
- * give --ink its older meaning (text on the accent) inside the bench and Alloy's dialogs. */
-:is(.alloy-app, .app-dialog[data-application="alloy"]) :is(.tags > span:not(.badge), .info-box),
-:is(.alloy-app, .app-dialog[data-application="alloy"]) .icon-button:hover:not(:disabled) {
-  color: var(--alloy-text);
-}
-:is(.alloy-app, .app-dialog[data-application="alloy"]) .avatar.initials {
-  background: var(--alloy-raised);
-  color: var(--alloy-text);
-}
 :is(.alloy-app, .app-dialog[data-application="alloy"])
   :is(small, .small:not(.button):not(.text-link), .field > label, .field small) {
   font-size: var(--alloy-meta-size);
@@ -302,14 +281,14 @@
   border-radius: var(--alloy-panel-radius);
   background: var(--alloy-surface);
 }
-.alloy-app :is(.alloy-card, .alloy-panel) {
+.alloy-app .alloy-panel {
   border-radius: var(--alloy-panel-radius);
   box-shadow: none;
 }
 .alloy-app :is(button, input, select, textarea) {
   border-radius: var(--alloy-control-radius);
 }
-.alloy-app :is(.primary-navigation, .tab-bar) a {
+.alloy-app .tab-bar a {
   font-family: var(--font-sans);
 }
 
@@ -348,36 +327,35 @@
 }
 
 /* Account cues in Alloy's voice. */
-.alloy-app .family-account-portrait,
-.alloy-account-actions .family-account-portrait {
+.alloy-app .family-account-portrait {
   font-family: var(--font-sans);
 }
-:is(.alloy-app, .alloy-account-actions) .family-switch-group {
+.alloy-app .family-switch-group {
   border-top: 1px solid var(--alloy-border);
   border-bottom: 1px solid var(--alloy-border);
 }
-:is(.alloy-app, .alloy-account-actions) .family-switch-heading {
+.alloy-app .family-switch-heading {
   color: var(--alloy-secondary);
   font: 600 12px/1.4 var(--font-sans);
 }
-:is(.alloy-app, .alloy-account-actions) .family-switch-item {
+.alloy-app .family-switch-item {
   min-height: 40px;
   border-radius: var(--radius-md);
   color: var(--alloy-text);
 }
-:is(.alloy-app, .alloy-account-actions) .family-switch-item:is(:hover, :focus-visible) {
+.alloy-app .family-switch-item:is(:hover, :focus-visible) {
   background: var(--alloy-hover);
 }
-:is(.alloy-app, .alloy-account-actions) .family-switch-copy strong {
+.alloy-app .family-switch-copy strong {
   color: var(--alloy-text);
   font: 600 14px/1.3 var(--font-sans);
 }
-:is(.alloy-app, .alloy-account-actions) .family-switch-copy small,
-:is(.alloy-app, .alloy-account-actions) .family-ownership-line {
+.alloy-app .family-switch-copy small,
+.alloy-app .family-ownership-line {
   color: var(--alloy-secondary);
   font: 400 12px/1.35 var(--font-sans);
 }
-:is(.alloy-app, .alloy-account-actions) .family-ownership-line a {
+.alloy-app .family-ownership-line a {
   color: var(--alloy-link);
   font-weight: 500;
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { PageLoader, SectionLoader } from "../components/loading/Loaders";
 import "./brand.css";
 
 function GlintEmblemPaths() {
@@ -88,13 +89,9 @@ export function SignalIcon({ className = "", pulse = false }: { className?: stri
 }
 
 /** Loading indicator for Glint and Glint Studio. */
+/** Glint's loading state: the platform's shared page and section loaders. */
 export function PlayLoader({ label, page = false }: { label: string; page?: boolean }) {
-  return (
-    <div className={`play-loader${page ? " play-loader-page" : ""}`} role="status" aria-live="polite">
-      <SignalIcon pulse />
-      <span>{label}</span>
-    </div>
-  );
+  return page ? <PageLoader label={label} /> : <SectionLoader label={label} />;
 }
 
 /** A shelf or section heading: the title, a rule, and a named link to the rest. */

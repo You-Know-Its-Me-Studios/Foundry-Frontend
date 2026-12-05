@@ -112,7 +112,7 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
             {showThread ? "Hide messages" : "Messages"}
           </button>
           {canEscalate(ticket) && (
-            <button type="button" className="play-button play-button-lavender" disabled={busy} onClick={escalate}>
+            <button type="button" className="play-button" disabled={busy} onClick={escalate}>
               Ask Foundry support
             </button>
           )}
@@ -153,7 +153,7 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
       </label>
       <div className="play-actions">
         <button type="submit" className="play-button play-button-accent" disabled={busy || text.trim().length < 10}>{isAppeal ? "Submit appeal" : "Send request"}</button>
-        <button type="button" className="play-button play-button-lavender" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" className="play-button" onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </form>
   );

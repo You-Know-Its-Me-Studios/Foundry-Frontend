@@ -5,7 +5,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
 import { humanDate, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading, Status } from "./ui";
-import { ArrowRight, BookmarkSimple, ChatCircle, Cube } from "@/components/icons";
+import { ArrowRight, BookmarkSimple, ChatCircle, Cube, Kanban } from "@/components/icons";
 import "./workbench.css";
 
 const sections = [
@@ -217,6 +217,7 @@ export function HubBriefing({
               {/* Role-aware empty Hub starter state (zero fake activity) or quiet footer */}
               {shownSections.length === 0 ? (
                 <section className="alloy-briefing-starter" aria-label="Getting started">
+                  <Kanban size={24} aria-hidden="true" />
                   <h2>
                     {canManage
                       ? "No work tracked yet"

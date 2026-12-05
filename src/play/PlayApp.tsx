@@ -8,8 +8,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type FormEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode
 } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
@@ -26,12 +24,10 @@ import {
   GearSix,
   Hash,
   ListBullets,
-  MagnifyingGlass,
   Smiley,
   Star,
   UserCircle,
-  UsersThree,
-  X
+  UsersThree
 } from "@/components/icons";
 import { useApp } from "../app/state";
 import { useTheme } from "../app/theme";
@@ -41,6 +37,7 @@ import { AppRail } from "../components/shell/AppRail";
 import { PhoneNav } from "../components/shell/PhoneNav";
 import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import { PlatformSearch } from "../components/search/PlatformSearch";
 import { MessagesButton } from "../messaging/MessagesButton";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
@@ -50,14 +47,12 @@ import { profilePath } from "../domain/profile-path";
 import {
   durationLabel,
   playApi,
-  priceLabel,
-  type PlayCard,
   type PlayGenre,
   type PlayMe
 } from "./api";
 import { GlintWordmark, PlayEmpty, PlayLoader } from "./brand";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
-import { PlaySurface, usePlayMobileScreen } from "./surface";
+import { PlaySurface } from "./surface";
 import "./play.css";
 
 const Authentication = lazy(() =>
@@ -155,186 +150,6 @@ export function useSignIn() {
         authenticationPath(playPath("/sign-in"), "foundry", location.pathname + location.search)
       ),
     [navigate, location]
-  );
-}
-
-/** The family bar's search on Glint: live matches drop down under the field as the player types. */
-function ArcadeSearch() {
-  const navigate = useNavigate(),
-    location = useLocation();
-  const mobileScreen = usePlayMobileScreen();
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [hits, setHits] = useState<PlayCard[]>([]);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const searchRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const seqRef = useRef(0);
-
-  const trimmed = query.trim();
-
-  useEffect(() => {
-    setOpen(false);
-    setActiveIndex(-1);
-  }, [location.pathname, location.search]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!searchRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!trimmed) {
-      seqRef.current += 1;
-      setHits([]);
-      setLoading(false);
-      setActiveIndex(-1);
-      return;
-    }
-    const seq = ++seqRef.current;
-    setLoading(true);
-    const timer = window.setTimeout(() => {
-      void playApi
-        .list({ q: trimmed, page: 1, ...(mobileScreen ? { screen: "mobile" as const } : {}) })
-        .then(result => {
-          if (seq !== seqRef.current) return;
-          setHits(result.items.slice(0, 8));
-          setActiveIndex(-1);
-        })
-        .catch(() => {
-          if (seq !== seqRef.current) return;
-          setHits([]);
-        })
-        .finally(() => {
-          if (seq === seqRef.current) setLoading(false);
-        });
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [trimmed, mobileScreen]);
-
-  const openGame = (game: PlayCard) => {
-    setOpen(false);
-    setActiveIndex(-1);
-    navigate(playPath(`/games/${game.slug}`));
-  };
-
-  const search = (event: FormEvent) => {
-    event.preventDefault();
-    if (!trimmed) {
-      setOpen(true);
-      return;
-    }
-    const chosen = activeIndex >= 0 ? hits[activeIndex] : hits[0];
-    if (chosen) {
-      openGame(chosen);
-    } else {
-      setOpen(true);
-    }
-  };
-
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (!hits.length) return;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setOpen(true);
-      setActiveIndex(current => (current + 1) % hits.length);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setOpen(true);
-      setActiveIndex(current => (current <= 0 ? hits.length - 1 : current - 1));
-    }
-  };
-
-  return (
-    <div className="play-search-wrap" ref={searchRef}>
-      <form className="family-bar-field play-search" role="search" onSubmit={search}>
-        <MagnifyingGlass size={16} aria-hidden="true" />
-        <input
-          ref={inputRef}
-          type="text"
-          inputMode="search"
-          autoComplete="off"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={open && !!trimmed}
-          value={query}
-          onFocus={() => {
-            if (trimmed) setOpen(true);
-          }}
-          onChange={event => {
-            setQuery(event.target.value);
-            setOpen(true);
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder="Search games"
-          aria-label="Search games"
-        />
-        {query && (
-          <button
-            type="button"
-            className="play-search-clear"
-            aria-label="Clear search"
-            onClick={() => {
-              setQuery("");
-              setHits([]);
-              setActiveIndex(-1);
-              inputRef.current?.focus();
-            }}
-          >
-            <X size={14} aria-hidden="true" />
-          </button>
-        )}
-      </form>
-
-      {open && trimmed && (
-        <div className="play-search-panel" role="listbox" aria-label="Matching games">
-          {loading && hits.length === 0 ? (
-            <div className="play-search-status" role="status">
-              Searching games…
-            </div>
-          ) : hits.length === 0 ? (
-            <div className="play-search-status" role="status">
-              No games matching “{trimmed}”.
-            </div>
-          ) : (
-            hits.map((game, index) => (
-              <Link
-                key={game.id}
-                to={playPath(`/games/${game.slug}`)}
-                role="option"
-                aria-selected={index === activeIndex}
-                className={`play-search-hit${index === activeIndex ? " is-active" : ""}`}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => setOpen(false)}
-              >
-                <span className="play-search-hit-copy">
-                  <strong>{game.title}</strong>
-                  <small>
-                    {game.genres.length ? game.genres.join(" · ") : "Browser game"}
-                    {game.playingNow ? ` · ${game.playingNow} playing now` : ""}
-                  </small>
-                </span>
-                <span className="play-search-hit-meta">
-                  {game.sale ? priceLabel(game.sale.price) : priceLabel(game.price)}
-                </span>
-              </Link>
-            ))
-          )}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -536,7 +351,12 @@ function StudioShell({ children }: { children: ReactNode }) {
       data-theme={resolvedTheme}
       data-density="comfortable"
     >
-      <FamilyBar app="studio" home={playPath("/studio")} actions={<GlintBarActions studio />} />
+      <FamilyBar
+        app="studio"
+        home={playPath("/studio")}
+        search={<PlatformSearch app="studio" />}
+        actions={<GlintBarActions studio />}
+      />
       <div className="studio-body">
         <AppRail
           label="Glint Studio"
@@ -785,7 +605,7 @@ function ArcadeShell({ children }: { children: ReactNode }) {
       <FamilyBar
         app="glint"
         home={playPath("/")}
-        search={<ArcadeSearch />}
+        search={<PlatformSearch app="glint" />}
         status={<FreePlayLeft />}
         actions={<GlintBarActions />}
       />

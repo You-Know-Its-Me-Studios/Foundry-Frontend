@@ -6,6 +6,7 @@ import { ArrowRight, Cube, MagnifyingGlass, Stack, X } from "@/components/icons"
 import { alloyApi, type SearchResult } from "./api";
 import { humanDate, useResource, useAction } from "./state";
 import { Avatar, ConversationRow, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
+import { useAlloyBreadcrumbs } from "./PageContext";
 import "./search.css";
 
 const categories = [
@@ -29,6 +30,8 @@ function Match({ text, query }: { text: string; query: string }) {
   );
 }
 export function SearchScreen() {
+  // The page's own title names it, so the context bar adds no crumb.
+  useAlloyBreadcrumbs([]);
   const [params, setParams] = useSearchParams(),
     q = params.get("q") || "",
     scope = params.get("scope") === "messages" ? "messages" : "all";

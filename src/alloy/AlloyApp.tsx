@@ -48,7 +48,8 @@ import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
 import { AppRail } from "../components/shell/AppRail";
 import { PhoneNav } from "../components/shell/PhoneNav";
 import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
-import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import type { ShellAction, ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import { PlatformSearch } from "../components/search/PlatformSearch";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { MessagesButton } from "../messaging/MessagesButton";
 import { AmityHeaderLink } from "../amity/AmityWidget";
@@ -174,6 +175,7 @@ function AlloyContent() {
         <FamilyBar
           app="alloy"
           home={alloyPath("/alloy")}
+          search={<PlatformSearch app="alloy" />}
           actions={
             !person && !mfaChallenge ? (
               <FamilyBarSignedOut
@@ -183,17 +185,16 @@ function AlloyContent() {
             ) : undefined
           }
         />
-        <div className="alloy-gate-body">
-          <Empty
-            icon={SignIn}
-            title={
-              emailUnverified
+        <main id="alloy-main" className="alloy-gate-body" tabIndex={-1}>
+          <div className="alloy-gate-prompt">
+            <SignIn size={24} aria-hidden="true" />
+            <h1>
+              {emailUnverified
                 ? "Verify Your Email to Open Alloy"
                 : mfaChallenge
                   ? "Complete Your Sign-in"
-                  : "A Place to Make Things Together"
-            }
-          >
+                  : "A Place to Make Things Together"}
+            </h1>
             <p>
               {emailUnverified
                 ? "Confirm your email address to unlock Alloy rooms, hubs, and direct messages."
@@ -211,8 +212,8 @@ function AlloyContent() {
             >
               {emailUnverified ? "Verify Email" : mfaChallenge ? "Complete Sign-In" : "Sign In"}
             </Link>
-          </Empty>
-        </div>
+          </div>
+        </main>
       </div>
     );
   return (
@@ -607,6 +608,18 @@ function Shell() {
     icon: icon(GearSix),
     current: mode === "settings" ? "page" : undefined
   };
+  // The command palette by pointer and touch; Ctrl+K (⌘K) opens it from the keyboard.
+  const railActions: ShellAction[] = [
+    {
+      id: "jump-to",
+      label: "Jump to…",
+      icon: icon(MagnifyingGlass),
+      dialog: true,
+      keyshortcuts: searchShortcut,
+      keyLabel: searchShortcut ? (searchShortcut.startsWith("Meta") ? "⌘K" : "Ctrl K") : undefined,
+      onSelect: () => setCommandOpen(true)
+    }
+  ];
   const alloyLinks: AccountLinkGroup = {
     label: "Alloy",
     links: [{ label: "Alloy Settings", href: alloyPath("/alloy/settings"), Icon: GearSix }]
@@ -670,10 +683,11 @@ function Shell() {
   const crumbs = pageContext?.key === location.key ? pageContext.crumbs : fallbackCrumbs;
   const routePending = !settings.appearanceReady ? !settings.error : contextPending;
   // Entering Alloy shows one loading state: the bar and one loader, as before the account was
-  // known, until the member's settings and the addressed Hub or conversation are ready. Later
-  // waits load inside the frame.
+  // known, until the member's settings, their Hubs and conversations, and the addressed Hub or
+  // conversation are ready, so no page opens on a loader of its own after the frame appears.
+  // Later waits load inside the frame.
   const entered = useRef(false);
-  const entering = !entered.current && routePending;
+  const entering = !entered.current && (routePending || (loading && !home && !error));
   useLayoutEffect(() => {
     if (!entering) entered.current = true;
   });
@@ -749,28 +763,13 @@ function Shell() {
           Skip to content
         </a>
 
-        {/* The family bar spans the top. Search opens the command palette. */}
+        {/* The family bar spans the top, with the platform search. Alloy's command palette opens
+            from Jump to… on the rail, or Ctrl+K. */}
         <FamilyBar
           app="alloy"
           home={alloyPath("/alloy")}
           className="alloy-bar"
-          search={
-            <div className="family-bar-field alloy-bar-search" role="search">
-              <MagnifyingGlass size={16} aria-hidden="true" />
-              <button
-                type="button"
-                className="family-bar-field-button"
-                aria-haspopup="dialog"
-                aria-keyshortcuts={searchShortcut}
-                onClick={() => setCommandOpen(true)}
-              >
-                <span className="alloy-bar-search-label">Search Alloy</span>
-              </button>
-              {searchShortcut && (
-                <kbd aria-hidden="true">{searchShortcut.startsWith("Meta") ? "⌘K" : "Ctrl K"}</kbd>
-              )}
-            </div>
-          }
+          search={<PlatformSearch app="alloy" />}
           actions={
             <>
               <AmityHeaderLink to={amityPath} current={amityRoute} />
@@ -795,7 +794,13 @@ function Shell() {
           }
         />
 
-        <AppRail className="alloy-rail" label="Alloy" groups={railGroups} settings={railSettings} />
+        <AppRail
+          className="alloy-rail"
+          label="Alloy"
+          actions={railActions}
+          groups={railGroups}
+          settings={railSettings}
+        />
 
         {/* Tree: the contents of the current mode when it has any (Alloy, Direct Messages or a Hub), a
             column beside the rail. On phones the context bar's Navigation button opens it as a page. */}
@@ -809,7 +814,7 @@ function Shell() {
               : mode === "messages"
                 ? "Direct Messages navigation"
                 : mode === "alloy"
-                  ? "Alloy navigation"
+                  ? "Home navigation"
                   : "Navigation"
           }
           onClick={event => {
@@ -842,7 +847,7 @@ function Shell() {
                     />
                   )
                 ) : (
-                  <h2>{mode === "messages" ? "Direct Messages" : "Alloy"}</h2>
+                  <h2>{mode === "messages" ? "Direct Messages" : "Home"}</h2>
                 )}
               </header>
               <div className="alloy-sidebar-scroll">
@@ -1038,14 +1043,14 @@ function Shell() {
                     )}
                   </>
                 ) : (
-                  <nav className="alloy-workspace-nav" aria-label="Alloy">
+                  <nav className="alloy-workspace-nav" aria-label="Home">
                     <Link
                       to={alloyPath("/alloy")}
                       className={dashboardRoute ? "active" : undefined}
                       aria-current={dashboardRoute ? "page" : undefined}
                     >
                       <Stack size={16} aria-hidden="true" />
-                      <span>Studio Floor</span>
+                      <span>Dashboard</span>
                     </Link>
                     <NavLink to={alloyPath("/alloy/people")}>
                       <UsersThree size={16} aria-hidden="true" />
@@ -1094,20 +1099,24 @@ function Shell() {
               <SidebarSimple size={16} aria-hidden="true" />
             </button>
           )}
-          <nav ref={contextPath} className="alloy-context-path" aria-label="Current Location">
-            {crumbs.map((crumb, index) => (
-              <span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>
-                {index > 0 && <span aria-hidden="true">/</span>}
-                {crumb.to && index < crumbs.length - 1 ? (
-                  <Link to={crumb.to} title={crumb.label}>
-                    {crumb.label}
-                  </Link>
-                ) : (
-                  <strong title={crumb.label}>{crumb.label}</strong>
-                )}
-              </span>
-            ))}
-          </nav>
+          {/* A top-level page whose own title says where you are clears its crumbs, so the place
+              is named once. */}
+          {crumbs.length > 0 && (
+            <nav ref={contextPath} className="alloy-context-path" aria-label="Current Location">
+              {crumbs.map((crumb, index) => (
+                <span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>
+                  {index > 0 && <span aria-hidden="true">/</span>}
+                  {crumb.to && index < crumbs.length - 1 ? (
+                    <Link to={crumb.to} title={crumb.label}>
+                      {crumb.label}
+                    </Link>
+                  ) : (
+                    <strong title={crumb.label}>{crumb.label}</strong>
+                  )}
+                </span>
+              ))}
+            </nav>
+          )}
           <div id="alloy-mobile-toolbar-actions" className="alloy-mobile-toolbar-actions" />
         </header>
 
@@ -1169,7 +1178,7 @@ function Shell() {
                       path="*"
                       element={
                         <Empty icon={LinkBreak} title="This Page Is Unavailable">
-                          <Link to={alloyPath("/alloy")}>Back to Studio Floor</Link>
+                          <Link to={alloyPath("/alloy")}>Back to Dashboard</Link>
                         </Empty>
                       }
                     />
@@ -1202,6 +1211,7 @@ function Shell() {
               current: hubsCurrent ? (mode === "explore" ? "page" : "true") : undefined
             }
           ]}
+          actions={railActions}
           groups={[...railGroups, { id: "settings", label: "Settings", items: [railSettings] }]}
           account={<DrawerAccount app="alloy" signedIn appLinks={alloyLinks} />}
         />

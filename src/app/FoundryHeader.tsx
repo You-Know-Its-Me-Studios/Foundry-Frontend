@@ -33,7 +33,7 @@ import {
   Wallet
 } from "@/components/icons";
 import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
-import { HeaderSearch } from "../components/HeaderSearch";
+import { PlatformSearch } from "../components/search/PlatformSearch";
 import { AppRail } from "../components/shell/AppRail";
 import { PhoneNav } from "../components/shell/PhoneNav";
 import { DrawerAccount } from "../components/shell/AccountMenu";
@@ -230,7 +230,7 @@ export function FoundryHeader({
         alloyHref={alloy}
         alloyUnread={unread}
         alloyUnreadError={unreadError}
-        search={<HeaderSearch id="foundry-masthead-search" className="site-masthead-search" />}
+        search={<PlatformSearch app="foundry" />}
         actions={account ?? <FamilyBarSignedOut signIn={signIn} signUp={signUp} />}
       />
       {rail && (

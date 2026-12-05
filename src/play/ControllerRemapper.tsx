@@ -389,7 +389,7 @@ export function ControllerRemapper({
                 <button type="button" className="play-button play-button-small" onClick={() => { setActionBinding(capturing.actionId, "dpad"); setCapturing(null); }}>D-Pad</button>
               </>
             )}
-            <button type="button" className="play-button play-button-small play-button-lavender" onClick={() => { setCapturing(null); baselineRef.current = null; }}>
+            <button type="button" className="play-button play-button-small" onClick={() => { setCapturing(null); baselineRef.current = null; }}>
               Cancel
             </button>
           </div>

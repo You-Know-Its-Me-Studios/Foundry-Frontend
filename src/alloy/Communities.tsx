@@ -28,6 +28,7 @@ import {
 } from "./ui";
 
 import { discoveryJoiningLabels } from "./communityShared";
+import { useAlloyBreadcrumbs } from "./PageContext";
 import "./hubs.css";
 
 export function Communities() {
@@ -40,6 +41,8 @@ export function Communities() {
     [filtersOpen, setFiltersOpen] = useState(false),
     searchId = useId();
   const action = useAction(refresh);
+  // "Hubs / Explore" would lead back to this same page; its title names the place on its own.
+  useAlloyBreadcrumbs([]);
   const joining =
     scope === "explore" && Object.hasOwn(discoveryJoiningLabels, params.get("joining") || "")
       ? (params.get("joining") as keyof typeof discoveryJoiningLabels)
@@ -80,7 +83,7 @@ export function Communities() {
   }
   const hubs = results.data?.communities || [];
   return (
-    <div className="alloy-page alloy-hub-directory">
+    <div className="alloy-page alloy-pane-page alloy-hub-directory">
       <PageTitle
         title={scope === "joined" ? "Your Hubs" : "Explore Hubs"}
         description="Find the people and spaces you want to build with."
@@ -89,7 +92,7 @@ export function Communities() {
           <Plus size={16} /> Create a Hub
         </Link>
       </PageTitle>
-      <div className="alloy-hub-directory-body">
+      <div className="alloy-pane-body alloy-hub-directory-body">
         <div className="alloy-hub-directory-toolbar">
           <form
             className="alloy-hub-directory-search"
@@ -197,21 +200,21 @@ export function Communities() {
         {results.loading && !results.data ? (
           <Loading label={query ? "Searching Hubs…" : "Loading Hubs…"} />
         ) : hubs.length ? (
-          <div className="alloy-hub-cards">
+          <div className="alloy-hub-list">
             {hubs.map(community => (
-              <article className="alloy-hub-card" key={community.id}>
+              <article className="alloy-hub-row" key={community.id}>
                 <Link
-                  className="alloy-hub-card-main"
+                  className="alloy-hub-row-main"
                   to={alloyPath(`/alloy/communities/${community.id}`)}
                 >
-                  <div className="alloy-hub-card-artwork">
+                  <div className="alloy-hub-row-artwork">
                     {community.artworkMediaId ? (
                       <CommunityArtwork mediaId={community.artworkMediaId} name={community.name} />
                     ) : (
                       <UsersThree size={20} />
                     )}
                   </div>
-                  <div className="alloy-hub-card-copy">
+                  <div className="alloy-hub-row-copy">
                     <h2>{community.name}</h2>
                     <span className="alloy-hub-type">{spaceTypeLabel(community.template)}</span>
                     <p>
@@ -232,7 +235,7 @@ export function Communities() {
                     )}
                     {community.joined ? "Joined" : membershipLabels[community.visibility]}
                   </span>
-                  {/* A joined Hub opens from the card itself. */}
+                  {/* A joined Hub opens from its row itself. */}
                   {community.joined ? null : community.visibility === "private" ? (
                     <Link
                       className="alloy-secondary"

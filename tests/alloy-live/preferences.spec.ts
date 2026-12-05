@@ -157,9 +157,10 @@ test("real saved preferences, theme boundaries, opened menus and search focus", 
       .evaluate((node) => getComputedStyle(node).outlineStyle),
   ).not.toBe("none");
   await capture(page, "search-keyboard");
+  // The command palette opens from Jump to… at the top of Alloy's rail (or Ctrl+K).
   await page
-    .locator(".alloy-bar-search")
-    .getByRole("button", { name: "Search Alloy", exact: true })
+    .getByRole("navigation", { name: "Alloy", exact: true })
+    .getByRole("button", { name: "Jump to…", exact: true })
     .click();
   const headerSearch = page
     .getByRole("dialog", { name: "Search Alloy", exact: true })

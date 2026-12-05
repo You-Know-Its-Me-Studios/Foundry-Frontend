@@ -3,7 +3,15 @@ import { useLocation } from "react-router-dom";
 import { DotsThree, X } from "@/components/icons";
 import { useRootFlag } from "../../app/rootFlags";
 import { FamilySwitchProduct } from "../FamilyAccountCues";
-import { countLabel, ShellLink, SWITCHER_SURFACE, type ShellApp, type ShellGroup, type ShellLinkItem } from "./ShellLink";
+import {
+  countLabel,
+  ShellLink,
+  SWITCHER_SURFACE,
+  type ShellAction,
+  type ShellApp,
+  type ShellGroup,
+  type ShellLinkItem
+} from "./ShellLink";
 import "./shell.css";
 
 /**
@@ -15,6 +23,7 @@ export function PhoneNav({
   app,
   label,
   tabs,
+  actions,
   groups,
   account
 }: {
@@ -22,6 +31,8 @@ export function PhoneNav({
   /** The app's name, for the tab bar's landmark. */
   label: string;
   tabs: ShellLinkItem[];
+  /** The rail's entries that act in place; they lead the drawer's destinations. */
+  actions?: ShellAction[];
   /** The rail's groups, with its settings link. */
   groups: ShellGroup[];
   account?: ReactNode;
@@ -89,6 +100,28 @@ export function PhoneNav({
         </div>
         <div className="phone-drawer-body">
           <FamilySwitchProduct current={SWITCHER_SURFACE[app]} onSelect={close} />
+          {!!actions?.length && (
+            <div className="phone-drawer-group">
+              {actions.map(action => (
+                <button
+                  key={action.id}
+                  type="button"
+                  className="phone-drawer-link"
+                  aria-haspopup={action.dialog ? "dialog" : undefined}
+                  aria-keyshortcuts={action.keyshortcuts}
+                  onClick={() => {
+                    close();
+                    action.onSelect();
+                  }}
+                >
+                  <span className="phone-drawer-icon" aria-hidden="true">
+                    {action.icon}
+                  </span>
+                  <span className="phone-drawer-label">{action.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {groups
             .filter(group => group.items.length)
             .map(group => (

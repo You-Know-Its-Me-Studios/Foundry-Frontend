@@ -270,7 +270,7 @@ function PassManagement() {
           <p className="play-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unlimited free games until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
           {status.status === "past_due" && <p className="play-form-error">Your last payment didn't go through. Update your card to keep Glint Pass.</p>}
           <div className="play-actions">
-            <button type="button" className="play-button play-button-lavender" disabled={busy} onClick={card}>Change card</button>
+            <button type="button" className="play-button" disabled={busy} onClick={card}>Change card</button>
             {status.cancelAtPeriodEnd ? (
               !confirmResume && (
                 <button
@@ -439,7 +439,7 @@ export function PlayAccount() {
           <section className="play-card" id="sign-out" aria-label="Sign out">
             <h2>Sign out</h2>
             <p className="play-muted">Signs you out on this browser.</p>
-            <button type="button" className="play-button play-button-lavender" onClick={signOut}>Sign Out</button>
+            <button type="button" className="play-button" onClick={signOut}>Sign Out</button>
           </section>
         </div>
       </div>

@@ -26,15 +26,15 @@ test("Hub reference compositions, real settings mutations and contextual drawers
     await post(context, `/communities/${data.hub}/roles`, { ...previous, name: "Reviewer" });
   const settings = `/alloy/communities/${data.hub}/settings`;
   await page.goto("/alloy/communities");
-  await expect(page.locator(".alloy-hub-card")).toHaveCount(6);
+  await expect(page.locator(".alloy-hub-row")).toHaveCount(6);
   await capture(page, "07-Explore-Hubs.png");
   await page.getByRole("textbox", { name: "Search Hubs", exact: true }).fill("Moss");
   await page.getByRole("textbox", { name: "Search Hubs", exact: true }).press("Enter");
-  await expect(page.locator(".alloy-hub-card")).toHaveCount(1);
+  await expect(page.locator(".alloy-hub-row")).toHaveCount(1);
   await page.reload();
-  await expect(page.locator(".alloy-hub-card")).toHaveCount(1);
+  await expect(page.locator(".alloy-hub-row")).toHaveCount(1);
   await page.getByRole("button", { name: "Clear Hub Search" }).click();
-  await expect(page.locator(".alloy-hub-card")).toHaveCount(6);
+  await expect(page.locator(".alloy-hub-row")).toHaveCount(6);
 
   await page.goto("/alloy/communities/new");
   await page.getByRole("button", { name: /^Team/ }).click();

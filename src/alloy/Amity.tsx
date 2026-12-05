@@ -453,7 +453,8 @@ function useAmityConversation() {
 
 export function AmityScreen() {
   const amity = useAmityConversation();
-  useAlloyBreadcrumbs([{ label: "Amity AI" }]);
+  // Amity's wordmark is the page title, so the context bar adds no crumb repeating it.
+  useAlloyBreadcrumbs([]);
   return (
     <div className="alloy-page alloy-pane-page alloy-amity-page alloy-amity-intro">
       <header className="alloy-page-title alloy-amity-heading">

@@ -9,7 +9,6 @@ import {
 } from "react-router-dom";
 import {
   ArrowLeft,
-  ArrowUpRight,
   ArrowsClockwise,
   ChatCircle,
   Heart,
@@ -43,6 +42,7 @@ import { Composer, PostCard, feedPath, personPath, postPath, timeAgo } from "./H
 import { FollowButton, HomeRightRail, HomeSearch } from "./HomeRightRail";
 import { shareDraft, shareValues } from "./homeShare";
 import { countPostSeen } from "../app/impressions";
+import { useAlloyBreadcrumbs } from "./PageContext";
 import "./home-feed.css";
 
 /** Lists already shown in this tab, so Back returns to a list exactly as it was. */
@@ -358,6 +358,8 @@ const MEMBER_VIEWS: string[] = ["following", "activity", "bookmarks"];
 export function HomeFeedPage({ share = false }: { share?: boolean }) {
   const { data } = useApp(),
     signedIn = !!data.session.profileId;
+  // The page's own title names Pulse, so the shell's context bar does not repeat it.
+  useAlloyBreadcrumbs([]);
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const shared = share ? shareDraft(shareValues(params)) : undefined;
@@ -437,10 +439,14 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
   return (
     <HomeShell
       top={
-        <div className="alloy-home-top">
-          <h1 className="sr-only">Pulse</h1>
+        <>
+          <header className="alloy-page-title alloy-home-head">
+            <div>
+              <h1>Pulse</h1>
+            </div>
+          </header>
           {signedIn && (
-            <div className="alloy-home-tabs" role="tablist" aria-label="Pulse">
+            <div className="alloy-home-top alloy-home-tabs" role="tablist" aria-label="Pulse">
               {VIEWS.map(item => (
                 <button
                   key={item.id}
@@ -460,7 +466,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
               ))}
             </div>
           )}
-        </div>
+        </>
       }
     >
       {stream && (
@@ -789,7 +795,7 @@ export function HomeProfilePage() {
               className="alloy-secondary alloy-home-profile-link"
               to={`/people/${encodeURIComponent(profile.person.id)}`}
             >
-              Foundry Profile <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
+              Foundry Profile
             </Link>
             {!profile.self &&
               (signedIn ? (

@@ -6,18 +6,11 @@ const surfaces = "dialog, .alloy-action-popover";
 function labelFor(control: HTMLElement) {
   return (control.dataset.tooltip || "").replace(/\s+/g, " ").trim();
 }
-/** The wide spine shows each entry's name beside its icon, so a tooltip would only repeat it,
- * unless the name is cut short. */
-function named(control: HTMLElement) {
-  const name = control.querySelector<HTMLElement>(":scope > .alloy-spine-name");
-  return !!name?.offsetParent && name.scrollWidth <= name.clientWidth;
-}
 function available(control: HTMLElement) {
   return (
     control.isConnected &&
     !!labelFor(control) &&
-    !control.closest('dialog:not([open]), [hidden], [aria-hidden="true"]') &&
-    !named(control)
+    !control.closest('dialog:not([open]), [hidden], [aria-hidden="true"]')
   );
 }
 

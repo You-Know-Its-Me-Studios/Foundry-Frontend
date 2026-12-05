@@ -1,54 +1,60 @@
+/* Back: a quiet 36px action led by its arrow. */
 .alloy-app .alloy-back-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: fit-content;
   padding: 0;
-  min-height: 28px;
+  min-height: 36px;
   border: 0;
   background: transparent;
   color: var(--alloy-text);
-  font-size: var(--alloy-body-size);
+  font: 500 14px/1.4 var(--font-sans);
   text-decoration: none;
 }
-/* Briefing: the pane header, then a grid of bordered panels with ruled rows. */
+/* Briefing: a document page in the content frame (spec 1). The 32px page head carries the Hub's
+ * purpose and its actions; the Hub's sections follow in up to two columns, each under its own
+ * rule, their entries as ruled rows. */
 .alloy-app .alloy-briefing {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  min-width: 0;
   width: 100%;
+  min-width: 0;
+  max-width: calc(1200px + 64px);
+  margin: 0 auto;
+  padding: 24px 32px 48px;
 }
 .alloy-app .alloy-briefing-heading {
   display: flex;
   flex: none;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 6px 12px;
-  min-height: 52px;
-  margin: 0;
-  padding: 6px 20px;
-  border-bottom: 1px solid var(--alloy-border);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
 }
 .alloy-app .alloy-briefing-heading > div:first-child {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 320px;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
 }
 .alloy-app .alloy-briefing-heading h1 {
   margin: 0;
-  font: 600 var(--alloy-title-size) / 1.2 var(--font-condensed);
+  font: 600 32px/1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 .alloy-app .alloy-briefing-heading .alloy-briefing-lead {
   margin: 0;
-  overflow: hidden;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .alloy-app .alloy-briefing-actions {
   flex-shrink: 0;
@@ -56,78 +62,76 @@
   justify-content: flex-end;
   gap: 8px;
 }
-.alloy-app .alloy-briefing-actions > :is(.alloy-primary, .alloy-secondary) {
-  height: var(--alloy-button-height);
-  padding: 0 12px;
-  font: 500 var(--alloy-nav-size) / 1 var(--font-sans);
-}
-.alloy-app .alloy-briefing-actions > .alloy-primary {
-  font-weight: 600;
-}
-/* Outlined actions on the Briefing, Board and Workbench use the control edge. */
-.alloy-app :is(.alloy-briefing, .alloy-board, .alloy-workbench-collection, .alloy-worktable)
-  .alloy-secondary:not(:disabled) {
-  border-color: var(--alloy-border-hover);
-}
 .alloy-app .alloy-briefing-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 14px;
+  gap: 40px;
   min-width: 0;
-  padding: 16px 20px;
 }
 .alloy-app .alloy-briefing-body > .alloy-error {
   margin: 0;
 }
+/* The sections with nothing to report, named on one ruled line beside the Board and Workbench. */
 .alloy-app .alloy-briefing-quiet {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: 8px 24px;
   margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--alloy-border);
-  background: var(--alloy-surface);
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--alloy-border);
+  background: transparent;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .alloy-app .alloy-briefing-quiet > p {
+  max-width: 66ch;
   margin: 0;
 }
 .alloy-app .alloy-briefing-quiet > span {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 .alloy-app .alloy-briefing-quiet a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   color: var(--alloy-link);
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
+}
+.alloy-app .alloy-briefing-quiet a:hover {
+  text-decoration: underline;
 }
 .alloy-app .alloy-briefing-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  gap: 40px 48px;
 }
 .alloy-app .alloy-briefing-section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--alloy-border);
-  background: var(--alloy-surface);
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--alloy-border-hover);
+  background: transparent;
 }
 .alloy-app .alloy-briefing-section h2 {
   margin: 0;
   color: var(--alloy-text);
-  font: 600 var(--alloy-section-size) / 1.3 var(--font-sans);
+  font: 600 20px/1.2 var(--font-condensed);
 }
 .alloy-app .alloy-briefing-description {
   margin: 0;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-body-size);
+  font-size: 14px;
   line-height: 1.5;
 }
 .alloy-app .alloy-briefing-section > :is(.alloy-muted, .alloy-error) {
@@ -145,19 +149,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 0 24px;
   margin: 0;
-  padding-top: 4px;
-  font-size: var(--alloy-nav-size);
+  font-size: 14px;
 }
 .alloy-app .alloy-briefing-section-links :is(a, button) {
-  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--alloy-link);
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
 }
 .alloy-app .alloy-briefing-section-links :is(a, button):hover {
@@ -169,8 +174,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 12px;
-  min-height: 40px;
-  padding: 6px 0;
+  min-height: 44px;
+  padding: 8px 0;
   border: 0;
   border-bottom: 1px solid var(--alloy-border);
   border-radius: 0;
@@ -250,61 +255,60 @@
 }
 /* A blocker keeps its status edge. */
 .alloy-app .alloy-briefing-section.problems .alloy-briefing-item {
-  padding-left: 8px;
-  box-shadow: inset 3px 0 0 var(--alloy-danger);
+  padding-left: 12px;
+  border-left: 3px solid var(--error);
 }
 
-/* Workbench: the pane header, then search and the Room filter over a ruled table. */
+/* Workbench: a fluid app view inside the page gutters. The 32px page head, then search and the
+ * Room filter over a ruled table. */
 .alloy-app .alloy-workbench-collection {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  padding: 24px 32px 48px;
 }
 .alloy-app .alloy-workbench-heading {
   display: flex;
   flex: none;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-height: 52px;
-  margin: 0;
-  padding: 6px 20px;
-  border-bottom: 1px solid var(--alloy-border);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
 }
 .alloy-app .alloy-workbench-title {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 320px;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
 }
 .alloy-app .alloy-workbench-heading h1 {
   margin: 0;
-  font: 600 var(--alloy-title-size) / 1.2 var(--font-condensed);
+  font: 600 32px/1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
 }
 .alloy-app .alloy-workbench-meta {
   overflow: hidden;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .alloy-app .alloy-workbench-heading > .alloy-primary {
   flex: none;
-  height: var(--alloy-button-height);
-  padding: 0 12px;
-  font: 600 var(--alloy-nav-size) / 1 var(--font-sans);
 }
 .alloy-app .alloy-workbench-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
-  padding: 16px 20px;
 }
 .alloy-app .alloy-workbench-body > .alloy-empty {
   margin: 0;
@@ -326,29 +330,28 @@
 .alloy-app .alloy-workbench-search > label,
 .alloy-app .alloy-workbench-field-label {
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
 }
-/* A search field: the icon and the input inside one 32px field on the hairline edge. */
+/* A search field: the icon and the input inside one field on the control edge (40px, or 36px
+ * when compact). */
 .alloy-app .alloy-compound-search {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   flex: 1;
   min-width: 0;
   height: var(--alloy-input-height);
-  padding: 0 10px;
+  padding: 0 12px;
   margin: 0;
-  border: 1px solid var(--alloy-border);
+  border: 1px solid var(--alloy-border-hover);
   background: var(--alloy-input);
-  border-radius: var(--alloy-control-radius);
-  box-shadow: none;
+  border-radius: var(--radius-sm);
   color: var(--alloy-secondary);
-  filter: none;
 }
 .alloy-app .alloy-compound-search:focus-within {
-  border-color: var(--alloy-border-hover);
+  border-color: var(--alloy-text);
 }
 .alloy-app .alloy-compound-search > svg {
   flex: none;
@@ -378,17 +381,17 @@
 .alloy-app .alloy-workbench-room-field {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   height: var(--alloy-input-height);
-  padding: 0 0 0 10px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
+  padding: 0 0 0 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
   background: var(--alloy-input);
   color: var(--alloy-secondary);
 }
 .alloy-app .alloy-workbench-room-field:focus-within {
-  border-color: var(--alloy-border-hover);
+  border-color: var(--alloy-text);
 }
 .alloy-app .alloy-workbench-room-field > svg {
   flex: none;
@@ -400,14 +403,13 @@
 .alloy-app .alloy-workbench-room-field .alloy-select-trigger {
   border: 0;
   background: transparent;
-  box-shadow: none;
   outline: 0;
-  padding: 0 10px 0 0;
+  padding: 0 12px 0 0;
   min-height: calc(var(--alloy-input-height) - 2px);
   color: var(--alloy-text);
   font-size: var(--alloy-input-size);
 }
-/* The table: a 32px header of small labels, then 52px rows on hairlines. */
+/* The table: a 32px header of small capitals, then 52px rows on hairlines. */
 .alloy-app .alloy-contribution-columns,
 .alloy-app .alloy-contribution-row {
   display: grid;
@@ -422,7 +424,9 @@
   min-height: 32px;
   padding: 0;
   color: var(--alloy-secondary);
-  font: 600 var(--alloy-meta-size) / 1.4 var(--font-sans);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .alloy-app .alloy-contribution-row {
   min-height: 52px;
@@ -436,14 +440,14 @@
   align-items: center;
   min-width: 0;
 }
-/* A contribution's thumbnail: its preview, or its kind on a dark 48x32 tile. */
+/* A contribution's thumbnail: its preview, or its kind on a quiet 48x32 tile. */
 .alloy-app .alloy-contribution-thumbnail {
   width: 48px;
   height: 32px;
   flex: 0 0 48px;
-  border-radius: 2px;
-  background: var(--alloy-spine);
-  color: var(--alloy-spine-accent);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -478,23 +482,21 @@
   font-size: var(--alloy-meta-size);
   line-height: 1.4;
 }
-/* Sharing purpose is a 20px chip; Ready for Review is copper on its soft ground. */
+/* Sharing purpose is a 24px tag; Ready for Review takes the information tint. */
 .alloy-app .alloy-sharing-purpose {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  min-height: 20px;
-  padding: 0 6px;
-  border-radius: var(--alloy-control-radius);
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
   background: var(--alloy-raised);
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
-  line-height: 1.3;
+  font: 600 12px/1.4 var(--font-sans);
 }
 .alloy-app .alloy-sharing-purpose[data-purpose="ready-review"] {
-  background: var(--alloy-accent-soft);
-  color: var(--alloy-accent-soft-ink);
+  background: var(--info-bg);
+  color: var(--info);
 }
 .alloy-app .alloy-iteration-badge {
   font-size: var(--alloy-body-size);
@@ -534,8 +536,11 @@
   font-size: var(--alloy-meta-size);
 }
 .alloy-app .alloy-workbench-room-choice > a {
-  padding: 6px 8px;
-  border-radius: var(--alloy-control-radius);
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
   color: var(--alloy-text);
   text-decoration: none;
 }
@@ -543,27 +548,34 @@
   background: var(--alloy-hover);
 }
 
+/* Adding a contribution or an iteration: a form page in the content frame, under a 32px title. */
 .alloy-app .alloy-contribution-editor {
-  padding: var(--alloy-content-padding);
   width: 100%;
   min-width: 0;
+  max-width: calc(1200px + 64px);
+  margin: 0 auto;
+  padding: 24px 32px 48px;
   overflow: auto;
 }
 .alloy-app .alloy-contribution-editor > header {
+  display: grid;
+  gap: 8px;
   margin: 16px 0 24px;
 }
 .alloy-app .alloy-contribution-editor > .alloy-back-link {
   margin-bottom: 0;
 }
 .alloy-app .alloy-contribution-editor h1 {
-  margin: 0 0 8px;
-  font-size: var(--alloy-title-size);
-  line-height: 1.2;
+  margin: 0;
+  font: 600 32px/1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
 }
 .alloy-app .alloy-contribution-editor > header p {
-  margin: 6px 0 0;
+  max-width: 66ch;
+  margin: 0;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-body-size);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .alloy-app .alloy-contribution-editor form {
   width: 100%;
@@ -583,13 +595,12 @@
   min-width: 0;
 }
 .alloy-app .alloy-contribution-editor .alloy-field {
-  font-size: var(--alloy-body-size);
-  font-weight: 600;
+  font-size: 14px;
   gap: 8px;
 }
 .alloy-app .alloy-contribution-editor .alloy-field > span:first-child {
-  font-size: var(--alloy-body-size);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 .alloy-app .alloy-contribution-editor .alloy-select-trigger {
   height: var(--alloy-input-height);
@@ -623,40 +634,39 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
 }
+/* Optional context folds away between two rules rather than in a box. */
 .alloy-app .alloy-contribution-context {
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-raised);
   padding: 0;
+  border: 0;
+  border-block: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
 }
 .alloy-app .alloy-contribution-context summary {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  min-height: 44px;
   list-style: none;
   cursor: pointer;
-  padding: 10px 14px;
-  font-size: var(--alloy-body-size);
-  line-height: var(--alloy-body-line);
+  padding: 0;
+  font: 600 14px/1.4 var(--font-sans);
 }
 .alloy-app .alloy-contribution-context .alloy-field {
-  padding: 12px 18px 18px;
+  padding: 4px 0 16px;
 }
 .alloy-app .alloy-contribution-editor .alloy-popover-actions {
   display: flex;
   gap: 12px;
   justify-content: flex-start;
 }
-.alloy-app .alloy-contribution-editor .alloy-popover-actions button {
-  min-height: var(--alloy-button-height);
-  padding: 5px 14px;
-}
 .alloy-app .alloy-contribution-editor > header .alloy-iteration-contribution-name {
-  font-size: var(--alloy-section-size);
+  color: var(--alloy-text);
+  font: 600 20px/1.2 var(--font-condensed);
 }
 
-/* A contribution: the stage column (header, a 44px tool strip, the media on the paper ground)
- * beside a 336px Inspector. */
+/* A contribution: a fluid app view. The stage column (its 20px pane header like a Room's, a 44px
+ * tool strip, the media on the ground) beside a 336px Inspector on surface-1. */
 .alloy-app .alloy-worktable {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 336px;
@@ -714,7 +724,7 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font: 600 var(--alloy-title-size) / 1.15 var(--font-condensed);
+  font: 600 20px/1.15 var(--font-condensed);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -724,14 +734,6 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-}
-.alloy-app .alloy-worktable-bar-actions > :is(.alloy-primary, .alloy-secondary) {
-  height: var(--alloy-button-height);
-  padding: 0 12px;
-  font: 500 var(--alloy-nav-size) / 1 var(--font-sans);
-}
-.alloy-app .alloy-worktable-bar-actions > .alloy-primary {
-  font-weight: 600;
 }
 .alloy-app .alloy-worktable-bar-actions > .alloy-icon {
   width: var(--alloy-button-height);
@@ -748,8 +750,7 @@
 .alloy-app .alloy-worktable-bar-actions .alloy-select-trigger {
   height: var(--alloy-button-height);
   min-height: var(--alloy-button-height);
-  padding: 0 8px 0 10px;
-  border-color: var(--alloy-border-hover);
+  padding: 0 8px 0 12px;
   font-size: var(--alloy-input-size);
 }
 .alloy-app .alloy-worktable-bar-actions > .alloy-inspector-toggle[aria-pressed="true"] {
@@ -759,17 +760,17 @@
 .alloy-app .alloy-artifact-byline {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
   line-height: 1.4;
 }
 .alloy-app .alloy-artifact-byline .alloy-avatar {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   border: 0;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-contribution-main > :is(.alloy-iteration-notice, .alloy-error) {
@@ -842,7 +843,7 @@
   min-height: var(--alloy-button-height);
   padding: 0;
   border: 0;
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-secondary);
 }
@@ -850,14 +851,9 @@
   background: var(--alloy-hover);
   color: var(--alloy-text);
 }
-.alloy-app .alloy-viewer-toolbar :is(.alloy-primary, .alloy-secondary) {
-  height: var(--alloy-button-height);
-  padding: 0 12px;
-  font: 500 var(--alloy-nav-size) / 1 var(--font-sans);
-}
 .alloy-app .alloy-image-viewport {
   overflow: auto;
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   min-height: 0;
   max-width: 100%;
 }
@@ -872,10 +868,10 @@
   height: auto;
   display: block;
   border: 1px solid var(--alloy-border);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
 }
-/* Observation pins: 28px numbered discs ringed in light, dark at rest and copper when chosen.
- * They sit on the image, so they use the always-dark spine colours in both themes. */
+/* Observation pins: 28px numbered discs on the image, surface-1 ringed in ink at rest and the
+ * accent when chosen. */
 .alloy-app .alloy-image-pin {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -885,13 +881,12 @@
   height: 28px;
   min-height: 0;
   padding: 0;
-  border: 2px solid var(--alloy-spine-title);
+  border: 2px solid var(--alloy-text);
   border-radius: 50%;
-  background: var(--alloy-spine);
-  color: var(--alloy-spine-title);
-  font-size: var(--alloy-meta-size);
-  font-weight: 700;
-  line-height: 1;
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  font: 600 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 .alloy-app .alloy-image-pin.selected {
   background: var(--alloy-accent);
@@ -906,7 +901,7 @@
 .alloy-app .alloy-image-pin.is-active {
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
-  box-shadow: 0 0 0 2px var(--alloy-spine);
+  outline: 2px solid var(--alloy-surface);
 }
 .alloy-app .alloy-media-preview {
   display: grid;
@@ -918,24 +913,15 @@
   width: 100%;
   max-height: 520px;
 }
-.alloy-app .alloy-worktable-actions {
-  display: flex;
-  gap: 14px;
-  margin: 14px 0;
-  align-items: center;
-}
-.alloy-app .alloy-worktable-actions p {
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  margin: 0;
-}
 .alloy-app .alloy-iteration-notes {
+  max-width: 66ch;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* Inspector: underlined 44px tabs over the chosen panel, beside the stage. */
+/* Inspector: the secondary column beside the stage, underlined 44px tabs over the chosen panel. */
 .alloy-app .alloy-inspector {
   display: flex;
   flex-direction: column;
@@ -962,7 +948,7 @@
   background: transparent;
   box-shadow: inset 0 -2px 0 transparent;
   color: var(--alloy-secondary);
-  font: 500 var(--alloy-nav-size) / 1 var(--font-sans);
+  font: 600 14px/1 var(--font-sans);
 }
 .alloy-app .alloy-inspector .alloy-inspector-tabs > button:hover {
   background: transparent;
@@ -972,7 +958,6 @@
   background: transparent;
   box-shadow: inset 0 -2px 0 var(--alloy-accent);
   color: var(--alloy-text);
-  font-weight: 600;
 }
 .alloy-app .alloy-inspector > section {
   flex: 1;
@@ -1003,20 +988,20 @@
   min-height: 40px;
   margin-top: auto;
   padding: 8px 12px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
   background: var(--alloy-input);
   color: var(--alloy-secondary);
   text-align: left;
 }
 .alloy-app .alloy-observation-trigger:hover {
-  border-color: var(--alloy-border-hover);
+  border-color: var(--alloy-text);
 }
 .alloy-app .alloy-iteration-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-block: 10px;
+  gap: 12px;
+  padding-block: 8px;
   border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-iteration-choice {
@@ -1025,6 +1010,7 @@
   text-align: left;
   flex: 1;
   min-width: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
   padding: 8px;
@@ -1041,27 +1027,32 @@
 .alloy-app .alloy-iteration-compare {
   flex: 0 0 auto;
 }
+/* Other work in the conversation: ruled rows under a small heading. */
 .alloy-app .alloy-related-work {
-  margin-top: 16px;
+  margin-top: 24px;
 }
 .alloy-app .alloy-related-work h3 {
-  font-size: var(--alloy-body-size);
-  margin-bottom: 12px;
+  margin-bottom: 4px;
+  font: 600 16px/1.3 var(--font-condensed);
 }
 .alloy-app .alloy-related-list {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  display: grid;
 }
 .alloy-app .alloy-related-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--alloy-border);
   color: var(--alloy-text);
   text-decoration: none;
+}
+.alloy-app .alloy-related-item > svg {
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-related-item:hover strong {
+  text-decoration: underline;
 }
 .alloy-app .alloy-related-item strong,
 .alloy-app .alloy-related-item small {
@@ -1100,7 +1091,7 @@
   height: 24px;
   flex: 0 0 24px;
   border: 0;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-annotation > div {
@@ -1121,19 +1112,19 @@
 .alloy-app .alloy-annotation .alloy-message-meta strong {
   font-weight: 600;
 }
+/* The observation's spot: an outlined 32px chip that jumps to it. */
 .alloy-app .alloy-anchor-label {
   display: inline-flex;
   align-items: center;
-  min-height: 0;
+  min-height: 32px;
   margin: 0 0 0 auto;
-  padding: 0 6px;
+  padding: 0 10px;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-  font-weight: 500;
-  line-height: 18px;
+  font: 500 14px/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 .alloy-app .alloy-anchor-label:hover {
   background: var(--alloy-hover);
@@ -1154,13 +1145,14 @@
   line-height: 1.4;
 }
 .alloy-app .alloy-annotation-form {
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-raised);
   display: grid;
   gap: 12px;
+  margin-top: 12px;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
 }
 .alloy-app .alloy-annotation-form .alloy-list-row {
   display: flex;
@@ -1171,7 +1163,8 @@
   border: 0;
 }
 .alloy-app .alloy-annotation-form .alloy-list-row > label {
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
+  font-weight: 500;
 }
 .alloy-app .alloy-annotation-form textarea {
   width: 100%;
@@ -1186,9 +1179,9 @@
 .alloy-app .alloy-text-preview {
   min-width: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--alloy-raised);
+  background: var(--alloy-surface);
 }
 .alloy-app .alloy-text-preview pre {
   padding: 12px 10px 20px;
@@ -1197,15 +1190,15 @@
   overflow: auto;
   font: var(--alloy-body-size) / 1.6 var(--font-mono);
 }
+/* The chosen line: the selection tint and an accent edge. */
 .alloy-app .alloy-text-preview pre > div {
   display: flex;
   align-items: baseline;
-  border-left: 4px solid transparent;
-  border-radius: var(--alloy-control-radius);
+  border-left: 3px solid transparent;
 }
 .alloy-app .alloy-text-preview pre > div.selected {
-  background: var(--alloy-surface);
-  border-left-color: var(--alloy-danger);
+  background: var(--alloy-selected);
+  border-left-color: var(--alloy-accent);
 }
 .alloy-app .alloy-text-preview pre > div > button {
   width: 46px;
@@ -1248,9 +1241,9 @@
 .alloy-app .alloy-image-comparison-pane {
   min-width: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--alloy-raised);
+  background: var(--alloy-surface);
 }
 .alloy-app .alloy-comparison-image {
   display: block;
@@ -1265,13 +1258,17 @@
   padding: 10px 14px;
   border-bottom: 1px solid var(--alloy-border);
 }
+.alloy-app .alloy-comparison-heading h3 {
+  margin: 0;
+  font: 600 16px/1.3 var(--font-condensed);
+}
 .alloy-app .alloy-comparison-heading .alloy-select {
   width: 148px;
 }
 .alloy-app .alloy-comparison-heading .alloy-select-trigger {
   height: var(--alloy-input-height);
   min-height: var(--alloy-input-height);
-  padding-block: 5px;
+  padding-block: 4px;
   line-height: var(--alloy-body-line);
 }
 .alloy-app .alloy-comparison-heading p {
@@ -1284,6 +1281,8 @@
   overflow: auto;
 }
 
+/* Kanban Board: a fluid app view on the ground. The page head and toolbar stay put; each lane
+ * scrolls on its own. */
 .alloy-app .alloy-board {
   position: relative;
   display: grid;
@@ -1291,9 +1290,8 @@
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--alloy-surface);
+  background: transparent;
 }
-/* The pane header stays put; each column scrolls on its own. */
 .alloy-app .alloy-board-working {
   display: flex;
   flex-direction: column;
@@ -1307,29 +1305,30 @@
 .alloy-app .alloy-board-bar {
   display: flex;
   flex: none;
-  align-items: center;
+  align-items: flex-end;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 12px;
-  min-height: 52px;
-  padding: 6px 20px;
-  border-bottom: 1px solid var(--alloy-border);
+  gap: 12px 32px;
+  padding: 24px 32px 0;
 }
 .alloy-app .alloy-board-heading {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 320px;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
 }
 .alloy-app .alloy-board-heading h1 {
   margin: 0;
-  font: 600 var(--alloy-title-size) / 1.2 var(--font-condensed);
+  font: 600 32px/1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
 }
 .alloy-app .alloy-board-count {
   overflow: hidden;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1338,14 +1337,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-.alloy-app .alloy-board-bar-actions > :is(.alloy-primary, .alloy-secondary) {
-  height: var(--alloy-button-height);
-  padding: 0 12px;
-  font: 500 var(--alloy-nav-size) / 1 var(--font-sans);
-}
-.alloy-app .alloy-board-bar-actions > .alloy-primary {
-  font-weight: 600;
 }
 .alloy-app .alloy-board-bar-actions > .alloy-icon {
   width: var(--alloy-button-height);
@@ -1360,10 +1351,10 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
   min-height: 0;
-  padding: 16px 20px;
+  padding: 24px 32px 24px;
 }
 .alloy-app .alloy-board-body > :is(.alloy-error, .alloy-board-undo) {
   flex: none;
@@ -1385,27 +1376,30 @@
 }
 .alloy-app .alloy-board-search > label {
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
 }
 .alloy-app .alloy-board-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
+/* An applied filter: a 32px chip that removes itself. */
 .alloy-app .alloy-board-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  padding: 0 6px 0 8px;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px 0 12px;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-sm);
   background: var(--alloy-selected);
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
+  font: 500 14px/1.2 var(--font-sans);
+}
+.alloy-app .alloy-board-chip:hover {
+  border-color: var(--alloy-text);
 }
 .alloy-app .alloy-board-filters {
   display: grid;
@@ -1416,11 +1410,11 @@
   gap: 4px;
   margin: 0;
 }
-/* Columns: tan lanes of bordered cards. */
+/* Lanes: each headed by a ruled title row over its column of task cards. */
 .alloy-app .alloy-board-columns {
   display: grid;
   grid-template-columns: repeat(4, minmax(220px, 1fr));
-  gap: 12px;
+  gap: 16px;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -1435,8 +1429,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: 10px;
-  background: var(--alloy-sidebar);
+  padding: 0;
+  background: transparent;
   border: 0;
   border-radius: 0;
 }
@@ -1444,8 +1438,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
+  min-height: 44px;
   margin: 0;
+  border-bottom: 1px solid var(--alloy-border-hover);
 }
 .alloy-app .alloy-board-column h2 {
   display: flex;
@@ -1455,7 +1451,7 @@
   min-width: 0;
   margin: 0;
   color: var(--alloy-text);
-  font: 600 var(--alloy-section-size) / 1.3 var(--font-sans);
+  font: 600 20px/1.2 var(--font-condensed);
   white-space: nowrap;
 }
 .alloy-app .alloy-board-column h2 > .alloy-count {
@@ -1466,17 +1462,19 @@
   border: 0;
   background: transparent;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  font-weight: 400;
-  line-height: 1.4;
+  font: 400 14px/1.4 var(--font-sans);
 }
 .alloy-app .alloy-board-column > header .alloy-icon {
-  width: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 2px;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
   background: transparent;
   color: var(--alloy-secondary);
+}
+.alloy-app .alloy-board-column > header .alloy-icon:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
 }
 .alloy-app .alloy-column-title {
   min-width: 0;
@@ -1503,11 +1501,10 @@
   min-width: 0;
   width: 100%;
   margin: 0;
-  padding: 2px 6px;
-  min-height: 28px;
-  height: 28px;
-  font-size: var(--alloy-body-size);
-  font-weight: 600;
+  padding: 0 8px;
+  min-height: 36px;
+  height: 36px;
+  font: 600 14px/1.2 var(--font-sans);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-board-column > header .alloy-column-rename-trigger {
@@ -1519,11 +1516,12 @@
 }
 .alloy-app .alloy-column-error {
   margin: 0;
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
   color: var(--alloy-error-text);
   overflow-wrap: anywhere;
 }
-/* Status dots: Backlog muted, In Progress accent, In Review warning, Done success. */
+/* Status dots: Backlog muted, In Progress accent (work under way), In Review warning, Done
+ * success. */
 .alloy-app .alloy-column-dot {
   display: block;
   width: 8px;
@@ -1553,42 +1551,46 @@
 /* Where a dragged task will land: a dashed outline the size of the card. */
 .alloy-app .alloy-task-ghost {
   border: 2px dashed var(--alloy-border-hover);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--alloy-border) 12%, transparent);
 }
-/* A task card: the title, its labels, then priority, scope, dates and people. */
+/* A task card, a discrete object: the title, its labels, then priority, scope, dates and people.
+ * 10px corners, a line edge, no shadow, surface-2 under the pointer. */
 .alloy-app .alloy-task-card {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 10px;
+  padding: 12px;
   overflow-wrap: anywhere;
   border: 1px solid var(--alloy-border);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background: var(--alloy-surface);
-  box-shadow: none;
 }
 .alloy-app .alloy-task-card:hover {
   border-color: var(--alloy-border-hover);
-  box-shadow: none;
+  background: var(--alloy-hover);
+}
+/* On the hovered card's surface-2, its tags and portraits step down to surface-3. */
+.alloy-app .alloy-task-card:hover :is(.alloy-task-labels > span:not(.alloy-task-blocked), .alloy-task-assignees > span) {
+  background: var(--surface-3);
 }
 .alloy-app .alloy-task-card.is-selected {
   border-color: var(--alloy-accent);
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 0 var(--alloy-accent);
 }
 .alloy-app .alloy-task-card.is-grabbed {
-  outline: 2px dashed var(--alloy-danger);
+  outline: 2px dashed var(--alloy-accent);
   outline-offset: 3px;
 }
+/* The card's Move controls float over the title's end while the card is hovered or focused. */
 .alloy-app .alloy-task-open {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   border: 0;
-  padding: 0 48px 0 0;
+  padding: 0;
   min-height: 0;
   width: 100%;
   background: transparent;
@@ -1608,16 +1610,19 @@
   overflow: hidden;
 }
 .alloy-app .alloy-task-completed {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   border-radius: 50%;
   background: var(--success-bg);
   color: var(--success);
   display: grid;
   place-items: center;
-  font-size: var(--alloy-meta-size);
-  margin-top: 2px;
+  margin-top: 1px;
+}
+.alloy-app .alloy-task-completed > svg {
+  width: 14px;
+  height: 14px;
 }
 .alloy-app .alloy-task-labels {
   display: flex;
@@ -1628,20 +1633,18 @@
 .alloy-app .alloy-task-labels:empty {
   display: none;
 }
-/* Labels are 20px tan chips. */
+/* Labels are 24px tags: 12px/600 on surface-2. */
 .alloy-app .alloy-task-labels > span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
-  padding: 0 6px;
+  min-height: 24px;
+  padding: 2px 8px;
   border: 0;
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-sm);
   background: var(--alloy-raised);
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
-  line-height: 1;
+  font: 600 12px/1.4 var(--font-sans);
   white-space: nowrap;
 }
 .alloy-app .alloy-task-labels > .alloy-task-blocked {
@@ -1684,40 +1687,45 @@
   gap: 2px;
   margin-left: auto;
 }
-/* People on a card: 20px initials on the selected tan. */
+/* People on a card: 24px initials portraits. */
 .alloy-app .alloy-task-assignees > span {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
-  line-height: 1;
+  font: 600 12px/1 var(--font-sans);
 }
 .alloy-app .alloy-task-controls {
   display: flex;
   position: absolute;
-  top: 6px;
-  right: 6px;
-  gap: 6px;
-  padding: 4px;
+  top: 4px;
+  right: 4px;
+  gap: 2px;
+  padding: 0;
   opacity: 0;
-  background: var(--alloy-raised);
-  border-radius: var(--alloy-control-radius);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
 }
 .alloy-app .alloy-task-card:is(:hover, :focus-within) .alloy-task-controls {
   opacity: 1;
 }
 .alloy-app .alloy-task-controls button {
-  width: 24px;
-  min-height: 24px;
-  padding: 3px;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
   border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-secondary);
+}
+.alloy-app .alloy-task-controls button:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
 }
 .alloy-app .alloy-task-grip {
   cursor: grab;
@@ -1726,7 +1734,7 @@
   margin: 0;
   padding: 12px 0;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
 }
 .alloy-app .alloy-board-options {
   display: grid;
@@ -1747,7 +1755,9 @@
 }
 .alloy-app .alloy-board-options li button {
   width: 100%;
-  padding: 8px 12px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
   text-align: left;
@@ -1765,7 +1775,8 @@
 .alloy-app .alloy-task-move-popover .alloy-secondary {
   justify-content: flex-start;
 }
-/* Below 1600px the task opens as a 400px sheet over the board, so the columns are never crushed. */
+/* Below 1600px the task opens as a 400px sheet floating over the board, so the columns are never
+ * crushed; from 1600px it is a column beside the board, flat. */
 .alloy-app .alloy-task-drawer {
   position: absolute;
   inset: 0 0 0 auto;
@@ -1779,7 +1790,7 @@
   min-height: 0;
   overflow: hidden;
   background: var(--alloy-surface);
-  box-shadow: -12px 0 32px var(--theme-shadow);
+  box-shadow: var(--alloy-shadow);
 }
 @media (min-width: 1600px) {
   .alloy-app .alloy-board.has-task-drawer {
@@ -1809,7 +1820,7 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font: 600 var(--alloy-title-size) / 1.2 var(--font-condensed);
+  font: 600 20px/1.2 var(--font-condensed);
   overflow-wrap: anywhere;
 }
 .alloy-app .alloy-task-drawer-header h2 > small {
@@ -1873,23 +1884,26 @@
 }
 .alloy-app .alloy-task-comment-list {
   display: grid;
-  gap: 12px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-/* A comment reads like a message: a 28px portrait, the name and time, then the text. */
+/* A comment reads like a message: a portrait, the name and time, then the text; comments are
+ * ruled rows. */
 .alloy-app .alloy-task-comment {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-task-comment > .alloy-avatar {
   width: var(--alloy-avatar-size);
   height: var(--alloy-avatar-size);
   border: 0;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
   font: 600 var(--alloy-meta-size) / 1 var(--font-sans);
 }
@@ -1913,7 +1927,7 @@
   font-weight: 600;
 }
 .alloy-app .alloy-task-comment-text {
-  max-width: 72ch;
+  max-width: 66ch;
   margin: 0;
   font-size: var(--alloy-body-size);
   line-height: var(--alloy-body-line);
@@ -1954,16 +1968,20 @@
   font-size: var(--alloy-body-size);
   color: var(--alloy-text);
 }
-/* Field labels: 12px ink over the field, the field's icon muted beside the label. */
+/* Field labels: 14px/500 ink over the field, the field's icon muted beside the label. A section's
+ * own label (Session Capsules, Comments) reads at 600. */
 .alloy-app .alloy-task-field-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
   color: var(--alloy-text);
+}
+.alloy-app .alloy-task-section > .alloy-task-field-label:first-child {
+  font-weight: 600;
 }
 .alloy-app .alloy-task-field-label > svg {
   flex: 0 0 auto;
@@ -1990,29 +2008,21 @@
   max-width: 100%;
   min-width: 0;
   margin: 0;
-  border-color: var(--alloy-border);
   font-size: var(--alloy-input-size);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-task-detail .alloy-task-field textarea {
-  padding: 6px 10px;
+  padding: 8px 12px;
   line-height: var(--alloy-body-line);
 }
 .alloy-app .alloy-task-detail .alloy-task-field input:not([type="checkbox"]) {
   height: var(--alloy-input-height);
   min-height: var(--alloy-input-height);
-  padding: 0 10px;
+  padding: 0 12px;
 }
 .alloy-app .alloy-task-detail .alloy-task-field .alloy-select-trigger {
   min-height: var(--alloy-input-height);
-  padding: 0 10px;
-  border-color: var(--alloy-border);
-}
-.alloy-app
-  .alloy-task-detail
-  .alloy-task-field
-  :is(input:not([type="checkbox"]), textarea, .alloy-select-trigger):focus {
-  border-color: var(--alloy-border-hover);
+  padding: 0 12px;
 }
 .alloy-app .alloy-task-detail .alloy-task-title-input {
   font-weight: 600;
@@ -2056,11 +2066,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 28px;
+  min-height: 36px;
 }
+/* Assignees: ruled rows of a portrait, the name and Remove. */
 .alloy-app .alloy-task-chip-list {
   display: grid;
-  gap: 6px;
+  gap: 0;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2071,10 +2082,12 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 2px 2px 2px 6px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-surface);
+  min-height: 40px;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
 }
 .alloy-app .alloy-task-chip > span {
   flex: 1;
@@ -2086,23 +2099,29 @@
   height: 24px;
   flex: 0 0 24px;
   border: 0;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-task-chip > button {
   flex: 0 0 auto;
-  width: 28px;
-  min-height: 28px;
-  padding: 4px;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-secondary);
 }
+.alloy-app .alloy-task-chip > button:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
 .alloy-app .alloy-task-empty {
   margin: 0;
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
   color: var(--alloy-secondary);
 }
-/* Locked File Scope: wrapping path pills, the add row and teammates' overlapping locks. */
+/* Locked File Scope: wrapping 32px path chips, the add row and teammates' overlapping locks. */
 .alloy-app .alloy-task-scope-list {
   display: flex;
   flex-wrap: wrap;
@@ -2118,24 +2137,29 @@
   gap: 2px;
   max-width: 100%;
   min-width: 0;
-  padding: 1px 1px 1px 6px;
+  min-height: 32px;
+  padding: 0 0 0 10px;
   border: 0;
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-sm);
   background: var(--alloy-raised);
 }
 .alloy-app .alloy-task-scope-list code {
   min-width: 0;
-  font-size: var(--alloy-meta-size);
+  font: 400 12px/1.4 var(--font-mono);
   overflow-wrap: anywhere;
 }
 .alloy-app .alloy-task-scope-list button {
   flex: 0 0 auto;
-  width: 24px;
-  min-height: 24px;
-  padding: 3px;
-  border-radius: var(--alloy-control-radius);
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--alloy-secondary);
+}
+.alloy-app .alloy-task-scope-list button:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
 }
 .alloy-app .alloy-task-scope-add {
   display: flex;
@@ -2149,19 +2173,19 @@
   margin: 0;
 }
 .alloy-app .alloy-task-hint {
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
   color: var(--alloy-secondary);
 }
 .alloy-app .alloy-task-scope-warning {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--alloy-warning-border);
-  border-radius: var(--alloy-control-radius);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
   background: var(--alloy-warning-bg);
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
 }
 .alloy-app .alloy-task-scope-warning > svg {
   flex: 0 0 auto;
@@ -2177,7 +2201,8 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* Workbench build gate: waiting is warning-toned, accepted is success-toned. */
+/* Workbench build gate: a 24px status tag, waiting on the warning tint, accepted on the success
+ * tint. */
 .alloy-app .alloy-task-gate-row {
   display: flex;
   flex-wrap: wrap;
@@ -2188,15 +2213,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
-  padding: 0 6px;
+  min-height: 24px;
+  padding: 2px 8px;
   border: 0;
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-sm);
   background: var(--alloy-warning-bg);
   color: var(--alloy-warning);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
-  line-height: 1;
+  font: 600 12px/1.4 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -2213,12 +2236,6 @@
 }
 .alloy-app .alloy-task-add {
   justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--alloy-button-height);
-  padding: 0 12px;
-  font-size: var(--alloy-nav-size);
 }
 .alloy-app .alloy-task-field > .alloy-board-options {
   padding: 4px 0 0;
@@ -2226,22 +2243,15 @@
 .alloy-app .alloy-task-detail .alloy-task-check {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: max-content;
   max-width: 100%;
-  font-size: var(--alloy-body-size);
+  min-height: 36px;
+  font-size: 14px;
   color: var(--alloy-text);
   margin: 0;
 }
-.alloy-app .alloy-task-detail input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  min-height: 0;
-  flex: 0 0 16px;
-  margin: 0;
-  accent-color: var(--alloy-danger);
-}
-/* Checklist and Sources open from a small capital label; Sources list as bordered cards. */
+/* Checklist and Sources open from a label with its chevron; Sources list as ruled rows. */
 .alloy-app :is(.alloy-task-checklist, .alloy-task-sources) {
   border: 0;
   border-radius: 0;
@@ -2253,11 +2263,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
   cursor: pointer;
-  padding: 4px 0 8px;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
+  padding: 0;
+  color: var(--alloy-text);
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
   list-style: none;
 }
@@ -2267,8 +2278,17 @@
   display: none;
 }
 .alloy-app :is(.alloy-task-checklist, .alloy-task-sources) summary::after {
-  content: "⌄";
-  margin-left: auto;
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 auto;
+  border: solid var(--alloy-secondary);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.alloy-app :is(.alloy-task-checklist, .alloy-task-sources)[open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
 }
 .alloy-app :is(.alloy-task-checklist, .alloy-task-sources):not([open]) {
   padding-bottom: 0;
@@ -2283,7 +2303,7 @@
 .alloy-app .alloy-task-checklist > div > input:not([type="checkbox"]) {
   min-width: 0;
   flex: 1;
-  padding: 6px 8px;
+  padding: 0 12px;
   margin: 0;
 }
 .alloy-app .alloy-task-sources > div {
@@ -2291,11 +2311,12 @@
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
-  padding: 8px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-surface);
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
   min-width: 0;
 }
 .alloy-app .alloy-task-sources a {
@@ -2311,16 +2332,16 @@
 .alloy-app .alloy-task-sources a strong {
   font-weight: 600;
 }
-/* The source's kind icon sits on a dark 88x56 tile. */
+/* The source's kind icon sits on a quiet 48x32 tile, as a contribution's does. */
 .alloy-app .alloy-task-sources a > svg {
   box-sizing: border-box;
-  flex: 0 0 88px;
-  width: 88px;
-  height: 56px;
-  padding: 17px 33px;
-  border-radius: 2px;
-  background: var(--alloy-spine);
-  color: var(--alloy-spine-accent);
+  flex: 0 0 48px;
+  width: 48px;
+  height: 32px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
 }
 .alloy-app .alloy-task-sources a > span {
   flex: 1;
@@ -2340,10 +2361,10 @@
 }
 .alloy-app .alloy-task-source-picker label {
   display: grid;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--alloy-text);
 }
 .alloy-app .alloy-task-source-picker > .alloy-secondary {
@@ -2353,9 +2374,7 @@
   overflow-wrap: anywhere;
 }
 .alloy-app :is(.alloy-task-checklist, .alloy-task-sources) > button {
-  margin-top: 4px;
-  font-size: var(--alloy-nav-size);
-  min-height: var(--alloy-button-height);
+  margin-top: 8px;
 }
 .alloy-app .alloy-task-detail-actions {
   display: flex;
@@ -2368,31 +2387,32 @@
   flex-shrink: 0;
   background: var(--alloy-surface);
 }
-.alloy-app .alloy-task-detail-actions > button {
-  height: var(--alloy-button-height);
-  min-height: var(--alloy-button-height);
-  padding: 0 12px;
-  font: 500 var(--alloy-nav-size) / 1 var(--font-sans);
-}
-.alloy-app .alloy-task-detail-actions > .alloy-primary {
-  font-weight: 600;
-}
 .alloy-app .alloy-task-error {
   color: var(--alloy-error-text);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
 }
+/* A change made elsewhere is a warning notice; a question before leaving or deleting is a notice
+ * on surface-2. Both sit flush, without a box edge. */
 .alloy-app .alloy-task-conflict,
 .alloy-app .alloy-task-confirm {
-  padding: 14px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
-  background: var(--surface-panel);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--alloy-raised);
   margin: 12px 16px;
   flex-shrink: 0;
 }
+.alloy-app .alloy-task-conflict {
+  background: var(--alloy-warning-bg);
+}
+.alloy-app .alloy-task-conflict > button {
+  color: var(--alloy-link);
+  font-weight: 600;
+  text-decoration: underline;
+}
 .alloy-app .alloy-task-confirm {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .alloy-app .alloy-task-confirm p {
@@ -2437,7 +2457,7 @@
     flex-wrap: wrap;
   }
   .alloy-app .alloy-contribution-editor {
-    padding: 24px 20px;
+    padding: 16px 20px 32px;
   }
 }
 @media (max-width: 650px) {
@@ -2447,9 +2467,8 @@
   .alloy-app :is(.alloy-workbench-search, .alloy-workbench-room-filter) {
     flex-basis: 100%;
   }
-  .alloy-app .alloy-workbench-heading,
-  .alloy-app .alloy-workbench-body {
-    padding-inline: 12px;
+  .alloy-app .alloy-workbench-collection {
+    padding: 16px 20px 32px;
   }
   .alloy-app .alloy-contribution-columns {
     display: none;
@@ -2484,16 +2503,18 @@
   .alloy-app .alloy-board-search {
     flex-basis: 100%;
   }
-  .alloy-app .alloy-board-bar,
+  .alloy-app .alloy-board-bar {
+    padding: 16px 20px 0;
+  }
   .alloy-app .alloy-board-body {
-    padding-inline: 12px;
+    padding: 16px 20px;
   }
   .alloy-app .alloy-task-drawer {
     width: 100%;
     border-left: 0;
   }
   .alloy-app .alloy-task-drawer-header {
-    padding: 14px 16px 12px;
+    padding: 8px 12px 8px 16px;
   }
   .alloy-app .alloy-task-form-body {
     padding: 0 16px 20px;
@@ -2539,7 +2560,7 @@
   height: 100dvh;
   padding: 16px;
   overflow: auto;
-  background: var(--bg-canvas, var(--alloy-bg));
+  background: var(--alloy-bg);
   --alloy-image-fit-height: calc(100dvh - 96px);
 }
 .alloy-app .alloy-viewer[data-fullscreen="true"] .alloy-image-canvas {
@@ -2555,9 +2576,9 @@
   min-width: 44px;
   height: 44px;
   min-height: 44px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-raised);
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
 }
 /* The inspector's own Close button exists for phones only. */
 .alloy-app .alloy-inspector-close {
@@ -2565,12 +2586,14 @@
 }
 /* Phones and tablets. */
 @media (max-width: 768px) {
-  /* Briefing: the header stacks and its actions wrap. */
+  /* Briefing: 20px gutters; the head stacks and its actions wrap. */
+  .alloy-app .alloy-briefing {
+    padding: 16px 20px 32px;
+  }
   .alloy-app .alloy-briefing-heading {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 12px;
   }
   .alloy-app .alloy-briefing-heading > div:first-child {
     flex: none;
@@ -2578,12 +2601,6 @@
   .alloy-app .alloy-briefing-actions {
     flex-wrap: wrap;
     justify-content: flex-start;
-  }
-  .alloy-app .alloy-briefing-heading .alloy-briefing-lead {
-    white-space: normal;
-  }
-  .alloy-app .alloy-briefing-body {
-    padding: 12px;
   }
   /* Worktable bar: the title wraps and the actions take their own full row. */
   .alloy-app .alloy-worktable-bar {
@@ -2693,33 +2710,42 @@
   }
 }
 
-/* UX Playbook Alloy upgrades: 68ch briefing prose, container-query Kanban (<768 single status),
- * 360px inline video cap, Undo banner, non-destructive Iteration N notice, role-aware empty Hub. */
+/* Briefing prose keeps a 66ch measure; the Kanban Board shows one lane at a time in a narrow pane;
+ * inline video is capped at 360px; the Undo and Iteration notices; the empty Hub's first steps. */
 .alloy-app .alloy-briefing-lead,
 .alloy-app .alloy-briefing-description,
 .alloy-app .alloy-briefing-prose {
-  max-width: 68ch;
+  max-width: 66ch;
   white-space: normal;
 }
+/* An empty Hub's first steps (spec 5): flush left in the column, not boxed. */
 .alloy-app .alloy-briefing-starter {
   display: grid;
-  gap: 10px;
-  max-width: 68ch;
-  padding: 14px;
+  justify-items: start;
+  gap: 8px;
+  max-width: 66ch;
+  padding: 24px 0;
   margin: 0;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
-  background: var(--alloy-surface);
+  border: 0;
+  background: transparent;
+}
+.alloy-app .alloy-briefing-starter > svg {
+  color: var(--alloy-secondary);
 }
 .alloy-app .alloy-briefing-starter > h2 {
   margin: 0;
-  font: 600 var(--alloy-section-size) / 1.3 var(--font-sans);
+  font: 600 20px/1.2 var(--font-condensed);
 }
 .alloy-app .alloy-briefing-starter > p {
   margin: 0;
   color: var(--alloy-secondary);
   line-height: 1.5;
 }
+.alloy-app .alloy-briefing-starter > .alloy-actions {
+  gap: 8px;
+  margin-top: 4px;
+}
+/* Notices: information on its tint, flush, with their actions at the end. */
 .alloy-app .alloy-iteration-notice,
 .alloy-app .alloy-board-undo {
   display: flex;
@@ -2727,47 +2753,50 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 8px 8px 8px 16px;
   margin-bottom: 12px;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-surface);
-  font-size: var(--alloy-nav-size);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--info-bg);
+  color: var(--alloy-text);
+  font-size: 14px;
 }
 .alloy-app .alloy-media-preview video {
   max-height: 360px;
   width: 100%;
   object-fit: contain;
   background: var(--alloy-bg);
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-lg);
 }
 .alloy-app .alloy-inspector {
   width: var(--alloy-inspector-width, 336px);
 }
+/* One lane at a time: the lanes as text tabs, the current one over the 2px accent line. */
 .alloy-app .alloy-board-status-switcher {
   display: none;
-  gap: 6px;
+  gap: 0 20px;
   overflow-x: auto;
-  padding: 4px;
-  margin: -4px -4px 12px;
+  margin: 0 0 12px;
   border-bottom: 1px solid var(--alloy-border);
+  scrollbar-width: thin;
 }
 .alloy-app .alloy-board-status-switcher button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  flex: none;
+  gap: 8px;
   min-height: 44px;
-  padding: 6px 12px;
-  border-radius: var(--alloy-control-radius);
+  padding: 0 2px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 transparent;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-nav-size);
-  font-weight: 500;
+  font: 600 14px/1 var(--font-sans);
   white-space: nowrap;
 }
 .alloy-app .alloy-board-status-switcher button.is-active {
-  background: var(--alloy-selected);
+  background: transparent;
   color: var(--alloy-text);
-  font-weight: 600;
   box-shadow: inset 0 -2px 0 var(--alloy-accent);
 }
 @container alloy-work (width < 768px) {
@@ -2786,15 +2815,15 @@
 @container alloy-work (width >= 768px) {
   .alloy-app .alloy-board-columns {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
+    gap: 16px;
   }
 }
 
 /* Tablet, laptop and desktop (720px and wider). Phones keep every rule above. */
 
 /* Workbench list in a tablet or small-laptop pane: columns left the name a sliver, three lines
-   deep. Each contribution reads as a card instead: its name across the top, then purpose, Room
-   and iteration, then the date. */
+   deep. Each contribution reads as a ruled block instead: its name across the top, then purpose,
+   Room and iteration, then the date. */
 @media (min-width: 720px) and (max-width: 1279px) {
   .alloy-app .alloy-contribution-columns {
     display: none;
@@ -2868,8 +2897,8 @@
     grid-column: 1 / -1;
     align-self: start;
   }
-  /* Briefing rows stay readable on very wide screens. */
+  /* Briefing excerpts keep a readable measure. */
   .alloy-app .alloy-briefing-item > p {
-    max-width: 90ch;
+    max-width: 66ch;
   }
 }

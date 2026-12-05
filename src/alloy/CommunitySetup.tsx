@@ -213,7 +213,7 @@ function SpaceCreation() {
     </button>
   );
   return (
-    <div className="alloy-page alloy-space-create">
+    <div className="alloy-page alloy-pane-page alloy-space-create">
       <PageTitle
         title="Create a Hub"
         description={
@@ -228,7 +228,7 @@ function SpaceCreation() {
           )
         }
       />
-      <div className="alloy-space-create-body">
+      <div className="alloy-pane-body alloy-space-create-body">
         <ol className="alloy-creation-progress" aria-label="Creation Progress">
           {activeSteps.map((item, index) => (
             <li

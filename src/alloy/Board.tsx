@@ -5,6 +5,7 @@ import {
   DotsThree,
   DotsSixVertical,
   CalendarBlank,
+  Check,
   CheckSquare,
   Archive,
   MagnifyingGlass,
@@ -733,7 +734,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
                           >
                             {column === "done" && (
                               <span className="alloy-task-completed" aria-label={titles.done}>
-                                ✓
+                                <Check size={14} weight="bold" aria-hidden="true" />
                               </span>
                             )}
                             <span className="alloy-task-title">{task.title}</span>

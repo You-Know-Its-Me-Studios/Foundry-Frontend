@@ -21,7 +21,7 @@ html[data-alloy-layout] body {
   top: var(--alloy-viewport-top, 0px);
   display: grid;
   grid-template-columns: var(--app-rail-width) var(--alloy-sidebar-width) minmax(0, 1fr);
-  grid-template-rows: auto var(--alloy-header-height) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas:
     "bar bar bar"
     "rail tree toolbar"

@@ -12,12 +12,16 @@ import {
   Loading,
   ConversationRow,
   ConversationAvatar,
+  PageTitle,
   Status
 } from "./ui";
+import { useAlloyBreadcrumbs } from "./PageContext";
 import { NextSteps } from "../onboarding/NextSteps";
 
 export function HomeScreen() {
   const location = useLocation();
+  // The page's own title names it, so the context bar adds no crumb.
+  useAlloyBreadcrumbs([]);
   const invitationRows = useRef(new Map<string, HTMLDivElement>());
   const [allRadar, setAllRadar] = useState(false);
   const requested = location.hash.startsWith("#alloy-request-")
@@ -127,8 +131,8 @@ export function HomeScreen() {
       : []
   );
   const radarCount = attentionCount + alerts.length;
-  // Each row leads with what kind of item it is: a copper chip for a person reaching you
-  // directly, a tan one for Hub activity.
+  // Each row leads with a tag naming what kind of item it is: outlined for a person reaching you
+  // directly, filled for Hub activity.
   const radarRows: ReactNode[] = [
     ...home.requests.map(item => (
       <Link
@@ -247,15 +251,14 @@ export function HomeScreen() {
     ))
   ];
   return (
-    <div className="alloy-page alloy-home-page">
-      <header className="alloy-home-header">
-        <h1>Dashboard</h1>
+    <div className="alloy-page alloy-pane-page alloy-home-page">
+      <PageTitle title="Dashboard">
         <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
           <Plus size={16} aria-hidden="true" />
           New Conversation
         </Link>
-      </header>
-      <div className="alloy-home-body">
+      </PageTitle>
+      <div className="alloy-pane-body alloy-home-body">
         <ErrorNotice
           error={action.error || activity.error || paging.error}
           retry={() => void activity.refresh()}
@@ -345,17 +348,17 @@ export function HomeScreen() {
             <h2>Workbench</h2>
           </div>
           <p className="alloy-home-work-label">Recent contributions</p>
-          <div className="alloy-home-work-grid">
+          <div className="alloy-home-work-list">
             {artifacts.slice(0, 2).map(artifact => (
               <Link
-                className="alloy-home-work-card"
+                className="alloy-home-work-row"
                 to={alloyPath(
                   `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}`
                 )}
                 key={artifact.id}
               >
-                <span className="alloy-home-work-thumb" aria-hidden="true">
-                  <Cube size={22} />
+                <span className="alloy-home-work-icon" aria-hidden="true">
+                  <Cube size={20} />
                 </span>
                 <div>
                   <h3>{artifact.title}</h3>

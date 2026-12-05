@@ -1,20 +1,34 @@
-/* Glint. Tokens and fonts are in brand.css.
+/* Glint on the platform system (styles/tokens.css): the same palette, type, components and ruled
+ * structure as Foundry and Alloy. brand.css maps Glint's older names onto the tokens; this sheet
+ * uses the tokens themselves. The arcade's accent is lime and Studio's is emerald.
+ *   - Lime is a fill under dark text: primary buttons, the Play button, chosen chips, the sale
+ *     badge and count badges. Every link, indicator line, selected edge and accent-coloured word
+ *     uses --accent-text, which holds contrast on both grounds.
+ *   - Cards are kept for games (art in fixed 16:9 tiles and a 920 by 430 header); everything else
+ *     is type on the page ground, divided by 1px rules.
  * Order in this file:
- *   1. Shared structure: resets, buttons, fields, cards, tabs and chips, driven by the surface tokens.
- *   2. The arcade (.play-arcade-site): its frame, marquee, shelves, walls and every player page.
- *   3. Shared widgets: sign-in and account forms, the player, rooms, purchases, ratings, the controller.
- *   4. Glint Studio (.play-studio-site): the release log. */
+ *   1. Shared structure: type, links, buttons, fields, tabs, chips, badges, notes and sections.
+ *   2. The arcade (.play-arcade-site): its frame, the featured game, shelves, walls and every
+ *      player page.
+ *   3. Shared widgets: account forms, the player, rooms, purchases, ratings, the controller.
+ *   4. Glint Studio (.play-studio-site): the release log and every Studio sheet. */
 
 .play-site {
+  --play-bar-height: 57px;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   overflow-x: clip;
-  background: var(--play-bg);
-  color: var(--play-text);
-  font-family: var(--play-body);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+/* The game's own screen stays black in both themes, as in every video and game player. */
+.play-site,
+.play-fullscreen {
+  --play-stage: #000000;
 }
 
 .play-site *,
@@ -22,28 +36,47 @@
   box-sizing: border-box;
 }
 
-.play-site h1,
-.play-site h2,
-.play-site h3 {
+/* Headings: the condensed cut at 600, sentence case. Page titles are 32px (40px at 700 on the
+ * catalogue landings), sections 24px and sub-sections 20px. The shared shell, Amity and the shared
+ * sign-in page set their own. */
+.play-site :is(h1, h2, h3):where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
   margin: 0;
-  color: var(--play-title);
-  font-family: var(--play-display);
+  color: var(--ink);
+  font-family: var(--font-display);
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.play-site h1:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-size: 32px;
   line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+.play-site h2:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-size: 24px;
+}
+.play-site h3:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-size: 20px;
 }
 
-/* The shared shell (the family bar, the rail and the phone navigation) styles its own links; the
- * :where() keeps that exclusion from adding weight to this rule. */
-.play-site a:where(:not(.family-bar *, .app-rail *, .phone-tabs *, .phone-drawer *)),
-.play-fullscreen a {
-  color: var(--play-text);
+/* Links read as ink over an underline in the accent's text colour, as on Foundry. The shared shell,
+ * the shared sign-in page and Glint Kids style their own links, and buttons, chips and the section
+ * link style themselves; the :where() keeps those exclusions from adding weight. */
+.play-site a:where(:not(.family-bar *, .app-rail *, .phone-tabs *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *, .kids-shell *, .button, .play-button, .play-chip, .play-section-more)),
+.play-fullscreen a:where(:not(.button, .play-button, .play-fullscreen-exit)) {
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--play-control-edge);
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
+.play-site a:where(:not(.family-bar *, .app-rail *, .phone-tabs *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *, .kids-shell *, .button, .play-button, .play-chip, .play-section-more)):hover,
+.play-fullscreen a:where(:not(.button, .play-button, .play-fullscreen-exit)):hover {
+  color: var(--accent-text);
+}
 
-/* The shared stylesheet rules every <details>; Play's disclosures sit inside their own sections. */
+/* The shared stylesheet rules every <details>; Glint's disclosures sit inside their own sections. */
 .play-site details {
   padding: 0;
   border-bottom: 0;
@@ -54,252 +87,296 @@
 }
 
 .play-mono {
-  font-family: var(--play-mono);
+  font-family: var(--font-mono);
   font-size: 0.9em;
 }
 
 .play-muted {
-  color: var(--play-muted);
+  color: var(--ink-2);
 }
 
+/* A short label over a heading or a group: 12px small capitals in ink-2. */
 .play-eyebrow {
   margin: 0;
-  color: var(--play-muted);
-  font-family: var(--play-body);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .play-lede {
   max-width: 66ch;
   margin: 0;
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 /* =========================================================================
  * 1. SHARED STRUCTURE
  * ========================================================================= */
 
-/* ---------- Buttons and controls ---------- */
-.play-button,
-.play-site .button {
+/* ---------- Buttons ---------- */
+/* Secondary by default: surface-1 inside a strong line. 40px (36 small, 44 large), 6px corners,
+ * 14px/600 Plex Sans, 16px either side, and an 8px gap beside a 16px icon. */
+.play-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-title);
-  font-family: var(--play-body);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 20px;
+  min-height: var(--control-40);
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
   text-decoration: none;
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
-
-.play-button.is-active,
-.play-button-lavender {
-  border-color: var(--play-control-edge);
-  background: var(--play-raised);
-  color: var(--play-title);
+.play-button > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
-
+.play-button:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--surface-2);
+}
+/* A toggle that is on (Following, On your wishlist): the accent's tint inside its text colour. */
+.play-button:is(.is-active, [aria-pressed="true"]) {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+/* Primary: the accent fill under its own ink. */
 .play-button-accent {
-  border-color: var(--play-lime);
-  background: var(--play-lime);
-  color: var(--play-on-lime);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
-
+.play-button-accent:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+.play-button-accent:active:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--accent-pressed);
+  background: var(--accent-pressed);
+}
 .play-button-danger {
-  border-color: var(--play-danger, #d9384a);
-  background: var(--play-danger, #d9384a);
-  color: #ffffff;
+  border-color: var(--error);
+  background: var(--surface-1);
+  color: var(--error);
 }
-
-.play-text-link {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--play-muted);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+.play-button-danger:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--error);
+  background: var(--error-bg);
 }
-.play-text-link:hover {
-  color: var(--play-title);
-}
-
 .play-button-large {
-  min-height: 48px;
-  padding: 12px 22px;
-  font-size: 16px;
+  min-height: var(--control-44);
+  padding: 0 20px;
 }
-
 .play-button-small {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 14px;
+  min-height: var(--control-36);
+  padding: 0 12px;
 }
-
-.play-button:disabled,
-.play-button[aria-disabled="true"],
-.play-site .button:disabled {
-  border-color: var(--play-rule);
-  background: var(--play-panel);
-  color: var(--play-muted);
+.play-button:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
+/* Glint's signature: the Play button is a lime plate with one 10px cut corner. The plate is a layer
+ * behind the label, so the cut never clips the focus ring. */
+.play-button-play {
+  position: relative;
+  z-index: 0;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--on-accent);
+  font-size: 16px;
+}
+.play-button-play > svg {
+  width: 18px;
+  height: 18px;
+}
+.play-button-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  clip-path: var(--play-cut-action);
+}
+.play-button-play:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+  border-color: transparent;
+  background: transparent;
+}
+.play-button-play:hover:not(:disabled, [aria-disabled="true"])::after {
+  background: var(--accent-hover);
+}
+.play-button-play:active:not(:disabled, [aria-disabled="true"])::after {
+  background: var(--accent-pressed);
+}
+
+/* Icon buttons: 40px (44px under a coarse pointer), quiet until hovered. */
 .play-icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  flex: none;
+  width: var(--control-40);
+  height: var(--control-40);
   padding: 0;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-title);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
   text-decoration: none;
   cursor: pointer;
-  flex: none;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.play-icon-button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.play-icon-button[aria-pressed="true"] {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+.play-icon-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .play-icon-button {
+    width: var(--control-44);
+    height: var(--control-44);
+  }
 }
 
+/* A text action: ink over the accent's underline, like a link. */
 .play-link-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 4px 2px;
+  min-height: var(--control-36);
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--play-title);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
   text-decoration: underline;
-  text-decoration-color: var(--play-control-edge);
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+.play-link-button:hover:not(:disabled) {
+  color: var(--accent-text);
+}
+.play-link-button:disabled {
+  color: var(--ink-3);
+  text-decoration-color: var(--line);
+  cursor: not-allowed;
+}
+.play-danger-link,
+.play-link-button.play-danger-link {
+  color: var(--error);
+  text-decoration-color: var(--error);
 }
 
 .play-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-/* ---------- Cards, notes and fields ---------- */
+/* ---------- Sections, notes and fields ---------- */
+/* A group of related text and controls is a ruled section, not a box. */
 .play-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius);
-  background: var(--play-panel);
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
-
-.play-card > p,
-.play-card > ul {
+.play-card > :is(p, ul) {
   margin: 0;
+}
+.play-site .play-card h2 {
+  font-size: 20px;
+}
+.play-site .play-card h3 {
+  font-size: 16px;
+}
+/* A lone action in a section keeps its own width. */
+.play-card > :is(.play-button, .button),
+.play-card > form > .play-button {
+  align-self: flex-start;
 }
 
 .play-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
+/* A neutral notice: surface-2 with 6px corners. */
 .play-note {
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-text);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
   font-size: 14px;
+  line-height: 1.5;
+}
+.play-note > p {
+  margin: 0;
 }
 
 .play-form-error {
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--play-error);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  color: var(--play-error);
+  padding: 12px 14px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--error-bg);
+  color: var(--error);
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.45;
 }
 
-.play-neutral-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-title);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
+/* Fields themselves come from tokens.css: 40px, 4px corners, surface-1 and a strong line. */
 .play-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
 }
-
 .play-field > span,
 .play-select > span {
-  color: var(--play-title);
+  color: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 1.4;
 }
-
-:where(.play-site input:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
-:where(.play-site textarea),
-:where(.play-site select) {
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  color: var(--play-text);
-  font: inherit;
-  font-size: 16px;
+.play-field > small {
+  font-size: 14px;
+  line-height: 1.5;
 }
-
-.play-site textarea {
-  min-height: 88px;
-  resize: vertical;
-}
-
-.play-site input:disabled,
-.play-site select:disabled,
-.play-site textarea:disabled {
-  border-color: var(--play-rule);
-  background: var(--play-panel);
-  color: var(--play-muted);
+.play-site :where(input, select, textarea):disabled {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink-3);
   cursor: not-allowed;
 }
 
@@ -313,299 +390,275 @@
   display: inline-flex;
   align-items: flex-start;
   gap: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
   cursor: pointer;
-  color: var(--play-text);
-  font-size: 16px;
 }
-
 .play-check input {
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  accent-color: var(--play-lime);
   flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--accent-text);
 }
 
+/* Facts read as ruled rows: the name in ink-2 on the left, the value on the right. */
 .play-facts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-
 .play-facts li {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--play-rule);
-  font-size: 14px;
+  gap: 16px;
+  min-height: 40px;
+  padding: 8px 0;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
 }
-
-.play-facts li:last-child {
-  border-bottom: 0;
+.play-facts li + li {
+  border-top: 1px solid var(--line);
 }
-
 .play-facts li > span:first-child {
-  color: var(--play-muted);
+  color: var(--ink-2);
+  font-weight: 400;
 }
 
-/* ---------- Tabs, switches and chips ---------- */
+/* ---------- Tabs, segmented controls and chips ---------- */
+/* Text tabs: the current one carries a 2px underline in the accent's text colour. */
 .play-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  border-bottom: 1px solid var(--play-rule);
+  gap: 0 24px;
+  border-bottom: 1px solid var(--line);
 }
-
 .play-tabs button {
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: var(--control-44);
+  margin-bottom: -1px;
+  padding: 0;
   border: 0;
   border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--play-muted);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.play-tabs button.is-active,
-.play-tabs button[aria-selected="true"] {
-  border-bottom-color: var(--play-lime);
-  color: var(--play-title);
-}
-
-.play-switch {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  gap: 3px;
-}
-
-.play-switch button {
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--play-muted);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  color: var(--ink-2);
+  font: 500 14px/1.2 var(--font-sans);
   cursor: pointer;
 }
+.play-tabs button:hover {
+  color: var(--ink);
+}
+.play-tabs button:is(.is-active, [aria-selected="true"]) {
+  border-bottom-color: var(--accent-text);
+  color: var(--ink);
+}
 
-.play-switch button.is-active,
-.play-switch button[aria-checked="true"] {
-  background: var(--play-raised);
-  color: var(--play-title);
+/* A segmented control (Monthly or Annual): the chosen option sits on surface-2 inside a strong line. */
+.play-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+.play-switch button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.play-switch button:hover {
+  color: var(--ink);
+}
+.play-switch button:is(.is-active, [aria-checked="true"]) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .play-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  border: 0;
-  padding: 0;
   margin: 0;
+  padding: 0;
+  border: 0;
 }
-
 .play-chips legend {
   margin-bottom: 8px;
-  color: var(--play-title);
+  color: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
-
+/* A chip that filters or picks: 36px, 4px corners, a line edge on surface-1. Chosen, it is the
+ * accent's plate under dark text. */
 .play-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-panel);
-  color: var(--play-text);
-  font-size: 14px;
-  font-weight: 600;
+  gap: 6px;
+  min-height: var(--control-36);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
+.play-chip:hover {
+  background: var(--surface-2);
+}
+.play-chip:is(.is-active, [aria-pressed="true"], [aria-current="page"]) {
+  border-color: var(--accent-text);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* A chip whose checkbox is visually hidden shows that checkbox's keyboard focus. */
+.play-chip:has(:focus-visible) {
+  outline: 2px solid var(--focus-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-inner);
+}
 
-.play-chip.is-active {
-  border-color: var(--play-lime);
-  background: var(--play-raised);
-  color: var(--play-lime);
+/* ---------- Badges ---------- */
+/* 24px, 4px corners, 12px/600. Neutral on surface-2; a status takes its colour on that status's
+ * tint, and a sale is the accent's plate. */
+:is(.play-neutral-pill, .play-sale-badge, .play-mobile-badge, .play-fast-badge, .play-flag-pill, .play-live-badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 12px/1.4 var(--font-sans);
+  white-space: nowrap;
+}
+.play-sale-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.play-mobile-badge {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.play-flag-pill {
+  margin-left: 8px;
+  background: var(--error-bg);
+  color: var(--error);
+}
+.play-live-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.play-live-badge.is-waiting .play-live-dot {
+  background: var(--accent-text);
+}
+.play-price-was {
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+.play-price-sale {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.play-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.play-rating svg,
+.play-stars {
+  color: var(--accent-text);
+}
+
+/* Empty, error and missing states (brand.css): a 24px signal in ink-2, the title, one sentence and
+ * one action, flush left in the column. */
+.play-site .play-empty {
+  gap: 8px;
+  padding: 24px 0;
+}
+.play-site .play-empty .play-signal {
+  width: 38px;
+  height: 24px;
+}
+.play-site .play-empty .play-signal-arc {
+  stroke: var(--ink-2);
+}
+.play-site .play-empty .play-signal-dot {
+  fill: var(--ink-2);
+}
+.play-site .play-empty h1 {
+  font-size: 32px;
+}
+.play-site .play-empty h2 {
+  font-size: 20px;
+}
+.play-site .play-empty p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.play-site .play-empty > :is(.play-button, .play-actions) {
+  margin-top: 8px;
 }
 
 /* =========================================================================
  * 2. THE ARCADE
- * The family bar, a rail on the plate, then the game itself. Cover art is shown whole at 16:10 and
- * gets the largest area; titles, prices and controls sit on opaque panels beside or under it, never
- * on it. Corners are square; art loses its lower-right corner (14px) and the one primary action on a
- * screen is a lime plate with a 10px cut. Rules are 2px. Nothing moves on its own.
+ * The family bar, the shared rail, then the games. Art is the content: the featured game's cover
+ * fills a 920 by 430 header and every other cover a 16:9 tile, on cards with a line edge and 10px
+ * corners. Everything else is type on the page ground, divided by 1px rules. Nothing moves on its
+ * own.
  * ========================================================================= */
-.play-site {
-  --play-bar-height: 57px;
-}
 .play-arcade-site {
-  --arcade-edge: 16px;
+  --arcade-edge: 20px;
   --arcade-card: 248px;
-  line-height: 1.5;
 }
 @media (min-width: 640px) {
   .play-arcade-site {
-    --arcade-edge: 28px;
     --arcade-card: 280px;
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .play-arcade-site {
-    --arcade-edge: 40px;
+    --arcade-edge: 32px;
   }
 }
+/* Four shelf cards fill the 1200px column exactly, in step with the walls and grids under them. */
 @media (min-width: 1100px) {
   .play-arcade-site {
-    --arcade-card: 312px;
-  }
-}
-@media (min-width: 1800px) {
-  .play-arcade-site {
-    --arcade-card: 340px;
+    --arcade-card: 282px;
   }
 }
 
-/* Display lettering: condensed and bold. */
-.play-arcade-site :is(h1, h2) {
+/* Catalogue landings (browse, a genre, Rooms and Glint Pass) title at 40px. */
+.play-arcade-site :is(.play-browse, .play-rooms) > .play-page-head h1,
+.play-arcade-site .play-pass-head h1 {
+  font-size: 40px;
   font-weight: 700;
-  letter-spacing: 0;
-}
-.play-arcade-site h1 {
-  font-size: clamp(40px, 4vw, 56px);
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-.play-arcade-site h2 {
-  font-size: 24px;
-  line-height: 1.15;
-}
-.play-arcade-site h3 {
-  font-family: var(--play-display);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.play-arcade-site a {
-  text-decoration-color: var(--play-pink);
-  text-decoration-thickness: 2px;
-}
-.play-arcade-site .play-eyebrow {
-  color: var(--play-pink);
-  font: 700 14px/1.4 var(--play-display);
-  letter-spacing: 0.1em;
+  line-height: 1.1;
 }
 
-/* ---------- The family bar's search and free play left ---------- */
-.play-arcade-site .play-search-wrap {
-  position: relative;
-  width: 100%;
-}
-.play-arcade-site .play-search:focus-within input {
-  border-color: var(--play-lime);
-}
-.play-arcade-site .play-search:has(.play-search-clear) input {
-  padding-right: 40px;
-}
-.play-arcade-site .play-search-clear {
-  position: absolute;
-  top: 50%;
-  right: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--play-muted);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-.play-arcade-site .play-search-clear:hover {
-  color: var(--play-title);
-}
-.play-arcade-site .play-search-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 80;
-  display: grid;
-  max-height: min(440px, 65dvh);
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  white-space: normal;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-raised);
-  box-shadow: 0 16px 36px rgb(0 0 0 / 55%);
-}
-.play-arcade-site .play-search-status {
-  padding: 14px 16px;
-  color: var(--play-muted);
-  font: 500 14px/1.4 var(--play-body);
-}
-.play-arcade-site a.play-search-hit {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--play-rule);
-  color: var(--play-title);
-  text-decoration: none;
-}
-.play-arcade-site a.play-search-hit:last-child {
-  border-bottom: 0;
-}
-.play-arcade-site a.play-search-hit:hover,
-.play-arcade-site a.play-search-hit.is-active {
-  background: var(--play-bg);
-}
-.play-arcade-site .play-search-hit-copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.play-arcade-site .play-search-hit-copy strong {
-  color: var(--play-title);
-  font: 700 16px/1.25 var(--play-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.play-arcade-site .play-search-hit-copy small {
-  color: var(--play-muted);
-  font: 500 12px/1.3 var(--play-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.play-arcade-site .play-search-hit-meta {
-  flex: none;
-  color: var(--play-lime);
-  font: 700 14px/1 var(--play-body);
-  white-space: nowrap;
-}
+/* ---------- Family bar ---------- */
 /* Free play left this month, ahead of the bar's controls, in the always-dark bar's colours. */
 .play-arcade-site a.play-ticket-stub {
   display: inline-flex;
@@ -643,27 +696,27 @@
   flex-direction: column;
   min-width: 0;
 }
-/* The page: the game first, everything else after. */
+/* The content frame, as on Foundry: at most 1200px wide inside 32px gutters (20px on phones). */
 .play-main {
   flex: 1 0 auto;
   width: 100%;
-  max-width: 1480px;
+  max-width: calc(1200px + 2 * var(--arcade-edge));
   margin: 0 auto;
-  padding: 28px var(--arcade-edge) 48px;
+  padding: 32px var(--arcade-edge) 64px;
 }
+/* 48px between the sections of a page. */
 .play-page {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 48px;
 }
 .play-narrow {
   width: 100%;
-  max-width: 820px;
+  max-width: 760px;
   margin-inline: auto;
 }
 .play-footer {
-  border-top: 2px solid var(--play-rule);
-  background: var(--play-plate);
+  border-top: 1px solid var(--line);
 }
 .play-footer-inner {
   display: flex;
@@ -672,367 +725,87 @@
   justify-content: space-between;
   gap: 16px 40px;
   width: 100%;
-  max-width: 1920px;
+  max-width: calc(1200px + 2 * var(--arcade-edge));
   margin: 0 auto;
-  padding: 28px var(--arcade-edge);
-}
-@media (min-width: 900px) {
-  .play-footer-inner {
-    padding-inline: 48px;
-  }
+  padding: 24px var(--arcade-edge);
 }
 .play-footer-brand {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 16px;
 }
 .play-footer-brand .glint-wordmark {
   height: 28px;
 }
 .play-footer-parent {
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 14px;
 }
 .play-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
+  gap: 4px 20px;
 }
 .play-arcade-site .play-footer nav a {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  color: var(--play-title);
-  font: 700 14px/1.4 var(--play-body);
+  color: var(--ink-2);
+  font: 500 14px/1.4 var(--font-sans);
   text-decoration: none;
 }
 .play-arcade-site .play-footer nav a:hover {
-  color: var(--play-lime);
-}
-
-/* ---------- Arcade controls ---------- */
-/* Secondary: outlined on the plate. */
-.play-arcade-site :is(.play-button, .button),
-.play-fullscreen .play-button {
-  position: relative;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-title);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-decoration: none;
-}
-.play-arcade-site :is(.play-button, .button):hover:not(:disabled),
-.play-fullscreen .play-button:hover:not(:disabled) {
-  border-color: var(--play-title);
-  background: var(--play-raised);
-}
-.play-arcade-site .play-button.is-active,
-.play-arcade-site .play-button[aria-pressed="true"] {
-  border-color: var(--play-pink);
-  color: var(--play-pink);
-}
-/* Primary: a lime plate with its corner cut. The plate is a layer behind the label so the cut
- * never clips the focus ring. */
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)),
-.play-fullscreen .play-button-accent {
-  z-index: 0;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 26px;
-  border: 0;
-  background: transparent;
-  color: var(--play-on-lime);
-  line-height: 1;
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle))::after,
-.play-fullscreen .play-button-accent::after {
-  z-index: -1;
-  background: var(--play-lime);
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: var(--play-cut-action);
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):hover:not(:disabled),
-.play-fullscreen .play-button-accent:hover:not(:disabled) {
-  background: transparent;
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):hover:not(:disabled)::after,
-.play-fullscreen .play-button-accent:hover:not(:disabled)::after {
-  background: var(--play-lime-hover);
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):active:not(:disabled)::after,
-.play-fullscreen .play-button-accent:active:not(:disabled)::after {
-  background: var(--play-lime-pressed);
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):disabled {
-  background: transparent;
-  color: var(--play-muted);
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):disabled::after {
-  background: var(--play-raised);
-}
-.play-arcade-site .play-button-large {
-  min-height: 52px;
-  padding: 0 26px;
-  font-size: 16px;
-}
-.play-arcade-site .play-button-small {
-  min-height: 40px;
-  padding: 0 16px;
-  font-size: 14px;
-}
-/* The big Play button: condensed capitals on the lime plate. */
-.play-arcade-site .play-button-play,
-.play-fullscreen .play-button-play {
-  gap: 12px;
-  min-height: 64px;
-  padding: 0 36px;
-  font: 700 24px/1 var(--play-display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.play-arcade-site .play-button-lavender {
-  border-color: var(--play-pink);
-  color: var(--play-pink);
-}
-.play-arcade-site .play-icon-button {
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-plate);
-  color: var(--play-title);
-  text-decoration: none;
-}
-.play-arcade-site .play-icon-button:hover {
-  border-color: var(--play-lime);
-  color: var(--play-lime);
-}
-.play-arcade-site .play-link-button {
-  color: var(--play-title);
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--play-pink);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-.play-arcade-site .play-link-button:hover {
-  color: var(--play-lime);
-  text-decoration-color: var(--play-lime);
-}
-.play-arcade-site :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background-color: var(--play-plate);
-  color: var(--play-title);
-  font-size: 16px;
-}
-.play-arcade-site :where(textarea) {
-  padding: 10px 12px;
-}
-.play-arcade-site .play-select > span,
-.play-arcade-site .play-field > span {
-  font: 700 14px/1.3 var(--play-body);
-}
-.play-arcade-site .play-card {
-  gap: 14px;
-  padding: 24px;
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
-}
-.play-arcade-site .play-card > h2 {
-  font-size: 24px;
-}
-.play-arcade-site .play-note {
-  border: 2px solid var(--play-rule);
-  background: var(--play-plate);
-}
-.play-arcade-site .play-form-error {
-  border-width: 2px;
-  background: var(--play-plate);
+  text-decoration-color: var(--accent-text);
 }
 
-/* Stubs: short facts printed like the end of a ticket. */
-.play-arcade-site :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge, .play-neutral-pill, .play-flag-pill, .play-live-badge) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border: 1px solid var(--play-rule);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-title);
-  font: 700 12px/1.6 var(--play-body);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-.play-arcade-site .play-sale-badge {
-  color: var(--play-pink);
-  border-color: var(--play-pink);
-}
-.play-live-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  background: var(--play-success);
-}
-.play-live-badge.is-waiting .play-live-dot {
-  background: var(--play-pink);
-}
-.play-price-was {
-  color: var(--play-muted);
-  text-decoration: line-through;
-}
-.play-price-sale {
-  color: var(--play-lime);
-}
-.play-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--play-title);
-  font-weight: 700;
-}
-.play-rating svg,
-.play-stars {
-  color: var(--play-lime);
-}
-
-.play-arcade-site .play-chips {
-  gap: 8px;
-}
-.play-arcade-site .play-chip {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 2px solid var(--play-rule);
-  border-radius: 0;
-  background: transparent;
-  color: var(--play-title);
-  font: 700 14px/1 var(--play-body);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.play-arcade-site .play-chip:hover {
-  border-color: var(--play-control-edge);
-  background: var(--play-panel);
-}
-.play-arcade-site .play-chip:is(.is-active, [aria-pressed="true"], [aria-current="page"]) {
-  border-color: var(--play-lime);
-  background: var(--play-lime);
-  color: var(--play-on-lime);
-}
-/* Tabs are outlined placards; the selected one is framed in lime. */
-.play-arcade-site .play-tabs {
-  gap: 8px;
-  border: 0;
-}
-.play-arcade-site .play-tabs button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid var(--play-rule);
-  border-radius: 0;
-  background: transparent;
-  color: var(--play-title);
-  font: 700 14px/1 var(--play-body);
-}
-.play-arcade-site .play-tabs button:hover {
-  border-color: var(--play-control-edge);
-}
-.play-arcade-site .play-tabs button:is([aria-selected="true"], .is-active) {
-  border-color: var(--play-lime);
-  background: var(--play-raised);
-  color: var(--play-title);
-}
-/* Choices are outlined placards like the tabs; the chosen one is framed in lime. */
-.play-arcade-site .play-switch {
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.play-arcade-site .play-switch button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid var(--play-rule);
-  border-radius: 0;
-  color: var(--play-title);
-  font: 700 14px/1 var(--play-body);
-}
-.play-arcade-site .play-switch button:hover {
-  border-color: var(--play-control-edge);
-}
-.play-arcade-site .play-switch button:is(.is-active, [aria-checked="true"]) {
-  border-color: var(--play-lime);
-  background: var(--play-raised);
-  color: var(--play-title);
-}
-
-/* ---------- Section headings ---------- */
-.play-arcade-site .play-section-head {
-  margin-bottom: 20px;
-}
+/* ---------- Page heads ---------- */
+/* The title, any page action at the right end of its line, then its lede on a line of its own. */
 .play-page-head {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px 32px;
-  padding-bottom: 22px;
-  border-bottom: 2px solid var(--play-rule);
+  gap: 8px 24px;
 }
-.play-page-head .play-lede {
-  flex: 1 1 320px;
-  max-width: 52ch;
-}
-/* Arcade page heads carry no rule: the title, then its lede on its own line, with any page action
- * at the right end of the title's line. */
-.play-arcade-site .play-page-head {
-  gap: 10px 16px;
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-.play-arcade-site .play-page-head .play-lede {
+.play-page-head .play-lede,
+.play-page-head > p.play-muted {
   flex-basis: 100%;
   max-width: 66ch;
+  margin: 0;
 }
 .play-page-count {
   margin: 0;
-  color: var(--play-muted);
-  font: 400 16px/1.5 var(--play-body);
+  color: var(--ink-2);
+  font: 400 16px/1.5 var(--font-sans);
 }
 
-/* ---------- Marquee ---------- */
-/* The featured game: its cover shown whole in a framed stage with the Play button on it, then the
- * plate of copy under the stage. Narrow screens put the button under the plate. */
+/* ---------- The featured game ---------- */
+/* One card: the cover across its full width at the 920 by 430 header ratio, then the copy beside
+ * the Play button (under it on a phone). Nothing sits on the art. */
 .play-marquee {
   display: grid;
   grid-template-areas: "art" "plate" "play";
   grid-template-columns: minmax(0, 1fr);
-}
-.play-marquee-art {
-  display: grid;
-  grid-area: art;
-  place-items: center;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  max-height: 560px;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-plate);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
-.play-arcade-site .play-marquee-art > * {
+.play-arcade-site a.play-marquee-art {
   display: block;
-  width: auto;
-  max-width: 100%;
+  grid-area: art;
+  aspect-ratio: 920 / 430;
+  overflow: hidden;
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.play-marquee-art > * {
+  display: block;
+  width: 100%;
   height: 100%;
-  aspect-ratio: 16 / 10;
   object-fit: cover;
 }
 .play-marquee-plate {
@@ -1040,41 +813,39 @@
   flex-direction: column;
   align-items: flex-start;
   grid-area: plate;
-  gap: 0;
   min-width: 0;
-  padding: 20px 24px;
-  border: 2px solid var(--play-control-edge);
-  border-top: 0;
-  background: var(--play-panel);
+  padding: 20px 24px 24px;
 }
 .play-marquee-plate .play-eyebrow {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
+/* The game's title keeps the arcade's uppercase as a content treatment. */
 .play-arcade-site .play-marquee-title {
   margin: 0;
-  font-size: 56px;
-  line-height: 1;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
   letter-spacing: 0;
   text-transform: uppercase;
 }
 .play-arcade-site .play-marquee-title a {
-  color: var(--play-title);
+  color: var(--ink);
   text-decoration: none;
 }
 .play-arcade-site .play-marquee-title a:hover {
-  color: var(--play-lime);
+  color: var(--accent-text);
 }
 .play-marquee-by {
   margin: 8px 0 0;
-  color: var(--play-muted);
-  font-size: 16px;
+  color: var(--ink-2);
+  font-size: 14px;
 }
 .play-marquee-summary {
-  max-width: 60ch;
-  margin: 6px 0 0;
-  color: var(--play-title);
+  max-width: 66ch;
+  margin: 8px 0 0;
+  color: var(--ink);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .play-marquee-flags {
   display: flex;
@@ -1086,21 +857,19 @@
 .play-marquee-flags:empty {
   display: none;
 }
-.play-arcade-site .play-marquee-play {
+.play-marquee-play {
   grid-area: play;
-  justify-self: stretch;
-  margin-top: 12px;
+  justify-self: start;
+  margin: 0 24px 24px;
 }
 @media (min-width: 720px) {
   .play-marquee {
-    grid-template-areas: "art" "plate";
+    grid-template-areas: "art art" "plate play";
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .play-arcade-site .play-marquee-play {
-    z-index: 1;
-    grid-area: art;
+  .play-marquee-play {
     align-self: end;
-    justify-self: center;
-    margin: 0 16px 40px;
+    margin: 0 24px 24px 0;
   }
 }
 
@@ -1118,19 +887,20 @@
   grid-template-columns: 112px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  min-height: 70px;
   padding-right: 16px;
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
-  color: var(--play-muted);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--ink-2);
   text-decoration: none;
 }
 .play-continue-art {
   display: block;
-  align-self: stretch;
+  align-self: start;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  background: var(--play-raised);
+  aspect-ratio: 16 / 9;
+  background: var(--surface-2);
 }
 .play-continue-art > * {
   display: block;
@@ -1145,60 +915,60 @@
 }
 .play-continue-copy strong {
   overflow: hidden;
-  color: var(--play-title);
-  font-size: 16px;
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .play-continue-copy span {
   overflow: hidden;
-  font: 400 14px/1.4 var(--play-body);
+  font: 400 14px/1.4 var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .play-arcade-site a.play-continue-item:is(:hover, :focus-visible) {
-  border-color: var(--play-lime);
-  color: var(--play-lime);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
-/* ---------- High scores: a ranked table ---------- */
+/* ---------- The chart: a ranked table ---------- */
 .play-chart-list {
   display: grid;
   grid-auto-flow: row;
-  column-gap: clamp(24px, 4vw, 64px);
+  column-gap: clamp(24px, 4vw, 48px);
   margin: 0;
   padding: 0;
-  border-top: 2px solid var(--play-rule);
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 .play-chart-list > li {
-  border-bottom: 2px solid var(--play-rule);
+  border-bottom: 1px solid var(--line);
 }
 .play-arcade-site a.play-chart-row {
   display: grid;
-  grid-template-columns: 56px 112px minmax(0, 1fr) auto;
+  grid-template-columns: 40px 112px minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  min-height: 86px;
+  min-height: 80px;
   padding: 8px 12px 8px 0;
-  color: var(--play-muted);
+  color: var(--ink-2);
   text-decoration: none;
 }
 .play-chart-rank {
-  color: var(--play-muted);
-  font: 700 24px/1 var(--play-display);
-  letter-spacing: 0;
+  color: var(--ink-2);
+  font: 600 24px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .play-chart-list > li:nth-child(-n + 3) .play-chart-rank {
-  color: var(--play-title);
+  color: var(--ink);
 }
 .play-chart-art {
   display: block;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  background: var(--play-raised);
-  clip-path: var(--play-cut-small);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 .play-chart-art > * {
   display: block;
@@ -1213,8 +983,8 @@
 }
 .play-chart-copy strong {
   overflow: hidden;
-  color: var(--play-title);
-  font-size: 16px;
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1225,14 +995,11 @@
   white-space: nowrap;
 }
 .play-chart-price {
-  color: var(--play-title);
-  font: 700 14px/1 var(--play-body);
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
 }
 .play-arcade-site a.play-chart-row:is(:hover, :focus-visible) {
-  background: var(--play-panel);
-}
-.play-arcade-site a.play-chart-row:is(:hover, :focus-visible) :is(.play-chart-rank, .play-chart-copy strong) {
-  color: var(--play-lime);
+  background: var(--surface-2);
 }
 @media (min-width: 900px) {
   .play-chart-list {
@@ -1241,14 +1008,8 @@
     grid-template-rows: repeat(var(--play-chart-rows, 5), auto);
   }
 }
-@media (max-width: 479px) {
-  .play-arcade-site a.play-chart-row {
-    grid-template-columns: 40px 88px minmax(0, 1fr) auto;
-    gap: 12px;
-  }
-}
 
-/* ---------- Shelves and walls ---------- */
+/* ---------- Shelves, walls and grids ---------- */
 .play-shelf-header {
   display: flex;
   align-items: center;
@@ -1273,20 +1034,20 @@
 .play-shelf-arrow {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-title);
+  width: var(--control-40);
+  height: var(--control-40);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
   cursor: pointer;
 }
 .play-row:not([data-scrolls]) .play-shelf-arrows {
   display: none;
 }
 .play-shelf-arrow:hover {
-  border-color: var(--play-lime);
-  color: var(--play-lime);
+  background: var(--surface-2);
 }
 .play-shelf-track {
   display: grid;
@@ -1294,7 +1055,7 @@
   grid-auto-flow: column;
   gap: 24px;
   margin-inline: calc(-1 * var(--arcade-edge));
-  padding: 8px var(--arcade-edge) 10px;
+  padding: 2px var(--arcade-edge) 8px;
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-padding-inline: var(--arcade-edge);
@@ -1309,13 +1070,13 @@
 }
 .play-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 28px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr));
+  gap: 24px;
 }
 .play-wall-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px 24px;
+  gap: 24px;
 }
 @media (min-width: 640px) {
   .play-wall-grid {
@@ -1339,28 +1100,34 @@
   }
 }
 
-/* A game card: the cover with its 14px cut, then its title row with the framed wishlist control,
- * and badges. */
+/* A game card: the cover at 16:9 across the top, then the title row with the wishlist control and
+ * the facts under it. A line edge, 10px corners and no shadow; surface-2 under the pointer. */
 .play-tile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  transition: background-color 120ms ease;
+}
+.play-tile:hover {
+  background: var(--surface-2);
 }
 .play-arcade-site a.play-tile-cover {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 10;
+  flex: none;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--surface-2);
   text-decoration: none;
 }
 .play-tile-cover > * {
-  position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  border: 2px solid var(--play-rule);
-  background: var(--play-plate);
-  clip-path: var(--play-cut);
   object-fit: cover;
 }
 .play-cover-image {
@@ -1369,32 +1136,43 @@
   height: 100%;
   object-fit: cover;
 }
+/* A game without a cover yet: its initial over the signal, on surface-2. */
 .play-site .play-cover-blank {
   display: grid;
   width: 100%;
   height: 100%;
-  background: var(--play-plate);
   place-items: center;
   align-content: center;
   gap: 10px;
-  color: var(--play-muted);
-  font: 700 56px/1 var(--play-display);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font: 700 56px/1 var(--font-display);
 }
 .play-cover-blank .play-signal {
   width: 44px;
   height: 28px;
 }
+.play-site :is(.play-chart-art, .play-continue-art) .play-cover-blank {
+  gap: 4px;
+  font-size: 24px;
+}
+:is(.play-chart-art, .play-continue-art) .play-cover-blank .play-signal {
+  width: 22px;
+  height: 14px;
+}
 .play-tile-body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  padding: 12px 12px 16px 16px;
 }
 .play-tile-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .play-arcade-site a.play-tile-link {
@@ -1406,22 +1184,25 @@
   text-decoration: none;
 }
 .play-tile-title {
-  color: var(--play-title);
-  font: 700 16px/1.3 var(--play-body);
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
   overflow-wrap: anywhere;
 }
 .play-tile:has(> .play-tile-cover:hover) .play-tile-title,
 .play-tile-link:is(:hover, :focus-visible) .play-tile-title {
-  color: var(--play-lime);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }
 .play-tile-summary {
-  color: var(--play-text);
-  font-size: 16px;
-  line-height: 1.45;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .play-tile-meta {
-  color: var(--play-muted);
-  font: 400 14px/1.4 var(--play-body);
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-sans);
 }
 .play-tile-indicators {
   display: flex;
@@ -1429,38 +1210,39 @@
   flex-wrap: wrap;
   gap: 6px 8px;
   min-width: 0;
+  margin-top: auto;
 }
 .play-rating-unrated {
-  color: var(--play-muted);
-  font: 400 14px/1.4 var(--play-body);
+  color: var(--ink-2);
+  font: 400 12px/1.4 var(--font-sans);
 }
+/* The wishlist control: a quiet 36px button; saved, its heart fills in the accent's text colour. */
 .play-tile-save {
   display: grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: var(--control-36);
+  height: var(--control-36);
   padding: 0;
-  border: 2px solid var(--play-rule);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-muted);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
   cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
-.play-tile-save:hover,
-.play-tile-save:focus-visible {
-  border-color: var(--play-pink);
-  background: var(--play-raised);
-  color: var(--play-pink);
+.play-tile-save:is(:hover, :focus-visible) {
+  background: var(--surface-3);
+  color: var(--ink);
 }
 .play-tile-save.is-saved {
-  border-color: var(--play-pink);
-  background: var(--play-raised);
-  color: var(--play-pink);
+  color: var(--accent-text);
+}
+.play-tile-save:disabled {
+  cursor: progress;
 }
 .play-tile-lead .play-tile-title {
-  font: 700 24px/1.15 var(--play-display);
+  font: 600 24px/1.15 var(--font-display);
   text-transform: uppercase;
 }
 .play-tile-lead a.play-tile-link {
@@ -1468,102 +1250,68 @@
 }
 
 /* ---------- Glint Pass band ---------- */
-.play-arcade-site .play-band {
+/* A ruled band across the page: the offer, one line about it and the way to it. */
+.play-band {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px 40px;
-  padding: 28px 32px;
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .play-band-copy {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   max-width: 66ch;
-}
-.play-arcade-site .play-band h2 {
-  font-size: 24px;
 }
 .play-band-copy p:not(.play-eyebrow) {
   margin: 0;
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 16px;
 }
 
-.play-arcade-site .play-genre-index .play-chip {
-  min-height: 44px;
-  padding: 0 16px;
-  font-size: 14px;
-}
-
 /* ---------- The arcade before its first game ---------- */
-/* The way to publish is a dashed panel; How play time works follows as three marked notes. */
+/* What Glint is and the way to publish, flush left like any empty state, then how play time works
+ * as ruled columns. */
 .play-opening {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 48px;
 }
 .play-opening-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  padding: 28px 32px;
-  border: 2px dashed var(--play-control-edge);
-}
-.play-opening .play-lede {
-  color: var(--play-muted);
 }
 .play-opening-copy .play-actions {
   margin-top: 4px;
 }
 .play-terms-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0 32px;
+  margin: 16px 0 0;
 }
 .play-terms-list > div {
   display: grid;
-  flex: 1 1 220px;
   align-content: start;
   gap: 4px;
   min-width: 0;
-  padding: 16px 20px;
-  border-left: 4px solid var(--play-rule);
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
 }
 .play-terms-list dt {
-  color: var(--play-title);
-  font: 700 20px/1.2 var(--play-display);
+  color: var(--ink);
+  font: 600 20px/1.2 var(--font-display);
 }
 .play-terms-list dd {
   max-width: 66ch;
   margin: 0;
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 14px;
-  line-height: 1.5;
-}
-
-/* Empty, error and missing states: a panel with the title, one line of help and the way on. */
-.play-arcade-site .play-empty {
-  align-items: flex-start;
-  gap: 12px;
-  padding: 40px;
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
-  text-align: left;
-}
-.play-arcade-site .play-empty :is(h1, h2) {
-  font-size: 24px;
-  line-height: 1.15;
-  letter-spacing: 0;
-}
-.play-arcade-site .play-empty p {
-  max-width: 66ch;
-  color: var(--play-muted);
-  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -1575,7 +1323,7 @@
   flex-wrap: wrap;
   gap: 12px 16px;
 }
-.play-arcade-site .play-filters .play-select {
+.play-filters .play-select {
   display: flex;
   flex: 0 1 220px;
   flex-direction: column;
@@ -1583,15 +1331,15 @@
   gap: 6px;
   min-width: 0;
 }
-.play-arcade-site .play-filters > .play-select:first-child {
+.play-filters > .play-select:first-child {
   flex-basis: 200px;
 }
-.play-arcade-site .play-filters select {
+.play-filters select {
   width: 100%;
   cursor: pointer;
 }
 .play-filters .play-link-button {
-  min-height: 40px;
+  min-height: var(--control-40);
 }
 .play-arcade-site .play-browse {
   gap: 24px;
@@ -1602,19 +1350,17 @@
   align-items: flex-start;
   justify-content: flex-start;
   gap: 8px;
-  padding-bottom: 0;
-  border-bottom: 0;
 }
 .play-arcade-site a.play-back-link {
-  color: var(--play-muted);
-  font: 700 14px/1.4 var(--play-body);
+  color: var(--ink-2);
+  font: 600 14px/1.4 var(--font-sans);
   text-decoration: none;
 }
 .play-arcade-site a.play-back-link:hover {
-  color: var(--play-lime);
+  color: var(--ink);
 }
-/* From 900px the rail lists the genres, so the catalogue does not repeat them as chips. */
-@media (min-width: 900px) {
+/* From 1024px the rail lists the genres by name, so the catalogue does not repeat them as chips. */
+@media (min-width: 1024px) {
   .play-browse > .play-chips {
     display: none;
   }
@@ -1625,10 +1371,11 @@
   justify-content: center;
   gap: 16px;
   margin-top: 8px;
-  font-family: var(--play-body);
+  font-family: var(--font-sans);
 }
 
 /* ---------- Rooms ---------- */
+/* One card per online game: its art and name, then its open rooms as ruled rows. */
 .play-room-boards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
@@ -1637,24 +1384,25 @@
 .play-room-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
 .play-arcade-site a.play-room-board-game {
   display: grid;
   align-content: start;
   gap: 12px;
   padding: 16px;
-  color: var(--play-muted);
+  color: var(--ink-2);
   text-decoration: none;
 }
 .play-room-board-art {
   display: block;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border: 2px solid var(--play-rule);
-  background: var(--play-plate);
-  clip-path: var(--play-cut);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 .play-room-board-art > * {
   display: block;
@@ -1667,14 +1415,17 @@
   gap: 2px;
 }
 .play-room-board-copy strong {
-  color: var(--play-title);
-  font: 700 16px/1.3 var(--play-body);
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
 }
 .play-room-board-copy span {
-  font: 400 14px/1.4 var(--play-body);
+  font: 400 14px/1.4 var(--font-sans);
 }
 .play-room-board-game:is(:hover, :focus-visible) strong {
-  color: var(--play-lime);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }
 .play-room-board-rooms {
   display: flex;
@@ -1682,7 +1433,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 16px;
-  border-top: 2px solid var(--play-rule);
+  border-top: 1px solid var(--line);
 }
 .play-room-board-rooms > p {
   margin: 0;
@@ -1692,7 +1443,7 @@
   width: 100%;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--play-rule);
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 .play-room-seats > li {
@@ -1700,26 +1451,26 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  min-height: 60px;
+  min-height: 56px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--play-rule);
+  border-bottom: 1px solid var(--line);
 }
 .play-room-seat-count {
   min-width: 52px;
-  color: var(--play-title);
-  font: 700 20px/1 var(--play-display);
-  letter-spacing: 0;
+  color: var(--ink);
+  font: 600 20px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 .play-room-seat-copy {
   display: grid;
   min-width: 0;
 }
 .play-room-seat-copy strong {
-  color: var(--play-title);
-  font: 700 14px/1.4 var(--play-body);
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
 }
 .play-room-seat-copy span {
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 14px;
 }
 @media (min-width: 640px) {
@@ -1728,13 +1479,13 @@
   }
   .play-room-board-rooms {
     border-top: 0;
-    border-left: 2px solid var(--play-rule);
+    border-left: 1px solid var(--line);
   }
 }
 
 /* ---------- Game page ---------- */
 .play-game {
-  gap: 20px;
+  gap: 24px;
 }
 .play-game-head {
   display: flex;
@@ -1748,15 +1499,27 @@
   gap: 8px;
   min-width: 0;
 }
+/* The genres over the title, as tags. */
 .play-genres {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 0;
 }
+.play-site .play-genres .play-chip {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+.play-site .play-genres .play-chip:hover {
+  background: var(--surface-3);
+}
+/* The game's title keeps the arcade's uppercase as a content treatment. */
 .play-arcade-site .play-game-head h1 {
-  font-size: 40px;
-  line-height: 1;
+  font-size: 32px;
+  line-height: 1.1;
   letter-spacing: 0;
   text-transform: uppercase;
 }
@@ -1771,36 +1534,35 @@
   display: flex;
   align-items: center;
   gap: 8px 12px;
-  color: var(--play-muted);
-  font-size: 16px;
+  color: var(--ink-2);
+  font-size: 14px;
 }
 .play-creator::before {
   content: "by";
-  color: var(--play-muted);
-  font: 400 16px/1 var(--play-body);
+  color: var(--ink-2);
+  font: 400 14px/1 var(--font-sans);
 }
 .play-arcade-site a.play-creator-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 44px;
-  color: var(--play-title);
+  min-height: var(--control-44);
+  color: var(--ink);
   font-weight: 600;
   text-decoration: none;
 }
 .play-arcade-site a.play-creator-link:hover {
-  color: var(--play-lime);
+  color: var(--accent-text);
 }
-.play-arcade-site .play-creator .play-button {
-  min-height: 32px;
-  padding: 0 16px;
-  font-size: 14px;
+.play-creator .play-button {
+  min-height: var(--control-36);
+  padding: 0 12px;
 }
 .play-game-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
+  gap: 32px;
   align-items: start;
 }
 .play-game-stage,
@@ -1815,32 +1577,32 @@
   gap: 16px;
 }
 .play-game-body {
-  gap: 28px;
+  gap: 32px;
 }
 /* Body sections head with their title and a rule, as the shelves do. */
-.play-arcade-site .play-game-body > .play-section {
-  gap: 20px;
+.play-game-body > .play-section {
+  gap: 16px;
 }
-.play-arcade-site .play-game-body > .play-section > h2 {
+.play-game-body > .play-section > h2 {
   display: flex;
   align-items: center;
   gap: 16px;
 }
-.play-arcade-site .play-game-body > .play-section > h2::after {
+.play-game-body > .play-section > h2::after {
   content: "";
   flex: 1 1 24px;
   min-width: 24px;
-  height: 2px;
-  background: var(--play-rule);
+  height: 1px;
+  background: var(--line);
 }
-.play-game-side {
+/* The buy column: the way to play, then the facts as a ruled spec sheet. */
+.play-game-panel {
   gap: 16px;
 }
-.play-game-panel {
-  gap: 14px;
-  padding: 20px;
-  border: 2px solid var(--play-rule);
-  background: var(--play-panel);
+.play-game-panel + .play-game-panel {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
 @media (min-width: 1100px) {
   .play-game-layout {
@@ -1848,7 +1610,7 @@
     grid-template-areas:
       "stage side"
       "body side";
-    column-gap: 24px;
+    column-gap: 32px;
   }
   .play-game-stage {
     grid-area: stage;
@@ -1858,7 +1620,7 @@
   }
   .play-arcade-site .play-game-side {
     position: sticky;
-    top: calc(var(--play-bar-height) + 22px);
+    top: calc(var(--play-bar-height) + 24px);
     grid-area: side;
   }
 }
@@ -1873,8 +1635,9 @@
 }
 .play-access-primary > .play-button {
   width: 100%;
+  min-height: var(--control-44);
 }
-.play-arcade-site .play-access-primary > .play-button:not(.play-button-accent) {
+.play-access-primary > .play-button-play {
   min-height: 48px;
 }
 .play-access-box > .play-muted {
@@ -1882,42 +1645,29 @@
 }
 .play-access-status {
   margin: 0;
-  color: var(--play-success);
-  font: 700 14px/1.4 var(--play-body);
+  color: var(--success);
+  font: 600 14px/1.4 var(--font-sans);
 }
 .play-access-skeleton {
   display: grid;
   place-items: center;
-  min-height: 58px;
-  border: 2px dashed var(--play-rule);
-  color: var(--play-muted);
+  min-height: 48px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-2);
+  font-size: 14px;
   font-weight: 600;
 }
 .play-game-panel > .play-actions {
-  gap: 12px 16px;
+  gap: 8px 12px;
 }
 .play-game-panel > .play-actions > .play-button {
   flex: 1 1 auto;
   min-width: 0;
 }
-/* Facts read as a list of ruled rows: the name on the left, the value on the right. */
-.play-arcade-site .play-facts li {
-  align-items: center;
-  gap: 16px;
-  min-height: 40px;
-  padding: 6px 0;
-  border-top: 1px solid var(--play-rule);
-  border-bottom: 0;
-  color: var(--play-title);
-  font: 600 14px/1.3 var(--play-body);
-}
-.play-arcade-site .play-facts li > span:first-child {
-  color: var(--play-muted);
-  font: 400 14px/1.3 var(--play-body);
-}
 .play-game-side .content-rating {
   margin: 0;
-  color: var(--play-muted);
+  color: var(--ink-2);
 }
 .play-preview-banner {
   display: flex;
@@ -1926,8 +1676,9 @@
   justify-content: space-between;
   gap: 12px 16px;
   padding: 12px 16px;
-  border: 2px solid var(--play-warning);
-  background: var(--play-plate);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
 }
 .play-preview-banner-info {
   display: flex;
@@ -1936,18 +1687,20 @@
   gap: 10px 14px;
 }
 
-/* The stage: the game's screen, with its cover lit until play starts. */
+/* The stage: the game's screen, black in both themes, with its cover shown until play starts and
+ * the game's toolbar on surface-1 above it. */
 .play-stage {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 2px solid var(--play-control-edge);
-  background: #000;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--play-stage);
 }
 .play-stage-idle {
   width: 100%;
-  aspect-ratio: 16 / 10;
-  background: var(--play-plate);
+  aspect-ratio: 16 / 9;
+  background: var(--surface-2);
 }
 .play-stage-bar {
   display: flex;
@@ -1956,8 +1709,8 @@
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 12px;
-  border-bottom: 2px solid var(--play-rule);
-  background: var(--play-plate);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
 }
 .play-stage-bar-left {
   display: flex;
@@ -1967,8 +1720,8 @@
   min-width: 0;
 }
 .play-stage-bar-title {
-  color: var(--play-title);
-  font: 700 16px/1.3 var(--play-body);
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
 }
 .play-stage-bar-actions {
   display: flex;
@@ -1988,7 +1741,7 @@
   min-width: 0;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #000;
+  background: var(--play-stage);
 }
 .play-refill-wrap {
   position: relative;
@@ -2003,17 +1756,17 @@
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 6px;
-  padding: 10px 14px;
-  background: var(--play-plate, #111b31);
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control, 6px);
-  width: min(16rem, calc(100vw - 32px));
   z-index: 30;
+  width: min(16rem, calc(100vw - 32px));
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.45;
-  color: var(--play-title);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 @media (max-width: 640px) {
   .play-refill-popover {
@@ -2030,18 +1783,18 @@
   justify-content: center;
   min-height: 280px;
   padding: 28px 20px;
-  background: var(--play-panel);
+  background: var(--surface-2);
 }
 .play-frame {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
-  background: #000;
+  background: var(--play-stage);
 }
 .play-timer {
-  color: var(--play-warning);
-  font: 700 14px/1 var(--play-body);
+  color: var(--warning);
+  font: 600 14px/1 var(--font-sans);
 }
 .play-out {
   display: flex;
@@ -2056,40 +1809,43 @@
 }
 .play-stage-error {
   margin: 0;
-  color: var(--play-error);
+  color: var(--error);
   font-weight: 600;
 }
+/* Screenshots: a row of 16:9 thumbnails; each opens whole in the lightbox. */
 .play-shots {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   padding-bottom: 6px;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--play-rule) transparent;
+  scrollbar-color: var(--line) transparent;
 }
 .play-shot-button {
   flex: none;
+  overflow: hidden;
   padding: 0;
-  border: 0;
-  background: var(--play-raised);
-  clip-path: var(--play-cut);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   cursor: zoom-in;
 }
 .play-shot {
   display: block;
   width: auto;
   height: 150px;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 .play-shot-button:is(:hover, :focus-visible) .play-shot {
   opacity: 0.82;
 }
 .play-about {
-  max-width: 70ch;
+  max-width: 66ch;
   margin: 0;
-  color: var(--play-text);
+  color: var(--ink);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
   white-space: pre-wrap;
 }
 .play-controls p {
@@ -2109,8 +1865,8 @@
 }
 .play-rate legend {
   margin-bottom: 6px;
-  color: var(--play-title);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
 }
 .play-rate fieldset label {
   display: inline-flex;
@@ -2118,11 +1874,11 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  color: var(--play-muted);
+  color: var(--ink-3);
   cursor: pointer;
 }
 .play-rate fieldset label.is-on {
-  color: var(--play-lime);
+  color: var(--accent-text);
 }
 .play-rate fieldset input {
   position: absolute;
@@ -2136,15 +1892,15 @@
   list-style: none;
 }
 .play-reviews li {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--play-rule);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
 }
 .play-reviews li:last-child {
   padding-bottom: 0;
   border-bottom: 0;
 }
 .play-reviews p {
-  max-width: 68ch;
+  max-width: 66ch;
   margin: 0 0 6px;
 }
 .play-reviews p:last-child {
@@ -2153,36 +1909,36 @@
 .play-game-plates {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
+  gap: 32px;
 }
 .play-game-plates > .play-card {
   align-content: start;
 }
 
 /* ---------- Creator ---------- */
-/* The creator's portrait, name and counts, with Follow at the end of the line. */
+/* The creator's portrait, name and counts, with Follow at the end of the line, over one rule. */
 .play-channel {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 20px 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
 }
 .play-channel > .avatar {
   flex: none;
   width: 96px;
   height: 96px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
-.play-arcade-site .play-channel > .avatar.initials {
-  background: var(--play-lime);
-  color: var(--play-on-lime);
-  font: 700 32px/1 var(--play-body);
+.play-channel > .avatar.initials {
+  font: 600 32px/1 var(--font-display);
 }
 .play-channel-copy {
   display: flex;
   flex: 1 1 360px;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 .play-channel-counts {
@@ -2197,27 +1953,28 @@
   flex-direction: column-reverse;
 }
 .play-channel-counts dt {
-  margin-top: 2px;
-  color: var(--play-muted);
-  font: 400 14px/1.4 var(--play-body);
+  margin-top: 4px;
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-sans);
 }
 .play-channel-counts dd {
   margin: 0;
-  color: var(--play-title);
-  font: 700 32px/1 var(--play-display);
-  letter-spacing: 0;
+  color: var(--ink);
+  font: 600 32px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 /* ---------- Library ---------- */
-/* The shelves of the library beside the free-time panel. */
+/* The shelves of the library beside the free-time block. */
 .play-library {
-  gap: 28px;
+  gap: 32px;
 }
 .play-library-layout {
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 28px 40px;
+  gap: 32px 40px;
 }
 .play-library-main {
   display: flex;
@@ -2229,25 +1986,20 @@
 .play-library .play-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
 }
+/* Free play this month: a ruled block, the time left at 32px, then its bar. */
 .play-meter {
   display: grid;
-  gap: 14px;
-  padding: 24px;
-  border: 2px solid var(--play-rule);
-  background: var(--play-raised);
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .play-library-layout > .play-meter {
-  flex: 0 1 340px;
+  flex: 0 1 320px;
   min-width: 0;
 }
-.play-arcade-site .play-meter .play-eyebrow {
-  font: 700 14px/1.4 var(--play-body);
-  letter-spacing: 0;
-  text-transform: none;
-}
-.play-arcade-site .play-meter-time {
+.play-site .play-meter-time {
   font-size: 32px;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 .play-meter > p {
   margin: 0;
@@ -2255,23 +2007,23 @@
 }
 .play-meter-bar {
   width: 100%;
-  height: 12px;
+  height: 8px;
   overflow: hidden;
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-bg);
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
 }
 .play-meter-bar span {
   display: block;
   height: 100%;
-  background: var(--play-lime);
+  background: var(--accent-text);
 }
 .play-meter-bar.is-low span {
-  background: var(--play-warning);
+  background: var(--warning);
 }
 
 /* ---------- Notifications ---------- */
 .play-arcade-site .play-notifications {
-  gap: 28px;
+  gap: 24px;
 }
 .play-page-head-actions {
   display: flex;
@@ -2282,55 +2034,55 @@
 .play-arcade-site a.play-head-link {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  color: var(--play-title);
-  font: 700 14px/1.4 var(--play-body);
-  text-decoration-color: var(--play-pink);
-  text-underline-offset: 6px;
+  min-height: var(--control-40);
+  font: 600 14px/1.4 var(--font-sans);
 }
-.play-arcade-site a.play-head-link:hover {
-  color: var(--play-lime);
-}
+/* Ruled rows: the date, the title and its line. An unread one carries the accent's tint and a 3px
+ * bar on its left edge, as the rail marks its current item. */
 .play-notices {
   display: grid;
   margin: 0;
   padding: 0;
-  border-top: 2px solid var(--play-rule);
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 .play-arcade-site .play-notices li a {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
   gap: 2px 16px;
-  padding: 16px 12px 16px 14px;
-  border-bottom: 2px solid var(--play-rule);
-  border-left: 4px solid transparent;
-  color: var(--play-muted);
+  padding: 16px 12px 16px 13px;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  color: var(--ink-2);
   text-decoration: none;
 }
 .play-notices li a time {
   grid-row: span 2;
-  padding-top: 3px;
-  font: 700 14px/1.4 var(--play-body);
+  padding-top: 2px;
+  font: 600 14px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 .play-notices li a strong {
-  color: var(--play-title);
+  color: var(--ink);
   font-size: 16px;
+  font-weight: 600;
 }
 .play-arcade-site .play-notices li.is-unread a {
-  border-left-color: var(--play-lime);
-  background: var(--play-panel);
+  border-left-color: var(--accent-text);
+  background: var(--accent-tint);
 }
-.play-arcade-site .play-notices li a:is(:hover, :focus-visible) strong {
-  color: var(--play-lime);
+.play-arcade-site .play-notices li a:is(:hover, :focus-visible) {
+  background: var(--surface-2);
 }
 
 /* ---------- Pages with a section index: Help and Account ---------- */
 .play-index-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px 64px;
+  gap: 24px 48px;
 }
+/* Narrow, the index is a row of chips; from 1100px a column of links beside the content, marked
+ * like the rail's items. */
 .play-index-nav {
   display: flex;
   flex-wrap: wrap;
@@ -2339,16 +2091,42 @@
 .play-arcade-site .play-index-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--control-36);
   padding: 0 12px;
-  border: 2px solid var(--play-rule);
-  color: var(--play-title);
-  font: 700 14px/1.2 var(--play-body);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
   text-decoration: none;
 }
 .play-arcade-site .play-index-nav a:hover {
-  border-color: var(--play-lime);
-  color: var(--play-lime);
+  background: var(--surface-2);
+}
+@media (min-width: 1100px) {
+  .play-index-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+  .play-index-nav {
+    position: sticky;
+    top: calc(var(--play-bar-height) + 24px);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .play-arcade-site .play-index-nav a {
+    min-height: var(--control-40);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .play-arcade-site .play-index-nav a:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 .play-help-topics {
   display: flex;
@@ -2356,69 +2134,8 @@
   gap: 32px;
   min-width: 0;
 }
-/* Account: one panel per part of the account, two to a row where they fit. */
-.play-account-sections {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 20px;
-  min-width: 0;
-}
-.play-account-sections > * {
-  flex: 1 1 360px;
-  min-width: 0;
-}
-.play-account-sections > .play-profile-form {
-  flex-basis: 480px;
-}
-.play-account-sections > .play-card {
-  scroll-margin-top: calc(var(--play-bar-height) + 24px);
-}
-.play-arcade-site .play-account-page {
-  gap: 28px;
-}
-/* The section index stays a row of links above the panels. */
-.play-arcade-site .play-account-page .play-index-layout {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-.play-arcade-site .play-account-page .play-index-nav {
-  position: static;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.play-arcade-site .play-account-page .play-index-nav a {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 2px solid var(--play-rule);
-  color: var(--play-title);
-}
-.play-arcade-site .play-account-page .play-index-nav a:hover {
-  border-color: var(--play-control-edge);
-  color: var(--play-lime);
-}
 .play-arcade-site .play-help {
-  gap: 28px;
-}
-.play-arcade-site .play-game-plates > .play-card {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.play-arcade-site .play-card h2 {
-  font-size: 24px;
-}
-.play-arcade-site .play-card h3 {
-  font-size: 20px;
-}
-.play-arcade-site .play-game-plates > .play-card h2 {
-  font-size: 20px;
-}
-/* A lone action in a card keeps its own width. */
-.play-arcade-site .play-card > :is(.play-button, .button),
-.play-arcade-site .play-card > form > .play-button {
-  align-self: flex-start;
+  gap: 32px;
 }
 .play-help-topic {
   display: grid;
@@ -2428,9 +2145,9 @@
 .play-help-topic :is(p, ul) {
   max-width: 66ch;
   margin: 0;
-  color: var(--play-title);
+  color: var(--ink);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .play-help-topics > .play-muted {
   margin: 0;
@@ -2444,45 +2161,45 @@
 .play-help-topic a svg {
   vertical-align: -2px;
 }
-/* From 1000px the index is a column of topics, each marked on its left edge. */
-@media (min-width: 1000px) {
-  .play-index-layout {
-    grid-template-columns: 260px minmax(0, 1fr);
-    align-items: start;
-    column-gap: 56px;
-  }
-  .play-index-nav {
-    position: sticky;
-    top: calc(var(--play-bar-height) + 24px);
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 4px;
-  }
-  .play-arcade-site .play-index-nav a {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-left: 2px solid var(--play-rule);
-    color: var(--play-muted);
-  }
-  .play-arcade-site .play-index-nav a:hover {
-    border-left-color: var(--play-lime);
-    color: var(--play-title);
-  }
+/* Account: one ruled section per part of the account, in a reading column. */
+.play-arcade-site .play-account-page {
+  gap: 32px;
+}
+.play-account-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  max-width: 760px;
+}
+.play-account-sections > * {
+  min-width: 0;
+}
+.play-account-sections > .play-card {
+  scroll-margin-top: calc(var(--play-bar-height) + 24px);
+}
+.play-profile-form > form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.play-profile-form > form > :is(.play-field, p) {
+  align-self: stretch;
 }
 
 /* ---------- Glint Pass ---------- */
 .play-pass-head {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
-/* The offer beside what it includes. */
+/* The offer beside what it includes, each under a rule; the price is the largest figure on the page. */
 .play-pass-layout {
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 28px 56px;
+  gap: 32px 56px;
 }
 .play-pass-ticket {
   display: flex;
@@ -2491,9 +2208,8 @@
   align-items: flex-start;
   gap: 16px;
   min-width: 0;
-  padding: 28px;
-  border: 2px solid var(--play-rule);
-  background: var(--play-raised);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 .play-pass-ticket > p {
   margin: 0;
@@ -2503,23 +2219,26 @@
 }
 .play-price {
   margin: 0;
-  color: var(--play-title);
-  font: 700 56px/1 var(--play-display);
-  letter-spacing: 0;
+  color: var(--ink);
+  font: 700 56px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 .play-price .play-muted {
-  font: 400 16px/1 var(--play-body);
+  font: 400 16px/1 var(--font-sans);
   letter-spacing: 0;
 }
-.play-arcade-site .play-pass-ticket > .play-button-accent {
+.play-pass-ticket > .play-button-accent {
   width: 100%;
 }
 .play-pass-included {
   display: flex;
   flex: 1 1 380px;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 .play-check-list {
   display: flex;
@@ -2537,93 +2256,87 @@
 }
 .play-check-list svg {
   flex: none;
-  color: var(--play-lime);
+  color: var(--accent-text);
 }
-/* Comparison tables are ruled rows on the page, with the column names muted above them. */
+/* Tables are ruled rows on the page, with the column names as small capitals above them. */
 .play-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border-bottom: 2px solid var(--play-rule);
+  border-bottom: 1px solid var(--line);
 }
 .play-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: 14px;
 }
 .play-table th,
 .play-table td {
-  min-height: 48px;
+  min-height: 44px;
   padding: 12px 16px 12px 0;
-  border-top: 1px solid var(--play-rule);
+  border-top: 1px solid var(--line);
   text-align: left;
   vertical-align: middle;
 }
+.play-table td {
+  font-variant-numeric: tabular-nums;
+}
 .play-table thead th {
-  border-top-width: 2px;
-  color: var(--play-muted);
-  font-weight: 700;
+  border-top: 0;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
   word-break: normal;
 }
-.play-arcade-site .play-table thead th {
-  font: 700 14px/1.4 var(--play-body);
-}
 .play-table tbody th {
-  color: var(--play-title);
+  color: var(--ink);
   font-weight: 400;
 }
 .play-fine-print {
   display: grid;
   gap: 6px;
   max-width: 76ch;
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 14px;
 }
 .play-fine-print p {
   margin: 0;
 }
 
-/* Mobile-only (<720px) refinements for the Glint arcade shell and homepage.
- * Desktop (>=720px) arcade layouts stay untouched. */
+/* Phones (under 720px): the arcade's home, shelves and pages, compact so the games surface above
+ * the fold. */
 @media (max-width: 719px) {
   .play-arcade-site {
-    --arcade-edge: 16px;
     --arcade-card: clamp(192px, 56vw, 224px);
   }
-
-  /* Phones zoom into fields set under 16px. */
-  .play-arcade-site .play-search input {
-    font-size: 16px;
-  }
-
   .play-arcade-site .play-main {
-    padding: 12px var(--arcade-edge) 24px;
+    padding: 20px var(--arcade-edge) 32px;
   }
-  .play-arcade-site .play-home {
-    gap: 20px;
+  .play-arcade-site .play-page {
+    gap: 32px;
   }
-  /* Pick a genre chips sit directly above these per-genre shelves; hide the duplicate rows on mobile. */
+  .play-arcade-site :is(.play-browse, .play-rooms) > .play-page-head h1,
+  .play-arcade-site .play-pass-head h1 {
+    font-size: 32px;
+    font-weight: 600;
+  }
+  /* The genre chips sit directly above these per-genre shelves; the duplicate rows stay off. */
   .play-arcade-site .play-home .play-genre-row {
     display: none;
   }
 
-  /* Featured marquee: tighter plate and a full-width Play button so content below surfaces above the fold. */
+  /* The featured game: a tighter plate and a full-width Play button. */
   .play-marquee-plate {
     align-items: stretch;
     padding: 14px 16px 16px;
   }
-  .play-marquee-plate .play-eyebrow {
-    font-size: 12px;
-    line-height: 1.2;
-  }
   .play-arcade-site .play-marquee-title {
     font-size: 32px;
-    line-height: 1;
+    font-weight: 600;
   }
   .play-marquee-by {
     margin-top: 6px;
-    font-size: 14px;
-    line-height: 1.4;
   }
   .play-marquee-summary {
     display: -webkit-box;
@@ -2631,22 +2344,20 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     font-size: 14px;
-    line-height: 1.4;
+    line-height: 1.5;
   }
   .play-marquee-flags {
     gap: 6px;
     margin-top: 8px;
   }
-  .play-arcade-site .play-marquee .play-button-play {
-    min-height: 52px;
-    padding: 0 16px;
-    font-size: 20px;
+  .play-arcade-site .play-marquee-play {
+    justify-self: stretch;
+    margin: 0 16px 16px;
   }
 
-  /* Homepage section headings */
+  /* Section heads */
   .play-arcade-site .play-home h2 {
     font-size: 20px;
-    line-height: 1.2;
   }
   .play-arcade-site .play-home .play-section-head {
     gap: 10px;
@@ -2654,21 +2365,17 @@
   }
   .play-arcade-site .play-home .play-shelf-header {
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
   .play-arcade-site .play-home .play-shelf-header .play-section-head {
     margin-bottom: 0;
   }
-  .play-arcade-site .play-home .play-section-more {
+  .play-arcade-site :is(.play-home, .play-rooms) .play-section-more {
     min-height: 36px;
-    font-size: 14px;
     text-underline-offset: 4px;
   }
-  .play-home .play-shelf-arrows {
-    display: none;
-  }
 
-  /* Continue Playing: compact tickets, capped to 3 on mobile (Library link opens full list). */
+  /* Continue Playing: compact tickets, three at most (the Library has the rest). */
   .play-continue-list {
     gap: 8px;
   }
@@ -2676,293 +2383,167 @@
     display: none;
   }
   .play-arcade-site a.play-continue-item {
-    grid-template-columns: 88px minmax(0, 1fr) auto;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
     gap: 12px;
-    min-height: 56px;
     padding-right: 12px;
-  }
-  .play-continue-copy strong {
-    font-size: 16px;
-    line-height: 1.25;
   }
   .play-continue-copy span {
     font-size: 12px;
-    line-height: 1.4;
   }
 
-  /* Ranked chart (Trending This Week) */
+  /* The chart */
   .play-arcade-site a.play-chart-row {
-    grid-template-columns: 28px 76px minmax(0, 1fr) auto;
+    grid-template-columns: 28px 80px minmax(0, 1fr) auto;
     gap: 10px;
-    min-height: 62px;
+    min-height: 64px;
     padding: 8px 4px 8px 0;
   }
   .play-chart-rank {
     font-size: 16px;
   }
-  .play-chart-copy strong {
-    font-size: 16px;
-  }
   .play-chart-copy span {
     font-size: 12px;
   }
-  .play-chart-price {
-    font-size: 14px;
-  }
 
-  /* Shelves, tiles and wall grid */
+  /* Shelves, cards and the wall */
   .play-home .play-shelf-track {
     gap: 12px;
-    padding: 4px var(--arcade-edge) 6px;
   }
-  .play-home .play-tile {
-    gap: 8px;
-  }
-  .play-home .play-tile-body {
+  .play-site :is(.play-home, .play-rooms, .play-library) .play-tile-body {
     gap: 6px;
+    padding: 10px 8px 12px 12px;
   }
-  .play-home .play-tile-head {
-    gap: 8px;
-  }
-  .play-arcade-site .play-home a.play-tile-link {
+  .play-arcade-site :is(.play-home, .play-rooms, .play-library) a.play-tile-link {
     gap: 2px;
-  }
-  .play-home .play-tile-title {
-    font-size: 16px;
-    line-height: 1.2;
   }
   .play-home .play-tile-summary {
     display: -webkit-box;
     overflow: hidden;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
-    font-size: 14px;
-    line-height: 1.4;
   }
-  .play-home .play-tile-meta {
+  :is(.play-home, .play-rooms, .play-library) .play-tile-meta {
     font-size: 12px;
-    line-height: 1.4;
   }
-  .play-home .play-tile-indicators {
+  :is(.play-home, .play-rooms, .play-library) .play-tile-indicators {
     gap: 4px 6px;
   }
-  .play-home .play-tile-save {
+  :is(.play-home, .play-rooms, .play-library) .play-tile-save {
     width: 32px;
     height: 32px;
   }
-  .play-arcade-site .play-home :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge, .play-live-badge) {
+  :is(.play-home, .play-rooms, .play-library) :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge, .play-live-badge) {
     max-width: 100%;
     overflow: hidden;
     padding: 1px 6px;
-    font-size: 12px;
-    line-height: 1.5;
     text-overflow: ellipsis;
   }
 
-  /* Single-item shelves render as a full-width compact horizontal card instead of leaving empty gutter space. */
+  /* A shelf or grid of one game is a single wide card: the cover beside its copy. */
   .play-home .play-shelf-track[data-single="true"] {
     grid-auto-columns: minmax(0, 1fr);
     margin-inline: 0;
     padding: 0;
     overflow-x: visible;
   }
-  .play-home .play-shelf-track[data-single="true"] > .play-tile {
+  .play-home .play-shelf-track[data-single="true"] > .play-tile,
+  :is(.play-rooms, .play-library) .play-grid[data-single="true"] > .play-tile {
     display: grid;
-    grid-template-columns: 118px minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border: 2px solid var(--play-rule);
-    background: var(--play-panel);
+    grid-template-columns: 128px minmax(0, 1fr);
+    align-items: start;
   }
-  .play-home .play-shelf-track[data-single="true"] .play-tile-cover > * {
-    clip-path: var(--play-cut-small);
-  }
-  .play-home .play-shelf-track[data-single="true"] .play-tile-body {
-    gap: 6px;
+  :is(.play-rooms, .play-library) .play-grid[data-single="true"] {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Wall layout (5+ games): 1 lead card over a balanced 2x2 grid. */
+  /* The wall: one lead card over a balanced 2 by 2 grid. */
   .play-home .play-wall-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 12px;
+    gap: 12px;
   }
   .play-home .play-wall-grid > .play-tile-lead {
     grid-column: span 2;
   }
   .play-home .play-wall-grid > .play-tile-lead .play-tile-title {
     font-size: 20px;
-    line-height: 1.15;
   }
-  .play-home .play-wall-grid > .play-tile:not(.play-tile-lead) .play-tile-title {
+  .play-home .play-wall-grid > .play-tile:not(.play-tile-lead) .play-tile-title,
+  :is(.play-rooms, .play-library) .play-grid:not([data-single]) .play-tile-title {
     font-size: 14px;
   }
 
-  /* Glint Pass banner */
-  .play-arcade-site .play-band {
+  /* The Glint Pass band */
+  .play-band {
     gap: 12px;
-    padding: 14px 16px;
-  }
-  .play-band-copy {
-    gap: 6px;
-  }
-  .play-arcade-site .play-band .play-eyebrow {
-    font-size: 12px;
+    padding: 16px 0;
   }
   .play-arcade-site .play-band h2 {
     font-size: 20px;
-    line-height: 1.2;
   }
   .play-band-copy p:not(.play-eyebrow) {
     font-size: 14px;
-    line-height: 1.45;
   }
-  .play-arcade-site .play-band > .play-button {
+  .play-band > .play-button {
     width: 100%;
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: 14px;
   }
 
-  /* Pick a genre chips */
-  .play-arcade-site .play-genre-index .play-chips {
-    gap: 8px;
-  }
-  .play-arcade-site .play-genre-index .play-chip {
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: 14px;
-  }
-
-  /* Empty arcade fallback */
+  /* The arcade before its first game */
   .play-opening {
-    gap: 24px;
-  }
-  .play-opening-copy {
-    gap: 12px;
-    padding: 16px;
+    gap: 32px;
   }
   .play-opening .play-actions {
     width: 100%;
   }
-  .play-arcade-site .play-opening .play-actions .play-button {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: 16px;
+  .play-opening .play-actions .play-button {
+    flex: 1 1 auto;
   }
 
-  /* Rooms page (/rooms) */
-  .play-arcade-site .play-rooms {
-    gap: 20px;
-  }
-  .play-arcade-site .play-rooms .play-page-head {
-    gap: 6px;
-  }
-  .play-arcade-site .play-rooms .play-page-head h1 {
-    font-size: 32px;
-    line-height: 1.04;
-  }
+  /* Rooms */
   .play-arcade-site .play-rooms .play-page-head .play-lede {
-    flex: 1 1 100%;
     font-size: 14px;
-    line-height: 1.4;
   }
   .play-arcade-site .play-rooms h2 {
     font-size: 20px;
-    line-height: 1.2;
   }
   .play-arcade-site .play-rooms .play-section-head {
     gap: 10px;
     margin-bottom: 12px;
   }
-  .play-arcade-site .play-rooms .play-section-more {
-    min-height: 36px;
-    font-size: 14px;
-    text-underline-offset: 4px;
-  }
-  .play-arcade-site .play-rooms-live .play-empty {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 4px 12px;
-    padding: 12px 14px;
-  }
-  .play-arcade-site .play-rooms-live .play-empty .play-signal {
-    grid-row: span 2;
-    width: 28px;
-    height: 18px;
-    margin-top: 2px;
-  }
-  .play-arcade-site .play-rooms-live .play-empty h2 {
-    font-size: 16px;
-    line-height: 1.25;
-  }
-  .play-arcade-site .play-rooms-live .play-empty p {
-    color: var(--play-muted);
-    font-size: 14px;
-    line-height: 1.4;
-  }
   .play-rooms .play-room-boards {
-    gap: 14px;
-  }
-  .play-rooms .play-room-board {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .play-arcade-site .play-rooms a.play-room-board-game {
     grid-template-columns: 96px minmax(0, 1fr);
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 12px;
   }
   .play-rooms .play-room-board-art {
-    clip-path: var(--play-cut-small);
-  }
-  .play-rooms .play-room-board-copy strong {
-    font-size: 16px;
-    line-height: 1.2;
+    border-radius: var(--radius-sm);
   }
   .play-rooms .play-room-board-copy span {
     font-size: 12px;
   }
   .play-rooms .play-room-board-rooms {
     gap: 8px;
-    padding: 10px 12px;
-    border-top: 2px solid var(--play-rule);
-    border-left: 0;
-  }
-  .play-arcade-site .play-rooms .play-live-badge {
-    padding: 1px 6px;
-    font-size: 12px;
-    line-height: 1.5;
+    padding: 12px;
   }
   .play-rooms .play-room-seats > li {
     gap: 10px;
-    min-height: 50px;
+    min-height: 48px;
     padding: 6px 0;
   }
   .play-rooms .play-room-seat-count {
     min-width: 40px;
     font-size: 16px;
   }
-  .play-rooms .play-room-seat-copy strong {
-    font-size: 14px;
-  }
   .play-rooms .play-room-seat-copy span {
     font-size: 12px;
   }
-  .play-arcade-site .play-rooms .play-room-seats .play-button-small {
-    min-height: 36px;
-    padding: 0 12px;
-    font-size: 14px;
-  }
-  /* Library page (/library): the free-time panel comes first on a phone, compact. */
+
+  /* Library: the free-time block comes first, compact. */
   .play-arcade-site .play-library {
     gap: 16px;
-  }
-  .play-arcade-site .play-library > h1 {
-    font-size: 32px;
-    line-height: 1.04;
   }
   .play-library-layout {
     gap: 16px;
@@ -2975,149 +2556,47 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
     gap: 8px 12px;
-    padding: 12px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
   }
-  .play-arcade-site .play-library .play-meter .play-eyebrow {
-    font-size: 12px;
-    line-height: 1.25;
-  }
-  .play-arcade-site .play-library .play-meter-time {
-    font-size: 16px;
-    line-height: 1.2;
+  .play-site .play-library .play-meter-time {
+    font-size: 20px;
     text-align: right;
     white-space: nowrap;
   }
-  .play-library .play-meter-bar {
-    grid-column: 1 / -1;
-    height: 8px;
-  }
+  .play-library .play-meter-bar,
   .play-library .play-meter > p:not(.play-eyebrow) {
     grid-column: 1 / -1;
+  }
+  .play-library .play-meter > p:not(.play-eyebrow) {
     font-size: 12px;
-    line-height: 1.4;
   }
   .play-library-main {
     gap: 16px;
   }
-  .play-arcade-site .play-library .play-tabs {
+  /* The tabs scroll sideways rather than wrap. */
+  .play-library .play-tabs {
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 0 20px;
     overflow-x: auto;
-    padding-bottom: 2px;
+    scrollbar-width: none;
   }
-  .play-arcade-site .play-library .play-tabs button {
+  .play-library .play-tabs button {
     flex: 0 0 auto;
-    min-height: 40px;
-    padding: 0 10px;
-    font-size: 12px;
     white-space: nowrap;
   }
-  .play-arcade-site .play-library .play-empty {
-    gap: 10px;
-    padding: 16px;
-  }
-  .play-arcade-site .play-library .play-empty .play-signal {
-    width: 34px;
-    height: 22px;
-  }
-  .play-arcade-site .play-library .play-empty h2 {
-    font-size: 20px;
-  }
-  .play-arcade-site .play-library .play-empty p {
-    font-size: 14px;
-    line-height: 1.45;
-  }
-  .play-arcade-site .play-library .play-empty .play-actions {
-    width: 100%;
-  }
-  .play-arcade-site .play-library .play-empty .play-button {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: 16px;
-  }
-
-  /* Shared mobile 2-column / single-card game grids for Rooms and Library */
   :is(.play-rooms, .play-library) .play-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 12px;
-  }
-  :is(.play-rooms, .play-library) .play-tile {
-    gap: 8px;
-  }
-  :is(.play-rooms, .play-library) .play-tile-body {
-    gap: 6px;
-  }
-  :is(.play-rooms, .play-library) .play-tile-head {
-    gap: 6px;
-  }
-  .play-arcade-site :is(.play-rooms, .play-library) a.play-tile-link {
-    gap: 2px;
-  }
-  :is(.play-rooms, .play-library) .play-tile-title {
-    font-size: 14px;
-    line-height: 1.2;
-  }
-  :is(.play-rooms, .play-library) .play-tile-meta {
-    font-size: 12px;
-    line-height: 1.4;
-  }
-  :is(.play-rooms, .play-library) .play-tile-indicators {
-    gap: 4px 6px;
-  }
-  :is(.play-rooms, .play-library) .play-tile-save {
-    width: 32px;
-    height: 32px;
-  }
-  .play-arcade-site :is(.play-rooms, .play-library) :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge, .play-live-badge) {
-    max-width: 100%;
-    overflow: hidden;
-    padding: 1px 6px;
-    font-size: 12px;
-    line-height: 1.5;
-    text-overflow: ellipsis;
-  }
-  :is(.play-rooms, .play-library) .play-grid[data-single="true"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  :is(.play-rooms, .play-library) .play-grid[data-single="true"] > .play-tile {
-    display: grid;
-    grid-template-columns: 118px minmax(0, 1fr);
-    align-items: center;
     gap: 12px;
-    padding: 10px 12px;
-    border: 2px solid var(--play-rule);
-    background: var(--play-panel);
-  }
-  :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-cover > * {
-    clip-path: var(--play-cut-small);
-  }
-  :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-title {
-    font-size: 16px;
-  }
-  :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-meta {
-    font-size: 12px;
   }
 
-  /* Account page (/account) */
+  /* Account */
   .play-arcade-site .play-account-page {
-    gap: 14px;
-  }
-  .play-arcade-site .play-account-page .play-page-head {
-    align-items: baseline;
-    gap: 4px 12px;
-  }
-  .play-arcade-site .play-account-page .play-page-head h1 {
-    font-size: 32px;
-    line-height: 1.04;
+    gap: 16px;
   }
   .play-arcade-site .play-account-page .play-page-head > p {
-    margin: 0;
     font-size: 14px;
     overflow-wrap: anywhere;
-  }
-  .play-arcade-site .play-account-page .play-index-layout {
-    gap: 14px;
   }
   .play-arcade-site .play-account-page .play-index-nav {
     flex-wrap: nowrap;
@@ -3125,119 +2604,50 @@
     margin-inline: calc(-1 * var(--arcade-edge));
     padding: 0 var(--arcade-edge) 2px;
     overflow-x: auto;
+    scrollbar-width: none;
   }
   .play-arcade-site .play-account-page .play-index-nav a {
     flex: 0 0 auto;
-    min-height: 36px;
-    padding: 0 12px;
-    font-size: 12px;
     white-space: nowrap;
   }
   .play-account-sections {
-    gap: 14px;
+    gap: 24px;
   }
-  .play-arcade-site .play-account-sections > .play-card {
-    gap: 12px;
-    padding: 16px;
+  .play-account-sections > .play-card {
+    padding-top: 16px;
     scroll-margin-top: calc(var(--play-bar-height) + 16px);
   }
-  .play-arcade-site .play-account-sections .play-card h2 {
-    font-size: 20px;
-    line-height: 1.2;
-  }
-  .play-arcade-site .play-account-sections .play-card h3 {
-    font-size: 16px;
-    line-height: 1.25;
-  }
-  .play-arcade-site .play-account-sections .play-card > p,
-  .play-arcade-site .play-account-sections .play-card > form > p {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.45;
-  }
-  .play-arcade-site .play-profile-form > form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .play-arcade-site .play-account-sections .play-field input:not([type="range"]),
-  .play-arcade-site .play-account-sections .play-field select {
-    min-height: 44px;
-    font-size: 16px;
-  }
-  .play-arcade-site .play-account-sections .play-card > :is(.play-button, .button),
-  .play-arcade-site .play-account-sections .play-card > form > .play-button {
-    width: 100%;
+  .play-account-sections .play-card > :is(.play-button, .button),
+  .play-account-sections .play-card > form > .play-button {
     align-self: stretch;
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: 16px;
   }
-  .play-arcade-site .play-account-sections .play-card .play-actions {
-    width: 100%;
-  }
-  .play-arcade-site .play-account-sections .play-card .play-actions > .play-button {
+  .play-account-sections .play-card .play-actions > .play-button {
     flex: 1 1 140px;
-    min-height: 44px;
-    padding: 0 14px;
-    font-size: 14px;
-  }
-  .play-arcade-site .play-account-sections .profile-photo-field {
-    gap: 12px;
-  }
-  .play-arcade-site .play-account-sections .profile-photo-field .button {
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: 14px;
-  }
-  .play-arcade-site .play-account-sections .play-check {
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    line-height: 1.4;
-  }
-  .play-arcade-site .play-account-sections .play-check input {
-    margin-top: 0;
-  }
-  .play-arcade-site .play-security .form-stack {
-    gap: 10px;
-  }
-  .play-arcade-site .play-security .form-stack p {
-    font-size: 14px;
-    line-height: 1.45;
-  }
-  .play-arcade-site .play-security .actions > .button {
-    width: 100%;
-    min-height: 44px;
-    font-size: 14px;
   }
 
   .play-arcade-site .play-footer-inner {
     gap: 10px 16px;
-    padding: 16px var(--arcade-edge) 14px;
-  }
-  .play-arcade-site .play-footer-brand {
-    gap: 6px 12px;
+    padding-block: 16px;
   }
   .play-arcade-site .play-footer-brand .glint-wordmark {
     height: 24px;
   }
   .play-arcade-site .play-footer-parent {
     font-size: 12px;
-    line-height: 1.4;
   }
   .play-arcade-site .play-footer nav {
     gap: 2px 16px;
   }
   .play-arcade-site .play-footer nav a {
     min-height: 36px;
-    font-size: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .play-tile,
   .play-tile-save,
-  .play-arcade-site .play-button-accent {
+  .play-button,
+  .play-icon-button {
     transition: none;
   }
   .play-shelf-track {
@@ -3249,153 +2659,92 @@
  * 3. SHARED WIDGETS
  * ========================================================================= */
 
-/* ---------- Auth & Account Shared Surfaces ---------- */
-.play-auth {
-  width: 100%;
-  max-width: 460px;
-  margin: 24px auto 0;
-}
-
-.play-auth-body {
+/* ---------- The shared account forms inside Glint ---------- */
+/* Sign-in is the shared page (components/AuthenticationFrame.tsx and auth.css), styled the same in
+ * every app, so nothing here reaches it. The account's security controls sit inside a ruled
+ * section of the Account page, so their own panels drop their frame and stack in one column. */
+.play-security .form-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
-
-.play-auth-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 24px;
-  font-size: 14px;
-}
-
-.play-site .play-auth-footer a,
-.play-site .authentication-intro,
-.play-site .muted {
-  color: var(--play-muted);
-}
-
-.play-site .form-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.play-site .panel {
+.play-security .panel {
   padding: 0;
-  background: transparent;
   border: 0;
+  background: transparent;
   box-shadow: none;
 }
-
-.play-site .play-auth label,
-.play-site .play-security label {
-  color: var(--play-title);
-  font-weight: 700;
+.play-security label {
+  color: var(--ink);
+  font-weight: 500;
 }
-
-.play-site .play-auth input:not([type="checkbox"]),
-.play-site .play-security input:not([type="checkbox"]) {
+.play-security input:not([type="checkbox"]) {
   width: 100%;
 }
-
-.play-site .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.play-site .authentication-divider {
-  color: var(--play-muted);
-}
-
-.play-site .text-link {
-  color: var(--play-title);
-}
-
-.play-site .avatar.initials {
-  background: var(--play-raised);
-  color: var(--play-title);
-  font-family: var(--play-display);
-  font-weight: 600;
-}
-.play-arcade-site .avatar.initials {
-  background: var(--play-lime);
-  color: var(--play-on-lime);
-  font-family: var(--play-body);
-  font-weight: 700;
-}
-
-.play-site .profile-photo-field {
-  display: flex;
-  align-items: center;
-  gap: 12px 16px;
-  flex-wrap: wrap;
-}
-.play-arcade-site .profile-photo-field .button {
-  min-height: 40px;
-  font-size: 14px;
-}
-
-.play-site .security-settings,
-.play-site .security-columns {
+.play-security :is(.security-settings, .security-columns) {
   display: block;
 }
-
-.play-site .recovery-codes {
-  font-family: var(--play-mono);
+.play-security .recovery-codes {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+.play-site .profile-photo-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
 
-/* ---------- Immersive Full-Screen Player & Docked Room Rail ---------- */
+/* ---------- The full-screen player and its room rail ---------- */
+/* The game fills a black stage; the toolbar above it follows the theme and hides while the player
+ * plays. */
 .play-fullscreen {
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: #000;
-  color: var(--play-text);
-  font-family: var(--play-body);
   overflow: hidden;
+  background: var(--play-stage);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 .play-fullscreen .play-preview-banner {
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
-  border-top: 0;
   flex: none;
   z-index: 12;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  border-radius: 0;
 }
 
 .play-fullscreen-body {
-  flex: 1 1 auto;
-  min-height: 0;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: row;
   align-items: stretch;
+  min-height: 0;
 }
 
 .play-fullscreen-stage {
   position: relative;
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
   min-width: 0;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: #000;
   overflow: hidden;
+  background: var(--play-stage);
 }
 
 .play-fullscreen-canvas {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  background: #000;
+  min-height: 0;
+  background: var(--play-stage);
 }
 
 .play-fullscreen .play-frame {
@@ -3403,13 +2752,11 @@
   inset: 0;
 }
 
-/* The player's toolbar: the game's name, its meter and the controls on the plate, over the game
- * until it hides while the player plays. */
 .play-player-bar {
   position: absolute;
   top: 0;
-  left: 0;
   right: 0;
+  left: 0;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -3418,8 +2765,8 @@
   gap: 8px 16px;
   min-height: 52px;
   padding: 4px 16px;
-  background: var(--play-plate);
-  border-bottom: 2px solid var(--play-rule);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -3434,9 +2781,8 @@
 
 .play-fullscreen.is-touch-theater .play-player-bar {
   position: static;
-  min-height: 44px;
+  min-height: var(--control-44);
   padding: 6px 10px;
-  background: var(--play-panel);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -3451,18 +2797,11 @@
 }
 
 .play-player-title {
-  color: var(--play-title);
-  font-family: var(--play-display);
-  font-size: 20px;
-  font-weight: 700;
   overflow: hidden;
+  color: var(--ink);
+  font: 600 20px/1.2 var(--font-display);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.play-fullscreen .play-button-small {
-  min-height: 36px;
-  padding: 0 16px;
-  font-size: 14px;
 }
 
 /* While the player bar is hidden, one target stays in the corner to bring it back. */
@@ -3471,81 +2810,61 @@
   top: 12px;
   right: 12px;
   z-index: 25;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--control-44);
+  min-height: var(--control-44);
   padding: 0 14px;
-  border: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-title);
-  font: 700 14px/1 var(--play-body);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
   cursor: pointer;
 }
 .play-theater-menu-trigger:hover {
-  border-color: var(--play-lime);
-  color: var(--play-lime);
+  background: var(--surface-2);
 }
 
+/* The player's own controls are secondary buttons at 36px. */
 .play-fullscreen-exit,
-.play-fullscreen a.play-fullscreen-exit {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 16px;
-  border: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-title);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.play-fullscreen-exit:hover {
-  border-color: var(--play-lime);
-}
-
-.play-fullscreen-mute {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-title);
-  cursor: pointer;
-  flex: none;
-}
-.play-fullscreen-mute:hover {
-  border-color: var(--play-lime);
-}
-
-.play-fullscreen-mute[aria-pressed="true"],
-.play-stage-bar .play-icon-button[aria-pressed="true"] {
-  border-color: var(--play-red);
-  color: var(--play-red);
-}
-
+.play-fullscreen a.play-fullscreen-exit,
 .play-fullscreen-rail-toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 0 16px;
-  border: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-plate);
-  color: var(--play-title);
-  font-size: 14px;
-  font-weight: 700;
+  min-height: var(--control-36);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
+.play-fullscreen-mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-36);
+  height: var(--control-36);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  cursor: pointer;
+}
+:is(.play-fullscreen-exit, .play-fullscreen-rail-toggle, .play-fullscreen-mute):hover {
+  background: var(--surface-2);
+}
+.play-fullscreen-mute[aria-pressed="true"] {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+}
 
+/* Unread room messages: a count badge, the accent's plate. */
 .play-fullscreen-unread {
   display: inline-flex;
   align-items: center;
@@ -3553,11 +2872,10 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
-  background: var(--play-lime);
-  color: var(--play-on-lime);
-  font-size: 12px;
-  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 12px/1 var(--font-sans);
 }
 
 .play-fullscreen-rating {
@@ -3574,18 +2892,18 @@
   text-align: center;
 }
 
-/* ---------- Multiplayer Room Rail ---------- */
+/* ---------- The multiplayer room rail ---------- */
 .play-room-rail {
-  width: 320px;
-  flex: 0 0 320px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--play-panel);
-  border-left: 1px solid var(--play-rule);
-  color: var(--play-text);
-  font-size: 14px;
   z-index: 8;
+  display: flex;
+  flex: 0 0 320px;
+  flex-direction: column;
+  width: 320px;
+  height: 100%;
+  border-left: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 14px;
 }
 
 .play-room-rail-head {
@@ -3593,74 +2911,81 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--play-rule);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
 }
 
 .play-room-rail-title {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
-  font-size: 16px;
+  font: 600 16px/1.3 var(--font-sans);
 }
 
 .play-room-rail-head-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .play-room-rail-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--control-36);
+  height: var(--control-36);
   padding: 0;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-title);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
   cursor: pointer;
+}
+.play-room-rail-icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .play-room-rail-identity {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
   font-size: 14px;
-  color: var(--play-muted);
-  background: var(--play-bg);
-  border-bottom: 1px solid var(--play-rule);
 }
 
+.play-room-rail-dot,
+.play-room-status-dot {
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);
+}
 .play-room-rail-dot {
   width: 8px;
   height: 8px;
-  border-radius: 999px;
-  background: var(--play-success);
-  flex-shrink: 0;
 }
 
 .play-room-rail-lobby {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  padding: 14px;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: auto;
 }
 
 .play-room-rail-hint {
   margin: 0;
+  color: var(--ink-2);
   font-size: 14px;
   line-height: 1.45;
-  color: var(--play-muted);
 }
 
-.play-room-code-form {
+.play-room-code-form,
+.play-room-composer {
   display: flex;
   gap: 8px;
 }
@@ -3669,34 +2994,31 @@
 .play-room-composer input {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  color: var(--play-text);
-  font-size: 14px;
 }
 
+/* Join and Send are the rail's primary actions. */
 .play-room-code-form button,
 .play-room-open-row button,
 .play-room-composer button {
-  min-height: 38px;
-  padding: 8px 12px;
-  border: 1px solid var(--play-lime);
-  border-radius: var(--play-radius-control);
-  background: var(--play-lime);
-  color: var(--play-on-lime);
-  font-size: 14px;
-  font-weight: 700;
+  min-height: var(--control-40);
+  padding: 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 14px/1.2 var(--font-sans);
   cursor: pointer;
+}
+.play-room-code-form button:hover:not(:disabled),
+.play-room-open-row button:hover:not(:disabled),
+.play-room-composer button:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
 
 .play-room-code-form button:disabled,
 .play-room-composer button:disabled {
-  border-color: var(--play-rule);
-  background: var(--play-panel);
-  color: var(--play-muted);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -3704,33 +3026,33 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--play-muted);
   margin-bottom: 8px;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .play-room-open-list ul,
 .play-room-roster ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.play-room-roster ul {
+  gap: 2px;
 }
 
+/* Open rooms are ruled rows. */
 .play-room-open-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .play-room-open-row > div {
@@ -3741,37 +3063,50 @@
 }
 
 .play-room-open-row span {
+  color: var(--ink-2);
   font-size: 12px;
-  color: var(--play-muted);
 }
 
 .play-room-voice {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--play-rule);
-  background: var(--play-bg);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
 }
 
-.play-room-voice-join {
-  width: 100%;
+.play-room-voice-join,
+.play-room-voice-ctrl,
+.play-room-voice-leave {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 8px 12px;
-  border: 1px solid var(--play-success);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-success);
-  font-size: 14px;
-  font-weight: 700;
+  gap: 6px;
+  min-height: var(--control-36);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
   cursor: pointer;
+}
+.play-room-voice-join {
+  width: 100%;
+  min-height: var(--control-40);
+  color: var(--success);
+}
+.play-room-voice-ctrl {
+  flex: 1 1 auto;
+}
+:is(.play-room-voice-join, .play-room-voice-ctrl, .play-room-voice-leave):hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.play-room-voice-ctrl.is-off,
+.play-room-voice-leave {
+  border-color: var(--error);
+  color: var(--error);
 }
 
 .play-room-voice-join:disabled {
-  border-color: var(--play-rule);
-  background: var(--play-panel);
-  color: var(--play-muted);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -3781,47 +3116,17 @@
   gap: 6px;
 }
 
-.play-room-voice-ctrl {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-title);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.play-room-voice-ctrl.is-off,
-.play-room-voice-leave {
-  border: 1px solid var(--play-error);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  color: var(--play-error);
-  min-height: 36px;
-  padding: 6px 10px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .play-room-voice-note {
   margin: 6px 0 0;
+  color: var(--ink-2);
   font-size: 12px;
-  color: var(--play-muted);
 }
 
 .play-room-voice-error,
 .play-room-chat-error {
-  margin: 6px 14px 0;
+  margin: 6px 16px 0;
+  color: var(--error);
   font-size: 14px;
-  color: var(--play-error);
 }
 
 .play-room-voice .play-room-voice-error {
@@ -3829,10 +3134,10 @@
 }
 
 .play-room-roster {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--play-rule);
   max-height: 156px;
+  padding: 10px 16px;
   overflow-y: auto;
+  border-bottom: 1px solid var(--line);
 }
 
 .play-room-player {
@@ -3841,11 +3146,11 @@
   justify-content: space-between;
   gap: 6px;
   padding: 4px 6px;
-  border-radius: var(--play-radius-control);
+  border-radius: var(--radius-md);
 }
 
 .play-room-player.is-speaking {
-  background: var(--play-raised);
+  background: var(--surface-2);
 }
 
 .play-room-player-name {
@@ -3853,8 +3158,8 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 14px;
   overflow: hidden;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3862,17 +3167,14 @@
 .play-room-status-dot {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
-  flex-shrink: 0;
-  background: var(--play-success);
 }
 
 .play-room-status-dot.status-away {
-  background: var(--play-warning);
+  background: var(--warning);
 }
 
 .play-room-status-dot.status-reconnecting {
-  background: var(--play-error);
+  background: var(--error);
 }
 
 .play-room-host-tag {
@@ -3880,132 +3182,140 @@
   align-items: center;
   gap: 3px;
   padding: 1px 6px;
-  border: 1px solid var(--play-warning);
-  border-radius: var(--play-radius-control);
-  color: var(--play-warning);
-  font-size: 12px;
-  font-weight: 700;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 600 12px/1.4 var(--font-sans);
 }
 
 .play-room-voice-tag {
   display: inline-flex;
   align-items: center;
-  color: var(--play-muted);
+  color: var(--ink-2);
 }
 
 .play-room-voice-tag.is-speaking {
-  color: var(--play-success);
+  color: var(--success);
 }
 
 .play-room-player-actions {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
 }
 
 .play-room-mini-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: var(--play-radius-control);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--play-muted);
+  color: var(--ink-2);
   cursor: pointer;
+}
+.play-room-mini-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .play-room-mini-btn.is-muted {
-  color: var(--play-error);
+  color: var(--error);
 }
 
 .play-room-feed {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  padding: 10px 14px;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 8px;
+  padding: 12px 16px;
+  overflow-y: auto;
 }
 
 .play-room-empty {
   margin: 0;
+  color: var(--ink-2);
   font-size: 14px;
-  color: var(--play-muted);
   line-height: 1.4;
 }
 
 .play-room-msg {
   padding: 8px 10px;
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  border: 1px solid var(--play-rule);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 
 .play-room-msg.is-self {
-  background: var(--play-raised);
+  background: var(--accent-tint);
 }
 
 .play-room-msg-head {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
   margin-bottom: 2px;
+  font-size: 12px;
 }
 
 .play-room-msg-head strong {
-  color: var(--play-title);
+  color: var(--ink);
 }
 
 .play-room-msg-head span {
-  color: var(--play-muted);
+  color: var(--ink-2);
 }
 
 .play-room-report-btn {
   margin-left: auto;
-  border: 0;
-  background: transparent;
-  color: var(--play-muted);
-  cursor: pointer;
   padding: 2px 4px;
-  border-radius: var(--play-radius-control);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.play-room-report-btn:hover {
+  background: var(--surface-3);
+  color: var(--ink);
 }
 
 .play-room-msg p {
   margin: 0;
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.4;
   word-break: break-word;
-  color: var(--play-text);
 }
 
+/* Quick messages are small chips. */
 .play-room-quick {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 8px 14px 4px;
-  border-top: 1px solid var(--play-rule);
+  padding: 8px 16px 4px;
+  border-top: 1px solid var(--line);
 }
 
 .play-room-quick button {
-  padding: 4px 10px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  color: var(--play-text);
-  font-size: 12px;
-  font-weight: 600;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 12px/1.2 var(--font-sans);
   cursor: pointer;
+}
+.play-room-quick button:hover {
+  background: var(--surface-2);
 }
 
 .play-room-composer {
-  display: flex;
-  gap: 8px;
-  padding: 8px 14px 12px;
+  padding: 8px 16px 12px;
 }
 
 @media (max-width: 860px) {
@@ -4015,75 +3325,61 @@
     right: 0;
     bottom: 0;
     width: min(320px, 88vw);
-    box-shadow: -8px 0 32px rgb(0 0 0 / 60%);
+    box-shadow: var(--shadow-float);
   }
   .play-stage-body .play-room-rail {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
-    height: auto;
     z-index: 60;
+    height: auto;
   }
 }
 
 .play-xray summary,
 .play-policy summary {
+  color: var(--ink);
+  font-weight: 600;
   cursor: pointer;
-  color: var(--play-title);
-  font-weight: 700;
 }
 
-/* ---------- Purchases, Orders & Support Threads ---------- */
+/* ---------- Purchases, orders and support threads ---------- */
 .play-buy {
-  gap: 14px;
+  gap: 12px;
 }
 
 .play-price-line {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--play-title);
+  color: var(--ink);
+  font: 600 20px/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
+/* Purchases and Studio's orders are ruled rows. */
 .play-purchases {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
 }
 
 .play-purchases > li,
 .play-order {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-}
-
-/* Studio's orders read as the release log does: ruled rows closed by the 3px ink rule. */
-.play-studio-site .play-purchases {
-  gap: 0;
-  border-top: 1px solid var(--play-text);
-  border-bottom: 3px solid var(--play-text);
-}
-.play-studio-site .play-purchases > li {
   justify-content: center;
-  min-height: 64px;
-  padding: 10px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 0;
 }
-.play-studio-site .play-purchases > li + li {
-  border-top: 1px solid var(--play-rule);
+.play-purchases > li + li {
+  border-top: 1px solid var(--line);
 }
 
 .play-purchase-line {
@@ -4094,12 +3390,14 @@
   gap: 8px 16px;
 }
 
+/* A request on an order, or the form that answers it: a quiet block under its row. */
 .play-request {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border-top: 1px solid var(--play-rule);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 
 .play-request p {
@@ -4113,23 +3411,22 @@
 }
 
 .play-thread-messages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .play-thread-messages li {
   padding: 10px 12px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-panel);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
 }
 
 .play-thread-messages li.is-mine {
-  background: var(--play-raised);
+  background: var(--accent-tint);
 }
 
 .play-thread-messages p {
@@ -4142,59 +3439,18 @@
   gap: 10px;
 }
 
-.play-account-page .play-card {
-  gap: 14px;
-}
-
-/* ---------- Rating Badges, Rating Questions & Identity Gate ---------- */
+/* ---------- Rating badges, rating questions and the identity gate ---------- */
 .play-site .content-rating {
   margin: 0;
-  color: var(--play-muted);
+  color: var(--ink-2);
 }
 
 .play-site .rating-questions {
-  border-color: var(--play-rule);
-  border-radius: var(--play-radius);
-}
-
-.play-site .rating-questions h3,
-.play-site .rating-step-question legend,
-.play-site .rating-result-title {
-  color: var(--play-title);
-}
-
-.play-site .rating-questions-note,
-.play-site .rating-step-progress,
-.play-site .rating-step-example,
-.play-site .rating-questions .rating-choice small,
-.play-site .rating-result-meaning,
-.play-site .rating-questions-saved dd {
-  color: var(--play-muted);
+  border-radius: var(--radius-lg);
 }
 
 .play-site .rating-questions .rating-choice {
-  border-color: var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  color: var(--play-text);
-}
-
-.play-site .rating-questions .rating-choice strong {
-  color: var(--play-title);
-}
-
-.play-site .rating-questions .rating-choice[data-selected] {
-  border-color: var(--play-lime);
-  background: var(--play-raised);
-}
-
-.play-site .rating-result-tags,
-.play-site .rating-questions-saved summary,
-.play-site .rating-link {
-  color: var(--play-title);
-}
-
-.play-site .rating-questions-saved dt {
-  color: var(--play-title);
+  border-radius: var(--radius-md);
 }
 
 .play-site .play-rating-check {
@@ -4207,31 +3463,31 @@
 
 .play-site .play-rating-check legend {
   margin-bottom: 4px;
-  color: var(--play-title);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .play-site .identity-gate {
   display: grid;
   gap: 10px;
-  padding: 18px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius);
-  background: var(--play-raised);
-  color: var(--play-text);
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
   text-align: left;
 }
 
 .play-site .identity-gate h3 {
   margin: 0;
-  color: var(--play-title);
+  font-size: 16px;
 }
 
 .play-site .identity-gate p {
   margin: 0;
 }
 
-/* ---------- SDK Overlays, Leaderboards, Achievements, Lightbox & Moderation ---------- */
+/* ---------- SDK overlays, leaderboards, achievements, the lightbox and moderation ---------- */
 .play-stage-loader {
   position: absolute;
   inset: 0;
@@ -4241,52 +3497,53 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: rgb(11 10 26 / 94%);
+  background: color-mix(in srgb, var(--ground) 94%, transparent);
   pointer-events: none;
 }
 
 .play-stage-loader-bar {
   width: min(260px, 65%);
   height: 8px;
-  border-radius: 999px;
-  background: var(--play-raised);
   overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
 }
 
 .play-stage-loader-bar span {
   display: block;
   height: 100%;
-  background: var(--play-lime);
+  background: var(--accent-text);
   transition: width 160ms ease;
 }
 
+/* An achievement unlocked during play: a toast on the floating layer. */
 .play-ach-toast {
   position: absolute;
-  left: 14px;
   bottom: 14px;
+  left: 14px;
   z-index: 7;
   display: flex;
   align-items: center;
   gap: 12px;
   max-width: 340px;
   padding: 10px 14px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius);
-  background: var(--play-panel);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
   pointer-events: none;
 }
 
 .play-ach-toast-icon {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 999px;
-  background: var(--play-raised);
-  color: var(--play-lime);
-  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--accent-text);
 }
 
 .play-ach-toast-body {
@@ -4297,11 +3554,14 @@
 }
 
 .play-ach-toast-eyebrow {
-  color: var(--play-lime);
-  font-size: 14px;
-  font-weight: 700;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
+/* Dialogs (invites, release review, the controller): surface-1, 10px corners, a 24px pad, a line
+ * edge and the floating shadow over the theme's backdrop. */
 .play-invite-backdrop {
   position: fixed;
   inset: 0;
@@ -4310,19 +3570,19 @@
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgb(11 10 26 / 84%);
+  background: var(--theme-backdrop);
 }
 
 .play-invite-modal {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   width: min(440px, 100%);
-  padding: 20px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius);
-  background: var(--play-panel);
-  box-shadow: 0 18px 44px rgb(0 0 0 / 65%);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
 }
 
 .play-invite-head {
@@ -4332,51 +3592,25 @@
   gap: 12px;
 }
 
-.play-invite-head h2,
-.play-invite-head h3 {
+:is(.play-invite-head, .play-publish-review-head) :is(h2, h3) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin: 0;
+  font-family: var(--font-display);
   font-size: 20px;
+  font-weight: 600;
 }
 
 .play-invite-code {
   padding: 12px 14px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  color: var(--play-lime);
-  font-family: var(--play-mono);
-  font-size: 24px;
-  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 24px/1.2 var(--font-mono);
   letter-spacing: 0.14em;
   text-align: center;
-}
-
-.play-fast-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-raised);
-  color: var(--play-lime);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.play-mobile-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control, 4px);
-  background: var(--play-raised);
-  color: var(--play-info);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 .play-sdk-metrics {
@@ -4402,7 +3636,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--play-rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .play-sdk-row-wrap {
@@ -4414,14 +3648,14 @@
 .play-sdk-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding-top: 6px;
 }
 
 .play-sdk-inline {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 
 .play-section-inline {
@@ -4433,7 +3667,7 @@
 }
 
 .play-lb-table tr.is-me {
-  background: var(--play-raised);
+  background: var(--accent-tint);
 }
 
 .play-ach-grid {
@@ -4450,29 +3684,29 @@
   align-items: flex-start;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius);
-  background: var(--play-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
 }
 
 .play-ach-item.is-unlocked {
-  border-color: var(--play-lime);
+  border-color: var(--accent-text);
 }
 
 .play-ach-icon {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 999px;
-  background: var(--play-raised);
-  color: var(--play-muted);
-  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-3);
 }
 
 .play-ach-item.is-unlocked .play-ach-icon {
-  color: var(--play-lime);
+  color: var(--accent-text);
 }
 
 .play-ach-info {
@@ -4490,6 +3724,7 @@
   font-size: 14px;
 }
 
+/* Screenshots open whole on a black backdrop, as media viewers do. */
 .play-lightbox-backdrop {
   position: fixed;
   inset: 0;
@@ -4498,7 +3733,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgb(5 5 14 / 94%);
+  background: color-mix(in srgb, var(--play-stage) 92%, transparent);
 }
 
 .play-lightbox {
@@ -4525,12 +3760,22 @@
 }
 
 .play-lightbox-img {
-  max-width: calc(100% - 104px);
-  max-height: 80vh;
   width: auto;
+  max-width: calc(100% - 104px);
   height: auto;
-  border-radius: var(--play-radius);
+  max-height: 80vh;
+  border-radius: var(--radius-lg);
   object-fit: contain;
+}
+
+/* Over the black backdrop the lightbox's buttons sit on surface-1 so they read in either theme. */
+.play-lightbox .play-icon-button {
+  border-color: var(--line);
+  background: var(--surface-1);
+  color: var(--ink);
+}
+.play-lightbox .play-icon-button:hover:not(:disabled) {
+  background: var(--surface-2);
 }
 
 .play-lightbox-nav {
@@ -4561,25 +3806,23 @@
   gap: 4px 12px;
 }
 .play-documents-list a {
-  color: var(--play-title);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
-/* Glint Studio Docs: one row per PDF with its title, file, status and Remove. */
+/* Glint Studio Docs: one ruled row per PDF with its title, file, status and Remove. */
 .studio-docs-game {
   max-width: 420px;
   margin-bottom: 20px;
 }
-/* Rows on the page, opened by an ink hairline and closed by the 3px ink rule. */
 .studio-docs-list {
   display: flex;
   flex-direction: column;
   width: 100%;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   list-style: none;
-  border-top: 1px solid var(--play-text);
-  border-bottom: 3px solid var(--play-text);
 }
 .studio-docs-list li {
   display: flex;
@@ -4588,10 +3831,9 @@
   gap: 10px;
   min-height: 64px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--play-rule);
 }
-.studio-docs-list li:last-child {
-  border-bottom: 0;
+.studio-docs-list li + li {
+  border-top: 1px solid var(--line);
 }
 .studio-docs-list li > .play-field {
   width: 100%;
@@ -4601,41 +3843,25 @@
   margin: 0;
 }
 .studio-docs-list li[data-status="ready"] .studio-docs-status {
-  color: var(--play-success);
+  color: var(--success);
 }
 .studio-docs-list li[data-status="failed"] .studio-docs-status {
-  color: var(--play-error);
-}
-
-.play-danger-link {
-  color: var(--play-error);
-}
-
-.play-flag-pill {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 7px;
-  border: 1px solid var(--play-error);
-  border-radius: 0;
-  color: var(--play-error);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--error);
 }
 
 .play-mod-panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 
-/* ---------- Controller Remapper & Button Mapping ---------- */
+/* ---------- The controller remapper ---------- */
 .play-fullscreen-mute.is-ctrl-connected,
 .play-icon-button.is-ctrl-connected {
-  color: var(--play-lime);
+  color: var(--success);
 }
 
 .play-ctrl-modal {
@@ -4652,22 +3878,21 @@
 
 .play-ctrl-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: var(--play-radius);
-  background: var(--play-bg);
-  border: 1px solid var(--play-rule);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 
 .play-ctrl-status-main {
   display: flex;
+  flex: 1 1 240px;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  flex: 1 1 240px;
 }
 
 .play-ctrl-status-main > div {
@@ -4682,37 +3907,32 @@
 }
 
 .play-ctrl-dot {
+  flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 999px;
-  background: var(--play-rule);
-  flex: none;
+  border-radius: 50%;
+  background: var(--line-strong);
 }
 
 .play-ctrl-dot.is-on {
-  background: var(--play-lime);
+  background: var(--success);
 }
 
 .play-ctrl-device-select select {
   max-width: 100%;
-  padding: 6px 10px;
-  border-radius: var(--play-radius-control);
-  border: 1px solid var(--play-control-edge);
-  background: var(--play-raised);
-  color: var(--play-text);
-  font: inherit;
 }
 
+/* Waiting for a button press: the accent's tint inside its text colour. */
 .play-ctrl-capture {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: var(--play-radius);
-  background: var(--play-raised);
-  border: 1px solid var(--play-lime);
+  padding: 12px 16px;
+  border: 1px solid var(--accent-text);
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
 }
 
 .play-ctrl-capture > div:first-child {
@@ -4723,15 +3943,15 @@
 
 .play-ctrl-capture-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .play-ctrl-tabs {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
 .play-ctrl-section {
@@ -4742,10 +3962,10 @@
 
 .play-ctrl-section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .play-ctrl-settings-grid {
@@ -4756,19 +3976,18 @@
 
 .play-ctrl-toggles {
   display: flex;
-  gap: 18px;
   flex-wrap: wrap;
+  gap: 18px;
 }
 
 .play-ctrl-sticks-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 18px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: var(--play-radius);
-  background: var(--play-bg);
-  border: 1px solid var(--play-rule);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
 
 .play-ctrl-stick {
@@ -4778,40 +3997,41 @@
   gap: 4px;
 }
 
+/* A stick's travel, drawn as the round well it is. */
 .play-ctrl-stick-pad {
   position: relative;
   width: 68px;
   height: 68px;
-  border-radius: 999px;
-  background: var(--play-raised);
-  border: 1px solid var(--play-control-edge);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-1);
 }
 
 .play-ctrl-stick-pad.is-active {
-  border-color: var(--play-lime);
+  border-color: var(--accent-text);
 }
 
 .play-ctrl-stick-dz {
   position: absolute;
-  left: 50%;
   top: 50%;
+  left: 50%;
+  border: 1px dashed var(--line-strong);
+  border-radius: 50%;
   transform: translate(-50%, -50%);
-  border-radius: 999px;
-  border: 1px dashed var(--play-control-edge);
 }
 
 .play-ctrl-stick-dot {
   position: absolute;
   width: 12px;
   height: 12px;
+  border-radius: 50%;
+  background: var(--accent-text);
   transform: translate(-50%, -50%);
-  border-radius: 999px;
-  background: var(--play-lime);
 }
 
 .play-ctrl-stick-label {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .play-ctrl-stick-coords {
@@ -4829,7 +4049,7 @@
 .play-ctrl-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 14px 24px;
 }
 
 .play-ctrl-group {
@@ -4838,18 +4058,22 @@
   gap: 8px;
 }
 
+.play-site .play-ctrl-group h3,
 .play-ctrl-group h3 {
   margin: 0;
-  font-size: 14px;
-  color: var(--play-muted);
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
+/* Bindings are ruled rows; the one pressed or being set takes the accent's tint. */
 .play-ctrl-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 
@@ -4858,57 +4082,54 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
-  border: 1px solid var(--play-rule);
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
 }
 
 .play-ctrl-row.is-pressed,
 .play-ctrl-row.is-capturing {
-  border-color: var(--play-lime);
-  background: var(--play-raised);
+  background: var(--accent-tint);
 }
 
 .play-ctrl-row-info {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
   min-width: 0;
 }
 
 .play-ctrl-row-right {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
-  flex: none;
 }
 
+/* A button's glyph, keycap-like: 4px corners on surface-2. */
 .play-ctrl-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 34px;
-  padding: 3px 9px;
-  border-radius: var(--play-radius-control);
-  background: var(--play-raised);
-  border: 1px solid var(--play-control-edge);
-  color: var(--play-title);
-  font-size: 14px;
-  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
   white-space: nowrap;
 }
 
 .play-ctrl-badge.is-custom {
-  border-color: var(--play-pink);
-  color: var(--play-pink);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .play-ctrl-badge.is-lit {
-  background: var(--play-lime);
-  border-color: var(--play-lime);
-  color: var(--play-on-lime);
+  border-color: var(--accent-text);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .play-ctrl-raw {
@@ -4917,16 +4138,15 @@
 
 .play-ctrl-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
   padding-top: 8px;
-  border-top: 1px solid var(--play-rule);
+  border-top: 1px solid var(--line);
   font-size: 14px;
 }
 
-.play-arcade-site .play-ctrl .play-ctrl-groups-toggle,
 .play-ctrl .play-ctrl-groups-toggle {
   display: none;
 }
@@ -4977,27 +4197,13 @@
     width: 100%;
     margin-left: 0;
   }
-  .play-arcade-site .play-ctrl-stick-actions .play-button-small {
+  .play-ctrl-stick-actions .play-button-small {
     flex: 1 1 130px;
-    min-height: 40px;
-    padding: 0 10px;
-    font-size: 12px;
   }
-  /* Override foundry-theme.css's transparent border/background rule on disabled non-.button buttons. */
-  .play-arcade-site .play-ctrl button.play-button:disabled {
-    border: 2px solid var(--play-rule);
-    background: var(--play-panel);
-    color: var(--play-muted);
-    opacity: 0.72;
-  }
-  .play-arcade-site .play-ctrl .play-ctrl-groups-toggle,
   .play-ctrl .play-ctrl-groups-toggle {
     display: flex;
     justify-content: space-between;
     width: 100%;
-    min-height: 42px;
-    padding: 8px 14px;
-    font-size: 14px;
   }
   .play-ctrl-groups {
     grid-template-columns: minmax(0, 1fr);
@@ -5008,7 +4214,6 @@
   }
   .play-ctrl-row {
     gap: 8px;
-    padding: 8px 10px;
   }
   .play-ctrl-row-info {
     flex: 1 1 auto;
@@ -5026,18 +4231,11 @@
     gap: 6px;
   }
   .play-ctrl-badge {
-    min-width: 34px;
-    padding: 2px 7px;
+    padding: 2px 6px;
     font-size: 12px;
   }
   .play-ctrl-raw {
-    font-size: 12px;
     white-space: nowrap;
-  }
-  .play-arcade-site .play-ctrl-row .play-button-small {
-    min-height: 32px;
-    padding: 4px 10px;
-    font-size: 12px;
   }
   .play-ctrl-foot {
     flex-direction: column;
@@ -5054,10 +4252,11 @@
   margin-top: 6px;
 }
 
+/* A game's default controller bindings: ruled pairs of action and button. */
 .play-controls-actions {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -5068,60 +4267,38 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-panel);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
 
 /* =========================================================================
  * 4. GLINT STUDIO
- * The makers' console: the shared family bar and rail (Releases, Orders, Payouts, Storage and
- * Docs) and one 1080px register column. Page titles are
- * large condensed titles over a 3px ink rule. Everything else is a row or a ledger entry printed on
- * the page ground. Labels are sentence case, fields sit on a baseline, controls have 10px corners,
- * and the one filled button on a sheet is the step that moves a release forward.
+ * The makers' console: the family bar with GLINT Studio current, the shared rail (Releases, Orders,
+ * Payouts, Storage and Docs) and one column, at most 1200px inside the same gutters as Foundry.
+ * Page titles sit over a 1px rule; lists are ruled rows and tables on the page ground; fields and
+ * buttons are the platform's. The one primary button on a sheet is emerald and moves a release
+ * forward.
  * ========================================================================= */
 .play-studio-site {
-  --studio-column: 1080px;
-  --studio-edge: 16px;
-  line-height: 1.55;
+  --studio-edge: 20px;
 }
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .play-studio-site {
-    --studio-edge: 28px;
-  }
-}
-@media (min-width: 1100px) {
-  .play-studio-site {
-    --studio-edge: 48px;
+    --studio-edge: 32px;
   }
 }
 
-.play-studio-site h1 {
-  font-size: clamp(40px, 4.2vw, 56px);
-  line-height: 1;
-  letter-spacing: 0;
-  overflow-wrap: anywhere;
-}
-.play-studio-site h2 {
-  font-size: 24px;
-  line-height: 1.15;
-}
-.play-studio-site h3 {
-  font-family: var(--play-body);
+.play-studio-site h3:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 600;
 }
-.play-studio-site a {
-  text-decoration-color: var(--play-lime);
-}
 .play-studio-site :is(code, .play-mono) {
-  font-family: var(--play-mono);
+  font-family: var(--font-mono);
 }
 .play-studio-site .play-page {
-  gap: 28px;
+  gap: 32px;
 }
 
 /* ---------- Beside the shared rail ---------- */
@@ -5155,126 +4332,12 @@
 .studio-register-main {
   flex: 1 1 0;
   min-width: 0;
-  padding: 36px 48px 80px;
-}
-.studio-register-main > * {
-  max-width: var(--studio-column);
-}
-
-@media (max-width: 899px) {
-  .studio-register-main {
-    padding: 28px var(--studio-edge) 80px;
-  }
+  max-width: calc(1200px + 2 * var(--studio-edge));
+  margin: 0 auto;
+  padding: 32px var(--studio-edge) 64px;
 }
 
-/* ---------- Controls ---------- */
-/* Outlined in ink with 10px corners; the one filled button on a sheet is emerald (lime in dark). */
-.play-studio-site .play-button {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--play-text);
-  border-radius: var(--play-radius-control);
-  background: transparent;
-  color: var(--play-title);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-}
-.play-studio-site .play-button:hover:not(:disabled) {
-  background: var(--play-text);
-  color: var(--play-bg);
-}
-.play-studio-site .play-button-accent {
-  border-color: var(--play-lime);
-  background: var(--play-lime);
-  color: var(--play-on-lime);
-}
-.play-studio-site .play-button-danger {
-  border-color: var(--play-danger, #c5283d);
-  background: var(--play-danger, #c5283d);
-  color: #ffffff;
-}
-.play-studio-site .play-button-danger:hover:not(:disabled) {
-  border-color: #a61e31;
-  background: #a61e31;
-  color: #ffffff;
-}
-.play-studio-site .play-button-accent:hover:not(:disabled) {
-  border-color: var(--play-lime-hover);
-  background: var(--play-lime-hover);
-  color: var(--play-on-lime);
-}
-.play-studio-site .play-button-accent:active:not(:disabled) {
-  border-color: var(--play-lime-pressed);
-  background: var(--play-lime-pressed);
-}
-.play-studio-site .play-button-lavender {
-  border-color: var(--play-control-edge);
-}
-.play-studio-site .play-button-large {
-  min-height: 44px;
-  padding: 0 26px;
-  font-size: 16px;
-}
-.play-studio-site .play-button-small {
-  min-height: 36px;
-  padding: 0 14px;
-  font-size: 14px;
-}
-.play-studio-site .play-button:disabled {
-  border-color: var(--play-control-edge);
-  border-style: dashed;
-  background: transparent;
-  color: var(--play-muted);
-}
-.play-studio-site .play-icon-button {
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
-  min-height: 40px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: transparent;
-  color: var(--play-title);
-}
-.play-studio-site .play-link-button {
-  color: var(--play-title);
-  text-decoration: underline;
-  text-decoration-color: var(--play-lime);
-  text-underline-offset: 4px;
-}
-/* Fields sit on a baseline: one rule under the value, nothing around it. */
-.play-studio-site :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select) {
-  min-height: 44px;
-  padding: 8px 2px;
-  border: 0;
-  border-bottom: 2px solid var(--play-control-edge);
-  border-radius: 0;
-  background-color: transparent;
-  color: var(--play-title);
-}
-.play-studio-site :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select):focus {
-  border-bottom-color: var(--play-lime);
-}
-.play-studio-site :where(textarea) {
-  padding: 10px 12px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: 0;
-  background: var(--play-raised);
-  color: var(--play-title);
-  line-height: 1.5;
-}
-.play-studio-site :is(.play-field > span, .play-select > span, legend) {
-  color: var(--play-muted);
-  font: 600 14px/1.3 var(--play-body);
-}
-.play-studio-site .play-select {
-  align-items: baseline;
-}
-.play-studio-site textarea {
-  width: 100%;
-}
+/* ---------- Fields and choices ---------- */
 :is(.play-upload, .play-seller) > :is(label, .play-field, fieldset) {
   width: 100%;
 }
@@ -5299,136 +4362,45 @@
   width: 100%;
   margin-bottom: 8px;
   padding: 0;
-}
-.play-studio-site .play-check input {
-  accent-color: var(--play-lime);
-}
-.play-studio-site .play-chip {
-  min-height: 36px;
-  padding: 4px 14px;
-  border: 1px solid var(--play-control-edge);
-  border-radius: var(--play-radius-control);
-  background: transparent;
-  color: var(--play-title);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.play-studio-site .play-chip.is-active {
-  border-color: var(--play-text);
-  background: var(--play-text);
-  color: var(--play-bg);
-}
-.play-studio-site .play-chip:has(:focus-visible) {
-  outline: 2px solid var(--focus-outer);
-  outline-offset: 2px;
-}
-.play-studio-site .play-switch {
-  gap: 0;
-  padding: 2px;
-  border: 1px solid var(--play-text);
-  border-radius: var(--play-radius-control);
-  background: transparent;
-}
-.play-studio-site .play-switch button {
-  min-height: 36px;
-  padding: 0 18px;
-  border-radius: 8px;
-  color: var(--play-muted);
-  font-weight: 600;
-}
-.play-studio-site .play-switch button:is(.is-active, [aria-checked="true"]) {
-  background: var(--play-text);
-  color: var(--play-bg);
-}
-.play-studio-site .play-note {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 0;
-  background: var(--play-panel);
-}
-.play-studio-site .play-form-error {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 0;
-  background: var(--error-bg);
-}
-.play-studio-site .play-card {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.play-studio-site .play-empty {
-  align-items: flex-start;
-  padding: 28px 0;
-  border: 0;
-  border-top: 3px solid var(--play-text);
-  border-bottom: 1px solid var(--play-rule);
-  background: transparent;
-  text-align: left;
-}
-.play-studio-site .play-empty .play-signal {
-  display: none;
-}
-/* Directly under a sheet heading the heading's own rule is enough. */
-.play-studio-site .studio-head + .play-empty {
-  padding-top: 4px;
-  border-top: 0;
-}
-.play-studio-site .play-facts li {
-  min-height: 40px;
-  padding: 8px 0;
-  font-family: var(--play-body);
-}
-.play-studio-site .play-facts li > span:first-child {
-  font: 600 14px/1.3 var(--play-body);
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
 }
 .play-studio-site .play-meter-bar {
   max-width: 760px;
-  height: 16px;
-  border: 1px solid var(--play-text);
-  border-radius: 0;
-  background: var(--play-raised);
-}
-.play-studio-site .play-table-wrap {
-  border: 0;
-  border-top: 1px solid var(--play-text);
-  border-bottom: 1px solid var(--play-text);
-  background: transparent;
-}
-.play-studio-site .play-table thead th {
-  background: transparent;
-  font: 600 14px/1.3 var(--play-body);
+  height: 12px;
 }
 
-/* A status stamp: a square dot, an icon and the word, framed in its own colour. */
-.studio-status-badge,
-.play-studio-site .play-neutral-pill {
+/* A status: its icon and word in the status's colour on that status's tint. */
+.studio-status-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 24px;
   padding: 2px 8px;
-  border: 1px solid currentcolor;
-  border-radius: 0;
-  background: transparent;
-  color: var(--play-muted);
-  font: 600 14px/1.5 var(--play-body);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
   white-space: nowrap;
 }
 .studio-status-square {
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   background: currentcolor;
 }
 .studio-status-badge.is-ready {
-  color: var(--play-success);
+  background: var(--success-bg);
+  color: var(--success);
 }
 .studio-status-badge.is-blocked {
-  color: var(--play-error);
+  background: var(--error-bg);
+  color: var(--error);
 }
 .studio-status-badge.is-checking {
-  color: var(--play-warning);
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 /* ---------- Sheet heading ---------- */
@@ -5438,15 +4410,15 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 20px 48px;
-  padding-bottom: 22px;
-  border-bottom: 3px solid var(--play-text);
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
 }
 .studio-head-copy {
   display: grid;
   flex: 1 1 380px;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  max-width: 64ch;
+  max-width: 66ch;
 }
 .studio-head-copy > p {
   margin: 0;
@@ -5457,12 +4429,12 @@
   gap: 6px;
   width: fit-content;
   min-height: 32px;
-  color: var(--play-muted);
-  font: 600 14px/1 var(--play-body);
+  color: var(--ink-2);
+  font: 600 14px/1 var(--font-sans);
   text-decoration: none;
 }
 .play-studio-site a.studio-back:hover {
-  color: var(--play-title);
+  color: var(--ink);
 }
 .play-studio-title-row {
   display: flex;
@@ -5471,10 +4443,10 @@
   gap: 10px 16px;
 }
 .studio-head-address {
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 14px;
 }
-/* Start a release: a name on a baseline and the button that opens its sheet. */
+/* Start a release: a name and the button that opens its sheet, on one line. */
 .studio-new-entry {
   display: flex;
   align-items: flex-end;
@@ -5484,7 +4456,6 @@
 }
 .studio-new-entry .play-field {
   flex: 1 1 200px;
-  gap: 2px;
 }
 .studio-new-entry .play-form-error {
   flex-basis: 100%;
@@ -5501,53 +4472,53 @@
   width: 100%;
   margin: 0;
 }
+/* A step toward payouts: its title, what it needs and the way to do it, between two rules. */
 .studio-payout-step {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  padding: 20px;
-  border: 1px solid var(--play-rule);
-  border-radius: 12px;
-  background: var(--play-panel);
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .studio-payout-step > p {
   margin: 0;
 }
-.studio-payout-step-title {
+.play-site .studio-payout-step-title {
   margin: 0;
-  color: var(--play-title);
-  font: 700 24px/1.15 var(--play-display);
+  font-size: 20px;
 }
 .play-studio-site a.studio-link {
-  color: var(--play-title);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
+/* Nothing listed yet: one sentence in ink-2, flush left. */
 .studio-blank {
   width: 100%;
+  max-width: 66ch;
   margin: 0;
-  padding: 26px 0;
-  border-bottom: 1px solid var(--play-rule);
-  color: var(--play-muted);
+  padding: 24px 0;
+  color: var(--ink-2);
   font-size: 16px;
 }
 .studio-blank code {
-  color: var(--play-title);
+  color: var(--ink);
   font-size: 14px;
 }
 .studio-figure {
   font-size: 16px;
 }
 .studio-figure .play-num {
-  color: var(--play-title);
-  font: 700 32px/1.1 var(--play-display);
+  color: var(--ink);
+  font: 600 32px/1.1 var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 /* ---------- The release log ---------- */
+/* A ruled table: the column names as small capitals, one row per game, the row under the pointer
+ * or opened on surface-2 (reaching 12px past the column either side). */
 .studio-register-table {
-  border-bottom: 3px solid var(--play-text);
+  border-bottom: 1px solid var(--line);
 }
 .studio-register-head,
 .studio-register-cells {
@@ -5555,12 +4526,16 @@
   grid-template-columns: 72px minmax(0, 2.4fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
   align-items: center;
   column-gap: 16px;
+  margin-inline: -12px;
+  padding-inline: 12px;
 }
 .studio-register-head {
   min-height: 40px;
-  border-bottom: 1px solid var(--play-text);
-  color: var(--play-muted);
-  font: 600 14px/1.3 var(--play-body);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .studio-register-head > span:last-child {
   min-width: 150px;
@@ -5571,19 +4546,18 @@
   list-style: none;
 }
 .studio-register-row + .studio-register-row {
-  border-top: 1px solid var(--play-rule);
+  border-top: 1px solid var(--line);
 }
 .studio-register-cells {
   min-height: 64px;
-  padding: 10px 0;
+  padding-block: 10px;
 }
 .studio-register-row:hover > .studio-register-cells,
 .studio-register-row.is-expanded > .studio-register-cells {
-  background: var(--play-panel);
-  box-shadow: -12px 0 0 var(--play-panel), 12px 0 0 var(--play-panel);
+  background: var(--surface-2);
 }
 .studio-register-date {
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -5594,7 +4568,7 @@
 }
 .play-studio-site a.studio-register-title {
   overflow: hidden;
-  color: var(--play-title);
+  color: var(--ink);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
@@ -5606,14 +4580,15 @@
   font-weight: 600;
 }
 .play-studio-site a.studio-register-title:hover {
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--play-lime);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }
 .studio-register-slug {
   overflow: hidden;
-  color: var(--play-muted);
+  color: var(--ink-2);
   font-size: 14px;
   line-height: 1.4;
   text-overflow: ellipsis;
@@ -5621,7 +4596,7 @@
 }
 .studio-register-cell {
   min-width: 0;
-  font-size: 16px;
+  font-size: 14px;
 }
 .studio-register-actions {
   display: flex;
@@ -5631,22 +4606,26 @@
   min-width: 150px;
 }
 .studio-row-expand {
-  min-height: 36px;
+  min-height: var(--control-36);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--play-title);
-  font: 600 14px/1 var(--play-body);
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
   text-decoration: underline;
-  text-decoration-color: var(--play-control-edge);
-  text-underline-offset: 4px;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
+.studio-row-expand:hover {
+  color: var(--accent-text);
+}
 .studio-register-drawer {
-  padding: 14px 0 18px 88px;
-  border-top: 1px dashed var(--play-rule);
-  background: var(--play-panel);
-  box-shadow: -12px 0 0 var(--play-panel), 12px 0 0 var(--play-panel);
+  margin-inline: -12px;
+  padding: 14px 12px 18px 100px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
 }
 .studio-register-meta {
   display: grid;
@@ -5655,23 +4634,26 @@
   margin: 0;
 }
 .studio-register-meta dt {
-  color: var(--play-muted);
-  font: 600 14px/1.3 var(--play-body);
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .studio-register-meta dd {
   margin: 4px 0 0;
+  font-size: 14px;
 }
 @media (max-width: 899px) {
   .studio-register-head {
     display: none;
   }
   .studio-register-table {
-    border-top: 1px solid var(--play-text);
+    border-top: 1px solid var(--line);
   }
   .studio-register-cells {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 16px;
-    padding: 16px 0;
+    padding-block: 16px;
   }
   .studio-register-date {
     order: -1;
@@ -5687,11 +4669,13 @@
   .studio-register-cell::before {
     content: attr(data-label);
     display: block;
-    color: var(--play-muted);
-    font: 600 14px/1.4 var(--play-body);
+    color: var(--ink-2);
+    font: 600 12px/1.4 var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .studio-register-drawer {
-    padding-left: 0;
+    padding-left: 12px;
   }
 }
 
@@ -5701,17 +4685,23 @@
   gap: 12px;
   margin: 0 0 16px;
   padding: 16px;
-  border: 1px solid var(--play-text);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--error-bg);
 }
 .studio-delete-confirm p {
   margin: 0;
 }
+/* The release sequence: five steps in one ruled strip. Done steps carry a success numeral; the
+ * current one sits on the accent's tint over a 2px underline. */
 .studio-release-sequence {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  border: 1px solid var(--play-text);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   list-style: none;
 }
 .studio-release-sequence li {
@@ -5719,50 +4709,51 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  min-height: 52px;
+  min-height: 48px;
   padding: 0 16px;
-  border-left: 1px solid var(--play-text);
-  color: var(--play-muted);
-  font: 600 16px/1.2 var(--play-body);
+  border-bottom: 2px solid transparent;
+  border-left: 1px solid var(--line);
+  color: var(--ink-2);
+  font: 600 14px/1.2 var(--font-sans);
 }
 .studio-release-sequence li:first-child {
   border-left: 0;
 }
 .studio-step-num {
-  font: 700 20px/1 var(--play-display);
-  letter-spacing: 0;
+  font: 600 20px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 .studio-release-sequence li.is-done {
-  background: transparent;
-  color: var(--play-title);
+  color: var(--ink);
 }
 .studio-release-sequence li.is-done .studio-step-num {
-  color: var(--play-success);
+  color: var(--success);
 }
 .studio-release-sequence li.is-current {
-  background: var(--play-text);
-  color: var(--play-bg);
+  border-bottom-color: var(--accent-text);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 @media (max-width: 719px) {
   .studio-release-sequence {
     grid-template-columns: minmax(0, 1fr);
   }
   .studio-release-sequence li {
-    border-top: 1px solid var(--play-text);
+    border-top: 1px solid var(--line);
     border-left: 0;
   }
   .studio-release-sequence li:first-child {
     border-top: 0;
   }
 }
-/* The live build beside the private draft, on the page ground over one hairline. */
+/* The live build beside the private draft, on the page ground over one rule. */
 .play-studio-compare {
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
   gap: 24px 48px;
   padding: 24px 0;
-  border-bottom: 1px solid var(--play-rule);
+  border-bottom: 1px solid var(--line);
 }
 .play-compare-card {
   display: flex;
@@ -5773,7 +4764,7 @@
   min-width: 0;
 }
 .play-compare-card > p {
-  max-width: 72ch;
+  max-width: 66ch;
   margin: 0;
   line-height: 1.55;
 }
@@ -5783,73 +4774,76 @@
   flex-wrap: wrap;
   gap: 8px 14px;
 }
-/* The entries on this sheet, as a line that stays in reach under the bar while the sheet scrolls. */
+.play-site .play-compare-head h2 {
+  font-size: 20px;
+}
+/* The sheet's five tabs: text tabs that stay in reach under the bar while the sheet scrolls. */
 .studio-sections {
   position: sticky;
   top: var(--play-bar-height);
   z-index: 20;
   display: flex;
-  gap: 4px 24px;
-  margin-bottom: -28px;
-  border-bottom: 1px solid var(--play-text);
-  background: var(--play-bg);
+  gap: 0 24px;
+  margin-bottom: -32px;
   overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
   scrollbar-width: none;
 }
 .studio-sections::-webkit-scrollbar {
   display: none;
 }
-.play-studio-site .studio-sections a {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  min-height: 44px;
-  color: var(--play-muted);
-  font: 600 16px/1 var(--play-body);
-  text-decoration: none;
-}
-.play-studio-site .studio-sections a:hover,
-.play-studio-site .studio-tabs .studio-tab:hover {
-  color: var(--play-title);
-  box-shadow: inset 0 -3px 0 var(--play-lime);
-}
 .play-studio-site .studio-tabs .studio-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex: none;
-  min-height: 44px;
+  min-height: var(--control-44);
+  margin-bottom: -1px;
   padding: 0;
   border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
-  color: var(--play-muted);
-  font: 600 16px/1 var(--play-body);
+  color: var(--ink-2);
+  font: 500 14px/1.2 var(--font-sans);
   cursor: pointer;
 }
-.play-studio-site .studio-tabs .studio-tab.is-active {
-  color: var(--play-title);
-  box-shadow: inset 0 -3px 0 var(--play-lime);
+.play-studio-site .studio-tabs .studio-tab:hover {
+  color: var(--ink);
 }
+.play-studio-site .studio-tabs .studio-tab.is-active {
+  border-bottom-color: var(--accent-text);
+  color: var(--ink);
+}
+/* On a phone every tab is in view: the row wraps and scrolls with the sheet. */
+@media (max-width: 767px) {
+  .studio-sections {
+    position: static;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    overflow-x: visible;
+  }
+}
+/* Something on that tab needs attention. */
 .studio-tab-dot {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
-  background: var(--play-lime);
+  border-radius: 50%;
+  background: var(--accent-text);
 }
 .studio-tab-panel {
-  padding-top: 28px;
+  padding-top: 32px;
 }
 .studio-save-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 20px;
+  gap: 12px 20px;
   margin-top: 24px;
-  padding: 16px 20px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-panel);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .studio-save-bar-copy {
   display: grid;
@@ -5862,14 +4856,15 @@
   align-items: center;
   gap: 10px;
 }
+/* A build sent from Alloy, waiting to be promoted: a quiet block over the release log, each game
+ * it could go to under its own rule. */
 .studio-promote-banner {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 24px;
-  padding: 20px 22px;
-  border: 1px solid var(--play-lime);
-  border-radius: var(--play-radius-control);
-  background: var(--play-panel);
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
 }
 .studio-promote-head {
   display: flex;
@@ -5879,32 +4874,28 @@
   gap: 12px;
 }
 .studio-promote-head > div {
-  min-width: 0;
   flex: 1 1 auto;
+  min-width: 0;
 }
-.studio-promote-head h2 {
+.play-site .studio-promote-head h2 {
   margin: 4px 0 0;
-  font: 700 20px/1.2 var(--play-display);
-  color: var(--play-title);
+  font-size: 20px;
 }
 .studio-promote-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
+  gap: 0 24px;
 }
 .studio-promote-card {
   display: grid;
-  gap: 10px;
   align-content: start;
-  padding: 16px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius-control);
-  background: var(--play-bg);
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line-strong);
 }
-.studio-promote-card h3 {
+.play-site .studio-promote-card h3 {
   margin: 0;
-  font: 700 16px/1.3 var(--play-display);
-  color: var(--play-title);
+  font: 600 16px/1.3 var(--font-sans);
 }
 .studio-entries {
   display: grid;
@@ -5912,20 +4903,23 @@
 .play-studio-form {
   display: contents;
 }
-/* A ledger entry: its name over its content, each entry closed by a hairline. */
+/* An entry on a sheet: its name over its content, each entry closed by a rule. */
 .studio-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--play-rule);
+  gap: 16px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
   scroll-margin-top: calc(var(--play-bar-height) + 60px);
+}
+.play-site .studio-entry > h2 {
+  font-size: 20px;
 }
 .studio-entry-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
   max-width: 760px;
 }
@@ -5938,16 +4932,18 @@
   flex-direction: column;
   gap: 12px;
 }
+/* The cover as uploaded: whole, at the 16:10 it is uploaded in. */
 .play-studio-cover {
   width: min(360px, 100%);
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  border: 1px solid var(--play-control-edge);
-  background: var(--play-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
 }
 .play-studio-site .play-cover-blank {
-  color: var(--play-muted);
-  font: 600 24px/1 var(--play-body);
+  color: var(--ink-3);
+  font: 600 24px/1 var(--font-sans);
 }
 .play-studio-shot {
   display: flex;
@@ -5956,9 +4952,12 @@
   gap: 6px;
   margin: 0;
 }
+/* Screenshots as uploaded, whole. */
 .play-studio-site .play-shot {
   height: 120px;
-  border: 1px solid var(--play-control-edge);
+  aspect-ratio: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 .play-upload,
 .play-seller {
@@ -5967,53 +4966,38 @@
   align-items: flex-start;
   gap: 14px;
 }
-/* A build slot is a dashed tray on the panel: what is there now, then the way to replace it. */
+/* A build slot is a dashed tray: what is there now, then the way to replace it. */
 .play-studio-site .play-upload {
-  padding: 28px;
-  border: 1px dashed var(--play-control-edge);
-  background: var(--play-raised);
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
 }
 .play-upload > p {
   margin: 0;
 }
-/* ---------- Upload pipeline: one bar from upload to Ready, filled in the color of the step running now ---------- */
-:root[data-surface="play-studio"],
-.play-studio-site {
-  --pipeline-upload: #2a5db0;
-  --pipeline-scan: #7440b0;
-  --pipeline-optimize: #00727a;
-}
-:root[data-surface="play-studio"][data-theme="dark"],
-.play-studio-site[data-theme="dark"] {
-  --pipeline-upload: #8fb8ff;
-  --pipeline-scan: #d2b0ff;
-  --pipeline-optimize: #6fdcd8;
-}
+/* ---------- The upload pipeline: one bar from upload to Ready ---------- */
+/* A step at work is info blue; waiting is warning, a failure error and Ready success. */
 .studio-pipeline {
-  --pipeline-color: var(--pipeline-upload);
+  --pipeline-color: var(--info);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
   width: 100%;
   padding: 14px 16px;
-  border-left: 4px solid var(--pipeline-color);
-  background: var(--play-panel);
-}
-.studio-pipeline[data-step="scan"] {
-  --pipeline-color: var(--pipeline-scan);
-}
-.studio-pipeline[data-step="optimize"] {
-  --pipeline-color: var(--pipeline-optimize);
+  border-left: 3px solid var(--pipeline-color);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--surface-2);
 }
 .studio-pipeline[data-tone="waiting"] {
-  --pipeline-color: var(--play-warning);
+  --pipeline-color: var(--warning);
 }
 .studio-pipeline[data-tone="failed"] {
-  --pipeline-color: var(--play-error);
+  --pipeline-color: var(--error);
 }
 .studio-pipeline[data-tone="done"] {
-  --pipeline-color: var(--play-success);
+  --pipeline-color: var(--success);
 }
 .studio-pipeline p {
   margin: 0;
@@ -6023,13 +5007,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font: 600 16px/1.35 var(--play-display);
+  font: 600 16px/1.35 var(--font-display);
 }
 .studio-pipeline .studio-pipeline-status {
   color: var(--pipeline-color);
 }
 .studio-pipeline-detail {
-  color: var(--play-muted);
+  color: var(--ink-2);
   overflow-wrap: anywhere;
 }
 .studio-pipeline-bar {
@@ -6042,7 +5026,9 @@
   position: relative;
   flex: 1;
   overflow: hidden;
-  border: 1px solid var(--play-text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
 }
 .studio-pipeline-bar > span > span {
   display: block;
@@ -6080,34 +5066,28 @@
   gap: 6px 18px;
   margin: 0;
   padding: 0;
-  list-style: none;
   font-size: 14px;
+  list-style: none;
 }
 .studio-pipeline-steps li {
-  --step-color: var(--pipeline-upload);
+  --step-color: var(--info);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--play-muted);
-}
-.studio-pipeline-steps li[data-step="scan"] {
-  --step-color: var(--pipeline-scan);
+  color: var(--ink-2);
 }
 .studio-pipeline-steps li[data-step="rating"] {
-  --step-color: var(--play-warning);
-}
-.studio-pipeline-steps li[data-step="optimize"] {
-  --step-color: var(--pipeline-optimize);
+  --step-color: var(--warning);
 }
 .studio-pipeline-steps li[data-step="ready"] {
-  --step-color: var(--play-success);
+  --step-color: var(--success);
 }
 .studio-pipeline-steps .is-done {
-  color: var(--play-text);
+  color: var(--ink);
 }
 .studio-pipeline-steps .is-current {
-  color: var(--play-text);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
 }
 .studio-pipeline-mark {
   display: inline-flex;
@@ -6119,7 +5099,7 @@
   color: var(--step-color);
 }
 .studio-pipeline[data-tone="failed"] .is-current .studio-pipeline-mark {
-  color: var(--play-error);
+  color: var(--error);
 }
 .studio-pipeline-steps .is-next .studio-pipeline-mark::before {
   content: "";
@@ -6136,27 +5116,45 @@
   }
 }
 
-/* ---------- Sign-off sheet ---------- */
-.play-release-modal {
-  width: min(540px, 100%);
+/* ---------- Release review ---------- */
+/* What is about to go public, as a ruled list in the release review dialog. */
+.play-publish-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.play-studio-site .studio-signoff-sheet {
-  padding: 26px 28px 28px;
-  border: 1px solid var(--play-text);
-  border-top: 8px solid var(--play-lime);
-  border-radius: 0;
-  background: var(--play-raised);
-  box-shadow: none;
+.play-publish-review-list {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.play-publish-review-list > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.play-publish-review-list dt {
+  color: var(--ink-2);
+}
+.play-publish-review-list dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-/* Forced colours drop box-shadows, so the current rail item and tab keep a real edge. */
+/* Forced colours drop backgrounds, so the current step and tab keep a real edge. */
 @media (forced-colors: active) {
   .studio-release-sequence li.is-current {
-    background: Canvas;
-    color: CanvasText;
+    border-bottom-color: Highlight;
   }
-  .play-studio-site .studio-tabs .studio-tab.is-active {
-    border-bottom: 3px solid Highlight;
+  .play-studio-site .studio-tabs .studio-tab.is-active,
+  .play-tabs button:is(.is-active, [aria-selected="true"]) {
+    border-bottom-color: Highlight;
   }
   .studio-pipeline-bar > span > span {
     forced-color-adjust: none;

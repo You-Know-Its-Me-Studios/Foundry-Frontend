@@ -1,6 +1,12 @@
 import { useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { CaretLeft, CaretRight } from "@/components/icons";
-import { countLabel, ShellLink, type ShellGroup, type ShellLinkItem } from "./ShellLink";
+import {
+  countLabel,
+  ShellLink,
+  type ShellAction,
+  type ShellGroup,
+  type ShellLinkItem
+} from "./ShellLink";
 import { setRailCollapsed, useRailCollapsed } from "./railState";
 import "./shell.css";
 
@@ -13,6 +19,7 @@ type Tip = { label: string; top: number; left: number };
  */
 export function AppRail({
   label,
+  actions,
   groups,
   settings,
   head,
@@ -20,6 +27,8 @@ export function AppRail({
 }: {
   /** The navigation landmark's name, usually the app's name. */
   label: string;
+  /** Entries that act in place, above the groups, such as Alloy's Jump to…. */
+  actions?: ShellAction[];
   groups: ShellGroup[];
   /** The rail's foot: the app's settings, above the collapse button. */
   settings?: ShellLinkItem;
@@ -64,11 +73,42 @@ export function AppRail({
       )}
     </ShellLink>
   );
+  const action = (entry: ShellAction) => {
+    const tipLabel = entry.keyLabel ? `${entry.label} (${entry.keyLabel})` : entry.label;
+    return (
+      <button
+        key={entry.id}
+        type="button"
+        className="app-rail-item"
+        aria-haspopup={entry.dialog ? "dialog" : undefined}
+        aria-keyshortcuts={entry.keyshortcuts}
+        onPointerEnter={event => show(event, tipLabel)}
+        onPointerLeave={hide}
+        onFocus={event => show(event, tipLabel)}
+        onBlur={hide}
+        onClick={() => {
+          hide();
+          entry.onSelect();
+        }}
+      >
+        <span className="app-rail-icon" aria-hidden="true">
+          {entry.icon}
+        </span>
+        <span className="app-rail-label">{entry.label}</span>
+        {entry.keyLabel && (
+          <kbd className="app-rail-kbd" aria-hidden="true">
+            {entry.keyLabel}
+          </kbd>
+        )}
+      </button>
+    );
+  };
   const toggleLabel = collapsed ? "Expand Sidebar" : "Collapse Sidebar";
   return (
     <nav ref={rail} className={`app-rail${className ? ` ${className}` : ""}`} aria-label={label}>
       {head && <div className="app-rail-head">{head}</div>}
       <div className="app-rail-scroll" onScroll={hide}>
+        {!!actions?.length && <div className="app-rail-group">{actions.map(action)}</div>}
         {groups
           .filter(group => group.items.length)
           .map(group => (

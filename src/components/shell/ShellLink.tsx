@@ -29,6 +29,21 @@ export type ShellLinkItem = {
 
 export type ShellGroup = { id: string; label?: string; items: ShellLinkItem[] };
 
+/** A rail entry that acts in place instead of opening a page, such as Alloy's Jump to…, which
+ * opens its command palette. It leads the rail and, on phones, the More drawer's destinations. */
+export type ShellAction = {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  onSelect: () => void;
+  /** It opens a dialog. */
+  dialog?: boolean;
+  /** The keys that do the same, for assistive technology, such as "Control+K". */
+  keyshortcuts?: string;
+  /** Those keys as shown, such as "Ctrl K"; shown only where a keyboard is likely. */
+  keyLabel?: string;
+};
+
 export const countLabel = (count: number) => (count > 99 ? "99+" : String(count));
 
 /** An in-app link through the router, or a plain link for another app. Either way it opens here. */

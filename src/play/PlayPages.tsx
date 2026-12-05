@@ -142,7 +142,8 @@ export function Rating({ rating }: { rating: PlayCard["rating"] }) {
   );
 }
 
-/** A game's cover. Creators upload 16:10 art, so every frame on Play is 16:10 and never crops it. */
+/** A game's cover. Creators upload 16:10 art; frames show it centred in fixed ratios (16:9 tiles and
+ * the 920 by 430 featured header), cropping its edges. */
 export function Cover({
   game,
   priority = false,
@@ -174,7 +175,7 @@ function priceText(game: PlayCard) {
 }
 
 /**
- * A marquee card: the 16:10 cover, then the title row with the framed wishlist control flush-right,
+ * A game card: the 16:9 cover, then the title row with the wishlist control flush-right,
  * followed by the availability line and rating/presence badges. Nothing sits on the artwork. `lead`
  * is the large card that opens a wall and adds the game's first sentence.
  */
@@ -292,7 +293,7 @@ type ShelfProps = { title: string; items: PlayCard[]; more?: string; genres?: Pl
 const shelfAction = (title: string, more?: string) =>
   more ? { to: more, label: "View all", ariaLabel: `View all ${title}` } : undefined;
 
-/** A shelf: one row of marquee cards that scrolls sideways, with buttons to move a group at a time. */
+/** A shelf: one row of game cards that scrolls sideways, with buttons to move a group at a time. */
 function GameRow({ title, items, more, genres, className }: ShelfProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
@@ -467,8 +468,8 @@ function PassBand() {
   );
 }
 
-/** The marquee: the featured game's cover shown whole in a frame with the Play button on it, then
- * one plate of copy under it. */
+/** The marquee: the featured game's cover across the full width of its card, then the copy beside
+ * the Play button. */
 function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
   const summary = oneLine(game.description);
   const ctaLabel =

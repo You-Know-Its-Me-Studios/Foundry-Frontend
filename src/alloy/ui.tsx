@@ -25,7 +25,6 @@ import {
 import { Link } from "../components/ApplicationNavigation";
 import { useState } from "react";
 import type { Community, Conversation, Home, Person } from "./api";
-import { humanDate } from "./state";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { connectionRecovery } from "../services/connection";
 import { PageLoader, SectionLoader } from "../components/loading/Loaders";
@@ -533,7 +532,7 @@ export function Empty({
 }) {
   return (
     <div className="alloy-empty">
-      <Icon size={36} weight="light" aria-hidden="true" />
+      <Icon size={24} aria-hidden="true" />
       <h2>{title}</h2>
       {children && <div>{children}</div>}
     </div>
@@ -760,25 +759,6 @@ export function ConversationRow({
         {timestamp && <time dateTime={conversation.lastMessageAt}>{timestamp}</time>}
         {showDestination && <ArrowRight size={20} aria-hidden="true" />}
       </span>
-    </Link>
-  );
-}
-export function ConversationCard({ conversation }: { conversation: Conversation }) {
-  return (
-    <Link className="alloy-room-card" to={alloyPath(`/alloy/messages/${conversation.id}`)}>
-      <span className="alloy-room-icon">
-        <ChatCircle size={25} weight="light" />
-      </span>
-      <div>
-        <h3>{conversation.subject || "Conversation"}</h3>
-        <p>{conversation.lastMessage || `${conversation.participantIds.length} participants`}</p>
-        {conversation.updatedAt && <small>{humanDate(conversation.updatedAt)}</small>}
-      </div>
-      {conversation.unread > 0 && (
-        <span className="alloy-badge" aria-label={`${conversation.unread} unread`}>
-          {conversation.unread}
-        </span>
-      )}
     </Link>
   );
 }

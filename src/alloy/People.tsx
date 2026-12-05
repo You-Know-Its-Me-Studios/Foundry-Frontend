@@ -8,6 +8,7 @@ import { alloyApi, type Person } from "./api";
 import { personMessageDestination } from "./conversations";
 import { useAction, useAlloy, useResource, useTaskScope } from "./state";
 import { Avatar, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
+import { useAlloyBreadcrumbs } from "./PageContext";
 import "./people.css";
 import { profilePath } from "../domain/profile-path";
 
@@ -15,6 +16,8 @@ export function PeopleDirectory() {
   const actor = usePerson()!,
     { home, refresh } = useAlloy(),
     navigate = useNavigate();
+  // The page's own title names it, so the context bar adds no crumb.
+  useAlloyBreadcrumbs([]);
   const [params, setParams] = useSearchParams(),
     query = (params.get("q") || "").trim().slice(0, 200);
   const [input, setInput] = useState(query);

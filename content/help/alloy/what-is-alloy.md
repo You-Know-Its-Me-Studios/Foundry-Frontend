@@ -38,7 +38,7 @@ The sidebar holds Alloy's main areas:
 | Hubs | Shared places for a team, a community or a study group, each with a Kanban Board, Rooms, Workbench and Briefing. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads) and [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds). |
 | Amity AI | Alloy's assistant. See [Amity AI](/help/alloy/amity). |
 
-**Search Alloy** at the top of the sidebar (Ctrl+K, or Command+K on a Mac) finds messages, contributions, conversations, Hubs and people you have access to. Alloy's Settings cover appearance, notifications, blocked people, your profile and AI agents.
+**Jump to…** at the top of the sidebar (Ctrl+K, or Command+K on a Mac) finds messages, contributions, conversations, Hubs and people you have access to. On a phone it is in **More**. The search in the bar at the top finds projects, people, Marketplace listings, courses, Hubs and Glint games across Foundry, Alloy and Glint. Alloy's Settings cover appearance, notifications, blocked people, your profile and AI agents.
 
 ## Who Can Use What
 

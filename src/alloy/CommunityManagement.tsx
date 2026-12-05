@@ -606,7 +606,7 @@ export function CommunitySettings() {
   }
   return (
     <div className="alloy-hub-settings-screen" data-drawer={!!creating}>
-      <div className="alloy-page alloy-hub-settings-page">
+      <div className="alloy-page alloy-pane-page alloy-hub-settings-page">
         <PageTitle
           title={section === "ownership" ? "Transfer Ownership" : "Hub Settings"}
           description={
@@ -625,7 +625,7 @@ export function CommunitySettings() {
             {section === "ownership" ? "Back to Hub Settings" : "Back to Hub"}
           </Link>
         </PageTitle>
-        <div className="alloy-hub-settings-body">
+        <div className="alloy-pane-body alloy-hub-settings-body">
           <ErrorNotice error={state.error || paging.error || ordering.error} />
           <div className="alloy-hub-settings">
             {section !== "ownership" && (
@@ -1245,7 +1245,7 @@ export function InviteScreen() {
   );
   if (state.loading && !state.data) return <Loading page label="Opening Invitation…" />;
   return (
-    <div className="alloy-page alloy-hub-invite-page">
+    <div className="alloy-page alloy-pane-page alloy-hub-invite-page">
       <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
       {state.data && (
         <div className="alloy-hub-invite">

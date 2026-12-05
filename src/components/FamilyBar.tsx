@@ -39,8 +39,8 @@ export function FamilyBar({
   app: FamilyBarApp;
   /** Where the current app's own name leads, as a path in this app's router. */
   home: string;
-  /** The middle of the bar. Apps without search (Glint Studio) leave it out. On phones it opens
-   * from the search button as a full-width sheet under the bar. */
+  /** The middle of the bar: the platform search (components/search) in every app. On phones it
+   * opens from the search button as a full-width sheet under the bar. */
   search?: ReactNode;
   /** A short app status before the theme control, such as Glint's free play left. */
   status?: ReactNode;

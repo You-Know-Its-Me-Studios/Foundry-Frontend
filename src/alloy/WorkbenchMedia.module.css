@@ -1,27 +1,29 @@
-/* Workbench viewers and recorders: comparisons, waveforms, frames, models, builds and recordings. */
+/* Workbench viewers and recorders: comparisons, waveforms, frames, models, builds and recordings.
+ * Media sits in 10px frames on the line edge; the tools around it follow the platform controls. */
 
+/* A segmented control (spec 5): 6px corners, surface-2 behind the chosen option. */
 .segmented {
   display: inline-flex;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  overflow: hidden;
-  background: var(--alloy-raised);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
 }
 .segmented button {
-  min-height: var(--alloy-button-height);
+  min-height: max(32px, calc(var(--alloy-button-height) - 6px));
   padding: 0 14px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
+  font: 600 14px/1 var(--font-sans);
 }
-.segmented button + button {
-  border-left: 1px solid var(--alloy-border);
+.segmented button:hover:not(:disabled) {
+  color: var(--alloy-text);
 }
 .segmented button[aria-pressed="true"] {
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
 }
 
@@ -49,7 +51,7 @@
   margin-inline: auto;
   overflow: hidden;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
+  border-radius: var(--radius-lg);
   background: var(--alloy-raised);
   touch-action: none;
   user-select: none;
@@ -72,14 +74,18 @@
   height: 100%;
   object-fit: contain;
 }
+/* Before and After: 24px tags on the image. */
 .overlayTag {
   position: absolute;
   top: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   padding: 2px 8px;
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-sm);
   background: var(--alloy-surface);
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
+  font: 600 12px/1.4 var(--font-sans);
   pointer-events: none;
 }
 .tagBefore {
@@ -119,8 +125,10 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
+  min-height: 36px;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .waveform {
@@ -155,6 +163,7 @@
   align-items: center;
   gap: 12px;
 }
+/* Play is the primary action: the accent fill. */
 .audioPlay {
   display: grid;
   place-items: center;
@@ -162,10 +171,14 @@
   height: var(--alloy-button-height);
   min-height: 0;
   padding: 0;
-  border: 1px solid var(--alloy-border);
-  border-radius: 50%;
+  border: 1px solid var(--alloy-accent);
+  border-radius: var(--radius-md);
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
+}
+.audioPlay:hover:not(:disabled) {
+  border-color: var(--alloy-accent-hover);
+  background: var(--alloy-accent-hover);
 }
 .audioTime {
   color: var(--alloy-secondary);
@@ -173,38 +186,46 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* Each take: a ruled row of its play button and waveform; the one heard last takes the accent. */
 .audioCompareRow {
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 8px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
-  background: var(--alloy-raised);
+  padding: 8px 0 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--alloy-border);
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
 }
 .audioCompareRow > button {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: var(--alloy-button-height);
-  padding: 0 10px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
+  padding: 0 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
   background: var(--alloy-surface);
   color: var(--alloy-text);
+  font: 600 14px/1.2 var(--font-sans);
   text-align: left;
+}
+.audioCompareRow > button:hover:not(:disabled) {
+  background: var(--alloy-hover);
 }
 .audioCompareRow > button strong {
   display: grid;
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: var(--alloy-border);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  font-size: 12px;
 }
 .heard {
-  border-color: var(--alloy-accent);
+  border-left-color: var(--alloy-accent);
 }
 .heard > button strong {
   background: var(--alloy-accent);
@@ -214,9 +235,9 @@
 .textDiff {
   min-width: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--alloy-raised);
+  background: var(--alloy-surface);
 }
 .diffSummary {
   display: flex;
@@ -240,25 +261,30 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--alloy-meta-size);
+  min-height: 36px;
+  font-size: 14px;
 }
+/* Side by Side or Unified: the segmented control's look. */
 .diffLayout {
   display: inline-flex;
+  gap: 2px;
   margin-left: auto;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  overflow: hidden;
+  padding: 2px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
 }
 .diffLayout > button {
-  min-height: 28px;
-  padding: 2px 10px;
+  min-height: 32px;
+  padding: 0 12px;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  font: 600 14px/1 var(--font-sans);
 }
 .diffLayout > button[aria-pressed="true"] {
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
 }
 .unified .diffRow {
@@ -312,7 +338,7 @@
   background: var(--alloy-surface);
 }
 .selected {
-  border-left-color: var(--alloy-danger);
+  border-left-color: var(--alloy-accent);
 }
 .diffNumber,
 .diffLine > button {
@@ -333,6 +359,7 @@
   flex: 0 0 16px;
   color: var(--alloy-secondary);
 }
+/* How many observations a line carries over: a count badge. */
 .diffCarried {
   flex: none;
   align-self: center;
@@ -341,12 +368,12 @@
   min-width: 20px;
   height: 20px;
   margin-inline: 6px;
-  padding: 0 5px;
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-accent-soft);
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
-  font-family: var(--font-sans);
-  font-size: var(--alloy-meta-size);
+  font: 600 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 .carriedObservations {
   display: grid;
@@ -359,18 +386,24 @@
 .carriedObservations > p {
   margin: 0;
 }
+/* Sub-headings in the condensed face; :global(.alloy-app) outweighs the bench's own h3 rule. */
+:global(.alloy-app) .carriedObservations h3,
+:global(.alloy-app) .acceptance h3 {
+  font: 600 16px/1.3 var(--font-condensed);
+}
 
 .spriteStepper {
   display: grid;
   gap: 14px;
 }
+/* The frame sits on a transparency checkerboard, so a sprite's empty pixels show as empty. */
 .spriteStage {
   display: grid;
   place-items: center;
   min-height: 280px;
   padding: 16px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
+  border-radius: var(--radius-lg);
   background: repeating-conic-gradient(var(--alloy-surface) 0% 25%, var(--alloy-raised) 0% 50%)
     50% / 24px 24px;
 }
@@ -388,9 +421,13 @@
   gap: 4px;
 }
 .spriteSettings > summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
   cursor: pointer;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  color: var(--alloy-text);
+  font-size: 14px;
+  font-weight: 500;
 }
 .spriteSettings[open] > summary {
   margin-bottom: 8px;
@@ -408,9 +445,10 @@
 }
 .spriteField {
   display: grid;
-  gap: 4px;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  gap: 8px;
+  color: var(--alloy-text);
+  font-size: 14px;
+  font-weight: 500;
 }
 .spriteField input {
   min-height: var(--alloy-input-height);
@@ -435,7 +473,7 @@
   min-height: 280px;
   overflow: hidden;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
+  border-radius: var(--radius-lg);
   background: var(--alloy-raised);
   touch-action: none;
 }
@@ -473,9 +511,11 @@
   max-height: 72vh;
   overflow: hidden;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
+  border-radius: var(--radius-lg);
   background: var(--alloy-raised);
 }
+/* Black stays only as media letterboxing: behind a running build in fullscreen and inside its
+ * frame, as a game's own stage would be. */
 .buildStage:fullscreen {
   width: 100vw;
   height: 100dvh;
@@ -514,25 +554,29 @@
   min-height: 0;
   padding: 12px;
   border: 2px dashed var(--alloy-accent);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--alloy-surface) 18%, transparent);
   cursor: crosshair;
 }
 .buildPinLayer span {
-  padding: 4px 10px;
-  border-radius: var(--alloy-control-radius);
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
   background: var(--alloy-surface);
   color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
+  font: 600 12px/1.4 var(--font-sans);
 }
 
+/* The recorder is a tool, so it keeps a frame: surface-1 on the line edge. */
 .recorder {
   display: grid;
-  gap: 10px;
-  padding: 12px;
+  gap: 12px;
+  padding: 12px 16px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
-  background: var(--alloy-raised);
+  border-radius: var(--radius-lg);
+  background: var(--alloy-surface);
 }
 .recorderHead {
   display: flex;
@@ -574,10 +618,11 @@
   max-width: 420px;
   margin-top: 8px;
 }
+/* Video letterboxes in black, as players do. */
 video.recording,
 video.attachmentPlayer {
   max-height: 320px;
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-lg);
   background: #000;
 }
 
@@ -585,15 +630,18 @@ video.attachmentPlayer {
   display: grid;
   gap: 8px;
 }
+/* An attached file: a ruled row of its name and Remove. */
 .attachedFile {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 6px 6px 10px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
-  background: var(--alloy-raised);
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-block: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
 }
 .attachedFile span {
   display: flex;
@@ -618,7 +666,7 @@ video.attachmentPlayer {
   max-width: 100%;
   max-height: 260px;
   margin-top: 8px;
-  border-radius: var(--alloy-control-radius);
+  border-radius: var(--radius-lg);
 }
 
 @media (max-width: 720px) {
@@ -646,14 +694,16 @@ video.attachmentPlayer {
   }
 }
 
+/* Accepting an iteration: a ruled section, its terms set off by a rule at the left. */
 .acceptance {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin-top: 16px;
-  padding: 14px;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
-  background: var(--alloy-raised);
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
 }
 .acceptance h3,
 .acceptance p {
@@ -675,9 +725,11 @@ video.attachmentPlayer {
   gap: 10px;
 }
 .acceptanceTerm {
-  padding: 10px 12px;
-  background: var(--alloy-surface);
-  border: 1px solid var(--alloy-border);
+  max-width: 66ch;
+  padding: 4px 0 4px 12px;
+  border: 0;
+  border-left: 2px solid var(--alloy-border-hover);
+  background: transparent;
 }
 .acceptanceChoice {
   display: grid;
@@ -694,6 +746,7 @@ video.attachmentPlayer {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
 }
 /* Where the build cannot go fullscreen itself (iOS Safari), it fills the window instead. */
 .buildStage[data-fullscreen="true"] {

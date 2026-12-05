@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import { playPath } from "../../domain/origins";
 import { MediaImage } from "../../components/ui/media";
+import { SectionLoader } from "../../components/loading/Loaders";
 import { useSignIn } from "../PlayApp";
 import {
   kidsApi,
@@ -235,7 +236,7 @@ function KidsHomeView() {
     return (
       <div className="kids-shell" data-surface="kids">
         <div className="kids-container">
-          <div className="kids-card">Opening Glint Kids...</div>
+          <div className="kids-card"><SectionLoader label="Opening Glint Kids…" /></div>
         </div>
       </div>
     );
@@ -519,7 +520,7 @@ export function KidsApp() {
       fallback={
         <div className="kids-shell" data-surface="kids">
           <div className="kids-container">
-            <div className="kids-card">Opening Glint Kids...</div>
+            <div className="kids-card"><SectionLoader label="Opening Glint Kids…" /></div>
           </div>
         </div>
       }

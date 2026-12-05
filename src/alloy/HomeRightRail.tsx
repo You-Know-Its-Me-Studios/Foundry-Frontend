@@ -169,7 +169,7 @@ function RailProductLink({ to, productId, children }: { to: string; productId: s
   );
 }
 
-function RailCard({
+function RailSection({
   title,
   children,
   more
@@ -180,7 +180,7 @@ function RailCard({
 }) {
   const id = useId();
   return (
-    <section className="alloy-home-rail-card" aria-labelledby={id}>
+    <section className="alloy-home-rail-section" aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
       {children}
       {more && (
@@ -231,7 +231,7 @@ export function HomeRightRail() {
       <HomeSearch />
       <ErrorNotice error={error} retry={retry} />
       {!!rail?.marketplace.length && (
-        <RailCard title="Fresh on Marketplace" more={{ to: "/marketplace", label: "Browse All" }}>
+        <RailSection title="Fresh on Marketplace" more={{ to: "/marketplace", label: "Browse All" }}>
           <ul className="alloy-home-rail-list">
             {rail.marketplace.map(item => (
               <li key={item.id}>
@@ -267,10 +267,10 @@ export function HomeRightRail() {
               </li>
             ))}
           </ul>
-        </RailCard>
+        </RailSection>
       )}
       {rail && (
-        <RailCard
+        <RailSection
           title="Active Projects"
           more={rail.projects.length ? { to: "/projects", label: "Browse All" } : undefined}
         >
@@ -315,16 +315,16 @@ export function HomeRightRail() {
               </Link>
             </div>
           )}
-        </RailCard>
+        </RailSection>
       )}
       {!!rail?.builders.length && (
-        <RailCard title="Builders to Follow">
+        <RailSection title="Builders to Follow">
           <ul className="alloy-home-rail-list">
             {rail.builders.map(person => (
               <Builder key={person.id} person={person} onFollow={on => followed(person.id, on)} />
             ))}
           </ul>
-        </RailCard>
+        </RailSection>
       )}
       <nav className="alloy-home-rail-links" aria-label="Foundry">
         <Link to="/marketplace">Marketplace</Link>

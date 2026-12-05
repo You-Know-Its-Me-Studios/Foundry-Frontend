@@ -1,27 +1,31 @@
-/* Pulse: the view tabs across the page, then the composer, the tag filter and the posts in one
- * column of flush rows, with the rail of cards beside it when there is room.
- * Colors come from Alloy's theme tokens, so light and dark follow the member's theme. Alloy's base
+/* Pulse: the page head and the view tabs across the frame, then the composer, the tag filter and
+ * the posts as ruled rows, with the side column of ruled sections beside them when there is room.
+ * Colours come from the platform tokens, so light and dark follow the member's theme. Alloy's base
  * rules style every link and button, so rules here that style those carry `.alloy-app`. */
 
-/* Layout. The shell's `.alloy-app .alloy-page` sets its own padding, so the Pulse shell is sized at
- * this weight. The layout answers to the room the page actually has, so it uses a container query
- * rather than the window width. */
+/* Layout: the shared content frame (spec 1). Pulse sits on the ground in a 1200px column with 32px
+ * gutters (20px on phones), centred in the window for visitors and in the content area inside the
+ * shell. The stream and the side column answer to the room the frame actually has, so they use a
+ * container query rather than the window width. */
 .alloy-app .alloy-page.alloy-home-shell {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  max-width: none;
-  min-height: 100%;
-  margin: 0;
-  padding: 16px 20px;
-  background: var(--alloy-surface);
+  max-width: calc(1200px + 64px);
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+  background: transparent;
   container: alloy-home / inline-size;
+}
+.alloy-app .alloy-home-shell > .alloy-home-head {
+  margin: 0 0 8px;
 }
 .alloy-home-layout {
   display: flex;
   align-items: flex-start;
-  gap: 20px 32px;
+  justify-content: space-between;
+  gap: 24px 48px;
   width: 100%;
   min-width: 0;
 }
@@ -29,8 +33,7 @@
   display: flex;
   flex: 1 1 480px;
   flex-direction: column;
-  gap: 12px;
-  max-width: 720px;
+  gap: 16px;
   min-width: 0;
   padding-bottom: 24px;
 }
@@ -38,10 +41,13 @@
   display: none;
 }
 @container alloy-home (min-width: 1000px) {
+  .alloy-home-stream {
+    max-width: 760px;
+  }
   .alloy-home-rail {
     display: flex;
   }
-  /* One search box at any width: the right column's here, the feed's below 1,000px. Two classes
+  /* One search box at any width: the side column's here, the feed's below 1,000px. Two classes
    * so this outweighs .alloy-home-search wherever that rule sits. */
   .alloy-home-search.alloy-home-search-inline {
     display: none;
@@ -49,30 +55,30 @@
 }
 @container alloy-home (max-width: 640px) {
   .alloy-home-stream {
-    gap: 8px;
+    gap: 12px;
   }
 }
 
-/* The sticky top: the view tabs on the feed, Back on posts and profiles. */
+/* The sticky top: the view tabs on the feed, Back on posts and profiles. It takes the ground so the
+ * stream scrolls under it cleanly. */
 .alloy-home-top {
   position: sticky;
   top: var(--alloy-home-sticky-top, 0px);
   z-index: 6;
-  display: grid;
-  gap: 10px;
-  background: var(--alloy-surface);
+  background: var(--alloy-bg);
 }
+/* View tabs (spec 5): 40px text tabs on a hairline, the current one in ink over a 2px accent line. */
 .alloy-home-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 20px;
+  gap: 0 24px;
   border-bottom: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-home-tabs > button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
+  gap: 8px;
+  min-height: 40px;
   padding: 0 2px;
   border: 0;
   border-radius: 0;
@@ -89,82 +95,85 @@
   box-shadow: inset 0 -2px 0 var(--alloy-accent);
   color: var(--alloy-text);
 }
+/* New activity: a small accent count marker beside the Activity label. */
 .alloy-home-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--alloy-accent);
 }
-/* The tag filter: small chips, the chosen one in soft copper. */
+/* The tag filter: interactive chips, 32px with 14px labels, the chosen one on the accent tint. */
 .alloy-home-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .alloy-app .alloy-home-pills > button {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 3px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background: var(--alloy-raised);
   color: var(--alloy-text);
-  font: 600 12px / 1 var(--font-sans);
+  font: 500 14px / 1 var(--font-sans);
   white-space: nowrap;
 }
 .alloy-app .alloy-home-pills > button:hover {
-  background: var(--alloy-hover);
+  background: var(--surface-3);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-home-pills > button[aria-pressed="true"] {
+  border-color: var(--alloy-accent);
   background: var(--alloy-accent-soft);
-  color: var(--alloy-accent-soft-ink);
+  color: var(--alloy-text);
+  font-weight: 600;
 }
 .alloy-home-backbar {
   display: flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 40px;
 }
 .alloy-app .alloy-home-back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px 0 8px;
+  gap: 8px;
+  min-height: var(--alloy-button-height);
+  margin-left: -8px;
+  padding: 0 12px 0 8px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-secondary);
-  font: 500 14px / 1 var(--font-sans);
+  font: 600 14px / 1 var(--font-sans);
 }
 .alloy-app .alloy-home-back:hover {
   background: var(--alloy-hover);
   color: var(--alloy-text);
 }
 
-/* Search: a 32px field at the top of the right column, or above the feed below 1,000px where that
+/* Search: a 40px field at the top of the side column, or above the feed below 1,000px where that
  * column is hidden. The box shows focus; the field inside keeps one size and type in every state. */
 .alloy-home-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
-  padding: 0 4px 0 10px;
-  border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  min-height: var(--alloy-input-height);
+  padding: 0 1px 0 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
   background: var(--alloy-input);
   color: var(--alloy-muted);
 }
 .alloy-home-search:focus-within {
-  border-color: var(--alloy-border-hover);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-home-search input,
 .alloy-app .alloy-home-search input:is(:hover, :focus, :focus-visible) {
   flex: 1;
   min-width: 0;
-  min-height: 30px;
+  min-height: calc(var(--alloy-input-height) - 2px);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -172,7 +181,7 @@
   box-shadow: none;
   outline: none;
   color: var(--alloy-text);
-  font: 14px / 1.4 var(--font-sans);
+  font: var(--alloy-input-size) / 1.4 var(--font-sans);
 }
 .alloy-home-search input::-webkit-search-cancel-button {
   display: none;
@@ -180,27 +189,33 @@
 .alloy-app .alloy-home-search > button {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: 3px;
-  background: var(--alloy-accent);
-  color: var(--alloy-accent-ink);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-home-search > button:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
 }
 .alloy-app .alloy-home-search > button > svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
+/* The search in force: a quiet strip naming it, with Clear Search beside it. */
 .alloy-home-searching {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 40px;
   margin: 0;
-  padding: 0 4px 0 12px;
-  border: 1px solid var(--alloy-border);
-  border-radius: 3px;
-  background: var(--alloy-canvas);
+  padding: 0 2px 0 12px;
+  border-radius: var(--radius-md);
+  background: var(--alloy-raised);
   color: var(--alloy-secondary);
   overflow-wrap: anywhere;
 }
@@ -211,13 +226,13 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
 }
 .alloy-app .alloy-home-searching > button:hover {
-  background: var(--alloy-hover);
+  background: var(--surface-3);
 }
 
 /* Portraits: 36px circles beside posts and the composer. */
@@ -226,19 +241,19 @@
   height: 36px;
   border: 0;
   border-radius: 50%;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
   font: 600 12px / 1 var(--font-sans);
 }
 
-/* The composer: one field on the input ground, the portrait beside it, the tools under it. */
+/* The composer: one field on surface-1, the portrait beside it, the tools under it. */
 .alloy-home-composer {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
   gap: 12px;
-  padding: 12px;
+  padding: 12px 12px 8px;
   border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: var(--alloy-input);
 }
 .alloy-home-composer:focus-within {
@@ -278,13 +293,13 @@
   border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-home-composer-bar .alloy-icon {
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
+  width: var(--alloy-button-height);
+  min-width: var(--alloy-button-height);
+  height: var(--alloy-button-height);
+  min-height: var(--alloy-button-height);
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-secondary);
 }
@@ -298,21 +313,21 @@
   margin-left: auto;
   margin-right: 4px;
 }
-/* Post is copper, and it is also the meter: its fill grows from the left with the characters
- * used: calm to 70% used, amber until 20 are left, orange from there, and the whole button red only
- * over the limit (the --alloy-meter-* tokens in theme.css). The label is drawn twice, once on the
- * button and once on the fill, so it reads at every fill. The width is fixed so the label never
- * moves it. */
+/* Post is the primary button, and it is also the meter: its fill grows from the left with the
+ * characters used: calm to 70% used, amber until 20 are left, red from there, and the whole button
+ * red only over the limit (the --alloy-meter-* tokens in theme.css). The label is drawn twice, once
+ * on the button and once on the fill, so it reads at every fill. The width is fixed so the label
+ * never moves it. */
 .alloy-app .alloy-home-composer-bar > .alloy-home-post-button {
   position: relative;
   display: inline-grid;
   place-items: center;
   min-width: 7.5em;
-  min-height: 32px;
+  min-height: var(--alloy-button-height);
   margin-left: auto;
-  padding: 0 12px;
+  padding: 0 16px;
   border: 1px solid var(--alloy-accent);
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   font: 600 14px / 1 var(--font-sans);
@@ -387,7 +402,7 @@
 }
 .alloy-home-input-mirror mark,
 .alloy-app :is(.alloy-home-code-host) :is(.alloy-home-code-over, .alloy-home-code-over *) {
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--alloy-danger) 16%, transparent);
   color: var(--alloy-danger);
 }
@@ -399,34 +414,37 @@
   color: transparent;
   caret-color: var(--alloy-text);
 }
+/* Tag: a quiet button among the composer's tools. */
 .alloy-app .alloy-home-tag-add {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 28px;
+  gap: 8px;
+  min-height: var(--alloy-button-height);
   margin-left: 4px;
-  padding: 0 10px;
-  border: 1px dashed var(--alloy-border-hover);
-  border-radius: 3px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
   color: var(--alloy-secondary);
-  font: 600 12px / 1 var(--font-sans);
+  font: 600 14px / 1 var(--font-sans);
 }
 .alloy-app .alloy-home-tag-add:hover {
-  border-style: solid;
+  background: var(--alloy-hover);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-home-tag-add > svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
+/* The picked tag: a 32px chip with its own Remove button. */
 .alloy-home-tag-chip {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   margin-left: 4px;
-  padding: 2px 2px 2px 10px;
-  border-radius: 3px;
-  font: 600 12px / 1 var(--font-sans);
+  padding: 2px 4px 2px 12px;
+  border-radius: var(--radius-sm);
+  font: 500 14px / 1 var(--font-sans);
 }
 .alloy-app .alloy-home-tag-chip > button {
   display: grid;
@@ -434,10 +452,10 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 .alloy-app .alloy-home-tag-chip > button:hover {
-  background: color-mix(in srgb, currentColor 16%, transparent);
+  background: var(--surface-3);
 }
 .alloy-app .alloy-home-tag-chip > button > svg {
   width: 12px;
@@ -459,8 +477,8 @@
   max-height: 360px;
   padding: 6px;
   overflow-y: auto;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-popup-radius, 4px);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
   background: var(--alloy-surface);
   box-shadow: var(--alloy-shadow);
 }
@@ -470,29 +488,30 @@
 }
 .alloy-home-popover-title {
   margin: 4px 8px 6px;
-  color: var(--alloy-muted);
+  color: var(--alloy-secondary);
   font: 600 12px / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .alloy-home-popover-search {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 2px 4px;
-  padding: 0 10px;
-  border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  padding: 0 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
   background: var(--alloy-input);
   color: var(--alloy-muted);
 }
 .alloy-home-popover-search:focus-within {
-  border-color: var(--alloy-border-hover);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-home-popover-search input,
 .alloy-app .alloy-home-popover-search input:is(:hover, :focus, :focus-visible) {
   flex: 1;
   min-width: 0;
-  min-height: 32px;
+  min-height: 34px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -500,7 +519,7 @@
   box-shadow: none;
   outline: none;
   color: var(--alloy-text);
-  font: 14px / 1.4 var(--font-sans);
+  font: var(--alloy-input-size) / 1.4 var(--font-sans);
 }
 .alloy-home-popover-search input::-webkit-search-cancel-button {
   display: none;
@@ -517,7 +536,7 @@
   display: grid;
   gap: 2px;
   padding: 8px 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   color: var(--alloy-text);
   text-align: left;
 }
@@ -540,10 +559,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The Tag menu's rows: 36px menu rows, each tag by name. */
 .alloy-app .alloy-home-popover-tags > button {
   justify-content: flex-start;
-  min-height: 32px;
-  margin: 2px 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-text);
+  font: 500 14px / 1 var(--font-sans);
+}
+.alloy-app .alloy-home-popover-tags > button:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
 }
 .alloy-home-code-draft {
   position: relative;
@@ -556,29 +584,30 @@
 .alloy-home-image-draft {
   position: relative;
 }
+/* Controls floating on a picked image or card: surface-1 squares with a line edge. */
 .alloy-home-image-remove,
 .alloy-home-image-busy,
 .alloy-home-embed-remove {
   position: absolute;
   display: grid;
   place-items: center;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--alloy-spine) 78%, transparent);
-  color: var(--alloy-spine-title);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--alloy-surface) 90%, transparent);
+  color: var(--alloy-text);
 }
 .alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove) {
   top: 8px;
   right: 8px;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 0;
-  color: var(--alloy-spine-title);
+  color: var(--alloy-text);
   cursor: pointer;
 }
 .alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove):hover {
-  background: var(--alloy-spine);
-  color: var(--alloy-spine-title);
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
 }
 .alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove) > svg {
   width: 16px;
@@ -592,8 +621,8 @@
 }
 .alloy-home-code-editor {
   min-width: 0;
-  border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
   background: var(--alloy-canvas);
   overflow: hidden;
 }
@@ -606,9 +635,9 @@
 }
 .alloy-app .alloy-home-code-bar select {
   width: auto;
-  min-height: 28px;
-  padding: 2px 26px 2px 8px;
-  font-size: var(--alloy-meta-size);
+  min-height: 36px;
+  padding: 4px 28px 4px 10px;
+  font-size: var(--alloy-input-size);
 }
 .alloy-home-code-host .cm-editor {
   min-height: 72px;
@@ -637,7 +666,7 @@
   background: var(--alloy-accent-soft) !important;
 }
 
-/* Posts: flush rows on hairlines, a 36px portrait beside the byline, the text and the actions. */
+/* Posts: ruled rows, a 36px portrait beside the byline, the text and the actions. */
 .alloy-home-list {
   display: grid;
 }
@@ -645,7 +674,7 @@
   display: none;
 }
 .alloy-home-post {
-  padding: 14px 0;
+  padding: 16px 0 12px;
   border-bottom: 1px solid var(--alloy-border);
   transition: background-color 120ms ease-out;
 }
@@ -659,40 +688,34 @@
 }
 .alloy-home-post.is-focused {
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 0 var(--alloy-accent);
+  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
-/* A tagged post opens with a chip in its tag's tint, mixed from theme tokens so it reads in light
- * and dark; it opens that tag's filter. An untagged post has none. */
-.alloy-home-post-strip[data-tag="shipped"] {
-  --strip: var(--alloy-accent);
-}
-.alloy-home-post-strip[data-tag="build-log"] {
-  --strip: var(--alloy-warning-border);
-}
-.alloy-home-post-strip[data-tag="feedback"] {
-  --strip: color-mix(in srgb, var(--info) 55%, var(--success));
-}
-.alloy-home-post-strip[data-tag="code"] {
-  --strip: color-mix(in srgb, var(--info) 35%, var(--alloy-muted));
-}
-.alloy-home-post-strip[data-tag="recruiting"] {
-  --strip: var(--success);
-}
+/* A tagged post opens with its tag (spec 5: a 24px tag, 12px/600 on surface-2, its icon beside the
+ * name); it opens that tag's filter, so its target reaches 32px. An untagged post has none. */
 .alloy-app .alloy-home-post-strip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 20px;
+  min-height: 24px;
   margin: 0 0 8px 48px;
-  padding: 0 6px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--strip) 13%, var(--alloy-surface));
-  color: color-mix(in srgb, var(--strip) 62%, var(--alloy-text));
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
   font: 600 12px / 1.4 var(--font-sans);
 }
+.alloy-app .alloy-home-post-strip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
 .alloy-app .alloy-home-post-strip:hover {
-  background: color-mix(in srgb, var(--strip) 20%, var(--alloy-surface));
-  color: color-mix(in srgb, var(--strip) 62%, var(--alloy-text));
+  background: var(--surface-3);
+  color: var(--alloy-text);
+}
+.alloy-home-post-strip > svg {
+  color: var(--alloy-secondary);
 }
 .alloy-home-post-grid {
   display: grid;
@@ -723,7 +746,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--alloy-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -749,7 +772,8 @@
 }
 .alloy-app .alloy-home-time {
   color: var(--alloy-muted);
-  font-size: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .alloy-app .alloy-home-time:hover {
@@ -757,42 +781,18 @@
   text-decoration: underline;
 }
 
-/* Tags: one color each, toned toward the text color so they read in light and dark. */
-[data-tag="shipped"] {
-  --tag: var(--success);
-}
-[data-tag="build-log"] {
-  --tag: var(--info);
-}
-[data-tag="feedback"] {
-  --tag: var(--warning);
-}
-[data-tag="code"] {
-  --tag: var(--alloy-annotation);
-}
-[data-tag="recruiting"] {
-  --tag: var(--alloy-accent);
-}
+/* Tags are neutral (spec 5): surface-2 and ink, named in words. */
 .alloy-app :is(.alloy-home-tag, .alloy-home-tag-chip) {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  min-height: 20px;
-  padding: 0 6px;
   border: 0;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--tag) 13%, transparent);
-  color: color-mix(in srgb, var(--tag) 70%, var(--alloy-text));
-  font: 600 12px / 1 var(--font-sans);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
   white-space: nowrap;
 }
-.alloy-app .alloy-home-tag:hover {
-  background: color-mix(in srgb, var(--tag) 22%, transparent);
-  color: color-mix(in srgb, var(--tag) 70%, var(--alloy-text));
-}
 .alloy-app .alloy-home-tag-chip {
-  min-height: 28px;
-  padding-right: 2px;
+  min-height: 32px;
 }
 .alloy-home-menu {
   position: relative;
@@ -801,16 +801,18 @@
 .alloy-home-menu .alloy-icon {
   color: var(--alloy-muted);
 }
+/* The post's menu (spec 5): surface-1, a line edge, 6px corners, the floating shadow and 36px
+ * rows inside a 6px inset. */
 .alloy-home-menu-list {
   position: absolute;
   top: 100%;
   right: 0;
   z-index: 20;
   display: grid;
-  min-width: 150px;
-  padding: 4px;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--alloy-popup-radius, 4px);
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
   background: var(--alloy-surface);
   box-shadow: var(--alloy-shadow);
 }
@@ -818,10 +820,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
   text-align: left;
@@ -840,7 +842,7 @@
   gap: 6px;
   margin: 0;
   color: var(--alloy-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .alloy-home-post > .alloy-home-context {
@@ -879,7 +881,7 @@
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: var(--alloy-canvas);
   cursor: auto;
 }
@@ -889,7 +891,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 4px 6px 4px 12px;
+  padding: 2px 2px 2px 12px;
   border-bottom: 1px solid var(--alloy-border);
   color: var(--alloy-muted);
   font: 500 12px / 1.4 var(--font-mono);
@@ -897,21 +899,22 @@
 .alloy-home-code figcaption > span {
   order: 2;
 }
+/* Copy: a quiet 36px button. */
 .alloy-app .alloy-home-code-copy {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 2px 8px;
-  border: 1px solid transparent;
-  border-radius: 3px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-secondary);
-  font: 500 12px / 1.2 var(--font-sans);
+  font: 600 14px / 1.2 var(--font-sans);
   cursor: pointer;
 }
 .alloy-app .alloy-home-code-copy:hover {
-  border-color: var(--alloy-border);
+  background: var(--alloy-hover);
   color: var(--alloy-text);
 }
 .alloy-home-code pre {
@@ -928,7 +931,7 @@
   width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-lg);
   background: transparent;
   cursor: zoom-in;
 }
@@ -938,20 +941,21 @@
   max-height: 460px;
   object-fit: cover;
   border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  border-radius: var(--radius-lg);
   background: var(--alloy-canvas);
 }
+/* A link's preview: the linked page as one object, a line edge on surface-1. */
 .alloy-app .alloy-home-link {
   display: grid;
   gap: 2px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: var(--alloy-surface);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-home-link:hover {
-  border-color: var(--alloy-border-hover);
+  background: var(--alloy-hover);
   color: var(--alloy-text);
 }
 .alloy-home-link small {
@@ -966,12 +970,13 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--alloy-muted);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-/* Foundry cards: a product, course or project shown natively, opening its page. */
+/* Foundry cards (spec 5): a product, course or project shown natively with its media, opening its
+ * page. 10px corners, a line edge, no shadow, surface-2 on hover. */
 .alloy-app .alloy-home-embed {
   position: relative;
   display: grid;
@@ -980,12 +985,12 @@
   min-height: 72px;
   overflow: hidden;
   border: 1px solid var(--alloy-border);
-  border-radius: 3px;
+  border-radius: var(--radius-lg);
   background: var(--alloy-surface);
   color: var(--alloy-text);
 }
 .alloy-app a.alloy-home-embed:hover {
-  border-color: var(--alloy-border-hover);
+  background: var(--alloy-hover);
   color: var(--alloy-text);
 }
 .alloy-home-embed-image,
@@ -1000,8 +1005,8 @@
 .alloy-home-embed-art {
   display: grid;
   place-items: center;
-  background: var(--alloy-spine);
-  color: var(--alloy-spine-accent);
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
 }
 .alloy-home-embed-copy {
   display: grid;
@@ -1019,14 +1024,14 @@
 }
 .alloy-home-embed-title {
   overflow: hidden;
-  font: 600 14px / 1.35 var(--font-sans);
+  font: 600 16px / 1.35 var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .alloy-home-embed-line {
   overflow: hidden;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1036,7 +1041,8 @@
   flex-wrap: wrap;
   gap: 4px 10px;
   color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .alloy-home-embed-meta > strong {
   color: var(--alloy-text);
@@ -1063,11 +1069,10 @@
 }
 .alloy-home-pulse.is-live::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
 }
 
 /* Reply, Spark and Repost together on the left; Bookmark and Copy Link together on the right. */
@@ -1076,25 +1081,26 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
-  margin-inline: -8px;
+  margin-inline: -10px;
   color: var(--alloy-muted);
 }
 .alloy-home-actions > .alloy-home-bookmark,
 .alloy-home-actions > :not(.alloy-home-bookmark) + .alloy-home-share {
   margin-left: auto;
 }
+/* Reply, Spark, Repost, Bookmark and Copy Link: 36px quiet buttons, 14px counts. */
 .alloy-app .alloy-home-actions > :is(a, button, span) {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 0 8px;
+  gap: 8px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
-  font: 400 12px / 1 var(--font-sans);
+  font: 400 14px / 1 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 /* A count's slot is always four characters wide (999, 1.2K, 12K, 1.2M), left-aligned beside its
@@ -1110,9 +1116,10 @@
   transition: color 120ms ease-out;
 }
 /* Each action has its own color, shown on its icon and count on hover and while it is on, with
- * nothing drawn behind them. */
+ * nothing drawn behind them: links and Bookmark in the accent's text colour, Spark amber and
+ * Repost green. */
 .alloy-home-actions > :is(a, button) {
-  --action: var(--alloy-accent);
+  --action: var(--alloy-link);
 }
 .alloy-home-actions > .alloy-home-like {
   --action: var(--alloy-warning-border);
@@ -1123,7 +1130,7 @@
 .alloy-home-sparks {
   position: absolute;
   top: 50%;
-  left: 16px;
+  left: 18px;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -1224,18 +1231,16 @@
   align-self: flex-start;
   margin: 12px 0;
 }
+/* Empty lists and deleted posts: one sentence, flush left in the stream (spec 5). */
 .alloy-home-empty,
 .alloy-home-deleted {
   margin: 0;
-  padding: 24px 16px;
-}
-.alloy-home-empty {
-  text-align: center;
+  padding: 24px 0;
+  text-align: left;
 }
 .alloy-home-deleted {
-  padding: 14px 16px;
-  border: 1px dashed var(--alloy-border);
-  border-radius: 3px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--alloy-border);
   color: var(--alloy-muted);
 }
 .alloy-home-stream > .alloy-error {
@@ -1245,22 +1250,22 @@
   display: grid;
   gap: 6px;
 }
+/* Where a member would post: one sentence and one primary action, ruled above and below. */
 .alloy-home-signin {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--alloy-border);
-  border-radius: 3px;
-  background: var(--alloy-canvas);
+  gap: 12px 24px;
+  padding: 12px 0;
+  border-block: 1px solid var(--alloy-border);
 }
 .alloy-home-signin p {
   margin: 0;
+  color: var(--alloy-secondary);
 }
 
-/* Activity: flush rows like posts. */
+/* Activity: ruled rows like posts. */
 .alloy-home-activity {
   display: grid;
   margin: 0;
@@ -1278,7 +1283,7 @@
 }
 .alloy-home-activity > li.is-new {
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 0 var(--alloy-accent);
+  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 .alloy-home-activity > li > svg {
   width: 16px;
@@ -1289,7 +1294,7 @@
   width: 28px;
   height: 28px;
   border: 0;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
 }
 .alloy-home-activity p {
@@ -1301,33 +1306,37 @@
   font-weight: 600;
 }
 .alloy-home-activity time {
-  font-size: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .alloy-app .alloy-home-activity-post {
   display: block;
   margin-top: 2px;
   color: var(--alloy-muted);
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
+/* New: a status badge on the information tint. */
 .alloy-home-new {
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 3px;
-  background: var(--alloy-accent-soft);
-  color: var(--alloy-accent-soft-ink);
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  color: var(--info);
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
-/* Profile: a 64px portrait beside the name, the headline and counts, then Follow, Foundry Profile
- * and the posts. */
+/* Profile: a 64px portrait beside the name (the page's 32px title), the headline and counts, then
+ * Follow, Foundry Profile and the posts. */
 .alloy-home-profile {
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 16px;
-  padding-bottom: 14px;
+  gap: 16px 20px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--alloy-border);
 }
 .alloy-home-profile .alloy-avatar {
@@ -1336,7 +1345,7 @@
   height: 64px;
   border: 0;
   border-radius: 50%;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
   font: 600 20px / 1 var(--font-sans);
 }
@@ -1347,10 +1356,12 @@
   gap: 6px;
   min-width: 0;
 }
-.alloy-home-profile-copy h1 {
+.alloy-app .alloy-home-profile-copy h1 {
   display: flex;
   align-items: center;
   gap: 8px;
+  font: 600 32px / 1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
 }
 .alloy-home-profile-copy h1,
 .alloy-home-profile-copy p {
@@ -1362,12 +1373,13 @@
 }
 .alloy-home-counts {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   color: var(--alloy-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .alloy-home-counts strong {
   color: var(--alloy-text);
+  font-variant-numeric: tabular-nums;
 }
 .alloy-home-profile-actions {
   display: flex;
@@ -1378,33 +1390,30 @@
 /* Foundry Profile reads as a link beside Follow. */
 .alloy-app .alloy-home-profile .alloy-home-profile-link {
   gap: 4px;
-  min-height: 32px;
+  min-height: var(--alloy-button-height);
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--alloy-link);
-  font-weight: 500;
+  font-weight: 600;
 }
 .alloy-app .alloy-home-profile .alloy-home-profile-link:hover {
   background: transparent;
   color: var(--alloy-text);
 }
-.alloy-app .alloy-home-profile-link > svg {
-  width: 16px;
-  height: 16px;
-}
 
-/* Follow: outlined in the rail, copper on a profile; a followed button offers Unfollow on hover. */
+/* Follow: a secondary button in the side column and the primary on a profile; a followed button
+ * offers Unfollow on hover. */
 .alloy-app .alloy-home-follow {
   display: inline-grid;
   place-items: center;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: var(--alloy-button-height);
+  padding: 0 16px;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: 3px;
-  background: transparent;
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
   color: var(--alloy-text);
-  font: 500 14px / 1 var(--font-sans);
+  font: 600 14px / 1 var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1416,7 +1425,6 @@
   border-color: var(--alloy-accent);
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
-  font-weight: 600;
 }
 .alloy-app .alloy-home-profile .alloy-home-follow:not(.is-following):hover {
   border-color: var(--alloy-accent-hover);
@@ -1453,28 +1461,30 @@
   font-size: var(--alloy-meta-size);
 }
 
-/* The rail beside the stream: square cards with a 16px heading over 44px rows. */
+/* The side column beside the stream: search, then ruled sections, each under a 12px/600 group
+ * label over 44px ruled rows. */
 .alloy-home-rail {
   position: sticky;
-  top: calc(var(--alloy-home-sticky-top, 0px) + 52px);
-  flex: 0 1 300px;
+  top: calc(var(--alloy-home-sticky-top, 0px) + 64px);
+  flex: 0 0 320px;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
   min-width: 0;
   padding-bottom: 24px;
 }
-.alloy-home-rail-card {
+.alloy-home-rail-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--alloy-border);
-  background: var(--alloy-surface);
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--alloy-border);
 }
-.alloy-app .alloy-home-rail-card h2 {
-  margin: 0;
-  color: var(--alloy-text);
-  font: 600 16px / 1.3 var(--font-sans);
+.alloy-app .alloy-home-rail-section h2 {
+  margin: 0 0 4px;
+  color: var(--alloy-secondary);
+  font: 600 12px / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .alloy-home-rail-list {
   display: grid;
@@ -1505,7 +1515,7 @@
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 3px;
+  border-radius: var(--radius-md);
   object-fit: cover;
   background: var(--alloy-raised);
 }
@@ -1534,7 +1544,7 @@
   gap: 2px 10px;
   overflow: hidden;
   color: var(--alloy-muted);
-  font-size: 12px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1553,7 +1563,7 @@
   height: 28px;
   border: 0;
   border-radius: 50%;
-  background: var(--alloy-selected);
+  background: var(--alloy-raised);
   color: var(--alloy-text);
   font: 600 12px / 1 var(--font-sans);
 }
@@ -1563,9 +1573,11 @@
 .alloy-app .alloy-home-rail-more {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 4px;
+  min-height: 36px;
   color: var(--alloy-link);
-  font-weight: 500;
+  font-weight: 600;
 }
 .alloy-app .alloy-home-rail-more:hover {
   color: var(--alloy-text);
@@ -1573,7 +1585,8 @@
 }
 .alloy-home-rail-empty {
   display: grid;
-  gap: 10px;
+  gap: 12px;
+  padding: 4px 0 8px;
 }
 .alloy-home-rail-empty p {
   margin: 0;
@@ -1582,14 +1595,15 @@
 .alloy-app .alloy-home-rail-empty .alloy-secondary {
   justify-self: start;
 }
-/* Spaced, not separated: a wrapped line starts flush with the cards' text above it. */
+/* Spaced, not separated: a wrapped line starts flush with the sections' text above it. */
 .alloy-home-rail-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  padding: 0 12px;
+  gap: 8px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--alloy-border);
   color: var(--alloy-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .alloy-app .alloy-home-rail-links a {
@@ -1600,11 +1614,14 @@
   text-decoration: underline;
 }
 
-/* The public frame for signed-out visitors and members without Alloy access. Its header (the 56px
- * family bar and its 1px edge) stays at the top, so Home's sticky parts sit below it. */
+/* The public frame for signed-out visitors and members without Alloy access: the family bar over
+ * the ground, which fills the window under the page. The bar (56px and its 1px edge) stays at the
+ * top, so Home's sticky parts sit below it. */
 .alloy-public-home {
   --alloy-public-head-height: 57px;
   --alloy-home-sticky-top: var(--alloy-public-head-height);
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   background: var(--alloy-bg);
   color: var(--alloy-text);
@@ -1616,25 +1633,19 @@
   z-index: 10;
 }
 .alloy-public-main {
+  flex: 1 0 auto;
   padding: 0;
 }
 
-/* Code tokens from CodeMirror's class highlighter, shared by the editor and posted code. */
+/* Code tokens from CodeMirror's class highlighter, shared by the editor and posted code. They are
+ * the platform's own colours, so light and dark follow the theme. */
 .alloy-app :is(.alloy-home-code, .alloy-home-code-host) {
-  --code-keyword: #8a3ffc;
-  --code-string: #198038;
-  --code-comment: #6f6f6f;
-  --code-number: #b8650a;
-  --code-type: #0f62fe;
-  --code-name: #a2191f;
-}
-:root[data-theme="dark"] .alloy-app :is(.alloy-home-code, .alloy-home-code-host) {
-  --code-keyword: #be95ff;
-  --code-string: #6fdc8c;
-  --code-comment: #a8a8a8;
-  --code-number: #f1c21b;
-  --code-type: #78a9ff;
-  --code-name: #ff8389;
+  --code-keyword: var(--accent-text);
+  --code-string: var(--success);
+  --code-comment: var(--ink-3);
+  --code-number: var(--warning);
+  --code-type: var(--info);
+  --code-name: var(--error);
 }
 .alloy-app
   :is(.alloy-home-code, .alloy-home-code-host)
@@ -1668,10 +1679,10 @@
   color: var(--code-name);
 }
 
-/* Phones: a narrower gutter; the profile's actions go under its name. */
+/* Phones: the frame's 20px gutters; the profile's actions go under its name. */
 @media (max-width: 719px) {
   .alloy-app .alloy-page.alloy-home-shell {
-    padding: 12px 12px 24px;
+    padding: 16px 20px 32px;
   }
 }
 @container alloy-home (max-width: 640px) {
@@ -1692,8 +1703,19 @@
   .alloy-home-menu-list > button,
   .alloy-app .alloy-home-code-copy,
   .alloy-app .alloy-home-back,
-  .alloy-app .alloy-home-pills > button {
+  .alloy-app .alloy-home-pills > button,
+  .alloy-app .alloy-home-popover-tags > button,
+  .alloy-app :is(.alloy-home-search, .alloy-home-searching) > button,
+  .alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove) {
     min-height: 44px;
+  }
+  .alloy-app :is(.alloy-home-search, .alloy-home-searching) > button,
+  .alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove) {
+    width: 44px;
+    height: 44px;
+  }
+  .alloy-home-searching {
+    min-height: 48px;
   }
   .alloy-app .alloy-home-actions > :is(a, button) {
     min-width: 44px;

@@ -24,6 +24,7 @@ import {
   PageTitle
 } from "./ui";
 import { directConversations, isDirectConversation } from "./conversations";
+import { useAlloyBreadcrumbs } from "./PageContext";
 import "./conversations.css";
 
 export function Conversations() {
@@ -42,6 +43,8 @@ export function Conversations() {
   const invitations = (home?.conversationRequests || []).filter(isDirectConversation);
   const requestTab = params.get("tab") === "requests",
     requestCount = requests.length + invitations.length;
+  // The page's own title names the place, so the context bar does not repeat it.
+  useAlloyBreadcrumbs([]);
   if (loading && !home) return <Loading page label="Opening Messages…" />;
   if (!home)
     return (
@@ -53,14 +56,14 @@ export function Conversations() {
       </div>
     );
   return (
-    <div className="alloy-page alloy-dm-inbox">
+    <div className="alloy-page alloy-pane-page alloy-dm-inbox">
       <PageTitle title="Direct Messages" description="Conversations with people and assistants.">
         <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
           <Plus size={16} />
           New Conversation
         </Link>
       </PageTitle>
-      <div className="alloy-dm-inbox-body">
+      <div className="alloy-pane-body alloy-dm-inbox-body">
         <nav className="alloy-tabs" aria-label="Direct Messages Views">
           <Link to={alloyPath("/alloy/messages")} aria-current={!requestTab ? "page" : undefined}>
             Conversations
@@ -285,7 +288,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
     });
   const nextCursor = results.data?.next;
   return (
-    <div className="alloy-page alloy-compose-page">
+    <div className="alloy-page alloy-pane-page alloy-compose-page">
       <PageTitle
         title="New Conversation"
         description="Start a conversation with people or an assistant."
@@ -295,7 +298,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           Back to Direct Messages
         </Link>
       </PageTitle>
-      <div className="alloy-recipient-form">
+      <div className="alloy-pane-body alloy-recipient-form">
         <ErrorNotice
           error={action.error || results.error || recipient.error}
           retry={() => void results.refresh()}

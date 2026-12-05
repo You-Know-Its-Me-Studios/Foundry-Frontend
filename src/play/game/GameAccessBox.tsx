@@ -128,7 +128,7 @@ export function AccessActionBox({
         <div className="play-access-primary">
           <button
             type="button"
-            className="play-button play-button-accent play-button-large"
+            className="play-button play-button-accent play-button-play"
             disabled={busy || !game.build}
             onClick={() => onLaunch("game", hasJoinableRoom)}
           >
@@ -156,7 +156,7 @@ export function AccessActionBox({
         <div className="play-access-primary">
           <button
             type="button"
-            className="play-button play-button-accent play-button-large"
+            className="play-button play-button-accent play-button-play"
             disabled={busy}
             onClick={() => onLaunch("demo", false)}
           >
@@ -286,7 +286,7 @@ export function AccessActionBox({
       <div className="play-access-primary">
         <button
           type="button"
-          className="play-button play-button-accent play-button-large"
+          className="play-button play-button-accent play-button-play"
           disabled={busy || !game.build}
           onClick={() => onLaunch("game", hasJoinableRoom)}
         >

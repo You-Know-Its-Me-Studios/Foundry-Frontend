@@ -7,7 +7,7 @@ import { isHomePath, isPulsePath, treelessMode } from "../../src/alloy/spineMode
 import { feedPath, isFeedPath } from "../../src/alloy/HomePosts";
 import { AlloyCommandPalette } from "../../src/alloy/AlloyCommandPalette";
 import { FoundryFooter } from "../../src/components/FoundryFooter";
-import { HeaderSearch } from "../../src/components/HeaderSearch";
+import { PlatformSearch } from "../../src/components/search/PlatformSearch";
 
 const mocks = vi.hoisted(() => {
   const projects = vi.fn();
@@ -18,11 +18,15 @@ const mocks = vi.hoisted(() => {
     marketSearch: vi.fn(),
     courseList: vi.fn(),
     playList: vi.fn(),
+    playGenres: vi.fn(),
+    hubSearch: vi.fn(),
     alloySearch: vi.fn(),
     appValue: {
       services: { catalog: { projects, people } },
       data: { media: [], session: { profileId: null } },
-      application: "foundry" as const
+      application: "foundry" as const,
+      appLoading: false,
+      account: null as null | { email: string; emailVerified: boolean }
     }
   };
 });
@@ -31,6 +35,12 @@ vi.mock("../../src/app/state", () => ({
   AppContext: createContext<typeof mocks.appValue | null>(mocks.appValue),
   useApp: () => mocks.appValue,
   usePerson: () => undefined
+}));
+
+// The platform search reads Hubs through the shared request; the rest of the module stays real.
+vi.mock("../../src/services/api", async importOriginal => ({
+  ...(await importOriginal<typeof import("../../src/services/api")>()),
+  request: mocks.hubSearch
 }));
 
 vi.mock("../../src/services/marketplace", () => ({
@@ -47,7 +57,8 @@ vi.mock("../../src/services/courses", () => ({
 
 vi.mock("../../src/play/api", () => ({
   playApi: {
-    list: mocks.playList
+    list: mocks.playList,
+    genres: mocks.playGenres
   },
   priceLabel: (cents: number) => (cents ? `$${(cents / 100).toFixed(2)}` : "Free")
 }));
@@ -108,56 +119,167 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
     expect(host.textContent).toContain("Glint Games");
   });
 
-  it("suggests Projects, People, Marketplace, Courses, and Glint Games in a live dropdown without leaving the page", async () => {
-    mocks.projects.mockResolvedValue({
-      items: [{ id: "p1", name: "Volt Engine", tagline: "Fast arcade framework", stage: "prototype", stack: ["TypeScript"] }],
-      total: 1
-    });
-    mocks.people.mockResolvedValue({
-      items: [{ id: "u1", name: "Josh Bradford", handle: "josh", headline: "Indie builder" }],
-      total: 1
-    });
-    mocks.marketSearch.mockRejectedValue(new Error("Marketplace unavailable"));
-    mocks.courseList.mockResolvedValue({
-      items: [{ id: "c1", title: "Volt Shaders 101", summary: "Learn custom shaders", difficulty: "beginner" }],
-      total: 1
-    });
-    mocks.playList.mockResolvedValue({
-      items: [{ id: "g1", slug: "voltbreach", title: "VoltBreach", genres: ["arcade"], description: "Arcade arena", price: 0, creator: { id: "u1", name: "Josh", handle: "josh" } }],
-      total: 1
-    });
-
+  describe("platform search in every app's bar", () => {
     let currentPath = "";
     function LocationProbe() {
       currentPath = useLocation().pathname;
       return null;
     }
+    const field = () => host.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    async function type(text: string) {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      await act(async () => {
+        setter.call(field(), text);
+        field().dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      // The search waits 300ms for a pause in typing.
+      await act(async () => new Promise(resolve => setTimeout(resolve, 400)));
+    }
+    async function render(app: "foundry" | "alloy" | "glint" | "studio" = "foundry") {
+      await act(async () => {
+        root.render(
+          <MemoryRouter initialEntries={["/projects"]}>
+            <LocationProbe />
+            <PlatformSearch app={app} />
+          </MemoryRouter>
+        );
+      });
+    }
 
-    await act(async () => {
-      root.render(
-        <MemoryRouter initialEntries={["/projects"]}>
-          <LocationProbe />
-          <HeaderSearch id="test-search" className="test-search" />
-        </MemoryRouter>
-      );
+    beforeEach(() => {
+      mocks.appValue.account = null;
+      mocks.projects.mockResolvedValue({
+        items: [{ id: "p1", name: "Volt Engine", tagline: "Fast arcade framework", stage: "prototype", stack: ["TypeScript"] }],
+        total: 1
+      });
+      mocks.people.mockResolvedValue({
+        items: [{ id: "u1", name: "Josh Bradford", handle: "josh", headline: "Indie builder" }],
+        total: 1
+      });
+      mocks.marketSearch.mockRejectedValue(new Error("Marketplace unavailable"));
+      mocks.courseList.mockResolvedValue({
+        items: [{ id: "c1", title: "Volt Shaders 101", summary: "Learn custom shaders", difficulty: "beginner" }],
+        total: 1
+      });
+      mocks.playList.mockResolvedValue({
+        items: [{ id: "g1", slug: "voltbreach", title: "VoltBreach", genres: ["card"], description: "Arcade arena", price: 0, creator: { id: "u1", name: "Josh", handle: "josh" } }],
+        total: 1
+      });
+      mocks.playGenres.mockResolvedValue({ items: [{ value: "card", label: "Card & Board" }] });
+      mocks.hubSearch.mockResolvedValue({
+        items: [{ id: "h1", name: "Volt Crew", description: "Engine builders", joined: true, path: "/alloy/communities/h1" }]
+      });
     });
 
-    const input = host.querySelector<HTMLInputElement>("#test-search")!;
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-    await act(async () => {
-      setter.call(input, "volt");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    await act(async () => new Promise(resolve => setTimeout(resolve, 240)));
+    it("finds Projects, People, Courses and Games as you type, opening each in the same tab", async () => {
+      await render();
+      await type("volt");
 
-    expect(currentPath).toBe("/projects");
-    expect(host.querySelector('[role="listbox"]')).not.toBeNull();
-    expect(host.textContent).toContain("Volt Engine");
-    expect(host.textContent).toContain("Josh Bradford");
-    expect(host.textContent).toContain("Volt Shaders 101");
-    expect(host.textContent).toContain("VoltBreach");
-    expect(host.querySelector('a[href="/projects/p1"]')).not.toBeNull();
-    expect(host.querySelector('a[href="/learning/courses/c1"]')).not.toBeNull();
+      expect(currentPath).toBe("/projects");
+      expect(host.querySelector('[role="listbox"]')).not.toBeNull();
+      expect(field().getAttribute("aria-expanded")).toBe("true");
+      for (const text of ["Volt Engine", "Prototype", "Josh Bradford", "Volt Shaders 101", "Beginner", "VoltBreach", "Card & Board"])
+        expect(host.textContent).toContain(text);
+      expect(host.querySelector('a[href="/projects/p1"]')).not.toBeNull();
+      expect(host.querySelector('a[href="/learning/courses/c1"]')).not.toBeNull();
+      // Glint is served under /play here; on the live hosts the same link goes to Glint's host.
+      expect(host.querySelector('a[href="/play/games/voltbreach"]')).not.toBeNull();
+      expect(host.querySelector("a[target]")).toBeNull();
+      expect(host.textContent).not.toContain("↗");
+      expect(mocks.playList).toHaveBeenCalledWith({ q: "volt", page: 1 });
+    });
+
+    it("shows a failed group's error with a retry for just that group", async () => {
+      await render();
+      await type("volt");
+      expect(host.textContent).toContain("Couldn’t search Marketplace: Marketplace unavailable");
+      const retry = Array.from(host.querySelectorAll("button")).find(button => button.textContent === "Try again")!;
+      expect(retry).toBeDefined();
+
+      mocks.marketSearch.mockResolvedValue({
+        items: [{ id: "m1", title: "Volt Pack", summary: "Shader presets", pricing: "free", licenses: [] }],
+        total: 1
+      });
+      const projectReads = mocks.projects.mock.calls.length;
+      await act(async () => retry.click());
+      await act(async () => new Promise(resolve => setTimeout(resolve, 50)));
+      expect(host.textContent).toContain("Volt Pack");
+      expect(host.textContent).not.toContain("Couldn’t search");
+      expect(mocks.projects.mock.calls.length).toBe(projectReads);
+    });
+
+    it("moves through matches with the arrow keys and opens the chosen one with Enter", async () => {
+      await render();
+      await type("volt");
+      await act(async () => {
+        field().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+      });
+      const active = field().getAttribute("aria-activedescendant")!;
+      expect(document.getElementById(active)?.getAttribute("href")).toBe("/projects/p1");
+      expect(document.getElementById(active)?.getAttribute("aria-selected")).toBe("true");
+      await act(async () => {
+        field().form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      });
+      expect(currentPath).toBe("/projects/p1");
+    });
+
+    it("narrows to one scope, and Escape closes the list", async () => {
+      await render("glint");
+      await type("volt");
+      const games = Array.from(host.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")).find(button =>
+        button.textContent?.startsWith("Games")
+      )!;
+      await act(async () => games.click());
+      expect(games.getAttribute("aria-pressed")).toBe("true");
+      expect(host.textContent).toContain("VoltBreach");
+      expect(host.textContent).not.toContain("Volt Engine");
+
+      await act(async () => {
+        field().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      });
+      expect(host.querySelector('[role="listbox"]')).toBeNull();
+      expect(field().getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("searches Hubs only for a verified member, and asks a visitor to sign in", async () => {
+      await render();
+      await type("volt");
+      expect(mocks.hubSearch).not.toHaveBeenCalled();
+      const hubs = Array.from(host.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")).find(button =>
+        button.textContent?.startsWith("Hubs")
+      )!;
+      await act(async () => hubs.click());
+      expect(host.textContent).toContain("Sign in to search Hubs.");
+
+      await act(async () => root.render(<></>));
+      mocks.appValue.account = { email: "member@example.test", emailVerified: true };
+      await render("alloy");
+      await type("volt");
+      expect(mocks.hubSearch).toHaveBeenCalledWith("/alloy/search/hubs?q=volt");
+      expect(host.textContent).toContain("Volt Crew");
+      expect(host.textContent).toContain("Joined");
+      expect(host.querySelector('a[href="/alloy/communities/h1"]')).not.toBeNull();
+    });
+
+    it("offers quick links to every app when the field is empty", async () => {
+      await render();
+      await act(async () => field().focus());
+      await act(async () => {
+        field().dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+      });
+      for (const [text, href] of [
+        ["Projects", "/projects"],
+        ["Learning", "/learning"],
+        ["Explore Hubs", "/alloy/communities"],
+        ["Games", "/play/"]
+      ])
+        expect(
+          Array.from(host.querySelectorAll('[role="option"]')).some(
+            option => option.textContent?.includes(text) && option.getAttribute("href") === href
+          ),
+          text
+        ).toBe(true);
+    });
   });
 
   it("filters Alloy Command Palette hubs and navigates cleanly on click", async () => {

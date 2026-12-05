@@ -1,55 +1,11 @@
 /* Foundry's shell. The family bar, the rail and the phone navigation are the shared ones
- * (styles/family.css, components/shell/shell.css); this file places them around Foundry's pages and
- * fits Foundry's search into the bar.
+ * (styles/family.css, components/shell/shell.css), and the bar's search is the platform search
+ * (components/search); this file places them around Foundry's pages.
  * - The rail sits fixed under the bar on the left, and the page beside it, so the edge-rendered
  *   pages need no wrapper around their content. */
 :root {
   /* What stays on screen while the page scrolls: the family bar and the line under it. */
   --site-header-height: calc(var(--family-bar-height) + 1px);
-}
-
-/* ---------- Family bar: Foundry's search ---------- */
-.family-bar .site-masthead-search .search-input {
-  gap: 8px;
-  height: 40px;
-  min-height: 40px;
-  padding: 0 8px 0 12px;
-  border: 1px solid var(--family-bar-field-edge);
-  border-radius: var(--radius-md);
-  background: var(--family-bar-field-bg);
-  color: var(--family-bar-ink);
-}
-.family-bar .site-masthead-search .search-input:is(:hover, :focus-within) {
-  border-color: var(--family-bar-muted);
-}
-.family-bar .site-masthead-search .search-input > svg {
-  width: 16px;
-  height: 16px;
-  color: var(--family-bar-placeholder);
-}
-.family-bar .site-masthead-search .search-input input {
-  height: 38px;
-  min-height: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--family-bar-ink);
-  font-size: 14px;
-}
-.family-bar .site-masthead-search .search-input input::placeholder {
-  color: var(--family-bar-placeholder);
-  opacity: 1;
-}
-.family-bar .site-masthead-search .search-input button {
-  color: var(--family-bar-muted);
-}
-.family-bar .site-masthead-search .search-input button:hover {
-  background: var(--family-bar-hover);
-  color: var(--family-bar-ink);
-}
-@media (max-width: 767px), (pointer: coarse) {
-  .family-bar .site-masthead-search .search-input input {
-    font-size: 16px;
-  }
 }
 
 /* ---------- The rail beside the page ---------- */

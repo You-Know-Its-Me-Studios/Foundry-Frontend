@@ -1113,7 +1113,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   if (panel === "members" && extras.loading) return <Loading label="Loading Members…" />;
   if (panel && ["pins", "members", "menu"].includes(panel))
     return (
-      <div className={["pins", "members"].includes(panel) ? undefined : "alloy-page"}>
+      <div className="alloy-conversation-panel">
         {panel === "pins" && <PinsPanel detail={detail} close={() => setPanel(null)} />}
         {panel === "members" && (
           <ConversationMembers detail={detail} close={() => setPanel(null)} done={refreshDetail} />
