@@ -35,7 +35,7 @@ Your browser reports your active time at most once a minute.
 
 ## What Doesn't Use Free Hours
 
-- **Glint Pass.** With Glint Pass, every free game is unlimited. See [Glint Pass](/help/glint/play-pass-and-buying#glint-pass).
+- **Glint Pass.** With Glint Pass, every free game is unlimited. See [Glint Pass](/help/glint/glint-pass-and-buying#glint-pass).
 - **Games you own.** Once you buy a paid game, playing it never uses free hours, even if it later becomes free.
 - **Demos.** A demo has its own 15 minutes, separate from free hours.
 - **Your own games.** When you make games in Glint Studio, playing your own games, or games of a store you work on, is a preview and isn't timed.
@@ -59,7 +59,7 @@ A paid game can have a demo. Sign in with a free verified Foundry account and ch
 - Some demos end on their own at a point the creator chose, with "You've reached the end of this 15-minute demo."
 - When the time is up, Glint offers to sell you the full game, and the game's page says "You've used this game's 15-minute demo."
 
-To buy a game after trying it, see [Buying a Game](/help/glint/play-pass-and-buying#buying-a-game).
+To buy a game after trying it, see [Buying a Game](/help/glint/glint-pass-and-buying#buying-a-game).
 
 ## Desktop Only and Mobile Only Games
 

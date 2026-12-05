@@ -473,7 +473,7 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
             Sign in for free
           </button>{" "}
           to get 5 hours every month, cloud saves, achievements, and leaderboards, or{" "}
-          <Link to={playPath("/play-pass")}>see Glint Pass</Link>.
+          <Link to={playPath("/glint-pass")}>see Glint Pass</Link>.
         </p>
       ) : meter.needsVerification ? (
         <p className="play-muted">
@@ -484,7 +484,7 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
         <p className="play-muted">
           {durationLabel(limit)} each month on free games. Resets{" "}
           {new Date(resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}.{" "}
-          <Link to={playPath("/play-pass")}>Get Glint Pass for unlimited free games</Link>
+          <Link to={playPath("/glint-pass")}>Get Glint Pass for unlimited free games</Link>
         </p>
       )}
     </section>
@@ -672,7 +672,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
   {
     slug: "demos",
     title: "Demos",
-    guide: "/help/glint/play-pass-and-buying",
+    guide: "/help/glint/glint-pass-and-buying",
     body: [
       "Paid games can include a 15-minute demo you can try right away without signing in (Mature and Adult games still require a verified account). Demos don't use your free hours, and Glint Pass doesn't extend them.",
       "When the demo's time is up, buy the full game to keep playing.",
@@ -681,16 +681,16 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
   {
     slug: "buying",
     title: "Buying games",
-    guide: "/help/glint/play-pass-and-buying",
+    guide: "/help/glint/glint-pass-and-buying",
     body: [
       "A game you buy is yours to keep in your Library, with no time limit. Updates from the creator are included.",
       "Paid games are separate purchases and aren't part of Glint Pass.",
     ],
   },
   {
-    slug: "play-pass",
+    slug: "glint-pass",
     title: "Glint Pass",
-    guide: "/help/glint/play-pass-and-buying",
+    guide: "/help/glint/glint-pass-and-buying",
     body: [
       "Glint Pass gives you unlimited time on every free game. It's separate from Foundry Plus and Pro, and you can have it alongside either.",
     ],
@@ -825,7 +825,7 @@ export function PlayPassPage() {
             <p className="play-eyebrow">Active</p>
             <h2>You have Glint Pass</h2>
             <p>Every free game is unlimited for you.</p>
-            <Link className="play-button" to={`${playPath("/account")}#play-pass`}>
+            <Link className="play-button" to={`${playPath("/account")}#glint-pass`}>
               Manage Glint Pass
             </Link>
           </section>

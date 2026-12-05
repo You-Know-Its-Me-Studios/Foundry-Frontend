@@ -53,7 +53,7 @@ Games marked **Opens full screen** need browser features that only work in Glint
 - **Glint Pass still not active after paying.** The Glint Pass page says "Finishing your subscription…" until Stripe confirms the payment, then updates.
 - **"Your last payment didn't go through."** Open **Glint Pass** in your Glint account and choose **Change card**.
 
-For buying, refunds and cancelling, see [Glint Pass, Demos and Buying](/help/glint/play-pass-and-buying).
+For buying, refunds and cancelling, see [Glint Pass, Demos and Buying](/help/glint/glint-pass-and-buying).
 
 ## Multiplayer Invites
 

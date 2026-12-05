@@ -10,7 +10,7 @@ The [Marketplace](/marketplace) sells games, tools, and creative assets made by 
 
 Search by product, platform, or compatibility, or use Filters and Sort to narrow results. For Coding Assistant Tools, you can also filter by coding agent and Windows version.
 
-The Marketplace delivers downloads only. Browser games are on Glint; see [Glint Pass and Buying](/help/glint/play-pass-and-buying).
+The Marketplace delivers downloads only. Browser games are on Glint; see [Glint Pass and Buying](/help/glint/glint-pass-and-buying).
 
 ## Check a Product Before You Buy
 

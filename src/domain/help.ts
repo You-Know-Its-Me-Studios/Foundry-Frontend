@@ -24,12 +24,15 @@ export const HELP_SECTION_MOVES: Record<string, string> = {
 };
 /** Help articles that were renamed, as "<section>/<slug>". The old address and its markdown
  * version redirect to the new article. */
-export const HELP_ARTICLE_MOVES: Record<string, string> = Object.fromEntries(
-  ["", "-platform-rules", "-manifest", "-api", "-cli", "-web-engines", "-godot", "-unity", "-ai-agents"].map(suffix => [
-    `developers/play-sdk${suffix}`,
-    `developers/glint-sdk${suffix}`
-  ])
-);
+export const HELP_ARTICLE_MOVES: Record<string, string> = {
+  ...Object.fromEntries(
+    ["", "-platform-rules", "-manifest", "-api", "-cli", "-web-engines", "-godot", "-unity", "-ai-agents"].map(suffix => [
+      `developers/play-sdk${suffix}`,
+      `developers/glint-sdk${suffix}`
+    ])
+  ),
+  "glint/play-pass-and-buying": "glint/glint-pass-and-buying"
+};
 
 export interface HelpGroup {
   title: string;

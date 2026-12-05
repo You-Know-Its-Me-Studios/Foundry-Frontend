@@ -30,7 +30,7 @@
       "title": "Glint",
       "description": "Playing games on Glint, Glint Pass, and publishing your own games with Glint Studio.",
       "groups": [
-        { "title": "Playing Games", "articles": ["playing-games", "play-pass-and-buying", "content-ratings-and-identity", "troubleshooting"] },
+        { "title": "Playing Games", "articles": ["playing-games", "glint-pass-and-buying", "content-ratings-and-identity", "troubleshooting"] },
         { "title": "Glint Studio", "articles": ["create-a-game", "upload-a-build", "ratings-and-publishing", "achievements-and-leaderboards", "analytics-and-payouts"] }
       ]
     },

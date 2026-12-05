@@ -74,7 +74,7 @@ function planOffers({ currency, plans }: MembershipPlans) {
 }
 /** Glint Pass is billed through the same account as the memberships, so in their currency. */
 const glintPassOffers = (pass: GlintPassPrices, currency: string) => {
-  const priceCurrency = currency.toUpperCase(), url = "https://glint.joinfoundry.xyz/play-pass";
+  const priceCurrency = currency.toUpperCase(), url = "https://glint.joinfoundry.xyz/glint-pass";
   return [periodOffer("Glint Pass", "monthly", pass.monthly, priceCurrency, url), periodOffer("Glint Pass", "annual", pass.annual, priceCurrency, url)];
 };
 

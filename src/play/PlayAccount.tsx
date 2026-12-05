@@ -260,7 +260,7 @@ function PassManagement() {
   };
   const card = () => act(async () => window.location.assign((await playApi.passCard()).url));
   return (
-    <section className="play-card" id="play-pass" aria-label="Glint Pass">
+    <section className="play-card" id="glint-pass" aria-label="Glint Pass">
       <h2>Glint Pass</h2>
       {"plan" in status && status.active ? (
         <>
@@ -343,7 +343,7 @@ function PassManagement() {
       ) : (
         <>
           <p className="play-muted">You don't have Glint Pass. It gives you unlimited time on every free game.</p>
-          <Link className="play-button play-button-accent" to={playPath("/play-pass")}>See Glint Pass</Link>
+          <Link className="play-button play-button-accent" to={playPath("/glint-pass")}>See Glint Pass</Link>
         </>
       )}
     </section>
@@ -382,7 +382,7 @@ function Purchases() {
 const ACCOUNT_SECTIONS = [
   ["profile", "Profile"],
   ["controller", "Controller"],
-  ["play-pass", "Glint Pass"],
+  ["glint-pass", "Glint Pass"],
   ["purchases", "Purchases"],
   ["password", "Password"],
   ["security", "Sign-in security"],

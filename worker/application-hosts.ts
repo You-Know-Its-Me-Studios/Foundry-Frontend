@@ -44,7 +44,7 @@ export function applicationHostRedirect(request: Request): Response | undefined 
   }
 }
 const PLAY_DESCRIPTION = "Free and paid indie games that play in your browser, plus Glint Pass.";
-const PLAY_META_PATH = /^\/(?:$|search$|play-pass$|help$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
+const PLAY_META_PATH = /^\/(?:$|search$|glint-pass$|help$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
 const SAFE_IMAGE_PATH = /^\/presentation-images\/[a-zA-Z0-9_-]{1,160}\/[a-f0-9]{32}\/\d{1,4}\.webp$/;
 const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -211,6 +211,8 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   if (url.pathname === "/llms.txt") return new Response(request.method === "HEAD" ? null : PLAY_LLMS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
   if (/^\/(?:assets|media|presentation-images|play|schemas|sdk)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  // Glint Pass moved from /play-pass with the rename; old links and checkout returns keep working.
+  if (url.pathname === "/play-pass") return Response.redirect(`${url.origin}/glint-pass${url.search}`, 301);
   // Search and AI crawlers get a public page itself in #root (glint-pages.tsx); everyone else
   // gets the shell with its short summary and no further reads.
   const crawlerPage = !!glintRoute(url.pathname);

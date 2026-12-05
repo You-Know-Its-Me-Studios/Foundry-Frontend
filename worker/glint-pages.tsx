@@ -76,7 +76,7 @@ export type GlintRoute =
 export function glintRoute(pathname: string): GlintRoute | undefined {
   if (pathname === "/") return { kind: "home" };
   if (pathname === "/search") return { kind: "browse" };
-  if (pathname === "/play-pass") return { kind: "pass" };
+  if (pathname === "/glint-pass") return { kind: "pass" };
   const genre = /^\/genres\/([a-z0-9-]+)$/.exec(pathname);
   if (genre) return { kind: "browse", genre: genre[1] };
   const game = /^\/games\/([a-z0-9-]{3,48})$/.exec(pathname);

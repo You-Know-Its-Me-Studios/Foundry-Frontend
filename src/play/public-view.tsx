@@ -439,7 +439,7 @@ export function PassBandView({ pass }: { pass?: PlayPassState }) {
           Glint Pass is <span className="play-num">{dollars(offer.monthly)}/month</span>. Paid games are separate purchases.
         </p>
       </div>
-      <Link className="play-button" to={playPath("/play-pass")}>
+      <Link className="play-button" to={playPath("/glint-pass")}>
         See Glint Pass
       </Link>
     </section>
@@ -1267,7 +1267,7 @@ export function AccessActionView({
               <button type="button" className="play-button play-button-accent play-button-large" onClick={onSignIn}>
                 Sign in for 5 free hours/month
               </button>
-              <Link className="play-button" to={playPath("/play-pass")}>
+              <Link className="play-button" to={playPath("/glint-pass")}>
                 {monthlyLabel ? `Get Glint Pass · ${monthlyLabel}` : "See Glint Pass"}
               </Link>
             </>
@@ -1276,7 +1276,7 @@ export function AccessActionView({
               Verify email for 5 free hours/month
             </Link>
           ) : (
-            <Link className="play-button play-button-accent play-button-large" to={playPath("/play-pass")}>
+            <Link className="play-button play-button-accent play-button-large" to={playPath("/glint-pass")}>
               {monthlyLabel ? `Get Glint Pass · ${monthlyLabel}` : "See Glint Pass"}
             </Link>
           )}

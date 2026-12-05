@@ -6,7 +6,7 @@ import { GlintWordmark } from "./brand";
 export const GLINT_SITE_LINKS = [
   ["/search", "All Games"],
   ["/rooms", "Rooms"],
-  ["/play-pass", "Glint Pass"],
+  ["/glint-pass", "Glint Pass"],
   ["/studio", "Publish a game"],
   ["/help", "Help"],
 ] as const;

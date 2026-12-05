@@ -884,7 +884,7 @@ export function SessionEnded({
             )}
             <a
               className="play-button"
-              href={playPath("/play-pass")}
+              href={playPath("/glint-pass")}
               aria-disabled={!armed}
               onClick={event => !armed && event.preventDefault()}
             >
@@ -920,7 +920,7 @@ export function SessionEnded({
           <div className="play-actions">
             <a
               className="play-button play-button-accent play-button-large"
-              href={playPath("/play-pass")}
+              href={playPath("/glint-pass")}
               aria-disabled={!armed}
               onClick={event => !armed && event.preventDefault()}
             >

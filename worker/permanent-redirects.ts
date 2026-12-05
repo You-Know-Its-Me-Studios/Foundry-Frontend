@@ -15,9 +15,10 @@ export function publicPermanentRedirect(url: URL): string | undefined {
   if (moved) return moved + (markdown ? ".md" : "") + url.search;
   const section = /^\/help\/([a-z0-9-]+)(\/[a-z0-9-]+)?$/.exec(markdown ? url.pathname.slice(0, -3) : url.pathname);
   const renamed = section && Object.hasOwn(HELP_SECTION_MOVES, section[1]) ? HELP_SECTION_MOVES[section[1]] : undefined;
-  if (renamed) return `/help/${renamed}${section![2] || ""}${markdown ? ".md" : ""}${url.search}`;
-  const article = section?.[2] ? `${section[1]}${section[2]}` : undefined;
+  // An article in a renamed section may also have moved; answer with its final address in one hop.
+  const article = section?.[2] ? `${renamed || section[1]}${section[2]}` : undefined;
   if (article && Object.hasOwn(HELP_ARTICLE_MOVES, article)) return `/help/${HELP_ARTICLE_MOVES[article]}${markdown ? ".md" : ""}${url.search}`;
+  if (renamed) return `/help/${renamed}${section![2] || ""}${markdown ? ".md" : ""}${url.search}`;
   // ?page=1 is the bare listing.
   if (isListingPath(url.pathname) && listingQuery(url.search).kind === "first-page") return url.pathname;
   return undefined;

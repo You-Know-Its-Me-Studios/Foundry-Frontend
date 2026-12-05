@@ -198,7 +198,7 @@ function glintLinks(unread: number): AccountLinkGroup {
     label: "Glint",
     links: [
       { label: "Library", href: playPath("/library"), Icon: Books },
-      { label: "Glint Pass", href: playPath("/play-pass"), Icon: Star },
+      { label: "Glint Pass", href: playPath("/glint-pass"), Icon: Star },
       { label: "Glint Account", href: playPath("/account"), Icon: UserCircle },
       { label: "Glint Notifications", href: playPath("/notifications"), Icon: Bell, count: unread },
       { label: "Glint Kids (Parents)", href: playPath("/kids/parent"), Icon: Smiley }
@@ -268,7 +268,7 @@ function useArcadeNavigation() {
     { href: playPath("/"), label: "Games", icon: glyph(GameController), current: at(games, path === "/") },
     { href: playPath("/rooms"), label: "Rooms", icon: glyph(UsersThree), current: at(/^\/rooms(?:\/|$)/.test(path), path === "/rooms") },
     { href: playPath("/library"), label: "Library", icon: glyph(Books), current: at(/^\/library(?:\/|$)/.test(path), path === "/library") },
-    { href: playPath("/play-pass"), label: "Glint Pass", icon: glyph(Star), current: at(path === "/play-pass", true) }
+    { href: playPath("/glint-pass"), label: "Glint Pass", icon: glyph(Star), current: at(path === "/glint-pass", true) }
   ];
   const groups: ShellGroup[] = [
     { id: "glint", items: destinations },
@@ -514,7 +514,7 @@ export function PlayApp() {
         <Route path="games/:slug" element={<PlayGamePage />} />
         <Route path="creators/:handle" element={<PlayCreator />} />
         <Route path="library" element={<PlayLibrary />} />
-        <Route path="play-pass" element={<PlayPassPage />} />
+        <Route path="glint-pass" element={<PlayPassPage />} />
         <Route path="notifications" element={<PlayNotifications />} />
         <Route path="account" element={<PlayAccount />} />
         <Route path="help/*" element={<PlayHelp />} />

@@ -60,7 +60,7 @@ Glint Pass is a subscription that gives you unlimited time on every free game on
 | Demos of paid games | Sign in required | 15 minutes each | 15 minutes each |
 | Paid games | Buy to play | Buy to play | Buy to play |
 
-The current monthly and annual prices are shown on the [Glint Pass page](https://glint.joinfoundry.xyz/play-pass). Taxes are calculated at checkout.
+The current monthly and annual prices are shown on the [Glint Pass page](https://glint.joinfoundry.xyz/glint-pass). Taxes are calculated at checkout.
 
 ### For Game Creators
 
