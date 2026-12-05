@@ -1,12 +1,13 @@
 # Styling
 
-Foundry, Alloy, and Glint are one family built on plain global CSS files and CSS Modules: one skeleton, one skin per audience, one small voice per app.
+Foundry, Alloy, and Glint are one platform built on plain global CSS files and CSS Modules: one palette, one type family, one shape scale and one shell, with one accent colour per app.
 
-- **The skeleton is the same everywhere.** The family bar (apps on the left, search in the middle, inbox and account on the right), IBM Plex Sans for reading and control text, nine type sizes (12, 14, 16, 20, 24, 32, 40, 56, 72), control heights of 36, 40 and 44, a 4px spacing step, one set of state colours, one account and one notification inbox.
-- **The skin changes with the audience.** Makers (Foundry, Alloy, Glint Studio) share paper `#f5efe3`, tan `#ece2d0`, panel `#fdf9f1` and ink `#201c15`. Players (the Glint arcade) get navy `#0a1224`, panel `#111b31`, plate `#060a14` and text `#fbf5ff`. Children (Glint Kids) get ground `#f6f2e8`, teal `#0f766e` and ink `#1e293b`, and no family bar inside a child profile.
-- **The voice is each app's own, and small on purpose.** See the surface table below.
+- **One palette.** `src/styles/tokens.css` defines the neutrals (`--ground`, `--surface-1/2/3`, `--ink`, `--ink-2`, `--ink-3`, `--line`, `--line-strong`), the status colours and the floating shadow, for `[data-theme="light"]` and `[data-theme="dark"]`. Light is paper `#f5efe3` with ink `#201c15`; dark is a warm `#15120e` ground with `#f4ecdd` text. Every app, Glint and Kids included, uses these.
+- **One accent per app.** `[data-surface]` sets `--accent`, `--on-accent`, `--accent-text` (for links and text, readable on the ground), `--accent-tint` and `--bar-accent`: Foundry ember, Alloy copper, Glint lime (a fill only, never text on light), Glint Studio emerald, Glint Kids teal.
+- **One type family and shape scale.** IBM Plex throughout; radii `--radius-sm` 4px (fields, chips), `--radius-md` 6px (buttons, menus), `--radius-lg` 10px (panels, media, dialogs); pills only for avatars, toggles and counts. No shadows on content; floating layers use `--shadow-float`.
+- **App token sheets only map.** `src/foundry-theme.css`, `src/alloy/theme.css`, `src/play/brand.css` and the Kids block in `src/play/kids/kids.css` point each app's older variable names at the shared tokens. They hold no palette of their own.
 
-The family bar is `src/components/FamilyBar.tsx`, styled in `src/styles/family.css`. It fixes the order and the three apps; each app passes its own search and account controls and colours the bar through the `--family-bar-*` custom properties in its own token sheet.
+The shell is shared: `src/components/FamilyBar.tsx` (styled in `src/styles/family.css`) is the same always-dark bar in every app, with the apps on the left, `src/components/search/PlatformSearch.tsx` in the middle, and the theme control, Amity, Messages, notifications and the shared account menu on the right. Each app's own navigation is the shared `src/components/shell/AppRail.tsx` on desktop and `PhoneNav.tsx` (bottom tabs plus a More drawer that reaches all three apps) on phones.
 
 ## Rules
 
@@ -55,21 +56,9 @@ routed by host in `worker/application-hosts.ts`:
 | Glint Studio | `glint.joinfoundry.xyz/studio` (`glint.html` -> `src/play/entry.tsx`) | `play-studio` | `src/styles/tokens.css`, `src/play/brand.css` | `src/play/play.css`, under `.play-studio-site` |
 | Glint Kids | `glint.joinfoundry.xyz/kids` (`glint.html` -> `src/play/entry.tsx`) | `kids` | `src/styles/tokens.css`, `src/play/brand.css` | `src/play/kids/kids.css` |
 
-Under the family bar each app uses the layout its job needs:
+Under the bar every app uses the same frame: the rail on the left (248px, collapsible to 64px, collapsed on tablets) and the content beside it. Document pages sit in `src/components/page-frame.css` (at most 1200px, 32px gutters, 20px on phones; prose at most 66ch). Working views such as Alloy conversations, boards and the Glint player stay fluid. Structure comes from ruled lines; cards are only for objects with media (products, games, courses, projects), with media in fixed ratios (16:9 tiles, the 920:430 Glint feature cover).
 
-- **Foundry** is a website while browsing (sections across the top, filters down the left,
-  results on the right) and an application in the Workspace (one short rail on the left;
-  settings sit behind the account menu and the rail's last link). Voice: Nunito headings,
-  pills, `10px` controls, `18px` panels, ember `#bf3b12` action. Dark ground `#16130f`.
-- **Alloy** is a chat workspace: the dark hub spine (`#201c15`), the tan room list, then the
-  conversation. Voice: condensed titles, `14px` text, `3px` corners, flush panes on 1px
-  seams, copper `#b5472e` action. Its dark theme keeps the cool `#0e141a` ground.
-- **Glint** is a game portal: a left rail, then the game itself. Voice: condensed capitals,
-  square corners with one cut corner on primary actions, electric lime `#c8ff2e` action.
-- **Glint Studio** is the maker skin with its own emerald `#1b6b3a` and a console rail
-  (Releases, Orders, Payouts, Storage); its dark theme is `#101520` slate with Glint lime.
-- **Glint Kids** uses a bright `#f6f2e8` light-only shell with large touch targets
-  and a parent-gated control center.
+Glint Kids keeps no family bar inside a child profile, 48px targets and the teal accent. Its bedtime wind-down sets the dark theme deliberately.
 
 ## Typography
 
@@ -78,11 +67,7 @@ The faces are self-hosted, declared once in `src/fonts.css` and wired through
 
 - **Body / UI (`--font-sans`)**: `IBM Plex Sans` (400/500/600/700 + italics) for
   all reading text, forms, controls and tables on every app.
-- **Display (`--font-display`)**: `Nunito` (variable weight) for Foundry's headings
-  and buttons, and for Glint Kids.
-- **Condensed (`--font-condensed`)**: `IBM Plex Sans Condensed` (600/700) for Alloy's
-  pane titles, Glint's and Glint Studio's display capitals, and the Alloy and Glint names
-  in the family bar.
+- **Display and headings (`--font-display`, `--heading`)**: `IBM Plex Sans Condensed`, 600 below 40px and 700 at 40px and above, sentence case, `-0.01em` from 32px. Glint game titles may stay uppercase as content.
 - **Monospace (`--font-mono`)**: `IBM Plex Mono` (400/500) for code, key caps,
   SDK tokens, and copyable IDs. Not a general label style.
 
@@ -94,8 +79,8 @@ only inside their own CSS Module instead of the global bundle.
 
 Conventions that hold across all surfaces:
 
-- Labels are sentence case in the surface's reading face. Group labels and eyebrows are small
-  capitals: 12px, 700, `0.06em` tracking.
+- Labels are sentence case. Group labels and eyebrows are small capitals: 12px, 600,
+  `0.08em` tracking.
 - A colored left edge means status or selection (a blocked task, an unread row,
   the current tree entry, a quotation, a reply thread, a diff). It is not
   decoration on a notice or card.
@@ -105,9 +90,4 @@ Conventions that hold across all surfaces:
 
 ## Appearance
 
-Foundry, Alloy, and Glint Studio each keep their own Light, Dark, or System
-preference, stored per surface and shared across subdomains by cookie. Glint
-Arcade is dark-only and Glint Kids is light-only. `public/application-branding.js`
-applies the preference before first paint and React reads the same state through
-`src/app/theme.ts`. Dark values live under `[data-theme="dark"]` in each surface's
-token sheet.
+One Light, Dark or System preference covers every app on every subdomain, Glint and Kids included. It is stored once, in the `foundry_theme` cookie (shared across joinfoundry.xyz) and the `foundry-theme` localStorage key, and defaults to System. `public/application-branding.js` applies it before first paint and React reads the same state through `src/app/theme.ts`. The control is the segmented Light/Dark/System menu in the family bar.
