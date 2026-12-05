@@ -202,10 +202,16 @@ test("Board persists create, archive, restore and pointer move, and preserves a 
     await expect(drawer.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("Verify garden save compatibility");
     await capture(page, "18-Kanban-Board-and-Task-Details.png");
     expect(await drawer.evaluate(node => node.getBoundingClientRect().width)).toBe(400);
-    const valueOffset = await drawer.locator(".alloy-task-status-field").evaluate(node => {
-      const value = node.lastElementChild!; return value.getBoundingClientRect().x - node.getBoundingClientRect().x;
-    });
-    expect(valueOffset).toBe(158);
+    // Task fields stack their value under the label (workbench.css .alloy-task-field), so Status
+    // starts at the field's own left edge.
+    const valueOffset = await drawer
+      .locator(".alloy-task-field")
+      .filter({ has: page.locator('[data-task-field="column"]') })
+      .evaluate(node => {
+        const value = node.querySelector('[data-task-field="column"]')!;
+        return value.getBoundingClientRect().x - node.getBoundingClientRect().x;
+      });
+    expect(valueOffset).toBe(0);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(drawer).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

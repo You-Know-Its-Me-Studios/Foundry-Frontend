@@ -1,4 +1,4 @@
-import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname, isPlayHostname } from "./origins";
+import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname, isPlayPage, playPath } from "./origins";
 import { DEV_PREVIEW_HOST } from "./site-hosts";
 export type Application = "foundry" | "alloy";
 export const isApplication = (value: unknown): value is Application =>
@@ -30,13 +30,15 @@ export function resolveApplication(
   const requested = new URLSearchParams(search).get("app");
   return isAuthenticationPath(pathname) && isApplication(requested) ? requested : "foundry";
 }
+/** A safe destination for `application`, otherwise its home. Glint uses Foundry's session; on a
+ * Glint page that home is Glint's own, since Glint has no /workspace. */
 export function safeApplicationDestination(
   value: string | null | undefined,
   application: Application
 ): string {
   const fallback = application === "alloy"
     ? isAlloyHostname(browserHostname()) ? "/" : browserHostname() === DEV_PREVIEW_HOST ? "/alloy" : ALLOY_ORIGIN
-    : isPlayHostname(browserHostname()) ? "/" : "/workspace";
+    : isPlayPage() ? playPath("/") : "/workspace";
   if (
     !value ||
     value.length > 2048 ||

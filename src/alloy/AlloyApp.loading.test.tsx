@@ -4,18 +4,26 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({
-  app: {
-    appLoading: false,
-    loadError: undefined as string | undefined,
-    refresh: async () => {},
-    mfaChallenge: undefined,
-    data: { session: { profileId: "me" } }
-  },
-  alloy: {} as Record<string, unknown>,
-  settings: {} as Record<string, unknown>,
-  platform: null as unknown
-}));
+const mocks = vi.hoisted(() => {
+  let releasePeople = () => {};
+  return {
+    app: {
+      appLoading: false,
+      loadError: undefined as string | undefined,
+      refresh: async () => {},
+      mfaChallenge: undefined,
+      data: { session: { profileId: "me" } }
+    },
+    alloy: {} as Record<string, unknown>,
+    settings: {} as Record<string, unknown>,
+    platform: null as unknown,
+    /** People's code arrives only once a test releases it. */
+    peopleCode: new Promise<void>(resolve => {
+      releasePeople = resolve;
+    }),
+    releasePeople: () => releasePeople()
+  };
+});
 vi.mock("../app/state", () => ({
   AppContext: createContext(null),
   useApp: () => mocks.app,
@@ -64,7 +72,10 @@ vi.mock("./CommunityManagement", () => ({
 }));
 vi.mock("./Amity", () => ({ AmityScreen: () => null, AmityUsageScreen: () => null }));
 vi.mock("./Settings", () => ({ AlloySettings: () => <h1>Alloy Settings</h1> }));
-vi.mock("./People", () => ({ PeopleDirectory: () => null }));
+vi.mock("./People", async () => {
+  await mocks.peopleCode;
+  return { PeopleDirectory: () => <h1>People Directory</h1> };
+});
 vi.mock("./Search", () => ({ SearchScreen: () => null }));
 vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../uploads/UploadManager", () => ({ UploadManagerHost: () => null }));
@@ -234,6 +245,23 @@ it("waits for a first-visit appearance in its one loading state and reports a fa
   await rerender();
   expect(container.querySelector(".app-rail")).toBe(rail);
   expect(main().querySelector("h1")?.textContent).toBe("Alloy Settings");
+});
+
+it("keeps the one entry loader until a page's code loads, so the page opens without a second loader", async () => {
+  await render("/alloy/people");
+  expect(container.querySelector(".alloy-pending .family-bar")).not.toBeNull();
+  expect(container.querySelector(".app-rail")).toBeNull();
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
+  expect(container.textContent).not.toContain("Opening…");
+  await act(async () => {
+    mocks.releasePeople();
+    await import("./People");
+    await new Promise(resolve => setTimeout(resolve, 0));
+  });
+  expect(container.querySelector(".alloy-pending")).toBeNull();
+  expect(container.querySelector(".app-rail")).not.toBeNull();
+  expect(main().querySelector('[role="status"]')).toBeNull();
+  expect(main().querySelector("h1")?.textContent).toBe("People Directory");
 });
 
 it("shows the operator's maintenance notice above the page content and removes it when it ends", async () => {

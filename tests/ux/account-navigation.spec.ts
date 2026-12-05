@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { signUp } from "./sign-up";
 
 const api = "http://localhost:3003/api",
   controls = "http://localhost:3004";
@@ -28,21 +29,12 @@ async function register(page: Page) {
     (await page.request.post(controls + "/begin-isolated-journey")).ok(),
   ).toBe(true);
   const handle = `nav${Date.now()}`;
-  const session = await (await page.request.get(api + "/auth/session")).json();
-  expect(
-    (
-      await page.request.post(api + "/auth/register", {
-        headers: { "X-CSRF-Token": session.csrfToken },
-        data: {
-          name: "Isolated Navigation Member",
-          handle,
-          email: `${handle}@example.test`,
-          password: "Isolated navigation password 2026",
-          intent: "explore",
-        },
-      })
-    ).status(),
-  ).toBe(201);
+  await signUp(page, api, controls, {
+    name: "Isolated Navigation Member",
+    handle,
+    email: `${handle}@example.test`,
+    password: "Isolated navigation password 2026",
+  });
 }
 async function capture(page: Page, name: string, width: number) {
   const folder = `artifacts/account-navigation/${baseline ? "before" : "after"}`;

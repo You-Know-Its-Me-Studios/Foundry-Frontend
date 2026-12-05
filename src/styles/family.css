@@ -182,7 +182,9 @@
   align-items: center;
   margin-right: 4px;
 }
-.family-bar-search-toggle {
+/* Phones only: from 768px the search field itself is in the bar. Paired with .family-bar-icon so
+ * the icon button's own display rule (later in this file) can't show it on desktop. */
+.family-bar-icon.family-bar-search-toggle {
   display: none;
 }
 
@@ -403,7 +405,7 @@
   .family-bar-signup {
     display: none;
   }
-  .family-bar-search-toggle {
+  .family-bar-icon.family-bar-search-toggle {
     display: inline-flex;
   }
   .family-bar-account {

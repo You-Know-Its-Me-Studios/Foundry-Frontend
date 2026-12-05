@@ -9,12 +9,12 @@
 }
 
 /* ---------- The rail beside the page ---------- */
+/* Pinned by its top only: the shared rail's own height (the window under the bar) holds it, and
+ * its list scrolls inside. Pinning the bottom too let a long list push the rail up under the bar. */
 .foundry-rail {
   position: fixed;
   top: var(--site-header-height);
-  bottom: 0;
   left: 0;
-  height: auto;
 }
 .foundry-rail ~ .app-content {
   margin-inline-start: var(--app-rail-width);

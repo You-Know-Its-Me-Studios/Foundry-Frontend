@@ -97,14 +97,14 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   ).toBeVisible();
   await dmTab
     .locator("#alloy-main")
-    .getByRole("button", { name: "Open conversation", exact: true })
+    .getByRole("button", { name: "Open Conversation", exact: true })
     .click();
   await expect(dmTab).toHaveURL(/\/alloy\/messages\/[^/?]+$/);
   await dmTab
     .getByRole("textbox", { name: "Message", exact: true })
     .fill("A real direct request opened from Bob’s Foundry profile.");
   await dmTab
-    .getByRole("button", { name: "Send message", exact: true })
+    .getByRole("button", { name: "Send", exact: true })
     .click();
   await bob.goto(dmTab.url());
   await expect(
@@ -116,7 +116,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await bob
     .getByRole("textbox", { name: "Message", exact: true })
     .fill("Accepted and replying through Alloy.");
-  await bob.getByRole("button", { name: "Send message", exact: true }).click();
+  await bob.getByRole("button", { name: "Send", exact: true }).click();
   await expect(
     dmTab
       .locator(".alloy-message-text")
@@ -191,7 +191,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .getByRole("textbox", { name: "Message", exact: true })
     .fill("This message is saved by the isolated real backend.");
   await alice
-    .getByRole("button", { name: "Send message", exact: true })
+    .getByRole("button", { name: "Send", exact: true })
     .click();
   await expect(
     bob.locator(".alloy-message-text").filter({
@@ -209,7 +209,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .fill(
       "The forest composition is ready for feedback. I will look at the lighting next.",
     );
-  await bob.getByRole("button", { name: "Send message", exact: true }).click();
+  await bob.getByRole("button", { name: "Send", exact: true }).click();
   await expect(
     alice.getByText(
       "The forest composition is ready for feedback. I will look at the lighting next.",
@@ -220,7 +220,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .getByRole("textbox", { name: "Message", exact: true })
     .fill("Thanks. The notes and image below describe the current revision.");
   await alice
-    .getByRole("button", { name: "Send message", exact: true })
+    .getByRole("button", { name: "Send", exact: true })
     .click();
   await bob
     .getByRole("textbox", { name: "Message", exact: true })
@@ -251,10 +251,10 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .getByRole("button", { name: "Add to workbench", exact: true })
     .click();
   await expect(
-    alice.getByRole("button", { name: "Close contribution", exact: true }),
+    alice.getByRole("button", { name: "Close Contribution", exact: true }),
   ).toBeVisible();
   await alice
-    .getByRole("button", { name: "Close contribution", exact: true })
+    .getByRole("button", { name: "Close Contribution", exact: true })
     .click();
   await alice.getByRole("button", { name: "Add to workbench", exact: true }).click();
   await alice
@@ -337,7 +337,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await screenshot(alice, "composer-focused-mobile", 390, 844);
   await alice.setViewportSize({ width: 1488, height: 1058 });
   await alice
-    .getByRole("button", { name: "Close contribution", exact: true })
+    .getByRole("button", { name: "Close Contribution", exact: true })
     .click();
   await alice
     .getByRole("button", { name: "Conversation settings", exact: true })

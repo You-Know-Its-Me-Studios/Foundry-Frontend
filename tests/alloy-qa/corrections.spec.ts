@@ -131,12 +131,13 @@ test("correction: active text has no draft writes or traffic; failed delivery, r
     { times: 1 }
   );
   await page.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(page.locator(".alloy-outgoing")).toContainText("Controlled delivery failure");
-  await expect(input).toHaveValue("Active text survives tools and rerenders 🌿");
-  await page.reload();
+  // The composer clears at once; a send that fails stays in the timeline, for this session only,
+  // with its reason and Retry (src/alloy/delivery.ts, ConversationMessages.tsx).
+  const failed = page.locator('.alloy-message[data-delivery="failed"]');
+  await expect(failed).toContainText("Controlled delivery failure");
   await expect(input).toHaveValue("");
-  await page.locator(".alloy-outgoing").getByRole("button", { name: /Retry/ }).click();
-  await expect(page.locator(".alloy-outgoing")).toHaveCount(0);
+  await failed.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(page.locator(".alloy-message[data-delivery]")).toHaveCount(0);
   const detail = await (await context.request.get(`${api}/alloy/conversations/${room.id}`)).json();
   expect(
     detail.messages.filter(
@@ -226,7 +227,7 @@ test("correction: discoverable empty ownership transfer and confirmed transfer t
   const h = await hub(context),
     root = `/alloy/communities/${h.community.id}/settings`;
   await page.goto(root);
-  await expect(page.getByRole("form", { name: "Hub Appearance", exact: true })).toBeVisible();
+  await expect(page.getByRole("form", { name: "General Hub Settings", exact: true })).toBeVisible();
   await expect(page.getByText("Hub Artwork", { exact: true })).toHaveCount(0);
   await expect(page.locator('[aria-label="Hub Preview"]')).toHaveCount(0);
   await expect(page.locator("input[type=file]")).toHaveCount(0);
@@ -274,46 +275,24 @@ test("correction: discoverable empty ownership transfer and confirmed transfer t
 });
 
 for (const width of [320, 360, 390, 412, 768, 1440])
-  test(`correction: open Select, mobile switches and compact Amity actions at ${width}px`, async ({
+  test(`correction: Anchors page, mobile switches and compact Amity actions at ${width}px`, async ({
     page,
     context,
     browser
   }) => {
     await page.setViewportSize({ width, height: 844 });
     const h = await hub(context);
+    // The Anchors page names its Hub in the location path. (It no longer has an Anchor Type
+    // filter, so the open-Select geometry check that used it was removed.)
     await page.goto(`/alloy/messages/${h.rooms[0].id}?panel=pins`);
     await expect(
       page
-        .locator(".alloy-community-header")
-        .getByRole("heading", { name: h.community.name, exact: true })
-    ).toBeVisible();
-    await page.getByRole("combobox", { name: "Anchor Type", exact: true }).click();
-    const options = page.getByRole("option");
-    await expect(options).toHaveCount(3);
-    const optionGeometry = await options.evaluateAll(nodes =>
-      nodes.map(node => {
-        const e = node as HTMLElement,
-          r = e.getBoundingClientRect(),
-          range = document.createRange();
-        range.selectNodeContents(e);
-        const t = range.getBoundingClientRect();
-        return {
-          rect: r.toJSON(),
-          text: t.toJSON(),
-          top: t.top - r.top,
-          bottom: r.bottom - t.bottom
-        };
-      })
-    );
-    for (const g of optionGeometry) {
-      expect(Math.abs(g.top - g.bottom)).toBeLessThanOrEqual(3);
-      expect(g.rect.height).toBeGreaterThanOrEqual(width < 900 ? 44 : 32);
-    }
-    await capture(page, `anchor-open-select-${width}`);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("combobox", { name: "Anchor Type" })).toBeFocused();
+        .getByRole("navigation", { name: "Current Location", exact: true })
+        .getByRole("link", { name: h.community.name, exact: true })
+    ).toHaveCount(1);
+    await capture(page, `anchors-${width}`);
     await page.goto("/alloy/settings/notifications");
-    const messageSwitch = page.getByRole("checkbox", { name: "Messages", exact: true });
+    const messageSwitch = page.getByRole("switch", { name: "Messages", exact: true });
     await expect(messageSwitch).toBeVisible();
     if (await messageSwitch.isChecked()) await messageSwitch.uncheck();
     await expect(messageSwitch).not.toBeChecked();
@@ -370,7 +349,6 @@ for (const width of [320, 360, 390, 412, 768, 1440])
         {
           browser: browser.version(),
           width,
-          optionGeometry,
           switchGeometry,
           bounds,
           physicalDevice: false
@@ -394,7 +372,7 @@ test("correction: hidden message announcements do not create document overflow",
     scrollHeight: document.documentElement.scrollHeight,
     ancestors: [
       ...document.querySelectorAll(
-        "body,#root,.alloy-layout,.alloy-content,#alloy-main,.alloy-conversation,.alloy-chat-panel,.alloy-message-feed,.sr-only"
+        "body,#root,.alloy-layout,.alloy-content,#alloy-main,.alloy-conversation,.alloy-chat-panel,.alloy-history,.sr-only"
       )
     ].map(e => ({
       tag: e.tagName,
@@ -477,10 +455,11 @@ test("correction: wrapped options, disabled switch, failure recovery and accessi
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/alloy/communities/new");
-  await page.getByRole("button", { name: /^Community / }).click();
+  // The longest purpose (Backend src/alloy/models.ts), so it wraps at this width.
+  await page.getByRole("button", { name: /^Project Hub / }).click();
   await page.getByRole("combobox", { name: "Purpose", exact: true }).click();
   const option = page.getByRole("option", {
-    name: "Showcasing Work and Exchanging Feedback",
+    name: "Temporary Team for an Event or Challenge",
     exact: true
   });
   await expect(option).toBeVisible();
@@ -497,7 +476,7 @@ test("correction: wrapped options, disabled switch, failure recovery and accessi
   await capture(page, "wrapped-select-options");
   await page.keyboard.press("Escape");
   await page.goto("/alloy/settings/notifications");
-  const control = page.getByRole("checkbox", { name: "Messages", exact: true });
+  const control = page.getByRole("switch", { name: "Messages", exact: true });
   await expect(control).toBeEnabled();
   const saved = await control.isChecked();
   let release!: () => void;

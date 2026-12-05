@@ -20,14 +20,24 @@ async function capture(page: Page, name: string, width = 1488, height = 1058) {
       path: `artifacts/alloy-layout/${name}-${width}-viewport.png`,
     });
 }
-async function select(page: Page, name: string, option: string) {
-  await page.getByRole("combobox", { name, exact: true }).click();
-  await page.getByRole("option", { name: option, exact: true }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Settings saved." }),
-  ).toBeVisible();
+/** Appearance choices are pressed buttons that save to the account as they change. */
+async function choose(page: Page, group: string, option: string) {
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().includes("/alloy/preferences") &&
+      response.request().method() === "PATCH" &&
+      response.ok(),
+  );
+  const button = page
+    .getByRole("group", { name: group, exact: true })
+    .getByRole("button", { name: option, exact: true });
+  await button.click();
+  await saved;
+  await expect(button).toHaveAttribute("aria-pressed", "true");
 }
-test("real saved preferences, theme boundaries, opened menus and search focus", async ({
+// Light and Dark are one shared choice in the family bar; Alloy's own settings keep text size and
+// density, saved to the account.
+test("real saved preferences, opened menus and search focus", async ({
   page,
   request,
 }) => {
@@ -37,7 +47,7 @@ test("real saved preferences, theme boundaries, opened menus and search focus", 
   ).toBe(true);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/sign-in?next=%2Falloy%2Fsettings");
+  await page.goto("/sign-in?app=alloy&next=%2Falloy%2Fsettings");
   await page.getByLabel("Email", { exact: false }).fill("casey@alloy.test");
   await page
     .getByLabel("Password", { exact: false })
@@ -45,93 +55,31 @@ test("real saved preferences, theme boundaries, opened menus and search focus", 
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page).toHaveURL(/\/alloy\/settings$/);
   await expect(
-    page.getByRole("combobox", { name: "Theme", exact: true }),
+    page.getByRole("group", { name: "Text Size", exact: true }),
   ).toBeVisible();
-  await capture(page, "settings-graphite");
-  await page.getByRole("combobox", { name: "Theme", exact: true }).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("listbox")).toBeVisible();
-  expect(
-    await page
-      .getByRole("listbox")
-      .evaluate((node) => !!node.closest(".alloy-app")),
-  ).toBe(true);
-  await capture(page, "dropdown-graphite");
-  await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("combobox", { name: "Theme", exact: true }),
-  ).toBeFocused();
-  await select(page, "Theme", "Light");
-  await expect(page.locator(".alloy-layout")).toHaveAttribute(
-    "data-theme",
-    "light",
-  );
-  await select(page, "Accent color", "Violet");
-  await select(page, "Text size", "Large");
+  await capture(page, "settings");
+  await choose(page, "Text Size", "Large");
+  await choose(page, "Layout Density", "Compact");
   await page.reload();
   await expect(page.locator(".alloy-layout")).toHaveAttribute(
-    "data-theme",
-    "light",
+    "data-font-scale",
+    "large",
   );
   await expect(page.locator(".alloy-layout")).toHaveAttribute(
-    "data-accent",
-    "violet",
+    "data-density",
+    "compact",
   );
   await expect(
-    page.getByRole("combobox", { name: "Text size", exact: true }),
-  ).toHaveText(/Large/);
-  await page
-    .getByRole("combobox", { name: "Accent color", exact: true })
-    .click();
-  await capture(page, "dropdown-light");
-  const lightMenuColor = await page
-    .getByRole("listbox")
-    .evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(lightMenuColor).not.toBe("rgba(0, 0, 0, 0)");
-  await page.keyboard.press("Escape");
-  await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Welcome to Foundry" }),
-  ).toBeVisible();
-  expect(
-    await page.evaluate(() =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--bg")
-        .trim()
-        .toLowerCase(),
-    ),
-  ).toBe("#121416");
-  expect(
-    await page.evaluate(() =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--accent")
-        .trim()
-        .toLowerCase(),
-    ),
-  ).toBe("#e4bc62");
-  await page.goto("/alloy/settings");
-  await expect(page.locator(".alloy-layout")).toHaveAttribute(
-    "data-theme",
-    "light",
-  );
-  const alloyColor = await page
-    .locator(".alloy-layout")
-    .evaluate((node) => getComputedStyle(node).backgroundColor);
-  await page.addStyleTag({
-    content:
-      ":root { --bg: red; --accent: lime; --display: serif; --muted: magenta; }",
-  });
-  expect(
-    await page
-      .locator(".alloy-layout")
-      .evaluate((node) => getComputedStyle(node).backgroundColor),
-  ).toBe(alloyColor);
-  await select(page, "Theme", "Graphite");
-  await select(page, "Accent color", "Gold");
-  await select(page, "Text size", "Standard");
+    page
+      .getByRole("group", { name: "Text Size", exact: true })
+      .getByRole("button", { name: "Large", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await capture(page, "settings-large-compact");
+  await choose(page, "Text Size", "Standard");
+  await choose(page, "Layout Density", "Comfortable");
   await page.goto("/alloy/search");
-  const search = page.getByRole("textbox", {
-    name: "Search conversations, work, and people",
+  const search = page.getByRole("searchbox", {
+    name: "Search Hubs, Conversations, Contributions, and People",
     exact: true,
   });
   await search.click();
@@ -139,13 +87,14 @@ test("real saved preferences, theme boundaries, opened menus and search focus", 
   expect(
     await search.evaluate((node) => getComputedStyle(node).outlineStyle),
   ).toBe("none");
+  // The field around the borderless input draws the keyboard ring.
   expect(
     await page
-      .locator(".alloy-search-form")
+      .locator(".alloy-global-search-field")
       .evaluate((node) => getComputedStyle(node).outlineStyle),
   ).toBe("none");
   await capture(page, "search-pointer");
-  await page.getByRole("button", { name: "Search", exact: true }).focus();
+  await page.getByRole("button", { name: "Clear Search", exact: true }).focus();
   await page.keyboard.press("Shift+Tab");
   await expect(search).toBeFocused();
   expect(
@@ -153,7 +102,7 @@ test("real saved preferences, theme boundaries, opened menus and search focus", 
   ).toBe("none");
   expect(
     await page
-      .locator(".alloy-search-form")
+      .locator(".alloy-global-search-field")
       .evaluate((node) => getComputedStyle(node).outlineStyle),
   ).not.toBe("none");
   await capture(page, "search-keyboard");
@@ -171,50 +120,40 @@ test("real saved preferences, theme boundaries, opened menus and search focus", 
     await headerSearch.evaluate((node) => getComputedStyle(node).outlineStyle),
   ).toBe("none");
   await capture(page, "header-search-pointer");
+  // New Conversation has no topic or saved draft: choose the people, then open it.
   await page.goto("/alloy/messages/new");
-  await page
-    .getByRole("textbox", { name: "Find people", exact: true })
-    .fill("Bob");
+  const recipients = page.getByRole("searchbox", { name: "To", exact: true });
+  await recipients.fill("Bob");
+  await recipients.press("Enter");
+  const bob = page
+    .locator(".alloy-recipient-list .alloy-recipient-row")
+    .filter({ hasText: "Bob Chen" });
+  await expect(bob).toBeVisible();
+  await bob.getByRole("checkbox").check();
   await expect(
-    page
-      .locator(".alloy-person-options")
-      .getByText("Bob Chen", { exact: true }),
+    page.getByRole("button", { name: "Remove Bob Chen", exact: true }),
   ).toBeVisible();
-  await page.locator(".alloy-person-options").getByRole("checkbox").check();
-  await page
-    .getByRole("textbox", {
-      name: "Conversation topic (optional)",
-      exact: true,
-    })
-    .fill("A saved conversation draft");
-  await page
-    .getByRole("link", { name: "Back to messages", exact: true })
-    .click();
-  await page.goto("/alloy/messages/new");
   await expect(
-    page.getByRole("textbox", {
-      name: "Conversation topic (optional)",
-      exact: true,
-    }),
-  ).toHaveValue("A saved conversation draft");
-  await expect(
-    page.locator(".alloy-person-options").getByRole("checkbox"),
-  ).toBeChecked();
+    page.getByRole("button", { name: "Open Conversation", exact: true }),
+  ).toBeEnabled();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await capture(page, "new-conversation");
   await page.goto("/alloy/settings");
   await capture(page, "settings-tablet", 820, 1180);
   await capture(page, "settings-mobile", 390, 844);
-  await page
-    .getByRole("button", { name: "Open Alloy navigation", exact: true })
-    .click();
+  // On phones Alloy's destinations are in the More drawer of the tab bar.
+  const more = page
+    .getByRole("navigation", { name: "Alloy tabs", exact: true })
+    .getByRole("button", { name: "More", exact: true });
+  await more.click();
   await expect(
-    page.getByRole("link", { name: "Alloy settings", exact: true }),
+    page
+      .getByRole("dialog", { name: "More", exact: true })
+      .getByRole("link", { name: "Alloy Settings", exact: true }),
   ).toBeVisible();
   await capture(page, "navigation-mobile", 390, 844);
   await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("button", { name: "Open Alloy navigation", exact: true }),
-  ).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "More" })).toHaveCount(0);
+  await expect(more).toBeFocused();
   expect(errors).toEqual([]);
 });

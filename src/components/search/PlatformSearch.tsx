@@ -56,8 +56,9 @@ const LEADING: Record<PlatformSearchApp, SearchGroup[]> = {
 };
 /** All shows this many of each group; a group's own scope shows everything it loaded. */
 const ALL_PER_GROUP = 4;
-/** Every group's read counts toward the API's per-minute search budget (30 for a member, 10 for a
- * visitor; Backend src/rate-policy.ts), so a search waits for a pause in typing. */
+/** A search waits for a pause in typing. Every group's read counts toward the API's search budget,
+ * which is sized for this typeahead: 40 searches a minute for a member (six groups each) and 30 for
+ * a visitor (five, without Hubs), under an hourly ceiling (Backend src/rate-policy.ts). */
 const DEBOUNCE_MS = 300;
 
 type Option = { key: string; to: string };

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { signUp } from "./sign-up";
 const browserErrors = new WeakMap<Page, string[]>();
 test.beforeEach(async ({ page }) => {
   const errors: string[] = [];
@@ -14,35 +15,13 @@ const api = "http://localhost:3003/api",
 async function member(page: Page) {
   const handle = `journey${Date.now()}`,
     email = `${handle}@example.test`;
-  let session = await (await page.request.get(api + "/auth/session")).json();
-  expect(
-    (
-      await page.request.post(api + "/auth/register", {
-        headers: { "X-CSRF-Token": session.csrfToken },
-        data: {
-          name: "Isolated Journey Member",
-          handle,
-          email,
-          password: "Isolated browser password 2026",
-          intent: "explore",
-        },
-      })
-    ).status(),
-  ).toBe(201);
-  session = await (await page.request.get(api + "/auth/session")).json();
-  const mails = await (await page.request.get(controls + "/mail")).json();
-  const token = new URL(
-    mails.findLast((m: any) => m.to === email).href,
-    "http://localhost:5179",
-  ).searchParams.get("token");
-  expect(
-    (
-      await page.request.post(api + "/auth/verify", {
-        headers: { "X-CSRF-Token": session.csrfToken },
-        data: { token },
-      })
-    ).ok(),
-  ).toBe(true);
+  await signUp(page, api, controls, {
+    name: "Isolated Journey Member",
+    handle,
+    email,
+    password: "Isolated browser password 2026",
+  });
+  const session = await (await page.request.get(api + "/auth/session")).json();
   return { session, email, handle };
 }
 async function capture(page: Page, name: string, width: number) {
@@ -208,13 +187,13 @@ test("fresh-account workspace and setup", async ({ page }) => {
   await capture(page, "recruitment-checklist", 1440);
   await page.goto("/workspace/notifications/preferences");
   await page
-    .getByRole("checkbox", {
-      name: "Optional Email Notifications",
+    .getByRole("switch", {
+      name: "Enable optional email notifications",
       exact: true,
     })
     .uncheck();
   await page
-    .getByRole("checkbox", { name: "Messages in Foundry", exact: true })
+    .getByRole("switch", { name: "Messages: in-app", exact: true })
     .uncheck();
   await page.route("**/api/workspace/preferences", async (route) => {
     if (route.request().method() === "PATCH") {
@@ -232,23 +211,23 @@ test("fresh-account workspace and setup", async ({ page }) => {
     } else await route.continue();
   });
   await page
-    .getByRole("button", { name: "Save Preferences", exact: true })
+    .getByRole("button", { name: "Save preferences", exact: true })
     .click();
   await expect(page.getByRole("alert")).toContainText(
     "The request could not complete.",
   );
   await expect(
-    page.getByRole("checkbox", { name: "Messages in Foundry", exact: true }),
+    page.getByRole("switch", { name: "Messages: in-app", exact: true }),
   ).not.toBeChecked();
   await page
-    .getByRole("button", { name: "Save Preferences", exact: true })
+    .getByRole("button", { name: "Save preferences", exact: true })
     .click();
   await expect(
-    page.getByText("Notification preferences saved.", { exact: true }),
+    page.getByText("Notification Preferences Saved!", { exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("checkbox", { name: "Messages in Foundry", exact: true }),
+    page.getByRole("switch", { name: "Messages: in-app", exact: true }),
   ).not.toBeChecked();
   for (const w of [1440, 768, 375])
     await capture(page, "notification-preferences", w);

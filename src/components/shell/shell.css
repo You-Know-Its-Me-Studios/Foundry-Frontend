@@ -54,6 +54,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-gutter: stable;
 }
 .app-rail-group {
   display: flex;
@@ -288,7 +290,9 @@
     padding-bottom: calc(var(--phone-tabs-height) + env(safe-area-inset-bottom));
   }
 }
-.phone-tab {
+/* Paired with .phone-tabs so an app's own button defaults (such as Alloy's font: inherit on
+ * buttons) can't restyle the More tab. */
+.phone-tabs .phone-tab {
   display: flex;
   flex-direction: column;
   align-items: center;

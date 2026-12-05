@@ -22,6 +22,12 @@ export const foundryUrl = (path: string) => {
   const host = browserHostname();
   return isPlayHostname(host) || isAlloyHostname(host) ? `${FOUNDRY_ORIGIN}${path}` : path;
 };
+/** True on a Glint page: anywhere on Glint's own host, or under /play where Glint is served under a
+ * path (locally and on the dev preview). */
+export const isPlayPage = (
+  pathname = typeof window === "undefined" ? "/" : window.location.pathname,
+  hostname = browserHostname()
+) => isPlayHostname(hostname) || (servesPlayUnderPath(hostname) && /^\/play(?:\/|$)/.test(pathname));
 /** A Play address on the current host: the root on Play's host, /play locally and on the dev preview. */
 export function playPath(path: string) {
   if (isPlayHostname(browserHostname())) return path;

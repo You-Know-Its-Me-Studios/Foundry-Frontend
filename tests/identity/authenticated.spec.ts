@@ -37,20 +37,32 @@ test("verified member signs in, saves a chart, reloads it, and signs out", async
       }
     }
   });
-  expect(registered.status()).toBe(201);
-  const profileId = (await registered.json()).profile.id;
-  const mail = (
-    (await (await page.request.get(`${controls}/mail`)).json()) as { to: string; href: string }[]
-  ).findLast(row => row.to === email && row.href.includes("verify-email"));
-  expect(mail).toBeTruthy();
-  expect(
-    (
-      await page.request.post(`${api}/auth/verify`, {
-        headers: await headers(),
-        data: { token: new URL(mail!.href, api).searchParams.get("token") }
-      })
-    ).ok()
-  ).toBe(true);
+  // Sign-up emails a six-digit code; confirming it creates the verified account and signs it in.
+  expect(registered.status()).toBe(202);
+  const { registrationId } = await registered.json();
+  let code: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        const messages = (await (await page.request.get(`${controls}/mail`)).json()) as {
+          to: string;
+          title: string;
+          body: string;
+        }[];
+        code = messages
+          .findLast(row => row.to === email && row.title === "Your Foundry Sign-Up Code")
+          ?.body.match(/\b(\d{6})\b/)?.[1];
+        return !!code;
+      },
+      { message: "Captured sign-up code email" }
+    )
+    .toBe(true);
+  const verified = await page.request.post(`${api}/auth/register/verify`, {
+    headers: await headers(),
+    data: { registrationId, code }
+  });
+  expect(verified.status()).toBe(201);
+  const profileId = (await verified.json()).profile.id;
   expect(
     (
       await page.request.post(`${controls}/scenario`, { data: { profileId, membership: "pro" } })

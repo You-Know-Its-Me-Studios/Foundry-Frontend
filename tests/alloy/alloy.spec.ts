@@ -272,11 +272,12 @@ test("standalone conversation preserves draft across shared work and sends throu
   await expect(
     page.getByRole("textbox", { name: "Message", exact: true }),
   ).toHaveValue("A draft that stays with my conversation.");
-  await page.getByRole("button", { name: "Comment on line 2" }).click();
+  // Feedback on a contribution is an Observation, anchored to the line it is about.
+  await page.getByRole("button", { name: "Add an observation on line 2", exact: true }).click();
   await page
-    .getByLabel("Leave feedback", { exact: true })
+    .getByLabel("Observation", { exact: true })
     .fill("The condition is clear in this version.");
-  await page.getByRole("button", { name: "Post feedback" }).click();
+  await page.getByRole("button", { name: "Add an Observation", exact: true }).click();
   await expect(
     page.getByText("The condition is clear in this version.", { exact: true }),
   ).toBeVisible();
@@ -285,14 +286,14 @@ test("standalone conversation preserves draft across shared work and sends throu
     path: "artifacts/alloy/worktable-desktop.png",
     fullPage: true,
   });
-  await page.getByRole("button", { name: "Close shared work" }).click();
+  await page.getByRole("button", { name: "Close Contribution", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: "Message", exact: true }),
   ).toHaveValue("A draft that stays with my conversation.");
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Message", exact: true })).toHaveValue("");
   await page.getByRole("textbox", { name: "Message", exact: true }).fill("A draft that stays with my conversation.");
-  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect(
     page
       .locator(".alloy-message-text")
@@ -333,7 +334,7 @@ test("mobile worktable wraps and the composer stays reachable", async ({
     fullPage: true,
   });
   await expect(
-    page.getByRole("button", { name: "Send message", exact: true }),
+    page.getByRole("button", { name: "Send", exact: true }),
   ).toBeVisible();
 });
 test("Foundry's family bar opens Alloy in the same tab after Foundry without a duplicate workspace inbox", async ({

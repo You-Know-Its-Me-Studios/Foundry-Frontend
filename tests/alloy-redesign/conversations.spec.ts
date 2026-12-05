@@ -40,7 +40,8 @@ test("personal, direct, Room, anchors, request, Search and Amity reference state
   expect(direct.conversations.some((row: { id: string }) => row.id === data.dm)).toBe(true);
   expect(direct.conversations.some((row: { id: string }) => row.id === data.room)).toBe(false);
   await page.goto(`/alloy/messages/${data.dm}`);
-  await expect(page.locator(".alloy-direct-switcher")).toBeVisible();
+  // A direct conversation keeps the Direct Messages tree beside it.
+  await expect(page.getByRole("navigation", { name: "Direct Messages", exact: true })).toBeVisible();
   await expect(page.getByRole("log", { name: "Message History" })).toContainText(
     "smallest example"
   );
@@ -82,13 +83,13 @@ test("personal, direct, Room, anchors, request, Search and Amity reference state
       .locator(".alloy-conversation-workspace")
       .evaluate(node => node.getBoundingClientRect().width)
   ).toBe(contentBefore);
+  // A room's Anchors open in its context rail; Anchors are added from the messages themselves.
   await page.getByRole("button", { name: "Anchors", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "#review-room Anchors", level: 1 })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Anchors", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true"
+  );
   await capture(page, "11-Room-Anchors.png");
-  await page.getByRole("button", { name: "Add Anchor", exact: true }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.goto(`/alloy/messages/${data.room}?panel=request&request=${data.request}`);
   await expect(
     page.getByRole("heading", { name: "Review save compatibility", level: 1 })
@@ -104,7 +105,7 @@ test("personal, direct, Room, anchors, request, Search and Amity reference state
   await capture(page, "20-Global-Search.png");
   await page.goto(`/alloy/messages/${data.amity}`);
   await expect(page.locator(".alloy-amity-conversation")).toBeVisible();
-  await expect(page.locator(".alloy-direct-switcher")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Direct Messages", exact: true })).toHaveCount(0);
   await capture(page, "32-Amity-AI-Conversation.png");
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await reserveReadBudget(context, 400);
@@ -122,17 +123,18 @@ test("personal, direct, Room, anchors, request, Search and Amity reference state
     ]) {
       await page.goto(path);
       await expect(page.locator(".alloy-layout")).toBeVisible();
-      await expect(page.locator(".alloy-loading")).toHaveCount(0);
+      await expect(page.locator(".foundry-loader")).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         `${path} at ${width}`
       ).toBeLessThanOrEqual(width);
     }
     if (width === 390) {
-      await page.getByRole("button", { name: "Navigation", exact: true }).click();
-      await expect(page.getByRole("navigation", { name: "Workspace" })).toBeVisible();
-      await page.getByRole("button", { name: "Back to Content" }).click();
-      await expect(page.getByRole("button", { name: "Navigation", exact: true })).toBeFocused();
+      // The last page is the Amity AI conversation, whose tree is Alloy's Home navigation.
+      await page.getByRole("button", { name: "Show Navigation", exact: true }).click();
+      await expect(page.getByRole("navigation", { name: "Home", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Back to Amity AI", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Show Navigation", exact: true })).toBeFocused();
     }
   }
   expect(errors).toEqual([]);

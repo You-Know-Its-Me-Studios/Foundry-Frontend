@@ -52,7 +52,11 @@ export function Authentication({ register = false }: { register?: boolean }) {
       params.get("next") &&
       safeApplicationDestination(params.get("next"), application) === params.get("next")
         ? next
-        : undefined;
+        : undefined,
+    // Foundry sends a return page only when one was asked for, so the server's default
+    // (/workspace) applies. Alloy and Glint always send their own; without a requested page,
+    // Glint's is its home, since Glint has no /workspace.
+    sentNext = application === "foundry" && !play ? requestedNext : next;
   const [providerError, setProviderError] = useState<Error>();
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
@@ -120,11 +124,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     }
     navigate(
       result.emailVerified
-        ? authenticationResultDestination(
-            result.next,
-            application,
-            application === "foundry" ? requestedNext : next
-          )
+        ? authenticationResultDestination(result.next, application, sentNext)
         : authenticationPath("/verify-email", application, next)
     );
   }
@@ -132,7 +132,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
   // Every app shows the same provider buttons, each with its provider's mark, so they take Google's
   // required button colours (auth.css). Foundry returns to the page that was asked for; Alloy and
   // Glint return to their own destination.
-  const providerDestination = application === "foundry" ? requestedNext || "" : next;
+  const providerDestination = sentNext || "";
   const providerLink = (provider: (typeof providers)[number]) => {
     const label = (
       <>
@@ -268,13 +268,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 const result = await authClient.completeRegistration(name, handle, acceptedTerms!, true);
                 await refresh();
                 if (currentApplication() !== application) return;
-                navigate(
-                  authenticationResultDestination(
-                    result.next,
-                    application,
-                    application === "foundry" ? requestedNext : next
-                  )
-                );
+                navigate(authenticationResultDestination(result.next, application, sentNext));
               } else if (register) {
                 try {
                   setPendingSignUp(
@@ -284,7 +278,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                       name,
                       handle,
                       intent: "explore",
-                      next: application === "foundry" ? requestedNext : next,
+                      next: sentNext,
                       terms: acceptedTerms!,
                       ageConfirmed: true,
                       ...(humanToken ? { humanToken } : {})
@@ -295,13 +289,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                   if (humanCheck) setHumanReset(value => value + 1);
                 }
               } else
-                await finish(
-                  await authClient.login(
-                    email,
-                    password,
-                    application === "foundry" ? requestedNext : next
-                  )
-                );
+                await finish(await authClient.login(email, password, sentNext));
             } catch (error) {
               if (register && error instanceof ServiceError && error.fields?.terms) reloadTerms();
               throw error;
@@ -401,11 +389,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
             className="button subtle full"
             disabled={task.pending || appLoading}
             onClick={() =>
-              void task.run(async () =>
-                finish(
-                  await authClient.passkeys.signIn(application === "foundry" ? requestedNext : next)
-                )
-              )
+              void task.run(async () => finish(await authClient.passkeys.signIn(sentNext)))
             }
           >
             Sign In with a Passkey

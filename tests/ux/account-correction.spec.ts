@@ -1,26 +1,19 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { signUp } from "./sign-up";
 const api = "http://localhost:3003/api",
   controls = "http://localhost:3004";
 test("legacy selections migrate and persist without hidden matching controls or query rules", async ({
   page,
 }) => {
   await page.request.post(controls + "/begin-isolated-journey");
-  const csrf = (await (await page.request.get(api + "/auth/session")).json())
-      .csrfToken,
-    handle = "legacy" + Date.now();
-  const r = await page.request.post(api + "/auth/register", {
-    headers: { "X-CSRF-Token": csrf },
-    data: {
-      name: "Isolated Member",
-      handle,
-      email: handle + "@example.test",
-      password: "Isolated browser password 2026",
-      intent: "explore",
-    },
+  const handle = "legacy" + Date.now();
+  const profile = await signUp(page, api, controls, {
+    name: "Isolated Member",
+    handle,
+    email: handle + "@example.test",
+    password: "Isolated browser password 2026",
   });
-  expect(r.status()).toBe(201);
-  const profile = (await r.json()).profile;
   expect(
     (
       await page.request.post(controls + "/scenario", {
@@ -68,21 +61,13 @@ test("policy notices record actual display, link the full document, and require 
   page,
 }) => {
   await page.request.post(controls + "/begin-isolated-journey");
-  const csrf = (await (await page.request.get(api + "/auth/session")).json())
-      .csrfToken,
-    handle = "notice" + Date.now();
-  const r = await page.request.post(api + "/auth/register", {
-    headers: { "X-CSRF-Token": csrf },
-    data: {
-      name: "Isolated Notice Member",
-      handle,
-      email: handle + "@example.test",
-      password: "Isolated browser password 2026",
-      intent: "explore",
-    },
+  const handle = "notice" + Date.now();
+  const profile = await signUp(page, api, controls, {
+    name: "Isolated Notice Member",
+    handle,
+    email: handle + "@example.test",
+    password: "Isolated browser password 2026",
   });
-  expect(r.status()).toBe(201);
-  const profile = (await r.json()).profile;
   await page.request.post(controls + "/scenario", {
     data: { profileId: profile.id, policyRevision: "material" },
   });

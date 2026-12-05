@@ -1,5 +1,4 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { resolve } from "node:path";
 import { api, capture, control, fixture, headers, login, post, read } from "./helpers";
 
 async function preferences(context: BrowserContext, patch: object) {
@@ -11,12 +10,20 @@ async function preferences(context: BrowserContext, patch: object) {
   expect(response.ok(), await response.text()).toBe(true);
   return response.json();
 }
+/** Appearance choices save as they change, without a status line: wait for the saved write. */
 async function selected(page: Page, label: string, value: string) {
-  await page
+  const saved = page.waitForResponse(
+    response =>
+      response.url().includes("/alloy/preferences") &&
+      response.request().method() === "PATCH" &&
+      response.ok()
+  );
+  const button = page
     .getByRole("group", { name: label, exact: true })
-    .getByRole("button", { name: value, exact: true })
-    .click();
-  await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
+    .getByRole("button", { name: value, exact: true });
+  await button.click();
+  await saved;
+  await expect(button).toHaveAttribute("aria-pressed", "true");
 }
 async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -105,13 +112,10 @@ test("19 Files uses contextual details, real operations and bounded preview reco
   const delivered = await context.request.get(download!);
   expect(delivered.ok(), await delivered.text()).toBe(true);
   expect((await delivered.body()).length).toBeGreaterThan(0);
-  await pane.getByRole("button", { name: "Star working-reference.webp", exact: true }).click();
-  await expect(
-    pane.getByRole("button", {
-      name: "Unstar working-reference.webp",
-      exact: true
-    })
-  ).toHaveAttribute("aria-pressed", "true");
+  // Starring became Keep: a kept file is retained first if storage goes over the allowance.
+  const keep = pane.getByRole("button", { name: "Keep working-reference.webp", exact: true });
+  await keep.click();
+  await expect(keep).toHaveAttribute("aria-pressed", "true");
   await pane.getByRole("button", { name: "Rename", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Rename", exact: true });
   await dialog.getByLabel("Name", { exact: true }).fill("working-reference-renamed.webp");
@@ -155,7 +159,7 @@ test("19 Files uses contextual details, real operations and bounded preview reco
   const bin = page.getByRole("dialog", { name: "Move to Bin?", exact: true });
   await bin.getByRole("button", { name: "Move to Bin", exact: true }).click();
   await expect(bin).toHaveCount(0);
-  await page.locator(".my-files-tabs").getByRole("button", { name: "Bin", exact: true }).click();
+  await page.locator(".my-files-views").getByRole("button", { name: "Bin", exact: true }).click();
   await page.getByRole("button", { name: "save-compatibility.md", exact: true }).click();
   await pane.getByRole("button", { name: "Restore", exact: true }).click();
   await expect(pane).toHaveCount(0);
@@ -174,30 +178,28 @@ test("21 Appearance matches the shared settings composition and persists real im
   await preferences(context, {
     appearance: {
       textSize: "standard",
-      density: "comfortable",
-      reducedMotion: false
+      density: "comfortable"
     }
   });
   await page.goto("/alloy/settings");
-  await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeAttached();
   await expect(page.locator('.alloy-settings-nav a[aria-current="page"]')).toHaveText("Appearance");
   await capture(page, "21-Appearance-Settings.png");
+  // Text size and layout density are Alloy's appearance settings (there is no motion switch).
   await selected(page, "Text Size", "Large");
-  await selected(page, "Spacing", "Compact");
-  await page.getByRole("switch", { name: "Reduce Motion", exact: false }).check();
+  await selected(page, "Layout Density", "Compact");
   await expect
     .poll(async () => (await read(context, "/preferences")).appearance)
-    .toEqual({ textSize: "large", density: "compact", reducedMotion: true });
+    .toEqual({ textSize: "large", density: "compact" });
   await page.reload();
   await expect(page.locator(".alloy-layout")).toHaveAttribute("data-font-scale", "large");
   await expect(
     page
-      .getByRole("group", { name: "Spacing", exact: true })
+      .getByRole("group", { name: "Layout Density", exact: true })
       .getByRole("button", { name: "Compact", exact: true })
   ).toHaveAttribute("aria-pressed", "true");
   await selected(page, "Text Size", "Standard");
-  await selected(page, "Spacing", "Comfortable");
-  await page.getByRole("switch", { name: "Reduce Motion", exact: false }).uncheck();
+  await selected(page, "Layout Density", "Comfortable");
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 992 });
     await noOverflow(page);
@@ -237,8 +239,9 @@ test("22 Notifications retains switches, Hub modes, shared preferences and faile
       : route.continue()
   );
   await mention.check();
+  // An unconfirmed write (a 503 without a message) says so (src/services/api.ts request).
   await expect(page.getByRole("alert")).toContainText(
-    "The request outcome could not be confirmed."
+    "We couldn't confirm whether this went through."
   );
   await expect(mention).not.toBeChecked();
   expect(await page.locator(".alloy-settings-status").textContent()).not.toContain("saved");
@@ -247,15 +250,14 @@ test("22 Notifications retains switches, Hub modes, shared preferences and faile
   await expect
     .poll(async () => (await read(context, "/preferences")).notifications.mentions)
     .toBe(true);
-  await expect(
-    page.getByRole("link", { name: "Manage Shared Preferences", exact: false })
-  ).toHaveAttribute("href", "/workspace/notifications/preferences");
   await page.setViewportSize({ width: 390, height: 844 });
   await noOverflow(page);
   await expect(mention).toBeVisible();
 });
 
-test("23 Communication and 24 Account preserve shared identity, verification and form focus", async ({
+// Alloy's settings keep Communication and Profile (name and photo). Email, handle, sign-in and
+// privacy are managed in Foundry, which the Profile section links to.
+test("23 Communication and 24 Profile preserve shared identity and form focus", async ({
   page,
   context
 }) => {
@@ -266,44 +268,20 @@ test("23 Communication and 24 Account preserve shared identity, verification and
   await page.goto("/alloy/settings/communication");
   await expect(
     page.getByRole("heading", {
-      name: "Communication and Privacy",
+      name: "Communication",
       exact: true
     })
-  ).toBeVisible();
+  ).toBeAttached();
   await capture(page, "23-Communication-and-Privacy.png");
   await page.getByRole("button", { name: "Unblock", exact: true }).click();
   await expect(page.getByText("You haven’t blocked anyone.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Review Message Requests" })).toHaveAttribute(
-    "href",
-    "/alloy/messages?tab=requests"
-  );
-  await page.getByRole("link", { name: "Account", exact: true }).click();
-  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Upload Profile Photo", exact: true }).click();
-  const uploads = page.getByRole("dialog", {
-    name: "Upload File(s)",
-    exact: true
-  });
-  await uploads.locator('input[type="file"]').setInputFiles(resolve("public/media/morgan.webp"));
-  await expect(
-    uploads
-      .locator(".upload-queue-row")
-      .filter({ hasText: "morgan.webp" })
-      .getByText("Uploaded", { exact: true })
-  ).toBeVisible();
-  await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
-  await expect(page.locator(".alloy-account-form .profile-photo-field > img")).toBeVisible();
-  await expect
-    .poll(() =>
-      page
-        .locator(".alloy-account-form .profile-photo-field > img")
-        .evaluate(image => (image as HTMLImageElement).naturalWidth)
-    )
-    .toBeGreaterThan(0);
+  await page
+    .getByRole("navigation", { name: "Settings Sections", exact: true })
+    .getByRole("link", { name: "Profile", exact: true })
+    .click();
+  await expect(page.getByRole("button", { name: "Change Photo", exact: true })).toBeVisible();
   await capture(page, "24-Account-Settings.png");
-  await page.getByRole("button", { name: "Remove", exact: true }).click();
-  await expect(page.locator(".alloy-account-form .profile-photo-field > img")).toHaveCount(0);
-  const name = page.getByLabel("Name", { exact: true });
+  const name = page.getByLabel("Display Name", { exact: true });
   await name.focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
@@ -314,19 +292,10 @@ test("23 Communication and 24 Account preserve shared identity, verification and
   }));
   expect(outline.style).not.toBe("none");
   expect(parseFloat(outline.width)).toBeGreaterThan(0);
-  const email = page.getByLabel("Email", { exact: true }),
-    original = await email.inputValue();
-  await email.fill("changed-address@alloy.test");
-  await expect(
-    page.getByText("Your email changes only after verification.", {
-      exact: false
-    })
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(email).toHaveValue(original);
-  await expect(
-    page.getByRole("link", { name: "Foundry Account Security", exact: false })
-  ).toHaveAttribute("href", "/workspace/security");
+  await expect(page.getByRole("link", { name: "Account & Sign-In" })).toHaveAttribute(
+    "href",
+    "/workspace/account"
+  );
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 992 });
     await noOverflow(page);
@@ -343,15 +312,17 @@ test("33 Amity shows Full Access only for its real fixture entitlement", async (
     data: { fullAccess: true }
   });
   expect(changed.ok()).toBe(true);
-  await page.goto("/alloy/amity");
+  // The allowance shows on Amity AI's Usage page; the Amity AI page opens the one conversation.
+  await page.goto("/alloy/amity/usage");
   await expect(page.getByRole("heading", { name: "Full Access", exact: true })).toBeVisible();
   await capture(page, "33-Amity-Access.png");
   const before = await read(context, "/navigation?scope=direct");
-  await page.getByRole("button", { name: "Open Amity Chat", exact: true }).click();
+  await page.goto("/alloy/amity");
+  await page.getByRole("button", { name: "Open Amity AI", exact: true }).click();
   await expect(page).toHaveURL(/\/alloy\/messages\//);
   const id = page.url().split("/").at(-1)!;
   await page.goto("/alloy/amity");
-  await page.getByRole("button", { name: "Back to Amity Chat", exact: true }).click();
+  await page.getByRole("button", { name: "Open Amity AI", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/alloy/messages/${id}$`));
   const after = await read(context, "/navigation?scope=direct");
   expect(
@@ -370,8 +341,8 @@ test("33 Amity shows Full Access only for its real fixture entitlement", async (
     data: { fullAccess: false }
   });
   expect(reset.ok()).toBe(true);
-  await page.goto("/alloy/amity");
-  await expect(page.getByRole("heading", { name: "Your Amity Wallet", exact: true })).toBeVisible();
+  await page.goto("/alloy/amity/usage");
+  await expect(page.getByRole("heading", { name: "Available Credits", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Full Access", exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await noOverflow(page);

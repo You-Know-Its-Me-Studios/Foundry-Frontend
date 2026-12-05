@@ -64,7 +64,8 @@ test("repair: rail label semantics, contrast geometry and message accessibility"
   });
   await page.goto(`/alloy/messages/${room.id}`);
   const rail = page.locator(`.alloy-rail a[href="/alloy/communities/${h.community.id}"]`);
-  await expect(rail).toHaveAccessibleName("QH: QA Hub 日本語");
+  // The monogram is decorative; the rail link is named by the Hub.
+  await expect(rail).toHaveAccessibleName("QA Hub 日本語");
   await rail.focus();
   await expect(rail).toBeFocused();
   await page.keyboard.press("Enter");
@@ -82,7 +83,7 @@ test("repair: rail label semantics, contrast geometry and message accessibility"
   await expect(page.getByRole("tooltip")).toHaveCount(0);
   await expect(page.locator('input[type="file"][aria-label="Attach"]')).toHaveCount(1);
   const measurements = await page
-    .locator(".alloy-sidebar-community-icon.alloy-community-initials")
+    .locator(".alloy-rail .app-rail-monogram")
     .evaluateAll(nodes =>
       nodes.map(node => {
         const e = node as HTMLElement,
@@ -249,24 +250,26 @@ for (const width of [320, 390, 767, 768, 899, 900, 1199, 1200, 1440]) {
     });
     await post(context, `/messages/${source.id}/actions`, { action: "pin", pinned: true });
     const results: unknown[] = [];
+    // A Hub's pages share Alloy's context toolbar: the navigation toggle and the location path,
+    // which names the Hub. (The separate Hub banner header was removed.)
     const inspect = async (label: string, name: string) => {
-      const header = page.locator(".alloy-community-header");
-      await expect(header.getByRole("heading", { name, exact: true })).toBeVisible();
+      const header = page.locator(".alloy-context-toolbar");
+      await expect(
+        header
+          .getByRole("navigation", { name: "Current Location", exact: true })
+          .getByTitle(name, { exact: true })
+          .first()
+      ).toBeAttached();
       await page.evaluate(() => document.fonts.ready);
       const geometry = await header.evaluate(root => {
-        const selectors = [
-          ".alloy-navigation-toggle",
-          ".alloy-community-banner-tools > a",
-          ".alloy-space-type",
-          "h1",
-          ".alloy-community-members",
-          ".alloy-community-heading > .alloy-actions > a"
-        ];
+        const selectors = [".alloy-sidebar-collapse", ".alloy-context-path"];
         const elements = selectors
           .flatMap(selector => Array.from(root.querySelectorAll<HTMLElement>(selector)))
           .filter(el => getComputedStyle(el).display !== "none");
         const bounds = elements.map(el => ({
           label: el.getAttribute("aria-label") || el.textContent?.trim(),
+          // The location path scrolls to reveal the current place, so only the others must fit.
+          scrolls: el.classList.contains("alloy-context-path"),
           rect: el.getBoundingClientRect().toJSON(),
           scrollWidth: el.scrollWidth,
           clientWidth: el.clientWidth
@@ -315,17 +318,20 @@ for (const width of [320, 390, 767, 768, 899, 900, 1199, 1200, 1440]) {
         expect(item.rect.bottom, `${item.label}: bottom edge`).toBeLessThanOrEqual(
           geometry.header.bottom + 0.5
         );
-        expect(item.scrollWidth, `${item.label}: unclipped text`).toBeLessThanOrEqual(
-          item.clientWidth + 1
-        );
+        if (!item.scrolls)
+          expect(item.scrollWidth, `${item.label}: unclipped text`).toBeLessThanOrEqual(
+            item.clientWidth + 1
+          );
       }
-      if (width < 900) {
-        const nav = header.getByRole("button", { name: "Navigation", exact: true });
-        await expect(nav).toBeVisible();
-        const rect = await nav.boundingBox();
+      // Phones open the tree as a page ("Show Navigation"); from 768px the same button collapses
+      // the tree column beside the rail.
+      const toggle = header.locator(".alloy-sidebar-collapse");
+      await expect(toggle).toBeVisible();
+      if (width < 768) {
+        await expect(toggle).toHaveAccessibleName("Show Navigation");
+        const rect = await toggle.boundingBox();
         expect(rect!.height).toBeGreaterThanOrEqual(44);
-      } else
-        await expect(header.getByRole("button", { name: "Navigation", exact: true })).toBeHidden();
+      }
     };
     await page.goto(`/alloy/messages/${room.id}?panel=pins`);
     await expect(page.getByRole("heading", { name: "Anchors", exact: true })).toBeVisible();
@@ -343,9 +349,11 @@ for (const width of [320, 390, 767, 768, 899, 900, 1199, 1200, 1440]) {
       await page.goto(path);
       await inspect(label, name);
     }
-    if (width < 900) {
-      const nav = page.getByRole("button", { name: "Navigation", exact: true }),
-        back = page.getByRole("button", { name: "Back", exact: true });
+    if (width < 768) {
+      // The toggle's name follows the state (Show or Hide Navigation); the tree's own back button
+      // is named for the page it returns to.
+      const nav = page.locator(".alloy-context-toolbar .alloy-sidebar-collapse"),
+        back = page.locator(".alloy-navigation-back");
       await nav.focus();
       await page.keyboard.press("Enter");
       await expect(back).toBeFocused();
@@ -369,10 +377,9 @@ for (const width of [320, 390, 767, 768, 899, 900, 1199, 1200, 1440]) {
       await expect(page.locator("#alloy-main")).toBeFocused();
       await expect(page.locator(".alloy-sidebar")).toBeHidden();
     }
-    // Non-Hub views use the normal toolbar and must retain their navigation behavior.
+    // Non-Hub views keep the same toolbar and their own page title.
     await page.goto("/alloy/messages");
-    await expect(page.locator(".alloy-community-header")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Messages", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Direct Messages", level: 1, exact: true })).toBeVisible();
   });
 }
 
@@ -531,7 +538,7 @@ test("@compat DM-only inbox rows, avatars, rail placement and actual Room select
   const h = await hub(context),
     amity = await post(context, "/amity/conversation", {});
   await page.goto("/alloy/messages");
-  await expect(page.getByRole("heading", { name: "Messages", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Direct Messages", level: 1, exact: true })).toBeVisible();
   await expect(
     page.locator(".alloy-conversation-row").filter({ hasText: "Amity AI" })
   ).toBeVisible();
@@ -543,28 +550,30 @@ test("@compat DM-only inbox rows, avatars, rail placement and actual Room select
   expect(dims?.width).toBe(40);
   expect(dims?.height).toBe(40);
   const rail = await page.locator(".alloy-rail").boundingBox(),
-    button = await page.locator(".alloy-rail-amity").boundingBox();
+    button = await page
+      .locator(".alloy-rail .app-rail-item")
+      .filter({ hasText: "Amity AI" })
+      .boundingBox();
   expect(button!.x + button!.width).toBeLessThanOrEqual(rail!.x + rail!.width);
+  // A Room marks its Hub on the rail and itself in the Hub's tree.
   await page.goto(`/alloy/messages/${h.rooms[0].id}`);
-  await expect(page.getByRole("tab", { name: "Hubs", exact: true })).toHaveAttribute(
-    "aria-selected",
-    "true"
-  );
-  await expect(page.locator('.alloy-rail-button[aria-current="page"]')).toHaveCount(1);
+  await expect(
+    page.locator(".alloy-rail").getByRole("link", { name: h.community.name, exact: true })
+  ).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(".alloy-rail [aria-current]")).toHaveCount(1);
   await expect(
     page.locator(`.alloy-sidebar a[href="/alloy/messages/${h.rooms[0].id}"]`)
   ).toHaveClass(/active/);
+  // Amity AI is marked on the rail and in the Home tree beside it.
   await page.goto(`/alloy/messages/${amity.id}`);
-  await expect(page.getByRole("tab", { name: "People", exact: true })).toHaveAttribute(
-    "aria-selected",
-    "true"
-  );
-  const avatar = page.locator(".alloy-sidebar .alloy-avatar-amity").first();
-  await expect(avatar).toBeVisible();
-  const box = await avatar.boundingBox();
-  expect(box?.width).toBeCloseTo(32, 4);
-  expect(box?.height).toBeCloseTo(32, 4);
-  expect(await avatar.evaluate(e => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  await expect(
+    page.locator(".alloy-rail .app-rail-item").filter({ hasText: "Amity AI" })
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Home", exact: true })
+      .locator(`a[href="/alloy/messages/${amity.id}"]`)
+  ).toHaveAttribute("aria-current", "page");
   await capture(page, "amity-private");
 });
 
@@ -646,7 +655,7 @@ test("Amity message Copy, quoted-prompt suppression, tooltips, icons and Anchors
   await page.goto(`/alloy/messages/${fixture.conversationId}`);
   const message = page.locator(`#alloy-message-${fixture.answerId}`);
   await expect(message).toBeVisible();
-  await expect(message.locator(".alloy-reply-preview")).toHaveCount(0);
+  await expect(message.locator(".alloy-message-quote")).toHaveCount(0);
   const copy = message.locator(".alloy-message-copy");
   const before = await copy.boundingBox();
   await copy.click();

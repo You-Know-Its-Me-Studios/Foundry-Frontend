@@ -2563,16 +2563,6 @@ dialog > .actions {
     width: 30px;
     min-width: 30px;
   }
-  .page-head {
-    display: block;
-    margin-bottom: var(--foundry-section-gap, 28px);
-  }
-  .page-head h1 {
-    margin-bottom: var(--foundry-small-gap, 18px);
-  }
-  .page-head > .actions {
-    margin-top: var(--foundry-related-gap, 22px);
-  }
   .page-head .eyebrow {
     font-size: 14px;
   }

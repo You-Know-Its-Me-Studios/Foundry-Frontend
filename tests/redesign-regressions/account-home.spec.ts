@@ -68,12 +68,13 @@ test("F12: independent people loading, empty array, failure/retry and populated 
       total: state === "populated" ? 1 : 0
     };
   });
-  const section = page.locator(".foundry-home-people");
+  const section = page.locator(".front-people");
   await expect(section).toContainText("Loading People");
   state = "empty";
   release();
-  await expect(section).toContainText("No public profiles to display");
-  expect(calls[0]).toEqual({ page: 1, pageSize: 3, publicOnly: true, excludeSelf: true });
+  // With no public profiles the home page leaves the People section out (src/home/HomeView.tsx).
+  await expect(section).toHaveCount(0);
+  expect(calls[0]).toEqual({ page: 1, pageSize: 3, publicOnly: true });
   await screenshot(page, "home-empty-1280");
   state = "error";
   await page.reload();

@@ -26,8 +26,7 @@ export async function capture(page:Page,file:string) {
   const filename=file.endsWith(".png")?file:`${file}.png`, bytes=readFileSync(resolve("references/redesign/Alloy-Redesign-Mockups",filename));
   const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);await page.setViewportSize({width,height});
   await page.evaluate(()=>document.fonts.ready);await expect(page.locator(".alloy-layout")).toBeVisible();
-  await expect(page.locator(".alloy-loading")).toHaveCount(0);
-  await expect(page.locator(".alloy-artwork-loading")).toHaveCount(0);
+  await expect(page.locator(".foundry-loader")).toHaveCount(0);
   await expect.poll(()=>page.locator("img").evaluateAll(images=>images.filter(image=>image.getClientRects().length&&!image.complete).length)).toBe(0);
   mkdirSync(resolve(evidence,"rendered"),{recursive:true});await page.screenshot({path:resolve(evidence,"rendered",filename)});
   const geometry=await page.evaluate(()=>({url:location.pathname+location.search,viewport:{width:innerWidth,height:innerHeight},scrollWidth:document.documentElement.scrollWidth,shell:[".alloy-sidebar",".alloy-context-toolbar",".alloy-main"].map(selector=>{const node=document.querySelector(selector)!;return {selector,rect:node.getBoundingClientRect().toJSON(),font:getComputedStyle(node).font};})}));

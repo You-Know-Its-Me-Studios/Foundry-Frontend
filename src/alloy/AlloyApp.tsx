@@ -9,7 +9,15 @@ import "./alloy-shell.css";
 import "./home.css";
 import { usePageScroll } from "../app/usePageScroll";
 import { shouldDismissOnEscape, usePrimaryShortcut } from "../app/keyboardShortcuts";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType
+} from "react";
 import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { Link, NavLink, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import {
@@ -73,31 +81,69 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { PageLoadingScope } from "../components/loading/Loaders";
 import { RootFlag } from "../app/rootFlags";
 
+/** A screen whose code loads when it is first opened. `preload` settles once the code is here or
+ * its download has failed; rendering then loads it again and reports the failure. A screen mounted
+ * once its code is here renders directly, since React.lazy would still suspend for a tick on its
+ * first render and show the frame's loader. */
+function screen<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let loaded: ComponentType<P> | undefined;
+  let loading: Promise<ComponentType<P>> | undefined;
+  const download = () =>
+    (loading ??= load().then(
+      component => (loaded = component),
+      error => {
+        loading = undefined;
+        throw error;
+      }
+    ));
+  const Lazy = lazy(() => download().then(component => ({ default: component })));
+  function Screen(props: P) {
+    // Chosen once per mount: a screen that opened through React.lazy keeps it, so it is not
+    // remounted when its code arrives.
+    const [Loaded] = useState(() => loaded);
+    return Loaded ? <Loaded {...props} /> : <Lazy {...props} />;
+  }
+  return Object.assign(Screen, {
+    preload: () => download().then(() => undefined, () => undefined),
+    ready: () => !!loaded
+  });
+}
+
 // Screens outside messaging and Home Base load when first opened.
-const Communities = lazy(() =>
-  import("./Communities").then(module => ({ default: module.Communities }))
+const Communities = screen(() => import("./Communities").then(module => module.Communities));
+const CommunitySetup = screen(() =>
+  import("./CommunitySetup").then(module => module.CommunitySetup)
 );
-const CommunitySetup = lazy(() =>
-  import("./CommunitySetup").then(module => ({ default: module.CommunitySetup }))
+const CommunityScreen = screen(() =>
+  import("./CommunityManagement").then(module => module.CommunityScreen)
 );
-const CommunityScreen = lazy(() =>
-  import("./CommunityManagement").then(module => ({ default: module.CommunityScreen }))
+const CommunitySettings = screen(() =>
+  import("./CommunityManagement").then(module => module.CommunitySettings)
 );
-const CommunitySettings = lazy(() =>
-  import("./CommunityManagement").then(module => ({ default: module.CommunitySettings }))
+const InviteScreen = screen(() =>
+  import("./CommunityManagement").then(module => module.InviteScreen)
 );
-const InviteScreen = lazy(() =>
-  import("./CommunityManagement").then(module => ({ default: module.InviteScreen }))
-);
-const SearchScreen = lazy(() =>
-  import("./Search").then(module => ({ default: module.SearchScreen }))
-);
-const AlloySettings = lazy(() =>
-  import("./Settings").then(module => ({ default: module.AlloySettings }))
-);
-const PeopleDirectory = lazy(() =>
-  import("./People").then(module => ({ default: module.PeopleDirectory }))
-);
+const SearchScreen = screen(() => import("./Search").then(module => module.SearchScreen));
+const AlloySettings = screen(() => import("./Settings").then(module => module.AlloySettings));
+const PeopleDirectory = screen(() => import("./People").then(module => module.PeopleDirectory));
+
+type LoadedOnFirstUse = { preload: () => Promise<void>; ready: () => boolean };
+/** The screen above that an address opens, matched as Shell's routes match it. Entering Alloy at
+ * one downloads its code alongside the session check and inside the one entry loader, so the page
+ * never opens on a second loader of its own. */
+function screenFor(pathname: string): LoadedOnFirstUse | undefined {
+  const path = legacyAlloyPath(pathname).toLowerCase().replace(/\/+$/, "");
+  if (path === "/alloy/people") return PeopleDirectory;
+  if (path === "/alloy/search") return SearchScreen;
+  if (/^\/alloy\/settings(?:\/(?:notifications|communication|profile|agents))?$/.test(path))
+    return AlloySettings;
+  if (path === "/alloy/communities") return Communities;
+  if (path === "/alloy/communities/new") return CommunitySetup;
+  if (/^\/alloy\/communities\/[^/]+$/.test(path)) return CommunityScreen;
+  if (/^\/alloy\/communities\/[^/]+\/settings(?:\/[^/]+)?$/.test(path)) return CommunitySettings;
+  if (/^\/alloy\/invites\/[^/]+$/.test(path)) return InviteScreen;
+  return undefined;
+}
 
 function hubMonogram(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -142,6 +188,11 @@ function AlloyContent() {
   const { appLoading, loadError, refresh, mfaChallenge, account } = useApp();
   const person = usePerson(),
     location = useLocation();
+  // The page Alloy is entered at downloads its code while the session loads; Shell waits for it.
+  const [entryScreen] = useState(() => screenFor(location.pathname));
+  useEffect(() => {
+    void entryScreen?.preload();
+  }, [entryScreen]);
   const moved = foundryDestination(location.pathname);
   if (moved) return <Navigate replace to={`${moved}${location.search}${location.hash}`} />;
   if (appLoading)
@@ -683,11 +734,26 @@ function Shell() {
   const crumbs = pageContext?.key === location.key ? pageContext.crumbs : fallbackCrumbs;
   const routePending = !settings.appearanceReady ? !settings.error : contextPending;
   // Entering Alloy shows one loading state: the bar and one loader, as before the account was
-  // known, until the member's settings, their Hubs and conversations, and the addressed Hub or
-  // conversation are ready, so no page opens on a loader of its own after the frame appears.
-  // Later waits load inside the frame.
+  // known, until the member's settings, their Hubs and conversations, the addressed Hub or
+  // conversation, and the code of a page that loads on first use (screenFor) are ready, so no page
+  // opens on a loader of its own after the frame appears. Later waits load inside the frame.
+  const [entryScreen] = useState(() => screenFor(location.pathname));
+  const [entryScreenReady, setEntryScreenReady] = useState(
+    () => !entryScreen || entryScreen.ready()
+  );
+  useEffect(() => {
+    if (!entryScreen || entryScreenReady) return;
+    let live = true;
+    void entryScreen.preload().then(() => {
+      if (live) setEntryScreenReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [entryScreen, entryScreenReady]);
   const entered = useRef(false);
-  const entering = !entered.current && (routePending || (loading && !home && !error));
+  const entering =
+    !entered.current && (routePending || (loading && !home && !error) || !entryScreenReady);
   useLayoutEffect(() => {
     if (!entering) entered.current = true;
   });
@@ -1177,9 +1243,11 @@ function Shell() {
                     <Route
                       path="*"
                       element={
-                        <Empty icon={LinkBreak} title="This Page Is Unavailable">
-                          <Link to={alloyPath("/alloy")}>Back to Dashboard</Link>
-                        </Empty>
+                        <div className="alloy-page alloy-pane-page">
+                          <Empty icon={LinkBreak} title="This Page Is Unavailable">
+                            <Link to={alloyPath("/alloy")}>Back to Dashboard</Link>
+                          </Empty>
+                        </div>
                       }
                     />
                   </Routes>

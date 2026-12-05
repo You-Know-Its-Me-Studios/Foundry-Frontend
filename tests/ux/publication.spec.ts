@@ -1,25 +1,18 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { signUp, signUpCode } from "./sign-up";
 const api = "http://localhost:3003/api",
   controls = "http://localhost:3004",
   bio =
     "I make accessible game interfaces and test keyboard and controller input.";
 async function member(page: Page) {
   const handle = "publish" + Date.now();
-  const csrf = (await (await page.request.get(api + "/auth/session")).json())
-    .csrfToken;
-  const r = await page.request.post(api + "/auth/register", {
-    headers: { "X-CSRF-Token": csrf },
-    data: {
-      name: "Isolated Publication Member",
-      handle,
-      email: handle + "@example.test",
-      password: "Isolated browser password 2026",
-      intent: "explore",
-    },
+  return signUp(page, api, controls, {
+    name: "Isolated Publication Member",
+    handle,
+    email: handle + "@example.test",
+    password: "Isolated browser password 2026",
   });
-  expect(r.status()).toBe(201);
-  return (await r.json()).profile;
 }
 async function own(page: Page) {
   const d = await (await page.request.get(api + "/view")).json();
@@ -78,23 +71,20 @@ test("fresh registration and captured email preserve private defaults", async ({
   await page
     .getByRole("button", { name: "Create Account", exact: true })
     .click();
-  await expect(page).toHaveURL(/verify-email/);
+  // Sign-up emails a six-digit code; entering it creates the account with a verified email.
+  await expect(
+    page.getByRole("heading", { name: "Check Your Email", exact: true }),
+  ).toBeVisible();
+  // Entering the last digit submits the code.
+  await page
+    .getByLabel("Digit 1 of 6", { exact: true })
+    .fill(await signUpCode(page, controls, email));
+  await expect(page).toHaveURL(/\/workspace$/);
   expect(await own(page)).toMatchObject({
     visibility: "private",
     availability: "unset",
     onboardingComplete: false,
   });
-  const mails = await (await page.request.get(controls + "/mail")).json();
-  await page.goto(
-    new URL(
-      mails.findLast((m: any) => m.to === email).href,
-      "http://localhost:5179",
-    ).href,
-  );
-  await page.getByRole("button", { name: "Verify Email", exact: true }).click();
-  await expect(
-    page.getByText("Your email is verified.", { exact: true }),
-  ).toBeVisible();
 });
 test("settings correction, portfolio prerequisite and destination-specific return", async ({
   page,

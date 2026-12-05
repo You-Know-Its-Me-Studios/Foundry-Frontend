@@ -2,8 +2,7 @@
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
-import { testEnvironment, testConfig, applicationAgent } from "../../../Backend/tests/support";
-import { withRegistrationTerms } from "../../../Backend/tests/registration-terms-fixture";
+import { testEnvironment, testConfig, applicationAgent, registerTestAccount } from "../../../Backend/tests/support";
 import { createApp } from "../../../Backend/src/app";
 import { DomainService } from "../../../Backend/src/services/domain";
 import { MongoPersistence } from "../../../Backend/src/store";
@@ -15,12 +14,9 @@ const env = await testEnvironment();
 const password = "Isolated project decision password 2026!";
 async function register(name: string, handle: string) {
   const agent = applicationAgent(env.app), email = `${handle}@example.test`;
-  let csrf = (await agent.get("/api/auth/session")).body.csrfToken;
-  const result = await agent.post("/api/auth/register").set("X-CSRF-Token", csrf).send(await withRegistrationTerms(env, { name, handle, email, password }));
+  // Sign-up confirms an emailed code, which also verifies the email address.
+  const result = await registerTestAccount(env, agent, { name, handle, email, password });
   if (result.status !== 201) throw Error(`Fixture registration failed: ${result.status} ${result.text}`);
-  csrf = (await agent.get("/api/auth/session")).body.csrfToken;
-  const verified = await agent.post("/api/auth/verify").set("X-CSRF-Token", csrf).send({ token: env.mailer.token(email) });
-  if (verified.status !== 200) throw Error("Fixture verification failed.");
   return { id: result.body.profile.id, email };
 }
 const owner = await register("Project Owner QA", "project_owner_qa"), member = await register("Project Team QA", "project_team_qa");

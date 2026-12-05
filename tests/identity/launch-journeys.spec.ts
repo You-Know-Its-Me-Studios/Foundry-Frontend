@@ -23,6 +23,16 @@ async function capturedLink(page: Page, email: string, kind: string) {
   expect(url.origin).toBe("http://localhost:5179");
   return url.href;
 }
+/** The code from the latest sign-up email to `email` (Backend auth.ts sends it in the body). */
+async function signUpCode(page: Page, email: string) {
+  let code: string | undefined;
+  await expect.poll(async () => {
+    const messages: { to: string; title: string; body: string }[] = await (await page.request.get(`${controls}/mail`)).json();
+    code = messages.findLast(row => row.to === email && row.title === "Your Foundry Sign-Up Code")?.body.match(/\b(\d{6})\b/)?.[1];
+    return !!code;
+  }, { message: "Captured sign-up code email" }).toBe(true);
+  return code!;
+}
 
 test.beforeEach(async ({ page }) => {
   // Separate synthetic members sharing one loopback IP; application limits are
@@ -41,7 +51,14 @@ async function newMember(page: Page) {
   await page.getByRole("checkbox", { name: "I am 18 or older" }).check();
   const registration = page.waitForResponse(r => r.url() === `${api}/auth/register` && r.request().method() === "POST");
   await page.getByRole("button", { name: "Create Account", exact: true }).click();
-  expect((await registration).status()).toBe(201);
+  // Sign-up emails a six-digit code; the account exists only once the code is confirmed.
+  expect((await registration).status()).toBe(202);
+  await expect(page.getByRole("heading", { name: "Check Your Email", exact: true })).toBeVisible();
+  const code = await signUpCode(page, email);
+  const verification = page.waitForResponse(r => r.url() === `${api}/auth/register/verify` && r.request().method() === "POST");
+  // Entering the last digit submits the code.
+  await page.getByLabel("Digit 1 of 6", { exact: true }).fill(code);
+  expect((await verification).status()).toBe(201);
   // A new member lands straight in Foundry.
   await expect(page).toHaveURL(/\/workspace$/);
   return { email, handle };
@@ -83,11 +100,11 @@ test("free member saves a product draft and accepts seller clickwrap independent
   expect(account.agreementSigned).toBe(false);
   expect(account.stores).toHaveLength(1);
   await page.goto(`/workspace/marketplace/products/new?store=${account.stores[0].id}`);
-  await page.getByLabel("Product Title", { exact: true }).fill(`Resource ${handle}`);
-  await page.getByRole("button", { name: "Create Product Draft", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill(`Resource ${handle}`);
+  await page.getByRole("button", { name: "Save Draft", exact: true }).click();
   await expect(page).not.toHaveURL(/\/products\/new/);
   await page.reload();
-  await expect(page.getByLabel("Product Title", { exact: true })).toHaveValue(`Resource ${handle}`);
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(`Resource ${handle}`);
   const draftUrl = page.url();
   await page.goto(`/workspace/commercial-onboarding?capabilities=commercial,marketplace&returnTo=${encodeURIComponent(new URL(draftUrl).pathname)}`);
   const commercial = page.locator('input[name="commercialAccessAgreement"]');
@@ -99,13 +116,13 @@ test("free member saves a product draft and accepts seller clickwrap independent
   await expect(page.getByText("Marketplace Seller Agreement Accepted", { exact: true })).toBeVisible();
   await expect(commercial).not.toBeChecked();
   await expect(page.getByRole("button", { name: "Sign Commercial Access Agreement", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Continue Original Action", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled();
   expect((await (await page.request.get(`${api}/marketplace/account`)).json()).agreementSigned).toBe(true);
   await page.goto(draftUrl);
-  await expect(page.getByLabel("Product Title", { exact: true })).toHaveValue(`Resource ${handle}`);
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(`Resource ${handle}`);
 });
 
-test("mobile member can complete registration and setup without horizontal overflow", async ({ page }) => {
+test("mobile member can complete registration without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await newMember(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
