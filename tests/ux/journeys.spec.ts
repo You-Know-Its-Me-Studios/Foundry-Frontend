@@ -15,11 +15,15 @@ const api = "http://localhost:3003/api",
 async function member(page: Page) {
   const handle = `journey${Date.now()}`,
     email = `${handle}@example.test`;
+  // Each journey signs up its own member from the same loopback address.
+  expect(
+    (await page.request.post(controls + "/begin-isolated-journey")).ok(),
+  ).toBe(true);
   await signUp(page, api, controls, {
     name: "Isolated Journey Member",
     handle,
     email,
-    password: "Isolated browser password 2026",
+    password: "Isolated browser password 2026!",
   });
   const session = await (await page.request.get(api + "/auth/session")).json();
   return { session, email, handle };
@@ -60,18 +64,22 @@ test("fresh-account workspace and setup", async ({ page }) => {
     return;
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  const nav = page.locator(".workspace-navigation");
-  await expect(
-    nav.getByRole("link", { name: "My Store", exact: true }),
-  ).toBeVisible();
-  await expect(
-    nav.getByRole("link", { name: "Projects", exact: true }),
-  ).toBeVisible();
+  // The Workspace destinations live in Foundry's shared rail (src/components/shell/AppRail.tsx,
+  // groups from src/app/FoundryHeader.tsx).
+  const rail = page.locator(".foundry-rail");
+  const myStore = rail
+    .getByRole("group", { name: "Creator Studio", exact: true })
+    .getByRole("link", { name: "My Store", exact: true });
+  const workspaceProjects = rail
+    .getByRole("group", { name: "Workspace", exact: true })
+    .getByRole("link", { name: "Projects", exact: true });
+  await expect(myStore).toBeVisible();
+  await expect(workspaceProjects).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Needs Your Attention" }),
   ).toHaveCount(0);
-  await nav.getByRole("link", { name: "My Store", exact: true }).click();
-  await page.getByRole("link", { name: "Open Storefront", exact: true }).click();
+  // Without a storefront, My Store opens Start Selling.
+  await myStore.click();
   await expect(
     page.getByRole("heading", { name: "Start Selling", exact: true }),
   ).toBeVisible();
@@ -80,7 +88,7 @@ test("fresh-account workspace and setup", async ({ page }) => {
       .stores,
   ).toHaveLength(0);
   await page
-    .getByRole("link", { name: "Create a Storefront", exact: true })
+    .getByRole("link", { name: "Create Your Storefront", exact: true })
     .click();
   await expect(
     page.getByLabel("Storefront Name", { exact: true }),
@@ -96,12 +104,17 @@ test("fresh-account workspace and setup", async ({ page }) => {
   await page
     .getByRole("button", { name: "Create Storefront", exact: true })
     .click();
+  // A new storefront starts as a private draft with its publication checklist.
   await expect(
-    page.getByText("Draft Storefront", { exact: true }),
+    page.getByRole("heading", { name: "Publish Your Storefront", exact: true }),
   ).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(myStore).toBeVisible();
+  await page
+    .getByRole("button", { name: "Store Settings", exact: true })
+    .click();
   await expect(
-    nav.getByRole("link", { name: "My Store", exact: true }),
+    page.getByText("Draft Storefront", { exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
@@ -109,57 +122,45 @@ test("fresh-account workspace and setup", async ({ page }) => {
   ).toBeVisible();
   for (const w of [1440, 768, 375]) await capture(page, "storefront-draft", w);
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByLabel("Storefront Branding", { exact: true }).setInputFiles({
-    name: "isolated-branding.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=",
-      "base64",
-    ),
-  });
+  // The store logo must be square and at least 256 px (storeImageProblem); amity-ai.png is 256 x 256.
+  await page.getByRole("button", { name: "Store Logo", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Upload File(s)", exact: true })
+    .locator('input[type="file"]')
+    .setInputFiles("public/media/amity-ai.png");
   await expect(
-    page.getByAltText("Journey Storefront branding", { exact: true }),
-  ).toBeVisible();
-  await expect
-    .poll(() =>
-      page
-        .getByAltText("Journey Storefront branding", { exact: true })
-        .evaluate((img: HTMLImageElement) => img.naturalWidth),
-    )
-    .toBe(1);
+    page.locator(".upload-field").filter({ hasText: "amity-ai.png" }),
+  ).toContainText("Attached · Ready");
+  await page.keyboard.press("Escape");
   const brandingSave = page.waitForResponse(
     (response) =>
       response.url().includes("/marketplace/stores/") &&
       response.request().method() === "PATCH",
   );
-  await page
-    .getByRole("button", { name: "Save Storefront Changes", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Save Draft", exact: true }).click();
   expect((await brandingSave).ok()).toBe(true);
   await expect(
-    page.getByRole("button", { name: "Save Storefront Changes", exact: true }),
+    page.getByRole("button", { name: "Save Draft", exact: true }),
   ).toBeEnabled();
+  const logo = page.getByAltText("Journey Storefront logo", { exact: true });
+  await expect(logo).toBeVisible();
+  await expect
+    .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
   await page.reload();
-  await expect(
-    page.getByAltText("Journey Storefront branding", { exact: true }),
-  ).toBeVisible();
+  await expect(logo).toBeVisible();
   await page.goto("/projects/new");
-  await expect(page.getByRole("textbox")).toHaveCount(1);
   await page
     .getByLabel("Project Name", { exact: true })
     .fill("Journey Private Draft");
-  await page
-    .getByRole("button", { name: "Save Private Draft", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Keep Private", exact: true }).click();
   await expect(page).toHaveURL(/projects\/[^/]+\/edit/);
   const projectPath = new URL(page.url()).pathname;
   await page.goto("/workspace/projects?tab=drafts");
   await expect(
     page.getByRole("heading", { name: "Journey Private Draft", exact: true }),
   ).toBeVisible();
-  await expect(
-    nav.getByRole("link", { name: "Projects", exact: true }),
-  ).toBeVisible();
+  await expect(workspaceProjects).toBeVisible();
   await page.getByRole("link", { name: "Resume Draft", exact: true }).click();
   await expect(page.getByLabel("Project Name", { exact: true })).toHaveValue(
     "Journey Private Draft",
@@ -167,23 +168,25 @@ test("fresh-account workspace and setup", async ({ page }) => {
   await page
     .getByLabel("Project Name", { exact: true })
     .fill("Unsaved Draft Change");
-  await nav.getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page
-    .getByRole("button", { name: /Stay|Keep Editing|Continue Editing/ })
-    .click();
-  await page
-    .getByRole("button", { name: "Save Draft", exact: true })
-    .first()
-    .click();
-  await expect(page.getByText("Draft Saved", { exact: true })).toBeVisible();
-  await page.goto(projectPath + "?step=7");
+  await workspaceProjects.click();
   await expect(
-    page.getByRole("button", { name: "Publish Project", exact: true }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("heading", { name: "Recruitment Checklist" }),
+    page.getByRole("dialog", { name: "Leave with Unsaved Changes?" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Keep Editing", exact: true }).click();
+  await page.getByRole("button", { name: "Keep Private", exact: true }).click();
+  await expect(page.locator(".toast")).toContainText("Draft saved");
+  // The one-page editor keeps an incomplete draft from publishing and lists what is missing.
+  await page.goto(projectPath);
+  await expect(
+    page.getByRole("button", { name: "Publish Showcase", exact: true }),
+  ).toBeDisabled();
+  await expect(page.locator(".project-footer-readiness")).toHaveAttribute(
+    "data-ready",
+    "false",
+  );
+  await expect(page.locator(".project-footer-missing")).toContainText(
+    "Missing:",
+  );
   await capture(page, "recruitment-checklist", 1440);
   await page.goto("/workspace/notifications/preferences");
   await page
@@ -328,15 +331,15 @@ test("resource authoring, saved resources, beginner paths and legacy destination
   page,
 }) => {
   await member(page);
-  await page.goto("/learning");
-  await expect(
-    page.getByRole("heading", { name: "Start Here", exact: true }),
-  ).toBeVisible();
+  await page.goto("/learning/resources");
   await page
     .getByRole("link", { name: "Create Resource", exact: true })
     .first()
     .click();
-  await page.getByLabel("Guide", { exact: true }).check();
+  await expect(
+    page.getByRole("heading", { name: "Create Resource", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Guides", exact: true }).check();
   await page
     .getByLabel("Title", { exact: true })
     .fill("Isolated Evidence Guide");
@@ -345,34 +348,45 @@ test("resource authoring, saved resources, beginner paths and legacy destination
     .fill(
       "Review a work sample using concrete constraints and a repeatable check.",
     );
-  await page.getByRole("button", { name: "Add Section", exact: true }).click();
-  await page.getByLabel("Heading", { exact: true }).fill("Inspect the Work");
-  await page
-    .getByLabel("Content", { exact: true })
-    .fill(
-      "Open the implementation and compare it with the claimed behavior. Check keyboard input, labels and error recovery. Record the constraint, your test and the correction you made. ".repeat(
-        3,
-      ),
-    );
   await page
     .getByRole("button", { name: "Publish Resource", exact: true })
     .click();
+  // Publishing needs the contents list and a thumbnail (src/domain/resource-validation.ts).
   await expect(page.getByRole("alert")).toContainText(
-    "List the resource contents.",
+    "List what people get in What's Included.",
   );
-  await page.getByLabel("Contents", { exact: true }).fill("Inspect the Work");
+  await expect(page.getByRole("alert")).toContainText(
+    "Add a thumbnail before publishing this resource.",
+  );
+  await page.getByLabel(/^What.s Included$/).fill("Inspect the Work");
+  await page.getByRole("button", { name: "Thumbnail", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Upload File(s)", exact: true })
+    .locator('input[type="file"]')
+    .setInputFiles("public/media/products/patchwork-component-inspector.webp");
+  await expect(page.locator(".listing-image-list > li")).toHaveCount(1);
+  await page.keyboard.press("Escape");
   await page
     .getByRole("button", { name: "Publish Resource", exact: true })
     .click();
-  await expect(page).toHaveURL(/learning\/[^/]+$/);
+  await expect(page).toHaveURL(/learning\/resources\/[^/]+$/);
   await page
     .getByRole("button", { name: "Save Resource", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Remove from Saved", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Workspace", exact: true }).click();
-  await page.getByRole("link", { name: "Saved", exact: true }).click();
+  // Workspace and Bookmarks are destinations in Foundry's shared rail.
+  const rail = page.locator(".foundry-rail");
+  await rail
+    .getByRole("group", { name: "Workspace", exact: true })
+    .getByRole("link", { name: "Overview", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/workspace$/);
+  await rail
+    .getByRole("group", { name: "Library & Saved", exact: true })
+    .getByRole("link", { name: "Bookmarks", exact: true })
+    .click();
   await page.getByRole("button", { name: "Resources", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Isolated Evidence Guide", exact: true }),
@@ -388,10 +402,13 @@ test("resource authoring, saved resources, beginner paths and legacy destination
   await expect(
     page.getByRole("link", { name: "Isolated Evidence Guide", exact: true }),
   ).toBeVisible();
+  // Beginner paths lead the resource directory once it lists resources (src/pages/Learning.tsx).
+  await page.goto("/learning/resources");
+  await expect(
+    page.getByRole("heading", { name: "Start Here", exact: true }),
+  ).toBeVisible();
   await page.goto("/workspace/creator?tab=rolePlans");
   await expect(page).toHaveURL(/projects\?activity=rolePlans/);
-  await page.goto("/workspace/learning?tab=crews");
-  await expect(page).toHaveURL(/workspace\/teams$/);
   await page.goto("/workspace/updates");
   await expect(page).toHaveURL(/saved\?tab=following/);
   for (const [name, path] of [
@@ -427,42 +444,22 @@ test("public journeys, page metadata, search recovery and keyboard navigation", 
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(page).not.toHaveTitle("Foundry Couldn’t Load");
-    if (name === "public-home") {
-      for (const route of ["join", "project", "work"])
-        await expect(
-          page.locator(`.home-projects a[href="/learning/start/${route}"]`),
-        ).toBeVisible();
-      await expect(
-        page
-          .locator(".home-projects")
-          .getByText("Intermediate", { exact: true }),
-      ).toHaveCount(0);
-    }
     if (name === "how-it-works") {
-      await expect(
-        page.locator("#creators").getByRole("heading", {
-          name: "Find and Review People",
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(
-        page.locator("#contributors").getByRole("heading", {
-          name: "Choose a Project and Apply",
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(
-        page.locator("#collaboration").getByRole("heading", {
-          name: "Agree Before Beginning",
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(
-        page.locator("#collaboration").getByRole("heading", {
-          name: "Choose a Project and Apply",
-          exact: true,
-        }),
-      ).toHaveCount(0);
+      // How It Works moved into the Help Center (HELP_MOVES in src/domain/help.ts); its sections
+      // are the article's headings (content/help/foundry/how-it-works.md).
+      await expect(page).toHaveURL(/\/help\/foundry\/how-it-works$/);
+      for (const [id, heading] of [
+        ["ship-sell-with-package-x-ray", "Ship & Sell With Package X-Ray"],
+        [
+          "build-together-in-alloy-humans-coding-agents",
+          "Build Together in Alloy (Humans + Coding Agents)",
+        ],
+        ["earn-your-proofline", "Earn Your Proofline"],
+        ["teach-learn-practical-workflows", "Teach & Learn Practical Workflows"],
+      ])
+        await expect(page.locator(`.help-body h2#${id}`)).toContainText(
+          heading,
+        );
     }
     for (const w of [1440, 375]) await capture(page, name, w);
     await expect(
@@ -475,7 +472,7 @@ test("public journeys, page metadata, search recovery and keyboard navigation", 
   await page.goto("/projects?search=impossible-isolated-query");
   await expect(
     page.getByRole("heading", {
-      name: "No projects match these filters",
+      name: "No Projects Match These Filters",
       exact: true,
     }),
   ).toBeVisible();

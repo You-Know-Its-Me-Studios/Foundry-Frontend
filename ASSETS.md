@@ -11,8 +11,6 @@ The following WebP assets were extracted from that user-supplied reference with 
 | Local asset                    | Dimensions | Source crop (left, top, right, bottom) | Use                                     |
 | ------------------------------ | ---------- | -------------------------------------- | --------------------------------------- |
 | `public/media/afterlight.webp` | 846 × 400  | 638, 85, 1484, 485                     | Featured Afterlight environment artwork |
-| `public/media/avery.webp`      | 117 × 107  | 1101, 729, 1218, 836                   | Fictional Avery Chen preview portrait   |
-| `public/media/morgan.webp`     | 117 × 108  | 1101, 849, 1218, 957                   | Fictional Morgan Vale preview portrait  |
 
 The names paired with these supplied portrait images identify fictional sample identities only. They make no claim about the pictured subjects' real names, occupations, or endorsement.
 
@@ -27,7 +25,6 @@ License basis: [Unsplash License](https://unsplash.com/license), inspected durin
 | `public/media/coastline.webp` | 1400 × 933  | https://images.unsplash.com/photo-1518837695005-2083093ee35b | Ocean waves; environmental mood reference for coastal ecology game                                                                                                                                                            |
 | `public/media/orbit.webp`     | 1400 × 932  | https://images.unsplash.com/photo-1446776811953-b23d57bd21aa | Earth from orbit; setting reference for orbital salvage game                                                                                                                                                                  |
 | `public/media/rain-city.webp` | 1138 × 1400 | https://images.unsplash.com/photo-1694947022267-37bf6a255f25 | Alex varela, “a city street at night in the rain,” published September 17, 2023; [original photo page](https://unsplash.com/photos/a-city-street-at-night-in-the-rain-_feTI3bCcp8) explicitly identifies the Unsplash License |
-| `public/media/woodland.webp`  | 1400 × 933  | https://images.unsplash.com/photo-1448375240586-882707db888b | Woodland landscape; environment reference for woodland game                                                                                                                                                                   |
 | `public/media/desert.webp`    | 1400 × 927  | https://images.unsplash.com/photo-1509316785289-025f5b846b35 | Desert mesas; terrain reference for tactical robot game                                                                                                                                                                       |
 
 The image CDN retrieval parameters were `auto=format&fit=crop&w=1400&q=90`; the rain photo was additionally resized proportionally to a maximum height of 1400 px. All eight final WebP files were successfully decoded with Pillow and inspected together in `references/asset-inspection.jpg`.

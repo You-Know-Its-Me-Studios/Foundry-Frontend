@@ -2,7 +2,7 @@
 
 ## Desktop Workspace and Hub Kanban Board
 
-The approved visual specification is the 33 numbered PNGs in [references/redesign/Alloy-Redesign-Mockups](../references/redesign/Alloy-Redesign-Mockups/), at their native 1585/1586 by 992 dimensions. One persistent React shell provides a 240px sidebar, 60px context header and content area without the former outer margin/frame. Shared page padding is normally 26px. The near-black canvas, neutral raised surfaces, subtle borders, off-white text, white primary actions and restrained amber selections are scoped to `.alloy-app`. The wordmark uses the existing opposed-arrow artwork from `public/media/alloy-mark.svg`; the obsolete diagonal-loop SVG is removed. Illustrative reference names, artwork, counts, permissions and billing states do not replace real application data.
+Alloy uses the platform's shared design system (see docs/CSS.md): the family bar, the shared AppRail for its spaces and Hubs, the shared palette in light and dark with Alloy's copper accent, IBM Plex type, and the 1200px page frame for document pages. Conversations, the board and the Workbench stay fluid. Illustrative names, artwork, counts, permissions and billing states never replace real application data.
 
 Home Base, People, global Search, personal Files and personal settings show the collapsed Your Hubs selector. Hub routes show the authorized selected Hub with Briefing, Workbench, Kanban Board and Rooms; the Room list expands in its own context. Direct-conversation switching appears within a direct conversation, not across unrelated personal or Hub screens. The sidebar account area stays below the scrolling navigation. Below 900px the shared Navigation control exposes the same destinations and retains the mounted route content.
 

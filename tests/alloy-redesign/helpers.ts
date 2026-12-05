@@ -1,5 +1,5 @@
-import { expect, type BrowserContext, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 export const api="http://localhost:4319/api", control="http://localhost:4320", headers={"X-Foundry-App":"alloy"};
@@ -22,9 +22,10 @@ export async function login(context:BrowserContext,who="alice") {
 export async function read(context:BrowserContext,path:string) { const response=await context.request.get(`${api}/alloy${path}`,{headers});expect(response.ok(),await response.text()).toBe(true);return response.json(); }
 export async function post(context:BrowserContext,path:string,data:object={}) { const {csrfToken}=await (await context.request.get(`${api}/auth/session`,{headers})).json();const response=await context.request.post(`${api}/alloy${path}`,{headers:{...headers,"X-CSRF-Token":csrfToken},data});expect(response.ok(),await response.text()).toBe(true);return response.json(); }
 export async function fixture(context:BrowserContext) { const response=await context.request.post(`${control}/qa-redesign-fixture`);expect(response.ok(),await response.text()).toBe(true);const data=await response.json();expect(data.isolated).toBe(true);return data; }
+/** Records the rendered screen and its shell geometry as evidence at the configured desktop viewport. */
 export async function capture(page:Page,file:string) {
-  const filename=file.endsWith(".png")?file:`${file}.png`, bytes=readFileSync(resolve("references/redesign/Alloy-Redesign-Mockups",filename));
-  const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);await page.setViewportSize({width,height});
+  const filename=file.endsWith(".png")?file:`${file}.png`, viewport=test.info().project.use.viewport;
+  if(viewport)await page.setViewportSize(viewport);
   await page.evaluate(()=>document.fonts.ready);await expect(page.locator(".alloy-layout")).toBeVisible();
   await expect(page.locator(".foundry-loader")).toHaveCount(0);
   await expect.poll(()=>page.locator("img").evaluateAll((images:HTMLImageElement[])=>images.filter(image=>image.getClientRects().length&&!image.complete).length)).toBe(0);

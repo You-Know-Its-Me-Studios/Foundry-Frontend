@@ -14,7 +14,8 @@ export async function signUpCode(page: Page, controls: string, email: string) {
           body: string;
         }[];
         code = messages
-          .findLast(row => row.to === email && row.title === "Your Foundry Sign-Up Code")
+          .filter(row => row.to === email && row.title === "Your Foundry Sign-Up Code")
+          .at(-1)
           ?.body.match(/\b(\d{6})\b/)?.[1];
         return !!code;
       },

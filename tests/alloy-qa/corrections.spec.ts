@@ -157,7 +157,7 @@ test("correction: active text has no draft writes or traffic; failed delivery, r
   await page.goto(path);
   await page
     .locator('input[type=file][aria-label="Attach"]')
-    .setInputFiles(resolve("public/media/woodland.webp"));
+    .setInputFiles(resolve("public/media/products/patchwork-component-inspector.webp"));
   await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect
@@ -182,8 +182,7 @@ test("correction: Room defaults and explicit role restrictions persist without w
   page,
   context
 }) => {
-  const h = await hub(context),
-    room = h.rooms[0];
+  const h = await hub(context);
   await page.goto(`/alloy/communities/${h.community.id}/settings/rooms`);
   await expect(page.getByRole("combobox", { name: "Read Access", exact: true })).toHaveText(
     "Hub Default"

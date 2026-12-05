@@ -286,10 +286,10 @@ test("image contribution and iteration upload preserve both real media versions"
   const uploads = page.getByRole("dialog", { name: "Upload File(s)", exact: true });
   await uploads.locator('input[type="file"]').setInputFiles({ name: "unsupported.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7 unsupported image fixture") });
   await expect(uploads.getByRole("alert")).toContainText("Choose a supported file type for this destination.");
-  await uploads.locator('input[type="file"]').setInputFiles(resolve("public/media/morgan.webp"));
-  await expect(uploads.locator(".upload-queue-row").filter({ hasText: "morgan.webp" }).getByText("Uploaded", { exact: true })).toBeVisible();
+  await uploads.locator('input[type="file"]').setInputFiles(resolve("public/media/products/patchwork-component-inspector.webp"));
+  await expect(uploads.locator(".upload-queue-row").filter({ hasText: "patchwork-component-inspector.webp" }).getByText("Uploaded", { exact: true })).toBeVisible();
   await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
-  await expect(page.getByText("morgan.webp uploaded", { exact: true })).toBeVisible();
+  await expect(page.getByText("patchwork-component-inspector.webp uploaded", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add to Workbench", exact: true }).click();
   await expect(page.locator(".alloy-worktable h1")).toHaveText(title);
   await expect.poll(() => page.locator(".alloy-image-canvas img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
@@ -301,10 +301,10 @@ test("image contribution and iteration upload preserve both real media versions"
   await page.getByRole("button", { name: "Add an Iteration", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Add an Iteration", exact: true })).toBeVisible();
   await page.locator(".alloy-contribution-editor").getByText("Upload File(s)", { exact: true }).click();
-  await uploads.locator('input[type="file"]').setInputFiles(resolve("public/media/woodland.webp"));
-  await expect(uploads.locator(".upload-queue-row").filter({ hasText: "woodland.webp" }).getByText("Uploaded", { exact: true })).toBeVisible();
+  await uploads.locator('input[type="file"]').setInputFiles(resolve("public/media/products/fieldnotes-observation-notebook.webp"));
+  await expect(uploads.locator(".upload-queue-row").filter({ hasText: "fieldnotes-observation-notebook.webp" }).getByText("Uploaded", { exact: true })).toBeVisible();
   await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
-  await expect(page.getByText("woodland.webp uploaded", { exact: true })).toBeVisible();
+  await expect(page.getByText("fieldnotes-observation-notebook.webp uploaded", { exact: true })).toBeVisible();
   await page.getByRole("textbox", { name: "What Changed?", exact: true }).fill("Real replacement image upload; earlier media must remain available.");
   await page.getByRole("button", { name: "Add an Iteration", exact: true }).click();
   await expect(page.locator(".alloy-worktable h1")).toHaveText(title);

@@ -81,7 +81,7 @@ const marketplace = new MarketplaceService(env.store, config, new SigningService
 const app = createApp(env.store, config, env.mailer, env.storage, { marketplace });
 // Preserve the real inspector; delay only to make the pending UI observable.
 const inspect = app.locals.generalMediaValidation.inspector.inspect.bind(app.locals.generalMediaValidation.inspector);
-app.locals.generalMediaValidation.inspector.inspect = async (...args: Parameters<typeof inspect>) => { await delay(args[0].name === "save-during-inspection.png" ? 7000 : 1200); return inspect(...args); };
+app.locals.generalMediaValidation.inspector.inspect = async (...args: Parameters<typeof inspect>) => { await delay((args[0] as { name?: string }).name === "save-during-inspection.png" ? 7000 : 1200); return inspect(...args); };
 // An owner draft exercises the real Marketplace editor without fabricating seller
 // verification or payment readiness. Publication guards remain unchanged.
 const ownerAccount = await env.store.db.collection("accounts").findOne({ profileId: owner });
@@ -97,9 +97,9 @@ const marketDraft = await app.locals.marketplace.saveProduct(owner, marketStore,
   revision: 0, title: "Isolated Marketplace Gallery", summary: "A source package with inspected presentation images.", description: "An isolated source package used to verify ordered gallery editing while retaining video preview links and the original product record.",
   category: "code-components", releaseState: "finished", pricing: "free", currency: "usd",
   licenses: [{ id: "code", kind: "code-commercial", price: 0, minimum: 0, upstreamName: "", upstreamText: "", attribution: "" }], updatePolicy: { kind: "all-updates", majorVersion: "" },
-  refundPolicyId: "before-access:1.0", deliverables: "Source files and clear documentation.", compatibility: "Modern browser.", platforms: ["Browser"],
+  refundPolicyId: "before-access:1.0", deliverables: { summary: "Source files and clear documentation.", items: [] }, compatibility: "Modern browser.", platforms: ["Browser"],
   previews: [{ kind: "image", mediaId: imageUpload.body.id, url: "", alt: "Original gallery image" }, { kind: "video", url: videoPreview, alt: "Existing video preview" }],
-  documentationUrl: "", dependencies: [], aiDisclosure: "None.", rightsConfirmed: true, ecosystem: "standalone", releaseDate: null, bundleProductIds: [],
+  documentationUrl: "", dependencies: [], aiDisclosure: { visuals: "none", audioVoice: "none", textCode: "none", liveGeneration: false, devAssistanceOnly: false }, rightsConfirmed: true, ecosystem: "standalone", releaseDate: null, bundleProductIds: [],
 });
 const timedSession = await service.save("sessions", {
   kind: "workshop", title: "Isolated Timed Workshop", summary: "A scheduled workshop used to verify existing Session booking and editor fields remain unchanged.", visibility: "public",

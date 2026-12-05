@@ -9,12 +9,15 @@ import { mkdir } from "node:fs/promises";
 import { defaultTerms } from "../../src/domain/validation";
 import { signUp } from "../ux/sign-up";
 const api = "http://localhost:3001/api",
-  // Backend tests/browser-server.ts answers every path on 3002 with the captured mail rows.
+  // Backend tests/browser-server.ts serves the captured mail rows on 3002 and clears the isolated
+  // database's rate limits on POST /begin-isolated-journey.
   mailbox = "http://localhost:3002";
 let serial = 0;
 async function user(page: Page) {
   const handle = `ux${Date.now()}${++serial}`,
     name = "UX Test Member " + handle.slice(-6);
+  // Every scripted member signs up from the same loopback IP, past the hourly sign-up limit.
+  expect((await page.request.post(`${mailbox}/begin-isolated-journey`)).ok()).toBe(true);
   const profile = await signUp(page, api, mailbox, {
     name,
     handle,

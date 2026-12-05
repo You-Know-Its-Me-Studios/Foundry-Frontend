@@ -34,7 +34,7 @@ function Fixture() {
     overview: "A detailed project description that must follow recruitment actions. ".repeat(85),
     openRoleCount: 5, openRoleTitles: ["Interface designer", "Accessibility tester", "Build engineer"],
     recruitment: "active" as const, applicationAccess: "open-applications" as const,
-    cover: undefined, imageMediaIds: [], evidence: [],
+    cover: "", imageMediaIds: [], evidence: [],
   };
   const data = { ...seed, session: { profileId: query.get("viewer") === "self" ? profile.id : null }, profiles: [profile], projects: [project], roles: [], memberships: [], applications: [], invitations: [], offers: [], saved: [], blockedPeople: [], media: [] };
   const context: any = { application: "foundry", data, resources, services: {}, act: async (fn: any) => fn(), refresh: async () => {}, toast: () => {}, appLoading: false, providers: [], initializing: false };

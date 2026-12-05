@@ -1,10 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 const evidence = "artifacts/redesign-corrections";
-const fixtureHTML = fs.readFileSync(
-  "tests/redesign-regressions/fixture.html",
-  "utf8",
-);
 async function fixture(page: Page, path: string) {
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
@@ -276,7 +272,7 @@ test("F08: candidate notes retain selection and failed edits on both hosts", asy
 test("F09/F10: file selection replaces browsing and file dialogs inherit preferences", async ({
   page,
 }) => {
-  const image = fs.readFileSync("public/media/woodland.webp");
+  const image = fs.readFileSync("public/media/products/patchwork-component-inspector.webp");
   await page.route("**/api/media/**/image/**", r => r.fulfill({
     contentType: "image/webp",
     headers: { "Access-Control-Allow-Origin": "http://localhost:5179", "Access-Control-Allow-Credentials": "true" },

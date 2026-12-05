@@ -96,7 +96,7 @@ test("repair: rail label semantics, contrast geometry and message accessibility"
   await expect(page.getByRole("tooltip")).toHaveText(full!);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("tooltip")).toHaveCount(0);
-  await expect(page.locator('input[type="file"][aria-label="Attach"]')).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Add Files and Tools", exact: true })).toHaveCount(1);
   const measurements = await page
     .locator(".alloy-rail .app-rail-monogram")
     .evaluateAll(nodes =>
@@ -170,7 +170,7 @@ test("repair: current Anchor excerpts, bounded layout, navigation and Contributi
   await page.goto(path);
   await page.getByRole("button", { name: "Anchors", exact: true }).click();
   // The canonical message anchor has an empty stored body; content is resolved on every read.
-  await expect(page.getByRole("heading", { name: "Anchored Message", exact: true })).toBeVisible();
+  await expect(page.locator(".alloy-anchor-row .alloy-anchor-kind")).toHaveText("Anchored Message");
   await expect(page.locator(".alloy-message-anchor-excerpt")).toHaveText(source.body);
   const csrf = (await (await context.request.get(`${api}/auth/session`)).json()).csrfToken;
   const body = "Edited user CASE 🌿\n" + "Long excerpt preserves text. ".repeat(60);
@@ -196,13 +196,31 @@ test("repair: current Anchor excerpts, bounded layout, navigation and Contributi
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("link", { name: "Go to Message", exact: true }).click();
   await expect(page.locator(`#alloy-message-${source.id}`)).toBeVisible();
-  await page.getByRole("button", { name: "Anchors", exact: true }).click();
-  await page.getByRole("button", { name: "Unanchor", exact: true }).click();
-  await expect(page.locator(".alloy-message-anchor-excerpt")).toHaveCount(0);
-  await page.getByRole("button", { name: "Back to Conversation", exact: true }).click();
+  // Go to Message keeps the room's Anchors panel open; Unanchor is in each Anchor's actions menu.
+  await expect(page.getByRole("tab", { name: "Anchors", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true"
+  );
   await page
-    .locator('input[type=file][aria-label="Attach"]')
-    .setInputFiles(resolve("public/media/woodland.webp"));
+    .locator(".alloy-anchor-row")
+    .getByRole("button", { name: /^Actions for / })
+    .click();
+  await page.getByRole("menuitem", { name: "Unanchor", exact: true }).click();
+  await expect(page.locator(".alloy-message-anchor-excerpt")).toHaveCount(0);
+  await page.getByRole("button", { name: "Close Anchors", exact: true }).click();
+  // Message attachments are uploaded from the composer's Add Files and Tools menu.
+  await page.getByRole("button", { name: "Add Files and Tools", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Upload File(s)", exact: true }).click();
+  const uploads = page.getByRole("dialog", { name: "Upload File(s)", exact: true });
+  await uploads
+    .locator('input[type="file"]')
+    .setInputFiles(resolve("public/media/products/patchwork-component-inspector.webp"));
+  await expect(
+    uploads
+      .locator(".upload-queue-row.upload-uploaded")
+      .filter({ hasText: "patchwork-component-inspector.webp" })
+  ).toBeVisible();
+  await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
   await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect
@@ -217,7 +235,7 @@ test("repair: current Anchor excerpts, bounded layout, navigation and Contributi
   await page.reload();
   await page.getByRole("button", { name: "Anchors", exact: true }).click();
   await expect(page.locator(".alloy-message-anchor-excerpt")).toHaveText(
-    "Attachment: woodland.webp"
+    "Attachment: patchwork-component-inspector.webp"
   );
   await capture(page, "repair-attachment-anchor");
   const deleted = await context.request.delete(`${api}/alloy/messages/${attachment.id}`, {
@@ -462,27 +480,37 @@ test("Hub walkthrough preserves answers, requires purpose and explicit visibilit
   await page.goto("/alloy/communities/new");
   await expect(page.getByRole("heading", { name: "Create a Hub", exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveCount(0);
-  await page.getByRole("button", { name: /^Team / }).click();
+  // Choosing the Hub type opens one details step: name, purpose, joining and visibility.
+  const projectHub = page.getByRole("button", { name: /^Project Hub / });
+  await projectHub.click();
   await page.getByRole("textbox", { name: /^Name/ }).fill("QA Team Unicode 日本語 🌿");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const createHub = page.getByRole("button", { name: "Create Hub", exact: true });
+  await createHub.click();
   await expect(page.getByText("Select a purpose.", { exact: true })).toBeVisible();
   await select(page, "Purpose", "Ongoing Work across Multiple Projects");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByRole("radio", { name: /Invite Only/ })).toBeChecked();
   await expect(page.getByRole("radio", { name: /Open Joining/ })).toHaveCount(0);
+  // Going back to the Hub type and returning keeps every answer.
   await page.goBack();
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveCount(0);
+  await expect(projectHub).toHaveAttribute("aria-pressed", "true");
+  await projectHub.click();
   await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue(
     "QA Team Unicode 日本語 🌿"
   );
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Choose where");
+  await expect(page.getByRole("combobox", { name: "Purpose", exact: true })).toHaveText(
+    "Ongoing Work across Multiple Projects"
+  );
+  // Invite-only Hubs are always unlisted; any other joining choice needs an explicit visibility.
+  await page.getByRole("radio", { name: /^Request to Join/ }).check();
+  await createHub.click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Choose where people can find this hub." })
+  ).toBeVisible();
   await page.getByRole("radio", { name: /^Unlisted/ }).check();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByText("decisions-and-direction", { exact: false }).first()).toBeVisible();
-  await capture(page, "hub-review");
-  await page.getByRole("button", { name: "Create a Hub", exact: true }).click();
+  await capture(page, "hub-details");
+  await createHub.click();
   await expect(page).toHaveURL(/\/alloy\/messages\/alloy-room-/);
   const roomId = new URL(page.url()).pathname.split("/")[3];
   const id = (await (await context.request.get(`${api}/alloy/conversations/${roomId}`)).json())
@@ -505,7 +533,10 @@ test("Owner name, role creation/edit/cancel and invitation option geometry", asy
   const h = await hub(context);
   const root = `/alloy/communities/${h.community.id}/settings`;
   await page.goto(`${root}/roles`);
-  await expect(page.getByRole("button", { name: "Owner", exact: true })).toBeVisible();
+  // The Owner role is listed by name and marked Read-only.
+  await expect(
+    page.locator(".alloy-hub-role-list").getByRole("button", { name: /^Owner/ })
+  ).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Hub Roles" }).locator(".alloy-actions").first()
   ).not.toContainText("Built-in");
@@ -517,12 +548,18 @@ test("Owner name, role creation/edit/cancel and invitation option geometry", asy
   await page.getByRole("button", { name: "Create Role", exact: true }).click();
   await expect(page.getByRole("button", { name: "QA Facilitator", exact: true })).toBeVisible();
   await page.getByLabel("Role Name", { exact: true }).fill("QA Facilitator Updated");
-  await page.getByRole("button", { name: "Update Role", exact: true }).click();
+  await page.getByRole("button", { name: "Save Role", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "QA Facilitator Updated", exact: true })
+  ).toBeVisible();
   await page.getByRole("button", { name: "New Role", exact: true }).click();
   await page.getByLabel("Role Name", { exact: true }).fill("Never Save");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("button", { name: "Never Save", exact: true })).toHaveCount(0);
+  // The roles on joining are chosen in the Create Invitation form.
   await page.goto(`${root}/invitations`);
+  await page.getByRole("button", { name: "Create Invitation", exact: true }).click();
+  await expect(page.locator(".alloy-invitation-role-option").first()).toBeVisible();
   await expect(
     page.locator(".alloy-invitation-role-options").getByRole("checkbox", { name: /^Owner/ })
   ).toHaveCount(0);
@@ -534,14 +571,14 @@ test("Owner name, role creation/edit/cancel and invitation option geometry", asy
         texts = el.querySelector("span")!;
       return {
         gap: style.columnGap,
-        rowGap: getComputedStyle(texts).gap,
+        detailGap: getComputedStyle(texts.querySelector("small")!).marginTop,
         name: el.textContent,
         checkbox: el.querySelector("input")!.getBoundingClientRect().toJSON(),
         text: texts.getBoundingClientRect().toJSON()
       };
     });
-  expect(geometry.gap).toBe("10px");
-  expect(geometry.rowGap).toBe("4px");
+  expect(geometry.gap).toBe("12px");
+  expect(geometry.detailGap).toBe("4px");
   writeFileSync(`${out}/data/invitation-geometry.json`, JSON.stringify(geometry, null, 2));
   await capture(page, "invitation-roles");
 });
@@ -600,7 +637,12 @@ test("Room toggle, slash picker filtering, Escape/IME and no accidental sends", 
     room = h.rooms[0],
     path = `/alloy/messages/${room.id}`;
   await page.goto(path);
-  await page.getByRole("button", { name: "Room Settings", exact: true }).click();
+  // Room Settings is an item in the room's Conversation Tools menu.
+  const roomSettings = async () => {
+    await page.getByRole("button", { name: "Conversation Tools", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Room Settings", exact: true }).click();
+  };
+  await roomSettings();
   const toggle = page.getByRole("switch", { name: "Enable Amity AI", exact: true });
   await expect(toggle).not.toBeChecked();
   await toggle.click();
@@ -647,7 +689,7 @@ test("Room toggle, slash picker filtering, Escape/IME and no accidental sends", 
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await input.fill("/");
   await capture(page, "slash-picker");
-  await page.getByRole("button", { name: "Room Settings", exact: true }).click();
+  await roomSettings();
   await toggle.click();
   await expect(toggle).not.toBeChecked();
   await page.getByRole("button", { name: "Back to Room", exact: true }).click();
@@ -683,8 +725,8 @@ test("Amity message Copy, quoted-prompt suppression, tooltips, icons and Anchors
   await expect(page.getByRole("tooltip")).toHaveText("Reply");
   await page.mouse.move(800, 40);
   await expect(page.getByRole("tooltip")).toHaveCount(0);
-  await message.getByRole("button", { name: "Anchor", exact: true }).click();
-  await expect(message.getByRole("button", { name: "Unanchor", exact: true })).toBeVisible();
+  await message.getByRole("button", { name: "Anchor Message", exact: true }).click();
+  await expect(message.getByRole("button", { name: "Unanchor Message", exact: true })).toBeVisible();
   const svg = reply.locator("svg");
   expect(await svg.getAttribute("width")).toBe("20");
   const dims = await svg.boundingBox();
@@ -706,26 +748,42 @@ test("human DM recipient plus first message, failure draft, reuse and group sepa
 }) => {
   const fixture = await (await context.request.get("http://localhost:4320/fixture")).json(),
     bob = fixture.users.find((u: any) => u.email === "bob@alloy.test");
+  // New Conversation opens with the linked person chosen; the first message is written in the
+  // conversation that Open Conversation opens.
   await page.goto(`/alloy/messages/new?to=${bob.id}`);
-  const compose = page.getByRole("textbox", { name: "Message Bob Chen", exact: true });
-  await expect(compose).toBeVisible();
+  const recipient = page.getByRole("button", { name: "Remove Bob Chen", exact: true }),
+    open = page.getByRole("button", { name: "Open Conversation", exact: true }),
+    compose = page.getByRole("textbox", { name: "Message", exact: true });
+  await expect(recipient).toBeVisible();
   await expect(page.getByLabel(/topic/i)).toHaveCount(0);
-  await compose.fill("Unicode 👩🏽‍💻 café 日本語: durable first message");
-  await page.route(
-    "**/api/alloy/direct-messages",
-    r =>
-      r.fulfill({
-        status: 503,
-        contentType: "application/json",
-        body: JSON.stringify({ error: { message: "Controlled temporary failure" } })
-      }),
-    { times: 1 }
-  );
-  await page.getByRole("button", { name: "Send Message", exact: true }).click();
-  await expect(compose).toHaveValue("Unicode 👩🏽‍💻 café 日本語: durable first message");
-  await page.getByRole("button", { name: "Send Message", exact: true }).click();
+  let failed = false;
+  await page.route("**/api/alloy/conversations", route => {
+    if (failed || route.request().method() !== "POST") return route.continue();
+    failed = true;
+    return route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: { message: "Controlled temporary failure" } })
+    });
+  });
+  await open.click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Controlled temporary failure" })
+  ).toBeVisible();
+  // The failed attempt keeps the chosen person, so trying again opens the conversation.
+  await expect(recipient).toBeVisible();
+  await open.click();
   await expect(page).toHaveURL(/\/alloy\/messages\/(?!new)[^/?]+$/);
   const destination = page.url();
+  await compose.fill("Unicode 👩🏽‍💻 café 日本語: durable first message");
+  const sent = page.waitForResponse(
+    response =>
+      response.request().method() === "POST" &&
+      /\/api\/alloy\/conversations\/[^/]+\/messages$/.test(new URL(response.url()).pathname) &&
+      response.ok()
+  );
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await sent;
   await page.reload();
   await expect(
     page.getByText("Unicode 👩🏽‍💻 café 日本語: durable first message", { exact: true })
@@ -736,9 +794,11 @@ test("human DM recipient plus first message, failure draft, reuse and group sepa
   await peer.goto(destination);
   await peer.getByRole("button", { name: "Accept", exact: true }).click();
   await page.goto(`/alloy/messages/new?to=${bob.id}`);
-  await compose.fill("Second message uses existing DM");
-  await page.getByRole("button", { name: "Send Message", exact: true }).click();
+  await expect(recipient).toBeVisible();
+  await open.click();
   await expect(page).toHaveURL(destination);
+  await compose.fill("Second message uses existing DM");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect(
     peer.locator(".alloy-message-text").filter({ hasText: "Second message uses existing DM" })
   ).toBeVisible();
@@ -754,35 +814,47 @@ test("contextual Workbench and help forms preserve conversation draft and submit
   await page.goto(`/alloy/messages/${room.id}`);
   const draft = page.getByRole("textbox", { name: "Message", exact: true });
   await draft.fill("Underlying unsent draft");
-  const action = page.getByRole("button", { name: "Add to Workbench", exact: true }).last();
-  await action.click();
-  const pop = page.locator(".alloy-action-popover");
-  await expect(pop).toBeVisible();
+  // Both tools are in the composer's Add Files and Tools menu. Add to Workbench opens its own
+  // page in place of the room; Ask for Help opens beside the composer.
+  const tool = async (name: string) => {
+    await page.getByRole("button", { name: "Add Files and Tools", exact: true }).click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  };
+  const editor = page.locator(".alloy-contribution-editor");
+  const write = async () => {
+    await editor.getByLabel("Title", { exact: true }).fill("QA Contribution");
+    await select(page, "Contribution Type", "Writing");
+    await editor.getByLabel("Text", { exact: true }).fill("First iteration with Unicode 🚀");
+  };
+  await tool("Add to Workbench");
+  await expect(editor).toBeVisible();
   await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
-  await pop.getByLabel("Title", { exact: true }).fill("QA Contribution");
-  await select(page, "Contribution Type", "Writing");
-  await pop.getByLabel("Text", { exact: true }).fill("First iteration with Unicode 🚀");
-  await pop.getByRole("button", { name: "Cancel", exact: true }).click();
+  await write();
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(editor).toHaveCount(0);
   await expect(draft).toHaveValue("Underlying unsent draft");
-  await action.click();
-  await expect(pop.getByLabel("Title", { exact: true })).toHaveValue("QA Contribution");
-  const box = await pop.boundingBox();
-  expect(box!.width).toBeLessThanOrEqual(360);
-  expect(box!.x).toBeGreaterThanOrEqual(16);
-  await capture(page, "workbench-popover");
-  await pop.getByRole("button", { name: "Add to Workbench", exact: true }).click();
-  await expect(pop).toHaveCount(0);
+  await tool("Add to Workbench");
+  await write();
+  await capture(page, "workbench-page");
+  await editor.getByRole("button", { name: "Add to Workbench", exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  // The new contribution opens in place of the room; its back button returns to the room.
+  await page
+    .locator(".alloy-worktable")
+    .getByRole("button", { name: "Back to Room", exact: true })
+    .click();
   await expect(draft).toHaveValue("Underlying unsent draft");
   const detail = await (await context.request.get(`${api}/alloy/conversations/${room.id}`)).json();
   expect(JSON.stringify(detail)).toContain("QA Contribution");
-  await page.getByRole("button", { name: "Ask for Help", exact: true }).click();
-  await expect(pop).toBeVisible();
-  await pop.getByLabel("Title", { exact: true }).fill("QA request");
-  await pop
+  await tool("Ask for Help");
+  const help = page.getByRole("dialog", { name: "Ask for Help", exact: true });
+  await expect(help).toBeVisible();
+  await help.getByLabel("Title", { exact: true }).fill("QA request");
+  await help
     .getByLabel("Give People the Context", { exact: true })
     .fill("Please inspect the synthetic contribution.");
-  await pop.getByRole("button", { name: "Post Request", exact: true }).click();
-  await expect(pop).toHaveCount(0);
+  await help.getByRole("button", { name: "Post Request", exact: true }).click();
+  await expect(help).toHaveCount(0);
   await expect(draft).toHaveValue("Underlying unsent draft");
 });
 
@@ -890,25 +962,23 @@ test("message lifecycle, thread, reaction, anchors, edit, deletion and scoped se
   await expect(
     page.locator(".alloy-message-quote").filter({ hasText: "Lifecycle source 🌿" })
   ).toBeVisible();
+  // A thread opens in the room's side panel with its own reply box.
   await source.getByRole("button", { name: "Thread", exact: true }).click();
-  await input.fill("Thread reply");
-  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await page.getByRole("textbox", { name: "Reply in Thread", exact: true }).fill("Thread reply");
+  await page.getByRole("button", { name: "Send Reply", exact: true }).click();
   await expect(
-    page.locator(".alloy-message-text").filter({ hasText: "Thread reply" })
+    page.locator(".alloy-thread-panel .alloy-message-text").filter({ hasText: "Thread reply" })
   ).toBeVisible();
-  await page
-    .locator(".alloy-thread-banner")
-    .getByRole("button", { name: "All Messages", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Close Thread", exact: true }).click();
   await page
     .locator(`#alloy-message-${sourceId}`)
-    .getByRole("button", { name: "Anchor", exact: true })
+    .getByRole("button", { name: "Anchor Message", exact: true })
     .click();
   await page.getByRole("button", { name: "Anchors", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Anchors", exact: true })).toBeVisible();
   await capture(page, "anchor-content-finding");
   await expect.soft(page.locator("#alloy-main")).toContainText("Lifecycle source 🌿");
-  await page.getByRole("button", { name: "Back to Conversation", exact: true }).click();
+  await page.getByRole("button", { name: "Close Anchors", exact: true }).click();
   const article = page.locator(`#alloy-message-${sourceId}`);
   await article.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
@@ -917,6 +987,7 @@ test("message lifecycle, thread, reaction, anchors, edit, deletion and scoped se
   await expect(article.locator(".alloy-message-text")).toHaveText("Lifecycle edited");
   await page.reload();
   await expect(article.locator(".alloy-message-text")).toHaveText("Lifecycle edited");
+  await page.getByRole("button", { name: "Search This Conversation", exact: true }).click();
   const search = page.getByPlaceholder("Search this conversation");
   await search.fill("Lifecycle edited");
   await search.press("Enter");
@@ -1193,14 +1264,29 @@ test("image upload, live Room indicators and membership revocation across two se
         waitBoundMs: 30000
       })
     );
-    await page.getByRole("button", { name: "Add to Workbench", exact: true }).last().click();
-    const pop = page.locator(".alloy-action-popover");
-    await pop.getByLabel("Title", { exact: true }).fill("QA image contribution");
-    await select(page, "Contribution Type", "Image");
-    await pop.locator("input[type=file]").setInputFiles(resolve("public/media/woodland.webp"));
-    await expect(pop.getByText("woodland.webp", { exact: false }).first()).toBeVisible();
-    await pop.getByRole("button", { name: "Add to Workbench", exact: true }).click();
-    await expect(pop).toHaveCount(0);
+    // Add to Workbench opens its own page from the composer's Add Files and Tools menu.
+    await page.getByRole("button", { name: "Add Files and Tools", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Add to Workbench", exact: true }).click();
+    const editor = page.locator(".alloy-contribution-editor");
+    await select(page, "Contribution Type", "Image or Spritesheet");
+    await editor.getByText("Upload File(s)", { exact: true }).click();
+    const uploads = page.getByRole("dialog", { name: "Upload File(s)", exact: true });
+    await uploads
+      .locator('input[type="file"]')
+      .setInputFiles(resolve("public/media/products/patchwork-component-inspector.webp"));
+    await expect(
+      uploads
+        .locator(".upload-queue-row.upload-uploaded")
+        .filter({ hasText: "patchwork-component-inspector.webp" })
+    ).toBeVisible();
+    await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
+    await expect(
+      editor.getByText("patchwork-component-inspector.webp uploaded", { exact: true })
+    ).toBeVisible();
+    // The title is set after the upload, which names an untitled contribution after its file.
+    await editor.getByLabel("Title", { exact: true }).fill("QA image contribution");
+    await editor.getByRole("button", { name: "Add to Workbench", exact: true }).click();
+    await expect(editor).toHaveCount(0);
     const detail = await (
         await context.request.get(`${api}/alloy/conversations/${room.id}`)
       ).json(),
