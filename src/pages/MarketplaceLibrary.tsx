@@ -110,7 +110,7 @@ export function MarketplaceLibrary() {
                 }
               : undefined
           },
-          { label: "Courses", to: "/workspace/learning", Icon: GraduationCap },
+          { label: "Courses", to: "/workspace/learning?tab=courses", Icon: GraduationCap },
           {
             label: "Glint Games",
             to: "/workspace/library?collection=glint",

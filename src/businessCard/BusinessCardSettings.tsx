@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
-import { DownloadSimple, IdentificationCard, Notebook, Plus, ShareNetwork, SlidersHorizontal, Trash, UserCircle } from "@/components/icons";
+import { DownloadSimple, IdentificationCard, Notebook, Plus, ShareNetwork, SlidersHorizontal, Trash } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { useExpansion } from "../app/expansion";
@@ -229,11 +229,8 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
         label="Builder Presence"
         ariaLabel="Builder Presence views"
         items={[
-          { label: "Profile", to: "/workspace/settings", Icon: UserCircle },
           { label: "Portfolio", to: "/workspace/publishing", Icon: Notebook },
-          { label: "Business Card", to: "/workspace/business-card", active: true, Icon: IdentificationCard },
-          { label: "Link-in-Bio", to: "/workspace/toolkit?tab=links" },
-          { label: "NDA & Leads", to: "/workspace/toolkit?tab=portfolio" }
+          { label: "Business Card", to: "/workspace/business-card", active: true, Icon: IdentificationCard }
         ]}
       />
       {blocker.state === "blocked" && (

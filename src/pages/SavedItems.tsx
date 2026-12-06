@@ -5,6 +5,8 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState, recordPath } from "../components/ExpansionUI";
 import { MarketCard } from "../components/MarketplaceUI";
+import { BookmarkSimple, File, GameController, GraduationCap, ShoppingBag } from "@/components/icons";
+import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { PageNavigation } from "../components/PageNavigation";
 import { SavedSearchList } from "../components/SavedSearches";
 import { Empty, PageHead, PersonCard, ProjectCard } from "../components/ui";
@@ -69,6 +71,17 @@ export function SavedItems() {
             </Link>
           )
         }
+      />
+      <SurfaceHubBar
+        label="Library"
+        ariaLabel="Library surfaces"
+        items={[
+          { label: "Products", to: "/workspace/library", Icon: ShoppingBag },
+          { label: "Courses", to: "/workspace/learning?tab=courses", Icon: GraduationCap },
+          { label: "Glint Games", to: "/workspace/library?collection=glint", Icon: GameController },
+          { label: "Bookmarks", to: "/workspace/saved", active: true, Icon: BookmarkSimple },
+          { label: "My Files", to: "/workspace/files", Icon: File }
+        ]}
       />
       <nav className="tab-bar" aria-label="Bookmarks">
         {[

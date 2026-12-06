@@ -296,4 +296,70 @@ describe("Glint edge & delivery fixes", () => {
     expect(headRes.status).toBe(200);
     expect(headRes.headers.get("Content-Length")).toBe("8");
   });
+
+  it("supports legacy play-launch tokens and pre-rename .foundry-play-br.json archives", async () => {
+    const rawJs = "console.log('legacy-play-archive');";
+    const legacyArchive = zip([
+      { name: "index.html", data: "<!doctype html><html><body>legacy</body></html>" },
+      { name: "assets/game.js", data: brotliCompressSync(Buffer.from(rawJs)) },
+      { name: ".foundry-play-br.json", data: JSON.stringify({ v: 1, br: ["assets/game.js"] }) },
+    ]);
+    const legacyEnv: any = {
+      ...deliveryEnv,
+      UPLOADS: {
+        head: vi.fn(async () => ({ size: legacyArchive.length, etag: "v1-legacy-br" })),
+        get: vi.fn(async (_key: string, options: { range: { suffix?: number; offset?: number; length?: number } }) => {
+          const bytes =
+            options.range.suffix !== undefined
+              ? legacyArchive.subarray(legacyArchive.length - options.range.suffix)
+              : legacyArchive.subarray(options.range.offset, options.range.offset! + options.range.length!);
+          return {
+            arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+            body: new Response(bytes).body,
+          };
+        }),
+      },
+    };
+    const payload = Buffer.from(JSON.stringify({
+      v: 1,
+      scope: "play-launch",
+      id: "legacy-1",
+      slug: "neon-drift",
+      key: "marketplace/game/legacy.zip",
+      hash,
+      entry: "index.html",
+      advanced: false,
+      origin: glintOrigin,
+      exp: Math.floor(Date.now() / 1000) + 300,
+    })).toString("base64url");
+    const token = `${payload}.${createHmac("sha256", secret).update(payload).digest("base64url")}`;
+    const ctx: any = { waitUntil: vi.fn() };
+
+    const launchRes = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/launch?t=${encodeURIComponent(token)}`),
+      legacyEnv,
+      ctx,
+    );
+    expect(launchRes.status).toBe(302);
+
+    const jsRes = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/assets/game.js`, {
+        headers: { Cookie: `__Secure-glint=${token}` },
+      }),
+      legacyEnv,
+      ctx,
+    );
+    expect(jsRes.status).toBe(200);
+    expect(jsRes.headers.get("Content-Encoding")).toBe("br");
+    expect(brotliDecompressSync(Buffer.from(await jsRes.arrayBuffer())).toString("utf8")).toBe(rawJs);
+
+    const hidden = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/.foundry-play-br.json`, {
+        headers: { Cookie: `__Secure-glint=${token}` },
+      }),
+      legacyEnv,
+      ctx,
+    );
+    expect(hidden.status).toBe(404);
+  });
 });

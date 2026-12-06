@@ -221,6 +221,16 @@ it("renders Option C persona tiers, Custom Plan Builder with Studio auto-cap, an
   expect(card("Studio")).toBeTruthy();
   expect(card("Solo").textContent).toContain("Glint Pass included");
 
+  // Fee calculator also renders all 4 tiers including Solo
+  const feeCards = [...host.querySelectorAll(".commerce-fee-card")];
+  expect(feeCards.length).toBe(4);
+  expect(feeCards.map(el => el.querySelector("h3")?.textContent)).toEqual([
+    "FREE",
+    "Solo",
+    "Creator",
+    "Studio"
+  ]);
+
   // Switch to Custom Plan Builder and trigger Studio Auto-Cap (>= $35/mo)
   const customTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>
     tab.textContent?.includes("Build a Custom Plan")

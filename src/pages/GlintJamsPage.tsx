@@ -128,9 +128,11 @@ export function GlintJamsPage() {
           />
           <section
             className="toolkit-card"
-            style={{ borderTop: `3px solid ${accent}` }}
+            style={{ padding: 0, overflow: "hidden", gap: 0 }}
           >
-            <p style={{ margin: 0, lineHeight: 1.55 }}>{detail.jam.description}</p>
+            <div style={{ height: 3, background: accent }} aria-hidden="true" />
+            <div style={{ padding: "20px 22px", display: "grid", gap: 16 }}>
+              <p style={{ margin: 0, lineHeight: 1.55 }}>{detail.jam.description}</p>
             <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13.5 }} className="muted">
               <span>
                 Starts: <DateLabel value={detail.jam.startsAt} />
@@ -204,6 +206,7 @@ export function GlintJamsPage() {
             )}
             {notice && <p className="info-box" style={{ margin: 0 }}>{notice}</p>}
             <ErrorBox error={task.error} />
+            </div>
           </section>
 
           <section className="toolkit-stack" style={{ gap: 12 }}>
@@ -298,31 +301,36 @@ export function GlintJamsPage() {
               <article
                 key={jam.id}
                 className="toolkit-card"
-                style={{
-                  borderLeft: `4px solid ${accent}`,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: 16
-                }}
+                style={{ padding: 0, overflow: "hidden", gap: 0 }}
               >
-                <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-                  <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>{jam.title}</h2>
-                  <p style={{ margin: "0 0 6px", fontSize: 14 }}>
-                    <strong>Theme:</strong> {jam.theme} ·{" "}
-                    <Badge>
-                      {jam.submissionCount ?? 0} {(jam.submissionCount ?? 0) === 1 ? "entry" : "entries"}
-                    </Badge>
-                  </p>
-                  <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                    {jam.description}
-                  </p>
-                </div>
-                <div className="toolkit-actions">
-                  <Link className="button subtle small" to={`/jams/${encodeURIComponent(jam.slug)}`}>
-                    Open Jam
-                  </Link>
+                <div style={{ height: 3, background: accent }} aria-hidden="true" />
+                <div
+                  style={{
+                    padding: "20px 22px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 16
+                  }}
+                >
+                  <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+                    <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>{jam.title}</h2>
+                    <p style={{ margin: "0 0 6px", fontSize: 14 }}>
+                      <strong>Theme:</strong> {jam.theme} ·{" "}
+                      <Badge>
+                        {jam.submissionCount ?? 0} {(jam.submissionCount ?? 0) === 1 ? "entry" : "entries"}
+                      </Badge>
+                    </p>
+                    <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                      {jam.description}
+                    </p>
+                  </div>
+                  <div className="toolkit-actions">
+                    <Link className="button subtle small" to={`/jams/${encodeURIComponent(jam.slug)}`}>
+                      Open Jam
+                    </Link>
+                  </div>
                 </div>
               </article>
             );

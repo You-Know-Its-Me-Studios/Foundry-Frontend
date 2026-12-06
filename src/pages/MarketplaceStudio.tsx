@@ -10,7 +10,7 @@ import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
 import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
-import { ArrowRight, FolderOpen, GameController, Sparkle, Storefront, Tag } from "@/components/icons";
+import { ArrowRight, ArrowUpRight, FolderOpen, Storefront } from "@/components/icons";
 import "./foundry-creator.css";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { glintUrl } from "../domain/origins";
@@ -212,6 +212,14 @@ export function MarketplaceStudio() {
             <Link className="text-link commerce-quiet-link" to="/marketplace">
               Browse Marketplace
             </Link>
+            <a
+              className="text-link commerce-quiet-link"
+              href={glintUrl("/studio")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Glint Studio <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
             {selected?.permission === "manager" && !state.data?.storeSummary?.owned && (
               <Link className="text-link" to="/marketplace/sell">
                 Start Your Own Storefront
@@ -256,10 +264,7 @@ export function MarketplaceStudio() {
         ariaLabel="Creator Studio destinations"
         items={[
           { label: "Store & Courses", to: "/workspace/store", active: true, Icon: Storefront },
-          { label: "Content & Promos", to: "/workspace/creator", Icon: FolderOpen },
-          { label: "License Keys", to: "/workspace/toolkit?tab=licenses", Icon: Tag },
-          { label: "Affiliates & Drops", to: "/workspace/toolkit?tab=growth", Icon: Sparkle },
-          { label: "Glint Studio", to: glintUrl("/studio"), external: true, Icon: GameController }
+          { label: "Content & Promos", to: "/workspace/creator", Icon: FolderOpen }
         ]}
       />
       {identitySync.error && (

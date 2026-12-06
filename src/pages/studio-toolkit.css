@@ -423,12 +423,21 @@
   font-size: 18px;
 }
 
-/* Jam banner preview */
+/* Jam banner preview: flat top accent edge clipped cleanly inside card radius. */
 .toolkit-jam-preview {
-  padding: 20px;
+  overflow: hidden;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface-2);
+}
+
+.toolkit-jam-preview-bar {
+  height: 3px;
+  width: 100%;
+}
+
+.toolkit-jam-preview-body {
+  padding: 20px;
   display: grid;
   gap: 10px;
 }

@@ -13,7 +13,8 @@ import { OpportunityEditor, PreferenceSummary } from "../components/ProfileFeatu
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight, ChatCircle, CheckCircle, FileText } from "@/components/icons";
+import { ArrowLeft, ArrowRight, ChatCircle, CheckCircle, FileText, Folder, UsersThree } from "@/components/icons";
+import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Application, Invitation, Offer, OfferInput, Role } from "../domain/models";
 import {
@@ -108,6 +109,14 @@ export function Recruitment() {
             </Link>
           </>
         }
+      />
+      <SurfaceHubBar
+        label="Work"
+        ariaLabel="Work views"
+        items={[
+          { label: "My Projects", to: "/workspace/projects", Icon: Folder },
+          { label: "Recruitment", to: "/workspace/recruitment", active: true, Icon: UsersThree }
+        ]}
       />
       <div className="tab-bar" role="group" aria-label="Recruitment Type">
         {["applications", "invitations", "offers", "interest"].map(t => (

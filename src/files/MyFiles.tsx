@@ -1,16 +1,21 @@
 import {
+  BookmarkSimple,
   CaretRight,
   Clock,
   CloudArrowUp,
   File as FileIcon,
   Folder,
+  GameController,
+  GraduationCap,
   List,
   MagnifyingGlass,
   Plus,
   ShieldCheck,
+  ShoppingBag,
   SquaresFour,
   Trash
 } from "@/components/icons";
+import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useResource } from "../app/useResource";
@@ -236,6 +241,17 @@ function FilesContent() {
             )}
           </div>
         </header>
+        <SurfaceHubBar
+          label="Library"
+          ariaLabel="Library surfaces"
+          items={[
+            { label: "Products", to: "/workspace/library", Icon: ShoppingBag },
+            { label: "Courses", to: "/workspace/learning?tab=courses", Icon: GraduationCap },
+            { label: "Glint Games", to: "/workspace/library?collection=glint", Icon: GameController },
+            { label: "Bookmarks", to: "/workspace/saved", Icon: BookmarkSimple },
+            { label: "My Files", to: "/workspace/files", active: true, Icon: FileIcon }
+          ]}
+        />
         <div className="my-files-layout">
           <section className="my-files-workspace" aria-label="Files">
             {/* Views, search and the list or grid choice share one row. */}

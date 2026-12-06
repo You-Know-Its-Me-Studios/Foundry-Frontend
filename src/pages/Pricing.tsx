@@ -88,7 +88,9 @@ function SellerFeeCalculator({
   const freePlan = plans.find(p => p.id === "free") || plans[0];
   const midSeller = plans.find(p => p.id === "creator" || p.id === "plus");
   const topSeller = plans.find(p => p.id === "studio" || p.id === "pro");
-  const sellerPlans = [freePlan, midSeller, topSeller].filter(Boolean) as MembershipBenefits[];
+  const sellerPlans = (plans.length ? plans : [freePlan, midSeller, topSeller]).filter(
+    Boolean
+  ) as MembershipBenefits[];
   const midBreakEven = midSeller ? feeBreakEvenCents(freePlan, midSeller, annual) : null;
   const topVsMidBreakEven =
     midSeller && topSeller ? feeBreakEvenCents(midSeller, topSeller, annual) : null;
@@ -175,7 +177,7 @@ function SellerFeeCalculator({
         </div>
       </div>
 
-      <div className="commerce-fee-results">
+      <div className={`commerce-fee-results${rows.length === 4 ? " is-four-col" : ""}`}>
         {rows.map(({ plan, monthlyPlanCents, feeCents, totalCents, savingsVsFreeCents }) => {
           const isLowest = totalCents === lowestTotal;
           return (
@@ -784,45 +786,47 @@ export function Pricing() {
                         key={plan.id}
                         onClick={() => setSelectedTier(plan.id as DisplayTierId)}
                       >
-                        <div className="commerce-plan-title">
-                          <div>
+                        <div className="commerce-plan-header">
+                          <div className="commerce-plan-title">
                             <h2>{plan.name}</h2>
-                            <p className="commerce-plan-role-sub">{tierIdentity(plan)}</p>
+                            {badge && <span className="commerce-plan-badge">{badge}</span>}
                           </div>
-                          {badge && <span className="commerce-plan-badge">{badge}</span>}
+                          <p className="commerce-plan-role-sub">{tierIdentity(plan)}</p>
                         </div>
-                        {first !== undefined ? (
-                          <>
-                            <div className="commerce-plan-price">
-                              <s className="commerce-plan-regular">
-                                <span className="sr-only">Regular price </span>
-                                {dollars(regular)}
-                              </s>
-                              {dollars(first)}
-                              <small>{annual ? "first year" : "first month"}</small>
-                            </div>
-                            <p className="commerce-plan-renewal">
-                              Then {dollars(regular)} {annual ? "/ year" : "/ month"}
-                            </p>
-                          </>
-                        ) : (
-                          <>
-                            <div className="commerce-plan-price">
-                              {dollars(plan.id === "free" ? plan.monthly : regular)}
-                              <small>
-                                {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
-                              </small>
-                            </div>
-                            {monthlyEquivalent !== undefined && (
+                        <div className="commerce-plan-price-block">
+                          {first !== undefined ? (
+                            <>
+                              <div className="commerce-plan-price">
+                                <s className="commerce-plan-regular">
+                                  <span className="sr-only">Regular price </span>
+                                  {dollars(regular)}
+                                </s>
+                                {dollars(first)}
+                                <small>{annual ? "first year" : "first month"}</small>
+                              </div>
                               <p className="commerce-plan-renewal">
-                                {dollars(monthlyEquivalent)}/mo equivalent
-                                {yearlySavings > 0
-                                  ? ` · Save ${wholeDollars(yearlySavings)}/year`
-                                  : ""}
+                                Then {dollars(regular)} {annual ? "/ year" : "/ month"}
                               </p>
-                            )}
-                          </>
-                        )}
+                            </>
+                          ) : (
+                            <>
+                              <div className="commerce-plan-price">
+                                {dollars(plan.id === "free" ? plan.monthly : regular)}
+                                <small>
+                                  {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
+                                </small>
+                              </div>
+                              {monthlyEquivalent !== undefined && (
+                                <p className="commerce-plan-renewal">
+                                  {dollars(monthlyEquivalent)}/mo equivalent
+                                  {yearlySavings > 0
+                                    ? ` · Save ${wholeDollars(yearlySavings)}/year`
+                                    : ""}
+                                </p>
+                              )}
+                            </>
+                          )}
+                        </div>
                         <p className="commerce-plan-purpose">{plan.purpose}</p>
                         <div className="commerce-plan-features">
                           <ul>

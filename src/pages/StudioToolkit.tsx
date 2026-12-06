@@ -2530,25 +2530,29 @@ export function StudioToolkit() {
                   <strong>Public Directory Preview</strong>
                   <span>/jams/{jamForm.slug || "your-jam"}</span>
                 </div>
-                <div
-                  className="toolkit-jam-preview"
-                  style={{ borderLeft: `4px solid ${jamForm.accentColor}` }}
-                >
-                  <strong style={{ fontSize: 18 }}>
-                    {jamForm.title || "Your Branded Game Jam"}
-                  </strong>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
-                    <span>
-                      <strong>Theme:</strong> {jamForm.theme || "Set a jam theme"}
-                    </span>
-                    <Badge>{jamForm.badgeTitle || "Jam Finisher"} Badge</Badge>
-                  </div>
-                  <p className="muted" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5 }}>
-                    {jamForm.description ||
-                      "Entries are playable right in the browser on Glint with community voting."}
-                  </p>
-                  <div className="muted" style={{ fontSize: 12 }}>
-                    {jamDurationDays === 2 ? "48 hours" : `${jamDurationDays} days`} to submit · 7 days community voting
+                <div className="toolkit-jam-preview">
+                  <div
+                    className="toolkit-jam-preview-bar"
+                    style={{ background: jamForm.accentColor }}
+                    aria-hidden="true"
+                  />
+                  <div className="toolkit-jam-preview-body">
+                    <strong style={{ fontSize: 18 }}>
+                      {jamForm.title || "Your Branded Game Jam"}
+                    </strong>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
+                      <span>
+                        <strong>Theme:</strong> {jamForm.theme || "Set a jam theme"}
+                      </span>
+                      <Badge>{jamForm.badgeTitle || "Jam Finisher"} Badge</Badge>
+                    </div>
+                    <p className="muted" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5 }}>
+                      {jamForm.description ||
+                        "Entries are playable right in the browser on Glint with community voting."}
+                    </p>
+                    <div className="muted" style={{ fontSize: 12 }}>
+                      {jamDurationDays === 2 ? "48 hours" : `${jamDurationDays} days`} to submit · 7 days community voting
+                    </div>
                   </div>
                 </div>
               </aside>

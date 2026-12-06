@@ -46,16 +46,26 @@ function currentDestination(pathname: string, signedIn: boolean) {
     if (path === "/workspace/toolkit") return "/workspace/toolkit";
     if (
       path === "/workspace/recruitment" ||
-      path === "/workspace/learning" ||
       workspaceProjectSection(path) === "recruitment"
     )
       return "/workspace/projects";
-    if (path === "/workspace/saved" || path === "/workspace/files") return "/workspace/library";
+    if (
+      path === "/workspace/learning" ||
+      path.startsWith("/workspace/learning/") ||
+      path === "/workspace/saved" ||
+      path === "/workspace/files"
+    )
+      return "/workspace/library";
     if (path === "/workspace/creator") return "/workspace/store";
     const context = path === "/workspace" ? "/workspace" : workspaceContext(path);
     if (context) {
-      if (context === "/workspace/recruitment" || context === "/workspace/learning") return "/workspace/projects";
-      if (context === "/workspace/saved" || context === "/workspace/files") return "/workspace/library";
+      if (context === "/workspace/recruitment") return "/workspace/projects";
+      if (
+        context === "/workspace/learning" ||
+        context === "/workspace/saved" ||
+        context === "/workspace/files"
+      )
+        return "/workspace/library";
       if (context === "/workspace/creator") return "/workspace/store";
       return context;
     }

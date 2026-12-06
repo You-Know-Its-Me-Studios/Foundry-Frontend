@@ -169,7 +169,7 @@ it("keeps first-time editors correctly located without granting unrelated manage
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/editor/sessions/new");
   expect(html).toContain('aria-label="Workspace"');
-  expect(html).toMatch(current("/workspace/projects"));
+  expect(html).toMatch(current("/workspace/library"));
   expect(html).toContain('href="/workspace/projects"');
   expect(html).toContain('href="/workspace/store"');
   expect(html).not.toContain('href="/workspace/storefront"');

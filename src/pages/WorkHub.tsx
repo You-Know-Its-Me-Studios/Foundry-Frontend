@@ -11,9 +11,8 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap } from "../domain/expansion";
 import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
 import { DataState, label, recordPath } from "../components/ExpansionUI";
-import { FolderOpen, GameController, Sparkle, Storefront, Tag } from "@/components/icons";
+import { BookmarkSimple, File, FolderOpen, GameController, GraduationCap, ShoppingBag, Storefront } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
-import { glintUrl } from "../domain/origins";
 import { LearningActivity } from "../courses/LearningActivity";
 const titles: Partial<Record<CommunityKind, string>> = {
   resources: "Your Resources",
@@ -159,19 +158,6 @@ function LegacyWorkHub({
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
     <>
-      {creator && (
-        <SurfaceHubBar
-          label="Creator Studio"
-          ariaLabel="Creator Studio destinations"
-          items={[
-            { label: "Store & Courses", to: "/workspace/store", Icon: Storefront },
-            { label: "Content & Promos", to: "/workspace/creator", active: true, Icon: FolderOpen },
-            { label: "License Keys", to: "/workspace/toolkit?tab=licenses", Icon: Tag },
-            { label: "Affiliates & Drops", to: "/workspace/toolkit?tab=growth", Icon: Sparkle },
-            { label: "Glint Studio", to: glintUrl("/studio"), external: true, Icon: GameController }
-          ]}
-        />
-      )}
       <PageHead
         variant="operational"
         title={
@@ -184,14 +170,11 @@ function LegacyWorkHub({
                 : "Learning Activity"
         }
         actions={
-          canCreate || !section ? (
+          canCreate || (!section && !creator) ? (
             <div className="actions">
-              {!section && (
-                <Link
-                  className="button subtle"
-                  to={creator ? "/workspace/store" : "/workspace/learning/courses"}
-                >
-                  {creator ? "My Store" : "My Courses"}
+              {!section && !creator && (
+                <Link className="button subtle" to="/workspace/learning/courses">
+                  My Courses
                 </Link>
               )}
               {canCreate && (
@@ -208,6 +191,29 @@ function LegacyWorkHub({
           ) : undefined
         }
       />
+      {creator && !section && (
+        <SurfaceHubBar
+          label="Creator Studio"
+          ariaLabel="Creator Studio destinations"
+          items={[
+            { label: "Store & Courses", to: "/workspace/store", Icon: Storefront },
+            { label: "Content & Promos", to: "/workspace/creator", active: true, Icon: FolderOpen }
+          ]}
+        />
+      )}
+      {!creator && !section && (
+        <SurfaceHubBar
+          label="Library"
+          ariaLabel="Library surfaces"
+          items={[
+            { label: "Products", to: "/workspace/library", Icon: ShoppingBag },
+            { label: "Courses", to: "/workspace/learning?tab=courses", active: true, Icon: GraduationCap },
+            { label: "Glint Games", to: "/workspace/library?collection=glint", Icon: GameController },
+            { label: "Bookmarks", to: "/workspace/saved", Icon: BookmarkSimple },
+            { label: "My Files", to: "/workspace/files", Icon: File }
+          ]}
+        />
+      )}
       {creator && !section && (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (
         <Link className="text-link" to="/workspace/creator?tab=campaigns">
           Promotions & Sponsorships

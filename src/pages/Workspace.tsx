@@ -26,7 +26,7 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
-import { ArrowRight, BookOpen, Briefcase, Folder, IdentificationCard, Notebook, Plus, UserCircle, UsersThree } from "@/components/icons";
+import { ArrowRight, Folder, Plus, UsersThree } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
@@ -67,8 +67,7 @@ export function WorkspaceProjects() {
           ariaLabel="Work views"
           items={[
             { label: "My Projects", to: "/workspace/projects", active: true, Icon: Folder },
-            { label: "Recruitment", to: "/workspace/recruitment", Icon: UsersThree },
-            { label: "Learning Activity", to: "/workspace/learning", Icon: BookOpen }
+            { label: "Recruitment", to: "/workspace/recruitment", Icon: UsersThree }
           ]}
         />
         {activity && (
@@ -372,16 +371,6 @@ export function Settings() {
       className={`foundry-profile foundry-profile-${tab}`}
       footer={saveFooter}
     >
-      <SurfaceHubBar
-        label="Builder Presence"
-        ariaLabel="Builder Presence views"
-        items={[
-          { label: "Profile & Work", to: "/workspace/settings", active: tab !== "experience", Icon: UserCircle },
-          { label: "Experience & Resume", to: "/workspace/settings?tab=experience", active: tab === "experience", Icon: Briefcase },
-          { label: "Portfolio", to: "/workspace/publishing", Icon: Notebook },
-          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard }
-        ]}
-      />
       {profileBlocker.state === "blocked" && (
         <Modal
           title="Leave Unsaved Profile Changes?"

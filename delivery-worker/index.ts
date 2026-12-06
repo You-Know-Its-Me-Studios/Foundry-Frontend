@@ -35,7 +35,7 @@ interface BuildGrant {
 /** A Glint launch, issued by the backend's `glint/launch.ts`: one game build, briefly. */
 interface LaunchGrant {
   v: 1;
-  scope: "glint-launch";
+  scope: "glint-launch" | "play-launch";
   id: string;
   slug: string;
   key: string;
@@ -132,8 +132,16 @@ const glintPolicy =
 type ZipEntry = { offset: number; dataOffset?: number; compressed: number; size: number; method: number };
 /** Index written inside repackaged Glint builds listing entries pre-compressed with Brotli-11. */
 const GLINT_BROTLI_INDEX = ".glint-br.json";
+const LEGACY_BROTLI_INDEX = ".foundry-play-br.json";
 /** Precomputed payload byte offsets inside repackaged Glint builds to eliminate local-header R2 reads. */
 const GLINT_OFFSET_INDEX = ".glint-index.json";
+const LEGACY_OFFSET_INDEX = ".foundry-play-index.json";
+const INTERNAL_INDEX_FILES = new Set([
+  GLINT_BROTLI_INDEX,
+  LEGACY_BROTLI_INDEX,
+  GLINT_OFFSET_INDEX,
+  LEGACY_OFFSET_INDEX,
+]);
 /** Each archive's file list, kept while this instance lives and dropped when the object changes. */
 const directories = new Map<string, { etag: string; entries: Map<string, ZipEntry>; brotli: Set<string> }>();
 const u16 = (bytes: Uint8Array, at: number) => bytes[at] | (bytes[at + 1] << 8);
@@ -179,7 +187,7 @@ async function buildDirectory(bucket: R2Bucket, key: string) {
     at += 46 + nameLength + u16(list, at + 30) + u16(list, at + 32);
   }
   const brotli = new Set<string>();
-  const offsetIndex = entries.get(GLINT_OFFSET_INDEX);
+  const offsetIndex = entries.get(GLINT_OFFSET_INDEX) || entries.get(LEGACY_OFFSET_INDEX);
   if (offsetIndex && [0, 8].includes(offsetIndex.method) && offsetIndex.size > 0 && offsetIndex.size <= 2 * 1024 * 1024) {
     try {
       const body = await entryBody(bucket, key, offsetIndex);
@@ -201,7 +209,7 @@ async function buildDirectory(bucket: R2Bucket, key: string) {
       // Fall back to .glint-br.json and on-demand local-header reads.
     }
   }
-  const brIndex = entries.get(GLINT_BROTLI_INDEX);
+  const brIndex = entries.get(GLINT_BROTLI_INDEX) || entries.get(LEGACY_BROTLI_INDEX);
   if (brotli.size === 0 && brIndex && [0, 8].includes(brIndex.method) && brIndex.size > 0 && brIndex.size <= 512 * 1024) {
     try {
       const body = await entryBody(bucket, key, brIndex);
@@ -315,7 +323,11 @@ function cookieValue(request: Request, name: string) {
 }
 async function launchGrant(token: string, env: DeliveryEnv, allowed: string[], slug: string) {
   const grant = await verify(token, env.DELIVERY_SECRET);
-  if (!("scope" in grant) || grant.scope !== "glint-launch" || grant.slug !== slug)
+  if (
+    !("scope" in grant) ||
+    (grant.scope !== "glint-launch" && grant.scope !== "play-launch") ||
+    grant.slug !== slug
+  )
     throw Error("This link does not open this game.");
   if (!allowed.includes(grant.origin)) throw Error("This game was opened from an unrecognized Foundry site.");
   if (!grant.key.startsWith("marketplace/") || !/^[a-f0-9]{24}$/.test(grant.hash)) throw Error("Invalid game scope.");
@@ -358,7 +370,7 @@ async function glintGame(
     throw Error("This game was updated. Open it again from Glint.");
   const path = rest ? safePath(rest) : grant.entry,
     normalized = path.normalize("NFC"),
-    kind = normalized === GLINT_BROTLI_INDEX || normalized === GLINT_OFFSET_INDEX ? undefined : gameType(path),
+    kind = INTERNAL_INDEX_FILES.has(normalized) ? undefined : gameType(path),
     dir = kind ? await buildDirectory(env.UPLOADS, grant.key) : null,
     entry = dir?.entries.get(normalized);
   if (!kind || !entry || ![0, 8].includes(entry.method))
