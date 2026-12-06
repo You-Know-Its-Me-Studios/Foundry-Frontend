@@ -270,8 +270,9 @@ function useArcadeNavigation() {
   const destinations: ShellLinkItem[] = [
     { href: glintPath("/"), label: "Games", icon: glyph(GameController), current: at(games, path === "/") },
     { href: glintPath("/rooms"), label: "Rooms", icon: glyph(UsersThree), current: at(/^\/rooms(?:\/|$)/.test(path), path === "/rooms") },
+    { href: glintPath("/jams"), label: "Game Jams", icon: glyph(Star), current: at(/^\/jams(?:\/|$)/.test(path), path === "/jams") },
     { href: glintPath("/library"), label: "Library", icon: glyph(Books), current: at(/^\/library(?:\/|$)/.test(path), path === "/library") },
-    { href: glintPath("/glint-pass"), label: "Glint Pass", icon: glyph(Star), current: at(path === "/glint-pass", true) }
+    { href: glintPath("/glint-pass"), label: "Glint Pass", icon: glyph(CreditCard), current: at(path === "/glint-pass", true) }
   ];
   const groups: ShellGroup[] = [
     { id: "glint", items: destinations },

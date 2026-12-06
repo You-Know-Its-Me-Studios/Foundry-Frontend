@@ -267,6 +267,12 @@ function WorkspaceStats({ workspace }: { workspace: WorkspaceSummary }) {
         to="/workspace/learning"
         action="Open Learning Activity"
       />
+      <OverviewStat
+        label="Creator Toolkit"
+        line="Link Hub, Proposals, NDA Vaults, Licenses, Playtests, Telemetry, Jams & Webhooks."
+        to="/workspace/toolkit"
+        action="Open Creator Toolkit"
+      />
     </div>
   );
 }

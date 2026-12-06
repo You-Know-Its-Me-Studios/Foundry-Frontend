@@ -121,6 +121,7 @@ function foundryRail({
         label: "Creator Studio",
         items: [
           link("/workspace/store", "My Store", icon(Storefront)),
+          link("/workspace/toolkit", "Creator Toolkit", icon(Sparkle)),
           ...(content || current === "/workspace/creator"
             ? [link("/workspace/creator", "Your Content", icon(FolderOpen))]
             : []),
@@ -169,6 +170,7 @@ function foundryRail({
     items: [
       link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
       link("/pricing", "Pricing", icon(Tag)),
+      link("/jams", "Game Jams", icon(GameController)),
       link("/help", "Help", icon(Question)),
       link("/blog", "Blog", icon(Notebook)),
       link("/news", "News", icon(Megaphone)),

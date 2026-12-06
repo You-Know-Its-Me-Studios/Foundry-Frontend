@@ -13,6 +13,7 @@ import {
   MegaphoneSimple,
   Question,
   SignOut,
+  Sparkle,
   SquaresFour,
   Storefront,
   type Icon
@@ -67,6 +68,7 @@ export function useAccountGroups(app: ShellApp): AccountLinkGroup[] {
       links: [
         link("/workspace", "Workspace", SquaresFour),
         link("/workspace/store", "My Store", Storefront),
+        link("/workspace/toolkit", "Creator Toolkit", Sparkle),
         ...(workspace?.areas.includes("content")
           ? [link("/workspace/creator", "Your Content", FolderOpen)]
           : []),
