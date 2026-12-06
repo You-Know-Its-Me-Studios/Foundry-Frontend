@@ -1,34 +1,52 @@
-/* The Light / Dark / System choice: a segmented control. 6px corners outside, 4px segments
-   inside, and surface-2 behind the chosen one, edged in the strong line so the choice reads at 3:1.
+/* The Light / Dark / System choice: an equal-column segmented control. 6px corners outside,
+   4px segments inside, and surface-2 behind the chosen one, edged in the accent border so the
+   active state reads clearly in both light and dark themes.
    Used on Account & Sign-In, in the bar's Appearance menu (AppearanceMenu) and in the phone drawer. */
 .segments {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  width: fit-content;
   max-width: 100%;
-  padding: 2px;
-  border: 1px solid var(--line-strong);
+  align-self: flex-start;
+  justify-self: start;
+  padding: 3px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-1);
+  background: color-mix(in srgb, var(--ground) 72%, var(--surface-1));
   font: 600 14px/1.2 var(--font-sans);
+}
+
+.fullWidth {
+  display: grid;
+  width: 100%;
+  align-self: stretch;
+  justify-self: stretch;
 }
 
 .segment {
   position: relative;
-  display: inline-grid;
+  display: grid;
   place-items: center;
+  min-width: 0;
   min-block-size: 34px;
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--ink-2);
+  text-align: center;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 180ms ease;
 }
 
 .compact .segment {
   min-block-size: 30px;
-  padding: 0 12px;
+  padding: 0 10px;
 }
 
 .segment input {
@@ -42,13 +60,15 @@
 }
 
 .segment:hover:not(:has(input:checked)):not(:has(input:disabled)) {
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
   color: var(--ink);
 }
 
 .segment:has(input:checked) {
-  border-color: var(--line-strong);
+  border-color: var(--accent-border);
   background: var(--surface-2);
   color: var(--ink);
+  box-shadow: var(--specular-top), 0 0 14px -6px var(--glow);
 }
 
 /* The radio itself is invisible, so its segment carries the family's two-band keyboard ring. */

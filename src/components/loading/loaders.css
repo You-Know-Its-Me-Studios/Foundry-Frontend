@@ -1,5 +1,88 @@
-/* Foundry loading states. No background or shadow: page loaders stand alone, section
- * loaders sit in a hairline frame, and small spots use a minimal spinner. */
+/* Foundry loading states. No box background or shadow: page loaders render an aurora
+ * Light Ribbon on the surrounding surface, section loaders sit in a hairline frame with
+ * twin luminous comet arcs, and inline spots use a minimal spinner. */
+
+/* Surface-aware luminous stops for Light Ribbon and Comet loaders. */
+:root,
+[data-theme="light"] {
+  --loader-foundry-1: #4648e6;
+  --loader-foundry-2: #0284c7;
+  --loader-foundry-3: #7c3aed;
+
+  --loader-alloy-1: #0d8278;
+  --loader-alloy-2: #0284c7;
+  --loader-alloy-3: #14b8a6;
+
+  --loader-glint-1: #4d7c0f;
+  --loader-glint-2: #059669;
+  --loader-glint-3: #65a30d;
+
+  --loader-studio-1: #057a55;
+  --loader-studio-2: #0d9488;
+  --loader-studio-3: #10b981;
+
+  --loader-kids-1: #0f766e;
+  --loader-kids-2: #0284c7;
+  --loader-kids-3: #14b8a6;
+
+  --loader-track: rgba(15, 23, 42, 0.12);
+  --loader-glow-opacity: 0.44;
+  --loader-halo-opacity: 0.2;
+}
+
+[data-theme="dark"] {
+  --loader-foundry-1: #6c80ff;
+  --loader-foundry-2: #38bdf8;
+  --loader-foundry-3: #a78bfa;
+
+  --loader-alloy-1: #2dd4bf;
+  --loader-alloy-2: #38bdf8;
+  --loader-alloy-3: #5eead4;
+
+  --loader-glint-1: #c8ff2e;
+  --loader-glint-2: #34d399;
+  --loader-glint-3: #dcff57;
+
+  --loader-studio-1: #34d399;
+  --loader-studio-2: #2dd4bf;
+  --loader-studio-3: #6ee7b7;
+
+  --loader-kids-1: #2dd4bf;
+  --loader-kids-2: #38bdf8;
+  --loader-kids-3: #5eead4;
+
+  --loader-track: rgba(148, 163, 184, 0.18);
+  --loader-glow-opacity: 0.88;
+  --loader-halo-opacity: 0.36;
+}
+
+:root,
+[data-surface="foundry"] {
+  --loader-a1: var(--loader-foundry-1);
+  --loader-a2: var(--loader-foundry-2);
+  --loader-a3: var(--loader-foundry-3);
+}
+[data-surface="alloy"] {
+  --loader-a1: var(--loader-alloy-1);
+  --loader-a2: var(--loader-alloy-2);
+  --loader-a3: var(--loader-alloy-3);
+}
+[data-surface="glint"] {
+  --loader-a1: var(--loader-glint-1);
+  --loader-a2: var(--loader-glint-2);
+  --loader-a3: var(--loader-glint-3);
+}
+[data-surface="glint-studio"] {
+  --loader-a1: var(--loader-studio-1);
+  --loader-a2: var(--loader-studio-2);
+  --loader-a3: var(--loader-studio-3);
+}
+[data-surface="kids"] {
+  --loader-a1: var(--loader-kids-1);
+  --loader-a2: var(--loader-kids-2);
+  --loader-a3: var(--loader-kids-3);
+}
+
 .foundry-loader {
   container-type: inline-size;
   display: block;
@@ -10,15 +93,11 @@
   display: flex;
   justify-content: center;
 }
-/* The full-page loader's hand-inked artwork boils while it is shown (src/app/fleetingBoil.ts). */
-.foundry-loader-wide > svg {
-  filter: url(#fleeting-boil-lg);
-}
 .foundry-loader-narrow {
   display: none;
   justify-content: center;
 }
-/* Below this the horizontal loader would drop under ~320px; use the icon. */
+/* Below this the horizontal ribbon drops under ~300px; switch to the compact comet icon. */
 @container (max-width: 339px) {
   .foundry-loader-wide {
     display: none;
@@ -27,6 +106,86 @@
     display: flex;
   }
 }
+
+/* Light Ribbon & Comet SVG tokens and animations */
+.foundry-ribbon-svg,
+.foundry-comet-svg {
+  flex: none;
+}
+.foundry-loader-stop-1 {
+  stop-color: var(--loader-a1);
+}
+.foundry-loader-stop-2 {
+  stop-color: var(--loader-a2);
+}
+.foundry-loader-stop-3 {
+  stop-color: var(--loader-a3);
+}
+.foundry-ribbon-track {
+  stroke: var(--loader-track);
+}
+.foundry-ribbon-glow {
+  stroke-dasharray: 88 232;
+  opacity: var(--loader-glow-opacity);
+  animation: foundry-ribbon-flow 1.7s linear infinite;
+}
+.foundry-ribbon-beam {
+  stroke-dasharray: 88 232;
+  animation: foundry-ribbon-flow 1.7s linear infinite;
+}
+.foundry-ribbon-trail {
+  stroke-dasharray: 64 256;
+  opacity: 0.78;
+  animation: foundry-ribbon-flow 2.1s linear -0.7s infinite;
+}
+.foundry-comet-orbit {
+  transform-box: view-box;
+  transform-origin: 40px 40px;
+  animation: foundry-spin 1.5s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+.foundry-comet-glow {
+  opacity: calc(var(--loader-glow-opacity) * 0.65);
+}
+.foundry-comet-lead-1 {
+  fill: var(--loader-a1);
+}
+.foundry-comet-lead-2 {
+  fill: var(--loader-a2);
+}
+.foundry-comet-core-halo {
+  fill: var(--loader-a1);
+  opacity: var(--loader-halo-opacity);
+  transform-box: view-box;
+  transform-origin: 40px 40px;
+  animation: foundry-comet-pulse 2s ease-in-out infinite;
+}
+.foundry-comet-core {
+  transform-box: view-box;
+  transform-origin: 40px 40px;
+  animation: foundry-comet-pulse 2s ease-in-out infinite;
+}
+
+@keyframes foundry-ribbon-flow {
+  0% {
+    stroke-dashoffset: 320;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes foundry-comet-pulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
 /* Page loading scope: no box of its own once the page is shown. While covered,
  * the page keeps its width (so charts and layouts measure correctly) but is
  * invisible, unclickable and adds no scroll height. */
@@ -62,13 +221,14 @@ html[data-page-loading] .foundry-footer {
 .foundry-loader-section {
   padding: 24px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-card, var(--radius-lg));
 }
 .foundry-loader-label {
   display: block;
   margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
 }
 .foundry-loader-block {
@@ -115,8 +275,42 @@ html[data-page-loading] .foundry-footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .foundry-ribbon-glow,
+  .foundry-ribbon-beam,
+  .foundry-ribbon-trail {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+  .foundry-comet-orbit {
+    animation: foundry-spin 6s linear infinite;
+  }
+  .foundry-comet-core,
+  .foundry-comet-core-halo {
+    animation: none;
+  }
   .foundry-spinner {
     animation-duration: 2.4s;
+  }
+}
+@media (forced-colors: active) {
+  .foundry-loader-stop-1,
+  .foundry-loader-stop-2,
+  .foundry-loader-stop-3 {
+    stop-color: Highlight;
+  }
+  .foundry-ribbon-track {
+    stroke: CanvasText;
+  }
+  .foundry-ribbon-glow,
+  .foundry-comet-glow,
+  .foundry-comet-core-halo {
+    opacity: 0;
+  }
+  .foundry-comet-lead-1,
+  .foundry-comet-lead-2,
+  .foundry-comet-core {
+    fill: Highlight;
   }
 }
 .foundry-loader-icon {

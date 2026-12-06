@@ -382,7 +382,7 @@ export function DrawerAccount({
       <section className="phone-drawer-group" aria-label="Appearance">
         <h3>Appearance</h3>
         <div className="phone-drawer-theme">
-          <ThemeToggle compact />
+          <ThemeToggle compact fullWidth />
         </div>
       </section>
       {sections.map(section => (

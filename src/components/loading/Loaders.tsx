@@ -9,7 +9,6 @@ import {
   type CSSProperties,
   type ReactNode
 } from "react";
-import { useFleetingBoil } from "../../app/fleetingBoil";
 import FoundryLoadingHorizontal from "./FoundryLoadingHorizontal";
 import FoundryLoadingIcon from "./FoundryLoadingIcon";
 import "./loaders.css";
@@ -104,8 +103,8 @@ export function PageLoadingScope({
       {covering && (
         <Wide
           label={pending.current[0] || label}
-          width="max(320px, min(640px, 90%))"
-          narrowSize={96}
+          width="min(420px, 90%)"
+          narrowSize={76}
           className="foundry-loader foundry-loader-page"
         />
       )}
@@ -143,10 +142,8 @@ function Wide({
   narrowSize,
   className
 }: Required<Omit<WideProps, "className">> & { className: string }) {
-  // The full-page loader is one of the few brand moments whose ink boils (loaders.css).
-  useFleetingBoil(true);
   // Both variants are rendered; a container query shows exactly one, so the
-  // horizontal loader is never squeezed below its readable width.
+  // horizontal ribbon stays well-proportioned on narrow containers.
   return (
     <div className={className} role="status" aria-busy="true">
       <span className="foundry-loader-wide" aria-hidden="true">
@@ -160,15 +157,11 @@ function Wide({
   );
 }
 
-function PickaxeArtwork({ size, label }: { size: number; label: string }) {
-  return <FoundryLoadingIcon size={size} label={label} />;
-}
-
 /** A whole page or route is loading. */
 export function PageLoader({
   label,
-  width = "max(320px, min(640px, 90%))",
-  narrowSize = 96,
+  width = "min(420px, 90%)",
+  narrowSize = 76,
   className = ""
 }: WideProps) {
   const covered = useCoveredByPageScope(label, true);
@@ -185,8 +178,8 @@ export function PageLoader({
 }
 
 /** A panel, card, modal body or other major section is loading. The horizontal
- * loader is reserved for whole pages; sections that load after the page is shown
- * (often several at once) use the pickaxe icon. `width` is accepted for older
+ * ribbon is reserved for whole pages; sections that load after the page is shown
+ * (often several at once) use the compact comet icon. `width` is accepted for older
  * call sites and ignored. */
 export function SectionLoader({ label, narrowSize = 64, className = "" }: WideProps) {
   if (useCoveredByPageScope(label)) return null;
@@ -197,7 +190,7 @@ export function SectionLoader({ label, narrowSize = 64, className = "" }: WidePr
       aria-busy="true"
     >
       <span className="foundry-loader-icon" aria-hidden="true">
-        <PickaxeArtwork size={narrowSize} label={label} />
+        <FoundryLoadingIcon size={narrowSize} label={label} />
       </span>
       <span className="foundry-loader-label">{label}</span>
     </div>
@@ -219,7 +212,7 @@ export function BlockLoader({
     <div className={`foundry-loader-block ${className}`.trim()} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
       <span aria-hidden="true">
-        <PickaxeArtwork size={size} label={label} />
+        <FoundryLoadingIcon size={size} label={label} />
       </span>
     </div>
   );

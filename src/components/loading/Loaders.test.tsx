@@ -90,3 +90,26 @@ it("holds the page through dependent reads and retains content on refresh", asyn
   expect(container.querySelector("h1")).toBe(heading);
   expect(container.querySelector("[data-covered]")).toBeNull();
 });
+
+it("renders the Light Ribbon and Comet SVGs with unique gradient and filter IDs", async () => {
+  await act(async () =>
+    root.render(
+      <>
+        <PageLoader label="Opening Alloy…" />
+        <SectionLoader label="Loading activity…" />
+        <BlockLoader label="Loading sidebar…" />
+      </>
+    )
+  );
+  expect(container.querySelectorAll("svg.foundry-ribbon-svg")).toHaveLength(1);
+  // PageLoader includes a narrow fallback comet SVG plus SectionLoader and BlockLoader.
+  expect(container.querySelectorAll("svg.foundry-comet-svg")).toHaveLength(3);
+  const defsIds = Array.from(
+    container.querySelectorAll("svg defs [id]"),
+    el => el.getAttribute("id")
+  );
+  expect(defsIds.length).toBeGreaterThanOrEqual(12);
+  expect(new Set(defsIds).size).toBe(defsIds.length);
+  // Legacy line-boil SVG filter is no longer attached by loaders.
+  expect(document.getElementById("fleeting-boil-lg")).toBeNull();
+});

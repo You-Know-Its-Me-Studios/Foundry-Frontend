@@ -63,7 +63,7 @@ export function AppearanceMenu({
       const maxX = minX + (viewport?.width || window.innerWidth) - 24;
       const minY = (viewport?.offsetTop || 0) + 12;
       const maxY = minY + (viewport?.height || window.innerHeight) - 24;
-      const width = Math.min(320, maxX - minX);
+      const width = Math.min(280, maxX - minX);
       const box = anchor.getBoundingClientRect();
       panel.style.width = `${width}px`;
       panel.style.left = `${Math.max(minX, Math.min(box.right - width, maxX - width))}px`;
@@ -141,7 +141,7 @@ export function AppearanceMenu({
           data-shortcut-boundary
         >
           <h2 id={headingId}>Appearance</h2>
-          <ThemeToggle disabled={disabled} />
+          <ThemeToggle disabled={disabled} fullWidth />
         </div>
       )}
     </div>
