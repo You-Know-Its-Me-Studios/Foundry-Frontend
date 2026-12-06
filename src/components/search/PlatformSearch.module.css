@@ -5,7 +5,7 @@
  * - The results drop down as the shared popover on the page's own theme, with a 6px inset, ruled
  *   groups and text-tab scopes.
  * - Controls are scoped under .root: app sheets style bare elements inside their own roots
- *   (`.alloy-app input`, `.alloy-app button`, `.play-studio-site …:focus`), and the search must
+ *   (`.alloy-app input`, `.alloy-app button`, `.glint-studio-site …:focus`), and the search must
  *   look the same in every app whatever order the sheets load in. */
 
 .root {

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json",
+  "schemaVersion": 1,
+  "name": "Three.js Foundry Starter",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "engine": "threejs",
+  "display": {
+    "orientation": "landscape",
+    "aspectRatio": "16:9",
+    "backgroundColor": "#0b0a1a",
+    "fullscreen": true
+  },
+  "inputs": {
+    "supported": ["keyboard", "mouse", "gamepad"],
+    "primary": "keyboard",
+    "touchPlayable": false
+  },
+  "capabilities": {
+    "threads": false,
+    "pointerLock": false,
+    "webgl2": true,
+    "webgpu": false
+  },
+  "sdk": {
+    "features": ["saves"]
+  }
+}

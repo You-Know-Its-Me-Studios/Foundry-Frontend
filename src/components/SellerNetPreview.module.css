@@ -1,5 +1,5 @@
 /* The seller's price breakdown: plain rows under a price field, with no panel behind them. It
- * uses the shared muted and line tokens, which Foundry and Play each set for their own theme. */
+ * uses the shared muted and line tokens, which Foundry and Glint each set for their own theme. */
 .net {
   display: grid;
   gap: 4px;

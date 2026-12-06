@@ -16,7 +16,7 @@ import { useApp } from "../app/state";
 import { useTheme } from "../app/theme";
 import { Link } from "../components/ApplicationNavigation";
 import { InlineLoader } from "../components/loading/Loaders";
-import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, alloyPath, playPath } from "../domain/origins";
+import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, alloyPath, glintPath } from "../domain/origins";
 import { ServiceError } from "../domain/models";
 import { AmityAnswerText } from "./AmityAnswerText";
 import "./amity-widget.css";
@@ -53,14 +53,14 @@ const STARTERS: Record<AmityWidgetSurface, readonly string[]> = {
     "What listings or products do I have?",
     "Check my recent inbox and activity"
   ],
-  play: [
+  glint: [
     "Recommend a free multiplayer browser game",
-    "What games are in my Play library?",
-    "Show me top trending games on Play"
+    "What games are in my Glint library?",
+    "Show me top trending games on Glint"
   ],
-  "play-studio": [
-    "Summarize my Play game stats and sales",
-    "List my recent Play game orders",
+  "glint-studio": [
+    "Summarize my Glint game stats and sales",
+    "List my recent Glint game orders",
     "Help me improve my game listing copy"
   ]
 };
@@ -274,7 +274,7 @@ function WidgetReplyRow({
   );
 }
 
-/** Floating desktop panel / full-screen mobile sheet for Amity AI on Foundry and Play. */
+/** Floating desktop panel / full-screen mobile sheet for Amity AI on Foundry and Glint. */
 export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) {
   const { account } = useApp();
   const theme = useTheme();
@@ -567,7 +567,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     return set;
   }, [messages]);
 
-  const verifyHref = surface === "foundry" ? "/verify-email" : playPath("/verify-email");
+  const verifyHref = surface === "foundry" ? "/verify-email" : glintPath("/verify-email");
   const pricingHref = surface === "foundry" ? "/pricing" : `${FOUNDRY_ORIGIN}/pricing`;
   const usageHref = verified
     ? surface === "foundry"
@@ -761,7 +761,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
             {listed.length === 0 ? (
               <div className="amity-widget-welcome">
                 <p className="amity-widget-welcome-copy">
-                  Ask Amity AI about your projects, Play games, library, sales, or account. Your
+                  Ask Amity AI about your projects, Glint games, library, sales, or account. Your
                   conversation stays synced with Alloy.
                 </p>
                 <div className="amity-widget-starters">

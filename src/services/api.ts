@@ -9,7 +9,7 @@ import {
   type Application
 } from "./application";
 import { safeApplicationDestination } from "../domain/application";
-import { isPlayHostname } from "../domain/origins";
+import { isGlintHostname } from "../domain/origins";
 import { bindPendingSave, clearPendingSave } from "../domain/pending-library-save";
 import { clearAccountRefundIntents } from "./refundIntent";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
@@ -639,7 +639,7 @@ export const authClient = {
     await reinitialize(application);
     return value;
   },
-  /** Signs this browser out of Foundry, Alloy and Play together: one sign-in covers all three. */
+  /** Signs this browser out of Foundry, Alloy and Glint together: one sign-in covers all three. */
   async logout() {
     const application = currentApplication();
     await request("/auth/logout", "POST", undefined, { application });
@@ -706,7 +706,7 @@ export const authClient = {
   link: (provider: "google" | "github") =>
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
-    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}), ...(isPlayHostname(window.location.hostname) ? { site: "play" } : {}) })}`,
+    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}), ...(isGlintHostname(window.location.hostname) ? { site: "glint" } : {}) })}`,
   reauthenticationURL: (
     provider: "google" | "github",
     next: "/workspace/security" | "/workspace/account" | "/workspace/agents" = "/workspace/security"

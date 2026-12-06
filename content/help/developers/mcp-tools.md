@@ -1,10 +1,10 @@
 ---
 title: "Tool Reference"
 description: "Every tool on Foundry's MCP server: what it does, its inputs, the scope it needs and whether it reads or changes something, including the public Glint SDK tools."
-keywords: [tools, foundry_, play_sdk, tool list, inputs, requestId, userContent, readOnlyHint, destructiveHint, idempotent]
+keywords: [tools, foundry_, glint_sdk, tool list, inputs, requestId, userContent, readOnlyHint, destructiveHint, idempotent]
 ---
 
-Foundry's tools are named `foundry_...`, and the Glint tools are named `play_...`. An agent sees only the tools its connection's scopes allow, and the public tools are on both addresses.
+Foundry's tools are named `foundry_...`, and the Glint tools are named `glint_...`. An agent sees only the tools its connection's scopes allow, and the public tools are on both addresses.
 
 ## How the Tools Work
 
@@ -37,16 +37,16 @@ Reference for building a Glint game, on both addresses with no sign-in. How to u
 
 | Tool | What it does | Inputs | Access |
 | --- | --- | --- | --- |
-| `play_sdk_rules` | The SDK's rules: size and rate budgets, Performance Score and Brotli repackaging tiers, Package X-Ray rules, the zero-network sandbox and CSP, multiplayer and built-in Room chat and voice rules, CLI install and update commands (`@foundry-play/sdk@latest`), the Glint Studio publishing steps and the `foundry-play.json` v1 schema. Ask for one section or `all`. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` | Read |
-| `play_sdk_api` | Complete TypeScript signatures, behavior and copy-paste snippets for all modules (`all`) or one runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards`, `multiplayer` or `input` | Read |
-| `play_sdk_engine_guide` | Engine setup, the `@foundry-play/sdk@latest` starter template command, export settings, and common pitfalls. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` | Read |
-| `play_sdk_diagnose` | Explain a CLI validator code (`FP001`-`FP014`, `FP101`-`FP104`) or descriptive diagnostic key and return the fix. An unknown key returns the list of known keys. | `code`: e.g. `FP003` or `FP002_INVALID_MANIFEST` | Read |
+| `glint_sdk_rules` | The SDK's rules: size and rate budgets, Performance Score and Brotli repackaging tiers, Package X-Ray rules, the zero-network sandbox and CSP, multiplayer and built-in Room chat and voice rules, CLI install and update commands (`@joinfoundry/glint-sdk@latest`), the Glint Studio publishing steps and the `glint.json` v1 schema. Ask for one section or `all`. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` | Read |
+| `glint_sdk_api` | Complete TypeScript signatures, behavior and copy-paste snippets for all modules (`all`) or one runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards`, `multiplayer` or `input` | Read |
+| `glint_sdk_engine_guide` | Engine setup, the `@joinfoundry/glint-sdk@latest` starter template command, export settings, and common pitfalls. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` | Read |
+| `glint_sdk_diagnose` | Explain a CLI validator code (`GL001`-`GL014`, `GL101`-`GL104`) or descriptive diagnostic key and return the fix. An unknown key returns the list of known keys. | `code`: e.g. `GL003` or `FP002_INVALID_MANIFEST` | Read |
 
-The authenticated Glint Studio tools (`play_list_my_games`, `play_studio_game_config`, `play_create_game`, `play_update_game`, `play_upsert_achievement`, and `play_upsert_leaderboard`) use Marketplace scopes and are listed under [Marketplace and Stores](#marketplace-and-stores).
+The authenticated Glint Studio tools (`glint_list_my_games`, `glint_studio_game_config`, `glint_create_game`, `glint_update_game`, `glint_upsert_achievement`, and `glint_upsert_leaderboard`) use Marketplace scopes and are listed under [Marketplace and Stores](#marketplace-and-stores).
 
 ## Marketplace and Stores
 
-Read tools need `marketplace:read`, except `play_list_my_games` and `play_studio_game_config`, which work with `marketplace:read` or `marketplace:write`. Write tools need `marketplace:write`.
+Read tools need `marketplace:read`, except `glint_list_my_games` and `glint_studio_game_config`, which work with `marketplace:read` or `marketplace:write`. Write tools need `marketplace:write`.
 
 | Tool | What it does | Inputs | Access |
 | --- | --- | --- | --- |
@@ -54,12 +54,12 @@ Read tools need `marketplace:read`, except `play_list_my_games` and `play_studio
 | `foundry_list_my_listings` | List the listings in one of your stores, drafts included, newest change first, with each one's state, latest released version, completed downloads and the number of other members who own it. | `storeId`, `state` (`published` or `draft`), `query` and `page` optional | Read |
 | `foundry_get_my_listing` | Read one of your listings as its editor sees it: every field you can edit, its releases with their states and revisions, and its uploaded files with their inspection states. | `productId` | Read |
 | `foundry_list_my_purchases` | List the products you own or have access to. | `page` optional | Read |
-| `play_list_my_games` | List the browser games you own or manage in Glint Studio, drafts and published included, with ids, slugs, revisions, build and cover status and Glint Studio links. | None | Read |
-| `play_studio_game_config` | Read one game you manage in Glint Studio: revision, editable metadata, achievement keys, leaderboard ids and bounds, live and pending builds, Package X-Ray findings and the remaining `publishChecklist`. | `gameIdOrSlug` | Read |
-| `play_create_game` | Create a new draft browser game in Glint Studio. Returns `gameId`, `slug`, `revision`, `studioUrl` and `publishChecklist`. | `title`, `slug` optional | Write |
-| `play_update_game` | Update a Glint game you manage: title, slug before first publish, description, genres, controls, orientation, the advanced threads flag, the `mobileOptimized` tag, price in cents (0 for free), cover and screenshot media ids, and build notes. Rights confirmation, content rating and final publishing stay in Glint Studio. | `gameIdOrSlug`, `revision` and editable fields optional | Write |
-| `play_upsert_achievement` | Create or update an achievement definition in Glint Studio for `sdk.achievements.unlock(key)`. | `gameIdOrSlug`, `key`, `name`, `description`, `hidden` and `icon` optional | Write, repeat-safe |
-| `play_upsert_leaderboard` | Create or update a leaderboard definition in Glint Studio for `sdk.leaderboards.submit(key, score)`. | `gameIdOrSlug`, `key`, `name`, `sort`, `minScore`, `maxScore`, `maxSubmissionsPerMinute`, `minRunSeconds` optional | Write, repeat-safe |
+| `glint_list_my_games` | List the browser games you own or manage in Glint Studio, drafts and published included, with ids, slugs, revisions, build and cover status and Glint Studio links. | None | Read |
+| `glint_studio_game_config` | Read one game you manage in Glint Studio: revision, editable metadata, achievement keys, leaderboard ids and bounds, live and pending builds, Package X-Ray findings and the remaining `publishChecklist`. | `gameIdOrSlug` | Read |
+| `glint_create_game` | Create a new draft browser game in Glint Studio. Returns `gameId`, `slug`, `revision`, `studioUrl` and `publishChecklist`. | `title`, `slug` optional | Write |
+| `glint_update_game` | Update a Glint game you manage: title, slug before first publish, description, genres, controls, orientation, the advanced threads flag, the `mobileOptimized` tag, price in cents (0 for free), cover and screenshot media ids, and build notes. Rights confirmation, content rating and final publishing stay in Glint Studio. | `gameIdOrSlug`, `revision` and editable fields optional | Write |
+| `glint_upsert_achievement` | Create or update an achievement definition in Glint Studio for `sdk.achievements.unlock(key)`. | `gameIdOrSlug`, `key`, `name`, `description`, `hidden` and `icon` optional | Write, repeat-safe |
+| `glint_upsert_leaderboard` | Create or update a leaderboard definition in Glint Studio for `sdk.leaderboards.submit(key, score)`. | `gameIdOrSlug`, `key`, `name`, `sort`, `minScore`, `maxScore`, `maxSubmissionsPerMinute`, `minRunSeconds` optional | Write, repeat-safe |
 | `foundry_save_listing` | Create a draft listing in one of your stores, or edit one of your listings. `listing` holds every listing field as `foundry_get_my_listing` returns it, including licenses with prices in cents. Editing a published listing changes it live. | `storeId` to create or `productId` to edit, `listing` | Write |
 | `foundry_publish_listing` | Publish a draft listing. The site's publishing checks apply: a signed seller agreement, a passing release and complete fields. Needs the current Terms. | `productId` | Write, repeat-safe |
 | `foundry_unpublish_listing` | Remove a listing from the Marketplace. Buyers keep what they bought. Refused while the listing has open preorders. | `productId` | Write, destructive |

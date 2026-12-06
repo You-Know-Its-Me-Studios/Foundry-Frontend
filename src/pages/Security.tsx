@@ -364,7 +364,7 @@ export function Security() {
   return <SecuritySettings key={data.session.profileId} />;
 }
 /** Two-step verification, recovery and passkeys on their own, for the account pages of Foundry
- * Play and Alloy: the same account settings, without Foundry's account layout. */
+ * Glint and Alloy: the same account settings, without Foundry's account layout. */
 export function SecurityControls() {
   const { data } = useApp();
   return <SecuritySettings key={data.session.profileId} embedded />;

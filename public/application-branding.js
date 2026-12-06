@@ -8,23 +8,23 @@
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
 
-  const playHost = root.hasAttribute("data-play");
-  const playByPath = !shareDomain;
+  const glintHost = root.hasAttribute("data-glint");
+  const glintByPath = !shareDomain;
   const alloyHost = location.hostname === "alloy.joinfoundry.xyz";
   const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password)\/?$/i;
 
-  const onPlay = path => playHost || (playByPath && /^\/play(?:\/|$)/i.test(path));
-  const onPlayKids = path => onPlay(path) && /^\/(?:play\/)?kids(?:\/|$)/i.test(path);
-  const onPlayStudio = path => onPlay(path) && /^\/(?:play\/)?studio(?:\/|$)/i.test(path);
+  const onGlint = path => glintHost || (glintByPath && /^\/glint(?:\/|$)/i.test(path));
+  const onGlintKids = path => onGlint(path) && /^\/(?:glint\/)?kids(?:\/|$)/i.test(path);
+  const onGlintStudio = path => onGlint(path) && /^\/(?:glint\/)?studio(?:\/|$)/i.test(path);
   const onAlloy = (path, search = location.search) =>
     alloyHost ||
     /^\/alloy(?:\/|$)/i.test(path) ||
     (accountPath.test(path) && new URLSearchParams(search).get("app") === "alloy");
 
   function detectSurface(path, search = location.search) {
-    if (onPlayKids(path)) return "kids";
-    if (onPlayStudio(path)) return "play-studio";
-    if (onPlay(path)) return "play";
+    if (onGlintKids(path)) return "kids";
+    if (onGlintStudio(path)) return "glint-studio";
+    if (onGlint(path)) return "glint";
     if (onAlloy(path, search)) return "alloy";
     return "foundry";
   }
@@ -94,8 +94,8 @@
   let timer;
 
   function mark(dark) {
-    const play = activeSurface === "play" || activeSurface === "play-studio" || activeSurface === "kids";
-    root.toggleAttribute("data-play", play);
+    const glint = activeSurface === "glint" || activeSurface === "glint-studio" || activeSurface === "kids";
+    root.toggleAttribute("data-glint", glint);
     root.dataset.theme = dark ? "dark" : "light";
     root.dataset.surface = activeSurface;
     root.dataset.density = activeSurface === "alloy" ? "compact" : "comfortable";
@@ -189,19 +189,19 @@
     }
     const surface = detectSurface(path, target === document ? location.search : "");
     const alloy = surface === "alloy",
-      play = surface === "play",
-      studio = surface === "play-studio",
+      glint = surface === "glint",
+      studio = surface === "glint-studio",
       kids = surface === "kids";
     if (target === document) switchSurface(surface);
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
     target.title = alloy
       ? "Alloy"
-      : title || initialTitle || (kids ? "Glint Kids" : studio ? "Glint Studio · Glint" : play ? "Glint" : "Foundry");
+      : title || initialTitle || (kids ? "Glint Kids" : studio ? "Glint Studio · Glint" : glint ? "Glint" : "Foundry");
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
-    const type = alloy || play || studio || kids ? "image/svg+xml" : "image/png";
-    const href = play || studio || kids ? "/play/favicon.svg?v=glint" : alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png";
+    const type = alloy || glint || studio || kids ? "image/svg+xml" : "image/png";
+    const href = glint || studio || kids ? "/glint/favicon.svg?v=glint" : alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png";
     if (icon.rel !== "icon") icon.rel = "icon";
     if (icon.getAttribute("type") !== type) icon.type = type;
     if (icon.getAttribute("href") !== href) icon.href = href;

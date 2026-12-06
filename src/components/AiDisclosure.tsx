@@ -25,24 +25,24 @@ export function AiDisclosureEditor({
 }: {
   value?: AiAuthorshipDisclosure | null;
   onChange: (next: AiAuthorshipDisclosure) => void;
-  variant?: "foundry" | "play";
+  variant?: "foundry" | "glint";
 }) {
   const id = useId();
   const current: AiAuthorshipDisclosure = { ...DEFAULT_AI_DISCLOSURE, ...(value || {}) };
   const update = (patch: Partial<AiAuthorshipDisclosure>) =>
     onChange({ ...current, ...patch, provenance: "creator-declared" });
-  const fieldClass = variant === "play" ? "play-field" : "field";
-  const checkClass = variant === "play" ? "play-check" : "checkbox-label";
+  const fieldClass = variant === "glint" ? "glint-field" : "field";
+  const checkClass = variant === "glint" ? "glint-check" : "checkbox-label";
   const componentsHeadingId = `${id}-components`;
   const otherHeadingId = `${id}-other`;
 
   return (
     <div
       className={
-        variant === "play" ? "ai-disclosure-editor play-ai-disclosure-editor" : "ai-disclosure-editor"
+        variant === "glint" ? "ai-disclosure-editor glint-ai-disclosure-editor" : "ai-disclosure-editor"
       }
     >
-      <p className={`ai-disclosure-intro ${variant === "play" ? "ai-disclosure-muted" : "small muted"}`}>
+      <p className={`ai-disclosure-intro ${variant === "glint" ? "ai-disclosure-muted" : "small muted"}`}>
         Declare how AI was used in what you ship. Shown on your listing as{" "}
         <strong>Creator-declared</strong>.
       </p>
@@ -130,13 +130,13 @@ export function AiDisclosureSummary({
   variant = "foundry"
 }: {
   value?: AiAuthorshipDisclosure | null;
-  variant?: "foundry" | "play";
+  variant?: "foundry" | "glint";
 }) {
   if (!value) {
     return (
-      <section className={variant === "play" ? "ai-disclosure-summary" : "commerce-product-notices"}>
+      <section className={variant === "glint" ? "ai-disclosure-summary" : "commerce-product-notices"}>
         <h3>AI Authorship Disclosure</h3>
-        <p className={variant === "play" ? "ai-disclosure-muted" : "small muted"}>
+        <p className={variant === "glint" ? "ai-disclosure-muted" : "small muted"}>
           The creator hasn't added an AI disclosure yet.
         </p>
       </section>
@@ -150,19 +150,19 @@ export function AiDisclosureSummary({
 
   return (
     <section
-      className={variant === "play" ? "ai-disclosure-summary" : "commerce-product-notices"}
+      className={variant === "glint" ? "ai-disclosure-summary" : "commerce-product-notices"}
       aria-label="AI Authorship Disclosure"
     >
       <h3>
         AI Authorship Disclosure{" "}
-        <small className={variant === "play" ? "ai-disclosure-muted" : "small muted"}>
+        <small className={variant === "glint" ? "ai-disclosure-muted" : "small muted"}>
           (Creator-declared)
         </small>
       </h3>
       {allNone && !value.devAssistanceOnly ? (
         <p>The creator reported no AI was used in the shipped work.</p>
       ) : (
-        <ul className={variant === "play" ? "ai-disclosure-list" : undefined}>
+        <ul className={variant === "glint" ? "ai-disclosure-list" : undefined}>
           <li>
             <strong>Visuals / Art:</strong> {LEVEL_LABELS[value.visuals]}
           </li>
@@ -183,7 +183,7 @@ export function AiDisclosureSummary({
         </ul>
       )}
       {value.humanReviewScope && (
-        <p className={variant === "play" ? "ai-disclosure-muted" : "small muted"}>
+        <p className={variant === "glint" ? "ai-disclosure-muted" : "small muted"}>
           <strong>Human review:</strong> {value.humanReviewScope}
         </p>
       )}

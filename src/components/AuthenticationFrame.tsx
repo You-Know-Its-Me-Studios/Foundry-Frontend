@@ -5,7 +5,7 @@ import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui/field";
 import { FamilyOwnershipLine } from "./FamilyAccountCues";
-import { alloyPath, FOUNDRY_ORIGIN, playPath } from "../domain/origins";
+import { alloyPath, FOUNDRY_ORIGIN, glintPath } from "../domain/origins";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -13,7 +13,7 @@ import {
   passwordRequirementsError,
   passwordRules
 } from "../domain/password";
-import { usePlaySurface } from "../play/surface";
+import { useGlintSurface } from "../glint/surface";
 import { AlloyWordmark } from "../alloy/AlloyBrand";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
@@ -24,9 +24,9 @@ import { RootFlag } from "../app/rootFlags";
  * as the way back to Alloy's home. */
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
   const { application } = useApp(),
-    play = usePlaySurface(),
-    app = play ? "play" : application === "alloy" ? "alloy" : "foundry",
-    name = app === "play" ? "Glint" : app === "alloy" ? "Alloy" : "Foundry";
+    glint = useGlintSurface(),
+    app = glint ? "glint" : application === "alloy" ? "alloy" : "foundry",
+    name = app === "glint" ? "Glint" : app === "alloy" ? "Alloy" : "Foundry";
   const sheet = (
     <section
       className={`authentication-sheet authentication-${app}`}
@@ -44,11 +44,11 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
         manageHref={app === "foundry" ? "/workspace/account" : `${FOUNDRY_ORIGIN}/workspace/account`}
       />
       <nav className="authentication-footer" aria-label="Account Help">
-        {app === "play" ? (
+        {app === "glint" ? (
           <>
             <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
             <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
-            <Link to={playPath("/help")}>Help</Link>
+            <Link to={glintPath("/help")}>Help</Link>
             <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>Contact Support</a>
           </>
         ) : (

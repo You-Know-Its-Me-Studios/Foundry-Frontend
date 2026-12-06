@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { AmityChange, Conversation, Message } from "../alloy/api";
 import { request } from "../services/api";
 
-export type AmityWidgetSurface = "foundry" | "play" | "play-studio";
+export type AmityWidgetSurface = "foundry" | "glint" | "glint-studio";
 export type AmityMode = "fast" | "deep";
 
 export type AmityQuote = {

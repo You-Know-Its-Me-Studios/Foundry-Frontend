@@ -29,26 +29,6 @@ it("moves ?page=1 to the bare listing and /learning to its courses or resources"
   expect(move("https://joinfoundry.xyz/learning?kind=guide")).toBe("/learning/resources?kind=guide");
 });
 
-it("moves the old Glint help section, its articles and their markdown to /help/glint", () => {
-  const move = (url: string) => publicPermanentRedirect(new URL(url));
-  expect(move("https://joinfoundry.xyz/help/play")).toBe("/help/glint");
-  expect(move("https://joinfoundry.xyz/help/play/upload-a-build")).toBe("/help/glint/upload-a-build");
-  expect(move("https://joinfoundry.xyz/help/play/upload-a-build.md")).toBe("/help/glint/upload-a-build.md");
-  expect(move("https://joinfoundry.xyz/help/play.md")).toBe("/help/glint.md");
-  expect(move("https://joinfoundry.xyz/help/glint/upload-a-build")).toBeUndefined();
-});
-
-it("moves the old SDK help articles and their markdown to /help/developers/glint-sdk*", () => {
-  const move = (address: string) => publicPermanentRedirect(new URL(address));
-  for (const slug of ["", "-platform-rules", "-manifest", "-api", "-cli", "-web-engines", "-godot", "-unity", "-ai-agents"]) {
-    expect(move(`https://joinfoundry.xyz/help/developers/play-sdk${slug}`)).toBe(`/help/developers/glint-sdk${slug}`);
-    expect(move(`https://joinfoundry.xyz/help/developers/play-sdk${slug}.md`)).toBe(`/help/developers/glint-sdk${slug}.md`);
-    expect(move(`https://joinfoundry.xyz/help/developers/glint-sdk${slug}`)).toBeUndefined();
-  }
-  expect(move("https://joinfoundry.xyz/help/developers/play-sdk-api?x=1")).toBe("/help/developers/glint-sdk-api?x=1");
-  expect(move("https://joinfoundry.xyz/help/developers/mcp-tools")).toBeUndefined();
-});
-
 it("describes Foundry, Alloy and Glint with the pricing API's plan prices on the home and pricing pages", () => {
   const plans = readMembershipPlans({ currency: "usd", memberships: {
     free: { id: "free", name: "Free", monthly: 0, annual: 0 },

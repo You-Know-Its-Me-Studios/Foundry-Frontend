@@ -1,7 +1,7 @@
 ---
 title: "Glint Pass, Demos and Buying"
 description: "Try a paid game with its 15-minute demo, buy it to keep, ask the creator for a refund, and get unlimited time on free games with Glint Pass."
-keywords: [play pass, subscription, buy, purchase, checkout, refund, receipt, demo, cancel, owned]
+keywords: [glint pass, subscription, buy, purchase, checkout, refund, receipt, demo, cancel, owned]
 ---
 
 Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Glint Pass is a separate subscription that removes the monthly limit on free games.

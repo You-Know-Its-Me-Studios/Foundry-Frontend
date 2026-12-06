@@ -357,7 +357,7 @@ html[data-input-mode="keyboard"] :focus-visible {
 /* Inline prose links are always underlined and allow wrapping (Brand Architecture color contract). */
 :where(
   p a:not(.button):not(.badge):not(.tag),
-  li a:not(.button):not(.badge):not(.tag):not(.play-button):not(.studio-register-title),
+  li a:not(.button):not(.badge):not(.tag):not(.glint-button):not(.studio-register-title),
   dd a:not(.button):not(.badge):not(.tag)
 ) {
   text-decoration: underline;

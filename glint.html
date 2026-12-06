@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-play>
+<html lang="en" data-glint>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
     <title>Glint</title>
     <meta name="description" content="Free and paid indie games that play in your browser, plus Glint Pass." />
     <meta name="robots" content="index, follow" />
-    <link rel="icon" type="image/svg+xml" href="/play/favicon.svg?v=glint" />
+    <link rel="icon" type="image/svg+xml" href="/glint/favicon.svg?v=glint" />
     <link
       rel="preload"
       href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2"
@@ -50,10 +50,10 @@
       html[data-surface="alloy"] {
         --static-bar-accent: #f08c66;
       }
-      html[data-surface="play"] {
+      html[data-surface="glint"] {
         --static-bar-accent: #c8ff2e;
       }
-      html[data-surface="play-studio"] {
+      html[data-surface="glint-studio"] {
         --static-bar-accent: #5fcf8a;
       }
       .family-bar-static {
@@ -125,19 +125,19 @@
         border-left: 1px solid #3d352b;
         font: 600 14px/1 "IBM Plex Sans", system-ui, sans-serif;
       }
-      html:not([data-surface^="play"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
+      html:not([data-surface^="glint"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
       html[data-surface="alloy"] .family-bar-static [data-static-app="alloy"],
-      html[data-surface^="play"] .family-bar-static [data-static-app="glint"] {
+      html[data-surface^="glint"] .family-bar-static [data-static-app="glint"] {
         box-shadow: inset 0 -2px 0 var(--static-bar-accent);
         color: #f4ecdd;
       }
-      html[data-surface="play"] .family-bar-static .glint-wordmark {
+      html[data-surface="glint"] .family-bar-static .glint-wordmark {
         display: block;
       }
-      html[data-surface="play"] .family-bar-static [data-static-app="glint"] :is(.glint-mark, .family-app-word) {
+      html[data-surface="glint"] .family-bar-static [data-static-app="glint"] :is(.glint-mark, .family-app-word) {
         display: none;
       }
-      html[data-surface="play-studio"] .family-bar-static .family-app-sub {
+      html[data-surface="glint-studio"] .family-bar-static .family-app-sub {
         display: inline;
       }
       /* Glint Kids has no family bar inside a child profile. */
@@ -155,9 +155,9 @@
           display: none;
           padding: 0 8px;
         }
-        html:not([data-surface^="play"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
+        html:not([data-surface^="glint"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
         html[data-surface="alloy"] .family-bar-static [data-static-app="alloy"],
-        html[data-surface^="play"] .family-bar-static [data-static-app="glint"] {
+        html[data-surface^="glint"] .family-bar-static [data-static-app="glint"] {
           display: inline-flex;
         }
       }
@@ -172,6 +172,6 @@
   <body>
     <header class="family-bar family-bar-static" id="family-bar-static" aria-hidden="true"><div class="family-bar-inner"><div class="family-apps"><span class="family-app" data-static-app="foundry"><img class="family-app-foundry-wordmark" src="/media/foundry-wordmark.png" alt="" width="431" height="144" /></span><span class="family-app" data-static-app="alloy"><svg class="alloy-brand-mark family-app-mark" viewBox="0 0 144 92" focusable="false"><g><path class="alloy-brand-copper-base" fill="#d96940" d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"/><path class="alloy-brand-copper-upper" fill="#f3926b" d="M62.84 4.00L27.35 4.00L3.10 46.00L19.04 46.00L35.32 17.80L54.87 17.80Z"/><path class="alloy-brand-copper-dark" fill="#bd502b" d="M27.35 88.00L3.10 46.00L19.04 46.00L35.32 74.20Z"/><path class="alloy-brand-copper-hook" fill="#e57a52" d="M100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00Z"/><path class="alloy-brand-steel-base" fill="#e3ecf3" d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"/><path class="alloy-brand-steel-lower" fill="#bfcedb" d="M81.16 88.00L116.65 88.00L140.90 46.00L124.96 46.00L108.68 74.20L89.13 74.20Z"/><path class="alloy-brand-steel-dark" fill="#a4b7c8" d="M116.65 4.00L140.90 46.00L124.96 46.00L108.68 17.80Z"/><path class="alloy-brand-steel-hook" fill="#d2dfea" d="M43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00Z"/></g></svg><span class="family-app-word">Alloy</span></span><span class="family-app" data-static-app="glint"><svg class="glint-wordmark family-app-mark" viewBox="0 0 366 112" focusable="false"><g><path class="glint-facet-lime-hi" fill="#d4ff42" d="M56.00 5.00L56.00 39.50L49.20 49.20L38.00 38.00Z"/><path class="glint-facet-lime-mid" fill="#b6f018" d="M5.00 56.00L38.00 38.00L49.20 49.20L39.50 56.00Z"/><path class="glint-facet-lime-base" fill="#c8ff2e" d="M107.00 56.00L74.00 74.00L62.80 62.80L72.50 56.00Z"/><path class="glint-facet-lime-lo" fill="#9cd60e" d="M56.00 107.00L56.00 72.50L62.80 62.80L74.00 74.00Z"/><path class="glint-facet-silver-hi" fill="#fbf5ff" d="M56.00 5.00L74.00 38.00L62.80 49.20L56.00 39.50Z"/><path class="glint-facet-silver-mid" fill="#cfd9ea" d="M107.00 56.00L72.50 56.00L62.80 49.20L74.00 38.00Z"/><path class="glint-facet-silver-base" fill="#bcc8dc" d="M5.00 56.00L39.50 56.00L49.20 62.80L38.00 74.00Z"/><path class="glint-facet-silver-lo" fill="#8fa0bc" d="M56.00 107.00L38.00 74.00L49.20 62.80L56.00 72.50Z"/><path class="glint-facet-pink" fill="#ff70cc" d="M74.00 38.00L68.96 28.76L65.94 46.06Z"/><path class="glint-facet-core" fill="#fbf5ff" d="M56.00 47.60L58.60 53.40L64.40 56.00L58.60 58.60L56.00 64.40L53.40 58.60L47.60 56.00L53.40 53.40Z"/></g><g class="glint-wordmark-letters" fill="#fbf5ff"><path d="M135.00 29.00L166.00 29.00L175.00 38.00L175.00 44.00L163.60 44.00L163.60 41.20L160.40 39.40L140.60 39.40L137.40 42.60L137.40 69.40L140.60 72.60L160.40 72.60L163.60 69.40L163.60 61.50L151.50 61.50L151.50 51.50L175.00 51.50L175.00 74.00L166.00 83.00L135.00 83.00L126.00 74.00L126.00 38.00Z"/><path d="M185.00 29.00L196.40 29.00L196.40 72.60L223.00 72.60L223.00 83.00L185.00 83.00Z"/><path d="M233.00 39.50L244.40 29.00L244.40 83.00L233.00 83.00Z"/><path d="M256.50 29.00L268.20 29.00L293.10 66.00L293.10 29.00L304.50 29.00L304.50 83.00L292.80 83.00L267.90 46.00L267.90 83.00L256.50 83.00Z"/><path d="M313.50 29.00L360.50 29.00L360.50 39.40L342.70 39.40L342.70 83.00L331.30 83.00L331.30 39.40L313.50 39.40Z"/></g></svg><svg class="glint-mark family-app-mark" viewBox="0 0 112 112" focusable="false"><g><path class="glint-facet-lime-hi" fill="#d4ff42" d="M56.00 5.00L56.00 39.50L49.20 49.20L38.00 38.00Z"/><path class="glint-facet-lime-mid" fill="#b6f018" d="M5.00 56.00L38.00 38.00L49.20 49.20L39.50 56.00Z"/><path class="glint-facet-lime-base" fill="#c8ff2e" d="M107.00 56.00L74.00 74.00L62.80 62.80L72.50 56.00Z"/><path class="glint-facet-lime-lo" fill="#9cd60e" d="M56.00 107.00L56.00 72.50L62.80 62.80L74.00 74.00Z"/><path class="glint-facet-silver-hi" fill="#fbf5ff" d="M56.00 5.00L74.00 38.00L62.80 49.20L56.00 39.50Z"/><path class="glint-facet-silver-mid" fill="#cfd9ea" d="M107.00 56.00L72.50 56.00L62.80 49.20L74.00 38.00Z"/><path class="glint-facet-silver-base" fill="#bcc8dc" d="M5.00 56.00L39.50 56.00L49.20 62.80L38.00 74.00Z"/><path class="glint-facet-silver-lo" fill="#8fa0bc" d="M56.00 107.00L38.00 74.00L49.20 62.80L56.00 72.50Z"/><path class="glint-facet-pink" fill="#ff70cc" d="M74.00 38.00L68.96 28.76L65.94 46.06Z"/><path class="glint-facet-core" fill="#fbf5ff" d="M56.00 47.60L58.60 53.40L64.40 56.00L58.60 58.60L56.00 64.40L53.40 58.60L47.60 56.00L53.40 53.40Z"/></g></svg><span class="family-app-word family-app-word-glint">Glint</span><span class="family-app-sub">Studio</span></span></div></div></header>
     <div id="root"></div>
-    <script type="module" src="/src/play/entry.tsx"></script>
+    <script type="module" src="/src/glint/entry.tsx"></script>
   </body>
 </html>

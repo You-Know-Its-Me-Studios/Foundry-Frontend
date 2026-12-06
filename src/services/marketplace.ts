@@ -123,7 +123,7 @@ export interface MarketplaceServices {
       products: MarketPage<MarketProduct>;
       following: boolean;
       owner: { id: string; name: string; handle: string; avatar: string };
-      alsoOnPlay: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
+      alsoOnGlint: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
       /** The store's logo and banner images, with their public presentation. */
       images?: MediaAttachment[];
     }
@@ -290,7 +290,7 @@ export class HttpMarketplace implements MarketplaceServices {
         following: boolean;
         owner: { id: string; name: string; handle: string; avatar: string };
         /** The store's games on Glint, shown below its listings. */
-        alsoOnPlay: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
+        alsoOnGlint: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
       }
     >(`/marketplace/stores/${id}?${readQuery({ page, pageSize: 12, ...filters })}`);
   saveStore = (input: StoreInput, id?: string) =>

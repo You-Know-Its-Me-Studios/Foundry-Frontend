@@ -663,7 +663,7 @@ export const alloyApi = {
   acceptIteration: (id: string, input: { versionId: string; publicSharing: boolean }) =>
     request<ContributionReceipt>(`/alloy/artifacts/${path(id)}/receipt`, "POST", input),
   /** A short-lived link that plays one iteration of a build. `isolated` is false in local development. */
-  playBuild: (id: string, versionId: string) =>
+  glintBuild: (id: string, versionId: string) =>
     request<{ url: string; expiresAt: string; isolated: boolean }>(
       `/alloy/artifacts/${path(id)}/play`,
       "POST",

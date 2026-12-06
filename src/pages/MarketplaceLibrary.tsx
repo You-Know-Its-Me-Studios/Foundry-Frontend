@@ -1,8 +1,8 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { ArrowUpRight, GameController, GraduationCap, ShoppingBag } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
-import { playUrl } from "../domain/origins";
-import { playApi, priceLabel } from "../play/api";
+import { glintUrl } from "../domain/origins";
+import { glintApi, priceLabel } from "../glint/api";
 import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -50,7 +50,7 @@ export function MarketplaceLibrary() {
     ),
     glintLibrary = useExpansion(
       `glint-library:${person.id}`,
-      () => playApi.library(false),
+      () => glintApi.library(false),
       { enabled: isGlintTab }
     ),
     config = useExpansion("market-library-config", () => market.configuration()),
@@ -124,7 +124,7 @@ export function MarketplaceLibrary() {
               setParams(next);
             }
           },
-          { label: "Open Glint Library", to: playUrl("/library"), external: true, Icon: GameController }
+          { label: "Open Glint Library", to: glintUrl("/library"), external: true, Icon: GameController }
         ]}
       />
       {isGlintTab ? (
@@ -141,7 +141,7 @@ export function MarketplaceLibrary() {
                 title="No Glint Games Yet"
                 body="Games you own, play, or wishlist on Glint appear here."
                 action={
-                  <a className="button" href={playUrl("/")} target="_blank" rel="noopener noreferrer">
+                  <a className="button" href={glintUrl("/")} target="_blank" rel="noopener noreferrer">
                     Explore Glint Games <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 }
@@ -181,7 +181,7 @@ export function MarketplaceLibrary() {
                         <div className="actions">
                           <a
                             className="button"
-                            href={playUrl(`/games/${encodeURIComponent(item.game.slug)}`)}
+                            href={glintUrl(`/games/${encodeURIComponent(item.game.slug)}`)}
                             target="_blank"
                             rel="noopener noreferrer"
                           >

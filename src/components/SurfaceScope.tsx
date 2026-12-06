@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { useThemeValue } from "../app/theme";
 
-export type SurfaceName = "foundry" | "alloy" | "play" | "amity";
+export type SurfaceName = "foundry" | "alloy" | "glint" | "amity";
 export type SurfaceTheme = "light" | "dark";
 export type SurfaceDensity = "comfortable" | "compact";
 
@@ -14,7 +14,7 @@ export interface SurfaceScopeProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * Establishes an explicit Pillar 02 surface boundary (`data-surface`, `data-theme`, `data-density`)
- * so nested cross-surface regions (Amity inside Alloy, Alloy inside Foundry, Play previews inside
+ * so nested cross-surface regions (Amity inside Alloy, Alloy inside Foundry, Glint previews inside
  * Foundry) resolve their own accent, theme and density without mutating the document root. The
  * theme follows the platform choice unless a caller sets one.
  */

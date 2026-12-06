@@ -18,7 +18,7 @@ const publisher = {
 /** Membership prices in cents, as the pricing API sends them (pricing.memberships). */
 export interface PlanPrice { id: "free" | "plus" | "pro"; name: string; monthly: number; annual: number }
 export interface MembershipPlans { currency: string; plans: PlanPrice[] }
-/** Glint Pass prices in cents, as the Glint Pass API sends them (/play/pass offer). */
+/** Glint Pass prices in cents, as the Glint Pass API sends them (/glint/pass offer). */
 export interface GlintPassPrices { monthly: number; annual: number }
 
 /** What a page shows, as the discovery API or the static content describes it. */

@@ -231,7 +231,7 @@ a {
 }
 :where(
   p a:not(.button):not(.badge):not(.tag),
-  li a:not(.button):not(.badge):not(.tag):not(.play-button):not(.studio-register-title),
+  li a:not(.button):not(.badge):not(.tag):not(.glint-button):not(.studio-register-title),
   dd a:not(.button):not(.badge):not(.tag)
 ) {
   color: var(--text);
@@ -365,7 +365,7 @@ textarea:disabled {
   cursor: not-allowed;
   text-decoration: none;
 }
-button:disabled:not(.button):not(.icon-button):not(.play-button):not(.kids-btn) {
+button:disabled:not(.button):not(.icon-button):not(.glint-button):not(.kids-btn) {
   border-color: transparent;
   background: transparent;
 }

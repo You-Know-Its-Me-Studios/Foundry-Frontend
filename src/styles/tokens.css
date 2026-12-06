@@ -14,8 +14,8 @@
  *     Content casts no shadow; floating layers take --shadow-float.
  *
  * An element that sets its own data-theme also sets its data-surface, so its accent is chosen on
- * the same ground. App stylesheets (foundry-theme.css, alloy/theme.css, play/brand.css and
- * play/kids/kids.css) map their older variable names onto these tokens and define no colours. */
+ * the same ground. App stylesheets (foundry-theme.css, alloy/theme.css, glint/brand.css and
+ * glint/kids/kids.css) map their older variable names onto these tokens and define no colours. */
 
 :root {
   /* Type faces */
@@ -82,8 +82,8 @@
   /* The family bar is always dark, so each app's bar accent is its dark-ground accent. */
   --app-foundry-bar-accent: #ff7d4a;
   --app-alloy-bar-accent: #f08c66;
-  --app-play-bar-accent: #c8ff2e;
-  --app-play-studio-bar-accent: #5fcf8a;
+  --app-glint-bar-accent: #c8ff2e;
+  --app-glint-studio-bar-accent: #5fcf8a;
   --app-kids-bar-accent: #5eead4;
 }
 
@@ -120,12 +120,12 @@
   --app-alloy-on-accent: #ffffff;
   --app-alloy-accent-text: #9c3b24;
   /* Lime is a fill on light grounds, never text: links take the darker --accent-text. */
-  --app-play-accent: #c8ff2e;
-  --app-play-on-accent: #17140f;
-  --app-play-accent-text: #4d7c0f;
-  --app-play-studio-accent: #1b6b3a;
-  --app-play-studio-on-accent: #ffffff;
-  --app-play-studio-accent-text: #1b6b3a;
+  --app-glint-accent: #c8ff2e;
+  --app-glint-on-accent: #17140f;
+  --app-glint-accent-text: #4d7c0f;
+  --app-glint-studio-accent: #1b6b3a;
+  --app-glint-studio-on-accent: #ffffff;
+  --app-glint-studio-accent-text: #1b6b3a;
   --app-kids-accent: #0f766e;
   --app-kids-on-accent: #ffffff;
   --app-kids-accent-text: #0f766e;
@@ -160,12 +160,12 @@
   --app-alloy-accent: #f08c66;
   --app-alloy-on-accent: #1f0f08;
   --app-alloy-accent-text: #f5a584;
-  --app-play-accent: #c8ff2e;
-  --app-play-on-accent: #17140f;
-  --app-play-accent-text: #c8ff2e;
-  --app-play-studio-accent: #5fcf8a;
-  --app-play-studio-on-accent: #0d1f14;
-  --app-play-studio-accent-text: #7fdca3;
+  --app-glint-accent: #c8ff2e;
+  --app-glint-on-accent: #17140f;
+  --app-glint-accent-text: #c8ff2e;
+  --app-glint-studio-accent: #5fcf8a;
+  --app-glint-studio-on-accent: #0d1f14;
+  --app-glint-studio-accent-text: #7fdca3;
   --app-kids-accent: #5eead4;
   --app-kids-on-accent: #0b1f1d;
   --app-kids-accent-text: #5eead4;
@@ -185,17 +185,17 @@
   --accent-text: var(--app-alloy-accent-text);
   --bar-accent: var(--app-alloy-bar-accent);
 }
-[data-surface="play"] {
-  --accent: var(--app-play-accent);
-  --on-accent: var(--app-play-on-accent);
-  --accent-text: var(--app-play-accent-text);
-  --bar-accent: var(--app-play-bar-accent);
+[data-surface="glint"] {
+  --accent: var(--app-glint-accent);
+  --on-accent: var(--app-glint-on-accent);
+  --accent-text: var(--app-glint-accent-text);
+  --bar-accent: var(--app-glint-bar-accent);
 }
-[data-surface="play-studio"] {
-  --accent: var(--app-play-studio-accent);
-  --on-accent: var(--app-play-studio-on-accent);
-  --accent-text: var(--app-play-studio-accent-text);
-  --bar-accent: var(--app-play-studio-bar-accent);
+[data-surface="glint-studio"] {
+  --accent: var(--app-glint-studio-accent);
+  --on-accent: var(--app-glint-studio-on-accent);
+  --accent-text: var(--app-glint-studio-accent-text);
+  --bar-accent: var(--app-glint-studio-bar-accent);
 }
 [data-surface="kids"] {
   --accent: var(--app-kids-accent);

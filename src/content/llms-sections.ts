@@ -27,7 +27,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "Where can I host HTML5/WebGL browser games with demo limits and analytics?",
     answer:
-      "Glint (glint.joinfoundry.xyz) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY or plain Canvas. Paid games get a 15-minute demo, and free games run on monthly free playtime. Glint Studio shows plays, active playtime, players, demo conversion and sales. The @foundry-play/sdk package adds saves, achievements, leaderboards and multiplayer rooms."
+      "Glint (glint.joinfoundry.xyz) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY or plain Canvas. Paid games get a 15-minute demo, and free games run on monthly free playtime. Glint Studio shows plays, active playtime, players, demo conversion and sales. The @joinfoundry/glint-sdk package adds saves, achievements, leaderboards and multiplayer rooms."
   },
   {
     question: "How do I sell game assets and tools without buyers worrying about malware?",
@@ -47,7 +47,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How do I publish a Godot, Unity or Phaser game to the web?",
     answer:
-      "Install the @foundry-play/sdk package, add the SDK to your project or start from a starter, and export a web build: Godot 4.3+ with the single-threaded Web preset, Unity WebGL uncompressed, or a bundled Phaser build. The foundry-play CLI previews and validates the ZIP, then you upload it in Glint Studio and publish."
+      "Install the @joinfoundry/glint-sdk package, add the SDK to your project or start from a starter, and export a web build: Godot 4.3+ with the single-threaded Web preset, Unity WebGL uncompressed, or a bundled Phaser build. The glint CLI previews and validates the ZIP, then you upload it in Glint Studio and publish."
   },
   {
     question: "What is Glint Pass?",

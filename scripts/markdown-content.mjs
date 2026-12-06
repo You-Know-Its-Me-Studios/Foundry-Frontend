@@ -5,7 +5,7 @@
 // Beyond GitHub-flavored markdown it understands:
 // - Callouts: a blockquote starting with [!NOTE], [!TIP] or [!WARNING].
 // - Tabs: consecutive code blocks whose info string names a tab, like ```js tab="Phaser".
-// - Code tables: a table row whose first cell is a code like FP001 gets that code as its id, so
+// - Code tables: a table row whose first cell is a code like GL001 gets that code as its id, so
 //   search results and links can point straight at it.
 import { access } from "node:fs/promises";
 import { Marked } from "marked";

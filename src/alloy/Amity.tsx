@@ -424,7 +424,7 @@ const AMITY_USES = [
   },
   {
     title: "Ask About Your Own Account",
-    body: "In your private Amity AI chat, ask about your games, listings, stores, projects, courses, purchases, sales and inbox across Foundry, Learning and Play."
+    body: "In your private Amity AI chat, ask about your games, listings, stores, projects, courses, purchases, sales and inbox across Foundry, Learning and Glint."
   },
   {
     title: "Make Changes With Your OK",

@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => {
     people,
     marketSearch: vi.fn(),
     courseList: vi.fn(),
-    playList: vi.fn(),
-    playGenres: vi.fn(),
+    glintList: vi.fn(),
+    glintGenres: vi.fn(),
     hubSearch: vi.fn(),
     alloySearch: vi.fn(),
     appValue: {
@@ -55,10 +55,10 @@ vi.mock("../../src/services/courses", () => ({
   }
 }));
 
-vi.mock("../../src/play/api", () => ({
-  playApi: {
-    list: mocks.playList,
-    genres: mocks.playGenres
+vi.mock("../../src/glint/api", () => ({
+  glintApi: {
+    list: mocks.glintList,
+    genres: mocks.glintGenres
   },
   priceLabel: (cents: number) => (cents ? `$${(cents / 100).toFixed(2)}` : "Free")
 }));
@@ -161,11 +161,11 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
         items: [{ id: "c1", title: "Volt Shaders 101", summary: "Learn custom shaders", difficulty: "beginner" }],
         total: 1
       });
-      mocks.playList.mockResolvedValue({
+      mocks.glintList.mockResolvedValue({
         items: [{ id: "g1", slug: "voltbreach", title: "VoltBreach", genres: ["card"], description: "Arcade arena", price: 0, creator: { id: "u1", name: "Josh", handle: "josh" } }],
         total: 1
       });
-      mocks.playGenres.mockResolvedValue({ items: [{ value: "card", label: "Card & Board" }] });
+      mocks.glintGenres.mockResolvedValue({ items: [{ value: "card", label: "Card & Board" }] });
       mocks.hubSearch.mockResolvedValue({
         items: [{ id: "h1", name: "Volt Crew", description: "Engine builders", joined: true, path: "/alloy/communities/h1" }]
       });
@@ -183,10 +183,10 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
       expect(host.querySelector('a[href="/projects/p1"]')).not.toBeNull();
       expect(host.querySelector('a[href="/learning/courses/c1"]')).not.toBeNull();
       // Glint is served under /play here; on the live hosts the same link goes to Glint's host.
-      expect(host.querySelector('a[href="/play/games/voltbreach"]')).not.toBeNull();
+      expect(host.querySelector('a[href="/glint/games/voltbreach"]')).not.toBeNull();
       expect(host.querySelector("a[target]")).toBeNull();
       expect(host.textContent).not.toContain("↗");
-      expect(mocks.playList).toHaveBeenCalledWith({ q: "volt", page: 1 });
+      expect(mocks.glintList).toHaveBeenCalledWith({ q: "volt", page: 1 });
     });
 
     it("shows a failed group's error with a retry for just that group", async () => {
@@ -271,7 +271,7 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
         ["Projects", "/projects"],
         ["Learning", "/learning"],
         ["Explore Hubs", "/alloy/communities"],
-        ["Games", "/play/"]
+        ["Games", "/glint/"]
       ])
         expect(
           Array.from(host.querySelectorAll('[role="option"]')).some(

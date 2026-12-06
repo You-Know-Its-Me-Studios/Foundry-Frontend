@@ -23,8 +23,8 @@ import {
 } from "@/components/icons";
 import { AppContext } from "../../app/state";
 import { ServiceError } from "../../domain/models";
-import { alloyPath, foundryUrl, playUrl } from "../../domain/origins";
-import { usePlayMobileScreen } from "../../play/surface";
+import { alloyPath, foundryUrl, glintUrl } from "../../domain/origins";
+import { useGlintMobileScreen } from "../../glint/surface";
 import { isRequestCancelled } from "../../services/connection";
 import { Link, useNavigate } from "../ApplicationNavigation";
 import { InlineLoader } from "../loading/Loaders";
@@ -82,7 +82,7 @@ function quickLinks(): QuickLink[] {
     { key: "quick:marketplace", label: "Marketplace", app: "Foundry", Icon: ShoppingBag, to: foundryUrl("/marketplace") },
     { key: "quick:learning", label: "Learning", app: "Foundry", Icon: BookOpen, to: foundryUrl("/learning") },
     { key: "quick:hubs", label: "Explore Hubs", app: "Alloy", Icon: Stack, to: alloyPath("/alloy/communities") },
-    { key: "quick:games", label: "Games", app: "Glint", Icon: GameController, to: playUrl("/") }
+    { key: "quick:games", label: "Games", app: "Glint", Icon: GameController, to: glintUrl("/") }
   ];
 }
 
@@ -121,7 +121,7 @@ export function PlatformSearch({
         : "ready";
   // Results belong to the account that asked: a different account searches again.
   const viewer = hubAccess === "ready" ? `member:${account!.email}` : hubAccess;
-  const mobile = usePlayMobileScreen();
+  const mobile = useGlintMobileScreen();
   const navigate = useNavigate();
   const location = useLocation();
   const madeId = useId();

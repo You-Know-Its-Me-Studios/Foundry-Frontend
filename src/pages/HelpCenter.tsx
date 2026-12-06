@@ -139,7 +139,7 @@ export function HelpHome() {
                 <li>The email address on your Foundry account.</li>
                 <li>The address of the page where it happened.</li>
                 <li>What you did, what you expected, and what happened instead.</li>
-                <li>Any error message or code shown, like FP003.</li>
+                <li>Any error message or code shown, like GL003.</li>
                 <li>A screenshot, if it helps.</li>
               </ul>
               <p>Never send your password, recovery codes or full card number. For a purchase, open Product Support from <Link to="/workspace/library">Your Library</Link>.</p>

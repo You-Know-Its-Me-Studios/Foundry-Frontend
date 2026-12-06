@@ -13,7 +13,7 @@ import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
 import { DataState, label, recordPath } from "../components/ExpansionUI";
 import { ChartLine, FolderOpen, GameController, Storefront } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
-import { playUrl } from "../domain/origins";
+import { glintUrl } from "../domain/origins";
 import { LearningActivity } from "../courses/LearningActivity";
 const titles: Partial<Record<CommunityKind, string>> = {
   resources: "Your Resources",
@@ -167,7 +167,7 @@ function LegacyWorkHub({
             { label: "Store & Courses", to: "/workspace/store", Icon: Storefront },
             { label: "Resources & Promotions", to: "/workspace/creator", active: true, Icon: FolderOpen },
             { label: "Analytics", to: "/workspace/analytics", Icon: ChartLine },
-            { label: "Glint Studio (Games)", to: playUrl("/studio"), external: true, Icon: GameController }
+            { label: "Glint Studio (Games)", to: glintUrl("/studio"), external: true, Icon: GameController }
           ]}
         />
       )}

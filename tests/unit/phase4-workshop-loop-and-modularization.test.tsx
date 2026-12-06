@@ -22,12 +22,12 @@ const mocks = vi.hoisted(() => ({
   parentJoinCoPlayRoom: vi.fn(),
 }));
 
-vi.mock("../../src/play/api", async () => {
-  const actual = await vi.importActual<typeof import("../../src/play/api")>("../../src/play/api");
+vi.mock("../../src/glint/api", async () => {
+  const actual = await vi.importActual<typeof import("../../src/glint/api")>("../../src/glint/api");
   return {
     ...actual,
-    playApi: {
-      ...actual.playApi,
+    glintApi: {
+      ...actual.glintApi,
       genres: mocks.genres,
     },
     studioApi: {
@@ -48,8 +48,8 @@ vi.mock("../../src/play/api", async () => {
   };
 });
 
-vi.mock("../../src/play/kids/api", async () => {
-  const actual = await vi.importActual<typeof import("../../src/play/kids/api")>("../../src/play/kids/api");
+vi.mock("../../src/glint/kids/api", async () => {
+  const actual = await vi.importActual<typeof import("../../src/glint/kids/api")>("../../src/glint/kids/api");
   return {
     ...actual,
     kidsApi: {
@@ -59,11 +59,11 @@ vi.mock("../../src/play/kids/api", async () => {
   };
 });
 
-import { StudioGamePage, StudioHome } from "../../src/play/PlayStudio";
+import { StudioGamePage, StudioHome } from "../../src/glint/GlintStudio";
 import { BuildPlayer } from "../../src/alloy/BuildPlayer";
-import { GameSessionViewport } from "../../src/play/game/GameStageOverlays";
-import { ParentInsightsTab } from "../../src/play/kids/parent/ParentInsightsTab";
-import { ParentCoPlayTab } from "../../src/play/kids/parent/ParentCoPlayTab";
+import { GameSessionViewport } from "../../src/glint/game/GameStageOverlays";
+import { ParentInsightsTab } from "../../src/glint/kids/parent/ParentInsightsTab";
+import { ParentCoPlayTab } from "../../src/glint/kids/parent/ParentCoPlayTab";
 
 function makeBaseView(): ViewData {
   return {
@@ -452,8 +452,8 @@ describe("Phase 4: Workshop Loop, Tabbed Glint Studio, Unified Player, Kids Quar
     await act(async () => {});
 
     expect(mocks.parentJoinCoPlayRoom).toHaveBeenCalledWith("whisper-compass", "K7M2");
-    expect(openSpy).toHaveBeenCalledWith("/play/games/whisper-compass/play?room=K7M2", "_blank");
-    expect(host.querySelector('a[href="/play/games/whisper-compass/play?room=K7M2"]')).not.toBeNull();
+    expect(openSpy).toHaveBeenCalledWith("/glint/games/whisper-compass/play?room=K7M2", "_blank");
+    expect(host.querySelector('a[href="/glint/games/whisper-compass/play?room=K7M2"]')).not.toBeNull();
     openSpy.mockRestore();
   });
 

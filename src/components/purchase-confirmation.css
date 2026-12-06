@@ -85,7 +85,7 @@
   border-color: var(--success);
 }
 
-.play-pass-confirm {
+.glint-pass-confirm {
   display: flex;
   flex-direction: column;
   gap: 12px;

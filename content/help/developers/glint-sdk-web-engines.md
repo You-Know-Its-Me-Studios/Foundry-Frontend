@@ -4,45 +4,45 @@ description: "Set up a Glint game with plain Canvas, Phaser, Three.js or KAPLAY:
 keywords: [canvas, vanilla javascript, typescript, phaser, phaser 3, three.js, threejs, kaplay, pixijs, vite, bundler, base path, webgl]
 ---
 
-The SDK works with any engine that runs in a browser. This page shows the same integration for plain Canvas, Phaser, Three.js and KAPLAY, taken from the starters that `foundry-play init` creates. Pick your engine on any code block and the rest of the page follows.
+The SDK works with any engine that runs in a browser. This page shows the same integration for plain Canvas, Phaser, Three.js and KAPLAY, taken from the starters that `glint init` creates. Pick your engine on any code block and the rest of the page follows.
 
 ## Start a Project
 
 ```bash tab="Canvas"
-foundry-play init vanilla-ts my-game
-foundry-play preview my-game
+glint init vanilla-ts my-game
+glint preview my-game
 ```
 
 ```bash tab="Phaser"
-foundry-play init phaser my-game
+glint init phaser my-game
 cd my-game
 npm install
 npm run build
-npx foundry-play preview dist
+npx glint preview dist
 ```
 
 ```bash tab="Three.js"
-foundry-play init threejs my-game
+glint init threejs my-game
 cd my-game
 npm install
 npm run build
-npx foundry-play preview dist
+npx glint preview dist
 ```
 
 ```bash tab="KAPLAY"
-foundry-play init kaplay my-game
+glint init kaplay my-game
 cd my-game
 npm install
 npm run build
-npx foundry-play preview dist
+npx glint preview dist
 ```
 
-The Canvas starter has no build step: its folder is the build. The Phaser, Three.js and KAPLAY starters use Vite and depend on `@foundry-play/sdk`, Phaser 3, Three.js or KAPLAY from npm. Their `npm run build` script runs `vite build` and copies `foundry-play.json` into `dist`.
+The Canvas starter has no build step: its folder is the build. The Phaser, Three.js and KAPLAY starters use Vite and depend on `@joinfoundry/glint-sdk`, Phaser 3, Three.js or KAPLAY from npm. Their `npm run build` script runs `vite build` and copies `glint.json` into `dist`.
 
 > [!NOTE]
-> The build script copies the manifest with `cp`. On Windows, where npm runs scripts with `cmd.exe`, that step fails; copy `foundry-play.json` into `dist` yourself after `vite build`.
+> The build script copies the manifest with `cp`. On Windows, where npm runs scripts with `cmd.exe`, that step fails; copy `glint.json` into `dist` yourself after `vite build`.
 
-`npm run dev` starts Vite's dev server, where the SDK runs in [standalone mode](/help/developers/glint-sdk-api#standalone-mode). Use `foundry-play preview dist` to test against Glint's sandbox.
+`npm run dev` starts Vite's dev server, where the SDK runs in [standalone mode](/help/developers/glint-sdk-api#standalone-mode). Use `glint preview dist` to test against Glint's sandbox.
 
 ## Bundler Settings
 
@@ -60,9 +60,9 @@ export default defineConfig({
 });
 ```
 
-- `base: "./"` makes every asset path relative, which Glint requires ([FP005](/help/developers/glint-sdk-cli#fp005)).
-- `sourcemap: false` keeps `.map` files out of the build ([FP104](/help/developers/glint-sdk-cli#fp104)).
-- Install the engine from npm and let Vite bundle it. Loading Phaser, Three.js or KAPLAY from a CDN is blocked by the sandbox ([FP003](/help/developers/glint-sdk-cli#fp003)).
+- `base: "./"` makes every asset path relative, which Glint requires ([GL005](/help/developers/glint-sdk-cli#gl005)).
+- `sourcemap: false` keeps `.map` files out of the build ([GL104](/help/developers/glint-sdk-cli#gl104)).
+- Install the engine from npm and let Vite bundle it. Loading Phaser, Three.js or KAPLAY from a CDN is blocked by the sandbox ([GL003](/help/developers/glint-sdk-cli#gl003)).
 
 ## index.html
 
@@ -80,7 +80,7 @@ export default defineConfig({
 </head>
 <body>
   <canvas id="game"></canvas>
-  <script src="./foundry-play.js"></script>
+  <script src="./glint.js"></script>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
@@ -139,7 +139,7 @@ export default defineConfig({
 </html>
 ```
 
-Every page fills the frame with `width: 100%; height: 100%; overflow: hidden`. The Canvas page loads the SDK from `./foundry-play.js`; the Vite pages import it from npm inside `src/main.ts`, so Vite bundles it.
+Every page fills the frame with `width: 100%; height: 100%; overflow: hidden`. The Canvas page loads the SDK from `./glint.js`; the Vite pages import it from npm inside `src/main.ts`, so Vite bundles it.
 
 ## Integrate the SDK
 
@@ -162,7 +162,7 @@ function resize(maxDpr) {
 }
 
 async function boot() {
-  const sdk = await window.FoundryPlay.init();
+  const sdk = await window.Glint.init();
   sdk.lifecycle.loadingProgress(0.4);
 
   muted = sdk.system.isMuted();
@@ -209,10 +209,10 @@ void boot();
 ```ts tab="Phaser"
 // src/main.ts
 import Phaser from "phaser";
-import { FoundryPlay } from "@foundry-play/sdk";
+import { Glint } from "@joinfoundry/glint-sdk";
 
 async function start() {
-  const sdk = await FoundryPlay.init();
+  const sdk = await Glint.init();
   sdk.lifecycle.loadingProgress(0.25);
 
   class MainScene extends Phaser.Scene {
@@ -266,10 +266,10 @@ void start();
 ```ts tab="Three.js"
 // src/main.ts
 import * as THREE from "three";
-import { FoundryPlay } from "@foundry-play/sdk";
+import { Glint } from "@joinfoundry/glint-sdk";
 
 async function start() {
-  const sdk = await FoundryPlay.init();
+  const sdk = await Glint.init();
   const hints = sdk.system.getHints();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -334,10 +334,10 @@ void start();
 ```ts tab="KAPLAY"
 // src/main.ts
 import kaplay from "kaplay";
-import { FoundryPlay } from "@foundry-play/sdk";
+import { Glint } from "@joinfoundry/glint-sdk";
 
 async function start() {
-  const sdk = await FoundryPlay.init();
+  const sdk = await Glint.init();
   const k = kaplay({
     background: [11, 10, 26],
     pixelDensity: Math.min(2, sdk.system.getHints().maxDpr),
@@ -386,38 +386,38 @@ Pass your loader's real progress to `sdk.lifecycle.loadingProgress()`. In Phaser
 For online play, start from the `multiplayer-ts` starter, a Canvas arena with Quick Join, Create Room and Invite buttons, 8-byte binary position updates about 15 times a second, invite links and host migration:
 
 ```bash
-foundry-play init multiplayer-ts my-arena
-foundry-play preview my-arena --players 2
+glint init multiplayer-ts my-arena
+glint preview my-arena --players 2
 ```
 
 The same room code works in any engine. See [Multiplayer Rooms](/help/developers/glint-sdk-api#multiplayer-rooms) for the API and [Multi-Player Room Lab](/help/developers/glint-sdk-cli#multi-player-room-lab) for testing.
 
 ## Other Web Engines
 
-PixiJS, Babylon.js, WebAssembly builds and other engines follow the Canvas pattern: start from `vanilla-ts` or your own bundler setup, set `engine` in `foundry-play.json` (`pixijs`, `babylon`, `wasm` or `other`), make asset paths relative, cap the pixel ratio at `Math.min(2, sdk.system.getHints().maxDpr)`, and stop the render loop on pause.
+PixiJS, Babylon.js, WebAssembly builds and other engines follow the Canvas pattern: start from `vanilla-ts` or your own bundler setup, set `engine` in `glint.json` (`pixijs`, `babylon`, `wasm` or `other`), make asset paths relative, cap the pixel ratio at `Math.min(2, sdk.system.getHints().maxDpr)`, and stop the render loop on pause.
 
 ## Build, Check and Zip
 
 ```bash tab="Canvas"
-foundry-play validate my-game
+glint validate my-game
 ```
 
 ```bash tab="Phaser"
 npm run build
-npx foundry-play validate dist
+npx glint validate dist
 ```
 
 ```bash tab="Three.js"
 npm run build
-npx foundry-play validate dist
+npx glint validate dist
 ```
 
 ```bash tab="KAPLAY"
 npm run build
-npx foundry-play validate dist
+npx glint validate dist
 ```
 
-Then zip the contents of the folder you validated, so `index.html` and `foundry-play.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
+Then zip the contents of the folder you validated, so `index.html` and `glint.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
 
 > [!TIP]
-> A Vite build bundles the SDK into your script, and the SDK's standalone fallback uses `localStorage`, so `validate` shows warning [FP103](/help/developers/glint-sdk-cli#fp103) even when your own code uses `sdk.saves`. You can ignore it in that case.
+> A Vite build bundles the SDK into your script, and the SDK's standalone fallback uses `localStorage`, so `validate` shows warning [GL103](/help/developers/glint-sdk-cli#gl103) even when your own code uses `sdk.saves`. You can ignore it in that case.

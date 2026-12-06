@@ -13,7 +13,7 @@ import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
 import { ArrowRight, ChartLine, FolderOpen, GameController, Storefront } from "@/components/icons";
 import "./foundry-creator.css";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
-import { playUrl } from "../domain/origins";
+import { glintUrl } from "../domain/origins";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
   StoreBilling,
@@ -69,7 +69,7 @@ function DeleteStorefront({ store, onDeleted }: { store: PublicMarketStore; onDe
             anyone has bought or claimed an item, this storefront can't be deleted; delist its
             products instead.
           </p>
-          <a className="text-link" href={playUrl("/studio")} target="_blank" rel="noopener noreferrer">
+          <a className="text-link" href={glintUrl("/studio")} target="_blank" rel="noopener noreferrer">
             Review your games in Glint Studio
             <ArrowRight size={16} aria-hidden="true" />
           </a>
@@ -258,7 +258,7 @@ export function MarketplaceStudio() {
           { label: "Store & Courses", to: "/workspace/store", active: true, Icon: Storefront },
           { label: "Resources & Promotions", to: "/workspace/creator", Icon: FolderOpen },
           { label: "Analytics", to: "/workspace/analytics", Icon: ChartLine },
-          { label: "Glint Studio (Games)", to: playUrl("/studio"), external: true, Icon: GameController }
+          { label: "Glint Studio (Games)", to: glintUrl("/studio"), external: true, Icon: GameController }
         ]}
       />
       {identitySync.error && (

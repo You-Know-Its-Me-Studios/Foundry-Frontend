@@ -2338,7 +2338,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   transform: translateX(3px);
 }
 /* The marks are drawn for dark grounds; on paper they take the light-ground colourways their own
- * apps use (alloy/brand.css, play/brand.css). */
+ * apps use (alloy/brand.css, glint/brand.css). */
 :root:not([data-theme="dark"]) .workspace-overview-app .alloy-brand-mark {
   --alloy-brand-copper-base: #c4522c;
   --alloy-brand-copper-upper: #de6e46;

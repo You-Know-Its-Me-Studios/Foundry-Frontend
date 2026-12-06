@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applicationHostRedirect, applicationShell } from "../../worker/application-hosts";
 import {
-  detectPlayDeviceClass,
-  isPlayMobileApp,
-  isPlayMobileScreen,
-  isPlayTouchDevice,
-} from "../../src/play/surface";
+  detectGlintDeviceClass,
+  isGlintMobileApp,
+  isGlintMobileScreen,
+  isGlintTouchDevice,
+} from "../../src/glint/surface";
 
 const brandingScript = readFileSync(resolve("public/application-branding.js"), "utf8");
 
@@ -36,13 +36,13 @@ describe("Phase 1 stabilization checks", () => {
     delete (window as Window & { __FOUNDRY_MOBILE_APP__?: boolean }).__FOUNDRY_MOBILE_APP__;
   });
 
-  it("redirects joinfoundry.xyz/play/* to glint.joinfoundry.xyz/* while preserving static /play/ assets", () => {
-    const rootRedirect = applicationHostRedirect(new Request("https://joinfoundry.xyz/play"));
+  it("redirects joinfoundry.xyz/glint/* to glint.joinfoundry.xyz/* while preserving static /glint/ assets", () => {
+    const rootRedirect = applicationHostRedirect(new Request("https://joinfoundry.xyz/glint"));
     expect(rootRedirect?.status).toBe(308);
     expect(rootRedirect?.headers.get("Location")).toBe("https://glint.joinfoundry.xyz/");
 
     const gameRedirect = applicationHostRedirect(
-      new Request("https://joinfoundry.xyz/play/games/voltbreach?mode=demo"),
+      new Request("https://joinfoundry.xyz/glint/games/voltbreach?mode=demo"),
     );
     expect(gameRedirect?.status).toBe(308);
     expect(gameRedirect?.headers.get("Location")).toBe(
@@ -50,21 +50,21 @@ describe("Phase 1 stabilization checks", () => {
     );
 
     const hostPrefixRedirect = applicationHostRedirect(
-      new Request("https://glint.joinfoundry.xyz/play/kids/pair"),
+      new Request("https://glint.joinfoundry.xyz/glint/kids/pair"),
     );
     expect(hostPrefixRedirect?.status).toBe(308);
     expect(hostPrefixRedirect?.headers.get("Location")).toBe(
       "https://glint.joinfoundry.xyz/kids/pair",
     );
 
-    // Static fonts and favicons under /play/ must never be redirected.
+    // Static fonts and favicons under /glint/ must never be redirected.
     expect(
       applicationHostRedirect(
-        new Request("https://glint.joinfoundry.xyz/play/fonts/dm-sans-latin-400-normal.woff2"),
+        new Request("https://glint.joinfoundry.xyz/glint/fonts/dm-sans-latin-400-normal.woff2"),
       ),
     ).toBeUndefined();
     expect(
-      applicationHostRedirect(new Request("https://glint.joinfoundry.xyz/play/favicon.svg?v=glint")),
+      applicationHostRedirect(new Request("https://glint.joinfoundry.xyz/glint/favicon.svg?v=glint")),
     ).toBeUndefined();
   });
 
@@ -106,15 +106,15 @@ describe("Phase 1 stabilization checks", () => {
     );
     setTouchPoints(0);
     stubMatchMedia({ "(max-width: 767px)": false, "(pointer: coarse)": false });
-    expect(detectPlayDeviceClass()).toBe("desktop");
-    expect(isPlayMobileScreen()).toBe(false);
-    expect(isPlayTouchDevice()).toBe(false);
-    expect(isPlayMobileApp()).toBe(false);
+    expect(detectGlintDeviceClass()).toBe("desktop");
+    expect(isGlintMobileScreen()).toBe(false);
+    expect(isGlintTouchDevice()).toBe(false);
+    expect(isGlintMobileApp()).toBe(false);
 
     // 2. Narrow mobile web viewport (<768px) is mobile even without touch emulation.
     stubMatchMedia({ "(max-width: 767px)": true, "(pointer: coarse)": false });
-    expect(detectPlayDeviceClass()).toBe("mobile");
-    expect(isPlayMobileScreen()).toBe(true);
+    expect(detectGlintDeviceClass()).toBe("mobile");
+    expect(isGlintMobileScreen()).toBe(true);
 
     // 3. Landscape iPad Pro (>1024px wide, desktop Safari UA + touch points) is tablet/mobile.
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
@@ -122,16 +122,16 @@ describe("Phase 1 stabilization checks", () => {
     );
     setTouchPoints(5);
     stubMatchMedia({ "(max-width: 767px)": false, "(pointer: coarse)": true });
-    expect(detectPlayDeviceClass()).toBe("tablet");
-    expect(isPlayMobileScreen()).toBe(true);
-    expect(isPlayTouchDevice()).toBe(true);
+    expect(detectGlintDeviceClass()).toBe("tablet");
+    expect(isGlintMobileScreen()).toBe(true);
+    expect(isGlintTouchDevice()).toBe(true);
 
     // 4. Native mobile app bridge is strictly mobile regardless of viewport width.
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue("GlintMobile/1.0");
     setTouchPoints(0);
     stubMatchMedia({ "(max-width: 767px)": false, "(pointer: coarse)": false });
-    expect(isPlayMobileApp()).toBe(true);
-    expect(isPlayMobileScreen()).toBe(true);
+    expect(isGlintMobileApp()).toBe(true);
+    expect(isGlintMobileScreen()).toBe(true);
   });
 
   it("brands Glint Kids and Glint Studio and keeps one theme choice for both", () => {
@@ -146,19 +146,19 @@ describe("Phase 1 stabilization checks", () => {
     ).applyApplicationBranding!;
 
     // With no saved choice, Kids follows the device like every other surface.
-    apply("/play/kids", document);
+    apply("/glint/kids", document);
     expect(document.documentElement.dataset.surface).toBe("kids");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.title).toBe("Glint Kids");
 
     // A choice made in Glint Studio is stored once (foundry-theme) and carries over to Kids.
-    apply("/play/studio", document);
-    expect(document.documentElement.dataset.surface).toBe("play-studio");
+    apply("/glint/studio", document);
+    expect(document.documentElement.dataset.surface).toBe("glint-studio");
     expect(document.documentElement.dataset.theme).toBe("dark");
     window.foundryTheme?.setPreference("light");
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(localStorage.getItem("foundry-theme")).toBe("light");
-    apply("/play/kids", document);
+    apply("/glint/kids", document);
     expect(document.documentElement.dataset.theme).toBe("light");
     document.cookie = "foundry_theme=; Path=/; Max-Age=0";
   });

@@ -19,11 +19,11 @@ import {
   safeApplicationDestination
 } from "../domain/application";
 import { InlineLoader } from "../components/loading/Loaders";
-import { usePlaySurface } from "../play/surface";
+import { useGlintSurface } from "../glint/surface";
 import { ConsentBox, ConsentStatement } from "../components/ConsentText";
 import { foundryUrl } from "../domain/origins";
 import { passkeysSupported } from "../services/webauthn";
-/** Legal pages live on Foundry's host; on Play's and Alloy's hosts they open there in a new tab. */
+/** Legal pages live on Foundry's host; on Glint's and Alloy's hosts they open there in a new tab. */
 const legalLink = (phrase: string, path: string) => {
   const to = foundryUrl(path);
   return { phrase, to, external: /^https?:\/\//.test(to) };
@@ -45,8 +45,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
     app = useApp(),
     task = useTask();
   const { application, refresh, mfaChallenge, providers, appLoading, loadError, turnstileSiteKey } = app;
-  const play = usePlaySurface(),
-    appName = play ? "Glint" : application === "alloy" ? "Alloy" : "Foundry",
+  const glint = useGlintSurface(),
+    appName = glint ? "Glint" : application === "alloy" ? "Alloy" : "Foundry",
     next = safeApplicationDestination(params.get("next"), application),
     requestedNext =
       params.get("next") &&
@@ -56,7 +56,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     // Foundry sends a return page only when one was asked for, so the server's default
     // (/workspace) applies. Alloy and Glint always send their own; without a requested page,
     // Glint's is its home, since Glint has no /workspace.
-    sentNext = application === "foundry" && !play ? requestedNext : next;
+    sentNext = application === "foundry" && !glint ? requestedNext : next;
   const [providerError, setProviderError] = useState<Error>();
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
@@ -231,8 +231,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
       <h1>{register ? `Create Your ${appName} Account` : `Sign In to ${appName}`}</h1>
       <p className="authentication-intro">
         {register
-          ? play ? "One account works across Glint, Foundry, and Alloy." : "Use one account for Foundry, Alloy, and Glint."
-          : play
+          ? glint ? "One account works across Glint, Foundry, and Alloy." : "Use one account for Foundry, Alloy, and Glint."
+          : glint
             ? "Sign in to keep playing."
             : `Sign in to continue to ${appName}.`}
       </p>

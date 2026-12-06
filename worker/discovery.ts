@@ -60,10 +60,10 @@ export function agents(): string {
 function textResponse(body: string, type: string, status = 200, cache = "public, max-age=300") {
   return new Response(body, { status, headers: { "Content-Type": `${type}; charset=utf-8`, "Cache-Control": cache, "X-Content-Type-Options": "nosniff" } });
 }
-/** The Glint Pass prices the Glint Pass page shows (GET /play/pass), or undefined when they can't be
+/** The Glint Pass prices the Glint Pass page shows (GET /glint/pass), or undefined when they can't be
  * read in time; the structured data then leaves the Glint Pass offers out. */
 const glintPassPrices = (env: Env): Promise<GlintPassPrices | undefined> =>
-  api(env, "/play/pass", 2500).then(
+  api(env, "/glint/pass", 2500).then(
     value => readGlintPass(isObject(value) ? value.offer : undefined),
     error => { console.error("Glint Pass prices unavailable", error instanceof Error ? error.message : "Unknown failure"); return undefined; }
   );
@@ -371,7 +371,7 @@ export async function resolvePublicPage(request: Request, env: Env): Promise<{ p
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
     page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly.</p><a class="button" href="/">Return Home</a></section>' };
   }
-  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/tools"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname) || /^\/receipts\/[^/]+$/.test(url.pathname) || /^\/learning\/(?:solutions|submissions)\/[^/]+$/.test(url.pathname) || (url.hostname === DEV_PREVIEW_HOST && /^\/play(?:\/|$)/.test(url.pathname));
+  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/tools"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname) || /^\/receipts\/[^/]+$/.test(url.pathname) || /^\/learning\/(?:solutions|submissions)\/[^/]+$/.test(url.pathname) || (url.hostname === DEV_PREVIEW_HOST && /^\/glint(?:\/|$)/.test(url.pathname));
   if (!page && !knownApplication) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };

@@ -12,8 +12,8 @@ import {
   Stack
 } from "@/components/icons";
 import { AlloyWordmark } from "../alloy/AlloyBrand";
-import { GlintMark } from "../play/brand";
-import { alloyPath, playUrl } from "../domain/origins";
+import { GlintMark } from "../glint/brand";
+import { alloyPath, glintUrl } from "../domain/origins";
 import "./alloy-showcase.css";
 
 type ShowcaseTab = "workbench" | "board" | "room" | "pulse";
@@ -629,7 +629,7 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                       </button>
                       <a
                         className="alloy-showcase-glint-chip"
-                        href={playUrl("/")}
+                        href={glintUrl("/")}
                         target="_blank"
                         rel="noopener noreferrer"
                         suppressHydrationWarning

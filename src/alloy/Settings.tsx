@@ -30,7 +30,7 @@ import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
 import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
 import "./settings.css";
 
-/** Two-step verification and passkeys are edited here too: the same account settings as on Foundry and Play. */
+/** Two-step verification and passkeys are edited here too: the same account settings as on Foundry and Glint. */
 const SecurityControls = lazy(() => import("../pages/Security").then(module => ({ default: module.SecurityControls })));
 import { AgentAccessSettings } from "./AgentAccess";
 

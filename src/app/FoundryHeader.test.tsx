@@ -11,7 +11,7 @@ vi.mock("./expansion", () => ({
 const alloyApp = "https://alloy.joinfoundry.xyz";
 // Where Foundry's own address for Alloy and Glint lead on this (local) host.
 const localAlloy = "/alloy";
-const playApp = "/play/";
+const glintApp = "/glint/";
 const discover = ["/", "/projects", "/people", "/marketplace", "/learning"];
 const more = ["/help/foundry/how-it-works", "/pricing", "/help", "/blog", "/news", "/roadmap"];
 
@@ -37,7 +37,7 @@ it("offers all three apps in the bar, in this tab, before Alloy's address is res
   ).toEqual([
     ["Foundry Home", "/", null],
     ["Alloy, 4 unread messages", localAlloy, null],
-    ["Glint", playApp, null]
+    ["Glint", glintApp, null]
   ]);
   expect(host.querySelector(".family-app-unread")?.textContent).toBe("4");
   expect(host.querySelector(".family-bar .family-app-is-foundry img")?.getAttribute("alt")).toBe("Foundry");
@@ -66,7 +66,7 @@ it("adds a member's Workspace, Creator Studio and Library groups and Settings at
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/notifications"] .app-rail-count')?.textContent).toBe("3");
   // Glint Studio is another app: an ordinary link in this tab.
-  const studio = host.querySelector('.app-rail a[href="/play/studio"]');
+  const studio = host.querySelector('.app-rail a[href="/glint/studio"]');
   expect(studio?.textContent).toContain("Glint Studio");
   expect(studio?.getAttribute("target")).toBeNull();
   expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/workspace/settings"]);
@@ -78,7 +78,7 @@ it("puts Home, Projects, Marketplace, Learning and More on the phone tab bar, an
   expect(hrefs(host.querySelectorAll(".phone-tabs a"))).toEqual(["/", "/projects", "/marketplace", "/learning"]);
   expect(host.querySelector(".phone-tabs button")?.textContent).toBe("More");
   const drawer = host.querySelector("dialog.phone-drawer")!;
-  for (const href of [...hrefs(host.querySelectorAll(".app-rail a")), "/play/"])
+  for (const href of [...hrefs(host.querySelectorAll(".app-rail a")), "/glint/"])
     expect(drawer.querySelector(`a[href="${href}"]`)).not.toBeNull();
 });
 

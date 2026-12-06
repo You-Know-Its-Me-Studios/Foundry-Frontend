@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowClockwise, ArrowsOut, ArrowUpRight, GameController, MapPin, Play } from "@/components/icons";
-import { playUrl } from "../domain/origins";
+import { glintUrl } from "../domain/origins";
 import { alloyApi, type Anchor, type Annotation, type ArtifactVersion } from "./api";
 import { errorText, formatBytes, useAction } from "./state";
 import { ErrorNotice } from "./ui";
@@ -9,7 +9,7 @@ import { useMedia } from "./RoomSidebar";
 import styles from "./WorkbenchMedia.module.css";
 import "./workbench.css";
 
-type PlayLink = { url: string; expiresAt: string; isolated: boolean };
+type GlintLink = { url: string; expiresAt: string; isolated: boolean };
 
 /** Plays one iteration of a build in a sandboxed frame. Observations are pinned to a spot on top of it. */
 export function BuildPlayer({
@@ -29,7 +29,7 @@ export function BuildPlayer({
   setAnchor: (anchor: Anchor | undefined) => void;
   canObserve: boolean;
 }) {
-  const [link, setLink] = useState<PlayLink>(),
+  const [link, setLink] = useState<GlintLink>(),
     [pinning, setPinning] = useState(false),
     [frameError, setFrameError] = useState("");
   const stage = useRef<HTMLDivElement>(null),
@@ -46,7 +46,7 @@ export function BuildPlayer({
   const open = () =>
     void opening.run(async () => {
       setFrameError("");
-      setLink(await alloyApi.playBuild(artifactId, version.id));
+      setLink(await alloyApi.glintBuild(artifactId, version.id));
     });
   const pins = observations.flatMap((item, index) =>
     item.anchor.kind === "build"
@@ -55,7 +55,7 @@ export function BuildPlayer({
   );
   const build = version.metadata?.build;
   const promoteHref = build
-    ? playUrl(`/studio?promoteArtifact=${encodeURIComponent(artifactId)}&version=${encodeURIComponent(version.id)}`)
+    ? glintUrl(`/studio?promoteArtifact=${encodeURIComponent(artifactId)}&version=${encodeURIComponent(version.id)}`)
     : undefined;
   const controls = link && (
     <div className={styles.buildControls}>

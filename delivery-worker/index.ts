@@ -32,10 +32,10 @@ interface BuildGrant {
   exp: number;
   origin: string;
 }
-/** A Glint launch, issued by the backend's `play/launch.ts`: one game build, briefly. */
+/** A Glint launch, issued by the backend's `glint/launch.ts`: one game build, briefly. */
 interface LaunchGrant {
   v: 1;
-  scope: "play-launch";
+  scope: "glint-launch";
   id: string;
   slug: string;
   key: string;
@@ -76,7 +76,7 @@ const buildTypes: Record<string, string> = {
   bin: "application/octet-stream",
   pck: "application/octet-stream",
 };
-/** Game builds add engine formats. Keep in step with the backend's `PLAY_FILE_TYPES`. */
+/** Game builds add engine formats. Keep in step with the backend's `GLINT_FILE_TYPES`. */
 const gameTypes: Record<string, string> = {
   ...buildTypes,
   unityweb: "application/octet-stream",
@@ -127,13 +127,13 @@ function gameType(path: string) {
   const type = gameTypes[encoding ? parts.at(-2)! : parts.at(-1)!];
   return type ? { type, encoding } : undefined;
 }
-const playPolicy =
+const glintPolicy =
   "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
 type ZipEntry = { offset: number; dataOffset?: number; compressed: number; size: number; method: number };
-/** Index written inside repackaged Play builds listing entries pre-compressed with Brotli-11. */
-const PLAY_BROTLI_INDEX = ".foundry-play-br.json";
-/** Precomputed payload byte offsets inside repackaged Play builds to eliminate local-header R2 reads. */
-const PLAY_OFFSET_INDEX = ".foundry-play-index.json";
+/** Index written inside repackaged Glint builds listing entries pre-compressed with Brotli-11. */
+const GLINT_BROTLI_INDEX = ".glint-br.json";
+/** Precomputed payload byte offsets inside repackaged Glint builds to eliminate local-header R2 reads. */
+const GLINT_OFFSET_INDEX = ".glint-index.json";
 /** Each archive's file list, kept while this instance lives and dropped when the object changes. */
 const directories = new Map<string, { etag: string; entries: Map<string, ZipEntry>; brotli: Set<string> }>();
 const u16 = (bytes: Uint8Array, at: number) => bytes[at] | (bytes[at + 1] << 8);
@@ -179,7 +179,7 @@ async function buildDirectory(bucket: R2Bucket, key: string) {
     at += 46 + nameLength + u16(list, at + 30) + u16(list, at + 32);
   }
   const brotli = new Set<string>();
-  const offsetIndex = entries.get(PLAY_OFFSET_INDEX);
+  const offsetIndex = entries.get(GLINT_OFFSET_INDEX);
   if (offsetIndex && [0, 8].includes(offsetIndex.method) && offsetIndex.size > 0 && offsetIndex.size <= 2 * 1024 * 1024) {
     try {
       const body = await entryBody(bucket, key, offsetIndex);
@@ -198,10 +198,10 @@ async function buildDirectory(bucket: R2Bucket, key: string) {
         }
       }
     } catch {
-      // Fall back to .foundry-play-br.json and on-demand local-header reads.
+      // Fall back to .glint-br.json and on-demand local-header reads.
     }
   }
-  const brIndex = entries.get(PLAY_BROTLI_INDEX);
+  const brIndex = entries.get(GLINT_BROTLI_INDEX);
   if (brotli.size === 0 && brIndex && [0, 8].includes(brIndex.method) && brIndex.size > 0 && brIndex.size <= 512 * 1024) {
     try {
       const body = await entryBody(bucket, key, brIndex);
@@ -219,7 +219,7 @@ async function buildDirectory(bucket: R2Bucket, key: string) {
   directories.set(key, { etag: head.etag, entries, brotli });
   return { entries, brotli };
 }
-async function playBuild(
+async function glintBuild(
   request: Request,
   env: DeliveryEnv,
   grant: BuildGrant,
@@ -236,7 +236,7 @@ async function playBuild(
     return new Response("This file is not in the build.", { status: 404, headers: baseHeaders });
   const headers = new Headers(baseHeaders);
   headers.set("Content-Type", type);
-  headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${allowed.join(" ")}`);
+  headers.set("Content-Security-Policy", `${glintPolicy}; frame-ancestors ${allowed.join(" ")}`);
   if (request.method === "HEAD") return new Response(null, { status: 200, headers });
   return new Response(await entryBody(env.UPLOADS, grant.key, entry), { status: 200, headers });
 }
@@ -294,7 +294,7 @@ function parseSingleRange(header: string | null, total: number): { start: number
   }
   return { start, end };
 }
-const ACCESS_COOKIE = "__Secure-foundry-play";
+const ACCESS_COOKIE = "__Secure-glint";
 /** The access cookie for one game: its own path, so each game's cookie only travels with it. */
 function accessCookie(grant: LaunchGrant & { token: string }) {
   const seconds = Math.max(0, grant.exp - Math.floor(Date.now() / 1000));
@@ -302,9 +302,9 @@ function accessCookie(grant: LaunchGrant & { token: string }) {
 }
 const script = (value: string) => JSON.stringify(value).replace(/</g, "\\x3c");
 /** Added to the game's page: tells Glint the player is active (throttled), and renews
- * access when Play asks. It talks only to the Play site that launched the game. */
+ * access when Glint asks. It talks only to the Glint site that launched the game. */
 function bridge(grant: LaunchGrant) {
-  return `<script>(()=>{const parentOrigin=${script(grant.origin)},renew=location.origin+"/"+${script(grant.slug)}+"/renew?t=";let last=0;const active=()=>{const now=Date.now();if(now-last<5000)return;last=now;try{parent.postMessage({type:"foundry-play:activity"},parentOrigin)}catch{}};for(const name of["keydown","pointerdown","pointermove","touchstart","wheel"])addEventListener(name,active,{capture:true,passive:true});let pads="";setInterval(()=>{const list=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const state=list.map(pad=>pad.timestamp).join();if(list.length&&state!==pads)active();pads=state},1000);addEventListener("message",event=>{const data=event.data;if(event.origin!==parentOrigin||event.source!==parent||!data||data.type!=="foundry-play:renew"||typeof data.url!=="string"||!data.url.startsWith(renew))return;fetch(data.url,{credentials:"same-origin",cache:"no-store"}).then(response=>response.ok,()=>false).then(ok=>parent.postMessage({type:"foundry-play:renewed",ok},parentOrigin))})})();</script>`;
+  return `<script>(()=>{const parentOrigin=${script(grant.origin)},renew=location.origin+"/"+${script(grant.slug)}+"/renew?t=";let last=0;const active=()=>{const now=Date.now();if(now-last<5000)return;last=now;try{parent.postMessage({type:"glint:activity"},parentOrigin)}catch{}};for(const name of["keydown","pointerdown","pointermove","touchstart","wheel"])addEventListener(name,active,{capture:true,passive:true});let pads="";setInterval(()=>{const list=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const state=list.map(pad=>pad.timestamp).join();if(list.length&&state!==pads)active();pads=state},1000);addEventListener("message",event=>{const data=event.data;if(event.origin!==parentOrigin||event.source!==parent||!data||data.type!=="glint:renew"||typeof data.url!=="string"||!data.url.startsWith(renew))return;fetch(data.url,{credentials:"same-origin",cache:"no-store"}).then(response=>response.ok,()=>false).then(ok=>parent.postMessage({type:"glint:renewed",ok},parentOrigin))})})();</script>`;
 }
 function cookieValue(request: Request, name: string) {
   for (const part of (request.headers.get("Cookie") || "").split(";")) {
@@ -315,7 +315,7 @@ function cookieValue(request: Request, name: string) {
 }
 async function launchGrant(token: string, env: DeliveryEnv, allowed: string[], slug: string) {
   const grant = await verify(token, env.DELIVERY_SECRET);
-  if (!("scope" in grant) || grant.scope !== "play-launch" || grant.slug !== slug)
+  if (!("scope" in grant) || grant.scope !== "glint-launch" || grant.slug !== slug)
     throw Error("This link does not open this game.");
   if (!allowed.includes(grant.origin)) throw Error("This game was opened from an unrecognized Foundry site.");
   if (!grant.key.startsWith("marketplace/") || !/^[a-f0-9]{24}$/.test(grant.hash)) throw Error("Invalid game scope.");
@@ -323,7 +323,7 @@ async function launchGrant(token: string, env: DeliveryEnv, allowed: string[], s
 }
 /** Glint games on their own host: /<slug>/launch sets the game's access cookie and opens its
  * build at a stable path, whose files browsers keep, so a second launch downloads nothing again. */
-async function playGame(
+async function glintGame(
   request: Request,
   env: DeliveryEnv,
   url: URL,
@@ -331,12 +331,12 @@ async function playGame(
   allowed: string[],
   context: ExecutionContext,
 ) {
-  const playBase = { ...baseHeaders, "X-Robots-Tag": "noindex" };
+  const glintBase = { ...baseHeaders, "X-Robots-Tag": "noindex" };
   const access = /^\/([a-z0-9-]{3,48})\/(launch|renew)$/.exec(url.pathname);
   if (access) {
     const [, slug, action] = access,
       grant = await launchGrant(url.searchParams.get("t") || "", env, allowed, slug);
-    const headers = new Headers(playBase);
+    const headers = new Headers(glintBase);
     headers.append("Set-Cookie", accessCookie(grant));
     if (action === "renew") return new Response(null, { status: 204, headers });
     const mode = grant.advanced ? "x" : "b";
@@ -345,7 +345,7 @@ async function playGame(
     return new Response(null, { status: 302, headers });
   }
   const file = /^\/([a-z0-9-]{3,48})\/(r2?\/)?(b|x)\/([a-f0-9]{24})\/(.*)$/.exec(url.pathname);
-  if (!file) return new Response("Not Found", { status: 404, headers: playBase });
+  if (!file) return new Response("Not Found", { status: 404, headers: glintBase });
   const [, slug, publicPrefix, mode, hash, rest] = file;
   const isPublicRoute = !!publicPrefix;
   const rangeHeader = request.headers.get("Range");
@@ -358,14 +358,14 @@ async function playGame(
     throw Error("This game was updated. Open it again from Glint.");
   const path = rest ? safePath(rest) : grant.entry,
     normalized = path.normalize("NFC"),
-    kind = normalized === PLAY_BROTLI_INDEX || normalized === PLAY_OFFSET_INDEX ? undefined : gameType(path),
+    kind = normalized === GLINT_BROTLI_INDEX || normalized === GLINT_OFFSET_INDEX ? undefined : gameType(path),
     dir = kind ? await buildDirectory(env.UPLOADS, grant.key) : null,
     entry = dir?.entries.get(normalized);
   if (!kind || !entry || ![0, 8].includes(entry.method))
-    return new Response("This file is not in the game.", { status: 404, headers: playBase });
+    return new Response("This file is not in the game.", { status: 404, headers: glintBase });
   const encoding = kind.encoding || (entry.method === 0 && dir?.brotli.has(normalized) ? "br" : undefined);
   const page = kind.type === "text/html" && !encoding,
-    headers = new Headers(playBase);
+    headers = new Headers(glintBase);
   // Cloudflare's Cache API does not preserve encodeBody: "manual" (it strips Content-Encoding on
   // HIT and serves raw Brotli/gzip bytes). Only cache uncompressed public assets in caches.default.
   const cacheUrl = cacheablePublicAsset && !page && !encoding ? new URL(url.toString()) : null;
@@ -387,7 +387,7 @@ async function playGame(
         ? "public, max-age=31536000, immutable, no-transform"
         : "private, max-age=31536000, immutable, no-transform",
   );
-  headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${grant.origin}`);
+  headers.set("Content-Security-Policy", `${glintPolicy}; frame-ancestors ${grant.origin}`);
   if (page && grant.sensors) {
     headers.set(
       "Permissions-Policy",
@@ -568,7 +568,7 @@ export default {
       const match = /^\/(play|download)\/([^/]+)\/(.+)$/.exec(url.pathname);
       // Games never share an origin with downloads or Workbench builds.
       if (env.GAMES_HOST ? url.hostname === env.GAMES_HOST : !match)
-        return await playGame(request, env, url, baseHeaders, allowed, context);
+        return await glintGame(request, env, url, baseHeaders, allowed, context);
       if (!match)
         return new Response("Not Found", { status: 404, headers: baseHeaders });
       const [, placement, token, path] = match,
@@ -578,7 +578,7 @@ export default {
       if ("scope" in grant) {
         if (grant.scope !== "alloy-build" || placement !== "play")
           throw Error("This link does not play a Workbench build.");
-        return await playBuild(request, env, grant, safePath(path), baseHeaders, allowed);
+        return await glintBuild(request, env, grant, safePath(path), baseHeaders, allowed);
       }
       // Product files are downloads; only Workbench builds play here.
       if (placement !== "download" || !["download", "demo"].includes(grant.kind))

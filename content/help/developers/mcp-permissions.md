@@ -27,7 +27,7 @@ Hub Rooms are part of Projects and Hubs. The Inbox area covers only direct, recr
 
 ## Read and Write Are Separate
 
-Write doesn't include Read. An area with only Write gets that area's write tools and none of its read tools, with two exceptions. In Learning, Write also offers `foundry_list_my_courses` and `foundry_get_course_draft`, which read the courses you write. In Marketplace and stores, Write also offers `play_list_my_games` and `play_studio_game_config`, which read the Glint games you manage. Agents are told to read an item before changing it, so give an area Read as well when you give it Write.
+Write doesn't include Read. An area with only Write gets that area's write tools and none of its read tools, with two exceptions. In Learning, Write also offers `foundry_list_my_courses` and `foundry_get_course_draft`, which read the courses you write. In Marketplace and stores, Write also offers `glint_list_my_games` and `glint_studio_game_config`, which read the Glint games you manage. Agents are told to read an item before changing it, so give an area Read as well when you give it Write.
 
 A connection's areas are set when you approve it or create the token. To change them, disconnect the app or revoke the token in [AI Agents settings](/workspace/agents), then connect again or create a new token.
 

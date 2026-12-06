@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Pillar 02 WCAG 2.2 AA Contrast Audit across all 7 locked surface palettes:
- * Foundry Light/Dark, Alloy Light/Dark, Play Dark-Only, and Amity Light/Dark.
+ * Foundry Light/Dark, Alloy Light/Dark, Glint Dark-Only, and Amity Light/Dark.
  * Zero external dependencies. Exits non-zero if any pair drops below threshold.
  */
 
@@ -92,7 +92,7 @@ const PALETTES = [
     onBroadcast: "#1d0710",
   },
   {
-    name: "Play Dark-Only (Midnight + Lime + Red)",
+    name: "Glint Dark-Only (Midnight + Lime + Red)",
     canvas: "#0b0a1a",
     panel: "#151429",
     raised: "#201e36",

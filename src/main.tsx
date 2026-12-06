@@ -1,5 +1,5 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
-import { isAlloyHostname, isPlayHostname, servesPlayUnderPath } from "./domain/origins";
+import { isAlloyHostname, isGlintHostname, servesGlintUnderPath } from "./domain/origins";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
@@ -198,9 +198,9 @@ function lazyPage<T extends React.ComponentType<any>>(load: () => Promise<{ defa
 const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
-const PlayApp = lazyPage(() => import("./play/PlayApp").then(module => ({ default: module.PlayApp })));
-/** Play's own shell. It needs only an account. */
-function PlayRoute() {
+const GlintApp = lazyPage(() => import("./glint/GlintApp").then(module => ({ default: module.GlintApp })));
+/** Glint's own shell. It needs only an account. */
+function GlintRoute() {
   return (
     <React.Suspense
       fallback={
@@ -209,8 +209,8 @@ function PlayRoute() {
             display: "grid",
             placeItems: "center",
             minHeight: "100dvh",
-            background: "var(--play-bg, #0a1224)",
-            color: "var(--play-muted, #bdc6db)",
+            background: "var(--glint-bg, #0a1224)",
+            color: "var(--glint-muted, #bdc6db)",
             fontFamily: "var(--font-sans)",
             fontWeight: 600
           }}
@@ -219,12 +219,12 @@ function PlayRoute() {
         </div>
       }
     >
-      <PlayApp />
+      <GlintApp />
     </React.Suspense>
   );
 }
 const onPlay = (pathname: string) =>
-  isPlayHostname(window.location.hostname) || (servesPlayUnderPath() && /^\/play(?:\/|$)/.test(pathname));
+  isGlintHostname(window.location.hostname) || (servesGlintUnderPath() && /^\/glint(?:\/|$)/.test(pathname));
 const News = lazyPage(() => import("./pages/News").then(module => ({ default: module.News })));
 const BlogIndex = lazyPage(() => import("./pages/BlogIndex").then(module => ({ default: module.BlogIndex })));
 const BlogPost = lazyPage(() => import("./pages/BlogPost").then(module => ({ default: module.BlogPost })));
@@ -528,8 +528,8 @@ const routes: RouteObject[] = [
         element: <AlloyRoute />,
         errorElement: <RouteError />
       },
-      // Locally and on the dev preview, Play is served under /play; production has its own host.
-      ...(servesPlayUnderPath() ? [{ path: "play/*", element: <PlayRoute />, errorElement: <RouteError /> }] : []),
+      // Locally and on the dev preview, Glint is served under /glint; production has its own host.
+      ...(servesGlintUnderPath() ? [{ path: "glint/*", element: <GlintRoute />, errorElement: <RouteError /> }] : []),
       {
         element: <Layout />,
         errorElement: <RouteError />,
@@ -737,8 +737,8 @@ const accountRoutes: RouteObject[] = [
   { path: "forgot-password", element: <PasswordRecovery /> },
   { path: "reset-password", element: <PasswordRecovery reset /> }
 ];
-const hostRoutes: RouteObject[] = isPlayHostname(window.location.hostname)
-  ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [{ path: "*", element: <PlayRoute /> }] }]
+const hostRoutes: RouteObject[] = isGlintHostname(window.location.hostname)
+  ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [{ path: "*", element: <GlintRoute /> }] }]
   : isAlloyHostname(window.location.hostname)
   ? [
       {

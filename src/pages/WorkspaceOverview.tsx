@@ -8,8 +8,8 @@ import { workspaceServices, type WorkspaceSummary } from "../services/workspace"
 import { alloyDestination } from "../alloy/navigation";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { AlloyMark } from "../alloy/AlloyBrand";
-import { GlintMark } from "../play/brand";
-import { alloyPath, playUrl } from "../domain/origins";
+import { GlintMark } from "../glint/brand";
+import { alloyPath, glintUrl } from "../domain/origins";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { notificationAge } from "../components/NotificationMenu";
 import { ErrorBox, PageHead } from "../components/ui";
@@ -310,7 +310,7 @@ function ContinueIn() {
           )}
           <ArrowRight size={16} aria-hidden="true" />
         </a>
-        <a className="workspace-overview-app is-glint" href={playUrl("/studio")}>
+        <a className="workspace-overview-app is-glint" href={glintUrl("/studio")}>
           <GlintMark />
           <span className="workspace-overview-app-name">Glint Studio</span>
           <ArrowRight size={16} aria-hidden="true" />

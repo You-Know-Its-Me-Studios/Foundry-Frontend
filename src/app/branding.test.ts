@@ -38,14 +38,14 @@ it("preserves authorized initial titles and switches between the surfaces", () =
   expect(document.documentElement.dataset.theme).toBe("light");
 
   // The Glint arcade follows the same theme choice as every surface (light in jsdom unless dark)
-  apply()("/play", document, "Glint");
-  expect(document.documentElement.dataset.surface).toBe("play");
+  apply()("/glint", document, "Glint");
+  expect(document.documentElement.dataset.surface).toBe("glint");
   expect(document.documentElement.dataset.theme).toBe("light");
-  expect(document.documentElement.hasAttribute("data-play")).toBe(true);
+  expect(document.documentElement.hasAttribute("data-glint")).toBe(true);
 
   // Product C Publisher Portal (Glint Studio) is a separate surface following OS system preference
-  apply()("/play/studio", document, "Glint Studio");
-  expect(document.documentElement.dataset.surface).toBe("play-studio");
+  apply()("/glint/studio", document, "Glint Studio");
+  expect(document.documentElement.dataset.surface).toBe("glint-studio");
   expect(document.documentElement.dataset.theme).toBe("light");
-  expect(document.documentElement.hasAttribute("data-play")).toBe(true);
+  expect(document.documentElement.hasAttribute("data-glint")).toBe(true);
 });

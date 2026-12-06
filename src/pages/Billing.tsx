@@ -8,8 +8,8 @@ import {
   GraduationCap,
   ShoppingBag
 } from "@/components/icons";
-import { playUrl } from "../domain/origins";
-import { playApi, priceLabel } from "../play/api";
+import { glintUrl } from "../domain/origins";
+import { glintApi, priceLabel } from "../glint/api";
 import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AccountPage } from "../app/AccountLayout";
@@ -1086,7 +1086,7 @@ function AmityCredits() {
 
 function GlintPassSummary() {
   const person = usePerson();
-  const state = useExpansion(`billing-glint-pass:${person?.id || "guest"}`, () => playApi.pass(), {
+  const state = useExpansion(`billing-glint-pass:${person?.id || "guest"}`, () => glintApi.pass(), {
     enabled: !!person
   });
   const status = state.data?.status;
@@ -1132,7 +1132,7 @@ function GlintPassSummary() {
       action={
         <a
           className="button subtle small"
-          href={playUrl(status?.active ? "/account" : "/pass")}
+          href={glintUrl(status?.active ? "/account" : "/pass")}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -1159,7 +1159,7 @@ function GlintOrdersSection() {
   const person = usePerson();
   const state = useExpansion(
     `billing-glint-orders:${person?.id || "guest"}`,
-    () => playApi.purchases(),
+    () => glintApi.purchases(),
     { enabled: !!person }
   );
   const items = state.data?.items || [];
@@ -1170,7 +1170,7 @@ function GlintOrdersSection() {
         <h3 id="glint-orders-heading">Glint Game Orders</h3>
         <a
           className="text-link"
-          href={playUrl("/account")}
+          href={glintUrl("/account")}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -1196,7 +1196,7 @@ function GlintOrdersSection() {
               {order.path && (
                 <a
                   className="text-link"
-                  href={playUrl(order.path)}
+                  href={glintUrl(order.path)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

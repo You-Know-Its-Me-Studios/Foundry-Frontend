@@ -53,10 +53,10 @@
       html[data-surface="alloy"] {
         --static-bar-accent: #f08c66;
       }
-      html[data-surface="play"] {
+      html[data-surface="glint"] {
         --static-bar-accent: #c8ff2e;
       }
-      html[data-surface="play-studio"] {
+      html[data-surface="glint-studio"] {
         --static-bar-accent: #5fcf8a;
       }
       .family-bar-static {
@@ -128,19 +128,19 @@
         border-left: 1px solid #3d352b;
         font: 600 14px/1 "IBM Plex Sans", system-ui, sans-serif;
       }
-      html:not([data-surface^="play"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
+      html:not([data-surface^="glint"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
       html[data-surface="alloy"] .family-bar-static [data-static-app="alloy"],
-      html[data-surface^="play"] .family-bar-static [data-static-app="glint"] {
+      html[data-surface^="glint"] .family-bar-static [data-static-app="glint"] {
         box-shadow: inset 0 -2px 0 var(--static-bar-accent);
         color: #f4ecdd;
       }
-      html[data-surface="play"] .family-bar-static .glint-wordmark {
+      html[data-surface="glint"] .family-bar-static .glint-wordmark {
         display: block;
       }
-      html[data-surface="play"] .family-bar-static [data-static-app="glint"] :is(.glint-mark, .family-app-word) {
+      html[data-surface="glint"] .family-bar-static [data-static-app="glint"] :is(.glint-mark, .family-app-word) {
         display: none;
       }
-      html[data-surface="play-studio"] .family-bar-static .family-app-sub {
+      html[data-surface="glint-studio"] .family-bar-static .family-app-sub {
         display: inline;
       }
       /* Glint Kids has no family bar inside a child profile. */
@@ -158,9 +158,9 @@
           display: none;
           padding: 0 8px;
         }
-        html:not([data-surface^="play"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
+        html:not([data-surface^="glint"], [data-surface="alloy"]) .family-bar-static [data-static-app="foundry"],
         html[data-surface="alloy"] .family-bar-static [data-static-app="alloy"],
-        html[data-surface^="play"] .family-bar-static [data-static-app="glint"] {
+        html[data-surface^="glint"] .family-bar-static [data-static-app="glint"] {
           display: inline-flex;
         }
       }

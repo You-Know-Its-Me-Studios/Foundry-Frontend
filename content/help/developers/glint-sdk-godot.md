@@ -1,6 +1,6 @@
 ---
 title: "Godot 4.3+"
-description: "Publish a Godot 4.3 or later game on Glint: add the FoundryPlay.gd AutoLoad, use the single-threaded Web export preset and the Foundry shell, call the SDK from GDScript, and package an uncompressed export."
+description: "Publish a Godot 4.3 or later game on Glint: add the Glint.gd AutoLoad, use the single-threaded Web export preset and the Foundry shell, call the SDK from GDScript, and package an uncompressed export."
 keywords: [godot, godot 4, godot 4.3, gdscript, autoload, javascriptbridge, web export, html5 export, single-threaded, export preset, custom html shell, pck]
 ---
 
@@ -9,25 +9,25 @@ The Godot adapter connects a Godot 4.3 or later Web export to the Glint SDK. It 
 ## What's in the Adapter
 
 ```bash
-foundry-play init godot godot-adapter
+glint init godot godot-adapter
 ```
 
 | File | What it is |
 | --- | --- |
-| `FoundryPlay.gd` | The AutoLoad singleton. It talks to the SDK through Godot's `JavaScriptBridge`. |
+| `Glint.gd` | The AutoLoad singleton. It talks to the SDK through Godot's `JavaScriptBridge`. |
 | `export_presets.cfg` | A Web export preset named "Glint (Web Single-Threaded)". |
 | `foundry-shell.html` | The custom HTML shell for the export. |
-| `foundry-play.json` | A starter manifest with `"engine": "godot"` and `"webgl2": true`. |
-| `foundry-play.js` | The browser build of the SDK. |
+| `glint.json` | A starter manifest with `"engine": "godot"` and `"webgl2": true`. |
+| `glint.js` | The browser build of the SDK. |
 
 Scaffold into its own folder, as above, and copy the files into your project. `init` overwrites files with the same names, including an existing `export_presets.cfg`. If your project already has export presets, copy the preset's sections into your own file instead.
 
 ## Add the AutoLoad
 
-1. Copy `FoundryPlay.gd`, `foundry-shell.html`, `foundry-play.js` and `foundry-play.json` into your project's root folder (`res://`).
-2. Open **Project > Project Settings > Globals > Autoload**, add `res://FoundryPlay.gd` and name it `FoundryPlay`.
+1. Copy `Glint.gd`, `foundry-shell.html`, `glint.js` and `glint.json` into your project's root folder (`res://`).
+2. Open **Project > Project Settings > Globals > Autoload**, add `res://Glint.gd` and name it `Glint`.
 
-Your scripts can now call `FoundryPlay` from anywhere. In the editor and on other platforms, the adapter emits `sdk_ready` with a placeholder player and every other call does nothing, so the same project runs everywhere.
+Your scripts can now call `Glint` from anywhere. In the editor and on other platforms, the adapter emits `sdk_ready` with a placeholder player and every other call does nothing, so the same project runs everywhere.
 
 ## Use the Single-Threaded Export Preset
 
@@ -40,7 +40,7 @@ name="Glint (Web Single-Threaded)"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="foundry-play.json,foundry-play.js"
+include_filter="glint.json,glint.js"
 export_path="build/index.html"
 
 [preset.0.options]
@@ -63,15 +63,15 @@ progressive_web_app/enabled=false
 
 ## The HTML Shell
 
-`foundry-shell.html` replaces Godot's default page. It fills the frame, loads `./foundry-play.js` before the engine, starts the SDK and passes the engine's download progress to Glint's loading bar, up to 95%:
+`foundry-shell.html` replaces Godot's default page. It fills the frame, loads `./glint.js` before the engine, starts the SDK and passes the engine's download progress to Glint's loading bar, up to 95%:
 
 ```html
 <canvas id="canvas"></canvas>
-<script src="./foundry-play.js"></script>
+<script src="./glint.js"></script>
 <script src="$GODOT_URL"></script>
 <script>
   (async () => {
-    const sdk = window.FoundryPlay ? await window.FoundryPlay.init() : null;
+    const sdk = window.Glint ? await window.Glint.init() : null;
     const engine = new Engine($GODOT_CONFIG);
     await engine.startGame({
       onProgress(current, total) {
@@ -92,34 +92,34 @@ extends Node
 var best_score := 0
 
 func _ready() -> void:
-	FoundryPlay.sdk_ready.connect(_on_sdk_ready)
-	FoundryPlay.save_loaded.connect(_on_save_loaded)
-	FoundryPlay.host_paused.connect(_on_host_paused)
-	FoundryPlay.host_resumed.connect(_on_host_resumed)
-	if FoundryPlay.is_initialized:
-		_on_sdk_ready(FoundryPlay.player_info)
+	Glint.sdk_ready.connect(_on_sdk_ready)
+	Glint.save_loaded.connect(_on_save_loaded)
+	Glint.host_paused.connect(_on_host_paused)
+	Glint.host_resumed.connect(_on_host_resumed)
+	if Glint.is_initialized:
+		_on_sdk_ready(Glint.player_info)
 
 func _on_sdk_ready(player_info: Dictionary) -> void:
 	print("Playing as ", player_info.get("displayName", "Player"))
-	FoundryPlay.report_progress(1.0)
-	FoundryPlay.load_slot("main")
-	FoundryPlay.ready()
-	FoundryPlay.gameplay_start()
+	Glint.report_progress(1.0)
+	Glint.load_slot("main")
+	Glint.ready()
+	Glint.gameplay_start()
 
 func _on_save_loaded(slot: String, data: Variant) -> void:
 	if slot == "main" and typeof(data) == TYPE_DICTIONARY:
 		best_score = int(data.get("best_score", 0))
 
 func _on_host_paused(_reason: String) -> void:
-	FoundryPlay.save_slot("main", {"best_score": best_score})
+	Glint.save_slot("main", {"best_score": best_score})
 
 func _on_host_resumed() -> void:
 	pass
 
 func _on_level_complete(score: int) -> void:
 	best_score = max(best_score, score)
-	FoundryPlay.unlock_achievement("first_win")
-	FoundryPlay.submit_score("high_score", score)
+	Glint.unlock_achievement("first_win")
+	Glint.submit_score("high_score", score)
 ```
 
 The adapter already handles pause and mute for you:
@@ -172,18 +172,18 @@ The adapter already handles pause and mute for you:
 
 ## Multiplayer From Godot
 
-Set `multiplayer.online.enabled` to `true` in `foundry-play.json`, then join an invite or create a room once the SDK is ready:
+Set `multiplayer.online.enabled` to `true` in `glint.json`, then join an invite or create a room once the SDK is ready:
 
 ```gdscript
 func _on_sdk_ready(_player_info: Dictionary) -> void:
-	FoundryPlay.room_joined.connect(_on_room_joined)
-	FoundryPlay.room_message.connect(_on_room_message)
-	FoundryPlay.host_changed.connect(_on_host_changed)
-	if FoundryPlay.pending_invite_code != "":
-		FoundryPlay.join_room(FoundryPlay.pending_invite_code)
+	Glint.room_joined.connect(_on_room_joined)
+	Glint.room_message.connect(_on_room_message)
+	Glint.host_changed.connect(_on_host_changed)
+	if Glint.pending_invite_code != "":
+		Glint.join_room(Glint.pending_invite_code)
 	else:
-		FoundryPlay.create_room("arena", 4)
-	FoundryPlay.ready()
+		Glint.create_room("arena", 4)
+	Glint.ready()
 
 func _on_room_joined(room_info: Dictionary) -> void:
 	print("Room ", room_info.get("code", ""))
@@ -201,7 +201,7 @@ The adapter covers the calls above. For anything else, such as `quickJoin`, room
 
 ```gdscript
 func set_round(round_number: int) -> void:
-	if FoundryPlay.is_web:
+	if Glint.is_web:
 		JavaScriptBridge.eval("window.__fpRoom?.setRoomState(%s)" % JSON.stringify({"round": round_number}))
 ```
 
@@ -210,21 +210,21 @@ See [Multiplayer Rooms](/help/developers/glint-sdk-api#multiplayer-rooms) for wh
 ## Export and Package
 
 1. Export with the **Glint (Web Single-Threaded)** preset. Godot writes `index.html`, the `.js`, `.wasm` and `.pck` files to `build/`.
-2. Copy `foundry-play.js` and `foundry-play.json` into `build/`, next to `index.html`. The preset's include filter adds both files to the game's data, but the shell loads `foundry-play.js` from the export folder and Glint reads `foundry-play.json` from the top of the ZIP. Without `foundry-play.js` there, `sdk_ready` never fires on the Web.
+2. Copy `glint.js` and `glint.json` into `build/`, next to `index.html`. The preset's include filter adds both files to the game's data, but the shell loads `glint.js` from the export folder and Glint reads `glint.json` from the top of the ZIP. Without `glint.js` there, `sdk_ready` never fires on the Web.
 3. Preview and validate the export:
 
 ```bash
-foundry-play preview build
-foundry-play validate build
+glint preview build
+glint validate build
 ```
 
 4. Zip the contents of `build/` with standard ZIP compression and upload it in Glint Studio. Don't pre-compress the exported files; Glint compresses them with Brotli on upload. See [Uncompressed Export and Brotli Repackaging](/help/developers/glint-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
 
 > [!NOTE]
-> The validator scans HTML and JavaScript, not GDScript inside the `.pck`. An online Godot game shows warning [FP014](/help/developers/glint-sdk-cli#fp014) even when it handles `host_changed`.
+> The validator scans HTML and JavaScript, not GDScript inside the `.pck`. An online Godot game shows warning [GL014](/help/developers/glint-sdk-cli#gl014) even when it handles `host_changed`.
 
 The `.wasm` and `.pck` files count toward the initial boot payload. Keep the first scene light and strip unused export features to stay near the 2 MB Loads Fast budget; see [Budgets](/help/developers/glint-sdk-platform-rules#budgets).
 
 ## Threads
 
-Leave **Thread Support** off. Turn it on only if the game needs `WorkerThreadPool` or other multithreading, and then set `"capabilities": { "threads": true }` in `foundry-play.json`. Glint then runs the game in [advanced mode](/help/developers/glint-sdk-platform-rules#advanced-mode-for-threads), full screen with cross-origin isolation. The validator fails a threaded build that doesn't set the flag ([FP012](/help/developers/glint-sdk-cli#fp012)).
+Leave **Thread Support** off. Turn it on only if the game needs `WorkerThreadPool` or other multithreading, and then set `"capabilities": { "threads": true }` in `glint.json`. Glint then runs the game in [advanced mode](/help/developers/glint-sdk-platform-rules#advanced-mode-for-threads), full screen with cross-origin isolation. The validator fails a threaded build that doesn't set the flag ([GL012](/help/developers/glint-sdk-cli#gl012)).

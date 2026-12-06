@@ -77,10 +77,10 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
     expect(glintRes?.status).toBe(200);
     expect(fetchedPaths.at(-1)).toBe("/glint.html");
     const glintHtml = await glintRes!.text();
-    expect(glintHtml).not.toContain("/play/fonts/");
+    expect(glintHtml).not.toContain("/glint/fonts/");
   });
 
-  it("defines the unified 3-font contract and retires legacy sketch/bento tokens and /play/fonts/", () => {
+  it("defines the unified 3-font contract and retires legacy sketch/bento tokens and /glint/fonts/", () => {
     const tokens = fs.readFileSync(path.join(root, "src/styles/tokens.css"), "utf8");
     expect(tokens).not.toContain("Nunito");
     expect(tokens).toContain('"IBM Plex Sans"');
@@ -89,16 +89,16 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
     expect(tokens).toContain("--ground: #f5efe3");
     expect(tokens).toContain("--ground: #15120e");
 
-    const playBrand = fs.readFileSync(path.join(root, "src/play/brand.css"), "utf8");
-    expect(playBrand).not.toContain("/play/fonts/");
-    expect(playBrand).not.toContain("@font-face");
-    expect(playBrand).not.toContain("#0a1224");
-    expect(playBrand).not.toContain("#101520");
+    const glintBrand = fs.readFileSync(path.join(root, "src/glint/brand.css"), "utf8");
+    expect(glintBrand).not.toContain("/glint/fonts/");
+    expect(glintBrand).not.toContain("@font-face");
+    expect(glintBrand).not.toContain("#0a1224");
+    expect(glintBrand).not.toContain("#101520");
 
     const brandingScript = fs.readFileSync(path.join(root, "public/application-branding.js"), "utf8");
     expect(brandingScript).toContain('const grounds = ["#f5efe3", "#15120e"]');
 
-    expect(fs.existsSync(path.join(root, "public/play/fonts"))).toBe(false);
+    expect(fs.existsSync(path.join(root, "public/glint/fonts"))).toBe(false);
 
     const uiPrimitives = fs.readFileSync(path.join(root, "src/styles/ui-primitives.css"), "utf8");
     expect(uiPrimitives).not.toContain("--bento-");
@@ -106,7 +106,7 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
     for (const htmlFile of ["index.html", "alloy.html", "glint.html"]) {
       const html = fs.readFileSync(path.join(root, htmlFile), "utf8");
       expect(html).not.toContain("Source Sans 3");
-      expect(html).not.toContain("/play/fonts/");
+      expect(html).not.toContain("/glint/fonts/");
       expect(html).toContain("ibm-plex-sans");
       expect(html).toContain("ibm-plex-sans-condensed");
       expect(html).not.toContain("nunito");

@@ -12,7 +12,7 @@
   max-width: none;
 }
 .rating-badge:focus-visible {
-  outline: 2px solid var(--foundry-text, var(--play-title, var(--text)));
+  outline: 2px solid var(--foundry-text, var(--glint-title, var(--text)));
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -26,8 +26,8 @@
   max-width: min(280px, 80vw);
   padding: 8px 10px;
   border-radius: var(--radius-small, 6px);
-  background: var(--foundry-text, var(--play-title, var(--text)));
-  color: var(--foundry-panel-raised, var(--play-surface, var(--panel)));
+  background: var(--foundry-text, var(--glint-title, var(--text)));
+  color: var(--foundry-panel-raised, var(--glint-surface, var(--panel)));
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
@@ -65,7 +65,7 @@
   align-items: center;
   gap: 6px 10px;
   margin: 6px 0 0;
-  color: var(--foundry-muted, var(--play-muted, var(--muted)));
+  color: var(--foundry-muted, var(--glint-muted, var(--muted)));
   font-size: 14px;
 }
 /* A Foundry product page sets the badge and its content tags in its row of labels. */
@@ -85,7 +85,7 @@
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--foundry-line, var(--play-rule, var(--line)));
+  border: 1px solid var(--foundry-line, var(--glint-rule, var(--line)));
   border-radius: var(--radius-control, 8px);
 }
 .rating-questions h3 {
@@ -93,11 +93,11 @@
 }
 .rating-questions-note {
   margin: 0;
-  color: var(--foundry-muted, var(--play-muted, var(--muted)));
+  color: var(--foundry-muted, var(--glint-muted, var(--muted)));
   font-size: 14px;
 }
 /* Every step shares one grid cell, so the card keeps the height of its tallest step.
-   Negative margins + matching padding keep focus rings and Play's buttons unclipped
+   Negative margins + matching padding keep focus rings and Glint's buttons unclipped
    while still clipping the horizontal slide transitions inside the card. */
 .rating-steps {
   display: grid;
@@ -122,7 +122,7 @@
 }
 .rating-step-progress {
   margin: 0;
-  color: var(--foundry-muted, var(--play-muted, var(--muted)));
+  color: var(--foundry-muted, var(--glint-muted, var(--muted)));
   font-size: 14px;
   font-weight: 600;
 }
@@ -142,7 +142,7 @@
 }
 .rating-step-example {
   margin: 0;
-  color: var(--foundry-muted, var(--play-muted, var(--muted)));
+  color: var(--foundry-muted, var(--glint-muted, var(--muted)));
   font-size: 14px;
 }
 .rating-questions .rating-choices {
@@ -158,17 +158,17 @@
   width: 100%;
   min-height: 44px;
   padding: 12px 14px;
-  border: 1px solid var(--foundry-line, var(--play-rule, var(--line)));
+  border: 1px solid var(--foundry-line, var(--glint-rule, var(--line)));
   border-radius: var(--radius-control, 8px);
   color: inherit;
   cursor: pointer;
 }
 .rating-questions .rating-choice[data-selected] {
-  border-color: var(--foundry-text, var(--play-title, var(--text)));
-  background: var(--foundry-panel-raised, var(--play-surface, var(--panel)));
+  border-color: var(--foundry-text, var(--glint-title, var(--text)));
+  background: var(--foundry-panel-raised, var(--glint-surface, var(--panel)));
 }
 .rating-questions .rating-choice:has(input:focus-visible) {
-  outline: 2px solid var(--foundry-text, var(--play-title, var(--text)));
+  outline: 2px solid var(--foundry-text, var(--glint-title, var(--text)));
   outline-offset: 2px;
 }
 .rating-questions .rating-choice input {
@@ -179,7 +179,7 @@
   gap: 2px;
 }
 .rating-questions .rating-choice small {
-  color: var(--foundry-muted, var(--play-muted, var(--muted)));
+  color: var(--foundry-muted, var(--glint-muted, var(--muted)));
 }
 .rating-step-nav {
   display: flex;
@@ -201,7 +201,7 @@
   outline: none;
 }
 .rating-result-title:focus-visible {
-  outline: 2px solid var(--foundry-text, var(--play-title, var(--text)));
+  outline: 2px solid var(--foundry-text, var(--glint-title, var(--text)));
   outline-offset: 2px;
 }
 .rating-result-tags {
@@ -210,7 +210,7 @@
 }
 .rating-result-meaning {
   margin: 0;
-  color: var(--foundry-muted, var(--play-muted, var(--muted)));
+  color: var(--foundry-muted, var(--glint-muted, var(--muted)));
 }
 .rating-result .rating-step-nav {
   align-self: stretch;
@@ -239,7 +239,7 @@
 }
 .rating-questions-saved dd {
   margin: 0;
-  color: var(--foundry-muted, var(--play-muted, var(--muted)));
+  color: var(--foundry-muted, var(--glint-muted, var(--muted)));
 }
 /* Next slides the question out to the left and the next one in from the right; Back reverses it. */
 @keyframes rating-in-forward {

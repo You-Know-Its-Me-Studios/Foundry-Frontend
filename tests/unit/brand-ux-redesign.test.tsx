@@ -21,12 +21,12 @@ const studioApiMocks = vi.hoisted(() => ({
   genres: vi.fn(),
 }));
 
-vi.mock("../../src/play/api", async () => {
-  const actual = await vi.importActual<typeof import("../../src/play/api")>("../../src/play/api");
+vi.mock("../../src/glint/api", async () => {
+  const actual = await vi.importActual<typeof import("../../src/glint/api")>("../../src/glint/api");
   return {
     ...actual,
-    playApi: {
-      ...actual.playApi,
+    glintApi: {
+      ...actual.glintApi,
       genres: studioApiMocks.genres,
     },
     studioApi: {
@@ -44,9 +44,9 @@ vi.mock("../../src/play/api", async () => {
   };
 });
 
-import { StudioGamePage } from "../../src/play/PlayStudio";
+import { StudioGamePage } from "../../src/glint/GlintStudio";
 
-describe("Brand Architecture surface isolation and Play Studio release safety", () => {
+describe("Brand Architecture surface isolation and Glint Studio release safety", () => {
   let host: HTMLDivElement;
   let root: Root;
 
@@ -92,16 +92,16 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     expect(document.documentElement.dataset.surface).toBe("foundry");
     expect(document.documentElement.dataset.theme).toBe("dark");
 
-    apply("/play", document);
-    expect(document.documentElement.dataset.surface).toBe("play");
+    apply("/glint", document);
+    expect(document.documentElement.dataset.surface).toBe("glint");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.title).toBe("Glint");
 
-    apply("/play/studio", document);
-    expect(document.documentElement.dataset.surface).toBe("play-studio");
+    apply("/glint/studio", document);
+    expect(document.documentElement.dataset.surface).toBe("glint-studio");
     expect(document.documentElement.dataset.theme).toBe("dark");
 
-    apply("/play/kids", document);
+    apply("/glint/kids", document);
     expect(document.documentElement.dataset.surface).toBe("kids");
     expect(document.documentElement.dataset.theme).toBe("dark");
 
@@ -113,7 +113,7 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     // A choice made on one surface is saved once and holds on every other.
     window.foundryTheme?.setPreference("light");
     expect(localStorage.getItem("foundry-theme")).toBe("light");
-    apply("/play", document);
+    apply("/glint", document);
     expect(document.documentElement.dataset.theme).toBe("light");
     document.cookie = "foundry_theme=; Path=/; Max-Age=0";
   });
@@ -226,7 +226,7 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     expect(dialog?.textContent).toContain("Neon Drift");
     expect(dialog?.textContent).toContain("Build 4");
     expect(dialog?.textContent).toContain("Public on Glint");
-    expect(dialog?.querySelectorAll(".play-button-accent").length).toBe(1);
-    expect(dialog?.querySelector(".play-button-accent")?.textContent).toContain("Publish to Glint");
+    expect(dialog?.querySelectorAll(".glint-button-accent").length).toBe(1);
+    expect(dialog?.querySelector(".glint-button-accent")?.textContent).toContain("Publish to Glint");
   });
 });

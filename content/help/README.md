@@ -82,21 +82,21 @@ and every tabbed block on the page with the same label switches with it:
 
 ````markdown
 ```bash tab="npm"
-npm install @foundry-play/sdk
+npm install @joinfoundry/glint-sdk
 ```
 
 ```bash tab="pnpm"
-pnpm add @foundry-play/sdk
+pnpm add @joinfoundry/glint-sdk
 ```
 ````
 
 ## Error code tables
 
-A table row whose first cell is a code like `FP001` can be linked to (`#fp001`) and is found by
+A table row whose first cell is a code like `GL001` can be linked to (`#gl001`) and is found by
 search:
 
 ```markdown
 | Code | Meaning | How to fix it |
 | --- | --- | --- |
-| FP001 | No foundry-play.json at the ZIP root. | Put the manifest next to index.html. |
+| GL001 | No glint.json at the ZIP root. | Put the manifest next to index.html. |
 ```

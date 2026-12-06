@@ -19,7 +19,7 @@
 .profile-photo-copy small {
   font-size: var(--type-help-size, 13px);
   line-height: 1.5;
-  color: var(--muted, var(--play-muted));
+  color: var(--muted, var(--glint-muted));
 }
 .profile-photo-field > :not(.avatar):not(.profile-photo-copy) {
   grid-column: 2;

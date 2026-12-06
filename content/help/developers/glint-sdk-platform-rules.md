@@ -4,7 +4,7 @@ description: "The sandbox Glint games run in, how a build ZIP must be laid out, 
 keywords: [csp, content security policy, sandbox, zero network, relative paths, zip, budgets, size limit, brotli, loads fast, performance score, coop, coep, sharedarraybuffer, threads]
 ---
 
-Glint runs every game in a strict, offline sandbox and checks each build before it goes live. This page lists the rules a build has to follow, the budgets the `foundry-play validate` command and Glint enforce, and what Glint does to a build when you upload it.
+Glint runs every game in a strict, offline sandbox and checks each build before it goes live. This page lists the rules a build has to follow, the budgets the `glint validate` command and Glint enforce, and what Glint does to a build when you upload it.
 
 ## Where Games Run
 
@@ -32,7 +32,7 @@ What that means for your game:
 - Online play goes through `sdk.multiplayer`. Don't open `new WebSocket()`, `new RTCPeerConnection()` or `new EventSource()` yourself.
 - Forms can't submit anywhere.
 
-The Local Emulator (`foundry-play preview`) serves your build with the same policy, so you see these failures before you upload.
+The Local Emulator (`glint preview`) serves your build with the same policy, so you see these failures before you upload.
 
 ### Frame Permissions
 
@@ -45,7 +45,7 @@ All games share the `games.joinfoundry.xyz` origin, so `localStorage` and Indexe
 ## ZIP Layout
 
 - `index.html` sits at the top level of the ZIP, not inside a folder. It is the only entry page Glint accepts.
-- `foundry-play.json` sits next to it. Glint accepts a build without one, but the validator warns and Glint then has no manifest for the game. See the [Manifest Reference](/help/developers/glint-sdk-manifest).
+- `glint.json` sits next to it. Glint accepts a build without one, but the validator warns and Glint then has no manifest for the game. See the [Manifest Reference](/help/developers/glint-sdk-manifest).
 - Every file name is unique ignoring capital letters. `Logo.png` and `logo.png` can't both be in a build.
 - Entries use standard ZIP compression (stored or deflate). Encrypted entries and symbolic links are rejected.
 - Leave out OS junk (`.DS_Store`, `__MACOSX/`, `Thumbs.db`, `._` files) and source maps (`.map`). Glint ignores the junk, but the validator warns about both.
@@ -56,7 +56,7 @@ All games share the `games.joinfoundry.xyz` origin, so `localStorage` and Indexe
 Because the build lives under `/<slug>/b/<hash>/`, a root-absolute path like `src="/assets/hero.png"` points outside your game and fails. Use relative paths everywhere:
 
 ```html
-<script src="./foundry-play.js"></script>
+<script src="./glint.js"></script>
 <img src="./assets/hero.png" alt="" />
 ```
 
@@ -84,14 +84,14 @@ Any of these can also be pre-compressed with a `.br` or `.gz` suffix, like Unity
 | Budget | Limit | Checked by |
 | --- | --- | --- |
 | Initial boot payload for the Loads Fast badge | 2 MB compressed | The validator's estimate. Glint decides the badge itself on upload; see [Loads Fast and Performance Score](#loads-fast-and-performance-score). |
-| Initial boot payload, recommended | 1.6 MB compressed | The validator warns above this ([FP006](/help/developers/glint-sdk-cli#fp006)). |
-| Initial boot payload, hard cap | 30 MB compressed | The validator fails the build above this ([FP006](/help/developers/glint-sdk-cli#fp006)). |
-| Total build | 500 MB compressed | Validator ([FP007](/help/developers/glint-sdk-cli#fp007)) |
-| Any single file | 30 MB | Validator ([FP008](/help/developers/glint-sdk-cli#fp008)) |
-| Number of files | 10,000 | Validator ([FP009](/help/developers/glint-sdk-cli#fp009)) |
+| Initial boot payload, recommended | 1.6 MB compressed | The validator warns above this ([GL006](/help/developers/glint-sdk-cli#gl006)). |
+| Initial boot payload, hard cap | 30 MB compressed | The validator fails the build above this ([GL006](/help/developers/glint-sdk-cli#gl006)). |
+| Total build | 500 MB compressed | Validator ([GL007](/help/developers/glint-sdk-cli#gl007)) |
+| Any single file | 30 MB | Validator ([GL008](/help/developers/glint-sdk-cli#gl008)) |
+| Number of files | 10,000 | Validator ([GL009](/help/developers/glint-sdk-cli#gl009)) |
 | Uploaded ZIP | 500 MB | Glint |
 | Unzipped build | 500 MB and 10,000 files | Glint |
-| `foundry-play.json` | 64 KB | Glint |
+| `glint.json` | 64 KB | Glint |
 | Call `sdk.lifecycle.ready()` | Within 15 seconds | Glint reveals the game after 15 seconds even if `ready()` never comes. |
 
 The initial boot payload is what a player downloads before the first screen: `index.html`, every `.wasm`, `.pck` and `.unityweb` file, and the `.js`, `.mjs`, `.css`, `.json` and `.data` files at the top level or one folder down. For a ZIP, the validator uses each file's compressed size. For a folder, it estimates the Brotli size of files up to 2 MB and assumes larger WASM files shrink to 35% and other large files to 65%. Already-compressed media (PNG, JPEG, WebP, AVIF, GIF, MP3, OGG, M4A, MP4, WebM, WOFF2) count at full size.
@@ -130,7 +130,7 @@ Glint Studio shows how many files were compressed and how much space that saved.
 
 The CLI validator and Glint's upload server both evaluate **Loads Fast** and **Performance Score** using your build's [initial boot payload](#build-budgets). Lazy-loaded assets in deeper folders do not count against it.
 
-| | `foundry-play validate` | Glint, on upload |
+| | `glint validate` | Glint, on upload |
 | --- | --- | --- |
 | Loads Fast | No errors, and an estimated initial boot payload of 2 MB or less. | Initial boot payload of 2 MB or less compressed, and no `.wav` or `.bmp` files over 256 KB. |
 | Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if initial boot is over 1.6 MB; minus 5 for more than 500 files. | Minus 15 if initial boot is over 1.6 MB, or 25 if over 30 MB; minus 5 for more than 500 files; minus 5 per `.wav` or `.bmp` file over 256 KB, up to 20. |
@@ -139,17 +139,17 @@ Glint's result is the one players see: a game with the badge shows **Loads Fast*
 
 ## Built-In Room Text and Voice Chat
 
-When `multiplayer.online.enabled` is `true` in `foundry-play.json`, Glint shows a sidebar beside the game frame with the room, text chat and voice chat. Players can collapse it. You don't need to build chat or voice into your game. Make sure your canvas and UI resize to fill the frame whenever players open or collapse the sidebar.
+When `multiplayer.online.enabled` is `true` in `glint.json`, Glint shows a sidebar beside the game frame with the room, text chat and voice chat. Players can collapse it. You don't need to build chat or voice into your game. Make sure your canvas and UI resize to fill the frame whenever players open or collapse the sidebar.
 
 ## Advanced Mode for Threads
 
-Games that need `SharedArrayBuffer` or multithreaded WebAssembly set `"capabilities": { "threads": true }` in `foundry-play.json`. Glint then serves the game with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, and the game always opens full screen. Many browsers and devices handle single-threaded builds better, so leave `threads` off unless the game needs it. The validator fails a build that uses `SharedArrayBuffer` or `Atomics.wait` without the flag, and warns when the flag is on but nothing uses it ([FP012](/help/developers/glint-sdk-cli#fp012)).
+Games that need `SharedArrayBuffer` or multithreaded WebAssembly set `"capabilities": { "threads": true }` in `glint.json`. Glint then serves the game with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, and the game always opens full screen. Many browsers and devices handle single-threaded builds better, so leave `threads` off unless the game needs it. The validator fails a build that uses `SharedArrayBuffer` or `Atomics.wait` without the flag, and warns when the flag is on but nothing uses it ([GL012](/help/developers/glint-sdk-cli#gl012)).
 
 For a game that hasn't been published yet, Glint takes the advanced setting from the manifest of each uploaded build. After publishing, change it in Glint Studio.
 
 ## Runtime Behavior Glint Expects
 
-- **Start the SDK and call `ready()`.** Call `FoundryPlay.init()` once at startup, report `sdk.lifecycle.loadingProgress(0..1)` while you load, and call `sdk.lifecycle.ready()` when the first screen is interactive, without waiting for input. Glint shows its loading bar with your progress until then.
+- **Start the SDK and call `ready()`.** Call `Glint.init()` once at startup, report `sdk.lifecycle.loadingProgress(0..1)` while you load, and call `sdk.lifecycle.ready()` when the first screen is interactive, without waiting for input. Glint shows its loading bar with your progress until then.
 - **Stop on pause.** When `sdk.lifecycle.onPause` fires, stop `requestAnimationFrame`, physics and audio at once. Start again on `onResume`. When a demo or a player's free hours run out, Glint pauses the game and removes it about 1.2 seconds later, so pending saves have time to flush.
 - **Follow master mute.** Read `sdk.system.isMuted()` at startup and subscribe to `sdk.system.onMuteChange()`. Glint's player bar has the mute button.
 - **Fill the frame.** Size the game to 100% of the frame with `overflow: hidden`, handle resizes without reloading (a `ResizeObserver` works well), and clamp canvas resolution to `Math.min(2, sdk.system.getHints().maxDpr)`.
@@ -158,8 +158,8 @@ For a game that hasn't been published yet, Glint takes the advanced setting from
 
 ## What the Validator Checks
 
-`foundry-play validate` reads a folder or ZIP without running it. It checks the layout, file types and budgets above, and scans HTML, JS, MJS and CSS files up to 4 MB for external URLs, direct sockets, root-absolute paths, `SharedArrayBuffer`, SDK use, host migration, `localStorage` and uncapped `devicePixelRatio`. Each finding has a code. The full list, with fixes, is in [Error and Warning Codes](/help/developers/glint-sdk-cli#error-and-warning-codes).
+`glint validate` reads a folder or ZIP without running it. It checks the layout, file types and budgets above, and scans HTML, JS, MJS and CSS files up to 4 MB for external URLs, direct sockets, root-absolute paths, `SharedArrayBuffer`, SDK use, host migration, `localStorage` and uncapped `devicePixelRatio`. Each finding has a code. The full list, with fixes, is in [Error and Warning Codes](/help/developers/glint-sdk-cli#error-and-warning-codes).
 
 ## What Glint Checks on Upload
 
-When you upload a build from the CLI or Glint Studio, Glint inspects the files and runs Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. Package X-Ray treats minified production bundles from Vite, Rollup, esbuild, Three.js, Unity, Godot and `foundry-play.js` as normal packaging and doesn't flag them as obfuscated. It ignores URLs in code comments and Foundry's `$schema` URLs. If `foundry-play.json` is present, it must be valid; Glint is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Glint Studio, and the current build keeps playing. See [Upload a Build](/help/glint/upload-a-build).
+When you upload a build from the CLI or Glint Studio, Glint inspects the files and runs Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. Package X-Ray treats minified production bundles from Vite, Rollup, esbuild, Three.js, Unity, Godot and `glint.js` as normal packaging and doesn't flag them as obfuscated. It ignores URLs in code comments and Foundry's `$schema` URLs. If `glint.json` is present, it must be valid; Glint is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Glint Studio, and the current build keeps playing. See [Upload a Build](/help/glint/upload-a-build).

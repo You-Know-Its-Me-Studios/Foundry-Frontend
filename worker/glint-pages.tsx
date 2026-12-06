@@ -9,15 +9,15 @@ import { services } from "../src/services";
 import { renderingOnHost } from "../src/domain/origins";
 import type { RobotsDirective } from "../src/domain/seo";
 import {
-  playBrowseParams,
-  type PlayBrowseResults,
-  type PlayGamePage,
-  type PlayGenre,
-  type PlayHome,
-  type PlayLeaderboardEntry,
-  type PlayPublicAchievement,
-  type PlayReview,
-} from "../src/play/api";
+  glintBrowseParams,
+  type GlintBrowseResults,
+  type GlintGamePage,
+  type GlintGenre,
+  type GlintHome,
+  type GlintLeaderboardEntry,
+  type GlintPublicAchievement,
+  type GlintReview,
+} from "../src/glint/api";
 import {
   AccessActionView,
   AchievementsView,
@@ -37,8 +37,8 @@ import {
   PassIncluded,
   PassOfferView,
   PassReviewButton,
-  PlayCreatorView,
-  PlayHomeView,
+  GlintCreatorView,
+  GlintHomeView,
   Proofline,
   RatingsView,
   StageCover,
@@ -46,10 +46,10 @@ import {
   browseLabel,
   hasBrowseFilters,
   readBrowseQuery,
-  type PlayCreatorChannel,
-  type PlayPassState,
-} from "../src/play/public-view";
-import { GLINT_SITE_LINKS, GlintFooter } from "../src/play/footer";
+  type GlintCreatorChannel,
+  type GlintPassState,
+} from "../src/glint/public-view";
+import { GLINT_SITE_LINKS, GlintFooter } from "../src/glint/footer";
 import { projectContent, renderAgentDocument, type AgentSite } from "./agent-document";
 import { identifyAgent } from "./agent-identity";
 import { recordAgentRequest } from "./agent-metrics";
@@ -58,10 +58,10 @@ import { publicReadHeaders } from "./edge-identity";
 /*
  * Glint's public pages for search and AI crawlers (dynamic rendering: isPrerenderCrawler in
  * crawler-policy.ts). The page is rendered from the same public endpoints the app reads and with
- * the app's own components (src/play/public-view.tsx), at the same URL, so it says what a
+ * the app's own components (src/glint/public-view.tsx), at the same URL, so it says what a
  * signed-out visitor on a desktop computer sees, less controls that only work with scripts.
  * People get the application shell. Any failed read leaves a crawler the short summary from
- * /play/public/meta.
+ * /glint/public/meta.
  */
 
 type GlintEnv = { API_BASE_URL?: string; PAYMENT_JOB_SECRET?: string };
@@ -176,10 +176,10 @@ function GlintDocument({ location, apiBase, children }: { location: string; apiB
     <StaticRouter location={location}>
       <PublicApiBase.Provider value={apiBase}>
         <AppContext.Provider value={app}>
-          <div className="play-site play-arcade-site" data-surface="play" data-density="comfortable">
-            <div className="play-arcade-body">
-              <div className="play-arcade-column">
-                <main className="play-main" id="main">
+          <div className="glint-site glint-arcade-site" data-surface="glint" data-density="comfortable">
+            <div className="glint-arcade-body">
+              <div className="glint-arcade-column">
+                <main className="glint-main" id="main">
                   {children}
                 </main>
                 <GlintFooter />
@@ -193,24 +193,24 @@ function GlintDocument({ location, apiBase, children }: { location: string; apiB
 }
 
 async function pageBody(route: GlintRoute, url: URL, read: ReturnType<typeof reader>): Promise<ReactNode> {
-  const genresOf = () => read<{ items: PlayGenre[] }>("/play/genres", isGenres).then(value => value.items);
+  const genresOf = () => read<{ items: GlintGenre[] }>("/glint/genres", isGenres).then(value => value.items);
   switch (route.kind) {
     case "home": {
       const [home, pass] = await Promise.all([
-        read<PlayHome>("/play/home", isHome),
-        read<PlayPassState>("/play/pass", isPass).catch(() => undefined),
+        read<GlintHome>("/glint/home", isHome),
+        read<GlintPassState>("/glint/pass", isPass).catch(() => undefined),
       ]);
       // As in the app, the Glint Pass band is left out when its offer can't be read.
-      return <PlayHomeView home={home} passBand={<PassBandView pass={pass} />} />;
+      return <GlintHomeView home={home} passBand={<PassBandView pass={pass} />} />;
     }
     case "browse": {
       const query = readBrowseQuery(url.searchParams);
       const [genres, results] = await Promise.all([
         genresOf(),
-        read<PlayBrowseResults>(`/play/games?${playBrowseParams({ ...query, genre: route.genre })}`, isResults),
+        read<GlintBrowseResults>(`/glint/games?${glintBrowseParams({ ...query, genre: route.genre })}`, isResults),
       ]);
       return (
-        <div className="play-page play-browse">
+        <div className="glint-page glint-browse">
           <BrowseHeader back={!!(query.q || route.genre)} label={browseLabel(genres, route.genre, query.q)} total={results.total} />
           <GenreChips genres={genres} active={route.genre} />
           <BrowseResults items={results.items} genres={genres} hasFilters={hasBrowseFilters(query)} q={query.q} />
@@ -218,15 +218,15 @@ async function pageBody(route: GlintRoute, url: URL, read: ReturnType<typeof rea
       );
     }
     case "creator": {
-      const [channel, genres] = await Promise.all([read<PlayCreatorChannel>(`/play/creators/${id(route.handle)}`, isChannel), genresOf()]);
-      return <PlayCreatorView channel={channel} genres={genres} onFollowChange={ignore} />;
+      const [channel, genres] = await Promise.all([read<GlintCreatorChannel>(`/glint/creators/${id(route.handle)}`, isChannel), genresOf()]);
+      return <GlintCreatorView channel={channel} genres={genres} onFollowChange={ignore} />;
     }
     case "pass": {
-      const { offer } = await read<PlayPassState>("/play/pass", isPass);
+      const { offer } = await read<GlintPassState>("/glint/pass", isPass);
       return (
-        <div className="play-page play-pass">
+        <div className="glint-page glint-pass">
           <PassHeader />
-          <div className="play-pass-layout">
+          <div className="glint-pass-layout">
             <PassOfferView offer={offer} annual={false} action={<PassReviewButton offer={offer} annual={false} />} />
             <PassIncluded />
           </div>
@@ -237,36 +237,36 @@ async function pageBody(route: GlintRoute, url: URL, read: ReturnType<typeof rea
     case "game": {
       const slug = id(route.slug);
       const [data, genres, reviews] = await Promise.all([
-        read<PlayGamePage>(`/play/games/${slug}`, isGamePage),
+        read<GlintGamePage>(`/glint/games/${slug}`, isGamePage),
         genresOf(),
-        read<{ items: PlayReview[] }>(`/play/games/${slug}/reviews?page=1`, isReviews),
+        read<{ items: GlintReview[] }>(`/glint/games/${slug}/reviews?page=1`, isReviews),
       ]);
       const boards = Array.isArray(data.leaderboards) ? data.leaderboards : [];
       const achievementCount = data.achievementCount || 0;
       const [achievements, scores] = await Promise.all([
         achievementCount > 0
-          ? read<{ total: number; unlockedCount: number; items: PlayPublicAchievement[] }>(`/play/games/${slug}/achievements`, isAchievements)
+          ? read<{ total: number; unlockedCount: number; items: GlintPublicAchievement[] }>(`/glint/games/${slug}/achievements`, isAchievements)
           : undefined,
         boards[0]
-          ? read<{ entries: PlayLeaderboardEntry[] }>(`/play/games/${slug}/sdk/leaderboards/${id(boards[0].key)}?scope=all&limit=25`, isScores)
+          ? read<{ entries: GlintLeaderboardEntry[] }>(`/glint/games/${slug}/sdk/leaderboards/${id(boards[0].key)}?scope=all&limit=25`, isScores)
           : undefined,
       ]);
       const { game } = data;
       return (
-        <div className="play-page play-game">
-          <header className="play-game-head">
+        <div className="glint-page glint-game">
+          <header className="glint-game-head">
             <GameHeadCopy data={data} genres={genres} />
             <GameCreator creator={data.creator} onFollowChange={ignore} />
           </header>
-          <div className="play-game-layout">
-            <div className="play-game-stage">
-              <div className="play-stage">
+          <div className="glint-game-layout">
+            <div className="glint-game-stage">
+              <div className="glint-stage">
                 <StageCover game={game} />
               </div>
               <GameScreenshots game={game} />
             </div>
-            <aside className="play-game-side" aria-label="Play this game">
-              <div className="play-game-panel">
+            <aside className="glint-game-side" aria-label="Play this game">
+              <div className="glint-game-panel">
                 <AccessActionView
                   data={data}
                   identityVerified={false}
@@ -285,7 +285,7 @@ async function pageBody(route: GlintRoute, url: URL, read: ReturnType<typeof rea
               </div>
               <GameFactsPanel data={data} />
             </aside>
-            <div className="play-game-body">
+            <div className="glint-game-body">
               <GameDetailSections game={game} />
               <LeaderboardsView
                 boards={boards}
@@ -297,7 +297,7 @@ async function pageBody(route: GlintRoute, url: URL, read: ReturnType<typeof rea
               />
               <AchievementsView count={achievementCount} loading={false} value={achievements} />
               <RatingsView loading={false} items={reviews.items} />
-              <div className="play-game-plates">
+              <div className="glint-game-plates">
                 <XRayCard xray={data.xray} />
                 <Proofline proofline={data.creator.proofline} />
               </div>

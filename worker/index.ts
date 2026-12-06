@@ -1,7 +1,7 @@
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
 import { DEV_PREVIEW_HOST, isFoundryHost } from "../src/domain/site-hosts";
-import { ALLOY_ORIGIN, isAlloyHostname, isPlayHostname } from "../src/domain/origins";
+import { ALLOY_ORIGIN, isAlloyHostname, isGlintHostname } from "../src/domain/origins";
 import { alloyRecentPosts } from "./alloy-public";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource, siteOrigin } from "./discovery";
@@ -235,8 +235,8 @@ const worker = {
     }
     const image = await presentationImage(request, env, context);
     if (image) return withSecurityHeaders(image, allowDevDelivery);
-    // Dedicated Alloy and Play hosts only fall past applicationShell for static assets; a missing file is a 404, not a Foundry HTML fallback.
-    if (isPlayHostname(url.hostname) || isAlloyHostname(url.hostname)) {
+    // Dedicated Alloy and Glint hosts only fall past applicationShell for static assets; a missing file is a 404, not a Foundry HTML fallback.
+    if (isGlintHostname(url.hostname) || isAlloyHostname(url.hostname)) {
       const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
       const asset = await env.ASSETS.fetch(assetRequest);
       // A 304 revalidation of a cached file must not become a 404 (it did for repeat page loads), and

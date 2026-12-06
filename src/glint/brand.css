@@ -1,0 +1,306 @@
+/* Glint on the platform tokens (styles/tokens.css). The arcade ([data-surface="glint"]), Glint
+ * Studio ([data-surface="glint-studio"]) and Glint Kids ([data-surface="kids"]) share the one
+ * palette and follow the one Light, Dark or System choice; [data-surface] picks the accent: lime
+ * for the arcade, emerald for Studio, teal for Kids. Glint's older --glint-* names map onto the
+ * tokens here. The cut corner survives only on the arcade's primary action, as its signature. */
+
+/* Mapped at the Glint root and again on each Glint scope (the arcade and Studio shells, the
+ * player, Kids), so a scope that sets its own theme resolves these names on its own ground. */
+:root[data-glint],
+:root[data-glint] [data-surface],
+.glint-site,
+.glint-fullscreen {
+  --glint-bg: var(--ground);
+  --glint-panel: var(--surface-2);
+  --glint-raised: var(--surface-1);
+  --glint-plate: var(--surface-1);
+  --glint-rule: var(--line);
+  --glint-control-edge: var(--line-strong);
+  --glint-title: var(--ink);
+  --glint-text: var(--ink);
+  --glint-muted: var(--ink-2);
+  --glint-lime: var(--accent);
+  --glint-lime-hover: var(--accent-hover);
+  --glint-lime-pressed: var(--accent-pressed);
+  --glint-on-lime: var(--on-accent);
+  /* The hot pink is retired; what it marked takes the accent's text colour. */
+  --glint-pink: var(--accent-text);
+  --glint-red: var(--error);
+  --glint-on-red: var(--ground);
+  --glint-success: var(--success);
+  --glint-warning: var(--warning);
+  --glint-error: var(--error);
+  --glint-info: var(--info);
+  --glint-display: var(--font-display);
+  --glint-body: var(--font-sans);
+  --glint-mono: var(--font-mono);
+  --glint-radius-control: var(--radius-md);
+  --glint-radius: var(--radius-lg);
+  /* Cover art and small art keep no cut corner. */
+  --glint-cut: none;
+  --glint-cut-small: none;
+
+  /* Older names for the semantic tokens, mapped as in foundry-theme.css for shared components. */
+  --surface-canvas: var(--ground);
+  --surface-panel: var(--surface-2);
+  --surface-elevated: var(--surface-1);
+  --surface-nav: var(--surface-2);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--ink-2);
+  --ink-on-accent: var(--on-accent);
+  --border-subtle: var(--line);
+  --border-control: var(--line-strong);
+  --action-primary: var(--accent);
+  --action-primary-hover: var(--accent-hover);
+  --action-primary-pressed: var(--accent-pressed);
+  --action-primary-ink: var(--on-accent);
+  --accent-secondary: var(--ink-2);
+  --status-success: var(--success);
+  --status-warning: var(--warning);
+  --status-error: var(--error);
+  --status-info: var(--info);
+  --bg: var(--ground);
+  --nav: var(--surface-2);
+  --surface: var(--surface-1);
+  --panel: var(--surface-1);
+  --panel2: var(--surface-2);
+  --text: var(--ink);
+  --outline: var(--ink);
+  --muted: var(--ink-2);
+  --border: var(--line);
+  --control-boundary: var(--line-strong);
+  --strong-line: var(--line-strong);
+  --accent-soft: var(--accent-tint);
+  --highlight-fill: var(--accent-tint);
+  --popover-bg: var(--surface-1);
+  --popover-border: var(--line);
+  --rule-ink: 1px solid var(--line);
+  --rule-hair: 1px solid var(--line);
+  --foundry-bg: var(--ground);
+  --foundry-nav: var(--surface-2);
+  --foundry-panel: var(--surface-1);
+  --foundry-panel-raised: var(--surface-2);
+  --foundry-floating: var(--surface-1);
+  --foundry-text: var(--ink);
+  --foundry-muted: var(--ink-2);
+  --foundry-line: var(--line);
+  --foundry-accent: var(--accent);
+  --foundry-accent-hover: var(--accent-hover);
+  --foundry-accent-pressed: var(--accent-pressed);
+  --foundry-accent-soft: var(--accent-tint);
+  --foundry-secondary-accent: var(--ink-2);
+  --foundry-ink: var(--on-accent);
+  --foundry-selected: var(--accent-tint);
+  --foundry-selected-text: var(--ink);
+  --family-portrait-ground: var(--ink);
+  --family-portrait-ink: var(--ground);
+
+  /* The family bar draws itself (styles/family.css); each app gives it only its accent. */
+  --family-bar-accent: var(--bar-accent);
+}
+/* Glint's signature: the arcade's primary action keeps one 10px cut corner. */
+:root[data-glint][data-surface="glint"],
+.glint-site:not(.glint-studio-site),
+.glint-fullscreen {
+  --glint-cut-action: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+
+:root[data-glint] body {
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-glint] ::selection {
+  background: var(--glint-lime);
+  color: var(--glint-on-lime);
+}
+
+.glint-mark,
+.glint-wordmark {
+  --glint-lime-hi: #d4ff42;
+  --glint-lime-mid: #b6f018;
+  --glint-lime-base: #c8ff2e;
+  --glint-lime-lo: #9cd60e;
+  --glint-silver-hi: #fbf5ff;
+  --glint-silver-mid: #cfd9ea;
+  --glint-silver-base: #bcc8dc;
+  --glint-silver-lo: #8fa0bc;
+  --glint-pink: #ff70cc;
+  --glint-core: #fbf5ff;
+  --glint-letters: #fbf5ff;
+  display: block;
+  flex: none;
+  width: auto;
+  overflow: visible;
+}
+.glint-mark {
+  height: 20px;
+}
+.glint-wordmark {
+  height: 36px;
+}
+.glint-facet-lime-hi {
+  fill: var(--glint-lime-hi);
+}
+.glint-facet-lime-mid {
+  fill: var(--glint-lime-mid);
+}
+.glint-facet-lime-base {
+  fill: var(--glint-lime-base);
+}
+.glint-facet-lime-lo {
+  fill: var(--glint-lime-lo);
+}
+.glint-facet-silver-hi {
+  fill: var(--glint-silver-hi);
+}
+.glint-facet-silver-mid {
+  fill: var(--glint-silver-mid);
+}
+.glint-facet-silver-base {
+  fill: var(--glint-silver-base);
+}
+.glint-facet-silver-lo {
+  fill: var(--glint-silver-lo);
+}
+.glint-facet-pink {
+  fill: var(--glint-pink);
+}
+.glint-facet-core {
+  fill: var(--glint-core);
+}
+.glint-wordmark-letters {
+  fill: var(--glint-letters);
+}
+
+/* On a light Glint page (the arcade or Studio) the marks take their light-ground colourway: deep
+ * emerald and warm ink facets. The family bar is always dark, so its marks keep the night one. */
+:root[data-glint]:not([data-theme="dark"]) :is(.glint-mark, .glint-wordmark):not(.family-app-mark) {
+  --glint-lime-hi: #278a4e;
+  --glint-lime-mid: #1b6b3a;
+  --glint-lime-base: #1f7a43;
+  --glint-lime-lo: #124d29;
+  --glint-silver-hi: #7a6d5c;
+  --glint-silver-mid: #5a4f43;
+  --glint-silver-base: #695d4f;
+  --glint-silver-lo: #3f372e;
+  --glint-pink: #bf3b12;
+  --glint-core: #201c15;
+  --glint-letters: var(--glint-title, #201c15);
+}
+:root[data-surface="glint-studio"][data-theme="dark"] :is(.glint-mark, .glint-wordmark):not(.family-app-mark) {
+  --glint-lime-hi: #d4ff42;
+  --glint-lime-mid: #b6f018;
+  --glint-lime-base: #c8ff2e;
+  --glint-lime-lo: #9cd60e;
+  --glint-silver-hi: #f4f1ea;
+  --glint-silver-mid: #c8d1e0;
+  --glint-silver-base: #b6c0d4;
+  --glint-silver-lo: #8d9ab5;
+  --glint-pink: #ff7d4a;
+  --glint-core: #f4f1ea;
+  --glint-letters: var(--glint-title, #f4f1ea);
+}
+
+.glint-signal {
+  display: block;
+  width: 56px;
+  height: 36px;
+  overflow: visible;
+}
+.glint-signal-arc {
+  stroke: var(--glint-pink);
+}
+.glint-signal-dot {
+  fill: var(--glint-pink);
+}
+.glint-signal.is-pulsing .glint-signal-arc {
+  opacity: 0.9;
+}
+
+/* A shelf heading: the title, a rule, and a named way to see the rest. */
+.glint-section-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.glint-section-head h1,
+.glint-section-head h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.glint-section-rule {
+  flex: 1 1 24px;
+  min-width: 24px;
+  height: 1px;
+  background: var(--glint-rule);
+}
+/* Lime is never text on a light ground; the link and its underline use --accent-text. */
+.glint-section-more {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+  color: var(--glint-title);
+  font-family: var(--glint-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  white-space: nowrap;
+}
+.glint-section-more:hover {
+  color: var(--accent-text);
+  text-decoration-color: var(--accent-text);
+}
+
+/* An empty, error or missing state: one sentence and one action, flush left, never boxed. */
+.glint-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.glint-empty p {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--glint-muted);
+}
+
+@media (forced-colors: active) {
+  :root[data-glint],
+  :root[data-glint] body,
+  .glint-site,
+  .glint-studio-site,
+  .glint-fullscreen {
+    background: Canvas;
+    color: CanvasText;
+    color-scheme: light dark;
+    forced-color-adjust: auto;
+  }
+  .glint-signal-arc {
+    stroke: currentColor;
+  }
+  .glint-facet-lime-hi,
+  .glint-facet-lime-mid,
+  .glint-facet-lime-base,
+  .glint-facet-lime-lo,
+  .glint-facet-pink {
+    fill: LinkText;
+  }
+  .glint-facet-silver-hi,
+  .glint-facet-silver-mid,
+  .glint-facet-silver-base,
+  .glint-facet-silver-lo,
+  .glint-facet-core,
+  .glint-wordmark-letters,
+  .glint-signal-dot {
+    fill: currentColor;
+  }
+}

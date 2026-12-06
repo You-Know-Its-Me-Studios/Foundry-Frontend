@@ -81,7 +81,7 @@ export function PurchaseConfirmationBox({
   isPreorder = false
 }: {
   state: PurchaseConfirmationState;
-  variant?: "foundry" | "play";
+  variant?: "foundry" | "glint";
   itemTitle: string;
   priceLabel: string;
   accountEmail?: string | null;
@@ -98,7 +98,7 @@ export function PurchaseConfirmationBox({
 
   return (
     <section
-      className={`purchase-safeguard-box${variant === "play" ? " is-play" : ""}`}
+      className={`purchase-safeguard-box${variant === "glint" ? " is-glint" : ""}`}
       aria-label="Purchase Authorization Confirmation"
     >
       <p className="purchase-safeguard-heading">

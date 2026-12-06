@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glint.joinfoundry.xyz/schemas/glint-manifest-v2.json",
+  "title": "Glint Manifest v2 (Kids Branch Extension)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "version"],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "schemaVersion": { "enum": [1, 2] },
+    "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[a-zA-Z0-9.-]+)?$" },
+    "entry": { "const": "index.html", "default": "index.html" },
+    "engine": {
+      "type": "string",
+      "enum": ["vanilla", "phaser", "threejs", "pixijs", "kaplay", "babylon", "unity", "godot", "gamemaker", "defold", "wasm", "other"],
+      "default": "vanilla"
+    },
+    "audience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branch": { "type": "string", "enum": ["general", "kids"], "default": "general" },
+        "ageBands": { "type": "array", "items": { "type": "string", "enum": ["2-4", "4-6", "6-8"] }, "maxItems": 3 },
+        "readingRequired": { "type": "string", "enum": ["none", "emergent", "early"] },
+        "stimulationProfile": { "type": "string", "enum": ["calm_tactile", "gentle_energetic"] },
+        "parentCoPlay": { "type": "string", "enum": ["none", "supported", "required"] }
+      }
+    },
+    "learningDomains": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "enum": [
+          "phonemic_awareness",
+          "orthographic_mapping",
+          "oral_vocabulary",
+          "number_sense",
+          "spatial_reasoning",
+          "measurement",
+          "causal_reasoning",
+          "hypothesis_testing",
+          "breath_regulation",
+          "inhibitory_control",
+          "cognitive_flexibility",
+          "working_memory",
+          "theory_of_mind",
+          "perspective_taking",
+          "collaborative_negotiation",
+          "creative_logic",
+          "rule_rewriting",
+          "debugging"
+        ]
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orientation": { "type": "string", "enum": ["landscape", "portrait", "any"], "default": "landscape" },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "4:3", "9:16", "free"], "default": "16:9" },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "default": "#0b0e14" },
+        "fullscreen": { "type": "boolean", "default": true }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "supported": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["keyboard", "mouse", "gamepad", "touch", "local_mic_dsp", "local_vision", "motion_sensors"] },
+          "minItems": 1,
+          "maxItems": 7
+        },
+        "primary": { "type": "string", "enum": ["keyboard", "mouse", "gamepad", "touch", "local_mic_dsp", "local_vision", "motion_sensors"] },
+        "touchPlayable": { "type": "boolean" },
+        "mobileOptimized": { "type": "boolean" },
+        "sensorFallbacks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "local_mic_dsp": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+            "local_vision": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+            "motion_sensors": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "threads": { "type": "boolean", "default": false },
+        "pointerLock": { "type": "boolean", "default": false },
+        "webgl2": { "type": "boolean", "default": false },
+        "webgpu": { "type": "boolean", "default": false },
+        "localMicDSP": { "type": "boolean", "default": false },
+        "localVision": { "type": "boolean", "default": false },
+        "motionSensors": { "type": "boolean", "default": false }
+      }
+    },
+    "sdk": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["saves", "achievements", "leaderboards", "multiplayer", "input", "glintMetrics", "windDown", "coPlay", "fieldArtifacts"]
+          },
+          "maxItems": 9
+        }
+      }
+    }
+  }
+}

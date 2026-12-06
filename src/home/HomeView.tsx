@@ -14,9 +14,9 @@ import {
   Users
 } from "@/components/icons";
 import { SectionLoader } from "../components/loading/Loaders";
-import { alloyPath, playUrl } from "../domain/origins";
+import { alloyPath, glintUrl } from "../domain/origins";
 import { AlloyMark } from "../alloy/AlloyBrand";
-import { GlintMark } from "../play/brand";
+import { GlintMark } from "../glint/brand";
 import { AlloyShowcase } from "./AlloyShowcase";
 import { usePublicMetrics } from "./metrics";
 
@@ -219,7 +219,7 @@ export function HomeView({
                 Open Alloy <ArrowRight size={16} aria-hidden="true" />
               </span>
             </a>
-            <a className="front-family-play" href={playUrl("/")} suppressHydrationWarning>
+            <a className="front-family-glint" href={glintUrl("/")} suppressHydrationWarning>
               <span className="front-family-brand">
                 <GlintMark />
                 <span className="front-family-name">Glint</span>

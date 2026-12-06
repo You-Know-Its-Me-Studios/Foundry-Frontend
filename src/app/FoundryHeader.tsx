@@ -39,7 +39,7 @@ import { PhoneNav } from "../components/shell/PhoneNav";
 import { DrawerAccount } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { authenticationPath } from "../domain/application";
-import { playUrl } from "../domain/origins";
+import { glintUrl } from "../domain/origins";
 import { publicDestination, workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
 import { isAccountDestination } from "./AccountLayout";
 
@@ -125,7 +125,7 @@ function foundryRail({
             ? [link("/workspace/creator", "Your Content", icon(FolderOpen))]
             : []),
           link("/workspace/analytics", "Analytics", icon(ChartLine)),
-          { href: playUrl("/studio"), label: "Glint Studio", icon: icon(GameController), crossApp: true }
+          { href: glintUrl("/studio"), label: "Glint Studio", icon: icon(GameController), crossApp: true }
         ]
       },
       {

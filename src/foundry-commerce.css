@@ -994,7 +994,7 @@
 /* Store section titles: the theme sizes public h2s for reading pages; these are 24px here. */
 .app-content[data-application="foundry"] .storefront-page {
   & .commerce-store-about h2.storefront-section-title,
-  & .storefront-play > h2.storefront-section-title {
+  & .storefront-glint > h2.storefront-section-title {
     margin: 0;
     font: 600 24px/1.15 var(--font-display);
     letter-spacing: -0.01em;

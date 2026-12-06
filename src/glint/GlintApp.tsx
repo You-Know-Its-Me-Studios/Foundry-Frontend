@@ -1,0 +1,596 @@
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode
+} from "react";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowUp,
+  Bell,
+  BookOpen,
+  Books,
+  Clock,
+  CreditCard,
+  Cube,
+  FolderSimple,
+  GameController,
+  GearSix,
+  Hash,
+  ListBullets,
+  Smiley,
+  Star,
+  UserCircle,
+  UsersThree
+} from "@/components/icons";
+import { useApp } from "../app/state";
+import { useTheme } from "../app/theme";
+import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { NotificationMenu } from "../components/NotificationMenu";
+import { AppRail } from "../components/shell/AppRail";
+import { PhoneNav } from "../components/shell/PhoneNav";
+import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
+import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import { PlatformSearch } from "../components/search/PlatformSearch";
+import { MessagesButton } from "../messaging/MessagesButton";
+import { ServiceError } from "../domain/models";
+import { authClient } from "../services/api";
+import { alloyPath, canonicalDestination, glintPath } from "../domain/origins";
+import { authenticationPath } from "../domain/application";
+import { profilePath } from "../domain/profile-path";
+import {
+  durationLabel,
+  glintApi,
+  type GlintGenre,
+  type GlintMe
+} from "./api";
+import { GlintEmpty, GlintLoader } from "./brand";
+import { GlintFooter } from "./footer";
+import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
+import { GlintSurface } from "./surface";
+import "./glint.css";
+
+const Authentication = lazy(() =>
+  import("../pages/Authentication").then(module => ({ default: module.Authentication }))
+);
+const EmailVerification = lazy(() =>
+  import("../pages/Authentication").then(module => ({ default: module.EmailVerification }))
+);
+const PasswordRecovery = lazy(() =>
+  import("../pages/Authentication").then(module => ({ default: module.PasswordRecovery }))
+);
+const MfaChallenge = lazy(() =>
+  import("../pages/Security").then(module => ({ default: module.MfaChallenge }))
+);
+const GlintHome = lazy(() => import("./GlintPages").then(module => ({ default: module.GlintHome })));
+const GlintKids = lazy(() => import("./kids/KidsApp").then(module => ({ default: module.KidsApp })));
+const GlintBrowse = lazy(() =>
+  import("./GlintPages").then(module => ({ default: module.GlintBrowse }))
+);
+const GlintCreator = lazy(() =>
+  import("./GlintPages").then(module => ({ default: module.GlintCreator }))
+);
+const GlintRooms = lazy(() =>
+  import("./GlintPages").then(module => ({ default: module.GlintRooms }))
+);
+const GlintLibrary = lazy(() =>
+  import("./GlintPages").then(module => ({ default: module.GlintLibrary }))
+);
+const GlintNotifications = lazy(() =>
+  import("./GlintPages").then(module => ({ default: module.GlintNotifications }))
+);
+const GlintHelp = lazy(() => import("./GlintPages").then(module => ({ default: module.GlintHelp })));
+const GlintPassPage = lazy(() =>
+  import("./GlintPages").then(module => ({ default: module.GlintPassPage }))
+);
+const GlintGamePage = lazy(() =>
+  import("./GlintGame").then(module => ({ default: module.GlintGamePage }))
+);
+const GlintFullScreen = lazy(() =>
+  import("./GlintGame").then(module => ({ default: module.GlintFullScreen }))
+);
+const StudioHome = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioHome }))
+);
+const StudioGamePage = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioGamePage }))
+);
+const StudioOrdersPage = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioOrdersPage }))
+);
+const StudioPayoutsPage = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioPayoutsPage }))
+);
+const StudioStoragePage = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioStoragePage }))
+);
+const StudioDocsPage = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioDocsPage }))
+);
+const GlintAccount = lazy(() =>
+  import("./GlintAccount").then(module => ({ default: module.GlintAccount }))
+);
+
+type MeState = { me: GlintMe | null; reload: () => void };
+const MeContext = createContext<MeState>({ me: null, reload: () => {} });
+export const useGlintMe = () => useContext(MeContext);
+
+let genreCache: Promise<GlintGenre[]> | undefined;
+/** Genre names, fetched once per visit. The rail and the pages share them. */
+export function useGenres() {
+  const [genres, setGenres] = useState<GlintGenre[]>();
+  useEffect(() => {
+    let live = true;
+    (genreCache ??= glintApi.genres().then(
+      result => result.items,
+      error => {
+        genreCache = undefined;
+        throw error;
+      }
+    )).then(items => live && setGenres(items), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return genres;
+}
+
+/** The right of the family bar after the theme control: Amity (Glint Studio), Messages,
+ * Notifications and the account, or Sign In and Sign Up. */
+function GlintBarActions({ studio = false }: { studio?: boolean }) {
+  const { me, reload } = useGlintMe(),
+    { account } = useApp();
+  const navigate = useNavigate(),
+    location = useLocation();
+  const profile = me?.signedIn ? me.profile : null;
+  const unread = me?.signedIn ? me.unread : 0;
+  const returnTo = location.pathname + location.search;
+  if (!profile)
+    return account ? null : (
+      <FamilyBarSignedOut
+        signIn={authenticationPath(glintPath("/sign-in"), "foundry", returnTo)}
+        signUp={authenticationPath(glintPath("/register"), "foundry", returnTo)}
+      />
+    );
+  return (
+    <>
+      {studio && <AmityHeaderButton surface="glint-studio" />}
+      <MessagesButton href={alloyMessages()} />
+      <NotificationMenu
+        app={studio ? "studio" : "glint"}
+        footer={
+          <Link to={glintPath("/notifications")}>
+            Glint notifications{unread ? ` (${unread > 99 ? "99+" : unread})` : ""}
+          </Link>
+        }
+      />
+      <AccountMenu
+        app={studio ? "studio" : "glint"}
+        person={{
+          name: profile.name,
+          handle: profile.handle,
+          avatarMediaId: profile.avatarMediaId,
+          profilePath: profilePath(profile)
+        }}
+        appLinks={studio ? studioLinks() : glintLinks(unread)}
+        onSignOut={async () => {
+          await authClient.logout();
+          reload();
+          navigate(glintPath("/"));
+        }}
+      />
+    </>
+  );
+}
+
+/** Alloy's direct messages, from Glint: Alloy's own address, opened in this tab. */
+const alloyMessages = () => canonicalDestination(alloyPath("/alloy/messages"));
+
+/** Glint's own pages in the account menu and the phone drawer. */
+function glintLinks(unread: number): AccountLinkGroup {
+  return {
+    label: "Glint",
+    links: [
+      { label: "Library", href: glintPath("/library"), Icon: Books },
+      { label: "Glint Pass", href: glintPath("/glint-pass"), Icon: Star },
+      { label: "Glint Account", href: glintPath("/account"), Icon: UserCircle },
+      { label: "Glint Notifications", href: glintPath("/notifications"), Icon: Bell, count: unread },
+      { label: "Glint Kids (Parents)", href: glintPath("/kids/parent"), Icon: Smiley }
+    ]
+  };
+}
+function studioLinks(): AccountLinkGroup {
+  return {
+    label: "Glint Studio",
+    links: [
+      { label: "Glint Account", href: glintPath("/account"), Icon: UserCircle },
+      { label: "Publisher Docs", href: glintPath("/help#make-games"), Icon: BookOpen }
+    ]
+  };
+}
+
+/** The account section of Glint's phone drawer. */
+function GlintDrawerAccount({ studio = false }: { studio?: boolean }) {
+  const { me } = useGlintMe();
+  const location = useLocation();
+  const returnTo = location.pathname + location.search;
+  const signedIn = !!(me?.signedIn && me.profile);
+  const unread = me?.signedIn ? me.unread : 0;
+  return (
+    <DrawerAccount
+      app={studio ? "studio" : "glint"}
+      signedIn={signedIn}
+      messages={signedIn ? { href: alloyMessages(), crossApp: true } : undefined}
+      appLinks={studio ? studioLinks() : glintLinks(unread)}
+      signIn={authenticationPath(glintPath("/sign-in"), "foundry", returnTo)}
+      signUp={authenticationPath(glintPath("/register"), "foundry", returnTo)}
+    />
+  );
+}
+
+/** Free play left this month, ahead of the bar's controls. */
+function FreePlayLeft() {
+  const { me } = useGlintMe();
+  const free = me?.meter && !me.meter.pass ? me.meter.free : null;
+  if (!free) return null;
+  return (
+    <Link
+      className={`glint-ticket-stub${free.remaining <= (me?.meter?.guest || me?.meter?.needsVerification ? 600 : 1800) ? " is-low" : ""}`}
+      to={glintPath("/library")}
+      aria-label={`${durationLabel(free.remaining)} of free play left this month`}
+    >
+      <Clock size={14} aria-hidden="true" />
+      <span>
+        <span className="glint-num">{durationLabel(free.remaining)}</span> free
+      </span>
+    </Link>
+  );
+}
+
+const glyph = (Icon: typeof GameController) => <Icon size={20} />;
+
+/** Glint's navigation, on the rail and on phones: the arcade's destinations, its genres and the
+ * way to publish, with the Glint account as its settings. */
+function useArcadeNavigation() {
+  const genres = useGenres();
+  const location = useLocation();
+  const path = location.pathname.replace(/^\/glint(?=\/|$)/, "") || "/";
+  const genre = /^\/genres\/([^/]+)/.exec(path)?.[1];
+  const games = path === "/" || /^\/(?:search|games|creators)(?:\/|$)/.test(path);
+  const at = (match: boolean, exact: boolean) => (match ? (exact ? ("page" as const) : ("true" as const)) : undefined);
+  const destinations: ShellLinkItem[] = [
+    { href: glintPath("/"), label: "Games", icon: glyph(GameController), current: at(games, path === "/") },
+    { href: glintPath("/rooms"), label: "Rooms", icon: glyph(UsersThree), current: at(/^\/rooms(?:\/|$)/.test(path), path === "/rooms") },
+    { href: glintPath("/library"), label: "Library", icon: glyph(Books), current: at(/^\/library(?:\/|$)/.test(path), path === "/library") },
+    { href: glintPath("/glint-pass"), label: "Glint Pass", icon: glyph(Star), current: at(path === "/glint-pass", true) }
+  ];
+  const groups: ShellGroup[] = [
+    { id: "glint", items: destinations },
+    {
+      id: "genres",
+      label: "Genres",
+      items: (genres || []).map(item => ({
+        href: glintPath(`/genres/${item.value}`),
+        label: item.label,
+        icon: glyph(Hash),
+        current: genre === item.value ? ("page" as const) : undefined
+      }))
+    },
+    {
+      id: "make",
+      label: "Make",
+      items: [{ href: glintPath("/studio"), label: "Publish a game", icon: glyph(ArrowUp) }]
+    }
+  ];
+  const settings: ShellLinkItem = {
+    href: glintPath("/account"),
+    label: "Settings",
+    icon: glyph(GearSix),
+    current: at(/^\/account(?:\/|$)/.test(path), true)
+  };
+  return { groups, settings, tabs: destinations };
+}
+
+/** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
+const STUDIO_DESTINATIONS = [
+  { to: "/studio", label: "Releases", Icon: Cube },
+  { to: "/studio/orders", label: "Orders", Icon: ListBullets },
+  { to: "/studio/payouts", label: "Payouts", Icon: CreditCard },
+  { to: "/studio/storage", label: "Storage", Icon: FolderSimple },
+  { to: "/studio/docs", label: "Docs", Icon: BookOpen }
+] as const;
+
+/**
+ * Glint Studio's frame: the family bar with GLINT Studio current, then the shared rail (whose
+ * studio, Releases, Orders, Payouts, Storage and Docs) beside the register column.
+ */
+function StudioShell({ children }: { children: ReactNode }) {
+  const { me } = useGlintMe(),
+    { account } = useApp();
+  const theme = useTheme();
+  const location = useLocation();
+  const profile = me?.signedIn ? me.profile : null;
+  const publisherName = profile?.foundryName || profile?.name || account?.email || null;
+  const resolvedTheme = theme.value === 1 ? "dark" : "light";
+  const studioPath = location.pathname.replace(/^\/glint(?=\/)/, "");
+  const current =
+    STUDIO_DESTINATIONS.find(item => item.to !== "/studio" && studioPath.startsWith(item.to))?.to || "/studio";
+  const destinations: ShellLinkItem[] = STUDIO_DESTINATIONS.map(({ to, label, Icon }) => ({
+    href: glintPath(to),
+    label,
+    icon: glyph(Icon),
+    current: current === to ? (studioPath.replace(/\/+$/, "") === to ? "page" : "true") : undefined
+  }));
+  const settings: ShellLinkItem = {
+    href: glintPath("/account"),
+    label: "Settings",
+    icon: glyph(GearSix)
+  };
+  return (
+    <div
+      className="glint-site glint-studio-site"
+      data-surface="glint-studio"
+      data-theme={resolvedTheme}
+      data-density="comfortable"
+    >
+      <FamilyBar
+        app="studio"
+        home={glintPath("/studio")}
+        search={<PlatformSearch app="studio" />}
+        actions={<GlintBarActions studio />}
+      />
+      <div className="studio-body">
+        <AppRail
+          label="Glint Studio"
+          groups={[{ id: "studio", items: destinations }]}
+          settings={settings}
+          head={
+            publisherName && (
+              <p className="studio-publisher">
+                <span className="studio-publisher-label">Publisher</span>
+                <span className="studio-publisher-name">{publisherName}</span>
+              </p>
+            )
+          }
+        />
+        <main className="studio-register-main" id="main">
+          {children}
+        </main>
+      </div>
+      <PhoneNav
+        app="studio"
+        label="Glint Studio"
+        tabs={destinations.slice(0, 4)}
+        groups={[
+          { id: "studio", label: "Glint Studio", items: destinations },
+          { id: "settings", label: "Settings", items: [settings] }
+        ]}
+        account={<GlintDrawerAccount studio />}
+      />
+      <AmityWidgetHost surface="glint-studio" />
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="glint-page">
+      <GlintEmpty
+        heading="h1"
+        title="Page not found"
+        action={
+          <Link className="glint-button glint-button-accent" to={glintPath("/")}>
+            Browse Glint
+          </Link>
+        }
+      >
+        <p>This page is not on Glint. It may have moved, or the game may no longer be available.</p>
+      </GlintEmpty>
+    </div>
+  );
+}
+
+/** Glint: the arcade for players and Glint Studio for the people who publish, on one Foundry session. */
+export function GlintApp() {
+  const { account } = useApp();
+  const [me, setMe] = useState<GlintMe | null>(null);
+  const [version, setVersion] = useState(0);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const reload = useCallback(() => setVersion(value => value + 1), []);
+
+  const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
+  const isKidsRoute = /^\/(?:glint\/)?kids(?:\/|$)/i.test(location.pathname);
+  // A parent's pages in Glint Kids sit in the arcade's frame; a child's profile has no family bar.
+  const isKidsParentRoute = /^\/(?:glint\/)?kids\/parent(?:\/|$)/i.test(location.pathname);
+  const isStudioRoute = /^\/(?:glint\/)?studio(?:\/|$)/i.test(location.pathname);
+  const wasKidsRoute = useRef(isKidsRoute);
+
+  // When leaving Glint Kids inside the SPA, refresh /glint/me so active/paused kid sessions
+  // or server Kiosk locks redirect back into /kids without polling /glint/kids/session on
+  // every adult navigation.
+  useEffect(() => {
+    const leftKids = wasKidsRoute.current && !isKidsRoute;
+    wasKidsRoute.current = isKidsRoute;
+    if (leftKids) reload();
+  }, [isKidsRoute, reload]);
+
+  useEffect(() => {
+    if (!isKidsRoute && (me?.kidsSession === "active" || me?.kidsSession === "paused")) {
+      navigate(glintPath("/kids"), { replace: true });
+    }
+  }, [isKidsRoute, me?.kidsSession, navigate]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    glintApi
+      .me(controller.signal)
+      .then(
+        value => {
+          if (controller.signal.aborted) return;
+          setMe(value);
+          if (!isKidsRoute && (value.kidsSession === "active" || value.kidsSession === "paused")) {
+            navigate(glintPath("/kids"), { replace: true });
+          }
+        },
+        error => {
+          if (controller.signal.aborted) return;
+          if (!isKidsRoute && error instanceof ServiceError && error.fields?.reason === "kid_mode_locked") {
+            navigate(glintPath("/kids"), { replace: true });
+            return;
+          }
+          setMe({ signedIn: false });
+        }
+      );
+    return () => controller.abort();
+  }, [account?.email, version, isKidsRoute, navigate]);
+
+  // glint.html paints a static family bar before the app loads; from here the app draws its own.
+  useLayoutEffect(() => {
+    document.getElementById("family-bar-static")?.remove();
+  }, []);
+
+  // The document's surface (arcade or Studio) and theme follow the route before paint.
+  useLayoutEffect(() => {
+    (
+      window as Window & {
+        applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
+      }
+    ).applyApplicationBranding?.(location.pathname, document);
+  }, [location.pathname, isStudioRoute]);
+
+  useEffect(() => {
+    if (isFullscreenPlayer) return;
+    if (isKidsRoute) {
+      document.title = "Glint Kids";
+    } else if (isStudioRoute) {
+      document.title = "Glint Studio";
+    } else if (!/^\/(?:glint\/)?games\/[^/]+/i.test(location.pathname)) {
+      document.title = "Glint";
+    }
+  }, [isFullscreenPlayer, isKidsRoute, isStudioRoute, location.pathname]);
+
+  if (isKidsRoute && !isKidsParentRoute) {
+    return (
+      <GlintSurface.Provider value>
+        <MeContext.Provider value={{ me, reload }}>
+          <Suspense fallback={<GlintLoader page label="Loading Glint Kids…" />}>
+            <Routes>
+              <Route path="kids/*" element={<GlintKids />} />
+            </Routes>
+          </Suspense>
+        </MeContext.Provider>
+      </GlintSurface.Provider>
+    );
+  }
+
+  if (isFullscreenPlayer) {
+    return (
+      <GlintSurface.Provider value>
+        <MeContext.Provider value={{ me, reload }}>
+          <Suspense fallback={<GlintLoader page label="Loading game…" />}>
+            <Routes>
+              <Route path="games/:slug/play" element={<GlintFullScreen />} />
+            </Routes>
+          </Suspense>
+        </MeContext.Provider>
+      </GlintSurface.Provider>
+    );
+  }
+
+  const routes = (
+    <Suspense fallback={<GlintLoader label="Loading…" />}>
+      <Routes>
+        <Route index element={<GlintHome />} />
+        <Route path="search" element={<GlintBrowse />} />
+        <Route path="genres/:genre" element={<GlintBrowse />} />
+        <Route path="rooms" element={<GlintRooms />} />
+        <Route path="games/:slug" element={<GlintGamePage />} />
+        <Route path="creators/:handle" element={<GlintCreator />} />
+        <Route path="library" element={<GlintLibrary />} />
+        <Route path="glint-pass" element={<GlintPassPage />} />
+        <Route path="notifications" element={<GlintNotifications />} />
+        <Route path="account" element={<GlintAccount />} />
+        <Route path="help/*" element={<GlintHelp />} />
+        <Route path="kids/*" element={<GlintKids />} />
+        <Route path="studio" element={<StudioHome />} />
+        <Route path="studio/orders" element={<StudioOrdersPage />} />
+        <Route path="studio/payouts" element={<StudioPayoutsPage />} />
+        <Route path="studio/storage" element={<StudioStoragePage />} />
+        <Route path="studio/docs" element={<StudioDocsPage />} />
+        <Route path="studio/games/:id" element={<StudioGamePage />} />
+        <Route path="studio/:id" element={<StudioGamePage />} />
+        <Route path="sign-in" element={<Authentication />} />
+        <Route path="sign-in/mfa" element={<MfaChallenge />} />
+        <Route path="register" element={<Authentication register />} />
+        <Route path="sign-up" element={<Navigate to={glintPath("/register") + location.search} replace />} />
+        <Route path="verify-email" element={<EmailVerification />} />
+        <Route path="forgot-password" element={<PasswordRecovery />} />
+        <Route path="reset-password" element={<PasswordRecovery reset />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
+
+  if (isStudioRoute) {
+    return (
+      <GlintSurface.Provider value>
+        <MeContext.Provider value={{ me, reload }}>
+          <StudioShell>{routes}</StudioShell>
+        </MeContext.Provider>
+      </GlintSurface.Provider>
+    );
+  }
+
+  return (
+    <GlintSurface.Provider value>
+      <MeContext.Provider value={{ me, reload }}>
+        <ArcadeShell>{routes}</ArcadeShell>
+      </MeContext.Provider>
+    </GlintSurface.Provider>
+  );
+}
+
+/** The arcade's frame: the family bar, the shared rail beside the page, and on phones the tab bar
+ * with More. Glint Kids' parent pages use it too. */
+function ArcadeShell({ children }: { children: ReactNode }) {
+  const navigation = useArcadeNavigation();
+  const { pathname } = useLocation();
+  // Sign-in pages keep the bar and leave the rail and tabs out.
+  const signIn = /^\/(?:glint\/)?(?:sign-in|register|sign-up|verify-email|forgot-password|reset-password)(?:\/|$)/.test(pathname);
+  return (
+    <div className="glint-site glint-arcade-site" data-surface="glint" data-density="comfortable">
+      <FamilyBar
+        app="glint"
+        home={glintPath("/")}
+        search={<PlatformSearch app="glint" />}
+        status={<FreePlayLeft />}
+        actions={<GlintBarActions />}
+      />
+      <div className="glint-arcade-body">
+        {!signIn && <AppRail label="Glint" groups={navigation.groups} settings={navigation.settings} />}
+        <div className="glint-arcade-column">
+          <main className="glint-main" id="main">
+            {children}
+          </main>
+          <GlintFooter />
+        </div>
+      </div>
+      {!signIn && (
+        <PhoneNav
+          app="glint"
+          label="Glint"
+          tabs={navigation.tabs}
+          groups={[...navigation.groups, { id: "settings", label: "Settings", items: [navigation.settings] }]}
+          account={<GlintDrawerAccount />}
+        />
+      )}
+    </div>
+  );
+}

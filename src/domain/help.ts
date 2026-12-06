@@ -19,20 +19,10 @@ export const HELP_MOVES: Record<string, string> = {
 };
 /** Help sections that were renamed. The old section address, its articles and their markdown
  * versions redirect to the same place in the new section. */
-export const HELP_SECTION_MOVES: Record<string, string> = {
-  play: "glint"
-};
+export const HELP_SECTION_MOVES: Record<string, string> = {};
 /** Help articles that were renamed, as "<section>/<slug>". The old address and its markdown
  * version redirect to the new article. */
-export const HELP_ARTICLE_MOVES: Record<string, string> = {
-  ...Object.fromEntries(
-    ["", "-platform-rules", "-manifest", "-api", "-cli", "-web-engines", "-godot", "-unity", "-ai-agents"].map(suffix => [
-      `developers/play-sdk${suffix}`,
-      `developers/glint-sdk${suffix}`
-    ])
-  ),
-  "glint/play-pass-and-buying": "glint/glint-pass-and-buying"
-};
+export const HELP_ARTICLE_MOVES: Record<string, string> = {};
 
 export interface HelpGroup {
   title: string;

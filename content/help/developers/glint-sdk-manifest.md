@@ -1,20 +1,20 @@
 ---
 title: "Manifest Reference"
-description: "Every field of foundry-play.json version 1: type, whether it's required, allowed values, defaults, examples, and how Glint and the validator use it."
-keywords: [foundry-play.json, manifest, schema, schemaVersion, json schema, engine, orientation, aspect ratio, capabilities, threads, multiplayer, devMock]
+description: "Every field of glint.json version 1: type, whether it's required, allowed values, defaults, examples, and how Glint and the validator use it."
+keywords: [glint.json, manifest, schema, schemaVersion, json schema, engine, orientation, aspect ratio, capabilities, threads, multiplayer, devMock]
 ---
 
-`foundry-play.json` describes your game to Glint: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. This page documents every field of version 1. The JSON Schema is published at [https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json](https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json).
+`glint.json` describes your game to Glint: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. This page documents every field of version 1. The JSON Schema is published at [https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json](https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json).
 
 ## Where the File Goes
 
-Put `foundry-play.json` at the top level of the build, next to `index.html`. Glint reads it when you upload a build; the file can be up to 64 KB. A build without one still uploads, but `foundry-play validate` warns ([FP002](/help/developers/glint-sdk-cli#fp002)).
+Put `glint.json` at the top level of the build, next to `index.html`. Glint reads it when you upload a build; the file can be up to 64 KB. A build without one still uploads, but `glint validate` warns ([GL002](/help/developers/glint-sdk-cli#gl002)).
 
 Add `$schema` so your editor can check and complete the file as you type:
 
 ```json
 {
-  "$schema": "https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "$schema": "https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json",
   "schemaVersion": 1,
   "name": "My Game",
   "version": "1.0.0"
@@ -29,7 +29,7 @@ The manifest from the `multiplayer-ts` starter:
 
 ```json
 {
-  "$schema": "https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "$schema": "https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json",
   "schemaVersion": 1,
   "name": "Glint Multiplayer Arena",
   "version": "1.0.0",
@@ -79,7 +79,7 @@ The manifest from the `multiplayer-ts` starter:
 
 | Field | Type | Required | Allowed values | Default |
 | --- | --- | --- | --- | --- |
-| `$schema` | string (URL) | No | `https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json` | None |
+| `$schema` | string (URL) | No | `https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json` | None |
 | `schemaVersion` | number | Yes | `1` | None |
 | `name` | string | Yes | 2 to 120 characters | None |
 | `version` | string | Yes | Semantic version: `1.0.0`, or with a pre-release tag like `1.2.0-beta.1` | None |
@@ -169,7 +169,7 @@ Online rooms through `sdk.multiplayer`. Set `enabled` to `true` whenever your ga
 | `allowSpectators` | boolean | `true` or `false` | `true` |
 | `matchmaking` | string | `invite_only`, `public`, `both` | `"both"` |
 
-When a game creates a room without setting `maxPlayers` or `allowSpectators`, Glint uses the values from `multiplayer.online`. With `enabled: true`, the validator also treats a missing SDK integration as an error ([FP013](/help/developers/glint-sdk-cli#fp013)) and warns if no `room.onHostChange` handler is found ([FP014](/help/developers/glint-sdk-cli#fp014)).
+When a game creates a room without setting `maxPlayers` or `allowSpectators`, Glint uses the values from `multiplayer.online`. With `enabled: true`, the validator also treats a missing SDK integration as an error ([GL013](/help/developers/glint-sdk-cli#gl013)) and warns if no `room.onHostChange` handler is found ([GL014](/help/developers/glint-sdk-cli#gl014)).
 
 ## capabilities
 
@@ -180,7 +180,7 @@ When a game creates a room without setting `maxPlayers` or `allowSpectators`, Gl
 | `webgl2` | boolean | The game uses WebGL 2. | `false` |
 | `webgpu` | boolean | The game uses WebGPU. | `false` |
 
-Keep `threads` set to `false` unless the game can't run without threads. The validator checks it against your code ([FP012](/help/developers/glint-sdk-cli#fp012)), and `foundry-play preview` turns on the isolation headers when it's `true`.
+Keep `threads` set to `false` unless the game can't run without threads. The validator checks it against your code ([GL012](/help/developers/glint-sdk-cli#gl012)), and `glint preview` turns on the isolation headers when it's `true`.
 
 ## sdk
 
@@ -212,7 +212,7 @@ Each key starts with a lowercase letter or digit and has up to 64 lowercase lett
 
 ## How Glint Uses the Manifest
 
-- **On upload.** Glint validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
+- **On upload.** Glint validates `glint.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `glint.json is invalid: ...`, and the current build keeps playing.
 - **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Glint Studio. A demo build's manifest doesn't change them. **Mobile Only** isn't part of the manifest. Choose it under **Where It Plays** in Glint Studio.
 - **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and in Glint's in-game controller remapper.
 - **Rooms.** `multiplayer.online.maxPlayers` and `allowSpectators` are the defaults for rooms your game creates.
@@ -230,4 +230,4 @@ Glint checks the whole manifest against the schema and rejects unknown fields at
 - `inputs.gamepad` (`deadzone`, unique action IDs, labels, kinds, and valid default targets);
 - `multiplayer.online.minPlayers` and `maxPlayers` when online play is enabled.
 
-Problems show as [FP002](/help/developers/glint-sdk-cli#fp002). A manifest can pass the validator and still fail on Glint, for example with a misspelled field inside `display`, so keep `$schema` in the file and let your editor check the rest.
+Problems show as [GL002](/help/developers/glint-sdk-cli#gl002). A manifest can pass the validator and still fail on Glint, for example with a misspelled field inside `display`, so keep `$schema` in the file and let your editor check the rest.

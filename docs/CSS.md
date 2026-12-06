@@ -5,7 +5,7 @@ Foundry, Alloy, and Glint are one platform built on plain global CSS files and C
 - **One palette.** `src/styles/tokens.css` defines the neutrals (`--ground`, `--surface-1/2/3`, `--ink`, `--ink-2`, `--ink-3`, `--line`, `--line-strong`), the status colours and the floating shadow, for `[data-theme="light"]` and `[data-theme="dark"]`. Light is paper `#f5efe3` with ink `#201c15`; dark is a warm `#15120e` ground with `#f4ecdd` text. Every app, Glint and Kids included, uses these.
 - **One accent per app.** `[data-surface]` sets `--accent`, `--on-accent`, `--accent-text` (for links and text, readable on the ground), `--accent-tint` and `--bar-accent`: Foundry ember, Alloy copper, Glint lime (a fill only, never text on light), Glint Studio emerald, Glint Kids teal.
 - **One type family and shape scale.** IBM Plex throughout; radii `--radius-sm` 4px (fields, chips), `--radius-md` 6px (buttons, menus), `--radius-lg` 10px (panels, media, dialogs); pills only for avatars, toggles and counts. No shadows on content; floating layers use `--shadow-float`.
-- **App token sheets only map.** `src/foundry-theme.css`, `src/alloy/theme.css`, `src/play/brand.css` and the Kids block in `src/play/kids/kids.css` point each app's older variable names at the shared tokens. They hold no palette of their own.
+- **App token sheets only map.** `src/foundry-theme.css`, `src/alloy/theme.css`, `src/glint/brand.css` and the Kids block in `src/glint/kids/kids.css` point each app's older variable names at the shared tokens. They hold no palette of their own.
 
 The shell is shared: `src/components/FamilyBar.tsx` (styled in `src/styles/family.css`) is the same always-dark bar in every app, with the apps on the left, `src/components/search/PlatformSearch.tsx` in the middle, and the theme control, Amity, Messages, notifications and the shared account menu on the right. Each app's own navigation is the shared `src/components/shell/AppRail.tsx` on desktop and `PhoneNav.tsx` (bottom tabs plus a More drawer that reaches all three apps) on phones.
 
@@ -14,7 +14,7 @@ The shell is shared: `src/components/FamilyBar.tsx` (styled in `src/styles/famil
 1. **Import what you use.** A component imports every stylesheet that styles its
    classes. Never rely on another page or another surface having loaded it first:
    Vite builds three separate entry bundles (`src/main.tsx` for `index.html`,
-   `src/alloy/entry.tsx` for `alloy.html`, and `src/play/entry.tsx` for `glint.html`),
+   `src/alloy/entry.tsx` for `alloy.html`, and `src/glint/entry.tsx` for `glint.html`),
    so a surface receives only its own entry stylesheets plus the CSS imported by
    its reachable modules.
    `npm run lint` runs `scripts/check-css-imports.mjs` across all three entries
@@ -52,9 +52,9 @@ routed by host in `worker/application-hosts.ts`:
 | --- | --- | --- | --- | --- |
 | Foundry | `joinfoundry.xyz` (`index.html` -> `src/main.tsx`) | `foundry` | `src/styles/tokens.css`, `src/foundry-theme.css` | `src/foundry-layout.css`, `src/shell.css`, `src/home.css`, `src/components/browse/browse.css` |
 | Alloy | `alloy.joinfoundry.xyz` (`alloy.html` -> `src/alloy/entry.tsx`) | `alloy` | `src/styles/tokens.css`, `src/alloy/theme.css` | `src/alloy/shell-frame.css`, `src/alloy/alloy-shell.css` |
-| Glint (arcade) | `glint.joinfoundry.xyz` (`glint.html` -> `src/play/entry.tsx`) | `play` | `src/styles/tokens.css`, `src/play/brand.css` | `src/play/play.css`, under `.play-arcade-site` |
-| Glint Studio | `glint.joinfoundry.xyz/studio` (`glint.html` -> `src/play/entry.tsx`) | `play-studio` | `src/styles/tokens.css`, `src/play/brand.css` | `src/play/play.css`, under `.play-studio-site` |
-| Glint Kids | `glint.joinfoundry.xyz/kids` (`glint.html` -> `src/play/entry.tsx`) | `kids` | `src/styles/tokens.css`, `src/play/brand.css` | `src/play/kids/kids.css` |
+| Glint (arcade) | `glint.joinfoundry.xyz` (`glint.html` -> `src/glint/entry.tsx`) | `glint` | `src/styles/tokens.css`, `src/glint/brand.css` | `src/glint/glint.css`, under `.glint-arcade-site` |
+| Glint Studio | `glint.joinfoundry.xyz/studio` (`glint.html` -> `src/glint/entry.tsx`) | `glint-studio` | `src/styles/tokens.css`, `src/glint/brand.css` | `src/glint/glint.css`, under `.glint-studio-site` |
+| Glint Kids | `glint.joinfoundry.xyz/kids` (`glint.html` -> `src/glint/entry.tsx`) | `kids` | `src/styles/tokens.css`, `src/glint/brand.css` | `src/glint/kids/kids.css` |
 
 Under the bar every app uses the same frame: the rail on the left (248px, collapsible to 64px, collapsed on tablets) and the content beside it. Document pages sit in `src/components/page-frame.css` (at most 1200px, 32px gutters, 20px on phones; prose at most 66ch). Working views such as Alloy conversations, boards and the Glint player stay fluid. Structure comes from ruled lines; cards are only for objects with media (products, games, courses, projects), with media in fixed ratios (16:9 tiles, the 920:430 Glint feature cover).
 

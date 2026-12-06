@@ -89,12 +89,12 @@ describe("AmityWidget", () => {
     };
     await act(async () => {
       root.render(
-        createElement(MemoryRouter, null, createElement(AmityWidgetDialog, { surface: "play" }))
+        createElement(MemoryRouter, null, createElement(AmityWidgetDialog, { surface: "glint" }))
       );
     });
     await flush();
     expect(document.body.textContent).toContain("Verify your email to use Amity AI");
-    expect(document.body.querySelector('a[href="/play/verify-email"]')).toBeTruthy();
+    expect(document.body.querySelector('a[href="/glint/verify-email"]')).toBeTruthy();
     expect(state.request).not.toHaveBeenCalled();
   });
 

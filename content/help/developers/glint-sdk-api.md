@@ -1,41 +1,41 @@
 ---
 title: "JavaScript API Reference"
-description: "Every member of the Glint SDK: FoundryPlay.init(), lifecycle, meter, demo, system and master mute, player, saves, achievements, leaderboards, multiplayer rooms, binary frames, host migration and local gamepads."
-keywords: [FoundryPlay.init, sdk.lifecycle, ready, onPause, onResume, loadingProgress, sdk.saves, sdk.achievements, sdk.leaderboards, sdk.multiplayer, createRoom, joinRoom, quickJoin, onHostChange, Uint8Array, typescript, signatures]
+description: "Every member of the Glint SDK: Glint.init(), lifecycle, meter, demo, system and master mute, player, saves, achievements, leaderboards, multiplayer rooms, binary frames, host migration and local gamepads."
+keywords: [Glint.init, sdk.lifecycle, ready, onPause, onResume, loadingProgress, sdk.saves, sdk.achievements, sdk.leaderboards, sdk.multiplayer, createRoom, joinRoom, quickJoin, onHostChange, Uint8Array, typescript, signatures]
 ---
 
-This is the reference for the browser SDK in `@foundry-play/sdk`, protocol version 1. Signatures are copied from the TypeScript declarations that ship with the package (`dist/index.d.ts`). If anything here differs, the declarations are correct.
+This is the reference for the browser SDK in `@joinfoundry/glint-sdk`, protocol version 1. Signatures are copied from the TypeScript declarations that ship with the package (`dist/index.d.ts`). If anything here differs, the declarations are correct.
 
 ## Load the SDK
 
 The SDK has no runtime dependencies and is under 7 KB with Brotli. Use whichever fits your build.
 
 ```ts tab="npm"
-// npm install @foundry-play/sdk
-import { FoundryPlay } from "@foundry-play/sdk";
-// Also available: import FoundryPlay from "@foundry-play/sdk";
-// and: import { init } from "@foundry-play/sdk";
+// npm install @joinfoundry/glint-sdk
+import { Glint } from "@joinfoundry/glint-sdk";
+// Also available: import Glint from "@joinfoundry/glint-sdk";
+// and: import { init } from "@joinfoundry/glint-sdk";
 
-const sdk = await FoundryPlay.init();
+const sdk = await Glint.init();
 ```
 
 ```html tab="Script tag"
-<!-- foundry-play.js sits next to index.html and defines window.FoundryPlay -->
-<script src="./foundry-play.js"></script>
+<!-- glint.js sits next to index.html and defines window.Glint -->
+<script src="./glint.js"></script>
 <script type="module">
-  const sdk = await window.FoundryPlay.init();
+  const sdk = await window.Glint.init();
 </script>
 ```
 
-`foundry-play init` copies `foundry-play.js` into every starter. It's also in the package at `dist/foundry-play.js` (importable as `@foundry-play/sdk/browser`), and you can download it from `https://glint.joinfoundry.xyz/sdk/foundry-play.js`. Ship the file inside your build: games can't load scripts from other hosts.
+`glint init` copies `glint.js` into every starter. It's also in the package at `dist/glint.js` (importable as `@joinfoundry/glint-sdk/browser`), and you can download it from `https://glint.joinfoundry.xyz/sdk/glint.js`. Ship the file inside your build: games can't load scripts from other hosts.
 
-All types (`FoundryPlaySdk`, `MultiplayerRoom`, `SaveSlotMeta` and the rest) are exported from the package for TypeScript.
+All types (`GlintSdk`, `MultiplayerRoom`, `SaveSlotMeta` and the rest) are exported from the package for TypeScript.
 
-## FoundryPlay.init()
+## Glint.init()
 
 ```ts
-function init(opts?: { timeoutMs?: number }): Promise<FoundryPlaySdk>;
-const FoundryPlay: { init: typeof init };
+function init(opts?: { timeoutMs?: number }): Promise<GlintSdk>;
+const Glint: { init: typeof init };
 ```
 
 Call it once at startup to connect to the Glint host page and resolve the SDK instance. Later calls return the same promise, so calling it from multiple modules is safe.
@@ -59,7 +59,7 @@ When the page isn't inside a frame, or nothing answers within `timeoutMs`, `init
 - `meter.getState()` returns `{ kind: "preview", remainingSeconds: null }` and `demo.isDemo()` returns `false`.
 - `system.getHints()` reads the browser, with `environment: "standalone"` and `muted: false`.
 - `player.get()` returns `{ isSignedIn: false, id: "fp_standalone", displayName: "Player", avatarUrl: null }`.
-- Saves go to `localStorage` under keys starting with `foundry-play:standalone:save:`.
+- Saves go to `localStorage` under keys starting with `glint:standalone:save:`.
 - Achievements unlock in memory, `leaderboards.submit()` returns `{ accepted: true, rank: 1 }`, `getTop()` returns `[]` and `getPlayerRank()` returns `null`.
 - `demo.openPurchaseModal()` returns `{ purchased: false }`.
 - `multiplayer.getPendingInviteCode()` reads `?room=` from the page's address. Creating or joining a room rejects with `Standalone mode: host bridge unavailable.`
@@ -190,7 +190,7 @@ sdk.system.onMuteChange(cb: (muted: boolean) => void): Unsubscribe;
 | `reducedMotion` | The player asked their system for reduced motion. Tone down shaking and flashing. |
 | `maxDpr` | The highest canvas pixel ratio to use: 2 on phones, otherwise the screen's ratio up to 2. |
 | `locale` | The browser's language, such as `en-US`. |
-| `environment` | `production` on Glint, `local_emulator` in `foundry-play preview`, `standalone` elsewhere. |
+| `environment` | `production` on Glint, `local_emulator` in `glint preview`, `standalone` elsewhere. |
 | `muted` | Glint's master mute at the time of the call. |
 
 Glint's player bar has a mute button that applies to every game. Read `isMuted()` at startup and follow `onMuteChange()`:
@@ -329,7 +329,7 @@ const me = await sdk.leaderboards.getPlayerRank("high_score", { scope: "weekly" 
 
 ## Multiplayer Rooms
 
-Online multiplayer runs through rooms that Glint relays for you. Your game doesn't open a connection itself. Glint's page holds the connection and passes messages to and from your frame, and players never see each other's IP addresses. Set `multiplayer.online.enabled` to `true` in `foundry-play.json` (see the [Manifest Reference](/help/developers/glint-sdk-manifest#multiplayeronline)).
+Online multiplayer runs through rooms that Glint relays for you. Your game doesn't open a connection itself. Glint's page holds the connection and passes messages to and from your frame, and players never see each other's IP addresses. Set `multiplayer.online.enabled` to `true` in `glint.json` (see the [Manifest Reference](/help/developers/glint-sdk-manifest#multiplayeronline)).
 
 ```ts
 sdk.multiplayer.getPendingInviteCode(): string | null;
@@ -436,7 +436,7 @@ interface MultiplayerRoom {
   ): boolean;
   onStateChange(cb: (state: Record<string, unknown>, patch?: Record<string, unknown>) => void): Unsubscribe;
   onPlayerState(cb: (playerId: string, state: Record<string, unknown>) => void): Unsubscribe;
-  onMessage(cb: (fromPlayerId: string, type: string, payload: unknown, binary: boolean) => void): Unsubscribe;
+  onMessage(cb: (fromGlinterId: string, type: string, payload: unknown, binary: boolean) => void): Unsubscribe;
   onPlayerJoin(cb: (player: MultiplayerPlayer) => void): Unsubscribe;
   onPlayerLeave(cb: (playerId: string, reason: string) => void): Unsubscribe;
   onPlayerStatus(cb: (playerId: string, status: "active" | "away" | "reconnecting") => void): Unsubscribe;
@@ -491,7 +491,7 @@ room.onPlayerState((playerId, state) => markReady(playerId, state.ready));
 | `"host"` | The host |
 | A player ID | That player |
 
-The sender doesn't receive its own messages. `type` is your own label, up to 64 characters. `payload` is anything JSON can represent, or a `Uint8Array` for [binary frames](#binary-frames). Receivers get `onMessage(fromPlayerId, type, payload, binary)`.
+The sender doesn't receive its own messages. `type` is your own label, up to 64 characters. `payload` is anything JSON can represent, or a `Uint8Array` for [binary frames](#binary-frames). Receivers get `onMessage(fromGlinterId, type, payload, binary)`.
 
 ```js
 room.onMessage((from, type, payload) => {
@@ -534,7 +534,7 @@ The host is the player who runs the authoritative game logic. Glint picks a new 
 - the host's tab stays hidden for 10 seconds: the host moves to another active player;
 - the host leaves the room.
 
-Always handle `onHostChange`. The validator warns when an online game has no `onHostChange` handler ([FP014](/help/developers/glint-sdk-cli#fp014)).
+Always handle `onHostChange`. The validator warns when an online game has no `onHostChange` handler ([GL014](/help/developers/glint-sdk-cli#gl014)).
 
 ```js
 room.onHostChange((newHostId, isSelfHost) => {
@@ -575,7 +575,7 @@ A room closes 60 seconds after its last member leaves or times out.
 | Reconnect grace | 30 seconds |
 | Host away before migration | 10 seconds |
 
-`onError(cb)` reports problems in the room as `{ code, message }`. When a member goes over the message rate, or a message or state change is too large, Glint drops it and reports the code `FP013_MP_LIMIT_EXCEEDED`. This is a room error, separate from the validator's FP013 code.
+`onError(cb)` reports problems in the room as `{ code, message }`. When a member goes over the message rate, or a message or state change is too large, Glint drops it and reports the code `FP013_MP_LIMIT_EXCEEDED`. This is a room error, separate from the validator's GL013 code.
 
 ## Controller Input and Remapping
 
@@ -611,7 +611,7 @@ sdk.input.onConfigChange(cb: () => void): Unsubscribe;
 sdk.input.onGamepadChange(cb: (pads) => void): Unsubscribe;
 ```
 
-Declare actions in `foundry-play.json` under `inputs.gamepad.actions` (or call `sdk.input.defineActions` at startup), then poll once per frame:
+Declare actions in `glint.json` under `inputs.gamepad.actions` (or call `sdk.input.defineActions` at startup), then poll once per frame:
 
 ```ts
 sdk.input.defineActions([
@@ -644,7 +644,7 @@ interface LocalMultiplayerHelper {
 }
 ```
 
-For players sharing one device, `sdk.multiplayer.local` wraps the browser's Gamepad API. `getConnectedGamepads()` returns the connected pads, and `onGamepadChange(cb)` calls `cb` with the current list whenever a pad connects or disconnects. Glint's frame allows gamepad access. Declare local play in `multiplayer.local` in `foundry-play.json`.
+For players sharing one device, `sdk.multiplayer.local` wraps the browser's Gamepad API. `getConnectedGamepads()` returns the connected pads, and `onGamepadChange(cb)` calls `cb` with the current list whenever a pad connects or disconnects. Glint's frame allows gamepad access. Declare local play in `multiplayer.local` in `glint.json`.
 
 ```js
 const seats = new Map();
@@ -659,7 +659,7 @@ sdk.multiplayer.local.onGamepadChange(assign);
 ## Type Reference
 
 ```ts
-interface FoundryPlaySdk {
+interface GlintSdk {
   readonly protocol: 1;
   readonly slug: string;
   readonly lifecycle: {

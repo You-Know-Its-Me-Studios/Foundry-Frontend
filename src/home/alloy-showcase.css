@@ -570,8 +570,8 @@
 }
 /* A playtest runs on Glint, so its tag takes Glint's accent. */
 .alloy-showcase-tag.is-playtest {
-  background: color-mix(in srgb, var(--app-play-accent) 14%, var(--surface-1));
-  color: var(--app-play-accent-text);
+  background: color-mix(in srgb, var(--app-glint-accent) 14%, var(--surface-1));
+  color: var(--app-glint-accent-text);
 }
 .alloy-showcase-tag.is-devlog {
   background: var(--surface-2);
@@ -616,7 +616,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
-  color: var(--app-play-accent-text);
+  color: var(--app-glint-accent-text);
   font: 700 12px/1 var(--font-sans);
   text-decoration: none;
 }
@@ -624,7 +624,7 @@
   height: 13px;
 }
 .alloy-showcase-glint-chip:hover {
-  border-color: var(--app-play-accent);
+  border-color: var(--app-glint-accent);
 }
 
 /* ---------- Showcase Footer ---------- */

@@ -253,8 +253,8 @@
     border-left: 1px solid var(--line);
   }
 }
-.front-family-set > .front-family-play {
-  --front-app-accent: var(--app-play-accent-text);
+.front-family-set > .front-family-glint {
+  --front-app-accent: var(--app-glint-accent-text);
 }
 .front-family-set > .front-family-alloy {
   --front-app-accent: var(--app-alloy-accent-text);
@@ -274,7 +274,7 @@
   width: 31px;
   height: 20px;
 }
-.front-family-play .glint-mark {
+.front-family-glint .glint-mark {
   width: 22px;
   height: 22px;
 }
@@ -317,7 +317,7 @@
   transform: translateX(3px);
 }
 /* The Alloy and Glint marks are drawn for dark grounds. On paper they take the light-ground
- * colourways their own apps use (alloy/brand.css, play/brand.css). */
+ * colourways their own apps use (alloy/brand.css, glint/brand.css). */
 :root:not([data-theme="dark"]) .front-family .alloy-brand-mark {
   --alloy-brand-copper-base: #c4522c;
   --alloy-brand-copper-upper: #de6e46;

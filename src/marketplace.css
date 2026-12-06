@@ -309,25 +309,25 @@
 }
 
 /* "Also on Glint": the store's browser games, as cards like the products above them. */
-.storefront-play {
+.storefront-glint {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin-top: 40px;
 }
-.storefront-play-only {
+.storefront-glint-only {
   margin-top: 0;
 }
-.storefront-play h2 {
+.storefront-glint h2 {
   margin: 0;
 }
-.storefront-play > p {
+.storefront-glint > p {
   margin: 0;
   color: var(--foundry-muted);
   font-size: 16px;
   line-height: 1.5;
 }
-.storefront-play-grid {
+.storefront-glint-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 24px;
@@ -335,7 +335,7 @@
   padding: 0;
   list-style: none;
 }
-.storefront-play-tile {
+.storefront-glint-tile {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -347,7 +347,7 @@
   color: var(--foundry-text);
   text-decoration: none;
 }
-.storefront-play-cover {
+.storefront-glint-cover {
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;
@@ -357,20 +357,20 @@
   color: var(--foundry-muted);
   font: 600 24px/1 var(--font-display);
 }
-.storefront-play-cover img {
+.storefront-glint-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.storefront-play-title {
+.storefront-glint-title {
   font: 600 20px/1.2 var(--font-display);
 }
-.storefront-play-tile > .muted {
+.storefront-glint-tile > .muted {
   font-size: 14px;
   line-height: 1.5;
 }
 @media (hover: hover) {
-  .storefront-play-tile:hover .storefront-play-title {
+  .storefront-glint-tile:hover .storefront-glint-title {
     text-decoration: underline;
   }
 }

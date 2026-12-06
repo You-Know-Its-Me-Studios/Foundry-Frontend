@@ -1,8 +1,8 @@
 import { Check } from "@/components/icons";
-import { alloyPath, foundryUrl, playUrl } from "../domain/origins";
+import { alloyPath, foundryUrl, glintUrl } from "../domain/origins";
 import { ResponsiveMedia } from "./ResponsiveMedia";
 
-export type FamilySurface = "foundry" | "alloy" | "play" | "play-studio";
+export type FamilySurface = "foundry" | "alloy" | "glint" | "glint-studio";
 
 function initialsFor(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -59,10 +59,10 @@ export function FamilySwitchProduct({
 }) {
   const foundryHref = foundryUrl("/");
   const alloyHref = alloyPath("/alloy");
-  // playUrl, not playPath: this menu also renders on Foundry and Alloy, where a same-host /play
+  // glintUrl, not glintPath: this menu also renders on Foundry and Alloy, where a same-host /glint
   // address doesn't exist.
-  const playHref = playUrl("/");
-  const studioHref = playUrl("/studio");
+  const glintHref = glintUrl("/");
+  const studioHref = glintUrl("/studio");
 
   const items: Array<{
     key: FamilySurface;
@@ -73,11 +73,11 @@ export function FamilySwitchProduct({
   }> = [
     { key: "foundry", label: "Foundry", purpose: "Creators, roles, Learning & Marketplace", href: foundryHref },
     { key: "alloy", label: "Alloy", purpose: "Private project rooms, board & reviews", href: alloyHref },
-    { key: "play", label: "Glint", purpose: "Instant browser games", href: playHref },
+    { key: "glint", label: "Glint", purpose: "Instant browser games", href: glintHref },
     ...(showPublisher
       ? [
           {
-            key: "play-studio" as const,
+            key: "glint-studio" as const,
             label: "Glint Studio",
             purpose: "Game builds & release register",
             href: studioHref,

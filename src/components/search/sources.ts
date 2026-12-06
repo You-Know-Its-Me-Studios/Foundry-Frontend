@@ -1,4 +1,4 @@
-import { alloyPath, foundryUrl, playUrl } from "../../domain/origins";
+import { alloyPath, foundryUrl, glintUrl } from "../../domain/origins";
 import { profilePath } from "../../domain/profile-path";
 import type { MarketProduct } from "../../domain/marketplace";
 import { request } from "../../services/api";
@@ -37,9 +37,9 @@ function productPrice(product: MarketProduct) {
 
 let genreNames: Promise<Map<string, string>> | undefined;
 /** Glint's genre names, read once per visit, so results never show a genre's raw value. */
-async function playGenres() {
-  const { playApi } = await import("../../play/api");
-  genreNames ??= playApi.genres().then(
+async function glintGenres() {
+  const { glintApi } = await import("../../glint/api");
+  genreNames ??= glintApi.genres().then(
     result => new Map(result.items.map(genre => [genre.value, genre.label])),
     error => {
       genreNames = undefined;
@@ -139,10 +139,10 @@ export const SEARCH_SOURCES: Record<
     }));
   },
   async games(query, { mobile }) {
-    const { playApi, priceLabel } = await import("../../play/api");
+    const { glintApi, priceLabel } = await import("../../glint/api");
     const [page, genres] = await Promise.all([
-      playApi.list({ q: query, page: 1, ...(mobile ? { screen: "mobile" as const } : {}) }),
-      playGenres()
+      glintApi.list({ q: query, page: 1, ...(mobile ? { screen: "mobile" as const } : {}) }),
+      glintGenres()
     ]);
     return page.items.slice(0, GROUP_LIMIT).map(game => ({
       key: `game:${game.id}`,
@@ -157,7 +157,7 @@ export const SEARCH_SOURCES: Record<
         .filter(Boolean)
         .join(" · "),
       tag: priceLabel(game.sale ? game.sale.price : game.price),
-      to: playUrl(`/games/${encodeURIComponent(game.slug)}`)
+      to: glintUrl(`/games/${encodeURIComponent(game.slug)}`)
     }));
   }
 };

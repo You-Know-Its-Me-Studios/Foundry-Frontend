@@ -61,7 +61,7 @@ export function AmityHeaderLink({ to, current }: { to: string; current?: boolean
   );
 }
 
-/** Mounted once per host shell (Foundry, Play Arcade, or Glint Studio). Renders the desktop
+/** Mounted once per host shell (Foundry, Glint Arcade, or Glint Studio). Renders the desktop
  * bottom-right floating launcher and lazily mounts the dialog when opened. */
 export function AmityWidgetHost({ surface }: { surface: AmityWidgetSurface }) {
   const open = useAmityWidgetOpen();

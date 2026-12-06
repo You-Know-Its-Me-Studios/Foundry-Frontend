@@ -8,12 +8,12 @@ A build is a single ZIP containing your playable game that Glint serves directly
 
 ## Package Your Build
 
-Put `index.html` at the top level of the ZIP, not inside a folder. A foundry-play.json manifest is optional and goes next to it. See [Manifest](/help/developers/glint-sdk-manifest).
+Put `index.html` at the top level of the ZIP, not inside a folder. A glint.json manifest is optional and goes next to it. See [Manifest](/help/developers/glint-sdk-manifest).
 
 ```text
 my-game.zip
   index.html
-  foundry-play.json
+  glint.json
   game.js
   assets/
     sprites.png
@@ -49,9 +49,9 @@ Export from your engine without its own Brotli or gzip compression. Glint then c
 
 ## Upload From the CLI or Glint Studio
 
-You can upload either from your terminal with the latest `@foundry-play/sdk` CLI or directly in the browser:
+You can upload either from your terminal with the latest `@joinfoundry/glint-sdk` CLI or directly in the browser:
 
-- **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [AI Agents settings](/workspace/agents), then run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play upload <dir-or-zip> --game <id-or-slug>` (for a build update). Always verify you are on the latest `@foundry-play/sdk` release (`npm view @foundry-play/sdk version`).
+- **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [AI Agents settings](/workspace/agents), then run `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint upload <dir-or-zip> --game <id-or-slug>` (for a build update). Always verify you are on the latest `@joinfoundry/glint-sdk` release (`npm view @joinfoundry/glint-sdk version`).
 - **In Glint Studio:**
   1. Open **Glint Studio** (`glint.joinfoundry.xyz/studio`), find your game in **Releases** and choose **Open**.
   2. In the **Build & X-Ray** tab, choose **Upload build**, or **Replace build** if one is live.
@@ -67,7 +67,7 @@ Paid games also have an optional **Demo build** section that works the same way.
 
 ## Inspection and Package X-Ray
 
-Every upload goes through static file inspection, which reads files without running them. It produces a Package X-Ray with file counts, readable source, suspected obfuscation, and external URLs referenced in the code. For Glint builds, standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) are expected and not flagged as obfuscation, and URLs inside source code comments or Foundry's `$schema` URLs are ignored. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
+Every upload goes through static file inspection, which reads files without running them. It produces a Package X-Ray with file counts, readable source, suspected obfuscation, and external URLs referenced in the code. For Glint builds, standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `glint.js`) are expected and not flagged as obfuscation, and URLs inside source code comments or Foundry's `$schema` URLs are ignored. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
 
 ## Automatic Brotli Repackaging
 
@@ -108,6 +108,6 @@ The upload shows **Didn't pass** with the reason. Fix the build and upload it ag
 | Zip the build with standard store or deflate compression. | Re-zip the files using your OS's built-in ZIP tool or standard ZIP settings. |
 | Game builds cannot contain encrypted files or symlinks. | Remove the password, and replace links with real files. |
 | Each file in the ZIP needs a unique name regardless of uppercase or lowercase letters. | Rename files such as Logo.png and logo.png. |
-| foundry-play.json is invalid | Fix the manifest field the message names. |
+| glint.json is invalid | Fix the manifest field the message names. |
 | Package X-Ray couldn't read every file in this build. | Choose **Retry inspection**. |
 | This ZIP could not be read. | Zip the build again and upload it. |

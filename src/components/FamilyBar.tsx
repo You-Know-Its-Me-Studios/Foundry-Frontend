@@ -3,8 +3,8 @@ import { useLocation } from "react-router-dom";
 import { MagnifyingGlass, X } from "@/components/icons";
 import { AlloyMark } from "../alloy/AlloyBrand";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { alloyPath, foundryUrl, playUrl } from "../domain/origins";
-import { GlintMark, GlintWordmark } from "../play/brand";
+import { alloyPath, foundryUrl, glintUrl } from "../domain/origins";
+import { GlintMark, GlintWordmark } from "../glint/brand";
 import { Link } from "./ApplicationNavigation";
 import { AppearanceMenu } from "./AppearanceMenu";
 import type { ShellApp } from "./shell/ShellLink";
@@ -164,7 +164,7 @@ export function FamilyBar({
               {glintName}
             </Link>
           ) : (
-            <a className="family-app family-app-is-glint" href={playUrl("/")} aria-label="Glint" suppressHydrationWarning>
+            <a className="family-app family-app-is-glint" href={glintUrl("/")} aria-label="Glint" suppressHydrationWarning>
               {glintName}
             </a>
           )}

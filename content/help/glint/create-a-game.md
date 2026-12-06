@@ -1,7 +1,7 @@
 ---
 title: "Create a Game"
 description: "Start a game in Glint Studio and fill in its page: title, address, About text, a 16:10 cover, screenshots, genres, controls, free or paid, AI disclosure and rights confirmation."
-keywords: [play studio, share a game, new game, cover image, screenshots, genres, price, paid game, ai disclosure, address, slug]
+keywords: [glint studio, share a game, new game, cover image, screenshots, genres, price, paid game, ai disclosure, address, slug]
 ---
 
 Glint Studio is where you create and manage games on Glint. Open it from **Glint Studio** in the account menu, from **Publish a game** in Glint's menu or footer, or go directly to `https://glint.joinfoundry.xyz/studio`. Set up your game's store page here, then see [Upload a Build](/help/glint/upload-a-build) to upload your game files.
@@ -46,7 +46,7 @@ Images can be PNG, JPEG, WebP or GIF. Each one passes Foundry's file inspection 
   - **Mobile Only**: built for phones and tablets. It's hidden on desktop computers, where its page asks visitors to open it on a phone or tablet. You and your store's team can still test it on any screen.
 - **Needs advanced browser features**: tick this if the game needs threads or SharedArrayBuffer, as Godot 4 and some Unity builds do. The game then opens in Glint's full-screen player.
 
-If your build includes a foundry-play.json manifest, Glint fills in the controls, orientation, Optimized for Mobile tag and advanced setting from it while the game is still a draft. Mobile Only is chosen here in Glint Studio and a manifest never changes it. See [Manifest](/help/developers/glint-sdk-manifest).
+If your build includes a glint.json manifest, Glint fills in the controls, orientation, Optimized for Mobile tag and advanced setting from it while the game is still a draft. Mobile Only is chosen here in Glint Studio and a manifest never changes it. See [Manifest](/help/developers/glint-sdk-manifest).
 
 ## Free or Paid
 

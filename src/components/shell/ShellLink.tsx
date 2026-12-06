@@ -8,8 +8,8 @@ export type ShellApp = "foundry" | "alloy" | "glint" | "studio";
 export const SWITCHER_SURFACE: Record<ShellApp, FamilySurface> = {
   foundry: "foundry",
   alloy: "alloy",
-  glint: "play",
-  studio: "play-studio"
+  glint: "glint",
+  studio: "glint-studio"
 };
 
 /** One destination in the rail, the phone tabs or the More drawer. */

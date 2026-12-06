@@ -26,25 +26,25 @@ import {
 } from "../domain/marketplace";
 import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
-import { playUrl } from "../domain/origins";
+import { glintUrl } from "../domain/origins";
 import type { MediaAttachment } from "../domain/models";
 import { ProoflineBadge } from "../components/BrandMarks";
 import { useProfileProof } from "../components/MarketTrust";
 
 /** The creator's browser games, which live on Glint, below the Marketplace listings. */
-function AlsoOnPlay({ games, only = false }: { games: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[]; only?: boolean }) {
+function AlsoOnGlint({ games, only = false }: { games: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[]; only?: boolean }) {
   return (
-    <section className={`storefront-play${only ? " storefront-play-only" : ""}`} aria-labelledby="also-on-play">
-      <h2 id="also-on-play" className="storefront-section-title">Also on Glint</h2>
+    <section className={`storefront-glint${only ? " storefront-glint-only" : ""}`} aria-labelledby="also-on-glint">
+      <h2 id="also-on-glint" className="storefront-section-title">Also on Glint</h2>
       <p className="muted">Browser games by this creator, played on Glint.</p>
-      <ul className="storefront-play-grid">
+      <ul className="storefront-glint-grid">
         {games.map(game => (
           <li key={game.id}>
-            <a className="storefront-play-tile" href={playUrl(`/games/${game.slug}`)}>
-              <span className="storefront-play-cover">
+            <a className="storefront-glint-tile" href={glintUrl(`/games/${game.slug}`)}>
+              <span className="storefront-glint-cover">
                 {game.cover ? <MediaImage mediaId={game.cover.id} media={game.cover} alt="" sizes="160px" /> : <span aria-hidden="true">{game.title.slice(0, 1)}</span>}
               </span>
-              <span className="storefront-play-title">{game.title}</span>
+              <span className="storefront-glint-title">{game.title}</span>
               <span className="muted">
                 {game.price ? money(game.price) : "Free"} · View on Glint
               </span>
@@ -208,9 +208,9 @@ export function MarketplaceStore() {
               </button>
             </nav>
             {!about ? (
-              // A store with only Play games shows them, never an empty listing.
-              !s.products.total && !q && !category && s.alsoOnPlay.length ? (
-                <AlsoOnPlay games={s.alsoOnPlay} only />
+              // A store with only Glint games shows them, never an empty listing.
+              !s.products.total && !q && !category && s.alsoOnGlint.length ? (
+                <AlsoOnGlint games={s.alsoOnGlint} only />
               ) : (
               <>
                 <div className="commerce-store-toolbar">
@@ -307,7 +307,7 @@ export function MarketplaceStore() {
                     setParams(next);
                   }}
                 />
-                {s.alsoOnPlay.length > 0 && <AlsoOnPlay games={s.alsoOnPlay} />}
+                {s.alsoOnGlint.length > 0 && <AlsoOnGlint games={s.alsoOnGlint} />}
               </>
               )
             ) : (

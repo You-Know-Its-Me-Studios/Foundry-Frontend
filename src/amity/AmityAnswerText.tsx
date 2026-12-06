@@ -1,9 +1,9 @@
 import { Link } from "../components/ApplicationNavigation";
 import { CourseInstruction } from "../courses/CourseInstruction";
-import { FOUNDRY_ORIGIN, PLAY_ORIGIN, playPath } from "../domain/origins";
+import { FOUNDRY_ORIGIN, GLINT_ORIGIN, glintPath } from "../domain/origins";
 import type { AmityWidgetSurface } from "./amityWidgetStore";
 
-const FOUNDRY_SITES = [FOUNDRY_ORIGIN, "https://alloy.joinfoundry.xyz", PLAY_ORIGIN];
+const FOUNDRY_SITES = [FOUNDRY_ORIGIN, "https://alloy.joinfoundry.xyz", GLINT_ORIGIN];
 
 function renderWidgetInline(
   text: string,
@@ -57,13 +57,13 @@ function renderWidgetInline(
           !/%(?:2f|5c)/i.test(target.pathname)
         ) {
           if (
-            (surface === "play" || surface === "play-studio") &&
-            target.origin === PLAY_ORIGIN
+            (surface === "glint" || surface === "glint-studio") &&
+            target.origin === GLINT_ORIGIN
           ) {
             return (
               <Link
                 key={index}
-                to={playPath(`${target.pathname}${target.search}${target.hash}`)}
+                to={glintPath(`${target.pathname}${target.search}${target.hash}`)}
                 onClick={onNavigate}
               >
                 {site[1]}

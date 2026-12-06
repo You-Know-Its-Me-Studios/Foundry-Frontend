@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Zero-cost external synthetic health check for Foundry, Play, and API.
+ * Zero-cost external synthetic health check for Foundry, Glint, and API.
  * Usage: node scripts/synthetic-check.mjs
  */
 
@@ -23,15 +23,15 @@ const checks = [
   {
     name: "Glint homepage (glint.joinfoundry.xyz)",
     url: process.env.SYNTH_PLAY_URL || "https://glint.joinfoundry.xyz/",
-    validate: async (res) => res.status === 200 && (await res.text()).includes("data-play"),
+    validate: async (res) => res.status === 200 && (await res.text()).includes("data-glint"),
   },
   {
-    name: "Play sitemap (/sitemap.xml)",
+    name: "Glint sitemap (/sitemap.xml)",
     url: process.env.SYNTH_PLAY_SITEMAP || "https://glint.joinfoundry.xyz/sitemap.xml",
     validate: async (res) => res.status === 200 && (res.headers.get("content-type") || "").includes("xml"),
   },
   {
-    name: "Play room invite privacy headers (?room=ABCD)",
+    name: "Glint room invite privacy headers (?room=ABCD)",
     url: process.env.SYNTH_PLAY_ROOM || "https://glint.joinfoundry.xyz/games/test-check?room=ABCD",
     validate: async (res) => {
       const robots = (res.headers.get("x-robots-tag") || "").toLowerCase();

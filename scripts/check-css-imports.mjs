@@ -167,7 +167,7 @@ const relative = file => path.relative(src, file).split(path.sep).join("/");
 const rootEntries = [
   path.join(src, "main.tsx"),
   path.join(src, "alloy", "entry.tsx"),
-  path.join(src, "play", "entry.tsx")
+  path.join(src, "glint", "entry.tsx")
 ].filter(entry => fs.existsSync(entry));
 
 function reachableEntries(rootEntry) {
@@ -231,10 +231,10 @@ const FORBIDDEN_INITIAL = [
   "alloy/homeCode.ts",
   "alloy/ModelTurntable.tsx",
   "member-tools/resume/pdf.ts",
-  "play/kids/ParentControlCenter.tsx",
-  "play/kids/KidsPlayer.tsx",
-  "play/PlayStudio.tsx",
-  "play/PlayGame.tsx"
+  "glint/kids/ParentControlCenter.tsx",
+  "glint/kids/KidsPlayer.tsx",
+  "glint/GlintStudio.tsx",
+  "glint/GlintGame.tsx"
 ];
 const isolationViolations = [];
 for (const rootEntry of rootEntries) {
@@ -245,18 +245,18 @@ for (const rootEntry of rootEntries) {
     }
   }
 }
-const kidsPlayerPath = path.join(src, "play", "kids", "KidsPlayer.tsx");
+const kidsPlayerPath = path.join(src, "glint", "kids", "KidsPlayer.tsx");
 if (fs.existsSync(kidsPlayerPath)) {
   const kidsPlayerClosure = new Set([...closure(kidsPlayerPath)].map(relative));
-  if (kidsPlayerClosure.has("play/kids/ParentControlCenter.tsx")) {
-    isolationViolations.push("play/kids/KidsPlayer.tsx statically imports play/kids/ParentControlCenter.tsx");
+  if (kidsPlayerClosure.has("glint/kids/ParentControlCenter.tsx")) {
+    isolationViolations.push("glint/kids/KidsPlayer.tsx statically imports glint/kids/ParentControlCenter.tsx");
   }
 }
-const parentControlPath = path.join(src, "play", "kids", "ParentControlCenter.tsx");
+const parentControlPath = path.join(src, "glint", "kids", "ParentControlCenter.tsx");
 if (fs.existsSync(parentControlPath)) {
   const parentCode = stripComments(fs.readFileSync(parentControlPath, "utf8"));
   if (/^\s*import\s+[^;]*["']qrcode["']/m.test(parentCode)) {
-    isolationViolations.push("play/kids/ParentControlCenter.tsx eagerly imports qrcode instead of lazy dynamic import()");
+    isolationViolations.push("glint/kids/ParentControlCenter.tsx eagerly imports qrcode instead of lazy dynamic import()");
   }
 }
 if (isolationViolations.length) {
