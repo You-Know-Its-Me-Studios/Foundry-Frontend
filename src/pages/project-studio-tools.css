@@ -340,8 +340,8 @@
   flex-wrap: wrap;
   gap: 12px;
 }
-.presskit-credits li > span,
-.presskit-evidence li > span {
+.presskit-credits li > span:not(.avatar),
+.presskit-evidence li > span:not(.avatar) {
   display: flex;
   flex: 1 1 200px;
   flex-direction: column;
@@ -363,6 +363,7 @@
   line-height: 1.5;
 }
 .presskit-credits .avatar {
+  flex: none;
   width: 40px;
   height: 40px;
   font-size: 12px;

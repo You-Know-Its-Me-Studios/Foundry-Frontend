@@ -129,7 +129,7 @@ export function SaveOpportunity({ projectId, roleId }: { projectId: string; role
   if (!person)
     return (
       <Link className="button subtle" to={`/sign-in?next=${encodeURIComponent(destination)}`}>
-        {roleId ? "Save role" : "Save project"}
+        {roleId ? "Track Role" : "Track Opportunity"}
       </Link>
     );
   const toggleSave = () =>
@@ -182,7 +182,7 @@ export function SaveOpportunity({ projectId, roleId }: { projectId: string; role
           disabled={task.pending}
           onClick={toggleSave}
         >
-          {current ? "Saved" : roleId ? "Save role" : "Save project"}
+          {current ? (roleId ? "Tracking Role" : "Tracking") : roleId ? "Track Role" : "Track Opportunity"}
         </button>
         {current && (
           <button

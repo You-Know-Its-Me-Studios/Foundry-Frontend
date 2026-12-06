@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { PageHead } from "../components/ui/core";
@@ -39,10 +39,15 @@ export function AccountLayout() {
   const { pathname } = useLocation();
   const current = normalizedPath(pathname);
   const showSettingsNav = isSettingsDestination(current);
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const active = navRef.current?.querySelector<HTMLElement>(".account-settings-tab.is-active");
+    active?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+  }, [current]);
   return (
     <div className="account-workspace">
       {showSettingsNav && (
-        <nav className="account-settings-nav" aria-label="Account settings">
+        <nav ref={navRef} className="account-settings-nav" aria-label="Account settings">
           {settingsDestinations.map(([to, label]) => (
             <Link
               key={to}

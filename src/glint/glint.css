@@ -2427,6 +2427,20 @@
   color: var(--ink);
   font-weight: 400;
 }
+@media (max-width: 600px) {
+  .glint-table {
+    font-size: 13px;
+  }
+  .glint-table th,
+  .glint-table td {
+    padding: 10px 10px 10px 0;
+  }
+  .glint-table thead th {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: normal;
+  }
+}
 /* Phones (under 720px): the arcade's home, shelves and pages, compact so the games surface above
  * the fold. */
 @media (max-width: 719px) {

@@ -410,7 +410,7 @@ export function PersonDetail() {
               {profile.showTimezone && profileTimeZoneLabel(profile.timezone) && (
                 <>
                   <dt>Time Zone</dt>
-                  <dd>{profileTimeZoneLabel(profile.timezone)}</dd>
+                  <dd>{profileTimeZoneLabel(profile.timezone)?.replace(/\//g, "/\u200B")}</dd>
                 </>
               )}
               {(profile.projectInterests.length > 0 || profile.legacyInterests?.length) && (

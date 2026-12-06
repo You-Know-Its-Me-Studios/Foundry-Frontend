@@ -1138,15 +1138,15 @@ function Shell() {
           )}
         </aside>
 
-        {/* Context bar: the tree's button and where you are. On phone Dashboard the bottom nav
-            already exposes Home, Messages, Pulse, Hubs, People, Amity and Settings, so omit the
-            redundant empty toolbar row. */}
+        {/* Context bar: the tree's button and where you are. On phone top-level views (Dashboard,
+            Direct Messages index, Amity AI), the bottom nav and top bar already expose every primary
+            destination, so omit the redundant sidebar-toggle-only toolbar row. */}
         <header
           className="alloy-toolbar alloy-context-toolbar"
           data-context-pending={contextPending || undefined}
           aria-busy={contextPending || undefined}
         >
-          {treeShown && (wideViewport || !dashboardRoute) && (
+          {treeShown && (wideViewport || mode === "hub" || crumbs.length > 0) && (
             <button
               ref={toggle}
               type="button"

@@ -103,9 +103,11 @@ function ProjectManagement() {
         Projects
       </Link>
       <header className="management-project-header">
-        <div className="management-project-media">
-          <ProjectMedia project={p} />
-        </div>
+        {(p.coverMediaId || (p.cover && (p.preview === "image" || p.preview === "product"))) && (
+          <div className="management-project-media">
+            <ProjectMedia project={p} />
+          </div>
+        )}
         <PageHead
           variant="operational"
           eyebrow={owner ? "Project Management" : "Team Workspace"}

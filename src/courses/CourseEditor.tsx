@@ -673,29 +673,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               <SidebarSimple size={18} aria-hidden="true" />
             </button>
           )}
-          <Link
-            className="button subtle small"
-            to={`/workspace/courses/${encodeURIComponent(id)}/dashboard`}
-          >
-            Dashboard
-          </Link>
-          {course.publishedVersion > 0 && (
-            <Link className="button subtle small" to={coursePath(id)}>
-              View Published Course
-            </Link>
-          )}
-          <Link className="button subtle small" to={coursePath(id, { preview: true })}>
-            Preview as Learner
-          </Link>
-          <button
-            type="button"
-            className="button subtle small"
-            disabled={pending || uploading || !!editor.conflict}
-            onClick={() => void run(preview)}
-          >
-            <Eye size={17} aria-hidden="true" />
-            Preview Course
-          </button>
           <button
             type="button"
             className="button subtle"
@@ -704,10 +681,10 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           >
             Save Draft
           </button>
-          {area === "course-page" && (
+          {area === "course-page" && blockers.length > 0 && !data.lessons.length ? (
             <button
               type="button"
-              className={blockers.length > 0 && !data.lessons.length ? "button" : "button subtle"}
+              className="button"
               onClick={() => {
                 setArea("lessons");
                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -715,8 +692,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             >
               Next: Lessons →
             </button>
-          )}
-          {area === "lessons" && detailsBlocked && !upToDate ? (
+          ) : area === "lessons" && detailsBlocked && !upToDate ? (
             <button
               type="button"
               className="button primary"
@@ -743,57 +719,57 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               {upToDate
                 ? "Published"
                 : publishing
-                ? "Publishing…"
-                : course.publishedVersion
-                  ? "Publish Changes"
-                  : data.pricing.mode === "paid"
-                    ? "Publish Paid Course"
-                    : "Publish Free Course"}
+                  ? "Publishing…"
+                  : course.publishedVersion
+                    ? "Publish Changes"
+                    : data.pricing.mode === "paid"
+                      ? "Publish Paid Course"
+                      : "Publish Free Course"}
             </button>
           )}
-          {/* One action is a button; two or more share a menu. */}
-          {canDiscard || published ? (
-            <CourseWorkspaceMenu label="Course Actions">
-              {published && (
-                <button
-                  type="button"
-                  disabled={unpublishPending}
-                  onClick={() => {
-                    setUnpublishError(undefined);
-                    setUnpublishOpen(true);
-                  }}
-                >
-                  Unpublish Course
-                </button>
-              )}
-              {canDiscard && (
-                <button
-                  type="button"
-                  disabled={pending || editor.saving || uploading}
-                  onClick={() => setDiscard(true)}
-                >
-                  Discard Unpublished Changes
-                </button>
-              )}
-              <button
-                type="button"
-                className="danger-text"
-                disabled={pending || editor.saving || uploading}
-                onClick={() => setDeleteOpen(true)}
-              >
-                Delete Course
-              </button>
-            </CourseWorkspaceMenu>
-          ) : (
+          <CourseWorkspaceMenu label="More">
             <button
               type="button"
-              className="button subtle small course-delete-draft"
+              disabled={pending || uploading || !!editor.conflict}
+              onClick={() => void run(preview)}
+            >
+              <Eye size={16} aria-hidden="true" />
+              Preview Course
+            </button>
+            <Link to={`/workspace/courses/${encodeURIComponent(id)}/dashboard`}>Dashboard</Link>
+            {course.publishedVersion > 0 && (
+              <Link to={coursePath(id)}>View Published Course</Link>
+            )}
+            {published && (
+              <button
+                type="button"
+                disabled={unpublishPending}
+                onClick={() => {
+                  setUnpublishError(undefined);
+                  setUnpublishOpen(true);
+                }}
+              >
+                Unpublish Course
+              </button>
+            )}
+            {canDiscard && (
+              <button
+                type="button"
+                disabled={pending || editor.saving || uploading}
+                onClick={() => setDiscard(true)}
+              >
+                Discard Unpublished Changes
+              </button>
+            )}
+            <button
+              type="button"
+              className="danger-text"
               disabled={pending || editor.saving || uploading}
               onClick={() => setDeleteOpen(true)}
             >
               {course.publishedVersion ? "Delete Course" : "Delete Draft"}
             </button>
-          )}
+          </CourseWorkspaceMenu>
         </div>
       </header>
       <nav className="tab-bar course-editor-tabs" aria-label="Course Editor">
@@ -823,7 +799,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         >
           {area === "lessons" && (
             <div
-              className="tab-bar course-sidebar-tabs"
+              className="sub-filter-pills course-sidebar-tabs"
               role="tablist"
               aria-label="Course Sidebar"
               onKeyDown={event => {

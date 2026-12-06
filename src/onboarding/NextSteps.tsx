@@ -62,10 +62,12 @@ export function NextSteps({
     () => request<Suggestions>("/workspace/next-steps"),
     { enabled }
   );
+  const total = state.data?.total ?? 0;
+  const completed = state.data?.completed ?? 0;
   if (!enabled) return null;
   if (
     dismissible &&
-    (hidden || (!!state.data?.total && state.data.completed >= state.data.total))
+    (hidden || (state.data && (total === 0 || completed >= total)))
   )
     return null;
   const collapsed = mobileCollapsible && mobileViewport && !mobileExpanded;
@@ -81,7 +83,7 @@ export function NextSteps({
         </div>
         {state.data && (
           <span>
-            {state.data.completed} of {state.data.total} complete
+            {completed} of {total} complete
           </span>
         )}
         {mobileCollapsible && mobileViewport && !!state.data?.total && (

@@ -163,6 +163,11 @@ export function MarketplaceStudio() {
   const owner = selected?.permission === "owner";
   const requested = (legacy?.[0] || params.get("tab")) as StudioTab;
   const tab: StudioTab = TABS.some(([key]) => key === requested) ? requested : "products";
+  const storeTabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const active = storeTabsRef.current?.querySelector<HTMLElement>("button.active");
+    active?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+  }, [tab, selected?.id]);
   // Managers work on products, orders, promotions and the team; the rest is the owner's.
   const sections = SECTIONS.filter(([key]) => owner || key === "team");
   const requestedSection = (legacy?.[1] || params.get("section")) as SettingsSection;
@@ -343,7 +348,7 @@ export function MarketplaceStudio() {
               />
             )}
             {(managing || tab === "courses" || tab === "resources") && (
-              <nav className="tab-bar" aria-label="My Store">
+              <nav ref={storeTabsRef} className="tab-bar" aria-label="My Store">
                 {(managing
                   ? TABS
                   : TABS.filter(([key]) => key === "products" || key === "courses" || key === "resources")

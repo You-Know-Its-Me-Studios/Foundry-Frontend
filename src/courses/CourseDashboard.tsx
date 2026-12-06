@@ -183,7 +183,7 @@ export function CourseDashboard() {
                 aria-pressed={tab === "submissions"}
                 onClick={() => selectTab("submissions")}
               >
-                Exercise Submissions <span>{data.submissionCount}</span>
+                Exercise Submissions <span>{data.submissionCount ?? 0}</span>
               </button>
             </nav>
             <div className="learning-dashboard-layout">

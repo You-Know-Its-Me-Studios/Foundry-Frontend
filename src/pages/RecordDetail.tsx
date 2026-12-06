@@ -233,7 +233,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       <ul className="learning-pills" aria-label="Listing details">
                         <li>
                           {detail?.kind === "resources"
-                            ? resourceTypeLabel(detail.record.kind)
+                            ? resourceTypeLabel(detail.record.kind) || "Resource"
                             : challenge
                               ? "Challenge"
                               : "Session"}
@@ -439,9 +439,12 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   <LearningRecordAside
                     kind={kind}
                     valueKind={
-                      kind === "resources" && (r.access === "free" || r.plusIncluded)
+                      kind === "resources" &&
+                      (r.access === "free" || r.plusIncluded || !r.price?.amount)
                         ? "text"
-                        : "amount"
+                        : challenge && (r.access === "free" || !r.price?.amount)
+                          ? "text"
+                          : "amount"
                     }
                     titleBadge={
                       detail?.kind === "resources"
@@ -456,22 +459,24 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     }
                     priceLabel={
                       challenge
-                        ? r.access === "free"
+                        ? r.access === "free" || !r.price?.amount
                           ? "Free"
-                          : r.price
-                            ? dollars(r.price.amount)
-                            : "Price unavailable"
+                          : dollars(r.price.amount)
                         : kind === "resources"
                           ? r.access === "free"
                             ? "Free"
                             : r.plusIncluded
-                              ? `${r.price && r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
+                              ? `${r.price && r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Membership`
                               : r.price
-                                ? dollars(r.price.amount)
-                                : "Price unavailable"
+                                ? r.price.amount > 0
+                                  ? dollars(r.price.amount)
+                                  : "Free"
+                                : "Free"
                           : kind === "products"
                             ? r.price
-                              ? dollars(r.price.amount)
+                              ? r.price.amount > 0
+                                ? dollars(r.price.amount)
+                                : "Free"
                               : "Price unavailable"
                             : undefined
                     }

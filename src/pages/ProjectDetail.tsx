@@ -76,20 +76,24 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
       <div className="container detail-top">
         <BrowseReturn paths={["/projects"]} fallback="/projects" label="All Projects" />
       </div>
-      <figure
-        className="project-cover"
-        style={{ viewTransitionName: SHARED_ELEMENTS.projectArtwork }}
-      >
-        {projectListingImageIds(p).length ? (
-          <ListingImageCarousel
-            key={p.id}
-            title={p.name}
-            images={projectListingImageIds(p).map(mediaId => ({ id: mediaId, mediaId }))}
-          />
-        ) : (
-          <ProjectCoverImage project={p} />
-        )}
-      </figure>
+      {(projectListingImageIds(p).length > 0 ||
+        p.coverMediaId ||
+        (p.cover && (p.preview === "image" || p.preview === "product"))) && (
+        <figure
+          className="project-cover"
+          style={{ viewTransitionName: SHARED_ELEMENTS.projectArtwork }}
+        >
+          {projectListingImageIds(p).length ? (
+            <ListingImageCarousel
+              key={p.id}
+              title={p.name}
+              images={projectListingImageIds(p).map(mediaId => ({ id: mediaId, mediaId }))}
+            />
+          ) : (
+            <ProjectCoverImage project={p} />
+          )}
+        </figure>
+      )}
       <div className="container project-heading">
         <PassageLinks>
           <div className="detail-heading">

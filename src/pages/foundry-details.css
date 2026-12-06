@@ -186,7 +186,7 @@
   font-weight: 600;
   line-height: 1.5;
   text-align: right;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .foundry-page.detail-page :is(.project-metadata, .profile-availability) > dl > dd .tags {
   justify-content: flex-end;

@@ -57,6 +57,89 @@ export function safeTaskReturn(value: string | null) {
     return "/workspace";
   }
 }
+const FALLBACK_FEATURE_COPY: Partial<Record<FeatureId, { title: string; description: string }>> = {
+  "basic-analytics": {
+    title: "Creator & Project Analytics",
+    description: "Track views, traffic sources, enrollments, and sales performance across your Foundry listings."
+  },
+  "advanced-reporting": {
+    title: "Advanced Reporting & Exports",
+    description: "Build custom breakdowns, track conversion funnels, and export scheduled performance reports."
+  },
+  "storefront-promotions": {
+    title: "Storefront Promotions & Discounts",
+    description: "Create discount codes, limited-time sales, and promotional campaigns for your products and courses."
+  },
+  "portfolio-publishing": {
+    title: "Portfolio Publishing",
+    description: "Publish a dedicated Foundry portfolio site to showcase your work, projects, and case studies."
+  },
+  "white-label-portfolio": {
+    title: "White-Label Portfolio",
+    description: "Remove Foundry footer branding from your published portfolio and present your own studio identity."
+  },
+  "nda-portfolio-vault": {
+    title: "NDA Portfolio Vault",
+    description: "Protect confidential client projects behind a shareable passcode gate."
+  },
+  "link-in-bio-hub": {
+    title: "Link-in-Bio Hub",
+    description: "Share one customizable landing page linking your storefront, portfolio, games, and social channels."
+  },
+  "freelance-proposals": {
+    title: "Client Proposals",
+    description: "Draft structured scope, milestone, and pricing proposals and share them directly with prospective clients."
+  },
+  "license-key-api": {
+    title: "License Key API",
+    description: "Issue, activate, and verify software license keys for your Marketplace products automatically."
+  },
+  "creator-affiliates": {
+    title: "Creator Affiliates & Drops",
+    description: "Partner with affiliates, track referrals, and run time-limited product drops."
+  },
+  "private-playtests": {
+    title: "Private Glint Playtests",
+    description: "Invite selected testers to private game builds and collect structured feedback before launch."
+  },
+  "game-jam-host-quarterly": {
+    title: "Host Game Jams",
+    description: "Organize community game jams on Glint with submissions, voting, and leaderboards."
+  },
+  "game-jam-host-unlimited": {
+    title: "Unlimited Game Jam Hosting",
+    description: "Host unlimited branded game jams with custom rules, prizes, and team submissions."
+  },
+  "outbound-webhooks": {
+    title: "Outbound Webhooks",
+    description: "Send real-time event notifications from your storefront and studio tools to external services."
+  },
+  "recruiting-shortlists": {
+    title: "Recruiting Shortlists",
+    description: "Save and organize promising candidates into private shortlists across open project roles."
+  },
+  "team-radar": {
+    title: "Team Radar",
+    description: "Visualize team time-zone overlap, skill coverage, and active collaboration cadence."
+  },
+  "project-clearance": {
+    title: "Project Clearance & IP Tracking",
+    description: "Track contributor agreements, ownership clearances, and third-party asset provenance."
+  },
+  "project-presskit": {
+    title: "Live Project Presskit",
+    description: "Publish an always-current press kit with fact sheets, media assets, and verified team credits."
+  },
+  "custom-storefront-domain": {
+    title: "Custom Storefront Domain",
+    description: "Connect your own domain directly to your Foundry storefront."
+  },
+  "client-review-portals": {
+    title: "Client Review Portals",
+    description: "Share milestone deliverables and collect sign-off from clients in a dedicated workspace."
+  }
+};
+
 export function FeatureGate({ feature, children }: { feature: FeatureId; children: ReactNode }) {
   const state = useMembership();
   if (state.data?.features[feature]) return <>{children}</>;
@@ -70,10 +153,16 @@ export function FeatureGate({ feature, children }: { feature: FeatureId; childre
       />
     );
   const definition = state.data.definitions.find(row => row.id === feature);
+  const fallback = FALLBACK_FEATURE_COPY[feature];
+  const title = definition?.title || fallback?.title || "Upgrade to Unlock This Feature";
+  const description =
+    definition?.description ||
+    fallback?.description ||
+    "This tool is included with a paid Foundry membership plan.";
   return (
     <section className="panel membership-lock">
-      <h2>{definition?.title}</h2>
-      <p>{definition?.description}</p>
+      <h2>{title}</h2>
+      <p>{description}</p>
       <p>Your saved work won't be lost.</p>
       <UpgradeLink feature={feature} />
     </section>

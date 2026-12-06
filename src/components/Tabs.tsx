@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 export type TabItem<T extends string = string> = { value: T; label: ReactNode; count?: number };
 const tabId = (id: string, value: string) => `${id}-tab-${value}`;
@@ -24,6 +24,9 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   const tabs = useRef(new Map<string, HTMLButtonElement>());
+  useEffect(() => {
+    tabs.current.get(value)?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+  }, [value]);
   const move = (event: KeyboardEvent<HTMLButtonElement>) => {
     const current = items.findIndex(item => item.value === value);
     const next =

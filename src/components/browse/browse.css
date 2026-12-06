@@ -285,6 +285,31 @@
   border-bottom-color: var(--foundry-accent);
   color: var(--text);
 }
+/* Learning pages already show LearningNavigation's underline tabs above, so topic quick filters
+ * render as compact pill chips instead of a second stacked underline bar. */
+.browse-learning-page .browse-quick-filters {
+  gap: 8px;
+  padding: 2px 0 4px;
+  border-bottom: 0;
+}
+.browse-learning-page .browse-quick-filters a {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1 var(--body);
+}
+.browse-learning-page .browse-quick-filters a:hover {
+  border-color: var(--line-strong, var(--line));
+  color: var(--text);
+}
+.browse-learning-page .browse-quick-filters a[aria-current="page"] {
+  border-color: var(--foundry-accent);
+  background: var(--foundry-selected, rgba(99, 102, 241, 0.14));
+  color: var(--text);
+}
 
 /* ---------- Filter column and dialog ---------- */
 .browse-filter-heading {
@@ -1472,15 +1497,16 @@
     font-size: 14px;
   }
   .browse-learning-page .browse-quick-filters {
-    gap: 0 16px;
+    gap: 8px;
     scrollbar-width: none;
   }
   .browse-learning-page .browse-quick-filters::-webkit-scrollbar {
     display: none;
   }
   .browse-learning-page .browse-quick-filters a {
-    min-height: var(--control-40);
-    font-size: 14px;
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
   }
   .browse-learning-page .browse-toolbar {
     gap: 8px;

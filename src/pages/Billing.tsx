@@ -1098,20 +1098,23 @@ function GlintPassSummary() {
     enabled: !!person
   });
   const status = state.data?.status;
-  const activeAmount = status?.active ? status.amount : undefined;
-  const offerMonthly = state.data?.offer?.monthly;
+  const includedVia = status?.active ? status.includedVia : undefined;
+  const activeAmount = status?.active && !includedVia ? status.amount : undefined;
+  const offerMonthly = !status?.active ? state.data?.offer?.monthly : undefined;
   const hasPrice = Boolean(activeAmount || offerMonthly);
   return (
     <PricingCard
       titleBadge={status?.active ? "Glint Pass" : "Glint Games"}
       priceLabel={
-        activeAmount
-          ? `$${(activeAmount / 100).toFixed(2)}`
-          : offerMonthly
-            ? `$${(offerMonthly / 100).toFixed(2)}`
-            : status?.active
-              ? "Active"
-              : "Free"
+        includedVia
+          ? "Included"
+          : activeAmount
+            ? `$${(activeAmount / 100).toFixed(2)}`
+            : offerMonthly
+              ? `$${(offerMonthly / 100).toFixed(2)}`
+              : status?.active
+                ? "Active"
+                : "Free"
       }
       valueKind={hasPrice ? "amount" : "text"}
       priceSuffix={

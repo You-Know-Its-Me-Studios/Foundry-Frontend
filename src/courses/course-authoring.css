@@ -1,11 +1,10 @@
-/* The course writer runs edge to edge: a fluid frame with no gutter of its own. */
+/* Course editor frame: keeps full responsive width while preserving normal page gutters. */
 .workspace-frame.page-frame.course-writing-frame {
-  --page-frame-width: 100vw;
-  --page-frame-gutter: 0px;
+  --page-frame-width: 1360px;
   width: 100%;
-  max-width: none;
+  max-width: var(--page-frame-width);
   margin: 0 auto 32px;
-  padding: 0;
+  padding: 0 var(--page-frame-gutter);
   border: 0;
   border-radius: 0;
   background: var(--bg);
@@ -24,9 +23,10 @@
 }
 .course-workspace-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px 32px;
+  gap: 16px 24px;
 }
 .course-workspace-identity {
   min-width: 0;
@@ -81,7 +81,7 @@
   }
 }
 .course-sidebar-tabs {
-  margin-bottom: -8px;
+  margin-bottom: 0;
 }
 .course-sidebar-toggle {
   display: inline-flex;
@@ -751,7 +751,7 @@
   font-size: 14px;
   line-height: 1.4;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
   .course-details-layout {
     grid-template-columns: minmax(0, 1fr);
   }

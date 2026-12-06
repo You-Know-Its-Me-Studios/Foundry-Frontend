@@ -80,7 +80,9 @@ export function ProfilePortfolioLinks({ profile: p }: { profile: Profile }) {
     portfolioDestination.resolve(p.id)
   );
   const destination = state.data;
-  if ((!destination || destination.mode === "profile") && !state.error) return null;
+  const hasLink =
+    (destination?.mode === "external" || destination?.mode === "foundry") && !!destination.url;
+  if (!hasLink && !state.error) return null;
   return (
     <section className="detail-section">
       <h2>Portfolio</h2>

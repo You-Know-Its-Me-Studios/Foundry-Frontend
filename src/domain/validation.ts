@@ -256,15 +256,25 @@ export function compensationLabel(c: Compensation) {
   return c.kinds
     .map(k =>
       k === "cash"
-        ? `${c.currency} ${c.cashMin?.toLocaleString()}${c.cashMax !== c.cashMin ? `–${c.cashMax?.toLocaleString()}` : ""}${c.cashBasis === "hourly" ? "/hr" : ` / ${enumLabel(c.cashBasis)}`}`
+        ? typeof c.cashMin === "number"
+          ? `${c.currency} ${c.cashMin.toLocaleString()}${typeof c.cashMax === "number" && c.cashMax !== c.cashMin ? `–${c.cashMax.toLocaleString()}` : ""}${c.cashBasis === "hourly" ? "/hr" : c.cashBasis ? ` / ${enumLabel(c.cashBasis)}` : ""}`
+          : "Cash"
         : k === "equity"
-          ? `${c.equityPercent}% Equity`
+          ? typeof c.equityPercent === "number"
+            ? `${c.equityPercent}% Equity`
+            : "Equity"
           : k === "revenue share"
-            ? `${c.revenuePercent}% Revenue Share`
+            ? typeof c.revenuePercent === "number"
+              ? `${c.revenuePercent}% Revenue Share`
+              : "Revenue Share"
             : k === "profit share"
-              ? `${c.profitPercent}% Profit Share`
+              ? typeof c.profitPercent === "number"
+                ? `${c.profitPercent}% Profit Share`
+                : "Profit Share"
               : k === "deferred cash"
-                ? `${c.currency} ${c.deferredAmount?.toLocaleString()} deferred`
+                ? typeof c.deferredAmount === "number"
+                  ? `${c.currency} ${c.deferredAmount.toLocaleString()} deferred`
+                  : "Deferred Cash"
                 : enumLabel(k)
     )
     .join(" + ");
