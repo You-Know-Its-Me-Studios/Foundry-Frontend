@@ -16,6 +16,7 @@ import {
 import { SectionLoader } from "../components/loading/Loaders";
 import { alloyPath, glintUrl } from "../domain/origins";
 import { AlloyMark } from "../alloy/AlloyBrand";
+import { FoundryMark } from "../components/FoundryBrand";
 import { GlintMark } from "../glint/brand";
 import { AlloyShowcase } from "./AlloyShowcase";
 import { usePublicMetrics } from "./metrics";
@@ -241,6 +242,7 @@ export function HomeView({
           <div className="front-family-set">
             <Link className="front-family-foundry" to="/marketplace">
               <span className="front-family-brand">
+                <FoundryMark />
                 <span className="front-family-name">Foundry</span>
               </span>
               <h3>Build with a team and sell what you make.</h3>

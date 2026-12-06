@@ -130,17 +130,15 @@
   display: block;
   width: auto;
   max-width: none;
-  height: 28px;
+  height: 23px;
+  transform: translateY(1.5px);
 }
 .family-app-word {
-  font-family: var(--font-condensed);
+  font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.family-app-word-glint {
-  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-transform: none;
 }
 .family-app-sub {
   margin-left: 2px;
@@ -159,10 +157,6 @@
 .family-app .glint-mark.family-app-mark {
   width: 20px;
   height: 20px;
-}
-.family-app .glint-wordmark.family-app-mark {
-  width: 92px;
-  height: 28px;
 }
 .family-app-unread {
   display: inline-grid;

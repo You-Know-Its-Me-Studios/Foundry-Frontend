@@ -10,15 +10,14 @@ export async function openStripeWindow(
   doc.title = "Opening Stripe | Foundry";
   doc.documentElement.style.colorScheme = "light";
   doc.body.style.cssText =
-    "margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F2EB;color:#1F2623;font:16px/1.6 system-ui,sans-serif";
+    "margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f7fb;color:#0c1222;font:16px/1.6 system-ui,sans-serif";
   const panel = doc.createElement("main");
   panel.style.cssText = "max-width:420px;padding:32px";
   const brand = doc.createElement("img");
-  brand.src = new URL("/media/foundry-f.png", window.location.origin).href;
+  brand.src = new URL("/media/foundry-mark.svg?v=glass", window.location.origin).href;
   brand.alt = "Foundry";
-  // The F is 139 x 144, so its width follows from this height.
+  brand.width = 44;
   brand.height = 44;
-  brand.style.width = "auto";
   const heading = doc.createElement("h1");
   heading.style.cssText = "font-size:24px;margin:20px 0 8px";
   heading.textContent = "Opening Stripe…";
@@ -29,7 +28,7 @@ export async function openStripeWindow(
   back.textContent = "Return to Foundry";
   back.hidden = true;
   back.style.cssText =
-    "padding:10px 16px;border:0;border-radius:6px;background:#B5472E;color:#FFFFFF;font:inherit;cursor:pointer";
+    "padding:10px 16px;border:0;border-radius:6px;background:#4648e6;color:#FFFFFF;font:inherit;cursor:pointer";
   back.onclick = () => {
     window.focus();
     tab.close();

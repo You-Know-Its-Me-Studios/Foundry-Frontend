@@ -40,7 +40,7 @@ it("offers all three apps in the bar, in this tab, before Alloy's address is res
     ["Glint", glintApp, null]
   ]);
   expect(host.querySelector(".family-app-unread")?.textContent).toBe("4");
-  expect(host.querySelector(".family-bar .family-app-is-foundry img")?.getAttribute("alt")).toBe("Foundry");
+  expect(host.querySelector(".family-bar .family-app-is-foundry svg.family-app-foundry-wordmark")).not.toBeNull();
 });
 
 it("gives a visitor Discover and More on the rail, Sign In and Sign Up in the bar", () => {

@@ -2,6 +2,7 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { useEffect, useState } from "react";
 import { API_ROOT } from "../services/connection";
 import { ErrorBox } from "../components/ui/errors";
+import { FoundryWordmark } from "../components/FoundryBrand";
 import "../onboarding/onboarding.css";
 
 type Confirmation = {
@@ -98,7 +99,7 @@ export function IdentityComplete() {
     <main className="container section narrow">
       <section className="panel form-stack" aria-labelledby="identity-complete-title">
         <span className="setup-modal-brand">
-          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="431" height="144" decoding="async" />
+          <FoundryWordmark />
         </span>
         <h1 id="identity-complete-title">Identity Verification</h1>
         {!result && !error ? (

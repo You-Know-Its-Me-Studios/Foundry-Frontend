@@ -4,7 +4,8 @@ import { MagnifyingGlass, X } from "@/components/icons";
 import { AlloyMark } from "../alloy/AlloyBrand";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { alloyPath, foundryUrl, glintUrl } from "../domain/origins";
-import { GlintMark, GlintWordmark } from "../glint/brand";
+import { GlintMark } from "../glint/brand";
+import { FoundryWordmark } from "./FoundryBrand";
 import { Link } from "./ApplicationNavigation";
 import { AppearanceMenu } from "./AppearanceMenu";
 import type { ShellApp } from "./shell/ShellLink";
@@ -90,16 +91,8 @@ export function FamilyBar({
     app === "alloy"
       ? "Alloy"
       : `Alloy${alloyUnreadError ? ", Unread Count Unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`;
-  // Foundry's wordmark (cream letters in a dark outline) is drawn for dark grounds like this bar.
   const foundryName = (
-    <img
-      className="family-app-foundry-wordmark"
-      src="/media/foundry-wordmark.png"
-      alt="Foundry"
-      width="431"
-      height="144"
-      decoding="async"
-    />
+    <FoundryWordmark className="family-app-foundry-wordmark" decorative={app === "foundry"} />
   );
   const alloyName = (
     <>
@@ -112,16 +105,13 @@ export function FamilyBar({
       )}
     </>
   );
-  const glintName =
-    app === "glint" ? (
-      <GlintWordmark className="family-app-mark" decorative />
-    ) : (
-      <>
-        <GlintMark className="family-app-mark" decorative />
-        <span className="family-app-word family-app-word-glint">Glint</span>
-        {app === "studio" && <span className="family-app-sub">Studio</span>}
-      </>
-    );
+  const glintName = (
+    <>
+      <GlintMark className="family-app-mark" decorative />
+      <span className="family-app-word">Glint</span>
+      {app === "studio" && <span className="family-app-sub">Studio</span>}
+    </>
+  );
   return (
     <Element
       className={`family-bar${className ? ` ${className}` : ""}`}

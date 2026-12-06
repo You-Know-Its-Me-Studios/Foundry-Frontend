@@ -1,42 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144" role="img" aria-label="Alloy">
-  <style>
-    .c-base { fill: #d8663d; }
-    .c-upper { fill: #f08c66; }
-    .c-dark { fill: #b5472e; }
-    .c-hook { fill: #e47850; }
-    .s-base { fill: #b8c8d7; }
-    .s-lower { fill: #899eb2; }
-    .s-dark { fill: #6e8397; }
-    .s-hook { fill: #a1b3c5; }
-    @media (prefers-color-scheme: dark) {
-      .c-base { fill: #d96940; }
-      .c-upper { fill: #f3926b; }
-      .c-dark { fill: #bd502b; }
-      .c-hook { fill: #e57a52; }
-      .s-base { fill: #e3ecf3; }
-      .s-lower { fill: #bfcedb; }
-      .s-dark { fill: #a4b7c8; }
-      .s-hook { fill: #d2dfea; }
-    }
-    @media (prefers-color-scheme: light) {
-      .c-base { fill: #c4522c; }
-      .c-upper { fill: #de6e46; }
-      .c-dark { fill: #a13e1d; }
-      .c-hook { fill: #d05f37; }
-      .s-base { fill: #6f8396; }
-      .s-lower { fill: #536679; }
-      .s-dark { fill: #405264; }
-      .s-hook { fill: #607487; }
-    }
-  </style>
-  <g transform="translate(0 26)">
-    <path class="c-base" d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"/>
-    <path class="c-upper" d="M62.84 4.00L27.35 4.00L3.10 46.00L19.04 46.00L35.32 17.80L54.87 17.80Z"/>
-    <path class="c-dark" d="M27.35 88.00L3.10 46.00L19.04 46.00L35.32 74.20Z"/>
-    <path class="c-hook" d="M100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00Z"/>
-    <path class="s-base" d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"/>
-    <path class="s-lower" d="M81.16 88.00L116.65 88.00L140.90 46.00L124.96 46.00L108.68 74.20L89.13 74.20Z"/>
-    <path class="s-dark" d="M116.65 4.00L140.90 46.00L124.96 46.00L108.68 17.80Z"/>
-    <path class="s-hook" d="M43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00Z"/>
+  <defs>
+    <linearGradient id="alloy-fav-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="58%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="alloy-fav-steel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3f6fc"/>
+      <stop offset="100%" stop-color="#8b9ebc"/>
+    </linearGradient>
+  </defs>
+  <rect width="144" height="144" rx="32" fill="#080b12"/>
+  <g transform="translate(10 32) scale(0.86)">
+    <path fill="url(#alloy-fav-accent)" d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"/>
+    <path fill="url(#alloy-fav-steel)" d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"/>
   </g>
 </svg>

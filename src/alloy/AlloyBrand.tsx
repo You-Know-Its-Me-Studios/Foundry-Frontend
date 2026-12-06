@@ -1,41 +1,35 @@
+import { useId } from "react";
 import "./brand.css";
 
-function AlloyEmblemPaths() {
+function AlloyEmblemPaths({ uid }: { uid: string }) {
+  const accentId = `alloy-accent-${uid}`;
+  const steelId = `alloy-steel-${uid}`;
   return (
-    <g>
-      <path
-        className="alloy-brand-copper-base"
-        d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"
-      />
-      <path
-        className="alloy-brand-copper-upper"
-        d="M62.84 4.00L27.35 4.00L3.10 46.00L19.04 46.00L35.32 17.80L54.87 17.80Z"
-      />
-      <path
-        className="alloy-brand-copper-dark"
-        d="M27.35 88.00L3.10 46.00L19.04 46.00L35.32 74.20Z"
-      />
-      <path
-        className="alloy-brand-copper-hook"
-        d="M100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00Z"
-      />
-      <path
-        className="alloy-brand-steel-base"
-        d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"
-      />
-      <path
-        className="alloy-brand-steel-lower"
-        d="M81.16 88.00L116.65 88.00L140.90 46.00L124.96 46.00L108.68 74.20L89.13 74.20Z"
-      />
-      <path
-        className="alloy-brand-steel-dark"
-        d="M116.65 4.00L140.90 46.00L124.96 46.00L108.68 17.80Z"
-      />
-      <path
-        className="alloy-brand-steel-hook"
-        d="M43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00Z"
-      />
-    </g>
+    <>
+      <defs>
+        <linearGradient id={accentId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop className="alloy-accent-stop-1" offset="0%" />
+          <stop className="alloy-accent-stop-2" offset="58%" />
+          <stop className="alloy-accent-stop-3" offset="100%" />
+        </linearGradient>
+        <linearGradient id={steelId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop className="alloy-steel-stop-1" offset="0%" />
+          <stop className="alloy-steel-stop-2" offset="100%" />
+        </linearGradient>
+      </defs>
+      <g>
+        <path
+          className="alloy-brand-accent"
+          fill={`url(#${accentId})`}
+          d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"
+        />
+        <path
+          className="alloy-brand-steel"
+          fill={`url(#${steelId})`}
+          d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"
+        />
+      </g>
+    </>
   );
 }
 
@@ -51,7 +45,7 @@ function AlloyLetterPaths() {
   );
 }
 
-/** Standalone Alloy emblem: interlocking copper-and-steel hexagonal bond. */
+/** Standalone Alloy emblem: Luminous Glass cyan-teal and frosted-chrome interlocking hexagonal bond. */
 export function AlloyMark({
   className = "",
   decorative = true
@@ -59,6 +53,7 @@ export function AlloyMark({
   className?: string;
   decorative?: boolean;
 }) {
+  const uid = useId();
   return (
     <svg
       className={className ? `alloy-brand-mark ${className}` : "alloy-brand-mark"}
@@ -68,12 +63,12 @@ export function AlloyMark({
       aria-hidden={decorative ? true : undefined}
       focusable="false"
     >
-      <AlloyEmblemPaths />
+      <AlloyEmblemPaths uid={uid} />
     </svg>
   );
 }
 
-/** Full Alloy horizontal lockup: hexagonal bond emblem + geometric ALLOY wordmark. */
+/** Full Alloy horizontal lockup: Luminous Glass hexagonal bond emblem + geometric ALLOY wordmark. */
 export function AlloyWordmark({
   className = "",
   decorative = false
@@ -81,6 +76,7 @@ export function AlloyWordmark({
   className?: string;
   decorative?: boolean;
 }) {
+  const uid = useId();
   return (
     <svg
       className={className ? `alloy-brand-wordmark ${className}` : "alloy-brand-wordmark"}
@@ -90,7 +86,7 @@ export function AlloyWordmark({
       aria-hidden={decorative ? true : undefined}
       focusable="false"
     >
-      <AlloyEmblemPaths />
+      <AlloyEmblemPaths uid={uid} />
       <AlloyLetterPaths />
     </svg>
   );

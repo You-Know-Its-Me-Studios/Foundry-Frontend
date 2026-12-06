@@ -7,7 +7,7 @@
     <title>Alloy</title>
     <meta name="description" content="Alloy is Foundry's chat and team workspace: messages, a builder feed, and project Hubs with Rooms, Kanban boards and Workbench reviews." />
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" type="image/svg+xml" href="/media/alloy-mark.svg?v=bond" />
+    <link rel="icon" type="image/svg+xml" href="/media/alloy-mark.svg?v=glass" />
     <link
       rel="preload"
       href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2"
@@ -93,7 +93,8 @@
       .family-bar-static .family-app-foundry-wordmark {
         display: block;
         width: auto;
-        height: 28px;
+        height: 23px;
+        transform: translateY(1.5px);
       }
       .family-bar-static .alloy-brand-mark {
         display: block;
@@ -105,18 +106,9 @@
         width: 20px;
         height: 20px;
       }
-      .family-bar-static .glint-wordmark {
-        display: none;
-        width: 92px;
-        height: 28px;
-      }
       .family-bar-static .family-app-word {
-        font: 600 16px/1 "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-      .family-bar-static .family-app-word-glint {
-        font-weight: 700;
+        font: 600 16px/1 "IBM Plex Sans", system-ui, sans-serif;
+        letter-spacing: -0.015em;
       }
       .family-bar-static .family-app-sub {
         display: none;
@@ -130,12 +122,6 @@
       html[data-surface^="glint"] .family-bar-static [data-static-app="glint"] {
         box-shadow: inset 0 -2px 0 var(--static-bar-accent);
         color: #f3f6fc;
-      }
-      html[data-surface="glint"] .family-bar-static .glint-wordmark {
-        display: block;
-      }
-      html[data-surface="glint"] .family-bar-static [data-static-app="glint"] :is(.glint-mark, .family-app-word) {
-        display: none;
       }
       html[data-surface="glint-studio"] .family-bar-static .family-app-sub {
         display: inline;
@@ -173,7 +159,7 @@
     <script src="/application-branding.js?v=surfaces-v5"></script>
   </head>
   <body>
-    <div id="root"><header class="family-bar family-bar-static" id="family-bar-static" aria-hidden="true"><div class="family-bar-inner"><div class="family-apps"><span class="family-app" data-static-app="foundry"><img class="family-app-foundry-wordmark" src="/media/foundry-wordmark.png" alt="" width="431" height="144" /></span><span class="family-app" data-static-app="alloy"><svg class="alloy-brand-mark family-app-mark" viewBox="0 0 144 92" focusable="false"><g><path class="alloy-brand-copper-base" fill="#d96940" d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"/><path class="alloy-brand-copper-upper" fill="#f3926b" d="M62.84 4.00L27.35 4.00L3.10 46.00L19.04 46.00L35.32 17.80L54.87 17.80Z"/><path class="alloy-brand-copper-dark" fill="#bd502b" d="M27.35 88.00L3.10 46.00L19.04 46.00L35.32 74.20Z"/><path class="alloy-brand-copper-hook" fill="#e57a52" d="M100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00Z"/><path class="alloy-brand-steel-base" fill="#e3ecf3" d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"/><path class="alloy-brand-steel-lower" fill="#bfcedb" d="M81.16 88.00L116.65 88.00L140.90 46.00L124.96 46.00L108.68 74.20L89.13 74.20Z"/><path class="alloy-brand-steel-dark" fill="#a4b7c8" d="M116.65 4.00L140.90 46.00L124.96 46.00L108.68 17.80Z"/><path class="alloy-brand-steel-hook" fill="#d2dfea" d="M43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00Z"/></g></svg><span class="family-app-word">Alloy</span></span><span class="family-app" data-static-app="glint"><svg class="glint-wordmark family-app-mark" viewBox="0 0 366 112" focusable="false"><g><path class="glint-facet-lime-hi" fill="#d4ff42" d="M56.00 5.00L56.00 39.50L49.20 49.20L38.00 38.00Z"/><path class="glint-facet-lime-mid" fill="#b6f018" d="M5.00 56.00L38.00 38.00L49.20 49.20L39.50 56.00Z"/><path class="glint-facet-lime-base" fill="#c8ff2e" d="M107.00 56.00L74.00 74.00L62.80 62.80L72.50 56.00Z"/><path class="glint-facet-lime-lo" fill="#9cd60e" d="M56.00 107.00L56.00 72.50L62.80 62.80L74.00 74.00Z"/><path class="glint-facet-silver-hi" fill="#fbf5ff" d="M56.00 5.00L74.00 38.00L62.80 49.20L56.00 39.50Z"/><path class="glint-facet-silver-mid" fill="#cfd9ea" d="M107.00 56.00L72.50 56.00L62.80 49.20L74.00 38.00Z"/><path class="glint-facet-silver-base" fill="#bcc8dc" d="M5.00 56.00L39.50 56.00L49.20 62.80L38.00 74.00Z"/><path class="glint-facet-silver-lo" fill="#8fa0bc" d="M56.00 107.00L38.00 74.00L49.20 62.80L56.00 72.50Z"/><path class="glint-facet-pink" fill="#ff70cc" d="M74.00 38.00L68.96 28.76L65.94 46.06Z"/><path class="glint-facet-core" fill="#fbf5ff" d="M56.00 47.60L58.60 53.40L64.40 56.00L58.60 58.60L56.00 64.40L53.40 58.60L47.60 56.00L53.40 53.40Z"/></g><g class="glint-wordmark-letters" fill="#fbf5ff"><path d="M135.00 29.00L166.00 29.00L175.00 38.00L175.00 44.00L163.60 44.00L163.60 41.20L160.40 39.40L140.60 39.40L137.40 42.60L137.40 69.40L140.60 72.60L160.40 72.60L163.60 69.40L163.60 61.50L151.50 61.50L151.50 51.50L175.00 51.50L175.00 74.00L166.00 83.00L135.00 83.00L126.00 74.00L126.00 38.00Z"/><path d="M185.00 29.00L196.40 29.00L196.40 72.60L223.00 72.60L223.00 83.00L185.00 83.00Z"/><path d="M233.00 39.50L244.40 29.00L244.40 83.00L233.00 83.00Z"/><path d="M256.50 29.00L268.20 29.00L293.10 66.00L293.10 29.00L304.50 29.00L304.50 83.00L292.80 83.00L267.90 46.00L267.90 83.00L256.50 83.00Z"/><path d="M313.50 29.00L360.50 29.00L360.50 39.40L342.70 39.40L342.70 83.00L331.30 83.00L331.30 39.40L313.50 39.40Z"/></g></svg><svg class="glint-mark family-app-mark" viewBox="0 0 112 112" focusable="false"><g><path class="glint-facet-lime-hi" fill="#d4ff42" d="M56.00 5.00L56.00 39.50L49.20 49.20L38.00 38.00Z"/><path class="glint-facet-lime-mid" fill="#b6f018" d="M5.00 56.00L38.00 38.00L49.20 49.20L39.50 56.00Z"/><path class="glint-facet-lime-base" fill="#c8ff2e" d="M107.00 56.00L74.00 74.00L62.80 62.80L72.50 56.00Z"/><path class="glint-facet-lime-lo" fill="#9cd60e" d="M56.00 107.00L56.00 72.50L62.80 62.80L74.00 74.00Z"/><path class="glint-facet-silver-hi" fill="#fbf5ff" d="M56.00 5.00L74.00 38.00L62.80 49.20L56.00 39.50Z"/><path class="glint-facet-silver-mid" fill="#cfd9ea" d="M107.00 56.00L72.50 56.00L62.80 49.20L74.00 38.00Z"/><path class="glint-facet-silver-base" fill="#bcc8dc" d="M5.00 56.00L39.50 56.00L49.20 62.80L38.00 74.00Z"/><path class="glint-facet-silver-lo" fill="#8fa0bc" d="M56.00 107.00L38.00 74.00L49.20 62.80L56.00 72.50Z"/><path class="glint-facet-pink" fill="#ff70cc" d="M74.00 38.00L68.96 28.76L65.94 46.06Z"/><path class="glint-facet-core" fill="#fbf5ff" d="M56.00 47.60L58.60 53.40L64.40 56.00L58.60 58.60L56.00 64.40L53.40 58.60L47.60 56.00L53.40 53.40Z"/></g></svg><span class="family-app-word family-app-word-glint">Glint</span><span class="family-app-sub">Studio</span></span></div></div></header></div>
+    <div id="root"><header class="family-bar family-bar-static" id="family-bar-static" aria-hidden="true"><div class="family-bar-inner"><div class="family-apps"><span class="family-app" data-static-app="foundry"><svg class="foundry-wordmark family-app-foundry-wordmark" viewBox="0 0 398 114" focusable="false"><defs><linearGradient id="sb-fw" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#91a4ff"/><stop offset="54%" stop-color="#5568f7"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient><linearGradient id="sb-fs" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f3f6fc"/><stop offset="100%" stop-color="#9db0cc"/></linearGradient></defs><path fill="url(#sb-fw)" d="M20 14 H74 C78 14 79 18 76 23 L70 32 C67.5 35.5 64 37 59 37 H12 C10 37 9 35 10 33 L13.5 21 C14.8 16.5 17 14 20 14 Z"/><path fill="url(#sb-fs)" d="M14 45 H58 C61.5 45 62.5 48.5 60 53 L55 61 C52.5 64.5 49 66 44.5 66 H26 V89 C26 91 24.5 92 22.5 92 H13.5 C11.5 92 10 91 10 89 V49 C10 46.5 11.8 45 14 45 Z"/><g fill="#f3f6fc" fill-rule="evenodd"><path d="M93 37 C108.5 37 119 48.5 119 65 C119 81.5 108.5 93 93 93 C77.5 93 67 81.5 67 65 C67 48.5 77.5 37 93 37 Z M93 49.5 C85 49.5 80 55.8 80 65 C80 74.2 85 80.5 93 80.5 C101 80.5 106 74.2 106 65 C106 55.8 101 49.5 93 49.5 Z"/><path d="M129 38 H142 V69 C142 76.5 145.8 81 152.5 81 C159.2 81 164 76.2 164 67.5 V38 H177 V92 H164.5 V84.5 C160.5 89.8 154.8 93 147.5 93 C135.5 93 129 85 129 71.5 V38 Z"/><path d="M188 38 H200.5 V45.5 C204.5 40.2 210.2 37 217.5 37 C229.5 37 236 45 236 58.5 V92 H223 V61 C223 53.5 219.2 49 212.5 49 C205.8 49 201 53.8 201 62.5 V92 H188 V38 Z"/><path d="M284 14 H297 V92 H284.5 V84.5 C280.5 89.8 274.5 93 267 93 C253.5 93 245 81.8 245 65 C245 48.2 253.5 37 267 37 C274.5 37 280.5 40.2 284 45.2 V14 Z M271 49.5 C263.2 49.5 258.2 55.8 258.2 65 C258.2 74.2 263.2 80.5 271 80.5 C278.8 80.5 284 74.2 284 65 C284 55.8 278.8 49.5 271 49.5 Z"/><path d="M308 38 H320.5 V47 C323.5 40.8 328.8 37.5 335.5 37.5 H338 V50.5 H334 C325.8 50.5 321 55.2 321 64.5 V92 H308 V38 Z"/><path d="M340 38 H354 L366.5 76.5 L378.5 38 H392 L369.5 101 C366.5 108.5 361.5 111 353.5 111 H346.5 V99.5 H351.5 C355.8 99.5 358.2 97.5 359.8 93 L360.5 91 L340 38 Z"/></g></svg></span><span class="family-app" data-static-app="alloy"><svg class="alloy-brand-mark family-app-mark" viewBox="0 0 144 92" focusable="false"><defs><linearGradient id="sb-aa" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5eead4"/><stop offset="58%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient><linearGradient id="sb-as" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f3f6fc"/><stop offset="100%" stop-color="#8b9ebc"/></linearGradient></defs><path fill="url(#sb-aa)" d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"/><path fill="url(#sb-as)" d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"/></svg><span class="family-app-word">Alloy</span></span><span class="family-app" data-static-app="glint"><svg class="glint-mark family-app-mark" viewBox="0 0 112 112" focusable="false"><defs><linearGradient id="sb-gs" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#dcff57"/><stop offset="55%" stop-color="#c8ff2e"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs><path fill="url(#sb-gs)" d="M56 6 C60 35 77 52 106 56 C77 60 60 77 56 106 C52 77 35 60 6 56 C35 52 52 35 56 6 Z"/><path fill="#ffffff" fill-opacity="0.92" d="M56 32 C58 45 67 54 80 56 C67 58 58 67 56 80 C54 67 45 58 32 56 C45 54 54 45 56 32 Z"/></svg><span class="family-app-word">Glint</span><span class="family-app-sub">Studio</span></span></div></div></header></div>
     <script type="module" src="/src/alloy/entry.tsx"></script>
   </body>
 </html>

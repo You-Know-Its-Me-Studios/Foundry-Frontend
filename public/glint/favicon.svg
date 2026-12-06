@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Glint">
-  <rect width="128" height="128" rx="28" fill="#0a1224"/>
+  <defs>
+    <linearGradient id="glint-fav-star" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#dcff57"/>
+      <stop offset="55%" stop-color="#c8ff2e"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#080b12"/>
   <g transform="translate(8 8)">
-    <path fill="#d4ff42" d="M56.00 5.00L56.00 39.50L49.20 49.20L38.00 38.00Z"/>
-    <path fill="#b6f018" d="M5.00 56.00L38.00 38.00L49.20 49.20L39.50 56.00Z"/>
-    <path fill="#c8ff2e" d="M107.00 56.00L74.00 74.00L62.80 62.80L72.50 56.00Z"/>
-    <path fill="#9cd60e" d="M56.00 107.00L56.00 72.50L62.80 62.80L74.00 74.00Z"/>
-    <path fill="#fbf5ff" d="M56.00 5.00L74.00 38.00L62.80 49.20L56.00 39.50Z"/>
-    <path fill="#cfd9ea" d="M107.00 56.00L72.50 56.00L62.80 49.20L74.00 38.00Z"/>
-    <path fill="#bcc8dc" d="M5.00 56.00L39.50 56.00L49.20 62.80L38.00 74.00Z"/>
-    <path fill="#8fa0bc" d="M56.00 107.00L38.00 74.00L49.20 62.80L56.00 72.50Z"/>
-    <path fill="#ff70cc" d="M74.00 38.00L68.96 28.76L65.94 46.06Z"/>
-    <path fill="#fbf5ff" d="M56.00 47.60L58.60 53.40L64.40 56.00L58.60 58.60L56.00 64.40L53.40 58.60L47.60 56.00L53.40 53.40Z"/>
+    <path fill="url(#glint-fav-star)" d="M56 6 C60 35 77 52 106 56 C77 60 60 77 56 106 C52 77 35 60 6 56 C35 52 52 35 56 6 Z"/>
+    <path fill="#ffffff" fill-opacity="0.92" d="M56 32 C58 45 67 54 80 56 C67 58 58 67 56 80 C54 67 45 58 32 56 C45 54 54 45 56 32 Z"/>
   </g>
 </svg>

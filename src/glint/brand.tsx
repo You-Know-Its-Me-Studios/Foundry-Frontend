@@ -1,30 +1,37 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { PageLoader, SectionLoader } from "../components/loading/Loaders";
 import "./brand.css";
 
-function GlintEmblemPaths() {
+function GlintEmblemPaths({ uid }: { uid: string }) {
+  const starId = `glint-star-${uid}`;
   return (
-    <g>
-      <path className="glint-facet-lime-hi" d="M56.00 5.00L56.00 39.50L49.20 49.20L38.00 38.00Z" />
-      <path className="glint-facet-lime-mid" d="M5.00 56.00L38.00 38.00L49.20 49.20L39.50 56.00Z" />
-      <path className="glint-facet-lime-base" d="M107.00 56.00L74.00 74.00L62.80 62.80L72.50 56.00Z" />
-      <path className="glint-facet-lime-lo" d="M56.00 107.00L56.00 72.50L62.80 62.80L74.00 74.00Z" />
-      <path className="glint-facet-silver-hi" d="M56.00 5.00L74.00 38.00L62.80 49.20L56.00 39.50Z" />
-      <path className="glint-facet-silver-mid" d="M107.00 56.00L72.50 56.00L62.80 49.20L74.00 38.00Z" />
-      <path className="glint-facet-silver-base" d="M5.00 56.00L39.50 56.00L49.20 62.80L38.00 74.00Z" />
-      <path className="glint-facet-silver-lo" d="M56.00 107.00L38.00 74.00L49.20 62.80L56.00 72.50Z" />
-      <path className="glint-facet-pink" d="M74.00 38.00L68.96 28.76L65.94 46.06Z" />
-      <path
-        className="glint-facet-core"
-        d="M56.00 47.60L58.60 53.40L64.40 56.00L58.60 58.60L56.00 64.40L53.40 58.60L47.60 56.00L53.40 53.40Z"
-      />
-    </g>
+    <>
+      <defs>
+        <linearGradient id={starId} x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop className="glint-star-stop-1" offset="0%" />
+          <stop className="glint-star-stop-2" offset="55%" />
+          <stop className="glint-star-stop-3" offset="100%" />
+        </linearGradient>
+      </defs>
+      <g>
+        <path
+          className="glint-star-outer"
+          fill={`url(#${starId})`}
+          d="M56 6 C60 35 77 52 106 56 C77 60 60 77 56 106 C52 77 35 60 6 56 C35 52 52 35 56 6 Z"
+        />
+        <path
+          className="glint-star-core"
+          d="M56 32 C58 45 67 54 80 56 C67 58 58 67 56 80 C54 67 45 58 32 56 C45 54 54 45 56 32 Z"
+        />
+      </g>
+    </>
   );
 }
 
-/** Standalone Glint emblem: faceted four-point arcade D-pad prism spark. */
+/** Standalone Glint emblem: Luminous Glass four-point electric lime-emerald arcade spark. */
 export function GlintMark({ className = "", decorative = true }: { className?: string; decorative?: boolean }) {
+  const uid = useId();
   return (
     <svg
       className={className ? `glint-mark ${className}` : "glint-mark"}
@@ -34,13 +41,14 @@ export function GlintMark({ className = "", decorative = true }: { className?: s
       aria-hidden={decorative ? true : undefined}
       focusable="false"
     >
-      <GlintEmblemPaths />
+      <GlintEmblemPaths uid={uid} />
     </svg>
   );
 }
 
-/** Full Glint horizontal lockup: faceted prism emblem + chamfered geometric GLINT wordmark. */
+/** Full Glint horizontal lockup: Luminous Glass spark emblem + geometric GLINT wordmark. */
 export function GlintWordmark({ className = "", decorative = false }: { className?: string; decorative?: boolean }) {
+  const uid = useId();
   return (
     <svg
       className={className ? `glint-wordmark ${className}` : "glint-wordmark"}
@@ -50,7 +58,7 @@ export function GlintWordmark({ className = "", decorative = false }: { classNam
       aria-hidden={decorative ? true : undefined}
       focusable="false"
     >
-      <GlintEmblemPaths />
+      <GlintEmblemPaths uid={uid} />
       <g className="glint-wordmark-letters">
         <path d="M135.00 29.00L166.00 29.00L175.00 38.00L175.00 44.00L163.60 44.00L163.60 41.20L160.40 39.40L140.60 39.40L137.40 42.60L137.40 69.40L140.60 72.60L160.40 72.60L163.60 69.40L163.60 61.50L151.50 61.50L151.50 51.50L175.00 51.50L175.00 74.00L166.00 83.00L135.00 83.00L126.00 74.00L126.00 38.00Z" />
         <path d="M185.00 29.00L196.40 29.00L196.40 72.60L223.00 72.60L223.00 83.00L185.00 83.00Z" />

@@ -3,6 +3,7 @@ import { Link } from "./ApplicationNavigation";
 import { legalContactEmail } from "../content/legal-contact";
 import { useFleetingBoil } from "../app/fleetingBoil";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
+import { FoundryWordmark } from "./FoundryBrand";
 
 export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
   // A small hover Easter egg: the wordmark's ink boils only while the pointer is on it.
@@ -20,7 +21,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
           onMouseEnter={() => setBoiling(true)}
           onMouseLeave={() => setBoiling(false)}
         >
-          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="431" height="144" decoding="async" />
+          <FoundryWordmark decorative />
         </Link>
         <p>Build and sell digital products with a team.</p>
       </div>

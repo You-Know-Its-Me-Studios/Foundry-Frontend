@@ -1,0 +1,71 @@
+/* Foundry Luminous Glass brand mark and integrated wordmark.
+ * Defaults to the dark-ground palette (used in the always-dark FamilyBar and Obsidian Midnight),
+ * shifting to deep electric indigo and midnight ink on Cool Porcelain light surfaces. */
+
+.foundry-brand-mark,
+.foundry-wordmark {
+  --foundry-wing-1: #91a4ff;
+  --foundry-wing-2: #5568f7;
+  --foundry-wing-3: #38bdf8;
+  --foundry-stem-1: #f3f6fc;
+  --foundry-stem-2: #9db0cc;
+  --foundry-word-ink: #f3f6fc;
+  display: block;
+  flex: none;
+  width: auto;
+  overflow: visible;
+}
+
+.foundry-brand-mark {
+  height: 22px;
+}
+
+.foundry-wing-stop-1 {
+  stop-color: var(--foundry-wing-1);
+}
+.foundry-wing-stop-2 {
+  stop-color: var(--foundry-wing-2);
+}
+.foundry-wing-stop-3 {
+  stop-color: var(--foundry-wing-3);
+}
+.foundry-stem-stop-1 {
+  stop-color: var(--foundry-stem-1);
+}
+.foundry-stem-stop-2 {
+  stop-color: var(--foundry-stem-2);
+}
+.foundry-wordmark-letters {
+  fill: var(--foundry-word-ink);
+}
+
+/* Light Cool Porcelain surfaces (footer, home app card, verification screen). The always-dark
+ * FamilyBar keeps the luminous dark palette via :not(.family-app-foundry-wordmark). */
+:root:not([data-theme="dark"]) :is(.foundry-brand-mark, .foundry-wordmark):not(.family-app-foundry-wordmark) {
+  --foundry-wing-1: #6366f1;
+  --foundry-wing-2: #4648e6;
+  --foundry-wing-3: #0284c7;
+  --foundry-stem-1: #2b3854;
+  --foundry-stem-2: #0c1222;
+  --foundry-word-ink: #0c1222;
+}
+
+/* Explicit dark preview islands restore dark tokens. */
+:root:not([data-theme="dark"]) [data-theme="dark"] :is(.foundry-brand-mark, .foundry-wordmark) {
+  --foundry-wing-1: #91a4ff;
+  --foundry-wing-2: #5568f7;
+  --foundry-wing-3: #38bdf8;
+  --foundry-stem-1: #f3f6fc;
+  --foundry-stem-2: #9db0cc;
+  --foundry-word-ink: #f3f6fc;
+}
+
+@media (forced-colors: active) {
+  .foundry-brand-wing {
+    fill: LinkText;
+  }
+  .foundry-brand-stem,
+  .foundry-wordmark-letters {
+    fill: currentColor;
+  }
+}

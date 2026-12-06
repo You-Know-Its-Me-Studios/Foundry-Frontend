@@ -200,8 +200,8 @@
       : title || initialTitle || (kids ? "Glint Kids" : studio ? "Glint Studio · Glint" : glint ? "Glint" : "Foundry");
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
-    const type = alloy || glint || studio || kids ? "image/svg+xml" : "image/png";
-    const href = glint || studio || kids ? "/glint/favicon.svg?v=glint" : alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png";
+    const type = "image/svg+xml";
+    const href = glint || studio || kids ? "/glint/favicon.svg?v=glass" : alloy ? "/media/alloy-mark.svg?v=glass" : "/media/foundry-mark.svg?v=glass";
     if (icon.rel !== "icon") icon.rel = "icon";
     if (icon.getAttribute("type") !== type) icon.type = type;
     if (icon.getAttribute("href") !== href) icon.href = href;

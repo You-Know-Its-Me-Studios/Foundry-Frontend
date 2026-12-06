@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Foundry">
+  <defs>
+    <linearGradient id="foundry-fav-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#91a4ff"/>
+      <stop offset="54%" stop-color="#5568f7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="foundry-fav-stem" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3f6fc"/>
+      <stop offset="100%" stop-color="#9db0cc"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#080b12"/>
+  <g transform="translate(8 8)">
+    <path fill="url(#foundry-fav-wing)" d="M28 14 H92 C96 14 97 18 94 23 L85 37 C82 41 78 43 72 43 H17 C15 43 14 41 15 39 L20 22 C21 17 24 14 28 14 Z"/>
+    <path fill="url(#foundry-fav-stem)" d="M22 53 H70 C74 53 75 57 72 62 L66 71 C63 75 59 77 54 77 H40 V94 C40 97 38 99 35 99 H21 C18 99 16 97 16 94 V59 C16 55 18 53 22 53 Z"/>
+  </g>
+</svg>

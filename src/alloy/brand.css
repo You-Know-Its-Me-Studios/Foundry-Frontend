@@ -1,20 +1,16 @@
-/* Alloy brand mark and wordmark: interlocking copper-and-steel hexagonal bond paired with
- * semi-condensed geometric ALLOY lettering drawn as inline SVG paths so it never waits on a font.
- * Defaults to the dark-surface palette (used on the Foundry homepage card, the family bar, and the
- * dark Alloy theme), shifting to deeper machined gunmetal-steel and forged copper on light Alloy
- * surfaces. */
+/* Alloy Luminous Glass brand mark and wordmark: interlocking cyan-teal and frosted-platinum
+ * hexagonal bond paired with geometric ALLOY lettering. Defaults to the Obsidian Midnight dark
+ * palette (used in the always-dark FamilyBar and dark surfaces), shifting to rich deep teal and
+ * slate-obsidian chrome on Cool Porcelain light surfaces. */
 
 .alloy-brand-mark,
 .alloy-brand-wordmark,
 .alloy-brand-wordmark-text {
-  --alloy-brand-copper-base: #d96940;
-  --alloy-brand-copper-upper: #f3926b;
-  --alloy-brand-copper-dark: #bd502b;
-  --alloy-brand-copper-hook: #e57a52;
-  --alloy-brand-steel-base: #e3ecf3;
-  --alloy-brand-steel-lower: #bfcedb;
-  --alloy-brand-steel-dark: #a4b7c8;
-  --alloy-brand-steel-hook: #d2dfea;
+  --alloy-accent-1: #5eead4;
+  --alloy-accent-2: #2dd4bf;
+  --alloy-accent-3: #22d3ee;
+  --alloy-steel-1: #f3f6fc;
+  --alloy-steel-2: #8b9ebc;
   display: block;
   flex: none;
   width: auto;
@@ -30,71 +26,49 @@
   height: 18px;
 }
 
-/* Light Alloy surfaces (public home, gate, auth, pending shell) use deeper gunmetal
- * steel and forged copper so the emblem keeps strong contrast on paper. The family bar keeps the
- * mark's own colours on every app. */
-:root:not([data-theme="dark"]) :is(.alloy-app, .authentication-alloy) :is(.alloy-brand-mark, .alloy-brand-wordmark):not(.family-app-mark) {
-  --alloy-brand-copper-base: #c4522c;
-  --alloy-brand-copper-upper: #de6e46;
-  --alloy-brand-copper-dark: #a13e1d;
-  --alloy-brand-copper-hook: #d05f37;
-  --alloy-brand-steel-base: #6f8396;
-  --alloy-brand-steel-lower: #536679;
-  --alloy-brand-steel-dark: #405264;
-  --alloy-brand-steel-hook: #607487;
+/* Light Cool Porcelain surfaces use deeper teal and machined obsidian-slate for strong contrast.
+ * The always-dark FamilyBar keeps the luminous dark palette via :not(.family-app-mark). */
+:root:not([data-theme="dark"]) :is(.alloy-brand-mark, .alloy-brand-wordmark):not(.family-app-mark) {
+  --alloy-accent-1: #14b8a6;
+  --alloy-accent-2: #0d9488;
+  --alloy-accent-3: #0284c7;
+  --alloy-steel-1: #64748b;
+  --alloy-steel-2: #1e293b;
 }
 
-/* Explicit dark preview frames keep the mark's dark-ground colours. */
+/* Explicit dark preview islands restore dark tokens. */
 :root:not([data-theme="dark"]) [data-theme="dark"] :is(.alloy-brand-mark, .alloy-brand-wordmark) {
-  --alloy-brand-copper-base: #d96940;
-  --alloy-brand-copper-upper: #f3926b;
-  --alloy-brand-copper-dark: #bd502b;
-  --alloy-brand-copper-hook: #e57a52;
-  --alloy-brand-steel-base: #e3ecf3;
-  --alloy-brand-steel-lower: #bfcedb;
-  --alloy-brand-steel-dark: #a4b7c8;
-  --alloy-brand-steel-hook: #d2dfea;
+  --alloy-accent-1: #5eead4;
+  --alloy-accent-2: #2dd4bf;
+  --alloy-accent-3: #22d3ee;
+  --alloy-steel-1: #f3f6fc;
+  --alloy-steel-2: #8b9ebc;
 }
 
-.alloy-brand-copper-base {
-  fill: var(--alloy-brand-copper-base);
+.alloy-accent-stop-1 {
+  stop-color: var(--alloy-accent-1);
 }
-.alloy-brand-copper-upper {
-  fill: var(--alloy-brand-copper-upper);
+.alloy-accent-stop-2 {
+  stop-color: var(--alloy-accent-2);
 }
-.alloy-brand-copper-dark {
-  fill: var(--alloy-brand-copper-dark);
+.alloy-accent-stop-3 {
+  stop-color: var(--alloy-accent-3);
 }
-.alloy-brand-copper-hook {
-  fill: var(--alloy-brand-copper-hook);
+.alloy-steel-stop-1 {
+  stop-color: var(--alloy-steel-1);
 }
-.alloy-brand-steel-base {
-  fill: var(--alloy-brand-steel-base);
-}
-.alloy-brand-steel-lower {
-  fill: var(--alloy-brand-steel-lower);
-}
-.alloy-brand-steel-dark {
-  fill: var(--alloy-brand-steel-dark);
-}
-.alloy-brand-steel-hook {
-  fill: var(--alloy-brand-steel-hook);
+.alloy-steel-stop-2 {
+  stop-color: var(--alloy-steel-2);
 }
 .alloy-brand-letters {
   fill: currentColor;
 }
 
 @media (forced-colors: active) {
-  .alloy-brand-copper-base,
-  .alloy-brand-copper-upper,
-  .alloy-brand-copper-dark,
-  .alloy-brand-copper-hook {
+  .alloy-brand-accent {
     fill: LinkText;
   }
-  .alloy-brand-steel-base,
-  .alloy-brand-steel-lower,
-  .alloy-brand-steel-dark,
-  .alloy-brand-steel-hook,
+  .alloy-brand-steel,
   .alloy-brand-letters {
     fill: currentColor;
   }
