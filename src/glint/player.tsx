@@ -846,7 +846,7 @@ export function SessionEnded({
   }
 
   const refillLabel = end.resetsAt
-    ? `Free hours refill on ${new Date(end.resetsAt).toLocaleString(undefined, { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}.`
+    ? `Free hours refill on ${new Date(end.resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })} (UTC).`
     : "Free hours reset on the 1st of each month (UTC).";
   const buyLabel =
     gameTitle && price && price > 0

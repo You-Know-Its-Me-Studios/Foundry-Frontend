@@ -1278,6 +1278,7 @@ export function AccessActionView({
       month: "long",
       day: "numeric",
       year: "numeric",
+      timeZone: "UTC",
     });
     const monthlyLabel = passOffer ? `${dollars(passOffer.monthly)}/month` : null;
     return (
@@ -1288,7 +1289,7 @@ export function AccessActionView({
             : freeMeter.needsVerification
               ? "You've used this month's play time for unverified accounts."
               : "You've used your free play hours for this month."}{" "}
-          Resets {resetDate}.
+          Resets {resetDate} (UTC).
         </p>
         <div className="glint-access-primary">
           {freeMeter.guest ? (

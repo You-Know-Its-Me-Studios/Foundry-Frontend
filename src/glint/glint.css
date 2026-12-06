@@ -2597,7 +2597,7 @@
   /* The Glint Pass band */
   .glint-band {
     gap: 12px;
-    padding: 16px 0;
+    padding: 20px;
   }
   .glint-arcade-site .glint-band h2 {
     font-size: 20px;

@@ -99,7 +99,7 @@ export function MeterStatusControl({
             <div className="glint-refill-popover" role="status">
               {meter.guest
                 ? "Guests get 15 minutes free. Sign in with a free verified account for 5 hours every month."
-                : `Refills ${new Date(meter.resetsAt).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })} (1st of each month UTC).`}
+                : `Refills ${new Date(meter.resetsAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} at 00:00 UTC (1st of each month UTC).`}
             </div>
           )}
         </span>

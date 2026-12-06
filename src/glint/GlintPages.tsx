@@ -483,7 +483,7 @@ function FreeMeter({ meter, onSignIn }: { meter: GlintFreeMeter; onSignIn: () =>
       ) : (
         <p className="glint-muted">
           {durationLabel(limit)} each month on free games. Resets{" "}
-          {new Date(resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}.{" "}
+          {new Date(resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })} (UTC).{" "}
           <Link to={glintPath("/glint-pass")}>Get Glint Pass for unlimited free games</Link>
         </p>
       )}
