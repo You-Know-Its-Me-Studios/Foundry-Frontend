@@ -97,7 +97,7 @@ export function MarketplaceLibrary() {
         ariaLabel="Library surfaces"
         items={[
           {
-            label: "Marketplace Products",
+            label: "Products",
             to: "/workspace/library",
             active: !isGlintTab,
             Icon: ShoppingBag,
@@ -110,7 +110,7 @@ export function MarketplaceLibrary() {
                 }
               : undefined
           },
-          { label: "Enrolled Courses", to: "/workspace/learning", Icon: GraduationCap },
+          { label: "Courses", to: "/workspace/learning", Icon: GraduationCap },
           {
             label: "Glint Games",
             to: "/workspace/library?collection=glint",
@@ -125,8 +125,7 @@ export function MarketplaceLibrary() {
             }
           },
           { label: "Bookmarks", to: "/workspace/saved", Icon: BookmarkSimple },
-          { label: "My Files", to: "/workspace/files", Icon: File },
-          { label: "Open Glint Library", to: glintUrl("/library"), external: true, Icon: GameController }
+          { label: "My Files", to: "/workspace/files", Icon: File }
         ]}
       />
       {isGlintTab ? (

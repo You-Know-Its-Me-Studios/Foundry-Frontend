@@ -29,14 +29,14 @@ type ToolkitTab =
   | "studio";
 
 const TABS: { id: ToolkitTab; label: string }[] = [
-  { id: "portfolio", label: "Portfolio & Leads" },
+  { id: "portfolio", label: "Portfolio" },
   { id: "links", label: "Link-in-Bio" },
   { id: "proposals", label: "Proposals" },
-  { id: "licenses", label: "License Keys" },
+  { id: "licenses", label: "Licenses" },
   { id: "growth", label: "Affiliates & Drops" },
-  { id: "gamedev", label: "Playtests & Telemetry" },
+  { id: "gamedev", label: "Playtests" },
   { id: "jams", label: "Game Jams" },
-  { id: "studio", label: "Portals, Webhooks & AI" }
+  { id: "studio", label: "Studio Ops" }
 ];
 
 type ToolkitContext = {

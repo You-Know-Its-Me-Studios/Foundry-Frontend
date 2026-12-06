@@ -1223,7 +1223,7 @@ function CommunityEditorContent() {
                     </Field>
                     {account.data && !account.data.entitlements.matchingAlerts && (
                       <p>
-                        Matching alerts are included with Plus.{" "}
+                        Matching alerts are included with Solo and above.{" "}
                         <Link to="/pricing">View Plans & Availability</Link>
                       </p>
                     )}

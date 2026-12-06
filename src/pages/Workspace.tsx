@@ -376,12 +376,10 @@ export function Settings() {
         label="Builder Presence"
         ariaLabel="Builder Presence views"
         items={[
-          { label: "Profile & Work Samples", to: "/workspace/settings", active: tab !== "experience", Icon: UserCircle },
+          { label: "Profile & Work", to: "/workspace/settings", active: tab !== "experience", Icon: UserCircle },
           { label: "Experience & Resume", to: "/workspace/settings?tab=experience", active: tab === "experience", Icon: Briefcase },
-          { label: "Published Portfolio", to: "/workspace/publishing", Icon: Notebook },
-          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard },
-          { label: "Link Hub", to: "/workspace/toolkit?tab=links" },
-          { label: "Proposals", to: "/workspace/toolkit?tab=proposals" }
+          { label: "Portfolio", to: "/workspace/publishing", Icon: Notebook },
+          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard }
         ]}
       />
       {profileBlocker.state === "blocked" && (

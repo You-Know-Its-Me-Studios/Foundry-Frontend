@@ -205,6 +205,28 @@
     display: none;
   }
 }
+@media (max-height: 860px) and (min-width: 768px) {
+  .app-rail-head {
+    padding: 12px 20px 2px;
+  }
+  .app-rail-scroll {
+    padding: 0 8px 10px;
+  }
+  .app-rail-group {
+    gap: 1px;
+    padding-top: 10px;
+  }
+  .app-rail-group-label {
+    margin: 0 0 2px;
+    font-size: 11px;
+  }
+  .app-rail-item {
+    min-height: 34px;
+  }
+  .app-rail-foot {
+    padding: 6px 8px;
+  }
+}
 @media (pointer: coarse) {
   .app-rail-item {
     min-height: 44px;

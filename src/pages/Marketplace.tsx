@@ -45,11 +45,11 @@ const category = (value: MarketCategory, label: string): QuickFilter => ({
 /** Entry points into the categories builders here ship most; every category stays in Filters. */
 const QUICK_FILTERS: QuickFilter[] = [
   { label: "All", params: {} },
-  category("tools-utilities", "Tools & Utilities"),
-  category(CODING_ASSISTANT_CATEGORY, "Agent Hooks & MCPs"),
-  category("small-games", "Small Games"),
+  category("tools-utilities", "Tools"),
+  category(CODING_ASSISTANT_CATEGORY, "Agents & MCPs"),
+  category("small-games", "Games"),
   category("game-assets", "Game Assets"),
-  category("templates-starters", "Templates & Starters"),
+  category("templates-starters", "Templates"),
   { label: "Free", params: { pricing: "free" } }
 ];
 

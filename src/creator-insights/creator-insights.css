@@ -122,7 +122,13 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   padding: 0;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
-  scrollbar-width: thin;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.creator-analytics-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 .creator-analytics-tabs button {
   flex: 0 0 auto;

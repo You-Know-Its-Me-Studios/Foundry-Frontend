@@ -99,7 +99,7 @@ export function InteractivePreviewEditor({
 
       {!enabled && (
         <p className="info-box" role="status">
-          Try-in-Browser asset previews are included with Plus and Pro.{" "}
+          Try-in-Browser asset previews are included with Creator and Studio.{" "}
           <Link className="text-link" to="/pricing?feature=interactive-previews">
             Compare plans
           </Link>

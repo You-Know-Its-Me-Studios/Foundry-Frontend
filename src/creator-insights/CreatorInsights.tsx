@@ -479,7 +479,7 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
                 onClick={() => setTab(tab.id)}
               >
                 {tab.title}
-                {tab.pro && !isPro ? <small>Pro</small> : null}
+                {tab.pro && !isPro ? <small>Creator</small> : null}
               </button>
             ))}
         </nav>
@@ -492,7 +492,7 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
           </Suspense>
         ) : needsPro && !isPro ? (
           <section className="creator-analytics-lock">
-            <h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Pro</h3>
+            <h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Creator and Studio</h3>
             <UpgradeLink feature="advanced-reporting" />
           </section>
         ) : (

@@ -4908,12 +4908,15 @@
   gap: 0 24px;
   margin-bottom: -32px;
   overflow-x: auto;
+  overflow-y: hidden;
   border-bottom: 1px solid var(--line);
   background: var(--ground);
   scrollbar-width: none;
 }
 .studio-sections::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
 }
 .glint-studio-site .studio-tabs .studio-tab {
   display: inline-flex;
@@ -4921,7 +4924,6 @@
   gap: 8px;
   flex: none;
   min-height: var(--control-44);
-  margin-bottom: -1px;
   padding: 0;
   border: 0;
   border-bottom: 2px solid transparent;

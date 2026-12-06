@@ -711,6 +711,25 @@ img {
   color: var(--muted);
   font: 600 14px/1.4 var(--body);
 }
+@media (max-width: 767px) {
+  .tab-bar {
+    flex-wrap: nowrap;
+    gap: 0 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .tab-bar > a,
+  .tab-bar > button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
 
 /* ---------- Dialogs, menus, notices ---------- */
 /* Floating layers: surface-1, a line edge and the floating shadow. */

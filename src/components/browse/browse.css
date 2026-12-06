@@ -247,15 +247,19 @@
  * clear of the fade. */
 .browse-quick-filters {
   display: flex;
-  gap: 4px 24px;
+  flex-wrap: nowrap;
+  gap: 0 20px;
   margin: 0;
   padding: 0;
   border-bottom: var(--rule-hair);
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 .browse-quick-filters::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
 }
 @media (max-width: 719px) {
   .browse-quick-filters {
@@ -268,7 +272,6 @@
   align-items: center;
   flex: none;
   min-height: var(--control-44);
-  margin-bottom: -1px;
   border-bottom: 2px solid transparent;
   color: var(--muted);
   font: 500 14px/1.2 var(--body);
@@ -1208,13 +1211,8 @@
   }
 }
 
-/* Quick filters from tablet width up: the line no longer scrolls sideways with its last entries
- * out of view. It is a little tighter under 900px, and wraps if a list ever outgrows one line. */
-@media (min-width: 720px) {
-  .browse-quick-filters {
-    flex-wrap: wrap;
-  }
-}
+/* Quick filters from tablet width up stay on one crisp line so the active 2px accent underline
+ * always sits directly on the bottom border rule instead of floating above a wrapped second row. */
 @media (min-width: 720px) and (max-width: 899px) {
   .browse-quick-filters {
     column-gap: 16px;

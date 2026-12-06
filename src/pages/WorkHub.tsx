@@ -11,7 +11,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap } from "../domain/expansion";
 import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
 import { DataState, label, recordPath } from "../components/ExpansionUI";
-import { ChartLine, FolderOpen, GameController, Storefront } from "@/components/icons";
+import { FolderOpen, GameController, Sparkle, Storefront, Tag } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { glintUrl } from "../domain/origins";
 import { LearningActivity } from "../courses/LearningActivity";
@@ -165,9 +165,10 @@ function LegacyWorkHub({
           ariaLabel="Creator Studio destinations"
           items={[
             { label: "Store & Courses", to: "/workspace/store", Icon: Storefront },
-            { label: "Resources & Promotions", to: "/workspace/creator", active: true, Icon: FolderOpen },
-            { label: "Analytics", to: "/workspace/analytics", Icon: ChartLine },
-            { label: "Glint Studio (Games)", to: glintUrl("/studio"), external: true, Icon: GameController }
+            { label: "Content & Promos", to: "/workspace/creator", active: true, Icon: FolderOpen },
+            { label: "License Keys", to: "/workspace/toolkit?tab=licenses", Icon: Tag },
+            { label: "Affiliates & Drops", to: "/workspace/toolkit?tab=growth", Icon: Sparkle },
+            { label: "Glint Studio", to: glintUrl("/studio"), external: true, Icon: GameController }
           ]}
         />
       )}

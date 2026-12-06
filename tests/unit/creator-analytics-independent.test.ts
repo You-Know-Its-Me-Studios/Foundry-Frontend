@@ -48,7 +48,7 @@ describe("creator analytics presentation with controlled API fixtures", () => {
     // A metric with nothing recorded reads as a quiet note.
     expect(host.textContent).toContain("No data yet");
     await act(async () => button("Advanced Insights").click());
-    expect(host.textContent).toContain("included with Pro");
+    expect(host.textContent).toContain("included with Creator and Studio");
     expect(state.calls.some(call => call.key.startsWith("creator-analytics-pro:") && call.enabled)).toBe(false);
   });
 

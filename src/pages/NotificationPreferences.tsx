@@ -128,7 +128,9 @@ export function PreferencesForm({
   const dirty = !same(value, saved);
   const enabled = events.reduce(
     (count, event) =>
-      count + Number(value[event.app]) + Number(value.emailEnabled && value[event.email]),
+      count +
+      Number(Boolean(value[event.app])) +
+      Number(Boolean(value.emailEnabled && value[event.email])),
     0
   );
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { InlineLoader } from "../components/loading/Loaders";
 import { FeatureGate } from "../components/MembershipTools";
-import { Briefcase, IdentificationCard, Notebook, UserCircle } from "@/components/icons";
+import { IdentificationCard, Notebook, UserCircle } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
@@ -230,12 +230,10 @@ function PortfolioPublishing() {
         label="Builder Presence"
         ariaLabel="Builder Presence views"
         items={[
-          { label: "Profile & Work Samples", to: "/workspace/settings", Icon: UserCircle },
-          { label: "Experience & Resume", to: "/workspace/settings?tab=experience", Icon: Briefcase },
-          { label: "Published Portfolio", to: "/workspace/publishing", active: true, Icon: Notebook },
+          { label: "Profile", to: "/workspace/settings", Icon: UserCircle },
+          { label: "Portfolio", to: "/workspace/publishing", active: true, Icon: Notebook },
           { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard },
-          { label: "Link Hub", to: "/workspace/toolkit?tab=links" },
-          { label: "Proposals", to: "/workspace/toolkit?tab=proposals" },
+          { label: "Link-in-Bio", to: "/workspace/toolkit?tab=links" },
           { label: "NDA & Leads", to: "/workspace/toolkit?tab=portfolio" }
         ]}
       />
@@ -252,7 +250,7 @@ function PortfolioPublishing() {
       />
       {account.data && !account.data.entitlements.portfolioPublishing && (
         <div className="info-box">
-          Foundry portfolio publishing and custom domains are included with Plus.{" "}
+          Portfolio publishing and custom domains are included with Solo and above.{" "}
           <Link to="/pricing">Plans & Pricing</Link>
         </div>
       )}

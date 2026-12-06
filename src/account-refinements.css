@@ -117,11 +117,11 @@
 }
 
 @media (min-width: 720px) and (pointer: fine) {
-  :is(.app-content[data-application="foundry"], .alloy-app) {
+  :where(.app-content[data-application="foundry"], .alloy-app) {
     scrollbar-width: thin;
     scrollbar-color: var(--muted) var(--panel);
   }
-  :is(.app-content[data-application="foundry"], .alloy-app) * {
+  :where(.app-content[data-application="foundry"], .alloy-app) * {
     scrollbar-width: thin;
     scrollbar-color: var(--muted) var(--panel);
   }

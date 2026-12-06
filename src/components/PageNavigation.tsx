@@ -15,7 +15,14 @@ export function PageNavigation({
   onPage: (page: number) => void;
   label?: string;
 }) {
-  if (total <= pageSize) return null;
+  if (
+    !Number.isFinite(total) ||
+    !Number.isFinite(pageSize) ||
+    !Number.isFinite(page) ||
+    pageSize <= 0 ||
+    total <= pageSize
+  )
+    return null;
   const count = Math.ceil(total / pageSize);
   const first = Math.max(1, Math.min(page - 2, count - 4));
   const pages = Array.from({ length: Math.min(5, count) }, (_, index) => first + index);

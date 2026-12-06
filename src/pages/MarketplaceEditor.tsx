@@ -1225,7 +1225,7 @@ export function MarketplaceEditor() {
                     <UsageWarnings metric="products" />
                     {!promotionMembership.data?.features["storefront-promotions"] && (
                       <p>
-                        Upgrade to Pro to create and edit product bundles. Existing published
+                        Upgrade to Creator or Studio to create and edit product bundles. Existing published
                         bundles and buyer access stay intact.{" "}
                         <UpgradeLink feature="storefront-promotions" />
                       </p>
