@@ -3,7 +3,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
 import type { ServiceError } from "../domain/models";
-import { businessCardContact, businessCardPhoto, businessCards } from "../services/businessCard";
+import { businessCardContact, businessCardLogo, businessCardPhoto, businessCards } from "../services/businessCard";
 import { BusinessCardView } from "./BusinessCardView";
 import styles from "./BusinessCardPage.module.css";
 
@@ -32,6 +32,7 @@ export function BusinessCardPage() {
           <BusinessCardView
             card={state.data}
             photoUrl={state.data.photo ? businessCardPhoto(token) : undefined}
+            logoUrl={state.data.logo ? businessCardLogo(token) : undefined}
             contactUrl={businessCardContact(token)}
           />
         )}

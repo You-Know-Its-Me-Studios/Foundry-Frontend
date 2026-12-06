@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Copy, ShareNetwork } from "@/components/icons";
+import { Copy, DownloadSimple, ShareNetwork } from "@/components/icons";
 import { Confirm, Modal } from "../components/ui";
 import { Field } from "../components/ui/field";
 import { ErrorBox } from "../components/ui/errors";
@@ -12,11 +12,13 @@ import styles from "./BusinessCardSettings.module.css";
 export function SharePanel({
   link,
   name,
+  onDownloadPng,
   onClose,
   onResetLink
 }: {
   link: string;
   name: string;
+  onDownloadPng?: () => Promise<void>;
   onClose: () => void;
   onResetLink: () => Promise<unknown>;
 }) {
@@ -99,6 +101,12 @@ export function SharePanel({
           <button type="button" className="button subtle" onClick={() => void share()}>
             <ShareNetwork size={18} aria-hidden="true" />
             Share
+          </button>
+        )}
+        {onDownloadPng && (
+          <button type="button" className="button subtle" onClick={() => void onDownloadPng()}>
+            <DownloadSimple size={18} aria-hidden="true" />
+            PNG
           </button>
         )}
       </div>

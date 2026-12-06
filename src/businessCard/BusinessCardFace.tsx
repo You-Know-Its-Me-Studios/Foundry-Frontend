@@ -1,6 +1,19 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { CardArt, type CardTemplate } from "./CardArt";
+import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import {
+  CardArt,
+  displayWebsite,
+  extractInitials,
+  isLightHex,
+  mixHex,
+  normalizeCardTemplate,
+  resolveCardDesign,
+  type CardTemplate,
+  type CustomCardDesign,
+  type PublicCustomCardDesign
+} from "./CardArt";
 import styles from "./BusinessCard.module.css";
+
+export { displayWebsite };
 
 export type CardFaceDetails = {
   name: string;
@@ -11,22 +24,10 @@ export type CardFaceDetails = {
   website?: string;
 };
 
-/** "https://www.studio.example/" reads as "studio.example" on a card. */
-export function displayWebsite(url: string) {
-  return url.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
-}
+const MIN_SCALE = 0.45;
 
-/** How wide each line may grow, as a percentage of the card's width. Names may run over the top
- * band the artwork leaves clear; titles and contact lines keep to the text column. */
-const NAME_ZONE: Record<CardTemplate, number> = { chalkboard: 59, watercolor: 66, sketchbook: 67 };
-const LINE_ZONE: Record<CardTemplate, number> = { chalkboard: 50, watercolor: 50, sketchbook: 50.5 };
-/** The smallest a name or title may shrink. Contact lines always shrink as far as they need to,
- * so an email, phone or web address is shown in full on one line. */
-const MIN_SCALE = 0.32;
-
-/** Shrinks each [data-fit] line until it fits its zone; lines in one [data-fit-group] share the
- * smallest scale so they read as a set. Sizes are in container units, so the scale holds at every
- * card width; it is measured again once the hand font has loaded. */
+/** Shrinks each [data-fit] line until it stays inside its zone; lines in one [data-fit-group]
+ * share the smallest scale so contact rows stay visually balanced and never clip long emails. */
 function useFitLines(card: React.RefObject<HTMLDivElement | null>, key: string) {
   useLayoutEffect(() => {
     const element = card.current;
@@ -36,13 +37,12 @@ function useFitLines(card: React.RefObject<HTMLDivElement | null>, key: string) 
       if (!width) return;
       const lines = [...element.querySelectorAll<HTMLElement>("[data-fit]")];
       const scales = lines.map(line => {
-        // Measure the full line: lift its width cap meanwhile.
         line.style.setProperty("--fit", "1");
         line.style.maxWidth = "none";
         const room = (Number(line.dataset.fit) / 100) * width * 0.98;
         const natural = line.scrollWidth;
         line.style.maxWidth = "";
-        return Math.min(1, room / natural);
+        return natural > 0 ? Math.min(1, room / natural) : 1;
       });
       const groups = new Map<string, number>();
       lines.forEach((line, index) => {
@@ -51,7 +51,7 @@ function useFitLines(card: React.RefObject<HTMLDivElement | null>, key: string) 
       });
       lines.forEach((line, index) => {
         const group = line.dataset.fitGroup;
-        const scale = group ? groups.get(group)! : Math.max(MIN_SCALE, scales[index]);
+        const scale = group ? Math.max(0.35, groups.get(group)!) : Math.max(MIN_SCALE, scales[index]);
         line.style.setProperty("--fit", String(scale));
       });
     };
@@ -67,77 +67,137 @@ function useFitLines(card: React.RefObject<HTMLDivElement | null>, key: string) 
   }, [card, key]);
 }
 
-const icon = (d: string) => (
-  <svg className={styles.icon} viewBox="0 0 28 24" aria-hidden="true" focusable="false">
-    <path d="M3 5 L1 1 M8 3 L8 0 M13 5 L15 2" className={styles.iconTicks} />
-    <path d={d} />
-  </svg>
-);
 const ICONS = {
-  email: icon("M6 8 H25 V21 H6 Z M6 8 L15.5 15 L25 8"),
-  phone: icon("M9 8 C8 9 8 12 10 15 C12 18 15 21 18 21 C20 21 21 20 21 19 L18 16 L16 17 C14 16 12 14 11 12 L12 10 L9 8 Z"),
-  website: icon("M8 9 H23 V18 H8 Z M5 21 H26")
+  email: (
+    <svg className={styles.icon} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+      <path d="M3.2 5.6 L10 10.8 L16.8 5.6" />
+    </svg>
+  ),
+  phone: (
+    <svg className={styles.icon} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <path d="M5.4 3.6 H8.2 L9.4 6.8 L7.6 8.1 C8.5 10.0 10.0 11.5 11.9 12.4 L13.2 10.6 L16.4 11.8 V14.6 C16.4 15.6 15.6 16.4 14.6 16.4 C8.5 16.0 4.0 11.5 3.6 5.4 C3.6 4.4 4.4 3.6 5.4 3.6 Z" />
+    </svg>
+  ),
+  website: (
+    <svg className={styles.icon} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <circle cx="10" cy="10" r="7.2" />
+      <path d="M2.8 10 H17.2 M10 2.8 C12.2 5.0 12.2 15.0 10 17.2 C7.8 15.0 7.8 5.0 10 2.8 Z" />
+    </svg>
+  )
 };
 
-/** The front of a business card in one of the three designs. Only the details given appear. */
-export function BusinessCardFace({ template, details, heading = "p" }: { template: CardTemplate; details: CardFaceDetails; heading?: "h1" | "p" }) {
-  const words = details.name.trim().split(/\s+/);
-  const last = words.length > 1 ? words.pop()! : "";
-  const first = words.join(" ");
-  const titleLine = [details.title, details.company].filter(Boolean).join(" · ");
+export function BusinessCardFace({
+  template,
+  details,
+  custom,
+  logoUrl,
+  heading = "p",
+  interactive = false
+}: {
+  template: CardTemplate;
+  details: CardFaceDetails;
+  custom?: PublicCustomCardDesign | CustomCardDesign;
+  logoUrl?: string;
+  heading?: "h1" | "p";
+  interactive?: boolean;
+}) {
+  const normalized = normalizeCardTemplate(template);
+  const design = resolveCardDesign(normalized, custom);
+  const bgMid = mixHex(design.bgStart, design.bgEnd, 0.5);
+  const light = isLightHex(bgMid);
+  const mutedInk = mixHex(design.textColor, bgMid, light ? 0.34 : 0.32);
+  const accentBright = mixHex(design.accentColor, "#FFFFFF", 0.42);
+  const initials = extractInitials(details.name);
+
   const rows: { key: keyof typeof ICONS; text: string; label: string }[] = [];
   if (details.email) rows.push({ key: "email", text: details.email, label: "Email" });
   if (details.phone) rows.push({ key: "phone", text: details.phone, label: "Phone" });
   if (details.website) rows.push({ key: "website", text: displayWebsite(details.website), label: "Website" });
+
   const Name = heading;
   const card = useRef<HTMLDivElement>(null);
-  useFitLines(card, `${template}|${details.name}|${titleLine}|${rows.map(row => row.text).join("|")}`);
-  const highlighted = (word: string): ReactNode => (
-    <span className={styles.highlight}>
-      <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        {template === "chalkboard" ? (
-          <path d="M2 18 L8 13 L30 15 L52 11 L80 13 L98 9 L96 16 L99 22 L74 23 L60 28 L34 25 L12 28 L4 24 Z M6 20 L92 17 M10 24 L88 21" />
-        ) : (
-          <path d="M3 6 L30 4 L62 6 L97 3 L95 15 L98 27 L64 25 L34 28 L2 26 L4 15 Z" />
-        )}
-      </svg>
-      <span>{word}</span>
-    </span>
+  const nameZone = design.layout === "centered" ? 84 : design.layout === "split" ? 58 : 62;
+  const lineZone = design.layout === "centered" ? 86 : design.layout === "split" ? 60 : 66;
+  const hasTopCenterMark = design.layout === "centered" && design.markMode !== "none";
+
+  useFitLines(
+    card,
+    `${normalized}|${design.layout}|${design.font}|${details.name}|${details.title ?? ""}|${details.company ?? ""}|${rows.map(r => r.text).join("|")}`
   );
+
+  const cardVars = {
+    "--card-bg": design.bgEnd,
+    "--card-ink": design.textColor,
+    "--card-muted": mutedInk,
+    "--card-accent": design.accentColor,
+    "--card-accent-bright": accentBright
+  } as CSSProperties;
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!interactive || !card.current) return;
+    const rect = card.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    const rx = (0.5 - py) * 7;
+    const ry = (px - 0.5) * 9;
+    card.current.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    card.current.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    card.current.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    card.current.style.setProperty("--sheen-angle", `${(104 + px * 38).toFixed(1)}deg`);
+    card.current.style.setProperty("--sheen-op", "1");
+  };
+
+  const onPointerLeave = () => {
+    if (!interactive || !card.current) return;
+    card.current.style.transform = "";
+    card.current.style.setProperty("--sheen-op", "0");
+  };
+
   return (
-    <div ref={card} className={styles.card} data-template={template}>
-      <CardArt template={template} />
-      <div className={styles.text}>
-        <div className={styles.nameBlock}>
-          {template === "watercolor" && (
-            <svg className={styles.label} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path className={styles.labelShadow} d="M3 12 L22 9 L24 13 L60 8 L63 11 L98 9 L99 36 L74 37 L71 40 L36 37 L33 40 L4 38 Z" />
-              <path d="M1 6 L20 3 L22 7 L58 2 L61 5 L96 3 L97 31 L72 32 L69 35 L34 32 L31 35 L2 33 Z" />
-            </svg>
-          )}
-          {template === "watercolor" && <span className={styles.tape} aria-hidden="true" />}
-          <Name className={styles.name} data-fit={NAME_ZONE[template]}>
-            {template === "watercolor" ? (
-              details.name
-            ) : last ? (
-              <>
-                {first} {highlighted(last)}
-              </>
-            ) : (
-              highlighted(first)
-            )}
+    <div
+      ref={card}
+      className={styles.card}
+      style={cardVars}
+      data-template={normalized}
+      data-finish={design.finish}
+      data-layout={design.layout}
+      data-font={design.font}
+      data-tone={light ? "light" : "dark"}
+      data-edge={design.edgeStripe}
+      data-centered-mark={hasTopCenterMark || undefined}
+      onPointerMove={interactive ? onPointerMove : undefined}
+      onPointerLeave={interactive ? onPointerLeave : undefined}
+    >
+      <CardArt template={normalized} custom={design} initials={initials} logoUrl={logoUrl} />
+      <div className={styles.content}>
+        <div className={styles.identity}>
+          <Name className={styles.name} data-fit={nameZone}>
+            {details.name}
           </Name>
+          {details.title && (
+            <p className={styles.role} data-fit={lineZone}>
+              {details.title}
+            </p>
+          )}
+          {details.company && (
+            <p className={styles.company} data-fit={lineZone}>
+              {details.company}
+            </p>
+          )}
+          {(details.title || details.company || rows.length > 0) && <div className={styles.divider} aria-hidden="true" />}
         </div>
-        {titleLine && (
-          <p className={styles.title} data-fit={LINE_ZONE[template]}>
-            <span>{titleLine}</span>
-          </p>
-        )}
         {rows.length > 0 && (
           <ul className={styles.rows}>
             {rows.map(row => (
-              <li key={row.key} data-fit={LINE_ZONE[template]} data-fit-group="rows">
-                {template !== "sketchbook" && ICONS[row.key]}
+              <li
+                key={row.key}
+                className={row.key === "website" ? styles.rowUrl : row.key === "phone" ? styles.rowPhone : undefined}
+                data-fit={lineZone}
+                data-fit-group="rows"
+              >
+                {ICONS[row.key]}
                 <span className="sr-only">{row.label}: </span>
                 <span>{row.text}</span>
               </li>
@@ -145,6 +205,7 @@ export function BusinessCardFace({ template, details, heading = "p" }: { templat
           </ul>
         )}
       </div>
+      {interactive && <div className={styles.sheen} aria-hidden="true" />}
     </div>
   );
 }

@@ -251,7 +251,8 @@ export function Pricing() {
         heading: "Included on Free",
         items: [
           "Full Alloy workspace (Pulse, Direct Messages, Hubs, Rooms, Kanban Boards, Workbench review, and Anchors)",
-          "Profiles, work samples, PDF/Word resume export, and digital business card",
+          "Business Card Studio: 6 luxury embossed & metallic templates, Custom Card Creator, custom logos, QR sharing, and 300-DPI PNG export",
+          "Profiles, work samples, and PDF/Word resume export",
           "MCP server access for Claude Code, Cursor, and Codex"
         ]
       };

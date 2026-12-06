@@ -1,7 +1,7 @@
 import { request } from "./api";
 import { API_ROOT, fetchJsonWithRecovery } from "./connection";
 import { ServiceError } from "../domain/models";
-import type { CardTemplate } from "../businessCard/CardArt";
+import type { CardTemplate, CustomCardDesign, PublicCustomCardDesign } from "../businessCard/CardArt";
 
 /** Backend `business-card/card.ts` is the authority for these shapes and their validation. */
 export const CARD_FIELDS = ["title", "company", "email", "phone", "website"] as const;
@@ -17,6 +17,7 @@ export type BusinessCardSettings = {
   includePhoto: boolean;
   includeProfile: boolean;
   includePortfolio: boolean;
+  custom?: CustomCardDesign;
 };
 export type OwnBusinessCard = {
   card: BusinessCardSettings;
@@ -34,6 +35,8 @@ export type RecipientBusinessCard = {
   phone?: string;
   website?: string;
   photo: boolean;
+  logo?: boolean;
+  custom?: PublicCustomCardDesign;
   links: { label: string; url: string }[];
   profileUrl?: string;
   portfolioUrl?: string;
@@ -58,4 +61,5 @@ export const businessCards = {
 
 export const businessCardLink = (token: string) => `${window.location.origin}/card/${encodeURIComponent(token)}`;
 export const businessCardPhoto = (token: string) => `${API_ROOT}/public/cards/${encodeURIComponent(token)}/photo`;
+export const businessCardLogo = (token: string) => `${API_ROOT}/public/cards/${encodeURIComponent(token)}/logo`;
 export const businessCardContact = (token: string) => `${API_ROOT}/public/cards/${encodeURIComponent(token)}/contact.vcf`;

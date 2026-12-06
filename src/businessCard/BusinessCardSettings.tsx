@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
-import { Briefcase, IdentificationCard, Notebook, Plus, ShareNetwork, Trash, UserCircle } from "@/components/icons";
+import { Briefcase, DownloadSimple, IdentificationCard, Notebook, Plus, ShareNetwork, SlidersHorizontal, Trash, UserCircle } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { useExpansion } from "../app/expansion";
@@ -20,7 +20,18 @@ import {
 } from "../services/businessCard";
 import { BusinessCardFace } from "./BusinessCardFace";
 import { BusinessCardView } from "./BusinessCardView";
-import { CARD_TEMPLATE_LABELS, CARD_TEMPLATES } from "./CardArt";
+import {
+  CARD_TEMPLATE_BADGES,
+  CARD_TEMPLATE_LABELS,
+  CARD_TEMPLATES,
+  DEFAULT_CUSTOM_DESIGN,
+  normalizeCardTemplate,
+  STARTER_CUSTOM_PRESETS,
+  type CustomCardDesign,
+  type StarterCardTemplate
+} from "./CardArt";
+import { CustomCardStudio } from "./CustomCardStudio";
+import { exportBusinessCardPng } from "./exportCardPng";
 import { SharePanel } from "./SharePanel";
 import "../pages/foundry-workspace.css";
 import "../pages/foundry-settings.css";
@@ -42,7 +53,15 @@ const withScheme = (value: string) => {
 
 /** Exactly what a recipient would get for these settings. */
 function recipientCard(card: CardSettings, available: OwnBusinessCard["available"], profileUrl: string): RecipientBusinessCard {
-  const shown: RecipientBusinessCard = { template: card.template, name: card.name.trim() || "Your Name", photo: card.includePhoto && available.photo, links: [] };
+  const template = normalizeCardTemplate(card.template);
+  const shown: RecipientBusinessCard = {
+    template,
+    name: card.name.trim() || "Your Name",
+    photo: card.includePhoto && available.photo,
+    logo: template === "custom" && card.custom?.markMode === "logo" && !!card.custom?.logoMediaId,
+    custom: template === "custom" ? card.custom : undefined,
+    links: []
+  };
   for (const field of CARD_FIELDS) {
     const detail = card.fields[field];
     if (detail.include && detail.value.trim()) shown[field] = field === "website" ? withScheme(detail.value) : detail.value.trim();
@@ -65,10 +84,18 @@ export function BusinessCardSettings() {
 function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; onSaved: (value: OwnBusinessCard) => void }) {
   const task = useTask();
   const person = usePerson();
-  const photo = useMediaSource(person?.avatarMediaId || undefined, undefined, 256);
-  const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState<CardSettings>(initial.card);
+  const normalizedInitial = useMemo<OwnBusinessCard>(
+    () => ({ ...initial, card: { ...initial.card, template: normalizeCardTemplate(initial.card.template) } }),
+    [initial]
+  );
+  const [saved, setSaved] = useState(normalizedInitial);
+  const [draft, setDraft] = useState<CardSettings>(normalizedInitial.card);
   const [sharing, setSharing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const photo = useMediaSource(person?.avatarMediaId || undefined, undefined, 256);
+  const logo = useMediaSource(draft.custom?.logoMediaId || undefined, undefined, 512);
+
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved.card), [draft, saved]);
   const errors = task.error?.fields ?? {};
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
@@ -88,6 +115,26 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
     task.clearError();
     setDraft(current => ({ ...current, ...patch }));
   };
+  const updateCustom = (patch: Partial<CustomCardDesign>) => {
+    task.clearError();
+    setDraft(current => ({
+      ...current,
+      template: "custom",
+      custom: { ...(current.custom ?? DEFAULT_CUSTOM_DESIGN), ...patch }
+    }));
+  };
+  const forkStarterToCustom = (starter: StarterCardTemplate) => {
+    task.clearError();
+    setDraft(current => ({
+      ...current,
+      template: "custom",
+      custom: {
+        ...STARTER_CUSTOM_PRESETS[starter],
+        logoMediaId: current.custom?.logoMediaId,
+        monogramText: current.custom?.monogramText ?? ""
+      }
+    }));
+  };
   const setField = (field: CardField, patch: Partial<CardSettings["fields"][CardField]>) =>
     update({
       fields: {
@@ -105,11 +152,13 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
 
   const persist = (message?: string) =>
     task.run(async () => {
-      const result = await businessCards.save({
+      const payload: CardSettings = {
         ...draft,
         fields: { ...draft.fields, website: { ...draft.fields.website, value: withScheme(draft.fields.website.value) } },
-        links: draft.links.map(link => ({ ...link, url: withScheme(link.url) }))
-      });
+        links: draft.links.map(link => ({ ...link, url: withScheme(link.url) })),
+        ...(draft.template === "custom" || draft.custom ? { custom: { ...DEFAULT_CUSTOM_DESIGN, ...(draft.custom ?? {}) } } : {})
+      };
+      const result = await businessCards.save(payload);
       setSaved(result);
       setDraft(result.card);
       onSaved(result);
@@ -124,6 +173,23 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
   };
 
   const preview = recipientCard(draft, saved.available, "#");
+  const activeCustom = draft.custom ?? DEFAULT_CUSTOM_DESIGN;
+
+  const downloadPng = async () => {
+    setExporting(true);
+    try {
+      await exportBusinessCardPng({
+        template: preview.template,
+        details: preview,
+        custom: preview.custom,
+        logoUrl: preview.logo ? logo.src : undefined,
+        logoCredentials: "include"
+      });
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const footer = (
     <div className="account-save-footer" data-dirty={dirty || undefined}>
       <span className="muted small" role="status">
@@ -139,15 +205,22 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
       </div>
     </div>
   );
+
   return (
     <AccountPage
       title="Business Card"
       className={`business-card-settings ${styles.editorPage}`}
       actions={
-        <button type="button" className="button" disabled={task.pending} onClick={() => void share()}>
-          <ShareNetwork size={20} aria-hidden="true" />
-          Share Your Business Card
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className="button subtle" disabled={exporting} onClick={() => void downloadPng()}>
+            <DownloadSimple size={18} aria-hidden="true" />
+            {exporting ? "Exporting PNG…" : "Download PNG"}
+          </button>
+          <button type="button" className="button" disabled={task.pending} onClick={() => void share()}>
+            <ShareNetwork size={20} aria-hidden="true" />
+            Share Your Business Card
+          </button>
+        </div>
       }
       footer={footer}
     >
@@ -173,6 +246,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
         <SharePanel
           link={businessCardLink(saved.token)}
           name={saved.card.name}
+          onDownloadPng={downloadPng}
           onClose={() => setSharing(false)}
           onResetLink={async () => {
             const result = await businessCards.resetLink();
@@ -193,25 +267,63 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
         >
           <ErrorBox error={task.error} hideFields />
           <section className="operational-section">
-            <h2>Design</h2>
+            <div className={styles.designHeader}>
+              <div>
+                <h2>Design</h2>
+                <p className="muted small">Pick one of six unbranded luxury starter templates or build your own in Custom Studio.</p>
+              </div>
+              {draft.template !== "custom" && (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() => forkStarterToCustom(draft.template as StarterCardTemplate)}
+                >
+                  <SlidersHorizontal size={16} aria-hidden="true" />
+                  Customize This Starter
+                </button>
+              )}
+            </div>
             <div className={styles.designs} role="radiogroup" aria-label="Card design">
-              {CARD_TEMPLATES.map(template => (
-                <label key={template} className={styles.design} data-selected={draft.template === template || undefined}>
-                  <input
-                    type="radio"
-                    name="card-template"
-                    value={template}
-                    checked={draft.template === template}
-                    onChange={() => update({ template })}
-                  />
-                  <span className={styles.designFace} aria-hidden="true">
-                    <BusinessCardFace template={template} details={preview} />
-                  </span>
-                  <span className={styles.designLabel}>{CARD_TEMPLATE_LABELS[template]}</span>
-                </label>
-              ))}
+              {CARD_TEMPLATES.map(template => {
+                const isCustom = template === "custom";
+                return (
+                  <label key={template} className={styles.design} data-selected={draft.template === template || undefined}>
+                    <input
+                      type="radio"
+                      name="card-template"
+                      value={template}
+                      checked={draft.template === template}
+                      onChange={() => {
+                        if (isCustom && !draft.custom) {
+                          const from = draft.template !== "custom" ? (draft.template as StarterCardTemplate) : "obsidian-press";
+                          forkStarterToCustom(from);
+                        } else {
+                          update({ template });
+                        }
+                      }}
+                    />
+                    <span className={styles.designFace} aria-hidden="true">
+                      <BusinessCardFace
+                        template={template}
+                        custom={isCustom ? activeCustom : undefined}
+                        logoUrl={isCustom && activeCustom.markMode === "logo" ? logo.src : undefined}
+                        details={preview}
+                      />
+                    </span>
+                    <span className={styles.designMeta}>
+                      <span className={styles.designLabel}>{CARD_TEMPLATE_LABELS[template]}</span>
+                      <span className={styles.designBadge}>{CARD_TEMPLATE_BADGES[template]}</span>
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </section>
+
+          {draft.template === "custom" && (
+            <CustomCardStudio design={activeCustom} errors={errors} onChange={updateCustom} />
+          )}
+
           <section className="operational-section">
             <h2>Card Details</h2>
             <Field label="Name on Card" required error={errors.name}>
@@ -311,8 +423,16 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
           )}
         </form>
         <aside className={styles.preview} aria-labelledby="business-card-preview-heading">
-          <h2 id="business-card-preview-heading">Preview</h2>
-          <BusinessCardView card={preview} photoUrl={preview.photo ? photo.src : undefined} preview />
+          <div className={styles.previewHeader}>
+            <h2 id="business-card-preview-heading">Preview</h2>
+            <span className="muted small">300-DPI Print Ready</span>
+          </div>
+          <BusinessCardView
+            card={preview}
+            photoUrl={preview.photo ? photo.src : undefined}
+            logoUrl={preview.logo ? logo.src : undefined}
+            preview
+          />
         </aside>
       </div>
     </AccountPage>

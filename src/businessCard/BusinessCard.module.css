@@ -1,220 +1,310 @@
-@font-face {
-  font-family: "Gochi Hand";
-  src: url("../../node_modules/@fontsource/gochi-hand/files/gochi-hand-latin-400-normal.woff2")
-    format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* A 3.5 x 2 in business card. Type is sized in container units so the card reads the same at
- * any width; each line shrinks (--fit, measured in BusinessCardFace) to stay inside its zone:
- * names over the clear top band, everything else in the left 57% the artwork leaves free. */
+/* Standard 3.5 x 2 in (7:4) luxury business card face. All typography scales cleanly in
+ * container query units (cqw) and fits its zone without truncating email addresses. */
 .card {
   position: relative;
   container-type: inline-size;
   aspect-ratio: 7 / 4;
   width: 100%;
   overflow: hidden;
-  border-radius: 6px;
-  box-shadow: 0 1px 0 rgb(0 0 0 / 0.08), 0 10px 24px -14px rgb(0 0 0 / 0.55);
-  font-family: "Gochi Hand", cursive;
+  border-radius: 3.4cqw;
+  background: var(--card-bg, #0b101c);
+  color: var(--card-ink, #eff4ff);
+  font-family: var(--body, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  box-shadow:
+    0 20px 44px -18px rgb(0 0 0 / 0.62),
+    0 4px 12px -4px rgb(0 0 0 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  transition: transform 0.18s ease-out, box-shadow 0.22s ease;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
+
+.card[data-tone="light"] {
+  box-shadow:
+    0 20px 44px -18px rgb(10 18 38 / 0.35),
+    0 4px 12px -4px rgb(10 18 38 / 0.18),
+    inset 0 1.5px 0 rgb(255 255 255 / 0.92),
+    inset 1px 0 0 rgb(255 255 255 / 0.65),
+    inset 0 -1.5px 0 rgb(24 36 58 / 0.25);
+}
+
 .card > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+  pointer-events: none;
 }
-.text {
+
+.sheen {
   position: absolute;
-  inset: 0 43% 0 0;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: var(--sheen-op, 0);
+  transition: opacity 0.24s ease;
+  background: radial-gradient(
+    circle 68% at var(--mx, 28%) var(--my, 24%),
+    rgb(255 255 255 / 0.22) 0%,
+    rgb(255 255 255 / 0.05) 38%,
+    transparent 72%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.card[data-finish="metallic-foil"] .sheen,
+.card[data-finish="carbon-weave"] .sheen,
+.card[data-finish="spot-uv"] .sheen {
+  background: linear-gradient(
+    var(--sheen-angle, 122deg),
+    transparent 20%,
+    rgb(255 255 255 / 0.14) 45%,
+    rgb(255 255 255 / 0.22) 50%,
+    rgb(255 255 255 / 0.06) 56%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+}
+
+.card[data-finish="brushed-metal"] .sheen {
+  background: linear-gradient(
+    var(--sheen-angle, 118deg),
+    transparent 18%,
+    rgb(255 255 255 / 0.42) 48%,
+    transparent 74%
+  );
+  mix-blend-mode: overlay;
+}
+
+/* Content layout */
+.content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 2.4cqw;
-  padding: 8.5cqw 0 4cqw 6.5cqw;
+  justify-content: space-between;
+  padding: 8.2cqw 6.8cqw 7.4cqw 7.6cqw;
 }
-.nameBlock {
-  position: relative;
-  align-self: flex-start;
+
+.card[data-edge="left"] .content {
+  padding-left: 9.2cqw;
 }
+
+.card[data-edge="top"] .content {
+  padding-top: 9.2cqw;
+}
+
+.card[data-layout="centered"] .content {
+  align-items: center;
+  text-align: center;
+  padding: 7.4cqw 7cqw;
+}
+
+.card[data-layout="centered"][data-centered-mark] .content {
+  justify-content: flex-end;
+  gap: 3cqw;
+  padding-top: 23cqw;
+  padding-bottom: 6.2cqw;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9cqw;
+  max-width: 65%;
+}
+
+.card[data-layout="centered"] .identity {
+  align-items: center;
+  max-width: 88%;
+}
+
+.card[data-layout="split"] .identity {
+  max-width: 60%;
+}
+
 .name {
-  position: relative;
   margin: 0;
-  /* The shared card page renders the name as its h1; keep the template's ink, not the page's. */
-  color: inherit;
+  color: var(--card-ink);
   width: max-content;
-  font-size: calc(10.5cqw * var(--fit, 1));
-  line-height: 1.02;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  -webkit-text-stroke: 0.045em currentColor;
-  paint-order: stroke fill;
-}
-.highlight {
-  position: relative;
-  display: inline-block;
-}
-.highlight > span {
-  position: relative;
-}
-.highlight > svg {
-  position: absolute;
-  left: -0.12em;
-  right: -0.12em;
-  top: 0.38em;
-  bottom: -0.02em;
-  width: calc(100% + 0.24em);
-  height: 0.62em;
-}
-/* Details people need to read exactly (title, email, phone, website) use the plain body face;
- * only the name keeps the template's hand lettering. */
-.title,
-.rows {
-  font-family: var(--body, "IBM Plex Sans", Arial, sans-serif);
-}
-.title {
-  margin: 0;
-  width: max-content;
-  font-size: calc(4.4cqw * var(--fit, 1));
-  letter-spacing: 0.1em;
-  line-height: 1.15;
-  text-transform: uppercase;
+  font-family: var(--font-display, "IBM Plex Sans Condensed", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  font-size: calc(7.4cqw * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.title > span {
-  position: relative;
-  display: inline-block;
+
+.card[data-font="editorial"] .name {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  letter-spacing: -0.01em;
 }
+
+.card[data-font="mono"] .name {
+  font-family: var(--mono, "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  font-size: calc(6.4cqw * var(--fit, 1));
+  letter-spacing: -0.03em;
+}
+
+.card[data-layout="centered"] .name {
+  font-size: calc(6.8cqw * var(--fit, 1));
+}
+
+.role {
+  margin: 0.35cqw 0 0;
+  width: max-content;
+  color: var(--card-accent);
+  font-size: calc(2.85cqw * var(--fit, 1));
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.company {
+  margin: 0;
+  width: max-content;
+  color: var(--card-muted);
+  font-size: calc(3.15cqw * var(--fit, 1));
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.divider {
+  width: 16cqw;
+  height: 1.8px;
+  margin-top: 1.4cqw;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--card-accent) 0%, color-mix(in srgb, var(--card-accent) 18%, transparent) 100%);
+}
+
+.card[data-layout="centered"] .divider {
+  width: 22cqw;
+  background: linear-gradient(90deg, transparent 0%, var(--card-accent) 50%, transparent 100%);
+}
+
 .rows {
-  display: grid;
-  gap: 1.2cqw;
-  margin: 0.6cqw 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05cqw;
+  margin: 0;
   padding: 0;
   list-style: none;
+  max-width: 72%;
 }
+
+.card[data-layout="centered"] .rows {
+  align-items: center;
+  max-width: 90%;
+}
+
+.card[data-layout="split"] .rows {
+  max-width: 62%;
+}
+
 .rows li {
   display: flex;
   align-items: center;
-  gap: 0.45em;
+  gap: 1.35cqw;
   width: max-content;
-  max-width: 50cqw;
-  font-size: calc(4.2cqw * var(--fit, 1));
-  line-height: 1.15;
+  color: var(--card-ink);
+  font-size: calc(2.95cqw * var(--fit, 1));
+  line-height: 1.25;
   white-space: nowrap;
 }
+
+.rowPhone {
+  color: var(--card-muted);
+}
+
+.rowUrl {
+  color: var(--card-accent);
+  font-family: var(--mono, "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  font-size: calc(2.8cqw * var(--fit, 1));
+  font-weight: 500;
+}
+
 .icon {
   flex: none;
-  width: 1.45em;
-  height: 1.25em;
+  width: 2.75cqw;
+  height: 2.75cqw;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+  opacity: 0.78;
 }
 
-/* Chalkboard: chalk lettering on a green board, an amber swash under the last name. */
-.card[data-template="chalkboard"] {
-  color: #f4ecd6;
-  background: #1d3426;
+/* Tactile finish text treatments */
+.card[data-finish="blind-deboss"][data-tone="dark"] .name {
+  text-shadow:
+    0 1.5px 2px rgb(0 0 0 / 0.92),
+    0 -0.6px 0 rgb(255 255 255 / 0.24);
 }
-.card[data-template="chalkboard"] .highlight > svg path {
-  fill: #efa52b;
-  stroke: #e19417;
-  stroke-width: 1.2;
-  vector-effect: non-scaling-stroke;
-}
-.card[data-template="chalkboard"] .iconTicks {
-  stroke: #efa52b;
+.card[data-finish="blind-deboss"][data-tone="dark"] .divider {
+  height: 2px;
+  background: linear-gradient(180deg, rgb(2 4 8 / 0.95) 0 50%, rgb(185 204 255 / 0.2) 51% 100%);
 }
 
-/* Watercolor: ink on cream paper, the name on a taped, torn paper label, the title on an
- * amber wash. */
-.card[data-template="watercolor"] {
-  color: #2a2024;
-  background: #f3e5cd;
-}
-.card[data-template="watercolor"] .text {
-  padding: 7.5cqw 0 4cqw 5cqw;
-  gap: 2.8cqw;
-}
-.card[data-template="watercolor"] .nameBlock {
-  padding: 2.2cqw 3.4cqw 2.6cqw 3cqw;
-  margin-left: -1cqw;
-}
-.label {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.label path {
-  fill: #fbf3e4;
-  stroke: #2a2024;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-.label .labelShadow {
-  fill: #d7613f;
-  stroke: none;
-  opacity: 0.85;
-}
-.tape {
-  position: absolute;
-  left: 1.5cqw;
-  top: -2.8cqw;
-  width: 15cqw;
-  height: 4.6cqw;
-  transform: rotate(-7deg);
-  background: repeating-linear-gradient(-55deg, rgb(242 167 45 / 0.85) 0 1.4cqw, rgb(251 233 196 / 0.85) 1.4cqw 2.6cqw);
-  box-shadow: 0 0 0 1px rgb(42 32 36 / 0.15);
-}
-.card[data-template="watercolor"] .name {
-  font-size: calc(9.4cqw * var(--fit, 1));
-}
-.card[data-template="watercolor"] .title > span {
-  padding: 0.5cqw 2cqw 0.6cqw 1.6cqw;
-  margin-left: -1.6cqw;
-  background:
-    radial-gradient(ellipse at 20% 40%, rgb(255 255 255 / 0.25), transparent 60%),
-    linear-gradient(176deg, rgb(242 167 45 / 0.92), rgb(233 145 30 / 0.92));
-  border-radius: 1.2cqw 2.4cqw 1.6cqw 2.8cqw / 2cqw 1.2cqw 2.6cqw 1.4cqw;
+.card[data-finish="raised-emboss"][data-tone="light"] .name,
+.card[data-finish="matte-cotton"][data-tone="light"] .name {
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.92),
+    0 -0.5px 0 rgb(12 18 34 / 0.16);
 }
 
-/* Sketchbook: marker on graph paper, an amber highlighter block and an underlined title. */
-.card[data-template="sketchbook"] {
-  color: #2a2024;
-  background: #f8efdc;
+.card[data-finish="brushed-metal"][data-tone="light"] .name,
+.card[data-finish="brushed-metal"][data-tone="light"] .rows li {
+  text-shadow:
+    0 1.1px 0 rgb(255 255 255 / 0.72),
+    0 -0.6px 0 rgb(8 12 24 / 0.24);
 }
-.card[data-template="sketchbook"] .text {
-  padding-left: 6cqw;
+
+.card[data-finish="metallic-foil"] .name {
+  background: linear-gradient(
+    125deg,
+    #ffffff 0%,
+    var(--card-accent-bright) 34%,
+    var(--card-accent) 62%,
+    #f5f8ff 86%,
+    var(--card-accent-bright) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1.2px 1.6px rgb(0 0 0 / 0.9));
 }
-.card[data-template="sketchbook"] .highlight > svg {
-  top: 0.04em;
-  bottom: -0.04em;
-  height: 1em;
+
+.card[data-finish="frosted-glass"] .name {
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--card-accent) 36%, transparent);
 }
-.card[data-template="sketchbook"] .highlight > svg path {
-  fill: #f2a72d;
-  opacity: 0.9;
+.card[data-finish="frosted-glass"] .role {
+  padding: 0.55cqw 1.7cqw;
+  border-radius: 999px;
+  font-size: calc(2.55cqw * var(--fit, 1));
+  color: var(--card-accent-bright);
+  background: color-mix(in srgb, var(--card-accent) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-accent-bright) 38%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
-.card[data-template="sketchbook"] .title > span {
-  padding-bottom: 1.4cqw;
+.card[data-finish="frosted-glass"] .divider {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.28) 0%, color-mix(in srgb, var(--card-accent) 30%, transparent) 55%, transparent 100%);
 }
-.card[data-template="sketchbook"] .title > span::after {
-  content: "";
-  position: absolute;
-  left: -0.4cqw;
-  right: -1cqw;
-  bottom: 0;
-  height: 0.9cqw;
-  border-radius: 1cqw;
-  background: #f2a72d;
-  transform: rotate(-0.6deg);
+.card[data-finish="frosted-glass"] .rowUrl {
+  color: var(--card-accent-bright);
+}
+
+.card[data-finish="carbon-weave"] .name,
+.card[data-finish="spot-uv"] .name {
+  text-shadow:
+    0 2px 3px rgb(0 0 0 / 0.9),
+    0 -0.5px 0 rgb(255 255 255 / 0.2);
 }

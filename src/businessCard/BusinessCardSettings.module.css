@@ -1,5 +1,5 @@
-/* Editor cards on the left, the recipient preview on a tan panel on the right (sticky) on wide
- * screens; one column, preview after the form, on narrow ones. */
+/* Editor cards on the left, the recipient preview sticky on the right on wide screens;
+ * one column, preview after the form, on narrow viewports. */
 .editorPage {
   min-width: 0;
 }
@@ -11,6 +11,12 @@
 .editorPage > :global(.account-page-content) > * {
   margin-block: 0;
 }
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
 .layout {
   display: grid;
   gap: 24px 40px;
@@ -18,7 +24,7 @@
 }
 @media (min-width: 1100px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
   }
   .preview {
     position: sticky;
@@ -31,8 +37,6 @@
   gap: 24px;
   min-width: 0;
 }
-/* Each part of the card is a settings card: 24px inside, an 18px corner, the lighter stock.
- * Details pair up two to a row; everything else spans the card. */
 .form > section:global(.operational-section) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -47,7 +51,9 @@
   grid-column: 1 / -1;
   margin: 0;
 }
-.form > section > h2 {
+.form > section > h2,
+.designHeader h2,
+.studioHeader h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: 20px;
@@ -55,11 +61,25 @@
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
+.designHeader,
+.studioHeader,
+.previewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.designHeader p,
+.studioHeader p {
+  margin: 4px 0 0;
+}
 .preview {
   display: grid;
   gap: 16px;
   min-width: 0;
   padding: 24px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel2);
 }
@@ -77,7 +97,7 @@
 
 .designs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
   gap: 12px;
 }
 .design {
@@ -88,12 +108,15 @@
   border: 2px solid var(--line);
   border-radius: var(--radius-lg);
   cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.design:hover {
+  border-color: var(--accent);
 }
 .design[data-selected] {
-  border-color: var(--text);
+  border-color: var(--accent);
   background: var(--panel2);
 }
-/* The radio is invisible, so its design tile carries the family's keyboard ring. */
 :global(:root:not([data-input-mode="pointer"])) .design:has(input:focus-visible) {
   outline: 2px solid var(--focus-outer);
   outline-offset: 2px;
@@ -108,10 +131,148 @@
   display: block;
   pointer-events: none;
 }
+.designMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px;
+}
 .designLabel {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  text-align: center;
+}
+.designBadge {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Custom Card Studio controls */
+.studioSection {
+  gap: 18px !important;
+}
+.studioGroup {
+  display: grid;
+  gap: 8px;
+}
+.studioLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studioPill {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.studioPill:hover {
+  border-color: var(--accent);
+}
+.studioPill[data-active] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.paletteGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paletteChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.paletteChip:hover {
+  border-color: var(--accent);
+}
+.paletteSwatches {
+  display: inline-flex;
+  align-items: center;
+}
+.paletteSwatches > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(128 128 128 / 0.35);
+  margin-left: -3px;
+}
+.paletteSwatches > span:first-child {
+  margin-left: 0;
+}
+
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 16px;
+}
+.colorInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.colorPicker {
+  width: 38px !important;
+  min-width: 38px;
+  height: 38px;
+  padding: 2px !important;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+}
+.hexInput {
+  font-family: var(--mono, ui-monospace, monospace);
+  text-transform: uppercase;
+}
+.angleRow {
+  display: grid;
+  gap: 6px;
+}
+.angleLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+.angleSlider {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.monogramRow {
+  max-width: 240px;
+}
+.logoPanel {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
 }
 
 .detail {
@@ -120,8 +281,6 @@
   gap: 8px;
   margin: 0;
 }
-/* Stacked by their container: a grid item is laid out as a block whatever the label's own
- * display, so every checkbox lines up in one column. */
 .options {
   display: grid;
   justify-items: start;
@@ -140,15 +299,12 @@
   flex-basis: 20px;
   margin: 0;
 }
-/* The shared checkbox-label style pads labels like chips; here they line up with the fields'
- * left edge. The selector outranks that shared rule. */
 .editorPage .form label.include:has(> input[type="checkbox"]) {
   padding-inline: 0;
 }
 .include:has(input:disabled) {
   color: var(--muted);
 }
-/* A link: its name and address side by side, then whether it is on the card and Remove. */
 .link {
   display: grid;
   gap: 16px 24px;
@@ -194,7 +350,6 @@
   height: auto;
   border: 1px solid var(--control-boundary);
   border-radius: var(--radius-lg);
-  /* A QR code needs a white quiet zone to scan, whatever the theme. */
   background: #ffffff;
 }
 .qrPending {

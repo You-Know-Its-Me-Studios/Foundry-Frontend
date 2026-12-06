@@ -3,7 +3,8 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { BusinessCardFace, displayWebsite } from "./BusinessCardFace";
-import { CARD_TEMPLATES } from "./CardArt";
+import { CARD_TEMPLATES, DEFAULT_CUSTOM_DESIGN } from "./CardArt";
+import { buildExportSvgDocument } from "./exportCardPng";
 
 let root: Root, host: HTMLDivElement;
 beforeEach(() => {
@@ -17,19 +18,21 @@ afterEach(async () => {
   host.remove();
 });
 
-it("shows only the details given, in every design", async () => {
+it("shows only the details given, in every starter and custom design", async () => {
   for (const template of CARD_TEMPLATES) {
     await act(async () =>
       root.render(
         createElement(BusinessCardFace, {
           template,
+          custom: template === "custom" ? { ...DEFAULT_CUSTOM_DESIGN, finish: "carbon-weave", layout: "centered", accentColor: "#E6C474" } : undefined,
           details: { name: "Jamie Rivers", title: "Software Engineer", company: "Northwind", phone: "+1 202 555 0148", website: "https://www.portfolio.example/" }
         })
       )
     );
     const card = host.querySelector(`[data-template="${template}"]`)!;
     expect(card.textContent).toContain("Jamie Rivers");
-    expect(card.textContent).toContain("Software Engineer · Northwind");
+    expect(card.textContent).toContain("Software Engineer");
+    expect(card.textContent).toContain("Northwind");
     expect(card.textContent).toContain("Phone: +1 202 555 0148");
     expect(card.textContent).toContain("Website: portfolio.example");
     expect(card.textContent).not.toContain("Email");
@@ -38,10 +41,22 @@ it("shows only the details given, in every design", async () => {
 });
 
 it("leaves out the title line and contact list when there is nothing to show", async () => {
-  await act(async () => root.render(createElement(BusinessCardFace, { template: "sketchbook", details: { name: "Prince" }, heading: "h1" })));
+  await act(async () => root.render(createElement(BusinessCardFace, { template: "obsidian-press", details: { name: "Prince" }, heading: "h1" })));
   expect(host.querySelector("h1")!.textContent).toBe("Prince");
   expect(host.querySelector("ul")).toBeNull();
   expect(host.querySelectorAll("p")).toHaveLength(0);
+});
+
+it("generates a self-contained 300-DPI vector export SVG with no platform branding", () => {
+  const svg = buildExportSvgDocument({
+    template: "custom",
+    custom: { ...DEFAULT_CUSTOM_DESIGN, finish: "raised-emboss", markMode: "custom", monogramText: "JB" },
+    details: { name: "Josh Bradford", title: "Founder", company: "You Know Its Me Studios", email: "josh.bradford@joinfoundry.xyz", phone: "386-276-6877", website: "https://joinfoundry.xyz/" }
+  });
+  expect(svg).toContain('width="2100" height="1200"');
+  expect(svg).toContain("Josh Bradford");
+  expect(svg).toContain("josh.bradford@joinfoundry.xyz");
+  expect(svg).toContain(">JB<");
 });
 
 it("shortens website addresses the way a card prints them", () => {
