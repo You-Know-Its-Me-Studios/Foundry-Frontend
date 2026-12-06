@@ -476,6 +476,10 @@
   box-shadow: 0 12px 28px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
 }
 .lesson-outline-menu > div > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   min-height: 40px;
   padding: 7px 9px;
   border: 0;

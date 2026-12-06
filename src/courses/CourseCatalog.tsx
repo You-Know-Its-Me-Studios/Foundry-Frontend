@@ -2,7 +2,7 @@ import { LearningEmpty } from "./LearningEmpty";
 import { CoursesDirectory } from "../components/LearningDirectory";
 import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useRef, useState } from "react";
-import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, X } from "@/components/icons";
+import { BookOpen, BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, Plus, X } from "@/components/icons";
 import { useRelatedData } from "../app/data";
 import { PageFrame } from "../components/PageFrame";
 import {
@@ -27,7 +27,7 @@ import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { ActiveFilters } from "../components/LiveControls";
 import { Badge, ErrorBox, PageHead } from "../components/ui";
-import { courseServices, type CourseCatalogueItem } from "../services/courses";
+import { courseFileUrl, courseServices, type CourseCatalogueItem } from "../services/courses";
 import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
 import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
@@ -118,11 +118,17 @@ export function CourseCatalog({
     !mine
   );
   const [status, setStatus] = useState<"all" | CourseCatalogueItem["state"]>("all");
-  // The status filter runs on the loaded list, so it is offered only when every course fits on one page.
-  const wholeList = mine && !!state.data?.items.length && page === 1 && !state.data.next;
+  const [mineQuery, setMineQuery] = useState("");
+  const needle = mineQuery.trim().toLowerCase();
   const ownCourses =
-    state.data?.items.filter(course => !wholeList || status === "all" || course.state === status) ||
-    [];
+    state.data?.items.filter(course => {
+      if (status !== "all" && course.state !== status) return false;
+      if (needle) {
+        const hay = `${course.title || ""} ${course.summary || ""}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    }) || [];
   const [pending, setPending] = useState(false),
     [error, setError] = useState<Error>(),
     creating = useRef(false);
@@ -336,40 +342,25 @@ export function CourseCatalog({
       </PageFrame>
     );
   return (
-    <div className="course-page course-operational">
+    <div className={embedded ? "course-page course-operational" : "course-page course-operational commerce-studio-page"}>
       {typeof location.state?.deletedCourse === "string" && (
         <p className="notice" role="status">
           {location.state.deletedCourse} was permanently deleted.
         </p>
       )}
-      {embedded ? (
-        <div className="actions" style={{ justifyContent: "space-between", marginBottom: 16 }}>
-          <Link className="button subtle" to="/learning">
-            Explore Courses
-          </Link>
-          <button className="button" disabled={pending} onClick={() => void create()}>
-            {pending ? "Creating…" : "+ Create Course"}
-          </button>
-        </div>
-      ) : (
+      {!embedded && (
         <PageHead
           variant="operational"
           title="My Courses"
           actions={
-            <>
-              <Link className="button subtle" to="/learning">
-                Explore Courses
-              </Link>
-              <button className="button" disabled={pending} onClick={() => void create()}>
-                {pending ? "Creating…" : "+ Create Course"}
-              </button>
-            </>
+            <Link className="text-link" to="/learning">
+              Explore Courses
+            </Link>
           }
         />
       )}
-      <ErrorBox error={error} />
-      {wholeList && (
-        <div className="commerce-filter-pills course-status-filter" role="group" aria-label="Course Status">
+      <div className="commerce-products-toolbar">
+        <div className="commerce-filter-pills" role="group" aria-label="Course Status">
           {(
             [
               ["all", "All"],
@@ -389,7 +380,20 @@ export function CourseCatalog({
             </button>
           ))}
         </div>
-      )}
+        <input
+          type="search"
+          className="commerce-products-search"
+          value={mineQuery}
+          placeholder="Search courses"
+          aria-label="Search Courses"
+          onChange={e => setMineQuery(e.target.value)}
+        />
+        <button className="button" disabled={pending} onClick={() => void create()}>
+          <Plus size={18} aria-hidden="true" />
+          {pending ? "Creating…" : "New Course"}
+        </button>
+      </div>
+      <ErrorBox error={error} />
       <DataState
         variant="page"
         loading={state.loading}
@@ -399,76 +403,82 @@ export function CourseCatalog({
       >
         {state.data &&
           (ownCourses.length ? (
-            <div className="course-catalog-grid">
-              {ownCourses.map(course => (
-                <article className="course-catalog-item" key={course.id}>
-                  <Link
-                    to={`/workspace/courses/${encodeURIComponent(course.id)}/edit`}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    <CourseThumbnail
-                      courseId={course.id}
-                      fileId={course.thumbnailId}
-                      difficulty={course.difficulty}
-                      preview
-                    />
-                  </Link>
-                  <div>
-                    <h2>
-                      <Link to={`/workspace/courses/${encodeURIComponent(course.id)}/edit`}>
-                        {courseAuthoringTitle(course.title)}
-                      </Link>
-                    </h2>
-                    <p>{course.summary}</p>
-                    <div className="course-card-meta">
-                      {course.demo && <Badge>Sample</Badge>}
-                      <span>
-                        {course.state === "draft"
-                          ? "Draft"
-                          : course.state === "published"
-                            ? course.hasDraft
-                              ? "Published with Unpublished Changes"
-                              : "Published"
-                            : "Unpublished"}
-                      </span>
-                      <strong>
-                        {course.pricingMode === "paid" && course.price ? (
-                          <>
-                            {dollars(course.purchaseAmount ?? course.price.amount)}
-                            {course.purchaseAmount !== undefined &&
-                              course.purchaseAmount < course.price.amount && (
-                                <>
-                                  {" "}
-                                  <s className="muted small">{dollars(course.price.amount)}</s>
-                                </>
-                              )}
-                          </>
-                        ) : course.publishedVersion ? (
-                          "Free"
-                        ) : (
-                          "Unpublished"
-                        )}
-                      </strong>
+            <div className="commerce-studio-products">
+              {ownCourses.map(course => {
+                const editHref = `/workspace/courses/${encodeURIComponent(course.id)}/edit`;
+                const thumbSrc = course.thumbnailId
+                  ? courseFileUrl(course.id, course.thumbnailId, undefined, true)
+                  : undefined;
+                const priceText =
+                  course.pricingMode === "paid" && course.price
+                    ? dollars(course.purchaseAmount ?? course.price.amount)
+                    : "Free";
+                const statusLabel =
+                  course.state === "draft"
+                    ? "Draft"
+                    : course.state === "published"
+                      ? course.hasDraft
+                        ? "Published (Draft)"
+                        : "Published"
+                      : "Unpublished";
+                const subtitle = [
+                  course.difficulty ? difficultyLabel(course.difficulty) : undefined,
+                  course.summary
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <article className="commerce-studio-product" key={course.id}>
+                    {thumbSrc ? (
+                      <div className="commerce-studio-thumb">
+                        <img src={thumbSrc} alt="" loading="lazy" />
+                      </div>
+                    ) : (
+                      <div className="commerce-studio-product-fallback" aria-hidden="true">
+                        <BookOpen size={28} />
+                      </div>
+                    )}
+                    <div>
+                      <h3>
+                        <Link to={editHref}>{courseAuthoringTitle(course.title)}</Link>
+                      </h3>
+                      {subtitle && <p>{subtitle}</p>}
                     </div>
+                    <div>
+                      <strong>{priceText}</strong>
+                    </div>
+                    <span className="commerce-release-label">
+                      {course.publishedVersion ? `v${course.publishedVersion}` : "Draft"}
+                    </span>
+                    <Badge tone={course.state === "published" ? "commerce-published" : "neutral"}>
+                      {statusLabel}
+                    </Badge>
                     <div className="actions">
-                      <Link
-                        className="button subtle"
-                        to={`/workspace/courses/${encodeURIComponent(course.id)}/edit`}
-                      >
+                      <Link className="text-link" to={editHref}>
                         Edit
                       </Link>
+                      <Link
+                        className="text-link commerce-quiet-link"
+                        to={`/workspace/courses/${encodeURIComponent(course.id)}/dashboard`}
+                      >
+                        Dashboard
+                      </Link>
+                      {course.publishedVersion > 0 && (
+                        <Link className="text-link commerce-quiet-link" to={coursePath(course.id)}>
+                          View
+                        </Link>
+                      )}
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <LearningEmpty
               title="No courses created yet."
-              matching="No courses with this status"
-              filtered={wholeList}
-              pageEmpty={!wholeList && !!state.data.total}
+              matching="No matching courses"
+              filtered={status !== "all" || !!needle}
+              pageEmpty={status === "all" && !needle && !!state.data.total}
             />
           ))}
       </DataState>

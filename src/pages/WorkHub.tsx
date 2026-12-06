@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { LearningEmpty } from "../courses/LearningEmpty";
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { mergeView, useRelatedData } from "../app/data";
 import { PageNavigation } from "../components/PageNavigation";
 import { ResourceBundles } from "../components/ResourceBundles";
@@ -10,8 +12,8 @@ import { useApp, usePerson, useWorkspaceSummary } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap } from "../domain/expansion";
 import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
-import { DataState, label, recordPath } from "../components/ExpansionUI";
-import { ArrowLeft, BookmarkSimple, File, GameController, GraduationCap, Plus, ShoppingBag } from "@/components/icons";
+import { DataState, dollars, label, recordPath } from "../components/ExpansionUI";
+import { ArrowLeft, BookmarkSimple, File, FileText, GameController, GraduationCap, Plus, ShoppingBag } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { LearningActivity } from "../courses/LearningActivity";
 const titles: Partial<Record<CommunityKind, string>> = {
@@ -66,6 +68,8 @@ export function CreatorResourcesSection() {
     person = usePerson()!,
     partnerships = useFeature(CREATOR_PARTNERSHIPS_FEATURE),
     { workspace } = useWorkspaceSummary();
+  const [status, setStatus] = useState<"all" | "published" | "draft">("all");
+  const [query, setQuery] = useState("");
   const page = Math.max(1, Number(params.get("resourcePage")) || 1);
   const selectPage = (value: number) => {
     setParams(previous => {
@@ -84,24 +88,58 @@ export function CreatorResourcesSection() {
   const returnTo = encodeURIComponent("/workspace/store?tab=resources");
   const createHref = `/workspace/editor/resources/new?returnTo=${returnTo}`;
   const hasLegacyCommercial = !!(workspace?.counts.promotions || workspace?.counts.sponsorships);
+  const needle = query.trim().toLowerCase();
+  const resources = (state.data?.items || []).filter(r => {
+    if (status === "published" && r.state !== "published") return false;
+    if (status === "draft" && r.state === "published") return false;
+    if (needle) {
+      const hay = `${r.title || ""} ${r.summary || ""}`.toLowerCase();
+      if (!hay.includes(needle)) return false;
+    }
+    return true;
+  });
   return (
     <div className="creator-resources-section">
-      <div className="creator-resources-toolbar">
-        <div className="actions">
-          <Link className="button subtle" to="/learning/resources">
-            Browse Resources
-          </Link>
-          {hasLegacyCommercial && (
-            <Link className="text-link" to="/workspace/creator?tab=campaigns">
-              Promotions &amp; Sponsorships
-            </Link>
-          )}
+      <div className="commerce-products-toolbar">
+        <div className="commerce-filter-pills" role="group" aria-label="Resource Status">
+          {(
+            [
+              ["all", "All"],
+              ["published", "Published"],
+              ["draft", "Drafts"]
+            ] as const
+          ).map(([value, text]) => (
+            <button
+              key={value}
+              type="button"
+              className={status === value ? "active" : ""}
+              aria-pressed={status === value}
+              onClick={() => setStatus(value)}
+            >
+              {text}
+            </button>
+          ))}
         </div>
+        <input
+          type="search"
+          className="commerce-products-search"
+          value={query}
+          placeholder="Search resources"
+          aria-label="Search Resources"
+          onChange={e => setQuery(e.target.value)}
+        />
         <Link className="button" to={createHref}>
-          <Plus size={16} aria-hidden="true" />
-          Create Resource
+          <Plus size={18} aria-hidden="true" />
+          New Resource
         </Link>
       </div>
+      {hasLegacyCommercial && (
+        <div className="actions">
+          <Link className="text-link" to="/workspace/creator?tab=campaigns">
+            Promotions &amp; Sponsorships
+          </Link>
+        </div>
+      )}
       {partnerships && <CreatorPartnership />}
       <ResourceBundles />
       <DataState
@@ -111,39 +149,74 @@ export function CreatorResourcesSection() {
         retry={() => void state.refresh()}
       >
         {state.data &&
-          (!state.data.items.length ? (
+          (!resources.length ? (
             <LearningEmpty
               title="No resources created yet."
-              filtered={!!params.get("q")?.trim()}
-              pageEmpty={state.data.total > 0}
+              matching="No matching resources"
+              filtered={status !== "all" || !!needle}
+              pageEmpty={status === "all" && !needle && state.data.total > 0}
             />
           ) : (
-            <div className="managed-records">
-              {state.data.items.map((r: CommunityMap[CommunityKind]) => (
-                <article className="managed-record" key={r.id}>
-                  <div>
-                    <Badge>{label(r.state)}</Badge>
-                    <h2>
-                      <Link to={recordPath("resources", r.id)}>{r.title}</Link>
-                    </h2>
-                    {r.summary && <p>{r.summary}</p>}
-                    <DateLabel value={r.updatedAt} />
-                  </div>
-                  <div className="actions">
-                    <Link className="text-link" to={recordPath("resources", r.id)}>
-                      Open
-                    </Link>
-                    {r.ownerId === person.id && (
-                      <Link
-                        className="button subtle"
-                        to={`/workspace/editor/resources/${r.id}?returnTo=${returnTo}`}
-                      >
-                        Edit
-                      </Link>
+            <div className="commerce-studio-products">
+              {resources.map((r: CommunityMap["resources"]) => {
+                const editHref = `/workspace/editor/resources/${r.id}?returnTo=${returnTo}`;
+                const priceText =
+                  r.access === "free" || !r.price?.amount ? "Free" : dollars(r.price.amount);
+                const subtitle = [
+                  r.format ? label(r.format) : undefined,
+                  r.difficulty ? label(r.difficulty) : undefined,
+                  r.summary
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <article className="commerce-studio-product" key={r.id}>
+                    {r.thumbnailMediaId || r.thumbnail ? (
+                      <ResponsiveMedia
+                        mediaId={r.thumbnailMediaId}
+                        media={r.thumbnail}
+                        alt=""
+                        imageWidth={256}
+                        sizes="112px"
+                      />
+                    ) : (
+                      <div className="commerce-studio-product-fallback" aria-hidden="true">
+                        <FileText size={28} />
+                      </div>
                     )}
-                  </div>
-                </article>
-              ))}
+                    <div>
+                      <h3>
+                        <Link to={r.ownerId === person.id ? editHref : recordPath("resources", r.id)}>
+                          {r.title}
+                        </Link>
+                      </h3>
+                      {subtitle && <p>{subtitle}</p>}
+                    </div>
+                    <div>
+                      <strong>{priceText}</strong>
+                    </div>
+                    <span className="commerce-release-label">
+                      <DateLabel value={r.updatedAt} />
+                    </span>
+                    <Badge tone={r.state === "published" ? "commerce-published" : "neutral"}>
+                      {label(r.state)}
+                    </Badge>
+                    <div className="actions">
+                      {r.ownerId === person.id && (
+                        <Link className="text-link" to={editHref}>
+                          Edit
+                        </Link>
+                      )}
+                      <Link
+                        className="text-link commerce-quiet-link"
+                        to={recordPath("resources", r.id)}
+                      >
+                        Open
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ))}
         {state.data && (

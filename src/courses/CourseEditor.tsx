@@ -4,7 +4,6 @@ import {
   BookOpen,
   CaretDown,
   CaretUp,
-  Eye,
   Plus,
   SidebarSimple
 } from "@/components/icons";
@@ -733,7 +732,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               disabled={pending || uploading || !!editor.conflict}
               onClick={() => void run(preview)}
             >
-              <Eye size={16} aria-hidden="true" />
               Preview Course
             </button>
             <Link to={`/workspace/courses/${encodeURIComponent(id)}/dashboard`}>Dashboard</Link>

@@ -282,7 +282,10 @@
   box-shadow: 0 12px 32px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
 }
 .course-workspace-menu > div > :is(button, a) {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   min-height: 36px;
   padding: 8px 10px;
   border: 0;
@@ -293,6 +296,9 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+}
+.course-workspace-menu > div > :is(button, a) > svg {
+  flex: none;
 }
 .course-workspace-menu > div > :is(button, a):hover {
   background: var(--panel);
@@ -485,6 +491,10 @@
   }
   .course-workspace-header-actions {
     justify-content: flex-start;
+  }
+  .course-workspace-menu > div {
+    left: 0;
+    right: auto;
   }
   .course-workspace-layout {
     grid-template-columns: minmax(0, 1fr);
