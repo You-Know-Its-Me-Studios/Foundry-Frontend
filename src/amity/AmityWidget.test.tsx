@@ -32,7 +32,7 @@ vi.mock("../alloy/amityStream", () => ({
   watchAmityRequest: () => ({ stop: () => {} })
 }));
 
-import { AmityHeaderButton, AmityWidgetHost } from "./AmityWidget";
+import { AmityHeaderButton, AmityHeaderLink, AmityWidgetHost } from "./AmityWidget";
 import { AmityWidgetDialog } from "./AmityWidgetDialog";
 import { closeAmityWidget, openAmityWidget } from "./amityWidgetStore";
 
@@ -78,6 +78,32 @@ describe("AmityWidget", () => {
       );
     });
     expect(document.querySelector('button[aria-label="Open Amity AI"]')).toBeNull();
+  });
+
+  it("marks AmityHeaderButton as mobile-only so desktop hides it alongside the floating widget, while keeping Alloy's link always visible", async () => {
+    state.account = {
+      id: "acc-vis",
+      profileId: "p-vis",
+      email: "member@example.test",
+      emailVerified: true
+    };
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          null,
+          createElement(AmityHeaderButton, { surface: "foundry" }),
+          createElement(AmityHeaderLink, { to: "/alloy/amity" }),
+          createElement(AmityWidgetHost, { surface: "foundry" })
+        )
+      );
+    });
+    const navButton = document.querySelector<HTMLButtonElement>("button.family-bar-amity");
+    const alloyLink = document.querySelector<HTMLAnchorElement>("a.family-bar-amity");
+    const floatingLauncher = document.querySelector<HTMLButtonElement>(".amity-floating-launcher");
+    expect(navButton?.classList.contains("amity-mobile-header-btn")).toBe(true);
+    expect(alloyLink?.classList.contains("amity-mobile-header-btn")).toBe(false);
+    expect(floatingLauncher).toBeTruthy();
   });
 
   it("shows the verify-email gate for signed-in unverified accounts", async () => {

@@ -13,11 +13,13 @@
   flex: none;
 }
 
-/* Mobile-only top-bar triggers: hidden on desktop (>=720px). High specificity ensures they stay
- * hidden against surface button classes like .icon-button. */
+/* Mobile-only top-bar triggers: hidden on desktop (>=720px) where the bottom-right floating
+ * launcher is on the page. Paired with .family-bar-icon so it outranks .family-bar-icon's
+ * display: inline-flex regardless of stylesheet load order. */
 .amity-mobile-header-slot,
 .header-account .amity-mobile-header-slot,
-.amity-mobile-header-btn {
+.amity-mobile-header-btn,
+.family-bar-icon.amity-mobile-header-btn {
   display: none;
 }
 
@@ -678,7 +680,8 @@
     display: inline-flex;
     align-items: center;
   }
-  .amity-mobile-header-btn {
+  .amity-mobile-header-btn,
+  .family-bar-icon.amity-mobile-header-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;

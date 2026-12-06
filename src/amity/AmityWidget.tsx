@@ -26,8 +26,9 @@ function AmityAvatarMark() {
   );
 }
 
-/** Amity in the family bar of every app that offers the widget (Foundry and Glint Studio): opens
- * and closes the Amity panel. */
+/** Amity in the family bar of apps that mount the floating widget (Foundry and Glint Studio).
+ * Hidden on desktop (>=720px) where the bottom-right floating launcher is visible; shown on mobile
+ * (<720px) where the floating launcher is hidden. */
 export function AmityHeaderButton({ surface }: { surface: AmityWidgetSurface }) {
   const open = useAmityWidgetOpen();
   const { account, mfaChallenge } = useApp();
@@ -35,7 +36,7 @@ export function AmityHeaderButton({ surface }: { surface: AmityWidgetSurface }) 
   return (
     <button
       type="button"
-      className="family-bar-icon family-bar-amity"
+      className="family-bar-icon family-bar-amity amity-mobile-header-btn"
       data-surface={surface}
       aria-label={open ? "Close Amity AI" : "Open Amity AI"}
       aria-expanded={open}
