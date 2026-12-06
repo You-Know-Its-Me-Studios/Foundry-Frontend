@@ -125,11 +125,12 @@ export function editorReturn(kind: CommunityKind): {
       to: `/workspace/projects?activity=${kind}`,
       label: "Projects"
     };
+  if (kind === "resources") return { to: "/workspace/store?tab=resources", label: "My Store" };
   if (kind === "alerts") return { to: "/workspace/saved?tab=searches", label: "Saved Searches" };
   const creator = creatorKinds.includes(kind);
   return {
     to: `/workspace/${creator ? "creator" : "learning"}?tab=${kind}`,
-    label: creator ? "Your Content" : "Learning Activity"
+    label: creator ? "Promotions & Sponsorships" : "Learning Activity"
   };
 }
 export function safeReturnPath(value: string | null, fallback: string): string {

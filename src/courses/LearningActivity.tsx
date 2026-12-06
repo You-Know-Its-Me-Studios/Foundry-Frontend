@@ -82,9 +82,15 @@ export function LearningActivity() {
           { label: "My Files", to: "/workspace/files", Icon: File }
         ]}
       />
-      <nav className="learning-dashboard-tabs" aria-label="Learning Activity">
+      <nav className="sub-filter-pills" aria-label="Learning Activity">
         {tabs.map(([id, title]) => (
-          <button type="button" key={id} aria-pressed={kind === id} onClick={() => navigate(id)}>
+          <button
+            type="button"
+            key={id}
+            className={kind === id ? "active" : ""}
+            aria-pressed={kind === id}
+            onClick={() => navigate(id)}
+          >
             {title}
           </button>
         ))}

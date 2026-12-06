@@ -182,10 +182,10 @@
   font-size: 14px;
 }
 /* An empty Bookmarks tab is a short note, not a tall box. */
-.tab-bar[aria-label="Bookmarks"] ~ .empty {
+.sub-filter-pills[aria-label="Bookmarks"] ~ .empty {
   padding: 20px 24px;
 }
-.tab-bar[aria-label="Bookmarks"] ~ .empty .empty-icon {
+.sub-filter-pills[aria-label="Bookmarks"] ~ .empty .empty-icon {
   margin-bottom: 10px;
 }
 @media (max-width: 760px) {

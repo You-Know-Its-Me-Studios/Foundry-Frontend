@@ -1787,8 +1787,9 @@
   display: grid;
   place-items: center;
   min-height: 48px;
-  border: 1px dashed var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
+  background: var(--surface-1);
   color: var(--ink-2);
   font-size: 14px;
   font-weight: 600;

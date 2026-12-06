@@ -629,7 +629,7 @@ export function ChartsGraphsTab({
       )}
       {!canExportData && membership.data && (
         <p className="charts-graphs-pro-note">
-          Detailed data export is available with Pro. <UpgradeLink feature="advanced-reporting" />
+          Detailed data export is available with Creator and Studio. <UpgradeLink feature="advanced-reporting" />
         </p>
       )}
       {deleteId && (

@@ -268,7 +268,7 @@ function validConfig(config: ChartConfig, dataset: DatasetCatalog, catalog: Repo
       config.filters.logic === "or" ||
       config.filters.rules.length > 2)
   )
-    return "This configuration requires Pro.";
+    return "This configuration requires Creator or Studio.";
   return "";
 }
 
@@ -778,7 +778,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
               {catalog.tier !== "pro" && (
                 <div className="custom-report-upgrade">
                   <span>Multiple metrics</span>
-                  <UpgradeLink feature="advanced-reporting">Pro</UpgradeLink>
+                  <UpgradeLink feature="advanced-reporting">Creator</UpgradeLink>
                 </div>
               )}
             </div>
@@ -1099,7 +1099,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
                   title={
                     !usable
                       ? row.pro && catalog.tier !== "pro"
-                        ? "Available with Pro"
+                        ? "Available with Creator"
                         : "Choose compatible axes or metrics"
                       : visualLabels[row.id]
                   }
@@ -1107,7 +1107,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
                 >
                   <Icon size={18} strokeWidth={1.8} />
                   <span>{row.label || visualLabels[row.id]}</span>
-                  {row.pro && catalog.tier !== "pro" && <small>Pro</small>}
+                  {row.pro && catalog.tier !== "pro" && <small>Creator</small>}
                 </button>
               );
             })}

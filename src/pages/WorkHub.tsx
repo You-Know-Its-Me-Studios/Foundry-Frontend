@@ -11,7 +11,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap } from "../domain/expansion";
 import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
 import { DataState, label, recordPath } from "../components/ExpansionUI";
-import { BookmarkSimple, File, FolderOpen, GameController, GraduationCap, ShoppingBag, Storefront } from "@/components/icons";
+import { ArrowLeft, BookmarkSimple, File, GameController, GraduationCap, Plus, ShoppingBag } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { LearningActivity } from "../courses/LearningActivity";
 const titles: Partial<Record<CommunityKind, string>> = {
@@ -61,6 +61,99 @@ export function WorkHub(props: WorkHubProps) {
     <LegacyWorkHub {...props} />
   );
 }
+export function CreatorResourcesSection() {
+  const [params, setParams] = useSearchParams(),
+    person = usePerson()!,
+    partnerships = useFeature(CREATOR_PARTNERSHIPS_FEATURE),
+    { workspace } = useWorkspaceSummary();
+  const page = Math.max(1, Number(params.get("resourcePage")) || 1);
+  const selectPage = (value: number) => {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      value > 1 ? next.set("resourcePage", String(value)) : next.delete("resourcePage");
+      return next;
+    });
+  };
+  const state = useExpansion(`workhub:${person.id}:resources:undefined:${page}`, () =>
+    expansionServices.community.list("resources", {
+      mine: true,
+      page,
+      pageSize: 20
+    })
+  );
+  const returnTo = encodeURIComponent("/workspace/store?tab=resources");
+  const createHref = `/workspace/editor/resources/new?returnTo=${returnTo}`;
+  const hasLegacyCommercial = !!(workspace?.counts.promotions || workspace?.counts.sponsorships);
+  return (
+    <div className="creator-resources-section">
+      <div className="creator-resources-toolbar">
+        <div className="actions">
+          <Link className="button subtle" to="/learning/resources">
+            Browse Resources
+          </Link>
+          {hasLegacyCommercial && (
+            <Link className="text-link" to="/workspace/creator?tab=campaigns">
+              Promotions &amp; Sponsorships
+            </Link>
+          )}
+        </div>
+        <Link className="button" to={createHref}>
+          <Plus size={16} aria-hidden="true" />
+          Create Resource
+        </Link>
+      </div>
+      {partnerships && <CreatorPartnership />}
+      <ResourceBundles />
+      <DataState
+        loading={state.loading}
+        hasData={state.data !== undefined}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {state.data &&
+          (!state.data.items.length ? (
+            <LearningEmpty
+              title="No resources created yet."
+              filtered={!!params.get("q")?.trim()}
+              pageEmpty={state.data.total > 0}
+            />
+          ) : (
+            <div className="managed-records">
+              {state.data.items.map((r: CommunityMap[CommunityKind]) => (
+                <article className="managed-record" key={r.id}>
+                  <div>
+                    <Badge>{label(r.state)}</Badge>
+                    <h2>
+                      <Link to={recordPath("resources", r.id)}>{r.title}</Link>
+                    </h2>
+                    {r.summary && <p>{r.summary}</p>}
+                    <DateLabel value={r.updatedAt} />
+                  </div>
+                  <div className="actions">
+                    <Link className="text-link" to={recordPath("resources", r.id)}>
+                      Open
+                    </Link>
+                    {r.ownerId === person.id && (
+                      <Link
+                        className="button subtle"
+                        to={`/workspace/editor/resources/${r.id}?returnTo=${returnTo}`}
+                      >
+                        Edit
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ))}
+        {state.data && (
+          <PageNavigation {...state.data} pending={state.loading} onPage={selectPage} />
+        )}
+      </DataState>
+    </div>
+  );
+}
+
 function LegacyWorkHub({
   creator = false,
   section,
@@ -72,7 +165,6 @@ function LegacyWorkHub({
 }) {
   const [params, setParams] = useSearchParams(),
     person = usePerson()!,
-    partnerships = useFeature(CREATOR_PARTNERSHIPS_FEATURE),
     { workspace } = useWorkspaceSummary(),
     { data: app } = useApp(),
     route = useParams();
@@ -103,7 +195,7 @@ function LegacyWorkHub({
       pageSize: 20
     })
   );
-  if (creator && legacy && legacy !== "resources" && section !== "commercial") {
+  if (creator && section !== "commercial") {
     if (["campaigns", "sponsorships"].includes(legacy)) return <WorkHub section="commercial" />;
     if (legacy === "products")
       return (
@@ -118,7 +210,7 @@ function LegacyWorkHub({
       );
     if (legacy === "portfolios") return <Navigate replace to="/workspace/publishing" />;
     if (legacy === "alerts") return <Navigate replace to="/workspace/saved?tab=searches" />;
-    if (projectKinds.includes(legacy))
+    if (legacy && projectKinds.includes(legacy))
       return (
         <Navigate
           replace
@@ -129,6 +221,7 @@ function LegacyWorkHub({
           }
         />
       );
+    return <Navigate replace to="/workspace/store?tab=resources" />;
   }
   if (!creator && !section && legacy && projectKinds.includes(legacy))
     return (
@@ -191,15 +284,11 @@ function LegacyWorkHub({
           ) : undefined
         }
       />
-      {creator && !section && (
-        <SurfaceHubBar
-          label="Creator Studio"
-          ariaLabel="Creator Studio destinations"
-          items={[
-            { label: "Store & Courses", to: "/workspace/store", Icon: Storefront },
-            { label: "Content & Promos", to: "/workspace/creator", active: true, Icon: FolderOpen }
-          ]}
-        />
+      {section === "commercial" && (
+        <Link className="back-link" to="/workspace/store?tab=resources">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to My Store
+        </Link>
       )}
       {!creator && !section && (
         <SurfaceHubBar
@@ -214,13 +303,6 @@ function LegacyWorkHub({
           ]}
         />
       )}
-      {creator && !section && (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (
-        <Link className="text-link" to="/workspace/creator?tab=campaigns">
-          Promotions & Sponsorships
-        </Link>
-      ) : null}
-      {creator && !section && partnerships && <CreatorPartnership />}
-      {creator && kind === "resources" && <ResourceBundles />}
       {section === "project" ? (
         <Field label="Project Activity">
           <select value={kind} onChange={e => setParams({ tab: e.target.value })}>
@@ -234,7 +316,7 @@ function LegacyWorkHub({
       ) : (
         tabs.length > 1 && (
           <nav
-            className="tab-bar"
+            className={!creator && !section ? "sub-filter-pills" : "tab-bar"}
             aria-label={
               section === "commercial" ? "Promotions & Sponsorships" : "Learning Activity"
             }
@@ -242,6 +324,7 @@ function LegacyWorkHub({
             {tabs.map(t => (
               <button
                 key={t}
+                type="button"
                 className={kind === t ? "active" : ""}
                 aria-pressed={kind === t}
                 onClick={() => setParams({ tab: t })}

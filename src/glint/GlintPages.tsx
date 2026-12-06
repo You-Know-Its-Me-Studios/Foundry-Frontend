@@ -692,7 +692,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Glint Pass",
     guide: "/help/glint/glint-pass-and-buying",
     body: [
-      "Glint Pass gives you unlimited time on every free game. It's separate from Foundry Plus and Pro, and you can have it alongside either.",
+      "Glint Pass gives you unlimited time on every free game. Every paid Foundry membership includes Glint Pass, or you can hold it on its own alongside a Free account.",
     ],
   },
   {

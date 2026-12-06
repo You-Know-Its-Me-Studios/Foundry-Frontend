@@ -731,6 +731,65 @@ img {
   }
 }
 
+/* Prevent SurfaceHubBar's default 24px bottom margin from doubling the 24px flex gap inside
+ * operational flex-column pages. */
+:is(.workspace-projects, .recruitment-page, .bookmarks-page, .learning-activity, .commerce-library-page, .my-files-main)
+  > nav[aria-label] {
+  margin-bottom: 0;
+}
+
+/* Secondary in-page filter pills used below a top SurfaceHubBar so pages never stack two
+ * horizontal underline tab bars on top of each other. */
+.sub-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sub-filter-pills > a,
+.sub-filter-pills > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--control-36, 36px);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: 600 14px/1 var(--body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--motion-editorial) var(--ease-editorial),
+    background-color var(--motion-editorial) var(--ease-editorial),
+    color var(--motion-editorial) var(--ease-editorial);
+}
+.sub-filter-pills > a:hover:not(.active):not([aria-current="page"]),
+.sub-filter-pills > button:hover:not(.active):not([aria-pressed="true"]):not([aria-selected="true"]) {
+  border-color: var(--text);
+  color: var(--text);
+  text-decoration: none;
+}
+.sub-filter-pills > a.active,
+.sub-filter-pills > a[aria-current="page"],
+.sub-filter-pills > button.active,
+.sub-filter-pills > button[aria-pressed="true"],
+.sub-filter-pills > button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+@media (max-width: 767px) {
+  .sub-filter-pills > a,
+  .sub-filter-pills > button {
+    min-height: 40px;
+  }
+}
+
 /* ---------- Dialogs, menus, notices ---------- */
 /* Floating layers: surface-1, a line edge and the floating shadow. */
 .modal,

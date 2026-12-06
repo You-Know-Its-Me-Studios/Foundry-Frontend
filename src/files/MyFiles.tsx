@@ -55,7 +55,7 @@ export function MyFiles() {
   );
 }
 const fileViews = [
-  { id: "files", label: "My Files", icon: Folder },
+  { id: "files", label: "All Files", icon: Folder },
   { id: "recent", label: "Recent", icon: Clock },
   { id: "kept", label: "Kept", icon: ShieldCheck },
   { id: "bin", label: "Bin", icon: Trash }
@@ -257,7 +257,7 @@ function FilesContent() {
             {/* Views, search and the list or grid choice share one row. */}
             <div className="my-files-topbar">
               {!narrow && (
-                <nav className="tab-bar my-files-views" aria-label="File Views">
+                <nav className="sub-filter-pills my-files-views" aria-label="File Views">
                   {fileViews.map(item => (
                     <button
                       type="button"

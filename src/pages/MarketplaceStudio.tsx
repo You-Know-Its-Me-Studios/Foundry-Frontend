@@ -10,9 +10,8 @@ import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
 import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
-import { ArrowRight, ArrowUpRight, FolderOpen, Storefront } from "@/components/icons";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import "./foundry-creator.css";
-import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { glintUrl } from "../domain/origins";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
@@ -30,12 +29,14 @@ import {
 } from "./SellerSetup";
 import { CourseCatalog } from "../courses/CourseCatalog";
 import { StartSelling } from "./StartSelling";
+import { CreatorResourcesSection } from "./WorkHub";
 
-type StudioTab = "products" | "courses" | "orders" | "promotions" | "settings";
+type StudioTab = "products" | "courses" | "resources" | "orders" | "promotions" | "settings";
 type SettingsSection = "branding" | "support" | "payouts" | "team";
 const TABS: [StudioTab, string][] = [
   ["products", "Products"],
   ["courses", "Courses"],
+  ["resources", "Resources"],
   ["orders", "Orders"],
   ["promotions", "Promotions"],
   ["settings", "Store Settings"]
@@ -190,7 +191,8 @@ export function MarketplaceStudio() {
     !state.data.stores.length &&
     !state.data.selectedStore &&
     params.get("create") !== "true" &&
-    tab !== "courses"
+    tab !== "courses" &&
+    tab !== "resources"
   )
     return <StartSelling />;
   const managing = !!selected && selected.permission !== "visitor";
@@ -203,7 +205,7 @@ export function MarketplaceStudio() {
             ? "My Store"
             : selected?.permission === "visitor"
               ? "Storefront Invitations"
-              : selected
+              : selected || tab === "courses" || tab === "resources"
                 ? "My Store"
                 : "Create a Storefront"
         }
@@ -258,14 +260,6 @@ export function MarketplaceStudio() {
             )}
           </>
         }
-      />
-      <SurfaceHubBar
-        label="Creator Studio"
-        ariaLabel="Creator Studio destinations"
-        items={[
-          { label: "Store & Courses", to: "/workspace/store", active: true, Icon: Storefront },
-          { label: "Content & Promos", to: "/workspace/creator", Icon: FolderOpen }
-        ]}
       />
       {identitySync.error && (
         <p className="error-box" role="alert">
@@ -334,7 +328,7 @@ export function MarketplaceStudio() {
                 label="Storefront Choices"
               />
             )}
-            {!selected && tab !== "courses" && (
+            {!selected && tab !== "courses" && tab !== "resources" && (
               <StorefrontForm
                 canCreate={!state.data.storeSummary?.owned}
                 onSaved={async id => {
@@ -348,24 +342,27 @@ export function MarketplaceStudio() {
                 }}
               />
             )}
-            {(managing || tab === "courses") && (
+            {(managing || tab === "courses" || tab === "resources") && (
               <nav className="tab-bar" aria-label="My Store">
-                {(managing ? TABS : TABS.filter(([key]) => key === "products" || key === "courses")).map(
-                  ([key, label]) => (
-                    <button
-                      key={key}
-                      className={tab === key ? "active" : ""}
-                      aria-current={tab === key ? "page" : undefined}
-                      onClick={() => open(key)}
-                    >
-                      {label}
-                    </button>
-                  )
-                )}
+                {(managing
+                  ? TABS
+                  : TABS.filter(([key]) => key === "products" || key === "courses" || key === "resources")
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={tab === key ? "active" : ""}
+                    aria-current={tab === key ? "page" : undefined}
+                    onClick={() => open(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </nav>
             )}
             {managing && tab === "products" && <StoreProducts store={selected} />}
             {tab === "courses" && <CourseCatalog mine embedded />}
+            {tab === "resources" && <CreatorResourcesSection />}
             {managing && tab === "orders" && <StoreTransactions store={selected} />}
             {managing && tab === "promotions" && <StoreDiscounts store={selected} />}
             {managing && tab === "settings" && (

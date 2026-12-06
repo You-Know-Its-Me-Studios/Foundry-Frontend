@@ -630,7 +630,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .recruitment-page > .page-head .text-link {
   font-size: 14px;
 }
-.recruitment-page > .tab-bar {
+.recruitment-page > :is(.tab-bar, .sub-filter-pills, nav[aria-label="Work views"]) {
   margin: 0;
 }
 .recruitment-tab-note {

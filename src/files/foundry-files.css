@@ -28,11 +28,11 @@
 }
 .my-files[data-application="foundry"] .my-files-heading {
   align-items: flex-end;
-  gap: 20px 32px;
+  gap: 16px 20px;
   margin: 0;
 }
 .my-files[data-application="foundry"] .my-files-heading > div:first-child {
-  flex: 1 1 28rem;
+  flex: 1 1 16rem;
   min-width: 0;
 }
 .my-files[data-application="foundry"] .my-files-heading h1 {
@@ -395,7 +395,7 @@
   gap: 8px 12px;
   margin-bottom: 12px;
 }
-.my-files-topbar > .tab-bar {
+.my-files-topbar > :is(.tab-bar, .sub-filter-pills) {
   margin: 0;
 }
 .my-files-topbar-controls {
@@ -420,8 +420,18 @@
   height: 72px;
   margin-bottom: 4px;
 }
-/* Phones: search takes its own full row above the view switches. */
+/* Phones: stack heading without flex-basis vertical dead space, and give search its own row. */
 @media (max-width: 760px) {
+  .my-files[data-application="foundry"] .my-files-heading > div:first-child {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+  .my-files[data-application="foundry"] .my-files-heading > .storage-meter {
+    margin-inline-start: 0;
+  }
+  .my-files[data-application="foundry"] .my-files-actions {
+    width: 100%;
+  }
   .my-files-topbar-controls {
     flex-wrap: wrap;
   }

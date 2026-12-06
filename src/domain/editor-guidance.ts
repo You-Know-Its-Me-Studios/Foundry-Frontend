@@ -29,7 +29,7 @@ export const editorGuidance: Partial<Record<CommunityKind, { body: string; actio
     action: "Publish Wrap-Up"
   },
   portfolios: {
-    body: "Pick work samples from your profile to build a standalone portfolio page. You can preview a draft before publishing with Plus.",
+    body: "Pick work samples from your profile to build a standalone portfolio page. You can preview a draft before publishing with Solo and above.",
     action: "Publish Portfolio"
   },
   campaigns: {

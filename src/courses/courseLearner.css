@@ -428,8 +428,9 @@
   gap: 12px;
   justify-items: start;
   padding: 20px;
-  border: 1px dashed var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
+  background: var(--panel);
 }
 .lesson-pop-out-notice p {
   margin: 0;

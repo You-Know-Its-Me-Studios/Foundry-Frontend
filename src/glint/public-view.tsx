@@ -929,7 +929,7 @@ export function PassIncluded() {
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
-          Works alongside Foundry Plus or Pro
+          Included with paid Foundry plans, or standalone on Free
         </li>
       </ul>
     </section>

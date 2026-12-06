@@ -851,7 +851,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   gap: 24px;
   margin-bottom: 24px;
 }
-.workspace-projects > :is(.page-head, .tab-bar, .info-box) {
+.workspace-projects > :is(.page-head, .tab-bar, .sub-filter-pills, .info-box, nav[aria-label="Work views"]) {
   margin: 0;
 }
 .workspace-projects > .workspace-project-grid {

@@ -83,7 +83,7 @@ export function SavedItems() {
           { label: "My Files", to: "/workspace/files", Icon: File }
         ]}
       />
-      <nav className="tab-bar" aria-label="Bookmarks">
+      <nav className="sub-filter-pills" aria-label="Bookmarks">
         {[
           ["projects", "Projects"],
           ["organizer", "Opportunity Organizer"],
@@ -96,6 +96,7 @@ export function SavedItems() {
         ].map(([id, label]) => (
           <button
             key={id}
+            type="button"
             className={tab === id ? "active" : ""}
             aria-pressed={tab === id}
             onClick={() => setParams({ tab: id }, { preventScrollReset: true })}

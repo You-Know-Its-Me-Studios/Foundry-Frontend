@@ -682,8 +682,9 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
           />
           <h3>Verify your email to use Amity AI</h3>
           <p className="amity-widget-muted">
-            Get 25 free Amity AI credits every month (Fast mode) once your email is verified. Plus
-            includes 400 and Pro includes 1,000 monthly credits with Fast and Deep modes.
+            Get 25 free Amity AI credits every month (Fast mode) once your email is verified. Solo
+            includes 300, Creator includes 400, and Studio includes 1,000 monthly credits with Fast
+            and Deep modes.
           </p>
           <div className="amity-widget-gate-actions">
             <Link
@@ -903,10 +904,14 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                   aria-checked={mode === "deep"}
                   className={mode === "deep" ? "is-active" : undefined}
                   disabled={!deepAllowed}
-                  title={deepAllowed ? "Deep reasoning mode" : "Deep mode requires Foundry Plus or Foundry Pro"}
+                  title={
+                    deepAllowed
+                      ? "Deep reasoning mode"
+                      : "Deep mode requires Solo, Creator, Studio, or an Amity AI add-on"
+                  }
                   onClick={() => deepAllowed && setMode("deep")}
                 >
-                  Deep{!deepAllowed ? " (Plus)" : ""}
+                  Deep{!deepAllowed ? " (Paid)" : ""}
                 </button>
               </div>
 

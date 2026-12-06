@@ -198,14 +198,15 @@ export function MarketplaceLibrary() {
         </DataState>
       ) : (
         <>
-          <nav className="tab-bar" aria-label="Library History">
+          <nav className="sub-filter-pills" aria-label="Library History">
             {[
-              ["entitlements", "Products"],
+              ["entitlements", "Owned Items"],
               ["orders", "Orders & Preorders"],
               ["legacyOrders", "Earlier Purchases"]
             ].map(([key, title]) => (
               <button
                 key={key}
+                type="button"
                 className={collection === key ? "active" : ""}
                 aria-pressed={collection === key}
                 onClick={() => {

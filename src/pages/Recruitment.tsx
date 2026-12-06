@@ -118,7 +118,7 @@ export function Recruitment() {
           { label: "Recruitment", to: "/workspace/recruitment", active: true, Icon: UsersThree }
         ]}
       />
-      <div className="tab-bar" role="group" aria-label="Recruitment Type">
+      <div className="sub-filter-pills" role="group" aria-label="Recruitment Type">
         {["applications", "invitations", "offers", "interest"].map(t => (
           <button
             type="button"

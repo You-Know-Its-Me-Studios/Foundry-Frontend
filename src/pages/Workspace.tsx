@@ -78,9 +78,10 @@ export function WorkspaceProjects() {
             </p>
           </section>
         )}
-        <div className="tab-bar">
+        <div className="sub-filter-pills" role="group" aria-label="Project Filter">
           {["all", "owned", "joined", "drafts"].map(t => (
             <button
+              type="button"
               className={tab === t ? "active" : ""}
               aria-pressed={tab === t}
               key={t}
