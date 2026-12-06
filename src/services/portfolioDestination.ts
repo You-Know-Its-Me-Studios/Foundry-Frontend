@@ -42,6 +42,31 @@ export interface PortfolioDestinationState {
   page: number;
   pageSize: number;
 }
+export interface PortfolioImportResult {
+  destination: PortfolioDestinationState;
+  portfolio: {
+    id: string;
+    title: string;
+    summary: string;
+    description: string;
+    contactUrl: string;
+    state: string;
+    visibility: string;
+    theme: string;
+    selectedWorkIds: string[];
+  };
+  imported: {
+    sourceUrl: string;
+    title: string;
+    summary: string;
+    contactUrl: string;
+    workItemsAdded: number;
+    workItemsMatched: number;
+    totalWorkItems: number;
+    published: boolean;
+    mode: "created" | "updated";
+  };
+}
 export const portfolioDestination = {
   owner: (page = 1) =>
     request<PortfolioDestinationState>(`/community/portfolio-destination?page=${page}`),
@@ -51,5 +76,12 @@ export const portfolioDestination = {
     input: { expectedRevision: number } & (
       { mode: "foundry"; portfolioId: string } | { mode: "external"; externalUrl: string }
     )
-  ) => request<PortfolioDestinationState>("/community/portfolio-destination", "PATCH", input)
+  ) => request<PortfolioDestinationState>("/community/portfolio-destination", "PATCH", input),
+  importExternal: (input: {
+    externalUrl: string;
+    expectedRevision?: number;
+    activate?: boolean;
+    publish?: boolean;
+  }) =>
+    request<PortfolioImportResult>("/community/portfolio-destination/import", "POST", input)
 };

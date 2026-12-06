@@ -17,6 +17,11 @@ import { publicRedirect } from "../domain/public-redirect";
 import { brandedTitle } from "../domain/page-title";
 import { Badge, ErrorBox } from "../components/ui";
 import { PageLoader } from "../components/loading/Loaders";
+import {
+  PortfolioHireMeSection,
+  PortfolioNdaGate,
+  usePublicPortfolioExtras
+} from "../components/PublicPortfolioExtras";
 import { profilePath } from "../domain/profile-path";
 
 // Custom domains do not initialize the Foundry session or call private APIs.
@@ -56,6 +61,7 @@ export function CustomPortfolio() {
   }, [error]);
   const site = data?.portfolio,
     person = data?.profile;
+  const { extras, loaded: extrasLoaded, unlock, unlocking, unlockError } = usePublicPortfolioExtras(site?.id);
   const target =
     data?.destination && !site
       ? publicRedirect(data.destination.url, window.location.href)
@@ -119,41 +125,64 @@ export function CustomPortfolio() {
                       Contact
                     </a>
                   )}
-                  <a
-                    className="text-link small"
-                    href={`https://joinfoundry.xyz${profilePath(person)}`}
-                  >
-                    View Foundry Profile
-                    <ArrowRight size={16} />
-                  </a>
+                  {!extras.hideFoundryBranding && (
+                    <a
+                      className="text-link small"
+                      href={`https://joinfoundry.xyz${profilePath(person)}`}
+                    >
+                      View Foundry Profile
+                      <ArrowRight size={16} />
+                    </a>
+                  )}
                 </div>
               </header>
-              <h2>Selected Work</h2>
-              <div className="portfolio-work-grid">
-                {site.selectedWorkIds
-                  .map(id => person.portfolio.find(w => w.id === id))
-                  .filter(w => !!w)
-                  .map(w => (
-                    <article key={w.id} className="portfolio-work">
-                      {w.mediaId && <PublicWorkMedia mediaId={w.mediaId} title={w.title} />}
-                      <h3>{w.title}</h3>
-                      <p>{w.description}</p>
-                      {w.url && (
-                        <a className="text-link" href={w.url} rel="noreferrer" target="_blank">
-                          Open Work
-                        </a>
-                      )}
-                      {w.aiContribution && (
-                        <details>
-                          <summary>AI and Human Contributions</summary>
-                          <p>{w.aiContribution}</p>
-                          <p>{w.humanContribution}</p>
-                          <p>{w.review}</p>
-                        </details>
-                      )}
-                    </article>
-                  ))}
-              </div>
+              {!extrasLoaded ? (
+                <PageLoader label="Loading Portfolio…" />
+              ) : extras.ndaEnabled && !extras.ndaUnlocked ? (
+                <PortfolioNdaGate
+                  hint={extras.ndaHint}
+                  onUnlock={unlock}
+                  pending={unlocking}
+                  error={unlockError}
+                />
+              ) : (
+                <>
+                  <h2>Selected Work</h2>
+                  <div className="portfolio-work-grid">
+                    {site.selectedWorkIds
+                      .map(id => person.portfolio.find(w => w.id === id))
+                      .filter(w => !!w)
+                      .map(w => (
+                        <article key={w.id} className="portfolio-work">
+                          {w.mediaId && <PublicWorkMedia mediaId={w.mediaId} title={w.title} />}
+                          <h3>{w.title}</h3>
+                          <p>{w.description}</p>
+                          {w.url && (
+                            <a className="text-link" href={w.url} rel="noreferrer" target="_blank">
+                              Open Work
+                            </a>
+                          )}
+                          {w.aiContribution && (
+                            <details>
+                              <summary>AI and Human Contributions</summary>
+                              <p>{w.aiContribution}</p>
+                              <p>{w.humanContribution}</p>
+                              <p>{w.review}</p>
+                            </details>
+                          )}
+                        </article>
+                      ))}
+                  </div>
+                </>
+              )}
+              {extras.hireMeEnabled && (
+                <PortfolioHireMeSection
+                  portfolioId={site.id}
+                  headline={extras.hireMeHeadline}
+                  availability={extras.hireMeAvailability}
+                  minBudget={extras.hireMeMinBudget}
+                />
+              )}
             </>
           )}
         </PageFrame>

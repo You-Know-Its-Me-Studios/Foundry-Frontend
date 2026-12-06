@@ -13,6 +13,11 @@ import { useParams } from "react-router-dom";
 import { useRouteData } from "../app/data";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PortfolioDestination } from "../components/PortfolioDestination";
+import {
+  PortfolioHireMeSection,
+  PortfolioNdaGate,
+  usePublicPortfolioExtras
+} from "../components/PublicPortfolioExtras";
 import { PageNavigation } from "../components/PageNavigation";
 import { portfolioDestination } from "../services/portfolioDestination";
 import { publicRedirect } from "../domain/public-redirect";
@@ -69,6 +74,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   const siteDescription = site?.description;
   const profileId = profile?.id;
   const profileHeadline = profile?.headline;
+  const { extras, loaded: extrasLoaded, unlock, unlocking, unlockError } = usePublicPortfolioExtras(siteId);
   useEffect(() => {
     if (!siteId || !profileId) return;
     const description = document.querySelector('meta[name="description"]');
@@ -139,50 +145,73 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
                     <ArrowUpRight size={16} />
                   </a>
                 )}
-                <Link className="text-link small" to={profilePath(profile)}>
-                  View Foundry Profile
-                  <ArrowRight size={16} />
-                </Link>
+                {!extras.hideFoundryBranding && (
+                  <Link className="text-link small" to={profilePath(profile)}>
+                    View Foundry Profile
+                    <ArrowRight size={16} />
+                  </Link>
+                )}
               </div>
             </header>
-            <h2>Selected Work</h2>
-            <div className="portfolio-work-grid">
-              {site.selectedWorkIds
-                .map((id: string) => profile.portfolio.find(w => w.id === id))
-                .filter((work): work is PortfolioItem => !!work)
-                .map(w => (
-                  <article className="portfolio-work" key={w.id}>
-                    {w.mediaId && <WorkSampleMedia item={w} viewer />}
-                    <h3>{w.title}</h3>
-                    <p>{w.description}</p>
-                    {w.aiContribution && (
-                      <details>
-                        <summary>AI and Human Contributions</summary>
-                        <p>{w.aiContribution}</p>
-                        <p>{w.humanContribution}</p>
-                        <p>{w.review}</p>
-                      </details>
-                    )}
-                    {w.url && (
-                      <a className="text-link" href={w.url} target="_blank" rel="noreferrer">
-                        Open Work
-                        <ArrowUpRight size={16} />
-                      </a>
-                    )}
-                  </article>
-                ))}
-            </div>
-            <ConfirmedContributions profileId={profile.id} />
-            <LinkedRecords
-              kind="contributions"
-              ownerId={profile.id}
-              title="Project Contributions"
-            />
-            <LinkedRecords
-              kind="resources"
-              ownerId={profile.id}
-              title="Build Breakdowns & Resources"
-            />
+            {!extrasLoaded ? (
+              <InlineLoader label="Loading portfolio…" />
+            ) : extras.ndaEnabled && !extras.ndaUnlocked ? (
+              <PortfolioNdaGate
+                hint={extras.ndaHint}
+                onUnlock={unlock}
+                pending={unlocking}
+                error={unlockError}
+              />
+            ) : (
+              <>
+                <h2>Selected Work</h2>
+                <div className="portfolio-work-grid">
+                  {site.selectedWorkIds
+                    .map((id: string) => profile.portfolio.find(w => w.id === id))
+                    .filter((work): work is PortfolioItem => !!work)
+                    .map(w => (
+                      <article className="portfolio-work" key={w.id}>
+                        {w.mediaId && <WorkSampleMedia item={w} viewer />}
+                        <h3>{w.title}</h3>
+                        <p>{w.description}</p>
+                        {w.aiContribution && (
+                          <details>
+                            <summary>AI and Human Contributions</summary>
+                            <p>{w.aiContribution}</p>
+                            <p>{w.humanContribution}</p>
+                            <p>{w.review}</p>
+                          </details>
+                        )}
+                        {w.url && (
+                          <a className="text-link" href={w.url} target="_blank" rel="noreferrer">
+                            Open Work
+                            <ArrowUpRight size={16} />
+                          </a>
+                        )}
+                      </article>
+                    ))}
+                </div>
+                <ConfirmedContributions profileId={profile.id} />
+                <LinkedRecords
+                  kind="contributions"
+                  ownerId={profile.id}
+                  title="Project Contributions"
+                />
+                <LinkedRecords
+                  kind="resources"
+                  ownerId={profile.id}
+                  title="Build Breakdowns & Resources"
+                />
+              </>
+            )}
+            {extras.hireMeEnabled && (
+              <PortfolioHireMeSection
+                portfolioId={site.id}
+                headline={extras.hireMeHeadline}
+                availability={extras.hireMeAvailability}
+                minBudget={extras.hireMeMinBudget}
+              />
+            )}
             {site.demo && <Badge>Sample</Badge>}
           </>
         )}
@@ -243,6 +272,11 @@ function PortfolioPublishing() {
                 ? value.resolved.portfolioId
                 : ""
           );
+        }}
+        onImported={result => {
+          setSelected(result.portfolio.id);
+          setDns(undefined);
+          void sites.refresh();
         }}
       />
       {account.data && !account.data.entitlements.portfolioPublishing && (

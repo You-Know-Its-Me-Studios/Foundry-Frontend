@@ -5,6 +5,7 @@ import { AccountPage } from "../app/AccountLayout";
 import { useApp, useTask } from "../app/state";
 import { request } from "../services/api";
 import { API_ROOT } from "../services/connection";
+import { portfolioDestination } from "../services/portfolioDestination";
 import { Link } from "../components/ApplicationNavigation";
 import { UpgradeLink, useMembership } from "../components/MembershipTools";
 import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
@@ -104,7 +105,7 @@ function CopyTextButton({ value, label = "Copy" }: { value: string; label?: stri
 }
 
 export function StudioToolkit() {
-  const { toast } = useApp();
+  const { toast, refresh } = useApp();
   const task = useTask();
   const membership = useMembership();
   const [params, setParams] = useSearchParams();
@@ -128,7 +129,7 @@ export function StudioToolkit() {
   });
   const [ctxLoaded, setCtxLoaded] = useState(false);
 
-  useEffect(() => {
+  const loadContext = () =>
     request<ToolkitContext>("/member-tools/toolkit-context")
       .then(data => {
         setCtx({
@@ -145,9 +146,12 @@ export function StudioToolkit() {
             storefrontName: null
           }
         });
+        return data;
       })
-      .catch(() => undefined)
-      .finally(() => setCtxLoaded(true));
+      .catch(() => undefined);
+
+  useEffect(() => {
+    void loadContext().finally(() => setCtxLoaded(true));
   }, []);
 
   // --- TAB 1: Portfolio & Leads (F2) ---
@@ -624,14 +628,37 @@ export function StudioToolkit() {
                       </div>
                     </div>
                     <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.55 }}>
-                      Your portfolio link currently points to your external website. White-label
-                      branding, NDA passcode vaults, and the built-in Hire Me lead inbox only apply
-                      to Foundry-hosted portfolios. Keep using your external site, or create a
-                      Foundry portfolio to enable these controls.
+                      Your portfolio link currently points to your external website. Import it to
+                      automatically populate a Foundry portfolio with your title, bio, contact link,
+                      and projects so you can enable White-Label branding, NDA passcode vaults, and
+                      the Hire Me lead inbox right here.
                     </p>
                     <div className="toolkit-actions">
-                      <Link className="button small" to="/workspace/publishing">
-                        Create a Foundry Portfolio
+                      <button
+                        type="button"
+                        className="button small"
+                        disabled={task.pending}
+                        onClick={() =>
+                          void task.run(async () => {
+                            const externalUrl = ctx.ecosystem.externalPortfolioUrl;
+                            if (!externalUrl) return;
+                            const res = await portfolioDestination.importExternal({
+                              externalUrl,
+                              activate: true,
+                              publish: true
+                            });
+                            await Promise.all([loadContext(), refresh?.()]);
+                            setPortfolioId(res.portfolio.id);
+                            toast(
+                              `Imported "${res.imported.title}" with ${res.imported.totalWorkItems} work ${res.imported.totalWorkItems === 1 ? "item" : "items"}.`
+                            );
+                          })
+                        }
+                      >
+                        {task.pending ? "Importing…" : "Import into Foundry Portfolio"}
+                      </button>
+                      <Link className="button subtle small" to="/workspace/publishing">
+                        Open Portfolio Publishing
                       </Link>
                     </div>
                   </>

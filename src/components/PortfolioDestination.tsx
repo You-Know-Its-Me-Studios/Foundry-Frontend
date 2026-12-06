@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
-import { usePerson, useTask } from "../app/state";
+import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import {
   portfolioDestination,
-  type PortfolioDestinationState
+  type PortfolioDestinationState,
+  type PortfolioImportResult
 } from "../services/portfolioDestination";
 import { Badge, Confirm, ErrorBox, Field } from "./ui";
 import { PageNavigation } from "./PageNavigation";
 import { SectionLoader } from "./loading/Loaders";
 
 export function PortfolioDestination({
-  onSaved
+  onSaved,
+  onImported
 }: {
   onSaved?: (state: PortfolioDestinationState) => void;
+  onImported?: (result: PortfolioImportResult) => void;
 }) {
   const person = usePerson()!,
+    { refresh } = useApp(),
     task = useTask();
   const [page, setPage] = useState(1),
     [mode, setMode] = useState<"" | "foundry" | "external">(""),
@@ -24,6 +28,7 @@ export function PortfolioDestination({
     [externalUrl, setExternalUrl] = useState(""),
     [dirty, setDirty] = useState(false),
     [saved, setSaved] = useState(false),
+    [importedResult, setImportedResult] = useState<PortfolioImportResult | null>(null),
     [reload, setReload] = useState(false);
   const revision = useRef<number | undefined>(undefined);
   const state = useExpansion(`portfolio:destination:owner:${person.id}:${page}`, () =>
@@ -56,6 +61,25 @@ export function PortfolioDestination({
   const change = () => {
     setDirty(true);
     setSaved(false);
+    setImportedResult(null);
+  };
+  const handleImportExternal = () => {
+    const trimmed = externalUrl.trim();
+    if (!trimmed) return;
+    void task.run(async () => {
+      const result = await portfolioDestination.importExternal({
+        externalUrl: trimmed,
+        expectedRevision: revision.current,
+        activate: true,
+        publish: true
+      });
+      state.update(result.destination);
+      install(result.destination);
+      setImportedResult(result);
+      setSaved(false);
+      await refresh?.();
+      onImported?.(result);
+    }, "Portfolio Imported");
   };
   const value = state.data;
   return (
@@ -118,23 +142,51 @@ export function PortfolioDestination({
             </select>
           </Field>
           {mode === "external" && (
-            <Field
-              label="External Portfolio URL"
-              required
-              hint="Visitors will be sent directly to this URL."
-            >
-              <input
-                type="url"
-                value={externalUrl}
+            <>
+              <Field
+                label="External Portfolio URL"
                 required
-                disabled={task.pending}
-                onChange={event => {
-                  change();
-                  setExternalUrl(event.target.value);
-                }}
-                placeholder="https://"
-              />
-            </Field>
+                hint="Visitors will be sent directly to this URL if you save it as an external link."
+              >
+                <input
+                  type="url"
+                  value={externalUrl}
+                  required
+                  disabled={task.pending}
+                  onChange={event => {
+                    change();
+                    setExternalUrl(event.target.value);
+                  }}
+                  placeholder="https://"
+                />
+              </Field>
+              <div className="portfolio-import-box">
+                <div className="portfolio-import-copy">
+                  <strong>
+                    {value.total > 0
+                      ? "Import into your Foundry portfolio"
+                      : "Create a Foundry portfolio from this URL"}
+                  </strong>
+                  <p className="small muted">
+                    Pulls your title, summary, contact link, and projects from this site into a
+                    Foundry portfolio so you can use White-Label branding, NDA Vault, Hire Me
+                    leads, and Custom Domains.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={task.pending || !externalUrl.trim()}
+                  onClick={handleImportExternal}
+                >
+                  {task.pending
+                    ? "Importing…"
+                    : value.total > 0
+                      ? "Re-import into Foundry Portfolio"
+                      : "Import & Create Foundry Portfolio"}
+                </button>
+              </div>
+            </>
           )}
           {mode === "foundry" && (
             <>
@@ -160,10 +212,12 @@ export function PortfolioDestination({
                   ))}
                 </select>
               </Field>
-              <p className="small muted">
-                Until you publish this draft, visitors will see your Foundry profile instead.
-                Selecting a draft won't publish it or add paid benefits.
-              </p>
+              {value.candidates.find(item => item.id === portfolioId)?.state !== "published" && (
+                <p className="small muted">
+                  Until you publish this draft, visitors will see your Foundry profile instead.
+                  Selecting a draft won't publish it or add paid benefits.
+                </p>
+              )}
             </>
           )}
           {value.total === 0 && (
@@ -187,6 +241,35 @@ export function PortfolioDestination({
               <button type="button" className="button subtle" onClick={() => setReload(true)}>
                 Review Saved Destination
               </button>
+            </div>
+          )}
+          {importedResult && (
+            <div className="info-box" role="status">
+              <p>
+                <strong>
+                  {importedResult.imported.mode === "created"
+                    ? "Foundry portfolio created"
+                    : "Foundry portfolio updated"}
+                  :
+                </strong>{" "}
+                Imported &ldquo;{importedResult.imported.title}&rdquo; with{" "}
+                {importedResult.imported.totalWorkItems} work{" "}
+                {importedResult.imported.totalWorkItems === 1 ? "item" : "items"}
+                {importedResult.imported.published
+                  ? " and published your Foundry portfolio."
+                  : " and saved your Foundry portfolio draft."}
+              </p>
+              <div className="actions">
+                <Link
+                  className="button subtle small"
+                  to={`/workspace/portfolio/${importedResult.portfolio.id}`}
+                >
+                  Edit Portfolio &amp; Work
+                </Link>
+                <Link className="button small" to="/workspace/studio-tools?tab=portfolio">
+                  Configure White-Label, NDA &amp; Hire Me
+                </Link>
+              </div>
             </div>
           )}
           <div className="actions">
