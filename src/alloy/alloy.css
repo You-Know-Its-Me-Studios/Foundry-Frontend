@@ -198,8 +198,8 @@
   vertical-align: middle;
 }
 /* Buttons (spec 5): 6px corners, 14px/600 Plex Sans, 16px either side, an 8px gap and a 16px icon
- * beside the label. Primary is the copper fill; secondary is surface-1 inside the strong line;
- * danger is the error colour in text and edge. */
+ * beside the label. Primary carries Alloy's luminous cyan-teal sheen and soft glow; secondary sits
+ * on elevated glass inside a crisp line; danger is the error colour in text and edge. */
 .alloy-app .alloy-primary,
 .alloy-app .alloy-secondary,
 .alloy-app .alloy-danger {
@@ -213,35 +213,55 @@
   font: 600 14px/20px var(--font-sans);
   text-align: center;
   text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 180ms ease,
+    transform 140ms ease,
+    color 140ms ease;
 }
 .alloy-app :is(.alloy-primary, .alloy-secondary, .alloy-danger) > svg {
   width: 16px;
   height: 16px;
 }
 .alloy-app .alloy-primary {
-  border: 1px solid var(--alloy-primary);
-  background: var(--alloy-primary);
+  border: 1px solid color-mix(in srgb, var(--alloy-primary) 82%, #ffffff);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--alloy-primary) 86%, #ffffff) 0%,
+    var(--alloy-primary) 100%
+  );
   color: var(--alloy-primary-ink);
+  box-shadow: var(--specular-btn), 0 0 18px -4px var(--glow), 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 .alloy-app .alloy-primary:hover:not(:disabled) {
-  border-color: var(--alloy-primary-hover);
-  background: var(--alloy-primary-hover);
+  border-color: color-mix(in srgb, var(--alloy-primary-hover) 80%, #ffffff);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--alloy-primary-hover) 86%, #ffffff) 0%,
+    var(--alloy-primary-hover) 100%
+  );
   color: var(--alloy-primary-ink);
+  box-shadow: var(--specular-btn), var(--shadow-glow);
+  transform: translateY(-1px);
 }
 .alloy-app .alloy-primary:active:not(:disabled) {
   border-color: var(--alloy-primary-pressed);
   background: var(--alloy-primary-pressed);
+  box-shadow: var(--specular-btn);
+  transform: translateY(0);
 }
 .alloy-app .alloy-secondary {
   color: var(--alloy-text);
   border: 1px solid var(--alloy-border-hover);
-  background: var(--alloy-surface);
-  box-shadow: none;
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
   filter: none;
 }
 .alloy-app .alloy-secondary:hover:not(:disabled) {
-  border-color: var(--alloy-border-hover);
-  background: var(--alloy-hover);
+  border-color: var(--accent-border);
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-danger {

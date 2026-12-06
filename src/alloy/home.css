@@ -1,22 +1,71 @@
-/* Dashboard: a document page in the shared content frame (alloy-shell.css), its sections 48px
- * apart and its lists in ruled rows. Recent Direct Messages and the Hub Rooms share a row when
- * there is room for both. */
+/* Dashboard: luminous cyan-teal ambient header wash over elevated glass-bento panels. Tighter
+ * rhythm keeps empty sections compact while active lists breathe cleanly. */
+.alloy-app .alloy-home-page {
+  position: relative;
+  isolation: isolate;
+}
+.alloy-app .alloy-home-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 260px;
+  background:
+    radial-gradient(54% 80% at 16% 0%, var(--glow) 0%, transparent 74%),
+    radial-gradient(42% 72% at 84% 0%, var(--glow-2) 0%, transparent 72%);
+  opacity: 0.44;
+  pointer-events: none;
+}
+:root:not([data-theme="dark"]) .alloy-app .alloy-home-page::before {
+  opacity: 0.36;
+}
+.alloy-app .alloy-home-page .alloy-page-title h1 {
+  background: var(--heading-sheen);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .alloy-app .alloy-home-body {
-  gap: 48px;
+  gap: 20px;
 }
 .alloy-app .alloy-home-page .alloy-section {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
+  padding: 20px 22px;
+  overflow: hidden;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 180ms ease;
+}
+.alloy-app .alloy-home-page .alloy-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 18%;
+  left: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent-text) 50%, transparent 100%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.alloy-app .alloy-home-page .alloy-section:hover {
+  border-color: var(--accent-border);
+}
+.alloy-app .alloy-home-page .alloy-section[data-empty] {
+  padding: 16px 22px;
 }
 .alloy-app .alloy-home-page .alloy-section-title {
   flex-wrap: wrap;
   gap: 8px 12px;
-  margin: 0 0 4px;
+  margin: 0;
 }
 .alloy-app .alloy-home-page .alloy-section-title > h2 {
   margin-right: auto;
@@ -25,7 +74,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 36px;
+  min-height: 32px;
   color: var(--alloy-link);
   font-size: 14px;
   font-weight: 600;
@@ -39,12 +88,12 @@
   margin-top: 8px;
 }
 
-/* On Your Radar: ruled rows, each led by a tag naming its kind. */
+/* On Your Radar: rows inside the bento panel, each led by a tag naming its kind. */
 .alloy-app .alloy-radar-list {
   border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-radar-list > p {
-  padding: 12px 0;
+  padding: 10px 0 2px;
 }
 .alloy-app .alloy-radar-row {
   display: flex;
@@ -52,15 +101,20 @@
   gap: 12px;
   min-width: 0;
   min-height: 48px;
-  padding: 8px 0;
+  margin-inline: -10px;
+  padding: 8px 10px;
   border: 0;
   border-bottom: 1px solid var(--alloy-border);
-  border-radius: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
+  transition: background-color 140ms ease;
+}
+.alloy-app .alloy-radar-row:last-child {
+  border-bottom: 0;
 }
 .alloy-app a.alloy-radar-row:hover {
-  background: var(--alloy-hover);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   color: var(--alloy-text);
 }
 /* The kind is a static tag: 24px, 12px/600. Hub activity is filled; a person reaching the member
@@ -91,6 +145,7 @@
   flex: 0 0 8px;
   border-radius: 50%;
   background: var(--alloy-accent);
+  box-shadow: 0 0 10px var(--glow);
 }
 .alloy-app .alloy-radar-row .alloy-conversation-avatar {
   flex: 0 0 28px;
@@ -124,12 +179,12 @@
   gap: 8px;
 }
 
-/* Recent Direct Messages and the Hub Rooms: ruled rows, a 28px portrait first. */
+/* Recent Direct Messages and the Hub Rooms: side-by-side glass-bento panels. */
 .alloy-app .alloy-home-columns {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   flex-wrap: wrap;
-  gap: 48px;
+  gap: 20px;
 }
 .alloy-app .alloy-home-columns > .alloy-section {
   flex: 1 1 320px;
@@ -139,19 +194,24 @@
   border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-home-conversation-list > p {
-  padding: 12px 0;
+  padding: 10px 0 2px;
 }
 .alloy-app .alloy-home-conversation-list .alloy-conversation-row {
   min-height: 48px;
-  padding: 8px 0;
+  margin-inline: -10px;
+  padding: 8px 10px;
   border: 0;
   border-bottom: 1px solid var(--alloy-border);
-  border-radius: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
+  transition: background-color 140ms ease;
+}
+.alloy-app .alloy-home-conversation-list .alloy-conversation-row:last-child {
+  border-bottom: 0;
 }
 .alloy-app .alloy-home-conversation-list .alloy-conversation-row:hover {
-  background: var(--alloy-hover);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 .alloy-app .alloy-home-conversation-list .alloy-conversation-avatar {
   flex: 0 0 28px;
@@ -200,7 +260,7 @@
   border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-home-work-list > p {
-  padding: 12px 0;
+  padding: 10px 0 2px;
 }
 .alloy-app .alloy-home-work-row {
   display: flex;
@@ -208,12 +268,18 @@
   gap: 12px;
   min-width: 0;
   min-height: 56px;
-  padding: 8px 0;
+  margin-inline: -10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
   color: var(--alloy-text);
+  transition: background-color 140ms ease;
+}
+.alloy-app .alloy-home-work-row:last-child {
+  border-bottom: 0;
 }
 .alloy-app .alloy-home-work-row:hover {
-  background: var(--alloy-hover);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   color: var(--alloy-text);
 }
 .alloy-home-work-icon {
@@ -222,9 +288,11 @@
   flex: none;
   width: 36px;
   height: 36px;
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-md);
-  background: var(--alloy-raised);
-  color: var(--alloy-secondary);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  box-shadow: var(--specular-top), 0 0 12px -6px var(--glow);
+  color: var(--accent-text);
 }
 .alloy-home-work-row > div {
   display: flex;
@@ -245,8 +313,8 @@
   line-height: 1.4;
 }
 .alloy-app .alloy-home-body > .setup-suggestions {
-  padding-top: 24px;
-  border-top: 1px solid var(--alloy-border);
+  padding-top: 8px;
+  border-top: 0;
 }
 
 /* Phones: tighter sections, an inline empty Radar status, the collapsible Next Steps bar, and no

@@ -26,16 +26,19 @@
   display: block;
   width: 100%;
   height: 6px;
-  margin: 16px 0 20px;
+  margin: 14px 0 18px;
+  border-radius: var(--radius-pill);
   accent-color: var(--accent);
+  filter: drop-shadow(0 0 8px var(--glow));
 }
 .setup-suggestions ul {
   list-style: none;
   margin: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  border-radius: var(--radius-xl, var(--radius-lg));
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
   overflow: hidden;
 }
 .setup-suggestions li {
@@ -43,7 +46,11 @@
   grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: 18px;
+  padding: 16px 18px;
+  transition: background-color 140ms ease;
+}
+.setup-suggestions li:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 .setup-suggestions li + li {
   border-top: 1px solid var(--line);

@@ -709,6 +709,21 @@ const messageDate = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
   year: "numeric"
 });
+/** Removes inline markdown formatting from single-line message previews. */
+export function plainMessagePreview(text?: string | null): string {
+  if (!text) return "";
+  return text
+    .replace(/```[\s\S]*?```/g, match => match.replace(/```[^\n]*\n?|```/g, " "))
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/(\*\*|__|~~)(.*?)\1/g, "$2")
+    .replace(/(^|[\s(])([*_])(?=\S)(.*?)(?<=\S)\2(?=$|[\s).,!?:;])/g, "$1$3")
+    .replace(/^\s{0,3}(?:>\s*)+/gm, "")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 export function ConversationRow({
   conversation,
   selected = false,
@@ -753,7 +768,7 @@ export function ConversationRow({
             </span>
           )}
         </strong>
-        <span>{conversation.lastMessage || "No messages yet"}</span>
+        <span>{plainMessagePreview(conversation.lastMessage) || "No messages yet"}</span>
       </span>
       <span className="alloy-conversation-row-meta">
         {timestamp && <time dateTime={conversation.lastMessageAt}>{timestamp}</time>}

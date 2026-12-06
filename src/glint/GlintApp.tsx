@@ -22,10 +22,10 @@ import {
   FolderSimple,
   GameController,
   GearSix,
-  Hash,
   ListBullets,
   Smiley,
   Star,
+  Tag,
   UserCircle,
   UsersThree
 } from "@/components/icons";
@@ -278,7 +278,7 @@ function useArcadeNavigation() {
       items: (genres || []).map(item => ({
         href: glintPath(`/genres/${item.value}`),
         label: item.label,
-        icon: glyph(Hash),
+        icon: glyph(Tag),
         current: genre === item.value ? ("page" as const) : undefined
       }))
     },

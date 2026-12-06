@@ -54,7 +54,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
   scrollbar-gutter: stable;
 }
 .app-rail-group {
@@ -83,24 +83,32 @@
   min-height: 40px;
   box-sizing: border-box;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--ink);
+  color: var(--ink-2);
   font: 500 14px/1.2 var(--font-sans);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 160ms ease;
 }
 .app-rail-item:hover {
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
 }
-/* The current item: the accent tint and ink text. */
+/* The current item: luminous accent-tinted glass with a subtle lit edge and glowing icon. */
 .app-rail-item[aria-current] {
-  background: var(--accent-tint);
+  border-color: var(--accent-border);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 18%, var(--surface-1)) 0%,
+    color-mix(in srgb, var(--accent) 8%, var(--surface-1)) 100%
+  );
+  box-shadow: var(--specular-top), 0 0 18px -8px var(--glow);
   color: var(--ink);
+  font-weight: 600;
 }
 .app-rail-icon {
   position: relative;
@@ -109,10 +117,15 @@
   flex: none;
   width: 20px;
   height: 20px;
-  color: var(--ink-2);
+  color: var(--ink-3);
+  transition: color 140ms ease, filter 160ms ease;
 }
-.app-rail-item:is(:hover, [aria-current]) .app-rail-icon {
+.app-rail-item:hover .app-rail-icon {
   color: var(--ink);
+}
+.app-rail-item[aria-current] .app-rail-icon {
+  color: var(--accent-text);
+  filter: drop-shadow(0 0 8px var(--glow));
 }
 .app-rail-icon > :is(svg, img) {
   width: 20px;

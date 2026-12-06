@@ -5,7 +5,39 @@
  * Sections hang from 2px ink rules and their rows are ruled; only people (with portraits) are
  * cards. */
 .foundry-home-page {
+  position: relative;
   min-width: 0;
+  overflow-x: clip;
+  isolation: isolate;
+}
+/* Luminous aurora light-ribbon and ambient glow behind the Foundry hero. */
+.front-aurora {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: 620px;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 52% at 20% 18%, var(--glow) 0%, transparent 72%),
+    radial-gradient(48% 50% at 78% 12%, var(--glow-2) 0%, transparent 70%),
+    radial-gradient(40% 42% at 54% 44%, var(--glow-3) 0%, transparent 72%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 58%, transparent 100%);
+  opacity: 0.78;
+}
+:root:not([data-theme="dark"]) .front-aurora {
+  opacity: 0.62;
+}
+.front-aurora-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+:root:not([data-theme="dark"]) .front-aurora-waves {
+  opacity: 0.45;
 }
 /* The front page sets its own headings; they do not pass through the reading-page rules. */
 .foundry-home-page :is(h2, h3) {
@@ -13,6 +45,8 @@
   font-weight: 600;
 }
 .front-sheet {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -49,11 +83,18 @@
 .front-lead-copy h1 {
   max-width: 15ch;
   margin: 0;
+  background: var(--heading-sheen);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-family: var(--display);
   font-size: clamp(40px, 5vw, 56px);
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+}
+:root[data-theme="dark"] .front-lead-copy h1 {
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--accent) 24%, transparent));
 }
 .front-standfirst {
   max-width: 52ch;
@@ -76,65 +117,86 @@
   margin-inline-start: 8px;
 }
 
-/* Beside the headline: what Foundry holds today, or the project recruiting now. Both hang from a
- * 2px ink rule with a small-capitals label, and their rows are ruled, not boxed. */
+/* Beside the headline: elevated luminous glass-bento panel holding what Foundry has today (or the
+ * recruiting project spotlight). */
 .front-lead > :is(.front-today, .front-plate) {
   flex: 1 1 440px;
   max-width: 560px;
 }
 .front-today,
 .front-plate {
+  position: relative;
   min-width: 0;
-  border-top: 2px solid var(--ink);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--specular-top), var(--shadow-card), 0 0 42px -18px var(--glow);
+}
+.front-today::before,
+.front-plate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 12%;
+  left: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent-text) 45%, var(--glow-2) 65%, transparent 100%);
+  opacity: 0.75;
+  pointer-events: none;
 }
 .front-today-head,
 .front-plate > .foundry-kicker {
   margin: 0;
-  padding: 12px 0;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--line);
-  color: var(--ink-2);
+  color: var(--accent-text);
   font: 600 12px/1.4 var(--body);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .front-plate > .project-spotlight-card {
-  padding: 20px 0 0;
+  padding: 20px;
   border: 0;
   border-radius: 0;
   background: transparent;
 }
 .front-today ul {
   margin: 0;
-  padding: 0;
+  padding: 6px;
   list-style: none;
 }
 .front-today li + li {
-  border-top: var(--rule-hair);
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
 }
 .front-today a {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 72px;
-  padding: 12px 0;
+  min-height: 70px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
   color: var(--text);
   text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 .front-today a:hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   color: var(--text);
 }
 .front-today a:hover strong {
-  text-decoration: underline;
-  text-decoration-color: var(--accent-text);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+  color: var(--accent-text);
 }
 .front-today a > svg {
   flex: none;
-  transition: transform var(--motion-editorial) var(--ease-editorial);
+  color: var(--ink-3);
+  transition: transform var(--motion-editorial) var(--ease-editorial), color 150ms ease;
 }
 .front-today a:hover > svg {
-  transform: translateX(3px);
+  color: var(--accent-text);
+  transform: translateX(4px);
 }
 .front-today-icon {
   display: inline-flex;
@@ -143,9 +205,20 @@
   flex: none;
   width: 40px;
   height: 40px;
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--ink);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 18%, var(--surface-2)) 0%,
+    color-mix(in srgb, var(--accent) 8%, var(--surface-1)) 100%
+  );
+  box-shadow: var(--specular-top), 0 0 14px -6px var(--glow);
+  color: var(--accent-text);
+  transition: border-color 150ms ease, box-shadow 180ms ease;
+}
+.front-today a:hover .front-today-icon {
+  border-color: var(--accent-border-strong);
+  box-shadow: var(--specular-top), 0 0 18px -3px var(--glow);
 }
 .front-today-copy {
   display: flex;
@@ -156,20 +229,22 @@
 }
 .front-today-copy strong {
   font: 600 20px/1.2 var(--display);
+  transition: color 150ms ease;
 }
 .front-today-copy span {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
 }
-/* Under a recruiting project the section doors run across the sheet as ruled columns. */
+/* Under a recruiting project the section doors run across the sheet inside the glass panel. */
 @media (min-width: 640px) {
   .front-today.is-across ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
+    gap: 8px;
+    padding: 8px;
   }
-  .front-today.is-across li:nth-child(2) {
+  .front-today.is-across li + li {
     border-top: 0;
   }
   .front-today.is-across a {
@@ -180,9 +255,6 @@
   .front-today.is-across ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .front-today.is-across li + li {
-    border-top: 0;
-  }
 }
 
 /* The next-steps slot is always present; when it has nothing to show it takes no row. */
@@ -191,17 +263,28 @@
 }
 
 /* ---------- Sections ----------
- * Every section hangs from a 2px ink rule: its title at 24px on the left, its way onward on the
- * right. */
+ * Refined luminous hairline section headers with subtle accent beam. */
 .front-section-head {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 24px;
   margin-bottom: 20px;
-  padding-top: 12px;
-  border-top: 2px solid var(--ink);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.front-section-head::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 72px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--glow-2) 100%);
+  box-shadow: 0 0 12px var(--glow);
 }
 .front-section-head h2 {
   margin: 0;
@@ -212,52 +295,94 @@
 }
 
 /* ---------- One account, three apps ----------
- * Three columns of one index, divided by rules rather than boxed: each app's mark and name, what
- * it is for, and the way in, underlined in that app's own accent. Phones stack them as ruled rows.
- * All three open in this tab. */
+ * Three elevated glass-bento cards, each carrying its own app accent glow (Foundry Indigo,
+ * Alloy Cyan, Glint Lime) on its top hairline, ambient corner bloom, and hover halo. */
 .front-family-set {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
 }
 .front-family-set > a {
   --front-app-accent: var(--app-foundry-accent-text);
+  --front-app-solid: var(--app-foundry-accent);
+  --front-app-glow: var(--app-foundry-glow);
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  padding: 20px 0;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
   color: var(--ink);
   text-decoration: none;
+  transition: border-color 180ms ease, box-shadow 200ms ease, transform 160ms ease, background-color 160ms ease;
 }
-.front-family-set > a + a {
-  border-top: 1px solid var(--line);
+.front-family-set > a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(75% 58% at 10% 0%, var(--front-app-glow) 0%, transparent 72%);
+  opacity: 0.34;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.front-family-set > a::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 16%;
+  left: 16%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--front-app-solid) 50%, transparent 100%);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.front-family-set > a > * {
+  position: relative;
+  z-index: 1;
 }
 .front-family-set > a:hover {
+  border-color: color-mix(in srgb, var(--front-app-solid) 48%, var(--line));
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-card), 0 12px 32px -12px var(--front-app-glow);
   color: var(--ink);
+  transform: translateY(-2px);
+}
+.front-family-set > a:hover::before {
+  opacity: 0.62;
+}
+.front-family-set > a:hover::after {
+  opacity: 0.95;
 }
 @media (min-width: 840px) {
   .front-family-set {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .front-family-set > a {
-    padding: 4px 32px 8px;
-  }
-  .front-family-set > a:first-child {
-    padding-left: 0;
-  }
-  .front-family-set > a:last-child {
-    padding-right: 0;
-  }
-  .front-family-set > a + a {
-    border-top: 0;
-    border-left: 1px solid var(--line);
+    gap: 20px;
   }
 }
 .front-family-set > .front-family-glint {
   --front-app-accent: var(--app-glint-accent-text);
+  --front-app-solid: var(--app-glint-accent);
+  --front-app-glow: var(--app-glint-glow);
 }
 .front-family-set > .front-family-alloy {
   --front-app-accent: var(--app-alloy-accent-text);
+  --front-app-solid: var(--app-alloy-accent);
+  --front-app-glow: var(--app-alloy-glow);
+}
+.front-family-foundry .front-family-brand::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--app-foundry-accent) 0%, #22d3ee 100%);
+  box-shadow: 0 0 12px var(--app-foundry-glow);
+  transform: rotate(45deg);
 }
 .front-family-brand {
   display: flex;
@@ -329,16 +454,16 @@
   --alloy-brand-steel-hook: #607487;
 }
 :root:not([data-theme="dark"]) .front-family .glint-mark {
-  --glint-lime-hi: #278a4e;
-  --glint-lime-mid: #1b6b3a;
-  --glint-lime-base: #1f7a43;
-  --glint-lime-lo: #124d29;
-  --glint-silver-hi: #7a6d5c;
-  --glint-silver-mid: #5a4f43;
-  --glint-silver-base: #695d4f;
-  --glint-silver-lo: #3f372e;
-  --glint-pink: #bf3b12;
-  --glint-core: #201c15;
+  --glint-lime-hi: #4d8a0f;
+  --glint-lime-mid: #3a7009;
+  --glint-lime-base: #447e0d;
+  --glint-lime-lo: #295206;
+  --glint-silver-hi: #64748b;
+  --glint-silver-mid: #475569;
+  --glint-silver-base: #52627a;
+  --glint-silver-lo: #1e293b;
+  --glint-pink: #0ea5e9;
+  --glint-core: #0c1222;
 }
 
 /* ---------- People ---------- */
@@ -365,13 +490,18 @@
   grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
   gap: 12px 14px;
-  padding: 16px;
+  padding: 18px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 150ms ease;
 }
 .foundry-home-page .front-people-set > .browse-person-card:hover {
-  background: var(--surface-2);
+  border-color: var(--accent-border);
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
+  transform: translateY(-2px);
 }
 .foundry-home-page .front-people-set > .browse-person-card > .browse-person-portrait {
   grid-column: 1;
@@ -582,20 +712,25 @@
   color: var(--ink);
 }
 
-/* Learning and the Marketplace beside the roles: ruled entries under the same 2px rule as a
- * section head, never boxed. */
+/* Learning and the Marketplace beside the roles: elevated glass-bento cards. */
 .front-dispatches {
   display: grid;
-  border-top: 2px solid var(--ink);
+  gap: 16px;
 }
 .front-dispatches article {
   display: grid;
   justify-items: start;
-  gap: 8px;
-  padding: 20px 0;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 180ms ease;
 }
-.front-dispatches article + article {
-  border-top: 1px solid var(--line);
+.front-dispatches article:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
 }
 .front-dispatches h3 {
   margin: 0;
@@ -656,15 +791,22 @@
 }
 
 /* ---------- Closing invitation ----------
- * The last section hangs from the same 2px ink rule: the invitation at 40px on the left, the
- * account action and the Marketplace on the right. */
+ * Elevated luminous callout band with subtle indigo-cyan corner radiance. */
 .front-closing-band {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: 16px 48px;
-  padding-top: 24px;
-  border-top: 2px solid var(--ink);
+  padding: 32px;
+  overflow: hidden;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(60% 100% at 92% 0%, var(--glow) 0%, transparent 70%),
+    radial-gradient(45% 85% at 10% 100%, var(--glow-2) 0%, transparent 72%),
+    var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
 }
 .front-closing-band > * {
   max-width: 100%;
@@ -804,8 +946,8 @@
     margin-bottom: 16px;
   }
   .foundry-home-page .front-family-set > a {
-    gap: 8px;
-    padding: 16px 0;
+    gap: 10px;
+    padding: 18px;
   }
   .foundry-home-page .front-family-set h3 {
     font-size: 20px;

@@ -77,7 +77,7 @@
   padding: 8px 8px 16px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--alloy-border-hover) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) {
   display: grid;
@@ -93,22 +93,28 @@
   min-width: 0;
   min-height: 40px;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--alloy-text);
+  color: var(--alloy-secondary);
   font: 500 14px/1.2 var(--font-sans);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 160ms ease;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button) > svg {
   width: 20px;
   height: 20px;
-  color: var(--alloy-secondary);
+  color: var(--ink-3);
+  transition: color 140ms ease, filter 160ms ease;
 }
-.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button):is(:hover, .active, [aria-current="page"]) > svg {
+.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button):hover > svg {
   color: var(--alloy-text);
+}
+.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button):is(.active, [aria-current="page"]) > svg {
+  color: var(--accent-text);
+  filter: drop-shadow(0 0 8px var(--glow));
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > :is(a, button) > span:not(.alloy-sidebar-unread) {
   flex: 1 1 auto;
@@ -121,10 +127,17 @@
   background: var(--alloy-hover);
   color: var(--alloy-text);
 }
-/* The current row: the accent tint, as in the rail. */
+/* The current row: luminous accent-tinted glass with a subtle lit border, matching the rail. */
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space, .alloy-context-rooms) > a:is(.active, [aria-current="page"]) {
-  background: var(--alloy-selected);
+  border-color: var(--accent-border);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 18%, var(--surface-1)) 0%,
+    color-mix(in srgb, var(--accent) 8%, var(--surface-1)) 100%
+  );
+  box-shadow: var(--specular-top), 0 0 18px -8px var(--glow);
   color: var(--alloy-text);
+  font-weight: 600;
 }
 /* A room or conversation with unread messages reads bold beside its count. */
 .alloy-app .alloy-context-rooms > a:has(> .alloy-sidebar-unread) {

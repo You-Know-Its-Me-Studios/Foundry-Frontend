@@ -86,8 +86,8 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
     expect(tokens).toContain('"IBM Plex Sans"');
     expect(tokens).toContain('"IBM Plex Sans Condensed"');
     expect(tokens).toContain('"IBM Plex Mono"');
-    expect(tokens).toContain("--ground: #f5efe3");
-    expect(tokens).toContain("--ground: #15120e");
+    expect(tokens).toContain("--ground: #f5f7fb");
+    expect(tokens).toContain("--ground: #080b12");
 
     const glintBrand = fs.readFileSync(path.join(root, "src/glint/brand.css"), "utf8");
     expect(glintBrand).not.toContain("/glint/fonts/");
@@ -96,7 +96,7 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
     expect(glintBrand).not.toContain("#101520");
 
     const brandingScript = fs.readFileSync(path.join(root, "public/application-branding.js"), "utf8");
-    expect(brandingScript).toContain('const grounds = ["#f5efe3", "#15120e"]');
+    expect(brandingScript).toContain('const grounds = ["#f5f7fb", "#080b12"]');
 
     expect(fs.existsSync(path.join(root, "public/glint/fonts"))).toBe(false);
 

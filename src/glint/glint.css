@@ -117,8 +117,8 @@
  * ========================================================================= */
 
 /* ---------- Buttons ---------- */
-/* Secondary by default: surface-1 inside a strong line. 40px (36 small, 44 large), 6px corners,
- * 14px/600 Plex Sans, 16px either side, and an 8px gap beside a 16px icon. */
+/* Secondary by default: elevated glass inside a crisp border. 40px (36 small, 44 large), 6px
+ * corners, 14px/600 Plex Sans, 16px either side, and an 8px gap beside a 16px icon. */
 .glint-button {
   display: inline-flex;
   align-items: center;
@@ -128,13 +128,19 @@
   padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  background: var(--surface-1);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
   color: var(--ink);
   font: 600 14px/1.2 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 180ms ease,
+    transform 140ms ease,
+    color 140ms ease;
 }
 .glint-button > svg {
   flex: none;
@@ -142,27 +148,44 @@
   height: 16px;
 }
 .glint-button:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--surface-2);
+  border-color: var(--accent-border);
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
+  transform: translateY(-1px);
 }
 /* A toggle that is on (Following, On your wishlist): the accent's tint inside its text colour. */
 .glint-button:is(.is-active, [aria-pressed="true"]) {
   border-color: var(--accent-text);
   background: var(--accent-tint);
+  box-shadow: 0 0 16px -6px var(--glow);
   color: var(--ink);
 }
-/* Primary: the accent fill under its own ink. */
+/* Primary: luminous electric accent fill with specular top sheen and soft outer glow. */
 .glint-button-accent {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 82%, #ffffff);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 86%, #ffffff) 0%,
+    var(--accent) 100%
+  );
+  box-shadow: var(--specular-btn), 0 0 20px -4px var(--glow), 0 3px 10px rgba(0, 0, 0, 0.24);
   color: var(--on-accent);
 }
 .glint-button-accent:hover:not(:disabled, [aria-disabled="true"]) {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
+  border-color: color-mix(in srgb, var(--accent-hover) 80%, #ffffff);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-hover) 86%, #ffffff) 0%,
+    var(--accent-hover) 100%
+  );
+  box-shadow: var(--specular-btn), var(--shadow-glow);
+  transform: translateY(-1px);
 }
 .glint-button-accent:active:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--accent-pressed);
   background: var(--accent-pressed);
+  box-shadow: var(--specular-btn);
+  transform: translateY(0);
 }
 .glint-button-danger {
   border-color: var(--error);
@@ -196,6 +219,8 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 14px var(--glow));
   color: var(--on-accent);
   font-size: 16px;
 }
@@ -208,12 +233,18 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--accent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 88%, #ffffff) 0%,
+    var(--accent) 100%
+  );
   clip-path: var(--glint-cut-action);
 }
 .glint-button-play:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 22px var(--glow));
 }
 .glint-button-play:hover:not(:disabled, [aria-disabled="true"])::after {
   background: var(--accent-hover);
@@ -659,24 +690,30 @@
 }
 
 /* ---------- Family bar ---------- */
-/* Free play left this month, ahead of the bar's controls, in the always-dark bar's colours. */
+/* Free play left this month, ahead of the bar's controls, in frosted obsidian glass. */
 .glint-arcade-site a.glint-ticket-stub {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--family-bar-field-edge);
-  border-radius: var(--radius-sm);
-  background: transparent;
+  padding: 0 11px;
+  border: 1px solid color-mix(in srgb, var(--app-glint-bar-accent) 34%, var(--family-bar-field-edge));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--app-glint-bar-accent) 10%, var(--family-bar-field-bg));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color: var(--family-bar-ink);
-  font: 600 14px/1 var(--font-sans);
+  font: 600 13px/1 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 160ms ease;
+}
+.glint-arcade-site a.glint-ticket-stub > svg {
+  color: var(--app-glint-bar-accent);
 }
 .glint-arcade-site a.glint-ticket-stub:hover {
-  border-color: var(--family-bar-muted);
-  background: var(--family-bar-hover);
+  border-color: var(--app-glint-bar-accent);
+  background: color-mix(in srgb, var(--app-glint-bar-accent) 16%, var(--family-bar-field-bg));
+  box-shadow: 0 0 16px -4px rgba(200, 255, 46, 0.45);
   color: var(--family-bar-ink);
 }
 .glint-arcade-site a.glint-ticket-stub.is-low {
@@ -783,16 +820,16 @@
 }
 
 /* ---------- The featured game ---------- */
-/* One card: the cover across its full width at the 920 by 430 header ratio, then the copy beside
- * the Play button (under it on a phone). Nothing sits on the art. */
+/* One luminous glass card: cover at 920 by 430 header ratio, then copy beside Play button. */
 .glint-marquee {
   display: grid;
   grid-template-areas: "art" "plate" "play";
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
 }
 .glint-arcade-site a.glint-marquee-art {
   display: block;
@@ -890,10 +927,12 @@
   padding-right: 16px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
   color: var(--ink-2);
   text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 150ms ease;
 }
 .glint-continue-art {
   display: block;
@@ -927,8 +966,11 @@
   white-space: nowrap;
 }
 .glint-arcade-site a.glint-continue-item:is(:hover, :focus-visible) {
-  background: var(--surface-2);
+  border-color: var(--accent-border);
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
   color: var(--ink);
+  transform: translateY(-1px);
 }
 
 /* ---------- The chart: a ranked table ---------- */
@@ -1100,20 +1142,23 @@
   }
 }
 
-/* A game card: the cover at 16:9 across the top, then the title row with the wishlist control and
- * the facts under it. A line edge, 10px corners and no shadow; surface-2 under the pointer. */
+/* A game card: elevated glass card with luminous lime border hover and gentle lift. */
 .glint-tile {
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
-  transition: background-color 120ms ease;
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 160ms ease, background-color 140ms ease;
 }
 .glint-tile:hover {
-  background: var(--surface-2);
+  border-color: var(--accent-border);
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
+  transform: translateY(-2px);
 }
 .glint-arcade-site a.glint-tile-cover {
   position: relative;
@@ -1250,16 +1295,34 @@
 }
 
 /* ---------- Glint Pass band ---------- */
-/* A ruled band across the page: the offer, one line about it and the way to it. */
+/* An elevated glass-bento callout band with a luminous electric-lime corner aura. */
 .glint-band {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px 40px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  padding: 26px 28px;
+  overflow: hidden;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(56% 120% at 96% 50%, var(--glow) 0%, transparent 70%),
+    radial-gradient(40% 100% at 8% 0%, var(--glow-2) 0%, transparent 72%),
+    var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
+}
+.glint-band::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 12%;
+  left: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+  opacity: 0.72;
+  pointer-events: none;
 }
 .glint-band-copy {
   display: grid;
@@ -1273,39 +1336,111 @@
 }
 
 /* ---------- The arcade before its first game ---------- */
-/* What Glint is and the way to publish, flush left like any empty state, then how play time works
- * as ruled columns. */
+/* Luminous electric-lime hero stage above three glass-bento play-time tier cards. */
 .glint-opening {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 36px;
 }
 .glint-opening-copy {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
+  padding: 36px 32px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(62% 110% at 92% 0%, var(--glow) 0%, transparent 70%),
+    radial-gradient(48% 90% at 12% 100%, var(--glow-2) 0%, transparent 72%),
+    var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
+}
+.glint-opening-copy::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 10%;
+  left: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 45%, var(--glow-2) 70%, transparent 100%);
+  opacity: 0.78;
+  pointer-events: none;
+}
+.glint-opening-ribbon {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.85;
+}
+:root:not([data-theme="dark"]) .glint-opening-ribbon {
+  opacity: 0.42;
+}
+.glint-opening-copy > :not(.glint-opening-ribbon) {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 719px) {
+  .glint-opening-copy {
+    padding: 24px 20px;
+  }
+  .glint-band {
+    padding: 20px;
+  }
+}
+.glint-arcade-site .glint-opening-copy h1 {
+  background: var(--heading-sheen);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(32px, 4.2vw, 44px);
+  font-weight: 700;
+  line-height: 1.08;
 }
 .glint-opening-copy .glint-actions {
-  margin-top: 4px;
+  margin-top: 6px;
 }
 .glint-terms-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 0 32px;
+  gap: 16px;
   margin: 16px 0 0;
 }
 .glint-terms-list > div {
+  position: relative;
   display: grid;
   align-content: start;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
+  padding: 20px 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 180ms ease;
+}
+.glint-terms-list > div:hover {
+  border-color: var(--accent-border);
+}
+.glint-terms-list > div:last-child {
+  border-color: var(--accent-border);
+  background:
+    radial-gradient(80% 75% at 100% 0%, var(--glow) 0%, transparent 72%),
+    var(--surface-glass);
 }
 .glint-terms-list dt {
   color: var(--ink);
   font: 600 20px/1.2 var(--font-display);
+}
+.glint-terms-list > div:last-child dt {
+  color: var(--accent-text);
 }
 .glint-terms-list dd {
   max-width: 66ch;

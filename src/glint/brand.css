@@ -171,33 +171,33 @@
   fill: var(--glint-letters);
 }
 
-/* On a light Glint page (the arcade or Studio) the marks take their light-ground colourway: deep
- * emerald and warm ink facets. The family bar is always dark, so its marks keep the night one. */
+/* On a light Glint page (the arcade or Studio) the marks take their cool porcelain colourway:
+ * deep emerald-lime and midnight-slate facets. The family bar stays dark, keeping the night mark. */
 :root[data-glint]:not([data-theme="dark"]) :is(.glint-mark, .glint-wordmark):not(.family-app-mark) {
-  --glint-lime-hi: #278a4e;
-  --glint-lime-mid: #1b6b3a;
-  --glint-lime-base: #1f7a43;
-  --glint-lime-lo: #124d29;
-  --glint-silver-hi: #7a6d5c;
-  --glint-silver-mid: #5a4f43;
-  --glint-silver-base: #695d4f;
-  --glint-silver-lo: #3f372e;
-  --glint-pink: #bf3b12;
-  --glint-core: #201c15;
-  --glint-letters: var(--glint-title, #201c15);
+  --glint-lime-hi: #4d8a0f;
+  --glint-lime-mid: #3a7009;
+  --glint-lime-base: #447e0d;
+  --glint-lime-lo: #295206;
+  --glint-silver-hi: #64748b;
+  --glint-silver-mid: #475569;
+  --glint-silver-base: #52627a;
+  --glint-silver-lo: #1e293b;
+  --glint-pink: #0ea5e9;
+  --glint-core: #0c1222;
+  --glint-letters: var(--glint-title, #0c1222);
 }
 :root[data-surface="glint-studio"][data-theme="dark"] :is(.glint-mark, .glint-wordmark):not(.family-app-mark) {
   --glint-lime-hi: #d4ff42;
   --glint-lime-mid: #b6f018;
   --glint-lime-base: #c8ff2e;
   --glint-lime-lo: #9cd60e;
-  --glint-silver-hi: #f4f1ea;
-  --glint-silver-mid: #c8d1e0;
-  --glint-silver-base: #b6c0d4;
-  --glint-silver-lo: #8d9ab5;
-  --glint-pink: #ff7d4a;
-  --glint-core: #f4f1ea;
-  --glint-letters: var(--glint-title, #f4f1ea);
+  --glint-silver-hi: #f3f6fc;
+  --glint-silver-mid: #c8d5ec;
+  --glint-silver-base: #b0c0dc;
+  --glint-silver-lo: #8394b5;
+  --glint-pink: #34d399;
+  --glint-core: #f3f6fc;
+  --glint-letters: var(--glint-title, #f3f6fc);
 }
 
 .glint-signal {

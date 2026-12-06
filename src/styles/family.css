@@ -11,16 +11,16 @@
 
 :root {
   --focus-inner: #ffffff;
-  --focus-outer: #000000;
+  --focus-outer: #0c1222;
   --focus-ring: var(--focus-outer);
-  --theme-shadow: #1c181426;
-  --theme-backdrop: #1c181480;
+  --theme-shadow: rgba(15, 23, 42, 0.16);
+  --theme-backdrop: rgba(8, 11, 18, 0.56);
 }
 :root[data-theme="dark"] {
-  --focus-inner: #000000;
-  --focus-outer: #ffffff;
-  --theme-shadow: #00000066;
-  --theme-backdrop: #000000a6;
+  --focus-inner: #080b12;
+  --focus-outer: #f3f6fc;
+  --theme-shadow: rgba(0, 0, 0, 0.62);
+  --theme-backdrop: rgba(3, 5, 10, 0.76);
 }
 
 /* Cue 3. A white band against the control and a black band outside it (reversed on dark grounds),
@@ -35,24 +35,25 @@
   transition: none;
 }
 
-/* Cue 0. The family bar: forge ink in every app and both themes, 56px tall over a 1px line, full
- * width, 16px in from each side (12px on phones). It sticks to the top of the page. */
+/* Cue 0. The family bar: frosted obsidian glass in every app and both themes, 56px tall over a
+ * luminous 1px hairline, full width, 16px in from each side (12px on phones). */
 .family-bar {
-  --family-bar-bg: #17140f;
-  --family-bar-line: #2c261e;
-  --family-bar-ink: #f4ecdd;
-  --family-bar-muted: #c9bca6;
-  --family-bar-hover: #26211a;
-  --family-bar-field-bg: #221d17;
-  --family-bar-field-edge: #3d352b;
-  --family-bar-placeholder: #a3957f;
-  --family-bar-on-accent: #17140f;
+  --family-bar-bg: rgba(8, 11, 18, 0.86);
+  --family-bar-bg-solid: #090d16;
+  --family-bar-line: rgba(148, 163, 184, 0.14);
+  --family-bar-ink: #f3f6fc;
+  --family-bar-muted: #9ba8c2;
+  --family-bar-hover: rgba(148, 163, 184, 0.12);
+  --family-bar-field-bg: rgba(17, 24, 39, 0.85);
+  --family-bar-field-edge: rgba(148, 163, 184, 0.22);
+  --family-bar-placeholder: #72819e;
+  --family-bar-on-accent: #080b12;
   /* The dark ground's warning, for a status shown in the bar. */
-  --family-bar-warning: #e0b354;
+  --family-bar-warning: #fbbf24;
   --family-bar-pad: 16px;
   /* The bar is always dark, so its own controls take the dark ground's ring. */
-  --focus-inner: #000000;
-  --focus-outer: #ffffff;
+  --focus-inner: #080b12;
+  --focus-outer: #f3f6fc;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -62,6 +63,9 @@
   box-sizing: border-box;
   border-bottom: 1px solid var(--family-bar-line);
   background: var(--family-bar-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
   color: var(--family-bar-ink);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -100,10 +104,27 @@
   color: var(--family-bar-ink);
   text-decoration: none;
 }
-/* The current app: full ink over a 2px line in its accent. */
+/* The current app: crisp ink over a glowing 2px accent indicator with a soft upward light bloom. */
 .family-app[aria-current="page"] {
-  box-shadow: inset 0 -2px 0 var(--family-bar-accent, currentColor);
+  background: radial-gradient(
+    80% 72% at 50% 100%,
+    color-mix(in srgb, var(--family-bar-accent, currentColor) 16%, transparent) 0%,
+    transparent 100%
+  );
   color: var(--family-bar-ink);
+}
+.family-app[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--family-bar-accent, currentColor);
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--family-bar-accent, currentColor) 78%, transparent),
+    0 -2px 14px color-mix(in srgb, var(--family-bar-accent, currentColor) 42%, transparent);
 }
 .family-app-foundry-wordmark {
   display: block;
@@ -276,11 +297,22 @@
 }
 .family-bar-signup {
   padding: 0 16px;
-  background: var(--family-bar-accent, currentColor);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--family-bar-accent, currentColor) 88%, #ffffff) 0%,
+    var(--family-bar-accent, currentColor) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 16px -3px color-mix(in srgb, var(--family-bar-accent, currentColor) 60%, transparent);
   color: var(--family-bar-on-accent);
+  transition: box-shadow 160ms ease, filter 140ms ease;
 }
 .family-bar-signup:hover {
-  background: color-mix(in srgb, var(--family-bar-accent, currentColor) 88%, #ffffff);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 22px -1px color-mix(in srgb, var(--family-bar-accent, currentColor) 75%, transparent);
   color: var(--family-bar-on-accent);
 }
 .family-bar-signin + .family-bar-signup {
@@ -425,7 +457,7 @@
     margin: 0;
     padding: 8px 12px 12px;
     border-bottom: 1px solid var(--family-bar-line);
-    background: var(--family-bar-bg);
+    background: var(--family-bar-bg-solid);
   }
   .family-bar[data-search="open"] .family-bar-search {
     display: block;
@@ -433,23 +465,25 @@
 }
 
 /* Cue 5. Menus, popovers and the phone drawer float over the page in the page's own theme:
- * surface-1, a 1px line, 6px corners and the floating shadow. Inside the always-dark bar they
- * restore the page's ink and focus ring. */
+ * elevated glass surface, a crisp hairline edge, 10px corners and the floating shadow. Inside the
+ * always-dark bar they restore the page's ink and focus ring. */
 .family-popover {
   --focus-inner: #ffffff;
-  --focus-outer: #000000;
+  --focus-outer: #0c1222;
   box-sizing: border-box;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   color: var(--ink);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--specular-top), var(--shadow-float);
   font-family: var(--font-sans);
   text-align: left;
 }
 :root[data-theme="dark"] .family-popover {
-  --focus-inner: #000000;
-  --focus-outer: #ffffff;
+  --focus-inner: #080b12;
+  --focus-outer: #f3f6fc;
 }
 
 /* Cue 1. */

@@ -278,7 +278,7 @@ a {
 
 /* ---------- Buttons ---------- */
 /* The platform button (styles/tokens.css): 40px by default, 36px small, 44px large, 6px corners
- * (4px when small), 14px/600 Plex Sans and 16px either side. */
+ * (4px when small), 14px/600 Plex Sans and 16px either side, with subtle top sheen and glow. */
 .button,
 button.button,
 a.button {
@@ -288,54 +288,73 @@ a.button {
   gap: 8px;
   min-height: var(--control-40);
   padding: 0 16px;
-  border: 1px solid var(--foundry-accent);
+  border: 1px solid color-mix(in srgb, var(--foundry-accent) 84%, #ffffff);
   border-radius: var(--radius-button);
-  background: var(--foundry-accent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--foundry-accent) 88%, #ffffff) 0%,
+    var(--foundry-accent) 100%
+  );
   color: var(--foundry-ink);
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  box-shadow: none;
+  box-shadow: var(--specular-btn), 0 0 18px -5px var(--glow), 0 2px 8px rgba(0, 0, 0, 0.2);
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 180ms ease,
+    transform 140ms ease,
+    color 140ms ease;
 }
 .button:hover:not(:disabled) {
-  border-color: var(--foundry-accent-hover);
-  background: var(--foundry-accent-hover);
+  border-color: color-mix(in srgb, var(--foundry-accent-hover) 82%, #ffffff);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--foundry-accent-hover) 88%, #ffffff) 0%,
+    var(--foundry-accent-hover) 100%
+  );
   color: var(--foundry-ink);
+  box-shadow: var(--specular-btn), var(--shadow-glow);
+  transform: translateY(-1px);
 }
 .button:active:not(:disabled) {
   border-color: var(--foundry-accent-pressed);
   background: var(--foundry-accent-pressed);
+  box-shadow: var(--specular-btn);
+  transform: translateY(0);
 }
-/* A secondary action sits on surface-1 inside a strong line, in ink. */
+/* A secondary action sits on elevated glass inside a crisp border and glows gently on hover. */
 .button.subtle,
 .button.secondary,
 button.button.subtle,
 a.button.subtle {
   border-color: var(--line-strong);
-  background: var(--surface-1);
+  background: var(--surface-glass);
   color: var(--foundry-text);
+  box-shadow: var(--specular-top), var(--shadow-card);
   text-decoration: none;
 }
 .button.subtle:hover:not(:disabled),
 .button.secondary:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
+  border-color: var(--accent-border);
+  background: var(--surface-glass-hover);
   color: var(--foundry-text);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
+  transform: translateY(-1px);
 }
 .button.subtle:active:not(:disabled) {
   background: var(--surface-3);
+  transform: translateY(0);
 }
 .button.selected {
   border-color: var(--accent);
   background: var(--accent-tint);
   color: var(--foundry-text);
+  box-shadow: 0 0 16px -6px var(--glow);
 }
 .button.large {
   min-height: var(--control-44);
@@ -523,17 +542,24 @@ input[type="radio"] {
 .app-content[data-application="foundry"] .page-frame .panel {
   padding-inline: 0;
 }
-/* One discrete thing among others (a metric, a product, a draft) sits on the lighter stock. */
+/* One discrete thing among others (a metric, a product, a draft) sits on elevated glass. */
 .card,
 .workspace-card,
 .metric-card,
 .commerce-card {
   border: 1px solid var(--foundry-line);
   border-radius: var(--radius-card);
-  background: var(--foundry-panel);
-  box-shadow: none;
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 180ms ease;
 }
-/* An inset beside or within the page's main column: cream, rounded, unlined. */
+.card:hover,
+.workspace-card:hover,
+.metric-card:hover,
+.commerce-card:hover {
+  border-color: var(--accent-border);
+}
+/* An inset beside or within the page's main column: frosted elevated panel. */
 .sidebar-box,
 .commerce-purchase-panel,
 .commerce-plan,
@@ -543,10 +569,10 @@ input[type="radio"] {
 .authentication-card,
 .summary-card,
 .creator-analytics-card {
-  border: 0;
+  border: 1px solid var(--foundry-line);
   border-radius: var(--radius-panel);
-  background: var(--foundry-nav);
-  box-shadow: none;
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
 }
 .evidence-card {
   border: 0;

@@ -3,15 +3,17 @@
  * glint.html.
  *
  *   - One palette, light and dark, keyed by [data-theme]. application-branding.js sets it on <html>
- *     before paint; light is the default without it. Paper and ink in light, one warm dark.
- *   - One accent per app, keyed by [data-surface]: Foundry ember, Alloy copper, Glint lime, Glint
- *     Studio emerald, Glint Kids teal. The accent marks primary actions, the current item, links
- *     (--accent-text), selection and progress. Everything else is neutral.
+ *     before paint; light is the default without it. Cool Porcelain in light, Obsidian Midnight in
+ *     dark, with translucent slate elevation and soft specular edges.
+ *   - One luminous accent per app, keyed by [data-surface]: Foundry electric indigo (with cyan and
+ *     violet aurora sheen), Alloy luminous cyan-teal, Glint electric lime, Glint Studio emerald,
+ *     Glint Kids teal. The accent marks primary actions, the current item, links (--accent-text),
+ *     selection, progress, and light glowing accents (--glow, --glow-2, --glow-3).
  *   - One type family, IBM Plex: Sans for reading and controls, Sans Condensed for headings and
  *     display, Mono for code.
  *   - One shape scale: 4px for inputs, chips and small buttons, 6px for buttons, menus and toasts,
- *     10px for panels, media and dialogs. Pills only for avatars, toggles and count badges.
- *     Content casts no shadow; floating layers take --shadow-float.
+ *     10px to 14px for glass-bento panels, media and dialogs. Pills only for avatars, toggles and
+ *     count badges.
  *
  * An element that sets its own data-theme also sets its data-surface, so its accent is chosen on
  * the same ground. App stylesheets (foundry-theme.css, alloy/theme.css, glint/brand.css and
@@ -69,106 +71,161 @@
   /* Corners */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
   --radius-pill: 999px;
 
-  /* Content sits flat. Floating layers use --shadow-float, set with each theme below. */
+  /* Elevated shadows and luminous depths, set per theme below. */
   --shadow-sm: none;
   --shadow: none;
   --shadow-md: none;
   --shadow-lg: none;
   --shadow-xl: none;
 
-  /* The family bar is always dark, so each app's bar accent is its dark-ground accent. */
-  --app-foundry-bar-accent: #ff7d4a;
-  --app-alloy-bar-accent: #f08c66;
+  /* The family bar is always dark obsidian, so each app's bar accent is its dark-ground accent. */
+  --app-foundry-bar-accent: #6c80ff;
+  --app-alloy-bar-accent: #2dd4bf;
   --app-glint-bar-accent: #c8ff2e;
-  --app-glint-studio-bar-accent: #5fcf8a;
-  --app-kids-bar-accent: #5eead4;
+  --app-glint-studio-bar-accent: #34d399;
+  --app-kids-bar-accent: #2dd4bf;
 }
 
 /* ---------- Palette ---------- */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --ground: #f5efe3;
-  --surface-1: #fdf9f1;
-  --surface-2: #ece2d0;
-  --surface-3: #e2d5be;
-  --ink: #201c15;
-  --ink-2: #5a4f43;
-  --ink-3: #776a59;
-  --line: #d7cbb5;
-  --line-strong: #85775f;
-  --success: #2f6b3a;
-  --warning: #8a5a00;
-  --error: #a3242f;
-  --info: #2b5a87;
-  --success-bg: #e3efe2;
-  --warning-bg: #f6ead2;
-  --error-bg: #f7e1dd;
-  --info-bg: #e2ebf4;
-  --shadow-float: 0 8px 24px rgba(23, 20, 15, 0.18);
+  --ground: #f5f7fb;
+  --surface-1: #ffffff;
+  --surface-2: #edf1f8;
+  --surface-3: #e1e7f3;
+  --ink: #0c1222;
+  --ink-2: #4b5873;
+  --ink-3: #687692;
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.24);
+  --success: #15803d;
+  --warning: #a16207;
+  --error: #be123c;
+  --info: #1d4ed8;
+  --success-bg: #dcfce7;
+  --warning-bg: #fef3c7;
+  --error-bg: #ffe4e6;
+  --info-bg: #dbeafe;
+  --shadow-float: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 6px 22px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --surface-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 249, 255, 0.92) 100%);
+  --surface-glass-hover: linear-gradient(180deg, #ffffff 0%, rgba(249, 251, 255, 0.98) 100%);
+  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --specular-btn: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.3);
+  --heading-sheen: linear-gradient(180deg, #0b1120 0%, #273452 100%);
   /* Hover and pressed accents step toward black on a light ground. */
   --accent-shift: #000000;
 
-  /* Each app's accent on this ground; [data-surface] below picks one. */
-  --app-foundry-accent: #bf3b12;
+  /* Each app's accent and light glow palette on Cool Porcelain; [data-surface] picks one. */
+  --app-foundry-accent: #4648e6;
   --app-foundry-on-accent: #ffffff;
-  --app-foundry-accent-text: #a8330f;
-  --app-alloy-accent: #b5472e;
+  --app-foundry-accent-text: #3f42d4;
+  --app-foundry-glow: rgba(70, 72, 230, 0.22);
+  --app-foundry-glow-2: rgba(14, 165, 233, 0.16);
+  --app-foundry-glow-3: rgba(139, 92, 246, 0.14);
+
+  --app-alloy-accent: #0d8278;
   --app-alloy-on-accent: #ffffff;
-  --app-alloy-accent-text: #9c3b24;
+  --app-alloy-accent-text: #0b6e66;
+  --app-alloy-glow: rgba(13, 148, 136, 0.2);
+  --app-alloy-glow-2: rgba(14, 165, 233, 0.15);
+  --app-alloy-glow-3: rgba(45, 212, 191, 0.14);
+
   /* Lime is a fill on light grounds, never text: links take the darker --accent-text. */
   --app-glint-accent: #c8ff2e;
-  --app-glint-on-accent: #17140f;
-  --app-glint-accent-text: #4d7c0f;
-  --app-glint-studio-accent: #1b6b3a;
+  --app-glint-on-accent: #0d1606;
+  --app-glint-accent-text: #44700a;
+  --app-glint-glow: rgba(132, 204, 22, 0.24);
+  --app-glint-glow-2: rgba(16, 185, 129, 0.14);
+  --app-glint-glow-3: rgba(163, 230, 53, 0.18);
+
+  --app-glint-studio-accent: #057a55;
   --app-glint-studio-on-accent: #ffffff;
-  --app-glint-studio-accent-text: #1b6b3a;
+  --app-glint-studio-accent-text: #046c4e;
+  --app-glint-studio-glow: rgba(5, 150, 105, 0.2);
+  --app-glint-studio-glow-2: rgba(20, 184, 166, 0.14);
+  --app-glint-studio-glow-3: rgba(16, 185, 129, 0.14);
+
   --app-kids-accent: #0f766e;
   --app-kids-on-accent: #ffffff;
   --app-kids-accent-text: #0f766e;
+  --app-kids-glow: rgba(15, 118, 110, 0.18);
+  --app-kids-glow-2: rgba(14, 165, 233, 0.14);
+  --app-kids-glow-3: rgba(45, 212, 191, 0.14);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --ground: #15120e;
-  --surface-1: #1d1914;
-  --surface-2: #26211a;
-  --surface-3: #312a21;
-  --ink: #f4ecdd;
-  --ink-2: #c9bca6;
-  --ink-3: #a3957f;
-  --line: #362f26;
-  --line-strong: #8d7f68;
-  --success: #7fc48a;
-  --warning: #e0b354;
-  --error: #f08a8a;
-  --info: #8fb6e0;
-  --success-bg: #1e2a1f;
-  --warning-bg: #2e2513;
-  --error-bg: #33191a;
-  --info-bg: #18222e;
-  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --ground: #080b12;
+  --surface-1: #0e1422;
+  --surface-2: #151e31;
+  --surface-3: #1d2840;
+  --ink: #f3f6fc;
+  --ink-2: #9ba8c2;
+  --ink-3: #6c7a96;
+  --line: rgba(148, 163, 184, 0.14);
+  --line-strong: rgba(148, 163, 184, 0.28);
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #fb7185;
+  --info: #60a5fa;
+  --success-bg: rgba(74, 222, 128, 0.12);
+  --warning-bg: rgba(251, 191, 36, 0.12);
+  --error-bg: rgba(251, 113, 133, 0.12);
+  --info-bg: rgba(96, 165, 250, 0.12);
+  --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36);
+  --surface-glass: linear-gradient(180deg, rgba(22, 31, 50, 0.84) 0%, rgba(11, 16, 28, 0.94) 100%);
+  --surface-glass-hover: linear-gradient(180deg, rgba(28, 39, 64, 0.94) 0%, rgba(15, 22, 38, 0.98) 100%);
+  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --specular-btn: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.22);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.38);
+  --heading-sheen: linear-gradient(180deg, #ffffff 0%, #c8d6f0 100%);
   /* Hover and pressed accents step toward white on a dark ground. */
   --accent-shift: #ffffff;
 
-  --app-foundry-accent: #ff7d4a;
-  --app-foundry-on-accent: #1b0d06;
-  --app-foundry-accent-text: #ff9a70;
-  --app-alloy-accent: #f08c66;
-  --app-alloy-on-accent: #1f0f08;
-  --app-alloy-accent-text: #f5a584;
+  --app-foundry-accent: #5266f7;
+  --app-foundry-on-accent: #ffffff;
+  --app-foundry-accent-text: #8ea0ff;
+  --app-foundry-glow: rgba(99, 120, 255, 0.44);
+  --app-foundry-glow-2: rgba(34, 211, 238, 0.28);
+  --app-foundry-glow-3: rgba(167, 139, 250, 0.24);
+
+  --app-alloy-accent: #2dd4bf;
+  --app-alloy-on-accent: #041b1b;
+  --app-alloy-accent-text: #45e6d2;
+  --app-alloy-glow: rgba(45, 212, 191, 0.4);
+  --app-alloy-glow-2: rgba(56, 189, 248, 0.26);
+  --app-alloy-glow-3: rgba(20, 184, 166, 0.22);
+
   --app-glint-accent: #c8ff2e;
-  --app-glint-on-accent: #17140f;
+  --app-glint-on-accent: #0a1204;
   --app-glint-accent-text: #c8ff2e;
-  --app-glint-studio-accent: #5fcf8a;
-  --app-glint-studio-on-accent: #0d1f14;
-  --app-glint-studio-accent-text: #7fdca3;
-  --app-kids-accent: #5eead4;
-  --app-kids-on-accent: #0b1f1d;
+  --app-glint-glow: rgba(200, 255, 46, 0.34);
+  --app-glint-glow-2: rgba(52, 211, 153, 0.22);
+  --app-glint-glow-3: rgba(34, 211, 238, 0.16);
+
+  --app-glint-studio-accent: #34d399;
+  --app-glint-studio-on-accent: #041c13;
+  --app-glint-studio-accent-text: #5ee9b5;
+  --app-glint-studio-glow: rgba(52, 211, 153, 0.36);
+  --app-glint-studio-glow-2: rgba(45, 212, 191, 0.24);
+  --app-glint-studio-glow-3: rgba(99, 120, 255, 0.16);
+
+  --app-kids-accent: #2dd4bf;
+  --app-kids-on-accent: #041b1b;
   --app-kids-accent-text: #5eead4;
+  --app-kids-glow: rgba(45, 212, 191, 0.32);
+  --app-kids-glow-2: rgba(56, 189, 248, 0.22);
+  --app-kids-glow-3: rgba(167, 139, 250, 0.16);
 }
 
 /* ---------- Accent: the one colour that changes between apps ---------- */
@@ -178,39 +235,57 @@
   --on-accent: var(--app-foundry-on-accent);
   --accent-text: var(--app-foundry-accent-text);
   --bar-accent: var(--app-foundry-bar-accent);
+  --glow: var(--app-foundry-glow);
+  --glow-2: var(--app-foundry-glow-2);
+  --glow-3: var(--app-foundry-glow-3);
 }
 [data-surface="alloy"] {
   --accent: var(--app-alloy-accent);
   --on-accent: var(--app-alloy-on-accent);
   --accent-text: var(--app-alloy-accent-text);
   --bar-accent: var(--app-alloy-bar-accent);
+  --glow: var(--app-alloy-glow);
+  --glow-2: var(--app-alloy-glow-2);
+  --glow-3: var(--app-alloy-glow-3);
 }
 [data-surface="glint"] {
   --accent: var(--app-glint-accent);
   --on-accent: var(--app-glint-on-accent);
   --accent-text: var(--app-glint-accent-text);
   --bar-accent: var(--app-glint-bar-accent);
+  --glow: var(--app-glint-glow);
+  --glow-2: var(--app-glint-glow-2);
+  --glow-3: var(--app-glint-glow-3);
 }
 [data-surface="glint-studio"] {
   --accent: var(--app-glint-studio-accent);
   --on-accent: var(--app-glint-studio-on-accent);
   --accent-text: var(--app-glint-studio-accent-text);
   --bar-accent: var(--app-glint-studio-bar-accent);
+  --glow: var(--app-glint-studio-glow);
+  --glow-2: var(--app-glint-studio-glow-2);
+  --glow-3: var(--app-glint-studio-glow-3);
 }
 [data-surface="kids"] {
   --accent: var(--app-kids-accent);
   --on-accent: var(--app-kids-on-accent);
   --accent-text: var(--app-kids-accent-text);
   --bar-accent: var(--app-kids-bar-accent);
+  --glow: var(--app-kids-glow);
+  --glow-2: var(--app-kids-glow-2);
+  --glow-3: var(--app-kids-glow-3);
 }
 /* Derived where the accent is chosen: hover and pressed are 8% and 16% toward the theme's shift
- * colour, and the tint (selected rows, the rail's current item) is the accent at 14% over
- * surface-1. */
+ * colour, and tint/border/glow helpers illuminate active items and focal panels. */
 :root,
 [data-surface] {
-  --accent-hover: color-mix(in srgb, var(--accent) 92%, var(--accent-shift));
-  --accent-pressed: color-mix(in srgb, var(--accent) 84%, var(--accent-shift));
+  --accent-hover: color-mix(in srgb, var(--accent) 90%, var(--accent-shift));
+  --accent-pressed: color-mix(in srgb, var(--accent) 82%, var(--accent-shift));
   --accent-tint: color-mix(in srgb, var(--accent) 14%, var(--surface-1));
+  --accent-border: color-mix(in srgb, var(--accent) 34%, var(--line));
+  --accent-border-strong: color-mix(in srgb, var(--accent) 56%, var(--line-strong));
+  --shadow-glow: 0 0 24px -2px var(--glow), 0 4px 14px rgba(0, 0, 0, 0.24);
+  --shadow-glow-soft: 0 0 32px -8px var(--glow);
 }
 
 /* Universal low-specificity base resets shared by all 3 surface entry points. */
@@ -224,6 +299,32 @@ html {
   background-color: var(--ground);
   color: var(--ink);
   font-synthesis: none;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* Slim, theme-aware scrollbars across Chromium/WebKit and Firefox. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: var(--scrollbar-thumb);
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 body {
@@ -544,7 +645,8 @@ small,
   line-height: 1.6;
 }
 /* Buttons: 36, 40 or 44px tall, 6px corners, 14px/600 Plex Sans, 16px either side, and an 8px
- * gap beside an icon. Primary is the accent; secondary sits on surface-1 inside a strong line. */
+ * gap beside an icon. Primary carries a subtle top sheen and accent glow; secondary sits on
+ * elevated glass inside a crisp border. */
 .button {
   display: inline-flex;
   align-items: center;
@@ -552,24 +654,35 @@ small,
   gap: 8px;
   min-height: var(--control-default-height, var(--control-40));
   padding: 0 16px;
-  border: 1px solid var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 85%, #ffffff);
   border-radius: var(--radius-md);
-  background: var(--accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #ffffff) 0%, var(--accent) 100%);
   color: var(--on-accent);
+  box-shadow: var(--specular-btn), 0 0 18px -5px var(--glow), 0 2px 8px rgba(0, 0, 0, 0.22);
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 180ms ease,
+    transform 140ms ease,
+    color 140ms ease;
 }
 .button:hover:not(:disabled) {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
+  border-color: color-mix(in srgb, var(--accent-hover) 82%, #ffffff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-hover) 88%, #ffffff) 0%, var(--accent-hover) 100%);
+  box-shadow: var(--specular-btn), var(--shadow-glow);
+  transform: translateY(-1px);
 }
 .button:active:not(:disabled) {
   border-color: var(--accent-pressed);
   background: var(--accent-pressed);
+  box-shadow: var(--specular-btn);
+  transform: translateY(0);
 }
 .button.small {
   min-height: var(--control-36);
@@ -580,22 +693,27 @@ small,
 .button.subtle,
 .button.secondary {
   color: var(--ink);
-  background: var(--surface-1);
+  background: var(--surface-glass);
   border-color: var(--line-strong);
+  box-shadow: var(--specular-top), var(--shadow-card);
 }
 .button.subtle:hover:not(:disabled),
 .button.secondary:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
+  border-color: var(--accent-border);
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
 }
 .button.danger {
   background: var(--surface-1);
   border-color: var(--error);
   color: var(--error);
+  box-shadow: none;
 }
 .button.danger:hover:not(:disabled) {
   border-color: var(--error);
   background: var(--error-bg);
+  box-shadow: none;
+  transform: none;
 }
 .button:disabled {
   opacity: 0.55;

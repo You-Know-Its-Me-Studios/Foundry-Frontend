@@ -171,6 +171,53 @@ export function HomeView({
 }) {
   return (
     <div className="foundry-home-page">
+      <div className="front-aurora" aria-hidden="true">
+        <svg className="front-aurora-waves" viewBox="0 0 1440 520" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <linearGradient id="foundry-ribbon-a" x1="0%" y1="30%" x2="100%" y2="70%">
+              <stop offset="0%" stopColor="var(--glow-3)" stopOpacity="0" />
+              <stop offset="28%" stopColor="var(--accent)" stopOpacity="0.58" />
+              <stop offset="68%" stopColor="var(--glow-2)" stopOpacity="0.62" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="foundry-ribbon-b" x1="10%" y1="80%" x2="95%" y2="15%">
+              <stop offset="0%" stopColor="var(--glow-2)" stopOpacity="0" />
+              <stop offset="35%" stopColor="var(--glow-3)" stopOpacity="0.48" />
+              <stop offset="72%" stopColor="var(--accent)" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="var(--glow-2)" stopOpacity="0" />
+            </linearGradient>
+            <filter id="foundry-ribbon-glow" x="-10%" y="-30%" width="120%" height="160%">
+              <feGaussianBlur stdDeviation="16" />
+            </filter>
+          </defs>
+          <path
+            d="M-40 370 C 260 220, 560 440, 880 245 C 1100 112, 1300 165, 1480 95"
+            fill="none"
+            stroke="url(#foundry-ribbon-a)"
+            strokeWidth="26"
+            filter="url(#foundry-ribbon-glow)"
+          />
+          <path
+            d="M-40 370 C 260 220, 560 440, 880 245 C 1100 112, 1300 165, 1480 95"
+            fill="none"
+            stroke="url(#foundry-ribbon-a)"
+            strokeWidth="1.75"
+          />
+          <path
+            d="M-60 420 C 310 315, 620 465, 960 285 C 1180 168, 1330 220, 1500 155"
+            fill="none"
+            stroke="url(#foundry-ribbon-b)"
+            strokeWidth="18"
+            filter="url(#foundry-ribbon-glow)"
+          />
+          <path
+            d="M-60 420 C 310 315, 620 465, 960 285 C 1180 168, 1330 220, 1500 155"
+            fill="none"
+            stroke="url(#foundry-ribbon-b)"
+            strokeWidth="1.25"
+          />
+        </svg>
+      </div>
       <div className="front-sheet">
         <div className="front-lead">
           {hero}

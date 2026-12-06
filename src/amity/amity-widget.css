@@ -32,21 +32,25 @@
   gap: 8px;
   min-height: 44px;
   padding: 8px 16px 8px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--specular-top), var(--shadow-float), 0 0 20px -6px var(--glow);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 180ms ease, background-color 140ms ease;
 }
 .amity-floating-launcher:hover,
 .amity-floating-launcher:focus-visible {
   border-color: var(--accent);
-  transform: translateY(-1px);
+  box-shadow: var(--specular-top), var(--shadow-float), var(--shadow-glow);
+  transform: translateY(-2px);
 }
 
 /* Glint arcade: the launcher sits clear of the centred bottom dock. */

@@ -30,7 +30,7 @@
   }
 
   // The page ground, light then dark, for the browser's own chrome. Keep in step with --ground in tokens.css.
-  const grounds = ["#f5efe3", "#15120e"];
+  const grounds = ["#f5f7fb", "#080b12"];
 
   const cookieName = "foundry_theme";
   const storageKey = "foundry-theme";

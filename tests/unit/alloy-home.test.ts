@@ -30,6 +30,7 @@ import {
   playNotificationSound,
 } from "../../src/alloy/state";
 import { useAlloyUnread, useAlloyUnreadError } from "../../src/alloy/unread";
+import { plainMessagePreview } from "../../src/alloy/ui";
 
 let root: Root, container: HTMLDivElement;
 let current: ReturnType<typeof useAlloy>, unread: number, error: string;
@@ -224,4 +225,14 @@ it("does not create or play audio until explicitly enabled, then plays a bounded
   expect(constructed).toHaveBeenCalledOnce();
   expect(start).toHaveBeenCalledWith(10);
   expect(stop).toHaveBeenCalledWith(10.24);
+});
+it("strips inline markdown syntax from Alloy message previews while keeping identifiers intact", () => {
+  expect(plainMessagePreview("Pi has an **infinite** number of digits.")).toBe(
+    "Pi has an infinite number of digits.",
+  );
+  expect(plainMessagePreview("See [build notes](https://example.com) for `foo_bar_baz` and *italic* text.")).toBe(
+    "See build notes for foo_bar_baz and italic text.",
+  );
+  expect(plainMessagePreview("> ## Heading\nLine two")).toBe("Heading Line two");
+  expect(plainMessagePreview(null)).toBe("");
 });

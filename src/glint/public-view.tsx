@@ -508,6 +508,38 @@ function EmptyArcade({ passBand }: { passBand: ReactNode }) {
     <div className="glint-page glint-home">
       <section className="glint-opening" aria-labelledby="glint-opening-title">
         <div className="glint-opening-copy">
+          <svg
+            className="glint-opening-ribbon"
+            viewBox="0 0 960 280"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="glint-hero-arc" x1="0%" y1="80%" x2="100%" y2="15%">
+                <stop offset="0%" stopColor="var(--glow-2)" stopOpacity="0" />
+                <stop offset="45%" stopColor="var(--accent)" stopOpacity="0.52" />
+                <stop offset="80%" stopColor="var(--glow-2)" stopOpacity="0.48" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+              </linearGradient>
+              <filter id="glint-hero-blur" x="-10%" y="-30%" width="120%" height="160%">
+                <feGaussianBlur stdDeviation="14" />
+              </filter>
+            </defs>
+            <path
+              d="M 180 265 C 430 165, 620 225, 980 35"
+              fill="none"
+              stroke="url(#glint-hero-arc)"
+              strokeWidth="20"
+              filter="url(#glint-hero-blur)"
+            />
+            <path
+              d="M 180 265 C 430 165, 620 225, 980 35"
+              fill="none"
+              stroke="url(#glint-hero-arc)"
+              strokeWidth="1.5"
+            />
+          </svg>
           <h1 id="glint-opening-title">No games published yet</h1>
           <p className="glint-lede">
             Nobody has published a game on Glint yet. Check back soon, or publish the first one from Glint Studio.

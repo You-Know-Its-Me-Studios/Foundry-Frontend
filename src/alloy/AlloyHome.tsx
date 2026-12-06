@@ -13,7 +13,8 @@ import {
   ConversationRow,
   ConversationAvatar,
   PageTitle,
-  Status
+  Status,
+  plainMessagePreview
 } from "./ui";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import { NextSteps } from "../onboarding/NextSteps";
@@ -217,7 +218,7 @@ export function HomeScreen() {
         <ConversationAvatar conversation={conversation} />
         <span className="alloy-radar-copy">
           <strong>{conversation.subject}</strong>
-          <span>{conversation.lastMessage}</span>
+          <span>{plainMessagePreview(conversation.lastMessage)}</span>
         </span>
         <span className="alloy-radar-open" aria-hidden="true">
           Open
@@ -242,7 +243,7 @@ export function HomeScreen() {
         <ConversationAvatar conversation={conversation} />
         <span className="alloy-radar-copy">
           <strong>{conversation.subject}</strong>
-          <span>{alert.body}</span>
+          <span>{plainMessagePreview(alert.body)}</span>
         </span>
         <span className="alloy-radar-open" aria-hidden="true">
           Open
