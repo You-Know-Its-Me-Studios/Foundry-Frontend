@@ -66,7 +66,7 @@ export function FoundryWordmark({
   return (
     <svg
       className={className ? `foundry-wordmark ${className}` : "foundry-wordmark"}
-      viewBox="0 0 398 114"
+      viewBox="0 6 398 108"
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : "Foundry"}
       aria-hidden={decorative ? true : undefined}

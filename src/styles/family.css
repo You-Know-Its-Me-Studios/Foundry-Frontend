@@ -130,8 +130,8 @@
   display: block;
   width: auto;
   max-width: none;
-  height: 23px;
-  transform: translateY(1.5px);
+  height: 22px;
+  transform: translateY(-0.5px);
 }
 .family-app-word {
   font-family: var(--font-sans);
@@ -139,6 +139,7 @@
   font-weight: 600;
   letter-spacing: -0.015em;
   text-transform: none;
+  transform: translateY(-1px);
 }
 .family-app-sub {
   margin-left: 2px;
