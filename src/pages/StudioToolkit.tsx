@@ -57,6 +57,8 @@ type ToolkitContext = {
   ecosystem: {
     businessCardPath: string | null;
     portfolioUrl: string | null;
+    portfolioMode?: "foundry" | "external" | "none";
+    externalPortfolioUrl?: string | null;
     storefrontPath: string | null;
     storefrontName: string | null;
   };
@@ -585,54 +587,108 @@ export function StudioToolkit() {
         {/* TAB 1: PORTFOLIO EXTRAS, NDA VAULT & LEADS */}
         {activeTab === "portfolio" && (
           <div className="toolkit-stack">
-            <div className="toolkit-split">
+            {ctxLoaded && ctx.portfolios.length === 0 ? (
               <section className="toolkit-card">
                 <div className="toolkit-card-head">
                   <div>
                     <h2>White-Label Portfolio, NDA Vault &amp; Hire Me</h2>
                     <p className="toolkit-card-sub">
                       Remove Foundry footer branding, protect confidential work with an NDA passcode,
-                      and collect client inquiries directly on your portfolio.
+                      and collect client inquiries directly on your Foundry-hosted portfolio.
                     </p>
                   </div>
                   {!features["white-label-portfolio"] && <UpgradeLink feature="white-label-portfolio" />}
                 </div>
 
-                {ctxLoaded && ctx.portfolios.length === 0 ? (
-                  <div className="toolkit-empty">
-                    <p>You haven&apos;t created a Foundry portfolio yet. Publish one to unlock white-label, NDA Vault, and Hire Me controls.</p>
-                    <Link className="button small" to="/workspace/publishing">
-                      Create Your Portfolio
-                    </Link>
-                  </div>
+                {ctx.ecosystem.externalPortfolioUrl ? (
+                  <>
+                    <div className="toolkit-url-bar">
+                      <div>
+                        <strong style={{ fontSize: 13, display: "block", marginBottom: 2 }}>
+                          External Portfolio Active
+                        </strong>
+                        <code>{ctx.ecosystem.externalPortfolioUrl}</code>
+                      </div>
+                      <div className="toolkit-row-actions">
+                        <a
+                          className="button subtle small"
+                          href={ctx.ecosystem.externalPortfolioUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Open External Site
+                        </a>
+                        <Link className="button subtle small" to="/workspace/publishing">
+                          Manage Destination
+                        </Link>
+                      </div>
+                    </div>
+                    <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.55 }}>
+                      Your portfolio link currently points to your external website. White-label
+                      branding, NDA passcode vaults, and the built-in Hire Me lead inbox only apply
+                      to Foundry-hosted portfolios. Keep using your external site, or create a
+                      Foundry portfolio to enable these controls.
+                    </p>
+                    <div className="toolkit-actions">
+                      <Link className="button small" to="/workspace/publishing">
+                        Create a Foundry Portfolio
+                      </Link>
+                    </div>
+                  </>
                 ) : (
                   <>
-                    <Field label="Select Portfolio">
-                      <select
-                        value={portfolioId}
-                        onChange={e => setPortfolioId(e.target.value)}
-                        aria-label="Select portfolio"
-                      >
-                        {ctx.portfolios.map(p => (
-                          <option key={p.id} value={p.id}>
-                            {p.title} ({p.state} · {p.theme})
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
+                    <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.55 }}>
+                      Create a Foundry portfolio to unlock white-label branding, NDA passcode vaults,
+                      and a built-in Hire Me inquiry inbox.
+                    </p>
+                    <div className="toolkit-actions">
+                      <Link className="button small" to="/workspace/publishing">
+                        Create Your Portfolio
+                      </Link>
+                    </div>
+                  </>
+                )}
+              </section>
+            ) : (
+              <div className="toolkit-split">
+                <section className="toolkit-card">
+                  <div className="toolkit-card-head">
+                    <div>
+                      <h2>White-Label Portfolio, NDA Vault &amp; Hire Me</h2>
+                      <p className="toolkit-card-sub">
+                        Remove Foundry footer branding, protect confidential work with an NDA passcode,
+                        and collect client inquiries directly on your portfolio.
+                      </p>
+                    </div>
+                    {!features["white-label-portfolio"] && <UpgradeLink feature="white-label-portfolio" />}
+                  </div>
 
-                    {selectedPortfolio && (
-                      <div className="toolkit-actions">
+                  <Field label="Select Portfolio">
+                    <select
+                      value={portfolioId}
+                      onChange={e => setPortfolioId(e.target.value)}
+                      aria-label="Select portfolio"
+                    >
+                      {ctx.portfolios.map(p => (
+                        <option key={p.id} value={p.id}>
+                          {p.title} ({p.state} · {p.theme})
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+
+                  {selectedPortfolio && (
+                    <div className="toolkit-actions">
+                      <Link
+                        className="button subtle small"
+                        to={`/workspace/portfolio/${encodeURIComponent(selectedPortfolio.id)}`}
+                      >
+                        Edit Portfolio &amp; Theme
+                      </Link>
+                      {ctx.profile && (
                         <Link
                           className="button subtle small"
-                          to={`/workspace/portfolio/${encodeURIComponent(selectedPortfolio.id)}`}
-                        >
-                          Edit Portfolio &amp; Theme
-                        </Link>
-                        {ctx.profile && (
-                          <Link
-                            className="button subtle small"
-                            to={`/portfolio/${encodeURIComponent(ctx.profile.id)}`}
+                          to={`/portfolio/${encodeURIComponent(ctx.profile.id)}`}
                           >
                             Open Live Portfolio
                           </Link>
@@ -751,11 +807,9 @@ export function StudioToolkit() {
                         Save Portfolio Settings
                       </button>
                     </div>
-                  </>
-                )}
-              </section>
+                  </section>
 
-              <aside className="toolkit-preview-sticky">
+                  <aside className="toolkit-preview-sticky">
                 <div className="toolkit-preview-chrome">
                   <strong>Visitor Preview</strong>
                   <span>{selectedPortfolio?.title || "Your Portfolio"}</span>
@@ -831,17 +885,21 @@ export function StudioToolkit() {
                   )}
                 </div>
               </aside>
-            </div>
-
-            <section className="toolkit-card">
-              <div className="toolkit-card-head">
-                <h2>Hire Me Lead Inbox ({leads.length})</h2>
               </div>
-              {leads.length === 0 ? (
-                <div className="toolkit-empty">
-                  <p>No portfolio inquiries received yet. Turn on the Hire Me form above to capture leads directly from your portfolio.</p>
+            )}
+
+            {(ctx.portfolios.length > 0 || leads.length > 0) && (
+              <section className="toolkit-card">
+                <div className="toolkit-card-head">
+                  <h2>Hire Me Lead Inbox ({leads.length})</h2>
                 </div>
-              ) : (
+                {leads.length === 0 ? (
+                  <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                    {portfolioExtras.hireMeEnabled
+                      ? "No portfolio inquiries received yet. Leads submitted on your portfolio will appear here."
+                      : "Enable the Hire Me inquiry form above to collect client leads from your portfolio."}
+                  </p>
+                ) : (
                 <div className="toolkit-list">
                   {leads.map(lead => (
                     <div key={lead.id} className="toolkit-row">
@@ -894,6 +952,7 @@ export function StudioToolkit() {
                 </div>
               )}
             </section>
+            )}
           </div>
         )}
 
@@ -1514,9 +1573,9 @@ export function StudioToolkit() {
                 <h2>Sent Proposals &amp; View Receipts ({proposals.length})</h2>
               </div>
               {proposals.length === 0 ? (
-                <div className="toolkit-empty">
-                  <p>No proposals created yet.</p>
-                </div>
+                <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                  No proposals created yet. Draft one above to get a shareable link with view tracking.
+                </p>
               ) : (
                 <div className="toolkit-list">
                   {proposals.map(p => {
@@ -1729,15 +1788,16 @@ export function StudioToolkit() {
               )}
             </section>
 
-            <section className="toolkit-card">
-              <div className="toolkit-card-head">
-                <h2>Issued License Keys ({licenseKeys.length})</h2>
-              </div>
-              {licenseKeys.length === 0 ? (
-                <div className="toolkit-empty">
-                  <p>No license keys generated yet.</p>
+            {(ctx.products.length > 0 || licenseKeys.length > 0) && (
+              <section className="toolkit-card">
+                <div className="toolkit-card-head">
+                  <h2>Issued License Keys ({licenseKeys.length})</h2>
                 </div>
-              ) : (
+                {licenseKeys.length === 0 ? (
+                  <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                    No license keys generated yet. Pick a product above to issue your first key.
+                  </p>
+                ) : (
                 <div className="toolkit-list">
                   {licenseKeys.map(k => {
                     const prod = productMap.get(k.productId);
@@ -1772,6 +1832,7 @@ export function StudioToolkit() {
                 </div>
               )}
             </section>
+            )}
           </div>
         )}
 

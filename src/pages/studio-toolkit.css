@@ -281,9 +281,10 @@
 }
 
 .toolkit-empty {
-  padding: 16px;
-  border: 1px dashed var(--line-strong);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
   border-radius: 10px;
+  background: var(--surface-2);
   display: flex;
   justify-content: space-between;
   align-items: center;
