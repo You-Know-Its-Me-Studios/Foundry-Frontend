@@ -4,6 +4,7 @@ import { API_ROOT } from "../services/connection";
 import { PageFrame } from "../components/PageFrame";
 import { dollars } from "../components/ExpansionUI";
 import { Badge, Field } from "../components/ui";
+import "./studio-toolkit.css";
 
 type ProposalPayload = {
   proposal: {
@@ -100,27 +101,35 @@ export function PublicProposal() {
 
   return (
     <PageFrame>
-      <article className="panel" style={{ maxWidth: 780, margin: "24px auto", display: "grid", gap: 20 }}>
-        <header style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <p className="eyebrow" style={{ margin: 0 }}>
-              Statement of Work &amp; Proposal
-            </p>
-            <h1 style={{ margin: "6px 0 4px" }}>{proposal.title}</h1>
-            <p className="muted" style={{ margin: 0 }}>
-              Prepared for <strong>{proposal.clientName}</strong>
-              {proposal.clientCompany ? ` (${proposal.clientCompany})` : ""}
-              {sender ? ` · From ${sender.name} (@${sender.handle})` : ""}
-            </p>
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <Badge>{proposal.status}</Badge>
-            <div style={{ fontSize: 28, fontWeight: 700, marginTop: 6 }}>
-              {dollars(proposal.totalCents)}
+      <div className="studio-toolkit-root" style={{ maxWidth: 820, margin: "20px auto 0" }}>
+        <article className="toolkit-card" style={{ gap: 20 }}>
+          <header style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
+            <div>
+              <p className="eyebrow" style={{ margin: 0 }}>
+                Statement of Work &amp; Proposal
+              </p>
+              <h1 style={{ margin: "6px 0 4px" }}>{proposal.title}</h1>
+              <p className="muted" style={{ margin: 0 }}>
+                Prepared for <strong>{proposal.clientName}</strong>
+                {proposal.clientCompany ? ` (${proposal.clientCompany})` : ""}
+                {sender ? ` · From ${sender.name} (@${sender.handle})` : ""}
+              </p>
             </div>
-            {proposal.timeline && <span className="muted">{proposal.timeline}</span>}
-          </div>
-        </header>
+            <div style={{ textAlign: "right", display: "grid", justifyItems: "end", gap: 6 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <Badge>{proposal.status}</Badge>
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() => window.print()}
+                >
+                  Print / Save PDF
+                </button>
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 700 }}>{dollars(proposal.totalCents)}</div>
+              {proposal.timeline && <span className="muted">{proposal.timeline}</span>}
+            </div>
+          </header>
 
         {proposal.summary && <p style={{ whiteSpace: "pre-line", margin: 0 }}>{proposal.summary}</p>}
 
@@ -202,7 +211,8 @@ export function PublicProposal() {
             </div>
           </section>
         )}
-      </article>
+        </article>
+      </div>
     </PageFrame>
   );
 }

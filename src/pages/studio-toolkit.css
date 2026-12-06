@@ -1,0 +1,449 @@
+/* Studio Tools workspace: crisp bordered cards, single-row tab strip, 2-column live studio
+   splits, visual theme/color selectors, and generous bottom clearance above Amity AI. */
+
+.studio-toolkit-root {
+  display: grid;
+  gap: 20px;
+  padding-bottom: 84px;
+}
+
+.toolkit-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolkit-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.toolkit-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 8px);
+  background: transparent;
+  color: var(--muted);
+  font: 500 13.5px/1.2 var(--font-sans, inherit);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.toolkit-tab:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.toolkit-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.toolkit-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.toolkit-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface-1);
+}
+
+.toolkit-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.toolkit-card-head > div:first-child {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.toolkit-card-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.toolkit-card-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.toolkit-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.toolkit-preview-sticky {
+  position: sticky;
+  top: 76px;
+  display: grid;
+  gap: 10px;
+}
+
+.toolkit-preview-chrome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.toolkit-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.toolkit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolkit-actions .button {
+  width: auto;
+  white-space: nowrap;
+}
+
+.toolkit-divider {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.toolkit-url-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.toolkit-url-bar code {
+  font-size: 12.5px;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+/* Visual Theme Cards (Link-in-Bio & Jam banners) */
+.toolkit-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.toolkit-theme-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.toolkit-theme-card:hover {
+  border-color: var(--line-strong);
+}
+
+.toolkit-theme-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-tint);
+}
+
+.toolkit-theme-swatch {
+  height: 46px;
+  border-radius: 7px;
+  padding: 8px;
+  display: grid;
+  align-content: space-between;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.toolkit-theme-swatch-bar {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.toolkit-theme-meta strong {
+  display: block;
+  font-size: 13px;
+}
+
+.toolkit-theme-meta span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Accent Color Swatches */
+.toolkit-accent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolkit-accent-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.toolkit-accent-dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--ink);
+}
+
+.toolkit-accent-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.toolkit-accent-picker input[type="color"] {
+  width: 30px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Row items (links, proposals, keys, vaults, portals, schedules, webhooks) */
+.toolkit-list {
+  display: grid;
+  gap: 10px;
+}
+
+.toolkit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.toolkit-row-main {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.toolkit-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolkit-empty {
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.toolkit-empty p {
+  margin: 0;
+}
+
+.toolkit-code-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0d111a;
+  color: #e6edf7;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  overflow-x: auto;
+}
+
+.toolkit-code-box pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Live Watermark Preview Canvas */
+.toolkit-watermark-preview {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: grid;
+  gap: 6px;
+}
+
+.toolkit-watermark-stamp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: rotate(-14deg);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 0.35;
+  text-align: center;
+  padding: 12px;
+}
+
+/* Telemetry funnel bars */
+.toolkit-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.toolkit-metric-box {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: grid;
+  gap: 6px;
+}
+
+.toolkit-metric-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.toolkit-metric-value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.toolkit-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.toolkit-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.toolkit-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.toolkit-check-row label,
+.toolkit-check-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.toolkit-char-count {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* Proposal live preview card */
+.toolkit-doc-preview {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  display: grid;
+  gap: 14px;
+}
+
+.toolkit-doc-preview h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+/* Jam banner preview */
+.toolkit-jam-preview {
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 1020px) {
+  .toolkit-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toolkit-preview-sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .toolkit-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toolkit-theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

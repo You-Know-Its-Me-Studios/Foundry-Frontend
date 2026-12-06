@@ -135,7 +135,8 @@
   }
   .app-content .page-head > :first-child {
     min-width: 0;
-    flex: 1 1 100%;
+    flex: 0 1 auto;
+    width: 100%;
   }
   .app-content .page-head > .actions {
     width: 100%;

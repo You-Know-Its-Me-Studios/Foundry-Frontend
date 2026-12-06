@@ -7,6 +7,7 @@ import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
 import { glintUrl } from "../domain/origins";
+import "./studio-toolkit.css";
 
 type JamSummary = {
   id: string;
@@ -37,186 +38,296 @@ type JamDetail = {
   }[];
 };
 
+type OwnedGlintGame = {
+  id: string;
+  title: string;
+  slug: string;
+  state: string;
+};
+
 export function GlintJamsPage() {
   const { slug } = useParams();
   const person = usePerson();
   const task = useTask();
   const [list, setList] = useState<JamSummary[]>([]);
   const [detail, setDetail] = useState<JamDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [ownedGames, setOwnedGames] = useState<OwnedGlintGame[]>([]);
   const [gameId, setGameId] = useState("");
   const [pitch, setPitch] = useState("");
   const [notice, setNotice] = useState("");
 
   const load = async () => {
-    if (slug) {
-      const res = await request<JamDetail>(`/glint/jams/${encodeURIComponent(slug)}`);
-      setDetail(res);
-    } else {
-      const res = await request<{ items: JamSummary[] }>("/glint/jams");
-      setList(res.items || []);
+    setLoading(true);
+    setNotFound(false);
+    try {
+      if (slug) {
+        const res = await request<JamDetail>(`/glint/jams/${encodeURIComponent(slug)}`);
+        setDetail(res);
+      } else {
+        const res = await request<{ items: JamSummary[] }>("/glint/jams");
+        setList(res.items || []);
+      }
+    } catch {
+      if (slug) setNotFound(true);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    void load().catch(() => undefined);
+    void load();
   }, [slug]);
 
-  if (slug && detail) {
+  useEffect(() => {
+    if (!person || !slug) return;
+    request<{ games: OwnedGlintGame[] }>("/member-tools/toolkit-context")
+      .then(ctx => {
+        const published = (ctx.games || []).filter(g => g.state === "published");
+        const candidates = published.length ? published : ctx.games || [];
+        setOwnedGames(candidates);
+        if (candidates.length && !gameId) setGameId(candidates[0].id);
+      })
+      .catch(() => undefined);
+  }, [person, slug]);
+
+  if (slug && notFound) {
     return (
       <PageFrame>
-        <BrowseHeader
-          title={detail.jam.title}
-          body={`Theme: ${detail.jam.theme} · Participant Badge: ${detail.jam.badgeTitle}`}
-          actions={
+        <section className="toolkit-card" style={{ maxWidth: 560, margin: "40px auto" }}>
+          <h1 style={{ margin: 0 }}>Game Jam Not Found</h1>
+          <p className="muted" style={{ margin: 0 }}>
+            This game jam link may have expired or been mistyped.
+          </p>
+          <div className="toolkit-actions">
             <Link className="button subtle small" to="/jams">
-              All Game Jams
+              Browse All Game Jams
             </Link>
-          }
-        />
-        <section className="panel" style={{ display: "grid", gap: 14, marginBottom: 24 }}>
-          <p style={{ margin: 0 }}>{detail.jam.description}</p>
-          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 14 }} className="muted">
-            <span>
-              Starts: <DateLabel value={detail.jam.startsAt} />
-            </span>
-            <span>
-              Submissions close: <DateLabel value={detail.jam.submissionsCloseAt} />
-            </span>
-            <span>
-              Voting closes: <DateLabel value={detail.jam.votingClosesAt} />
-            </span>
           </div>
-          {person && (
-            <form
-              style={{ display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap", paddingTop: 12, borderTop: "1px solid var(--line)" }}
-              onSubmit={e => {
-                e.preventDefault();
-                void task.run(async () => {
-                  await request(`/glint/jams/${encodeURIComponent(slug)}/submit`, "POST", {
-                    gameId: gameId.trim(),
-                    pitch: pitch.trim()
-                  });
-                  setGameId("");
-                  setPitch("");
-                  setNotice("Entry submitted! Your participant badge has been awarded.");
-                  await load();
-                });
-              }}
-            >
-              <Field label="Published Glint Game ID">
-                <input
-                  value={gameId}
-                  onChange={e => setGameId(e.target.value)}
-                  placeholder="prod-..."
-                  required
-                />
-              </Field>
-              <Field label="Short Pitch">
-                <input value={pitch} onChange={e => setPitch(e.target.value)} placeholder="Built in 48 hours!" />
-              </Field>
-              <button className="button small" disabled={task.pending || !gameId.trim()}>
-                Submit Game Entry
-              </button>
-            </form>
-          )}
-          {notice && <p className="info-box">{notice}</p>}
-          <ErrorBox error={task.error} />
         </section>
+      </PageFrame>
+    );
+  }
 
-        <section style={{ display: "grid", gap: 12 }}>
-          <h2>Submitted Browser Games ({detail.submissions.length})</h2>
-          {detail.submissions.length === 0 && (
-            <p className="muted">No games submitted yet. Be the first to ship an entry!</p>
-          )}
-          {detail.submissions.map(sub => (
-            <article
-              key={sub.id}
-              className="panel"
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}
-            >
-              <div>
-                <strong>{sub.gameTitle}</strong> <span className="muted">by {sub.authorName}</span>
-                {sub.pitch && <p style={{ margin: "4px 0 0", fontSize: 14 }}>{sub.pitch}</p>}
-                <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-                  Score: {sub.averageScore.toFixed(2)} / 5 ({sub.voteCount} votes)
-                </div>
-              </div>
-              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                <a className="button subtle small" href={glintUrl(`/game/${encodeURIComponent(sub.gameSlug)}`)}>
-                  Play in Browser
-                </a>
-                {person && (
-                  <div style={{ display: "flex", gap: 4 }}>
-                    {[1, 2, 3, 4, 5].map(score => (
-                      <button
-                        key={score}
-                        type="button"
-                        className="button subtle small"
-                        disabled={task.pending}
-                        onClick={() =>
-                          void task.run(async () => {
-                            await request(`/glint/jams/${encodeURIComponent(slug)}/vote`, "POST", {
-                              submissionId: sub.id,
-                              score
-                            });
-                            setNotice(`Voted ${score}/5 for ${sub.gameTitle}.`);
-                            await load();
-                          })
-                        }
-                      >
-                        {score}★
-                      </button>
-                    ))}
+  if (slug && detail) {
+    const accent = /^#[0-9a-fA-F]{6}$/.test(detail.jam.accentColor || "")
+      ? detail.jam.accentColor
+      : "var(--accent)";
+    return (
+      <PageFrame>
+        <div className="studio-toolkit-root">
+          <BrowseHeader
+            title={detail.jam.title}
+            body={`Theme: ${detail.jam.theme} · Participant Badge: ${detail.jam.badgeTitle}`}
+            actions={
+              <Link className="button subtle small" to="/jams">
+                All Game Jams
+              </Link>
+            }
+          />
+          <section
+            className="toolkit-card"
+            style={{ borderTop: `3px solid ${accent}` }}
+          >
+            <p style={{ margin: 0, lineHeight: 1.55 }}>{detail.jam.description}</p>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13.5 }} className="muted">
+              <span>
+                Starts: <DateLabel value={detail.jam.startsAt} />
+              </span>
+              <span>
+                Submissions close: <DateLabel value={detail.jam.submissionsCloseAt} />
+              </span>
+              <span>
+                Voting closes: <DateLabel value={detail.jam.votingClosesAt} />
+              </span>
+              {detail.host && <span>Hosted by {detail.host.name}</span>}
+            </div>
+
+            {person && (
+              <div className="toolkit-divider">
+                <strong style={{ fontSize: 15 }}>Submit Your Browser Game</strong>
+                {ownedGames.length === 0 ? (
+                  <div className="toolkit-empty">
+                    <p>
+                      You don&apos;t have a published Glint browser game yet. Publish one in Glint
+                      Studio to enter this jam and earn the <strong>{detail.jam.badgeTitle}</strong>{" "}
+                      badge.
+                    </p>
+                    <a className="button subtle small" href={glintUrl("/studio")}>
+                      Open Glint Studio
+                    </a>
                   </div>
+                ) : (
+                  <form
+                    className="toolkit-stack"
+                    style={{ gap: 12 }}
+                    onSubmit={e => {
+                      e.preventDefault();
+                      void task.run(async () => {
+                        await request(`/glint/jams/${encodeURIComponent(slug)}/submit`, "POST", {
+                          gameId,
+                          pitch: pitch.trim()
+                        });
+                        setPitch("");
+                        setNotice("Entry submitted! Your participant badge has been awarded.");
+                        await load();
+                      });
+                    }}
+                  >
+                    <div className="toolkit-grid-2">
+                      <Field label="Select Your Glint Game">
+                        <select value={gameId} onChange={e => setGameId(e.target.value)} required>
+                          {ownedGames.map(g => (
+                            <option key={g.id} value={g.id}>
+                              {g.title} {g.state !== "published" ? `(${g.state})` : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field label="Short Pitch">
+                        <input
+                          value={pitch}
+                          onChange={e => setPitch(e.target.value)}
+                          placeholder="Built in 48 hours! Press Space to rewind."
+                        />
+                      </Field>
+                    </div>
+                    <div className="toolkit-actions">
+                      <button className="button small" disabled={task.pending || !gameId}>
+                        Submit Game Entry
+                      </button>
+                    </div>
+                  </form>
                 )}
               </div>
-            </article>
-          ))}
-        </section>
+            )}
+            {notice && <p className="info-box" style={{ margin: 0 }}>{notice}</p>}
+            <ErrorBox error={task.error} />
+          </section>
+
+          <section className="toolkit-stack" style={{ gap: 12 }}>
+            <h2 style={{ margin: 0 }}>Submitted Browser Games ({detail.submissions.length})</h2>
+            {detail.submissions.length === 0 && (
+              <div className="toolkit-empty">
+                <p>No games submitted yet. Be the first to ship an entry!</p>
+              </div>
+            )}
+            {detail.submissions.map(sub => (
+              <article key={sub.id} className="toolkit-row">
+                <div className="toolkit-row-main">
+                  <strong>{sub.gameTitle}</strong> <span className="muted">by {sub.authorName}</span>
+                  {sub.pitch && <p style={{ margin: "4px 0 0", fontSize: 14 }}>{sub.pitch}</p>}
+                  <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
+                    Score: {sub.averageScore.toFixed(2)} / 5 ({sub.voteCount}{" "}
+                    {sub.voteCount === 1 ? "vote" : "votes"})
+                  </div>
+                </div>
+                <div className="toolkit-row-actions">
+                  <a
+                    className="button subtle small"
+                    href={glintUrl(`/games/${encodeURIComponent(sub.gameSlug)}`)}
+                  >
+                    Play in Browser
+                  </a>
+                  {person && (
+                    <div style={{ display: "flex", gap: 4 }}>
+                      {[1, 2, 3, 4, 5].map(score => (
+                        <button
+                          key={score}
+                          type="button"
+                          className="button subtle small"
+                          disabled={task.pending}
+                          onClick={() =>
+                            void task.run(async () => {
+                              await request(`/glint/jams/${encodeURIComponent(slug)}/vote`, "POST", {
+                                submissionId: sub.id,
+                                score
+                              });
+                              setNotice(`Voted ${score}/5 for ${sub.gameTitle}.`);
+                              await load();
+                            })
+                          }
+                        >
+                          {score}★
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+          </section>
+        </div>
       </PageFrame>
     );
   }
 
   return (
     <PageFrame>
-      <BrowseHeader
-        title="Glint Game Jams"
-        body="Branded community and studio game jams with instant browser-playable galleries, voting, and permanent participant profile badges."
-        actions={
-          <Link className="button small" to="/workspace/toolkit?tab=jams">
-            Host a Game Jam
-          </Link>
-        }
-      />
-      <div style={{ display: "grid", gap: 16 }}>
-        {list.length === 0 && (
-          <section className="panel">
-            <h2>No Active Game Jams Yet</h2>
-            <p className="muted">
-              Host the first branded Glint Game Jam with Studio (unlimited), Creator (1/quarter),
-              or a $14.99 Game Jam Host Pass.
-            </p>
-            <Link className="button subtle small" to="/workspace/toolkit?tab=jams">
-              Launch a Jam in Toolkit
+      <div className="studio-toolkit-root">
+        <BrowseHeader
+          title="Glint Game Jams"
+          body="Branded community and studio game jams with instant browser-playable galleries, voting, and permanent participant profile badges."
+          actions={
+            <Link className="button small" to="/workspace/toolkit?tab=jams">
+              Host a Game Jam
             </Link>
-          </section>
-        )}
-        {list.map(jam => (
-          <article key={jam.id} className="panel" style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
-            <div>
-              <h2 style={{ margin: "0 0 4px" }}>{jam.title}</h2>
-              <p style={{ margin: "0 0 6px" }}>
-                <strong>Theme:</strong> {jam.theme} · <Badge>{jam.submissionCount ?? 0} entries</Badge>
+          }
+        />
+        <div className="toolkit-stack" style={{ gap: 14 }}>
+          {!loading && list.length === 0 && (
+            <section className="toolkit-card">
+              <h2 style={{ margin: 0 }}>No Active Game Jams Yet</h2>
+              <p className="muted" style={{ margin: 0 }}>
+                Host the first branded Glint Game Jam with Studio (unlimited), Creator (1/quarter),
+                or a $14.99 Game Jam Host Pass.
               </p>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                {jam.description}
-              </p>
-            </div>
-            <Link className="button subtle small" to={`/jams/${encodeURIComponent(jam.slug)}`}>
-              Open Jam
-            </Link>
-          </article>
-        ))}
+              <div className="toolkit-actions">
+                <Link className="button subtle small" to="/workspace/toolkit?tab=jams">
+                  Host a Jam in Studio Tools
+                </Link>
+              </div>
+            </section>
+          )}
+          {list.map(jam => {
+            const accent = /^#[0-9a-fA-F]{6}$/.test(jam.accentColor || "")
+              ? jam.accentColor
+              : "var(--accent)";
+            return (
+              <article
+                key={jam.id}
+                className="toolkit-card"
+                style={{
+                  borderLeft: `4px solid ${accent}`,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 16
+                }}
+              >
+                <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+                  <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>{jam.title}</h2>
+                  <p style={{ margin: "0 0 6px", fontSize: 14 }}>
+                    <strong>Theme:</strong> {jam.theme} ·{" "}
+                    <Badge>
+                      {jam.submissionCount ?? 0} {(jam.submissionCount ?? 0) === 1 ? "entry" : "entries"}
+                    </Badge>
+                  </p>
+                  <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                    {jam.description}
+                  </p>
+                </div>
+                <div className="toolkit-actions">
+                  <Link className="button subtle small" to={`/jams/${encodeURIComponent(jam.slug)}`}>
+                    Open Jam
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </PageFrame>
   );

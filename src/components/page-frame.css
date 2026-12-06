@@ -154,6 +154,10 @@
     flex-direction: column;
     gap: 16px;
   }
+  .page-head > :first-child {
+    flex: 0 1 auto !important;
+    width: 100%;
+  }
   .page-head h1 {
     font-size: 32px;
   }

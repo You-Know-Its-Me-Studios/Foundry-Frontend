@@ -101,6 +101,12 @@
     margin-left: auto;
   }
 }
+@media (max-width: 760px) {
+  .account-page > .page-head > div:first-child {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+}
 /* Phones: the sticky Save bar stays compact above the home indicator. */
 .studio-tools-mobile-hint {
   display: none;

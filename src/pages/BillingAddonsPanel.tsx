@@ -245,20 +245,21 @@ export function BillingAddonsPanel() {
               style={{ display: "flex", gap: 8, alignItems: "flex-end", marginTop: 10, flexWrap: "wrap" }}
               onSubmit={e => {
                 e.preventDefault();
-                if (!seatMemberId.trim()) return;
+                const handle = seatMemberId.trim().replace(/^@+/, "");
+                if (!handle) return;
                 void task.run(async () => {
-                  await request("/commerce/studio-seats", "POST", { memberId: seatMemberId.trim() });
+                  await request("/commerce/studio-seats", "POST", { handle });
                   setSeatMemberId("");
-                  toast("Studio seat assigned.");
+                  toast(`Studio seat assigned to @${handle}.`);
                   await state.refresh();
                 });
               }}
             >
-              <Field label="Teammate Profile ID">
+              <Field label="Teammate @handle">
                 <input
                   value={seatMemberId}
                   onChange={e => setSeatMemberId(e.target.value)}
-                  placeholder="profile-..."
+                  placeholder="@teammate"
                 />
               </Field>
               <button className="button small" disabled={task.pending || !seatMemberId.trim()}>

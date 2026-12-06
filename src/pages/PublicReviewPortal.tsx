@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { API_ROOT } from "../services/connection";
 import { PageFrame } from "../components/PageFrame";
 import { Badge, Field } from "../components/ui";
+import "./studio-toolkit.css";
 
 type PortalPayload = {
   locked: boolean;
@@ -124,19 +125,19 @@ export function PublicReviewPortal() {
 
   return (
     <PageFrame>
-      <div style={{ maxWidth: 920, margin: "24px auto", display: "grid", gap: 20 }}>
-        <header className="panel">
+      <div className="studio-toolkit-root" style={{ maxWidth: 920, margin: "20px auto 0" }}>
+        <header className="toolkit-card" style={{ gap: 6 }}>
           <p className="eyebrow" style={{ margin: 0 }}>
             External Client &amp; Publisher Review Portal
           </p>
-          <h1 style={{ margin: "6px 0" }}>{data.portal?.title}</h1>
+          <h1 style={{ margin: "4px 0" }}>{data.portal?.title}</h1>
           <p className="muted" style={{ margin: 0 }}>
             {data.project?.name} · Prepared for {data.portal?.clientName}
           </p>
         </header>
 
         {data.portal?.includeKanban && (
-          <section className="panel" style={{ display: "grid", gap: 12 }}>
+          <section className="toolkit-card">
             <h2 style={{ margin: 0, fontSize: 18 }}>Milestone &amp; Kanban Progress</h2>
             {(data.milestones?.length || 0) > 0 && (
               <div style={{ display: "grid", gap: 8 }}>
@@ -182,7 +183,7 @@ export function PublicReviewPortal() {
         )}
 
         {data.portal?.includeWorkbench && (data.artifacts?.length || 0) > 0 && (
-          <section className="panel" style={{ display: "grid", gap: 10 }}>
+          <section className="toolkit-card">
             <h2 style={{ margin: 0, fontSize: 18 }}>Workbench Iterations</h2>
             {data.artifacts!.map(art => (
               <div
@@ -202,7 +203,7 @@ export function PublicReviewPortal() {
           </section>
         )}
 
-        <section className="panel" style={{ display: "grid", gap: 14 }}>
+        <section className="toolkit-card">
           <h2 style={{ margin: 0, fontSize: 18 }}>Leave Review Feedback or Sign-Off</h2>
           <form onSubmit={submitComment} style={{ display: "grid", gap: 12 }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -226,9 +227,11 @@ export function PublicReviewPortal() {
               <textarea rows={3} value={body} onChange={e => setBody(e.target.value)} required />
             </Field>
             {error && <p className="info-box">{error}</p>}
-            <button className="button" disabled={busy || authorName.trim().length < 2 || body.trim().length < 3}>
-              Submit Feedback
-            </button>
+            <div className="toolkit-actions">
+              <button className="button" disabled={busy || authorName.trim().length < 2 || body.trim().length < 3}>
+                Submit Feedback
+              </button>
+            </div>
           </form>
 
           {(data.comments?.length || 0) > 0 && (

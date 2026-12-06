@@ -381,68 +381,81 @@ function PortfolioEditor() {
                 </section>
               )}
               {step === 1 && (
-                <>
-                  <Field label="Portfolio Title" name="title" error={fieldErrors.title} required>
-                    <input
-                      value={form.title}
-                      maxLength={180}
-                      onChange={e => update({ title: e.target.value })}
-                    />
-                  </Field>
-                  <Field
-                    label="Introduction"
-                    name="summary"
-                    error={fieldErrors.summary}
-                    required
-                    hint="At least 30 characters to publish."
-                  >
-                    <textarea
-                      value={form.summary}
-                      rows={4}
-                      maxLength={2000}
-                      onChange={e => update({ summary: e.target.value })}
-                    />
-                  </Field>
-                  <Field label="Presentation">
-                    <select
-                      value={form.theme}
-                      onChange={e => update({ theme: e.target.value as Draft["theme"] })}
+                <div className="portfolio-arrangement">
+                  <section className="form-stack">
+                    <Field label="Portfolio Title" name="title" error={fieldErrors.title} required>
+                      <input
+                        value={form.title}
+                        maxLength={180}
+                        onChange={e => update({ title: e.target.value })}
+                      />
+                    </Field>
+                    <Field
+                      label="Introduction"
+                      name="summary"
+                      error={fieldErrors.summary}
+                      required
+                      hint="At least 30 characters to publish."
                     >
-                      {["editorial", "compact", "gallery"].map(t => (
-                        <option key={t} value={t}>
-                          {t[0].toUpperCase() + t.slice(1)}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Audience">
-                    <select
-                      value={form.visibility}
-                      onChange={e =>
-                        update({
-                          visibility: e.target.value as Draft["visibility"]
-                        })
-                      }
-                    >
-                      <option value="members">Foundry Members</option>
-                      <option value="public">Everyone</option>
-                    </select>
-                  </Field>
-                  <Field label="Contact Link" name="contactUrl" error={fieldErrors.contactUrl}>
-                    <input
-                      type="url"
-                      value={form.contactUrl}
-                      onChange={e => update({ contactUrl: e.target.value })}
-                    />
-                  </Field>
-                  <Field label="Search & Social Description">
-                    <textarea
-                      value={form.description}
-                      rows={2}
-                      onChange={e => update({ description: e.target.value })}
-                    />
-                  </Field>
-                </>
+                      <textarea
+                        value={form.summary}
+                        rows={4}
+                        maxLength={2000}
+                        onChange={e => update({ summary: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Presentation Style" hint="Updates the live preview beside this form.">
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} role="group" aria-label="Presentation style">
+                        {(
+                          [
+                            ["editorial", "Editorial", "Spacious story layout"],
+                            ["compact", "Compact", "Dense scannable grid"],
+                            ["gallery", "Gallery", "Visual showcase first"]
+                          ] as const
+                        ).map(([value, label, note]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className={form.theme === value ? "button small" : "button subtle small"}
+                            aria-pressed={form.theme === value}
+                            onClick={() => update({ theme: value })}
+                            title={note}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </Field>
+                    <Field label="Audience">
+                      <select
+                        value={form.visibility}
+                        onChange={e =>
+                          update({
+                            visibility: e.target.value as Draft["visibility"]
+                          })
+                        }
+                      >
+                        <option value="members">Foundry Members</option>
+                        <option value="public">Everyone</option>
+                      </select>
+                    </Field>
+                    <Field label="Contact Link" name="contactUrl" error={fieldErrors.contactUrl}>
+                      <input
+                        type="url"
+                        value={form.contactUrl}
+                        onChange={e => update({ contactUrl: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Search & Social Description">
+                      <textarea
+                        value={form.description}
+                        rows={2}
+                        onChange={e => update({ description: e.target.value })}
+                      />
+                    </Field>
+                  </section>
+                  <aside>{preview}</aside>
+                </div>
               )}
               {step === 2 && (
                 <div className="portfolio-arrangement">
