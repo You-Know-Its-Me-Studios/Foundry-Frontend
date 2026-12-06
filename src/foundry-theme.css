@@ -539,7 +539,7 @@ input[type="radio"] {
   background: transparent;
   box-shadow: none;
 }
-.app-content[data-application="foundry"] .page-frame .panel {
+:where(.app-content[data-application="foundry"] .page-frame) .panel {
   padding-inline: 0;
 }
 /* One discrete thing among others (a metric, a product, a draft) sits on elevated glass. */

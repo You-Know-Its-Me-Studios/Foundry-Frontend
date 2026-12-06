@@ -2392,45 +2392,45 @@ export function StudioToolkit() {
                     </button>
                   </div>
 
-                  {telemetryData && (
+                  {telemetryData?.retention && (
                     <div className="toolkit-stack" style={{ gap: 14 }}>
                       <div className="toolkit-metrics-grid">
                         <div className="toolkit-metric-box">
                           <span className="toolkit-metric-label">Sessions (30d)</span>
-                          <span className="toolkit-metric-value">{telemetryData.totalSessions}</span>
+                          <span className="toolkit-metric-value">{telemetryData.totalSessions ?? 0}</span>
                         </div>
                         <div className="toolkit-metric-box">
                           <span className="toolkit-metric-label">Reached 1 min</span>
                           <span className="toolkit-metric-value">
-                            {telemetryData.retention.reached1mPct}%
+                            {telemetryData.retention.reached1mPct ?? 0}%
                           </span>
                           <div className="toolkit-bar-track">
                             <div
                               className="toolkit-bar-fill"
-                              style={{ width: `${Math.min(100, telemetryData.retention.reached1mPct)}%` }}
+                              style={{ width: `${Math.min(100, telemetryData.retention.reached1mPct ?? 0)}%` }}
                             />
                           </div>
                         </div>
                         <div className="toolkit-metric-box">
                           <span className="toolkit-metric-label">Reached 5 min</span>
                           <span className="toolkit-metric-value">
-                            {telemetryData.retention.reached5mPct}%
+                            {telemetryData.retention.reached5mPct ?? 0}%
                           </span>
                           <div className="toolkit-bar-track">
                             <div
                               className="toolkit-bar-fill"
-                              style={{ width: `${Math.min(100, telemetryData.retention.reached5mPct)}%` }}
+                              style={{ width: `${Math.min(100, telemetryData.retention.reached5mPct ?? 0)}%` }}
                             />
                           </div>
                         </div>
                         <div className="toolkit-metric-box">
                           <span className="toolkit-metric-label">Day-1 / Day-7</span>
                           <span className="toolkit-metric-value">
-                            {telemetryData.retention.day1Pct}% / {telemetryData.retention.day7Pct}%
+                            {telemetryData.retention.day1Pct ?? 0}% / {telemetryData.retention.day7Pct ?? 0}%
                           </span>
                         </div>
                       </div>
-                      {telemetryData.crashes.length > 0 && (
+                      {(telemetryData.crashes?.length ?? 0) > 0 && (
                         <div className="toolkit-list">
                           <strong style={{ fontSize: 13.5 }}>Recent Crash Groups</strong>
                           {telemetryData.crashes.map((c, idx) => (
