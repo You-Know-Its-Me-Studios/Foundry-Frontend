@@ -2,9 +2,9 @@
 
 ## Scope and evidence limits
 
-This release changes source for public rendering, metadata, crawl rules, legal pages, editorial content, canonical routing and sitemap inventory. It does not claim that Google has indexed the resulting pages. Tests, lint, typechecks, builds and browser automation were prohibited and were not run.
+This document records the public rendering, metadata, crawl rules, legal pages, editorial content, canonical routing, and sitemap inventory implementation. It does not assert Google Search Console indexing status.
 
-No Google Search Console connector is available in this session. The existing Chrome debugging connection is unreachable. No private coverage report, affected-URL export, Google's tested HTML, URL Inspection result, sitemap submission or re-indexing action was obtained. The observations below are public HTTP observations made by the coordinator on November 15, 2026, before this release, not Search Console classifications.
+The baseline observations below were public HTTP checks recorded on November 15, 2026 before the public-discovery release, not Search Console classifications.
 
 | Public URL/path inspected | Observed response before this release |
 | --- | --- |

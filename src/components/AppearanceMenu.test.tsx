@@ -34,7 +34,7 @@ it("starts closed and opens a panel holding Line Boil, Theme by Time and the tim
   expect(button().getAttribute("aria-expanded")).toBe("true");
   expect(button().getAttribute("aria-controls")).toBe(panel()!.id);
   expect(panel()!.querySelector("h2")?.textContent).toBe("Appearance");
-  // Wave 1: one theme choice, Light, Dark or System. Line boil has no setting.
+  // One theme choice: Light, Dark or System. Line boil has no setting.
   const themes = panel()!.querySelector('[role="radiogroup"][aria-label="Theme"]')!;
   expect(Array.from(themes.querySelectorAll("label"), item => item.textContent)).toEqual([
     "Light",

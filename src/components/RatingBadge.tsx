@@ -5,7 +5,7 @@ import "./content-rating.css";
 type BadgeKey = ContentRatingLevel | "not-rated";
 type BadgeSize = "small" | "regular";
 
-/** The badge images (public/media/ratings, made from the owner's originals in references/ratings):
+/** The badge images (public/media/ratings):
  * each rating at its two display sizes, as 1x and 2x WebP with PNG fallbacks. Only this component
  * knows their paths. Sizes are set so the layout never shifts while they load. */
 const BADGES = "/media/ratings";
