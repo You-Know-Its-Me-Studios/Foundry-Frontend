@@ -396,7 +396,7 @@
   opacity: 1;
   cursor: not-allowed;
 }
-.alloy-app button:disabled:not(.alloy-primary):not(.alloy-secondary):not(.alloy-send):not(.button) {
+.alloy-app button:disabled:not(.alloy-primary):not(.alloy-secondary):not(.alloy-send):not(.alloy-home-post-button):not(.button) {
   border-color: transparent;
   background: transparent;
   opacity: 0.55;

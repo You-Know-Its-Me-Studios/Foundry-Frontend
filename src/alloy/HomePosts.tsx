@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type RefObject
 } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import {
   ArrowsClockwise,
@@ -705,11 +706,17 @@ export function SignInPrompt({ children }: { children: ReactNode }) {
 }
 
 /** Closes a menu on a press outside it or on Escape. */
-function useDismiss(box: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
+function useDismiss(
+  box: RefObject<HTMLElement | null>,
+  open: boolean,
+  close: () => void,
+  extra?: RefObject<HTMLElement | null>
+) {
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) close();
+      const target = event.target as Node;
+      if (!box.current?.contains(target) && !extra?.current?.contains(target)) close();
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
@@ -720,7 +727,37 @@ function useDismiss(box: RefObject<HTMLElement | null>, open: boolean, close: ()
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
     };
-  }, [box, open, close]);
+  }, [box, extra, open, close]);
+}
+
+function usePhoneViewport() {
+  const [phone, setPhone] = useState(
+    () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 767px)")?.matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia?.("(max-width: 767px)");
+    if (!query) return;
+    const sync = () => setPhone(query.matches);
+    sync();
+    query.addEventListener?.("change", sync);
+    return () => query.removeEventListener?.("change", sync);
+  }, []);
+  return phone;
+}
+
+/** On phones, portals sheets outside .alloy-home-shell (which uses container-type: inline-size
+ * and traps position: fixed) while staying inside .alloy-app so all theme tokens apply. */
+function PopoverLayer({
+  anchor,
+  children
+}: {
+  anchor: RefObject<HTMLElement | null>;
+  children: ReactNode;
+}) {
+  const phone = usePhoneViewport();
+  if (!phone || typeof document === "undefined") return <>{children}</>;
+  const host = anchor.current?.closest(".alloy-app") ?? document.body;
+  return createPortal(children, host);
 }
 
 const KIND_NAME = { product: "Product", course: "Course", project: "Project", blog: "Blog Post" } as const;
@@ -742,7 +779,8 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  useDismiss(box, open, () => setOpen(false));
+  const sheet = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, () => setOpen(false), sheet);
   const q = query.trim();
   useEffect(() => {
     if (!open) return;
@@ -780,59 +818,78 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
         <Package size={20} />
       </button>
       {open && (
-        <div className="alloy-home-popover" role="dialog" aria-label="Attach from Foundry">
-          <p className="alloy-home-popover-title">Attach from Foundry</p>
-          <label className="alloy-home-popover-search">
-            <MagnifyingGlass size={16} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Search your products, courses and projects"
-              placeholder="Search your work"
-              maxLength={100}
-              autoFocus
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              // Enter searches here; it never sends the post this menu sits in.
-              onKeyDown={event => {
-                if (event.key === "Enter") event.preventDefault();
-              }}
-            />
-          </label>
-          {!items && !error && (
-            <span className="alloy-home-popover-note" role="status" aria-label="Loading your work">
-              <LoadingIcon size={18} />
-            </span>
-          )}
-          <ErrorNotice
-            error={error}
-            retry={() => {
-              setError("");
-              setAttempt(value => value + 1);
-            }}
+        <PopoverLayer anchor={box}>
+          <div
+            className="alloy-home-popover-backdrop"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
           />
-          {items && !items.length && (
-            <p className="alloy-home-popover-note">
-              {q
-                ? `Nothing of yours matches "${q}".`
-                : "Publish a product or course, or a public project, on Foundry to attach it here."}
-            </p>
-          )}
-          {items?.map(item => (
-            <button
-              key={`${item.kind}:${item.id}`}
-              type="button"
-              className="alloy-home-attachable"
-              onClick={() => {
-                onPick(item);
-                setOpen(false);
-              }}
-            >
-              <small>{KIND_NAME[item.kind]}</small>
-              <strong>{item.title}</strong>
-              <span>{attachableLine(item)}</span>
-            </button>
-          ))}
-        </div>
+          <div ref={sheet} className="alloy-home-popover" role="dialog" aria-label="Attach from Foundry">
+            <div className="alloy-home-popover-head">
+              <p className="alloy-home-popover-title">Attach from Foundry</p>
+              <button
+                type="button"
+                className="alloy-icon alloy-home-popover-close"
+                aria-label="Close"
+                onClick={() => setOpen(false)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <label className="alloy-home-popover-search">
+              <MagnifyingGlass size={16} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search your products, courses and projects"
+                placeholder="Search your work"
+                maxLength={100}
+                autoFocus={typeof window !== "undefined" && !!window.matchMedia?.("(pointer: fine)")?.matches}
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                // Enter searches here; it never sends the post this menu sits in.
+                onKeyDown={event => {
+                  if (event.key === "Enter") event.preventDefault();
+                }}
+              />
+            </label>
+            <div className="alloy-home-popover-list">
+              {!items && !error && (
+                <span className="alloy-home-popover-note" role="status" aria-label="Loading your work">
+                  <LoadingIcon size={18} />
+                </span>
+              )}
+              <ErrorNotice
+                error={error}
+                retry={() => {
+                  setError("");
+                  setAttempt(value => value + 1);
+                }}
+              />
+              {items && !items.length && (
+                <p className="alloy-home-popover-note">
+                  {q
+                    ? `Nothing of yours matches "${q}".`
+                    : "Publish a product or course, or a public project, on Foundry to attach it here."}
+                </p>
+              )}
+              {items?.map(item => (
+                <button
+                  key={`${item.kind}:${item.id}`}
+                  type="button"
+                  className="alloy-home-attachable"
+                  onClick={() => {
+                    onPick(item);
+                    setOpen(false);
+                  }}
+                >
+                  <small>{KIND_NAME[item.kind]}</small>
+                  <strong>{item.title}</strong>
+                  <span>{attachableLine(item)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </PopoverLayer>
       )}
     </div>
   );
@@ -842,7 +899,8 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
 function TagMenu({ tag, onPick }: { tag?: HomeTag; onPick: (tag?: HomeTag) => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useDismiss(box, open, () => setOpen(false));
+  const sheet = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, () => setOpen(false), sheet);
   if (tag)
     return (
       <span className="alloy-home-tag-chip" data-tag={tag}>
@@ -868,23 +926,43 @@ function TagMenu({ tag, onPick }: { tag?: HomeTag; onPick: (tag?: HomeTag) => vo
         <Plus size={14} weight="bold" aria-hidden="true" /> Tag
       </button>
       {open && (
-        <div className="alloy-home-popover alloy-home-popover-tags" role="menu" aria-label="Tag">
-          {HOME_TAGS.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              className="alloy-home-tag"
-              data-tag={item.id}
-              onClick={() => {
-                onPick(item.id);
-                setOpen(false);
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <PopoverLayer anchor={box}>
+          <div
+            className="alloy-home-popover-backdrop"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
+          <div ref={sheet} className="alloy-home-popover alloy-home-popover-tags" role="menu" aria-label="Tag">
+            <div className="alloy-home-popover-head alloy-home-popover-mobile-head">
+              <p className="alloy-home-popover-title">Add Tag</p>
+              <button
+                type="button"
+                className="alloy-icon alloy-home-popover-close"
+                aria-label="Close"
+                onClick={() => setOpen(false)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="alloy-home-popover-tag-items">
+              {HOME_TAGS.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  className="alloy-home-tag"
+                  data-tag={item.id}
+                  onClick={() => {
+                    onPick(item.id);
+                    setOpen(false);
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </PopoverLayer>
       )}
     </div>
   );
@@ -1285,7 +1363,8 @@ export function Composer({
         )}
         {preview && <LinkCard link={preview} />}
         <ErrorNotice error={uploadError || startError || action.error} />
-        <div className="alloy-home-composer-bar">
+      </div>
+      <div className="alloy-home-composer-bar">
           <input
             ref={fileInput}
             type="file"
@@ -1360,7 +1439,6 @@ export function Composer({
               <span>{buttonLabel}</span>
             </span>
           </button>
-        </div>
       </div>
     </form>
   );
