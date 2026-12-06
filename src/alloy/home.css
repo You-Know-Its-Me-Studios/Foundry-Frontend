@@ -343,6 +343,7 @@
   .alloy-app .alloy-radar-row {
     flex-wrap: wrap;
     gap: 8px 12px;
+    margin-inline: 0;
     padding: 12px 0;
   }
   .alloy-radar-copy {
@@ -387,24 +388,45 @@
     font-size: 14px;
   }
   .alloy-app .alloy-home-page .setup-suggestions header > button {
-    min-height: 36px;
+    min-height: 32px;
     font-size: 14px;
+    text-decoration: none;
+  }
+  .alloy-app .alloy-home-page .setup-suggestions header > button:hover {
+    text-decoration: underline;
   }
   .alloy-app .alloy-home-page .setup-suggestions progress {
-    margin: 8px 0 0;
+    margin: 10px 0 0;
   }
   .alloy-app .alloy-home-page .setup-suggestions ul {
     margin-top: 12px;
   }
   .alloy-app .alloy-home-page .setup-suggestions li {
-    gap: 8px 12px;
-    padding: 12px 0;
+    align-items: start;
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+  .alloy-app .alloy-home-page .setup-suggestions .setup-suggestion-check {
+    align-self: start;
+    margin-top: 2px;
+  }
+  .alloy-app .alloy-home-page .setup-suggestions li > a.text-link {
+    gap: 4px;
+    min-height: 0;
+    padding: 4px 0 0;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .alloy-app .alloy-home-page .setup-suggestions li > a.text-link:hover {
+    text-decoration: underline;
   }
   .alloy-app .alloy-home-page .setup-suggestions li h3 {
-    font-size: 14px;
+    font-size: 15px;
+    line-height: 1.3;
   }
   .alloy-app .alloy-home-page .setup-suggestions li p {
     font-size: 14px;
+    line-height: 1.45;
   }
   .alloy-app .alloy-home-page .alloy-home-work,
   .alloy-app .alloy-home-page .alloy-home-rooms[data-empty] {

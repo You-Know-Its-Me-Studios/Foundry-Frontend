@@ -1138,13 +1138,15 @@ function Shell() {
           )}
         </aside>
 
-        {/* Context bar: the tree's button and where you are. */}
+        {/* Context bar: the tree's button and where you are. On phone Dashboard the bottom nav
+            already exposes Home, Messages, Pulse, Hubs, People, Amity and Settings, so omit the
+            redundant empty toolbar row. */}
         <header
           className="alloy-toolbar alloy-context-toolbar"
           data-context-pending={contextPending || undefined}
           aria-busy={contextPending || undefined}
         >
-          {treeShown && (
+          {treeShown && (wideViewport || !dashboardRoute) && (
             <button
               ref={toggle}
               type="button"
@@ -1284,7 +1286,16 @@ function Shell() {
             {
               id: "alloy-extra",
               label: "Alloy",
-              items: [railGroups[0].items[3], railSettings]
+              items: [
+                {
+                  href: alloyPath("/alloy/people"),
+                  label: "People",
+                  icon: icon(UsersThree),
+                  current: /^\/alloy\/people\/?$/.test(routePath) ? "page" : undefined
+                },
+                railGroups[0].items[3],
+                railSettings
+              ]
             },
             {
               id: "alloy-hubs",

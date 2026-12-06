@@ -220,8 +220,29 @@
 }
 .market-page progress,
 .market-form progress {
+  appearance: none;
+  -webkit-appearance: none;
   width: 100%;
-  accent-color: var(--accent);
+  height: 6px;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
+  overflow: hidden;
+}
+.market-page progress::-webkit-progress-bar,
+.market-form progress::-webkit-progress-bar {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
+}
+.market-page progress::-webkit-progress-value,
+.market-form progress::-webkit-progress-value {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent);
+}
+.market-page progress::-moz-progress-bar,
+.market-form progress::-moz-progress-bar {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent);
 }
 .market-page h1,
 .market-form h2,

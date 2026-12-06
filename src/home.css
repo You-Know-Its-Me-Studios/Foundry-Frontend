@@ -902,10 +902,23 @@
   }
   .foundry-home-page .setup-suggestions ul {
     margin-top: 12px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
   .foundry-home-page .setup-suggestions li {
-    padding: 12px;
-    gap: 6px 10px;
+    padding: 12px 0;
+    gap: 6px 12px;
+  }
+  .foundry-home-page .setup-suggestions li:last-child {
+    padding-bottom: 2px;
+  }
+  .foundry-home-page .setup-suggestions li > a.text-link {
+    min-height: 0;
+    padding: 4px 0 0;
+    line-height: 1.35;
   }
   .foundry-home-page .setup-suggestions li h3 {
     font-size: 16px;

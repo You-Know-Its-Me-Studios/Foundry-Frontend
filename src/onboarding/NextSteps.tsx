@@ -145,7 +145,7 @@ export function NextSteps({
                   </div>
                   <Link className="text-link" to={item.href}>
                     {item.action}
-                    <span aria-hidden="true"> →</span>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </li>
               ))}

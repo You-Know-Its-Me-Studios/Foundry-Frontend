@@ -32,8 +32,26 @@
   font-weight: 600;
 }
 .storage-meter progress {
+  appearance: none;
+  -webkit-appearance: none;
   width: 64px;
   height: 6px;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
+  overflow: hidden;
+}
+.storage-meter progress::-webkit-progress-bar {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
+}
+.storage-meter progress::-webkit-progress-value {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent);
+}
+.storage-meter progress::-moz-progress-bar {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent);
 }
 .storage-meter-details {
   position: absolute;

@@ -23,13 +23,29 @@
   color: var(--muted);
 }
 .setup-suggestions progress {
+  appearance: none;
+  -webkit-appearance: none;
   display: block;
   width: 100%;
   height: 6px;
   margin: 14px 0 18px;
-  border-radius: var(--radius-pill);
-  accent-color: var(--accent);
-  filter: drop-shadow(0 0 8px var(--glow));
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
+  overflow: hidden;
+}
+.setup-suggestions progress::-webkit-progress-bar {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
+}
+.setup-suggestions progress::-webkit-progress-value {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent);
+  transition: width 220ms ease;
+}
+.setup-suggestions progress::-moz-progress-bar {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent);
 }
 .setup-suggestions ul {
   list-style: none;
@@ -63,6 +79,10 @@
   margin: 0;
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.45;
+}
+.setup-suggestions li.is-complete > div {
+  opacity: 0.78;
 }
 .setup-suggestion-check {
   box-sizing: border-box;
@@ -83,13 +103,14 @@
 }
 .setup-suggestions .is-complete .setup-suggestion-check {
   border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 16%, transparent);
   color: var(--success);
 }
 .setup-suggestions li > a {
   font-size: 14px;
   text-align: right;
 }
-@media (max-width: 700px) {
+@media (max-width: 719px) {
   .setup-suggestions > header {
     display: block;
   }
@@ -99,13 +120,21 @@
   }
   .setup-suggestions li {
     grid-template-columns: 20px minmax(0, 1fr);
-    gap: 10px;
-    padding: 16px;
+    align-items: start;
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+  .setup-suggestions .setup-suggestion-check {
+    align-self: start;
+    margin-top: 2px;
   }
   .setup-suggestions li > a {
     grid-column: 2;
     justify-self: start;
     text-align: left;
+    min-height: 0;
+    padding: 4px 0 0;
+    line-height: 1.35;
   }
 }
 /* The Foundry wordmark on the identity verification completion page (pages/IdentityComplete.tsx). */
