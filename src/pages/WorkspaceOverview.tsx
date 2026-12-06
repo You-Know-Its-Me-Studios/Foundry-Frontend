@@ -268,10 +268,10 @@ function WorkspaceStats({ workspace }: { workspace: WorkspaceSummary }) {
         action="Open Learning Activity"
       />
       <OverviewStat
-        label="Creator Toolkit"
+        label="Studio Tools"
         line="Link Hub, Proposals, NDA Vaults, Licenses, Playtests, Telemetry, Jams & Webhooks."
         to="/workspace/toolkit"
-        action="Open Creator Toolkit"
+        action="Open Studio Tools"
       />
     </div>
   );

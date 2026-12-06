@@ -51,10 +51,13 @@ export function FamilyAccountPortrait({
 export function FamilySwitchProduct({
   current,
   showPublisher = true,
+  compact = false,
   onSelect
 }: {
   current: FamilySurface;
   showPublisher?: boolean;
+  /** Horizontal 3-pill strip for lean mobile drawers. */
+  compact?: boolean;
   onSelect?: () => void;
 }) {
   const foundryHref = foundryUrl("/");
@@ -74,7 +77,7 @@ export function FamilySwitchProduct({
     { key: "foundry", label: "Foundry", purpose: "Creators, roles, Learning & Marketplace", href: foundryHref },
     { key: "alloy", label: "Alloy", purpose: "Private project rooms, board & reviews", href: alloyHref },
     { key: "glint", label: "Glint", purpose: "Instant browser games", href: glintHref },
-    ...(showPublisher
+    ...(showPublisher && !compact
       ? [
           {
             key: "glint-studio" as const,
@@ -86,6 +89,27 @@ export function FamilySwitchProduct({
         ]
       : [])
   ];
+
+  if (compact) {
+    return (
+      <div className="family-switch-pills" role="group" aria-label="Switch app">
+        {items.map(item => {
+          const active = item.key === current || (current === "glint-studio" && item.key === "glint");
+          return (
+            <a
+              key={item.key}
+              href={item.href}
+              className={`family-switch-pill${active ? " is-current" : ""}`}
+              aria-current={active ? "page" : undefined}
+              onClick={onSelect}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="family-switch-group" role="group" aria-label="Switch product">

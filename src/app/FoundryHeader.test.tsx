@@ -12,8 +12,8 @@ const alloyApp = "https://alloy.joinfoundry.xyz";
 // Where Foundry's own address for Alloy and Glint lead on this (local) host.
 const localAlloy = "/alloy";
 const glintApp = "/glint/";
-const discover = ["/", "/projects", "/people", "/marketplace", "/learning"];
-const more = ["/help/foundry/how-it-works", "/pricing", "/help", "/blog", "/news", "/roadmap"];
+const explore = ["/", "/projects", "/people", "/marketplace", "/learning"];
+const visitorMore = ["/pricing", "/help/foundry/how-it-works", "/help"];
 
 function render(pathname: string, props: Partial<Parameters<typeof FoundryHeader>[0]> = {}) {
   const host = document.createElement("div");
@@ -43,10 +43,10 @@ it("offers all three apps in the bar, in this tab, before Alloy's address is res
   expect(host.querySelector(".family-bar .family-app-is-foundry svg.family-app-foundry-wordmark")).not.toBeNull();
 });
 
-it("gives a visitor Discover and More on the rail, Sign In and Sign Up in the bar", () => {
-  for (const pathname of [...discover, ...more]) {
+it("gives a visitor Explore and compact More on the rail, Sign In and Sign Up in the bar", () => {
+  for (const pathname of [...explore, ...visitorMore]) {
     const host = render(pathname, { alloy: alloyApp });
-    expect(hrefs(host.querySelectorAll(".app-rail .app-rail-scroll a"))).toEqual([...discover, ...more]);
+    expect(hrefs(host.querySelectorAll(".app-rail .app-rail-scroll a"))).toEqual([...explore, ...visitorMore]);
     expect(host.querySelector(`.app-rail a[href="${pathname}"]`)?.getAttribute("aria-current")).toBe("page");
     expect(host.querySelector('[role="group"][aria-label="Workspace"]')).toBeNull();
     expect(host.querySelector('.family-bar-actions a[href="/sign-in?app=foundry"]')?.textContent).toBe("Sign In");
@@ -58,28 +58,36 @@ it("gives a visitor Discover and More on the rail, Sign In and Sign Up in the ba
   }
 });
 
-it("adds a member's Workspace, Creator Studio and Library groups and Settings at the rail's foot", () => {
+it("renders the lean 3-group member rail with Pricing and Settings pinned at the rail's foot", () => {
   const host = render("/workspace/projects", { signedIn: true, notificationCount: 3 });
-  for (const group of ["Discover", "Workspace", "Creator Studio", "Library & Saved", "More"])
+  for (const group of ["Explore", "Workspace", "Presence & Studio"])
     expect(host.querySelector(`.app-rail [role="group"][aria-label="${group}"]`)).not.toBeNull();
+  expect(host.querySelector('.app-rail [role="group"][aria-label="Creator Studio"]')).toBeNull();
+  expect(host.querySelector('.app-rail [role="group"][aria-label="Library & Saved"]')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/workspace/notifications"] .app-rail-count')?.textContent).toBe("3");
-  // Glint Studio is another app: an ordinary link in this tab.
-  const studio = host.querySelector('.app-rail a[href="/glint/studio"]');
-  expect(studio?.textContent).toContain("Glint Studio");
-  expect(studio?.getAttribute("target")).toBeNull();
-  expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/workspace/settings"]);
+  expect(host.querySelector('.app-rail a[href="/workspace/toolkit"]')).not.toBeNull();
+  expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')).not.toBeNull();
+  expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/pricing", "/workspace/settings"]);
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe("true");
 });
 
-it("puts Home, Projects, Marketplace, Learning and More on the phone tab bar, and every rail page in the drawer", () => {
+it("gives signed-in phones Workspace in the bottom bar and a lean zero-duplicate More drawer", () => {
   const host = render("/marketplace", { signedIn: true });
-  expect(hrefs(host.querySelectorAll(".phone-tabs a"))).toEqual(["/", "/projects", "/marketplace", "/learning"]);
+  expect(hrefs(host.querySelectorAll(".phone-tabs a"))).toEqual(["/", "/projects", "/marketplace", "/workspace"]);
   expect(host.querySelector(".phone-tabs button")?.textContent).toBe("More");
   const drawer = host.querySelector("dialog.phone-drawer")!;
-  for (const href of [...hrefs(host.querySelectorAll(".app-rail a")), "/glint/"])
+  // Compact 3-app switcher pills (Foundry, Alloy, Glint; no Glint Studio on phone).
+  expect(drawer.querySelector('.family-switch-pills a[href="/glint/"]')).not.toBeNull();
+  expect(drawer.querySelector('a[href="/glint/studio"]')).toBeNull();
+  // Essential mobile companion items are present without duplicating bottom tabs or heavy desktop tools.
+  for (const href of ["/people", "/learning", "/jams", "/workspace/business-card", "/workspace/projects", "/workspace/library", "/workspace/billing", "/workspace/settings"])
     expect(drawer.querySelector(`a[href="${href}"]`)).not.toBeNull();
+  for (const heavyOrDuplicate of ["/workspace/toolkit", "/workspace/store", "/workspace/analytics", "/workspace/files"])
+    expect(drawer.querySelector(`a[href="${heavyOrDuplicate}"]`)).toBeNull();
+  // Signed-out visitors still get Learning in the 4th phone tab slot.
+  const signedOut = render("/marketplace", { signedIn: false });
+  expect(hrefs(signedOut.querySelectorAll(".phone-tabs a"))).toEqual(["/", "/projects", "/marketplace", "/learning"]);
 });
 
 it("leaves the rail and tabs out of sign-in pages", () => {

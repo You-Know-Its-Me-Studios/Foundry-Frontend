@@ -80,13 +80,17 @@ export function HeaderDrawerAccount() {
   const person = usePerson();
   const { appLoading, mfaChallenge, application } = useApp();
   const location = useLocation();
+  const navigate = useNavigate();
   const next = location.pathname + location.search;
   const signedIn = !!person && !mfaChallenge && !appLoading;
   return (
     <DrawerAccount
       app="foundry"
       signedIn={signedIn}
-      messages={signedIn ? { href: alloyMessages(), crossApp: true } : undefined}
+      onSignOut={async () => {
+        await authClient.logout();
+        navigate(authenticationPath("/sign-in", application), { replace: true });
+      }}
       signIn={authenticationPath("/sign-in", application, appLoading ? undefined : next)}
       signUp={authenticationPath("/register", application, appLoading ? undefined : next)}
     />

@@ -26,7 +26,7 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
-import { ArrowRight, Briefcase, IdentificationCard, Notebook, Plus, UserCircle } from "@/components/icons";
+import { ArrowRight, BookOpen, Briefcase, Folder, IdentificationCard, Notebook, Plus, UserCircle, UsersThree } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
@@ -54,13 +54,22 @@ export function WorkspaceProjects() {
       <div className="workspace-projects">
         <PageHead
           variant="operational"
-          title="Projects"
+          title="My Projects"
           actions={
             <Link className="button" to="/projects/new">
               <Plus size={16} />
               Create Project
             </Link>
           }
+        />
+        <SurfaceHubBar
+          label="Work"
+          ariaLabel="Work views"
+          items={[
+            { label: "My Projects", to: "/workspace/projects", active: true, Icon: Folder },
+            { label: "Recruitment", to: "/workspace/recruitment", Icon: UsersThree },
+            { label: "Learning Activity", to: "/workspace/learning", Icon: BookOpen }
+          ]}
         />
         {activity && (
           <section className="info-box">
@@ -370,7 +379,9 @@ export function Settings() {
           { label: "Profile & Work Samples", to: "/workspace/settings", active: tab !== "experience", Icon: UserCircle },
           { label: "Experience & Resume", to: "/workspace/settings?tab=experience", active: tab === "experience", Icon: Briefcase },
           { label: "Published Portfolio", to: "/workspace/publishing", Icon: Notebook },
-          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard }
+          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard },
+          { label: "Link Hub", to: "/workspace/toolkit?tab=links" },
+          { label: "Proposals", to: "/workspace/toolkit?tab=proposals" }
         ]}
       />
       {profileBlocker.state === "blocked" && (

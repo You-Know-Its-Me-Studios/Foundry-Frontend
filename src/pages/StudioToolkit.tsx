@@ -239,7 +239,7 @@ export function StudioToolkit() {
 
   return (
     <AccountPage
-      title="Creator & Studio Toolkit"
+      title="Studio Tools"
       body="Manage your White-Label & NDA Portfolio, Link-in-Bio Hub, Proposals, License Keys, Affiliates, Playtests, Game Jams, Client Portals, Webhooks, and Amity Studio Memory."
       actions={
         <Link className="button subtle small" to="/pricing">
@@ -247,6 +247,9 @@ export function StudioToolkit() {
         </Link>
       }
     >
+      <p className="info-box studio-tools-mobile-hint">
+        Studio Tools is built for desktop screens. You can still review or adjust settings here on mobile.
+      </p>
       <div
         role="tablist"
         aria-label="Toolkit sections"

@@ -233,7 +233,10 @@ function PortfolioPublishing() {
           { label: "Profile & Work Samples", to: "/workspace/settings", Icon: UserCircle },
           { label: "Experience & Resume", to: "/workspace/settings?tab=experience", Icon: Briefcase },
           { label: "Published Portfolio", to: "/workspace/publishing", active: true, Icon: Notebook },
-          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard }
+          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard },
+          { label: "Link Hub", to: "/workspace/toolkit?tab=links" },
+          { label: "Proposals", to: "/workspace/toolkit?tab=proposals" },
+          { label: "NDA & Leads", to: "/workspace/toolkit?tab=portfolio" }
         ]}
       />
       <PortfolioDestination

@@ -10,7 +10,7 @@ import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
 import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
-import { ArrowRight, ChartLine, FolderOpen, GameController, Storefront } from "@/components/icons";
+import { ArrowRight, ChartLine, FolderOpen, GameController, Sparkle, Storefront, Tag } from "@/components/icons";
 import "./foundry-creator.css";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { glintUrl } from "../domain/origins";
@@ -257,6 +257,8 @@ export function MarketplaceStudio() {
         items={[
           { label: "Store & Courses", to: "/workspace/store", active: true, Icon: Storefront },
           { label: "Resources & Promotions", to: "/workspace/creator", Icon: FolderOpen },
+          { label: "License Keys", to: "/workspace/toolkit?tab=licenses", Icon: Tag },
+          { label: "Affiliates & Drops", to: "/workspace/toolkit?tab=growth", Icon: Sparkle },
           { label: "Analytics", to: "/workspace/analytics", Icon: ChartLine },
           { label: "Glint Studio (Games)", to: glintUrl("/studio"), external: true, Icon: GameController }
         ]}

@@ -1,23 +1,34 @@
 import type { ReactNode } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { PageHead } from "../components/ui/core";
 import "./account-layout.css";
 
-/** Account sections, listed on the workspace desk line under Profile & Account. */
-export const accountDestinations = [
+/** Core Settings destinations rendered in the permanent in-page Settings bar (never mutating the left rail). */
+export const settingsDestinations = [
   ["/workspace/settings", "Profile & Privacy"],
-  ["/workspace/business-card", "Business Card"],
   ["/workspace/account", "Account & Sign-In"],
   ["/workspace/security", "Security"],
-  ["/workspace/agreements", "Agreements"],
-  ["/workspace/notifications/preferences", "Notification Preferences"],
-  ["/workspace/billing", "Billing & Usage"],
-  ["/workspace/toolkit", "Creator & Studio Toolkit"],
+  ["/workspace/billing", "Billing & Plans"],
+  ["/workspace/notifications/preferences", "Notifications"],
   ["/workspace/agents", "AI Agents"],
+  ["/workspace/agreements", "Agreements"]
+] as const;
+
+/** All account/presence destinations sharing the AccountLayout frame. */
+export const accountDestinations = [
+  ...settingsDestinations,
+  ["/workspace/business-card", "Business Card"],
+  ["/workspace/toolkit", "Studio Tools"],
   ["/workspace/publishing", "Portfolio Publishing"]
 ] as const;
 
 const normalizedPath = (pathname: string) => pathname.replace(/\/+$/, "");
+
+export function isSettingsDestination(pathname: string) {
+  const path = normalizedPath(pathname);
+  return settingsDestinations.some(([target]) => target === path);
+}
 
 export function isAccountDestination(pathname: string) {
   if (pathname.startsWith("/workspace/portfolio/")) return true;
@@ -25,8 +36,26 @@ export function isAccountDestination(pathname: string) {
 }
 
 export function AccountLayout() {
+  const { pathname } = useLocation();
+  const current = normalizedPath(pathname);
+  const showSettingsNav = isSettingsDestination(current);
   return (
     <div className="account-workspace">
+      {showSettingsNav && (
+        <nav className="account-settings-nav" aria-label="Account settings">
+          {settingsDestinations.map(([to, label]) => (
+            <Link
+              key={to}
+              to={to}
+              prefetch="intent"
+              className={`account-settings-tab${current === to ? " is-active" : ""}`}
+              aria-current={current === to ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <Outlet />
     </div>
   );

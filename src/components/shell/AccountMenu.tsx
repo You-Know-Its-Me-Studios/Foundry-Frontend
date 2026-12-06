@@ -1,36 +1,23 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
-  BookmarkSimple,
-  Books,
   CaretDown,
-  ChartLine,
-  ChatCircle,
   CreditCard,
-  Folder,
-  FolderOpen,
   Gear,
+  IdentificationCard,
   MegaphoneSimple,
   Question,
   SignOut,
-  Sparkle,
-  SquaresFour,
-  Storefront,
   type Icon
 } from "@/components/icons";
 import { shouldDismissOnEscape } from "../../app/keyboardShortcuts";
-import { useWorkspaceSummary } from "../../app/state";
 import { foundryUrl } from "../../domain/origins";
 import { FeedbackDialog } from "../../platform/FeedbackDialog";
 import { InlineLoader } from "../loading/Loaders";
 import { ThemeToggle } from "../ThemeToggle";
 import { Link } from "../ApplicationNavigation";
-import {
-  FamilyAccountPortrait,
-  FamilyOwnershipLine,
-  FamilySwitchProduct
-} from "../FamilyAccountCues";
-import { countLabel, SWITCHER_SURFACE, type ShellApp } from "./ShellLink";
+import { FamilyAccountPortrait, FamilyOwnershipLine } from "../FamilyAccountCues";
+import { countLabel, type ShellApp } from "./ShellLink";
 import "./shell.css";
 
 export type AccountLink = {
@@ -52,9 +39,8 @@ export type AccountPerson = {
   profilePath: string;
 };
 
-/** Foundry's Workspace and account pages, reachable the same way from every app. */
+/** Slim account menu destinations: zero overlap with the desktop left rail or top FamilyBar. */
 export function useAccountGroups(app: ShellApp): AccountLinkGroup[] {
-  const { workspace } = useWorkspaceSummary();
   const foundry = app === "foundry";
   const link = (path: string, label: string, Icon: Icon): AccountLink => ({
     label,
@@ -64,27 +50,16 @@ export function useAccountGroups(app: ShellApp): AccountLinkGroup[] {
   });
   return [
     {
-      label: "Workspace",
+      label: "Account",
       links: [
-        link("/workspace", "Workspace", SquaresFour),
-        link("/workspace/store", "My Store", Storefront),
-        link("/workspace/toolkit", "Creator Toolkit", Sparkle),
-        ...(workspace?.areas.includes("content")
-          ? [link("/workspace/creator", "Your Content", FolderOpen)]
-          : []),
-        link("/workspace/saved", "Bookmarks", BookmarkSimple),
-        link("/workspace/files", "My Files", Folder),
-        link("/workspace/library", "Your Library", Books),
-        link("/workspace/analytics", "Analytics", ChartLine)
+        link("/workspace/business-card", "Business Card", IdentificationCard),
+        link("/workspace/billing", "Billing & Plans", CreditCard),
+        link("/workspace/settings", "Settings", Gear)
       ]
     },
     {
-      label: "Account and help",
-      links: [
-        link("/workspace/billing", "Billing & Usage", CreditCard),
-        link("/workspace/settings", "Profile & Account", Gear),
-        link("/help", "Help & Docs", Question)
-      ]
+      label: "Help",
+      links: [link("/help", "Help & Docs", Question)]
     }
   ];
 }
@@ -121,9 +96,8 @@ function AccountAnchor({
 }
 
 /**
- * The account in the family bar of every app: the portrait opens identity, the app switcher,
- * Foundry's Workspace and account pages, Send Feedback, the current app's own pages and Sign Out,
- * in that order and with the same look everywhere.
+ * Slim desktop account menu: Profile, Business Card, Billing & Plans, Settings, Help & Feedback,
+ * app-specific links (in Alloy/Glint), and Sign Out. Zero overlap with the left rail or FamilyBar.
  */
 export function AccountMenu({
   app,
@@ -143,6 +117,7 @@ export function AccountMenu({
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const signingOutRef = useRef(false);
   const [error, setError] = useState<string>();
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
@@ -155,7 +130,6 @@ export function AccountMenu({
   useEffect(() => setOpen(false), [location.key]);
   useLayoutEffect(() => {
     if (!open) return;
-    // Right-aligned under the portrait and always inside the visible viewport.
     const place = () => {
       const anchor = trigger.current,
         menu = surface.current;
@@ -163,7 +137,7 @@ export function AccountMenu({
       const viewport = window.visualViewport;
       const minX = (viewport?.offsetLeft || 0) + 12;
       const maxX = minX + (viewport?.width || window.innerWidth) - 24;
-      const width = Math.min(344, maxX - minX);
+      const width = Math.min(300, maxX - minX);
       const box = anchor.getBoundingClientRect();
       const top = box.bottom + 8;
       menu.style.width = `${width}px`;
@@ -206,7 +180,8 @@ export function AccountMenu({
     };
   }, [open]);
   const signOut = async () => {
-    if (signingOut) return;
+    if (signingOutRef.current) return;
+    signingOutRef.current = true;
     setSigningOut(true);
     setError(undefined);
     try {
@@ -215,6 +190,7 @@ export function AccountMenu({
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Sign out could not be completed. Try again.");
     } finally {
+      signingOutRef.current = false;
       setSigningOut(false);
     }
   };
@@ -272,13 +248,12 @@ export function AccountMenu({
               {identity}
             </a>
           )}
-          <FamilySwitchProduct current={SWITCHER_SURFACE[app]} onSelect={() => close(true)} />
           {groups.map(group => (
             <div className="account-menu-group" role="group" aria-label={group.label} key={group.label}>
               {group.links.map(link => (
                 <AccountAnchor key={link.href} link={link} onNavigate={() => close(true)} />
               ))}
-              {group.label === "Account and help" && (
+              {group.label === "Help" && (
                 <button
                   type="button"
                   onClick={() => {
@@ -338,79 +313,95 @@ export function AccountMenu({
   );
 }
 
-/** The account section at the end of the phone drawer: the theme, then the same pages as the
- * account menu, or Sign In and Sign Up for a visitor. */
+/** Lean mobile drawer footer: Appearance toggle, app-specific mobile links (if any), Help, and Sign Out / Sign In.
+ * Never duplicates Foundry's Workspace or Account links already rendered in PhoneNav. */
 export function DrawerAccount({
   app,
   signedIn,
-  messages,
   appLinks,
+  onSignOut,
   signIn,
   signUp
 }: {
   app: ShellApp;
   signedIn: boolean;
-  /** Alloy's direct messages, for apps whose phone bar has no Messages. */
+  /** Kept for caller compatibility; Messages lives in the header bar or Alloy bottom tabs. */
   messages?: { href: string; crossApp: boolean; unread?: number };
   appLinks?: AccountLinkGroup;
+  onSignOut?: () => Promise<void>;
   signIn?: string;
   signUp?: string;
 }) {
-  const groups = useAccountGroups(app);
-  const sections: AccountLinkGroup[] = signedIn
-    ? [
-        ...(messages
-          ? [
-              {
-                label: "Messages",
-                links: [
-                  {
-                    label: "Messages",
-                    href: messages.href,
-                    Icon: ChatCircle,
-                    crossApp: messages.crossApp,
-                    count: messages.unread
-                  }
-                ]
-              }
-            ]
-          : []),
-        ...groups,
-        ...(appLinks && appLinks.links.length ? [appLinks] : [])
-      ]
-    : [];
+  const [signingOut, setSigningOut] = useState(false);
+  const signingOutRef = useRef(false);
+  const helpHref = app === "foundry" ? "/help" : foundryUrl("/help");
   return (
     <>
+      {signedIn && appLinks && appLinks.links.length > 0 && (
+        <section className="phone-drawer-group" aria-label={appLinks.label}>
+          <h3>{appLinks.label}</h3>
+          {appLinks.links.map(link => (
+            <AccountAnchor key={link.href} link={link} className="phone-drawer-link" />
+          ))}
+        </section>
+      )}
       <section className="phone-drawer-group" aria-label="Appearance">
         <h3>Appearance</h3>
         <div className="phone-drawer-theme">
           <ThemeToggle compact fullWidth />
         </div>
       </section>
-      {sections.map(section => (
-        <section key={section.label} className="phone-drawer-group" aria-label={section.label}>
-          <h3>{section.label}</h3>
-          {section.links.map(link => (
-            <AccountAnchor key={link.href} link={link} className="phone-drawer-link" />
-          ))}
+      {signedIn ? (
+        <section className="phone-drawer-group" aria-label="Support and sign out">
+          {app === "foundry" ? (
+            <Link className="phone-drawer-link" to="/help">
+              <Question size={18} aria-hidden="true" />
+              <span className="phone-drawer-label">Help &amp; Docs</span>
+            </Link>
+          ) : (
+            <a className="phone-drawer-link" href={helpHref}>
+              <Question size={18} aria-hidden="true" />
+              <span className="phone-drawer-label">Help &amp; Docs</span>
+            </a>
+          )}
+          {onSignOut && (
+            <button
+              type="button"
+              className="phone-drawer-link"
+              disabled={signingOut}
+              onClick={() => {
+                if (signingOutRef.current) return;
+                signingOutRef.current = true;
+                setSigningOut(true);
+                void onSignOut().finally(() => {
+                  signingOutRef.current = false;
+                  setSigningOut(false);
+                });
+              }}
+            >
+              <SignOut size={18} aria-hidden="true" />
+              <span className="phone-drawer-label">{signingOut ? "Signing out…" : "Sign Out"}</span>
+            </button>
+          )}
         </section>
-      ))}
-      {!signedIn && (signIn || signUp) && (
-        <section className="phone-drawer-group phone-drawer-entry" aria-label="Account">
-          <h3>Account</h3>
-          <div className="phone-drawer-actions">
-            {signIn && (
-              <Link className="button secondary" to={signIn}>
-                Sign In
-              </Link>
-            )}
-            {signUp && (
-              <Link className="button" to={signUp}>
-                Sign Up
-              </Link>
-            )}
-          </div>
-        </section>
+      ) : (
+        (signIn || signUp) && (
+          <section className="phone-drawer-group phone-drawer-entry" aria-label="Account">
+            <h3>Account</h3>
+            <div className="phone-drawer-actions">
+              {signIn && (
+                <Link className="button secondary" to={signIn}>
+                  Sign In
+                </Link>
+              )}
+              {signUp && (
+                <Link className="button" to={signUp}>
+                  Sign Up
+                </Link>
+              )}
+            </div>
+          </section>
+        )
       )}
     </>
   );

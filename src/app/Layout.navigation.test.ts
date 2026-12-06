@@ -143,18 +143,19 @@ it("collapses the rail to its strip of icons and remembers the choice on <html>"
 
 it("retains a first-time editor's contextual activity without exposing unrelated management areas", async () => {
   await mount();
-  const link = container.querySelector('.app-rail a[href="/workspace/creator"]');
-  expect(link?.textContent).toContain("Your Content");
+  const link = container.querySelector('.app-rail a[href="/workspace/store"]');
+  expect(link?.textContent).toContain("My Store");
   expect(link?.getAttribute("aria-current")).toBe("true");
   expect(container.querySelector('.app-rail a[href="/workspace/storefront"]')).toBeNull();
 });
 
-it("opens account tools from the portrait and follows the existing settings route", async () => {
+it("opens slim account tools from the portrait and follows the existing settings route", async () => {
   await mount();
   const account = button(".family-bar-account");
   await click(account);
   expect(account.getAttribute("aria-expanded")).toBe("true");
-  expect(container.querySelector('.account-menu-panel a[href="/workspace"]')).not.toBeNull();
+  expect(container.querySelector('.account-menu-panel a[href="/workspace/billing"]')).not.toBeNull();
+  expect(container.querySelector('.account-menu-panel a[href="/workspace"]')).toBeNull();
   await click(
     container.querySelector<HTMLAnchorElement>('.account-menu-panel a[href="/workspace/settings"]')!
   );

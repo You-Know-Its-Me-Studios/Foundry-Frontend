@@ -99,7 +99,7 @@ export function PhoneNav({
           </button>
         </div>
         <div className="phone-drawer-body">
-          <FamilySwitchProduct current={SWITCHER_SURFACE[app]} onSelect={close} />
+          <FamilySwitchProduct current={SWITCHER_SURFACE[app]} showPublisher={false} compact onSelect={close} />
           {!!actions?.length && (
             <div className="phone-drawer-group">
               {actions.map(action => (

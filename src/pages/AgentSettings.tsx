@@ -621,6 +621,27 @@ export function AgentSettings() {
       body="Connect AI apps and coding agents with permissions you choose. They can never make purchases, issue refunds, or change your sign-in or security settings."
       className="agent-settings"
     >
+      <section
+        className="panel"
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 16
+        }}
+      >
+        <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+          <h2 style={{ margin: 0, fontSize: 16 }}>Amity Studio Memory &amp; Saved Prompts</h2>
+          <p className="small muted" style={{ margin: "4px 0 0" }}>
+            Configure persistent studio voice, tech stack context, and reusable prompts injected automatically into Amity AI and MCP power tools.
+          </p>
+        </div>
+        <Link className="button subtle small" to="/workspace/toolkit?tab=studio">
+          Manage Studio Memory
+        </Link>
+      </section>
       <SetupInstructions endpoint={endpoint} />
       <ConnectedApps areas={tokens.data?.areas ?? []} />
       <PersonalTokens endpoint={endpoint} />

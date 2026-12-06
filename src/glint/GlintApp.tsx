@@ -220,17 +220,30 @@ function studioLinks(): AccountLinkGroup {
 
 /** The account section of Glint's phone drawer. */
 function GlintDrawerAccount({ studio = false }: { studio?: boolean }) {
-  const { me } = useGlintMe();
+  const { me, reload } = useGlintMe();
   const location = useLocation();
+  const navigate = useNavigate();
   const returnTo = location.pathname + location.search;
   const signedIn = !!(me?.signedIn && me.profile);
   const unread = me?.signedIn ? me.unread : 0;
+  const mobileGlintLinks: AccountLinkGroup = {
+    label: "Glint",
+    links: [
+      { label: "Glint Account", href: glintPath("/account"), Icon: UserCircle },
+      { label: "Glint Notifications", href: glintPath("/notifications"), Icon: Bell, count: unread },
+      { label: "Glint Kids (Parents)", href: glintPath("/kids/parent"), Icon: Smiley }
+    ]
+  };
   return (
     <DrawerAccount
       app={studio ? "studio" : "glint"}
       signedIn={signedIn}
-      messages={signedIn ? { href: alloyMessages(), crossApp: true } : undefined}
-      appLinks={studio ? studioLinks() : glintLinks(unread)}
+      appLinks={studio ? studioLinks() : mobileGlintLinks}
+      onSignOut={async () => {
+        await authClient.logout();
+        reload();
+        navigate(glintPath("/"));
+      }}
       signIn={authenticationPath(glintPath("/sign-in"), "foundry", returnTo)}
       signUp={authenticationPath(glintPath("/register"), "foundry", returnTo)}
     />
@@ -274,6 +287,34 @@ function useArcadeNavigation() {
     { href: glintPath("/library"), label: "Library", icon: glyph(Books), current: at(/^\/library(?:\/|$)/.test(path), path === "/library") },
     { href: glintPath("/glint-pass"), label: "Glint Pass", icon: glyph(CreditCard), current: at(path === "/glint-pass", true) }
   ];
+  // Lean 4-tab phone bar; Game Jams lives inside More so phone tabs never crowd.
+  const phoneTabs: ShellLinkItem[] = [
+    destinations[0],
+    destinations[1],
+    destinations[3],
+    destinations[4]
+  ];
+  const phoneGroups: ShellGroup[] = [
+    {
+      id: "glint-more",
+      label: "Explore Glint",
+      items: [destinations[2]]
+    },
+    ...(genres?.length
+      ? [
+          {
+            id: "genres",
+            label: "Genres",
+            items: genres.slice(0, 8).map(item => ({
+              href: glintPath(`/genres/${item.value}`),
+              label: item.label,
+              icon: glyph(Tag),
+              current: genre === item.value ? ("page" as const) : undefined
+            }))
+          }
+        ]
+      : [])
+  ];
   const groups: ShellGroup[] = [
     { id: "glint", items: destinations },
     {
@@ -298,7 +339,7 @@ function useArcadeNavigation() {
     icon: glyph(GearSix),
     current: at(/^\/account(?:\/|$)/.test(path), true)
   };
-  return { groups, settings, tabs: destinations };
+  return { groups, settings, tabs: phoneTabs, phoneGroups };
 }
 
 /** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
@@ -593,7 +634,7 @@ function ArcadeShell({ children }: { children: ReactNode }) {
           app="glint"
           label="Glint"
           tabs={navigation.tabs}
-          groups={[...navigation.groups, { id: "settings", label: "Settings", items: [navigation.settings] }]}
+          groups={navigation.phoneGroups}
           account={<GlintDrawerAccount />}
         />
       )}

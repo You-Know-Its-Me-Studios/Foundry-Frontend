@@ -21,6 +21,7 @@ export function AppRail({
   label,
   actions,
   groups,
+  footerLinks,
   settings,
   head,
   className
@@ -30,6 +31,8 @@ export function AppRail({
   /** Entries that act in place, above the groups, such as Alloy's Jump to…. */
   actions?: ShellAction[];
   groups: ShellGroup[];
+  /** Optional utility links pinned above settings in the rail foot (e.g., Pricing). */
+  footerLinks?: ShellLinkItem[];
   /** The rail's foot: the app's settings, above the collapse button. */
   settings?: ShellLinkItem;
   /** A line above the groups, such as Glint Studio's publisher. */
@@ -128,6 +131,7 @@ export function AppRail({
           ))}
       </div>
       <div className="app-rail-foot">
+        {footerLinks?.map(item)}
         {settings && item(settings)}
         <button
           type="button"

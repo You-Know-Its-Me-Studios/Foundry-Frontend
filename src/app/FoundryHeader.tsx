@@ -1,35 +1,23 @@
 import type { ReactNode } from "react";
 import {
-  Bell,
-  BookmarkSimple,
-  BookOpen,
   Books,
   Briefcase,
   ChartLine,
   Compass,
-  File,
-  Flag,
   Folder,
-  FolderOpen,
   GameController,
-  Gear,
   GearSix,
   GraduationCap,
   House,
   IdentificationCard,
-  Megaphone,
   Notebook,
   Question,
-  ShieldCheck,
   ShoppingBag,
-  Signature,
   Sparkle,
   SquaresFour,
   Storefront,
   Tag,
-  UserCircle,
   Users,
-  UsersThree,
   Wallet
 } from "@/components/icons";
 import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
@@ -39,49 +27,67 @@ import { PhoneNav } from "../components/shell/PhoneNav";
 import { DrawerAccount } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { authenticationPath } from "../domain/application";
-import { glintUrl } from "../domain/origins";
 import { publicDestination, workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
-import { isAccountDestination } from "./AccountLayout";
+import { isSettingsDestination } from "./AccountLayout";
 
 const icon = (Icon: typeof House) => <Icon size={20} />;
 
-/** The rail's destination for a path: a member's own area while working in it, otherwise the
- * public section, guide or page it belongs to. */
+/** The rail's destination for a path: maps consolidated sub-routes cleanly to their parent rail item. */
 function currentDestination(pathname: string, signedIn: boolean) {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (signedIn) {
-    if (isAccountDestination(pathname))
-      return pathname.startsWith("/workspace/portfolio/") ? "/workspace/publishing" : path;
-    if (workspaceProjectSection(pathname) === "recruitment") return "/workspace/recruitment";
-    const context = path === "/workspace" ? "/workspace" : workspaceContext(pathname);
-    if (context) return context;
+    if (isSettingsDestination(path)) return "/workspace/settings";
+    if (
+      path === "/workspace/business-card" ||
+      path.startsWith("/workspace/portfolio/") ||
+      path.startsWith("/workspace/editor/portfolios/")
+    )
+      return "/workspace/publishing";
+    if (path === "/workspace/toolkit") return "/workspace/toolkit";
+    if (
+      path === "/workspace/recruitment" ||
+      path === "/workspace/learning" ||
+      workspaceProjectSection(path) === "recruitment"
+    )
+      return "/workspace/projects";
+    if (path === "/workspace/saved" || path === "/workspace/files") return "/workspace/library";
+    if (path === "/workspace/creator") return "/workspace/store";
+    const context = path === "/workspace" ? "/workspace" : workspaceContext(path);
+    if (context) {
+      if (context === "/workspace/recruitment" || context === "/workspace/learning") return "/workspace/projects";
+      if (context === "/workspace/saved" || context === "/workspace/files") return "/workspace/library";
+      if (context === "/workspace/creator") return "/workspace/store";
+      return context;
+    }
     if (/^\/workspace\//.test(path)) return path;
   }
   if (path === "/") return "/";
-  const section = publicDestination(pathname);
+  const section = publicDestination(path);
   if (section) return section;
+  if (path === "/pricing") return "/pricing";
+  if (/^\/jams(?:\/|$)/.test(path)) return "/jams";
   if (/^\/blog(?:\/|$)/.test(path)) return "/blog";
   if (path === "/roadmap") return "/roadmap";
   if (/^\/help(?:\/|$)/.test(path)) return "/help";
   return undefined;
 }
 
-/** Foundry's rail: Discover for everyone, a member's Workspace (and, on a settings page, the
- * settings), then More. */
-function foundryRail({
+/** Desktop left rail: fixed 3-group hierarchy (12-13 links signed-in), never mutating on Settings. */
+function foundryDesktopRail({
   pathname,
-  signedIn,
-  notificationCount,
-  content
+  signedIn
 }: {
   pathname: string;
   signedIn: boolean;
-  notificationCount?: number;
-  content: boolean;
 }) {
   const current = currentDestination(pathname, signedIn);
   const path = pathname.replace(/\/+$/, "") || "/";
-  const link = (href: string, label: string, glyph: ReactNode, extra: Partial<ShellLinkItem> = {}): ShellLinkItem => ({
+  const link = (
+    href: string,
+    label: string,
+    glyph: ReactNode,
+    extra: Partial<ShellLinkItem> = {}
+  ): ShellLinkItem => ({
     href,
     label,
     icon: glyph,
@@ -89,10 +95,11 @@ function foundryRail({
     current: current === href ? (path === href ? "page" : "true") : undefined,
     ...extra
   });
+
   const groups: ShellGroup[] = [
     {
-      id: "discover",
-      label: "Discover",
+      id: "explore",
+      label: "Explore",
       items: [
         link("/", "Home", icon(House)),
         link("/projects", "Projects", icon(Briefcase)),
@@ -102,6 +109,7 @@ function foundryRail({
       ]
     }
   ];
+
   if (signedIn) {
     groups.push(
       {
@@ -109,90 +117,140 @@ function foundryRail({
         label: "Workspace",
         items: [
           link("/workspace", "Overview", icon(SquaresFour)),
-          link("/workspace/notifications", "Notifications", icon(Bell), { count: notificationCount }),
-          link("/workspace/projects", "Projects", icon(Folder)),
-          link("/workspace/recruitment", "Recruitment", icon(UsersThree)),
-          link("/workspace/learning", "Learning Activity", icon(BookOpen)),
-          link("/workspace/files", "My Files", icon(File))
-        ]
-      },
-      {
-        id: "creator",
-        label: "Creator Studio",
-        items: [
+          link("/workspace/projects", "My Projects", icon(Folder)),
           link("/workspace/store", "My Store", icon(Storefront)),
-          link("/workspace/toolkit", "Creator Toolkit", icon(Sparkle)),
-          ...(content || current === "/workspace/creator"
-            ? [link("/workspace/creator", "Your Content", icon(FolderOpen))]
-            : []),
-          link("/workspace/analytics", "Analytics", icon(ChartLine)),
-          { href: glintUrl("/studio"), label: "Glint Studio", icon: icon(GameController), crossApp: true }
+          link("/workspace/library", "Library", icon(Books)),
+          link("/workspace/analytics", "Analytics", icon(ChartLine))
         ]
       },
       {
-        id: "library",
-        label: "Library & Saved",
+        id: "presence",
+        label: "Presence & Studio",
         items: [
-          link("/workspace/library", "Library", icon(Books)),
-          link("/workspace/saved", "Bookmarks", icon(BookmarkSimple))
+          link("/workspace/publishing", "Portfolio & Card", icon(Notebook)),
+          link("/workspace/toolkit", "Studio Tools", icon(Sparkle))
         ]
       }
     );
-    // Settings live behind the rail's Settings link and the account menu; their own pages list them.
-    if (isAccountDestination(pathname))
-      groups.push(
-        {
-          id: "presence",
-          label: "Builder Presence",
-          items: [
-            link("/workspace/settings", "Profile & Privacy", icon(UserCircle)),
-            link("/workspace/publishing", "Portfolio Publishing", icon(Notebook)),
-            link("/workspace/business-card", "Business Card", icon(IdentificationCard))
-          ]
-        },
-        {
-          id: "account",
-          label: "Account",
-          items: [
-            link("/workspace/account", "Account & Sign-In", icon(Gear)),
-            link("/workspace/security", "Security", icon(ShieldCheck)),
-            link("/workspace/billing", "Billing & Usage", icon(Wallet)),
-            link("/workspace/notifications/preferences", "Notification Preferences", icon(Bell)),
-            link("/workspace/agents", "AI Agents", icon(Sparkle)),
-            link("/workspace/agreements", "Agreements", icon(Signature))
-          ]
-        }
-      );
+  } else {
+    groups.push({
+      id: "more",
+      label: "More",
+      items: [
+        link("/pricing", "Pricing", icon(Tag)),
+        link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
+        link("/help", "Help", icon(Question))
+      ]
+    });
   }
-  groups.push({
-    id: "more",
-    label: "More",
-    items: [
-      link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
-      link("/pricing", "Pricing", icon(Tag)),
-      link("/jams", "Game Jams", icon(GameController)),
-      link("/help", "Help", icon(Question)),
-      link("/blog", "Blog", icon(Notebook)),
-      link("/news", "News", icon(Megaphone)),
-      link("/roadmap", "Roadmap", icon(Flag))
-    ]
-  });
+
+  const footerLinks = signedIn ? [link("/pricing", "Pricing", icon(Tag))] : undefined;
   const settings = signedIn
     ? {
         href: "/workspace/settings",
         label: "Settings",
         icon: icon(GearSix),
         prefetch: true,
-        current: isAccountDestination(pathname) ? ("true" as const) : undefined
+        current: isSettingsDestination(path)
+          ? path === "/workspace/settings"
+            ? ("page" as const)
+            : ("true" as const)
+          : undefined
       }
     : undefined;
-  const tab = (href: string) => groups[0].items.find(item => item.href === href)!;
-  return { groups, settings, tabs: ["/", "/projects", "/marketplace", "/learning"].map(tab) };
+
+  return { groups, footerLinks, settings };
 }
 
-/** Foundry's shell around every page but the standalone ones: the family bar, the rail and, on
- * phones, the tab bar with More. The edge renders it too (worker/, publicPresentation.tsx) for a
- * visitor, so its first render must match for any account. */
+/** Lean mobile companion navigation: 4 bottom tabs + a short, zero-duplicate More drawer
+ * tailored for browsing, quick replies, Business Card QR sharing, and account basics. */
+function foundryMobileNav({
+  pathname,
+  signedIn
+}: {
+  pathname: string;
+  signedIn: boolean;
+}) {
+  const current = currentDestination(pathname, signedIn);
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const link = (
+    href: string,
+    label: string,
+    glyph: ReactNode,
+    extra: Partial<ShellLinkItem> = {}
+  ): ShellLinkItem => ({
+    href,
+    label,
+    icon: glyph,
+    prefetch: true,
+    current: current === href ? (path === href ? "page" : "true") : undefined,
+    ...extra
+  });
+
+  const tabs: ShellLinkItem[] = signedIn
+    ? [
+        link("/", "Home", icon(House)),
+        link("/projects", "Projects", icon(Briefcase)),
+        link("/marketplace", "Market", icon(ShoppingBag)),
+        link("/workspace", "Workspace", icon(SquaresFour), {
+          current: path === "/workspace" ? "page" : path.startsWith("/workspace/") ? "true" : undefined
+        })
+      ]
+    : [
+        link("/", "Home", icon(House)),
+        link("/projects", "Projects", icon(Briefcase)),
+        link("/marketplace", "Market", icon(ShoppingBag)),
+        link("/learning", "Learning", icon(GraduationCap))
+      ];
+
+  const groups: ShellGroup[] = [
+    {
+      id: "mobile-browse",
+      label: "Browse",
+      items: [
+        link("/people", "People", icon(Users)),
+        ...(signedIn ? [link("/learning", "Learning", icon(GraduationCap))] : []),
+        link("/jams", "Game Jams", icon(GameController))
+      ]
+    }
+  ];
+
+  if (signedIn) {
+    groups.push(
+      {
+        id: "mobile-quick",
+        label: "Quick Access",
+        items: [
+          link("/workspace/business-card", "Business Card", icon(IdentificationCard)),
+          link("/workspace/projects", "My Projects", icon(Folder)),
+          link("/workspace/library", "Library & Saved", icon(Books))
+        ]
+      },
+      {
+        id: "mobile-account",
+        label: "Account",
+        items: [
+          link("/workspace/billing", "Billing & Plans", icon(Wallet)),
+          link("/workspace/settings", "Settings", icon(GearSix))
+        ]
+      }
+    );
+  } else {
+    groups.push({
+      id: "mobile-more",
+      label: "Foundry",
+      items: [
+        link("/pricing", "Pricing", icon(Tag)),
+        link("/help", "Help", icon(Question))
+      ]
+    });
+  }
+
+  return { tabs, groups };
+}
+
+/** Foundry's shell around every page but the standalone ones: the family bar, the desktop rail
+ * and, on phones, a lean bottom tab bar and More drawer. */
 export function FoundryHeader({
   pathname,
   signedIn = false,
@@ -201,8 +259,8 @@ export function FoundryHeader({
   alloy,
   unread = 0,
   unreadError,
-  notificationCount,
-  content = false,
+  notificationCount: _notificationCount,
+  content: _content = false,
   rail = true
 }: {
   pathname: string;
@@ -214,14 +272,15 @@ export function FoundryHeader({
   alloy?: string;
   unread?: number;
   unreadError?: string;
-  /** Unread notifications, shown on the rail's Notifications. */
+  /** Kept for caller compatibility; notifications live in the top header bell. */
   notificationCount?: number;
-  /** Whether the member has a content area (Your Content). */
+  /** Kept for caller compatibility; content tools live under My Store. */
   content?: boolean;
   /** Sign-in pages keep the bar and leave the rail out. */
   rail?: boolean;
 }) {
-  const navigation = foundryRail({ pathname, signedIn, notificationCount, content });
+  const desktop = foundryDesktopRail({ pathname, signedIn });
+  const mobile = foundryMobileNav({ pathname, signedIn });
   const signIn = authenticationPath("/sign-in", "foundry"),
     signUp = authenticationPath("/register", "foundry");
   return (
@@ -237,16 +296,18 @@ export function FoundryHeader({
       />
       {rail && (
         <>
-          <AppRail className="foundry-rail" label="Foundry" groups={navigation.groups} settings={navigation.settings} />
+          <AppRail
+            className="foundry-rail"
+            label="Foundry"
+            groups={desktop.groups}
+            footerLinks={desktop.footerLinks}
+            settings={desktop.settings}
+          />
           <PhoneNav
             app="foundry"
             label="Foundry"
-            tabs={navigation.tabs}
-            groups={
-              navigation.settings
-                ? [...navigation.groups, { id: "settings", label: "Settings", items: [navigation.settings] }]
-                : navigation.groups
-            }
+            tabs={mobile.tabs}
+            groups={mobile.groups}
             account={drawerAccount ?? <DrawerAccount app="foundry" signedIn={false} signIn={signIn} signUp={signUp} />}
           />
         </>

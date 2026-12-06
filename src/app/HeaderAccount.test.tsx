@@ -60,7 +60,7 @@ afterEach(async () => {
   host.remove();
 });
 
-it("opens from the avatar without navigating and exposes approved identity, product switcher and destinations", async () => {
+it("opens from the avatar without navigating and exposes slim non-duplicative account destinations", async () => {
   await render();
   expect(host.querySelector(".account-menu a")).toBeNull();
   // The portrait, then one decorative caret: no generic account icon.
@@ -76,20 +76,14 @@ it("opens from the avatar without navigating and exposes approved identity, prod
   expect(menu()?.querySelector(".account-menu-identity")?.textContent).toContain(
     "Avery Studio@averyView Profile"
   );
-  // Family Cue #02: ordered Switch product group directly below identity
-  const switchLabels = [...menu()!.querySelectorAll(".family-switch-item strong")].map(
-    node => node.textContent
-  );
-  expect(switchLabels).toEqual(["Foundry", "Alloy", "Glint", "Glint Studio"]);
-  expect(menu()?.querySelector('.family-switch-item[aria-current="page"] strong')?.textContent).toBe(
-    "Foundry"
-  );
+  // Desktop app switcher lives in the top-left FamilyBar, not duplicated inside the avatar menu.
+  expect(menu()?.querySelector(".family-switch-group")).toBeNull();
   // Family Cue #04: single account ownership line
   expect(menu()?.querySelector(".family-ownership-line")?.textContent).toContain(
     "One account across Foundry, Alloy, Glint & Amity AI"
   );
   expect(
-    [...menu()!.querySelectorAll("a:not(.family-switch-item):not(.family-ownership-line a)")].map(
+    [...menu()!.querySelectorAll("a:not(.family-ownership-line a)")].map(
       link => [
         link.querySelector(".account-menu-identity-copy")?.textContent || link.textContent,
         link.getAttribute("href")
@@ -97,14 +91,9 @@ it("opens from the avatar without navigating and exposes approved identity, prod
     )
   ).toEqual([
     ["Avery Studio@averyView Profile", "/people/member"],
-    ["Workspace", "/workspace"],
-    ["My Store", "/workspace/store"],
-    ["Bookmarks", "/workspace/saved"],
-    ["My Files", "/workspace/files"],
-    ["Your Library", "/workspace/library"],
-    ["Analytics", "/workspace/analytics"],
-    ["Billing & Usage", "/workspace/billing"],
-    ["Profile & Account", "/workspace/settings"],
+    ["Business Card", "/workspace/business-card"],
+    ["Billing & Plans", "/workspace/billing"],
+    ["Settings", "/workspace/settings"],
     ["Help & Docs", "/help"]
   ]);
   expect(menu()?.querySelector('[href="/workspace/notifications/preferences"]')).toBeNull();
@@ -114,12 +103,7 @@ it("opens from the avatar without navigating and exposes approved identity, prod
 
 it.each([
   "/people/member",
-  "/workspace",
-  "/workspace/store",
-  "/workspace/saved",
-  "/workspace/files",
-  "/workspace/library",
-  "/workspace/analytics",
+  "/workspace/business-card",
   "/workspace/billing",
   "/workspace/settings",
   "/help"

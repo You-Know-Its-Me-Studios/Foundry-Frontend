@@ -8,6 +8,43 @@
   min-width: 0;
   width: 100%;
 }
+.account-settings-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.account-settings-nav::-webkit-scrollbar {
+  display: none;
+}
+.account-settings-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 8px);
+  color: var(--muted);
+  font: 500 14px/1.2 var(--font-sans, inherit);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.account-settings-tab:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.account-settings-tab.is-active {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}
 .account-page {
   display: block;
   min-width: 0;
@@ -65,6 +102,15 @@
   }
 }
 /* Phones: the sticky Save bar stays compact above the home indicator. */
+.studio-tools-mobile-hint {
+  display: none;
+}
+@media (max-width: 767px) {
+  .studio-tools-mobile-hint {
+    display: block;
+    margin-bottom: 16px;
+  }
+}
 @media (max-width: 600px) {
   .account-page-footer:has(> .account-save-footer[data-dirty]) {
     gap: 8px;

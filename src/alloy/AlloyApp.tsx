@@ -1280,8 +1280,28 @@ function Shell() {
             }
           ]}
           actions={railActions}
-          groups={[...railGroups, { id: "settings", label: "Settings", items: [railSettings] }]}
-          account={<DrawerAccount app="alloy" signedIn appLinks={alloyLinks} />}
+          groups={[
+            {
+              id: "alloy-extra",
+              label: "Alloy",
+              items: [railGroups[0].items[3], railSettings]
+            },
+            {
+              id: "alloy-hubs",
+              label: "Hubs",
+              items: railGroups[1].items.slice(0, 6)
+            }
+          ]}
+          account={
+            <DrawerAccount
+              app="alloy"
+              signedIn
+              onSignOut={async () => {
+                await authClient.logout();
+                navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
+              }}
+            />
+          }
         />
       </div>
     </AlloyPageContextSetter.Provider>

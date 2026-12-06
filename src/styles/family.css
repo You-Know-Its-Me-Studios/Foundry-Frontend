@@ -541,6 +541,34 @@
 .family-switch-copy small {
   overflow-wrap: anywhere;
 }
+.family-switch-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 0 10px;
+}
+.family-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line, currentColor);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-2, transparent);
+  color: var(--ink-2, inherit);
+  font: 600 14px/1 var(--font-sans, inherit);
+  text-decoration: none;
+}
+.family-switch-pill:hover {
+  color: var(--ink, inherit);
+  text-decoration: none;
+}
+.family-switch-pill.is-current {
+  border-color: var(--accent, currentColor);
+  background: var(--accent-tint, transparent);
+  color: var(--ink, inherit);
+}
 
 /* Cue 4. */
 .family-ownership-line {

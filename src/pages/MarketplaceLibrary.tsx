@@ -1,5 +1,5 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { ArrowUpRight, GameController, GraduationCap, ShoppingBag } from "@/components/icons";
+import { ArrowUpRight, BookmarkSimple, File, GameController, GraduationCap, ShoppingBag } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { glintUrl } from "../domain/origins";
 import { glintApi, priceLabel } from "../glint/api";
@@ -124,6 +124,8 @@ export function MarketplaceLibrary() {
               setParams(next);
             }
           },
+          { label: "Bookmarks", to: "/workspace/saved", Icon: BookmarkSimple },
+          { label: "My Files", to: "/workspace/files", Icon: File },
           { label: "Open Glint Library", to: glintUrl("/library"), external: true, Icon: GameController }
         ]}
       />
