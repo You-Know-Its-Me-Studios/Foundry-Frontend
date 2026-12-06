@@ -143,7 +143,7 @@ export function MembershipChangeButton({
       <ErrorBox error={error} />
       {preview && (
         <Modal
-          title={`Change to Foundry ${tierDisplay} at renewal`}
+          title={`Change to ${tierDisplay} at renewal`}
           onClose={() => setPreview(undefined)}
         >
           <p>
@@ -169,11 +169,11 @@ export function MembershipChangeButton({
             <>
               <PurchaseConfirmationBox
                 state={confirmation}
-                itemTitle={`Foundry ${tierDisplay} (${preview.plan})`}
+                itemTitle={`${tierDisplay} (${preview.plan})`}
                 priceLabel={`${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax`}
                 accountEmail={account?.email}
                 recurring
-                renewalLabel={`I agree that my membership will automatically renew as Foundry ${tierDisplay} at ${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax after ${new Date(preview.effectiveAt).toLocaleDateString()} until I cancel in Billing.`}
+                renewalLabel={`I agree that my membership will automatically renew as ${tierDisplay} at ${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax after ${new Date(preview.effectiveAt).toLocaleDateString()} until I cancel in Billing.`}
               />
               <button
                 className="button"

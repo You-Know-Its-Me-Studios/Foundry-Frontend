@@ -193,7 +193,7 @@ export function GlintJamsPage() {
           <section className="panel">
             <h2>No Active Game Jams Yet</h2>
             <p className="muted">
-              Host the first branded Glint Game Jam with Foundry Studio (unlimited), Creator (1/quarter),
+              Host the first branded Glint Game Jam with Studio (unlimited), Creator (1/quarter),
               or a $14.99 Game Jam Host Pass.
             </p>
             <Link className="button subtle small" to="/workspace/toolkit?tab=jams">

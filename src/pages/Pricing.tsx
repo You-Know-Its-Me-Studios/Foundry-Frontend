@@ -705,7 +705,7 @@ export function Pricing() {
                 <p className="info-box">
                   {current.tier === "legacy"
                     ? "Your current plan stays at the same price with the same benefits."
-                    : `You are on ${current.name || `Foundry ${current.tier}`} (Glint Pass included).`}{" "}
+                    : `You are on ${current.name || current.tier} (Glint Pass included).`}{" "}
                   <Link to="/workspace/billing">Manage your membership</Link>. Plan changes keep
                   your billing cycle and apply at your next renewal.
                 </p>
@@ -1231,11 +1231,11 @@ export function Pricing() {
                   </div>
                   {customCalc.suggestStudio && tiers.studio && (
                     <div className="custom-autocap-banner">
-                      <strong>Better value with Foundry Studio</strong>
+                      <strong>Better value with Studio</strong>
                       <p>
                         Your custom selection is{" "}
                         {dollars(annual ? customCalc.annual : customCalc.monthly)}
-                        {annual ? "/yr" : "/mo"}. <strong>Foundry Studio</strong> is{" "}
+                        {annual ? "/yr" : "/mo"}. <strong>Studio</strong> is{" "}
                         {dollars(annual ? tiers.studio.annual : tiers.studio.monthly)}
                         {annual ? "/yr" : "/mo"} and unlocks ALL 4 packs, 3% fees, unlimited
                         products, 250 GB storage, 1,000 Amity credits, Affiliates &amp; Watermarking.
@@ -1254,7 +1254,7 @@ export function Pricing() {
                   )}
                   {!customCalc.suggestStudio && customCalc.suggestCreator && tiers.creator && (
                     <div className="custom-autocap-banner">
-                      <strong>Save with Foundry Creator ($24/mo)</strong>
+                      <strong>Save with Creator ($24/mo)</strong>
                       <p>
                         Creator bundles Storefront + Game Dev + White-Label Portfolio + Glint Pass +
                         100 GB storage + 400 Deep Amity credits for{" "}
@@ -1269,15 +1269,15 @@ export function Pricing() {
                           selectTab("roles");
                         }}
                       >
-                        View Foundry Creator
+                        View Creator
                       </button>
                     </div>
                   )}
                   {!customCalc.suggestStudio && customCalc.suggestSolo && tiers.solo && (
                     <div className="custom-autocap-banner">
-                      <strong>Save with Foundry Solo ($15/mo)</strong>
+                      <strong>Save with Solo ($15/mo)</strong>
                       <p>
-                        Foundry Solo includes the Portfolio Pack, Glint Pass, Alloy Express, 50 GB
+                        Solo includes the Portfolio Pack, Glint Pass, Alloy Express, 50 GB
                         storage, and 300 Deep Amity credits for{" "}
                         {dollars(annual ? tiers.solo.annual : tiers.solo.monthly)}
                         {annual ? "/yr" : "/mo"}.
@@ -1290,7 +1290,7 @@ export function Pricing() {
                           selectTab("roles");
                         }}
                       >
-                        View Foundry Solo
+                        View Solo
                       </button>
                     </div>
                   )}

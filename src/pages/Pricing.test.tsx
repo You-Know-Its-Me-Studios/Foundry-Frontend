@@ -186,9 +186,9 @@ it("renders Option C persona tiers, Custom Plan Builder with Studio auto-cap, an
     pricing: {
       memberships: {
         free: plan("free", 0, 0, 1000),
-        solo: { ...plan("solo", 1500, 15000, 800), name: "Foundry Solo", amityCredits: 300, storageBytes: 50e9 },
-        creator: { ...plan("creator", 2400, 24000, 500), name: "Foundry Creator", amityCredits: 600, storageBytes: 150e9 },
-        studio: { ...plan("studio", 3900, 39000, 300), name: "Foundry Studio", amityCredits: 1200, storageBytes: 500e9 },
+        solo: { ...plan("solo", 1500, 15000, 800), name: "Solo", amityCredits: 300, storageBytes: 50e9 },
+        creator: { ...plan("creator", 2400, 24000, 500), name: "Creator", amityCredits: 600, storageBytes: 150e9 },
+        studio: { ...plan("studio", 3900, 39000, 300), name: "Studio", amityCredits: 1200, storageBytes: 500e9 },
         plus: plan("plus", 1900, 19000, 500),
         pro: plan("pro", 3900, 39000, 300)
       },
@@ -216,10 +216,10 @@ it("renders Option C persona tiers, Custom Plan Builder with Studio auto-cap, an
 
   // 4 Persona cards shown on Roles tab
   expect(card("FREE")).toBeTruthy();
-  expect(card("Foundry Solo")).toBeTruthy();
-  expect(card("Foundry Creator")).toBeTruthy();
-  expect(card("Foundry Studio")).toBeTruthy();
-  expect(card("Foundry Solo").textContent).toContain("Glint Pass included");
+  expect(card("Solo")).toBeTruthy();
+  expect(card("Creator")).toBeTruthy();
+  expect(card("Studio")).toBeTruthy();
+  expect(card("Solo").textContent).toContain("Glint Pass included");
 
   // Switch to Custom Plan Builder and trigger Studio Auto-Cap (>= $35/mo)
   const customTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>

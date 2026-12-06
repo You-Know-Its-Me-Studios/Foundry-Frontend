@@ -980,7 +980,7 @@ export function StudioToolkit() {
             </Link>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-            Included unlimited on Foundry Studio, 1 free per quarter on Creator / Game Dev Pack, or
+            Included unlimited on Studio, 1 free per quarter on Creator / Game Dev Pack, or
             $14.99 per jam via a standalone Game Jam Host Pass.
           </p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -1039,7 +1039,7 @@ export function StudioToolkit() {
                     ? "Your cryptographic Identity Verified badge is live across Foundry, Marketplace, and Glint."
                     : verifiedStatus.entitled
                       ? "Entitlement active! Complete identity verification in Commercial Onboarding to activate your badge."
-                      : "Included free in Foundry Studio, or $9.99 one-time on Pricing."}
+                      : "Included free in Studio, or $9.99 one-time on Pricing."}
                 </p>
               </div>
               <Badge>{verifiedStatus.badgeActive ? "Badge Active" : "Not Active"}</Badge>
