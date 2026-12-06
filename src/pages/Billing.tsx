@@ -32,6 +32,7 @@ import {
   Modal
 } from "../components/ui";
 import { CourseRefund } from "../courses/CourseRefund";
+import { BillingAddonsPanel } from "./BillingAddonsPanel";
 import type { Order } from "../domain/expansion";
 import "../foundry-commerce.css";
 import "./foundry-settings.css";
@@ -304,6 +305,12 @@ export function Billing() {
                   </dt>
                   <dd>{a.entitlements.included}</dd>
                 </div>
+                {Boolean((a.entitlements as { packBids?: number }).packBids) && (
+                  <div>
+                    <dt>Purchased Bid Packs</dt>
+                    <dd>{(a.entitlements as { packBids?: number }).packBids} (never expire)</dd>
+                  </div>
+                )}
                 {!a.entitlements.introductionsUnlimited && (
                   <div>
                     <dt>
@@ -335,6 +342,7 @@ export function Billing() {
             <GlintPassSummary />
             <AmityCredits />
           </div>
+          <BillingAddonsPanel />
         </TabPanel>
       )}
       <DataState
@@ -1117,17 +1125,25 @@ function GlintPassSummary() {
       }
       status={
         status?.active ? (
-          <Badge tone="active">{status.plan === "annual" ? "Annual" : "Monthly"}</Badge>
+          <Badge tone="active">
+            {status.includedVia
+              ? `Included (${status.includedVia})`
+              : status.plan === "annual"
+                ? "Annual"
+                : "Monthly"}
+          </Badge>
         ) : (
           <Badge>Free Tier</Badge>
         )
       }
       description={
         status?.active
-          ? status.cancelAtPeriodEnd
-            ? "Auto-renewal is off. Unlimited free-game time stays active until your period ends."
-            : "Unlimited free-game play time on Glint across desktop and mobile."
-          : "Includes monthly free-game time on Glint. Upgrade to Glint Pass for unlimited play."
+          ? status.includedVia
+            ? `Included free with your ${status.includedVia} membership. Unlimited play on free Glint games.`
+            : status.cancelAtPeriodEnd
+              ? "Auto-renewal is off. Unlimited free-game time stays active until your period ends."
+              : "Unlimited free-game play time on Glint across desktop and mobile."
+          : "Includes monthly free-game time on Glint. Upgrade to Glint Pass ($3.99/mo) or any paid Foundry plan for unlimited play."
       }
       action={
         <a

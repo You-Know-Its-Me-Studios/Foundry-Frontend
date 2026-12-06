@@ -822,12 +822,22 @@ export function GlintPassPage() {
       <div className="glint-pass-layout">
         {status.active ? (
           <section className="glint-pass-ticket" role="status">
-            <p className="glint-eyebrow">Active</p>
-            <h2>You have Glint Pass</h2>
-            <p>Every free game is unlimited for you.</p>
-            <Link className="glint-button" to={`${glintPath("/account")}#glint-pass`}>
-              Manage Glint Pass
-            </Link>
+            <p className="glint-eyebrow">{status.includedVia ? "Included with Foundry" : "Active"}</p>
+            <h2>{status.includedVia ? "Glint Pass is included free with your plan" : "You have Glint Pass"}</h2>
+            <p>
+              {status.includedVia
+                ? `Every free game is unlimited for you at no extra charge (${status.includedVia}).`
+                : "Every free game is unlimited for you."}
+            </p>
+            {status.includedVia && !status.standaloneActive ? (
+              <a className="glint-button" href={foundryUrl("/workspace/billing")}>
+                Manage Foundry Plan
+              </a>
+            ) : (
+              <Link className="glint-button" to={`${glintPath("/account")}#glint-pass`}>
+                Manage Glint Pass
+              </Link>
+            )}
           </section>
         ) : (
           <PassOfferView

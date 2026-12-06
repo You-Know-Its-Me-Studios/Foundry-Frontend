@@ -146,6 +146,21 @@ const BusinessCardSettings = lazyPage(() =>
 const BusinessCardPage = lazyPage(() =>
   import("./businessCard/BusinessCardPage").then(module => ({ default: module.BusinessCardPage }))
 );
+const StudioToolkit = lazyPage(() =>
+  import("./pages/StudioToolkit").then(module => ({ default: module.StudioToolkit }))
+);
+const PublicLinkHub = lazyPage(() =>
+  import("./pages/PublicLinkHub").then(module => ({ default: module.PublicLinkHub }))
+);
+const PublicProposal = lazyPage(() =>
+  import("./pages/PublicProposal").then(module => ({ default: module.PublicProposal }))
+);
+const PublicReviewPortal = lazyPage(() =>
+  import("./pages/PublicReviewPortal").then(module => ({ default: module.PublicReviewPortal }))
+);
+const GlintJamsPage = lazyPage(() =>
+  import("./pages/GlintJamsPage").then(module => ({ default: module.GlintJamsPage }))
+);
 const OAuthConsent = lazyPage(() => import("./pages/OAuthConsent").then(module => ({ default: module.OAuthConsent })));
 const SellerAgreement = lazyPage(() =>
   import("./pages/SellerAgreement").then(module => ({ default: module.SellerAgreement }))
@@ -611,6 +626,11 @@ const routes: RouteObject[] = [
           { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
+          { path: "links/:slug", element: <PublicLinkHub /> },
+          { path: "proposal/:token", element: <PublicProposal /> },
+          { path: "review/:token", element: <PublicReviewPortal /> },
+          { path: "jams", element: <GlintJamsPage /> },
+          { path: "jams/:slug", element: <GlintJamsPage /> },
           { path: "pricing", element: <Pricing /> },
           { path: "roadmap", element: <Roadmap /> },
           { path: "receipts/:receiptId", element: <ReceiptVerification /> },
@@ -675,6 +695,7 @@ const routes: RouteObject[] = [
                     element: <NotificationPreferences />
                   },
                   { path: "billing", element: <Billing /> },
+                  { path: "toolkit", element: <StudioToolkit /> },
                   { path: "agents", element: <AgentSettings /> },
                   { path: "publishing", element: <Publishing /> },
                   { path: "portfolio/:id", element: <PortfolioWizard /> }

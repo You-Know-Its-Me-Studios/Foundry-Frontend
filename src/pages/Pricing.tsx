@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from "@/components/icons";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { expansionServices, useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
@@ -12,22 +12,46 @@ import {
 } from "../components/MembershipTools";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
-import type { MembershipBenefits } from "../domain/expansion";
+import type {
+  CatalogTier,
+  CustomPlanConfig,
+  FeaturePackId,
+  MembershipBenefits,
+  OneTimePassKind,
+  RecurringAddonId
+} from "../domain/expansion";
+import { glintUrl } from "../domain/origins";
 import { partnershipApi } from "../partnerships/api";
 import { CREATOR_PARTNERSHIPS_FEATURE, useFeature } from "../platform/state";
 import { SellerSavings } from "./MembershipWorkspace";
 import "../foundry-commerce.css";
 import "./pricing.css";
 
-type TierId = "free" | "plus" | "pro";
+type DisplayTierId = CatalogTier;
+type PricingTab = "roles" | "custom" | "passes";
 
-/** "a new Pro annual membership", "a new Plus or Pro membership, monthly or annual", … */
-export function saleScope(sale: { tiers: ("plus" | "pro")[]; periods: ("monthly" | "annual")[] }) {
-  const plans = (["plus", "pro"] as const)
+const TIER_LABELS: Record<Exclude<CatalogTier, "free">, string> = {
+  solo: "Solo",
+  creator: "Creator",
+  studio: "Studio",
+  plus: "Plus",
+  pro: "Pro"
+};
+
+/** "a new Studio annual membership", "a new Plus or Pro membership, monthly or annual", ... */
+export function saleScope(sale: {
+  tiers: Exclude<CatalogTier, "free">[];
+  periods: ("monthly" | "annual")[];
+}) {
+  const order: Exclude<CatalogTier, "free">[] = ["solo", "creator", "studio", "plus", "pro"];
+  const plans = order
     .filter(tier => sale.tiers.includes(tier))
-    .map(tier => (tier === "plus" ? "Plus" : "Pro"));
+    .map(tier => TIER_LABELS[tier]);
   const periods = (["monthly", "annual"] as const).filter(period => sale.periods.includes(period));
-  const names = plans.join(" or ");
+  const names =
+    plans.length <= 2
+      ? plans.join(" or ")
+      : `${plans.slice(0, -1).join(", ")} or ${plans.at(-1)}`;
   return periods.length === 1
     ? `a new ${names} ${periods[0]} membership`
     : `a new ${names} membership, monthly or annual`;
@@ -53,20 +77,24 @@ export function feeBreakEvenCents(
 }
 
 function SellerFeeCalculator({
-  tiers,
+  plans,
   annual
 }: {
-  tiers: Record<TierId, MembershipBenefits>;
+  plans: MembershipBenefits[];
   annual: boolean;
 }) {
   const [monthlySalesDollars, setMonthlySalesDollars] = useState(500);
   const salesCents = Math.max(0, Math.round(monthlySalesDollars * 100));
-  const plusBreakEven = feeBreakEvenCents(tiers.free, tiers.plus, annual);
-  const proVsPlusBreakEven = feeBreakEvenCents(tiers.plus, tiers.pro, annual);
+  const freePlan = plans.find(p => p.id === "free") || plans[0];
+  const midSeller = plans.find(p => p.id === "creator" || p.id === "plus");
+  const topSeller = plans.find(p => p.id === "studio" || p.id === "pro");
+  const sellerPlans = [freePlan, midSeller, topSeller].filter(Boolean) as MembershipBenefits[];
+  const midBreakEven = midSeller ? feeBreakEvenCents(freePlan, midSeller, annual) : null;
+  const topVsMidBreakEven =
+    midSeller && topSeller ? feeBreakEvenCents(midSeller, topSeller, annual) : null;
 
-  const plans = [tiers.free, tiers.plus, tiers.pro] as const;
-  const freeFeeCents = Math.round((salesCents * tiers.free.productCommissionBps) / 10000);
-  const rows = plans.map(plan => {
+  const freeFeeCents = Math.round((salesCents * freePlan.productCommissionBps) / 10000);
+  const rows = sellerPlans.map(plan => {
     const monthlyPlanCents =
       plan.id === "free" ? 0 : annual ? Math.round(plan.annual / 12) : plan.monthly;
     const feeCents = Math.round((salesCents * plan.productCommissionBps) / 10000);
@@ -86,25 +114,25 @@ function SellerFeeCalculator({
     <section className="commerce-fee-calculator" aria-labelledby="fee-calculator-heading">
       <div className="commerce-fee-calculator-head">
         <div>
-          <h2 id="fee-calculator-heading">See when Plus or Pro pays for itself</h2>
+          <h2 id="fee-calculator-heading">See when lower platform fees pay for your plan</h2>
           <p className="muted">
             Enter your monthly paid sales across Marketplace products, courses, sessions, and Glint
-            games. Stripe&apos;s card processing fees are not included.
+            games. Stripe&apos;s card processing fees are separate.
           </p>
         </div>
-        {(plusBreakEven !== null || proVsPlusBreakEven !== null) && (
+        {(midBreakEven !== null || topVsMidBreakEven !== null) && (
           <p className="commerce-fee-breakeven" role="note">
-            {plusBreakEven !== null && (
+            {midSeller && midBreakEven !== null && (
               <>
-                <strong>Plus</strong> pays for itself at{" "}
-                <strong>{wholeDollars(plusBreakEven)}/mo</strong> in sales
-                {proVsPlusBreakEven !== null ? " · " : "."}
+                <strong>{midSeller.name}</strong> pays for itself at{" "}
+                <strong>{wholeDollars(midBreakEven)}/mo</strong> in sales
+                {topSeller && topVsMidBreakEven !== null ? " · " : "."}
               </>
             )}
-            {proVsPlusBreakEven !== null && (
+            {topSeller && midSeller && topVsMidBreakEven !== null && (
               <>
-                <strong>Pro</strong> costs less than Plus above{" "}
-                <strong>{wholeDollars(proVsPlusBreakEven)}/mo</strong>.
+                <strong>{topSeller.name}</strong> costs less than {midSeller.name} above{" "}
+                <strong>{wholeDollars(topVsMidBreakEven)}/mo</strong>.
               </>
             )}
           </p>
@@ -188,19 +216,33 @@ function SellerFeeCalculator({
   );
 }
 
+const DEFAULT_CUSTOM_PLAN: CustomPlanConfig = {
+  packs: ["pack-portfolio"],
+  storageTier: "none",
+  amityTier: "none",
+  includeAlloyExpress: false,
+  includeGlintPass: false
+};
+
 export function Pricing() {
   const state = useExpansion("pricing", () => expansionServices.commerce.pricing());
   const partnerships = useFeature(CREATOR_PARTNERSHIPS_FEATURE);
   const partnerLearning = useExpansion(`pricing:partner-learning:${partnerships}`, async () =>
     partnerships ? partnershipApi.catalog() : undefined
   );
+  const [params, setParams] = useSearchParams();
+  const initialTab: PricingTab =
+    params.get("tab") === "custom"
+      ? "custom"
+      : params.get("tab") === "passes" || params.has("pack")
+        ? "passes"
+        : "roles";
+  const [activeTab, setActiveTab] = useState<PricingTab>(initialTab);
   const [annual, setAnnual] = useState(false);
-  const [selectedTier, setSelectedTier] = useState<TierId | null>(null);
-  const [mobileLeft, setMobileLeft] = useState<TierId>("free");
-  const [mobileRight, setMobileRight] = useState<TierId>("plus");
+  const [selectedTier, setSelectedTier] = useState<DisplayTierId | null>(null);
+  const [customPlan, setCustomPlan] = useState<CustomPlanConfig>(DEFAULT_CUSTOM_PLAN);
   const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
   const person = usePerson();
-  const [params] = useSearchParams();
   const location = useLocation();
   const requestedFeature = params.get("feature") || "";
   const p = state.data?.pricing;
@@ -210,17 +252,149 @@ export function Pricing() {
   const packs = state.data?.amityAvailable === false ? [] : (state.data?.amityPacks ?? []);
   const amityPending = state.data?.amityAvailable === false;
   const selectedPack = packs.find(pack => pack.kind === params.get("pack"))?.kind;
+  const glintPassInfo = state.data?.glintPass;
+
+  const hasPersonaTiers = Boolean(tiers?.solo && tiers?.creator && tiers?.studio);
+  const tierList: MembershipBenefits[] = useMemo(() => {
+    if (!tiers) return [];
+    if (tiers.solo && tiers.creator && tiers.studio) {
+      return [tiers.free, tiers.solo, tiers.creator, tiers.studio];
+    }
+    return [tiers.free, tiers.plus, tiers.pro].filter(Boolean) as MembershipBenefits[];
+  }, [tiers]);
+
+  const [mobileLeft, setMobileLeft] = useState<DisplayTierId>("free");
+  const [mobileRight, setMobileRight] = useState<DisplayTierId>(hasPersonaTiers ? "creator" : "plus");
+
+  useEffect(() => {
+    if (hasPersonaTiers && (mobileRight === "plus" || mobileRight === "pro")) {
+      setMobileRight("creator");
+    }
+  }, [hasPersonaTiers, mobileRight]);
+
+  const selectTab = (nextTab: PricingTab) => {
+    setActiveTab(nextTab);
+    const next = new URLSearchParams(params);
+    if (nextTab === "roles") next.delete("tab");
+    else next.set("tab", nextTab);
+    setParams(next, { replace: true });
+  };
+
   const packReturn = (kind: string) => {
     const next = new URLSearchParams(params);
     next.set("pack", kind);
+    next.set("tab", "passes");
     return `${location.pathname}?${next}`;
   };
+
   useEffect(() => {
-    if (selectedPack) document.getElementById(`amity-${selectedPack}`)?.scrollIntoView({ block: "center" });
+    if (selectedPack) {
+      setActiveTab("passes");
+      document.getElementById(`amity-${selectedPack}`)?.scrollIntoView({ block: "center" });
+    }
   }, [selectedPack]);
 
   const sale =
     fullAccess || !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
+
+  const featurePacks = p?.featurePacks;
+  const recurringAddons = p?.recurringAddons;
+  const oneTimePasses = p?.oneTimePasses;
+
+  // Live Custom Plan calculation matching server buildCustomPlan()
+  const customCalc = useMemo(() => {
+    let monthly = 0;
+    let annualTotal = 0;
+    let bids = 10;
+    let amity = 25;
+    let storageGb = 5;
+    let feeBps = 1000;
+    let paidProducts: number | null = 5;
+    const chosenItems: { id: string; name: string; monthly: number; annual: number }[] = [];
+    const hasGameDevPack = customPlan.packs.includes("pack-gamedev");
+
+    for (const packId of customPlan.packs) {
+      const def = featurePacks?.[packId];
+      if (!def) continue;
+      monthly += def.monthly;
+      annualTotal += def.annual;
+      chosenItems.push({ id: def.id, name: def.name, monthly: def.monthly, annual: def.annual });
+      if (def.introductions && def.introductions > bids) bids = def.introductions;
+      if (def.productCommissionBps !== undefined) feeBps = Math.min(feeBps, def.productCommissionBps);
+      if (def.paidProducts === null) paidProducts = null;
+      else if (typeof def.paidProducts === "number" && paidProducts !== null)
+        paidProducts = Math.max(paidProducts, def.paidProducts);
+    }
+    if (customPlan.storageTier !== "none") {
+      const addon = recurringAddons?.[`addon-storage-${customPlan.storageTier}` as RecurringAddonId];
+      if (addon) {
+        monthly += addon.monthly;
+        annualTotal += addon.annual;
+        storageGb += Math.round(addon.storageBytes / 1e9);
+        chosenItems.push({ id: addon.id, name: addon.name, monthly: addon.monthly, annual: addon.annual });
+      }
+    }
+    if (customPlan.amityTier !== "none") {
+      const addon = recurringAddons?.[`addon-amity-${customPlan.amityTier}` as RecurringAddonId];
+      if (addon) {
+        monthly += addon.monthly;
+        annualTotal += addon.annual;
+        amity = addon.amityCredits;
+        chosenItems.push({ id: addon.id, name: addon.name, monthly: addon.monthly, annual: addon.annual });
+      }
+    }
+    if (customPlan.includeAlloyExpress) {
+      const addon = recurringAddons?.["addon-alloy-express"];
+      if (addon) {
+        monthly += addon.monthly;
+        annualTotal += addon.annual;
+        chosenItems.push({ id: addon.id, name: addon.name, monthly: addon.monthly, annual: addon.annual });
+      }
+    }
+    if (customPlan.includeGlintPass && !hasGameDevPack) {
+      monthly += 399;
+      annualTotal += 2999;
+      chosenItems.push({ id: "glint-pass", name: "Glint Pass", monthly: 399, annual: 2999 });
+    }
+    const studioMonthly = p?.customPlanCap?.studioMonthly ?? 3900;
+    const nudgeThreshold = p?.customPlanCap?.nudgeThresholdMonthly ?? 3500;
+    const onlySoloCompatible =
+      !customPlan.packs.includes("pack-storefront") &&
+      !customPlan.packs.includes("pack-gamedev") &&
+      !customPlan.packs.includes("pack-team") &&
+      customPlan.storageTier !== "250" &&
+      customPlan.storageTier !== "1000" &&
+      customPlan.amityTier !== "1000";
+
+    return {
+      monthly,
+      annual: annualTotal,
+      bids,
+      amity,
+      storageGb,
+      feeBps,
+      paidProducts,
+      chosenItems,
+      hasGameDevPack,
+      suggestStudio: monthly >= nudgeThreshold,
+      suggestCreator:
+        !customPlan.packs.includes("pack-team") &&
+        (customPlan.packs.includes("pack-storefront") || customPlan.packs.includes("pack-gamedev")) &&
+        monthly >= 2100 &&
+        monthly < nudgeThreshold,
+      suggestSolo: onlySoloCompatible && monthly >= 1300 && monthly < 2400,
+      studioMonthly
+    };
+  }, [customPlan, featurePacks, recurringAddons, p?.customPlanCap]);
+
+  const togglePack = (packId: FeaturePackId) => {
+    setCustomPlan(prev => ({
+      ...prev,
+      packs: prev.packs.includes(packId)
+        ? prev.packs.filter(id => id !== packId)
+        : [...prev.packs, packId]
+    }));
+  };
 
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project applications per month`,
@@ -245,15 +419,71 @@ export function Pricing() {
 
   const partnerLearningIncluded = comparison.some(feature => feature.id === "premium-learning");
 
+  const tierBadge = (plan: MembershipBenefits): string | null => {
+    if (current?.tier === plan.id) return "Current plan";
+    if (plan.id === "creator") return "Most popular";
+    if (plan.id === "studio") return "All-Access";
+    return null;
+  };
+
+  const tierIdentity = (plan: MembershipBenefits): string => {
+    if (plan.id === "free") return "Start building, shipping & playing";
+    if (plan.id === "solo") return "Solo devs, artists & freelancers";
+    if (plan.id === "creator") return "Sellers, course authors & indie game devs";
+    if (plan.id === "studio") return "Teams, agencies & full-stack studios";
+    if (plan.id === "plus") return "Solo builders & creators";
+    return "Teams & studios";
+  };
+
   const tierHighlights = (plan: MembershipBenefits): { heading: string; items: string[] } => {
     if (plan.id === "free") {
       return {
-        heading: "Included on Free",
+        heading: "Included free forever",
         items: [
-          "Full Alloy workspace (Pulse, Direct Messages, Hubs, Rooms, Kanban Boards, Workbench review, and Anchors)",
-          "Business Card Studio: 6 luxury embossed & metallic templates, Custom Card Creator, custom logos, QR sharing, and 300-DPI PNG export",
-          "Profiles, work samples, and PDF/Word resume export",
-          "MCP server access for Claude Code, Cursor, and Codex"
+          "Full Alloy workspace (Pulse, DMs, Hubs, Rooms, Kanban, Workbench & Anchors)",
+          "Business Card Studio: 6 luxury embossed & foil templates, Custom Creator, logos, QR & 300-DPI PNG",
+          "Profiles, work samples, Scoped Trials & PDF/Word resume export",
+          "Read-only MCP server for Claude Code, Cursor & Codex"
+        ]
+      };
+    }
+    if (plan.id === "solo") {
+      return {
+        heading: "Built for solo craft & freelancing",
+        items: [
+          "Glint Pass included ($3.99/mo value: unlimited free browser games)",
+          "White-label custom-domain portfolio, NDA password vaults & Hire Me lead form",
+          "Custom Link-in-Bio Hub with click analytics + Freelance Proposal & View-Receipt Kit",
+          "Alloy Express (250 MB uploads, Hub branding, scheduled Pulse posts) + Matching Alerts",
+          partnerLearningIncluded
+            ? "Amity Studio Memory, read-write MCP power tools & partner learning"
+            : "Amity Studio Memory & read-write MCP power tools"
+        ]
+      };
+    }
+    if (plan.id === "creator") {
+      return {
+        heading: "Built for selling & shipping games",
+        items: [
+          "Glint Pass included ($3.99/mo value) + Alloy Express + White-label custom domain",
+          "Storefront bundles, Complete-the-Collection credit, discount codes & scheduled sales",
+          "License Key API & stable/beta release channels with buyer changelog emails",
+          "Try-in-Browser 3D/audio/sprite previews, checkout order bumps & pre-launch waitlists",
+          "Live Presskit, Private Playtest Vault -> Alloy Kanban, Glint Telemetry & 1 free Game Jam/qtr",
+          "366-day trend reports & CSV exports for bookkeeping"
+        ]
+      };
+    }
+    if (plan.id === "studio") {
+      return {
+        heading: "Everything in Solo + Creator, plus",
+        items: [
+          "Recruiting Shortlists, Team Chemistry & Timezone Radar + Provenance & Studio Credit Rolls",
+          "External Client & Publisher Review Portals (Workbench + Kanban + weekly digests)",
+          "Creator Affiliate Program (10% to 30% referral links) & Custom Storefront Domain",
+          "Automated buyer PDF/asset watermarking + Signed Outbound Webhooks & Creator API",
+          "Unlimited Glint Game Jam hosting + Verified Studio Trust Check included",
+          "Optional Extra Studio Team Seats (+$9/mo each on one consolidated bill)"
         ]
       };
     }
@@ -261,41 +491,54 @@ export function Pricing() {
       return {
         heading: "Everything in Free, plus",
         items: [
-          "Dedicated portfolio publishing with custom domain and SSL",
-          "Auto-generated live project presskit and Markdown fact sheet",
-          "Try-in-Browser asset previews (3D turntable, audio loop waveform, texture & sprite inspector)",
-          partnerLearningIncluded
-            ? "Matching alerts, basic analytics, and included partner learning"
-            : "Matching alerts and basic analytics"
+          "Glint Pass included ($3.99/mo value) + Custom-domain portfolio & Live presskit",
+          "Storefront bundles, discounts & scheduled sales + Try-in-Browser previews",
+          "Matching alerts, analytics & 366-day CSV exports"
         ]
       };
     }
     return {
       heading: "Everything in Plus, plus",
       items: [
-        "Team chemistry, 24-hour timezone overlap, and skill bus-factor radar",
-        "Provenance, Built With license clearance, and signed Studio Credit Roll exports",
-        "Recruiting shortlists with 3-way candidate comparison and private notes",
-        "Storefront bundles with Complete-the-Collection owned-item credit, discount codes, and scheduled sales",
-        "366-day trend reporting, cohorts, repeat buyers, and CSV exports"
+        "Team chemistry, 24-hour timezone overlap & skill bus-factor radar",
+        "Provenance, Built With license clearance & signed Studio Credit Roll exports",
+        "Recruiting shortlists, External Client Review Portals, Affiliates & Outbound Webhooks"
       ]
     };
   };
 
-  const plusSavingsCents = tiers ? Math.max(0, tiers.plus.monthly * 12 - tiers.plus.annual) : 0;
-  const proSavingsCents = tiers ? Math.max(0, tiers.pro.monthly * 12 - tiers.pro.annual) : 0;
-  const exactSavingsSummary =
-    plusSavingsCents > 0 && proSavingsCents > 0
-      ? `Save ${wholeDollars(plusSavingsCents)}/yr on Plus · ${wholeDollars(proSavingsCents)}/yr on Pro`
-      : plusSavingsCents > 0
-        ? `Save ${wholeDollars(plusSavingsCents)}/year`
-        : proSavingsCents > 0
-          ? `Save ${wholeDollars(proSavingsCents)}/year`
-          : undefined;
+  const annualSavingsSummary = useMemo(() => {
+    if (!tiers) return undefined;
+    const soloSave = tiers.solo ? Math.max(0, tiers.solo.monthly * 12 - tiers.solo.annual) : 0;
+    const studioSave = tiers.studio
+      ? Math.max(0, tiers.studio.monthly * 12 - tiers.studio.annual)
+      : tiers.pro
+        ? Math.max(0, tiers.pro.monthly * 12 - tiers.pro.annual)
+        : 0;
+    if (soloSave > 0 && studioSave > 0) {
+      return `2 months free (save ${wholeDollars(soloSave)} to ${wholeDollars(studioSave)}/yr)`;
+    }
+    const plusSave = tiers.plus ? Math.max(0, tiers.plus.monthly * 12 - tiers.plus.annual) : 0;
+    if (plusSave > 0 && studioSave > 0) {
+      return `Save ${wholeDollars(plusSave)}/yr on Plus · ${wholeDollars(studioSave)}/yr on Pro`;
+    }
+    return studioSave > 0 ? `Save ${wholeDollars(studioSave)}/year` : undefined;
+  }, [tiers]);
 
-  const tierList = tiers ? ([tiers.free, tiers.plus, tiers.pro] as const) : [];
-  const tierById = (id: TierId) =>
-    tiers ? (id === "free" ? tiers.free : id === "plus" ? tiers.plus : tiers.pro) : undefined;
+  const tierById = (id: DisplayTierId) => tiers?.[id];
+  const featureIncludedInPlan = (
+    plan: MembershipBenefits,
+    feature: NonNullable<typeof p>["featureMatrix"] extends (infer T)[] | undefined ? T : never
+  ) => {
+    if (Array.isArray(plan.features) && plan.features.length > 0) {
+      return plan.features.includes(feature.id);
+    }
+    const legacyOrder = ["free", "plus", "pro"];
+    const pIdx = legacyOrder.indexOf(plan.id);
+    const fIdx = legacyOrder.indexOf(feature.minimum);
+    if (pIdx >= 0 && fIdx >= 0) return pIdx >= fIdx;
+    return plan.id === "studio" || plan.id === "pro" || feature.minimum === "free";
+  };
 
   const coreRows: {
     id: string;
@@ -307,7 +550,7 @@ export function Pricing() {
         {
           id: "billing-rate",
           label: annual ? "Annual total" : "Monthly rate",
-          value: (plan: MembershipBenefits) =>
+          value: plan =>
             plan.id === "free"
               ? "$0 forever"
               : annual
@@ -317,12 +560,12 @@ export function Pricing() {
         {
           id: "applications",
           label: "Project applications",
-          value: (plan: MembershipBenefits) => `${plan.introductions} / month`
+          value: plan => `${plan.introductions} / month`
         },
         {
           id: "amity-credits",
           label: "Amity AI credits",
-          value: (plan: MembershipBenefits) =>
+          value: plan =>
             plan.amityCredits > 0
               ? `${plan.amityCredits.toLocaleString("en-US")} / month${amityPending ? " (coming soon)" : ""}`
               : "None"
@@ -330,27 +573,25 @@ export function Pricing() {
         {
           id: "storage",
           label: "Shared storage",
-          note: "Foundry, Alloy, courses, Marketplace, and Glint",
-          value: (plan: MembershipBenefits) => `${plan.storageBytes / 1e9} GB`
+          note: "Foundry, Alloy, courses, Marketplace & Glint",
+          value: plan => `${plan.storageBytes / 1e9} GB`
         },
         {
           id: "paid-products",
           label: "Active paid products",
           note: "Free products are always unlimited",
-          value: (plan: MembershipBenefits) =>
-            plan.paidProducts === null ? "Unlimited" : `${plan.paidProducts} active`
+          value: plan => (plan.paidProducts === null ? "Unlimited" : `${plan.paidProducts} active`)
         },
         {
           id: "platform-fee",
           label: "Foundry platform fee",
-          note: "Marketplace products, courses, sessions, and Glint games",
-          value: (plan: MembershipBenefits) => `${plan.productCommissionBps / 100}%`
+          note: "Marketplace products, courses, sessions & Glint games",
+          value: plan => `${plan.productCommissionBps / 100}%`
         }
       ]
     : [];
 
-  // Plus carries the filled action until the visitor picks a plan themselves.
-  const highlightedTier: TierId = selectedTier ?? "plus";
+  const highlightedTier: DisplayTierId = selectedTier ?? (hasPersonaTiers ? "creator" : "plus");
 
   const renderPlanAction = (plan: MembershipBenefits) => {
     const isChosen = highlightedTier === plan.id;
@@ -365,15 +606,16 @@ export function Pricing() {
         </Link>
       );
     }
+    const paidTiers = ["solo", "creator", "studio", "plus", "pro"];
     if (
       !fullAccess &&
       current &&
-      ["plus", "pro"].includes(current.tier) &&
+      paidTiers.includes(current.tier) &&
       current.tier !== plan.id
     ) {
       return (
         <MembershipChangeButton
-          tier={plan.id as "plus" | "pro"}
+          tier={plan.id as "solo" | "creator" | "studio" | "plus" | "pro"}
           returnTo={safeTaskReturn(params.get("returnTo"))}
         />
       );
@@ -396,8 +638,8 @@ export function Pricing() {
     );
   };
 
-  const leftPlan = tierById(mobileLeft);
-  const rightPlan = tierById(mobileRight);
+  const leftPlan = tierById(mobileLeft) || tierList[0];
+  const rightPlan = tierById(mobileRight) || tierList[1];
 
   const billingPeriod =
     p && tiers ? (
@@ -418,15 +660,15 @@ export function Pricing() {
             onClick={() => setAnnual(true)}
           >
             Annual
-            {exactSavingsSummary && (
-              <span className="commerce-pricing-save">{exactSavingsSummary}</span>
+            {annualSavingsSummary && (
+              <span className="commerce-pricing-save">{annualSavingsSummary}</span>
             )}
           </button>
         </div>
         <p className="muted">
           {annual
-            ? "Pay once per year. Project applications and Amity AI credits renew monthly."
-            : "Pay monthly. Cancel before your next renewal."}
+            ? "Pay once per year (2 months free). Applications and Amity AI credits renew monthly."
+            : "Pay monthly. Cancel anytime before your next renewal."}
         </p>
       </div>
     ) : undefined;
@@ -434,8 +676,8 @@ export function Pricing() {
   return (
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
-        title="Foundry memberships"
-        body="One membership for Foundry, Alloy, courses, Marketplace, and Glint. Start free, and invite hired collaborators into your Project Hub at $0 per extra seat."
+        title="Pick the plan that fits how you work, or build your own"
+        body="One ecosystem across Foundry, Alloy, Marketplace, courses, and Glint. Every paid plan includes Glint Pass free, and collaborators join your Project Hubs at $0 per extra seat."
         actions={billingPeriod}
       />
       <DataState
@@ -455,17 +697,17 @@ export function Pricing() {
             <div className="pricing-notices">
               {fullAccess && (
                 <p className="info-box">
-                  Your account has complimentary full access.{" "}
-                  <Link to="/workspace/billing?tab=plan">Manage existing billing</Link>.
+                  Your account has complimentary full access (including Glint Pass and all Studio
+                  tools). <Link to="/workspace/billing?tab=plan">Manage existing billing</Link>.
                 </p>
               )}
               {current && current.tier !== "free" && (
                 <p className="info-box">
                   {current.tier === "legacy"
                     ? "Your current plan stays at the same price with the same benefits."
-                    : `Your Foundry ${current.tier === "pro" ? "Pro" : "Plus"} membership includes both Foundry and Alloy.`}{" "}
+                    : `You are on ${current.name || `Foundry ${current.tier}`} (Glint Pass included).`}{" "}
                   <Link to="/workspace/billing">Manage your membership</Link>. Plan changes keep
-                  your current billing cycle and take effect at your next renewal.
+                  your billing cycle and apply at your next renewal.
                 </p>
               )}
               {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && (
@@ -482,380 +724,881 @@ export function Pricing() {
                 </p>
               )}
             </div>
-            <div className="commerce-pricing-grid membership-pricing-grid">
-              {tierList.map(plan => {
-                const regular = annual ? plan.annual : plan.monthly;
-                const monthlyEquivalent =
-                  annual && plan.id !== "free" ? Math.round(plan.annual / 12) : undefined;
-                const yearlySavings =
-                  annual && plan.id !== "free" ? plan.monthly * 12 - plan.annual : 0;
-                const first =
-                  sale && plan.id !== "free"
-                    ? sale.firstPayment[plan.id as "plus" | "pro"]?.[annual ? "annual" : "monthly"]
-                    : undefined;
-                const isSelected = selectedTier === plan.id;
-                return (
-                  <section
-                    className={`commerce-plan${isSelected ? " is-selected" : ""}`}
-                    key={plan.id}
-                    onClick={() => setSelectedTier(plan.id as TierId)}
-                  >
-                    <div className="commerce-plan-title">
-                      <h2>{plan.name}</h2>
-                      {current?.tier === plan.id && (
-                        <span className="commerce-plan-badge">Current plan</span>
-                      )}
-                    </div>
-                    {first !== undefined ? (
-                      <>
-                        <div className="commerce-plan-price">
-                          <s className="commerce-plan-regular">
-                            <span className="sr-only">Regular price </span>
-                            {dollars(regular)}
-                          </s>
-                          {dollars(first)}
-                          <small>{annual ? "first year" : "first month"}</small>
+
+            {/* Clean 3-mode switcher: Plans by Role | Build a Custom Plan | Passes & Top-Ups */}
+            <nav className="pricing-mode-bar" role="tablist" aria-label="Pricing view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "roles"}
+                className={activeTab === "roles" ? "is-active" : ""}
+                onClick={() => selectTab("roles")}
+              >
+                <span>Plans by Role</span>
+                <small>Free, Solo, Creator &amp; Studio</small>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "custom"}
+                className={activeTab === "custom" ? "is-active" : ""}
+                onClick={() => selectTab("custom")}
+              >
+                <span>Build a Custom Plan</span>
+                <small>Pick only the packs you want</small>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "passes"}
+                className={activeTab === "passes" ? "is-active" : ""}
+                onClick={() => selectTab("passes")}
+              >
+                <span>Standalone Passes &amp; Top-Ups</span>
+                <small>Glint Pass, Storage, Credits &amp; Sprints</small>
+              </button>
+            </nav>
+
+            {activeTab === "roles" && (
+              <>
+                <div
+                  className={`commerce-pricing-grid membership-pricing-grid${tierList.length === 4 ? " is-four-col" : ""}`}
+                >
+                  {tierList.map(plan => {
+                    const regular = annual ? plan.annual : plan.monthly;
+                    const monthlyEquivalent =
+                      annual && plan.id !== "free" ? Math.round(plan.annual / 12) : undefined;
+                    const yearlySavings =
+                      annual && plan.id !== "free" ? plan.monthly * 12 - plan.annual : 0;
+                    const first =
+                      sale && plan.id !== "free"
+                        ? sale.firstPayment[plan.id as Exclude<CatalogTier, "free">]?.[
+                            annual ? "annual" : "monthly"
+                          ]
+                        : undefined;
+                    const isSelected = selectedTier === plan.id;
+                    const badge = tierBadge(plan);
+                    return (
+                      <section
+                        className={`commerce-plan${isSelected ? " is-selected" : ""}${plan.id === "creator" ? " is-featured" : ""}`}
+                        key={plan.id}
+                        onClick={() => setSelectedTier(plan.id as DisplayTierId)}
+                      >
+                        <div className="commerce-plan-title">
+                          <div>
+                            <h2>{plan.name}</h2>
+                            <p className="commerce-plan-role-sub">{tierIdentity(plan)}</p>
+                          </div>
+                          {badge && <span className="commerce-plan-badge">{badge}</span>}
                         </div>
-                        <p className="commerce-plan-renewal">
-                          Then {dollars(regular)} {annual ? "/ year" : "/ month"}
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <div className="commerce-plan-price">
-                          {dollars(plan.id === "free" ? plan.monthly : regular)}
-                          <small>
-                            {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
-                          </small>
-                        </div>
-                        {monthlyEquivalent !== undefined && (
-                          <p className="commerce-plan-renewal">
-                            {dollars(monthlyEquivalent)}/mo equivalent
-                            {yearlySavings > 0 ? ` · Save ${wholeDollars(yearlySavings)}/year` : ""}
-                          </p>
+                        {first !== undefined ? (
+                          <>
+                            <div className="commerce-plan-price">
+                              <s className="commerce-plan-regular">
+                                <span className="sr-only">Regular price </span>
+                                {dollars(regular)}
+                              </s>
+                              {dollars(first)}
+                              <small>{annual ? "first year" : "first month"}</small>
+                            </div>
+                            <p className="commerce-plan-renewal">
+                              Then {dollars(regular)} {annual ? "/ year" : "/ month"}
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <div className="commerce-plan-price">
+                              {dollars(plan.id === "free" ? plan.monthly : regular)}
+                              <small>
+                                {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
+                              </small>
+                            </div>
+                            {monthlyEquivalent !== undefined && (
+                              <p className="commerce-plan-renewal">
+                                {dollars(monthlyEquivalent)}/mo equivalent
+                                {yearlySavings > 0
+                                  ? ` · Save ${wholeDollars(yearlySavings)}/year`
+                                  : ""}
+                              </p>
+                            )}
+                          </>
                         )}
-                      </>
-                    )}
-                    <p className="commerce-plan-purpose">{plan.purpose}</p>
-                    <div className="commerce-plan-features">
-                      <ul>
-                        {allowance(plan).map(feature => (
-                          <li key={feature}>
-                            <Check size={16} aria-hidden="true" />
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="commerce-plan-unlocks">
-                        <p className="commerce-plan-section-label">
-                          {tierHighlights(plan).heading}
-                        </p>
-                        <ul>
-                          {tierHighlights(plan).items.map(item => (
-                            <li key={item}>
-                              <Check size={16} aria-hidden="true" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                    {renderPlanAction(plan)}
-                  </section>
-                );
-              })}
-            </div>
-            <p className="commerce-pricing-trust" role="note">
-              {[
-                "Powered by Stripe",
-                "Direct payouts with no Foundry holds",
-                "$0 per-seat fee for hired project collaborators",
-                "Free products are always free to list",
-                "Cancel anytime"
-              ].map(point => (
-                <span key={point}>
-                  <Check size={14} aria-hidden="true" />
-                  {point}
-                </span>
-              ))}
-            </p>
-            <SellerFeeCalculator tiers={tiers} annual={annual} />
-            {person && <SellerSavings annual={annual} />}
-            <section
-              className={`commerce-comparison${mobileCompareOpen ? " is-mobile-open" : ""}`}
-              aria-labelledby="compare-memberships-heading"
-            >
-              <div className="commerce-comparison-head">
-                <h2 id="compare-memberships-heading">Compare Memberships</h2>
-                {leftPlan && rightPlan && (
-                  <button
-                    type="button"
-                    className="button subtle small commerce-mobile-compare-toggle"
-                    aria-expanded={mobileCompareOpen}
-                    onClick={() => setMobileCompareOpen(value => !value)}
-                  >
-                    {mobileCompareOpen ? "Hide table" : "Compare plans"}
-                  </button>
-                )}
-              </div>
-              {/* Narrow (<768px) 2-column plan comparator with explicit Compare Plus and Pro shortcut */}
-              {leftPlan && rightPlan && mobileCompareOpen && (
-                <div className="commerce-mobile-compare" aria-label="Compare two memberships">
-                  <div className="commerce-mobile-compare-bar">
-                    <label className="field">
-                      <span>Plan A</span>
-                      <select
-                        aria-label="First plan to compare"
-                        value={mobileLeft}
-                        onChange={event => setMobileLeft(event.target.value as TierId)}
-                      >
-                        <option value="free">{tiers.free.name}</option>
-                        <option value="plus">{tiers.plus.name}</option>
-                        <option value="pro">{tiers.pro.name}</option>
-                      </select>
-                    </label>
-                    <label className="field">
-                      <span>Plan B</span>
-                      <select
-                        aria-label="Second plan to compare"
-                        value={mobileRight}
-                        onChange={event => setMobileRight(event.target.value as TierId)}
-                      >
-                        <option value="free">{tiers.free.name}</option>
-                        <option value="plus">{tiers.plus.name}</option>
-                        <option value="pro">{tiers.pro.name}</option>
-                      </select>
-                    </label>
+                        <p className="commerce-plan-purpose">{plan.purpose}</p>
+                        <div className="commerce-plan-features">
+                          <ul>
+                            {allowance(plan).map(feature => (
+                              <li key={feature}>
+                                <Check size={16} aria-hidden="true" />
+                                <span>{feature}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <div className="commerce-plan-unlocks">
+                            <p className="commerce-plan-section-label">
+                              {tierHighlights(plan).heading}
+                            </p>
+                            <ul>
+                              {tierHighlights(plan).items.map(item => (
+                                <li key={item}>
+                                  <Check size={16} aria-hidden="true" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                        {renderPlanAction(plan)}
+                      </section>
+                    );
+                  })}
+                </div>
+
+                {/* Quick bridge for hybrid/single-need users */}
+                <div className="pricing-bridge-bar">
+                  <div>
+                    <strong>Only need one tool, or just want to game on Glint?</strong>
+                    <p className="muted">
+                      Snap together 1 to 3 Feature Packs starting at $9/mo, or grab Glint Pass
+                      ($3.99/mo), Storage Packs ($3.99/mo), or 14/30-day Sprint Passes without a
+                      full tier.
+                    </p>
+                  </div>
+                  <div className="pricing-bridge-actions">
                     <button
                       type="button"
-                      className="button subtle small"
-                      onClick={() => {
-                        setMobileLeft("plus");
-                        setMobileRight("pro");
-                      }}
+                      className="button subtle"
+                      onClick={() => selectTab("custom")}
                     >
-                      Compare Plus and Pro
+                      Build a Custom Plan
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="button subtle"
+                      onClick={() => selectTab("passes")}
+                    >
+                      Standalone Passes
                     </button>
                   </div>
-                  <table className="commerce-compare-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Feature</th>
-                        <th scope="col">{leftPlan.name}</th>
-                        <th scope="col">{rightPlan.name}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {coreRows.map(row => (
-                        <tr key={row.id}>
-                          <th scope="row">
-                            <span className="commerce-compare-feature-title">{row.label}</span>
-                            {row.note && (
-                              <span className="commerce-compare-feature-desc">{row.note}</span>
-                            )}
-                          </th>
-                          <td>{row.value(leftPlan)}</td>
-                          <td>{row.value(rightPlan)}</td>
-                        </tr>
-                      ))}
-                      {comparison.map(feature => (
-                        <tr key={feature.id}>
-                          <th scope="row">
-                            <span className="commerce-compare-feature-title">{feature.title}</span>
-                            {feature.description && (
-                              <span className="commerce-compare-feature-desc">
-                                {feature.description}
-                              </span>
-                            )}
-                          </th>
-                          {[leftPlan, rightPlan].map(plan => (
-                            <td key={plan.id}>
-                              {["free", "plus", "pro"].indexOf(plan.id) >=
-                              ["free", "plus", "pro"].indexOf(feature.minimum) ? (
-                                <>
-                                  <Check size={16} aria-hidden="true" />
-                                  <span className="sr-only">Included</span>
-                                </>
-                              ) : (
-                                <span aria-label="Not included">-</span>
-                              )}
-                            </td>
+                </div>
+
+                <p className="commerce-pricing-trust" role="note">
+                  {[
+                    "Powered by Stripe",
+                    "Direct payouts with no Foundry holds",
+                    "Glint Pass included free on every paid plan",
+                    "$0 per-seat fee for project collaborators",
+                    "Free products & Business Card Studio always free",
+                    "Cancel anytime"
+                  ].map(point => (
+                    <span key={point}>
+                      <Check size={14} aria-hidden="true" />
+                      {point}
+                    </span>
+                  ))}
+                </p>
+
+                <SellerFeeCalculator plans={tierList} annual={annual} />
+                {person && <SellerSavings annual={annual} />}
+
+                <section
+                  className={`commerce-comparison${mobileCompareOpen ? " is-mobile-open" : ""}`}
+                  aria-labelledby="compare-memberships-heading"
+                >
+                  <div className="commerce-comparison-head">
+                    <h2 id="compare-memberships-heading">Compare Memberships</h2>
+                    {leftPlan && rightPlan && (
+                      <button
+                        type="button"
+                        className="button subtle small commerce-mobile-compare-toggle"
+                        aria-expanded={mobileCompareOpen}
+                        onClick={() => setMobileCompareOpen(value => !value)}
+                      >
+                        {mobileCompareOpen ? "Hide table" : "Compare plans"}
+                      </button>
+                    )}
+                  </div>
+                  {leftPlan && rightPlan && mobileCompareOpen && (
+                    <div className="commerce-mobile-compare" aria-label="Compare two memberships">
+                      <div className="commerce-mobile-compare-bar">
+                        <label className="field">
+                          <span>Plan A</span>
+                          <select
+                            aria-label="First plan to compare"
+                            value={mobileLeft}
+                            onChange={event => setMobileLeft(event.target.value as DisplayTierId)}
+                          >
+                            {tierList.map(plan => (
+                              <option key={plan.id} value={plan.id}>
+                                {plan.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="field">
+                          <span>Plan B</span>
+                          <select
+                            aria-label="Second plan to compare"
+                            value={mobileRight}
+                            onChange={event => setMobileRight(event.target.value as DisplayTierId)}
+                          >
+                            {tierList.map(plan => (
+                              <option key={plan.id} value={plan.id}>
+                                {plan.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          className="button subtle small"
+                          onClick={() => {
+                            if (hasPersonaTiers) {
+                              setMobileLeft("creator");
+                              setMobileRight("studio");
+                            } else {
+                              setMobileLeft("plus");
+                              setMobileRight("pro");
+                            }
+                          }}
+                        >
+                          {hasPersonaTiers ? "Compare Creator & Studio" : "Compare Plus & Pro"}
+                        </button>
+                      </div>
+                      <table className="commerce-compare-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Feature</th>
+                            <th scope="col">{leftPlan.name}</th>
+                            <th scope="col">{rightPlan.name}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {coreRows.map(row => (
+                            <tr key={row.id}>
+                              <th scope="row">
+                                <span className="commerce-compare-feature-title">{row.label}</span>
+                                {row.note && (
+                                  <span className="commerce-compare-feature-desc">{row.note}</span>
+                                )}
+                              </th>
+                              <td>{row.value(leftPlan)}</td>
+                              <td>{row.value(rightPlan)}</td>
+                            </tr>
+                          ))}
+                          {comparison.map(feature => (
+                            <tr key={feature.id}>
+                              <th scope="row">
+                                <span className="commerce-compare-feature-title">
+                                  {feature.title}
+                                </span>
+                                {feature.description && (
+                                  <span className="commerce-compare-feature-desc">
+                                    {feature.description}
+                                  </span>
+                                )}
+                              </th>
+                              {[leftPlan, rightPlan].map(plan => (
+                                <td key={plan.id}>
+                                  {featureIncludedInPlan(plan, feature) ? (
+                                    <>
+                                      <Check size={16} aria-hidden="true" />
+                                      <span className="sr-only">Included</span>
+                                    </>
+                                  ) : (
+                                    <span aria-label="Not included">-</span>
+                                  )}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  <div
+                    className="table-scroll commerce-wide-compare"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Membership comparison"
+                  >
+                    <table className="commerce-compare-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Included Features</th>
+                          {tierList.map(plan => (
+                            <th scope="col" key={plan.id}>
+                              {plan.name}
+                            </th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {/* Wide (>=768px) semantic 3-column matrix: Free | Plus | Pro */}
-              <div
-                className="table-scroll commerce-wide-compare"
-                tabIndex={0}
-                role="region"
-                aria-label="Membership comparison"
-              >
-                <table className="commerce-compare-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Included Features</th>
-                      {tierList.map(plan => (
-                        <th scope="col" key={plan.id}>
-                          {plan.name}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {coreRows.map(row => (
-                      <tr key={row.id}>
-                        <th scope="row">
-                          <span className="commerce-compare-feature-title">{row.label}</span>
-                          {row.note && (
-                            <span className="commerce-compare-feature-desc">{row.note}</span>
-                          )}
-                        </th>
-                        {tierList.map(plan => (
-                          <td key={plan.id}>{row.value(plan)}</td>
+                      </thead>
+                      <tbody>
+                        {coreRows.map(row => (
+                          <tr key={row.id}>
+                            <th scope="row">
+                              <span className="commerce-compare-feature-title">{row.label}</span>
+                              {row.note && (
+                                <span className="commerce-compare-feature-desc">{row.note}</span>
+                              )}
+                            </th>
+                            {tierList.map(plan => (
+                              <td key={plan.id}>{row.value(plan)}</td>
+                            ))}
+                          </tr>
                         ))}
-                      </tr>
-                    ))}
-                    {comparison.map(feature => (
-                      <tr key={feature.id}>
-                        <th scope="row">
-                          <span className="commerce-compare-feature-title">{feature.title}</span>
-                          {feature.description && (
-                            <span className="commerce-compare-feature-desc">
-                              {feature.description}
+                        {comparison.map(feature => (
+                          <tr key={feature.id}>
+                            <th scope="row">
+                              <span className="commerce-compare-feature-title">{feature.title}</span>
+                              {feature.description && (
+                                <span className="commerce-compare-feature-desc">
+                                  {feature.description}
+                                </span>
+                              )}
+                            </th>
+                            {tierList.map(plan => (
+                              <td key={plan.id}>
+                                {featureIncludedInPlan(plan, feature) ? (
+                                  <>
+                                    <Check size={16} aria-hidden="true" />
+                                    <span className="sr-only">Included</span>
+                                  </>
+                                ) : (
+                                  <span aria-label="Not included">-</span>
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTab === "custom" && featurePacks && (
+              <section className="custom-plan-builder" aria-labelledby="custom-builder-heading">
+                <div className="custom-plan-left">
+                  <div className="custom-plan-section">
+                    <h2 id="custom-builder-heading">1. Choose your Feature Packs</h2>
+                    <p className="muted">
+                      Pick only the modules you will actually use. Every custom plan keeps all Free
+                      Foundry, Alloy, and Business Card Studio tools included.
+                    </p>
+                    <div className="custom-pack-grid">
+                      {(Object.keys(featurePacks) as FeaturePackId[]).map(packId => {
+                        const pack = featurePacks[packId];
+                        const active = customPlan.packs.includes(packId);
+                        const price = annual ? pack.annual : pack.monthly;
+                        return (
+                          <button
+                            type="button"
+                            key={pack.id}
+                            aria-pressed={active}
+                            className={`custom-pack-card${active ? " is-selected" : ""}`}
+                            onClick={() => togglePack(pack.id)}
+                          >
+                            <div className="custom-pack-head">
+                              <strong>{pack.name}</strong>
+                              <span className="custom-pack-price">
+                                {dollars(price)}
+                                <small>{annual ? "/yr" : "/mo"}</small>
+                              </span>
+                            </div>
+                            <p>{pack.tagline}</p>
+                            <span className="custom-pack-check">
+                              {active ? "Selected" : "+ Add pack"}
                             </span>
-                          )}
-                        </th>
-                        {tierList.map(plan => (
-                          <td key={plan.id}>
-                            {["free", "plus", "pro"].indexOf(plan.id) >=
-                            ["free", "plus", "pro"].indexOf(feature.minimum) ? (
-                              <>
-                                <Check size={16} aria-hidden="true" />
-                                <span className="sr-only">Included</span>
-                              </>
-                            ) : (
-                              <span aria-label="Not included">-</span>
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            {packs.length > 0 && (
-              <section className="commerce-amity-packs" aria-labelledby="amity-packs-title">
-                <h2 id="amity-packs-title">Amity AI credit packs</h2>
-                <div
-                  className="commerce-pricing-grid membership-pricing-grid"
-                  style={{ "--pack-columns": packs.length } as CSSProperties}
-                >
-                  {packs.map(pack => (
-                    <section
-                      className={`commerce-plan${pack.kind === selectedPack ? " is-selected" : ""}`}
-                      id={`amity-${pack.kind}`}
-                      key={pack.kind}
-                    >
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="custom-plan-section">
+                    <h2>2. Tune capacity &amp; workspace perks</h2>
+                    <div className="custom-capacity-grid">
+                      <div className="custom-capacity-box">
+                        <label htmlFor="custom-storage-select">
+                          <strong>Extra Shared R2 Storage</strong>
+                          <span className="muted">Base Free includes 5 GB</span>
+                        </label>
+                        <select
+                          id="custom-storage-select"
+                          value={customPlan.storageTier}
+                          onChange={e =>
+                            setCustomPlan(prev => ({
+                              ...prev,
+                              storageTier: e.target.value as CustomPlanConfig["storageTier"]
+                            }))
+                          }
+                        >
+                          <option value="none">No extra storage (5 GB total)</option>
+                          <option value="50">
+                            +50 GB ({annual ? "$39/yr" : "$3.99/mo"})
+                          </option>
+                          <option value="250">
+                            +250 GB ({annual ? "$119/yr" : "$11.99/mo"})
+                          </option>
+                          <option value="1000">
+                            +1 TB ({annual ? "$299/yr" : "$29.99/mo"})
+                          </option>
+                        </select>
+                      </div>
+
+                      <div className="custom-capacity-box">
+                        <label htmlFor="custom-amity-select">
+                          <strong>Monthly Amity AI (Fast &amp; Deep + Studio Memory)</strong>
+                          <span className="muted">Base Free includes 25 Fast credits</span>
+                        </label>
+                        <select
+                          id="custom-amity-select"
+                          value={customPlan.amityTier}
+                          onChange={e =>
+                            setCustomPlan(prev => ({
+                              ...prev,
+                              amityTier: e.target.value as CustomPlanConfig["amityTier"]
+                            }))
+                          }
+                        >
+                          <option value="none">Keep 25 Fast credits/mo ($0)</option>
+                          <option value="400">
+                            400 Fast &amp; Deep credits ({annual ? "$70/yr" : "$7/mo"})
+                          </option>
+                          <option value="1000">
+                            1,000 Fast &amp; Deep credits ({annual ? "$150/yr" : "$15/mo"})
+                          </option>
+                        </select>
+                      </div>
+
+                      <label className="custom-toggle-row">
+                        <input
+                          type="checkbox"
+                          checked={customPlan.includeAlloyExpress}
+                          onChange={e =>
+                            setCustomPlan(prev => ({
+                              ...prev,
+                              includeAlloyExpress: e.target.checked
+                            }))
+                          }
+                        />
+                        <div>
+                          <strong>
+                            Alloy Express Pass ({annual ? "$49/yr" : "$5.99/mo"})
+                          </strong>
+                          <span className="muted">
+                            250 MB Alloy uploads, Hub vanity slug &amp; banner, custom reactions,
+                            scheduled Pulse posts
+                          </span>
+                        </div>
+                      </label>
+
+                      <label className="custom-toggle-row">
+                        <input
+                          type="checkbox"
+                          checked={customCalc.hasGameDevPack || customPlan.includeGlintPass}
+                          disabled={customCalc.hasGameDevPack}
+                          onChange={e =>
+                            setCustomPlan(prev => ({
+                              ...prev,
+                              includeGlintPass: e.target.checked
+                            }))
+                          }
+                        />
+                        <div>
+                          <strong>
+                            Glint Pass{" "}
+                            {customCalc.hasGameDevPack
+                              ? "(Included free in Game Dev Pack)"
+                              : `(${annual ? "$29.99/yr" : "$3.99/mo"})`}
+                          </strong>
+                          <span className="muted">
+                            Unlimited free browser game time on Glint
+                          </span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <aside className="custom-plan-summary" aria-label="Custom plan summary">
+                  <h3>Your Custom Plan</h3>
+                  <div className="commerce-plan-price">
+                    {dollars(annual ? customCalc.annual : customCalc.monthly)}
+                    <small>{annual ? "/ year" : "/ month"}</small>
+                  </div>
+                  {customCalc.suggestStudio && tiers.studio && (
+                    <div className="custom-autocap-banner">
+                      <strong>Better value with Foundry Studio</strong>
+                      <p>
+                        Your custom selection is{" "}
+                        {dollars(annual ? customCalc.annual : customCalc.monthly)}
+                        {annual ? "/yr" : "/mo"}. <strong>Foundry Studio</strong> is{" "}
+                        {dollars(annual ? tiers.studio.annual : tiers.studio.monthly)}
+                        {annual ? "/yr" : "/mo"} and unlocks ALL 4 packs, 3% fees, unlimited
+                        products, 250 GB storage, 1,000 Amity credits, Affiliates &amp; Watermarking.
+                      </p>
+                      <button
+                        type="button"
+                        className="button small"
+                        onClick={() => {
+                          setSelectedTier("studio");
+                          selectTab("roles");
+                        }}
+                      >
+                        Switch to Studio ({dollars(annual ? tiers.studio.annual : tiers.studio.monthly)})
+                      </button>
+                    </div>
+                  )}
+                  {!customCalc.suggestStudio && customCalc.suggestCreator && tiers.creator && (
+                    <div className="custom-autocap-banner">
+                      <strong>Save with Foundry Creator ($24/mo)</strong>
+                      <p>
+                        Creator bundles Storefront + Game Dev + White-Label Portfolio + Glint Pass +
+                        100 GB storage + 400 Deep Amity credits for{" "}
+                        {dollars(annual ? tiers.creator.annual : tiers.creator.monthly)}
+                        {annual ? "/yr" : "/mo"}.
+                      </p>
+                      <button
+                        type="button"
+                        className="button subtle small"
+                        onClick={() => {
+                          setSelectedTier("creator");
+                          selectTab("roles");
+                        }}
+                      >
+                        View Foundry Creator
+                      </button>
+                    </div>
+                  )}
+                  {!customCalc.suggestStudio && customCalc.suggestSolo && tiers.solo && (
+                    <div className="custom-autocap-banner">
+                      <strong>Save with Foundry Solo ($15/mo)</strong>
+                      <p>
+                        Foundry Solo includes the Portfolio Pack, Glint Pass, Alloy Express, 50 GB
+                        storage, and 300 Deep Amity credits for{" "}
+                        {dollars(annual ? tiers.solo.annual : tiers.solo.monthly)}
+                        {annual ? "/yr" : "/mo"}.
+                      </p>
+                      <button
+                        type="button"
+                        className="button subtle small"
+                        onClick={() => {
+                          setSelectedTier("solo");
+                          selectTab("roles");
+                        }}
+                      >
+                        View Foundry Solo
+                      </button>
+                    </div>
+                  )}
+
+                  <ul className="custom-summary-lines">
+                    {customCalc.chosenItems.length === 0 ? (
+                      <li className="muted">Select at least one pack or capacity option.</li>
+                    ) : (
+                      customCalc.chosenItems.map(item => (
+                        <li key={item.id}>
+                          <span>{item.name}</span>
+                          <strong>{dollars(annual ? item.annual : item.monthly)}</strong>
+                        </li>
+                      ))
+                    )}
+                  </ul>
+
+                  <dl className="custom-summary-specs">
+                    <div>
+                      <dt>Shared storage</dt>
+                      <dd>{customCalc.storageGb} GB</dd>
+                    </div>
+                    <div>
+                      <dt>Amity AI credits</dt>
+                      <dd>{customCalc.amity.toLocaleString()}/mo</dd>
+                    </div>
+                    <div>
+                      <dt>Project bids</dt>
+                      <dd>{customCalc.bids}/mo</dd>
+                    </div>
+                    <div>
+                      <dt>Platform fee</dt>
+                      <dd>{customCalc.feeBps / 100}%</dd>
+                    </div>
+                    <div>
+                      <dt>Paid products</dt>
+                      <dd>{customCalc.paidProducts ?? "Unlimited"}</dd>
+                    </div>
+                  </dl>
+
+                  {customCalc.chosenItems.length > 0 && (
+                    fullAccess || (current && current.tier !== "free") ? (
+                      <Link className="button subtle full" to="/workspace/billing?tab=plan">
+                        Manage Current Plan in Billing
+                      </Link>
+                    ) : (
+                      <PurchaseButton
+                        kind={annual ? "custom-annual" : "custom-monthly"}
+                        customPlan={customPlan}
+                        title={`Start Custom Plan · ${dollars(annual ? customCalc.annual : customCalc.monthly)}${annual ? "/yr" : "/mo"}`}
+                        className="button full"
+                      />
+                    )
+                  )}
+                </aside>
+              </section>
+            )}
+
+            {activeTab === "passes" && (
+              <div className="passes-showcase">
+                {/* Glint Pass Standalone + Included Callout */}
+                <section className="passes-section" aria-labelledby="passes-glint-heading">
+                  <div className="passes-section-head">
+                    <h2 id="passes-glint-heading">Glint Pass (Standalone Gamer Pass)</h2>
+                    <p className="muted">
+                      Just want to play unlimited free browser games on Glint without buying a
+                      Foundry developer membership? Glint Pass stays completely standalone at
+                      $3.99/mo, and is included free if you ever join Solo, Creator, or Studio.
+                    </p>
+                  </div>
+                  <div className="commerce-pricing-grid membership-pricing-grid">
+                    <section className="commerce-plan">
                       <div className="commerce-plan-title">
-                        <h3>{pack.credits.toLocaleString("en-US")} Credits</h3>
-                        {pack.kind === selectedPack && (
-                          <span className="commerce-plan-badge">Selected</span>
+                        <h3>Glint Pass</h3>
+                        {glintPassInfo?.status?.includedVia ? (
+                          <span className="commerce-plan-badge">
+                            Included via {glintPassInfo.status.includedVia}
+                          </span>
+                        ) : glintPassInfo?.status?.active ? (
+                          <span className="commerce-plan-badge">Active</span>
+                        ) : (
+                          <span className="commerce-plan-badge">Standalone</span>
                         )}
                       </div>
                       <div className="commerce-plan-price">
-                        {dollars(pack.amount)}
-                        <small>one time</small>
+                        {dollars(annual ? (glintPassInfo?.annual ?? 2999) : (glintPassInfo?.monthly ?? 399))}
+                        <small>{annual ? "/ year" : "/ month"}</small>
                       </div>
                       <p className="commerce-plan-purpose">
-                        One-time top-up for extra Amity AI replies across Alloy, Foundry, and Glint
-                        Studio ({`$${(pack.amount / 100 / pack.credits).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}/credit`}).
-                        Credits never expire while Amity AI is active and are refunded pro-rata if
-                        the service winds down.
+                        Unlimited time on every free browser game on Glint with cloud saves,
+                        achievements, and leaderboards. Paid games remain separate purchases.
                       </p>
-                      <ul>
-                        {[
-                          `${pack.credits.toLocaleString("en-US")} Amity AI credits`,
-                          "Used after your monthly credits",
-                          "Fast mode on Free (verified email), Fast & Deep modes on Plus and Pro"
-                        ].map(line => (
-                          <li key={line}>
-                            <Check size={16} aria-hidden="true" />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <PurchaseButton
-                        kind={pack.kind}
-                        title={`Buy ${pack.credits.toLocaleString("en-US")} credits · ${dollars(pack.amount)}`}
-                        className={pack.kind === selectedPack ? "button" : "button subtle"}
-                        next={packReturn(pack.kind)}
-                      />
+                      <a
+                        className="button subtle"
+                        href={glintUrl("/glint-pass")}
+                      >
+                        {glintPassInfo?.status?.active ? "Open Glint Pass" : "Get Glint Pass on Glint"}
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </a>
                     </section>
-                  ))}
-                </div>
-              </section>
+
+                    <section className="commerce-plan">
+                      <div className="commerce-plan-title">
+                        <h3>Physical &amp; NFC Business Cards</h3>
+                        <span className="commerce-plan-badge">Print-on-Demand</span>
+                      </div>
+                      <div className="commerce-plan-price">
+                        $24.99 – $49
+                        <small>per order</small>
+                      </div>
+                      <p className="commerce-plan-purpose">
+                        Design your unbranded embossed, foil, or matte card free in Business Card
+                        Studio, download 300-DPI print files free, or order 100/250 physical cards
+                        or a laser-engraved metal NFC tap card directly from the editor.
+                      </p>
+                      <Link className="button subtle" to="/workspace/business-card">
+                        Open Business Card Studio
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </Link>
+                    </section>
+                  </div>
+                </section>
+
+                {/* One-Time Burst Passes & Top-Ups */}
+                {oneTimePasses && (
+                  <section className="passes-section" aria-labelledby="passes-burst-heading">
+                    <div className="passes-section-head">
+                      <h2 id="passes-burst-heading">One-Time Burst Passes &amp; Bid Top-Ups</h2>
+                      <p className="muted">
+                        No recurring subscription required. Grab launch firepower, a 30-day hiring
+                        burst, extra applications, a Game Jam host pass, or a verified trust check
+                        whenever you need it.
+                      </p>
+                    </div>
+                    <div className="commerce-pricing-grid membership-pricing-grid">
+                      {(Object.keys(oneTimePasses) as OneTimePassKind[]).map(kind => {
+                        const pass = oneTimePasses[kind];
+                        return (
+                          <section className="commerce-plan" key={pass.kind || kind}>
+                            <div className="commerce-plan-title">
+                              <h3>{pass.name}</h3>
+                              <span className="commerce-plan-badge">
+                                {pass.durationDays
+                                  ? `${pass.durationDays}-day burst`
+                                  : pass.permanent
+                                    ? "Permanent"
+                                    : "One-time"}
+                              </span>
+                            </div>
+                            <div className="commerce-plan-price">
+                              {dollars(pass.amount)}
+                              <small>one time</small>
+                            </div>
+                            <p className="commerce-plan-purpose">{pass.summary}</p>
+                            <PurchaseButton
+                              kind={pass.kind}
+                              title={`Buy · ${dollars(pass.amount)}`}
+                              className="button subtle"
+                            />
+                          </section>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* Stackable Recurring Add-Ons */}
+                {recurringAddons && (
+                  <section className="passes-section" aria-labelledby="passes-addons-heading">
+                    <div className="passes-section-head">
+                      <h2 id="passes-addons-heading">
+                        Stackable Storage, Amity AI, Alloy Express &amp; Studio Seats
+                      </h2>
+                      <p className="muted">
+                        Layer extra Cloudflare R2 storage, recurring Amity AI credits, Alloy
+                        Express, or Extra Studio Team Seats onto Free or any paid plan.
+                      </p>
+                    </div>
+                    <div className="commerce-pricing-grid membership-pricing-grid">
+                      {(Object.keys(recurringAddons) as RecurringAddonId[]).map(addonId => {
+                        const addon = recurringAddons[addonId];
+                        const price = annual ? addon.annual : addon.monthly;
+                        return (
+                          <section className="commerce-plan" key={addon.id}>
+                            <div className="commerce-plan-title">
+                              <h3>{addon.name}</h3>
+                              <span className="commerce-plan-badge">
+                                {addon.stackable ? "Stackable" : "Standalone"}
+                              </span>
+                            </div>
+                            <div className="commerce-plan-price">
+                              {dollars(price)}
+                              <small>{annual ? "/ year" : "/ month"}</small>
+                            </div>
+                            <p className="commerce-plan-purpose">{addon.summary}</p>
+                            <PurchaseButton
+                              kind={annual ? "addon-annual" : "addon-monthly"}
+                              targetId={addon.id}
+                              title={`Add · ${dollars(price)}${annual ? "/yr" : "/mo"}`}
+                              className="button subtle"
+                            />
+                          </section>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* One-Time Amity Credit Packs */}
+                {packs.length > 0 && (
+                  <section className="commerce-amity-packs" aria-labelledby="amity-packs-title">
+                    <h2 id="amity-packs-title">Amity AI Credit Packs (Never Expire)</h2>
+                    <div
+                      className="commerce-pricing-grid membership-pricing-grid"
+                      style={{ "--pack-columns": packs.length } as CSSProperties}
+                    >
+                      {packs.map(pack => (
+                        <section
+                          className={`commerce-plan${pack.kind === selectedPack ? " is-selected" : ""}`}
+                          id={`amity-${pack.kind}`}
+                          key={pack.kind}
+                        >
+                          <div className="commerce-plan-title">
+                            <h3>{pack.credits.toLocaleString("en-US")} Credits</h3>
+                            {pack.kind === selectedPack && (
+                              <span className="commerce-plan-badge">Selected</span>
+                            )}
+                          </div>
+                          <div className="commerce-plan-price">
+                            {dollars(pack.amount)}
+                            <small>one time</small>
+                          </div>
+                          <p className="commerce-plan-purpose">
+                            One-time top-up for extra Amity AI replies across Alloy, Foundry, and
+                            Glint Studio (
+                            {`$${(pack.amount / 100 / pack.credits).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}/credit`}
+                            ). Credits never expire while Amity AI is active; if Amity AI is
+                            discontinued, unused purchased credits are refunded pro-rata.
+                          </p>
+                          <PurchaseButton
+                            kind={pack.kind}
+                            title={`Buy ${pack.credits.toLocaleString("en-US")} credits · ${dollars(pack.amount)}`}
+                            className={pack.kind === selectedPack ? "button" : "button subtle"}
+                            next={packReturn(pack.kind)}
+                          />
+                        </section>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
             )}
+
             <section className="commerce-commercial-copy" id="marketplace-plans">
               <h2>Pricing &amp; Billing FAQ</h2>
               <div className="commerce-pricing-faq">
                 <details>
-                  <summary>Can I publish free products on the Free plan?</summary>
+                  <summary>Is Glint Pass still sold on its own if I only want to game?</summary>
                   <p>
-                    Yes. Free storefronts and free products don't count toward your paid product
-                    limit, and they don't require Stripe setup or identity verification.
+                    Yes. Glint Pass stays completely standalone at $3.99/mo ($29.99/yr) on Glint for
+                    players who just want unlimited free browser games. Every paid Foundry plan
+                    (Solo, Creator, Studio, or the Game Dev Pack) also includes Glint Pass at no
+                    extra charge and automatically turns off any overlapping standalone Glint Pass
+                    renewal so you never pay twice.
+                  </p>
+                </details>
+                <details>
+                  <summary>Can I publish free products or use Business Card Studio on Free?</summary>
+                  <p>
+                    Yes. Free storefronts, free products, and the full unbranded Business Card
+                    Studio (all 6 luxury templates, Custom Card Creator, custom logos, QR sharing,
+                    and 300-DPI PNG export) are free on every tier.
                   </p>
                 </details>
                 <details>
                   <summary>Do collaborators I recruit need a paid plan?</summary>
                   <p>
-                    No. When someone accepts an offer on your project, joins an active Scoped
-                    Trial, or joins a Sprint team, they can collaborate inside that Project Hub in
-                    Alloy on the Free plan at $0 per extra seat.
+                    No. Collaborators invited into your Project Hub, Scoped Trial, or Sprint team
+                    work inside Alloy on the Free plan at $0 per extra seat. Optional Extra Studio
+                    Team Seats (+$9/mo) are only if you want one consolidated company bill that also
+                    gives teammates personal Solo perks and extra pooled Amity credits and storage.
                   </p>
                 </details>
                 <details>
                   <summary>How do paid sales and payouts work?</summary>
                   <p>
                     Paid sales run as direct charges on your own Stripe Connected Account. Stripe
-                    pays you on your own payout schedule; Foundry never holds your funds and only
-                    takes its disclosed platform fee ({tiers.free.productCommissionBps / 100}% Free,{" "}
-                    {tiers.plus.productCommissionBps / 100}% Plus,{" "}
-                    {tiers.pro.productCommissionBps / 100}% Pro; {p.marketplaceFeeBps / 100}% on
-                    cash work and services).
+                    pays you directly on your own payout schedule; Foundry never holds your funds
+                    and only takes its disclosed platform fee ({tiers.free.productCommissionBps / 100}%
+                    Free &amp; Solo,{" "}
+                    {(tiers.creator || tiers.plus)?.productCommissionBps
+                      ? `${((tiers.creator || tiers.plus)!.productCommissionBps) / 100}% Creator`
+                      : "5% Creator"}
+                    ,{" "}
+                    {(tiers.studio || tiers.pro)?.productCommissionBps
+                      ? `${((tiers.studio || tiers.pro)!.productCommissionBps) / 100}% Studio`
+                      : "3% Studio"}
+                    ; {p.marketplaceFeeBps / 100}% on cash work and services).
                   </p>
                 </details>
                 <details>
-                  <summary>How does shared storage work?</summary>
+                  <summary>How do Custom Plans and Burst Passes work?</summary>
                   <p>
-                    Storage is shared across Foundry, Alloy, courses, Marketplace, and Glint. When
-                    you publish a newer version of a Marketplace product and choose
-                    Replace Previous Release, old files stop counting toward your storage limit.
-                  </p>
-                </details>
-                <details>
-                  <summary>What happens if I downgrade or cancel?</summary>
-                  <p>
-                    You keep your current plan until the end of your billing period. If your files
-                    exceed the lower storage limit after that, a 30-day grace period starts: new
-                    uploads pause while you can still view and download existing files, delete files
-                    in My Files, or upgrade. After 30 days, older personal uploads are removed until
-                    you're within your limit, as outlined in the Terms of Service. Completed buyer
-                    deliveries and contract records are never removed.
-                  </p>
-                </details>
-                <details>
-                  <summary>How do project applications and Amity AI credits work?</summary>
-                  <p>
-                    A project application is only used when you submit a new project or role
-                    proposal. Monthly applications refresh each billing period and do not roll over.
-                    {amityPending
-                      ? " Amity AI is currently in development and is not billed until live."
-                      : ` Each Amity AI reply uses credits based on actual token usage at Anthropic's published API rates (1 credit = $0.01 of token usage), and failed replies cost nothing. Monthly credits reset each billing period and don't roll over. One-time credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}, covering ${dollars(pack.credits)} in API usage plus platform costs`).join(" or ")})` : ""} don't expire while Amity AI is active, and unused pack credits are refundable if the service shuts down.`}
+                    Custom Plans bundle 1 to 4 Feature Packs and optional capacity into a single
+                    monthly or annual subscription. If your mix approaches $39/mo, Foundry shows you
+                    the automatic Studio All-Access savings option so you never overpay. One-time
+                    Burst Passes (14-Day Launch Sprint, 30-Day Hiring Sprint, Game Jam Host Pass,
+                    and Bid Top-Up Packs) never auto-renew.
                   </p>
                 </details>
               </div>

@@ -12,6 +12,7 @@ const workspace: Record<string, string> = {
   security: "Security",
   notifications: "Notifications",
   billing: "Billing & Usage",
+  toolkit: "Creator & Studio Toolkit",
   publishing: "Portfolio Publishing",
   portfolio: "Portfolio Editor",
   projects: "Projects",
@@ -64,6 +65,10 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (parts[0] === "stores") return "Storefront";
   if (parts[0] === "portfolio") return "Portfolio";
   if (parts[0] === "card") return "Business Card";
+  if (parts[0] === "links") return "Links";
+  if (parts[0] === "proposal") return "Project Proposal";
+  if (parts[0] === "review") return "Client Review Portal";
+  if (parts[0] === "jams") return parts[1] ? "Glint Game Jam" : "Glint Game Jams";
   if (parts[0] === "blog") return parts[1] ? "Blog Post" : "Blog";
   if (parts[0] === "help") return parts[2] ? "Help Article" : "Help";
   if (parts[0] === "learning") {

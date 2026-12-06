@@ -9,21 +9,45 @@ import "./membership-tools.css";
 export type FeatureId =
   | "alloy"
   | "amity"
+  | "glint-pass-included"
+  | "alloy-express"
   | "matching-alerts"
   | "basic-analytics"
   | "portfolio-publishing"
+  | "white-label-portfolio"
+  | "nda-portfolio-vault"
+  | "link-in-bio-hub"
+  | "freelance-proposals"
+  | "amity-studio-memory"
+  | "mcp-power-tools"
+  | "scheduled-posts"
   | "project-presskit"
   | "interactive-previews"
   | "premium-learning"
+  | "storefront-promotions"
+  | "license-key-api"
+  | "checkout-order-bumps"
+  | "prelaunch-waitlists"
+  | "private-playtests"
+  | "glint-telemetry"
+  | "game-jam-host-quarterly"
   | "recruiting-shortlists"
   | "team-radar"
   | "project-clearance"
   | "advanced-reporting"
-  | "storefront-promotions";
+  | "client-review-portals"
+  | "creator-affiliates"
+  | "custom-storefront-domain"
+  | "buyer-watermarking"
+  | "outbound-webhooks"
+  | "game-jam-host-unlimited"
+  | "verified-trust-badge";
 
 export type FeatureDefinition = {
   id: string;
-  minimum: "free" | "plus" | "pro";
+  minimum: string;
+  pack?: string;
+  category?: string;
   title: string;
   description: string;
 };
@@ -46,11 +70,29 @@ export function UpgradeLink({
     "recruiting-shortlists",
     "team-radar",
     "project-clearance",
-    "advanced-reporting",
-    "storefront-promotions"
+    "client-review-portals",
+    "creator-affiliates",
+    "custom-storefront-domain",
+    "buyer-watermarking",
+    "outbound-webhooks",
+    "game-jam-host-unlimited",
+    "verified-trust-badge"
   ].includes(feature)
-    ? "Pro"
-    : "Plus";
+    ? "Studio"
+    : [
+          "storefront-promotions",
+          "advanced-reporting",
+          "license-key-api",
+          "interactive-previews",
+          "checkout-order-bumps",
+          "prelaunch-waitlists",
+          "project-presskit",
+          "private-playtests",
+          "glint-telemetry",
+          "game-jam-host-quarterly"
+        ].includes(feature)
+      ? "Creator"
+      : "Solo";
   return (
     <>
       <Link

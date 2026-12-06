@@ -116,6 +116,9 @@ const StudioDocsPage = lazy(() =>
 const GlintAccount = lazy(() =>
   import("./GlintAccount").then(module => ({ default: module.GlintAccount }))
 );
+const GlintJamsPage = lazy(() =>
+  import("../pages/GlintJamsPage").then(module => ({ default: module.GlintJamsPage }))
+);
 
 type MeState = { me: GlintMe | null; reload: () => void };
 const MeContext = createContext<MeState>({ me: null, reload: () => {} });
@@ -515,6 +518,8 @@ export function GlintApp() {
         <Route path="creators/:handle" element={<GlintCreator />} />
         <Route path="library" element={<GlintLibrary />} />
         <Route path="glint-pass" element={<GlintPassPage />} />
+        <Route path="jams" element={<GlintJamsPage />} />
+        <Route path="jams/:slug" element={<GlintJamsPage />} />
         <Route path="notifications" element={<GlintNotifications />} />
         <Route path="account" element={<GlintAccount />} />
         <Route path="help/*" element={<GlintHelp />} />

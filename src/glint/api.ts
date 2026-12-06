@@ -227,7 +227,18 @@ export type GlintMe = ({ signedIn: false } | { signedIn: true; profile: GlintPro
 /** A purchase quote: the total and the exact consent wording the buyer agrees to. */
 export type GlintQuote = { id: string; total: number; subtotal: number; discount?: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };
 export type GlintPassOffer = { available: boolean; monthly: number; annual: number };
-export type GlintPassStatus = { active: false } | { active: boolean; status: string; plan: "monthly" | "annual"; amount: number | null; periodEnd: string; cancelAtPeriodEnd: boolean };
+export type GlintPassStatus =
+  | { active: false; includedVia?: null; standaloneActive?: false }
+  | {
+      active: boolean;
+      includedVia?: string | null;
+      standaloneActive?: boolean;
+      status?: string;
+      plan?: "monthly" | "annual";
+      amount?: number | null;
+      periodEnd?: string;
+      cancelAtPeriodEnd?: boolean;
+    };
 /** A support or refund request in the Marketplace's support system. */
 export type GlintRequest = { id: string; orderId?: string; kind?: string; state: string; subject?: string; createdAt: string; updatedAt?: string; lastSubstantiveReplyAt?: string; lastBuyerMessageAt?: string };
 export type GlintPurchase = { id: string; title: string; productId?: string; total: number; state: string; paidAt?: string; createdAt: string; receiptUrl?: string; path?: string; refundRequest: GlintRequest | null };

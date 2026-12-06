@@ -437,10 +437,84 @@ export interface ListResult<T> {
   page: number;
   pageSize: number;
 }
+export type PersonaTier = "free" | "solo" | "creator" | "studio";
+export type LegacyTier = "plus" | "pro";
+export type CatalogTier = PersonaTier | LegacyTier;
+export type MembershipTier = CatalogTier | "custom";
+export type FeaturePackId = "pack-portfolio" | "pack-storefront" | "pack-gamedev" | "pack-team";
+export type RecurringAddonId =
+  | "addon-alloy-express"
+  | "addon-storage-50"
+  | "addon-storage-250"
+  | "addon-storage-1000"
+  | "addon-amity-400"
+  | "addon-amity-1000"
+  | "addon-studio-seat";
+export type OneTimePassKind =
+  | "bid-pack-15"
+  | "bid-pack-40"
+  | "pass-launch-sprint"
+  | "pass-hiring-sprint"
+  | "pass-game-jam"
+  | "pass-verified-trust"
+  | "pass-spotlight-7d";
+
+export interface CustomPlanConfig {
+  packs: FeaturePackId[];
+  storageTier: "none" | "50" | "250" | "1000";
+  amityTier: "none" | "400" | "1000";
+  includeAlloyExpress: boolean;
+  includeGlintPass: boolean;
+}
+
+export interface FeaturePackDefinition {
+  id: FeaturePackId;
+  name: string;
+  tagline: string;
+  monthly: number;
+  annual: number;
+  features: string[];
+  introductions?: number;
+  paidProducts?: number | null;
+  productCommissionBps?: number;
+}
+
+export interface RecurringAddonDefinition {
+  id: RecurringAddonId;
+  name: string;
+  category: "alloy" | "storage" | "amity" | "seats";
+  summary: string;
+  monthly: number;
+  annual: number;
+  stackable: boolean;
+  includedInTiers: string[];
+  features: string[];
+  storageBytes: number;
+  amityCredits: number;
+  enablesDeepAmity: boolean;
+  requiresStudioOwner?: boolean;
+}
+
+export interface OneTimePassDefinition {
+  kind: OneTimePassKind;
+  name: string;
+  category: "bids" | "burst" | "glint" | "trust" | "promotion";
+  amount: number;
+  summary: string;
+  terms: string;
+  durationDays?: number;
+  permanent?: boolean;
+  credits?: number;
+  bids?: number;
+  amityCredits?: number;
+  features: string[];
+}
+
 export interface MembershipBenefits {
   purpose?: string;
   features?: string[];
-  id: "free" | "plus" | "pro";
+  customConfig?: CustomPlanConfig;
+  id: MembershipTier;
   name: string;
   monthly: number;
   annual: number;
@@ -456,11 +530,25 @@ export type MembershipTerms = { version: string; benefits: MembershipBenefits };
 export interface PricingConfig {
   featureMatrix?: {
     id: string;
-    minimum: "free" | "plus" | "pro";
+    minimum: MembershipTier;
+    pack?: FeaturePackId;
+    category?: string;
     title: string;
     description: string;
   }[];
-  memberships?: Record<"free" | "plus" | "pro", MembershipBenefits>;
+  memberships?: Partial<Record<CatalogTier, MembershipBenefits>> & {
+    free: MembershipBenefits;
+  };
+  personaTiers?: readonly PersonaTier[];
+  featurePacks?: Record<FeaturePackId, FeaturePackDefinition>;
+  recurringAddons?: Record<RecurringAddonId, RecurringAddonDefinition>;
+  oneTimePasses?: Record<OneTimePassKind, OneTimePassDefinition>;
+  customPlanCap?: {
+    studioMonthly: number;
+    studioAnnual: number;
+    nudgeThresholdMonthly: number;
+    nudgeThresholdAnnual: number;
+  };
   id: string;
   version: number;
   approved: boolean;
@@ -492,8 +580,13 @@ export interface PricingConfig {
 export type OrderKind =
   | "plus-monthly"
   | "plus-annual"
+  | "custom-monthly"
+  | "custom-annual"
+  | "addon-monthly"
+  | "addon-annual"
   | "amity-pack-5"
   | "amity-pack-10"
+  | OneTimePassKind
   | "resource"
   | "course"
   | "product"
@@ -517,6 +610,8 @@ export interface Quote {
     introductionsPerMonth: number;
     membership?: MembershipTerms;
   };
+  customPlan?: CustomPlanConfig;
+  addonId?: RecurringAddonId;
   summary?: string;
   taxCode?: string;
   id: string;
@@ -788,20 +883,58 @@ export interface ExpansionServices {
     pricing(): Promise<{
       /** platformFeeBps is the signed-in member's current fee on their own paid sales. */
       membership?: {
-        tier: "free" | "plus" | "pro" | "legacy";
+        tier: MembershipTier | "legacy";
+        name?: string;
         premium: boolean;
         platformFeeBps: number;
+        customConfig?: CustomPlanConfig;
       } | null;
       pricing: PricingConfig;
       mode: PaymentMode;
       fullAccess?: boolean;
+      glintPass?: {
+        available: boolean;
+        monthly: number;
+        annual: number;
+        status?: {
+          active: boolean;
+          includedVia?: string | null;
+          standaloneActive?: boolean;
+          plan?: string;
+          periodEnd?: string;
+          cancelAtPeriodEnd?: boolean;
+        } | null;
+      };
+      addons?: {
+        activeAddons: {
+          id: string;
+          addonId: RecurringAddonId;
+          plan: "monthly" | "annual";
+          status: string;
+          paidThrough: string;
+          cancelAtPeriodEnd: boolean;
+          quantity: number;
+        }[];
+        activePasses: {
+          id: string;
+          kind: OneTimePassKind;
+          status: string;
+          creditsRemaining?: number;
+          expiresAt?: string;
+        }[];
+        assignedStudioSeat?: { id: string; ownerId: string; status: string } | null;
+        jamHostCredits: number;
+        spotlightCredits: number;
+      } | null;
       /** Discounted first payment of a new membership while a discount runs; only the plans and
        * billing periods it covers have a first-payment price. */
       membershipSale?: {
         percent: number;
-        tiers: ("plus" | "pro")[];
+        tiers: Exclude<CatalogTier, "free">[];
         periods: ("monthly" | "annual")[];
-        firstPayment: Partial<Record<"plus" | "pro", Partial<Record<"monthly" | "annual", number>>>>;
+        firstPayment: Partial<
+          Record<Exclude<CatalogTier, "free">, Partial<Record<"monthly" | "annual", number>>>
+        >;
       } | null;
       /** Whether Alloy's Amity AI provider is currently connected and billable. */
       amityAvailable?: boolean;
@@ -816,6 +949,7 @@ export interface ExpansionServices {
       targetId?: string;
       amount?: number;
       discountCode?: string;
+      customPlan?: CustomPlanConfig;
     }): Promise<Quote>;
     checkout(
       quoteId: string,

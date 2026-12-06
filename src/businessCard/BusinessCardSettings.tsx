@@ -32,6 +32,7 @@ import {
 } from "./CardArt";
 import { CustomCardStudio } from "./CustomCardStudio";
 import { exportBusinessCardPng } from "./exportCardPng";
+import { PrintOrderPanel } from "./PrintOrderPanel";
 import { SharePanel } from "./SharePanel";
 import "../pages/foundry-workspace.css";
 import "../pages/foundry-settings.css";
@@ -433,6 +434,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
             logoUrl={preview.logo ? logo.src : undefined}
             preview
           />
+          <PrintOrderPanel cardSaved={Boolean(saved.token)} />
         </aside>
       </div>
     </AccountPage>

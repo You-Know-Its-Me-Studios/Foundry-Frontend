@@ -139,13 +139,12 @@ it("surfaces tier unlocks on plan cards, feature descriptions in comparison, and
   await render();
 
   expect(card("FREE").textContent).toContain("Full Alloy workspace");
-  expect(card("FREE").textContent).toContain("MCP server access for Claude Code, Cursor, and Codex");
-  expect(card("PLUS").textContent).toContain("Dedicated portfolio publishing with custom domain");
-  expect(card("PLUS").textContent).toContain("Auto-generated live project presskit");
-  expect(card("PLUS").textContent).toContain("Try-in-Browser asset previews");
-  expect(card("PRO").textContent).toContain("Team chemistry, 24-hour timezone overlap, and skill bus-factor radar");
-  expect(card("PRO").textContent).toContain("Provenance, Built With license clearance, and signed Studio Credit Roll exports");
-  expect(card("PRO").textContent).toContain("Storefront bundles with Complete-the-Collection owned-item credit, discount codes, and scheduled sales");
+  expect(card("FREE").textContent).toContain("Read-only MCP server for Claude Code, Cursor & Codex");
+  expect(card("PLUS").textContent).toContain("Glint Pass included");
+  expect(card("PLUS").textContent).toContain("Custom-domain portfolio");
+  expect(card("PLUS").textContent).toContain("Storefront bundles");
+  expect(card("PRO").textContent).toContain("Team chemistry");
+  expect(card("PRO").textContent).toContain("External Client Review Portals");
 
   const desktopTable = host.querySelector(".commerce-wide-compare table")!;
   expect(desktopTable.textContent).toContain(
@@ -170,10 +169,79 @@ it("uses outcome-focused copy on Amity credit pack cards without wholesale API c
     amityPacks: [{ kind: "amity-pack-5", amount: 500, credits: 250 }]
   });
   await render();
+  const passesTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>
+    tab.textContent?.includes("Standalone Passes")
+  ) as HTMLButtonElement;
+  await act(async () => passesTab.click());
   const packCard = host.querySelector("#amity-amity-pack-5")!;
   expect(packCard.textContent).toContain("One-time top-up for extra Amity AI replies");
   expect(packCard.textContent).toContain("$0.02/credit");
   expect(packCard.textContent).toContain("refunded pro-rata");
   expect(packCard.textContent).not.toContain("Anthropic API token processing");
   expect(packCard.textContent).not.toContain("platform overhead");
+});
+
+it("renders Option C persona tiers, Custom Plan Builder with Studio auto-cap, and standalone Glint Pass showcase", async () => {
+  pricing.value = {
+    pricing: {
+      memberships: {
+        free: plan("free", 0, 0, 1000),
+        solo: { ...plan("solo", 1500, 15000, 800), name: "Foundry Solo", amityCredits: 300, storageBytes: 50e9 },
+        creator: { ...plan("creator", 2400, 24000, 500), name: "Foundry Creator", amityCredits: 600, storageBytes: 150e9 },
+        studio: { ...plan("studio", 3900, 39000, 300), name: "Foundry Studio", amityCredits: 1200, storageBytes: 500e9 },
+        plus: plan("plus", 1900, 19000, 500),
+        pro: plan("pro", 3900, 39000, 300)
+      },
+      marketplaceFeeBps: 1000,
+      featureMatrix: [],
+      featurePacks: {
+        "pack-portfolio": { id: "pack-portfolio", name: "Portfolio & Client Pack", tagline: "White-label portfolio", monthly: 900, annual: 9000, features: ["portfolio-publishing"] },
+        "pack-storefront": { id: "pack-storefront", name: "Storefront & Seller Pack", tagline: "5% fee + promotions", monthly: 1200, annual: 12000, features: ["storefront-promotions"], productCommissionBps: 500 },
+        "pack-gamedev": { id: "pack-gamedev", name: "Game Dev & Glint Pack", tagline: "Glint Pass + telemetry", monthly: 900, annual: 9000, features: ["glint-pass-included"] },
+        "pack-team": { id: "pack-team", name: "Team & Studio Pack", tagline: "Team radar + portals", monthly: 1400, annual: 14000, features: ["team-radar"] }
+      },
+      recurringAddons: {
+        "addon-alloy-express": { id: "addon-alloy-express", name: "Alloy Express Pass", summary: "250 MB uploads", monthly: 599, annual: 5990, category: "alloy", stackable: false }
+      },
+      oneTimePasses: {
+        "bid-pack-15": { kind: "bid-pack-15", name: "15 Project Bids Pack", summary: "Never expire", amount: 499, category: "bids", bids: 15 },
+        "pass-launch-sprint": { kind: "pass-launch-sprint", name: "14-Day Launch Sprint Pass", summary: "Burst pass", amount: 1499, category: "sprint", durationDays: 14 }
+      }
+    },
+    membership: null,
+    fullAccess: false,
+    glintPass: { monthly: 399, annual: 2999, status: { active: false } }
+  };
+  await render();
+
+  // 4 Persona cards shown on Roles tab
+  expect(card("FREE")).toBeTruthy();
+  expect(card("Foundry Solo")).toBeTruthy();
+  expect(card("Foundry Creator")).toBeTruthy();
+  expect(card("Foundry Studio")).toBeTruthy();
+  expect(card("Foundry Solo").textContent).toContain("Glint Pass included");
+
+  // Switch to Custom Plan Builder and trigger Studio Auto-Cap (>= $35/mo)
+  const customTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>
+    tab.textContent?.includes("Build a Custom Plan")
+  ) as HTMLButtonElement;
+  await act(async () => customTab.click());
+  const packButtons = [...host.querySelectorAll("button.custom-pack-card")] as HTMLButtonElement[];
+  expect(packButtons.length).toBe(4);
+  // Default has pack-portfolio ($9) selected; select pack-storefront ($12) and pack-team ($14) => $35 => triggers Studio Auto-Cap!
+  await act(async () => {
+    packButtons[1].click();
+    packButtons[3].click();
+  });
+  expect(host.querySelector(".custom-autocap-banner")?.textContent).toContain("Studio");
+
+  // Switch to Standalone Passes & Top-Ups tab
+  const passesTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>
+    tab.textContent?.includes("Standalone Passes")
+  ) as HTMLButtonElement;
+  await act(async () => passesTab.click());
+  expect(host.textContent).toContain("Glint Pass (Standalone Gamer Pass)");
+  expect(host.textContent).toContain("15 Project Bids Pack");
+  expect(host.textContent).toContain("14-Day Launch Sprint Pass");
+  expect(host.textContent).toContain("Physical & NFC Business Cards");
 });

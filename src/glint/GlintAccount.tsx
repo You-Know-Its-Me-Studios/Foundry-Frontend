@@ -14,7 +14,7 @@ import {
 } from "./controller";
 import { RefundRequest } from "./support";
 import { authClient, request } from "../services/api";
-import { glintPath } from "../domain/origins";
+import { foundryUrl, glintPath } from "../domain/origins";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -262,13 +262,20 @@ function PassManagement() {
   return (
     <section className="glint-card" id="glint-pass" aria-label="Glint Pass">
       <h2>Glint Pass</h2>
-      {"plan" in status && status.active ? (
+      {"plan" in status && status.plan && status.active ? (
         <>
+          {status.includedVia && (
+            <p className="glint-muted">
+              Included free with your Foundry plan ({status.includedVia}). Your standalone renewal is managed automatically so you are never double-billed.
+            </p>
+          )}
           <p>
             <strong>Glint Pass</strong>
-            {status.amount !== null && <> · <span className="glint-num">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
+            {status.amount != null && <> · <span className="glint-num">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
           </p>
-          <p className="glint-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unlimited free games until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
+          {status.periodEnd && (
+            <p className="glint-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unlimited free games until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
+          )}
           {status.status === "past_due" && <p className="glint-form-error">Your last payment didn't go through. Update your card to keep Glint Pass.</p>}
           <div className="glint-actions">
             <button type="button" className="glint-button" disabled={busy} onClick={card}>Change card</button>
@@ -297,13 +304,13 @@ function PassManagement() {
                 variant="glint"
                 itemTitle={`Glint Pass (${status.plan === "annual" ? "Annual" : "Monthly"})`}
                 priceLabel={
-                  status.amount !== null
+                  status.amount != null
                     ? `${dollars(status.amount)}/${status.plan === "annual" ? "year" : "month"} plus tax`
                     : `recurring ${status.plan}`
                 }
                 accountEmail={account?.email}
                 recurring
-                renewalLabel={`I agree to resume automatic billing after ${longDate(status.periodEnd)} until I cancel in Account settings.`}
+                renewalLabel={`I agree to resume automatic billing${status.periodEnd ? ` after ${longDate(status.periodEnd)}` : ""} until I cancel in Account settings.`}
               />
               <div className="glint-actions">
                 <button
@@ -339,6 +346,20 @@ function PassManagement() {
               </div>
             </div>
           )}
+        </>
+      ) : status.active && status.includedVia ? (
+        <>
+          <p>
+            <strong>Glint Pass</strong> · Included free
+          </p>
+          <p className="glint-muted">
+            Unlimited play on every free Glint game is included with your Foundry membership ({status.includedVia}). No separate Glint Pass subscription is needed.
+          </p>
+          <div className="glint-actions">
+            <a className="glint-button" href={foundryUrl("/workspace/billing")}>
+              Manage Foundry Plan
+            </a>
+          </div>
         </>
       ) : (
         <>

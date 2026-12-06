@@ -83,9 +83,19 @@ export function MembershipChangeButton({
   tier,
   returnTo
 }: {
-  tier: "plus" | "pro";
+  tier: "solo" | "creator" | "studio" | "plus" | "pro";
   returnTo: string;
 }) {
+  const tierDisplay =
+    tier === "solo"
+      ? "Solo"
+      : tier === "creator"
+        ? "Creator"
+        : tier === "studio"
+          ? "Studio"
+          : tier === "pro"
+            ? "Pro"
+            : "Plus";
   const [preview, setPreview] = useState<{
       amount: number;
       effectiveAt: string;
@@ -128,12 +138,12 @@ export function MembershipChangeButton({
           })
         }
       >
-        Review {tier.toUpperCase()} change
+        Review {tierDisplay} change
       </button>
       <ErrorBox error={error} />
       {preview && (
         <Modal
-          title={`Change to ${tier.toUpperCase()} at renewal`}
+          title={`Change to Foundry ${tierDisplay} at renewal`}
           onClose={() => setPreview(undefined)}
         >
           <p>
@@ -159,11 +169,11 @@ export function MembershipChangeButton({
             <>
               <PurchaseConfirmationBox
                 state={confirmation}
-                itemTitle={`Foundry ${tier === "pro" ? "Pro" : "Plus"} (${preview.plan})`}
+                itemTitle={`Foundry ${tierDisplay} (${preview.plan})`}
                 priceLabel={`${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax`}
                 accountEmail={account?.email}
                 recurring
-                renewalLabel={`I agree that my membership will automatically renew as Foundry ${tier === "pro" ? "Pro" : "Plus"} at ${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax after ${new Date(preview.effectiveAt).toLocaleDateString()} until I cancel in Billing.`}
+                renewalLabel={`I agree that my membership will automatically renew as Foundry ${tierDisplay} at ${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax after ${new Date(preview.effectiveAt).toLocaleDateString()} until I cancel in Billing.`}
               />
               <button
                 className="button"

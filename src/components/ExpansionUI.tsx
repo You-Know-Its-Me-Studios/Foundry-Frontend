@@ -14,7 +14,7 @@ import { resourceTypeLabel } from "../domain/learning";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type { CommunityKind, LearningResource, OrderKind, Quote } from "../domain/expansion";
+import type { CommunityKind, CustomPlanConfig, LearningResource, OrderKind, Quote } from "../domain/expansion";
 import {
   ContentLoading,
   ErrorBox,
@@ -110,8 +110,19 @@ export const displayLabels: Record<string, string> = {
   private: "Private",
   "plus-monthly": "Membership Monthly",
   "plus-annual": "Membership Annual",
+  "custom-monthly": "Custom Plan Monthly",
+  "custom-annual": "Custom Plan Annual",
+  "addon-monthly": "Monthly Add-On",
+  "addon-annual": "Annual Add-On",
   "amity-pack-5": "Amity AI Credits (250)",
   "amity-pack-10": "Amity AI Credits (600)",
+  "bid-pack-15": "15 Project Applications",
+  "bid-pack-40": "40 Project Applications",
+  "pass-launch-sprint": "14-Day Launch Sprint Pass",
+  "pass-hiring-sprint": "30-Day Hiring Sprint Pass",
+  "pass-game-jam": "Glint Game Jam Host Pass",
+  "pass-verified-trust": "Verified Builder Trust Check",
+  "pass-spotlight-7d": "7-Day Labeled Spotlight Boost",
   resource: "Resource",
   engagement: "Engagement",
   session: "Session",
@@ -380,6 +391,7 @@ export function PurchaseButton({
   kind,
   targetId,
   amount,
+  customPlan,
   title = "Review Purchase",
   className = buttonVariants(),
   next,
@@ -388,6 +400,7 @@ export function PurchaseButton({
   kind: OrderKind;
   targetId?: string;
   amount?: number;
+  customPlan?: CustomPlanConfig;
   title?: string;
   className?: string;
   /** Where a signed-out visitor returns after signing in; this page by default. */
@@ -405,13 +418,18 @@ export function PurchaseButton({
   const confirmation = usePurchaseConfirmationState();
   const config = useExpansion("purchase-pricing", () => expansionServices.commerce.pricing());
   const load = async () => {
-    if (kind === "plus-monthly" || kind === "plus-annual") {
+    if (
+      kind === "plus-monthly" ||
+      kind === "plus-annual" ||
+      kind === "custom-monthly" ||
+      kind === "custom-annual"
+    ) {
       const params = new URLSearchParams(location.search);
       sessionStorage.setItem(
         `membership-return:${person?.id}`,
         JSON.stringify({
           path: safeTaskReturn(params.get("returnTo")),
-          tier: targetId === "pro" ? "pro" : "plus"
+          tier: kind.startsWith("custom-") ? "custom" : targetId || "solo"
         })
       );
     }
@@ -419,6 +437,7 @@ export function PurchaseButton({
       kind,
       targetId,
       amount,
+      ...(customPlan ? { customPlan } : {}),
       ...(discount ? { discountCode: discount } : {})
     });
     setQuote(q);
@@ -431,7 +450,7 @@ export function PurchaseButton({
     return (
       <Link
         className={className}
-        to={`${kind === "plus-monthly" || kind === "plus-annual" ? "/register" : "/sign-in"}?next=${encodeURIComponent(next ?? location.pathname + location.search)}`}
+        to={`${kind === "plus-monthly" || kind === "plus-annual" || kind === "custom-monthly" || kind === "custom-annual" ? "/register" : "/sign-in"}?next=${encodeURIComponent(next ?? location.pathname + location.search)}`}
       >
         {title}
         <ArrowRight size={17} />
