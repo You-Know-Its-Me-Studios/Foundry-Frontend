@@ -74,7 +74,6 @@ export function UpgradeLink({
     "creator-affiliates",
     "custom-storefront-domain",
     "buyer-watermarking",
-    "outbound-webhooks",
     "game-jam-host-unlimited",
     "verified-trust-badge"
   ].includes(feature)
@@ -86,6 +85,7 @@ export function UpgradeLink({
           "interactive-previews",
           "checkout-order-bumps",
           "prelaunch-waitlists",
+          "outbound-webhooks",
           "project-presskit",
           "private-playtests",
           "glint-telemetry",

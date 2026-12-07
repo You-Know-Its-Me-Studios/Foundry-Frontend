@@ -391,6 +391,7 @@ export function PurchaseButton({
   kind,
   targetId,
   amount,
+  seats,
   customPlan,
   title = "Review Purchase",
   className = buttonVariants(),
@@ -400,6 +401,7 @@ export function PurchaseButton({
   kind: OrderKind;
   targetId?: string;
   amount?: number;
+  seats?: number;
   customPlan?: CustomPlanConfig;
   title?: string;
   className?: string;
@@ -437,6 +439,7 @@ export function PurchaseButton({
       kind,
       targetId,
       amount,
+      ...(seats && seats > 1 ? { seats } : {}),
       ...(customPlan ? { customPlan } : {}),
       ...(discount ? { discountCode: discount } : {})
     });

@@ -223,18 +223,27 @@ export function Marketplace() {
               </Field>
             </BrowseFilterSection>
             <BrowseFilterSection
-              label="AI Authorship (Creator-declared)"
-              count={params.get("aiFilter") ? 1 : 0}
-              open={!!params.get("aiFilter")}
+              label="No-Slop &amp; Code Integrity"
+              count={(params.get("aiFilter") ? 1 : 0) + (params.get("xrayClean") === "1" ? 1 : 0)}
+              open={!!params.get("aiFilter") || params.get("xrayClean") === "1"}
             >
-              <Field label="AI Authorship (Creator-declared)" labelHidden>
+              <Field label="AI Authorship (Creator-declared)">
                 <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
                   <option value="">All Listings</option>
-                  <option value="no-ai">No AI Declared</option>
+                  <option value="no-ai">Human-Made Only (No AI)</option>
                   <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
+                  <option value="ai-disclosed">AI Disclosure Verified</option>
                   <option value="includes-ai">Includes AI Involvement</option>
                 </select>
               </Field>
+              <label className="check-row" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={params.get("xrayClean") === "1"}
+                  onChange={e => set("xrayClean", e.target.checked ? "1" : "")}
+                />
+                <span>Package X-Ray Clean (0 outbound hosts, 0 obfuscation)</span>
+              </label>
             </BrowseFilterSection>
             {codingFilters && (
               <BrowseFilterSection

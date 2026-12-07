@@ -178,6 +178,9 @@ export interface MarketplaceServices {
   removeCart(productId: string): Promise<MarketCart>;
   order(id: string): Promise<MarketOrder>;
   reconcile(id: string): Promise<MarketOrder>;
+  refundEligibility(orderId: string, productId?: string): Promise<import("../domain/marketplace").MarketDeliveryProof>;
+  selfRefund(orderId: string, input: { requestId: string; lineIds?: string[]; reason?: string }): Promise<unknown>;
+  certificateUrl(entitlementId: string): string;
   retry(id: string): Promise<MarketOrder | { url: string }>;
   cancelPreorder(id: string): Promise<MarketOrder>;
   library(options?: MarketReadOptions): Promise<MarketLibrary>;
@@ -380,6 +383,14 @@ export class HttpMarketplace implements MarketplaceServices {
   removeCart = (id: string) => request<MarketCart>(`/marketplace/cart/${id}`, "DELETE");
   order = (id: string) => request<MarketOrder>(`/marketplace/orders/${id}`);
   reconcile = (id: string) => request<MarketOrder>(`/marketplace/orders/${id}/reconcile`, "POST");
+  refundEligibility = (id: string, productId?: string) =>
+    request<import("../domain/marketplace").MarketDeliveryProof>(
+      `/marketplace/orders/${encodeURIComponent(id)}/refund-eligibility${productId ? `?productId=${encodeURIComponent(productId)}` : ""}`
+    );
+  selfRefund = (id: string, input: { requestId: string; lineIds?: string[]; reason?: string }) =>
+    request(`/marketplace/orders/${encodeURIComponent(id)}/self-refund`, "POST", input);
+  certificateUrl = (entitlementId: string) =>
+    `${API_BASE}/marketplace/entitlements/${encodeURIComponent(entitlementId)}/certificate?format=html`;
   retry = (id: string) =>
     request<MarketOrder | { url: string }>(`/marketplace/orders/${id}/retry`, "POST");
   cancelPreorder = (id: string) => request<MarketOrder>(`/marketplace/orders/${id}/cancel`, "POST");

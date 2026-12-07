@@ -226,11 +226,13 @@ export function Discovery({ people = false }: { people?: boolean }) {
             )
           }
         />
-        <SponsoredSlot
-          placement={people ? "people" : "project-discovery"}
-          categories={params.get("categories")?.split(",") || []}
-          disciplines={params.get("disciplines")?.split(",") || []}
-        />
+        {params.get("hideSponsored") !== "1" && (
+          <SponsoredSlot
+            placement={people ? "people" : "project-discovery"}
+            categories={params.get("categories")?.split(",") || []}
+            disciplines={params.get("disciplines")?.split(",") || []}
+          />
+        )}
         <BrowseLayout
           open={showFilters}
           onClose={closeFilters}
@@ -452,6 +454,40 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     <p className="small muted">
                       Discipline and weekly commitment must match the same role.
                     </p>
+                  </BrowseFilterSection>
+                  <BrowseFilterSection
+                    label="No-Slop &amp; Owner Quality"
+                    count={
+                      (params.get("aiFilter") ? 1 : 0) +
+                      (params.get("responsiveOwners") === "true" ? 1 : 0) +
+                      (params.get("hideSponsored") === "1" ? 1 : 0)
+                    }
+                    open={
+                      !!params.get("aiFilter") ||
+                      params.get("responsiveOwners") === "true" ||
+                      params.get("hideSponsored") === "1"
+                    }
+                  >
+                    {select("aiFilter", "AI Policy", [
+                      { value: "no-ai", label: "Human-Only Work (No AI)" },
+                      { value: "human-reviewed", label: "Human Review Policy Stated" }
+                    ])}
+                    <label className="check-row" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                      <input
+                        type="checkbox"
+                        checked={params.get("responsiveOwners") === "true"}
+                        onChange={e => set("responsiveOwners", e.target.checked ? "true" : "")}
+                      />
+                      <span>Responsive Owners Only (no overdue 48h SLA roles)</span>
+                    </label>
+                    <label className="check-row" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                      <input
+                        type="checkbox"
+                        checked={params.get("hideSponsored") === "1"}
+                        onChange={e => set("hideSponsored", e.target.checked ? "1" : "")}
+                      />
+                      <span>Pure Organic Feed (hide sponsored slots)</span>
+                    </label>
                   </BrowseFilterSection>
                 </>
               )}

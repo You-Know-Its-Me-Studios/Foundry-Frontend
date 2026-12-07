@@ -201,6 +201,28 @@ export function Billing() {
                     {" · "}
                     {periodLabel} <DateLabel value={fundedThrough || sub.paidThrough} />
                   </p>
+                  {(() => {
+                    const lockedCents = sub.unitAmount ?? sub.fundedTerms?.renewalPrice;
+                    if (lockedCents === undefined || sub.status === "cancelled") return null;
+                    const tierId = sub.fundedTerms?.membership?.benefits.id;
+                    const catalogTier = tierId && a.pricing.memberships ? (a.pricing.memberships as Record<string, { monthly: number; annual: number }>)[tierId] : undefined;
+                    const currentCatalogCents = catalogTier ? (sub.plan === "annual" ? catalogTier.annual : catalogTier.monthly) : undefined;
+                    const isGrandfatheredLower = currentCatalogCents !== undefined && lockedCents < currentCatalogCents;
+                    return (
+                      <p>
+                        <Badge tone="active">
+                          {isGrandfatheredLower
+                            ? `Grandfathered Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`
+                            : `Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`}
+                        </Badge>{" "}
+                        <span className="small muted">
+                          {isGrandfatheredLower
+                            ? `Protected below the current ${dollars(currentCatalogCents!)}/${sub.plan === "annual" ? "yr" : "mo"} catalog rate.`
+                            : "Your active subscription rate is locked against unaccepted increases, and we send a friendly check-in if your account goes 60 days without activity."}
+                        </span>
+                      </p>
+                    );
+                  })()}
                   <p>{renewalExplanation}</p>
                   {sub.fundedTerms && (
                     <p>
@@ -216,8 +238,9 @@ export function Billing() {
                     <p>
                       {sub.fundedTerms.membership.benefits.amityCredits.toLocaleString()} Amity AI
                       credits per subscription month ·{" "}
-                      {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage. Monthly
-                      allowances do not roll over.
+                      {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage ·{" "}
+                      Unlimited paid &amp; free products within storage. Unused monthly project bids
+                      roll over up to 2x your monthly allowance; Amity credits reset monthly.
                     </p>
                   )}
                   {sub.pendingTerms && (
@@ -485,6 +508,16 @@ export function Billing() {
                             {"Resume Checkout"}
                           </button>
                         )}
+                        {o.buyerId === person?.id &&
+                          ["paid", "partially-refunded"].includes(o.status) &&
+                          (o.totalPaid || o.quote.total) > 0 && (
+                            <a
+                              className="text-link"
+                              href={`/api/member-tools/invoices/${encodeURIComponent(o.id)}`}
+                            >
+                              Tax Invoice
+                            </a>
+                          )}
                         {o.kind !== "course" &&
                           ["paid", "partially-refunded"].includes(o.status) && (
                             <button
@@ -511,6 +544,7 @@ export function Billing() {
                 </div>
               )}
               <GlintOrdersSection />
+              <B2BInvoiceSettings />
             </TabPanel>
             <TabPanel
               id="billing"
@@ -1232,9 +1266,144 @@ function GlintOrdersSection() {
                   Receipt
                 </a>
               )}
+              {order.total > 0 && (
+                <a
+                  className="text-link"
+                  href={`/api/member-tools/invoices/${encodeURIComponent(order.id)}`}
+                >
+                  Tax Invoice
+                </a>
+              )}
             </div>
           </article>
         ))}
+      </div>
+    </section>
+  );
+}
+
+function B2BInvoiceSettings() {
+  const { toast } = useApp();
+  const task = useTask();
+  const [companyName, setCompanyName] = useState("");
+  const [taxId, setTaxId] = useState("");
+  const [billingAddress, setBillingAddress] = useState("");
+  const [billingCountry, setBillingCountry] = useState("");
+  const [defaultPoNumber, setDefaultPoNumber] = useState("");
+  const [billingEmail, setBillingEmail] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    request<{
+      profile?: {
+        companyName?: string;
+        taxId?: string;
+        billingAddress?: string;
+        billingCountry?: string;
+        defaultPoNumber?: string;
+        billingEmail?: string;
+      };
+    }>("/member-tools/billing-profile")
+      .then(res => {
+        if (res.profile) {
+          setCompanyName(res.profile.companyName || "");
+          setTaxId(res.profile.taxId || "");
+          setBillingAddress(res.profile.billingAddress || "");
+          setBillingCountry(res.profile.billingCountry || "");
+          setDefaultPoNumber(res.profile.defaultPoNumber || "");
+          setBillingEmail(res.profile.billingEmail || "");
+        }
+        setLoaded(true);
+      })
+      .catch(() => setLoaded(true));
+  }, []);
+
+  if (!loaded) return null;
+
+  return (
+    <section className="panel form-stack" aria-labelledby="b2b-invoice-heading">
+      <div>
+        <h3 id="b2b-invoice-heading">Business &amp; Tax Invoice Details (Free for All Accounts)</h3>
+        <p className="small muted">
+          Add your studio or company name, VAT/GST/Tax ID, billing address, and PO number so every
+          Foundry, Marketplace, Course, and Glint tax invoice downloads ready for accounting.
+        </p>
+      </div>
+      <div className="form-grid">
+        <Field label="Company / Legal Studio Name">
+          <input
+            value={companyName}
+            maxLength={160}
+            placeholder="Acme Interactive LLC"
+            onChange={e => setCompanyName(e.target.value)}
+          />
+        </Field>
+        <Field label="VAT / GST / Tax ID">
+          <input
+            value={taxId}
+            maxLength={80}
+            placeholder="EU123456789 / EIN"
+            onChange={e => setTaxId(e.target.value)}
+          />
+        </Field>
+        <Field label="Default Purchase Order (PO #)">
+          <input
+            value={defaultPoNumber}
+            maxLength={80}
+            placeholder="PO-2026-041"
+            onChange={e => setDefaultPoNumber(e.target.value)}
+          />
+        </Field>
+        <Field label="Accounting Email (optional)">
+          <input
+            type="email"
+            value={billingEmail}
+            maxLength={160}
+            placeholder="ap@yourstudio.com"
+            onChange={e => setBillingEmail(e.target.value)}
+          />
+        </Field>
+      </div>
+      <div className="form-grid">
+        <Field label="Billing Street Address">
+          <textarea
+            rows={2}
+            value={billingAddress}
+            maxLength={500}
+            placeholder="100 Indie Way, Suite 200, Austin, TX 78701"
+            onChange={e => setBillingAddress(e.target.value)}
+          />
+        </Field>
+        <Field label="Country / Region">
+          <input
+            value={billingCountry}
+            maxLength={80}
+            placeholder="United States"
+            onChange={e => setBillingCountry(e.target.value)}
+          />
+        </Field>
+      </div>
+      <div className="actions">
+        <button
+          type="button"
+          className="button subtle small"
+          disabled={task.pending}
+          onClick={() =>
+            void task.run(async () => {
+              await request("/member-tools/billing-profile", "PUT", {
+                companyName,
+                taxId,
+                billingAddress,
+                billingCountry,
+                defaultPoNumber,
+                billingEmail
+              });
+              toast?.("Business tax invoice details saved.");
+            })
+          }
+        >
+          Save Invoice Details
+        </button>
       </div>
     </section>
   );

@@ -938,6 +938,11 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                 {!embedded && <AccountIdentity />}
               </div>
               <p className="small security-help-links">
+                {!embedded && (
+                  <Link className="text-link small" to="/workspace/agents?section=activity">
+                    Security &amp; Studio Audit Log
+                  </Link>
+                )}
                 <Link className="text-link small" to="/help">
                   Account Help
                 </Link>

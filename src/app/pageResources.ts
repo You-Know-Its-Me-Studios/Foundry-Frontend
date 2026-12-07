@@ -29,7 +29,8 @@ export function marketSearchFilters(params: URLSearchParams): MarketSearch {
     minimumRating: [1, 2, 3, 4, 5].find(stars => String(stars) === params.get("rating")),
     agents: get("agents") as MarketSearch["agents"],
     windows: get("windows") as MarketSearch["windows"],
-    aiFilter: (["no-ai", "no-shipped-generated", "includes-ai"].find(v => v === params.get("aiFilter")) as MarketSearch["aiFilter"]) || undefined,
+    aiFilter: (["no-ai", "no-shipped-generated", "includes-ai", "ai-disclosed"].find(v => v === params.get("aiFilter")) as MarketSearch["aiFilter"]) || undefined,
+    xrayClean: params.get("xrayClean") === "1" ? true : undefined,
     sort: (params.get("sort") || "recent") as MarketSearch["sort"],
     page: Number(params.get("page") || 1),
     pageSize: DIRECTORY_PAGE_SIZE

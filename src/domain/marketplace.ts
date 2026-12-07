@@ -94,7 +94,7 @@ export interface UpdatePolicy {
   majorVersion: string;
 }
 export type AiComponentLevel = "none" | "assisted" | "generated";
-export type AiCatalogFilter = "all" | "no-ai" | "no-shipped-generated" | "includes-ai";
+export type AiCatalogFilter = "all" | "no-ai" | "no-shipped-generated" | "includes-ai" | "ai-disclosed";
 export interface AiAuthorshipDisclosure {
   visuals: AiComponentLevel;
   audioVoice: AiComponentLevel;
@@ -419,6 +419,19 @@ export interface MarketEntitlement {
   state: "active" | "revoked" | "suspended";
   fullAccessAt?: string;
 }
+export interface MarketDeliveryProof {
+  orderId: string;
+  channel: "marketplace" | "glint";
+  within14Days: boolean;
+  bytesStreamed: boolean;
+  downloadCount: number;
+  firstStreamedAt: string | null;
+  meteredPlaySeconds: number;
+  eligibleForInstantRefund: boolean;
+  reason: string;
+  proofDigest: string;
+  computedAt: string;
+}
 export interface MarketSupport {
   id: string;
   buyerId: string;
@@ -438,6 +451,7 @@ export interface MarketSupport {
   createdAt: string;
   updatedAt: string;
   firstSubstantiveReplyAt?: string;
+  deliveryProof?: MarketDeliveryProof;
   decisions: { actorId: string; outcome: string; reason: string; at: string }[];
 }
 export interface MarketSearch {
@@ -455,6 +469,7 @@ export interface MarketSearch {
   agents?: CodingAgent[];
   windows?: WindowsVersion[];
   aiFilter?: AiCatalogFilter;
+  xrayClean?: boolean;
   sort?: "recent" | "price-low" | "title" | "rating";
 }
 export interface MarketPage<T> {
@@ -670,6 +685,13 @@ export interface MarketLibrary {
     entitlement: MarketEntitlement;
     product: MarketProduct;
     release: MarketRelease | null;
+    archivedReleases?: {
+      id: string;
+      version: string;
+      changelog: string;
+      publishedAt?: string;
+      files: (Pick<MarketFile, "id" | "name" | "size" | "platform" | "purpose"> & { explorable?: boolean })[];
+    }[];
     available: boolean;
     /** `explorable`: a ZIP package whose files can be browsed before downloading it. */
   files: (Pick<MarketFile, "id" | "name" | "size" | "platform" | "purpose"> & { explorable?: boolean })[];

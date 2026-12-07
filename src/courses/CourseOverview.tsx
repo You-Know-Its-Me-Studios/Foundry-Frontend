@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -33,6 +33,7 @@ import { courseAuthoringTitle } from "./courseAuthoring";
 
 
 import { coursePath, courseVersion, safeCourseReturn } from "./coursePaths";
+import { request } from "../services/api";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 
 import "./courses.css";
@@ -520,6 +521,14 @@ export function CourseEnrollment({
 
       <CourseFacts overview={data} />
 
+      <CourseSeatTools
+        courseId={data.course.id}
+        paid={paid}
+        enrolled={Boolean(data.enrolled)}
+        personSignedIn={Boolean(person)}
+        onClaimed={() => window.location.reload()}
+      />
+
       <div className="actions">
         {data.enrolled ? (
           <Link
@@ -542,7 +551,7 @@ export function CourseEnrollment({
             {pending ? "Enrolling…" : "Enroll with Your Membership"}
           </button>
         ) : paid ? (
-          <PurchaseButton kind="course" targetId={data.course.id} title="Buy Course" className="button" />
+          <PurchaseButton kind="course" targetId={data.course.id} title="Buy Course (1 Seat)" className="button" />
         ) : person ? (
           <button className="button" disabled={pending} onClick={() => void enroll()}>
             {pending ? "Enrolling…" : "Start Free Course"}
@@ -707,6 +716,149 @@ function CourseVersionHistory({
         </ol>
         {(state.data?.next || boundaries.length > 1) && pages}
       </details>
+    </div>
+  );
+}
+
+function CourseSeatTools({
+  courseId,
+  paid,
+  enrolled,
+  personSignedIn,
+  onClaimed
+}: {
+  courseId: string;
+  paid: boolean;
+  enrolled: boolean;
+  personSignedIn: boolean;
+  onClaimed: () => void;
+}) {
+  const [params] = useSearchParams();
+  const claimToken = params.get("claimSeat") || "";
+  const [teamSeats, setTeamSeats] = useState(5);
+  const [claiming, setClaiming] = useState(false);
+  const [claimError, setClaimError] = useState("");
+  const [ownedSeats, setOwnedSeats] = useState<
+    { id: string; token: string; seatIndex: number; status: string; claimedBy: { name: string } | null }[]
+  >([]);
+
+  useEffect(() => {
+    if (!personSignedIn || !paid) return;
+    request<{ items: typeof ownedSeats }>(`/courses/${encodeURIComponent(courseId)}/seats`)
+      .then(res => setOwnedSeats(res.items || []))
+      .catch(() => undefined);
+  }, [courseId, paid, personSignedIn]);
+
+  if (!paid && !claimToken) return null;
+
+  return (
+    <div className="form-stack" style={{ margin: "12px 0" }}>
+      {claimToken && !enrolled && (
+        <div className="info-box form-stack">
+          <p>
+            <strong>Team Course Seat Invitation</strong> · Claim your prepaid team seat to start
+            learning immediately.
+          </p>
+          {claimError && <p className="error-box">{claimError}</p>}
+          {personSignedIn ? (
+            <div className="actions">
+              <button
+                type="button"
+                className="button"
+                disabled={claiming}
+                onClick={async () => {
+                  setClaiming(true);
+                  setClaimError("");
+                  try {
+                    await request(`/courses/seats/${encodeURIComponent(claimToken)}/claim`, "POST", {});
+                    onClaimed();
+                  } catch (err) {
+                    setClaimError(err instanceof Error ? err.message : "Could not claim seat.");
+                  } finally {
+                    setClaiming(false);
+                  }
+                }}
+              >
+                {claiming ? "Claiming Seat…" : "Claim Prepaid Seat"}
+              </button>
+            </div>
+          ) : (
+            <Link
+              className="button"
+              to={`/sign-in?next=${encodeURIComponent(`/learning/courses/${courseId}?claimSeat=${claimToken}`)}`}
+            >
+              Sign In to Claim Seat
+            </Link>
+          )}
+        </div>
+      )}
+
+      {paid && (
+        <details className="panel" style={{ padding: 12 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+            Buy Multi-Seat Team Access (2 to 100 Seats)
+          </summary>
+          <div className="form-stack" style={{ marginTop: 10 }}>
+            <p className="small muted">
+              Purchase seats for your studio or classroom in one invoice, then share 1-click seat
+              claim links with your team.
+            </p>
+            <div className="actions" style={{ alignItems: "flex-end" }}>
+              <Field label="Team Seats">
+                <input
+                  type="number"
+                  min={2}
+                  max={100}
+                  value={teamSeats}
+                  style={{ width: 110 }}
+                  onChange={e => setTeamSeats(Math.max(2, Math.min(100, Number(e.target.value) || 2)))}
+                />
+              </Field>
+              <PurchaseButton
+                kind="course"
+                targetId={courseId}
+                seats={teamSeats}
+                title={`Buy ${teamSeats} Team Seats`}
+                className="button subtle"
+              />
+            </div>
+          </div>
+        </details>
+      )}
+
+      {ownedSeats.length > 0 && (
+        <details className="panel" style={{ padding: 12 }} open>
+          <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+            Purchased Team Seat Claim Links ({ownedSeats.filter(s => s.status === "available").length} available of {ownedSeats.length})
+          </summary>
+          <div className="form-stack" style={{ marginTop: 10 }}>
+            {ownedSeats.map(seat => {
+              const url = `${window.location.origin}/learning/courses/${encodeURIComponent(courseId)}?claimSeat=${encodeURIComponent(seat.token)}`;
+              return (
+                <div key={seat.id} className="actions" style={{ justifyContent: "space-between" }}>
+                  <span className="small">
+                    <strong>Seat #{seat.seatIndex}</strong> ·{" "}
+                    {seat.status === "claimed"
+                      ? `Claimed by ${seat.claimedBy?.name || "member"}`
+                      : seat.status === "revoked"
+                        ? "Revoked"
+                        : "Ready to share"}
+                  </span>
+                  {seat.status === "available" && (
+                    <button
+                      type="button"
+                      className="button subtle small"
+                      onClick={() => void navigator.clipboard.writeText(url)}
+                    >
+                      Copy Claim Link
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

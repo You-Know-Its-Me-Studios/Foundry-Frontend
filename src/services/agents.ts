@@ -9,6 +9,8 @@ export type PersonalToken = {
   prefix: string;
   createdAt: string;
   scopes: string[];
+  dailyWriteLimit?: number | null;
+  allowedProjectIds?: string[];
   /** A token from before per-area access that may also claim card file scope and post Session Capsules. */
   coordination: boolean;
   lastUsedAt?: string;
@@ -35,10 +37,33 @@ const segment = encodeURIComponent;
 /** AI Agents settings: personal tokens, connected apps and what agents did. */
 export const agentsApi = {
   tokens: (signal?: AbortSignal) =>
-    request<{ items: PersonalToken[]; limit: number; areas: AgentArea[] }>("/agents/tokens", "GET", undefined, { signal }),
-  createToken: (name: string, scopes: string[]) =>
-    request<{ token: string; item: PersonalToken }>("/agents/tokens", "POST", { name, scopes }),
+    request<{
+      items: PersonalToken[];
+      limit: number;
+      areas: AgentArea[];
+      panicFrozen?: boolean;
+      panicFrozenAt?: string | null;
+    }>("/agents/tokens", "GET", undefined, { signal }),
+  createToken: (
+    name: string,
+    scopes: string[],
+    options?: { dailyWriteLimit?: number; allowedProjectIds?: string[] }
+  ) =>
+    request<{ token: string; item: PersonalToken }>("/agents/tokens", "POST", {
+      name,
+      scopes,
+      ...(options?.dailyWriteLimit ? { dailyWriteLimit: options.dailyWriteLimit } : {}),
+      ...(options?.allowedProjectIds?.length ? { allowedProjectIds: options.allowedProjectIds } : {})
+    }),
   revokeToken: (id: string) => request<void>(`/agents/tokens/${segment(id)}`, "DELETE"),
+  panicFreeze: (revokeAllTokens = false) =>
+    request<{ panicFrozen: boolean; panicFrozenAt: string; revokedTokens: number }>(
+      "/agents/panic-freeze",
+      "POST",
+      { revokeAllTokens }
+    ),
+  panicUnfreeze: () =>
+    request<{ panicFrozen: boolean }>("/agents/panic-unfreeze", "POST", {}),
   apps: (signal?: AbortSignal) => request<{ items: ConnectedApp[] }>("/agents/apps", "GET", undefined, { signal }),
   revokeApp: (grantId: string) => request<void>(`/agents/apps/${segment(grantId)}`, "DELETE"),
   activity: (page: number, signal?: AbortSignal) =>

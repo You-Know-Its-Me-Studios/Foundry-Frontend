@@ -35,6 +35,7 @@ import {
   moveOutline,
   moveSelectedOutline,
   moveToSection,
+  orderedCourse,
   outlineEntries,
   renameOutlineEntry,
   removeOutlineEntry,
@@ -42,6 +43,7 @@ import {
   setLessonKind,
   type OutlineEntry
 } from "./courseOutline";
+import { readFoundryText } from "../components/foundry-rich-text-format";
 import { LessonKindIcon } from "./LessonKindIcon";
 import "./course-lesson-editor.css";
 
@@ -440,7 +442,8 @@ export function CourseOutlineEditor({
   select: Select;
   disabled?: boolean;
 }) {
-  const profileId = useContext(AppContext)?.data.session.profileId;
+  const appCtx = useContext(AppContext);
+  const profileId = appCtx?.data.session.profileId;
   const storage = useMemo(() => courseViewStorage(profileId, courseId), [profileId, courseId]);
   const [position] = useState(() => {
     const raw = storage.read("outline");
@@ -498,6 +501,67 @@ export function CourseOutlineEditor({
     );
     setExpanded(current => [...current, id]);
     setRenaming(id);
+  }
+  function importMarkdownOutline(rawMarkdown: string) {
+    const normalized = rawMarkdown.replace(/\r\n?/g, "\n").replace(/^---\n[\s\S]*?\n---\n?/, "").trim();
+    if (!normalized) return;
+    const lines = normalized.split("\n");
+    const newSections: { id: string; title: string }[] = [];
+    const newLessons: CourseData["lessons"] = [];
+    const addedOrder: string[] = [];
+    const hasH2 = lines.some(line => /^##\s+\S/.test(line));
+    let currentSectionId: string | undefined;
+    let currentLessonTitle: string | null = null;
+    let currentLessonLines: string[] = [];
+    const flushLesson = () => {
+      const cleanBody = currentLessonLines.join("\n").trim();
+      if (!currentLessonTitle && !cleanBody) return;
+      const lessonId = crypto.randomUUID();
+      const doc = readFoundryText(cleanBody, { keepBlankLines: false }).document;
+      newLessons.push({
+        id: lessonId,
+        ...(currentSectionId ? { sectionId: currentSectionId } : {}),
+        kind: "lesson",
+        title: (currentLessonTitle || "Imported Lesson").slice(0, 200),
+        body: { type: "doc", content: doc.content || [{ type: "paragraph", content: [] }] }
+      });
+      addedOrder.push(lessonId);
+      currentLessonTitle = null;
+      currentLessonLines = [];
+    };
+    for (const line of lines) {
+      const h1 = /^#\s+(.+)$/.exec(line);
+      const h2 = /^##\s+(.+)$/.exec(line);
+      if (h1 && hasH2) {
+        flushLesson();
+        const secId = crypto.randomUUID();
+        newSections.push({ id: secId, title: h1[1].trim().slice(0, 200) });
+        addedOrder.push(secId);
+        currentSectionId = secId;
+      } else if ((h2 && hasH2) || (h1 && !hasH2)) {
+        flushLesson();
+        currentLessonTitle = (h2 ? h2[1] : h1![1]).trim();
+      } else {
+        currentLessonLines.push(line);
+      }
+    }
+    flushLesson();
+    if (!newLessons.length && !newSections.length) return;
+    change(current =>
+      orderedCourse(
+        {
+          ...current,
+          sections: [...current.sections, ...newSections],
+          lessons: [...current.lessons, ...newLessons]
+        },
+        [...(current.outlineOrder || []), ...addedOrder]
+      )
+    );
+    if (newSections.length) {
+      setExpanded(current => [...new Set([...current, ...newSections.map(s => s.id)])]);
+    }
+    if (newLessons[0]) select("lesson", newLessons[0].id);
+    appCtx?.toast(`Imported ${newLessons.length} lesson(s) from Markdown.`);
   }
   function createTest(sectionId?: string) {
     const id = crypto.randomUUID();
@@ -819,6 +883,26 @@ export function CourseOutlineEditor({
           <Plus size={16} />
           Add Section
         </button>
+        <label
+          className="lesson-outline-add"
+          style={{ cursor: disabled ? "not-allowed" : "pointer" }}
+          title="Import # Sections and ## Lessons from a .md file"
+        >
+          <Plus size={16} />
+          Import .md
+          <input
+            type="file"
+            accept=".md,.markdown,text/markdown,text/plain"
+            hidden
+            disabled={disabled}
+            onChange={event => {
+              const file = event.target.files?.[0];
+              event.currentTarget.value = "";
+              if (!file) return;
+              void file.text().then(importMarkdownOutline);
+            }}
+          />
+        </label>
       </div>
       {bulk === "move" && (
         <Modal title="Move Selected Content" onClose={() => setBulk(undefined)}>

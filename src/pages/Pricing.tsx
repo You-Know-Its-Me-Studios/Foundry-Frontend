@@ -311,7 +311,7 @@ export function Pricing() {
     let amity = 25;
     let storageGb = 5;
     let feeBps = 1000;
-    let paidProducts: number | null = 5;
+    let paidProducts: number | null = null;
     const chosenItems: { id: string; name: string; monthly: number; annual: number }[] = [];
     const hasGameDevPack = customPlan.packs.includes("pack-gamedev");
 
@@ -399,7 +399,7 @@ export function Pricing() {
   };
 
   const allowance = (plan: MembershipBenefits) => [
-    `${plan.introductions} project applications per month`,
+    `${plan.introductions} project applications per month (unused bids roll over up to ${plan.introductions * 2})`,
     ...(plan.amityCredits > 0
       ? [
           plan.id === "free"
@@ -409,7 +409,7 @@ export function Pricing() {
       : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses, Marketplace, and Glint`,
     plan.paidProducts === null
-      ? "Unlimited active paid products (free items always unlimited)"
+      ? "Unlimited active paid & free products (bounded only by storage)"
       : `${plan.paidProducts} active paid products (free items always unlimited)`,
     `${plan.productCommissionBps / 100}% Foundry fee on paid products, courses, sessions, and Glint games`
   ];
@@ -469,7 +469,7 @@ export function Pricing() {
         items: [
           "Glint Pass included ($3.99/mo value) + Alloy Express + White-label custom domain",
           "Storefront bundles, Complete-the-Collection credit, discount codes & scheduled sales",
-          "License Key API & stable/beta release channels with buyer changelog emails",
+          "License Key API, Signed Outbound Webhooks & stable/beta release channels",
           "Try-in-Browser 3D/audio/sprite previews, checkout order bumps & pre-launch waitlists",
           "Live Presskit, Private Playtest Vault -> Alloy Kanban, Glint Telemetry & 1 free Game Jam/qtr",
           "366-day trend reports & CSV exports for bookkeeping"
@@ -483,7 +483,7 @@ export function Pricing() {
           "Recruiting Shortlists, Team Chemistry & Timezone Radar + Provenance & Studio Credit Rolls",
           "External Client & Publisher Review Portals (Workbench + Kanban + weekly digests)",
           "Creator Affiliate Program (10% to 30% referral links) & Custom Storefront Domain",
-          "Automated buyer PDF/asset watermarking + Signed Outbound Webhooks & Creator API",
+          "Automated buyer PDF/asset watermarking for books, guides & asset packs",
           "Unlimited Glint Game Jam hosting + Verified Studio Trust Check included",
           "Optional Extra Studio Team Seats (+$9/mo each on one consolidated bill)"
         ]
@@ -494,7 +494,7 @@ export function Pricing() {
         heading: "Everything in Free, plus",
         items: [
           "Glint Pass included ($3.99/mo value) + Custom-domain portfolio & Live presskit",
-          "Storefront bundles, discounts & scheduled sales + Try-in-Browser previews",
+          "Storefront bundles, discounts, scheduled sales, Signed Webhooks & Try-in-Browser previews",
           "Matching alerts, analytics & 366-day CSV exports"
         ]
       };
@@ -562,7 +562,8 @@ export function Pricing() {
         {
           id: "applications",
           label: "Project applications",
-          value: plan => `${plan.introductions} / month`
+          note: "Unused monthly bids roll over up to 2x",
+          value: plan => `${plan.introductions} / month (up to ${plan.introductions * 2} rolled)`
         },
         {
           id: "amity-credits",

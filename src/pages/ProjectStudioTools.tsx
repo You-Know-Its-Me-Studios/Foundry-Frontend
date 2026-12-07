@@ -120,6 +120,11 @@ interface ProjectClearanceReport {
     completedKanbanTasks: number;
     acceptedTrialIterations: number;
   }[];
+  lockfile?: {
+    updatedAt: string;
+    packageCount: number;
+    externalPackages: { name: string; version: string; sha256?: string; spdx?: string }[];
+  } | null;
   proof: {
     algorithm: "sha256";
     digest: string;
@@ -448,6 +453,51 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
           >
             {downloading === "json" ? "Exporting…" : "Export JSON"}
           </button>
+          <label className="button subtle small" style={{ cursor: "pointer" }}>
+            Sync foundry-lock.json
+            <input
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={e => {
+                const file = e.target.files?.[0];
+                e.currentTarget.value = "";
+                if (!file) return;
+                void (async () => {
+                  try {
+                    setDownloadError(null);
+                    const parsed = JSON.parse(await file.text());
+                    const rawPkgs = Array.isArray(parsed?.packages) ? parsed.packages : [];
+                    const packages = rawPkgs.map((pkg: Record<string, unknown>) => ({
+                      ...(typeof pkg.productId === "string" ? { productId: pkg.productId } : {}),
+                      name: String(pkg.name || pkg.productId || "package"),
+                      version: String(pkg.version || "0.0.0"),
+                      ...(typeof pkg.sha256 === "string"
+                        ? { sha256: pkg.sha256 }
+                        : Array.isArray(pkg.files) && typeof (pkg.files[0] as { sha256?: unknown })?.sha256 === "string"
+                          ? { sha256: String((pkg.files[0] as { sha256: string }).sha256) }
+                          : {}),
+                      ...(typeof pkg.spdx === "string"
+                        ? { spdx: pkg.spdx }
+                        : typeof pkg.licenseTitle === "string"
+                          ? { spdx: pkg.licenseTitle }
+                          : {})
+                    }));
+                    await request(
+                      `/member-tools/projects/${encodeURIComponent(projectId)}/sync-lockfile`,
+                      "POST",
+                      { packages }
+                    );
+                    await state.refresh();
+                  } catch (err) {
+                    setDownloadError(
+                      err instanceof Error ? err : new Error("Invalid foundry-lock.json file.")
+                    );
+                  }
+                })();
+              }}
+            />
+          </label>
         </div>
       </div>
       <ErrorBox error={downloadError || undefined} />
@@ -902,6 +952,170 @@ export function ScheduledPulsePanel() {
                   }
                 >
                   Cancel
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function ProjectContractorGrantsPanel({ projectId }: { projectId: string }) {
+  const { toast } = useApp();
+  const task = useTask();
+  const [grants, setGrants] = useState<
+    {
+      id: string;
+      contractorId: string;
+      contractorName: string;
+      contractorHandle: string;
+      roleLabel: string;
+      scopes: string[];
+      status: string;
+      expiresAt: string;
+    }[]
+  >([]);
+  const [target, setTarget] = useState("");
+  const [roleLabel, setRoleLabel] = useState("External Contractor");
+  const [expiresInDays, setExpiresInDays] = useState(30);
+  const [scopes, setScopes] = useState<string[]>(["workbench", "playtests"]);
+
+  useEffect(() => {
+    request<{ items: typeof grants }>(
+      `/member-tools/projects/${encodeURIComponent(projectId)}/contractors`
+    )
+      .then(res => setGrants(res.items || []))
+      .catch(() => undefined);
+  }, [projectId]);
+
+  const toggleScope = (scope: string) => {
+    setScopes(prev =>
+      prev.includes(scope) ? prev.filter(s => s !== scope) : [...prev, scope]
+    );
+  };
+
+  return (
+    <section className="panel toolkit-card">
+      <div className="toolkit-card-head">
+        <div>
+          <h2>$0 Expiring Scoped Contractor Access</h2>
+          <p className="toolkit-card-sub">
+            Grant temporary, time-boxed workspace access to external QA, audio, or art contractors
+            with zero seat cost and zero billing, payout, or ownership permissions.
+          </p>
+        </div>
+        <Badge tone="active">$0 Seat Tax</Badge>
+      </div>
+
+      <ErrorBox error={task.error} />
+
+      <div className="toolkit-grid-3">
+        <Field label="Member @Handle or ID">
+          <input
+            value={target}
+            placeholder="@contractor"
+            onChange={e => setTarget(e.target.value)}
+          />
+        </Field>
+        <Field label="Role Label">
+          <input
+            value={roleLabel}
+            maxLength={80}
+            onChange={e => setRoleLabel(e.target.value)}
+          />
+        </Field>
+        <Field label="Auto-Expires After (Days)">
+          <input
+            type="number"
+            min={1}
+            max={180}
+            value={expiresInDays}
+            onChange={e => setExpiresInDays(Number(e.target.value))}
+          />
+        </Field>
+      </div>
+
+      <div className="toolkit-check-row">
+        {(
+          [
+            ["workbench", "Alloy Workbench & Builds"],
+            ["playtests", "Playtest Vaults"],
+            ["milestones", "Milestones"],
+            ["updates", "Draft Updates"]
+          ] as const
+        ).map(([id, labelText]) => (
+          <label key={id}>
+            <input
+              type="checkbox"
+              checked={scopes.includes(id)}
+              onChange={() => toggleScope(id)}
+            />
+            {labelText}
+          </label>
+        ))}
+      </div>
+
+      <div className="toolkit-actions">
+        <button
+          type="button"
+          className="button subtle small"
+          disabled={task.pending || !target.trim() || scopes.length === 0}
+          onClick={() =>
+            void task.run(async () => {
+              const res = await request<{ grant: (typeof grants)[number] }>(
+                `/member-tools/projects/${encodeURIComponent(projectId)}/contractors`,
+                "POST",
+                {
+                  target: target.trim(),
+                  roleLabel: roleLabel.trim() || "Scoped Contractor",
+                  scopes,
+                  expiresInDays
+                }
+              );
+              setGrants(prev => [res.grant, ...prev.filter(g => g.contractorId !== res.grant.contractorId)]);
+              setTarget("");
+              toast?.(`Granted expiring contractor access to ${res.grant.contractorName}.`);
+            })
+          }
+        >
+          Grant Expiring Access
+        </button>
+      </div>
+
+      {grants.length > 0 && (
+        <div className="toolkit-list">
+          {grants.map(g => (
+            <div key={g.id} className="toolkit-row">
+              <div className="toolkit-row-main">
+                <strong>{g.contractorName}</strong>
+                {g.contractorHandle ? ` (@${g.contractorHandle})` : ""} · {g.roleLabel} ·{" "}
+                <span className="muted">{g.scopes.join(", ")}</span>{" "}
+                <Badge tone={g.status === "active" ? "active" : "neutral"}>{g.status}</Badge>{" "}
+                <span className="muted" style={{ fontSize: 12.5 }}>
+                  Expires <DateLabel value={g.expiresAt} />
+                </span>
+              </div>
+              {g.status === "active" && (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      await request(
+                        `/member-tools/projects/${encodeURIComponent(projectId)}/contractors/${encodeURIComponent(g.id)}`,
+                        "DELETE"
+                      );
+                      setGrants(prev =>
+                        prev.map(row => (row.id === g.id ? { ...row, status: "revoked" } : row))
+                      );
+                      toast?.("Contractor access revoked.");
+                    })
+                  }
+                >
+                  Revoke Now
                 </button>
               )}
             </div>

@@ -137,7 +137,13 @@ export type NewPost = {
   embed?: EmbedRef;
 };
 /** For You is ranked; Following is newest first. A tag or search narrows either. */
-export type FeedFilter = { tab: "for-you" | "following"; tag?: HomeTag; q?: string };
+export type FeedFilter = {
+  tab: "for-you" | "following";
+  sort?: "ranked" | "recent";
+  noSlop?: boolean;
+  tag?: HomeTag;
+  q?: string;
+};
 export type RailBuilder = HomePerson & {
   prooflineEarned: boolean;
   shippedCount: number;
@@ -169,6 +175,8 @@ const at = (id: string) => encodeURIComponent(id);
 function feedQuery(filter: FeedFilter, after?: string) {
   const params = new URLSearchParams();
   if (filter.tab !== "for-you") params.set("tab", filter.tab);
+  if (filter.sort && filter.sort !== "ranked") params.set("sort", filter.sort);
+  if (filter.noSlop) params.set("noSlop", "true");
   if (filter.tag) params.set("tag", filter.tag);
   if (filter.q) params.set("q", filter.q);
   if (after) params.set("after", after);

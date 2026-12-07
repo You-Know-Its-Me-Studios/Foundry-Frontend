@@ -301,7 +301,13 @@ export function MarketplaceLibrary() {
                             <p>{item.entitlement.license.text}</p>
                             <p>{marketLabel(item.entitlement.updatePolicy.kind)}</p>
                             <p>
-                              Acquired <DateLabel value={item.entitlement.acquiredAt} />
+                              Acquired <DateLabel value={item.entitlement.acquiredAt} /> ·{" "}
+                              <a
+                                className="text-link"
+                                href={market.certificateUrl(item.entitlement.id)}
+                              >
+                                Download Signed License Certificate
+                              </a>
                             </p>
                           </details>
                           {item.team && (
@@ -352,6 +358,50 @@ export function MarketplaceLibrary() {
                               error={config.error}
                               retry={() => void config.refresh()}
                             />
+                          )}
+                          {item.available && item.archivedReleases && item.archivedReleases.length > 0 && (
+                            <details>
+                              <summary>
+                                Earlier Covered Versions ({item.archivedReleases.length})
+                              </summary>
+                              <div className="form-stack" style={{ marginTop: 8 }}>
+                                {item.archivedReleases.map(oldRel => (
+                                  <div key={oldRel.id} className="panel" style={{ padding: 12 }}>
+                                    <p style={{ margin: "0 0 6px" }}>
+                                      <strong>Version {oldRel.version}</strong>
+                                      {oldRel.publishedAt && (
+                                        <>
+                                          {" "}
+                                          · <DateLabel value={oldRel.publishedAt} />
+                                        </>
+                                      )}
+                                    </p>
+                                    {oldRel.files.map(file => (
+                                      <div className="market-file" key={file.id}>
+                                        <strong>{file.name}</strong>
+                                        <p className="small">
+                                          {file.platform} · {marketFileSize(file.size)}
+                                        </p>
+                                        <div className="actions">
+                                          <button
+                                            className="button subtle small"
+                                            disabled={!config.data?.deliveryAvailable || !!config.error}
+                                            onClick={() =>
+                                              setAccess({
+                                                file,
+                                                paid: item.team ? item.team.paid : !!item.order?.productAmount
+                                              })
+                                            }
+                                          >
+                                            Download v{oldRel.version}
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ))}
+                              </div>
+                            </details>
                           )}
                           <Link
                             className="text-link"
@@ -483,6 +533,25 @@ export function MarketplaceLibrary() {
                         >
                           Check Order Status
                         </button>
+                        {order.state === "paid" &&
+                          order.productAmount > 0 &&
+                          Date.now() - Date.parse(order.createdAt) <= 14 * 86400_000 && (
+                            <button
+                              className="button subtle"
+                              disabled={task.pending}
+                              onClick={() =>
+                                void task.run(async () => {
+                                  await market.selfRefund(order.id, {
+                                    requestId: crypto.randomUUID(),
+                                    reason: "Instant fair self-serve refund (within 14 days, unaccessed)"
+                                  });
+                                  await state.refresh();
+                                })
+                              }
+                            >
+                              Instant Self-Serve Refund (if unaccessed)
+                            </button>
+                          )}
                         {order.receiptUrl && (
                           <a
                             className="text-link"

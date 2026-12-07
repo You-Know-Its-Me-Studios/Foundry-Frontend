@@ -122,24 +122,18 @@ function foundryDesktopRail({
   ];
 
   if (signedIn) {
-    groups.push(
-      {
-        id: "workspace",
-        label: "Workspace",
-        items: [
-          link("/workspace", "Overview", icon(SquaresFour)),
-          link("/workspace/projects", "My Projects", icon(Folder)),
-          link("/workspace/store", "My Store", icon(Storefront)),
-          link("/workspace/library", "Library & Files", icon(Books)),
-          link("/workspace/analytics", "Analytics", icon(ChartLine))
-        ]
-      },
-      {
-        id: "presence",
-        label: "Presence",
-        items: [link("/workspace/publishing", "Presence", icon(Notebook))]
-      }
-    );
+    groups.push({
+      id: "workspace",
+      label: "Workspace",
+      items: [
+        link("/workspace", "Overview", icon(SquaresFour)),
+        link("/workspace/projects", "My Projects", icon(Folder)),
+        link("/workspace/store", "My Store", icon(Storefront)),
+        link("/workspace/publishing", "Portfolio & Bio", icon(Notebook)),
+        link("/workspace/library", "Library & Files", icon(Books)),
+        link("/workspace/analytics", "Analytics", icon(ChartLine))
+      ]
+    });
   } else {
     groups.push({
       id: "more",

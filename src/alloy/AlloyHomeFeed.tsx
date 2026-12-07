@@ -370,15 +370,19 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
   const tagParam = params.get("tag");
   const tag: HomeTag | undefined = isHomeTag(tagParam) ? tagParam : undefined;
   const q = params.get("q")?.trim().slice(0, 100) || undefined;
+  const sortMode: "ranked" | "recent" = params.get("sort") === "recent" ? "recent" : "ranked";
+  const noSlop = params.get("noSlop") === "1";
   const filter: FeedFilter = {
     tab: view === "following" ? "following" : "for-you",
+    ...(sortMode === "recent" ? { sort: "recent" } : {}),
+    ...(noSlop ? { noSlop: true } : {}),
     ...(tag ? { tag } : {}),
     ...(q ? { q } : {})
   };
   const viewer = data.session.profileId || "";
   const feed = usePaged(
     (after, signal) => homeApi.feed(filter, after, signal),
-    `feed:${viewer}:${filter.tab}:${tag || ""}:${q || ""}`,
+    `feed:${viewer}:${filter.tab}:${sortMode}:${noSlop ? "1" : "0"}:${tag || ""}:${q || ""}`,
     stream
   );
   const bookmarks = usePaged(
@@ -513,6 +517,24 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
                 {item.label}
               </button>
             ))}
+          </div>
+          <div className="alloy-home-pills" role="group" aria-label="Feed view options">
+            {view === "for-you" && (
+              <button
+                type="button"
+                aria-pressed={sortMode === "recent"}
+                onClick={() => change({ sort: sortMode === "recent" ? undefined : "recent" })}
+              >
+                Latest (Chronological)
+              </button>
+            )}
+            <button
+              type="button"
+              aria-pressed={noSlop}
+              onClick={() => change({ noSlop: noSlop ? undefined : "1" })}
+            >
+              No AI-Generated Drops
+            </button>
           </div>
           <PostList list={feed} empty={empty} />
         </>

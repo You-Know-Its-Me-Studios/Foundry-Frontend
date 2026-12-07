@@ -684,6 +684,8 @@ export interface CreditEntry {
 }
 export interface Subscription {
   orderId?: string;
+  unitAmount?: number;
+  membershipVersion?: string;
   fundedTerms?: {
     membership?: MembershipTerms;
     pricingVersion: number;
@@ -948,6 +950,7 @@ export interface ExpansionServices {
       kind: OrderKind;
       targetId?: string;
       amount?: number;
+      seats?: number;
       discountCode?: string;
       customPlan?: CustomPlanConfig;
     }): Promise<Quote>;

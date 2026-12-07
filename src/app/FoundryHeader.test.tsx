@@ -58,17 +58,18 @@ it("gives a visitor Explore and compact More on the rail, Sign In and Sign Up in
   }
 });
 
-it("renders the lean 3-group member rail with Pricing and Settings pinned at the rail's foot", () => {
+it("renders the lean 2-group member rail with Pricing and Settings pinned at the rail's foot", () => {
   const host = render("/workspace/projects", { signedIn: true, notificationCount: 3 });
-  for (const group of ["Explore", "Workspace", "Presence"])
+  for (const group of ["Explore", "Workspace"])
     expect(host.querySelector(`.app-rail [role="group"][aria-label="${group}"]`)).not.toBeNull();
+  expect(host.querySelector('.app-rail [role="group"][aria-label="Presence"]')).toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Creator Studio"]')).toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Presence & Studio"]')).toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Library & Saved"]')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/toolkit"]')).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')).not.toBeNull();
+  expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')?.textContent).toContain("Portfolio & Bio");
   for (const subPath of ["/workspace/business-card", "/workspace/link-hub", "/workspace/proposals"]) {
     const subHost = render(subPath, { signedIn: true });
     expect(subHost.querySelector('.app-rail a[href="/workspace/publishing"]')?.getAttribute("aria-current")).toBe("true");

@@ -251,6 +251,8 @@ export function UploadSlot({
   const live = slot === "build" ? studio.game.build : studio.game.demo;
   const liveUpload = slot === "build" ? studio.uploads.build : studio.uploads.demo;
   const pending = slot === "build" ? studio.uploads.pendingBuild : studio.uploads.pendingDemo;
+  const previous = slot === "build" ? studio.uploads.previousBuild : studio.uploads.previousDemo;
+  const [rollingBack, setRollingBack] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [run, setRun] = useState<{
     name: string;
@@ -379,6 +381,29 @@ export function UploadSlot({
                 </span>
               )}
             </p>
+          )}
+          {previous && (
+            <div className="glint-actions">
+              <button
+                type="button"
+                className="glint-button"
+                disabled={rollingBack || progress !== null}
+                onClick={async () => {
+                  setRollingBack(true);
+                  try {
+                    await studioApi.rollback(studio.game.id, slot);
+                    toast(`Rolled back ${slot === "build" ? "live game" : "demo"} to previous build.`);
+                    onChange();
+                  } catch (error) {
+                    toast(error instanceof Error ? error.message : "Rollback couldn't complete.");
+                  } finally {
+                    setRollingBack(false);
+                  }
+                }}
+              >
+                {rollingBack ? "Rolling back…" : `Rollback to previous ${slot} (${sizeLabel(previous.size)})`}
+              </button>
+            </div>
           )}
         </>
       ) : (

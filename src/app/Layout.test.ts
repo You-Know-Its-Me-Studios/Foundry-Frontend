@@ -197,15 +197,16 @@ it("keeps workspace subsections and account pages accurately highlighted in a st
     expect(render(presencePath)).toMatch(current("/workspace/publishing"));
   expect(render("/workspace/files")).toMatch(current("/workspace/library"));
 });
-it("renders the lean 3-group desktop rail with pinned Pricing/Settings and a lean zero-duplicate mobile drawer", () => {
+it("renders the lean 2-group desktop rail with pinned Pricing/Settings and a lean zero-duplicate mobile drawer", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
     areas: ["projects", "learning", "storefront", "library", "content"],
     stores: []
   };
   const html = render("/workspace/projects");
-  for (const group of ["Explore", "Workspace", "Presence"])
+  for (const group of ["Explore", "Workspace"])
     expect(html).toContain(`role="group" aria-label="${group}"`);
+  expect(html).not.toContain('role="group" aria-label="Presence"');
   expect(html).not.toContain('href="/workspace/toolkit"');
   for (const path of [
     "/workspace",

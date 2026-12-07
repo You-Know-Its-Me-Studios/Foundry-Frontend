@@ -220,6 +220,27 @@ export function MarketplaceSupport() {
                   </Link>
                 </details>
               )}
+              {selected.deliveryProof && (
+                <div className="info-box">
+                  <p>
+                    <strong>Cryptographic Delivery &amp; Playtime Proof</strong> ·{" "}
+                    {selected.deliveryProof.channel === "glint"
+                      ? `${Math.floor(selected.deliveryProof.meteredPlaySeconds / 60)}m metered playtime`
+                      : selected.deliveryProof.bytesStreamed
+                        ? `${selected.deliveryProof.downloadCount} R2 stream${selected.deliveryProof.downloadCount === 1 ? "" : "s"} recorded`
+                        : "0 release bytes streamed from R2"}
+                    {selected.deliveryProof.firstStreamedAt && (
+                      <>
+                        {" "}
+                        · First accessed <DateLabel value={selected.deliveryProof.firstStreamedAt} />
+                      </>
+                    )}
+                  </p>
+                  <p className="small muted" style={{ wordBreak: "break-all" }}>
+                    {selected.deliveryProof.reason} · Proof SHA-256: <code>{selected.deliveryProof.proofDigest}</code>
+                  </p>
+                </div>
+              )}
               <SupportConversation key={selected.id} caseId={selected.id} />
               {selected.state !== "resolved" && (
                 <Field

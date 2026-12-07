@@ -196,6 +196,8 @@ async function blogContent(env: Env, path: string, slug: string | undefined, que
   };
   page.snapshot = publicSnapshot(path, query, [{ key: `blog-post:${slug}`, data: post }, ...(author ? [{ key: `blog-author:${post.authorId}`, data: author }] : [])]);
   page.html = renderPublic(page.snapshot, env.API_BASE_URL);
+  const plainBody = post.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  page.markdown = `# ${post.title}\n\n${post.description}\n\n${plainBody}\n`;
   return page;
 }
 /** /help, /help/<section> and /help/<section>/<slug>, rendered from the Help build's files with
@@ -323,6 +325,20 @@ async function content(env: Env, path: string, version?: string | null, query = 
     const snapshot = value.snapshot as unknown as PublicSnapshot;
     if (snapshot.version !== 1 || snapshot.location !== path + (query ? `?${query}` : "") || !snapshot.data || snapshot.data.session?.profileId !== null || !Array.isArray(snapshot.resources) || snapshot.resources.length > 80 || snapshot.resources.some(entry => !entry || typeof entry.key !== "string" || !publicResourceKey(entry.key))) throw new DiscoveryFailure(503);
     page.snapshot = snapshot; page.html = renderPublic(snapshot, env.API_BASE_URL);
+    if (!page.markdown) {
+      const rawSections = isObject(value.page) && Array.isArray((value.page as { sections?: unknown[] }).sections)
+        ? ((value.page as { sections: { heading?: string; paragraphs?: string[]; links?: { label?: string; href?: string }[] }[] }).sections)
+        : [];
+      const mdBlocks = [`# ${page.title}`, page.description];
+      for (const sec of rawSections) {
+        if (sec.heading) mdBlocks.push(`## ${sec.heading}`);
+        if (Array.isArray(sec.paragraphs) && sec.paragraphs.length) mdBlocks.push(sec.paragraphs.join("\n\n"));
+        if (Array.isArray(sec.links) && sec.links.length) {
+          mdBlocks.push(sec.links.map(l => `- [${l.label || l.href}](${l.href})`).join("\n"));
+        }
+      }
+      page.markdown = `${mdBlocks.filter(Boolean).join("\n\n")}\n`;
+    }
     return page;
   }
 }
@@ -335,16 +351,63 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
     if (path === "/robots.txt") response = textResponse(robots(production), "text/plain");
     else if (path === "/llms.txt") response = textResponse(llms(), "text/plain");
     else if (path === "/agents.txt") response = textResponse(agents(), "text/plain");
-    else if (path.endsWith(".md")) {
+    else if (/^\/feeds\/(roles|devlogs|marketplace|glint|courses)\.(rss|xml|json)$/.test(path)) {
+      const m = /^\/feeds\/(roles|devlogs|marketplace|glint|courses)\.(rss|xml|json)$/.exec(path)!;
+      const fmt = m[2] === "json" ? "json" : "rss";
+      const upstream = await fetch(`${env.API_BASE_URL.replace(/\/$/, "")}/discovery/feeds/${m[1]}?format=${fmt}`, {
+        headers: { Accept: fmt === "json" ? "application/feed+json" : "application/rss+xml" },
+      });
+      if (!upstream.ok) throw new DiscoveryFailure(upstream.status === 404 ? 404 : 503);
+      const body = await upstream.text();
+      response = new Response(body, {
+        status: 200,
+        headers: {
+          "Content-Type": fmt === "json" ? "application/feed+json; charset=utf-8" : "application/rss+xml; charset=utf-8",
+          "Cache-Control": "public, max-age=120",
+        },
+      });
+    } else if (path.endsWith(".md")) {
       const source = path.slice(0, -3);
       const helpSource = source === "/help" || /^\/help\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(source);
-      if ((!STATIC_PATHS.includes(source) && !helpSource && !/^\/portfolio\/[a-zA-Z0-9_-]+$/.test(source)) || source === "/") return;
+      const blogSource = BLOG_PATH.test(source);
+      const entitySource = publicDynamicPath(source) || /^\/portfolio\/[a-zA-Z0-9_-]+$/.test(source);
+      if ((!STATIC_PATHS.includes(source) && !helpSource && !blogSource && !entitySource) || source === "/") return;
       const page = await content(env, source, url.searchParams.get("version"), url.search.slice(1));
       if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
       if (!page?.markdown) throw new DiscoveryFailure(404);
       response = textResponse(page.markdown, "text/markdown", 200, policies[source] ? "no-store" : "public, max-age=300");
       response.headers.set("Link", `<${CANONICAL_ORIGIN}${source}>; rel="canonical", <${CANONICAL_ORIGIN}/llms.txt>; rel="describedby"`);
       response.headers.set("X-Robots-Tag", "noindex");
+    } else if (path.endsWith(".json") && !path.startsWith("/blog/") && !path.startsWith("/help/")) {
+      const source = path.slice(0, -5);
+      if (!publicDynamicPath(source) && !STATIC_PATHS.includes(source)) return;
+      if (source === "/") return;
+      const page = await content(env, source, url.searchParams.get("version"), url.search.slice(1));
+      if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
+      if (!page) throw new DiscoveryFailure(404);
+      const jsonBody = JSON.stringify(
+        {
+          schema: "foundry-entity/1",
+          path: source,
+          canonicalUrl: `${CANONICAL_ORIGIN}${source}`,
+          title: page.title,
+          description: page.description,
+          ...(page.facts ? { facts: page.facts } : {}),
+          ...(page.breadcrumbs ? { breadcrumbs: page.breadcrumbs } : {}),
+          ...(page.markdown ? { markdown: page.markdown } : {}),
+        },
+        null,
+        2,
+      );
+      response = new Response(jsonBody, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=180",
+          Link: `<${CANONICAL_ORIGIN}${source}>; rel="canonical"`,
+          "X-Robots-Tag": "noindex",
+        },
+      });
     }
     if (response) {
       if (!production) response.headers.set("X-Robots-Tag", "noindex, nofollow");

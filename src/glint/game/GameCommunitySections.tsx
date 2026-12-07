@@ -173,14 +173,59 @@ export function GameAchievements({ slug, count }: { slug: string; count: number 
   return <AchievementsView count={count} loading={data.loading && !data.value} value={data.value} />;
 }
 
-/** Player cloud save slots for this game with safe two-step reset. */
+/** Player cloud save slots for this game with safe two-step reset and 1-click JSON export/import. */
 export function CloudSavesCard({ slug }: { slug: string }) {
   const { account, toast } = useApp();
   const saves = useGlintResource(() => glintSdkApi.listSaves(slug).catch(() => ({ slots: [] as GlintSaveMeta[] })), [slug, account?.email]);
   const [confirmSlot, setConfirmSlot] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const slots = saves.value?.slots || [];
-  if (!slots.length) return null;
+
+  const exportFile = async () => {
+    setBusy(true);
+    try {
+      const bundle = await glintSdkApi.exportSaves(slug);
+      if (!bundle.slots.length) {
+        toast("No saved slots found to export yet.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slug}-glint-saves.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast(`Exported ${bundle.slots.length} save slot${bundle.slots.length === 1 ? "" : "s"}.`);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Save export failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { slots?: { slot: string; data: unknown; label?: string; summary?: string }[] };
+      if (!Array.isArray(parsed?.slots) || parsed.slots.length === 0) {
+        throw new Error("Invalid save file format.");
+      }
+      const result = await glintSdkApi.importSaves(slug, { slots: parsed.slots });
+      toast(`Imported ${result.imported} save slot${result.imported === 1 ? "" : "s"}.`);
+      saves.retry();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Save import failed.");
+    } finally {
+      setBusy(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
 
   const remove = async (slot: string) => {
     setBusy(true);
@@ -198,34 +243,58 @@ export function CloudSavesCard({ slug }: { slug: string }) {
 
   return (
     <section className="glint-card" aria-label="Cloud saves">
-      <h2>Cloud saves</h2>
-      <ul className="glint-sdk-list">
-        {slots.map(slot => (
-          <li key={slot.slot} className="glint-sdk-row">
-            <div>
-              <strong>{slot.slot}</strong>
-              <p className="glint-muted glint-num">
-                {sizeLabel(slot.bytes)} · {new Date(slot.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-              </p>
-            </div>
-            {confirmSlot === slot.slot ? (
-              <div className="glint-actions">
-                <button type="button" className="glint-link-button glint-danger-link" disabled={busy} onClick={() => void remove(slot.slot)}>
-                  Confirm reset
-                </button>
-                <button type="button" className="glint-link-button" disabled={busy} onClick={() => setConfirmSlot(null)}>
-                  Cancel
-                </button>
+      <h2>Saves &amp; Local Backup</h2>
+      {slots.length > 0 && (
+        <ul className="glint-sdk-list">
+          {slots.map(slot => (
+            <li key={slot.slot} className="glint-sdk-row">
+              <div>
+                <strong>{slot.slot}</strong>
+                <p className="glint-muted glint-num">
+                  {sizeLabel(slot.bytes)} · {new Date(slot.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                </p>
               </div>
-            ) : (
-              <button type="button" className="glint-link-button" disabled={busy} onClick={() => setConfirmSlot(slot.slot)}>
-                <Trash size={14} aria-hidden="true" /> Reset
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <p className="glint-muted">Saves sync automatically when you play signed in.</p>
+              {confirmSlot === slot.slot ? (
+                <div className="glint-actions">
+                  <button type="button" className="glint-link-button glint-danger-link" disabled={busy} onClick={() => void remove(slot.slot)}>
+                    Confirm reset
+                  </button>
+                  <button type="button" className="glint-link-button" disabled={busy} onClick={() => setConfirmSlot(null)}>
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className="glint-link-button" disabled={busy} onClick={() => setConfirmSlot(slot.slot)}>
+                  <Trash size={14} aria-hidden="true" /> Reset
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="glint-actions">
+        {slots.length > 0 && (
+          <button type="button" className="glint-button glint-button-small" disabled={busy} onClick={() => void exportFile()}>
+            Export Save (.json)
+          </button>
+        )}
+        <button
+          type="button"
+          className="glint-button glint-button-small"
+          disabled={busy}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          Import Save (.json)
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          style={{ display: "none" }}
+          onChange={e => void importFile(e.target.files?.[0])}
+        />
+      </div>
+      <p className="glint-muted">Saves sync automatically when signed in, and pre-update backups are kept automatically across game updates.</p>
     </section>
   );
 }

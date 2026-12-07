@@ -241,7 +241,7 @@ export type GlintPassStatus =
     };
 /** A support or refund request in the Marketplace's support system. */
 export type GlintRequest = { id: string; orderId?: string; kind?: string; state: string; subject?: string; createdAt: string; updatedAt?: string; lastSubstantiveReplyAt?: string; lastBuyerMessageAt?: string };
-export type GlintPurchase = { id: string; title: string; productId?: string; total: number; state: string; paidAt?: string; createdAt: string; receiptUrl?: string; path?: string; refundRequest: GlintRequest | null };
+export type GlintPurchase = { id: string; title: string; productId?: string; total: number; state: string; paidAt?: string; createdAt: string; receiptUrl?: string; path?: string; meteredPlaySeconds?: number; eligibleForInstantRefund?: boolean; refundRequest: GlintRequest | null };
 export type GlintPreferences = { email: Record<string, boolean>; labels: Record<string, string> };
 
 export type GlintSort = "new" | "trending" | "playing" | "rating" | "title";
@@ -383,6 +383,7 @@ export type StudioDocument = {
   status: "ready" | "checking" | "failed";
   error?: string;
 };
+export type StudioPreviousBuild = { size: number; fileCount: number; updatedAt: string; hash: string };
 export type StudioGame = {
   game: GlintGame;
   sale?: GlintActiveSale | null;
@@ -391,7 +392,14 @@ export type StudioGame = {
   ratingDue: ("build" | "demo")[];
   refundPolicies: { id: string; title: string; text: string }[];
   store: { owner: boolean; paymentStatus?: string; seller: { ready: boolean; supportEmail: string; sellerDisclosure: string } };
-  uploads: { build?: StudioUpload; demo?: StudioUpload; pendingBuild?: StudioUpload; pendingDemo?: StudioUpload };
+  uploads: {
+    build?: StudioUpload;
+    demo?: StudioUpload;
+    pendingBuild?: StudioUpload;
+    pendingDemo?: StudioUpload;
+    previousBuild?: StudioPreviousBuild;
+    previousDemo?: StudioPreviousBuild;
+  };
 };
 export type StudioGameInput = Partial<{
   title: string;
@@ -477,6 +485,8 @@ export const studioApi = {
   seller: (gameId: string, input: { supportEmail: string; sellerDisclosure: string }) => request<StudioGame>(studio(`/games/${id(gameId)}/seller`), "PUT", input),
   publish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/publish`), "POST", {}),
   unpublish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/unpublish`), "POST", {}),
+  rollback: (gameId: string, slot: "build" | "demo" = "build") =>
+    request<StudioGame>(studio(`/games/${id(gameId)}/rollback`), "POST", { slot }),
   /** Permanently deletes a game nobody has bought or claimed, with its builds. */
   deleteGame: (gameId: string) => request<{ completed: true }>(studio(`/games/${id(gameId)}`), "DELETE"),
   analytics: (gameId: string, days: number) => request<StudioAnalytics>(studio(`/games/${id(gameId)}/analytics?days=${days}`)),
@@ -519,6 +529,11 @@ export type SupportMessage = { id: string; senderId?: string; authorId?: string;
 /** Support and refunds: the Marketplace's own endpoints. */
 export const supportApi = {
   requestRefund: (input: { productId: string; orderId: string; subject: string; text: string; appeal?: boolean }) => request<GlintRequest>("/marketplace/support", "POST", { ...input, kind: "refund" }),
+  selfRefund: (orderId: string, reason?: string) =>
+    request(`/marketplace/orders/${id(orderId)}/self-refund`, "POST", {
+      requestId: crypto.randomUUID(),
+      ...(reason && reason.trim().length >= 10 ? { reason: reason.trim() } : {}),
+    }),
   messages: (ticketId: string) => request<{ messages: SupportMessage[]; nextBefore?: string }>(`/marketplace/support/${id(ticketId)}/messages`),
   reply: (ticketId: string, body: string) => request(`/marketplace/support/${id(ticketId)}/messages`, "POST", { clientId: crypto.randomUUID(), body }),
   escalate: (ticketId: string) => request<GlintRequest>(`/marketplace/support/${id(ticketId)}/escalate`, "POST"),
@@ -594,6 +609,12 @@ export type GlintLeaderboardDef = {
 export const glintSdkApi = {
   boot: (slug: string) => request<GlintSdkBoot>(`/glint/games/${id(slug)}/sdk/boot`),
   listSaves: (slug: string) => request<{ slots: GlintSaveMeta[] }>(`/glint/games/${id(slug)}/sdk/saves`),
+  exportSaves: (slug: string) =>
+    request<{ schema: string; gameId: string; slug: string; exportedAt: string; slots: GlintSaveRecord[] }>(
+      `/glint/games/${id(slug)}/sdk/saves-export`,
+    ),
+  importSaves: (slug: string, bundle: { slots: { slot: string; data: unknown; label?: string; summary?: string }[] }) =>
+    request<{ ok: boolean; imported: number }>(`/glint/games/${id(slug)}/sdk/saves-import`, "POST", bundle),
   loadSave: (slug: string, slot: string) => request<{ save: GlintSaveRecord | null }>(`/glint/games/${id(slug)}/sdk/saves/${id(slot)}`),
   writeSave: (slug: string, slot: string, data: unknown, meta?: { label?: string; summary?: string }) =>
     request<{ ok: boolean; slot: string; bytes: number; bytesUsed: number; updatedAt: number; revision?: number }>(

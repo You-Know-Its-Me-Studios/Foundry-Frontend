@@ -65,6 +65,9 @@ const ProjectRoadmapSharingTools = lazy(() =>
 const ProjectClearancePanel = lazy(() =>
   import("./ProjectStudioTools").then(module => ({ default: module.ProjectClearancePanel }))
 );
+const ProjectContractorGrantsPanel = lazy(() =>
+  import("./ProjectStudioTools").then(module => ({ default: module.ProjectContractorGrantsPanel }))
+);
 
 export function Manage() {
   return (
@@ -308,7 +311,8 @@ function ProjectManagement() {
               <Link className="text-link" to={`/manage/${p.id}/settings`}>
                 Recruitment Settings
               </Link>
-              .
+              . Applicant bids are automatically refunded and open roles pause if an application goes
+              21 days with zero owner response.
             </p>
           )}
           <div className="manage-role-list">
@@ -490,7 +494,8 @@ function ProjectManagement() {
           </section>
           <ProjectMembershipHistory projectId={p.id} />
           {owner && (
-            <Suspense fallback={<PageLoader label="Loading Team Radar…" />}>
+            <Suspense fallback={<PageLoader label="Loading Team Tools…" />}>
+              <ProjectContractorGrantsPanel projectId={p.id} />
               <TeamRadarPanel projectId={p.id} />
             </Suspense>
           )}
@@ -698,7 +703,39 @@ function UpdateManager({ projectId, owner }: { projectId: string; owner: boolean
               );
             }}
           >
-            <h2>{editing ? "Edit Progress Update" : "Share Project Progress"}</h2>
+            <div className="split-header">
+              <h2>{editing ? "Edit Progress Update" : "Share Project Progress"}</h2>
+              <label className="button subtle small" style={{ cursor: "pointer" }}>
+                Import Markdown (.md)
+                <input
+                  type="file"
+                  accept=".md,.markdown,text/markdown,text/plain"
+                  hidden
+                  onChange={e => {
+                    const file = e.target.files?.[0];
+                    e.currentTarget.value = "";
+                    if (!file) return;
+                    void file.text().then(raw => {
+                      let content = raw.replace(/\r\n?/g, "\n").trim();
+                      let parsedTitle = "";
+                      const fm = /^---\n([\s\S]*?)\n---\n?/.exec(content);
+                      if (fm) {
+                        const titleMatch = /^title:\s*["']?(.+?)["']?\s*$/m.exec(fm[1]);
+                        if (titleMatch) parsedTitle = titleMatch[1].trim();
+                        content = content.slice(fm[0].length).trim();
+                      }
+                      const h1 = /^#\s+(.+)\n+/.exec(content);
+                      if (h1) {
+                        if (!parsedTitle) parsedTitle = h1[1].trim();
+                        content = content.slice(h1[0].length).trim();
+                      }
+                      if (parsedTitle) setTitle(parsedTitle.slice(0, 140));
+                      setBody(content.slice(0, 10000));
+                    });
+                  }}
+                />
+              </label>
+            </div>
             <Field label="Update Title" required>
               <input
                 value={title}

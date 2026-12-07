@@ -72,7 +72,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How much does Foundry cost?",
     answer:
-      "Foundry has three memberships. Free costs nothing and includes 5 GB of storage, 5 paid products and a 10% platform fee on sales. Plus is $19 a month or $190 a year, with 50 GB, 25 paid products and a 5% fee. Pro is $39 a month or $390 a year, with 200 GB, unlimited paid products and a 3% fee."
+      "Foundry starts free with 5 GB of shared storage, unlimited free and paid products within storage, 10 monthly project bids (rolling over up to 2x), and a 10% platform fee on sales. Role presets include Solo ($15/mo or $150/yr, 50 GB, 8% fee), Creator ($24/mo or $240/yr, 100 GB, 5% fee, webhooks, licenses, playtests), and Studio ($39/mo or $390/yr, 250 GB, 3% fee, full team & client suite), plus a Custom Plan builder."
   }
 ];
 

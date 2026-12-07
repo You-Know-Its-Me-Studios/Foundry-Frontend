@@ -344,10 +344,16 @@ async function glintGame(
   context: ExecutionContext,
 ) {
   const glintBase = { ...baseHeaders, "X-Robots-Tag": "noindex" };
+  const expectedSubSlug =
+    env.GAMES_HOST && url.hostname.endsWith(`.${env.GAMES_HOST}`)
+      ? url.hostname.slice(0, -(env.GAMES_HOST.length + 1))
+      : null;
   const access = /^\/([a-z0-9-]{3,48})\/(launch|renew)$/.exec(url.pathname);
   if (access) {
-    const [, slug, action] = access,
-      grant = await launchGrant(url.searchParams.get("t") || "", env, allowed, slug);
+    const [, slug, action] = access;
+    if (expectedSubSlug && expectedSubSlug !== slug)
+      return new Response("Not Found", { status: 404, headers: glintBase });
+    const grant = await launchGrant(url.searchParams.get("t") || "", env, allowed, slug);
     const headers = new Headers(glintBase);
     headers.append("Set-Cookie", accessCookie(grant));
     if (action === "renew") return new Response(null, { status: 204, headers });
@@ -359,6 +365,8 @@ async function glintGame(
   const file = /^\/([a-z0-9-]{3,48})\/(r2?\/)?(b|x)\/([a-f0-9]{24})\/(.*)$/.exec(url.pathname);
   if (!file) return new Response("Not Found", { status: 404, headers: glintBase });
   const [, slug, publicPrefix, mode, hash, rest] = file;
+  if (expectedSubSlug && expectedSubSlug !== slug)
+    return new Response("Not Found", { status: 404, headers: glintBase });
   const isPublicRoute = !!publicPrefix;
   const rangeHeader = request.headers.get("Range");
   const cacheablePublicAsset = isPublicRoute && !rangeHeader && request.method === "GET";
@@ -578,8 +586,11 @@ export default {
         .map((origin) => origin.trim())
         .filter(Boolean);
       const match = /^\/(play|download)\/([^/]+)\/(.+)$/.exec(url.pathname);
-      // Games never share an origin with downloads or Workbench builds.
-      if (env.GAMES_HOST ? url.hostname === env.GAMES_HOST : !match)
+      // Games never share an origin with downloads or Workbench builds; supports both GAMES_HOST and <slug>.GAMES_HOST.
+      const isGamesHost = env.GAMES_HOST
+        ? url.hostname === env.GAMES_HOST || url.hostname.endsWith(`.${env.GAMES_HOST}`)
+        : !match;
+      if (isGamesHost)
         return await glintGame(request, env, url, baseHeaders, allowed, context);
       if (!match)
         return new Response("Not Found", { status: 404, headers: baseHeaders });

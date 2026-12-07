@@ -9,7 +9,7 @@ import { SectionLoader } from "../components/loading/Loaders";
 import { UpgradeLink, useMembership } from "../components/MembershipTools";
 import { Badge, Confirm, ErrorBox, Field, Modal } from "../components/ui";
 import { CodeInput } from "../components/ui/code-input";
-import { agentsApi, mcpEndpoint, type AgentActivityEntry, type AgentArea, type ConnectedApp, type PersonalToken } from "../services/agents";
+import { agentsApi, mcpEndpoint, type AgentArea, type ConnectedApp, type PersonalToken } from "../services/agents";
 import { authClient, request } from "../services/api";
 import "./agent-settings.css";
 import "./foundry-workspace.css";
@@ -377,19 +377,33 @@ function ConnectedApps({ areas }: { areas: AgentArea[] }) {
 }
 
 function PersonalTokens({ endpoint }: { endpoint: string }) {
-  const { account } = useApp(),
+  const { account, toast } = useApp(),
     [params] = useSearchParams(),
     task = useTask();
   const tokens = useResource(signal => agentsApi.tokens(signal), "agent-tokens");
+  const toolkitCtx = useResource(
+    signal =>
+      request<{ projects: { id: string; name: string }[] }>(
+        "/member-tools/toolkit-context",
+        "GET",
+        undefined,
+        { signal }
+      ),
+    "agent-token-projects"
+  );
   // A token outlives this browser session, so creating one needs a sign-in confirmed in the last few minutes.
   const security = useResource(() => authClient.mfa.status(), "agent-sign-in");
   const [name, setName] = useState(""),
     [scopes, setScopes] = useState<Set<string>>(new Set()),
+    [dailyWriteLimit, setDailyWriteLimit] = useState(""),
+    [allowedProjects, setAllowedProjects] = useState<Set<string>>(new Set()),
     [password, setPassword] = useState(""),
     [code, setCode] = useState(""),
     [created, setCreated] = useState<{ token: string; item: PersonalToken }>(),
     [revoking, setRevoking] = useState<PersonalToken>();
   const areas = tokens.data?.areas ?? [];
+  const projects = toolkitCtx.data?.projects ?? [];
+  const panicFrozen = Boolean(tokens.data?.panicFrozen);
   const needsSignIn = !!security.data && !security.data.recentPrimaryAuthentication;
   const full = !!tokens.data && tokens.data.items.length >= tokens.data.limit;
   const providers = (account?.providers || []).filter((provider): provider is "google" | "github" => provider === "google" || provider === "github");
@@ -416,8 +430,16 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
   const create = (event: FormEvent) => {
     event.preventDefault();
     void task.run(async () => {
+      const parsedCap = dailyWriteLimit.trim() ? Number(dailyWriteLimit.trim()) : undefined;
       try {
-        setCreated(await agentsApi.createToken(name.trim(), [...scopes]));
+        setCreated(
+          await agentsApi.createToken(name.trim(), [...scopes], {
+            ...(parsedCap && Number.isInteger(parsedCap) && parsedCap > 0
+              ? { dailyWriteLimit: parsedCap }
+              : {}),
+            ...(allowedProjects.size ? { allowedProjectIds: [...allowedProjects] } : {})
+          })
+        );
       } catch (error) {
         // The sign-in confirmation may have lapsed while this page stayed open.
         void security.refresh();
@@ -425,14 +447,79 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
       }
       setName("");
       setScopes(new Set());
+      setDailyWriteLimit("");
+      setAllowedProjects(new Set());
       await tokens.refresh();
     });
   };
 
   return (
     <section className="panel form-stack" aria-labelledby="agents-tokens">
-      <h2 id="agents-tokens">Personal Tokens</h2>
-      <p>For apps you set up with a config file, such as Claude Code, Codex and Cursor. Choose what each token may read and change.</p>
+      <div className="toolkit-card-head">
+        <div>
+          <h2 id="agents-tokens">Personal Tokens &amp; Kill-Switch</h2>
+          <p className="muted">
+            For CLI tools and coding agents (`fdy_…`). Scope tokens to specific projects, cap daily
+            writes, or freeze all agent activity in one click.
+          </p>
+        </div>
+        <div className="actions">
+          {panicFrozen ? (
+            <button
+              type="button"
+              className="button small"
+              disabled={task.pending || needsSignIn}
+              title={needsSignIn ? "Confirm your sign-in below before unfreezing agents" : undefined}
+              onClick={() =>
+                void task.run(async () => {
+                  await agentsApi.panicUnfreeze();
+                  await tokens.refresh();
+                  toast("AI agent and personal token access unfrozen.");
+                })
+              }
+            >
+              Unfreeze AI Agents
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="button subtle small"
+                disabled={task.pending}
+                onClick={() =>
+                  void task.run(async () => {
+                    await agentsApi.panicFreeze(false);
+                    await tokens.refresh();
+                    toast("Panic switch active: all MCP apps and personal tokens are frozen.");
+                  })
+                }
+              >
+                Freeze All AI Agents
+              </button>
+              <button
+                type="button"
+                className="button subtle small"
+                disabled={task.pending}
+                onClick={() =>
+                  void task.run(async () => {
+                    const r = await agentsApi.panicFreeze(true);
+                    await tokens.refresh();
+                    toast(`Frozen all AI agents and permanently revoked ${r.revokedTokens} token(s).`);
+                  })
+                }
+              >
+                Freeze &amp; Revoke Tokens
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      {panicFrozen && (
+        <div className="panel subtle-panel">
+          <strong>AI Agent Panic Switch is ACTIVE.</strong> Every `fdy_` personal token, CLI call, and
+          connected OAuth MCP app is blocked with HTTP 401/403 until you confirm sign-in and unfreeze.
+        </div>
+      )}
       {(tokens.error || security.error) && (
         <ErrorBox
           error={tokens.error || security.error}
@@ -495,6 +582,49 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
               </div>
             ))}
           </fieldset>
+          <div className="toolkit-grid-2">
+            <Field
+              label="Daily Write Hard Cap (optional)"
+              hint="Hard kill-switch per 24h (1-10,000 writes). Requests cleanly stop when reached."
+            >
+              <input
+                type="number"
+                min={1}
+                max={10000}
+                placeholder="Unlimited (30/min burst cap)"
+                value={dailyWriteLimit}
+                disabled={full || task.pending}
+                onChange={e => setDailyWriteLimit(e.target.value)}
+              />
+            </Field>
+            {projects.length > 0 && (
+              <Field
+                label="Restrict to Specific Projects (optional)"
+                hint="Leave unchecked to allow all of your projects."
+              >
+                <div className="toolkit-check-row">
+                  {projects.slice(0, 12).map(proj => (
+                    <label key={proj.id}>
+                      <input
+                        type="checkbox"
+                        checked={allowedProjects.has(proj.id)}
+                        disabled={full || task.pending}
+                        onChange={e =>
+                          setAllowedProjects(prev => {
+                            const next = new Set(prev);
+                            if (e.target.checked) next.add(proj.id);
+                            else next.delete(proj.id);
+                            return next;
+                          })
+                        }
+                      />
+                      {proj.name}
+                    </label>
+                  ))}
+                </div>
+              </Field>
+            )}
+          </div>
           {full && <p className="small muted">You have {tokens.data.limit} active tokens. Revoke one you no longer use first.</p>}
           <ErrorBox error={task.error} />
           <div className="actions">
@@ -512,6 +642,10 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
                 <strong>{item.name}</strong>
                 <span className="small muted">
                   {item.prefix}… · {scopeSummary(areas, item.scopes)}
+                  {item.dailyWriteLimit ? ` · Cap: ${item.dailyWriteLimit} writes/day` : ""}
+                  {item.allowedProjectIds?.length
+                    ? ` · Scoped to ${item.allowedProjectIds.length} project(s)`
+                    : ""}
                   {item.coordination ? " · May claim card file scope and post Session Capsules" : ""}
                 </span>
                 <span className="small muted">
@@ -558,57 +692,67 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
 }
 
 function ActivityLog() {
-  const first = useResource(signal => agentsApi.activity(1, signal), "agent-activity");
-  const [more, setMore] = useState<{ items: AgentActivityEntry[]; next?: number }>();
-  const task = useTask();
-  // Pages are counted from the newest entry, so a change made between pages can repeat one; each shows once.
-  const shown = new Set<string>();
-  const items = [...(first.data?.items ?? []), ...(more?.items ?? [])].filter(entry => !shown.has(entry.id) && !!shown.add(entry.id));
-  const next = more ? more.next : first.data?.next;
+  const [auditCat, setAuditCat] = useState<"all" | "security" | "agents" | "releases" | "portals">("all");
+  const audit = useResource(
+    signal =>
+      request<{
+        items: { id: string; at: string; category: string; action: string; summary: string; target?: string }[];
+      }>(`/member-tools/security-audit?category=${auditCat}`, "GET", undefined, { signal }),
+    `security-audit:${auditCat}`
+  );
   return (
     <section className="panel form-stack" aria-labelledby="agents-activity">
-      <h2 id="agents-activity">Agent Activity</h2>
-      <p className="small muted">
-        Every change an AI agent made for you{first.data ? `, kept for ${first.data.keepDays} days` : ""}.
-      </p>
-      {first.error && <ErrorBox error={first.error} retry={() => void first.refresh()} />}
-      {!first.data && !first.error && <SectionLoader label="Loading agent activity…" />}
-      {first.data && !items.length && <p className="muted">No changes yet.</p>}
-      {!!items.length && (
+      <div className="toolkit-card-head">
+        <div>
+          <h2 id="agents-activity">Security, Studio &amp; Agent Audit Log</h2>
+          <p className="small muted">
+            Free unified audit trail across sign-ins, MFA &amp; passkeys, MCP/token writes, NDA
+            portfolio unlocks, Client Review Portal opens, contractor grants, and release publishes.
+          </p>
+        </div>
+        <a className="button subtle small" href="/api/member-tools/security-audit.csv">
+          Export CSV
+        </a>
+      </div>
+      <div className="sub-filter-pills" role="group" aria-label="Audit log categories">
+        {(
+          [
+            ["all", "All Events"],
+            ["security", "Sign-Ins & Security"],
+            ["agents", "AI Agents & Tokens"],
+            ["portals", "NDA & Review Portals"],
+            ["releases", "Releases & Store"]
+          ] as const
+        ).map(([id, labelText]) => (
+          <button
+            key={id}
+            type="button"
+            className={auditCat === id ? "active" : ""}
+            aria-pressed={auditCat === id}
+            onClick={() => setAuditCat(id)}
+          >
+            {labelText}
+          </button>
+        ))}
+      </div>
+      {audit.error && <ErrorBox error={audit.error} retry={() => void audit.refresh()} />}
+      {!audit.data && !audit.error && <SectionLoader label="Loading audit log…" />}
+      {audit.data && !audit.data.items.length && <p className="muted">No matching events recorded yet.</p>}
+      {!!audit.data?.items.length && (
         <ul className="agent-list agent-activity">
-          {items.map(entry => (
+          {audit.data.items.map(entry => (
             <li key={entry.id}>
               <div>
-                <strong>
-                  <code>{entry.tool}</code>
-                  {entry.failed ? " · Did not complete" : ""}
-                </strong>
-                <span className="small muted">
-                  {entry.via.kind === "app" ? "App" : "Token"}: {entry.via.name}
-                  {entry.target ? ` · ${entry.target.kind} ${entry.target.id}` : ""} · {when(entry.at)}
-                </span>
+                <strong>{entry.summary}</strong>{" "}
+                <Badge>{entry.category}</Badge>
+                <div className="small muted">
+                  <code>{entry.action}</code>
+                  {entry.target ? ` · ${entry.target}` : ""} · {when(entry.at)}
+                </div>
               </div>
             </li>
           ))}
         </ul>
-      )}
-      <ErrorBox error={task.error} />
-      {next && (
-        <div className="actions">
-          <button
-            type="button"
-            className="button subtle small"
-            disabled={task.pending}
-            onClick={() =>
-              void task.run(async () => {
-                const page = await agentsApi.activity(next);
-                setMore(previous => ({ items: [...(previous?.items ?? []), ...page.items], next: page.next }));
-              })
-            }
-          >
-            Show More
-          </button>
-        </div>
       )}
     </section>
   );
@@ -632,6 +776,22 @@ function WebhooksSection() {
   const [webhooks, setWebhooks] = useState<
     { id: string; url: string; events: string[]; enabled: boolean; secretPreview?: string }[]
   >([]);
+  const [expandedWh, setExpandedWh] = useState<string | null>(null);
+  const [deliveriesByWh, setDeliveriesByWh] = useState<
+    Record<
+      string,
+      {
+        id: string;
+        event: string;
+        statusCode: number | null;
+        ok: boolean;
+        attempts?: number;
+        maxAttempts?: number;
+        nextRetryAt?: string | null;
+        deliveredAt: string;
+      }[]
+    >
+  >({});
   const [whUrl, setWhUrl] = useState("");
   const [whEvents, setWhEvents] = useState<string[]>([
     "order.completed",
@@ -740,6 +900,24 @@ function WebhooksSection() {
                 <button
                   type="button"
                   className="button subtle small"
+                  onClick={() => {
+                    if (expandedWh === ep.id) {
+                      setExpandedWh(null);
+                      return;
+                    }
+                    setExpandedWh(ep.id);
+                    void request<{ items: (typeof deliveriesByWh)[string] }>(
+                      `/webhooks/endpoints/${encodeURIComponent(ep.id)}/deliveries`
+                    )
+                      .then(r => setDeliveriesByWh(prev => ({ ...prev, [ep.id]: r.items || [] })))
+                      .catch(() => undefined);
+                  }}
+                >
+                  {expandedWh === ep.id ? "Hide Deliveries" : "Deliveries & Replay"}
+                </button>
+                <button
+                  type="button"
+                  className="button subtle small"
                   onClick={() =>
                     void task.run(async () => {
                       await request(`/webhooks/endpoints/${encodeURIComponent(ep.id)}`, "DELETE");
@@ -751,6 +929,54 @@ function WebhooksSection() {
                   Delete
                 </button>
               </div>
+              {expandedWh === ep.id && (
+                <div style={{ width: "100%", marginTop: 10 }}>
+                  {(deliveriesByWh[ep.id] || []).length === 0 ? (
+                    <p className="small muted">No deliveries recorded for this endpoint yet.</p>
+                  ) : (
+                    <ul className="agent-list">
+                      {(deliveriesByWh[ep.id] || []).slice(0, 15).map(del => (
+                        <li key={del.id}>
+                          <div>
+                            <strong>{del.event}</strong>{" "}
+                            <Badge tone={del.ok ? "ok" : "warn"}>
+                              {del.ok ? `HTTP ${del.statusCode}` : `Failed (${del.statusCode || "err"})`}
+                            </Badge>
+                            <span className="small muted">
+                              Attempt {del.attempts || 1}/{del.maxAttempts || 4} · {when(del.deliveredAt)}
+                              {del.nextRetryAt ? ` · Next retry ${when(del.nextRetryAt)}` : ""}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="button subtle small"
+                            disabled={task.pending}
+                            onClick={() =>
+                              void task.run(async () => {
+                                const replayed = await request<(typeof deliveriesByWh)[string][number]>(
+                                  `/webhooks/endpoints/${encodeURIComponent(ep.id)}/deliveries/${encodeURIComponent(del.id)}/replay`,
+                                  "POST"
+                                );
+                                setDeliveriesByWh(prev => ({
+                                  ...prev,
+                                  [ep.id]: [replayed, ...(prev[ep.id] || [])]
+                                }));
+                                toast(
+                                  replayed.ok
+                                    ? `Replay succeeded (HTTP ${replayed.statusCode}).`
+                                    : "Replay failed; queued for retry."
+                                );
+                              })
+                            }
+                          >
+                            Replay
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -967,13 +1193,14 @@ type DeveloperSection = "tokens" | "webhooks" | "memory" | "activity";
 export function AgentSettings() {
   const endpoint = mcpEndpoint();
   const [params, setParams] = useSearchParams();
-  const rawTab = params.get("tab");
+  const rawTab = params.get("tab") || params.get("section");
   const activeTab: DeveloperSection =
     rawTab === "webhooks" || rawTab === "memory" || rawTab === "activity" ? rawTab : "tokens";
   const tokens = useResource(signal => agentsApi.tokens(signal), "agent-tokens");
 
   const selectTab = (next: DeveloperSection) => {
     const updated = new URLSearchParams(params);
+    updated.delete("section");
     if (next === "tokens") updated.delete("tab");
     else updated.set("tab", next);
     setParams(updated, { replace: true });
@@ -1012,6 +1239,23 @@ export function AgentSettings() {
           <SetupInstructions endpoint={endpoint} />
           <ConnectedApps areas={tokens.data?.areas ?? []} />
           <PersonalTokens endpoint={endpoint} />
+          <section className="panel form-stack" aria-labelledby="headless-parity-heading">
+            <h2 id="headless-parity-heading">Open Feeds, Clean Endpoints &amp; Lockfile CLI</h2>
+            <p className="small muted">
+              Append <code>.md</code> or <code>.json</code> to any public Foundry project, profile,
+              storefront, product, or course URL for clean machine-readable output, or subscribe via RSS
+              2.0 and JSON Feed 1.1:
+            </p>
+            <Snippet
+              text={`# Pull licensed Marketplace packages & verify SHA-256 into foundry-lock.json\ncurl -fsSL ${window.location.origin}/cli/foundry-pull.mjs -o foundry-pull.mjs\nFOUNDRY_API_TOKEN=fdy_... node foundry-pull.mjs`}
+              caption="Foundry Lockfile CLI"
+            />
+            <div className="small muted">
+              Public feeds: <code>/feeds/roles.rss</code> · <code>/feeds/roles.json</code> ·{" "}
+              <code>/feeds/marketplace.rss</code> · <code>/feeds/projects/&lt;id&gt;.rss</code> ·{" "}
+              <code>/feeds/stores/&lt;handle&gt;.rss</code>
+            </div>
+          </section>
         </>
       )}
       {activeTab === "webhooks" && <WebhooksSection />}

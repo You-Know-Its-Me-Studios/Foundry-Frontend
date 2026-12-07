@@ -135,9 +135,32 @@ export function RefundRequest({ order, onChange }: { order: GlintPurchase; onCha
           </p>
         )}
         {ticket && showThread && <SupportThread ticketId={ticket.id} me={data.session.profileId || ""} />}
-        <button type="button" className="glint-link-button" onClick={() => setOpen(true)}>
-          {isAppeal ? "Appeal refund decision" : "Request a refund"}
-        </button>
+        <div className="glint-actions">
+          {order.eligibleForInstantRefund && !isAppeal && (
+            <button
+              type="button"
+              className="glint-button glint-button-accent"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await supportApi.selfRefund(order.id);
+                  toast("Instant refund queued (<15 minutes played within 14 days).");
+                  onChange();
+                } catch (error) {
+                  toast(error instanceof Error ? error.message : "Instant refund unavailable; send a request to the creator instead.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Instant Self-Serve Refund ({Math.floor((order.meteredPlaySeconds || 0) / 60)}m played)
+            </button>
+          )}
+          <button type="button" className="glint-link-button" onClick={() => setOpen(true)}>
+            {isAppeal ? "Appeal refund decision" : "Request a refund"}
+          </button>
+        </div>
       </div>
     );
   return (

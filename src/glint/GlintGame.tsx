@@ -14,7 +14,7 @@ import {
 import { useApp } from "../app/state";
 import { RatingBadge } from "../components/RatingBadge";
 import { glintPath } from "../domain/origins";
-import { glintApi, type GlintGamePage as GamePageData } from "./api";
+import { glintApi, glintSdkApi, type GlintGamePage as GamePageData } from "./api";
 import { GlintLoader } from "./brand";
 import { MuteIcon, SessionEnded, useGameSession } from "./player";
 import { GlintRoomRail } from "./GlintRoomRail";
@@ -471,6 +471,7 @@ export function GlintFullScreen() {
   const idleTimerRef = useRef<number>(0);
 
   const [copiedShare, setCopiedShare] = useState(false);
+  const [saveExportNotice, setSaveExportNotice] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toolbarFocused, setToolbarFocused] = useState(false);
   const [chromeVisible, setChromeVisible] = useState(true);
@@ -658,6 +659,37 @@ export function GlintFullScreen() {
                     onClick={() => session.frame.current?.focus()}
                   >
                     Enter game
+                  </button>
+                  <button
+                    type="button"
+                    className="glint-button glint-button-small"
+                    onClick={async () => {
+                      const flash = (msg: string) => {
+                        setSaveExportNotice(msg);
+                        window.setTimeout(() => setSaveExportNotice(null), 2500);
+                      };
+                      try {
+                        const bundle = await glintSdkApi.exportSaves(slug);
+                        if (!bundle.slots.length) {
+                          flash("No saves yet");
+                          return;
+                        }
+                        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = `${slug}-glint-saves.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        URL.revokeObjectURL(url);
+                        flash("Save exported");
+                      } catch {
+                        flash("Export failed");
+                      }
+                    }}
+                  >
+                    {saveExportNotice || "Export save"}
                   </button>
                   {session.showControllerButton && (
                     <button

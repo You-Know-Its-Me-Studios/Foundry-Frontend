@@ -322,6 +322,8 @@ export function MarketplaceProductTools({
               </button>
             </div>
           </div>
+
+          <CoCreatorSplitLedger productId={productId} />
         </div>
       </details>
 
@@ -491,6 +493,11 @@ export function StoreGrowthTools({
   const [activeSpotlights, setActiveSpotlights] = useState<
     { id: string; productId: string; channel: string; expiresAt: string; status: string }[]
   >([]);
+  const [shieldEnabled, setShieldEnabled] = useState(true);
+  const [shieldMaxIpHourly, setShieldMaxIpHourly] = useState(8);
+  const [shieldMaxPending, setShieldMaxPending] = useState(3);
+  const [shieldBlockFailed, setShieldBlockFailed] = useState(true);
+  const [shieldBlocked30d, setShieldBlocked30d] = useState(0);
 
   useEffect(() => {
     if (!spotlightProductId && products.length > 0) setSpotlightProductId(products[0].id);
@@ -518,6 +525,25 @@ export function StoreGrowthTools({
       .catch(() => undefined);
     request<{ items: typeof activeSpotlights }>("/marketplace/spotlights/mine")
       .then(r => setActiveSpotlights(r.items || []))
+      .catch(() => undefined);
+    request<{
+      config: {
+        enabled: boolean;
+        maxCheckoutsPerIpPerHour: number;
+        maxPendingPerBuyer: number;
+        blockRapidFailedAttempts: boolean;
+      };
+      blockedCount30d: number;
+    }>(`/marketplace/stores/${encodeURIComponent(store.id)}/velocity-shield`)
+      .then(r => {
+        if (r.config) {
+          setShieldEnabled(Boolean(r.config.enabled));
+          setShieldMaxIpHourly(r.config.maxCheckoutsPerIpPerHour || 8);
+          setShieldMaxPending(r.config.maxPendingPerBuyer || 3);
+          setShieldBlockFailed(Boolean(r.config.blockRapidFailedAttempts));
+        }
+        setShieldBlocked30d(r.blockedCount30d || 0);
+      })
       .catch(() => undefined);
   }, [store.id]);
 
@@ -673,6 +699,258 @@ export function StoreGrowthTools({
           </div>
         )}
       </section>
+
+      <section className="panel toolkit-card">
+        <div className="toolkit-card-head">
+          <div>
+            <h2>Card-Testing &amp; Checkout Velocity Shield</h2>
+            <p className="toolkit-card-sub">
+              Protects your connected Stripe account from automated stolen-card testing and dispute
+              fees by blocking suspicious bursts before Stripe is called.
+            </p>
+          </div>
+          <Badge tone={shieldEnabled ? "active" : "neutral"}>
+            {shieldBlocked30d} blocked (30d)
+          </Badge>
+        </div>
+
+        <label className="toolkit-check-line">
+          <input
+            type="checkbox"
+            checked={shieldEnabled}
+            onChange={e => setShieldEnabled(e.target.checked)}
+          />
+          Enable Checkout Velocity Shield (free for all sellers)
+        </label>
+
+        <div className="toolkit-grid-2">
+          <Field label="Max Checkouts per IP / Hour">
+            <input
+              type="number"
+              min={2}
+              max={100}
+              value={shieldMaxIpHourly}
+              onChange={e => setShieldMaxIpHourly(Number(e.target.value))}
+            />
+          </Field>
+          <Field label="Max Open Pending Checkouts / Buyer">
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={shieldMaxPending}
+              onChange={e => setShieldMaxPending(Number(e.target.value))}
+            />
+          </Field>
+        </div>
+
+        <label className="toolkit-check-line">
+          <input
+            type="checkbox"
+            checked={shieldBlockFailed}
+            onChange={e => setShieldBlockFailed(e.target.checked)}
+          />
+          Auto-cool-off accounts after 4 expired/cancelled payment attempts in 30 minutes
+        </label>
+
+        <div className="toolkit-actions">
+          <button
+            type="button"
+            className="button subtle small"
+            disabled={task.pending}
+            onClick={() =>
+              void task.run(async () => {
+                await request(
+                  `/marketplace/stores/${encodeURIComponent(store.id)}/velocity-shield`,
+                  "PUT",
+                  {
+                    enabled: shieldEnabled,
+                    maxCheckoutsPerIpPerHour: shieldMaxIpHourly,
+                    maxPendingPerBuyer: shieldMaxPending,
+                    blockRapidFailedAttempts: shieldBlockFailed
+                  }
+                );
+                toast?.("Checkout Velocity Shield settings saved.");
+              })
+            }
+          >
+            Save Velocity Shield
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function CoCreatorSplitLedger({ productId }: { productId: string }) {
+  const { toast } = useApp();
+  const task = useTask();
+  const [rows, setRows] = useState<{ target: string; role: string; sharePercent: number }[]>([]);
+  const [newTarget, setNewTarget] = useState("");
+  const [newRole, setNewRole] = useState("Co-Creator");
+  const [newPct, setNewPct] = useState(25);
+  const [ledger, setLedger] = useState<{
+    orderCount: number;
+    grossCents: number;
+    netProceedsCents: number;
+    ownerRetainedCents: number;
+    collaborators: {
+      profileId: string;
+      handle: string;
+      name: string;
+      role: string;
+      shareBps: number;
+      acceptedAt: string | null;
+      owedCents: number;
+    }[];
+  } | null>(null);
+  const [isOwner, setIsOwner] = useState(true);
+
+  useEffect(() => {
+    request<{
+      isOwner: boolean;
+      ledger: NonNullable<typeof ledger>;
+    }>(`/member-tools/revenue-splits/${encodeURIComponent(productId)}`)
+      .then(res => {
+        setIsOwner(res.isOwner);
+        setLedger(res.ledger);
+        setRows(
+          (res.ledger.collaborators || []).map(c => ({
+            target: c.handle || c.profileId,
+            role: c.role,
+            sharePercent: c.shareBps / 100
+          }))
+        );
+      })
+      .catch(() => undefined);
+  }, [productId]);
+
+  const totalPct = rows.reduce((s, r) => s + Number(r.sharePercent || 0), 0);
+
+  return (
+    <div className="toolkit-divider">
+      <div className="toolkit-card-head">
+        <div>
+          <strong style={{ fontSize: 14 }}>Co-Creator Revenue-Split Schedule &amp; Live Net Ledger</strong>
+          <p className="toolkit-card-sub">
+            Track signed collaborator percentages against real settled net proceeds (after Stripe
+            and platform fees) and export cent-accurate payout CSVs.
+          </p>
+        </div>
+        {ledger && (
+          <a
+            className="button subtle small"
+            href={`/api/member-tools/revenue-splits/${encodeURIComponent(productId)}/export.csv`}
+          >
+            Export Ledger CSV
+          </a>
+        )}
+      </div>
+
+      {ledger && (
+        <div className="toolkit-row">
+          <span>
+            <strong>{ledger.orderCount}</strong> settled sales · Gross{" "}
+            <strong>{dollars(ledger.grossCents)}</strong> · Net Proceeds{" "}
+            <strong>{dollars(ledger.netProceedsCents)}</strong> · Owner Retained{" "}
+            <strong>{dollars(ledger.ownerRetainedCents)}</strong>
+          </span>
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <div className="toolkit-list">
+          {rows.map((row, idx) => {
+            const liveCollab = ledger?.collaborators[idx];
+            return (
+              <div key={`${row.target}-${idx}`} className="toolkit-row">
+                <div className="toolkit-row-main">
+                  <strong>@{row.target}</strong> · {row.role} · <strong>{row.sharePercent}%</strong>
+                  {liveCollab && (
+                    <>
+                      {" "}
+                      · Owed <strong>{dollars(liveCollab.owedCents)}</strong>{" "}
+                      <Badge tone={liveCollab.acceptedAt ? "active" : "neutral"}>
+                        {liveCollab.acceptedAt ? "Accepted" : "Pending Acceptance"}
+                      </Badge>
+                    </>
+                  )}
+                </div>
+                {isOwner && (
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    onClick={() => setRows(prev => prev.filter((_, i) => i !== idx))}
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {isOwner && (
+        <>
+          <div className="toolkit-grid-3">
+            <Field label="Collaborator @Handle">
+              <input
+                value={newTarget}
+                placeholder="@collaborator"
+                onChange={e => setNewTarget(e.target.value)}
+              />
+            </Field>
+            <Field label="Role">
+              <input value={newRole} onChange={e => setNewRole(e.target.value)} />
+            </Field>
+            <Field label="Net Share (%)">
+              <input
+                type="number"
+                min={1}
+                max={100}
+                step={0.5}
+                value={newPct}
+                onChange={e => setNewPct(Number(e.target.value))}
+              />
+            </Field>
+          </div>
+          <div className="toolkit-actions">
+            <button
+              type="button"
+              className="button subtle small"
+              disabled={!newTarget.trim() || newPct <= 0 || totalPct + newPct > 100}
+              onClick={() => {
+                setRows(prev => [
+                  ...prev,
+                  { target: newTarget.trim().replace(/^@/, ""), role: newRole.trim() || "Co-Creator", sharePercent: newPct }
+                ]);
+                setNewTarget("");
+              }}
+            >
+              Add Co-Creator ({Math.max(0, 100 - totalPct).toFixed(1)}% owner remaining)
+            </button>
+            <button
+              type="button"
+              className="button small"
+              disabled={task.pending || totalPct > 100}
+              onClick={() =>
+                void task.run(async () => {
+                  const res = await request<{ ledger: NonNullable<typeof ledger> }>(
+                    `/member-tools/revenue-splits/${encodeURIComponent(productId)}`,
+                    "PUT",
+                    { collaborators: rows, notes: "" }
+                  );
+                  setLedger(res.ledger);
+                  toast?.("Co-creator revenue-split schedule saved.");
+                })
+              }
+            >
+              Save Split Schedule
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
