@@ -1,4 +1,5 @@
 import { PDFDocument } from "pdf-lib";
+import type { CardOrientation } from "./cardTemplates";
 
 /** Exact US business card dimensions with 0.125" bleed on all sides: 3.75" x 2.25" = 270pt x 162pt. */
 export const PRINT_CARD_WIDTH_PT = 270;
@@ -18,30 +19,24 @@ function dataUrlToUint8Array(dataUrl: string): Uint8Array {
 export async function buildBusinessCardPrintPdf(params: {
   frontPngDataUrl: string;
   backPngDataUrl?: string | null;
+  orientation?: CardOrientation;
   title?: string;
 }): Promise<Blob> {
   const doc = await PDFDocument.create();
   if (params.title) doc.setTitle(params.title);
   doc.setCreator("Foundry Business Card Studio");
 
+  const pageW = params.orientation === "vertical" ? PRINT_CARD_HEIGHT_PT : PRINT_CARD_WIDTH_PT;
+  const pageH = params.orientation === "vertical" ? PRINT_CARD_WIDTH_PT : PRINT_CARD_HEIGHT_PT;
+
   const frontImage = await doc.embedPng(dataUrlToUint8Array(params.frontPngDataUrl));
-  const frontPage = doc.addPage([PRINT_CARD_WIDTH_PT, PRINT_CARD_HEIGHT_PT]);
-  frontPage.drawImage(frontImage, {
-    x: 0,
-    y: 0,
-    width: PRINT_CARD_WIDTH_PT,
-    height: PRINT_CARD_HEIGHT_PT
-  });
+  const frontPage = doc.addPage([pageW, pageH]);
+  frontPage.drawImage(frontImage, { x: 0, y: 0, width: pageW, height: pageH });
 
   if (params.backPngDataUrl) {
     const backImage = await doc.embedPng(dataUrlToUint8Array(params.backPngDataUrl));
-    const backPage = doc.addPage([PRINT_CARD_WIDTH_PT, PRINT_CARD_HEIGHT_PT]);
-    backPage.drawImage(backImage, {
-      x: 0,
-      y: 0,
-      width: PRINT_CARD_WIDTH_PT,
-      height: PRINT_CARD_HEIGHT_PT
-    });
+    const backPage = doc.addPage([pageW, pageH]);
+    backPage.drawImage(backImage, { x: 0, y: 0, width: pageW, height: pageH });
   }
 
   const pdfBytes = await doc.save();

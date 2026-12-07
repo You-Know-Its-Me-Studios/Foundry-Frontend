@@ -11,6 +11,7 @@ export type CardDetail = { value: string; include: boolean };
 export type CardLink = { label: string; url: string; include: boolean };
 export type CardCanvasLayout = {
   version: 1;
+  orientation?: "horizontal" | "vertical";
   front: Record<string, unknown>;
   back: Record<string, unknown>;
 };
