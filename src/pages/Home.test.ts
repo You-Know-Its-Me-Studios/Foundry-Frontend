@@ -11,7 +11,11 @@ import { homeCopy } from "../home/content";
 const mocks = vi.hoisted(() => ({
   app: {} as any,
   route: {} as any,
-  people: {} as any
+  people: {} as any,
+  metrics: { data: undefined as any, error: false }
+}));
+vi.mock("../home/metrics", () => ({
+  usePublicMetrics: () => mocks.metrics
 }));
 vi.mock("../app/state", async () => ({
   AppContext: (await import("react")).createContext(null),
@@ -85,6 +89,7 @@ beforeEach(() => {
   };
   mocks.route = { loading: false, error: undefined, refresh: vi.fn(), counts: {} };
   mocks.people = { data: undefined, error: undefined, refresh: vi.fn() };
+  mocks.metrics = { data: undefined, error: false };
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -153,7 +158,7 @@ it("shows the project's own recruitment facts and omits details it does not supp
   expect(sparse).not.toHaveProperty("Commitment");
 });
 
-it("puts the first recruiting project beside the hero and lists open roles below", async () => {
+it("elevates the interactive AlloyShowcase in the hero and lists the spotlight and open roles below", async () => {
   const ids = ["first", "second", "third", "fourth", "fifth"];
   mocks.app.data.projects = ids.map(id => ({ ...project, id, name: `Project ${id}` }));
   mocks.app.data.saved = [];
@@ -168,7 +173,11 @@ it("puts the first recruiting project beside the hero and lists open roles below
     compensation: { kinds: [] }
   }));
   await render();
-  const spotlight = container.querySelector(".front-lead .project-spotlight-card");
+  const heroTabs = [...container.querySelectorAll(".front-lead .alloy-showcase [role='tab']")].map(
+    tab => tab.textContent?.trim()
+  );
+  expect(heroTabs).toEqual(["Compare Builds", "Kanban", "Ask /amity", "Pulse & Glint"]);
+  const spotlight = container.querySelector(".front-spotlight-inline .project-spotlight-card");
   expect(spotlight?.querySelector("h2")?.textContent).toBe("Project first");
   const row = [...container.querySelectorAll(".front-role-index li")].map(item =>
     item.querySelector('a[href^="/projects/"]')?.getAttribute("href")
@@ -187,17 +196,46 @@ it("puts the first recruiting project beside the hero and lists open roles below
   ).toContain("All Projects");
 });
 
-it("preserves the project destination through registration and MFA", async () => {
+it("keeps clear benefit copy below 25 items and swaps to numeric counts at 25 or more", async () => {
+  mocks.metrics.data = {
+    projects: 1,
+    people: 24,
+    products: 25,
+    learning: 140,
+    updatedAt: "2026-12-07T00:00:00Z"
+  };
   await render();
+  const doors = [...container.querySelectorAll(".front-today li")].map(item => item.textContent);
+  expect(doors[0]).toContain("Post what you're building");
+  expect(doors[0]).not.toContain("1 project");
+  expect(doors[1]).toContain("Find indie engineers");
+  expect(doors[1]).not.toContain("24 people");
+  expect(doors[2]).toContain("25 products");
+  expect(doors[3]).toContain("140 courses and resources");
+});
+
+it("renders the 60-second instant wedges and live Marketplace and Glint preview cards", async () => {
+  await render();
+  expect(container.querySelector('.front-wedges a[href="/try/business-card"]')).not.toBeNull();
+  expect(container.querySelector('.front-wedges a[href="/projects/new"]')).not.toBeNull();
+  expect(container.querySelector('.front-wedges a[href="/marketplace?xrayClean=1"]')).not.toBeNull();
   expect(
-    container.querySelector('a[href="/register?app=foundry&next=%2Fprojects%2Fnew"]')
-  ).not.toBeNull();
+    container.querySelector('.front-wedges a[href="/marketplace?categories=coding-assistant-tools"]')
+      ?.textContent
+  ).toContain("Claude Code");
+  expect(container.querySelector(".front-preview-card.is-marketplace .xray-badge")).not.toBeNull();
+  expect(container.querySelector('.front-preview-card.is-marketplace a[href="/marketplace?pricing=free"]')).not.toBeNull();
+  expect(container.querySelector('.front-preview-card.is-glint a[href="/jams"]')).not.toBeNull();
+});
+
+it("routes visitors to clean registration or MFA without forcing /projects/new", async () => {
+  await render();
+  expect(container.querySelector('a[href="/register?app=foundry"]')).not.toBeNull();
+  expect(container.querySelector('a[href*="next=%2Fprojects%2Fnew"]')).toBeNull();
   mocks.app.person = { id: "member" };
   mocks.app.mfaChallenge = { pending: true };
   await render();
-  expect(
-    container.querySelector('a[href="/sign-in/mfa?app=foundry&next=%2Fprojects%2Fnew"]')
-  ).not.toBeNull();
+  expect(container.querySelector('a[href="/sign-in/mfa?app=foundry"]')).not.toBeNull();
   mocks.app.mfaChallenge = undefined;
   await render();
   expect(container.querySelector('a[href="/projects/new"]')).not.toBeNull();
@@ -293,7 +331,7 @@ it("keeps the actual server people markup identical to the initial client state"
   // The DOM and the server also serialize inline styles with different spacing.
   const markup = (html?: string) =>
     html
-      ?.replace(/(flh-|foundry-rock-)[A-Za-z0-9_]+/g, "$1id")
+      ?.replace(/(fl[hi]-|foundry-rock-)[A-Za-z0-9_]+/g, "$1id")
       .replace(
         /style="([^"]*)"/g,
         (_, style: string) => `style="${style.replace(/\s+/g, "").replace(/;$/, "")}"`

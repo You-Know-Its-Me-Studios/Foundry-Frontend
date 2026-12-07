@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, X } from "@/components/icons";
+import { ArrowRight, Sparkle, X } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { useWorkspaceSummary } from "../app/state";
 import { notificationServices } from "../services/data";
@@ -14,6 +14,8 @@ import { useNotificationRead } from "../components/useNotificationRead";
 import { notificationAge } from "../components/NotificationMenu";
 import { ErrorBox, PageHead } from "../components/ui";
 import { SectionLoader } from "../components/loading/Loaders";
+import { NextSteps } from "../onboarding/NextSteps";
+import { openAmityWidget } from "../amity/amityWidgetStore";
 import "./foundry-workspace.css";
 
 const startHereKey = (profileId: string) => `foundry:start-here-dismissed:${profileId}`;
@@ -40,51 +42,118 @@ export function StartHere() {
     (workspace.counts.products ?? 0) > 0
   )
     return null;
-  const steps = [
+  const steps: Array<{
+    key: string;
+    title: string;
+    body: string;
+    to?: string;
+    href?: string;
+    onClick?: () => void;
+  }> = [
     {
-      to: "/projects/new",
-      title: "Start a Free Project",
-      body: "Show what you are building. Add open roles when you are ready to recruit."
+      key: "business-card",
+      to: "/workspace/business-card",
+      title: "Free 3D Business Card Studio",
+      body: "Design a printable 3D digital business card with a live QR share link in under 2 minutes."
     },
-    { to: "/projects", title: "Browse Open Roles", body: "Find a project that needs your skills." },
     {
+      key: "project",
+      to: "/projects/new",
+      title: "Start a Project or Import from GitHub",
+      body: "Show what you are building, import a GitHub repo in 1 click, or add open roles."
+    },
+    {
+      key: "resume",
+      to: "/workspace/settings?tab=profile",
+      title: "Free PDF & Word Resume Export",
+      body: "Generate a clean PDF or Word (.docx) resume directly from your Foundry profile."
+    },
+    {
+      key: "amity",
+      onClick: () => openAmityWidget(),
+      title: "Ask Amity AI (25 Free Credits/mo)",
+      body: "Draft your creator bio, brainstorm project pitches, or get help anywhere on Foundry."
+    },
+    {
+      key: "alloy",
+      href: alloyPath("/alloy"),
+      title: "Join the Alloy Community & Team Rooms",
+      body: "Introduce yourself in the Foundry Community Hub, share builds, and use Kanban boards."
+    },
+    {
+      key: "glint",
+      href: glintUrl("/studio"),
+      title: "Glint Studio & Browser Arcade",
+      body: "Publish playable web games or jump in with 5 free hours of browser play every month."
+    },
+    {
+      key: "store",
       to: "/workspace/marketplace/products/new",
       title: "Share a Free Tool or Asset",
-      body: "List something you made for free. Free listings need no payout setup."
+      body: "List something you made for free with Package X-Ray. Free listings need no payout setup."
     },
     {
+      key: "agents",
       to: "/workspace/agents",
       title: "Connect Your Coding Agent",
-      body: "Let your coding agent work with your Alloy Hubs."
+      body: "Let Claude Code, Codex, Cursor, or ChatGPT work with your Alloy Hubs."
     }
   ];
   return (
     <section className="start-here" aria-labelledby="start-here-title">
       <div className="start-here-heading">
-        <h2 id="start-here-title">Start Here</h2>
-        <button
-          type="button"
-          className="start-here-dismiss"
-          onClick={() => {
-            try {
-              localStorage.setItem(startHereKey(workspace.profileId), "1");
-            } catch {
-              // Without storage the launchpad still hides for this visit.
-            }
-            setDismissed(true);
-          }}
-        >
-          <X size={18} aria-hidden="true" />
-          Dismiss
-        </button>
+        <div>
+          <h2 id="start-here-title">Start Here · Free Creator Launchpad</h2>
+          <p className="workspace-overview-meta">
+            Pick a quick first win to put your free Foundry tools to work right away.
+          </p>
+        </div>
+        <div className="actions">
+          <Link className="text-link small" to="/welcome">
+            <Sparkle size={15} aria-hidden="true" />
+            Choose Goals
+          </Link>
+          <button
+            type="button"
+            className="start-here-dismiss"
+            onClick={() => {
+              try {
+                localStorage.setItem(startHereKey(workspace.profileId), "1");
+              } catch {
+                // Without storage the launchpad still hides for this visit.
+              }
+              setDismissed(true);
+            }}
+          >
+            <X size={18} aria-hidden="true" />
+            Dismiss
+          </button>
+        </div>
       </div>
       <div className="start-here-steps">
         {steps.map(step => (
-          <div className="start-here-step" key={step.to}>
-            <Link className="text-link" to={step.to}>
-              {step.title}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+          <div className="start-here-step" key={step.key}>
+            {step.onClick ? (
+              <button
+                type="button"
+                className="text-link"
+                style={{ justifyContent: "flex-start", padding: 0, textAlign: "left" }}
+                onClick={step.onClick}
+              >
+                {step.title}
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            ) : step.href ? (
+              <a className="text-link" href={step.href}>
+                {step.title}
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            ) : (
+              <Link className="text-link" to={step.to!}>
+                {step.title}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            )}
             <p className="workspace-overview-meta">{step.body}</p>
           </div>
         ))}
@@ -269,9 +338,9 @@ function WorkspaceStats({ workspace }: { workspace: WorkspaceSummary }) {
       />
       <OverviewStat
         label="Presence"
-        line="Portfolio, Business Card, Link-in-Bio & client proposals."
-        to="/workspace/publishing"
-        action="Open Presence"
+        line="Free 3D Business Card, Portfolio, Link-in-Bio & client proposals."
+        to="/workspace/business-card"
+        action="Open Business Card Studio"
       />
     </div>
   );
@@ -326,23 +395,96 @@ function ContinueIn() {
   );
 }
 
-/** The Workspace landing: what needs the member now, their areas at a glance, first steps for a
- * new member, and the way into Alloy and Glint Studio. */
+function FreeToolsSection() {
+  return (
+    <section className="workspace-overview-section" aria-labelledby="overview-free-tools">
+      <header className="workspace-overview-section-head">
+        <h2 id="overview-free-tools">Included Free Tools</h2>
+        <Link className="text-link" to="/welcome">
+          Customize Goals
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </header>
+      <div className="start-here-steps">
+        <div className="start-here-step">
+          <Link className="text-link" to="/workspace/business-card">
+            Free Business Card Studio
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <p className="workspace-overview-meta">
+            Printable 3D business card and live QR link, included free.
+          </p>
+        </div>
+        <div className="start-here-step">
+          <Link className="text-link" to="/workspace/settings?tab=profile">
+            Free PDF / Word Resume
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <p className="workspace-overview-meta">
+            Export your Foundry profile to PDF or .docx directly on your device.
+          </p>
+        </div>
+        <div className="start-here-step">
+          <button
+            type="button"
+            className="text-link"
+            style={{ justifyContent: "flex-start", padding: 0, textAlign: "left" }}
+            onClick={() => openAmityWidget()}
+          >
+            Open Amity AI
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <p className="workspace-overview-meta">
+            25 free monthly credits to draft bios, pitches, and search your workspace.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The Workspace landing: newcomers see their Launchpad and Next Steps checklist above empty
+ * zero-count cards; returning members see what needs attention, areas at a glance, free tools,
+ * and the way into Alloy and Glint Studio. */
 export function WorkspaceOverview() {
+  const { workspace } = useWorkspaceSummary();
+  const isNewcomer = Boolean(
+    workspace &&
+      workspace.counts.projects === 0 &&
+      workspace.ownedProjectIds.length === 0 &&
+      (workspace.counts.products ?? 0) === 0
+  );
   return (
     <div className="workspace-overview">
       <PageHead
         variant="operational"
         title="Overview"
         actions={
-          <Link className="button" to="/projects/new" prefetch="intent">
-            + Start a Project
-          </Link>
+          <div className="actions">
+            <Link className="button subtle" to="/workspace/business-card" prefetch="intent">
+              Business Card Studio
+            </Link>
+            <Link className="button" to="/projects/new" prefetch="intent">
+              + Start a Project
+            </Link>
+          </div>
         }
       />
-      <NeedsYou />
-      <WorkspaceAreas />
-      <StartHere />
+      {isNewcomer ? (
+        <>
+          <StartHere />
+          <NextSteps dismissible mobileCollapsible />
+          <NeedsYou />
+          <WorkspaceAreas />
+        </>
+      ) : (
+        <>
+          <NeedsYou />
+          <WorkspaceAreas />
+          <NextSteps dismissible mobileCollapsible />
+          <FreeToolsSection />
+        </>
+      )}
       <ContinueIn />
     </div>
   );

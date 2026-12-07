@@ -243,7 +243,7 @@ function routeQuery(
   const query: DataQuery = { page: Math.max(1, Number(params.get("page")) || 1), pageSize: 20 };
   const parts = path.split("/").filter(Boolean);
 
-  if (path === "/") return { scope: "home", query: { pageSize: 1 } };
+  if (path === "/") return { scope: "home", query: { pageSize: 8 } };
   if (parts[0] === "projects" && parts[1] && parts[1] !== "new") {
     if (!SAFE_ROUTE_ID.test(parts[1])) return undefined;
     return {

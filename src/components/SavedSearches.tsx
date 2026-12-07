@@ -152,7 +152,7 @@ export function SavedSearchList({
                 Matching Alert
               </Link>
             ) : (
-              <UpgradeLink feature="matching-alerts">Matching alerts · Plus</UpgradeLink>
+              <UpgradeLink feature="matching-alerts">Matching alerts · Solo+</UpgradeLink>
             )}
             <button
               type="button"

@@ -24,7 +24,15 @@ import "./member-tools.css";
  * profiles never render the converter, and the resume is built from the
  * session's own profile record and account rather than the viewed profile.
  */
-export function ProfessionalProfile({ profile }: { profile: Profile }) {
+export function ProfessionalProfile({
+  profile,
+  label = "Convert Profile to Resume",
+  buttonClassName = "button subtle"
+}: {
+  profile: Profile;
+  label?: string;
+  buttonClassName?: string;
+}) {
   const { account } = useApp();
   const person = usePerson();
   const owner = person?.id === profile.id ? person : undefined;
@@ -45,14 +53,14 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
   if (!owner) return null;
   const button = (
     <button
-      className="button subtle"
+      className={buttonClassName}
       type="button"
       onClick={() => {
         task.clearError();
         setOpen(true);
       }}
     >
-      Convert Profile to Resume
+      {label}
     </button>
   );
   if (!open) return button;

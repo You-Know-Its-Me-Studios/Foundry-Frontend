@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useApp, useTask } from "../app/state";
 import { dollars } from "../components/ExpansionUI";
-import { UpgradeLink, useMembership } from "../components/MembershipTools";
+import {
+  SandboxPreviewBanner,
+  SandboxUnlockButton,
+  useMembership
+} from "../components/MembershipTools";
 import { PlaytestVaultSection } from "../components/PlaytestVaultSection";
 import { CopyTextButton } from "../components/PresenceHubBar";
 import { Badge, DateLabel, ErrorBox, Field, HintTip } from "../components/ui";
@@ -41,6 +45,10 @@ export function MarketplaceProductTools({
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const licenseLocked = Boolean(membership.data) && !features["license-key-api"];
+  const watermarkLocked = Boolean(membership.data) && !features["buyer-watermarking"];
+  const bumpLocked = Boolean(membership.data) && !features["checkout-order-bumps"];
+  const waitlistLocked = Boolean(membership.data) && !features["prelaunch-waitlists"];
 
   const [maxActivations, setMaxActivations] = useState(3);
   const [licenseKeys, setLicenseKeys] = useState<LicenseKeyRow[]>([]);
@@ -128,8 +136,8 @@ export function MarketplaceProductTools({
                 and email buyers when a new stable or beta release ships.
               </p>
             </div>
-            {!features["license-key-api"] && <UpgradeLink feature="license-key-api" />}
           </div>
+          {licenseLocked && <SandboxPreviewBanner feature="license-key-api" />}
 
           <div className="toolkit-actions">
             <Field label="Max Device Activations">
@@ -143,24 +151,28 @@ export function MarketplaceProductTools({
                 <option value={10}>10 devices (Studio)</option>
               </select>
             </Field>
-            <button
-              type="button"
-              className="button small"
-              disabled={task.pending}
-              onClick={() =>
-                void task.run(async () => {
-                  const created = await request<LicenseKeyRow>("/marketplace/licenses", "POST", {
-                    productId,
-                    channel: releaseForm.channel,
-                    maxActivations
-                  });
-                  setLicenseKeys(prev => [created, ...prev]);
-                  toast?.(`Issued key ${created.key}`);
-                })
-              }
-            >
-              Generate License Key
-            </button>
+            {licenseLocked ? (
+              <SandboxUnlockButton feature="license-key-api" verb="Publish" />
+            ) : (
+              <button
+                type="button"
+                className="button small"
+                disabled={task.pending || membership.loading}
+                onClick={() =>
+                  void task.run(async () => {
+                    const created = await request<LicenseKeyRow>("/marketplace/licenses", "POST", {
+                      productId,
+                      channel: releaseForm.channel,
+                      maxActivations
+                    });
+                    setLicenseKeys(prev => [created, ...prev]);
+                    toast?.(`Issued key ${created.key}`);
+                  })
+                }
+              >
+                Generate License Key
+              </button>
+            )}
           </div>
 
           {licenseKeys.length > 0 && (
@@ -228,24 +240,28 @@ export function MarketplaceProductTools({
               />
             </Field>
             <div className="toolkit-actions">
-              <button
-                type="button"
-                className="button subtle small"
-                disabled={task.pending || releaseForm.changelog.trim().length < 5}
-                onClick={() =>
-                  void task.run(async () => {
-                    const res = await request<{ notifiedBuyers: number }>(
-                      `/marketplace/licenses/channels/${encodeURIComponent(productId)}/notify`,
-                      "POST",
-                      releaseForm
-                    );
-                    toast?.(`Queued changelog email for ${res.notifiedBuyers} buyer(s).`);
-                    setReleaseForm(r => ({ ...r, changelog: "" }));
-                  })
-                }
-              >
-                Notify Buyers of New Release
-              </button>
+              {licenseLocked ? (
+                <SandboxUnlockButton feature="license-key-api" verb="Publish" />
+              ) : (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  disabled={task.pending || membership.loading || releaseForm.changelog.trim().length < 5}
+                  onClick={() =>
+                    void task.run(async () => {
+                      const res = await request<{ notifiedBuyers: number }>(
+                        `/marketplace/licenses/channels/${encodeURIComponent(productId)}/notify`,
+                        "POST",
+                        releaseForm
+                      );
+                      toast?.(`Queued changelog email for ${res.notifiedBuyers} buyer(s).`);
+                      setReleaseForm(r => ({ ...r, changelog: "" }));
+                    })
+                  }
+                >
+                  Notify Buyers of New Release
+                </button>
+              )}
             </div>
           </div>
 
@@ -265,8 +281,8 @@ export function MarketplaceProductTools({
                   Stamp buyer details and order ID onto PDF and image downloads.
                 </p>
               </div>
-              {!features["buyer-watermarking"] && <UpgradeLink feature="buyer-watermarking" />}
             </div>
+            {watermarkLocked && <SandboxPreviewBanner feature="buyer-watermarking" />}
             <label className="toolkit-check-line">
               <input
                 type="checkbox"
@@ -299,27 +315,31 @@ export function MarketplaceProductTools({
               </div>
             </div>
             <div className="toolkit-actions">
-              <button
-                type="button"
-                className="button subtle small"
-                disabled={task.pending}
-                onClick={() =>
-                  void task.run(async () => {
-                    await request(
-                      `/marketplace/watermark/${encodeURIComponent(productId)}`,
-                      "PUT",
-                      {
-                        enabled: watermarkEnabled,
-                        template: watermarkTemplate,
-                        opacity: 0.35
-                      }
-                    );
-                    toast?.("Buyer watermarking settings saved.");
-                  })
-                }
-              >
-                Save Watermark Settings
-              </button>
+              {watermarkLocked ? (
+                <SandboxUnlockButton feature="buyer-watermarking" verb="Publish" />
+              ) : (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  disabled={task.pending || membership.loading}
+                  onClick={() =>
+                    void task.run(async () => {
+                      await request(
+                        `/marketplace/watermark/${encodeURIComponent(productId)}`,
+                        "PUT",
+                        {
+                          enabled: watermarkEnabled,
+                          template: watermarkTemplate,
+                          opacity: 0.35
+                        }
+                      );
+                      toast?.("Buyer watermarking settings saved.");
+                    })
+                  }
+                >
+                  Save Watermark Settings
+                </button>
+              )}
             </div>
           </div>
 
@@ -339,8 +359,8 @@ export function MarketplaceProductTools({
                 Offer a companion product at a discount during checkout.
               </p>
             </div>
-            {!features["checkout-order-bumps"] && <UpgradeLink feature="checkout-order-bumps" />}
           </div>
+          {bumpLocked && <SandboxPreviewBanner feature="checkout-order-bumps" />}
 
           <div className="toolkit-grid-2">
             <Field label="Companion Add-On Product">
@@ -384,29 +404,33 @@ export function MarketplaceProductTools({
             </div>
           )}
           <div className="toolkit-actions">
-            <button
-              type="button"
-              className="button subtle small"
-              disabled={task.pending || !bumpProductId}
-              onClick={() =>
-                void task.run(async () => {
-                  await request(
-                    `/marketplace/growth/order-bumps/${encodeURIComponent(productId)}`,
-                    "PUT",
-                    {
-                      enabled: true,
-                      bumpProductId,
-                      headline: bumpHeadline.trim(),
-                      pitch: "",
-                      discountPercent: bumpDiscount
-                    }
-                  );
-                  toast?.("Checkout order bump saved!");
-                })
-              }
-            >
-              Save Order Bump
-            </button>
+            {bumpLocked ? (
+              <SandboxUnlockButton feature="checkout-order-bumps" verb="Publish" />
+            ) : (
+              <button
+                type="button"
+                className="button subtle small"
+                disabled={task.pending || membership.loading || !bumpProductId}
+                onClick={() =>
+                  void task.run(async () => {
+                    await request(
+                      `/marketplace/growth/order-bumps/${encodeURIComponent(productId)}`,
+                      "PUT",
+                      {
+                        enabled: true,
+                        bumpProductId,
+                        headline: bumpHeadline.trim(),
+                        pitch: "",
+                        discountPercent: bumpDiscount
+                      }
+                    );
+                    toast?.("Checkout order bump saved!");
+                  })
+                }
+              >
+                Save Order Bump
+              </button>
+            )}
           </div>
 
           <div className="toolkit-divider">
@@ -419,8 +443,8 @@ export function MarketplaceProductTools({
                   </Badge>
                 )}
               </div>
-              {!features["prelaunch-waitlists"] && <UpgradeLink feature="prelaunch-waitlists" />}
             </div>
+            {waitlistLocked && <SandboxPreviewBanner feature="prelaunch-waitlists" />}
             <Field label="Drop Email Subject">
               <input
                 placeholder="It's live! Download v1.0 now"
@@ -437,28 +461,32 @@ export function MarketplaceProductTools({
               />
             </Field>
             <div className="toolkit-actions">
-              <button
-                type="button"
-                className="button subtle small"
-                disabled={task.pending || waitlistSubject.trim().length < 4}
-                onClick={() =>
-                  void task.run(async () => {
-                    const res = await request<{ queued: number }>(
-                      `/marketplace/growth/waitlists/${encodeURIComponent(productId)}/broadcast`,
-                      "POST",
-                      {
-                        subject: waitlistSubject.trim(),
-                        message: waitlistBody.trim()
-                      }
-                    );
-                    toast?.(`Broadcast queued for ${res.queued} waitlist subscriber(s).`);
-                    setWaitlistSubject("");
-                    setWaitlistBody("");
-                  })
-                }
-              >
-                Send Waitlist Broadcast
-              </button>
+              {waitlistLocked ? (
+                <SandboxUnlockButton feature="prelaunch-waitlists" verb="Publish" />
+              ) : (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  disabled={task.pending || membership.loading || waitlistSubject.trim().length < 4}
+                  onClick={() =>
+                    void task.run(async () => {
+                      const res = await request<{ queued: number }>(
+                        `/marketplace/growth/waitlists/${encodeURIComponent(productId)}/broadcast`,
+                        "POST",
+                        {
+                          subject: waitlistSubject.trim(),
+                          message: waitlistBody.trim()
+                        }
+                      );
+                      toast?.(`Broadcast queued for ${res.queued} waitlist subscriber(s).`);
+                      setWaitlistSubject("");
+                      setWaitlistBody("");
+                    })
+                  }
+                >
+                  Send Waitlist Broadcast
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -482,6 +510,7 @@ export function StoreGrowthTools({
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const affiliateLocked = Boolean(membership.data) && !features["creator-affiliates"];
 
   const [affiliateEnabled, setAffiliateEnabled] = useState(true);
   const [affiliatePct, setAffiliatePct] = useState(20);
@@ -562,8 +591,8 @@ export function StoreGrowthTools({
               <strong>{store.name}</strong> sales.
             </p>
           </div>
-          {!features["creator-affiliates"] && <UpgradeLink feature="creator-affiliates" />}
         </div>
+        {affiliateLocked && <SandboxPreviewBanner feature="creator-affiliates" />}
 
         <div className="toolkit-grid-2">
           <Field label="Referral Commission (%)">
@@ -596,29 +625,33 @@ export function StoreGrowthTools({
         </label>
 
         <div className="toolkit-actions">
-          <button
-            type="button"
-            className="button subtle small"
-            disabled={task.pending}
-            onClick={() =>
-              void task.run(async () => {
-                await request("/marketplace/growth/affiliates/program", "PUT", {
-                  storefrontId: store.id,
-                  enabled: affiliateEnabled,
-                  commissionPercent: affiliatePct,
-                  cookieDays: affiliateCookieDays,
-                  terms: affiliateTerms
-                });
-                toast?.(
-                  affiliateEnabled
-                    ? `Affiliate program saved at ${affiliatePct}% commission.`
-                    : "Affiliate program paused."
-                );
-              })
-            }
-          >
-            Save Affiliate Program
-          </button>
+          {affiliateLocked ? (
+            <SandboxUnlockButton feature="creator-affiliates" verb="Publish" />
+          ) : (
+            <button
+              type="button"
+              className="button subtle small"
+              disabled={task.pending || membership.loading}
+              onClick={() =>
+                void task.run(async () => {
+                  await request("/marketplace/growth/affiliates/program", "PUT", {
+                    storefrontId: store.id,
+                    enabled: affiliateEnabled,
+                    commissionPercent: affiliatePct,
+                    cookieDays: affiliateCookieDays,
+                    terms: affiliateTerms
+                  });
+                  toast?.(
+                    affiliateEnabled
+                      ? `Affiliate program saved at ${affiliatePct}% commission.`
+                      : "Affiliate program paused."
+                  );
+                })
+              }
+            >
+              Save Affiliate Program
+            </button>
+          )}
         </div>
       </section>
 

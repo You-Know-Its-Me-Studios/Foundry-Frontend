@@ -43,6 +43,7 @@ import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
+import { authenticationPath } from "../domain/application";
 import { COMPENSATION_KINDS } from "../domain/validation";
 import { Empty, ErrorBox, Field, Loading } from "../components/ui";
 import { PeopleDirectory } from "../components/PeopleDirectory";
@@ -210,6 +211,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
     }
     return hints.join(" ");
   })();
+  const profileCtaTo = data.session.profileId
+    ? "/workspace/settings?tab=profile"
+    : authenticationPath("/register", "foundry");
   return (
     <RelatedData related={result?.related}>
       <PageFrame className={`browse-page${people ? " browse-people-page" : ""}`}>
@@ -219,7 +223,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
             people ? "Find a collaborator for your next project." : "Find your next contribution."
           }
           actions={
-            !people && (
+            people ? (
+              <Link className="button" to={profileCtaTo}>
+                Create Your Profile
+              </Link>
+            ) : (
               <Link className="button" to="/projects/new">
                 + Start a Project
               </Link>
@@ -478,7 +486,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         checked={params.get("responsiveOwners") === "true"}
                         onChange={e => set("responsiveOwners", e.target.checked ? "true" : "")}
                       />
-                      <span>Responsive Owners Only (no overdue 48h SLA roles)</span>
+                      <span>Responsive Owners Only (replied within 48 hours)</span>
                     </label>
                     <label className="check-row" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
                       <input
@@ -651,7 +659,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 body={
                   people
                     ? !filterCount && !params.get("search")
-                      ? "Public profiles appear here once members share them. Explore projects in the meantime."
+                      ? "Public creator profiles appear here once members publish them. Create yours to be discovered by teams looking for collaborators."
                       : "Try another skill or a wider weekly commitment."
                     : !filterCount && !params.get("search")
                       ? "Post the first project. You can open roles once you're ready for collaborators."
@@ -659,9 +667,20 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 }
                 action={
                   !filterCount && !params.get("search") ? (
-                    <Link className="button" to={people ? "/projects" : "/projects/new"}>
-                      {people ? "Explore Projects" : "+ Start a Project"}
-                    </Link>
+                    people ? (
+                      <div className="actions">
+                        <Link className="button" to={profileCtaTo}>
+                          Create Your Profile
+                        </Link>
+                        <Link className="button subtle" to="/projects">
+                          Explore Projects
+                        </Link>
+                      </div>
+                    ) : (
+                      <Link className="button" to="/projects/new">
+                        + Start a Project
+                      </Link>
+                    )
                   ) : (
                     <button className="button" onClick={resetFilters}>
                       Reset Search and Filters
@@ -683,7 +702,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 />
               </>
             )}
-            {/* An empty, unfiltered directory already offers Start a Project in its empty state. */}
+            {/* An empty, unfiltered directory already offers its primary CTA in the empty state. */}
             {!people &&
               result &&
               !error &&
@@ -695,6 +714,21 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   action={
                     <Link className="button subtle" to="/projects/new">
                       + Start a Project
+                    </Link>
+                  }
+                />
+              )}
+            {people &&
+              result &&
+              !error &&
+              result.total < FEW_RESULTS &&
+              (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
+                <BrowseCreatorPrompt
+                  title="List your public profile"
+                  body="Share your skills, availability, and portfolio so indie teams can invite you to collaborate."
+                  action={
+                    <Link className="button subtle" to={profileCtaTo}>
+                      Create Your Profile
                     </Link>
                   }
                 />

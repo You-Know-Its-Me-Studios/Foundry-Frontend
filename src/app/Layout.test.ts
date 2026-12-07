@@ -79,16 +79,32 @@ beforeEach(() => {
 });
 const current = (href: string) =>
   new RegExp(`<a(?=[^>]*class="app-rail-item")(?=[^>]*href="${href.replace(/\//g, "\\/")}")(?=[^>]*aria-current="(?:page|true)")[^>]*>`);
-it("keeps public navigation and anonymous account links available while the session resolves", () => {
+it("keeps anonymous header controls available while hiding the left rail on logged-out home", () => {
   state.appLoading = true;
   const html = render("/", "Welcome to Foundry");
-  expect(html).toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
+  expect(html).not.toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
   expect(html).not.toContain('class="connection-status"');
   expect(html).toContain('href="/sign-in?app=foundry"');
   expect(html).toContain('href="/register?app=foundry"');
   expect(html).not.toContain('class="family-bar-account"');
   expect(html).toContain('aria-busy="true"');
   expect(html).toContain("Welcome to Foundry");
+
+  // Signed-in members keep the rail on /.
+  state.appLoading = false;
+  state.person = { id: "member", name: "Member", avatar: "" };
+  expect(render("/", "Welcome to Foundry")).toContain(
+    '<nav class="app-rail foundry-rail" aria-label="Foundry">'
+  );
+});
+it("renders /links/, /portfolio/, and /card/ as standalone pages without Foundry chrome", () => {
+  for (const path of ["/links/ada", "/portfolio/ada", "/card/sample-token"]) {
+    const html = render(path, "Standalone Hub");
+    expect(html).toContain("Standalone Hub");
+    expect(html).not.toContain('class="family-bar"');
+    expect(html).not.toContain("app-rail");
+    expect(html).not.toContain('class="foundry-footer"');
+  }
 });
 it("keeps unresolved direct routes gated instead of rendering false missing-record or sign-in states", () => {
   state.appLoading = true;
@@ -193,7 +209,8 @@ it("keeps workspace subsections and account pages accurately highlighted in a st
   }
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
     expect(render(path)).toMatch(current("/workspace/projects"));
-  for (const presencePath of ["/workspace/business-card", "/workspace/link-hub", "/workspace/proposals"])
+  expect(render("/workspace/business-card")).toMatch(current("/workspace/business-card"));
+  for (const presencePath of ["/workspace/link-hub", "/workspace/proposals"])
     expect(render(presencePath)).toMatch(current("/workspace/publishing"));
   expect(render("/workspace/files")).toMatch(current("/workspace/library"));
 });

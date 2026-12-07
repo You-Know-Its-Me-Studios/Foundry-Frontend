@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import { Link } from "../components/ApplicationNavigation";
 import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
-import { glintPath, glintUrl } from "../domain/origins";
+import { authenticationPath } from "../domain/application";
+import { glintPath, glintUrl, isGlintPage } from "../domain/origins";
 import "../styles/toolkit-primitives.css";
 
 type JamSummary = {
@@ -47,8 +48,14 @@ type OwnedGlintGame = {
 
 export function GlintJamsPage() {
   const { slug } = useParams();
+  const location = useLocation();
   const person = usePerson();
   const task = useTask();
+  const registerUrl = authenticationPath(
+    isGlintPage(location.pathname) ? glintPath("/register") : "/register",
+    "foundry",
+    location.pathname + location.search
+  );
   const [list, setList] = useState<JamSummary[]>([]);
   const [detail, setDetail] = useState<JamDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -146,7 +153,7 @@ export function GlintJamsPage() {
               {detail.host && <span>Hosted by {detail.host.name}</span>}
             </div>
 
-            {person && (
+            {person ? (
               <div className="toolkit-divider">
                 <strong style={{ fontSize: 15 }}>Submit Your Browser Game</strong>
                 {ownedGames.length === 0 ? (
@@ -203,6 +210,28 @@ export function GlintJamsPage() {
                   </form>
                 )}
               </div>
+            ) : (
+              <div
+                className="toolkit-divider"
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12
+                }}
+              >
+                <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                  <strong style={{ fontSize: 15 }}>Submit a Browser Game or Vote</strong>
+                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
+                    Join free to submit your Glint game, vote on entries, and earn the{" "}
+                    <strong>{detail.jam.badgeTitle}</strong> profile badge.
+                  </p>
+                </div>
+                <Link className="button small" to={registerUrl}>
+                  Create a free account to submit or vote
+                </Link>
+              </div>
             )}
             {notice && <p className="info-box" style={{ margin: 0 }}>{notice}</p>}
             <ErrorBox error={task.error} />
@@ -233,7 +262,7 @@ export function GlintJamsPage() {
                   >
                     Play in Browser
                   </a>
-                  {person && (
+                  {person ? (
                     <div style={{ display: "flex", gap: 4 }}>
                       {[1, 2, 3, 4, 5].map(score => (
                         <button
@@ -256,6 +285,10 @@ export function GlintJamsPage() {
                         </button>
                       ))}
                     </div>
+                  ) : (
+                    <Link className="button subtle small" to={registerUrl}>
+                      Create a free account to vote
+                    </Link>
                   )}
                 </div>
               </article>
@@ -273,9 +306,16 @@ export function GlintJamsPage() {
           title="Glint Game Jams"
           body="Branded community and studio game jams with instant browser-playable galleries, voting, and permanent participant profile badges."
           actions={
-            <a className="button small" href={glintUrl("/studio/jams")}>
-              Host a Game Jam
-            </a>
+            <>
+              {!person && (
+                <Link className="button small" to={registerUrl}>
+                  Create a free account to submit or vote
+                </Link>
+              )}
+              <a className={person ? "button small" : "button subtle small"} href={glintUrl("/studio/jams")}>
+                Host a Game Jam
+              </a>
+            </>
           }
         />
         <div className="toolkit-stack" style={{ gap: 14 }}>

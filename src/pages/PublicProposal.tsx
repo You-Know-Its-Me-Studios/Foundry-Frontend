@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { ArrowRight } from "@/components/icons";
 import { API_ROOT } from "../services/connection";
+import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { dollars } from "../components/ExpansionUI";
 import { Badge, Field } from "../components/ui";
@@ -180,6 +182,33 @@ export function PublicProposal() {
         )}
 
         {doneMsg && <p className="info-box">{doneMsg}</p>}
+        {proposal.status === "accepted" && (
+          <section
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 14,
+              padding: "16px 18px",
+              border: "1px solid var(--line)",
+              borderRadius: 12,
+              background: "var(--panel2, var(--bg))"
+            }}
+          >
+            <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+              <strong style={{ display: "block", fontSize: 15 }}>
+                Want to track milestones &amp; review builds together?
+              </strong>
+              <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
+                Create a free Foundry account for Alloy to collaborate on milestones, boards, and shared reviews.
+              </p>
+            </div>
+            <Link className="button small" to="/register">
+              Create a free Foundry account for Alloy <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </section>
+        )}
         {error && <p className="info-box">{error}</p>}
 
         {openForResponse && (
@@ -212,6 +241,21 @@ export function PublicProposal() {
           </section>
         )}
         </article>
+        <footer style={{ textAlign: "center", padding: "12px 0 24px" }}>
+          <Link
+            to="/"
+            className="muted"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: 13,
+              textDecoration: "none"
+            }}
+          >
+            Proposal &amp; SOW powered by <strong>Foundry</strong>
+          </Link>
+        </footer>
       </div>
     </PageFrame>
   );

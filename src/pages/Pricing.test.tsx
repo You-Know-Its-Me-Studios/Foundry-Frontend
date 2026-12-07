@@ -15,7 +15,8 @@ vi.mock("../partnerships/api", () => ({ partnershipApi: { catalog: vi.fn() } }))
 vi.mock("../platform/state", () => ({ CREATOR_PARTNERSHIPS_FEATURE: "creator-partnerships", useFeature: () => false }));
 vi.mock("../components/ExpansionUI", () => ({
   DataState: ({ children }: { children: unknown }) => children,
-  PurchaseButton: ({ title }: { title: string }) => createElement("button", null, title),
+  PurchaseButton: ({ title, className }: { title: string; className?: string }) =>
+    createElement("button", { className }, title),
   dollars: (cents: number) => `$${(cents / 100).toFixed(2)}`
 }));
 vi.mock("../components/MembershipTools", () => ({ MembershipChangeButton: () => null, UsageWarnings: () => null, safeTaskReturn: () => "/" }));
@@ -55,12 +56,25 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
 });
-const render = () => act(async () => root.render(createElement(MemoryRouter, null, createElement(Pricing))));
+const render = (initialEntry = "/pricing") =>
+  act(async () =>
+    root.render(
+      createElement(
+        MemoryRouter,
+        { initialEntries: [initialEntry] },
+        createElement(Pricing)
+      )
+    )
+  );
 const card = (name: string) => [...host.querySelectorAll(".commerce-plan")].find(section => section.querySelector("h2")?.textContent === name)!;
 // The Annual button also shows the annual saving.
 const annualToggle = () =>
   [...host.querySelectorAll('[aria-label="Billing period"] button')].find(button =>
     button.textContent?.startsWith("Annual")
+  ) as HTMLButtonElement;
+const monthlyToggle = () =>
+  [...host.querySelectorAll('[aria-label="Billing period"] button')].find(button =>
+    button.textContent?.startsWith("Monthly")
   ) as HTMLButtonElement;
 
 it("describes exactly which plans and billing periods a sale covers", () => {
@@ -80,15 +94,20 @@ it("shows the monthly Amity AI credits and no sale when none is running", async 
   expect(card("PLUS").textContent).not.toContain("coming soon");
 });
 
-it("discounts only the plans and billing periods the sale covers", async () => {
+it("defaults to Annual billing with Save 2 months badge and discounts only covered plans and periods", async () => {
   pricing.value = data(proAnnual);
   await render();
+  expect(annualToggle().getAttribute("aria-pressed")).toBe("true");
+  expect(annualToggle().textContent).toContain("Save 2 months");
   expect(host.querySelector(".commerce-membership-sale")?.textContent).toContain("20% off the first payment of a new Pro annual membership");
-  expect(card("PRO").querySelector("s")).toBeNull();
-  await act(async () => annualToggle().click());
+  // Annual is default, so Pro annual discount applies right away while Plus is undiscounted.
   expect(card("PRO").querySelector("s")?.textContent).toContain("$390.00");
   expect(card("PRO").textContent).toContain("$312.00");
   expect(card("PLUS").querySelector("s")).toBeNull();
+  // Switching to Monthly removes the annual-only discount.
+  await act(async () => monthlyToggle().click());
+  expect(monthlyToggle().getAttribute("aria-pressed")).toBe("true");
+  expect(card("PRO").querySelector("s")).toBeNull();
 });
 
 it("shows the sale to visitors and complimentary full-access accounts, not to paying members", async () => {
@@ -103,16 +122,17 @@ it("shows the sale to visitors and complimentary full-access accounts, not to pa
   expect(host.querySelector(".commerce-membership-sale")).toBeNull();
 });
 
-it("keeps desktop comparison table rendered while collapsing mobile comparison behind a toggle", async () => {
+it("collapses the full feature comparison matrix behind Compare all features and expands on click", async () => {
   pricing.value = data(null);
   await render();
-  expect(host.querySelector(".commerce-wide-compare table")).not.toBeNull();
+  expect(host.querySelector(".commerce-wide-compare table")).toBeNull();
   expect(host.querySelector(".commerce-mobile-compare")).toBeNull();
-  const toggle = host.querySelector(".commerce-mobile-compare-toggle") as HTMLButtonElement;
-  expect(toggle?.textContent).toBe("Compare plans");
+  const toggle = host.querySelector(".commerce-compare-toggle") as HTMLButtonElement;
+  expect(toggle?.textContent).toBe("Compare all features");
   await act(async () => toggle.click());
+  expect(host.querySelector(".commerce-wide-compare table")).not.toBeNull();
   expect(host.querySelector(".commerce-mobile-compare table")).not.toBeNull();
-  expect(toggle.textContent).toBe("Hide table");
+  expect(toggle.textContent).toBe("Hide feature comparison");
 });
 
 it("computes exact monthly and annual seller fee break-even sales volumes", () => {
@@ -146,21 +166,24 @@ it("surfaces tier unlocks on plan cards, feature descriptions in comparison, and
   expect(card("PRO").textContent).toContain("Team chemistry");
   expect(card("PRO").textContent).toContain("External Client Review Portals");
 
+  const toggle = host.querySelector(".commerce-compare-toggle") as HTMLButtonElement;
+  await act(async () => toggle.click());
   const desktopTable = host.querySelector(".commerce-wide-compare table")!;
   expect(desktopTable.textContent).toContain(
     "Pulse, direct and group messages, Hubs, Kanban Boards, and Workbench review."
   );
 
+  // Default is Annual; break-even figures reflect annual rates first, then monthly after toggling.
   const calculator = host.querySelector(".commerce-fee-calculator")!;
+  expect(calculator.textContent).toContain("$316.67/mo");
+  expect(calculator.textContent).toContain("$833.34/mo");
+
+  await act(async () => monthlyToggle().click());
   expect(calculator.textContent).toContain("$380/mo");
   expect(calculator.textContent).toContain("$1,000/mo");
   // Default $500/mo sales: Free=$50, Plus=$44 ($19 + $25), Pro=$54 ($39 + $15) => Plus is lowest.
   const bestMonthly = calculator.querySelector(".commerce-fee-card.is-best")!;
   expect(bestMonthly.textContent).toContain("PLUS");
-
-  await act(async () => annualToggle().click());
-  expect(calculator.textContent).toContain("$316.67/mo");
-  expect(calculator.textContent).toContain("$833.34/mo");
 });
 
 it("uses outcome-focused copy on Amity credit pack cards without wholesale API cost phrasing", async () => {
@@ -255,4 +278,124 @@ it("renders Option C persona tiers, Custom Plan Builder with Studio auto-cap, an
   expect(host.textContent).toContain("14-Day Launch Sprint Pass");
   expect(host.textContent).not.toContain("Peecho");
   expect(host.textContent).not.toContain("NFC");
+});
+
+it("deep-links ?feature=<id> to the exact unlocking tier with Custom Plan pack option, gates Studio seats, fixes FAQ fees, and restores ?plan & ?interval", async () => {
+  const personaData = (membership: unknown = null, fullAccess = false) => ({
+    pricing: {
+      memberships: {
+        free: plan("free", 0, 0, 1000),
+        solo: {
+          ...plan("solo", 1500, 15000, 800),
+          name: "Solo",
+          amityCredits: 300,
+          storageBytes: 50e9,
+          features: ["nda-portfolio-vault", "link-in-bio-hub"]
+        },
+        creator: {
+          ...plan("creator", 2400, 24000, 500),
+          name: "Creator",
+          amityCredits: 400,
+          storageBytes: 100e9,
+          features: ["nda-portfolio-vault", "link-in-bio-hub", "private-playtests"]
+        },
+        studio: {
+          ...plan("studio", 3900, 39000, 300),
+          name: "Studio",
+          amityCredits: 1000,
+          storageBytes: 250e9,
+          features: ["nda-portfolio-vault", "link-in-bio-hub", "private-playtests", "client-review-portals"]
+        }
+      },
+      marketplaceFeeBps: 1000,
+      featureMatrix: [
+        {
+          id: "nda-portfolio-vault",
+          minimum: "solo",
+          pack: "pack-portfolio",
+          title: "Password-protected NDA portfolio vaults",
+          description: "Gate confidential client work behind a passcode."
+        },
+        {
+          id: "client-review-portals",
+          minimum: "studio",
+          pack: "pack-team",
+          title: "External client & publisher review portals",
+          description: "Share passcode-gated review links."
+        }
+      ],
+      featurePacks: {
+        "pack-portfolio": {
+          id: "pack-portfolio",
+          name: "Portfolio & Freelance Pack",
+          tagline: "White-label portfolio",
+          monthly: 900,
+          annual: 9000,
+          features: ["nda-portfolio-vault"]
+        },
+        "pack-team": {
+          id: "pack-team",
+          name: "Team & Client Ops Pack",
+          tagline: "Client review portals",
+          monthly: 1400,
+          annual: 14000,
+          features: ["client-review-portals"]
+        }
+      },
+      recurringAddons: {
+        "addon-studio-seat": {
+          id: "addon-studio-seat",
+          name: "Extra Studio Team Seat",
+          summary: "Add a studio seat",
+          monthly: 900,
+          annual: 9000,
+          category: "seats",
+          stackable: true,
+          requiresStudioOwner: true
+        }
+      }
+    },
+    membership,
+    fullAccess
+  });
+
+  // 1. ?feature=nda-portfolio-vault highlights Solo and offers Portfolio Pack in Custom Plan
+  pricing.value = personaData();
+  await render("/pricing?feature=nda-portfolio-vault&returnTo=/workspace/publishing");
+  expect(card("Solo").className).toContain("is-selected");
+  expect(card("Creator").className).not.toContain("is-selected");
+  const banner = host.querySelector(".pricing-feature-banner")!;
+  expect(banner.textContent).toContain("Unlock with Solo");
+  expect(banner.textContent).toContain("Or get just this pack with Custom Plan");
+  // FAQ fees match catalog (10% Free, 8% Solo, 5% Creator, 3% Studio — not "10% Free & Solo")
+  const faq = host.querySelector("#marketplace-plans")!;
+  expect(faq.textContent).toContain("10% Free, 8% Solo, 5% Creator, 3% Studio");
+  expect(faq.textContent).not.toContain("Free & Solo");
+
+  // 2. Non-Studio user sees disabled "Requires Studio plan" on addon-studio-seat
+  const passesTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>
+    tab.textContent?.includes("Standalone Passes")
+  ) as HTMLButtonElement;
+  await act(async () => passesTab.click());
+  const seatCard = host.querySelector("#addon-addon-studio-seat")!;
+  const gatedBtn = seatCard.querySelector("button[disabled]") as HTMLButtonElement;
+  expect(gatedBtn?.textContent).toBe("Requires Studio plan");
+
+  // 3. Returning with ?plan=solo&interval=month auto-applies Monthly + Solo selection
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  pricing.value = personaData({ tier: "studio", name: "Studio" });
+  person.value = { id: "studio-owner" };
+  await render("/pricing?plan=solo&interval=month");
+  expect(monthlyToggle().getAttribute("aria-pressed")).toBe("true");
+  expect(card("Solo").className).toContain("is-selected");
+
+  // Studio owner sees active purchase button for addon-studio-seat
+  const passesTab2 = [...host.querySelectorAll('[role="tab"]')].find(tab =>
+    tab.textContent?.includes("Standalone Passes")
+  ) as HTMLButtonElement;
+  await act(async () => passesTab2.click());
+  const seatCardStudio = host.querySelector("#addon-addon-studio-seat")!;
+  expect(seatCardStudio.querySelector("button[disabled]")).toBeNull();
+  expect(seatCardStudio.textContent).toContain("Add · $9.00/mo");
 });

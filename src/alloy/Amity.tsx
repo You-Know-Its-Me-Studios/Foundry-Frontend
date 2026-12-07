@@ -95,10 +95,10 @@ export function AmityMembershipNotice() {
     <div className="alloy-callout" role="status">
       <strong>Verify your email to use Amity AI.</strong>
       <p>
-        Get 25 free credits a month (Fast mode) once your email is verified. Plus includes 400 and Pro includes 1,000 monthly credits with Fast and Deep modes. You won't lose your existing messages.
+        Get 25 free credits a month (Fast mode) once your email is verified. Solo includes 300, Creator includes 400, and Studio includes 1,000 monthly credits with Fast and Deep modes. You won't lose your existing messages.
       </p>
       <Link className="alloy-text-action" to={access.data.upgradeHref}>
-        Compare Plus and Pro
+        Compare Solo, Creator &amp; Studio
         <ArrowUpRight size={16} />
       </Link>
     </div>
@@ -632,10 +632,10 @@ export function AmityUsageScreen() {
               ) : !usage.eligible ? (
                 <>
                   <p>
-                    Verify your account email to get 25 free Amity AI credits each month (Fast mode). Plus includes 400 and Pro 1,000 credits a month, with Fast and Deep modes.
+                    Verify your account email to get 25 free Amity AI credits each month (Fast mode). Solo includes 300, Creator includes 400, and Studio includes 1,000 monthly credits with Fast and Deep modes.
                   </p>
                   <Link className="alloy-text-action" to={usage.upgradeHref}>
-                    Compare Plus and Pro
+                    Compare Solo, Creator &amp; Studio
                   </Link>
                 </>
               ) : usage.membership?.tier === "legacy" ? (
@@ -643,13 +643,21 @@ export function AmityUsageScreen() {
               ) : usage.membership ? (
                 <>
                   <p>
-                    {usage.membership.tier === "plus"
-                      ? "Plus"
-                      : usage.membership.tier === "pro"
-                        ? "Pro"
-                        : usage.membership.tier === "free"
-                          ? "Free"
-                          : usage.membership.tier}{" "}
+                    {usage.membership.tier === "solo"
+                      ? "Solo"
+                      : usage.membership.tier === "creator"
+                        ? "Creator"
+                        : usage.membership.tier === "studio"
+                          ? "Studio"
+                          : usage.membership.tier === "custom"
+                            ? "Custom Plan"
+                            : usage.membership.tier === "plus"
+                              ? "Plus"
+                              : usage.membership.tier === "pro"
+                                ? "Pro"
+                                : usage.membership.tier === "free"
+                                  ? "Free"
+                                  : usage.membership.tier}{" "}
                     · {creditAmount(usage.membership.monthlyCredits)} credits per month ·{" "}
                     {usage.membership.tier === "free" ? "Fast mode" : "Fast and Deep modes"}
                   </p>

@@ -110,6 +110,83 @@
   border: 0;
   border-radius: var(--radius-control);
 }
+.pricing-page .pricing-feature-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--accent, var(--line-strong));
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+.pricing-page .pricing-feature-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pricing-page .pricing-feature-banner-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pricing-page .pricing-feature-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pricing-page .commerce-plan-save-badge {
+  align-self: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--panel2);
+  color: var(--text);
+  font: 600 12px/1.4 var(--body);
+  white-space: nowrap;
+}
+.pricing-page .commerce-comparison-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pricing-page .commerce-comparison-head > div > h2 {
+  margin: 0;
+}
+.pricing-page .commerce-comparison-head > div > p {
+  margin: 0;
+}
+.pricing-page .commerce-comparison-head .commerce-compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.pricing-page .addon-gated-action {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+.pricing-page .addon-gated-action > .button {
+  width: 100%;
+  min-height: var(--control-44);
+  font-size: 15px;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+.pricing-page .addon-gated-action > p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pricing-page .addon-gated-action .text-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
 
 /* ---------- Plan cards ---------- */
 .pricing-page .commerce-pricing-grid.membership-pricing-grid {
@@ -414,7 +491,7 @@
 /* ---------- Section titles ---------- */
 .app-content[data-application="foundry"]:is([data-layout], :not([data-layout]))
   .pricing-page
-  :is(.commerce-comparison-head, .commerce-amity-packs, .commerce-commercial-copy)
+  :is(.commerce-comparison-head, .commerce-comparison-head > div, .commerce-amity-packs, .commerce-commercial-copy)
   > h2 {
   font-family: var(--display);
   font-weight: 600;

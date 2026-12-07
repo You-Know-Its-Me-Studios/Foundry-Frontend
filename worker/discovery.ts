@@ -33,7 +33,7 @@ export const siteOrigin = (url: URL) => (url.hostname === DEV_PREVIEW_HOST ? url
 const disallowed = PRIVATE_CRAWL_PATHS;
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request; ASSETS?: Fetcher };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
-export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[]; plans?: MembershipPlans; glintPass?: GlintPassPrices }
+export interface PageContent { path: string; title: string; description: string; html: string; shellOnly?: boolean; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[]; plans?: MembershipPlans; glintPass?: GlintPassPrices }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
 export function escape(value: string) { return value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
 export function canonicalPath(value: unknown): string | undefined {
@@ -260,7 +260,7 @@ async function content(env: Env, path: string, version?: string | null, query = 
     const [value, glintPass] = await Promise.all([api(env, "/discovery/pricing"), glintPassPrices(env)]);
     const pricing = isObject(value) && value.pricing;
     if (!isObject(pricing) || ["freeIntroductions", "plusIntroductions", "plusMonthly", "plusAnnual"].some(key => !Number.isSafeInteger(pricing[key]) || Number(pricing[key]) < 0)) throw new DiscoveryFailure(503);
-    const page: PageContent = { path, title: "Plans & Pricing", description: "Compare Foundry's Free, Plus and Pro memberships by project applications, Amity AI credits, storage, paid product limits and platform fees.", html: "", plans: readMembershipPlans(pricing), glintPass };
+    const page: PageContent = { path, title: "Plans & Pricing", description: "Compare Foundry's Free, Solo, Creator, and Studio memberships by monthly project bids, Amity AI credits, cloud storage, studio tools, and Marketplace seller fees.", html: "", plans: readMembershipPlans(pricing), glintPass };
     page.snapshot = publicSnapshot(path, query, [{ key: "pricing", data: value }]);
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
@@ -303,6 +303,159 @@ async function content(env: Env, path: string, version?: string | null, query = 
     return { path, title: path === "/learning/sprints" ? SPRINTS_TITLE : "Host a Sprint", description: SPRINTS_INTRO, html: "" };
   if (/^\/learning\/sprints\/(?!new$)[a-zA-Z0-9_-]+$/.test(path))
     return readPublicPage(await api(env, `/discovery/page?${new URLSearchParams({ path })}`), path);
+  if (path === "/try/business-card") {
+    const title = "Free 3D Digital Business Card Studio";
+    const description = "Design a free 3D digital business card with QR code, vCard contact download, and shareable link in 60 seconds. No sign-up required to try.";
+    return {
+      path,
+      title,
+      description,
+      html: `<section class="container narrow section content-stack"><h1>${escape(title)}</h1><p>${escape(description)}</p></section>`,
+    };
+  }
+  const linkHubMatch = /^\/links\/([a-zA-Z0-9_-]{1,80})$/.exec(path);
+  if (linkHubMatch) {
+    try {
+      const value = await api(env, `/public/links/${encodeURIComponent(linkHubMatch[1])}`, 3000);
+      if (isObject(value) && isObject(value.hub) && isObject(value.profile)) {
+        const hub = value.hub, profile = value.profile;
+        const name = (typeof hub.headline === "string" && hub.headline.trim()) || (typeof profile.name === "string" && profile.name.trim()) || linkHubMatch[1];
+        const handle = typeof profile.handle === "string" ? profile.handle.replace(/^@+/, "") : "";
+        const bio = (typeof hub.bio === "string" && hub.bio.trim()) || (typeof profile.headline === "string" && profile.headline.trim()) || "";
+        const title = handle ? `${name} (@${handle}) · Links` : `${name} · Links`;
+        const description = bio || `Explore links, digital business card, portfolio, and projects from ${name} on Foundry.`;
+        const image = typeof profile.avatar === "string" ? href(profile.avatar) : undefined;
+        const links = Array.isArray(hub.links) ? hub.links.filter(item => isObject(item) && typeof item.label === "string" && typeof item.url === "string" && href(item.url)) : [];
+        const listHtml = links.length ? `<ul>${links.map(item => `<li><a href="${escape(String(item.url))}">${escape(String(item.label))}</a></li>`).join("")}</ul>` : "";
+        return {
+          path,
+          title,
+          description,
+          ...(image ? { image } : {}),
+          html: `<section class="container narrow section content-stack"><h1>${escape(name)}</h1>${bio ? `<p>${escape(bio)}</p>` : ""}${listHtml}</section>`,
+        };
+      }
+    } catch (error) {
+      if (error instanceof DiscoveryFailure && error.status === 404) throw error;
+    }
+    return {
+      path,
+      title: "Creator Links",
+      description: "Explore creator links, digital business card, portfolio, and projects on Foundry.",
+      html: "",
+      shellOnly: true,
+    };
+  }
+  const presskitMatch = /^\/projects\/([a-zA-Z0-9_-]{1,100})\/presskit$/.exec(path);
+  if (presskitMatch) {
+    try {
+      const value = await api(env, `/public/projects/${encodeURIComponent(presskitMatch[1])}/presskit`, 3000);
+      if (isObject(value) && isObject(value.project)) {
+        const proj = value.project;
+        const name = typeof proj.name === "string" && proj.name.trim() ? proj.name.trim() : "Project";
+        const tagline = typeof proj.tagline === "string" ? proj.tagline.trim() : "";
+        const overview = typeof proj.overview === "string" ? proj.overview.trim() : "";
+        const title = `${name} Presskit`;
+        const description = (tagline || overview.slice(0, 220) || `Official project presskit, fact sheet, verified team credits, and public work samples for ${name} on Foundry.`);
+        return {
+          path,
+          title,
+          description,
+          html: `<section class="container narrow section content-stack"><h1>${escape(title)}</h1>${tagline ? `<p>${escape(tagline)}</p>` : ""}${overview ? `<p>${escape(overview)}</p>` : ""}</section>`,
+        };
+      }
+    } catch (error) {
+      if (error instanceof DiscoveryFailure && error.status === 404) throw error;
+    }
+    return {
+      path,
+      title: "Project Presskit",
+      description: "Official project presskit, fact sheet, verified team credits, and public work samples on Foundry.",
+      html: "",
+      shellOnly: true,
+    };
+  }
+  if (path === "/jams") {
+    const title = "Glint Game Jams";
+    const description = "Branded community and studio game jams on Foundry and Glint with browser-playable galleries, voting, and participant profile badges.";
+    let listHtml = "";
+    try {
+      const value = await api(env, "/glint/jams", 2500);
+      const items = isObject(value) && Array.isArray(value.items) ? value.items : [];
+      const rows = items.filter(item => isObject(item) && typeof item.slug === "string" && typeof item.title === "string");
+      if (rows.length) {
+        listHtml = `<ul>${rows.slice(0, 30).map(item => `<li><a href="/jams/${escape(encodeURIComponent(String(item.slug)))}">${escape(String(item.title))}</a>${typeof item.theme === "string" && item.theme ? ` · ${escape(item.theme)}` : ""}</li>`).join("")}</ul>`;
+      }
+    } catch {
+      /* Leave list empty if the upstream feed is momentarily unavailable. */
+    }
+    return {
+      path,
+      title,
+      description,
+      html: `<section class="container narrow section content-stack"><h1>${escape(title)}</h1><p>${escape(description)}</p>${listHtml}</section>`,
+    };
+  }
+  const jamMatch = /^\/jams\/([a-zA-Z0-9_-]{1,80})$/.exec(path);
+  if (jamMatch) {
+    try {
+      const value = await api(env, `/glint/jams/${encodeURIComponent(jamMatch[1])}`, 3000);
+      if (isObject(value) && isObject(value.jam)) {
+        const jam = value.jam;
+        const name = typeof jam.title === "string" && jam.title.trim() ? jam.title.trim() : "Glint Game Jam";
+        const theme = typeof jam.theme === "string" ? jam.theme.trim() : "";
+        const rawDesc = typeof jam.description === "string" ? jam.description.trim() : "";
+        const title = `${name} · Glint Game Jam`;
+        const description = (rawDesc ? (theme ? `Theme: ${theme}. ${rawDesc}` : rawDesc) : `Play browser game entries and vote in ${name} on Foundry and Glint.`).slice(0, 240);
+        const submissions = Array.isArray(value.submissions) ? value.submissions.filter(item => isObject(item) && typeof item.gameTitle === "string") : [];
+        const subsHtml = submissions.length
+          ? `<ul>${submissions.slice(0, 50).map(item => `<li>${escape(String(item.gameTitle))}${typeof item.authorName === "string" ? ` by ${escape(item.authorName)}` : ""}</li>`).join("")}</ul>`
+          : "";
+        return {
+          path,
+          title,
+          description,
+          html: `<section class="container narrow section content-stack"><h1>${escape(name)}</h1>${theme ? `<p>Theme: ${escape(theme)}</p>` : ""}${rawDesc ? `<p>${escape(rawDesc)}</p>` : ""}${subsHtml}</section>`,
+        };
+      }
+    } catch (error) {
+      if (error instanceof DiscoveryFailure && error.status === 404) throw error;
+    }
+    return {
+      path,
+      title: "Glint Game Jam",
+      description: "Play browser game entries, vote, and earn participant badges in Glint Game Jams on Foundry.",
+      html: "",
+      shellOnly: true,
+    };
+  }
+  if (/^\/card\/[^/]+$/.test(path)) {
+    return {
+      path,
+      title: "Digital Business Card",
+      description: "View contact details, portfolio links, and save contact card on Foundry.",
+      html: "",
+      shellOnly: true,
+    };
+  }
+  if (/^\/proposal\/[^/]+$/.test(path)) {
+    return {
+      path,
+      title: "Project Proposal",
+      description: "Review project scope, milestones, deliverables, and terms on Foundry.",
+      html: "",
+      shellOnly: true,
+    };
+  }
+  if (/^\/review\/[^/]+$/.test(path)) {
+    return {
+      path,
+      title: "Client Review Portal",
+      description: "Inspect project milestones, build iterations, and leave review feedback on Foundry.",
+      html: "",
+      shellOnly: true,
+    };
+  }
   if (path === "/" || publicDynamicPath(path)) {
     // The home page's structured data lists the current plan prices from the pricing page's own source,
     // and the Glint Pass prices from the Glint Pass page's. Without them the page still renders, and its
@@ -420,7 +573,7 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
   }
 }
 const privatePath = (pathname: string) =>
-  /^\/(workspace|manage|sign-in|register|sign-up|verify-email|forgot-password|reset-password|card)(\/|$)/.test(pathname) || /^\/alloy(?:\/|$)/.test(pathname) || /^\/oauth\/consent\/[^/]+$/.test(pathname) || pathname === "/identity/complete" || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
+  /^\/(workspace|manage|sign-in|register|sign-up|verify-email|forgot-password|reset-password|card|proposal|review|welcome)(\/|$)/.test(pathname) || /^\/alloy(?:\/|$)/.test(pathname) || /^\/oauth\/consent\/[^/]+$/.test(pathname) || pathname === "/identity/complete" || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
 /** The public page for a URL and its HTTP status, shared by every presentation of it (the
  * application's server-rendered page and the agent presentation). Public records are
  * re-authorized on every request, so privacy changes and unpublishing take effect at once. */
@@ -462,7 +615,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const status = resolved.status === 200 ? response.status : resolved.status;
   if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
   if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: siteOrigin(url) + page.path + url.search, "Cache-Control": "no-store" } });
-  if (page && !page.snapshot) {
+  if (page && !page.snapshot && !page.shellOnly && page.html) {
     // Static controls have no handlers yet. Native links remain usable, while
     // editing/toggling waits for the real controller rather than losing input.
     page.html = await new HTMLRewriter()
@@ -491,7 +644,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
     .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[property^="article:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], link[rel="alternate"][type="application/rss+xml"], #foundry-structured-data', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags + schema, { html: true }); } })
     .on("#root", { element: element => {
-      if (!page) return;
+      if (!page || page.shellOnly) return;
       const header = page.snapshot ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(PublicHeader, { pathname: url.pathname })));
       const footer = page.snapshot ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(FoundryFooter)));
       const snapshot = page.snapshot ? `<script id="${PUBLIC_SNAPSHOT_ID}" type="application/json">${JSON.stringify(page.snapshot).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029")}</script>` : "";

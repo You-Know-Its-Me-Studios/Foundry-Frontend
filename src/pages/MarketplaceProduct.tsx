@@ -188,12 +188,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
       ),
     { enabled: tab === "deliverables" && !!p?.bundleProductIds.length }
   );
-  const signIn = () =>
+  const registerForAction = () =>
     navigate(
-      authenticationPath("/sign-in", "foundry", location.pathname + location.search + location.hash)
+      authenticationPath("/register", "foundry", location.pathname + location.search + location.hash)
     );
   const signedAction = (operation: () => Promise<unknown>) =>
-    person ? void task.run(operation) : signIn();
+    person ? void task.run(operation) : registerForAction();
   const chooseTab = (value: string) => {
     const next = new URLSearchParams(params);
     next.set("tab", value);
@@ -336,7 +336,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <BookmarkSimple size={18} weight={d.wishlisted ? "fill" : "regular"} />
                   {d.wishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
                 </button>
-                {/* Signed-out visitors go to sign-in and return here; a creator cannot follow their own store. */}
+                {/* Signed-out visitors go to registration and return here; a creator cannot follow their own store. */}
                 {person?.id !== d.store.ownerId && (
                   <button
                     type="button"
@@ -624,6 +624,25 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </Link>
                   )}
                 </div>
+                {!person && !preview && (
+                  <div
+                    style={{
+                      marginTop: 14,
+                      paddingTop: 14,
+                      borderTop: "1px solid var(--line)",
+                      fontSize: 13.5,
+                      display: "grid",
+                      gap: 4
+                    }}
+                  >
+                    <span className="muted">
+                      Sell your tools, assets &amp; games on Foundry and keep up to 97%.
+                    </span>
+                    <Link className="text-link" to="/marketplace/sell">
+                      Start Selling <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
               </aside>
               <div className="commerce-product-main detail-main">
                 <div className="commerce-product-gallery detail-media">

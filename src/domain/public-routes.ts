@@ -30,7 +30,14 @@ export const STATIC_PATHS = [
   "/roadmap",
   ...EDITORIAL_PATHS
 ];
-export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing"];
+export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing", "/jams", "/try/business-card"];
+export function publicEdgePath(path: string) {
+  return (
+    /^\/links\/[a-zA-Z0-9_-]{1,80}$/.test(path) ||
+    /^\/projects\/[a-zA-Z0-9_-]{1,100}\/presskit$/.test(path) ||
+    /^\/jams\/[a-zA-Z0-9_-]{1,80}$/.test(path)
+  );
+}
 export function publicDynamicPath(path: string) {
   return (
     DIRECTORY_PATHS.includes(path) ||
@@ -52,7 +59,8 @@ export function publicIndexCandidate(path: string) {
       ADDITIONAL_PUBLIC_PATHS.includes(path) ||
       BLOG_PATH.test(path) ||
       HELP_PATH.test(path) ||
-      publicDynamicPath(path)) &&
+      publicDynamicPath(path) ||
+      publicEdgePath(path)) &&
     !/\/learning\/courses\/[^/]+\/lessons\//.test(path)
   );
 }

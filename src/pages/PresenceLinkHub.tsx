@@ -3,7 +3,12 @@ import { ArrowDown, ArrowUp, Star, Trash } from "@/components/icons";
 import { AccountPage } from "../app/AccountLayout";
 import { useApp, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { UpgradeLink, useMembership } from "../components/MembershipTools";
+import {
+  SandboxPreviewBanner,
+  SandboxUnlockButton,
+  useMembership,
+  useUpgradeDraft
+} from "../components/MembershipTools";
 import { CopyTextButton, PresenceHubBar } from "../components/PresenceHubBar";
 import { Badge, ErrorBox, Field } from "../components/ui";
 import { request } from "../services/api";
@@ -32,6 +37,7 @@ export function PresenceLinkHub() {
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const linkHubLocked = Boolean(membership.data) && !features["link-in-bio-hub"];
 
   const [ctx, setCtx] = useState<EcosystemContext>({
     stores: [],
@@ -63,6 +69,8 @@ export function PresenceLinkHub() {
   const [newLinkSubtitle, setNewLinkSubtitle] = useState("");
   const [newLinkFeatured, setNewLinkFeatured] = useState(false);
   const [linkStats, setLinkStats] = useState<{ views30d: number; clicks30d: number } | null>(null);
+
+  useUpgradeDraft("link-hub", linkHub, setLinkHub, Boolean(membership.data));
 
   useEffect(() => {
     request<EcosystemContext>("/member-tools/toolkit-context")
@@ -121,8 +129,8 @@ export function PresenceLinkHub() {
                   games, and external links.
                 </p>
               </div>
-              {!features["link-in-bio-hub"] && <UpgradeLink feature="link-in-bio-hub" />}
             </div>
+            {linkHubLocked && <SandboxPreviewBanner feature="link-in-bio-hub" />}
 
             {publicLinkUrl && (
               <div className="toolkit-url-bar">
@@ -427,24 +435,28 @@ export function PresenceLinkHub() {
 
             <div className="toolkit-divider">
               <div className="toolkit-actions">
-                <button
-                  type="button"
-                  className="button small"
-                  disabled={task.pending}
-                  onClick={() =>
-                    void task.run(async () => {
-                      const saved = await request<typeof linkHub>(
-                        "/member-tools/link-hub",
-                        "PUT",
-                        linkHub
-                      );
-                      setLinkHub(saved);
-                      toast("Link-in-Bio Hub saved!");
-                    })
-                  }
-                >
-                  Save Link-in-Bio Hub
-                </button>
+                {linkHubLocked ? (
+                  <SandboxUnlockButton feature="link-in-bio-hub" verb="Publish" />
+                ) : (
+                  <button
+                    type="button"
+                    className="button small"
+                    disabled={task.pending || membership.loading}
+                    onClick={() =>
+                      void task.run(async () => {
+                        const saved = await request<typeof linkHub>(
+                          "/member-tools/link-hub",
+                          "PUT",
+                          linkHub
+                        );
+                        setLinkHub(saved);
+                        toast("Link-in-Bio Hub saved!");
+                      })
+                    }
+                  >
+                    Save Link-in-Bio Hub
+                  </button>
+                )}
               </div>
             </div>
           </section>

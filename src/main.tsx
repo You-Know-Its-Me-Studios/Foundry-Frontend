@@ -143,6 +143,9 @@ const AccountSettings = lazyPage(() =>
 const BusinessCardSettings = lazyPage(() =>
   import("./businessCard/BusinessCardSettings").then(module => ({ default: module.BusinessCardSettings }))
 );
+const GuestCardTryout = lazyPage(() =>
+  import("./businessCard/GuestCardTryout").then(module => ({ default: module.GuestCardTryout }))
+);
 const BusinessCardPage = lazyPage(() =>
   import("./businessCard/BusinessCardPage").then(module => ({ default: module.BusinessCardPage }))
 );
@@ -346,6 +349,9 @@ function ExistingEditorRoute() {
 // Layout owns the persistent Suspense boundary for these.
 const WorkspaceOverview = lazyPage(() =>
   import("./pages/WorkspaceOverview").then(module => ({ default: module.WorkspaceOverview }))
+);
+const WelcomeOnboarding = lazyPage(() =>
+  import("./pages/WelcomeOnboarding").then(module => ({ default: module.WelcomeOnboarding }))
 );
 const WorkspaceProjects = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.WorkspaceProjects }))
@@ -629,6 +635,7 @@ const routes: RouteObject[] = [
           { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
+          { path: "try/business-card", element: <GuestCardTryout /> },
           { path: "links/:slug", element: <PublicLinkHub /> },
           { path: "proposal/:token", element: <PublicProposal /> },
           { path: "review/:token", element: <PublicReviewPortal /> },
@@ -656,6 +663,7 @@ const routes: RouteObject[] = [
           { path: "verify-email", element: <EmailVerification /> },
           { path: "forgot-password", element: <PasswordRecovery /> },
           { path: "reset-password", element: <PasswordRecovery reset /> },
+          { path: "welcome", element: <WelcomeOnboarding /> },
           {
             path: "workspace",
             element: <WorkspaceLayout />,

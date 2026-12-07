@@ -109,6 +109,7 @@ function buildFactSheetMarkdown(kit: PublicPresskit, origin: string) {
     lines.push("", "## Built With", "");
     for (const item of kit.builtWith) lines.push(`- ${item.title}`);
   }
+  lines.push("\nPowered by Foundry (https://joinfoundry.xyz)");
   return lines.filter(Boolean).join("\n");
 }
 
@@ -304,6 +305,30 @@ export function ProjectPresskit() {
                 )}
               </div>
             </div>
+            <aside
+              className="panel"
+              aria-label="Host your project on Foundry"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 16,
+                padding: "20px 24px"
+              }}
+            >
+              <div style={{ flex: "1 1 280px", minWidth: 0 }}>
+                <strong style={{ display: "block", fontSize: 16 }}>
+                  Host your project &amp; auto-generated presskit free on Foundry
+                </strong>
+                <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
+                  Share verified team credits, live milestones, public work samples, and copy-ready fact sheets.
+                </p>
+              </div>
+              <Link className="button small" to="/register">
+                Create Free Account <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </aside>
           </>
         )}
       </DataState>

@@ -22,6 +22,7 @@ import {
   FEW_RESULTS
 } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
+import { PackageXRayBadge } from "../components/BrandMarks";
 import { Field, Empty, HintTip } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
@@ -133,7 +134,7 @@ export function Marketplace() {
     <PageFrame className="browse-page commerce-marketplace-page">
       <BrowseHeader
         title="Marketplace"
-        body="Games, tools and creative assets delivered through Foundry."
+        body="Package X-Ray inspected games, dev tools, MCPs, and creative assets delivered through Foundry."
         actions={
           <>
             <Link
@@ -161,12 +162,14 @@ export function Marketplace() {
           <>
             <div className="browse-filter-heading">
               <h2>Filters {filterCount > 0 && <span>{filterCount}</span>}</h2>
-              <button
-                className="text-link small"
-                onClick={() => setParams({}, { preventScrollReset: true })}
-              >
-                Reset All
-              </button>
+              {filterCount > 0 && (
+                <button
+                  className="text-link small"
+                  onClick={() => setParams({}, { preventScrollReset: true })}
+                >
+                  Reset All
+                </button>
+              )}
             </div>
             <MultiSelect
               label="Categories"
@@ -229,11 +232,7 @@ export function Marketplace() {
                 (params.get("xrayClean") === "1" ? 1 : 0) +
                 (params.get("hideSpotlights") === "1" ? 1 : 0)
               }
-              open={
-                !!params.get("aiFilter") ||
-                params.get("xrayClean") === "1" ||
-                params.get("hideSpotlights") === "1"
-              }
+              open
             >
               <Field label="AI Authorship (Creator-declared)">
                 <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
@@ -313,6 +312,52 @@ export function Marketplace() {
           </>
         }
       >
+        <section
+          className="panel"
+          aria-label="Package X-Ray and No-Slop verification"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px 20px",
+            padding: "14px 18px"
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 14px", minWidth: 0 }}>
+            <PackageXRayBadge size="large" />
+            <p className="small muted" style={{ margin: 0, maxWidth: "56ch" }}>
+              Every download is scanned before delivery for outbound hosts and obfuscation, with creator AI disclosure.
+              <HintTip term="package-xray" align="start" />
+            </p>
+          </div>
+          <div className="actions" style={{ gap: 8 }}>
+            <button
+              type="button"
+              className={`button subtle small${params.get("xrayClean") === "1" ? " selected" : ""}`}
+              aria-pressed={params.get("xrayClean") === "1"}
+              onClick={() => set("xrayClean", params.get("xrayClean") === "1" ? "" : "1")}
+            >
+              Package X-Ray Clean
+            </button>
+            <button
+              type="button"
+              className={`button subtle small${params.get("aiFilter") === "no-ai" ? " selected" : ""}`}
+              aria-pressed={params.get("aiFilter") === "no-ai"}
+              onClick={() => set("aiFilter", params.get("aiFilter") === "no-ai" ? "" : "no-ai")}
+            >
+              Human-Made Only
+            </button>
+            <button
+              type="button"
+              className={`button subtle small${params.get("hideSpotlights") === "1" ? " selected" : ""}`}
+              aria-pressed={params.get("hideSpotlights") === "1"}
+              onClick={() => set("hideSpotlights", params.get("hideSpotlights") === "1" ? "" : "1")}
+            >
+              Organic Only
+            </button>
+          </div>
+        </section>
         <BrowseQuickFilters
           label="Quick Categories"
           keys={["categories", "pricing"]}
@@ -368,7 +413,10 @@ export function Marketplace() {
             releases: "Release",
             rating: "Minimum Stars",
             agents: "Coding Agent",
-            windows: "Windows"
+            windows: "Windows",
+            xrayClean: "Package X-Ray Clean",
+            aiFilter: "AI Policy",
+            hideSpotlights: "Organic Only"
           }}
         />
         <DataState
@@ -396,7 +444,7 @@ export function Marketplace() {
                       Reset Filters
                     </button>
                   ) : (
-                    <Link className="button subtle" to="/learning">
+                    <Link className="button subtle" to="/learning/resources">
                       Explore Resources
                     </Link>
                   )

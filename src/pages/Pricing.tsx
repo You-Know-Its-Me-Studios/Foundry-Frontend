@@ -57,6 +57,24 @@ export function saleScope(sale: {
     : `a new ${names} membership, monthly or annual`;
 }
 
+function featureIncludedInPlan(
+  plan: MembershipBenefits,
+  feature: { id: string; minimum: string }
+) {
+  if (Array.isArray(plan.features) && plan.features.length > 0) {
+    return plan.features.includes(feature.id);
+  }
+  const tierOrder = ["free", "solo", "creator", "studio"];
+  const pPersona = tierOrder.indexOf(plan.id);
+  const fPersona = tierOrder.indexOf(feature.minimum);
+  if (pPersona >= 0 && fPersona >= 0) return pPersona >= fPersona;
+  const legacyOrder = ["free", "plus", "pro"];
+  const pIdx = legacyOrder.indexOf(plan.id);
+  const fIdx = legacyOrder.indexOf(feature.minimum);
+  if (pIdx >= 0 && fIdx >= 0) return pIdx >= fIdx;
+  return plan.id === "studio" || plan.id === "pro" || feature.minimum === "free";
+}
+
 function wholeDollars(cents: number) {
   return cents % 100 === 0 ? `$${(cents / 100).toLocaleString("en-US")}` : dollars(cents);
 }
@@ -233,17 +251,25 @@ export function Pricing() {
     partnerships ? partnershipApi.catalog() : undefined
   );
   const [params, setParams] = useSearchParams();
+  const planParam = params.get("plan");
+  const intervalParam = params.get("interval");
+  const requestedPass = params.get("pass") || "";
+  const requestedAddon = params.get("addon") || "";
   const initialTab: PricingTab =
-    params.get("tab") === "custom"
+    params.get("tab") === "custom" || planParam === "custom"
       ? "custom"
-      : params.get("tab") === "passes" || params.has("pack")
+      : params.get("tab") === "passes" || params.has("pack") || params.has("pass") || params.has("addon")
         ? "passes"
         : "roles";
   const [activeTab, setActiveTab] = useState<PricingTab>(initialTab);
-  const [annual, setAnnual] = useState(false);
-  const [selectedTier, setSelectedTier] = useState<DisplayTierId | null>(null);
+  const [annual, setAnnual] = useState(() => intervalParam !== "month");
+  const [selectedTier, setSelectedTier] = useState<DisplayTierId | null>(() =>
+    planParam && ["free", "solo", "creator", "studio", "plus", "pro"].includes(planParam)
+      ? (planParam as DisplayTierId)
+      : null
+  );
   const [customPlan, setCustomPlan] = useState<CustomPlanConfig>(DEFAULT_CUSTOM_PLAN);
-  const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const person = usePerson();
   const location = useLocation();
   const requestedFeature = params.get("feature") || "";
@@ -274,6 +300,30 @@ export function Pricing() {
     }
   }, [hasPersonaTiers, mobileRight]);
 
+  useEffect(() => {
+    if (intervalParam === "month") setAnnual(false);
+    else if (intervalParam === "year") setAnnual(true);
+  }, [intervalParam]);
+
+  useEffect(() => {
+    if (!planParam) return;
+    if (planParam === "custom") {
+      setActiveTab("custom");
+    } else if (["free", "solo", "creator", "studio", "plus", "pro"].includes(planParam)) {
+      setSelectedTier(planParam as DisplayTierId);
+      setActiveTab("roles");
+    }
+  }, [planParam]);
+
+  const selectBillingPeriod = (nextAnnual: boolean) => {
+    setAnnual(nextAnnual);
+    if (params.has("interval")) {
+      const next = new URLSearchParams(params);
+      next.set("interval", nextAnnual ? "year" : "month");
+      setParams(next, { replace: true });
+    }
+  };
+
   const selectTab = (nextTab: PricingTab) => {
     setActiveTab(nextTab);
     const next = new URLSearchParams(params);
@@ -293,8 +343,14 @@ export function Pricing() {
     if (selectedPack) {
       setActiveTab("passes");
       document.getElementById(`amity-${selectedPack}`)?.scrollIntoView({ block: "center" });
+    } else if (requestedPass) {
+      setActiveTab("passes");
+      document.getElementById(`pass-${requestedPass}`)?.scrollIntoView({ block: "center" });
+    } else if (requestedAddon) {
+      setActiveTab("passes");
+      document.getElementById(`addon-${requestedAddon}`)?.scrollIntoView({ block: "center" });
     }
-  }, [selectedPack]);
+  }, [selectedPack, requestedPass, requestedAddon]);
 
   const sale =
     fullAccess || !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
@@ -465,9 +521,8 @@ export function Pricing() {
     }
     if (plan.id === "creator") {
       return {
-        heading: "Built for selling & shipping games",
+        heading: "Everything in Solo, plus",
         items: [
-          "Glint Pass included ($3.99/mo value) + Alloy Express + White-label custom domain",
           "Storefront bundles, Complete-the-Collection credit, discount codes & scheduled sales",
           "License Key API, Signed Outbound Webhooks & stable/beta release channels",
           "Try-in-Browser 3D/audio/sprite previews, checkout order bumps & pre-launch waitlists",
@@ -478,7 +533,7 @@ export function Pricing() {
     }
     if (plan.id === "studio") {
       return {
-        heading: "Everything in Solo + Creator, plus",
+        heading: "Everything in Creator, plus",
         items: [
           "Timezone & Skill Overlap Radar + Publisher License & Credits Reports",
           "External Client & Publisher Review Portals (Workbench + Kanban + weekly digests)",
@@ -528,19 +583,6 @@ export function Pricing() {
   }, [tiers]);
 
   const tierById = (id: DisplayTierId) => tiers?.[id];
-  const featureIncludedInPlan = (
-    plan: MembershipBenefits,
-    feature: NonNullable<typeof p>["featureMatrix"] extends (infer T)[] | undefined ? T : never
-  ) => {
-    if (Array.isArray(plan.features) && plan.features.length > 0) {
-      return plan.features.includes(feature.id);
-    }
-    const legacyOrder = ["free", "plus", "pro"];
-    const pIdx = legacyOrder.indexOf(plan.id);
-    const fIdx = legacyOrder.indexOf(feature.minimum);
-    if (pIdx >= 0 && fIdx >= 0) return pIdx >= fIdx;
-    return plan.id === "studio" || plan.id === "pro" || feature.minimum === "free";
-  };
 
   const coreRows: {
     id: string;
@@ -594,7 +636,43 @@ export function Pricing() {
       ]
     : [];
 
-  const highlightedTier: DisplayTierId = selectedTier ?? (hasPersonaTiers ? "creator" : "plus");
+  const requestedFeatureDef = useMemo(
+    () =>
+      requestedFeature ? p?.featureMatrix?.find(row => row.id === requestedFeature) : undefined,
+    [p?.featureMatrix, requestedFeature]
+  );
+
+  const featureUnlockTier = useMemo<DisplayTierId | null>(() => {
+    if (!requestedFeature || !tiers) return null;
+    if (requestedFeatureDef) {
+      const includedTier = tierList.find(plan => featureIncludedInPlan(plan, requestedFeatureDef));
+      if (includedTier) return includedTier.id as DisplayTierId;
+      const min = requestedFeatureDef.minimum;
+      if (min === "solo" || min === "creator" || min === "studio" || min === "plus" || min === "pro") {
+        if (tiers[min]) return min;
+      }
+    }
+    if (["project-bids", "introductions", "storage", "amity"].includes(requestedFeature)) {
+      return hasPersonaTiers ? "solo" : "plus";
+    }
+    if (requestedFeature === "products") {
+      return hasPersonaTiers ? "creator" : "plus";
+    }
+    return null;
+  }, [requestedFeature, requestedFeatureDef, tiers, tierList, hasPersonaTiers]);
+
+  const matchingPack = useMemo(() => {
+    if (!requestedFeature || !featurePacks) return undefined;
+    if (requestedFeatureDef?.pack && featurePacks[requestedFeatureDef.pack]) {
+      return featurePacks[requestedFeatureDef.pack];
+    }
+    return Object.values(featurePacks).find(pack => pack.features.includes(requestedFeature));
+  }, [requestedFeature, requestedFeatureDef, featurePacks]);
+
+  const highlightedTier: DisplayTierId =
+    selectedTier ?? featureUnlockTier ?? (hasPersonaTiers ? "creator" : "plus");
+  const featureUnlockPlan = featureUnlockTier ? tierById(featureUnlockTier) : undefined;
+  const hasStudioAccess = fullAccess || current?.tier === "studio" || current?.tier === "pro";
 
   const renderPlanAction = (plan: MembershipBenefits) => {
     const isChosen = highlightedTier === plan.id;
@@ -652,7 +730,7 @@ export function Pricing() {
             type="button"
             className={!annual ? "selected" : ""}
             aria-pressed={!annual}
-            onClick={() => setAnnual(false)}
+            onClick={() => selectBillingPeriod(false)}
           >
             Monthly
           </button>
@@ -660,17 +738,17 @@ export function Pricing() {
             type="button"
             className={annual ? "selected" : ""}
             aria-pressed={annual}
-            onClick={() => setAnnual(true)}
+            onClick={() => selectBillingPeriod(true)}
           >
             Annual
-            {annualSavingsSummary && (
-              <span className="commerce-pricing-save">{annualSavingsSummary}</span>
-            )}
+            <span className="commerce-pricing-save">Save 2 months</span>
           </button>
         </div>
         <p className="muted">
           {annual
-            ? "Pay once per year (2 months free). Applications and Amity AI credits renew monthly."
+            ? annualSavingsSummary
+              ? `Billed yearly (${annualSavingsSummary}). Applications and Amity AI credits renew monthly.`
+              : "Pay once per year (2 months free). Applications and Amity AI credits renew monthly."
             : "Pay monthly. Cancel anytime before your next renewal."}
         </p>
       </div>
@@ -713,11 +791,69 @@ export function Pricing() {
                   your billing cycle and apply at your next renewal.
                 </p>
               )}
-              {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && (
-                <p className="info-box">
-                  {p.featureMatrix.find(row => row.id === requestedFeature)?.description}{" "}
-                  <Link to={safeTaskReturn(params.get("returnTo"))}>Return to your task</Link>
-                </p>
+              {person &&
+                planParam &&
+                planParam !== "custom" &&
+                tierById(planParam as DisplayTierId) &&
+                !fullAccess &&
+                (!current || current.tier === "free") && (
+                  <p className="info-box">
+                    Your {tierById(planParam as DisplayTierId)?.name} (
+                    {annual ? "Annual" : "Monthly"}) selection is ready below.
+                  </p>
+                )}
+              {requestedFeature && requestedFeatureDef && (
+                <div className="info-box pricing-feature-banner" role="region" aria-label="Requested feature unlock">
+                  <div className="pricing-feature-banner-copy">
+                    <strong>Unlock {requestedFeatureDef.title}</strong>
+                    <p>{requestedFeatureDef.description}</p>
+                  </div>
+                  <div className="pricing-feature-banner-actions">
+                    {featureUnlockPlan && featureUnlockPlan.id !== "free" && (
+                      fullAccess || (current && current.tier === featureUnlockPlan.id) ? (
+                        <Link className="button small" to={safeTaskReturn(params.get("returnTo"))}>
+                          Return to your task
+                        </Link>
+                      ) : current && ["solo", "creator", "studio", "plus", "pro"].includes(current.tier) ? (
+                        <MembershipChangeButton
+                          tier={featureUnlockPlan.id as "solo" | "creator" | "studio" | "plus" | "pro"}
+                          returnTo={safeTaskReturn(params.get("returnTo"))}
+                        />
+                      ) : (
+                        <PurchaseButton
+                          kind={annual ? "plus-annual" : "plus-monthly"}
+                          targetId={featureUnlockPlan.id}
+                          title={`Unlock with ${featureUnlockPlan.name}`}
+                          className="button small"
+                        />
+                      )
+                    )}
+                    {matchingPack && (
+                      <button
+                        type="button"
+                        className="button subtle small"
+                        onClick={() => {
+                          setCustomPlan({
+                            ...DEFAULT_CUSTOM_PLAN,
+                            packs: [matchingPack.id]
+                          });
+                          selectTab("custom");
+                        }}
+                      >
+                        Or get just this pack with Custom Plan (
+                        {wholeDollars(
+                          annual ? Math.round(matchingPack.annual / 12) : matchingPack.monthly
+                        )}
+                        /mo)
+                      </button>
+                    )}
+                    {params.get("returnTo") && (
+                      <Link className="text-link" to={safeTaskReturn(params.get("returnTo"))}>
+                        Return to your task
+                      </Link>
+                    )}
+                  </div>
+                </div>
               )}
               {person && <UsageWarnings />}
               {sale && (
@@ -779,11 +915,13 @@ export function Pricing() {
                             annual ? "annual" : "monthly"
                           ]
                         : undefined;
-                    const isSelected = selectedTier === plan.id;
+                    const isSelected =
+                      selectedTier === plan.id ||
+                      (!selectedTier && featureUnlockTier === plan.id);
                     const badge = tierBadge(plan);
                     return (
                       <section
-                        className={`commerce-plan${isSelected ? " is-selected" : ""}${plan.id === "creator" ? " is-featured" : ""}`}
+                        className={`commerce-plan${isSelected ? " is-selected" : ""}${plan.id === highlightedTier ? " is-featured" : ""}`}
                         key={plan.id}
                         onClick={() => setSelectedTier(plan.id as DisplayTierId)}
                       >
@@ -809,23 +947,27 @@ export function Pricing() {
                                 Then {dollars(regular)} {annual ? "/ year" : "/ month"}
                               </p>
                             </>
-                          ) : (
+                          ) : annual && plan.id !== "free" && monthlyEquivalent !== undefined ? (
                             <>
                               <div className="commerce-plan-price">
-                                {dollars(plan.id === "free" ? plan.monthly : regular)}
-                                <small>
-                                  {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
-                                </small>
+                                {dollars(monthlyEquivalent)}
+                                <small>/ mo</small>
+                                {yearlySavings > 0 && (
+                                  <span className="commerce-plan-save-badge">Save 2 months</span>
+                                )}
                               </div>
-                              {monthlyEquivalent !== undefined && (
-                                <p className="commerce-plan-renewal">
-                                  {dollars(monthlyEquivalent)}/mo equivalent
-                                  {yearlySavings > 0
-                                    ? ` · Save ${wholeDollars(yearlySavings)}/year`
-                                    : ""}
-                                </p>
-                              )}
+                              <p className="commerce-plan-renewal">
+                                Billed {dollars(regular)}/year
+                                {yearlySavings > 0
+                                  ? ` (save ${wholeDollars(yearlySavings)}/yr)`
+                                  : ""}
+                              </p>
                             </>
+                          ) : (
+                            <div className="commerce-plan-price">
+                              {dollars(plan.id === "free" ? plan.monthly : regular)}
+                              <small>{plan.id === "free" ? "forever" : "/ month"}</small>
+                            </div>
                           )}
                         </div>
                         <p className="commerce-plan-purpose">{plan.purpose}</p>
@@ -907,178 +1049,186 @@ export function Pricing() {
                 {person && <SellerSavings annual={annual} />}
 
                 <section
-                  className={`commerce-comparison${mobileCompareOpen ? " is-mobile-open" : ""}`}
+                  className={`commerce-comparison${compareOpen ? " is-open is-mobile-open" : ""}`}
                   aria-labelledby="compare-memberships-heading"
                 >
                   <div className="commerce-comparison-head">
-                    <h2 id="compare-memberships-heading">Compare Memberships</h2>
-                    {leftPlan && rightPlan && (
-                      <button
-                        type="button"
-                        className="button subtle small commerce-mobile-compare-toggle"
-                        aria-expanded={mobileCompareOpen}
-                        onClick={() => setMobileCompareOpen(value => !value)}
-                      >
-                        {mobileCompareOpen ? "Hide table" : "Compare plans"}
-                      </button>
-                    )}
+                    <div>
+                      <h2 id="compare-memberships-heading">Compare Memberships</h2>
+                      <p className="muted small">
+                        Inspect every limit, platform fee, and included tool side by side.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="button subtle small commerce-compare-toggle"
+                      aria-expanded={compareOpen}
+                      aria-controls="pricing-feature-comparison"
+                      onClick={() => setCompareOpen(value => !value)}
+                    >
+                      {compareOpen ? "Hide feature comparison" : "Compare all features"}
+                    </button>
                   </div>
-                  {leftPlan && rightPlan && mobileCompareOpen && (
-                    <div className="commerce-mobile-compare" aria-label="Compare two memberships">
-                      <div className="commerce-mobile-compare-bar">
-                        <label className="field">
-                          <span>Plan A</span>
-                          <select
-                            aria-label="First plan to compare"
-                            value={mobileLeft}
-                            onChange={event => setMobileLeft(event.target.value as DisplayTierId)}
-                          >
-                            {tierList.map(plan => (
-                              <option key={plan.id} value={plan.id}>
-                                {plan.name}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label className="field">
-                          <span>Plan B</span>
-                          <select
-                            aria-label="Second plan to compare"
-                            value={mobileRight}
-                            onChange={event => setMobileRight(event.target.value as DisplayTierId)}
-                          >
-                            {tierList.map(plan => (
-                              <option key={plan.id} value={plan.id}>
-                                {plan.name}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <button
-                          type="button"
-                          className="button subtle small"
-                          onClick={() => {
-                            if (hasPersonaTiers) {
-                              setMobileLeft("creator");
-                              setMobileRight("studio");
-                            } else {
-                              setMobileLeft("plus");
-                              setMobileRight("pro");
-                            }
-                          }}
-                        >
-                          {hasPersonaTiers ? "Compare Creator & Studio" : "Compare Plus & Pro"}
-                        </button>
-                      </div>
-                      <table className="commerce-compare-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Feature</th>
-                            <th scope="col">{leftPlan.name}</th>
-                            <th scope="col">{rightPlan.name}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {coreRows.map(row => (
-                            <tr key={row.id}>
-                              <th scope="row">
-                                <span className="commerce-compare-feature-title">{row.label}</span>
-                                {row.note && (
-                                  <span className="commerce-compare-feature-desc">{row.note}</span>
-                                )}
-                              </th>
-                              <td>{row.value(leftPlan)}</td>
-                              <td>{row.value(rightPlan)}</td>
-                            </tr>
-                          ))}
-                          {comparison.map(feature => (
-                            <tr key={feature.id}>
-                              <th scope="row">
-                                <span className="commerce-compare-feature-title">
-                                  {feature.title}
-                                </span>
-                                {feature.description && (
-                                  <span className="commerce-compare-feature-desc">
-                                    {feature.description}
-                                  </span>
-                                )}
-                              </th>
-                              {[leftPlan, rightPlan].map(plan => (
-                                <td key={plan.id}>
-                                  {featureIncludedInPlan(plan, feature) ? (
-                                    <>
-                                      <Check size={16} aria-hidden="true" />
-                                      <span className="sr-only">Included</span>
-                                    </>
-                                  ) : (
-                                    <span aria-label="Not included">-</span>
-                                  )}
-                                </td>
+                  {compareOpen && (
+                    <div id="pricing-feature-comparison">
+                      {leftPlan && rightPlan && (
+                        <div className="commerce-mobile-compare" aria-label="Compare two memberships">
+                          <div className="commerce-mobile-compare-bar">
+                            <label className="field">
+                              <span>Plan A</span>
+                              <select
+                                aria-label="First plan to compare"
+                                value={mobileLeft}
+                                onChange={event => setMobileLeft(event.target.value as DisplayTierId)}
+                              >
+                                {tierList.map(plan => (
+                                  <option key={plan.id} value={plan.id}>
+                                    {plan.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label className="field">
+                              <span>Plan B</span>
+                              <select
+                                aria-label="Second plan to compare"
+                                value={mobileRight}
+                                onChange={event => setMobileRight(event.target.value as DisplayTierId)}
+                              >
+                                {tierList.map(plan => (
+                                  <option key={plan.id} value={plan.id}>
+                                    {plan.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="button"
+                              className="button subtle small"
+                              onClick={() => {
+                                if (hasPersonaTiers) {
+                                  setMobileLeft("creator");
+                                  setMobileRight("studio");
+                                } else {
+                                  setMobileLeft("plus");
+                                  setMobileRight("pro");
+                                }
+                              }}
+                            >
+                              {hasPersonaTiers ? "Compare Creator & Studio" : "Compare Plus & Pro"}
+                            </button>
+                          </div>
+                          <table className="commerce-compare-table">
+                            <thead>
+                              <tr>
+                                <th scope="col">Feature</th>
+                                <th scope="col">{leftPlan.name}</th>
+                                <th scope="col">{rightPlan.name}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {coreRows.map(row => (
+                                <tr key={row.id}>
+                                  <th scope="row">
+                                    <span className="commerce-compare-feature-title">{row.label}</span>
+                                    {row.note && (
+                                      <span className="commerce-compare-feature-desc">{row.note}</span>
+                                    )}
+                                  </th>
+                                  <td>{row.value(leftPlan)}</td>
+                                  <td>{row.value(rightPlan)}</td>
+                                </tr>
+                              ))}
+                              {comparison.map(feature => (
+                                <tr key={feature.id}>
+                                  <th scope="row">
+                                    <span className="commerce-compare-feature-title">
+                                      {feature.title}
+                                    </span>
+                                    {feature.description && (
+                                      <span className="commerce-compare-feature-desc">
+                                        {feature.description}
+                                      </span>
+                                    )}
+                                  </th>
+                                  {[leftPlan, rightPlan].map(plan => (
+                                    <td key={plan.id}>
+                                      {featureIncludedInPlan(plan, feature) ? (
+                                        <>
+                                          <Check size={16} aria-hidden="true" />
+                                          <span className="sr-only">Included</span>
+                                        </>
+                                      ) : (
+                                        <span aria-label="Not included">-</span>
+                                      )}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                      <div
+                        className="table-scroll commerce-wide-compare"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="Membership comparison"
+                      >
+                        <table className="commerce-compare-table">
+                          <thead>
+                            <tr>
+                              <th scope="col">Included Features</th>
+                              {tierList.map(plan => (
+                                <th scope="col" key={plan.id}>
+                                  {plan.name}
+                                </th>
                               ))}
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody>
+                            {coreRows.map(row => (
+                              <tr key={row.id}>
+                                <th scope="row">
+                                  <span className="commerce-compare-feature-title">{row.label}</span>
+                                  {row.note && (
+                                    <span className="commerce-compare-feature-desc">{row.note}</span>
+                                  )}
+                                </th>
+                                {tierList.map(plan => (
+                                  <td key={plan.id}>{row.value(plan)}</td>
+                                ))}
+                              </tr>
+                            ))}
+                            {comparison.map(feature => (
+                              <tr key={feature.id}>
+                                <th scope="row">
+                                  <span className="commerce-compare-feature-title">{feature.title}</span>
+                                  {feature.description && (
+                                    <span className="commerce-compare-feature-desc">
+                                      {feature.description}
+                                    </span>
+                                  )}
+                                </th>
+                                {tierList.map(plan => (
+                                  <td key={plan.id}>
+                                    {featureIncludedInPlan(plan, feature) ? (
+                                      <>
+                                        <Check size={16} aria-hidden="true" />
+                                        <span className="sr-only">Included</span>
+                                      </>
+                                    ) : (
+                                      <span aria-label="Not included">-</span>
+                                    )}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   )}
-                  <div
-                    className="table-scroll commerce-wide-compare"
-                    tabIndex={0}
-                    role="region"
-                    aria-label="Membership comparison"
-                  >
-                    <table className="commerce-compare-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Included Features</th>
-                          {tierList.map(plan => (
-                            <th scope="col" key={plan.id}>
-                              {plan.name}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {coreRows.map(row => (
-                          <tr key={row.id}>
-                            <th scope="row">
-                              <span className="commerce-compare-feature-title">{row.label}</span>
-                              {row.note && (
-                                <span className="commerce-compare-feature-desc">{row.note}</span>
-                              )}
-                            </th>
-                            {tierList.map(plan => (
-                              <td key={plan.id}>{row.value(plan)}</td>
-                            ))}
-                          </tr>
-                        ))}
-                        {comparison.map(feature => (
-                          <tr key={feature.id}>
-                            <th scope="row">
-                              <span className="commerce-compare-feature-title">{feature.title}</span>
-                              {feature.description && (
-                                <span className="commerce-compare-feature-desc">
-                                  {feature.description}
-                                </span>
-                              )}
-                            </th>
-                            {tierList.map(plan => (
-                              <td key={plan.id}>
-                                {featureIncludedInPlan(plan, feature) ? (
-                                  <>
-                                    <Check size={16} aria-hidden="true" />
-                                    <span className="sr-only">Included</span>
-                                  </>
-                                ) : (
-                                  <span aria-label="Not included">-</span>
-                                )}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
                 </section>
               </>
             )}
@@ -1261,8 +1411,8 @@ export function Pricing() {
                     <div className="custom-autocap-banner">
                       <strong>Save with Creator ($24/mo)</strong>
                       <p>
-                        Creator bundles Storefront + Game Dev + White-Label Portfolio + Glint Pass +
-                        100 GB storage + 400 Deep Amity credits for{" "}
+                        Creator includes everything in Solo plus Storefront, Game Dev, Glint Pass,
+                        100 GB storage, and 400 Deep Amity credits for{" "}
                         {dollars(annual ? tiers.creator.annual : tiers.creator.monthly)}
                         {annual ? "/yr" : "/mo"}.
                       </p>
@@ -1413,16 +1563,24 @@ export function Pricing() {
                     <div className="commerce-pricing-grid membership-pricing-grid">
                       {(Object.keys(oneTimePasses) as OneTimePassKind[]).map(kind => {
                         const pass = oneTimePasses[kind];
+                        const passKey = pass.kind || kind;
+                        const isSelectedPass = requestedPass === passKey;
                         return (
-                          <section className="commerce-plan" key={pass.kind || kind}>
+                          <section
+                            className={`commerce-plan${isSelectedPass ? " is-selected" : ""}`}
+                            id={`pass-${passKey}`}
+                            key={passKey}
+                          >
                             <div className="commerce-plan-title">
                               <h3>{pass.name}</h3>
                               <span className="commerce-plan-badge">
-                                {pass.durationDays
-                                  ? `${pass.durationDays}-day burst`
-                                  : pass.permanent
-                                    ? "Permanent"
-                                    : "One-time"}
+                                {isSelectedPass
+                                  ? "Selected"
+                                  : pass.durationDays
+                                    ? `${pass.durationDays}-day burst`
+                                    : pass.permanent
+                                      ? "Permanent"
+                                      : "One-time"}
                               </span>
                             </div>
                             <div className="commerce-plan-price">
@@ -1433,7 +1591,7 @@ export function Pricing() {
                             <PurchaseButton
                               kind={pass.kind}
                               title={`Buy · ${dollars(pass.amount)}`}
-                              className="button subtle"
+                              className={isSelectedPass ? "button" : "button subtle"}
                             />
                           </section>
                         );
@@ -1458,12 +1616,26 @@ export function Pricing() {
                       {(Object.keys(recurringAddons) as RecurringAddonId[]).map(addonId => {
                         const addon = recurringAddons[addonId];
                         const price = annual ? addon.annual : addon.monthly;
+                        const isSelectedAddon = requestedAddon === addon.id;
+                        const requiresStudio = Boolean(
+                          addon.requiresStudioOwner || addon.id === "addon-studio-seat"
+                        );
                         return (
-                          <section className="commerce-plan" key={addon.id}>
+                          <section
+                            className={`commerce-plan${isSelectedAddon ? " is-selected" : ""}`}
+                            id={`addon-${addon.id}`}
+                            key={addon.id}
+                          >
                             <div className="commerce-plan-title">
                               <h3>{addon.name}</h3>
                               <span className="commerce-plan-badge">
-                                {addon.stackable ? "Stackable" : "Standalone"}
+                                {requiresStudio && !hasStudioAccess
+                                  ? "Studio plan"
+                                  : isSelectedAddon
+                                    ? "Selected"
+                                    : addon.stackable
+                                      ? "Stackable"
+                                      : "Standalone"}
                               </span>
                             </div>
                             <div className="commerce-plan-price">
@@ -1471,12 +1643,38 @@ export function Pricing() {
                               <small>{annual ? "/ year" : "/ month"}</small>
                             </div>
                             <p className="commerce-plan-purpose">{addon.summary}</p>
-                            <PurchaseButton
-                              kind={annual ? "addon-annual" : "addon-monthly"}
-                              targetId={addon.id}
-                              title={`Add · ${dollars(price)}${annual ? "/yr" : "/mo"}`}
-                              className="button subtle"
-                            />
+                            {requiresStudio && !hasStudioAccess ? (
+                              <div className="addon-gated-action">
+                                <button
+                                  type="button"
+                                  className="button subtle"
+                                  disabled
+                                  aria-disabled="true"
+                                >
+                                  Requires Studio plan
+                                </button>
+                                <p className="small muted">
+                                  Available with an active Studio membership.{" "}
+                                  <button
+                                    type="button"
+                                    className="text-link"
+                                    onClick={() => {
+                                      setSelectedTier("studio");
+                                      selectTab("roles");
+                                    }}
+                                  >
+                                    View Studio plan
+                                  </button>
+                                </p>
+                              </div>
+                            ) : (
+                              <PurchaseButton
+                                kind={annual ? "addon-annual" : "addon-monthly"}
+                                targetId={addon.id}
+                                title={`Add · ${dollars(price)}${annual ? "/yr" : "/mo"}`}
+                                className={isSelectedAddon ? "button" : "button subtle"}
+                              />
+                            )}
                           </section>
                         );
                       })}
@@ -1565,13 +1763,16 @@ export function Pricing() {
                     Paid sales run as direct charges on your own Stripe Connected Account. Stripe
                     pays you directly on your own payout schedule; Foundry never holds your funds
                     and only takes its disclosed platform fee ({tiers.free.productCommissionBps / 100}%
-                    Free &amp; Solo,{" "}
+                    Free,{" "}
+                    {tiers.solo
+                      ? `${tiers.solo.productCommissionBps / 100}% Solo, `
+                      : ""}
                     {(tiers.creator || tiers.plus)?.productCommissionBps
-                      ? `${((tiers.creator || tiers.plus)!.productCommissionBps) / 100}% Creator`
+                      ? `${((tiers.creator || tiers.plus)!.productCommissionBps) / 100}% ${tiers.creator ? "Creator" : "Plus"}`
                       : "5% Creator"}
                     ,{" "}
                     {(tiers.studio || tiers.pro)?.productCommissionBps
-                      ? `${((tiers.studio || tiers.pro)!.productCommissionBps) / 100}% Studio`
+                      ? `${((tiers.studio || tiers.pro)!.productCommissionBps) / 100}% ${tiers.studio ? "Studio" : "Pro"}`
                       : "3% Studio"}
                     ; {p.marketplaceFeeBps / 100}% on cash work and services).
                   </p>

@@ -7,6 +7,8 @@ import { ErrorBox } from "../components/ui/errors";
 import { request } from "../services/api";
 import { currentApplication } from "../services/application";
 import type { Application } from "../domain/application";
+import { alloyPath, glintUrl } from "../domain/origins";
+import { openAmityWidget } from "../amity/amityWidgetStore";
 import { SectionLoader } from "../components/loading/Loaders";
 import "./onboarding.css";
 
@@ -145,10 +147,34 @@ export function NextSteps({
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
                   </div>
-                  <Link className="text-link" to={item.href}>
-                    {item.action}
-                    <span aria-hidden="true">→</span>
-                  </Link>
+                  {item.href === "#amity" ? (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => openAmityWidget()}
+                    >
+                      {item.action}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  ) : item.href.startsWith("/glint") ? (
+                    <a
+                      className="text-link"
+                      href={glintUrl(item.href.replace(/^\/glint/, "") || "/")}
+                    >
+                      {item.action}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  ) : item.href.startsWith("/alloy") && application !== "alloy" ? (
+                    <a className="text-link" href={alloyPath(item.href)}>
+                      {item.action}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  ) : (
+                    <Link className="text-link" to={item.href}>
+                      {item.action}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

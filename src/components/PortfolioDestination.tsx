@@ -266,7 +266,7 @@ export function PortfolioDestination({
                 >
                   Edit Portfolio &amp; Work
                 </Link>
-                <Link className="button small" to="/workspace/studio-tools?tab=portfolio">
+                <Link className="button small" to="/workspace/publishing">
                   Configure White-Label, NDA &amp; Hire Me
                 </Link>
               </div>

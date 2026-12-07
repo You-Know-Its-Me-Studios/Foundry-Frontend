@@ -44,16 +44,109 @@ export function applicationHostRedirect(request: Request): Response | undefined 
   }
 }
 const GLINT_DESCRIPTION = "Free and paid indie games that play in your browser, plus Glint Pass.";
-const GLINT_META_PATH = /^\/(?:$|search$|glint-pass$|help$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
+const GLINT_META_PATH = /^\/(?:$|search$|glint-pass$|help$|jams(?:\/[a-z0-9_-]{1,80})?$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
 const SAFE_IMAGE_PATH = /^\/presentation-images\/[a-zA-Z0-9_-]{1,160}\/[a-f0-9]{32}\/\d{1,4}\.webp$/;
 const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** The meta read's answer for a game or creator page whose game or creator doesn't exist. */
 const GLINT_PAGE_MISSING = "missing";
 const GLINT_RECORD_PATH = /^\/(?:games\/[a-z0-9-]{3,48}|creators\/[a-zA-Z0-9_.-]{1,60})$/;
 
+async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationShellEnv): Promise<GlintPublicMeta | typeof GLINT_PAGE_MISSING | null> {
+  if (!env.API_BASE_URL) return null;
+  const base = env.API_BASE_URL.replace(/\/+$/, "");
+  if (url.pathname === "/jams") {
+    const title = "Game Jams · Glint";
+    const description = "Branded community and studio game jams on Glint with browser-playable galleries, voting, and participant badges.";
+    let listHtml = "";
+    try {
+      const endpoint = new URL(`${base}/glint/jams`);
+      const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
+      const res = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(2500) });
+      if (res.ok) {
+        const data = (await res.json()) as { items?: { slug?: string; title?: string; theme?: string }[] };
+        const items = Array.isArray(data?.items) ? data.items.filter(item => typeof item?.slug === "string" && typeof item?.title === "string") : [];
+        if (items.length) {
+          listHtml = `<ul>${items.slice(0, 30).map(item => `<li><a href="/jams/${encodeURIComponent(item.slug!)}">${escapeHtml(item.title!)}</a>${item.theme ? ` · ${escapeHtml(item.theme)}` : ""}</li>`).join("")}</ul>`;
+        }
+      }
+    } catch {
+      /* Serve clean jam directory metadata even if the upstream list times out. */
+    }
+    return {
+      kind: "page",
+      title,
+      description,
+      canonicalPath: "/jams",
+      noindex: false,
+      jsonLd: null,
+      ssrHtml: `<main data-ssr="glint-jams"><h1>Glint Game Jams</h1><p>${escapeHtml(description)}</p>${listHtml}</main>`,
+    };
+  }
+  const jamMatch = /^\/jams\/([a-z0-9_-]{1,80})$/i.exec(url.pathname);
+  if (!jamMatch) return null;
+  const slug = jamMatch[1];
+  try {
+    const endpoint = new URL(`${base}/glint/jams/${encodeURIComponent(slug)}`);
+    const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
+    const res = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (res.status === 404) return GLINT_PAGE_MISSING;
+    if (res.ok) {
+      const data = (await res.json()) as {
+        jam?: { slug?: string; title?: string; theme?: string; description?: string; startsAt?: string; votingClosesAt?: string };
+        submissions?: { gameTitle?: string; gameSlug?: string; authorName?: string }[];
+      };
+      if (data?.jam && typeof data.jam.title === "string") {
+        const jam = data.jam;
+        const jamTitle = data.jam.title;
+        const canonicalPath = `/jams/${jam.slug || slug}`;
+        const theme = typeof jam.theme === "string" ? jam.theme.trim() : "";
+        const descRaw = typeof jam.description === "string" ? jam.description.trim() : "";
+        const description = (descRaw ? (theme ? `Theme: ${theme}. ${descRaw}` : descRaw) : `Play browser game entries and vote in ${jamTitle} on Glint.`).slice(0, 240);
+        const subs = Array.isArray(data.submissions) ? data.submissions.filter(s => typeof s?.gameTitle === "string" && typeof s?.gameSlug === "string") : [];
+        const subsHtml = subs.length
+          ? `<ul>${subs.slice(0, 50).map(s => `<li><a href="/games/${encodeURIComponent(s.gameSlug!)}">${escapeHtml(s.gameTitle!)}</a>${s.authorName ? ` by ${escapeHtml(s.authorName)}` : ""}</li>`).join("")}</ul>`
+          : "";
+        return {
+          kind: "page",
+          title: `${jamTitle} · Glint Game Jam`,
+          description,
+          canonicalPath,
+          noindex: false,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Event",
+            name: jamTitle,
+            description,
+            ...(jam.startsAt ? { startDate: jam.startsAt } : {}),
+            ...(jam.votingClosesAt ? { endDate: jam.votingClosesAt } : {}),
+            eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+            location: { "@type": "VirtualLocation", url: `${url.origin}${canonicalPath}` },
+          },
+          ssrHtml: `<main data-ssr="glint-jam"><h1>${escapeHtml(jamTitle)}</h1>${theme ? `<p>Theme: ${escapeHtml(theme)}</p>` : ""}${descRaw ? `<p>${escapeHtml(descRaw)}</p>` : ""}${subsHtml}</main>`,
+        };
+      }
+    }
+  } catch {
+    /* Fall back to generic jam metadata on transient upstream failures. */
+  }
+  return {
+    kind: "page",
+    title: "Game Jam · Glint",
+    description: "Play browser game entries and vote in Glint Game Jams.",
+    canonicalPath: url.pathname,
+    noindex: false,
+    jsonLd: null,
+    ssrHtml: null,
+  };
+}
+
 async function fetchGlintMeta(request: Request, url: URL, env?: ApplicationShellEnv): Promise<GlintPublicMeta | typeof GLINT_PAGE_MISSING | null> {
   if (!env?.API_BASE_URL || !GLINT_META_PATH.test(url.pathname)) return null;
+  if (url.pathname === "/jams" || /^\/jams\/[a-z0-9_-]{1,80}$/i.test(url.pathname)) {
+    return fetchGlintJamsMeta(request, url, env);
+  }
   try {
     const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/glint/public/meta`);
     endpoint.searchParams.set("path", url.pathname);

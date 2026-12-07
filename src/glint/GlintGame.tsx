@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowsIn,
@@ -13,7 +13,8 @@ import {
 } from "@/components/icons";
 import { useApp } from "../app/state";
 import { RatingBadge } from "../components/RatingBadge";
-import { glintPath } from "../domain/origins";
+import { authenticationPath } from "../domain/application";
+import { foundryUrl, glintPath } from "../domain/origins";
 import { glintApi, glintSdkApi, type GlintGamePage as GamePageData } from "./api";
 import { GlintLoader } from "./brand";
 import { MuteIcon, SessionEnded, useGameSession } from "./player";
@@ -77,7 +78,16 @@ function PlayerStage({
   const [unreadChat, setUnreadChat] = useState(0);
   const lastSeenCountRef = useRef(0);
   const { account } = useApp(),
-    signIn = useSignIn();
+    signIn = useSignIn(),
+    navigate = useNavigate(),
+    location = useLocation();
+  const register = useCallback(
+    () =>
+      navigate(
+        authenticationPath(glintPath("/register"), "foundry", location.pathname + location.search),
+      ),
+    [navigate, location],
+  );
 
   const showMultiplayerRail = Boolean(session.launch && (session.launch.onlineMultiplayer || session.roomState));
 
@@ -224,7 +234,7 @@ function PlayerStage({
         </>
       ) : session.ended ? (
         <div className="glint-stage-ended">
-          <SessionEnded end={session.ended} onBuy={onBuy} onSignIn={signIn} onPlayWithoutRoom={onPlayWithoutRoom} />
+          <SessionEnded end={session.ended} onBuy={onBuy} onRegister={register} onSignIn={signIn} onPlayWithoutRoom={onPlayWithoutRoom} />
         </div>
       ) : (
         <StageCover game={game} />
@@ -432,6 +442,19 @@ export function GlintGamePage() {
 
       <MoreFromCreator data={data} />
 
+      <section className="glint-band" aria-label="Publish on Glint Studio">
+        <div className="glint-band-copy">
+          <h2>Publish your browser game free on Glint Studio</h2>
+          <p>
+            Ship HTML5, WebGL, Godot, Unity, or Phaser games with cloud saves, leaderboards, multiplayer rooms, and{" "}
+            <a href={foundryUrl("/")}>Foundry</a> creator tools.
+          </p>
+        </div>
+        <Link className="glint-button" to={glintPath("/studio")}>
+          Open Glint Studio
+        </Link>
+      </section>
+
       {lightboxIndex !== null && (
         <ScreenshotLightbox
           shots={game.screenshots}
@@ -456,6 +479,15 @@ export function GlintFullScreen() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
   const signIn = useSignIn();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const register = useCallback(
+    () =>
+      navigate(
+        authenticationPath(glintPath("/register"), "foundry", location.pathname + location.search),
+      ),
+    [navigate, location],
+  );
   const mode = params.get("mode") === "demo" ? "demo" : "game";
   const inviteCode = params.get("room");
   const isPreview = params.get("preview") === "1";
@@ -788,6 +820,7 @@ export function GlintFullScreen() {
                   wishlisted={wishlisted}
                   onToggleWishlist={session.playerIdentity?.isSignedIn ? () => void toggleWishlistInPlayer() : undefined}
                   onBuy={isPreview ? undefined : () => window.location.assign(`${back}?buy=1`)}
+                  onRegister={register}
                   onSignIn={signIn}
                   onPlayWithoutRoom={() => window.location.assign(`${glintPath(`/games/${slug}/play`)}?mode=${mode}`)}
                 />

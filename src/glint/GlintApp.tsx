@@ -151,7 +151,7 @@ export function useGenres() {
   return genres;
 }
 
-/** The right of the family bar after the theme control: Amity (Glint Studio), Messages,
+/** The right of the family bar after the theme control: Amity, Messages,
  * Notifications and the account, or Sign In and Sign Up. */
 function GlintBarActions({ studio = false }: { studio?: boolean }) {
   const { me, reload } = useGlintMe(),
@@ -170,7 +170,7 @@ function GlintBarActions({ studio = false }: { studio?: boolean }) {
     );
   return (
     <>
-      {studio && <AmityHeaderButton surface="glint-studio" />}
+      <AmityHeaderButton surface={studio ? "glint-studio" : "glint"} />
       <MessagesButton href={alloyMessages()} />
       <NotificationMenu
         app={studio ? "studio" : "glint"}
@@ -642,6 +642,7 @@ function ArcadeShell({ children }: { children: ReactNode }) {
           account={<GlintDrawerAccount />}
         />
       )}
+      {!signIn && <AmityWidgetHost surface="glint" />}
     </div>
   );
 }

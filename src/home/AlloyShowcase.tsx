@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   ChatCircle,
   Check,
   CheckCircle,
@@ -62,10 +61,10 @@ const COLUMN_META: Array<{ id: BoardColumn; label: string; next: BoardColumn }> 
 ];
 
 const TABS: Array<{ id: ShowcaseTab; label: string; Icon: typeof Stack }> = [
-  { id: "workbench", label: "Workbench", Icon: Stack },
-  { id: "board", label: "Board", Icon: Kanban },
-  { id: "room", label: "Room", Icon: ChatCircle },
-  { id: "pulse", label: "Pulse", Icon: Pulse }
+  { id: "workbench", label: "Compare Builds", Icon: Stack },
+  { id: "board", label: "Kanban", Icon: Kanban },
+  { id: "room", label: "Ask /amity", Icon: ChatCircle },
+  { id: "pulse", label: "Pulse & Glint", Icon: Pulse }
 ];
 
 /** Procedural two-pass indie game arena scene: unlit v2 greybox vs lit v3 shader. */
@@ -630,12 +629,10 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                       <a
                         className="alloy-showcase-glint-chip"
                         href={glintUrl("/")}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         suppressHydrationWarning
                       >
                         <GlintMark decorative />
-                        Play on Glint <ArrowUpRight size={13} aria-hidden="true" />
+                        Play on Glint <ArrowRight size={13} aria-hidden="true" />
                       </a>
                     </div>
                   </article>
@@ -669,13 +666,8 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
             <CheckCircle size={13} aria-hidden="true" />
             Interactive preview · Drag slider, click pins, move cards, or try /amity
           </span>
-          <a
-            href={alloyPath("/alloy")}
-            target="_blank"
-            rel="noopener noreferrer"
-            suppressHydrationWarning
-          >
-            Open Alloy <ArrowUpRight size={14} aria-hidden="true" />
+          <a href={alloyPath("/alloy")} suppressHydrationWarning>
+            Open Alloy <ArrowRight size={14} aria-hidden="true" />
           </a>
         </div>
       </div>

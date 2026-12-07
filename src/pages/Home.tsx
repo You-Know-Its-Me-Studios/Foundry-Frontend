@@ -71,7 +71,7 @@ export function Home() {
   const start =
     person && !mfaChallenge
       ? "/projects/new"
-      : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry", "/projects/new");
+      : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry");
   const blockedIds = data.blockedPeople.map(person => person.id);
   const excludedProjectOwners = [
     ...blockedIds,

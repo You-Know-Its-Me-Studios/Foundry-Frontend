@@ -38,6 +38,62 @@ const providerErrors: Record<string, string> = {
   "registration-closed":
     "New registrations are currently paused. Please try again later."
 };
+const OAUTH_ADULT_CONFIRMED_KEY = "foundry:oauth-adult-confirmed";
+const OAUTH_ADULT_TTL_MS = 30 * 60_000;
+// Shared key with GuestCardTryout.tsx and BusinessCardSettings.tsx (kept literal to avoid importing Fabric.js here).
+const GUEST_CARD_DRAFT_KEY = "foundry:guest-business-card-draft:v1";
+
+function readOAuthAdultConfirmed(): boolean {
+  try {
+    const raw = window.sessionStorage.getItem(OAUTH_ADULT_CONFIRMED_KEY);
+    if (!raw) return false;
+    const at = Number(raw);
+    if (!Number.isFinite(at) || Date.now() - at > OAUTH_ADULT_TTL_MS) {
+      window.sessionStorage.removeItem(OAUTH_ADULT_CONFIRMED_KEY);
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function writeOAuthAdultConfirmed(confirmed: boolean) {
+  try {
+    if (confirmed) window.sessionStorage.setItem(OAUTH_ADULT_CONFIRMED_KEY, String(Date.now()));
+    else window.sessionStorage.removeItem(OAUTH_ADULT_CONFIRMED_KEY);
+  } catch {
+    // Storage unavailable; the checkbox on the return screen remains usable.
+  }
+}
+
+function hasGuestCardDraft(): boolean {
+  try {
+    return Boolean(window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY));
+  } catch {
+    return false;
+  }
+}
+
+function suggestHandle(displayName?: string, emailAddress?: string): string {
+  const clean = (raw: string) =>
+    raw
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .replace(/_+/g, "_")
+      .slice(0, 30)
+      .replace(/_+$/g, "");
+  const fromName = displayName ? clean(displayName) : "";
+  if (fromName.length >= 3) return fromName;
+  const emailPrefix = emailAddress ? clean(emailAddress.split("@")[0] || "") : "";
+  if (emailPrefix.length >= 3) return emailPrefix;
+  const base = fromName || emailPrefix;
+  if (!base) return "";
+  return `${base}_maker`.slice(0, 30);
+}
 export function Authentication({ register = false }: { register?: boolean }) {
   const [params] = useSearchParams(),
     providerRegistration = register && params.get("provider") === "connected",
@@ -69,10 +125,15 @@ export function Authentication({ register = false }: { register?: boolean }) {
   const humanCheck = register && !providerRegistration && !!turnstileSiteKey;
   // Sign-up stays closed, for email and every provider, until the person confirms their age.
   // The controls stay usable so an attempt explains what is missing instead of doing nothing.
-  const [adult, setAdult] = useState(false),
+  // Preserve prior 18+ confirmation across the Google/GitHub OAuth round-trip started on /register.
+  const [adult, setAdult] = useState(() => providerRegistration && readOAuthAdultConfirmed()),
     [adultRequired, setAdultRequired] = useState(false),
     adultInput = useRef<HTMLInputElement>(null),
+    handleTouchedRef = useRef(false),
     signUpBlocked = register && !adult;
+  useEffect(() => {
+    if (providerRegistration && readOAuthAdultConfirmed()) setAdult(true);
+  }, [providerRegistration]);
   const requireAdult = () => {
     setAdultRequired(true);
     adultInput.current?.focus();
@@ -105,8 +166,25 @@ export function Authentication({ register = false }: { register?: boolean }) {
     let active = true;
     void authClient
       .registration()
-      .then(value => {
-        if (active) setName(value.name);
+      .then(async value => {
+        if (!active) return;
+        setName(current => current || value.name);
+        const suggested = suggestHandle(
+          value.name,
+          (value as { name: string; email?: string }).email
+        );
+        if (!suggested || handleTouchedRef.current) return;
+        setHandle(current => current || suggested);
+        try {
+          const availability = await authClient.names(value.name, suggested);
+          if (active && !handleTouchedRef.current && availability.handle === false) {
+            const suffix = String(Math.floor(100 + Math.random() * 900));
+            const fallback = `${suggested.slice(0, 30 - suffix.length - 1)}_${suffix}`;
+            setHandle(current => (current === suggested ? fallback : current));
+          }
+        } catch {
+          // Advisory availability check only; server validation stays authoritative.
+        }
       })
       .catch(error => {
         if (active) setProviderError(error);
@@ -115,17 +193,27 @@ export function Authentication({ register = false }: { register?: boolean }) {
       active = false;
     };
   }, [providerRegistration]);
-  async function finish(result: LoginResult) {
+  const registrationDestination = (serverNext?: string) => {
+    const resolved = authenticationResultDestination(serverNext, application, sentNext);
+    if (application !== "foundry" || glint) return resolved;
+    const isDefaultOrHome = !resolved || resolved === "/" || resolved === "/workspace";
+    if (!isDefaultOrHome) return resolved;
+    return hasGuestCardDraft() ? "/workspace/business-card" : "/welcome";
+  };
+  async function finish(result: LoginResult, isRegistration = false) {
     await refresh();
     if (currentApplication() !== application) return;
     if (result.mfaRequired) {
       navigate(authenticationPath("/sign-in/mfa", application, next));
       return;
     }
+    const target = isRegistration
+      ? registrationDestination(result.next)
+      : authenticationResultDestination(result.next, application, sentNext);
     navigate(
       result.emailVerified
-        ? authenticationResultDestination(result.next, application, sentNext)
-        : authenticationPath("/verify-email", application, next)
+        ? target
+        : authenticationPath("/verify-email", application, isRegistration ? target : next)
     );
   }
   // A provider link waits for the session bootstrap so both requests share this browser's cookies.
@@ -150,9 +238,12 @@ export function Authentication({ register = false }: { register?: boolean }) {
         className="button subtle provider-button"
         href={authClient.providerURL(provider, providerDestination)}
         onClick={event => {
-          if (!signUpBlocked) return;
-          event.preventDefault();
-          requireAdult();
+          if (signUpBlocked) {
+            event.preventDefault();
+            requireAdult();
+            return;
+          }
+          writeOAuthAdultConfirmed(register && adult);
         }}
       >
         {label}
@@ -208,7 +299,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
           cancelLabel="Edit Email"
           onVerify={async code => {
             const result = await authClient.verifyRegistration(pendingSignUp.registrationId, code);
-            await finish(result);
+            await finish(result, true);
           }}
           onResend={async () =>
             setPendingSignUp(await authClient.resendRegistration(pendingSignUp.registrationId))
@@ -225,7 +316,9 @@ export function Authentication({ register = false }: { register?: boolean }) {
       {application === "foundry" && params.has("next") && (
         <p className="authentication-return-context">
           <BookmarkSimple size={19} aria-hidden="true" />
-          Sign in to return to the page you requested.
+          {register
+            ? "Create your free account to continue."
+            : "Sign in to return to the page you requested."}
         </p>
       )}
       <h1>{register ? `Create Your ${appName} Account` : `Sign In to ${appName}`}</h1>
@@ -264,11 +357,20 @@ export function Authentication({ register = false }: { register?: boolean }) {
               };
               if (providerRegistration) {
                 const result = await authClient.completeRegistration(name, handle, acceptedTerms!, true);
+                writeOAuthAdultConfirmed(false);
                 await refresh();
                 if (currentApplication() !== application) return;
-                navigate(authenticationResultDestination(result.next, application, sentNext));
+                navigate(registrationDestination(result.next));
               } else if (register) {
                 try {
+                  const emailNext =
+                    application === "foundry" && !glint
+                      ? requestedNext && requestedNext !== "/" && requestedNext !== "/workspace"
+                        ? requestedNext
+                        : hasGuestCardDraft()
+                          ? "/workspace/business-card"
+                          : "/welcome"
+                      : sentNext;
                   setPendingSignUp(
                     await authClient.register({
                       email,
@@ -276,7 +378,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                       name,
                       handle,
                       intent: "explore",
-                      next: sentNext,
+                      next: emailNext,
                       terms: acceptedTerms!,
                       ageConfirmed: true,
                       ...(humanToken ? { humanToken } : {})
@@ -302,7 +404,10 @@ export function Authentication({ register = false }: { register?: boolean }) {
             errors={task.error?.fields}
             onChange={value => {
               if (value.name !== undefined) setName(value.name);
-              if (value.handle !== undefined) setHandle(value.handle);
+              if (value.handle !== undefined) {
+                handleTouchedRef.current = true;
+                setHandle(value.handle);
+              }
               task.clearError();
             }}
           />

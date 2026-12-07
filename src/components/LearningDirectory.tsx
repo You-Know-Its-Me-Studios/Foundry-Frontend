@@ -28,7 +28,7 @@ function coursePriceText(course: CourseCatalogueItem): string {
 function resourcePriceFull(resource: LearningResource): string {
   if (resource.access === "free") return "Free";
   if (resource.plusIncluded) {
-    return `${resource.price.amount > 0 ? `${dollars(resource.price.amount)} · ` : ""}Included With Plus and Pro`;
+    return `${resource.price.amount > 0 ? `${dollars(resource.price.amount)} · ` : ""}Included with paid memberships`;
   }
   return dollars(resource.price.amount);
 }

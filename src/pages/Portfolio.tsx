@@ -22,7 +22,7 @@ import {
 import { PageNavigation } from "../components/PageNavigation";
 import { portfolioDestination } from "../services/portfolioDestination";
 import { publicRedirect } from "../domain/public-redirect";
-import { ArrowUpRight, ArrowRight } from "@/components/icons";
+import { ArrowUpRight, ArrowRight, Check, IdentificationCard, Sparkle } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 
@@ -30,7 +30,7 @@ import { Badge, ErrorBox, Field, FirstVisitTip, HintTip, PageHead, Unavailable }
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
 
 import type { DomainInstructions } from "../domain/expansion";
-import type { PortfolioItem } from "../domain/models";
+import { ServiceError, type PortfolioItem } from "../domain/models";
 import { addressesProfile, profilePath, portfolioPath } from "../domain/profile-path";
 export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   const navigate = useNavigate();
@@ -450,27 +450,38 @@ function PortfolioExtrasPanel({
 }
 function PortfolioPublishing() {
   const [sitePage, setSitePage] = useState(1);
+  const [destinationTotal, setDestinationTotal] = useState<number>();
   const person = usePerson()!,
     task = useTask(),
-    sites = useExpansion(`publishing-sites:${sitePage}`, () =>
-      expansionServices.community.list("portfolios", {
-        mine: true,
-        page: sitePage,
-        pageSize: 10
-      })
-    ),
-    account = useExpansion("publishing-account", () => expansionServices.commerce.account());
+    account = useExpansion("publishing-account", () => expansionServices.commerce.account()),
+    canPublishPortfolio = Boolean(account.data?.entitlements.portfolioPublishing),
+    shouldLoadSites = canPublishPortfolio || (destinationTotal !== undefined && destinationTotal > 0),
+    sites = useExpansion(
+      `publishing-sites:${sitePage}`,
+      () =>
+        expansionServices.community.list("portfolios", {
+          mine: true,
+          page: sitePage,
+          pageSize: 10
+        }),
+      { enabled: shouldLoadSites }
+    );
+  const sitesPermissionBlocked =
+    sites.error instanceof ServiceError && sites.error.code === "PERMISSION";
   const [selected, setSelected] = useState(""),
     [domain, setDomain] = useState(""),
     [dns, setDns] = useState<DomainInstructions>();
   const selectedSite = useExpansion(
     `publishing-selected:${selected}`,
     () => expansionServices.community.get("portfolios", selected),
-    { enabled: !!selected && !!sites.data && !sites.data.items.some(site => site.id === selected) }
+    { enabled: shouldLoadSites && !sitesPermissionBlocked && !!selected && !!sites.data && !sites.data.items.some(site => site.id === selected) }
   );
   const site = selected
     ? sites.data?.items.find(s => s.id === selected) || selectedSite.data
     : undefined;
+  const showFreeShowcase =
+    Boolean(account.data && !canPublishPortfolio) &&
+    (!sites.data || sites.data.total === 0 || sitesPermissionBlocked);
   return (
     <AccountPage
       title="Portfolio Publishing"
@@ -487,6 +498,7 @@ function PortfolioPublishing() {
       <VerifiedTrustBadgeBanner />
       <PortfolioDestination
         onSaved={value => {
+          setDestinationTotal(value.total);
           setSelected(
             value.selection?.mode === "foundry"
               ? value.selection.portfolioId || ""
@@ -496,23 +508,95 @@ function PortfolioPublishing() {
           );
         }}
         onImported={result => {
+          setDestinationTotal(result.destination.total);
           setSelected(result.portfolio.id);
           setDns(undefined);
           void sites.refresh();
         }}
       />
-      {account.data && !account.data.entitlements.portfolioPublishing && (
-        <div className="info-box">
-          Portfolio publishing and custom domains are included with Solo and above.{" "}
-          <Link to="/pricing">Plans & Pricing</Link>
+      {showFreeShowcase && (
+        <div className="content-stack" style={{ gap: 16 }}>
+          <section className="panel toolkit-card">
+            <div className="toolkit-card-head">
+              <div>
+                <p className="eyebrow" style={{ margin: "0 0 6px", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IdentificationCard size={15} aria-hidden="true" />
+                  Included Free
+                </p>
+                <h2>Your Business Card Studio is 100% Free</h2>
+                <p className="toolkit-card-sub">
+                  Design a printable 3D digital business card with a live QR share link, vCard
+                  contact download, and starter templates right now on the Free plan.
+                </p>
+              </div>
+              <div className="toolkit-row-actions">
+                <Link className="button" to="/workspace/business-card">
+                  Open Business Card Studio
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </section>
+          <section className="panel toolkit-card">
+            <div className="toolkit-card-head">
+              <div>
+                <p className="eyebrow" style={{ margin: "0 0 6px", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <Sparkle size={15} aria-hidden="true" />
+                  Solo, Creator &amp; Studio
+                </p>
+                <h2>Hosted Foundry Portfolio &amp; Custom Domain</h2>
+                <p className="toolkit-card-sub">
+                  Publish a dedicated Foundry portfolio synced with your work samples and verified
+                  contributions, or keep pointing your Portfolio Destination above to any external
+                  website for free.
+                </p>
+              </div>
+              <div className="toolkit-row-actions">
+                <Link className="button" to="/pricing?feature=portfolio-publishing">
+                  Compare Plans
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link className="button subtle" to="/workspace/settings?tab=portfolio">
+                  Add Work Samples
+                </Link>
+              </div>
+            </div>
+            <ul
+              style={{
+                listStyle: "none",
+                margin: "12px 0 0",
+                padding: 0,
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+                gap: 10
+              }}
+            >
+              {[
+                "Custom domain connection with automatic SSL",
+                "White-label portfolio branding option",
+                "NDA Vault passcode protection for private work",
+                "Built-in Hire Me lead capture form"
+              ].map(feature => (
+                <li
+                  key={feature}
+                  className="small"
+                  style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--muted)" }}
+                >
+                  <Check size={15} aria-hidden="true" style={{ flex: "none", color: "var(--accent)" }} />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       )}
-      <DataState
-        loading={sites.loading}
-        hasData={sites.data !== undefined}
-        error={sites.error}
-        retry={() => void sites.refresh()}
-      >
+      {shouldLoadSites && !sitesPermissionBlocked && (
+        <DataState
+          loading={sites.loading}
+          hasData={sites.data !== undefined}
+          error={sites.error}
+          retry={() => void sites.refresh()}
+        >
         {sites.data && (
           <>
             <div className="portfolio-publishing-layout">
@@ -691,6 +775,7 @@ function PortfolioPublishing() {
           </>
         )}
       </DataState>
+      )}
     </AccountPage>
   );
 }

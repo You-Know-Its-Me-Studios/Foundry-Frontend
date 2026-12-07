@@ -128,6 +128,7 @@ function FoundryLayout() {
   const person = usePerson();
   const {
     data,
+    account,
     mfaChallenge,
     application,
     appLoading,
@@ -138,10 +139,14 @@ function FoundryLayout() {
   const { notificationSummary } = useNotificationSummary();
   const { workspace } = useWorkspaceSummary();
   const location = useLocation();
-  // Shared portfolios and business cards stand alone, without Foundry's header and footer.
+  // Shared portfolios, business cards, and link-in-bio hubs stand alone, without Foundry's header and footer.
   const standalonePage =
-    isPublicPortfolioPath(location.pathname) || /^\/card\/[^/]+\/?$/.test(location.pathname);
+    isPublicPortfolioPath(location.pathname) ||
+    /^\/card\/[^/]+\/?$/.test(location.pathname) ||
+    location.pathname.startsWith("/links/");
   const isHome = location.pathname === "/";
+  const signedIn = !!person && !mfaChallenge;
+  const hasRailSession = (!!account || !!person) && !mfaChallenge;
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
@@ -279,7 +284,7 @@ function FoundryLayout() {
       {!standalonePage && (
         <FoundryHeader
           pathname={location.pathname}
-          signedIn={!!person && !mfaChallenge}
+          signedIn={signedIn}
           alloy={alloyEntry}
           unread={alloyUnread}
           unreadError={alloyUnreadError}
@@ -287,7 +292,7 @@ function FoundryLayout() {
           drawerAccount={<HeaderDrawerAccount />}
           notificationCount={notificationSummary?.unread}
           content={!!workspace?.areas.includes("content")}
-          rail={!isAuthenticationPath(location.pathname)}
+          rail={!isAuthenticationPath(location.pathname) && !(isHome && !hasRailSession)}
         />
       )}
       {contentArea}

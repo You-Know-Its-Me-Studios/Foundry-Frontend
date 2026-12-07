@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail } from "../content/legal-contact";
+import { glintUrl } from "../domain/origins";
 import { useFleetingBoil } from "../app/fleetingBoil";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 import { FoundryWordmark } from "./FoundryBrand";
@@ -31,7 +32,8 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/people">People</Link>
         <Link to="/learning">Learning</Link>
         <Link to="/marketplace">Marketplace</Link>
-        <a href="https://glint.joinfoundry.xyz">Glint Games</a>
+        <a href={glintUrl("/")}>Glint Games</a>
+        <Link to="/jams">Game Jams</Link>
       </nav>
       <nav aria-label="About Foundry">
         <strong>Foundry</strong>

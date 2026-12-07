@@ -81,6 +81,7 @@ export type LinkHubPreviewData = {
   bio: string;
   theme: LinkHubThemeId;
   accentColor: string;
+  hideFoundryBranding?: boolean;
   ecosystem: {
     businessCardPath?: string | null;
     portfolioUrl?: string | null;
@@ -102,13 +103,16 @@ export function LinkHubCanvas({
   data,
   interactive = true,
   compact = false,
+  showBrandingFooter,
   onTrackClick
 }: {
   data: LinkHubPreviewData;
   interactive?: boolean;
   compact?: boolean;
+  showBrandingFooter?: boolean;
   onTrackClick?: (linkId: string) => void;
 }) {
+  const showFooter = (showBrandingFooter ?? !compact) && !data.hideFoundryBranding;
   const palette = LINK_HUB_THEMES[data.theme] || LINK_HUB_THEMES.obsidian;
   const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentColor) ? data.accentColor : "#6366f1";
   const displayName = data.headline.trim() || data.handle || "Your Name";
@@ -196,7 +200,7 @@ export function LinkHubCanvas({
   return (
     <div
       style={{
-        minHeight: compact ? 460 : "calc(100vh - 64px)",
+        minHeight: compact ? 460 : "100dvh",
         background: palette.bg,
         color: palette.fg,
         padding: compact ? "24px 16px 28px" : "48px 16px 88px",
@@ -297,6 +301,30 @@ export function LinkHubCanvas({
           <p style={{ textAlign: "center", color: palette.muted, fontSize: 13, margin: "8px 0" }}>
             Toggle ecosystem links or add custom links to populate your page.
           </p>
+        )}
+
+        {showFooter && (
+          <footer style={{ marginTop: 28, display: "flex", justifyContent: "center" }}>
+            <Link
+              to="/register?next=/workspace/link-hub"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+                padding: "9px 16px",
+                borderRadius: 999,
+                background: palette.card,
+                border: `1px solid ${palette.border}`,
+                color: palette.muted,
+                fontSize: 13,
+                fontWeight: 600,
+                textDecoration: "none"
+              }}
+            >
+              <span>Made with Foundry · Create yours</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </footer>
         )}
       </div>
     </div>

@@ -183,6 +183,29 @@ export function CustomPortfolio() {
                   minBudget={extras.hireMeMinBudget}
                 />
               )}
+              {extrasLoaded && !extras.hideFoundryBranding && (
+                <footer style={{ marginTop: 40, paddingTop: 20, display: "flex", justifyContent: "center" }}>
+                  <a
+                    href="https://joinfoundry.xyz/register"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                      padding: "9px 16px",
+                      borderRadius: 999,
+                      border: "1px solid var(--foundry-line, var(--line))",
+                      background: "var(--foundry-panel, var(--panel))",
+                      color: "var(--muted)",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      textDecoration: "none"
+                    }}
+                  >
+                    <span>Built with Foundry · Create yours free</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </a>
+                </footer>
+              )}
             </>
           )}
         </PageFrame>

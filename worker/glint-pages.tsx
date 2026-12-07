@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { StaticRouter } from "react-router-dom";
+import { Link, StaticRouter } from "react-router-dom";
 import { AppContext, type AppState } from "../src/app/state";
 import { PageResourceCache } from "../src/app/resources";
 import { PublicApiBase } from "../src/app/publicApiBase";
 import { emptyPublicView } from "../src/app/publicSnapshot";
 import { services } from "../src/services";
-import { renderingOnHost } from "../src/domain/origins";
+import { glintPath, renderingOnHost } from "../src/domain/origins";
 import type { RobotsDirective } from "../src/domain/seo";
 import {
   glintBrowseParams,
@@ -70,13 +70,18 @@ export type GlintRoute =
   | { kind: "browse"; genre?: string }
   | { kind: "game"; slug: string }
   | { kind: "creator"; handle: string }
-  | { kind: "pass" };
+  | { kind: "pass" }
+  | { kind: "jams" }
+  | { kind: "jam"; slug: string };
 
 /** The public Glint page an address shows, if the edge renders it. The game player is not one. */
 export function glintRoute(pathname: string): GlintRoute | undefined {
   if (pathname === "/") return { kind: "home" };
   if (pathname === "/search") return { kind: "browse" };
   if (pathname === "/glint-pass") return { kind: "pass" };
+  if (pathname === "/jams") return { kind: "jams" };
+  const jam = /^\/jams\/([a-z0-9_-]{1,80})$/i.exec(pathname);
+  if (jam) return { kind: "jam", slug: jam[1] };
   const genre = /^\/genres\/([a-z0-9-]+)$/.exec(pathname);
   if (genre) return { kind: "browse", genre: genre[1] };
   const game = /^\/games\/([a-z0-9-]{3,48})$/.exec(pathname);
@@ -149,6 +154,24 @@ const isChannel = (value: unknown) =>
 const isReviews = (value: unknown) => isObject(value) && Array.isArray(value.items);
 const isAchievements = (value: unknown) => isObject(value) && Array.isArray(value.items) && typeof value.total === "number";
 const isScores = (value: unknown) => isObject(value) && Array.isArray(value.entries);
+type GlintJamSummary = {
+  id: string;
+  slug: string;
+  title: string;
+  theme: string;
+  description: string;
+  badgeTitle?: string;
+  submissionCount?: number;
+};
+type GlintJamDetail = {
+  jam: GlintJamSummary;
+  host: { name: string; handle: string } | null;
+  submissions: { id: string; gameTitle: string; gameSlug: string; authorName: string; pitch: string; voteCount: number; averageScore: number }[];
+};
+const isJamSummary = (value: unknown) =>
+  isObject(value) && typeof value.slug === "string" && typeof value.title === "string" && typeof value.theme === "string" && typeof value.description === "string";
+const isJamList = (value: unknown) => isObject(value) && Array.isArray(value.items) && value.items.every(isJamSummary);
+const isJamDetail = (value: unknown) => isObject(value) && isJamSummary(value.jam) && Array.isArray(value.submissions);
 
 const noAction = async (): Promise<never> => {
   throw new Error("Glint's crawler pages do not perform account actions.");
@@ -231,6 +254,79 @@ async function pageBody(route: GlintRoute, url: URL, read: ReturnType<typeof rea
             <PassIncluded />
           </div>
           <PassDetails />
+        </div>
+      );
+    }
+    case "jams": {
+      const { items } = await read<{ items: GlintJamSummary[] }>("/glint/jams", isJamList);
+      return (
+        <div className="glint-page glint-jams">
+          <header className="glint-page-head">
+            <h1>Glint Game Jams</h1>
+            <p className="glint-lede">
+              Branded community and studio game jams with browser-playable galleries, voting, and participant profile badges.
+            </p>
+          </header>
+          {items.length ? (
+            <ul className="glint-reviews">
+              {items.map(jam => (
+                <li key={jam.id || jam.slug}>
+                  <h2>
+                    <Link to={glintPath(`/jams/${encodeURIComponent(jam.slug)}`)}>{jam.title}</Link>
+                  </h2>
+                  <p>
+                    <strong>Theme:</strong> {jam.theme}
+                    {typeof jam.submissionCount === "number" ? ` · ${jam.submissionCount} ${jam.submissionCount === 1 ? "entry" : "entries"}` : ""}
+                  </p>
+                  <p className="glint-muted">{jam.description}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="glint-muted">No active game jams yet.</p>
+          )}
+        </div>
+      );
+    }
+    case "jam": {
+      const detail = await read<GlintJamDetail>(`/glint/jams/${id(route.slug)}`, isJamDetail);
+      const { jam, host, submissions } = detail;
+      return (
+        <div className="glint-page glint-jams">
+          <header className="glint-page-head">
+            <Link className="glint-back-link" to={glintPath("/jams")}>
+              All Game Jams
+            </Link>
+            <h1>{jam.title}</h1>
+            <p className="glint-lede">
+              Theme: {jam.theme}
+              {jam.badgeTitle ? ` · Participant Badge: ${jam.badgeTitle}` : ""}
+              {host ? ` · Hosted by ${host.name}` : ""}
+            </p>
+          </header>
+          <section className="glint-section">
+            <p>{jam.description}</p>
+          </section>
+          <section className="glint-section">
+            <h2>Submitted Browser Games ({submissions.length})</h2>
+            {submissions.length ? (
+              <ul className="glint-reviews">
+                {submissions.map(sub => (
+                  <li key={sub.id}>
+                    <p>
+                      <Link to={glintPath(`/games/${encodeURIComponent(sub.gameSlug)}`)}>
+                        <strong>{sub.gameTitle}</strong>
+                      </Link>{" "}
+                      <span className="glint-muted">by {sub.authorName}</span>
+                    </p>
+                    {sub.pitch && <p>{sub.pitch}</p>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="glint-muted">No games submitted yet.</p>
+            )}
+          </section>
         </div>
       );
     }

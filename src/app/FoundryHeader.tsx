@@ -36,9 +36,9 @@ function currentDestination(pathname: string, signedIn: boolean) {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (signedIn) {
     if (isSettingsDestination(path)) return "/workspace/settings";
+    if (path === "/workspace/business-card") return "/workspace/business-card";
     if (
       path === "/workspace/publishing" ||
-      path === "/workspace/business-card" ||
       path === "/workspace/link-hub" ||
       path === "/workspace/proposals" ||
       path.startsWith("/workspace/portfolio/") ||
@@ -116,7 +116,8 @@ function foundryDesktopRail({
         link("/projects", "Projects", icon(Briefcase)),
         link("/people", "People", icon(Users)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
-        link("/learning", "Learning", icon(GraduationCap))
+        link("/learning", "Learning", icon(GraduationCap)),
+        link("/jams", "Game Jams", icon(GameController))
       ]
     }
   ];
@@ -129,6 +130,7 @@ function foundryDesktopRail({
         link("/workspace", "Overview", icon(SquaresFour)),
         link("/workspace/projects", "My Projects", icon(Folder)),
         link("/workspace/store", "My Store", icon(Storefront)),
+        link("/workspace/business-card", "Business Card", icon(IdentificationCard)),
         link("/workspace/publishing", "Portfolio & Bio", icon(Notebook)),
         link("/workspace/library", "Library & Files", icon(Books)),
         link("/workspace/analytics", "Analytics", icon(ChartLine))
@@ -243,6 +245,7 @@ function foundryMobileNav({
       label: "Foundry",
       items: [
         link("/pricing", "Pricing", icon(Tag)),
+        link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
         link("/help", "Help", icon(Question))
       ]
     });

@@ -256,5 +256,5 @@ it("imports an external portfolio URL to create and activate a populated Foundry
   expect(host.textContent).toContain("Foundry portfolio created");
   expect(host.textContent).toContain("You Know Its Me Studios");
   expect(host.textContent).toContain("3 work items");
-  expect(host.querySelector('a[href="/workspace/studio-tools?tab=portfolio"]')).toBeTruthy();
+  expect(host.querySelector('a[href="/workspace/publishing"]')).toBeTruthy();
 });

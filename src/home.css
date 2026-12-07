@@ -1,9 +1,8 @@
 /* Foundry's front page.
- * One sheet in the document frame, 48px between sections on a desktop: the headline beside what
- * Foundry holds today (or the project recruiting now), the three apps, the people, the open-role
- * index beside Learning and the Marketplace, the Workbench example and a closing invitation.
- * Sections hang from 2px ink rules and their rows are ruled; only people (with portraits) are
- * cards. */
+ * One sheet in the document frame, 48px between sections on a desktop: the headline beside the live
+ * Alloy workspace showcase, the four section doors, the 60-second instant wedges, the three apps,
+ * public builders, open project roles beside live Marketplace and Glint previews, and a closing
+ * invitation. */
 .foundry-home-page {
   position: relative;
   min-width: 0;
@@ -67,18 +66,60 @@
 
 /* ---------- Lead ---------- */
 .front-lead {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  flex-wrap: wrap;
-  gap: 40px 64px;
-  padding: 24px 0 8px;
+  gap: 28px 44px;
+  padding: 16px 0 4px;
+}
+@media (min-width: 1020px) {
+  .front-lead {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 36px 48px;
+  }
 }
 .front-lead-copy {
   display: flex;
-  flex: 1 1 520px;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   min-width: 0;
+}
+.front-lead-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.front-lead-showcase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.front-lead-kicker {
+  color: var(--accent-text);
+  font: 600 12px/1.3 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.front-lead-how {
+  font-size: 13px;
+}
+.foundry-home-page .front-lead-showcase .alloy-showcase-frame {
+  border-color: color-mix(in srgb, var(--accent-border) 70%, var(--line));
+  box-shadow: var(--specular-top), var(--shadow-card), 0 0 46px -18px var(--glow);
+}
+.foundry-home-page .front-lead-showcase .alloy-showcase-nav button {
+  gap: 6px;
+  padding: 0 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .foundry-home-page .front-lead-showcase .alloy-showcase-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .front-lead-copy h1 {
   max-width: 15ch;
@@ -117,12 +158,7 @@
   margin-inline-start: 8px;
 }
 
-/* Beside the headline: elevated luminous glass-bento panel holding what Foundry has today (or the
- * recruiting project spotlight). */
-.front-lead > :is(.front-today, .front-plate) {
-  flex: 1 1 440px;
-  max-width: 560px;
-}
+/* Elevated luminous glass-bento panels holding Foundry's section doors and recruiting spotlight. */
 .front-today,
 .front-plate {
   position: relative;
@@ -292,6 +328,127 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0;
+}
+.front-section-sub {
+  max-width: 64ch;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Try free in 60 seconds (instant wedges & moat band) ---------- */
+.front-wedges-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 680px) {
+  .front-wedges-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1180px) {
+  .front-wedges-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.front-wedge-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 150ms ease, background-color 150ms ease;
+}
+.front-wedge-card:hover {
+  border-color: var(--accent-border-strong);
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-glow-soft);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+.front-wedge-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.front-wedge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 18%, var(--surface-2)) 0%,
+    color-mix(in srgb, var(--accent) 8%, var(--surface-1)) 100%
+  );
+  color: var(--accent-text);
+}
+.front-wedge-kicker {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 11px/1.3 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.front-wedge-card h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.front-wedge-card p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.front-wedge-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.front-wedge-tags li {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink-2);
+  font: 600 12px/1.25 var(--body);
+}
+.front-wedge-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--accent-text);
+  font: 600 14px/1.3 var(--body);
+}
+.front-wedge-link > svg {
+  transition: transform var(--motion-editorial) var(--ease-editorial);
+}
+.front-wedge-card:hover .front-wedge-link > svg {
+  transform: translateX(3px);
 }
 
 /* ---------- One account, three apps ----------
@@ -545,6 +702,9 @@
 .front-dispatches {
   min-width: 0;
 }
+.front-spotlight-inline {
+  margin-bottom: 20px;
+}
 
 /* Open roles: one row each, with the terms a reader weighs beside the title. */
 .front-role-index {
@@ -684,82 +844,167 @@
   color: var(--ink);
 }
 
-/* Learning and the Marketplace beside the roles: elevated glass-bento cards. */
+/* Live visual showcase cards for Marketplace and Glint beside open roles. */
 .front-dispatches {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
-.front-dispatches article {
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-  padding: 22px;
+.front-preview-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   background: var(--surface-glass);
   box-shadow: var(--specular-top), var(--shadow-card);
   transition: border-color 160ms ease, box-shadow 180ms ease;
 }
-.front-dispatches article:hover {
+.front-preview-card:hover {
   border-color: var(--accent-border);
   box-shadow: var(--specular-top), var(--shadow-glow-soft);
 }
-.front-dispatches h3 {
+.front-preview-card.is-glint:hover {
+  border-color: color-mix(in srgb, var(--app-glint-accent) 48%, var(--line));
+}
+.front-preview-stage {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+}
+.front-preview-stage.is-xray {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  background:
+    radial-gradient(65% 90% at 95% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 72%),
+    var(--surface-1);
+}
+.front-preview-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.front-preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--success);
+  font: 600 12px/1.2 var(--body);
+}
+.front-preview-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.front-preview-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.front-preview-row-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.front-preview-row-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.front-preview-pill {
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--muted);
+  font: 600 11px/1.3 var(--body);
+}
+.front-preview-pill.is-clean {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.front-preview-stage.is-arcade {
+  height: 124px;
+  overflow: hidden;
+  background: #091318;
+}
+.front-glint-stage-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.front-glint-stage-pill {
+  position: absolute;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgba(200, 255, 46, 0.35);
+  border-radius: var(--radius-pill);
+  background: rgba(9, 19, 24, 0.84);
+  color: #eef5ec;
+  font: 600 12px/1.2 var(--body);
+}
+.front-glint-stage-pill .glint-mark {
+  width: 14px;
+  height: 14px;
+}
+.front-glint-stage-pill.is-top {
+  top: 10px;
+}
+.front-glint-stage-pill.is-bottom {
+  bottom: 10px;
+  border-color: rgba(200, 255, 46, 0.55);
+  color: #c8ff2e;
+}
+.front-preview-body {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 20px;
+}
+.front-preview-body h3 {
   margin: 0;
   font-size: 20px;
   line-height: 1.2;
 }
-.front-dispatches h3 a {
+.front-preview-body h3 a {
   color: var(--text);
   text-decoration: none;
 }
-.front-dispatches h3 a:hover {
+.front-preview-body h3 a:hover {
   color: var(--text);
   text-decoration: underline;
   text-decoration-color: var(--accent-text);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
-.front-dispatches p {
+.front-preview-body p {
   max-width: 52ch;
   margin: 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
 }
-
-/* ---------- The Workbench example ---------- */
-.front-workbench {
+.front-preview-links {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 40px 64px;
-}
-.front-workbench-copy {
-  display: flex;
-  flex: 5 1 360px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
-}
-.front-workbench-copy h2 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-.front-workbench-copy p {
-  max-width: 46ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 20px;
-  line-height: 1.5;
-}
-.front-workbench > .alloy-showcase {
-  flex: 7 1 520px;
-  min-width: 0;
+  align-items: center;
+  gap: 8px 18px;
 }
 
 /* ---------- Closing invitation ----------
@@ -976,18 +1221,15 @@
     flex: none;
     white-space: nowrap;
   }
-  .foundry-home-page .front-dispatches article {
+  .foundry-home-page .front-preview-body {
     gap: 8px;
-    padding: 18px;
+    padding: 16px;
   }
-  .foundry-home-page .front-dispatches p {
+  .foundry-home-page .front-preview-body p {
     font-size: 14px;
     line-height: 1.5;
   }
-  .foundry-home-page .front-workbench {
-    gap: 24px;
-  }
-  .foundry-home-page .front-workbench-copy p {
-    font-size: 16px;
+  .foundry-home-page .front-wedge-card {
+    padding: 16px;
   }
 }

@@ -119,6 +119,7 @@ async function submit() {
 }
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  window.sessionStorage.clear();
   vi.clearAllMocks();
   mock.shown.mockReset().mockResolvedValue(first);
   mock.register.mockReset().mockResolvedValue({ emailStatus: "sent" });
@@ -266,4 +267,46 @@ it("binds the final OAuth create action to the shown Terms without creating anot
     true
   );
   expect(mock.register).not.toHaveBeenCalled();
+});
+
+it("preserves 18+ confirmation across OAuth signup, auto-suggests a handle, shows register banner copy, and hides Manage account when signed out", async () => {
+  mock.providers = ["google"];
+  await render("/register?next=%2Fprojects%2Fnew");
+  expect(host.textContent).toContain("Create your free account to continue.");
+  expect(host.textContent).not.toContain("Sign in to return to the page you requested.");
+  expect(host.textContent).not.toContain("Manage account");
+
+  await confirmAge();
+  const googleLink = host.querySelector<HTMLAnchorElement>(".authentication-providers > a")!;
+  await act(async () => {
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    click.preventDefault();
+    googleLink.dispatchEvent(click);
+  });
+
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  mock.registration.mockResolvedValueOnce({ name: "Ada Lovelace!" });
+  await render("/register?provider=connected");
+
+  const adultBox = host.querySelector<HTMLInputElement>('input[name="adult"]')!;
+  expect(adultBox.checked).toBe(true);
+  const handleInput = [...host.querySelectorAll<HTMLInputElement>("input")].find(input =>
+    input.labels?.[0]?.textContent?.includes("Username")
+  )!;
+  expect(handleInput.value).toBe("ada_lovelace");
+
+  await submit();
+  expect(mock.complete).toHaveBeenCalledWith(
+    "Ada Lovelace!",
+    "ada_lovelace",
+    {
+      policyId: first.policyId,
+      digest: first.digest,
+      guidelinesPolicyId: first.guidelinesPolicyId,
+      guidelinesDigest: first.guidelinesDigest,
+      statement
+    },
+    true
+  );
 });

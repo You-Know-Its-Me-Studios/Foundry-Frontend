@@ -18,6 +18,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { InlineLoader } from "../components/loading/Loaders";
 import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, alloyPath, glintPath } from "../domain/origins";
 import { ServiceError } from "../domain/models";
+import type { WorkspaceSummary } from "../services/workspace";
 import { AmityAnswerText } from "./AmityAnswerText";
 import "./amity-widget.css";
 import {
@@ -46,6 +47,12 @@ const ACTIVITY_LABELS: Record<AmityActivity, string> = {
   writing: "Writing…",
   finishing: "Writing…"
 };
+
+const FOUNDRY_NEWCOMER_STARTERS: readonly string[] = [
+  "Help me write a strong creator bio",
+  "What can I build for free on Foundry?",
+  "Draft a project pitch and open roles"
+];
 
 const STARTERS: Record<AmityWidgetSurface, readonly string[]> = {
   foundry: [
@@ -276,7 +283,7 @@ function WidgetReplyRow({
 
 /** Floating desktop panel / full-screen mobile sheet for Amity AI on Foundry and Glint. */
 export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) {
-  const { account } = useApp();
+  const { account, data, resources } = useApp();
   const theme = useTheme();
   const titleId = useId();
   const opener = useRef<HTMLElement | null>(null);
@@ -574,8 +581,8 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       ? alloyPath("/alloy/amity/usage")
       : `${ALLOY_ORIGIN}/amity/usage`
     : surface === "foundry"
-      ? "/workspace/membership"
-      : `${FOUNDRY_ORIGIN}/workspace/membership`;
+      ? "/workspace/billing"
+      : `${FOUNDRY_ORIGIN}/workspace/billing`;
   const alloyThreadHref = conversation
     ? surface === "foundry"
       ? alloyPath(`/alloy/messages/${conversation.id}`)
@@ -583,6 +590,23 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     : surface === "foundry"
       ? alloyPath("/alloy/amity")
       : `${ALLOY_ORIGIN}/amity`;
+
+  const isFirstUse = messages.length === 0 && !nextBefore;
+  const workspaceSummary = resources
+    ?.get("workspace-navigation")
+    ?.snapshot().data as WorkspaceSummary | undefined;
+  const profileId = data?.session?.profileId;
+  const hasFoundryRecords = Boolean(
+    (workspaceSummary &&
+      ((workspaceSummary.counts.projects ?? 0) > 0 ||
+        (workspaceSummary.counts.products ?? 0) > 0 ||
+        workspaceSummary.ownedProjectIds.length > 0)) ||
+      (profileId &&
+        (data?.projects?.some(project => project.ownerId === profileId) ||
+          data?.memberships?.some(membership => membership.profileId === profileId)))
+  );
+  const isFoundryNewcomer = surface === "foundry" && (isFirstUse || !hasFoundryRecords);
+  const starters = isFoundryNewcomer ? FOUNDRY_NEWCOMER_STARTERS : STARTERS[surface];
 
   const currentQuote = quote && quote.key === quoteKey ? quote.data : null;
 
@@ -762,11 +786,12 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
             {listed.length === 0 ? (
               <div className="amity-widget-welcome">
                 <p className="amity-widget-welcome-copy">
-                  Ask Amity AI about your projects, Glint games, library, sales, or account. Your
-                  conversation stays synced with Alloy.
+                  {isFoundryNewcomer
+                    ? "New to Foundry? Ask Amity AI to help draft your bio, plan a project pitch, or show what you can build for free. Your conversation stays synced with Alloy."
+                    : "Ask Amity AI about your projects, Glint games, library, sales, or account. Your conversation stays synced with Alloy."}
                 </p>
                 <div className="amity-widget-starters">
-                  {STARTERS[surface].map(starter => (
+                  {starters.map(starter => (
                     <button
                       key={starter}
                       type="button"

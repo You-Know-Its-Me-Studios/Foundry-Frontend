@@ -26,7 +26,8 @@ import { useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { ActiveFilters } from "../components/LiveControls";
-import { Badge, ErrorBox, PageHead } from "../components/ui";
+import { Badge, Empty, ErrorBox, PageHead } from "../components/ui";
+import { authenticationPath } from "../domain/application";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { courseServices, type CourseCatalogueItem } from "../services/courses";
@@ -176,10 +177,12 @@ export function CourseCatalog({
           body="Self-paced courses with hands-on exercises."
           actions={
             <>
-              <Link className="text-link" to="/workspace/learning/courses">
-                My Learning
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              {person && (
+                <Link className="text-link" to="/workspace/learning/courses">
+                  My Learning
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              )}
               <button
                 className="button browse-mobile-hide-create"
                 disabled={pending}
@@ -295,6 +298,30 @@ export function CourseCatalog({
                     />
                   )}
                 />
+              ) : !(q || difficulty) && !state.data.total ? (
+                <div className="learning-empty">
+                  <Empty
+                    icon="learning"
+                    title="No courses available yet."
+                    body="Self-paced courses with hands-on exercises and quizzes from Foundry builders will appear here. Start a draft course or explore our starter guides in Resources."
+                    action={
+                      person ? (
+                        <button className="button" disabled={pending} onClick={() => void create()}>
+                          {pending ? "Creating…" : "+ Create Course"}
+                        </button>
+                      ) : (
+                        <div className="actions">
+                          <Link className="button" to={authenticationPath("/register", "foundry")}>
+                            Create Free Account
+                          </Link>
+                          <Link className="button subtle" to="/learning/resources">
+                            Explore Resources
+                          </Link>
+                        </div>
+                      )
+                    }
+                  />
+                </div>
               ) : (
                 <LearningEmpty
                   title="No courses available yet."

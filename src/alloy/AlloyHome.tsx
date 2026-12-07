@@ -93,6 +93,14 @@ export function HomeScreen() {
     await Promise.all([refresh(), activity.refresh()]);
   });
   const communities = home?.communities.filter(community => community.joined !== false) || [];
+  const previousCommunityCount = useRef(communities.length);
+  useEffect(() => {
+    const previous = previousCommunityCount.current;
+    previousCommunityCount.current = communities.length;
+    if (previous === 0 && communities.length > 0) {
+      void activity.refresh();
+    }
+  }, [communities.length, activity]);
   const conversations = [...(home?.conversations || [])].sort(
     (first, second) =>
       (second.updatedAt || "").localeCompare(first.updatedAt || "") ||
@@ -339,7 +347,10 @@ export function HomeScreen() {
                 <ConversationRow key={room.id} conversation={room} />
               ))}
               {!activeRooms.length && (
-                <p className="alloy-muted">Rooms in your Hubs will appear here.</p>
+                <p className="alloy-muted">
+                  Rooms in your Hubs will appear here.{" "}
+                  <Link to={alloyPath("/alloy/communities")}>Explore Hubs</Link>
+                </p>
               )}
             </div>
           </section>

@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { useApp, useTask } from "../app/state";
-import { UpgradeLink, useMembership } from "./MembershipTools";
+import {
+  SandboxPreviewBanner,
+  SandboxUnlockButton,
+  useMembership,
+  useUpgradeDraft
+} from "./MembershipTools";
 import { CopyTextButton } from "./PresenceHubBar";
 import { ErrorBox, Field } from "./ui";
 import { request } from "../services/api";
@@ -29,6 +34,7 @@ export function PlaytestVaultSection({
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const playtestsLocked = Boolean(membership.data) && !features["private-playtests"];
 
   const [vaults, setVaults] = useState<PlaytestVault[]>([]);
   const [games, setGames] = useState<{ id: string; title: string; state: string }[]>([]);
@@ -41,6 +47,13 @@ export function PlaytestVaultSection({
     kanbanProjectId: fixedProjectId || ""
   });
   const [redeemCode, setRedeemCode] = useState("");
+
+  useUpgradeDraft(
+    `playtest-vault:${fixedProjectId || fixedGameId || defaultBuildKind}`,
+    vaultForm,
+    setVaultForm,
+    Boolean(membership.data)
+  );
 
   useEffect(() => {
     request<{ owned: PlaytestVault[] }>("/glint/playtests")
@@ -70,8 +83,8 @@ export function PlaytestVaultSection({
               : "Issue private alpha tester invite keys for your standalone or browser build and route tester feedback directly to your project Kanban board."}
           </p>
         </div>
-        {!features["private-playtests"] && <UpgradeLink feature="private-playtests" />}
       </div>
+      {playtestsLocked && <SandboxPreviewBanner feature="private-playtests" />}
 
       <div className="toolkit-grid-2">
         <Field label="Playtest Title">
@@ -133,31 +146,35 @@ export function PlaytestVaultSection({
       <ErrorBox error={task.error} />
 
       <div className="toolkit-actions">
-        <button
-          type="button"
-          className="button small"
-          disabled={task.pending || vaultForm.title.trim().length < 3}
-          onClick={() =>
-            void task.run(async () => {
-              const targetProjectId = fixedProjectId || vaultForm.kanbanProjectId;
-              const targetGameId = fixedGameId || vaultForm.gameId;
-              const created = await request<PlaytestVault>("/glint/playtests", "POST", {
-                title: vaultForm.title.trim(),
-                versionLabel: vaultForm.versionLabel.trim(),
-                buildKind: vaultForm.buildKind,
-                ...(targetGameId ? { gameId: targetGameId } : {}),
-                ...(targetProjectId ? { kanbanProjectId: targetProjectId } : {}),
-                initialKeyCount: 5,
-                keyMaxUses: 1
-              });
-              setVaults(prev => [created, ...prev]);
-              setVaultForm(v => ({ ...v, title: "" }));
-              toast?.("Playtest vault created with 5 invite keys!");
-            })
-          }
-        >
-          Create Private Playtest Vault
-        </button>
+        {playtestsLocked ? (
+          <SandboxUnlockButton feature="private-playtests" verb="Publish" />
+        ) : (
+          <button
+            type="button"
+            className="button small"
+            disabled={task.pending || membership.loading || vaultForm.title.trim().length < 3}
+            onClick={() =>
+              void task.run(async () => {
+                const targetProjectId = fixedProjectId || vaultForm.kanbanProjectId;
+                const targetGameId = fixedGameId || vaultForm.gameId;
+                const created = await request<PlaytestVault>("/glint/playtests", "POST", {
+                  title: vaultForm.title.trim(),
+                  versionLabel: vaultForm.versionLabel.trim(),
+                  buildKind: vaultForm.buildKind,
+                  ...(targetGameId ? { gameId: targetGameId } : {}),
+                  ...(targetProjectId ? { kanbanProjectId: targetProjectId } : {}),
+                  initialKeyCount: 5,
+                  keyMaxUses: 1
+                });
+                setVaults(prev => [created, ...prev]);
+                setVaultForm(v => ({ ...v, title: "" }));
+                toast?.("Playtest vault created with 5 invite keys!");
+              })
+            }
+          >
+            Create Private Playtest Vault
+          </button>
+        )}
       </div>
 
       {!compact && (

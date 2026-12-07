@@ -53,7 +53,11 @@ export const displayLabels: Record<string, string> = {
   advanced: "Advanced",
   free: "Free",
   paid: "Paid",
+  solo: "Solo",
+  creator: "Creator",
+  studio: "Studio",
   plus: "Plus",
+  pro: "Pro",
   draft: "Draft",
   published: "Published",
   withdrawn: "Withdrawn",
@@ -334,7 +338,7 @@ export function ResourceCard({
             {r.access === "free"
               ? "Free"
               : r.plusIncluded
-                ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
+                ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Solo, Creator & Studio`
                 : dollars(r.price.amount)}
           </strong>
           <BrowseFacts
@@ -379,7 +383,7 @@ export function ResourceCard({
           {r.access === "free"
             ? "Free"
             : r.plusIncluded
-              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
+              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Solo, Creator & Studio`
               : dollars(r.price.amount)}
         </strong>
         <ArrowUpRight size={18} />
@@ -449,16 +453,37 @@ export function PurchaseButton({
     setOpen(true);
   };
   // A visitor choosing a membership has no account yet, so they start at sign-up.
-  if (!person)
+  const isMembershipPurchase =
+    kind === "plus-monthly" ||
+    kind === "plus-annual" ||
+    kind === "custom-monthly" ||
+    kind === "custom-annual";
+  const nowIso = new Date().toISOString();
+  const hasActiveDiscounts = (config.data?.pricing?.discounts ?? []).some(
+    d => d.expiresAt > nowIso && (!d.kinds?.length || d.kinds.includes(kind))
+  );
+  if (!person) {
+    let returnTarget = next ?? location.pathname + location.search;
+    if (!next && isMembershipPurchase) {
+      const returnUrl = new URL(location.pathname + location.search, "https://joinfoundry.xyz");
+      const planParam = kind.startsWith("custom-") ? "custom" : targetId;
+      if (planParam) returnUrl.searchParams.set("plan", planParam);
+      returnUrl.searchParams.set(
+        "interval",
+        kind === "plus-annual" || kind === "custom-annual" ? "year" : "month"
+      );
+      returnTarget = returnUrl.pathname + returnUrl.search;
+    }
     return (
       <Link
         className={className}
-        to={`${kind === "plus-monthly" || kind === "plus-annual" || kind === "custom-monthly" || kind === "custom-annual" ? "/register" : "/sign-in"}?next=${encodeURIComponent(next ?? location.pathname + location.search)}`}
+        to={`${isMembershipPurchase ? "/register" : "/sign-in"}?next=${encodeURIComponent(returnTarget)}`}
       >
         {title}
         <ArrowRight size={17} />
       </Link>
     );
+  }
   return (
     <>
       <button
@@ -559,24 +584,26 @@ export function PurchaseButton({
               <summary>Full Purchase Terms</summary>
               <p className="preserve-lines small">{quote.terms}</p>
             </details>
-            <details className="purchase-discount">
-              <summary>Discount Code</summary>
-              <Field label="Code">
-                <input
-                  value={discount}
-                  onChange={e => setDiscount(e.target.value)}
-                  maxLength={40}
-                />
-              </Field>
-              <button
-                type="button"
-                className="button subtle"
-                disabled={task.pending}
-                onClick={() => void task.run(load)}
-              >
-                Apply Code
-              </button>
-            </details>
+            {(hasActiveDiscounts || Boolean(discount.trim())) && (
+              <details className="purchase-discount">
+                <summary>Discount Code</summary>
+                <Field label="Code">
+                  <input
+                    value={discount}
+                    onChange={e => setDiscount(e.target.value)}
+                    maxLength={40}
+                  />
+                </Field>
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={task.pending}
+                  onClick={() => void task.run(load)}
+                >
+                  Apply Code
+                </button>
+              </details>
+            )}
 
             <ErrorBox error={task.error} />
             {quote.total > 0 && config.data?.mode === "disabled" && (

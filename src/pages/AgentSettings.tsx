@@ -6,7 +6,12 @@ import { useApp, useTask } from "../app/state";
 import { useResource } from "../app/useResource";
 import { Link } from "../components/ApplicationNavigation";
 import { SectionLoader } from "../components/loading/Loaders";
-import { UpgradeLink, useMembership } from "../components/MembershipTools";
+import {
+  SandboxPreviewBanner,
+  SandboxUnlockButton,
+  useMembership,
+  useUpgradeDraft
+} from "../components/MembershipTools";
 import { Badge, Confirm, ErrorBox, Field, FirstVisitTip, HintTip, Modal } from "../components/ui";
 import { CodeInput } from "../components/ui/code-input";
 import { agentsApi, mcpEndpoint, type AgentArea, type ConnectedApp, type PersonalToken } from "../services/agents";
@@ -775,6 +780,7 @@ function WebhooksSection() {
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const webhooksLocked = Boolean(membership.data) && !features["outbound-webhooks"];
   const [webhooks, setWebhooks] = useState<
     { id: string; url: string; events: string[]; enabled: boolean; secretPreview?: string }[]
   >([]);
@@ -803,6 +809,16 @@ function WebhooksSection() {
     "proposal.accepted"
   ]);
 
+  useUpgradeDraft(
+    "outbound-webhooks",
+    { whUrl, whEvents },
+    saved => {
+      if (typeof saved?.whUrl === "string") setWhUrl(saved.whUrl);
+      if (Array.isArray(saved?.whEvents)) setWhEvents(saved.whEvents);
+    },
+    Boolean(membership.data)
+  );
+
   useEffect(() => {
     request<{ items: typeof webhooks }>("/webhooks/endpoints")
       .then(r => setWebhooks(r.items || []))
@@ -821,8 +837,8 @@ function WebhooksSection() {
             playtesters file feedback, milestones ship, or proposals are accepted.
           </p>
         </div>
-        {!features["outbound-webhooks"] && <UpgradeLink feature="outbound-webhooks" />}
       </div>
+      {webhooksLocked && <SandboxPreviewBanner feature="outbound-webhooks" />}
 
       <Field label="Webhook Endpoint URL">
         <input
@@ -849,25 +865,29 @@ function WebhooksSection() {
       </div>
       <ErrorBox error={task.error} />
       <div className="toolkit-actions">
-        <button
-          type="button"
-          className="button small"
-          disabled={task.pending || !whUrl.trim() || whEvents.length === 0}
-          onClick={() =>
-            void task.run(async () => {
-              const created = await request<(typeof webhooks)[number]>(
-                "/webhooks/endpoints",
-                "POST",
-                { url: whUrl.trim(), events: whEvents }
-              );
-              setWebhooks(prev => [created, ...prev]);
-              setWhUrl("");
-              toast("Webhook endpoint created with HMAC signing secret.");
-            })
-          }
-        >
-          Add Webhook Endpoint
-        </button>
+        {webhooksLocked ? (
+          <SandboxUnlockButton feature="outbound-webhooks" verb="Publish" />
+        ) : (
+          <button
+            type="button"
+            className="button small"
+            disabled={task.pending || membership.loading || !whUrl.trim() || whEvents.length === 0}
+            onClick={() =>
+              void task.run(async () => {
+                const created = await request<(typeof webhooks)[number]>(
+                  "/webhooks/endpoints",
+                  "POST",
+                  { url: whUrl.trim(), events: whEvents }
+                );
+                setWebhooks(prev => [created, ...prev]);
+                setWhUrl("");
+                toast("Webhook endpoint created with HMAC signing secret.");
+              })
+            }
+          >
+            Add Webhook Endpoint
+          </button>
+        )}
       </div>
 
       {webhooks.length > 0 && (
@@ -994,6 +1014,7 @@ function AmityMemorySection() {
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const memoryLocked = Boolean(membership.data) && !features["amity-studio-memory"];
   const [amityMem, setAmityMem] = useState({
     studioName: "",
     brandVoice: "",
@@ -1004,6 +1025,8 @@ function AmityMemorySection() {
   const [newPromptTitle, setNewPromptTitle] = useState("");
   const [newPromptMode, setNewPromptMode] = useState<"fast" | "deep">("deep");
   const [newPromptBody, setNewPromptBody] = useState("");
+
+  useUpgradeDraft("amity-studio-memory", amityMem, setAmityMem, Boolean(membership.data));
 
   useEffect(() => {
     request<{
@@ -1041,8 +1064,8 @@ function AmityMemorySection() {
             stack, voice, or studio guidelines.
           </p>
         </div>
-        {!features["amity-studio-memory"] && <UpgradeLink feature="amity-studio-memory" />}
       </div>
+      {memoryLocked && <SandboxPreviewBanner feature="amity-studio-memory" />}
 
       <div className="toolkit-grid-2">
         <Field label="Studio / Brand Name">
@@ -1165,28 +1188,32 @@ function AmityMemorySection() {
       <ErrorBox error={task.error} />
       <div className="toolkit-divider">
         <div className="toolkit-actions">
-          <button
-            type="button"
-            className="button small"
-            disabled={task.pending}
-            onClick={() =>
-              void task.run(async () => {
-                await request("/amity/studio-memory", "PUT", {
-                  studioName: amityMem.studioName,
-                  brandVoice: amityMem.brandVoice,
-                  techStack: amityMem.techStackText
-                    .split(",")
-                    .map(s => s.trim())
-                    .filter(Boolean),
-                  persistentInstructions: amityMem.persistentInstructions,
-                  savedPrompts: amityMem.savedPrompts
-                });
-                toast("Amity Studio Memory & Saved Prompts updated!");
-              })
-            }
-          >
-            Save Amity Studio Memory
-          </button>
+          {memoryLocked ? (
+            <SandboxUnlockButton feature="amity-studio-memory" verb="Publish" />
+          ) : (
+            <button
+              type="button"
+              className="button small"
+              disabled={task.pending || membership.loading}
+              onClick={() =>
+                void task.run(async () => {
+                  await request("/amity/studio-memory", "PUT", {
+                    studioName: amityMem.studioName,
+                    brandVoice: amityMem.brandVoice,
+                    techStack: amityMem.techStackText
+                      .split(",")
+                      .map(s => s.trim())
+                      .filter(Boolean),
+                    persistentInstructions: amityMem.persistentInstructions,
+                    savedPrompts: amityMem.savedPrompts
+                  });
+                  toast("Amity Studio Memory & Saved Prompts updated!");
+                })
+              }
+            >
+              Save Amity Studio Memory
+            </button>
+          )}
         </div>
       </div>
     </section>

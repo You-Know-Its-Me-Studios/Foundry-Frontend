@@ -16,7 +16,9 @@ const publisher = {
 };
 
 /** Membership prices in cents, as the pricing API sends them (pricing.memberships). */
-export interface PlanPrice { id: "free" | "plus" | "pro"; name: string; monthly: number; annual: number }
+export type CurrentPlanId = "free" | "solo" | "creator" | "studio";
+export type LegacyPlanId = "free" | "plus" | "pro";
+export interface PlanPrice { id: CurrentPlanId | LegacyPlanId; name: string; monthly: number; annual: number }
 export interface MembershipPlans { currency: string; plans: PlanPrice[] }
 /** Glint Pass prices in cents, as the Glint Pass API sends them (/glint/pass offer). */
 export interface GlintPassPrices { monthly: number; annual: number }
@@ -34,18 +36,39 @@ export interface StructuredPage {
   glintPass?: GlintPassPrices;
 }
 
+const CURRENT_PLAN_IDS: readonly CurrentPlanId[] = ["free", "solo", "creator", "studio"];
+const LEGACY_PLAN_IDS: readonly LegacyPlanId[] = ["free", "plus", "pro"];
+
+function extractPlans<T extends CurrentPlanId | LegacyPlanId>(
+  memberships: Record<string, unknown>,
+  ids: readonly T[]
+): PlanPrice[] | undefined {
+  const plans: PlanPrice[] = [];
+  for (const id of ids) {
+    const plan = memberships[id] as Record<string, unknown> | undefined;
+    if (
+      !plan ||
+      plan.id !== id ||
+      typeof plan.name !== "string" ||
+      !plan.name.trim() ||
+      ![plan.monthly, plan.annual].every(value => Number.isSafeInteger(value) && Number(value) >= 0)
+    ) {
+      return undefined;
+    }
+    plans.push({ id, name: plan.name, monthly: Number(plan.monthly), annual: Number(plan.annual) });
+  }
+  return plans;
+}
+
 /** The membership prices from a pricing API answer; undefined when they aren't all present and valid. */
 export function readMembershipPlans(pricing: unknown): MembershipPlans | undefined {
   if (!pricing || typeof pricing !== "object") return undefined;
   const { currency, memberships } = pricing as { currency?: unknown; memberships?: Record<string, unknown> };
   if (typeof currency !== "string" || !/^[a-z]{3}$/.test(currency) || !memberships || typeof memberships !== "object") return undefined;
-  const plans: PlanPrice[] = [];
-  for (const id of ["free", "plus", "pro"] as const) {
-    const plan = memberships[id] as Record<string, unknown> | undefined;
-    if (!plan || plan.id !== id || typeof plan.name !== "string" || !plan.name.trim() || ![plan.monthly, plan.annual].every(value => Number.isSafeInteger(value) && Number(value) >= 0)) return undefined;
-    plans.push({ id, name: plan.name, monthly: Number(plan.monthly), annual: Number(plan.annual) });
-  }
-  return { currency, plans };
+  const current = extractPlans(memberships, CURRENT_PLAN_IDS);
+  if (current) return { currency, plans: current };
+  const legacy = extractPlans(memberships, LEGACY_PLAN_IDS);
+  return legacy ? { currency, plans: legacy } : undefined;
 }
 
 /** The Glint Pass prices from a Glint Pass API offer; undefined when it can't be bought now or a

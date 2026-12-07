@@ -33,6 +33,7 @@ import type { Profile } from "../domain/models";
 import { Badge, Empty, ErrorBox, Field, FirstVisitTip, Modal, PageHead } from "../components/ui";
 import { profilePath } from "../domain/profile-path";
 import { ProoflineProgress } from "../components/ProoflineProgress";
+import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 export function WorkspaceProjects() {
   const { data } = useApp();
   const person = usePerson()!;
@@ -371,6 +372,18 @@ export function Settings() {
       title="Your Profile"
       body="How you appear to other people on Foundry."
       className={`foundry-profile foundry-profile-${tab}`}
+      actions={
+        <div className="actions">
+          <ProfessionalProfile
+            profile={person}
+            label="Export Free Resume (PDF / Word)"
+            buttonClassName="button subtle small"
+          />
+          <Link className="button subtle small" to="/workspace/business-card">
+            Business Card
+          </Link>
+        </div>
+      }
       footer={saveFooter}
     >
       {profileBlocker.state === "blocked" && (

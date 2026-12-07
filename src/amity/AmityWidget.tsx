@@ -26,9 +26,9 @@ function AmityAvatarMark() {
   );
 }
 
-/** Amity in the family bar of apps that mount the floating widget (Foundry and Glint Studio).
- * Hidden on desktop (>=720px) where the bottom-right floating launcher is visible; shown on mobile
- * (<720px) where the floating launcher is hidden. */
+/** Amity in the family bar of apps that mount the floating widget (Foundry, Glint Arcade, and
+ * Glint Studio). Hidden on desktop (>=720px) where the bottom-right floating launcher is visible;
+ * shown on mobile (<720px) where the floating launcher is hidden. */
 export function AmityHeaderButton({ surface }: { surface: AmityWidgetSurface }) {
   const open = useAmityWidgetOpen();
   const { account, mfaChallenge } = useApp();

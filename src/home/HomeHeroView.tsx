@@ -11,6 +11,7 @@ export function HomeHeroView({
   resumeDraft?: { id: string; name: string } | null;
 }) {
   const signedOut = start.startsWith("/register");
+  const mfaPending = start.startsWith("/sign-in/mfa");
   return (
     <section className="front-lead-copy" aria-labelledby="foundry-hero-title">
       <h1 id="foundry-hero-title">
@@ -24,20 +25,26 @@ export function HomeHeroView({
           </Link>
         ) : (
           <Link className="button large" to={start}>
-            {signedOut ? "Create Free Account" : "Start a Project"}{" "}
+            {signedOut ? "Create Free Account" : mfaPending ? "Complete Sign-In" : "Start a Project"}{" "}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         )}
-        <Link className="button subtle large" to="/marketplace">
-          Explore Marketplace <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-        <Link className="text-link" to="/learning">
-          Browse Learning <ArrowRight size={18} aria-hidden="true" />
+        {signedOut ? (
+          <Link className="button subtle large" to="/try/business-card">
+            Try 3D Card Free <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        ) : (
+          <Link className="button subtle large" to="/marketplace">
+            Explore Marketplace <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
+        <Link className="text-link" to={signedOut ? "/marketplace" : "/learning"}>
+          {signedOut ? "Explore Marketplace" : "Browse Learning"} <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
       {signedOut && (
         <p className="small muted">
-          One free account covers Foundry,{" "}
+          Free core tools with no sign-in required to try. One account covers Foundry,{" "}
           <a className="text-link" href="#front-family-title">
             Alloy and Glint
           </a>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { WarningCircle } from "@/components/icons";
 import { useLocation } from "react-router-dom";
 import { useApp } from "../app/state";
+import { Link } from "../components/ApplicationNavigation";
 import { Modal } from "../components/ui/core";
 import { request } from "../services/api";
 import { safeApplicationDestination } from "../domain/application";
@@ -30,7 +31,7 @@ function Meter({ metric }: { metric: UsageMetric }) {
             ? `${amount(used, unit)} / ${amount(limit, unit)}`
             : used !== undefined
               ? amount(used, unit)
-              : "—";
+              : "-";
   return (
     <div className="usage-limit-metric">
       <div className="usage-limit-count">
@@ -176,6 +177,60 @@ export function UsageLimitNotice() {
           ? "You can try again once your limit resets."
           : "No upgrade or top-up is available for this limit."
         : "Checking available options…";
+  const fallbackTopUpActions = (): UsageLimit["actions"] => {
+    if (!current.blocked) return [];
+    const hasPricingAction = current.actions.some(a => a.href.startsWith("/pricing"));
+    if (hasPricingAction) return [];
+    if (current.id === "project-bids" || current.id === "introductions") {
+      return [
+        {
+          label: "Get 15 Bids ($4.99)",
+          href: "/pricing?tab=passes&pass=bid-pack-15",
+          detail: "One-time pack of 15 project applications that never expire"
+        },
+        {
+          label: "Get 40 Bids ($9.99)",
+          href: "/pricing?tab=passes&pass=bid-pack-40",
+          detail: "One-time pack of 40 project applications that never expire"
+        },
+        {
+          label: "Upgrade to Solo ($15/mo)",
+          href: "/pricing?plan=solo&feature=project-bids",
+          detail: "50 project applications per month with 2x rollover"
+        }
+      ];
+    }
+    if (current.id === "amity-credits") {
+      if (current.title.toLowerCase().includes("verify")) {
+        return [
+          {
+            label: "Compare Solo, Creator & Studio",
+            href: "/pricing?feature=amity",
+            detail: "Solo (300/mo), Creator (400/mo), or Studio (1,000/mo) with Fast and Deep modes"
+          }
+        ];
+      }
+      return [
+        {
+          label: "Get 250 Credits ($5)",
+          href: "/pricing?tab=passes&pack=amity-pack-5",
+          detail: "One-time Amity AI credit pack that never expires"
+        },
+        {
+          label: "Get 600 Credits ($10)",
+          href: "/pricing?tab=passes&pack=amity-pack-10",
+          detail: "One-time Amity AI credit pack that never expires"
+        },
+        {
+          label: "Upgrade to Solo ($15/mo)",
+          href: "/pricing?plan=solo&feature=amity",
+          detail: "300 monthly Amity AI credits with Fast and Deep modes"
+        }
+      ];
+    }
+    return [];
+  };
+  const resolvedActions = [...fallbackTopUpActions(), ...current.actions];
   return (
     <Modal title={current.blocked ? entry.notice.title : "Allowance Available"} onClose={close}>
       <div className="usage-limit-notice">
@@ -205,24 +260,25 @@ export function UsageLimitNotice() {
         </section>
         <section className="usage-limit-card usage-limit-resolution" aria-label="Available Options">
           <h3>{current.blocked ? "Available Options" : "Ready to Retry"}</h3>
-          {current.actions.length > 0 && (
+          {resolvedActions.length > 0 && (
             <>
-              <p>Billing and account settings open in a new tab so you won't lose your work.</p>
+              <p>Your return link stays attached so you can pick up right where you left off.</p>
               <div className="usage-limit-actions">
-                {current.actions.map(action => {
-                  const destination = safeApplicationDestination(action.href, application);
+                {resolvedActions.map((action, index) => {
+                  const targetApp = action.href.startsWith("/alloy") ? "alloy" : "foundry";
+                  const destination = safeApplicationDestination(action.href, targetApp);
                   const url = new URL(destination, window.location.origin);
                   url.searchParams.set("returnTo", entry.returnTo);
+                  const to = url.pathname + url.search + url.hash;
                   return (
-                    <div key={action.label}>
-                      <a
-                        className="button subtle"
-                        href={url.pathname + url.search + url.hash}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <div key={`${action.label}:${action.href}`}>
+                      <Link
+                        className={index === 0 && current.blocked ? "button" : "button subtle"}
+                        to={to}
+                        onClick={close}
                       >
                         {action.label}
-                      </a>
+                      </Link>
                       {action.detail && <small>{action.detail}</small>}
                     </div>
                   );
@@ -230,7 +286,7 @@ export function UsageLimitNotice() {
               </div>
             </>
           )}
-          {!current.actions.length && current.blocked && (
+          {!resolvedActions.length && current.blocked && (
             <p role={checking ? "status" : undefined}>
               {checking ? <InlineLoader label="Checking available options…" /> : emptyOptions}
             </p>
@@ -244,7 +300,11 @@ export function UsageLimitNotice() {
             >
               {checking ? "Checking…" : "Check Availability"}
             </button>
-            <button type="button" className="button" onClick={close}>
+            <button
+              type="button"
+              className={resolvedActions.length > 0 && current.blocked ? "button subtle" : "button"}
+              onClick={close}
+            >
               Close
             </button>
           </div>

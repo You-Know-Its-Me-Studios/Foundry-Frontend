@@ -8,7 +8,8 @@ import { AiDisclosureSummary } from "../components/AiDisclosure";
 import { IdentityGate } from "../components/IdentityGate";
 import { ContentRatingSummary, RatingBadge } from "../components/RatingBadge";
 import { isRestrictedRating } from "../domain/content-rating";
-import { glintPath } from "../domain/origins";
+import { authenticationPath } from "../domain/application";
+import { foundryUrl, glintPath } from "../domain/origins";
 import {
   clockLabel,
   dollars,
@@ -929,7 +930,9 @@ export function PassIncluded() {
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
-          Included with paid Foundry plans, or standalone on Free
+          <span>
+            Included with <a href={foundryUrl("/pricing")}>paid Foundry plans</a>, or standalone on Free
+          </span>
         </li>
       </ul>
     </section>
@@ -1294,9 +1297,12 @@ export function AccessActionView({
         <div className="glint-access-primary">
           {freeMeter.guest ? (
             <>
-              <button type="button" className="glint-button glint-button-accent glint-button-large" onClick={onSignIn}>
-                Sign in for 5 free hours/month
-              </button>
+              <Link
+                className="glint-button glint-button-accent glint-button-large"
+                to={authenticationPath(glintPath("/register"), "foundry", glintPath(`/games/${game.slug}`))}
+              >
+                Create free account (5h/month)
+              </Link>
               <Link className="glint-button" to={glintPath("/glint-pass")}>
                 {monthlyLabel ? `Get Glint Pass · ${monthlyLabel}` : "See Glint Pass"}
               </Link>

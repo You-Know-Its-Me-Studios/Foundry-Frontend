@@ -11,6 +11,7 @@ type PublicHubPayload = {
     bio: string;
     theme: LinkHubThemeId;
     accentColor: string;
+    hideFoundryBranding?: boolean;
     links: { id: string; label: string; url: string; subtitle?: string; featured?: boolean }[];
   };
   profile: { id: string; name: string; handle: string; avatar?: string; headline?: string };
@@ -79,6 +80,7 @@ export function PublicLinkHub() {
   return (
     <LinkHubCanvas
       interactive
+      showBrandingFooter={!data.hub.hideFoundryBranding}
       onTrackClick={trackClick}
       data={{
         headline: data.hub.headline || data.profile.name,
@@ -86,6 +88,7 @@ export function PublicLinkHub() {
         bio: data.hub.bio,
         theme: data.hub.theme,
         accentColor: data.hub.accentColor,
+        hideFoundryBranding: Boolean(data.hub.hideFoundryBranding),
         ecosystem: data.ecosystem,
         links: data.hub.links
       }}

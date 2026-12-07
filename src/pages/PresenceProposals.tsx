@@ -3,7 +3,12 @@ import { AccountPage } from "../app/AccountLayout";
 import { useApp, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { dollars } from "../components/ExpansionUI";
-import { UpgradeLink, useMembership } from "../components/MembershipTools";
+import {
+  SandboxPreviewBanner,
+  SandboxUnlockButton,
+  useMembership,
+  useUpgradeDraft
+} from "../components/MembershipTools";
 import { CopyTextButton, PresenceHubBar } from "../components/PresenceHubBar";
 import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { request } from "../services/api";
@@ -37,6 +42,7 @@ export function PresenceProposals() {
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const proposalsLocked = Boolean(membership.data) && !features["freelance-proposals"];
 
   const [leads, setLeads] = useState<PortfolioLead[]>([]);
   const [proposals, setProposals] = useState<ProposalItem[]>([]);
@@ -57,6 +63,16 @@ export function PresenceProposals() {
   const [msTitle, setMsTitle] = useState("");
   const [msDollars, setMsDollars] = useState("");
   const [msDue, setMsDue] = useState("");
+
+  useUpgradeDraft(
+    "freelance-proposal",
+    { propForm, propMilestones },
+    saved => {
+      if (saved?.propForm) setPropForm(saved.propForm);
+      if (Array.isArray(saved?.propMilestones)) setPropMilestones(saved.propMilestones);
+    },
+    Boolean(membership.data)
+  );
 
   useEffect(() => {
     request<{ items: PortfolioLead[] }>("/member-tools/portfolio-leads")
@@ -181,8 +197,8 @@ export function PresenceProposals() {
                   a Foundry engagement.
                 </p>
               </div>
-              {!features["freelance-proposals"] && <UpgradeLink feature="freelance-proposals" />}
             </div>
+            {proposalsLocked && <SandboxPreviewBanner feature="freelance-proposals" />}
 
             <div className="toolkit-grid-2">
               <Field label="Proposal Title">
@@ -323,53 +339,62 @@ export function PresenceProposals() {
             </Field>
 
             <div className="toolkit-actions">
-              <button
-                type="button"
-                className="button small"
-                disabled={task.pending || !propForm.title.trim() || !propForm.clientName.trim()}
-                onClick={() =>
-                  void task.run(async () => {
-                    const created = await request<ProposalItem>(
-                      "/member-tools/proposals",
-                      "POST",
-                      {
-                        title: propForm.title.trim(),
-                        clientName: propForm.clientName.trim(),
-                        clientEmail: propForm.clientEmail.trim(),
-                        clientCompany: propForm.clientCompany.trim(),
-                        summary: propForm.summary.trim(),
-                        deliverables: parsedDeliverables,
-                        milestones: propMilestones.map(m => ({
-                          id: m.id,
-                          title: m.title,
-                          amountCents: Math.round(Number(m.amountDollars || 0) * 100),
-                          dueLabel: m.dueLabel
-                        })),
-                        totalCents: Math.round(Number(propForm.totalDollars || 0) * 100),
-                        timeline: propForm.timeline.trim(),
-                        terms: propForm.terms.trim(),
-                        status: "sent"
-                      }
-                    );
-                    setProposals(prev => [created, ...prev]);
-                    setPropForm(f => ({
-                      ...f,
-                      title: "",
-                      clientName: "",
-                      clientCompany: "",
-                      clientEmail: "",
-                      summary: "",
-                      deliverablesText: ""
-                    }));
-                    setPropMilestones([]);
-                    toast(
-                      "Proposal created! Copy its share link below to track client view receipts."
-                    );
-                  })
-                }
-              >
-                Create Shareable Proposal
-              </button>
+              {proposalsLocked ? (
+                <SandboxUnlockButton feature="freelance-proposals" verb="Publish" />
+              ) : (
+                <button
+                  type="button"
+                  className="button small"
+                  disabled={
+                    task.pending ||
+                    membership.loading ||
+                    !propForm.title.trim() ||
+                    !propForm.clientName.trim()
+                  }
+                  onClick={() =>
+                    void task.run(async () => {
+                      const created = await request<ProposalItem>(
+                        "/member-tools/proposals",
+                        "POST",
+                        {
+                          title: propForm.title.trim(),
+                          clientName: propForm.clientName.trim(),
+                          clientEmail: propForm.clientEmail.trim(),
+                          clientCompany: propForm.clientCompany.trim(),
+                          summary: propForm.summary.trim(),
+                          deliverables: parsedDeliverables,
+                          milestones: propMilestones.map(m => ({
+                            id: m.id,
+                            title: m.title,
+                            amountCents: Math.round(Number(m.amountDollars || 0) * 100),
+                            dueLabel: m.dueLabel
+                          })),
+                          totalCents: Math.round(Number(propForm.totalDollars || 0) * 100),
+                          timeline: propForm.timeline.trim(),
+                          terms: propForm.terms.trim(),
+                          status: "sent"
+                        }
+                      );
+                      setProposals(prev => [created, ...prev]);
+                      setPropForm(f => ({
+                        ...f,
+                        title: "",
+                        clientName: "",
+                        clientCompany: "",
+                        clientEmail: "",
+                        summary: "",
+                        deliverablesText: ""
+                      }));
+                      setPropMilestones([]);
+                      toast(
+                        "Proposal created! Copy its share link below to track client view receipts."
+                      );
+                    })
+                  }
+                >
+                  Create Shareable Proposal
+                </button>
+              )}
             </div>
           </section>
 

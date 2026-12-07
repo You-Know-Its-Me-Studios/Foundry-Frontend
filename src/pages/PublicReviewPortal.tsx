@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { API_ROOT } from "../services/connection";
+import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { Badge, Field } from "../components/ui";
 import "../styles/toolkit-primitives.css";
@@ -119,6 +120,15 @@ export function PublicReviewPortal() {
             Unlock Review Portal
           </button>
         </section>
+        <footer style={{ textAlign: "center", padding: "8px 0 24px" }}>
+          <Link
+            to="/"
+            className="muted"
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, textDecoration: "none" }}
+          >
+            Client Review Portal powered by <strong>Foundry &amp; Alloy</strong>
+          </Link>
+        </footer>
       </PageFrame>
     );
   }
@@ -255,6 +265,15 @@ export function PublicReviewPortal() {
             </div>
           )}
         </section>
+        <footer style={{ textAlign: "center", padding: "12px 0 24px" }}>
+          <Link
+            to="/"
+            className="muted"
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, textDecoration: "none" }}
+          >
+            Client Review Portal powered by <strong>Foundry &amp; Alloy</strong>
+          </Link>
+        </footer>
       </div>
     </PageFrame>
   );

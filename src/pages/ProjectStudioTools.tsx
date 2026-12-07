@@ -4,7 +4,14 @@ import { useExpansion } from "../app/expansion";
 import { useApp, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState } from "../components/ExpansionUI";
-import { FeatureGate, tool, UpgradeLink, useMembership } from "../components/MembershipTools";
+import {
+  FeatureGate,
+  SandboxPreviewBanner,
+  SandboxUnlockButton,
+  tool,
+  useMembership,
+  useUpgradeDraft
+} from "../components/MembershipTools";
 import { PlaytestVaultSection } from "../components/PlaytestVaultSection";
 import { CopyTextButton } from "../components/PresenceHubBar";
 import { Badge, DateLabel, ErrorBox, Field, HintTip } from "../components/ui";
@@ -698,6 +705,7 @@ export function ProjectReviewPortalsPanel({ projectId }: { projectId: string }) 
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const portalLocked = Boolean(membership.data) && !features["client-review-portals"];
   const [portals, setPortals] = useState<
     { id: string; projectId?: string; title: string; clientName: string; shareToken: string }[]
   >([]);
@@ -707,6 +715,8 @@ export function ProjectReviewPortalsPanel({ projectId }: { projectId: string }) 
     recipientEmail: "",
     passcode: ""
   });
+
+  useUpgradeDraft(`review-portal:${projectId}`, portalForm, setPortalForm, Boolean(membership.data));
 
   useEffect(() => {
     request<{
@@ -736,8 +746,8 @@ export function ProjectReviewPortalsPanel({ projectId }: { projectId: string }) 
             clients or publishers without requiring an account.
           </p>
         </div>
-        {!features["client-review-portals"] && <UpgradeLink feature="client-review-portals" />}
       </div>
+      {portalLocked && <SandboxPreviewBanner feature="client-review-portals" />}
 
       <div className="toolkit-grid-2">
         <Field label="Portal Title">
@@ -775,33 +785,37 @@ export function ProjectReviewPortalsPanel({ projectId }: { projectId: string }) 
       <ErrorBox error={task.error} />
 
       <div className="toolkit-actions">
-        <button
-          type="button"
-          className="button small"
-          disabled={task.pending || !portalForm.title.trim()}
-          onClick={() =>
-            void task.run(async () => {
-              const created = await request<(typeof portals)[number]>(
-                "/alloy/review-portals",
-                "POST",
-                {
-                  projectId,
-                  title: portalForm.title.trim(),
-                  clientName: portalForm.clientName.trim() || "Client",
-                  recipientEmails: portalForm.recipientEmail.trim()
-                    ? [portalForm.recipientEmail.trim()]
-                    : [],
-                  ...(portalForm.passcode ? { passcode: portalForm.passcode } : {})
-                }
-              );
-              setPortals(prev => [created, ...prev]);
-              setPortalForm({ title: "", clientName: "", recipientEmail: "", passcode: "" });
-              toast?.("External client review portal created!");
-            })
-          }
-        >
-          Create Client Review Portal
-        </button>
+        {portalLocked ? (
+          <SandboxUnlockButton feature="client-review-portals" verb="Publish" />
+        ) : (
+          <button
+            type="button"
+            className="button small"
+            disabled={task.pending || membership.loading || !portalForm.title.trim()}
+            onClick={() =>
+              void task.run(async () => {
+                const created = await request<(typeof portals)[number]>(
+                  "/alloy/review-portals",
+                  "POST",
+                  {
+                    projectId,
+                    title: portalForm.title.trim(),
+                    clientName: portalForm.clientName.trim() || "Client",
+                    recipientEmails: portalForm.recipientEmail.trim()
+                      ? [portalForm.recipientEmail.trim()]
+                      : [],
+                    ...(portalForm.passcode ? { passcode: portalForm.passcode } : {})
+                  }
+                );
+                setPortals(prev => [created, ...prev]);
+                setPortalForm({ title: "", clientName: "", recipientEmail: "", passcode: "" });
+                toast?.("External client review portal created!");
+              })
+            }
+          >
+            Create Client Review Portal
+          </button>
+        )}
       </div>
 
       {portals.length > 0 && (
@@ -852,12 +866,24 @@ export function ScheduledPulsePanel() {
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
+  const scheduledLocked = Boolean(membership.data) && !features["scheduled-posts"];
   const [scheduledPosts, setScheduledPosts] = useState<
     { id: string; text: string; publishAt: string; status: string; sendDevlogDigest?: boolean }[]
   >([]);
   const [schedText, setSchedText] = useState("");
   const [schedAt, setSchedAt] = useState("");
   const [schedDigest, setSchedDigest] = useState(false);
+
+  useUpgradeDraft(
+    "scheduled-pulse",
+    { schedText, schedAt, schedDigest },
+    saved => {
+      if (typeof saved?.schedText === "string") setSchedText(saved.schedText);
+      if (typeof saved?.schedAt === "string") setSchedAt(saved.schedAt);
+      if (typeof saved?.schedDigest === "boolean") setSchedDigest(saved.schedDigest);
+    },
+    Boolean(membership.data)
+  );
 
   useEffect(() => {
     request<{ items: typeof scheduledPosts }>("/alloy/home/scheduled")
@@ -875,8 +901,8 @@ export function ScheduledPulsePanel() {
             when they publish.
           </p>
         </div>
-        {!features["scheduled-posts"] && <UpgradeLink feature="scheduled-posts" />}
       </div>
+      {scheduledLocked && <SandboxPreviewBanner feature="scheduled-posts" />}
 
       <Field label="Post Body">
         <textarea
@@ -903,30 +929,34 @@ export function ScheduledPulsePanel() {
           />
           Email opt-in devlog subscribers on publish
         </label>
-        <button
-          type="button"
-          className="button small"
-          disabled={task.pending || !schedText.trim() || !schedAt}
-          onClick={() =>
-            void task.run(async () => {
-              const created = await request<(typeof scheduledPosts)[number]>(
-                "/alloy/home/scheduled",
-                "POST",
-                {
-                  text: schedText.trim(),
-                  publishAt: new Date(schedAt).toISOString(),
-                  sendDevlogDigest: schedDigest
-                }
-              );
-              setScheduledPosts(prev => [...prev, created]);
-              setSchedText("");
-              setSchedAt("");
-              toast?.("Pulse post scheduled!");
-            })
-          }
-        >
-          Schedule Post
-        </button>
+        {scheduledLocked ? (
+          <SandboxUnlockButton feature="scheduled-posts" verb="Publish" />
+        ) : (
+          <button
+            type="button"
+            className="button small"
+            disabled={task.pending || membership.loading || !schedText.trim() || !schedAt}
+            onClick={() =>
+              void task.run(async () => {
+                const created = await request<(typeof scheduledPosts)[number]>(
+                  "/alloy/home/scheduled",
+                  "POST",
+                  {
+                    text: schedText.trim(),
+                    publishAt: new Date(schedAt).toISOString(),
+                    sendDevlogDigest: schedDigest
+                  }
+                );
+                setScheduledPosts(prev => [...prev, created]);
+                setSchedText("");
+                setSchedAt("");
+                toast?.("Pulse post scheduled!");
+              })
+            }
+          >
+            Schedule Post
+          </button>
+        )}
       </div>
 
       {scheduledPosts.length > 0 && (

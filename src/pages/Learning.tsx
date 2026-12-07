@@ -45,8 +45,9 @@ type DirectoryRecord = RecordBase & {
   tool?: string;
   startsAt?: string;
 };
+import { authenticationPath } from "../domain/application";
 import { categoryOptions } from "../components/ProfileFeatures";
-import { Field, PageHead, DateLabel } from "../components/ui";
+import { Empty, Field, PageHead, DateLabel } from "../components/ui";
 import { DataState, label, recordPath, dollars } from "../components/ExpansionUI";
 export function Learning({
   kind = "resources",
@@ -262,37 +263,76 @@ export function Learning({
         )}
         {state.data &&
           (!state.data.items.length ? (
-            <LearningEmpty
-              title={
-                kind === "sessions"
-                  ? challenges
-                    ? "No challenges available yet."
-                    : "No upcoming sessions"
-                  : directory?.empty || "No Hubs available yet."
-              }
-              matching={
-                kind === "sessions"
-                  ? challenges
-                    ? "No matching challenges"
-                    : "No matching sessions"
-                  : kind === "resources"
-                    ? "No matching resources"
-                    : "No matching results"
-              }
-              filtered={filtered}
-              pageEmpty={state.data.total > 0}
-              startSessionTo={
-                kind === "sessions" &&
-                !challenges &&
-                canHost &&
-                !state.loading &&
-                !state.error &&
-                state.data.total === 0 &&
-                f.page === 1
-                  ? entry()
-                  : undefined
-              }
-            />
+            !filtered && !state.data.total && (kind === "resources" || kind === "sessions") ? (
+              <div className="learning-empty">
+                <Empty
+                  icon="learning"
+                  title={
+                    kind === "sessions"
+                      ? challenges
+                        ? "No challenges available yet."
+                        : "No upcoming sessions"
+                      : directory?.empty || "No resources available yet."
+                  }
+                  body={
+                    kind === "sessions"
+                      ? challenges
+                        ? "Self-paced practice prompts and build exercises from community creators appear here once published."
+                        : "Live workshops, build critiques, and office hours hosted by Foundry builders appear here once scheduled."
+                      : "Start with the beginner guides below while community tutorials, templates, and walkthroughs arrive, or publish your own guide."
+                  }
+                  action={
+                    !person ? (
+                      <Link className="button" to={authenticationPath("/register", "foundry")}>
+                        Create Free Account
+                      </Link>
+                    ) : kind === "sessions" && !challenges ? (
+                      canHost && !state.loading && !state.error && f.page === 1 ? (
+                        <Link className="button subtle" to={entry()}>
+                          Host a Session
+                        </Link>
+                      ) : undefined
+                    ) : (
+                      <Link className="button subtle" to={entry(challenges)}>
+                        {createLabel}
+                      </Link>
+                    )
+                  }
+                />
+              </div>
+            ) : (
+              <LearningEmpty
+                title={
+                  kind === "sessions"
+                    ? challenges
+                      ? "No challenges available yet."
+                      : "No upcoming sessions"
+                    : directory?.empty || "No Hubs available yet."
+                }
+                matching={
+                  kind === "sessions"
+                    ? challenges
+                      ? "No matching challenges"
+                      : "No matching sessions"
+                    : kind === "resources"
+                      ? "No matching resources"
+                      : "No matching results"
+                }
+                filtered={filtered}
+                pageEmpty={state.data.total > 0}
+                startSessionTo={
+                  kind === "sessions" &&
+                  !challenges &&
+                  canHost &&
+                  !state.loading &&
+                  !state.error &&
+                  state.data.total === 0 &&
+                  f.page === 1
+                    ? entry()
+                    : undefined
+                }
+              />
+            )
           ) : (
             <>
               {kind === "resources" ? (
@@ -451,7 +491,7 @@ export function Learning({
           </>
         )}
 
-        {kind === "resources" && !params.size && !!state.data?.items.length && <BeginnerPaths />}
+        {kind === "resources" && !params.size && <BeginnerPaths />}
       </Container>
     </RelatedData>
   );

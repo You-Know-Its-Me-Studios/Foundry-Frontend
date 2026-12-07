@@ -6,8 +6,9 @@ import { GlintWordmark } from "./brand";
 export const GLINT_SITE_LINKS = [
   ["/search", "All Games"],
   ["/rooms", "Rooms"],
+  ["/jams", "Game Jams"],
   ["/glint-pass", "Glint Pass"],
-  ["/studio", "Publish a game"],
+  ["/studio", "Publish your browser game free on Glint Studio"],
   ["/help", "Help"],
 ] as const;
 
@@ -18,7 +19,8 @@ export function GlintFooter() {
         <div className="glint-footer-brand">
           <GlintWordmark decorative />
           <span className="glint-footer-parent">
-            Browser games that start in seconds. Nothing to install. · A product of You Know Its Me Studios.
+            Browser games that start in seconds. Nothing to install. · Part of{" "}
+            <a href={foundryUrl("/")}>Foundry</a> by You Know Its Me Studios.
           </span>
         </div>
         <nav aria-label="About Glint">
@@ -27,6 +29,8 @@ export function GlintFooter() {
               {label}
             </Link>
           ))}
+          <a href={foundryUrl("/")}>Foundry</a>
+          <a href={foundryUrl("/pricing")}>Pricing</a>
           <a href={foundryUrl("/terms")}>Terms</a>
           <a href={foundryUrl("/privacy")}>Privacy</a>
         </nav>

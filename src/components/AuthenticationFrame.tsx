@@ -23,7 +23,7 @@ import { RootFlag } from "../app/rootFlags";
  * family bar. Each app keeps its own help links and account destination; Alloy keeps its wordmark
  * as the way back to Alloy's home. */
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
-  const { application } = useApp(),
+  const { application, account } = useApp(),
     glint = useGlintSurface(),
     app = glint ? "glint" : application === "alloy" ? "alloy" : "foundry",
     name = app === "glint" ? "Glint" : app === "alloy" ? "Alloy" : "Foundry";
@@ -40,9 +40,15 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
         </Link>
       )}
       <div className="authentication-content">{children}</div>
-      <FamilyOwnershipLine
-        manageHref={app === "foundry" ? "/workspace/account" : `${FOUNDRY_ORIGIN}/workspace/account`}
-      />
+      {account ? (
+        <FamilyOwnershipLine
+          manageHref={app === "foundry" ? "/workspace/account" : `${FOUNDRY_ORIGIN}/workspace/account`}
+        />
+      ) : (
+        <div className="family-ownership-line">
+          <span>One account across Foundry, Alloy, Glint &amp; Amity AI · A product of You Know Its Me Studios</span>
+        </div>
+      )}
       <nav className="authentication-footer" aria-label="Account Help">
         {app === "glint" ? (
           <>

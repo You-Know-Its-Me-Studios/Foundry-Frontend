@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import { ArrowRight } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
@@ -37,9 +38,12 @@ export function BusinessCardPage() {
           />
         )}
       </DataState>
-      <p className={styles.made}>
-        Shared with <Link to="/">Foundry</Link>
-      </p>
+      <footer className={styles.viralFooter}>
+        <Link className={styles.viralPill} to="/try/business-card">
+          <span>Make your free 3D digital business card on Foundry</span>
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </footer>
     </div>
   );
 }

@@ -45,11 +45,16 @@ it("lets visitors switch across Workbench, Board, Room + /amity, and Pulse with 
       btn => btn.textContent?.trim() === name
     )!;
 
-  await act(async () => tabButton("Board").click());
+  expect(tabButton("Compare Builds")?.getAttribute("aria-selected")).toBe("true");
+  const openAlloy = host.querySelector<HTMLAnchorElement>(".alloy-showcase-foot a")!;
+  expect(openAlloy.textContent).toContain("Open Alloy");
+  expect(openAlloy.getAttribute("target")).toBeNull();
+
+  await act(async () => tabButton("Kanban").click());
   expect(host.textContent).toContain("2/4 done");
 
   // Room tab lets visitors run /amity and jump straight back to Workbench
-  await act(async () => tabButton("Room").click());
+  await act(async () => tabButton("Ask /amity").click());
   expect(host.textContent).toContain("#ship-checklist");
   const amityButton = Array.from(host.querySelectorAll("button")).find(btn =>
     btn.textContent?.includes("Try /amity")
@@ -57,9 +62,10 @@ it("lets visitors switch across Workbench, Board, Room + /amity, and Pulse with 
   await act(async () => amityButton.click());
   expect(host.textContent).toContain("Sprint blockers:");
 
-  // Pulse tab lets visitors toggle likes and includes a direct Glint link
-  await act(async () => tabButton("Pulse").click());
+  // Pulse tab lets visitors toggle likes and includes a direct same-tab Glint link
+  await act(async () => tabButton("Pulse & Glint").click());
   expect(host.textContent).toContain("Pulse Feed");
+  expect(host.querySelector<HTMLAnchorElement>(".alloy-showcase-glint-chip")?.getAttribute("target")).toBeNull();
   const likeButton = host.querySelector<HTMLButtonElement>(".alloy-showcase-like")!;
   expect(likeButton.textContent).toContain("24");
   await act(async () => likeButton.click());

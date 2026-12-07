@@ -6,6 +6,7 @@ import { ContributorTrackRecord, OwnerReliability } from "../member-tools/Reliab
 import { OverlapBar } from "../components/OverlapBar";
 import { ShowcasedSolutions } from "../courses/ChallengeSolution";
 import { PageFrame } from "../components/PageFrame";
+import { BrowseCreatorPrompt } from "../components/browse/BrowseLayout";
 import "./foundry-details.css";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { ScopedData, useRouteData } from "../app/data";
@@ -277,7 +278,7 @@ export function PersonDetail() {
                   disabled={profile.availability === "unavailable"}
                   onClick={() => {
                     if (!actor) {
-                      navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`);
+                      navigate(`/register?next=${encodeURIComponent(location.pathname)}`);
                       return;
                     }
                     setInvite(true);
@@ -293,7 +294,7 @@ export function PersonDetail() {
                   className="button subtle"
                   onClick={() => {
                     if (!actor) {
-                      navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`);
+                      navigate(`/register?next=${encodeURIComponent(location.pathname)}`);
                       return;
                     }
                     openMessages({
@@ -443,6 +444,17 @@ export function PersonDetail() {
           )}
         </aside>
       </div>
+      {!actor && !appLoading && (
+        <BrowseCreatorPrompt
+          title="Build your own creator profile & free digital business card on Foundry"
+          body="Showcase verified work samples, export a free PDF or Word resume, and design a 3D digital business card in 60 seconds."
+          action={
+            <Link className="button" to="/try/business-card">
+              Try Free Card Studio <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          }
+        />
+      )}
       {invite && <InviteModal person={profile} onClose={() => setInvite(false)} />}{" "}
       {block && (
         <Confirm

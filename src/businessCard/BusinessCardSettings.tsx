@@ -37,6 +37,79 @@ const FIELD_COPY: Record<CardField, { label: string; type: string; autoComplete:
   website: { label: "Website", type: "url", autoComplete: "url", placeholder: "https://" }
 };
 
+// Shared key with Authentication.tsx and GuestCardTryout.tsx.
+const GUEST_CARD_DRAFT_KEY = "foundry:guest-business-card-draft:v1";
+
+type StoredGuestCardDraft = {
+  version: 1;
+  savedAt: number;
+  card: Partial<Pick<CardSettings, "template" | "name" | "fields" | "links" | "canvasLayout">>;
+};
+
+let recentConsumedGuestDraft: { at: number; draft: StoredGuestCardDraft } | null = null;
+
+function readGuestCardDraft(): StoredGuestCardDraft | null {
+  try {
+    const raw = window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StoredGuestCardDraft>;
+      if (parsed?.version === 1 && parsed.card && typeof parsed.card === "object") {
+        const draft = parsed as StoredGuestCardDraft;
+        recentConsumedGuestDraft = { at: Date.now(), draft };
+        return draft;
+      }
+    }
+  } catch {
+    return null;
+  }
+  if (recentConsumedGuestDraft && Date.now() - recentConsumedGuestDraft.at < 2000) {
+    return recentConsumedGuestDraft.draft;
+  }
+  return null;
+}
+
+function clearGuestCardDraft() {
+  try {
+    window.sessionStorage.removeItem(GUEST_CARD_DRAFT_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+function mergeGuestCardDraft(base: CardSettings, guest: StoredGuestCardDraft["card"]): CardSettings {
+  const fields = { ...base.fields };
+  for (const field of CARD_FIELDS) {
+    const incoming = guest.fields?.[field];
+    if (incoming && typeof incoming.value === "string") {
+      fields[field] = {
+        value: incoming.value,
+        include: Boolean(incoming.include && incoming.value.trim())
+      };
+    }
+  }
+  const links = Array.isArray(guest.links)
+    ? guest.links
+        .slice(0, MAX_CARD_LINKS)
+        .filter(
+          (item): item is CardSettings["links"][number] =>
+            Boolean(item && typeof item.label === "string" && typeof item.url === "string")
+        )
+        .map((item) => ({
+          label: item.label,
+          url: item.url,
+          include: Boolean(item.include)
+        }))
+    : base.links;
+  return {
+    ...base,
+    template: normalizeCardTemplate(guest.template || base.template),
+    name: typeof guest.name === "string" && guest.name.trim() ? guest.name : base.name,
+    fields,
+    links,
+    ...(guest.canvasLayout?.version === 1 ? { canvasLayout: guest.canvasLayout } : {})
+  };
+}
+
 /** "studio.example" becomes "https://studio.example" so a typed address is a full link. */
 const withScheme = (value: string) => {
   const trimmed = value.trim();
@@ -88,11 +161,20 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
     () => ({ ...initial, card: { ...initial.card, template: normalizeCardTemplate(initial.card.template) } }),
     [initial]
   );
+  const [restoredGuestDraft] = useState<StoredGuestCardDraft | null>(() => readGuestCardDraft());
+  const [restoredBanner, setRestoredBanner] = useState(() => Boolean(restoredGuestDraft));
   const [saved, setSaved] = useState(normalizedInitial);
-  const [draft, setDraft] = useState<CardSettings>(normalizedInitial.card);
-  const [canvasDirty, setCanvasDirty] = useState(false);
+  const [draft, setDraft] = useState<CardSettings>(() =>
+    restoredGuestDraft ? mergeGuestCardDraft(normalizedInitial.card, restoredGuestDraft.card) : normalizedInitial.card
+  );
+  const [canvasDirty, setCanvasDirty] = useState(() => Boolean(restoredGuestDraft?.card.canvasLayout));
   const [sharing, setSharing] = useState(false);
   const [exporting, setExporting] = useState<"png" | "pdf" | null>(null);
+
+  useEffect(() => {
+    if (!restoredGuestDraft) return;
+    clearGuestCardDraft();
+  }, [restoredGuestDraft]);
 
   const photo = useMediaSource(person?.avatarMediaId || undefined, undefined, 256);
   const logo = useMediaSource(draft.custom?.logoMediaId || undefined, undefined, 512);
@@ -148,6 +230,8 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
       setSaved(result);
       setDraft(result.card);
       setCanvasDirty(false);
+      setRestoredBanner(false);
+      clearGuestCardDraft();
       onSaved(result);
       return result;
     }, message);
@@ -238,6 +322,11 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
       footer={footer}
     >
       <PresenceHubBar active="card" />
+      {restoredBanner && (
+        <div className="info-box" role="status">
+          Restored your draft card. Click Save Changes to publish your live QR link!
+        </div>
+      )}
       {blocker.state === "blocked" && (
         <Modal title="Leave Unsaved Business Card Changes?" onClose={() => blocker.reset()}>
           <p>Your changes have not been saved.</p>

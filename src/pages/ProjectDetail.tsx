@@ -6,6 +6,7 @@ import { ListingImageCarousel } from "../components/ListingImages";
 import { LightboxImage } from "../components/ImageLightbox";
 import { projectCoverMediaId } from "../domain/project-media";
 import { PageFrame } from "../components/PageFrame";
+import { BrowseCreatorPrompt } from "../components/browse/BrowseLayout";
 import "./foundry-details.css";
 import { BrowseLink, BrowseReturn } from "../components/BrowseReturn";
 import { DataPagination } from "../app/data";
@@ -46,7 +47,7 @@ export function ProjectDetail() {
   );
 }
 function ProjectDetailBody({ projectId }: { projectId: string }) {
-  const { data } = useApp(),
+  const { data, appLoading } = useApp(),
     location = useLocation(),
     person = usePerson();
   const p = data.projects.find(project => project.id === projectId)!;
@@ -467,6 +468,19 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           <ReportButton kind="project" targetId={p.id} />
         </aside>
       </div>
+      {!person && !appLoading && (
+        <div className="container">
+          <BrowseCreatorPrompt
+            title="Building a game or app? Launch your project & recruit collaborators free"
+            body="Import a GitHub repository in one click, post open roles, share live milestones, and collaborate with your team in Alloy."
+            action={
+              <Link className="button" to="/register">
+                Create Free Account <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            }
+          />
+        </div>
+      )}
     </PageFrame>
   );
 }

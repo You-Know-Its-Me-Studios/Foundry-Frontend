@@ -38,11 +38,12 @@ export function HeaderAccount() {
       </Link>
     );
   const next = location.pathname + location.search;
+  const signUpNext = location.pathname === "/" && !location.search ? undefined : next;
   if (!person)
     return (
       <FamilyBarSignedOut
         signIn={authenticationPath("/sign-in", application, next)}
-        signUp={authenticationPath("/register", application, next)}
+        signUp={authenticationPath("/register", application, signUpNext)}
       />
     );
   // Discard open-menu, avatar and task state when the authorized account changes.
@@ -82,6 +83,7 @@ export function HeaderDrawerAccount() {
   const location = useLocation();
   const navigate = useNavigate();
   const next = location.pathname + location.search;
+  const signUpNext = location.pathname === "/" && !location.search ? undefined : next;
   const signedIn = !!person && !mfaChallenge && !appLoading;
   return (
     <DrawerAccount
@@ -92,7 +94,7 @@ export function HeaderDrawerAccount() {
         navigate(authenticationPath("/sign-in", application), { replace: true });
       }}
       signIn={authenticationPath("/sign-in", application, appLoading ? undefined : next)}
-      signUp={authenticationPath("/register", application, appLoading ? undefined : next)}
+      signUp={authenticationPath("/register", application, appLoading ? undefined : signUpNext)}
     />
   );
 }

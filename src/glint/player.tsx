@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Check, Copy, Trophy, Users, X } from "@/components/icons";
 import { ServiceError } from "../domain/models";
+import { authenticationPath } from "../domain/application";
 import { glintPath } from "../domain/origins";
 import {
   dollars,
@@ -770,6 +771,7 @@ export function SessionEnded({
   wishlisted,
   onToggleWishlist,
   onBuy,
+  onRegister,
   onSignIn,
   onPlayWithoutRoom,
 }: {
@@ -779,6 +781,7 @@ export function SessionEnded({
   wishlisted?: boolean;
   onToggleWishlist?: () => void;
   onBuy?: () => void;
+  onRegister?: () => void;
   onSignIn?: () => void;
   onPlayWithoutRoom?: () => void;
 }) {
@@ -868,18 +871,22 @@ export function SessionEnded({
       {end.reason === "guest-hours" || end.reason === "sign-in" ? (
         <>
           <div className="glint-actions">
-            {onSignIn ? (
-              <button type="button" className="glint-button glint-button-accent glint-button-large" disabled={!armed} onClick={onSignIn}>
-                Sign in for free (5h/month)
+            {onRegister ? (
+              <button type="button" className="glint-button glint-button-accent glint-button-large" disabled={!armed} onClick={onRegister}>
+                Create free account (5h/month)
               </button>
             ) : (
               <a
                 className="glint-button glint-button-accent glint-button-large"
-                href={glintPath("/sign-in")}
+                href={authenticationPath(
+                  glintPath("/register"),
+                  "foundry",
+                  typeof window !== "undefined" ? window.location.pathname + window.location.search : undefined,
+                )}
                 aria-disabled={!armed}
                 onClick={event => !armed && event.preventDefault()}
               >
-                Sign in for free (5h/month)
+                Create free account (5h/month)
               </a>
             )}
             <a
@@ -895,7 +902,20 @@ export function SessionEnded({
             </a>
           </div>
           <p className="glint-muted">
-            Free verified accounts include 5 hours every month, cloud saves, achievements, and leaderboards.
+            Free verified accounts include 5 hours every month, cloud saves, achievements, and leaderboards.{" "}
+            {onSignIn ? (
+              <button type="button" className="glint-link-button" disabled={!armed} onClick={onSignIn}>
+                Already have an account? Sign in
+              </button>
+            ) : (
+              <a
+                href={glintPath("/sign-in")}
+                aria-disabled={!armed}
+                onClick={event => !armed && event.preventDefault()}
+              >
+                Already have an account? Sign in
+              </a>
+            )}
           </p>
         </>
       ) : end.reason === "verify-hours" || end.reason === "verify-email" ? (

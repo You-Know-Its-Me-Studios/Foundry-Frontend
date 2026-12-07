@@ -355,7 +355,8 @@ export function RequireSession({ children }: { children: ReactNode }) {
   const Frame = application === "alloy" ? "div" : PageFrame;
   const frameClass = application === "alloy" ? "container narrow section" : "access-state-frame";
   if (appLoading) return <PageLoader label="Loading page…" />;
-  if (!person || mfaChallenge)
+  if (!person || mfaChallenge) {
+    const encodedNext = encodeURIComponent(location.pathname + location.search);
     return (
       <Frame className={frameClass}>
         <Empty
@@ -364,23 +365,31 @@ export function RequireSession({ children }: { children: ReactNode }) {
               ? "Complete Your Sign-In"
               : "Sign In to Continue"
           }
-          body={""}
+          body={
+            mfaChallenge
+              ? "Finish verifying your sign-in to return to this page."
+              : "Create a free Foundry account or sign in to access your workspace, projects, Alloy rooms, and Glint games."
+          }
           action={
-            <Link
-              className="button"
-              to={
-                mfaChallenge
-                  ? "/sign-in/mfa"
-                  : `/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`
-              }
-            >
-              {mfaChallenge ? "Verify Sign-In" : "Sign In"}{" "}
-              <Arrow />
-            </Link>
+            mfaChallenge ? (
+              <Link className="button" to="/sign-in/mfa">
+                Verify Sign-In <Arrow />
+              </Link>
+            ) : (
+              <div className="actions">
+                <Link className="button" to={`/register?next=${encodedNext}`}>
+                  Create Free Account <Arrow />
+                </Link>
+                <Link className="button subtle" to={`/sign-in?next=${encodedNext}`}>
+                  Sign In
+                </Link>
+              </div>
+            )
           }
         />
       </Frame>
     );
+  }
   return <>{children}</>;
 }
 

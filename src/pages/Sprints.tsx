@@ -10,7 +10,8 @@ import { DataState } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
 import { PageNavigation } from "../components/PageNavigation";
 import { ShareButton } from "../components/ShareButton";
-import { DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
+import { DateLabel, Empty, ErrorBox, Field, PageHead } from "../components/ui";
+import { authenticationPath } from "../domain/application";
 import { SPRINTS_INTRO, SPRINTS_TITLE } from "../content/sprints-copy";
 import { LearningNavigation } from "../courses/LearningNavigation";
 import { alloyPath } from "../domain/origins";
@@ -174,7 +175,24 @@ export function SprintsPage() {
                 />
               </>
             ) : (
-              <p>No Sprints are scheduled yet.</p>
+              <div className="learning-empty">
+                <Empty
+                  icon="learning"
+                  title="No Sprints are scheduled yet."
+                  body="Sprints are time-boxed jams and weekend build events where small teams form, share an Alloy Hub, and ship a playable build together."
+                  action={
+                    person ? (
+                      <Link className="button subtle" to="/learning/sprints/new">
+                        + Host a Sprint
+                      </Link>
+                    ) : (
+                      <Link className="button" to={authenticationPath("/register", "foundry")}>
+                        Create Free Account
+                      </Link>
+                    )
+                  }
+                />
+              </div>
             ))}
         </DataState>
         {drafts.length > 0 && (
