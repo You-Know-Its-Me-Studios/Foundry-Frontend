@@ -24,7 +24,6 @@ import { CanvasCardStudio, type CanvasStudioHandle } from "./CanvasCardStudio";
 import { normalizeCardTemplate, type StarterCardTemplate } from "./CardArt";
 import { cardPdfFileName, triggerBlobDownload } from "./exportCardPdf";
 import { cardPngFileName } from "./exportCardPng";
-import { PrintOrderPanel } from "./PrintOrderPanel";
 import { SharePanel } from "./SharePanel";
 import "../pages/foundry-workspace.css";
 import "../pages/foundry-settings.css";
@@ -189,11 +188,6 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
     } finally {
       setExporting(null);
     }
-  };
-
-  const buildPrintPdf = async (includeBack: boolean): Promise<Blob> => {
-    if (!studioRef.current) throw new Error("Card canvas is still loading.");
-    return studioRef.current.exportPrintPdf(includeBack, `${preview.name} Business Card`);
   };
 
   const footer = (
@@ -430,25 +424,17 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
             )}
           </form>
 
-          <aside className={styles.preview} aria-labelledby="business-card-print-heading">
-            <PrintOrderPanel
-              cardSaved={Boolean(saved.token)}
-              onEnsureSaved={ensureSaved}
-              onBuildPrintPdf={buildPrintPdf}
-              onDownloadPdf={downloadPdf}
-            />
-            <div style={{ marginTop: 18 }}>
-              <div className={styles.previewHeader}>
-                <h2 id="business-card-print-heading">Digital Share Preview</h2>
-                <span className="muted small">Opened via QR / Link</span>
-              </div>
-              <BusinessCardView
-                card={preview}
-                photoUrl={preview.photo ? photo.src : undefined}
-                logoUrl={preview.logo ? logo.src : undefined}
-                preview
-              />
+          <aside className={styles.preview} aria-labelledby="business-card-preview-heading">
+            <div className={styles.previewHeader}>
+              <h2 id="business-card-preview-heading">Digital Share Preview</h2>
+              <span className="muted small">Opened via QR / Link</span>
             </div>
+            <BusinessCardView
+              card={preview}
+              photoUrl={preview.photo ? photo.src : undefined}
+              logoUrl={preview.logo ? logo.src : undefined}
+              preview
+            />
           </aside>
         </div>
       </div>

@@ -1396,26 +1396,6 @@ export function Pricing() {
                         <ArrowRight size={16} aria-hidden="true" />
                       </a>
                     </section>
-
-                    <section className="commerce-plan">
-                      <div className="commerce-plan-title">
-                        <h3>Physical Business Cards</h3>
-                        <span className="commerce-plan-badge">Print-on-Demand</span>
-                      </div>
-                      <div className="commerce-plan-price">
-                        Direct Print
-                        <small>priced at Peecho checkout</small>
-                      </div>
-                      <p className="commerce-plan-purpose">
-                        Design your front and back card free in Business Card Studio, export
-                        300-DPI print-ready PDF or PNG files free, or send straight to Peecho
-                        checkout for printing and worldwide shipping.
-                      </p>
-                      <Link className="button subtle" to="/workspace/business-card">
-                        Open Business Card Studio
-                        <ArrowRight size={16} aria-hidden="true" />
-                      </Link>
-                    </section>
                   </div>
                 </section>
 
