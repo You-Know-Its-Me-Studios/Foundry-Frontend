@@ -82,7 +82,7 @@ Copy it to wherever your coding agent reads skills or project instructions, or t
 
 ## Upload Directly From Your Coding Agent
 
-Once you create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents) and set `FOUNDRY_API_TOKEN` in your shell, you can tell your coding agent:
+Once you create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [Developers & AI settings](/workspace/agents) and set `FOUNDRY_API_TOKEN` in your shell, you can tell your coding agent:
 
 > "Upload this to Glint."
 

@@ -17,7 +17,13 @@ import {
   working,
 } from "./studio/shared";
 import { UploadSlot } from "./studio/UploadPipeline";
-import { Analytics, GameDocuments, StudioAchievements, StudioLeaderboards } from "./studio/StudioFeatures";
+import {
+  Analytics,
+  GameDocuments,
+  StudioAchievements,
+  StudioLeaderboards,
+  StudioTelemetry
+} from "./studio/StudioFeatures";
 import {
   PricingPayoutsTab,
   RatingAiTab,
@@ -27,6 +33,7 @@ import {
 import { StudioPromoteBanner } from "./studio/StudioPromoteBanner";
 
 export { StudioDocsPage, StudioOrdersPage, StudioPayoutsPage, StudioStoragePage } from "./studio/StudioCommerce";
+export { StudioJamsPage, StudioPlaytestsPage } from "./studio/StudioJamsPlaytests";
 
 const STUDIO_TABS = [
   { id: "build", label: "Build & X-Ray" },
@@ -577,6 +584,7 @@ function StudioGameWorkspace({
         {activeTab === "features" && (
           <div className="studio-entries">
             <Analytics gameId={game.id} />
+            <StudioTelemetry gameId={game.id} />
             <StudioAchievements gameId={game.id} />
             <StudioLeaderboards gameId={game.id} />
             <GameDocuments gameId={game.id} initialStudio={value} onSaved={onSaved} embedded />

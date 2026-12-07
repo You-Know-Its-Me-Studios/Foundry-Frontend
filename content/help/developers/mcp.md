@@ -57,7 +57,7 @@ The app only ever gets areas it asked for and you approved. Every connection is 
 
 ### Use a Personal Token
 
-A personal token is for config-file clients and any MCP client that doesn't sign in on its own. Create one in [AI Agents settings](/workspace/agents), choose its areas, and send it as `Authorization: Bearer` followed by the token.
+A personal token is for config-file clients and any MCP client that doesn't sign in on its own. Create one in [Developers & AI settings](/workspace/agents), choose its areas, and send it as `Authorization: Bearer` followed by the token.
 
 - Tokens start with `fdy_`. Foundry shows a token once and keeps only a hash of it.
 - You can have 10 active tokens. Give each a name of up to 60 characters, such as the device or agent that uses it.
@@ -88,7 +88,7 @@ A personal token is for config-file clients and any MCP client that doesn't sign
 
 ## When Access Ends
 
-- You disconnect the app or revoke the token in [AI Agents settings](/workspace/agents). It loses access at once.
+- You disconnect the app or revoke the token in [Developers & AI settings](/workspace/agents). It loses access at once.
 - You change or reset your password, change your sign-in email, change two-step sign-in or use Sign Out of All Devices. Every token and connection made before that ends. An administrator signing your account out does the same. See [Account and Sign-In](/help/foundry/account-and-sign-in).
 - The app revokes its own token, or its approval reaches 400 days. Connect it again to keep using it.
 - An approval the app doesn't complete within 15 minutes is dropped.
@@ -97,6 +97,6 @@ Ending a connection removes every token and code it was issued.
 
 ## Activity Log
 
-Every write call is recorded before it runs: the app or token by name, the tool and the time, then the item it changed, or that it didn't complete. You see it under **Agent Activity** in [AI Agents settings](/workspace/agents), and entries are kept for 180 days. Read tools aren't logged, and neither is `foundry_get_upload_part_url`, which only hands out an upload address; starting and completing the upload are logged.
+Every write call is recorded before it runs: the app or token by name, the tool and the time, then the item it changed, or that it didn't complete. You see it under **Agent Activity** in [Developers & AI settings](/workspace/agents), and entries are kept for 180 days. Read tools aren't logged, and neither is `foundry_get_upload_part_url`, which only hands out an upload address; starting and completing the upload are logged.
 
 What Foundry keeps, and how to end access, is in [Privacy and Agent Limits](/help/developers/mcp-privacy). Every tool is listed in the [Tool Reference](/help/developers/mcp-tools).

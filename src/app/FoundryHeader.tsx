@@ -13,7 +13,6 @@ import {
   Notebook,
   Question,
   ShoppingBag,
-  Sparkle,
   SquaresFour,
   Storefront,
   Tag,
@@ -38,12 +37,14 @@ function currentDestination(pathname: string, signedIn: boolean) {
   if (signedIn) {
     if (isSettingsDestination(path)) return "/workspace/settings";
     if (
+      path === "/workspace/publishing" ||
       path === "/workspace/business-card" ||
+      path === "/workspace/link-hub" ||
+      path === "/workspace/proposals" ||
       path.startsWith("/workspace/portfolio/") ||
       path.startsWith("/workspace/editor/portfolios/")
     )
       return "/workspace/publishing";
-    if (path === "/workspace/toolkit") return "/workspace/toolkit";
     if (
       path === "/workspace/recruitment" ||
       workspaceProjectSection(path) === "recruitment"
@@ -129,17 +130,14 @@ function foundryDesktopRail({
           link("/workspace", "Overview", icon(SquaresFour)),
           link("/workspace/projects", "My Projects", icon(Folder)),
           link("/workspace/store", "My Store", icon(Storefront)),
-          link("/workspace/library", "Library", icon(Books)),
+          link("/workspace/library", "Library & Files", icon(Books)),
           link("/workspace/analytics", "Analytics", icon(ChartLine))
         ]
       },
       {
         id: "presence",
-        label: "Presence & Studio",
-        items: [
-          link("/workspace/publishing", "Portfolio & Card", icon(Notebook)),
-          link("/workspace/toolkit", "Studio Tools", icon(Sparkle))
-        ]
+        label: "Presence",
+        items: [link("/workspace/publishing", "Presence", icon(Notebook))]
       }
     );
   } else {

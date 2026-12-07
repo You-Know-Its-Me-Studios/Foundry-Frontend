@@ -51,7 +51,7 @@ Export from your engine without its own Brotli or gzip compression. Glint then c
 
 You can upload either from your terminal with the latest `@joinfoundry/glint-sdk` CLI or directly in the browser:
 
-- **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [AI Agents settings](/workspace/agents), then run `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint upload <dir-or-zip> --game <id-or-slug>` (for a build update). Always verify you are on the latest `@joinfoundry/glint-sdk` release (`npm view @joinfoundry/glint-sdk version`).
+- **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [Developers & AI settings](/workspace/agents), then run `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint upload <dir-or-zip> --game <id-or-slug>` (for a build update). Always verify you are on the latest `@joinfoundry/glint-sdk` release (`npm view @joinfoundry/glint-sdk version`).
 - **In Glint Studio:**
   1. Open **Glint Studio** (`glint.joinfoundry.xyz/studio`), find your game in **Releases** and choose **Open**.
   2. In the **Build & X-Ray** tab, choose **Upload build**, or **Replace build** if one is live.

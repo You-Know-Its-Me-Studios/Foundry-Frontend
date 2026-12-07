@@ -1,55 +1,10 @@
-/* Studio Tools workspace: crisp bordered cards, single-row tab strip, 2-column live studio
-   splits, visual theme/color selectors, and generous bottom clearance above Amity AI. */
+/* Shared card, split-preview, swatch, list-row, watermark, telemetry, and jam banner primitives
+   used across Presence, Store/Product tools, Project sharing, Developers & AI, and public views. */
 
 .studio-toolkit-root {
   display: grid;
   gap: 20px;
-  padding-bottom: 84px;
-}
-
-.toolkit-tabs {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--line);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-
-.toolkit-tabs::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.toolkit-tab {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md, 8px);
-  background: transparent;
-  color: var(--muted);
-  font: 500 13px/1.2 var(--font-sans, inherit);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.toolkit-tab:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.toolkit-tab[aria-selected="true"] {
-  border-color: var(--accent);
-  background: var(--accent-tint);
-  color: var(--ink);
-  font-weight: 600;
+  padding-bottom: 48px;
 }
 
 .toolkit-stack {
@@ -79,7 +34,8 @@
   min-width: 0;
 }
 
-.toolkit-card-head h2 {
+.toolkit-card-head h2,
+.toolkit-card-head h3 {
   margin: 0;
   font-size: 18px;
 }
@@ -158,7 +114,6 @@
   word-break: break-all;
 }
 
-/* Visual Theme Cards (Link-in-Bio & Jam banners) */
 .toolkit-theme-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -211,7 +166,6 @@
   color: var(--muted);
 }
 
-/* Accent Color Swatches */
 .toolkit-accent-row {
   display: flex;
   flex-wrap: wrap;
@@ -250,7 +204,6 @@
   cursor: pointer;
 }
 
-/* Row items (links, proposals, keys, vaults, portals, schedules, webhooks) */
 .toolkit-list {
   display: grid;
   gap: 10px;
@@ -319,7 +272,6 @@
   word-break: break-all;
 }
 
-/* Live Watermark Preview Canvas */
 .toolkit-watermark-preview {
   position: relative;
   overflow: hidden;
@@ -347,7 +299,6 @@
   padding: 12px;
 }
 
-/* Telemetry funnel bars */
 .toolkit-metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -409,7 +360,6 @@
   margin-top: 4px;
 }
 
-/* Proposal live preview card */
 .toolkit-doc-preview {
   padding: 20px;
   border: 1px solid var(--line);
@@ -424,7 +374,6 @@
   font-size: 18px;
 }
 
-/* Jam banner preview: flat top accent edge clipped cleanly inside card radius. */
 .toolkit-jam-preview {
   overflow: hidden;
   border-radius: 12px;

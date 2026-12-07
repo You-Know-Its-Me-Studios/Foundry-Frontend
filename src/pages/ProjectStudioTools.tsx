@@ -1,13 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
+import { useApp, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState } from "../components/ExpansionUI";
-import { FeatureGate, tool } from "../components/MembershipTools";
-import { Badge, DateLabel, ErrorBox } from "../components/ui";
-import { API_BASE } from "../services/api";
+import { FeatureGate, tool, UpgradeLink, useMembership } from "../components/MembershipTools";
+import { PlaytestVaultSection } from "../components/PlaytestVaultSection";
+import { CopyTextButton } from "../components/PresenceHubBar";
+import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
+import { API_BASE, request } from "../services/api";
 import { applicationHeaders } from "../services/application";
 import "./project-studio-tools.css";
+import "../styles/toolkit-primitives.css";
 
 interface RadarRiskFlag {
   kind: "availability" | "hours" | "compensation" | "timezone";
@@ -635,12 +639,286 @@ function ProjectPresskitStatusContent({ projectId }: { projectId: string }) {
   );
 }
 
-export function ProjectStudioTools({ projectId }: { projectId: string }) {
+export function ProjectReviewPortalsPanel({ projectId }: { projectId: string }) {
+  const { toast } = useApp();
+  const task = useTask();
+  const membership = useMembership();
+  const features = membership.data?.features || {};
+  const [portals, setPortals] = useState<
+    { id: string; projectId?: string; title: string; clientName: string; shareToken: string }[]
+  >([]);
+  const [portalForm, setPortalForm] = useState({
+    title: "",
+    clientName: "",
+    recipientEmail: "",
+    passcode: ""
+  });
+
+  useEffect(() => {
+    request<{
+      items: {
+        id: string;
+        projectId?: string;
+        title: string;
+        clientName: string;
+        shareToken: string;
+      }[];
+    }>("/alloy/review-portals")
+      .then(r =>
+        setPortals((r.items || []).filter(item => !item.projectId || item.projectId === projectId))
+      )
+      .catch(() => undefined);
+  }, [projectId]);
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://joinfoundry.xyz";
+
   return (
-    <div className="studio-tools-stack">
+    <section className="panel toolkit-card">
+      <div className="toolkit-card-head">
+        <div>
+          <h2>External Client &amp; Publisher Review Portals</h2>
+          <p className="toolkit-card-sub">
+            Share a passcode-optional read-only milestone, Kanban, and Workbench review page with
+            clients or publishers without requiring an account.
+          </p>
+        </div>
+        {!features["client-review-portals"] && <UpgradeLink feature="client-review-portals" />}
+      </div>
+
+      <div className="toolkit-grid-2">
+        <Field label="Portal Title">
+          <input
+            value={portalForm.title}
+            onChange={e => setPortalForm(p => ({ ...p, title: e.target.value }))}
+            placeholder="Milestone 2 Publisher Review"
+          />
+        </Field>
+        <Field label="Client / Publisher Name">
+          <input
+            value={portalForm.clientName}
+            onChange={e => setPortalForm(p => ({ ...p, clientName: e.target.value }))}
+            placeholder="Orbit Games"
+          />
+        </Field>
+        <Field label="Recipient Email (optional)">
+          <input
+            type="email"
+            value={portalForm.recipientEmail}
+            onChange={e => setPortalForm(p => ({ ...p, recipientEmail: e.target.value }))}
+            placeholder="producer@orbitgames.io"
+          />
+        </Field>
+        <Field label="Optional Portal Passcode">
+          <input
+            type="password"
+            value={portalForm.passcode}
+            onChange={e => setPortalForm(p => ({ ...p, passcode: e.target.value }))}
+            placeholder="Leave blank for link-only access"
+          />
+        </Field>
+      </div>
+
+      <ErrorBox error={task.error} />
+
+      <div className="toolkit-actions">
+        <button
+          type="button"
+          className="button small"
+          disabled={task.pending || !portalForm.title.trim()}
+          onClick={() =>
+            void task.run(async () => {
+              const created = await request<(typeof portals)[number]>(
+                "/alloy/review-portals",
+                "POST",
+                {
+                  projectId,
+                  title: portalForm.title.trim(),
+                  clientName: portalForm.clientName.trim() || "Client",
+                  recipientEmails: portalForm.recipientEmail.trim()
+                    ? [portalForm.recipientEmail.trim()]
+                    : [],
+                  ...(portalForm.passcode ? { passcode: portalForm.passcode } : {})
+                }
+              );
+              setPortals(prev => [created, ...prev]);
+              setPortalForm({ title: "", clientName: "", recipientEmail: "", passcode: "" });
+              toast?.("External client review portal created!");
+            })
+          }
+        >
+          Create Client Review Portal
+        </button>
+      </div>
+
+      {portals.length > 0 && (
+        <div className="toolkit-list">
+          {portals.map(portal => {
+            const reviewUrl = `${origin}/review/${encodeURIComponent(portal.shareToken)}`;
+            return (
+              <div key={portal.id} className="toolkit-row">
+                <div className="toolkit-row-main">
+                  <strong>{portal.title}</strong> ({portal.clientName})
+                </div>
+                <div className="toolkit-row-actions">
+                  <CopyTextButton value={reviewUrl} label="Copy Link" />
+                  <Link
+                    className="button subtle small"
+                    to={`/review/${encodeURIComponent(portal.shareToken)}`}
+                  >
+                    Open
+                  </Link>
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    onClick={() =>
+                      void task.run(async () => {
+                        await request(
+                          `/alloy/review-portals/${encodeURIComponent(portal.id)}`,
+                          "DELETE"
+                        );
+                        setPortals(prev => prev.filter(x => x.id !== portal.id));
+                        toast?.("Review portal deleted.");
+                      })
+                    }
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function ScheduledPulsePanel() {
+  const { toast } = useApp();
+  const task = useTask();
+  const membership = useMembership();
+  const features = membership.data?.features || {};
+  const [scheduledPosts, setScheduledPosts] = useState<
+    { id: string; text: string; publishAt: string; status: string; sendDevlogDigest?: boolean }[]
+  >([]);
+  const [schedText, setSchedText] = useState("");
+  const [schedAt, setSchedAt] = useState("");
+  const [schedDigest, setSchedDigest] = useState(false);
+
+  useEffect(() => {
+    request<{ items: typeof scheduledPosts }>("/alloy/home/scheduled")
+      .then(r => setScheduledPosts(r.items || []))
+      .catch(() => undefined);
+  }, []);
+
+  return (
+    <section className="panel toolkit-card">
+      <div className="toolkit-card-head">
+        <div>
+          <h2>Scheduled Pulse Posts &amp; Devlog Digests</h2>
+          <p className="toolkit-card-sub">
+            Queue launch announcements for Alloy Pulse and optionally email opt-in devlog followers
+            when they publish.
+          </p>
+        </div>
+        {!features["scheduled-posts"] && <UpgradeLink feature="scheduled-posts" />}
+      </div>
+
+      <Field label="Post Body">
+        <textarea
+          rows={3}
+          placeholder="Write your launch post or devlog..."
+          value={schedText}
+          onChange={e => setSchedText(e.target.value)}
+        />
+      </Field>
+      <ErrorBox error={task.error} />
+      <div className="toolkit-actions">
+        <input
+          type="datetime-local"
+          value={schedAt}
+          onChange={e => setSchedAt(e.target.value)}
+          style={{ width: "auto" }}
+          aria-label="Scheduled publish date and time"
+        />
+        <label className="toolkit-check-line">
+          <input
+            type="checkbox"
+            checked={schedDigest}
+            onChange={e => setSchedDigest(e.target.checked)}
+          />
+          Email opt-in devlog subscribers on publish
+        </label>
+        <button
+          type="button"
+          className="button small"
+          disabled={task.pending || !schedText.trim() || !schedAt}
+          onClick={() =>
+            void task.run(async () => {
+              const created = await request<(typeof scheduledPosts)[number]>(
+                "/alloy/home/scheduled",
+                "POST",
+                {
+                  text: schedText.trim(),
+                  publishAt: new Date(schedAt).toISOString(),
+                  sendDevlogDigest: schedDigest
+                }
+              );
+              setScheduledPosts(prev => [...prev, created]);
+              setSchedText("");
+              setSchedAt("");
+              toast?.("Pulse post scheduled!");
+            })
+          }
+        >
+          Schedule Post
+        </button>
+      </div>
+
+      {scheduledPosts.length > 0 && (
+        <div className="toolkit-list">
+          <strong style={{ fontSize: 13.5 }}>Queued Posts ({scheduledPosts.length})</strong>
+          {scheduledPosts.map(post => (
+            <div key={post.id} className="toolkit-row">
+              <div className="toolkit-row-main">
+                <p style={{ margin: 0, fontSize: 14 }}>{post.text}</p>
+                <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>
+                  Scheduled for <DateLabel value={post.publishAt} /> <Badge>{post.status}</Badge>
+                </div>
+              </div>
+              {post.status === "scheduled" && (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() =>
+                    void task.run(async () => {
+                      await request(
+                        `/alloy/home/scheduled/${encodeURIComponent(post.id)}`,
+                        "DELETE"
+                      );
+                      setScheduledPosts(prev => prev.filter(x => x.id !== post.id));
+                      toast?.("Scheduled post canceled.");
+                    })
+                  }
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function ProjectRoadmapSharingTools({ projectId }: { projectId: string }) {
+  return (
+    <div className="studio-tools-stack" style={{ marginTop: 20 }}>
       <ProjectPresskitPanel projectId={projectId} />
-      <TeamRadarPanel projectId={projectId} />
-      <ProjectClearancePanel projectId={projectId} />
+      <ProjectReviewPortalsPanel projectId={projectId} />
+      <PlaytestVaultSection defaultBuildKind="desktop" fixedProjectId={projectId} compact />
+      <ScheduledPulsePanel />
     </div>
   );
 }

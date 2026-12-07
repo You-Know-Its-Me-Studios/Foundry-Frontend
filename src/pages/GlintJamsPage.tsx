@@ -6,8 +6,8 @@ import { Link } from "../components/ApplicationNavigation";
 import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
-import { foundryUrl, glintPath, glintUrl } from "../domain/origins";
-import "./studio-toolkit.css";
+import { glintPath, glintUrl } from "../domain/origins";
+import "../styles/toolkit-primitives.css";
 
 type JamSummary = {
   id: string;
@@ -273,7 +273,7 @@ export function GlintJamsPage() {
           title="Glint Game Jams"
           body="Branded community and studio game jams with instant browser-playable galleries, voting, and permanent participant profile badges."
           actions={
-            <a className="button small" href={foundryUrl("/workspace/toolkit?tab=jams")}>
+            <a className="button small" href={glintUrl("/studio/jams")}>
               Host a Game Jam
             </a>
           }
@@ -287,8 +287,8 @@ export function GlintJamsPage() {
                 or a $14.99 Game Jam Host Pass.
               </p>
               <div className="toolkit-actions">
-                <a className="button subtle small" href={foundryUrl("/workspace/toolkit?tab=jams")}>
-                  Host a Jam in Studio Tools
+                <a className="button subtle small" href={glintUrl("/studio/jams")}>
+                  Host a Jam in Glint Studio
                 </a>
               </div>
             </section>

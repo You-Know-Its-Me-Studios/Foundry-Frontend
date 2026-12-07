@@ -11,16 +11,17 @@ export const settingsDestinations = [
   ["/workspace/security", "Security"],
   ["/workspace/billing", "Billing & Plans"],
   ["/workspace/notifications/preferences", "Notifications"],
-  ["/workspace/agents", "AI Agents"],
+  ["/workspace/agents", "Developers & AI"],
   ["/workspace/agreements", "Agreements"]
 ] as const;
 
 /** All account/presence destinations sharing the AccountLayout frame. */
 export const accountDestinations = [
   ...settingsDestinations,
+  ["/workspace/publishing", "Portfolio Publishing"],
   ["/workspace/business-card", "Business Card"],
-  ["/workspace/toolkit", "Studio Tools"],
-  ["/workspace/publishing", "Portfolio Publishing"]
+  ["/workspace/link-hub", "Link-in-Bio"],
+  ["/workspace/proposals", "Leads & Proposals"]
 ] as const;
 
 const normalizedPath = (pathname: string) => pathname.replace(/\/+$/, "");

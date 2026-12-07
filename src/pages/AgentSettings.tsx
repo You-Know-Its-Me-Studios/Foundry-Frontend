@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Check, Copy } from "@/components/icons";
 import { AccountPage } from "../app/AccountLayout";
@@ -6,11 +6,14 @@ import { useApp, useTask } from "../app/state";
 import { useResource } from "../app/useResource";
 import { Link } from "../components/ApplicationNavigation";
 import { SectionLoader } from "../components/loading/Loaders";
-import { Confirm, ErrorBox, Field, Modal } from "../components/ui";
+import { UpgradeLink, useMembership } from "../components/MembershipTools";
+import { Badge, Confirm, ErrorBox, Field, Modal } from "../components/ui";
 import { CodeInput } from "../components/ui/code-input";
 import { agentsApi, mcpEndpoint, type AgentActivityEntry, type AgentArea, type ConnectedApp, type PersonalToken } from "../services/agents";
-import { authClient } from "../services/api";
+import { authClient, request } from "../services/api";
 import "./agent-settings.css";
+import "./foundry-workspace.css";
+import "../styles/toolkit-primitives.css";
 
 const when = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -611,41 +614,409 @@ function ActivityLog() {
   );
 }
 
-/** Account settings: connect AI apps and agents to Foundry, and see and end their access. */
-export function AgentSettings() {
-  const endpoint = mcpEndpoint();
-  const tokens = useResource(signal => agentsApi.tokens(signal), "agent-tokens");
+const WEBHOOK_EVENTS = [
+  { id: "order.completed", label: "Order completed" },
+  { id: "license.activated", label: "License activated" },
+  { id: "playtest.feedback", label: "Playtest feedback" },
+  { id: "milestone.shipped", label: "Milestone shipped" },
+  { id: "proposal.accepted", label: "Proposal accepted" }
+] as const;
+
+type SavedPrompt = { id: string; title: string; mode: "fast" | "deep"; prompt: string };
+
+function WebhooksSection() {
+  const { toast } = useApp();
+  const task = useTask();
+  const membership = useMembership();
+  const features = membership.data?.features || {};
+  const [webhooks, setWebhooks] = useState<
+    { id: string; url: string; events: string[]; enabled: boolean; secretPreview?: string }[]
+  >([]);
+  const [whUrl, setWhUrl] = useState("");
+  const [whEvents, setWhEvents] = useState<string[]>([
+    "order.completed",
+    "license.activated",
+    "playtest.feedback",
+    "milestone.shipped",
+    "proposal.accepted"
+  ]);
+
+  useEffect(() => {
+    request<{ items: typeof webhooks }>("/webhooks/endpoints")
+      .then(r => setWebhooks(r.items || []))
+      .catch(() => undefined);
+  }, []);
+
   return (
-    <AccountPage
-      title="AI Agents"
-      body="Connect AI apps and coding agents with permissions you choose. They can never make purchases, issue refunds, or change your sign-in or security settings."
-      className="agent-settings"
-    >
-      <section
-        className="panel"
-        style={{
-          display: "flex",
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 16
-        }}
-      >
-        <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontSize: 16 }}>Amity Studio Memory &amp; Saved Prompts</h2>
-          <p className="small muted" style={{ margin: "4px 0 0" }}>
-            Configure persistent studio voice, tech stack context, and reusable prompts injected automatically into Amity AI and MCP power tools.
+    <section className="panel toolkit-card" aria-labelledby="developers-webhooks-heading">
+      <div className="toolkit-card-head">
+        <div>
+          <h2 id="developers-webhooks-heading">Signed Outbound Webhooks</h2>
+          <p className="toolkit-card-sub">
+            Receive HMAC-SHA256 signed HTTPS deliveries whenever orders complete, licenses activate,
+            playtesters file feedback, milestones ship, or proposals are accepted.
           </p>
         </div>
-        <Link className="button subtle small" to="/workspace/toolkit?tab=studio">
-          Manage Studio Memory
-        </Link>
-      </section>
-      <SetupInstructions endpoint={endpoint} />
-      <ConnectedApps areas={tokens.data?.areas ?? []} />
-      <PersonalTokens endpoint={endpoint} />
-      <ActivityLog />
+        {!features["outbound-webhooks"] && <UpgradeLink feature="outbound-webhooks" />}
+      </div>
+
+      <Field label="Webhook Endpoint URL">
+        <input
+          placeholder="https://api.yourstudio.com/foundry-webhook"
+          value={whUrl}
+          onChange={e => setWhUrl(e.target.value)}
+        />
+      </Field>
+      <div className="toolkit-check-row">
+        {WEBHOOK_EVENTS.map(ev => (
+          <label key={ev.id}>
+            <input
+              type="checkbox"
+              checked={whEvents.includes(ev.id)}
+              onChange={e =>
+                setWhEvents(prev =>
+                  e.target.checked ? [...prev, ev.id] : prev.filter(x => x !== ev.id)
+                )
+              }
+            />
+            {ev.label}
+          </label>
+        ))}
+      </div>
+      <ErrorBox error={task.error} />
+      <div className="toolkit-actions">
+        <button
+          type="button"
+          className="button small"
+          disabled={task.pending || !whUrl.trim() || whEvents.length === 0}
+          onClick={() =>
+            void task.run(async () => {
+              const created = await request<(typeof webhooks)[number]>(
+                "/webhooks/endpoints",
+                "POST",
+                { url: whUrl.trim(), events: whEvents }
+              );
+              setWebhooks(prev => [created, ...prev]);
+              setWhUrl("");
+              toast("Webhook endpoint created with HMAC signing secret.");
+            })
+          }
+        >
+          Add Webhook Endpoint
+        </button>
+      </div>
+
+      {webhooks.length > 0 && (
+        <div className="toolkit-list">
+          {webhooks.map(ep => (
+            <div key={ep.id} className="toolkit-row">
+              <div className="toolkit-row-main">
+                <code>{ep.url}</code>
+                <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>
+                  Events: {ep.events.join(", ")}
+                  {ep.secretPreview ? ` · Secret: ${ep.secretPreview}` : ""}
+                </div>
+              </div>
+              <div className="toolkit-row-actions">
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() =>
+                    void task.run(async () => {
+                      const d = await request<{ ok: boolean; statusCode: number | null }>(
+                        `/webhooks/endpoints/${ep.id}/test`,
+                        "POST"
+                      );
+                      toast(
+                        d.ok
+                          ? `Webhook test passed (HTTP ${d.statusCode}).`
+                          : `Webhook test failed (${d.statusCode || "network error"}).`
+                      );
+                    })
+                  }
+                >
+                  Send Test Ping
+                </button>
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() =>
+                    void task.run(async () => {
+                      await request(`/webhooks/endpoints/${encodeURIComponent(ep.id)}`, "DELETE");
+                      setWebhooks(prev => prev.filter(x => x.id !== ep.id));
+                      toast("Webhook endpoint removed.");
+                    })
+                  }
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function AmityMemorySection() {
+  const { toast } = useApp();
+  const task = useTask();
+  const membership = useMembership();
+  const features = membership.data?.features || {};
+  const [amityMem, setAmityMem] = useState({
+    studioName: "",
+    brandVoice: "",
+    techStackText: "",
+    persistentInstructions: "",
+    savedPrompts: [] as SavedPrompt[]
+  });
+  const [newPromptTitle, setNewPromptTitle] = useState("");
+  const [newPromptMode, setNewPromptMode] = useState<"fast" | "deep">("deep");
+  const [newPromptBody, setNewPromptBody] = useState("");
+
+  useEffect(() => {
+    request<{
+      memory: {
+        studioName: string;
+        brandVoice: string;
+        techStack: string[];
+        persistentInstructions: string;
+        savedPrompts?: SavedPrompt[];
+      };
+    }>("/amity/studio-memory")
+      .then(r => {
+        if (r.memory) {
+          setAmityMem({
+            studioName: r.memory.studioName || "",
+            brandVoice: r.memory.brandVoice || "",
+            techStackText: (r.memory.techStack || []).join(", "),
+            persistentInstructions: r.memory.persistentInstructions || "",
+            savedPrompts: Array.isArray(r.memory.savedPrompts) ? r.memory.savedPrompts : []
+          });
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
+  return (
+    <section className="panel toolkit-card" aria-labelledby="developers-memory-heading">
+      <div className="toolkit-card-head">
+        <div>
+          <h2 id="developers-memory-heading">Amity AI Studio Memory &amp; Saved Prompts</h2>
+          <p className="toolkit-card-sub">
+            Automatically injected into Amity AI and MCP coding sessions so you never repeat your
+            stack, voice, or studio guidelines.
+          </p>
+        </div>
+        {!features["amity-studio-memory"] && <UpgradeLink feature="amity-studio-memory" />}
+      </div>
+
+      <div className="toolkit-grid-2">
+        <Field label="Studio / Brand Name">
+          <input
+            value={amityMem.studioName}
+            onChange={e => setAmityMem(m => ({ ...m, studioName: e.target.value }))}
+          />
+        </Field>
+        <Field label="Brand Voice &amp; Style">
+          <input
+            value={amityMem.brandVoice}
+            onChange={e => setAmityMem(m => ({ ...m, brandVoice: e.target.value }))}
+            placeholder="Direct, builder-first, concise"
+          />
+        </Field>
+      </div>
+      <Field label="Tech Stack (comma separated)">
+        <input
+          value={amityMem.techStackText}
+          onChange={e => setAmityMem(m => ({ ...m, techStackText: e.target.value }))}
+          placeholder="TypeScript, React, Godot 4, Three.js"
+        />
+      </Field>
+      <Field label="Persistent Studio Instructions">
+        <textarea
+          rows={3}
+          value={amityMem.persistentInstructions}
+          onChange={e => setAmityMem(m => ({ ...m, persistentInstructions: e.target.value }))}
+          placeholder="Keep release notes concise, highlight performance wins, never use filler..."
+        />
+      </Field>
+
+      <div className="toolkit-divider">
+        <strong style={{ fontSize: 14 }}>
+          Saved Reusable Prompts ({amityMem.savedPrompts.length}/25)
+        </strong>
+        {amityMem.savedPrompts.length > 0 && (
+          <div className="toolkit-list">
+            {amityMem.savedPrompts.map(sp => (
+              <div key={sp.id} className="toolkit-row">
+                <div className="toolkit-row-main">
+                  <strong>{sp.title}</strong> <Badge>{sp.mode}</Badge>
+                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                    {sp.prompt}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() =>
+                    setAmityMem(m => ({
+                      ...m,
+                      savedPrompts: m.savedPrompts.filter(x => x.id !== sp.id)
+                    }))
+                  }
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="toolkit-grid-2">
+          <Field label="Prompt Title">
+            <input
+              placeholder="e.g., Release Notes Drafter"
+              value={newPromptTitle}
+              onChange={e => setNewPromptTitle(e.target.value)}
+            />
+          </Field>
+          <Field label="Amity Mode">
+            <select
+              value={newPromptMode}
+              onChange={e => setNewPromptMode(e.target.value as "fast" | "deep")}
+            >
+              <option value="deep">Deep mode</option>
+              <option value="fast">Fast mode</option>
+            </select>
+          </Field>
+        </div>
+        <Field label="Prompt Template">
+          <textarea
+            rows={2}
+            placeholder="Summarize the latest commits into a crisp changelog for buyers..."
+            value={newPromptBody}
+            onChange={e => setNewPromptBody(e.target.value)}
+          />
+        </Field>
+        <div className="toolkit-actions">
+          <button
+            type="button"
+            className="button subtle small"
+            disabled={
+              !newPromptTitle.trim() ||
+              newPromptBody.trim().length < 3 ||
+              amityMem.savedPrompts.length >= 25
+            }
+            onClick={() => {
+              setAmityMem(m => ({
+                ...m,
+                savedPrompts: [
+                  ...m.savedPrompts,
+                  {
+                    id: `pmt-${Date.now()}`,
+                    title: newPromptTitle.trim(),
+                    mode: newPromptMode,
+                    prompt: newPromptBody.trim()
+                  }
+                ]
+              }));
+              setNewPromptTitle("");
+              setNewPromptBody("");
+            }}
+          >
+            Add Saved Prompt
+          </button>
+        </div>
+      </div>
+
+      <ErrorBox error={task.error} />
+      <div className="toolkit-divider">
+        <div className="toolkit-actions">
+          <button
+            type="button"
+            className="button small"
+            disabled={task.pending}
+            onClick={() =>
+              void task.run(async () => {
+                await request("/amity/studio-memory", "PUT", {
+                  studioName: amityMem.studioName,
+                  brandVoice: amityMem.brandVoice,
+                  techStack: amityMem.techStackText
+                    .split(",")
+                    .map(s => s.trim())
+                    .filter(Boolean),
+                  persistentInstructions: amityMem.persistentInstructions,
+                  savedPrompts: amityMem.savedPrompts
+                });
+                toast("Amity Studio Memory & Saved Prompts updated!");
+              })
+            }
+          >
+            Save Amity Studio Memory
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type DeveloperSection = "tokens" | "webhooks" | "memory" | "activity";
+
+/** Account settings: connect AI apps, coding agents, webhooks, and Amity Studio Memory. */
+export function AgentSettings() {
+  const endpoint = mcpEndpoint();
+  const [params, setParams] = useSearchParams();
+  const rawTab = params.get("tab");
+  const activeTab: DeveloperSection =
+    rawTab === "webhooks" || rawTab === "memory" || rawTab === "activity" ? rawTab : "tokens";
+  const tokens = useResource(signal => agentsApi.tokens(signal), "agent-tokens");
+
+  const selectTab = (next: DeveloperSection) => {
+    const updated = new URLSearchParams(params);
+    if (next === "tokens") updated.delete("tab");
+    else updated.set("tab", next);
+    setParams(updated, { replace: true });
+  };
+
+  return (
+    <AccountPage
+      title="Developers & AI"
+      body="Connect coding agents via MCP, configure signed outbound webhooks, and manage persistent Amity AI Studio Memory."
+      className="agent-settings"
+    >
+      <div className="sub-filter-pills" role="tablist" aria-label="Developers and AI sections">
+        {(
+          [
+            ["tokens", "Tokens & MCP"],
+            ["webhooks", "Webhooks"],
+            ["memory", "Amity Memory & Prompts"],
+            ["activity", "Activity Log"]
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === id}
+            className={activeTab === id ? "active" : ""}
+            onClick={() => selectTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === "tokens" && (
+        <>
+          <SetupInstructions endpoint={endpoint} />
+          <ConnectedApps areas={tokens.data?.areas ?? []} />
+          <PersonalTokens endpoint={endpoint} />
+        </>
+      )}
+      {activeTab === "webhooks" && <WebhooksSection />}
+      {activeTab === "memory" && <AmityMemorySection />}
+      {activeTab === "activity" && <ActivityLog />}
     </AccountPage>
   );
 }

@@ -110,7 +110,7 @@ Zip the contents of the build folder so that `index.html` and `glint.json` sit a
 
 You can upload from the command line or in Glint Studio (`glint.joinfoundry.xyz/studio`, under **Glint Studio** in the account menu):
 
-1. **From the CLI:** Create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents), set `FOUNDRY_API_TOKEN`, and run:
+1. **From the CLI:** Create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [Developers & AI settings](/workspace/agents), set `FOUNDRY_API_TOKEN`, and run:
    ```bash
    npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish my-game --interactive
    ```

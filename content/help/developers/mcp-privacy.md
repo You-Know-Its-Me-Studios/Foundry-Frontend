@@ -27,7 +27,7 @@ Deleting your account removes your connected apps, tokens, sign-in records and a
 
 ## The Activity Log
 
-Every write call is recorded before it runs. Open [AI Agents settings](/workspace/agents) and find **Agent Activity**. Each entry shows:
+Every write call is recorded before it runs. Open [Developers & AI settings](/workspace/agents) and find **Agent Activity**. Each entry shows:
 
 - The tool, such as `foundry_create_post`.
 - Whether it came from an app or a token, and its name.
@@ -39,7 +39,7 @@ Entries appear newest first. Read calls aren't logged.
 
 ## Revoking Access
 
-1. Open [AI Agents settings](/workspace/agents).
+1. Open [Developers & AI settings](/workspace/agents).
 2. Under **Connected Apps**, select **Disconnect** next to an app. Under **Personal Tokens**, select **Revoke** next to a token.
 3. Select **Disconnect** or **Revoke Token** to confirm. The app or token loses access to your Foundry account at once.
 

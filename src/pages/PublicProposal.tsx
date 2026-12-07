@@ -4,7 +4,7 @@ import { API_ROOT } from "../services/connection";
 import { PageFrame } from "../components/PageFrame";
 import { dollars } from "../components/ExpansionUI";
 import { Badge, Field } from "../components/ui";
-import "./studio-toolkit.css";
+import "../styles/toolkit-primitives.css";
 
 type ProposalPayload = {
   proposal: {

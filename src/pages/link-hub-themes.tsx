@@ -97,7 +97,7 @@ function initials(name: string) {
   return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-/** Shared Link-in-Bio visual canvas used by both the live public `/links/:slug` page and the Studio Tools editor preview. */
+/** Shared Link-in-Bio visual canvas used by both the live public `/links/:slug` page and the Presence Link-in-Bio editor preview. */
 export function LinkHubCanvas({
   data,
   interactive = true,

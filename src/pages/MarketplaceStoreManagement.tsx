@@ -20,6 +20,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { openStripeWindow } from "../services/stripe-window";
 import { profilePath } from "../domain/profile-path";
 import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
+import { StoreGrowthTools } from "./MarketplaceProductTools";
 export function localDateTime(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
@@ -712,6 +713,10 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
           Save Discount
         </button>
       </form>
+      <StoreGrowthTools
+        store={store}
+        products={(products.data?.items || []).map(p => ({ id: p.id, title: p.title }))}
+      />
     </section>
   );
 }

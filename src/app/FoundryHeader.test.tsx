@@ -60,14 +60,19 @@ it("gives a visitor Explore and compact More on the rail, Sign In and Sign Up in
 
 it("renders the lean 3-group member rail with Pricing and Settings pinned at the rail's foot", () => {
   const host = render("/workspace/projects", { signedIn: true, notificationCount: 3 });
-  for (const group of ["Explore", "Workspace", "Presence & Studio"])
+  for (const group of ["Explore", "Workspace", "Presence"])
     expect(host.querySelector(`.app-rail [role="group"][aria-label="${group}"]`)).not.toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Creator Studio"]')).toBeNull();
+  expect(host.querySelector('.app-rail [role="group"][aria-label="Presence & Studio"]')).toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Library & Saved"]')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/workspace/toolkit"]')).not.toBeNull();
+  expect(host.querySelector('.app-rail a[href="/workspace/toolkit"]')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')).not.toBeNull();
+  for (const subPath of ["/workspace/business-card", "/workspace/link-hub", "/workspace/proposals"]) {
+    const subHost = render(subPath, { signedIn: true });
+    expect(subHost.querySelector('.app-rail a[href="/workspace/publishing"]')?.getAttribute("aria-current")).toBe("true");
+  }
   expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/pricing", "/workspace/settings"]);
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe("true");
 });
@@ -83,7 +88,7 @@ it("gives signed-in phones Workspace in the bottom bar and a lean zero-duplicate
   // Essential mobile companion items are present without duplicating bottom tabs or heavy desktop tools.
   for (const href of ["/people", "/learning", "/jams", "/workspace/business-card", "/workspace/projects", "/workspace/library", "/workspace/billing", "/workspace/settings"])
     expect(drawer.querySelector(`a[href="${href}"]`)).not.toBeNull();
-  for (const heavyOrDuplicate of ["/workspace/toolkit", "/workspace/store", "/workspace/analytics", "/workspace/files"])
+  for (const heavyOrDuplicate of ["/workspace/store", "/workspace/analytics", "/workspace/files"])
     expect(drawer.querySelector(`a[href="${heavyOrDuplicate}"]`)).toBeNull();
   // Signed-out visitors still get Learning in the 4th phone tab slot.
   const signedOut = render("/marketplace", { signedIn: false });

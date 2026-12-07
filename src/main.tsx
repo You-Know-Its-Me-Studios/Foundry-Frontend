@@ -146,8 +146,11 @@ const BusinessCardSettings = lazyPage(() =>
 const BusinessCardPage = lazyPage(() =>
   import("./businessCard/BusinessCardPage").then(module => ({ default: module.BusinessCardPage }))
 );
-const StudioToolkit = lazyPage(() =>
-  import("./pages/StudioToolkit").then(module => ({ default: module.StudioToolkit }))
+const PresenceLinkHub = lazyPage(() =>
+  import("./pages/PresenceLinkHub").then(module => ({ default: module.PresenceLinkHub }))
+);
+const PresenceProposals = lazyPage(() =>
+  import("./pages/PresenceProposals").then(module => ({ default: module.PresenceProposals }))
 );
 const PublicLinkHub = lazyPage(() =>
   import("./pages/PublicLinkHub").then(module => ({ default: module.PublicLinkHub }))
@@ -695,9 +698,10 @@ const routes: RouteObject[] = [
                     element: <NotificationPreferences />
                   },
                   { path: "billing", element: <Billing /> },
-                  { path: "toolkit", element: <StudioToolkit /> },
                   { path: "agents", element: <AgentSettings /> },
                   { path: "publishing", element: <Publishing /> },
+                  { path: "link-hub", element: <PresenceLinkHub /> },
+                  { path: "proposals", element: <PresenceProposals /> },
                   { path: "portfolio/:id", element: <PortfolioWizard /> }
                 ]
               },

@@ -193,7 +193,7 @@ Codes from GL001 to GL014 are mostly errors; codes from GL101 to GL104 are alway
 glint games [--token <fdy_...>] [--api <url>] [--json]
 ```
 
-Lists the games you own or manage in Glint Studio, drafts and published, with each game's ID, slug, state, build status and Glint Studio URL. You need a Foundry personal token (`fdy_...`) with `marketplace:read` or `marketplace:write` access. Pass it with `--token` or set `FOUNDRY_API_TOKEN`. Create a token in [AI Agents settings](/workspace/agents).
+Lists the games you own or manage in Glint Studio, drafts and published, with each game's ID, slug, state, build status and Glint Studio URL. You need a Foundry personal token (`fdy_...`) with `marketplace:read` or `marketplace:write` access. Pass it with `--token` or set `FOUNDRY_API_TOKEN`. Create a token in [Developers & AI settings](/workspace/agents).
 
 ## `publish`
 
@@ -225,7 +225,7 @@ Creates a new Glint Studio draft or updates an existing game, uploads a 16:10 co
 | `--content-changed <bool>` | None | Required (`true` or `false`) when replacing a build on an already-rated game. |
 | `--slot <build\|demo>` | `build` | Uploads to the main build or paid-game demo slot. |
 | `--no-wait` | Wait enabled | Returns as soon as the upload finishes instead of waiting for inspection. |
-| `--token <fdy_...>` | `FOUNDRY_API_TOKEN` | Personal token with `marketplace:write` scope from [AI Agents settings](/workspace/agents). |
+| `--token <fdy_...>` | `FOUNDRY_API_TOKEN` | Personal token with `marketplace:write` scope from [Developers & AI settings](/workspace/agents). |
 | `--api <url>` | `https://api.joinfoundry.xyz` | API base URL. |
 | `--json` | Off | Prints structured JSON output including `studioUrl` and `publishChecklist`. |
 

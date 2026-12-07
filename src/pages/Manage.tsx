@@ -56,8 +56,14 @@ import { endOfLocalDay } from "../domain/working-time";
 import { ProjectHubLink } from "../components/ProjectHubLink";
 import { recordPath } from "../components/ExpansionUI";
 
-const ProjectStudioTools = lazy(() =>
-  import("./ProjectStudioTools").then(module => ({ default: module.ProjectStudioTools }))
+const TeamRadarPanel = lazy(() =>
+  import("./ProjectStudioTools").then(module => ({ default: module.TeamRadarPanel }))
+);
+const ProjectRoadmapSharingTools = lazy(() =>
+  import("./ProjectStudioTools").then(module => ({ default: module.ProjectRoadmapSharingTools }))
+);
+const ProjectClearancePanel = lazy(() =>
+  import("./ProjectStudioTools").then(module => ({ default: module.ProjectClearancePanel }))
 );
 
 export function Manage() {
@@ -140,30 +146,35 @@ function ProjectManagement() {
       </header>
       <SectionNavigation
         label="Project Management"
-        value={tab}
+        value={
+          tab === "recruitment" || tab === "team"
+            ? "team"
+            : tab === "updates" || tab === "milestones" || tab === "roadmap"
+              ? "milestones"
+              : tab === "work" || tab === "terms"
+                ? "terms"
+                : tab
+        }
         items={[
-          "overview",
-          "recruitment",
-          "team",
-          ...(owner ? ["studio"] : []),
-          "updates",
-          "milestones",
-          "terms",
-          "work",
-          ...(owner ? ["settings"] : [])
-        ].map(value => ({
-          value,
-          href: `/manage/${p.id}/${value}`,
-          label:
-            value === "work"
-              ? "Project Activity"
-              : value === "studio"
-                ? "Studio Tools"
-                : enumLabel(value)
-        }))}
+          { value: "overview", href: `/manage/${p.id}/overview`, label: "Overview" },
+          { value: "team", href: `/manage/${p.id}/team`, label: "Hiring & Team" },
+          { value: "milestones", href: `/manage/${p.id}/milestones`, label: "Roadmap & Sharing" },
+          { value: "terms", href: `/manage/${p.id}/terms`, label: "Terms & Clearance" },
+          ...(owner ? [{ value: "settings", href: `/manage/${p.id}/settings`, label: "Settings" }] : [])
+        ]}
       />
       {tab === "work" ? (
-        <WorkHub section="project" projectId={p.id} />
+        <div className="form-stack">
+          <div className="sub-filter-pills" role="group" aria-label="Terms and clearance views">
+            <Link className="" to={`/manage/${p.id}/terms`}>
+              Terms &amp; Clearance
+            </Link>
+            <Link className="active" to={`/manage/${p.id}/work`}>
+              Contributions &amp; Wrap-Ups
+            </Link>
+          </div>
+          <WorkHub section="project" projectId={p.id} />
+        </div>
       ) : tab === "overview" ? (
         <>
           <div className="management-overview">
@@ -271,6 +282,14 @@ function ProjectManagement() {
         </>
       ) : tab === "recruitment" ? (
         <>
+          <div className="sub-filter-pills" role="group" aria-label="Hiring and team views">
+            <Link className="" to={`/manage/${p.id}/team`}>
+              Team Roster &amp; Radar
+            </Link>
+            <Link className="active" to={`/manage/${p.id}/recruitment`}>
+              Open Roles &amp; Applications
+            </Link>
+          </div>
           <div className="section-heading">
             <h2>Roles & Project Applications</h2>
             {owner && (
@@ -393,6 +412,14 @@ function ProjectManagement() {
         </>
       ) : tab === "team" ? (
         <div className="form-stack">
+          <div className="sub-filter-pills" role="group" aria-label="Hiring and team views">
+            <Link className="active" to={`/manage/${p.id}/team`}>
+              Team Roster &amp; Radar
+            </Link>
+            <Link className="" to={`/manage/${p.id}/recruitment`}>
+              Open Roles &amp; Applications
+            </Link>
+          </div>
           <section className="panel">
             <div className="section-heading">
               <h2>Team Roster</h2>
@@ -462,17 +489,58 @@ function ProjectManagement() {
             <ErrorBox error={task.error} />
           </section>
           <ProjectMembershipHistory projectId={p.id} />
+          {owner && (
+            <Suspense fallback={<PageLoader label="Loading Team Radar…" />}>
+              <TeamRadarPanel projectId={p.id} />
+            </Suspense>
+          )}
         </div>
-      ) : tab === "studio" && owner ? (
-        <Suspense fallback={<PageLoader label="Loading Studio Tools…" />}>
-          <ProjectStudioTools projectId={p.id} />
-        </Suspense>
       ) : tab === "updates" ? (
-        <UpdateManager projectId={p.id} owner={owner} />
-      ) : tab === "milestones" ? (
-        <MilestoneManager projectId={p.id} owner={owner} />
+        <div className="form-stack">
+          <div className="sub-filter-pills" role="group" aria-label="Roadmap and sharing views">
+            <Link className="" to={`/manage/${p.id}/milestones`}>
+              Milestones &amp; Portals
+            </Link>
+            <Link className="active" to={`/manage/${p.id}/updates`}>
+              Progress Updates
+            </Link>
+          </div>
+          <UpdateManager projectId={p.id} owner={owner} />
+        </div>
+      ) : tab === "milestones" || tab === "roadmap" ? (
+        <div className="form-stack">
+          <div className="sub-filter-pills" role="group" aria-label="Roadmap and sharing views">
+            <Link className="active" to={`/manage/${p.id}/milestones`}>
+              Milestones &amp; Portals
+            </Link>
+            <Link className="" to={`/manage/${p.id}/updates`}>
+              Progress Updates
+            </Link>
+          </div>
+          <MilestoneManager projectId={p.id} owner={owner} />
+          {owner && (
+            <Suspense fallback={<PageLoader label="Loading sharing tools…" />}>
+              <ProjectRoadmapSharingTools projectId={p.id} />
+            </Suspense>
+          )}
+        </div>
       ) : tab === "terms" ? (
-        <ProjectTerms projectId={p.id} owner={owner} terms={p.terms} />
+        <div className="form-stack">
+          <div className="sub-filter-pills" role="group" aria-label="Terms and clearance views">
+            <Link className="active" to={`/manage/${p.id}/terms`}>
+              Terms &amp; Clearance
+            </Link>
+            <Link className="" to={`/manage/${p.id}/work`}>
+              Contributions &amp; Wrap-Ups
+            </Link>
+          </div>
+          <ProjectTerms projectId={p.id} owner={owner} terms={p.terms} />
+          {owner && (
+            <Suspense fallback={<PageLoader label="Loading clearance report…" />}>
+              <ProjectClearancePanel projectId={p.id} />
+            </Suspense>
+          )}
+        </div>
       ) : tab === "settings" && owner ? (
         <div className="settings-form manage-settings">
           <section className="panel">

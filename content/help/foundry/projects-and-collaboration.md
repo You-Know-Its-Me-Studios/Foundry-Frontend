@@ -53,13 +53,9 @@ The project workspace is open to the owner and accepted team members. Choose **O
 | Tab | What it's for |
 | --- | --- |
 | Overview | The next milestone, key counts and recent updates |
-| Recruitment | Roles, interest messages and each role's applicants |
-| Team | The Team Roster, accepted terms and membership history |
-| Studio Tools | Team time zone and skill coverage, license clearance, a credit roll and a presskit (owner only) |
-| Updates | Publish progress to the public project, or save a private draft |
-| Milestones | Add and track milestones |
-| Terms | Project Collaboration Terms and their history |
-| Project Activity | Contributions, wrap-ups and references |
+| Hiring & Team | Roles, interest messages, each role's applicants, the Team Roster, time zone and skill coverage, accepted terms and membership history |
+| Roadmap & Sharing | Milestones, public or draft updates, Scheduled Project Pulse, presskit, Client Review Portals and private desktop playtest vaults |
+| Terms & Clearance | Project Collaboration Terms and their history, license clearance, credit roll, contributions, wrap-ups and references |
 | Settings | Recruitment settings, pausing and archiving (owner only) |
 
 If your project has a Hub in Alloy, its members also see **Open Project Hub in Alloy**. See [What Is Alloy?](/help/alloy/what-is-alloy)

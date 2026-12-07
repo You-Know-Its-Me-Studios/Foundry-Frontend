@@ -19,6 +19,7 @@ import {
   Clock,
   CreditCard,
   Cube,
+  Flask,
   FolderSimple,
   GameController,
   GearSix,
@@ -26,6 +27,7 @@ import {
   Smiley,
   Star,
   Tag,
+  Trophy,
   UserCircle,
   UsersThree
 } from "@/components/icons";
@@ -112,6 +114,12 @@ const StudioStoragePage = lazy(() =>
 );
 const StudioDocsPage = lazy(() =>
   import("./GlintStudio").then(module => ({ default: module.StudioDocsPage }))
+);
+const StudioPlaytestsPage = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioPlaytestsPage }))
+);
+const StudioJamsPage = lazy(() =>
+  import("./GlintStudio").then(module => ({ default: module.StudioJamsPage }))
 );
 const GlintAccount = lazy(() =>
   import("./GlintAccount").then(module => ({ default: module.GlintAccount }))
@@ -345,6 +353,8 @@ function useArcadeNavigation() {
 /** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
 const STUDIO_DESTINATIONS = [
   { to: "/studio", label: "Releases", Icon: Cube },
+  { to: "/studio/playtests", label: "Playtests", Icon: Flask },
+  { to: "/studio/jams", label: "Game Jams", Icon: Trophy },
   { to: "/studio/orders", label: "Orders", Icon: ListBullets },
   { to: "/studio/payouts", label: "Payouts", Icon: CreditCard },
   { to: "/studio/storage", label: "Storage", Icon: FolderSimple },
@@ -567,6 +577,8 @@ export function GlintApp() {
         <Route path="help/*" element={<GlintHelp />} />
         <Route path="kids/*" element={<GlintKids />} />
         <Route path="studio" element={<StudioHome />} />
+        <Route path="studio/playtests" element={<StudioPlaytestsPage />} />
+        <Route path="studio/jams" element={<StudioJamsPage />} />
         <Route path="studio/orders" element={<StudioOrdersPage />} />
         <Route path="studio/payouts" element={<StudioPayoutsPage />} />
         <Route path="studio/storage" element={<StudioStoragePage />} />

@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { API_ROOT } from "../services/connection";
 import { PageFrame } from "../components/PageFrame";
 import { Badge, Field } from "../components/ui";
-import "./studio-toolkit.css";
+import "../styles/toolkit-primitives.css";
 
 type PortalPayload = {
   locked: boolean;

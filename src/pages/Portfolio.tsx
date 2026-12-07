@@ -1,11 +1,12 @@
 import { InlineLoader } from "../components/loading/Loaders";
-import { FeatureGate } from "../components/MembershipTools";
-import { IdentificationCard, Notebook } from "@/components/icons";
-import { SurfaceHubBar } from "../components/SurfaceHubBar";
+import { UpgradeLink, useMembership } from "../components/MembershipTools";
+import { PresenceHubBar } from "../components/PresenceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import "./foundry-settings.css";
+import "../styles/toolkit-primitives.css";
+import { request } from "../services/api";
 import { WorkSampleMedia } from "../components/ProfileWorkSamples";
 import { ConfirmedContributions } from "../components/ConfirmedContributions";
 import { useEffect, useState } from "react";
@@ -220,10 +221,227 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   );
 }
 export function Publishing() {
+  return <PortfolioPublishing />;
+}
+
+function VerifiedTrustBadgeBanner() {
+  const [status, setStatus] = useState<{
+    entitled: boolean;
+    identityVerified: boolean;
+    badgeActive: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    Promise.resolve(
+      request<{ entitled: boolean; identityVerified: boolean; badgeActive: boolean }>(
+        "/member-tools/verified-badge"
+      )
+    )
+      .then(r => {
+        if (r && typeof r.badgeActive === "boolean") setStatus(r);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  if (!status) return null;
+
   return (
-    <FeatureGate feature="portfolio-publishing">
-      <PortfolioPublishing />
-    </FeatureGate>
+    <section className="panel toolkit-card" style={{ marginBottom: 16 }}>
+      <div className="toolkit-card-head">
+        <div>
+          <h2>Verified Builder / Studio Trust Check</h2>
+          <p className="toolkit-card-sub">
+            {status.badgeActive
+              ? "Your cryptographic Identity Verified badge is live across your profile, Marketplace storefront, and Glint publisher pages."
+              : status.entitled
+                ? "Entitlement active! Complete identity verification in Commercial Onboarding to activate your badge."
+                : "Display a cryptographic Identity Verified badge across Foundry, Marketplace, and Glint (included in Studio, or one-time on Pricing)."}
+          </p>
+        </div>
+        <div className="toolkit-row-actions">
+          <Badge>{status.badgeActive ? "Badge Active" : "Not Active"}</Badge>
+          {!status.badgeActive && (
+            <Link
+              className="button subtle small"
+              to={status.entitled ? "/workspace/commercial-onboarding" : "/pricing?tab=passes"}
+            >
+              {status.entitled ? "Complete Verification" : "View Trust Check"}
+            </Link>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PortfolioExtrasPanel({
+  portfolioId,
+  portfolioTitle
+}: {
+  portfolioId: string;
+  portfolioTitle: string;
+}) {
+  const { toast } = useApp();
+  const task = useTask();
+  const membership = useMembership();
+  const features = membership.data?.features || {};
+  const [hasNdaPasscode, setHasNdaPasscode] = useState(false);
+  const [extras, setExtras] = useState({
+    hideFoundryBranding: false,
+    ndaEnabled: false,
+    ndaHint: "",
+    ndaPasscode: "",
+    hireMeEnabled: false,
+    hireMeHeadline: "Available for select work",
+    hireMeAvailability: "",
+    hireMeMinBudget: ""
+  });
+
+  useEffect(() => {
+    if (!portfolioId) return;
+    request<{
+      hideFoundryBranding: boolean;
+      ndaEnabled: boolean;
+      ndaHint: string;
+      hasPasscode: boolean;
+      hireMeEnabled: boolean;
+      hireMeHeadline: string;
+      hireMeAvailability: string;
+      hireMeMinBudget: string;
+    }>(`/member-tools/portfolios/${encodeURIComponent(portfolioId)}/extras`)
+      .then(r => {
+        setHasNdaPasscode(Boolean(r.hasPasscode));
+        setExtras({
+          hideFoundryBranding: Boolean(r.hideFoundryBranding),
+          ndaEnabled: Boolean(r.ndaEnabled),
+          ndaHint: r.ndaHint || "",
+          ndaPasscode: "",
+          hireMeEnabled: Boolean(r.hireMeEnabled),
+          hireMeHeadline: r.hireMeHeadline || "Available for select work",
+          hireMeAvailability: r.hireMeAvailability || "",
+          hireMeMinBudget: r.hireMeMinBudget || ""
+        });
+      })
+      .catch(() => undefined);
+  }, [portfolioId]);
+
+  return (
+    <section className="panel toolkit-card" style={{ marginTop: 20 }}>
+      <div className="toolkit-card-head">
+        <div>
+          <h2>White-Label, NDA Vault &amp; Hire Me Form</h2>
+          <p className="toolkit-card-sub">
+            Configure visitor access, branding, and client inquiry capture for{" "}
+            <strong>{portfolioTitle}</strong>.
+          </p>
+        </div>
+        <div className="toolkit-row-actions">
+          {!features["white-label-portfolio"] && <UpgradeLink feature="white-label-portfolio" />}
+          <Link className="button subtle small" to="/workspace/proposals">
+            Open Lead Inbox
+          </Link>
+        </div>
+      </div>
+
+      <label className="toolkit-check-line">
+        <input
+          type="checkbox"
+          checked={extras.hideFoundryBranding}
+          onChange={e => setExtras(p => ({ ...p, hideFoundryBranding: e.target.checked }))}
+        />
+        Hide Foundry footer branding (White-Label)
+      </label>
+
+      <label className="toolkit-check-line">
+        <input
+          type="checkbox"
+          checked={extras.ndaEnabled}
+          onChange={e => setExtras(p => ({ ...p, ndaEnabled: e.target.checked }))}
+        />
+        Protect portfolio behind an NDA Vault passcode
+      </label>
+
+      {extras.ndaEnabled && (
+        <div className="toolkit-grid-2">
+          <Field
+            label={hasNdaPasscode ? "New Passcode (optional)" : "Vault Passcode (min 4 chars)"}
+          >
+            <input
+              type="password"
+              value={extras.ndaPasscode}
+              onChange={e => setExtras(p => ({ ...p, ndaPasscode: e.target.value }))}
+              placeholder={hasNdaPasscode ? "Leave blank to keep current" : "Enter passcode"}
+            />
+          </Field>
+          <Field label="Public Hint for Recruiters">
+            <input
+              value={extras.ndaHint}
+              onChange={e => setExtras(p => ({ ...p, ndaHint: e.target.value }))}
+              placeholder="Email me for the NDA key"
+            />
+          </Field>
+        </div>
+      )}
+
+      <label className="toolkit-check-line">
+        <input
+          type="checkbox"
+          checked={extras.hireMeEnabled}
+          onChange={e => setExtras(p => ({ ...p, hireMeEnabled: e.target.checked }))}
+        />
+        Enable built-in &quot;Hire Me&quot; client inquiry form
+      </label>
+
+      {extras.hireMeEnabled && (
+        <div className="toolkit-grid-2">
+          <Field label="Lead Form Headline">
+            <input
+              value={extras.hireMeHeadline}
+              onChange={e => setExtras(p => ({ ...p, hireMeHeadline: e.target.value }))}
+            />
+          </Field>
+          <Field label="Availability &amp; Typical Budget">
+            <input
+              value={extras.hireMeAvailability}
+              onChange={e => setExtras(p => ({ ...p, hireMeAvailability: e.target.value }))}
+              placeholder="Open Q1 · Projects from $2k+"
+            />
+          </Field>
+        </div>
+      )}
+
+      <ErrorBox error={task.error} />
+      <div className="toolkit-actions">
+        <button
+          type="button"
+          className="button small"
+          disabled={task.pending || !portfolioId}
+          onClick={() =>
+            void task.run(async () => {
+              const saved = await request<{ hasPasscode?: boolean }>(
+                `/member-tools/portfolios/${encodeURIComponent(portfolioId)}/extras`,
+                "PUT",
+                {
+                  hideFoundryBranding: extras.hideFoundryBranding,
+                  ndaEnabled: extras.ndaEnabled,
+                  ndaHint: extras.ndaHint,
+                  ...(extras.ndaPasscode ? { ndaPasscode: extras.ndaPasscode } : {}),
+                  hireMeEnabled: extras.hireMeEnabled,
+                  hireMeHeadline: extras.hireMeHeadline,
+                  hireMeAvailability: extras.hireMeAvailability,
+                  hireMeMinBudget: extras.hireMeMinBudget
+                }
+              );
+              setHasNdaPasscode(Boolean(saved.hasPasscode || extras.ndaPasscode));
+              setExtras(p => ({ ...p, ndaPasscode: "" }));
+              toast?.("Portfolio white-label, NDA & Hire Me settings saved.");
+            })
+          }
+        >
+          Save Portfolio Access &amp; Branding
+        </button>
+      </div>
+    </section>
   );
 }
 function PortfolioPublishing() {
@@ -254,15 +472,14 @@ function PortfolioPublishing() {
       title="Portfolio Publishing"
       body="Choose where your portfolio link points."
       className="portfolio-publishing"
+      actions={
+        <Link className="button subtle small" to="/workspace/settings?tab=portfolio">
+          Manage Work Samples
+        </Link>
+      }
     >
-      <SurfaceHubBar
-        label="Builder Presence"
-        ariaLabel="Builder Presence views"
-        items={[
-          { label: "Portfolio", to: "/workspace/publishing", active: true, Icon: Notebook },
-          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard }
-        ]}
-      />
+      <PresenceHubBar active="portfolio" />
+      <VerifiedTrustBadgeBanner />
       <PortfolioDestination
         onSaved={value => {
           setSelected(
@@ -455,6 +672,7 @@ function PortfolioPublishing() {
                 </section>
               )}
             </div>
+            {site && <PortfolioExtrasPanel portfolioId={site.id} portfolioTitle={site.title} />}
             <ErrorBox error={selectedSite.error} retry={() => void selectedSite.refresh()} />
             {selectedSite.loading && <InlineLoader label="Loading saved portfolio…" />}
             <PageNavigation

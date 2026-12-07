@@ -108,15 +108,6 @@
   }
 }
 /* Phones: the sticky Save bar stays compact above the home indicator. */
-.studio-tools-mobile-hint {
-  display: none;
-}
-@media (max-width: 767px) {
-  .studio-tools-mobile-hint {
-    display: block;
-    margin-bottom: 16px;
-  }
-}
 @media (max-width: 600px) {
   .account-page-footer:has(> .account-save-footer[data-dirty]) {
     gap: 8px;

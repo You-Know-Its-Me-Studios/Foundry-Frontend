@@ -63,7 +63,7 @@ Any other MCP client that supports MCP's OAuth sign-in connects the same way: gi
 
 Use a personal token for any other MCP client, or if you'd rather not sign in from the app.
 
-1. Open [AI Agents settings](/workspace/agents) and find **Personal Tokens**.
+1. Open [Developers & AI settings](/workspace/agents) and find **Personal Tokens**.
 2. If Foundry asks you to confirm your sign-in, enter your current password or the code sent to your email and select **Confirm Sign-In**, or select **Confirm with Google** or **Confirm with GitHub**. Foundry asks when your last sign-in confirmation is more than five minutes old, because a token keeps working after you close the browser.
 3. Enter a **Token Name**, check Read, Write or both for each area under **Permissions**, and select **Create Token**.
 4. Select **Copy Token**. The token is shown only once.

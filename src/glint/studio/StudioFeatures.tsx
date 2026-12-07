@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../app/state";
+import { foundryUrl } from "../../domain/origins";
 import { services } from "../../services";
+import { request } from "../../services/api";
+import "../../styles/toolkit-primitives.css";
 import { GlintLoader } from "../brand";
 import { GlintError, useGlintResource } from "../GlintPages";
 import {
@@ -69,6 +72,112 @@ export function Analytics({ gameId }: { gameId: string }) {
         </ul>
       )}
       <p className="glint-muted">Excludes your own plays, staff plays, and automated traffic.</p>
+    </Section>
+  );
+}
+
+export function StudioTelemetry({ gameId }: { gameId: string }) {
+  const [entitled, setEntitled] = useState<boolean | null>(null);
+  const [telemetry, setTelemetry] = useState<{
+    totalSessions: number;
+    totalPlayers: number;
+    retention: { reached1mPct: number; reached5mPct: number; day1Pct: number; day7Pct: number };
+    crashes: { message: string; count: number }[];
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const load = () => {
+    setLoading(true);
+    request<NonNullable<typeof telemetry>>(
+      `/glint/studio/games/${encodeURIComponent(gameId)}/telemetry`
+    )
+      .then(res => {
+        setEntitled(true);
+        setTelemetry(res);
+      })
+      .catch(err => {
+        if (err && typeof err === "object" && "code" in err && err.code === "PERMISSION") {
+          setEntitled(false);
+        }
+        setTelemetry(null);
+      })
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    if (gameId) load();
+  }, [gameId]);
+
+  return (
+    <Section title="Telemetry & Crash Logs" id="telemetry">
+      <div className="glint-actions" style={{ justifyContent: "space-between" }}>
+        <p className="glint-muted" style={{ margin: 0 }}>
+          30-day session drop-off funnel, Day-1 / Day-7 retention, and runtime crash groups.
+        </p>
+        <div className="glint-actions">
+          {entitled === false && (
+            <a className="glint-link-button" href={foundryUrl("/pricing?feature=glint-telemetry")}>
+              Unlock Telemetry
+            </a>
+          )}
+          <button type="button" className="glint-button" disabled={loading} onClick={load}>
+            {loading ? "Refreshing…" : "Refresh Telemetry"}
+          </button>
+        </div>
+      </div>
+      {telemetry?.retention ? (
+        <div className="toolkit-stack" style={{ gap: 14, marginTop: 12 }}>
+          <div className="toolkit-metrics-grid">
+            <div className="toolkit-metric-box">
+              <span className="toolkit-metric-label">Sessions (30d)</span>
+              <span className="toolkit-metric-value">{telemetry.totalSessions ?? 0}</span>
+            </div>
+            <div className="toolkit-metric-box">
+              <span className="toolkit-metric-label">Reached 1 min</span>
+              <span className="toolkit-metric-value">{telemetry.retention.reached1mPct ?? 0}%</span>
+              <div className="toolkit-bar-track">
+                <div
+                  className="toolkit-bar-fill"
+                  style={{ width: `${Math.min(100, telemetry.retention.reached1mPct ?? 0)}%` }}
+                />
+              </div>
+            </div>
+            <div className="toolkit-metric-box">
+              <span className="toolkit-metric-label">Reached 5 min</span>
+              <span className="toolkit-metric-value">{telemetry.retention.reached5mPct ?? 0}%</span>
+              <div className="toolkit-bar-track">
+                <div
+                  className="toolkit-bar-fill"
+                  style={{ width: `${Math.min(100, telemetry.retention.reached5mPct ?? 0)}%` }}
+                />
+              </div>
+            </div>
+            <div className="toolkit-metric-box">
+              <span className="toolkit-metric-label">Day-1 / Day-7</span>
+              <span className="toolkit-metric-value">
+                {telemetry.retention.day1Pct ?? 0}% / {telemetry.retention.day7Pct ?? 0}%
+              </span>
+            </div>
+          </div>
+          {(telemetry.crashes?.length ?? 0) > 0 && (
+            <div className="toolkit-list">
+              <strong style={{ fontSize: 13.5 }}>Recent Crash Groups</strong>
+              {telemetry.crashes.map((c, idx) => (
+                <div key={idx} className="toolkit-row">
+                  <code className="glint-mono">{c.message}</code>
+                  <span className="glint-neutral-pill">{c.count} hits</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="glint-muted" style={{ marginTop: 10 }}>
+          {entitled === false
+            ? "Unlock Glint Game Telemetry on Creator, Studio, or the Game Dev Pack to inspect session funnels and crash logs."
+            : "No telemetry events recorded in the last 30 days yet."}
+        </p>
+      )}
     </Section>
   );
 }

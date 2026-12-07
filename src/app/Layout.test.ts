@@ -193,7 +193,8 @@ it("keeps workspace subsections and account pages accurately highlighted in a st
   }
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
     expect(render(path)).toMatch(current("/workspace/projects"));
-  expect(render("/workspace/business-card")).toMatch(current("/workspace/publishing"));
+  for (const presencePath of ["/workspace/business-card", "/workspace/link-hub", "/workspace/proposals"])
+    expect(render(presencePath)).toMatch(current("/workspace/publishing"));
   expect(render("/workspace/files")).toMatch(current("/workspace/library"));
 });
 it("renders the lean 3-group desktop rail with pinned Pricing/Settings and a lean zero-duplicate mobile drawer", () => {
@@ -203,8 +204,9 @@ it("renders the lean 3-group desktop rail with pinned Pricing/Settings and a lea
     stores: []
   };
   const html = render("/workspace/projects");
-  for (const group of ["Explore", "Workspace", "Presence &amp; Studio"])
+  for (const group of ["Explore", "Workspace", "Presence"])
     expect(html).toContain(`role="group" aria-label="${group}"`);
+  expect(html).not.toContain('href="/workspace/toolkit"');
   for (const path of [
     "/workspace",
     "/workspace/projects",
@@ -212,7 +214,6 @@ it("renders the lean 3-group desktop rail with pinned Pricing/Settings and a lea
     "/workspace/library",
     "/workspace/analytics",
     "/workspace/publishing",
-    "/workspace/toolkit",
     "/pricing",
     "/workspace/settings"
   ]) {
@@ -224,7 +225,6 @@ it("renders the lean 3-group desktop rail with pinned Pricing/Settings and a lea
   expect(html).toContain('class="family-switch-pills"');
   const drawerHtml = html.slice(html.indexOf('<dialog'));
   expect(drawerHtml).toContain('href="/workspace/business-card"');
-  expect(drawerHtml).not.toContain('href="/workspace/toolkit"');
   expect(drawerHtml).not.toContain('href="/workspace/analytics"');
   expect(drawerHtml).not.toContain('href="/workspace/files"');
 });

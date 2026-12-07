@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
-import { DownloadSimple, IdentificationCard, Notebook, Plus, ShareNetwork, SlidersHorizontal, Trash } from "@/components/icons";
-import { SurfaceHubBar } from "../components/SurfaceHubBar";
+import { DownloadSimple, Plus, ShareNetwork, SlidersHorizontal, Trash } from "@/components/icons";
+import { PresenceHubBar } from "../components/PresenceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
@@ -225,14 +225,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
       }
       footer={footer}
     >
-      <SurfaceHubBar
-        label="Builder Presence"
-        ariaLabel="Builder Presence views"
-        items={[
-          { label: "Portfolio", to: "/workspace/publishing", Icon: Notebook },
-          { label: "Business Card", to: "/workspace/business-card", active: true, Icon: IdentificationCard }
-        ]}
-      />
+      <PresenceHubBar active="card" />
       {blocker.state === "blocked" && (
         <Modal title="Leave Unsaved Business Card Changes?" onClose={() => blocker.reset()}>
           <p>Your changes have not been saved.</p>
