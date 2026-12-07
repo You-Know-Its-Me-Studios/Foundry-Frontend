@@ -338,7 +338,10 @@ export function Confirm({
             });
           }}
         >
-          {controlLabel(confirmLabel)}
+          {task.pending && <LoadingIcon size={16} />}
+          {task.pending && /^publish\b/i.test(confirmLabel)
+            ? "Publishing…"
+            : controlLabel(confirmLabel)}
         </button>
       </div>
     </Modal>

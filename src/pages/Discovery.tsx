@@ -253,6 +253,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   ])}
                   <MultiSelect
                     label="Weekly Commitment"
+                    sort={false}
                     options={COMMITMENT_OPTIONS}
                     value={(params.get("commitments") || "").split(",").filter(Boolean)}
                     onChange={values => {
@@ -383,6 +384,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   <BrowseFilterSection label="Advanced Filters" open={false}>
                     <MultiSelect
                       label="Development Stage"
+                      sort={false}
                       options={[
                         ...STAGE_OPTIONS,
                         ["beta", "Beta"],
@@ -407,6 +409,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     {select("compensation", "Compensation", [...COMPENSATION_KINDS])}
                     <MultiSelect
                       label="Weekly Commitment"
+                      sort={false}
                       options={COMMITMENT_OPTIONS}
                       value={(params.get("commitments") || "").split(",").filter(Boolean)}
                       onChange={values => {

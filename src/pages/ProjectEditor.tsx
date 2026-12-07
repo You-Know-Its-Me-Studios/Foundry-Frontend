@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowLeft, Check, Clock, LinkSimple, Plus, Trash } from "@/components/icons";
+import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Evidence, Project, ProjectInput, RoleInput, Role as ProjectRole } from "../domain/models";
 import { compensationLabel, defaultTerms, publicationChecklist } from "../domain/validation";
@@ -154,7 +155,11 @@ function ChipPicker({
         {required && <span aria-hidden="true"> *</span>}
       </legend>
       <div className="project-chips">
-        {[...choices, ...extra.map(item => ({ value: item, label: item }))].map(choice => (
+        {[...choices, ...extra.map(item => ({ value: item, label: item }))]
+          .sort((a, b) =>
+            a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true })
+          )
+          .map(choice => (
           <button
             key={choice.value}
             type="button"
@@ -377,71 +382,79 @@ function Editor() {
     { label: "Next Milestone", complete: !!input.nextMilestone.trim() },
     { label: "AI & Review Rule", complete: !!input.aiTools.trim() && !!input.humanReview.trim() }
   ];
+  const [publishing, setPublishing] = useState(false);
   const save = async (publish = false) => {
     const submittedRevision = inputRevision.current;
     if (publish && missing.length)
       throw new Error("Complete the missing items before publishing.");
-    const current = prepare(input, publish);
-    const p = await services.projects.save(
-      current,
-      roles,
-      savedId,
-      undefined,
-      savedId ? expectedRevision.current : undefined
-    );
-    if (!alive.current) return p;
-    expectedRevision.current = p.editingRevision ?? 0;
-    setSavedId(p.id);
-    const savedView = await readData("project", { targetId: p.id, collection: "edit" });
-    if (savedView.session.profileId !== person.id)
-      throw new ServiceError("PERMISSION", "Your account changed. Reopen the project from your workspace.");
-    const savedProject = savedView.projects.find(project => project.id === p.id);
-    if (!savedProject || (savedProject.editingRevision ?? 0) !== expectedRevision.current)
-      throw new ServiceError(
-        "CONFLICT",
-        "The project changed again after saving. Your edits are still here, so reload the saved version before continuing."
+    if (publish) setPublishing(true);
+    let navigatingAway = false;
+    try {
+      const current = prepare(input, publish);
+      const p = await services.projects.save(
+        current,
+        roles,
+        savedId,
+        undefined,
+        savedId ? expectedRevision.current : undefined
       );
-    const savedRoles = savedView.roles.filter(r => r.projectId === p.id);
-    if (!alive.current) return p;
-    setInput(latest => {
-      // Inspection callbacks can attach a finished upload while the save/readback is in flight.
-      const changed = Object.fromEntries(
-        Object.keys(latest)
-          .filter(
-            key =>
-              JSON.stringify(latest[key as keyof ProjectInput]) !==
-              JSON.stringify(input[key as keyof ProjectInput])
-          )
-          .map(key => [key, latest[key as keyof ProjectInput]])
-      );
-      return { ...current, ...changed };
-    });
-    setRoles(savedRoles);
-    setBaseline(JSON.stringify({ input: current, roles: savedRoles }));
-    await refresh();
-    if (!alive.current) return p;
-    if (publish) {
-      if (inputRevision.current !== submittedRevision)
+      if (!alive.current) return p;
+      expectedRevision.current = p.editingRevision ?? 0;
+      setSavedId(p.id);
+      const savedView = await readData("project", { targetId: p.id, collection: "edit" });
+      if (savedView.session.profileId !== person.id)
+        throw new ServiceError("PERMISSION", "Your account changed. Reopen the project from your workspace.");
+      const savedProject = savedView.projects.find(project => project.id === p.id);
+      if (!savedProject || (savedProject.editingRevision ?? 0) !== expectedRevision.current)
         throw new ServiceError(
           "CONFLICT",
-          "More changes happened while saving. Your edits are still here, so save once more before publishing."
+          "The project changed again after saving. Your edits are still here, so reload the saved version before continuing."
         );
-      await services.projects.publish(p.id);
+      const savedRoles = savedView.roles.filter(r => r.projectId === p.id);
+      if (!alive.current) return p;
+      setInput(latest => {
+        // Inspection callbacks can attach a finished upload while the save/readback is in flight.
+        const changed = Object.fromEntries(
+          Object.keys(latest)
+            .filter(
+              key =>
+                JSON.stringify(latest[key as keyof ProjectInput]) !==
+                JSON.stringify(input[key as keyof ProjectInput])
+            )
+            .map(key => [key, latest[key as keyof ProjectInput]])
+        );
+        return { ...current, ...changed };
+      });
+      setRoles(savedRoles);
+      setBaseline(JSON.stringify({ input: current, roles: savedRoles }));
       await refresh();
       if (!alive.current) return p;
-      allowLeave.current = true;
-      navigate(safeReturnPath(params.get("returnTo"), `/projects/${p.id}`));
-    } else if (!savedId) {
-      allowLeave.current = true;
-      navigate(
-        `/projects/${p.id}/edit${params.get("returnTo") ? `?returnTo=${encodeURIComponent(params.get("returnTo")!)}` : ""}`,
-        { replace: true }
-      );
-      setTimeout(() => {
-        allowLeave.current = false;
-      }, 0);
+      if (publish) {
+        if (inputRevision.current !== submittedRevision)
+          throw new ServiceError(
+            "CONFLICT",
+            "More changes happened while saving. Your edits are still here, so save once more before publishing."
+          );
+        await services.projects.publish(p.id);
+        await refresh();
+        if (!alive.current) return p;
+        allowLeave.current = true;
+        navigatingAway = true;
+        navigate(safeReturnPath(params.get("returnTo"), `/projects/${p.id}`));
+      } else if (!savedId) {
+        allowLeave.current = true;
+        navigate(
+          `/projects/${p.id}/edit${params.get("returnTo") ? `?returnTo=${encodeURIComponent(params.get("returnTo")!)}` : ""}`,
+          { replace: true }
+        );
+        setTimeout(() => {
+          allowLeave.current = false;
+        }, 0);
+      }
+      return p;
+    } finally {
+      if (publish && !navigatingAway && alive.current) setPublishing(false);
     }
-    return p;
   };
   // A new project's private draft is created as soon as it has a name and its first media.
   const mediaCount =
@@ -542,14 +555,15 @@ function Editor() {
                 }}
               />
             )}
-            <button form="foundry-project-editor" className="button subtle" disabled={task.pending}>
-              {published ? "Save Changes" : "Keep Private"}
+            <button form="foundry-project-editor" className="button subtle" disabled={task.pending || publishing}>
+              {task.pending && !publishing && <LoadingIcon size={16} />}
+              {task.pending && !publishing ? "Saving…" : published ? "Save Changes" : "Keep Private"}
             </button>
             {!published && (
               <button
                 type="button"
                 className="button"
-                disabled={task.pending || missing.length > 0}
+                disabled={task.pending || publishing || missing.length > 0}
                 onClick={() =>
                   void task.run(
                     () => save(true),
@@ -557,7 +571,16 @@ function Editor() {
                   )
                 }
               >
-                {recruiting ? "Publish & Open Recruiting" : "Publish Showcase"}
+                {publishing ? (
+                  <>
+                    <LoadingIcon size={16} />
+                    Publishing…
+                  </>
+                ) : recruiting ? (
+                  "Publish & Open Recruiting"
+                ) : (
+                  "Publish Showcase"
+                )}
               </button>
             )}
           </>
@@ -1399,7 +1422,7 @@ function Editor() {
                 <button
                   type="button"
                   className="button"
-                  disabled={task.pending || missing.length > 0}
+                  disabled={task.pending || publishing || missing.length > 0}
                   onClick={() => {
                     setPreview(false);
                     void task.run(
@@ -1408,7 +1431,16 @@ function Editor() {
                     );
                   }}
                 >
-                  {missing.length > 0 ? "Review for Publication" : "Publish Now"}
+                  {publishing ? (
+                    <>
+                      <LoadingIcon size={16} />
+                      Publishing…
+                    </>
+                  ) : missing.length > 0 ? (
+                    "Review for Publication"
+                  ) : (
+                    "Publish Now"
+                  )}
                 </button>
               )}
             </div>
@@ -1428,6 +1460,7 @@ function Editor() {
           </div>
         </Modal>
       )}
+      <PublishingOverlay active={publishing} label="Publishing project…" />
     </PageFrame>
   );
 }

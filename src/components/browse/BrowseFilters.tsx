@@ -86,6 +86,7 @@ type Choices = {
   onChange: (value: string[]) => void;
   searchable?: boolean;
   resetKey?: number;
+  sort?: boolean;
 };
 export function BrowseChoices({
   label,
@@ -93,7 +94,8 @@ export function BrowseChoices({
   value,
   onChange,
   searchable = false,
-  resetKey
+  resetKey,
+  sort = true
 }: Choices) {
   const [query, setQuery] = useState(""),
     [expanded, setExpanded] = useState(false),
@@ -102,7 +104,12 @@ export function BrowseChoices({
     setQuery("");
     setExpanded(false);
   }, [resetKey]);
-  const matching = options.filter(option =>
+  const ordered = sort
+    ? [...options].sort((a, b) =>
+        a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true })
+      )
+    : options;
+  const matching = ordered.filter(option =>
     `${option.label} ${option.group || ""}`.toLowerCase().includes(query.toLowerCase())
   );
   // Long lists show five options (plus any chosen) so the filters below stay in view.

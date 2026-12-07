@@ -3341,9 +3341,11 @@ dialog > .actions {
 /* Professional records and multi-selection extend the same quiet, square layout. */
 .selected-values {
   display: flex;
+  align-items: center;
   gap: 7px;
   flex-wrap: wrap;
-  margin: 0 0 13px;
+  min-height: 36px;
+  margin: 10px 0 0;
 }
 .selected-values > span {
   display: inline-flex;
@@ -3355,6 +3357,12 @@ dialog > .actions {
   font-size: 14px;
   color: var(--foundry-selected-text);
 }
+.selected-values > span.selected-values-empty {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--muted);
+}
 .selected-values button {
   display: grid;
   place-items: center;
@@ -3364,6 +3372,9 @@ dialog > .actions {
 }
 .multi-select {
   margin: 0 0 25px;
+}
+.multi-select.is-open > .multi-select-summary {
+  margin-bottom: 10px;
 }
 .multi-select legend {
   font-weight: 600;

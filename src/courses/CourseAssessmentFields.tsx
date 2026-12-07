@@ -308,6 +308,7 @@ export function CourseAssessmentFields({
                 <MultiSelect
                   label="Lessons to Revisit (Optional)"
                   error={error(`${qPath}.lessonIds`)}
+                  sort={false}
                   options={data.lessons.map(lesson => ({
                     value: lesson.id,
                     label: lesson.title || "New lesson"

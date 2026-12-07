@@ -180,6 +180,7 @@ export function Learning({
           />
           <MultiSelect
             label="Difficulty"
+            sort={false}
             options={["introductory", "intermediate", "advanced"].map(value => ({
               value,
               label: label(value)

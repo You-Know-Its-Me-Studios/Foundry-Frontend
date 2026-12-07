@@ -230,6 +230,27 @@ export function LoadingIcon({ size = 20, className = "" }: { size?: number; clas
   );
 }
 
+/** Full-screen translucent overlay shown while publishing/redirecting so the page never feels frozen. */
+export function PublishingOverlay({
+  active,
+  label = "Publishing…"
+}: {
+  active: boolean;
+  label?: string;
+}) {
+  if (!active) return null;
+  return (
+    <div className="foundry-publishing-overlay" role="status" aria-live="polite" aria-busy="true">
+      <div className="foundry-publishing-card">
+        <span className="foundry-loader-icon" aria-hidden="true">
+          <FoundryLoadingIcon size={64} label={label} />
+        </span>
+        <span className="foundry-publishing-label">{label}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Inline content feedback. `text` keeps the label visible beside the
  * icon; without it the label is visually hidden but still announced. */
 export function InlineLoader({

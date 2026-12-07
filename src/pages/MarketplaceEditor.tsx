@@ -30,6 +30,7 @@ import {
   type ReadyItem
 } from "../components/ReadyToSell";
 import { Confirm, Empty, ErrorBox, Field, PageHead } from "../components/ui";
+import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import {
   CODING_AGENTS,
   CODING_ASSISTANT_CATEGORY,
@@ -161,6 +162,7 @@ export function MarketplaceEditor() {
     [form, setForm] = useState<MarketProductInput>(blankProduct),
     [dirty, setDirty] = useState(false),
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon" | "delete">(),
+    [publishingProduct, setPublishingProduct] = useState(false),
     // "publish" retries the publish after setup; "setup" only refreshes the checklist.
     [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false),
     [termsConfirmed, setTermsConfirmed] = useState(false),
@@ -683,14 +685,21 @@ export function MarketplaceEditor() {
               <button
                 className="button"
                 type="button"
-                disabled={task.pending || missing.length > 0 || releasePending}
+                disabled={task.pending || publishingProduct || missing.length > 0 || releasePending}
                 onClick={() => setConfirm("publish")}
               >
-                {published
-                  ? "Publish Changes"
-                  : paid
-                    ? "Publish Paid Product"
-                    : "Publish Free Product"}
+                {publishingProduct ? (
+                  <>
+                    <LoadingIcon size={16} />
+                    Publishing…
+                  </>
+                ) : published ? (
+                  "Publish Changes"
+                ) : paid ? (
+                  "Publish Paid Product"
+                ) : (
+                  "Publish Free Product"
+                )}
               </button>
             </div>
           )
@@ -1495,6 +1504,7 @@ export function MarketplaceEditor() {
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
             let navigated = false;
+            if (confirm === "publish") setPublishingProduct(true);
             try {
               if (confirm === "delete") {
                 await market.productAction(id, "delete");
@@ -1540,6 +1550,7 @@ export function MarketplaceEditor() {
               }
               throw cause;
             } finally {
+              if (confirm === "publish" && !navigated) setPublishingProduct(false);
               if (!navigated) await latestState.current.refresh();
             }
           }}
@@ -1554,13 +1565,24 @@ export function MarketplaceEditor() {
               await readiness.refresh();
               return;
             }
-            const targetId = id === "new" || dirty ? await ensureSaved() : id;
-            await market.productAction(targetId, "publish");
-            toast?.(published ? "Product Changes Published" : "Product Published");
-            navigate(`/marketplace/products/${targetId}`, shareOnLaunch(targetId));
+            setPublishingProduct(true);
+            let navigated = false;
+            try {
+              const targetId = id === "new" || dirty ? await ensureSaved() : id;
+              await market.productAction(targetId, "publish");
+              toast?.(published ? "Product Changes Published" : "Product Published");
+              navigated = true;
+              navigate(`/marketplace/products/${targetId}`, shareOnLaunch(targetId));
+            } finally {
+              if (!navigated) setPublishingProduct(false);
+            }
           }}
         />
       )}
+      <PublishingOverlay
+        active={publishingProduct}
+        label={published ? "Publishing changes…" : "Publishing product…"}
+      />
     </div>
   );
 }

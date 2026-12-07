@@ -290,7 +290,11 @@ function CourseChips({
         )}
       </span>
       <div className="course-chips" role="group" aria-labelledby={id}>
-        {options.map(option => (
+        {[...options]
+          .sort((a, b) =>
+            a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true })
+          )
+          .map(option => (
           <button
             key={option.value}
             type="button"

@@ -9,6 +9,7 @@ import { marketLabel } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
 import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
+import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import "./foundry-creator.css";
@@ -253,7 +254,14 @@ export function MarketplaceStudio() {
                       disabled={publishing.pending}
                       onClick={publish}
                     >
-                      Save & Publish Storefront
+                      {publishing.pending ? (
+                        <>
+                          <LoadingIcon size={16} />
+                          Publishing…
+                        </>
+                      ) : (
+                        "Save & Publish Storefront"
+                      )}
                     </button>
                   </>
                 ) : (
@@ -447,6 +455,7 @@ export function MarketplaceStudio() {
         )}
       </DataState>
       <ErrorBox error={task.error} />
+      <PublishingOverlay active={publishing.pending} label="Publishing storefront…" />
     </div>
   );
 }
@@ -522,7 +531,14 @@ function DraftReadiness({
       </ul>
       <div className="store-readiness-action">
         <button className="button" type="button" disabled={pending} onClick={publish}>
-          Save & Publish Storefront
+          {pending ? (
+            <>
+              <LoadingIcon size={16} />
+              Publishing…
+            </>
+          ) : (
+            "Save & Publish Storefront"
+          )}
         </button>
         <ErrorBox error={error} variant="inline" />
       </div>

@@ -6,7 +6,13 @@ import { FoundryRichText } from "../components/FoundryRichText";
 import { RESOURCE_LICENSES } from "../domain/resource-licenses";
 import { ResourceLicense } from "../components/ResourceLicense";
 import { challengeFormErrors } from "../domain/challenge-validation";
-import { resourceFormErrors, resourceServerErrors } from "../domain/resource-validation";
+import {
+  RESOURCE_LIST_MAX_ITEMS,
+  RESOURCE_LIST_MAX_LINE_CHARS,
+  RESOURCE_SOURCES_MAX_ITEMS,
+  resourceFormErrors,
+  resourceServerErrors
+} from "../domain/resource-validation";
 import { ServiceError } from "../domain/models";
 import { PersonSelect } from "../components/PersonSelect";
 import { PageNavigation } from "../components/PageNavigation";
@@ -22,6 +28,7 @@ import { searchSummary } from "../components/LiveControls";
 import { useParams, useSearchParams, useBlocker } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
+import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { SellerNetPreview, useSellerFeeTerms } from "../components/SellerNetPreview";
@@ -101,6 +108,7 @@ function CommunityEditorContent() {
   const editorForm = useRef<HTMLFormElement>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [focusPath, setFocusPath] = useState("");
+  const [publishing, setPublishing] = useState(false);
   const attempted = useRef<boolean | undefined>(undefined);
   useLayoutEffect(() => {
     if (!focusPath || task.pending) return;
@@ -492,6 +500,8 @@ function CommunityEditorContent() {
     }
     const submittedRevision = editRevision.current,
       submitted = structuredClone(form || {});
+    if (publish) setPublishing(true);
+    let navigatingAway = false;
     try {
       const saved = await expansionServices.community.save(
         kind,
@@ -517,8 +527,10 @@ function CommunityEditorContent() {
       setNotice(changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved.");
       if (publish && !changedDuringSave) {
         const next = await expansionServices.community.action(kind, saved.id, "publish");
-        if (editRevision.current === submittedRevision) navigate(recordPath(kind, next.id, challenge ? "challenge" : undefined));
-        else {
+        if (editRevision.current === submittedRevision) {
+          navigatingAway = true;
+          navigate(recordPath(kind, next.id, challenge ? "challenge" : undefined));
+        } else {
           dirty.current = true;
           setForm(current => ({
             ...current,
@@ -554,6 +566,8 @@ function CommunityEditorContent() {
         setFocusPath(Object.keys(errors)[0]);
       } else if (materialEditor) setFocusPath("form");
       throw error;
+    } finally {
+      if (publish && !navigatingAway) setPublishing(false);
     }
   };
   const publicationRequired = (key: string) => {
@@ -866,12 +880,44 @@ function CommunityEditorContent() {
             disabled={materialEditor && task.pending}
           />
         ) : f.type === "list" ? (
-          <textarea
-            rows={3}
-            value={stringValues(value).join("\n")}
-            onChange={event => update(f.key, event.target.value.split("\n"))}
-            aria-description="One entry per line"
-          />
+          (() => {
+            const lines = stringValues(value);
+            const count = lines.filter(line => line.trim()).length;
+            const isSources = f.key === "sources";
+            const maxItems = isSources ? RESOURCE_SOURCES_MAX_ITEMS : RESOURCE_LIST_MAX_ITEMS;
+            const overLines = isSources
+              ? []
+              : lines
+                  .map((line, idx) => ({ line: idx + 1, len: line.trim().length }))
+                  .filter(entry => entry.len > RESOURCE_LIST_MAX_LINE_CHARS);
+            return (
+              <>
+                <textarea
+                  rows={3}
+                  value={lines.join("\n")}
+                  onChange={event => update(f.key, event.target.value.split("\n"))}
+                  aria-description={
+                    isSources
+                      ? `One URL per line, up to ${maxItems} links`
+                      : `One item per line, up to ${maxItems} items and ${RESOURCE_LIST_MAX_LINE_CHARS} characters per line`
+                  }
+                />
+                <span
+                  className={
+                    !error && (count > maxItems || overLines.length > 0)
+                      ? "small field-error"
+                      : "small muted"
+                  }
+                >
+                  {isSources
+                    ? `${count} / ${maxItems} links`
+                    : !error && overLines.length > 0
+                      ? `Line ${overLines[0].line} is ${overLines[0].len} / ${RESOURCE_LIST_MAX_LINE_CHARS} characters`
+                      : `${count} / ${maxItems} items`}
+                </span>
+              </>
+            );
+          })()
         ) : f.type === "boolean" ? (
           <input
             type="checkbox"
@@ -1364,8 +1410,13 @@ function CommunityEditorContent() {
                 <SellingRequirementsPrompt error={task.error} retry={() => save(true)} />
                 {notice && <p role="status">{notice}</p>}
                 <div className="editor-save-bar">
-                  <button className="button" disabled={task.pending}>
-                    {id === "new" ? "Save Draft" : "Save Changes"}
+                  <button className="button" disabled={task.pending || publishing}>
+                    {task.pending && !publishing && <LoadingIcon size={16} />}
+                    {task.pending && !publishing
+                      ? "Saving…"
+                      : id === "new"
+                        ? "Save Draft"
+                        : "Save Changes"}
                   </button>
                   {id !== "new" && (
                     <Link className="button subtle" to={recordPath(kind, id, challenge ? "challenge" : undefined)}>
@@ -1375,17 +1426,26 @@ function CommunityEditorContent() {
                   <button
                     type="button"
                     className="button subtle"
-                    disabled={task.pending}
+                    disabled={task.pending || publishing}
                     onClick={e => {
                       if (!materialEditor && !e.currentTarget.form?.reportValidity())
                         return;
                       void task.run(() => save(true), "Published");
                     }}
                   >
-                    {kind === "sessions" && form?.kind === "challenge"
-                      ? "Publish Challenge"
-                      : editorGuidance[kind]?.action || "Publish"}
-                    <ArrowRight size={17} />
+                    {publishing ? (
+                      <>
+                        <LoadingIcon size={16} />
+                        Publishing…
+                      </>
+                    ) : (
+                      <>
+                        {kind === "sessions" && form?.kind === "challenge"
+                          ? "Publish Challenge"
+                          : editorGuidance[kind]?.action || "Publish"}
+                        <ArrowRight size={17} />
+                      </>
+                    )}
                   </button>
                 </div>
               </fieldset>
@@ -1393,6 +1453,7 @@ function CommunityEditorContent() {
           )
         )}
       </DataState>
+      <PublishingOverlay active={publishing} label="Publishing…" />
       {blocker.state === "blocked" && (
         <Confirm
           title="Leave Unsaved Changes?"

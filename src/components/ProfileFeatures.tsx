@@ -5,10 +5,12 @@ import { ArrowUpRight, FileText, Plus } from "@/components/icons";
 import type { ProfileOpenness, Opportunity, Profile } from "../domain/models";
 import { enumLabel, OPENNESS_OPTIONS, PROJECT_CATEGORIES } from "../domain/labels";
 import { Badge, Field, Tags, calendarLabel } from "./ui";
-export const categoryOptions = PROJECT_CATEGORIES.map(([value, label]) => ({
-  value,
-  label
-}));
+export const categoryOptions = [...PROJECT_CATEGORIES]
+  .map(([value, label]) => ({
+    value,
+    label
+  }))
+  .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true }));
 export function OpennessEditor({
   value,
   onChange
@@ -23,7 +25,10 @@ export function OpennessEditor({
         <fieldset key={group}>
           <legend>{group}</legend>
           <div className="option-grid">
-            {OPENNESS_OPTIONS.filter(o => o[2] === group).map(([kind, label]) => (
+            {OPENNESS_OPTIONS.filter(o => o[2] === group)
+              .slice()
+              .sort((a, b) => a[1].localeCompare(b[1], undefined, { sensitivity: "base", numeric: true }))
+              .map(([kind, label]) => (
               <label
                 className={`choice-chip ${value.some(p => p.kind === kind) ? "selected" : ""}`}
                 key={kind}

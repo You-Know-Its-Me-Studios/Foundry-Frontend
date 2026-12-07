@@ -39,7 +39,14 @@ export function CompensationEditor({
         </legend>
         <p className="small muted">Unpaid must stand alone.</p>
         <div className="option-grid">
-          {COMPENSATION_KINDS.map(k => (
+          {[...COMPENSATION_KINDS]
+            .sort((a, b) =>
+              enumLabel(a).localeCompare(enumLabel(b), undefined, {
+                sensitivity: "base",
+                numeric: true
+              })
+            )
+            .map(k => (
             <label
               className={`choice-chip ${c.kinds.includes(k) ? "selected" : ""}`}
               key={enumLabel(k)}

@@ -1,8 +1,12 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { X } from "@/components/icons";
 
 import { enumLabel, uiLabel } from "../domain/labels";
 import { Field } from "./ui";
+
+const compareLabels = (a: string, b: string) =>
+  a.localeCompare(b, undefined, { sensitivity: "base", numeric: true });
+
 export function MultiSelect({
   label,
   options,
@@ -15,7 +19,8 @@ export function MultiSelect({
   error,
   hint,
   required,
-  collapsible = true
+  collapsible = true,
+  sort = true
 }: {
   label: string;
   searchable?: boolean;
@@ -27,6 +32,8 @@ export function MultiSelect({
   required?: boolean;
   /** Show only the chosen values until "Edit / Search" opens the options. */
   collapsible?: boolean;
+  /** Sort groups and options alphabetically by label (default true). */
+  sort?: boolean;
   options: readonly { value: string; label: string; group?: string }[];
   value: readonly string[];
   onChange: (value: string[]) => void;
@@ -35,7 +42,14 @@ export function MultiSelect({
   const [open, setOpen] = useState(!collapsible);
   const searchId = useId();
   useEffect(() => setQuery(""), [resetKey]);
-  const visible = options.filter(
+  const orderedOptions = useMemo(() => {
+    if (!sort) return options;
+    return [...options].sort((a, b) => {
+      const groupDiff = compareLabels(a.group || "", b.group || "");
+      return groupDiff !== 0 ? groupDiff : compareLabels(a.label, b.label);
+    });
+  }, [options, sort]);
+  const visible = orderedOptions.filter(
     o => !query || `${o.label} ${o.group || ""}`.toLowerCase().includes(query.toLowerCase())
   );
   const groups = new Map<string, typeof visible>();
@@ -56,6 +70,11 @@ export function MultiSelect({
     setSelected(next);
     onChange(next);
   };
+  const labelFor = (val: string) =>
+    options.find(o => o.value === val)?.label || enumLabel(val);
+  const displayedSelected = sort
+    ? [...selected].sort((a, b) => compareLabels(labelFor(a), labelFor(b)))
+    : selected;
   const choice = (option: (typeof visible)[number]) => (
     <label
       key={option.value}
@@ -149,7 +168,7 @@ export function MultiSelect({
   );
   return (
     <fieldset
-      className={`multi-select ${searchable ? "searchable" : ""} ${error ? "field-invalid" : ""}`}
+      className={`multi-select ${searchable ? "searchable" : ""} ${open ? "is-open" : ""} ${error ? "field-invalid" : ""}`}
       data-field={name}
       aria-invalid={error ? true : undefined}
       aria-describedby={error ? searchId + "-error" : undefined}
@@ -175,7 +194,9 @@ export function MultiSelect({
       )}
       {collapsible && (
         <div className="multi-select-summary">
-          {!selected.length && <span className="small muted">None selected</span>}
+          <span className="small muted">
+            {selected.length ? `${selected.length} selected` : "None selected"}
+          </span>
           <button
             type="button"
             className="button subtle small multi-select-toggle"
@@ -190,25 +211,29 @@ export function MultiSelect({
           </button>
         </div>
       )}
-      {selected.length > 0 && (
-        <div className="selected-values">
-          {selected.map(v => (
-            <span key={v}>
-              {options.find(o => o.value === v)?.label || enumLabel(v)}
-              <button
-                type="button"
-                aria-label={`Remove ${options.find(o => o.value === v)?.label || v}`}
-                onClick={() => {
-                  choose(selected.filter(x => x !== v));
-                }}
-              >
-                <X size={13} />
-              </button>
-            </span>
-          ))}
+      {open && choices}
+      {(open || displayedSelected.length > 0) && (
+        <div className={`selected-values${displayedSelected.length === 0 ? " is-empty" : ""}`}>
+          {displayedSelected.length > 0 ? (
+            displayedSelected.map(v => (
+              <span key={v}>
+                {labelFor(v)}
+                <button
+                  type="button"
+                  aria-label={`Remove ${options.find(o => o.value === v)?.label || v}`}
+                  onClick={() => {
+                    choose(selected.filter(x => x !== v));
+                  }}
+                >
+                  <X size={13} />
+                </button>
+              </span>
+            ))
+          ) : (
+            <span className="selected-values-empty small muted">No options selected yet</span>
+          )}
         </div>
       )}
-      {open && choices}
     </fieldset>
   );
 }

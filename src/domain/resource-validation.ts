@@ -1,15 +1,55 @@
 export const RESOURCE_FILE_REQUIRED =
   "Attach a file to this version, or remove the empty entry.";
+export const RESOURCE_LIST_MAX_ITEMS = 100;
+export const RESOURCE_LIST_MAX_LINE_CHARS = 200;
+export const RESOURCE_SOURCES_MAX_ITEMS = 30;
 
 export type ResourceValidationInput = {
   title?: string;
   summary?: string;
   contents?: string[];
+  tools?: string[];
+  objectives?: string[];
+  disciplines?: string[];
+  categories?: string[];
   thumbnailMediaId?: string | null;
   imageMediaIds?: string[];
   files?: { mediaId?: string; version?: string; notes?: string }[];
   sources?: string[];
+  prerequisites?: string;
+  setupInstructions?: string;
+  constraints?: string;
+  deliverables?: string;
+  problem?: string;
+  approach?: string;
+  humanDecisions?: string;
+  failures?: string;
+  verification?: string;
+  outcome?: string;
+  aiInvolvement?: string;
 };
+
+function validateListField(
+  fields: Record<string, string>,
+  key: "contents" | "tools" | "objectives",
+  items?: string[]
+) {
+  if (!items) return;
+  const nonEmpty = items.map(line => line.trim()).filter(Boolean);
+  if (nonEmpty.length > RESOURCE_LIST_MAX_ITEMS) {
+    fields[key] =
+      `List at most ${RESOURCE_LIST_MAX_ITEMS} items, one per line (currently ${nonEmpty.length}).`;
+    return;
+  }
+  for (const [index, raw] of items.entries()) {
+    const trimmed = raw.trim();
+    if (trimmed.length > RESOURCE_LIST_MAX_LINE_CHARS) {
+      fields[key] =
+        `Line ${index + 1} is ${trimmed.length} characters (maximum ${RESOURCE_LIST_MAX_LINE_CHARS} characters per line).`;
+      return;
+    }
+  }
+}
 
 export function resourceFormErrors(input: ResourceValidationInput, publish: boolean) {
   const fields: Record<string, string> = {};
@@ -26,6 +66,29 @@ export function resourceFormErrors(input: ResourceValidationInput, publish: bool
       : "Keep the summary within 2,000 characters.";
   if (publish && !input.contents?.some((item: string) => item.trim()))
     fields.contents = "List what people get in What's Included.";
+  validateListField(fields, "contents", input.contents);
+  validateListField(fields, "tools", input.tools);
+  validateListField(fields, "objectives", input.objectives);
+  if ((input.disciplines || []).length > 40)
+    fields.disciplines = "Choose up to 40 disciplines.";
+  if ((input.categories || []).length > 10)
+    fields.categories = "Choose up to 10 categories.";
+  for (const key of [
+    "prerequisites",
+    "setupInstructions",
+    "constraints",
+    "deliverables",
+    "problem",
+    "approach",
+    "humanDecisions",
+    "failures",
+    "verification",
+    "outcome",
+    "aiInvolvement"
+  ] as const) {
+    if ((input[key] || "").length > 16000)
+      fields[key] = "Keep this field within 16,000 characters.";
+  }
   if (publish && !input.thumbnailMediaId)
     fields.thumbnailMediaId = "Add a thumbnail before publishing this resource.";
   if (
@@ -40,6 +103,9 @@ export function resourceFormErrors(input: ResourceValidationInput, publish: bool
     if ((file.notes || "").length > 16000)
       fields[`files.${index}.notes`] = "Keep release notes within 16,000 characters.";
   }
+  const nonEmptySources = (input.sources || []).filter(s => s.trim());
+  if (nonEmptySources.length > RESOURCE_SOURCES_MAX_ITEMS)
+    fields.sources = `Enter at most ${RESOURCE_SOURCES_MAX_ITEMS} links, one per line (currently ${nonEmptySources.length}).`;
   for (const [index, source] of (input.sources || []).entries()) {
     try {
       if (

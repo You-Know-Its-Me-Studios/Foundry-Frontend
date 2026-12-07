@@ -18,6 +18,7 @@ import type { PortfolioSite } from "../domain/expansion";
 import { WorkSampleFields } from "../components/ProfileWorkSamples";
 import { DataState } from "../components/ExpansionUI";
 import { Badge, ErrorBox, Field, Modal } from "../components/ui";
+import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { portfolioPath } from "../domain/profile-path";
 
 type Draft = Pick<
@@ -142,51 +143,57 @@ function PortfolioEditor() {
       (region?.querySelector<HTMLElement>("input, textarea, select, button") || region)?.focus();
     });
   };
+  const [publishing, setPublishing] = useState(false);
   const save = async (step = Math.min(form?.editingStep || 0, maxStep), publish = false) => {
     const fields = prerequisiteIssues(workflow, publish ? 4 : step);
     if (Object.keys(fields).length) {
       focusProblem(fields);
       return;
     }
-    return task.run(async () => {
-      if (!form) throw new Error("Your portfolio has not loaded. Retry.");
-      const saved = await expansionServices.community.save(
-        "portfolios",
-        { ...form, editingStep: step },
-        id === "new" ? undefined : id
-      );
-      if (!alive.current || currentId.current !== id) return saved;
-      dirty.current = false;
-      setChanged(false);
-      const savedForm = saved.draft || saved;
-      setForm({
-        ...form,
-        ...savedForm,
-        editingStep: Math.min(
-          savedForm.editingStep || 0,
-          availableStep(
-            portfolioWorkflowIssues(
-              savedForm,
-              person.portfolio.map(work => work.id)
+    if (publish) setPublishing(true);
+    try {
+      return await task.run(async () => {
+        if (!form) throw new Error("Your portfolio has not loaded. Retry.");
+        const saved = await expansionServices.community.save(
+          "portfolios",
+          { ...form, editingStep: step },
+          id === "new" ? undefined : id
+        );
+        if (!alive.current || currentId.current !== id) return saved;
+        dirty.current = false;
+        setChanged(false);
+        const savedForm = saved.draft || saved;
+        setForm({
+          ...form,
+          ...savedForm,
+          editingStep: Math.min(
+            savedForm.editingStep || 0,
+            availableStep(
+              portfolioWorkflowIssues(
+                savedForm,
+                person.portfolio.map(work => work.id)
+              )
             )
           )
-        )
-      });
-      state.update(saved);
-      // Keep the saved draft reachable even if publication fails.
-      if (id === "new") navigate(`/workspace/portfolio/${saved.id}`, { replace: true });
-      if (publish) {
-        const published = await expansionServices.community.action(
-          "portfolios",
-          saved.id,
-          "publish"
-        );
-        if (!alive.current || currentId.current !== id) return published;
-        state.update(published);
-        setNotice("Portfolio published.");
-      } else setNotice("Portfolio saved.");
-      return saved;
-    }, publish ? "Portfolio Published" : "Portfolio Saved");
+        });
+        state.update(saved);
+        // Keep the saved draft reachable even if publication fails.
+        if (id === "new") navigate(`/workspace/portfolio/${saved.id}`, { replace: true });
+        if (publish) {
+          const published = await expansionServices.community.action(
+            "portfolios",
+            saved.id,
+            "publish"
+          );
+          if (!alive.current || currentId.current !== id) return published;
+          state.update(published);
+          setNotice("Portfolio published.");
+        } else setNotice("Portfolio saved.");
+        return saved;
+      }, publish ? "Portfolio Published" : "Portfolio Saved");
+    } finally {
+      if (publish && alive.current) setPublishing(false);
+    }
   };
   const addSample = () =>
     void task.run(async () => {
@@ -270,10 +277,17 @@ function PortfolioEditor() {
             ) : (
               <button
                 className="button"
-                disabled={task.pending || !!sample}
+                disabled={task.pending || publishing || !!sample}
                 onClick={() => void save(3, true)}
               >
-                Publish Portfolio
+                {publishing ? (
+                  <>
+                    <LoadingIcon size={16} />
+                    Publishing…
+                  </>
+                ) : (
+                  "Publish Portfolio"
+                )}
               </button>
             )}
             <Link className="text-link" to="/workspace/publishing">
@@ -541,6 +555,7 @@ function PortfolioEditor() {
           </div>
         </Modal>
       )}
+      <PublishingOverlay active={publishing} label="Publishing portfolio…" />
     </AccountPage>
   );
 }

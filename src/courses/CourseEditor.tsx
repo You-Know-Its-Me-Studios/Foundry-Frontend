@@ -13,6 +13,7 @@ import { shareState } from "../components/ShareToAlloyModal";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Badge, ErrorBox, Modal } from "../components/ui";
+import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { ServiceError } from "../domain/models";
 import type {
   CourseArea,
@@ -429,6 +430,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   const [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false);
   async function publishCourse() {
     setPublishing(true);
+    let navigatingAway = false;
     try {
       if (uploading)
         throw new Error("Wait for files to finish uploading.");
@@ -452,6 +454,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
       }
       // Like the Marketplace editor, a successful publish opens the live page.
       allowLeave.current = true;
+      navigatingAway = true;
       editor.forgetRecovery();
       toast(republishing ? "Course changes published." : "Course published.");
       // The live course page offers a post on Alloy Home; an update names its new version.
@@ -464,7 +467,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         })
       });
     } finally {
-      setPublishing(false);
+      if (!navigatingAway) setPublishing(false);
     }
   }
   function requestMedia(kind: CourseMediaKind) {
@@ -715,15 +718,20 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               disabled={upToDate || publishing || pending || !!blockedReason || blockers.length > 0}
               onClick={() => void run(publishCourse)}
             >
-              {upToDate
-                ? "Published"
-                : publishing
-                  ? "Publishing…"
-                  : course.publishedVersion
-                    ? "Publish Changes"
-                    : data.pricing.mode === "paid"
-                      ? "Publish Paid Course"
-                      : "Publish Free Course"}
+              {upToDate ? (
+                "Published"
+              ) : publishing ? (
+                <>
+                  <LoadingIcon size={16} />
+                  Publishing…
+                </>
+              ) : course.publishedVersion ? (
+                "Publish Changes"
+              ) : data.pricing.mode === "paid" ? (
+                "Publish Paid Course"
+              ) : (
+                "Publish Free Course"
+              )}
             </button>
           )}
           <CourseWorkspaceMenu label="More">
@@ -1236,6 +1244,10 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           </div>
         </Modal>
       )}
+      <PublishingOverlay
+        active={publishing}
+        label={course.publishedVersion ? "Publishing changes…" : "Publishing course…"}
+      />
     </div>
   );
 }

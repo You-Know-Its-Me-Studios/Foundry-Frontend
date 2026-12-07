@@ -249,6 +249,7 @@ export function Marketplace() {
                 />
                 <MultiSelect
                   label="Windows"
+                  sort={false}
                   options={WINDOWS_VERSIONS.map(version => ({ ...version }))}
                   value={get("windows")}
                   onChange={v => set("windows", v)}

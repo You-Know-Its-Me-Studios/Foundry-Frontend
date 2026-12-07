@@ -51,7 +51,11 @@ export const editorGuidance: Partial<Record<CommunityKind, { body: string; actio
 };
 export const resourceHints: Record<string, string> = {
   contents:
-    "List what's included, one item per line. People see this preview before opening or buying it.",
+    "List what's included, one item per line (up to 100 items, 200 characters per line). People see this preview before opening or buying it.",
+  tools: "List tools used, one item per line (up to 100 items, 200 characters per line).",
+  objectives:
+    "List learning objectives, one item per line (up to 100 items, 200 characters per line).",
+  sources: "Enter full HTTP or HTTPS links, one per line (up to 30 links).",
   plusIncluded:
     "Adding this to Plus requires a funded creator agreement.",
   access:
