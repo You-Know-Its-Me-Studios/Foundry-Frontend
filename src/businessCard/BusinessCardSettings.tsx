@@ -260,7 +260,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
         />
       )}
 
-      <div style={{ display: "grid", gap: 22 }}>
+      <div style={{ display: "grid", gap: 22, minWidth: 0 }}>
         <CanvasCardStudio
           ref={studioRef}
           activeTemplate={starterTemplateOf(draft.template)}

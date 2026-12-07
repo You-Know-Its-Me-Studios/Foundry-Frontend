@@ -368,7 +368,7 @@ export function buildFrontTemplateJson(preset: CardTemplatePreset, card: Recipie
   return {
     version: "7.0.0",
     background: preset.bg,
-    objects
+    objects: objects.map((obj) => ({ originX: "left", originY: "top", ...obj }))
   };
 }
 
@@ -449,6 +449,6 @@ export async function buildBackTemplateJson(
   return {
     version: "7.0.0",
     background: preset.bg,
-    objects
+    objects: objects.map((obj) => ({ originX: "left", originY: "top", ...obj }))
   };
 }

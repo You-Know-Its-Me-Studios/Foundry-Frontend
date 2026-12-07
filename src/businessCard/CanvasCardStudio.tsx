@@ -11,11 +11,11 @@ import {
   Canvas,
   Circle,
   FabricImage,
+  FabricObject,
   Line,
   Rect,
   StaticCanvas,
-  Textbox,
-  type FabricObject
+  Textbox
 } from "fabric";
 import {
   ArrowClockwise,
@@ -51,6 +51,11 @@ import {
 import { buildBusinessCardPrintPdf } from "./exportCardPdf";
 import type { CardCanvasLayout, RecipientBusinessCard } from "../services/businessCard";
 import styles from "./CanvasCardStudio.module.css";
+
+// Fabric.js v7 defaults object origin to center/center; anchor business card layouts to top-left
+// so coordinates match standard print bleed, safe-zone, and template geometry.
+FabricObject.ownDefaults.originX = "left";
+FabricObject.ownDefaults.originY = "top";
 
 export type CardSide = "front" | "back";
 
@@ -273,12 +278,13 @@ export const CanvasCardStudio = forwardRef<
     const resize = () => {
       const stage = stageRef.current;
       if (!stage) return;
-      const available = Math.max(260, stage.clientWidth - 36);
+      const available = Math.max(240, stage.clientWidth - 36);
       const displayW = Math.min(CARD_CANVAS_WIDTH, available);
       const displayH = Math.round(displayW * (CARD_CANVAS_HEIGHT / CARD_CANVAS_WIDTH));
       canvas.setDimensions({ width: `${displayW}px`, height: `${displayH}px` }, { cssOnly: true });
     };
     resize();
+    const rafId = window.requestAnimationFrame(resize);
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     if (ro && stageRef.current) ro.observe(stageRef.current);
 
@@ -296,6 +302,7 @@ export const CanvasCardStudio = forwardRef<
 
     return () => {
       cancelled = true;
+      window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       fabricRef.current = null;
       void canvas.dispose();
@@ -388,6 +395,8 @@ export const CanvasCardStudio = forwardRef<
     if (!canvas) return;
     const isLightBg = bgColor === "#F7F5F0" || bgColor === "#FFFFFF" || bgColor === "#E6EAF0";
     const tb = new Textbox(heading ? "Heading" : "Double-click to edit", {
+      originX: "left",
+      originY: "top",
       left: 120,
       top: heading ? 120 : 210,
       width: 340,
@@ -407,6 +416,8 @@ export const CanvasCardStudio = forwardRef<
     const canvas = fabricRef.current;
     if (!canvas) return;
     const rect = new Rect({
+      originX: "left",
+      originY: "top",
       left: 260,
       top: 175,
       width: 180,
@@ -426,6 +437,8 @@ export const CanvasCardStudio = forwardRef<
     const canvas = fabricRef.current;
     if (!canvas) return;
     const circle = new Circle({
+      originX: "left",
+      originY: "top",
       left: 325,
       top: 175,
       radius: 48,
@@ -442,6 +455,8 @@ export const CanvasCardStudio = forwardRef<
     const canvas = fabricRef.current;
     if (!canvas) return;
     const line = new Line([120, 225, 420, 225], {
+      originX: "left",
+      originY: "top",
       stroke: "#6C82FF",
       strokeWidth: 3
     });
@@ -459,6 +474,8 @@ export const CanvasCardStudio = forwardRef<
     const dataUrl = await generateQrDataUrl(qrTarget, "#0D111A", "#FFFFFF");
     const img = await FabricImage.fromURL(dataUrl);
     img.set({
+      originX: "left",
+      originY: "top",
       left: 520,
       top: 145,
       scaleX: 150 / (img.width || 360),
@@ -483,6 +500,8 @@ export const CanvasCardStudio = forwardRef<
       const maxH = 160;
       const scale = Math.min(maxW / (img.width || maxW), maxH / (img.height || maxH), 1);
       img.set({
+        originX: "left",
+        originY: "top",
         left: Math.round((CARD_CANVAS_WIDTH - (img.width || 100) * scale) / 2),
         top: Math.round((CARD_CANVAS_HEIGHT - (img.height || 100) * scale) / 2),
         scaleX: scale,
