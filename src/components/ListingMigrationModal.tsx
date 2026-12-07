@@ -84,6 +84,13 @@ const LICENSE_OPTIONS = [
   { value: "game-personal", label: "Game (Personal)" }
 ];
 
+const allowedLicensesForCategory = (category: string): string[] => {
+  if (category === "small-games") return ["game-personal"];
+  if (category === "game-assets") return ["asset-commercial", "asset-personal"];
+  if (category === "audio") return ["audio-commercial", "audio-personal"];
+  return ["code-commercial"];
+};
+
 const SORTED_MARKET_CATEGORIES = [...MARKET_CATEGORIES].sort((a, b) =>
   a.label.localeCompare(b.label, undefined, { sensitivity: "base" })
 );
@@ -228,10 +235,14 @@ export function ListingMigrationModal({
       }
       const result = await request<MigrationResult>("/workspace/migrate", "POST", payload);
       const verb = sourceAction === "move" ? "Moved" : "Copied";
+      const draftNote =
+        targetKind === "product"
+          ? `${verb} to Your Storefront as a draft. Complete the publish checklist and publish it to appear in Marketplace.`
+          : `${verb} to ${kindLabel(targetKind)}s as a draft. Review and publish it when ready.`;
       toast?.(
         result.warnings.length
-          ? `${verb} to ${kindLabel(targetKind)}. ${result.warnings[0]}`
-          : `${verb} to ${kindLabel(targetKind)}.`
+          ? `${draftNote} ${result.warnings[0]}`
+          : draftNote
       );
       onMigrated?.(result);
       navigatingAway = true;
@@ -375,7 +386,12 @@ export function ListingMigrationModal({
                       <select
                         value={marketCategory}
                         disabled={submitting}
-                        onChange={e => setMarketCategory(e.target.value)}
+                        onChange={e => {
+                          const nextCategory = e.target.value;
+                          setMarketCategory(nextCategory);
+                          const allowed = allowedLicensesForCategory(nextCategory);
+                          if (!allowed.includes(licenseKind)) setLicenseKind(allowed[0]);
+                        }}
                       >
                         {SORTED_MARKET_CATEGORIES.map(c => (
                           <option key={c.value} value={c.value}>
@@ -405,7 +421,9 @@ export function ListingMigrationModal({
                       disabled={submitting}
                       onChange={e => setLicenseKind(e.target.value)}
                     >
-                      {LICENSE_OPTIONS.map(l => (
+                      {LICENSE_OPTIONS.filter(l =>
+                        allowedLicensesForCategory(marketCategory).includes(l.value)
+                      ).map(l => (
                         <option key={l.value} value={l.value}>
                           {l.label}
                         </option>

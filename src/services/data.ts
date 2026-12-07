@@ -72,10 +72,11 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 
 /** Keep automatic refreshes within the feature whose persisted records changed. */
 export function resourceAffected(key: string, path: string) {
+  const isMigrate = /^\/workspace\/migrate(?:\/|$)/.test(path);
   if (/^project-(?:ownership-transfers|membership-history):/.test(key))
     return /^\/(?:projects|project-ownership-transfers)(?:\/|$)/.test(path);
   if (/^(?:my-files:|file-folder-picker:|existing-files:)/.test(key))
-    return /^\/(?:files|media)(?:\/|$)/.test(path);
+    return isMigrate || /^\/(?:files|media)(?:\/|$)/.test(path);
   if (/^alloy-(?:directory|people|person):/.test(key))
     return /^\/(?:profiles|alloy\/(?:conversations|communities|account|people)|auth)(?:\/|$)/.test(
       path
@@ -102,25 +103,37 @@ export function resourceAffected(key: string, path: string) {
 
   if (/^(editor:|market-editor:|course-editor:)/.test(key)) return false;
   if (/^next-steps:/.test(key))
-    return /^\/(?:profiles|projects|applications|courses|community|marketplace|alloy)(?:\/|$)/.test(
-      path
+    return (
+      isMigrate ||
+      /^\/(?:profiles|projects|applications|courses|community|marketplace|alloy)(?:\/|$)/.test(
+        path
+      )
     );
   if (key === "workspace-navigation")
-    return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles|courses)/.test(
-      path
+    return (
+      isMigrate ||
+      /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles|courses)/.test(
+        path
+      )
     );
   if (/^data:/.test(key)) {
     if (/^data:options:/.test(key))
       return /^\/(?:profiles|projects|roles|community|applications|offers)(?:\/|$)/.test(path);
     if (/^data:(?:home|project|workspace-projects|person):/.test(key))
-      return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|interest|profiles|saved|recruitment|availability|community)/.test(
-        path
+      return (
+        isMigrate ||
+        /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|interest|profiles|saved|recruitment|availability|community)/.test(
+          path
+        )
       );
     if (/^data:recruitment:/.test(key))
       return /^\/(?:applications|invitations|offers|interest|projects|roles)/.test(path);
     if (/^data:library:/.test(key))
-      return /^\/(?:saved|saved-searches|projects|roles|offers|profiles|marketplace|notifications)/.test(
-        path
+      return (
+        isMigrate ||
+        /^\/(?:saved|saved-searches|projects|roles|offers|profiles|marketplace|notifications)/.test(
+          path
+        )
       );
     if (/^data:profile-edit:/.test(key)) return /^\/(?:profiles|media|availability)/.test(path);
       return false;
@@ -134,12 +147,15 @@ export function resourceAffected(key: string, path: string) {
     return /^\/marketplace\/(?:products\/[^/]+\/wishlist|stores\/[^/]+\/follow)/.test(path);
   if (/^market-store-staff:/.test(key)) return /^\/marketplace\/stores\/[^/]+\/staff/.test(path);
   if (/^(?:market-own-products|market-bundle-products|discount-products)/.test(key))
-    return /^\/marketplace\/(?:stores\/[^/]+\/products|manage\/(?:products|releases))/.test(path);
+    return (
+      isMigrate ||
+      /^\/marketplace\/(?:stores\/[^/]+\/products|manage\/(?:products|releases))/.test(path)
+    );
   if (/^(?:market-support:|support-case:|support-order:)/.test(key))
     return /^\/marketplace\/(?:support|orders|refunds)/.test(path);
   if (/^(?:market-|support-)/.test(key))
-    return /^\/(?:marketplace|auth\/identity)/.test(path);
-  if (/^(?:course|courses)/.test(key)) return /^\/courses/.test(path);
+    return isMigrate || /^\/(?:marketplace|auth\/identity)/.test(path);
+  if (/^(?:course|courses)/.test(key)) return isMigrate || /^\/courses/.test(path);
   if (/^(?:billing|.*-account|intro-cost|purchase-pricing|pricing)/.test(key))
     return /^\/(?:commerce|marketplace|agreements|auth\/identity)/.test(path);
   if (/^(?:catalog|role-plan|fit|application-feedback|comparison-plan)/.test(key))
@@ -151,8 +167,11 @@ export function resourceAffected(key: string, path: string) {
       key
     )
   )
-    return /^\/(?:community|creator-bundles|workspace\/saved-resources|saved-searches|commerce|profiles)/.test(
-      path
+    return (
+      isMigrate ||
+      /^\/(?:community|creator-bundles|workspace\/saved-resources|saved-searches|commerce|profiles)/.test(
+        path
+      )
     );
   return false;
 }
