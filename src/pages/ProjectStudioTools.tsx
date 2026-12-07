@@ -7,7 +7,7 @@ import { DataState } from "../components/ExpansionUI";
 import { FeatureGate, tool, UpgradeLink, useMembership } from "../components/MembershipTools";
 import { PlaytestVaultSection } from "../components/PlaytestVaultSection";
 import { CopyTextButton } from "../components/PresenceHubBar";
-import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
+import { Badge, DateLabel, ErrorBox, Field, HintTip } from "../components/ui";
 import { API_BASE, request } from "../services/api";
 import { applicationHeaders } from "../services/application";
 import "./project-studio-tools.css";
@@ -182,7 +182,9 @@ function TeamRadarContent({ projectId }: { projectId: string }) {
     <section className="panel studio-tool-panel" aria-labelledby="team-radar-heading">
       <div className="studio-tool-head">
         <div>
-          <h2 id="team-radar-heading">Team Chemistry &amp; Timezone Radar</h2>
+          <h2 id="team-radar-heading">
+            Timezone &amp; Skill Overlap <HintTip term="team-radar" align="start" />
+          </h2>
           <p>
             Shows when your team&apos;s working hours overlap, which skills only one person covers,
             and warnings for shortlisted candidates, using the hours and skills people have shared.
@@ -222,7 +224,7 @@ function TeamRadarContent({ projectId }: { projectId: string }) {
                 </dd>
               </div>
               <div className="studio-stat">
-                <dt>Uncovered / Bus-Factor-1 Skills</dt>
+                <dt>Skill Gaps / Single-Owner Skills</dt>
                 <dd>
                   {report.skillRadar.uncoveredCount} / {report.skillRadar.singlePointCount}
                 </dd>
@@ -429,7 +431,7 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
       <div className="studio-tool-head">
         <div>
           <h2 id="project-clearance-heading">
-            Provenance, License Clearance &amp; Studio Credit Roll
+            Publisher License &amp; Credits Report <HintTip term="clearance-pack" align="start" />
           </h2>
           <p>
             Check your Built With licenses against your team size, review human and AI work in the
@@ -525,7 +527,9 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
                 <dd>{report.provenance.workbenchIterations}</dd>
               </div>
               <div className="studio-stat">
-                <dt>AI Session Capsules / MCP</dt>
+                <dt>
+                  AI Work Summaries / MCP <HintTip term="session-capsules" />
+                </dt>
                 <dd>
                   {report.provenance.sessionCapsules} / {report.provenance.mcpWriteEvents}
                 </dd>
@@ -1000,13 +1004,15 @@ export function ProjectContractorGrantsPanel({ projectId }: { projectId: string 
     <section className="panel toolkit-card">
       <div className="toolkit-card-head">
         <div>
-          <h2>$0 Expiring Scoped Contractor Access</h2>
+          <h2>
+            Expiring Contractor Access <HintTip term="contractor-access" align="start" />
+          </h2>
           <p className="toolkit-card-sub">
             Grant temporary, time-boxed workspace access to external QA, audio, or art contractors
-            with zero seat cost and zero billing, payout, or ownership permissions.
+            for free, with zero billing, payout, or ownership permissions.
           </p>
         </div>
-        <Badge tone="active">$0 Seat Tax</Badge>
+        <Badge tone="active">Free · No Seat Cost</Badge>
       </div>
 
       <ErrorBox error={task.error} />

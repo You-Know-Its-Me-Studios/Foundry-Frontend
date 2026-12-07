@@ -5,6 +5,7 @@ import { trustApi, type ProoflineStatus } from "../services/trust";
 import { Link } from "./ApplicationNavigation";
 import { ProoflineBadge } from "./BrandMarks";
 import { ErrorBox } from "./ui";
+import { HintTip } from "./ui/hint-tip";
 import styles from "./ProoflineProgress.module.css";
 
 function Milestone({ met, title, children, action }: { met: boolean; title: string; children: ReactNode; action?: ReactNode }) {
@@ -99,7 +100,10 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
       <header className={styles.header}>
         {!status.earned && <ProoflineBadge size="icon" earned={false} iconSize={32} />}
         <div>
-          <h2 id="proofline-progress-heading">{status.earned ? <ProoflineBadge size="hero" /> : "Proofline Progress"}</h2>
+          <h2 id="proofline-progress-heading">
+            {status.earned ? <ProoflineBadge size="hero" /> : "Proofline Progress"}
+            <HintTip term="proofline" align="start" />
+          </h2>
           <p className="small muted">
             {status.earned
               ? "Your Proofline badge is live on your Profile, Storefront and Package X-Ray cards."

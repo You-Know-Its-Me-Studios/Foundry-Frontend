@@ -480,11 +480,11 @@ export function Pricing() {
       return {
         heading: "Everything in Solo + Creator, plus",
         items: [
-          "Recruiting Shortlists, Team Chemistry & Timezone Radar + Provenance & Studio Credit Rolls",
+          "Timezone & Skill Overlap Radar + Publisher License & Credits Reports",
           "External Client & Publisher Review Portals (Workbench + Kanban + weekly digests)",
           "Creator Affiliate Program (10% to 30% referral links) & Custom Storefront Domain",
           "Automated buyer PDF/asset watermarking for books, guides & asset packs",
-          "Unlimited Glint Game Jam hosting + Verified Studio Trust Check included",
+          "Unlimited Glint Game Jam hosting + Verified Identity Badge included",
           "Optional Extra Studio Team Seats (+$9/mo each on one consolidated bill)"
         ]
       };
@@ -1426,7 +1426,7 @@ export function Pricing() {
                       <h2 id="passes-burst-heading">One-Time Burst Passes &amp; Bid Top-Ups</h2>
                       <p className="muted">
                         No recurring subscription required. Grab launch firepower, a 30-day hiring
-                        burst, extra applications, a Game Jam host pass, or a verified trust check
+                        burst, extra applications, a Game Jam host pass, or an ID verification badge
                         whenever you need it.
                       </p>
                     </div>

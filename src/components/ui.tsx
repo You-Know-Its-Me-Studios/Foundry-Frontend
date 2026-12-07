@@ -1,5 +1,6 @@
 export { Field, useFieldControl } from "./ui/field";
 export { ErrorBox } from "./ui/errors";
+export { HintTip, FirstVisitTip } from "./ui/hint-tip";
 export { MediaImage, MediaLink } from "./ui/media";
 export { Arrow, Avatar, controlLabel } from "./ui/avatar";
 export {

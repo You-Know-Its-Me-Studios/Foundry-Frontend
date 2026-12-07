@@ -29,6 +29,7 @@ import {
   Empty,
   ErrorBox,
   Field,
+  HintTip,
   Modal
 } from "../components/ui";
 import { CourseRefund } from "../courses/CourseRefund";
@@ -214,7 +215,8 @@ export function Billing() {
                           {isGrandfatheredLower
                             ? `Grandfathered Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`
                             : `Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`}
-                        </Badge>{" "}
+                        </Badge>
+                        <HintTip term="locked-rate" align="start" />{" "}
                         <span className="small muted">
                           {isGrandfatheredLower
                             ? `Protected below the current ${dollars(currentCatalogCents!)}/${sub.plan === "annual" ? "yr" : "mo"} catalog rate.`
@@ -227,7 +229,7 @@ export function Billing() {
                   {sub.fundedTerms && (
                     <p>
                       {sub.fundedTerms.introductionsPerMonth} included project applications per subscription
-                      month{" "}
+                      month <HintTip term="project-bids" align="start" />{" "}
                       {fundedPeriodCurrent
                         ? "during this funded period"
                         : "in the recorded funded period"}

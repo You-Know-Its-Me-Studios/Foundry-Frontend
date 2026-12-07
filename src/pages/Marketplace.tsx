@@ -22,7 +22,7 @@ import {
   FEW_RESULTS
 } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
-import { Field, Empty } from "../components/ui";
+import { Field, Empty, HintTip } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
 import { MarketplaceDirectory } from "../components/MarketplaceDirectory";
@@ -242,7 +242,10 @@ export function Marketplace() {
                   checked={params.get("xrayClean") === "1"}
                   onChange={e => set("xrayClean", e.target.checked ? "1" : "")}
                 />
-                <span>Package X-Ray Clean (0 outbound hosts, 0 obfuscation)</span>
+                <span>
+                  Package X-Ray Clean (0 outbound hosts, 0 obfuscation)
+                  <HintTip term="package-xray" align="start" />
+                </span>
               </label>
             </BrowseFilterSection>
             {codingFilters && (

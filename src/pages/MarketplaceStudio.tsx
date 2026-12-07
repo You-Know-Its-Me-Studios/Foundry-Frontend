@@ -8,7 +8,7 @@ import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
-import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
+import { Badge, ErrorBox, Field, FirstVisitTip, MediaImage, PageHead } from "../components/ui";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
@@ -282,6 +282,7 @@ export function MarketplaceStudio() {
           </button>
         </p>
       )}
+      <FirstVisitTip id="store" />
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}

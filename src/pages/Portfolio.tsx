@@ -26,7 +26,7 @@ import { ArrowUpRight, ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 
-import { Badge, ErrorBox, Field, PageHead, Unavailable } from "../components/ui";
+import { Badge, ErrorBox, Field, FirstVisitTip, HintTip, PageHead, Unavailable } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
 
 import type { DomainInstructions } from "../domain/expansion";
@@ -249,23 +249,27 @@ function VerifiedTrustBadgeBanner() {
     <section className="panel toolkit-card" style={{ marginBottom: 16 }}>
       <div className="toolkit-card-head">
         <div>
-          <h2>Verified Builder / Studio Trust Check</h2>
+          <h2>
+            Identity Verification <HintTip term="identity-verification" align="start" />
+          </h2>
           <p className="toolkit-card-sub">
             {status.badgeActive
-              ? "Your cryptographic Identity Verified badge is live across your profile, Marketplace storefront, and Glint publisher pages."
+              ? "Your Verified checkmark is live across your profile, Marketplace storefront, and Glint game pages."
               : status.entitled
-                ? "Entitlement active! Complete identity verification in Commercial Onboarding to activate your badge."
-                : "Display a cryptographic Identity Verified badge across Foundry, Marketplace, and Glint (included in Studio, or one-time on Pricing)."}
+                ? "Included with your plan. Verify your ID to show a Verified checkmark on your profile, store, and game pages."
+                : "Show a Verified checkmark across Foundry, Marketplace, and Glint so buyers and collaborators know you're real (included in Studio, or one-time on Pricing)."}
           </p>
         </div>
         <div className="toolkit-row-actions">
-          <Badge>{status.badgeActive ? "Badge Active" : "Not Active"}</Badge>
+          <Badge tone={status.badgeActive ? "active" : "neutral"}>
+            {status.badgeActive ? "Verified" : "Unverified"}
+          </Badge>
           {!status.badgeActive && (
             <Link
               className="button subtle small"
               to={status.entitled ? "/workspace/commercial-onboarding" : "/pricing?tab=passes"}
             >
-              {status.entitled ? "Complete Verification" : "View Trust Check"}
+              {status.entitled ? "Verify Your ID" : "Get Verified"}
             </Link>
           )}
         </div>
@@ -479,6 +483,7 @@ function PortfolioPublishing() {
       }
     >
       <PresenceHubBar active="portfolio" />
+      <FirstVisitTip id="portfolio" />
       <VerifiedTrustBadgeBanner />
       <PortfolioDestination
         onSaved={value => {

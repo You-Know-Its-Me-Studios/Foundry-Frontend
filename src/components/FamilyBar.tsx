@@ -121,16 +121,34 @@ export function FamilyBar({
       <div className="family-bar-inner">
         <nav className="family-apps" aria-label="Apps">
           {app === "foundry" ? (
-            <Link className="family-app family-app-is-foundry" to={home} prefetch="intent" aria-current="page" aria-label="Foundry Home">
+            <Link
+              className="family-app family-app-is-foundry"
+              to={home}
+              prefetch="intent"
+              aria-current="page"
+              aria-label="Foundry Home"
+              title="Foundry: Projects, portfolios, courses & Marketplace"
+            >
               {foundryName}
             </Link>
           ) : (
-            <a className="family-app family-app-is-foundry" href={foundryUrl("/")} suppressHydrationWarning>
+            <a
+              className="family-app family-app-is-foundry"
+              href={foundryUrl("/")}
+              title="Foundry: Projects, portfolios, courses & Marketplace"
+              suppressHydrationWarning
+            >
               {foundryName}
             </a>
           )}
           {app === "alloy" ? (
-            <Link className="family-app family-app-is-alloy" to={home} aria-current="page" aria-label={alloyLabel}>
+            <Link
+              className="family-app family-app-is-alloy"
+              to={home}
+              aria-current="page"
+              aria-label={alloyLabel}
+              title="Alloy: Team Hubs, chat, Kanban boards & Pulse feed"
+            >
               {alloyName}
             </Link>
           ) : (
@@ -138,7 +156,7 @@ export function FamilyBar({
               className="family-app family-app-is-alloy"
               href={alloyHref || alloyPath("/alloy")}
               aria-label={alloyLabel}
-              title={alloyUnreadError || undefined}
+              title={alloyUnreadError || "Alloy: Team Hubs, chat, Kanban boards & Pulse feed"}
               suppressHydrationWarning
             >
               {alloyName}
@@ -150,11 +168,18 @@ export function FamilyBar({
               to={home}
               aria-current="page"
               aria-label={app === "studio" ? "Glint Studio" : "Glint"}
+              title="Glint: Browser-playable indie games & Glint Studio"
             >
               {glintName}
             </Link>
           ) : (
-            <a className="family-app family-app-is-glint" href={glintUrl("/")} aria-label="Glint" suppressHydrationWarning>
+            <a
+              className="family-app family-app-is-glint"
+              href={glintUrl("/")}
+              aria-label="Glint"
+              title="Glint: Browser-playable indie games & Glint Studio"
+              suppressHydrationWarning
+            >
               {glintName}
             </a>
           )}

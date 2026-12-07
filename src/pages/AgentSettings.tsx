@@ -7,7 +7,7 @@ import { useResource } from "../app/useResource";
 import { Link } from "../components/ApplicationNavigation";
 import { SectionLoader } from "../components/loading/Loaders";
 import { UpgradeLink, useMembership } from "../components/MembershipTools";
-import { Badge, Confirm, ErrorBox, Field, Modal } from "../components/ui";
+import { Badge, Confirm, ErrorBox, Field, FirstVisitTip, HintTip, Modal } from "../components/ui";
 import { CodeInput } from "../components/ui/code-input";
 import { agentsApi, mcpEndpoint, type AgentArea, type ConnectedApp, type PersonalToken } from "../services/agents";
 import { authClient, request } from "../services/api";
@@ -98,7 +98,9 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
   return (
     <section className="panel form-stack agent-setup-panel" aria-labelledby="agents-setup">
       <div className="agent-setup-head">
-        <h2 id="agents-setup">Connect an AI App</h2>
+        <h2 id="agents-setup">
+          Connect an AI App <HintTip term="mcp-agents" align="start" />
+        </h2>
         <p className="muted">
           All supported apps use the same MCP endpoint. Sign in with your Foundry account to choose what each app can read or edit.
         </p>
@@ -646,7 +648,7 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
                   {item.allowedProjectIds?.length
                     ? ` · Scoped to ${item.allowedProjectIds.length} project(s)`
                     : ""}
-                  {item.coordination ? " · May claim card file scope and post Session Capsules" : ""}
+                  {item.coordination ? " · May claim task files and post AI Work Summaries (Session Capsules)" : ""}
                 </span>
                 <span className="small muted">
                   Created {when(item.createdAt)} · {item.lastUsedAt ? `Last used ${when(item.lastUsedAt)}` : "Not used yet"}
@@ -811,7 +813,9 @@ function WebhooksSection() {
     <section className="panel toolkit-card" aria-labelledby="developers-webhooks-heading">
       <div className="toolkit-card-head">
         <div>
-          <h2 id="developers-webhooks-heading">Signed Outbound Webhooks</h2>
+          <h2 id="developers-webhooks-heading">
+            Signed Outbound Webhooks <HintTip term="outbound-webhooks" align="start" />
+          </h2>
           <p className="toolkit-card-sub">
             Receive HMAC-SHA256 signed HTTPS deliveries whenever orders complete, licenses activate,
             playtesters file feedback, milestones ship, or proposals are accepted.
@@ -1029,7 +1033,9 @@ function AmityMemorySection() {
     <section className="panel toolkit-card" aria-labelledby="developers-memory-heading">
       <div className="toolkit-card-head">
         <div>
-          <h2 id="developers-memory-heading">Amity AI Studio Memory &amp; Saved Prompts</h2>
+          <h2 id="developers-memory-heading">
+            Amity AI Studio Memory &amp; Saved Prompts <HintTip term="amity" align="start" />
+          </h2>
           <p className="toolkit-card-sub">
             Automatically injected into Amity AI and MCP coding sessions so you never repeat your
             stack, voice, or studio guidelines.
@@ -1212,6 +1218,7 @@ export function AgentSettings() {
       body="Connect coding agents via MCP, configure signed outbound webhooks, and manage persistent Amity AI Studio Memory."
       className="agent-settings"
     >
+      <FirstVisitTip id="developers" />
       <div className="sub-filter-pills" role="tablist" aria-label="Developers and AI sections">
         {(
           [

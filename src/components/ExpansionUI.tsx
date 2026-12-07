@@ -121,7 +121,7 @@ export const displayLabels: Record<string, string> = {
   "pass-launch-sprint": "14-Day Launch Sprint Pass",
   "pass-hiring-sprint": "30-Day Hiring Sprint Pass",
   "pass-game-jam": "Glint Game Jam Host Pass",
-  "pass-verified-trust": "Verified Builder Trust Check",
+  "pass-verified-trust": "Verified Identity Badge",
   "pass-spotlight-7d": "7-Day Labeled Spotlight Boost",
   resource: "Resource",
   engagement: "Engagement",

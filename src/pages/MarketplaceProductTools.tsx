@@ -4,7 +4,7 @@ import { dollars } from "../components/ExpansionUI";
 import { UpgradeLink, useMembership } from "../components/MembershipTools";
 import { PlaytestVaultSection } from "../components/PlaytestVaultSection";
 import { CopyTextButton } from "../components/PresenceHubBar";
-import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
+import { Badge, DateLabel, ErrorBox, Field, HintTip } from "../components/ui";
 import type { MarketProductInput, PublicMarketStore } from "../domain/marketplace";
 import { request } from "../services/api";
 import { API_ROOT } from "../services/connection";
@@ -703,7 +703,9 @@ export function StoreGrowthTools({
       <section className="panel toolkit-card">
         <div className="toolkit-card-head">
           <div>
-            <h2>Card-Testing &amp; Checkout Velocity Shield</h2>
+            <h2>
+              Checkout Fraud Protection <HintTip term="velocity-shield" align="start" />
+            </h2>
             <p className="toolkit-card-sub">
               Protects your connected Stripe account from automated stolen-card testing and dispute
               fees by blocking suspicious bursts before Stripe is called.
@@ -720,7 +722,7 @@ export function StoreGrowthTools({
             checked={shieldEnabled}
             onChange={e => setShieldEnabled(e.target.checked)}
           />
-          Enable Checkout Velocity Shield (free for all sellers)
+          Enable Checkout Fraud Protection (free for all sellers)
         </label>
 
         <div className="toolkit-grid-2">
@@ -770,11 +772,11 @@ export function StoreGrowthTools({
                     blockRapidFailedAttempts: shieldBlockFailed
                   }
                 );
-                toast?.("Checkout Velocity Shield settings saved.");
+                toast?.("Checkout fraud protection settings saved.");
               })
             }
           >
-            Save Velocity Shield
+            Save Fraud Protection
           </button>
         </div>
       </section>
@@ -831,7 +833,9 @@ function CoCreatorSplitLedger({ productId }: { productId: string }) {
     <div className="toolkit-divider">
       <div className="toolkit-card-head">
         <div>
-          <strong style={{ fontSize: 14 }}>Co-Creator Revenue-Split Schedule &amp; Live Net Ledger</strong>
+          <strong style={{ fontSize: 14 }}>
+            Co-Creator Revenue Splits &amp; Net Ledger <HintTip term="revenue-splits" align="start" />
+          </strong>
           <p className="toolkit-card-sub">
             Track signed collaborator percentages against real settled net proceeds (after Stripe
             and platform fees) and export cent-accurate payout CSVs.

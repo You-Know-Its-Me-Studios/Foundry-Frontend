@@ -30,7 +30,7 @@ import { ArrowRight, Folder, Plus, UsersThree } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
-import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
+import { Badge, Empty, ErrorBox, Field, FirstVisitTip, Modal, PageHead } from "../components/ui";
 import { profilePath } from "../domain/profile-path";
 import { ProoflineProgress } from "../components/ProoflineProgress";
 export function WorkspaceProjects() {
@@ -70,6 +70,7 @@ export function WorkspaceProjects() {
             { label: "Recruitment", to: "/workspace/recruitment", Icon: UsersThree }
           ]}
         />
+        <FirstVisitTip id="projects" />
         {activity && (
           <section className="info-box">
             <strong>Choose a Project</strong>
