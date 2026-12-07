@@ -253,5 +253,6 @@ it("renders Option C persona tiers, Custom Plan Builder with Studio auto-cap, an
   expect(host.textContent).toContain("Glint Pass (Standalone Gamer Pass)");
   expect(host.textContent).toContain("15 Project Bids Pack");
   expect(host.textContent).toContain("14-Day Launch Sprint Pass");
-  expect(host.textContent).toContain("Physical & NFC Business Cards");
+  expect(host.textContent).toContain("Physical Business Cards");
+  expect(host.textContent).not.toContain("NFC");
 });

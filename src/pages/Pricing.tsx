@@ -443,7 +443,7 @@ export function Pricing() {
         heading: "Included free forever",
         items: [
           "Full Alloy workspace (Pulse, DMs, Hubs, Rooms, Kanban, Workbench & Anchors)",
-          "Business Card Studio: 6 luxury embossed & foil templates, Custom Creator, logos, QR & 300-DPI PNG",
+          "Business Card Studio: interactive front/back canvas editor, starter templates, logos, live QR & 300-DPI PDF/PNG",
           "Profiles, work samples, Scoped Trials & PDF/Word resume export",
           "Read-only MCP server for Claude Code, Cursor & Codex"
         ]
@@ -1399,17 +1399,17 @@ export function Pricing() {
 
                     <section className="commerce-plan">
                       <div className="commerce-plan-title">
-                        <h3>Physical &amp; NFC Business Cards</h3>
+                        <h3>Physical Business Cards</h3>
                         <span className="commerce-plan-badge">Print-on-Demand</span>
                       </div>
                       <div className="commerce-plan-price">
-                        $24.99 – $49
-                        <small>per order</small>
+                        Direct Print
+                        <small>priced at Peecho checkout</small>
                       </div>
                       <p className="commerce-plan-purpose">
-                        Design your unbranded embossed, foil, or matte card free in Business Card
-                        Studio, download 300-DPI print files free, or order 100/250 physical cards
-                        or a laser-engraved metal NFC tap card directly from the editor.
+                        Design your front and back card free in Business Card Studio, export
+                        300-DPI print-ready PDF or PNG files free, or send straight to Peecho
+                        checkout for printing and worldwide shipping.
                       </p>
                       <Link className="button subtle" to="/workspace/business-card">
                         Open Business Card Studio

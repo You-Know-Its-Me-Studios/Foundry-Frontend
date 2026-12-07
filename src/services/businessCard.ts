@@ -9,6 +9,12 @@ export type CardField = (typeof CARD_FIELDS)[number];
 export const MAX_CARD_LINKS = 6;
 export type CardDetail = { value: string; include: boolean };
 export type CardLink = { label: string; url: string; include: boolean };
+export type CardCanvasLayout = {
+  version: 1;
+  front: Record<string, unknown>;
+  back: Record<string, unknown>;
+};
+
 export type BusinessCardSettings = {
   template: CardTemplate;
   name: string;
@@ -18,6 +24,7 @@ export type BusinessCardSettings = {
   includeProfile: boolean;
   includePortfolio: boolean;
   custom?: CustomCardDesign;
+  canvasLayout?: CardCanvasLayout;
 };
 export type OwnBusinessCard = {
   card: BusinessCardSettings;

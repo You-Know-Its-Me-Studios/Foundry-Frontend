@@ -61,6 +61,7 @@
     "@wasm-fmt/clang-format": "^23.1.1",
     "clsx": "^2.1.1",
     "entities": "9.0.0",
+    "fabric": "^7.4.0",
     "highlight.js": "^11.12.0",
     "marked": "17.0.6",
     "parse5": "8.0.1",
