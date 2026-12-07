@@ -61,9 +61,9 @@ For a ZIP package, **Explore Contents** lets you browse its files, read text fil
 
 If a seller delists a product, you keep the files your purchase covers. You can also wishlist products and follow creators from any product page.
 
-## Mature and Adult Products
+## Adult (18+) Products
 
-Anyone can view these product pages, but getting, buying or downloading them, including their demos, needs a [verified identity](/help/foundry/identity-verification). You verify once, from the product page.
+Anyone can view Adult product pages, but getting, buying or downloading them, including their demos, needs a [verified adult identity](/help/foundry/identity-verification). You verify once, from the product page.
 
 ## Reviews
 

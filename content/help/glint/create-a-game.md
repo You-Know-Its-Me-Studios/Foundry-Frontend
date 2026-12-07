@@ -33,7 +33,7 @@ Describe the game honestly. The Community Guidelines say a game's title, descrip
 | Cover | Required to publish. 16:10, at least 640 by 400 pixels. Shown on tiles, on the game's page before play, and when Glint features the game. |
 | Screenshots | Optional, up to 8. Shown on the game's page. |
 
-Images can be PNG, JPEG, WebP or GIF. Each one passes Foundry's file inspection when you upload it, and becomes public once the game is published. Keep covers, screenshots and titles free of sexually explicit material, even in a game rated Adult.
+Images can be PNG, JPEG, WebP or GIF. Each one passes Foundry's file inspection when you upload it, and becomes public once the game is published. Keep covers, screenshots and titles free of sexually explicit material and full nudity, even in a game rated Adult.
 
 ## How It Plays
 

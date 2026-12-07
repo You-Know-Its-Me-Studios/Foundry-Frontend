@@ -236,7 +236,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     setFailedPreview(false);
   };
   const free = p?.pricing === "free";
-  // Mature and Adult: getting, buying and downloading need a verified identity (not for the store's own preview).
+  // Adult (18+): getting, buying and downloading need a verified adult identity (not for the store's own preview).
   const ageGated = !!p && isRestrictedRating(p.contentRating) && !account?.identityVerified && !preview && (d?.store.permission ?? "visitor") === "visitor";
   const requiresPayment =
     !free &&

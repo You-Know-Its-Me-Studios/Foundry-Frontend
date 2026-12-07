@@ -66,8 +66,8 @@ const MEANINGS: Record<BadgeKey, string> = {
   everyone: "Suitable for all ages.",
   teen: "May have realistic violence without gore, some blood, mild language, suggestive themes or simulated gambling.",
   mature:
-    "May have intense violence, gore, strong language, drug use, nudity or sexual themes that aren't explicit. Restricted to verified adults (18+).",
-  adult: "May have sexually explicit content or real-money gambling. Restricted to verified adults (18+).",
+    "May have intense violence, gore, strong language, drug use, partial nudity or sexual themes that aren't explicit.",
+  adult: "May have sexually explicit content, full nudity or real-money gambling. Restricted to verified adults (18+).",
   "not-rated": "The creator hasn't answered Foundry's rating questions yet."
 };
 

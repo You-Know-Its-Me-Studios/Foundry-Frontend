@@ -34,7 +34,7 @@ The rating is the highest one your answers give, with every tag they add. For wh
 
 Answer truthfully and completely. Inaccurate or misleading answers break the Terms and Community Guidelines, and Foundry can change the rating, restrict or remove the game, and act on your account. If Foundry's moderators change your rating, you get a notification with the reason, and your answers can't lower it again. To ask for a review, contact Foundry support with a link to the game. If Foundry updates the questions, you're asked to answer again.
 
-Games rated Mature or Adult need players to verify their identity before playing, trying the demo or buying. You and your staff don't.
+Games rated Adult (18+) need players to verify their adult identity before playing, trying the demo or buying. You and your staff don't.
 
 ## Disclose AI Use
 

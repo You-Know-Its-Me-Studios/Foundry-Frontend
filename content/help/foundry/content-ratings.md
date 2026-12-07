@@ -1,6 +1,6 @@
 ---
 title: "Content Ratings"
-description: "What Foundry's Everyone, Teen, Mature and Adult ratings mean on Marketplace products, how sellers rate a listing, and what a Mature or Adult rating requires from buyers."
+description: "What Foundry's Everyone, Teen, Mature and Adult ratings mean on Marketplace products, how sellers rate a listing, and what an Adult (18+) rating requires from buyers."
 keywords: [rating, age rating, mature, adult, teen, everyone, content tags, rating questions, wrong rating, age verification, not rated]
 ---
 
@@ -12,8 +12,8 @@ Every Marketplace product has a Foundry content rating based on the seller's ans
 | --- | --- |
 | Everyone | Suitable for all ages. |
 | Teen | May have realistic violence without gore, some blood, mild language, suggestive themes or simulated gambling. |
-| Mature | May have intense violence, gore, strong language, drug use, nudity or sexual themes that aren't explicit. Needs a verified identity to get, buy or download. |
-| Adult | May have sexually explicit content or real-money gambling. Needs a verified identity to get, buy or download. |
+| Mature | May have intense violence, gore, strong language, drug use, partial nudity or sexual themes that aren't explicit. |
+| Adult | May have sexually explicit content, full nudity or real-money gambling. Needs a verified adult identity (18+) to get, buy or download. |
 
 A product published before ratings existed shows Not Rated until its seller answers the questions.
 
@@ -30,7 +30,7 @@ Sellers never choose a rating. In the product editor, save your draft, then find
 | Does it show violence? | Cartoon or fantasy violence (Everyone), realistic violence (Teen), intense or graphic violence (Mature) |
 | Is there blood or gore? | Some blood (Teen), gore (Mature) |
 | Is there sexual content? | Suggestive themes (Teen), sexual themes that aren't explicit (Mature), sexually explicit content (Adult) |
-| Is there nudity? | Partial or full nudity (Mature) |
+| Is there nudity? | Partial nudity (Mature), full nudity (Adult) |
 | Is there swearing or crude language? | Mild language (Teen), strong language (Mature) |
 | Do drugs, alcohol or tobacco appear? | References or background use (Teen), use by characters or the player (Mature) |
 | Is there gambling? | Simulated gambling (Teen), gambling with real money or prizes (Adult) |
@@ -53,10 +53,10 @@ On the product page, choose Product Support / Report a Problem and pick Wrong Ra
 
 A moderator can change a product's rating, with a reason, and the seller is notified. That rating becomes the minimum: the seller's later answers can't lower it or remove the tags Foundry added. Sellers who want it reviewed can contact Foundry support with a link to the product.
 
-## Mature and Adult Products
+## Adult (18+) Products
 
-Anyone can view Mature and Adult product pages, but getting, buying, or downloading them (including demos) needs a [verified adult identity](/help/foundry/identity-verification) from an unexpired government ID. You verify once, from the product page. Bundles apply the highest rating of any product they include.
+Anyone can view Adult product pages, but getting, buying, or downloading them (including demos) needs a [verified adult identity](/help/foundry/identity-verification) from an unexpired government ID. You verify once, from the product page. Bundles apply the highest rating of any product they include.
 
 The storefront's own team doesn't need to verify to work on its products.
 
-Sexually explicit material is only allowed inside products rated Adult.
+Sexually explicit material and full nudity are only allowed inside products rated Adult.

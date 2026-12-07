@@ -9,8 +9,8 @@ const AccountIdentity = lazy(() => import("./AccountIdentity").then(module => ({
 
 const ACTIONS = { play: "play", download: "download", buy: "get" } as const;
 
-/** In place of the play, download or buy controls of something rated Mature or Adult, for anyone
- * without a verified identity. Verification runs right here, without leaving the page. */
+/** In place of the play, download or buy controls of something rated Adult (18+), for anyone
+ * without a verified adult identity. Verification runs right here, without leaving the page. */
 export function IdentityGate({
   rating,
   action,

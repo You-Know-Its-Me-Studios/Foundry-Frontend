@@ -13,7 +13,7 @@ Some Foundry features need a verified identity. Foundry's verification partner, 
 | Selling paid Marketplace products | Also needs the Marketplace Seller Agreement and payment setup. See [Selling and Storefronts](/help/foundry/selling-and-storefronts). |
 | Publishing paid courses and other paid learning | Also needs payment setup. See [Courses](/help/foundry/courses). |
 | Signing the Commercial Access Agreement | Required to publish a project with paid roles, take one over or join one. |
-| Playing, downloading or buying anything rated Mature or Adult | See [Content Ratings](/help/foundry/content-ratings). |
+| Playing, downloading or buying anything rated Adult (18+) | See [Content Ratings](/help/foundry/content-ratings). |
 | Earning Proofline | A verified identity is the first milestone. See [Profiles and Proofline](/help/foundry/profiles-and-proofline). |
 
 Free storefronts, free products and free courses don't need a verified identity. When a task needs one, Foundry shows the verification step inside that task, on the same page.

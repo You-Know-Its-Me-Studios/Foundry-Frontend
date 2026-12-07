@@ -1,10 +1,10 @@
 ---
 title: "Content Ratings and Identity Checks"
-description: "What the Everyone, Teen, Mature and Adult ratings and content tags on Glint games mean, why Mature and Adult games ask you to verify your identity, and how to report a wrong rating."
+description: "What the Everyone, Teen, Mature and Adult ratings and content tags on Glint games mean, why Adult (18+) games ask you to verify your identity, and how to report a wrong rating."
 keywords: [content rating, age rating, mature, adult, teen, everyone, tags, verify identity, id check, age verification, didit, wrong rating]
 ---
 
-Every game on Glint has a Foundry content rating and content tags that describe what's in it. Games rated Mature or Adult ask you to verify your identity before you play, try the demo or buy.
+Every game on Glint has a Foundry content rating and content tags that describe what's in it. Games rated Adult (18+) ask you to verify your adult identity before you play, try the demo or buy.
 
 ## The Four Ratings
 
@@ -12,8 +12,8 @@ Every game on Glint has a Foundry content rating and content tags that describe 
 | --- | --- | --- |
 | Everyone | Suitable for all ages. At most cartoon or fantasy violence or mild scares, without blood, sexual content or swearing. | No |
 | Teen | Realistic violence without gore, some blood, mild language, suggestive themes, simulated gambling, references to drugs or alcohol, or intense horror. | No |
-| Mature | Intense or graphic violence, gore, strong language, drug use, nudity, or sexual themes that aren't explicit. | Yes |
-| Adult | Sexually explicit content, or gambling with real money or prizes. | Yes |
+| Mature | Intense or graphic violence, gore, strong language, drug use, partial nudity, or sexual themes that aren't explicit. | No |
+| Adult | Sexually explicit content, full nudity, or gambling with real money or prizes. | Yes (18+) |
 
 These are Foundry's own ratings, not official ESRB or PEGI ratings. Foundry calculates each rating from the creator's questionnaire answers rather than letting creators choose a rating directly, and Foundry doesn't pre-review every game. Ratings describe content only and don't guarantee a game is suitable for you.
 
@@ -26,7 +26,7 @@ Tags say what earned the rating, and flag a few things worth knowing even in an 
 | Violence | Violence of any kind, from cartoon to graphic. |
 | Blood and gore | Depictions of blood or graphic violence. |
 | Sexual content | Suggestive, sexual or sexually explicit content. |
-| Nudity | Partial or full nudity. |
+| Nudity | Partial nudity (Mature) or full nudity (Adult). |
 | Language | Mild or strong language. |
 | Drugs, alcohol and tobacco | References to them, or use in the game. |
 | Gambling | Simulated or real-money gambling. |
@@ -41,9 +41,9 @@ The rating badge appears on game tiles, in your Library, on the game's page next
 
 Ratings can change. When a creator uploads a new version that changes the content, they answer the questions again, and Foundry's moderators can correct a rating.
 
-## Identity Checks for Mature and Adult
+## Identity Checks for Adult (18+) Games
 
-Anyone can see a Mature or Adult game's page, cover and description. Playing the game, trying its demo or buying it needs a verified identity. In place of the Play button you see a **Rated Mature** or **Rated Adult** panel:
+Anyone can see an Adult game's page, cover and description. Playing the game, trying its demo or buying it needs a verified adult identity. In place of the Play button you see a **Rated Adult** panel:
 
 - **Signed out:** choose **Sign In** first.
 - **Signed in:** choose **Verify My Identity**. Verification runs on the page, and you only do it once.

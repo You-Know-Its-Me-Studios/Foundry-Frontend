@@ -674,7 +674,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Demos",
     guide: "/help/glint/glint-pass-and-buying",
     body: [
-      "Paid games can include a 15-minute demo you can try right away without signing in (Mature and Adult games still require a verified account). Demos don't use your free hours, and Glint Pass doesn't extend them.",
+      "Paid games can include a 15-minute demo you can try right away without signing in (Adult 18+ games still require a verified adult account). Demos don't use your free hours, and Glint Pass doesn't extend them.",
       "When the demo's time is up, buy the full game to keep playing.",
     ],
   },

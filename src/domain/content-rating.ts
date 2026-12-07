@@ -66,9 +66,10 @@ const TAG_ORDER = Object.keys(TAGS) as ContentTag[];
 export const contentRatingLabel = (rating?: ContentRatingLevel | null) => (rating ? LABELS[rating] : "Not rated");
 export const contentTagLabel = (tag: ContentTag) => TAGS[tag] || tag;
 export const contentTagList = (tags?: ContentTag[] | null) => (tags || []).map(contentTagLabel).join(", ");
-/** Mature and Adult need a verified identity to play, download or buy. */
-export const isRestrictedRating = (value?: { rating?: ContentRatingLevel } | null) =>
-  value?.rating === "mature" || value?.rating === "adult";
+/** Only Adult (18+) requires a verified adult identity to play, download or buy. */
+export const isRestrictedRating = (
+  value?: { rating?: ContentRatingLevel; answers?: Record<string, string>; moderated?: { rating?: ContentRatingLevel } } | null
+) => value?.rating === "adult" || (value?.answers?.nudity === "full" && !value?.moderated);
 
 /** What the answers give, using the meanings the backend sent with the questions. A moderator's
  * floor keeps the result from going lower and keeps its tags. The backend works it out again. */

@@ -28,7 +28,7 @@ The price is shown on the game's page, on its **Buy game** button. To buy:
 
 When you return from Stripe, the game's page confirms your purchase automatically (refresh if it takes a moment) and unlocks **Play game**. If you cancel checkout, you aren't charged.
 
-Games rated Mature or Adult need a verified identity before you can buy them. See [Content Ratings and Identity Checks](/help/glint/content-ratings-and-identity).
+Games rated Adult (18+) need a verified adult identity before you can buy them. See [Content Ratings and Identity Checks](/help/glint/content-ratings-and-identity).
 
 ## What You Get
 
