@@ -88,6 +88,28 @@
     align-items: flex-start;
     gap: 40px;
   }
+  .browse-layout.has-filters > .browse-filter-panel {
+    position: sticky;
+    top: calc(var(--site-header-height, 57px) + 16px);
+    flex: 0 0 264px;
+    max-height: calc(100dvh - var(--site-header-height, 57px) - 32px);
+    padding-right: 10px;
+    padding-bottom: 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scrollbar-gutter: stable;
+  }
+  .browse-layout.has-filters > .browse-filter-panel > .browse-filter-heading {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-bottom: 0;
+    padding-bottom: 8px;
+    background: var(--bg);
+  }
   .browse-layout.has-filters > .browse-results {
     flex: 1 1 0;
   }

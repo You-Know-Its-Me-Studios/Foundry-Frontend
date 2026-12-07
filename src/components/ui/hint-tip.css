@@ -154,6 +154,13 @@
   border-color: var(--accent, #5ea4b8);
 }
 
+.browse-filter-panel .hint-tip-popover {
+  left: auto;
+  right: 0;
+  transform: none;
+  width: 224px;
+}
+
 @media (max-width: 640px) {
   .hint-tip-popover {
     left: 0;
