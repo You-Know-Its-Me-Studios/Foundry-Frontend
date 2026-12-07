@@ -685,13 +685,16 @@ export function LinkedRecords({
       <h2>{title || label(kind)}</h2>
       {state.data.items.map(r => (
         <article className="record-row" key={r.id}>
-          <div>
+          <div className="linked-record-copy">
             <Link to={recordPath(kind, r.id)}>
               <strong>{r.title}</strong>
             </Link>
             <p>{r.summary}</p>
           </div>
-          <ArrowUpRight size={18} />
+          <Link className="button subtle small" to={recordPath(kind, r.id)}>
+            Open
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
         </article>
       ))}
     </section>

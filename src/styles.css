@@ -4201,10 +4201,25 @@ dialog > .actions {
   margin-top: 36px;
 }
 .linked-records .record-row {
-  align-items: flex-start;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 20px;
+}
+.linked-records .record-row > .linked-record-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.linked-records .record-row > .button {
+  flex-shrink: 0;
 }
 .linked-records .record-row p {
   font-size: 14px;
+}
+@media (max-width: 640px) {
+  .linked-records .record-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
 }
 .seller-setup {
   margin: 28px 0;
