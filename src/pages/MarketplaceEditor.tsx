@@ -53,6 +53,7 @@ import { marketFileSize } from "../components/MarketplaceUI";
 import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
 import { TeamTierEditor } from "../components/TeamLicense";
 import { DeliverablesEditor } from "../components/DeliverablesEditor";
+import { MarketplaceProductTools } from "./MarketplaceProductTools";
 const dependencyKeys = new WeakMap<object, string>();
 function dependencyKey(dependency: object) {
   let key = dependencyKeys.get(dependency);
@@ -1353,47 +1354,6 @@ export function MarketplaceEditor() {
                   to publish this paid product.
                 </p>
               )}
-              <div className="market-editor-footer">
-                <span className="small muted" role="status">
-                  {dirty ? "Unsaved Changes" : id === "new" ? "Not Saved Yet" : "Saved"}
-                </span>
-                <div className="market-editor-actions">
-                  <button
-                    className="button subtle"
-                    type="submit"
-                    disabled={task.pending || releasePending}
-                  >
-                    Save Draft
-                  </button>
-                  {id !== "new" && (
-                    <Link
-                      className="button subtle"
-                      to={`/workspace/marketplace/products/${id}/preview`}
-                    >
-                      Preview
-                    </Link>
-                  )}
-                  <button
-                    className="button"
-                    type="button"
-                    disabled={task.pending || publishingProduct || missing.length > 0 || releasePending}
-                    onClick={() => setConfirm("publish")}
-                  >
-                    {publishingProduct ? (
-                      <>
-                        <LoadingIcon size={16} />
-                        Publishing…
-                      </>
-                    ) : published ? (
-                      "Publish Changes"
-                    ) : paid ? (
-                      "Publish Paid Product"
-                    ) : (
-                      "Publish Free Product"
-                    )}
-                  </button>
-                </div>
-              </div>
             </form>
             {editorStage === "product" && (
               <aside className="market-editor-aside" aria-labelledby="market-checklist-title">
@@ -1518,6 +1478,20 @@ export function MarketplaceEditor() {
                   </form>
                 )}
               </section>
+            )}
+            {editorStage === "listing" && id !== "new" && state.data && (
+              <MarketplaceProductTools
+                productId={id}
+                productTitle={form.title || state.data.product.title}
+                category={form.category}
+                companionProducts={(all.data?.items || []).map(item => ({
+                  id: item.id,
+                  title: item.title,
+                  priceCents: Math.min(
+                    ...(item.licenses?.length ? item.licenses.map(l => l.price) : [0])
+                  )
+                }))}
+              />
             )}
             {editorStage === "listing" && id !== "new" && state.data && (
               <section className="panel">
