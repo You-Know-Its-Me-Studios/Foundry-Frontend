@@ -97,6 +97,13 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     )
   )
     url.hostname = "joinfoundry.xyz";
+  else if (
+    isGlintHostname(hostname) &&
+    /^(?:\/(?:workspace|projects|marketplace|stores|learning|pricing|terms|privacy|portfolio|blog)(?:\/|$)|\/people\/)/.test(
+      url.pathname
+    )
+  )
+    url.hostname = "joinfoundry.xyz";
   return url.origin === `https://${hostname}`
     ? `${url.pathname}${url.search}${url.hash}`
     : url.href;

@@ -6,7 +6,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
-import { glintUrl } from "../domain/origins";
+import { foundryUrl, glintPath, glintUrl } from "../domain/origins";
 import "./studio-toolkit.css";
 
 type JamSummary = {
@@ -101,7 +101,7 @@ export function GlintJamsPage() {
             This game jam link may have expired or been mistyped.
           </p>
           <div className="toolkit-actions">
-            <Link className="button subtle small" to="/jams">
+            <Link className="button subtle small" to={glintPath("/jams")}>
               Browse All Game Jams
             </Link>
           </div>
@@ -121,7 +121,7 @@ export function GlintJamsPage() {
             title={detail.jam.title}
             body={`Theme: ${detail.jam.theme} · Participant Badge: ${detail.jam.badgeTitle}`}
             actions={
-              <Link className="button subtle small" to="/jams">
+              <Link className="button subtle small" to={glintPath("/jams")}>
                 All Game Jams
               </Link>
             }
@@ -273,9 +273,9 @@ export function GlintJamsPage() {
           title="Glint Game Jams"
           body="Branded community and studio game jams with instant browser-playable galleries, voting, and permanent participant profile badges."
           actions={
-            <Link className="button small" to="/workspace/toolkit?tab=jams">
+            <a className="button small" href={foundryUrl("/workspace/toolkit?tab=jams")}>
               Host a Game Jam
-            </Link>
+            </a>
           }
         />
         <div className="toolkit-stack" style={{ gap: 14 }}>
@@ -287,9 +287,9 @@ export function GlintJamsPage() {
                 or a $14.99 Game Jam Host Pass.
               </p>
               <div className="toolkit-actions">
-                <Link className="button subtle small" to="/workspace/toolkit?tab=jams">
+                <a className="button subtle small" href={foundryUrl("/workspace/toolkit?tab=jams")}>
                   Host a Jam in Studio Tools
-                </Link>
+                </a>
               </div>
             </section>
           )}
@@ -327,7 +327,7 @@ export function GlintJamsPage() {
                     </p>
                   </div>
                   <div className="toolkit-actions">
-                    <Link className="button subtle small" to={`/jams/${encodeURIComponent(jam.slug)}`}>
+                    <Link className="button subtle small" to={glintPath(`/jams/${encodeURIComponent(jam.slug)}`)}>
                       Open Jam
                     </Link>
                   </div>

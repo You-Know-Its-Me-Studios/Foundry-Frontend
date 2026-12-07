@@ -31,6 +31,7 @@ import {
 } from "../components/ReadyToSell";
 import { Confirm, Empty, ErrorBox, Field, PageHead } from "../components/ui";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
+import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import {
   CODING_AGENTS,
   CODING_ASSISTANT_CATEGORY,
@@ -163,6 +164,7 @@ export function MarketplaceEditor() {
     [dirty, setDirty] = useState(false),
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon" | "delete">(),
     [publishingProduct, setPublishingProduct] = useState(false),
+    [migrateOpen, setMigrateOpen] = useState(false),
     // "publish" retries the publish after setup; "setup" only refreshes the checklist.
     [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false),
     [termsConfirmed, setTermsConfirmed] = useState(false),
@@ -678,9 +680,19 @@ export function MarketplaceEditor() {
                 Save Draft
               </button>
               {id !== "new" && (
-                <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
-                  Preview
-                </Link>
+                <>
+                  <button
+                    type="button"
+                    className="button subtle"
+                    disabled={task.pending || publishingProduct || releasePending}
+                    onClick={() => setMigrateOpen(true)}
+                  >
+                    Move
+                  </button>
+                  <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
+                    Preview
+                  </Link>
+                </>
               )}
               <button
                 className="button"
@@ -1583,6 +1595,17 @@ export function MarketplaceEditor() {
         active={publishingProduct}
         label={published ? "Publishing changes…" : "Publishing product…"}
       />
+      {migrateOpen && id !== "new" && (
+        <ListingMigrationModal
+          sourceKind="product"
+          sourceId={id}
+          sourceTitle={form.title}
+          onClose={() => setMigrateOpen(false)}
+          onMigrated={() => {
+            setDirty(false);
+          }}
+        />
+      )}
     </div>
   );
 }

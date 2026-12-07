@@ -29,6 +29,7 @@ import { useParams, useSearchParams, useBlocker } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
+import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { SellerNetPreview, useSellerFeeTerms } from "../components/SellerNetPreview";
@@ -109,6 +110,7 @@ function CommunityEditorContent() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [focusPath, setFocusPath] = useState("");
   const [publishing, setPublishing] = useState(false);
+  const [migrateOpen, setMigrateOpen] = useState(false);
   const attempted = useRef<boolean | undefined>(undefined);
   useLayoutEffect(() => {
     if (!focusPath || task.pending) return;
@@ -1086,7 +1088,22 @@ function CommunityEditorContent() {
             ? "Share learning materials people can work through at their own pace. Offer free access or a one-time purchase."
             : editorGuidance[kind]?.body
         }
-        actions={state.data ? <Badge>{label(state.data.state)}</Badge> : undefined}
+        actions={
+          state.data ? (
+            <>
+              <Badge>{label(state.data.state)}</Badge>
+              {kind === "resources" && id !== "new" && (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() => setMigrateOpen(true)}
+                >
+                  Move Listing
+                </button>
+              )}
+            </>
+          ) : undefined
+        }
       />
       <DataState
         loading={state.loading && id !== "new"}
@@ -1454,6 +1471,17 @@ function CommunityEditorContent() {
         )}
       </DataState>
       <PublishingOverlay active={publishing} label="Publishing…" />
+      {migrateOpen && kind === "resources" && id !== "new" && (
+        <ListingMigrationModal
+          sourceKind="resource"
+          sourceId={id}
+          sourceTitle={textValue(form?.title)}
+          onClose={() => setMigrateOpen(false)}
+          onMigrated={() => {
+            dirty.current = false;
+          }}
+        />
+      )}
       {blocker.state === "blocked" && (
         <Confirm
           title="Leave Unsaved Changes?"

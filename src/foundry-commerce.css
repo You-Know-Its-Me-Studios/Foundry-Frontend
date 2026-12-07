@@ -1521,11 +1521,19 @@
   display: grid;
   gap: 3px;
 }
-.commerce-studio-product details a {
+.commerce-studio-product details :is(a, button) {
+  display: block;
+  width: 100%;
+  text-align: left;
   padding: 9px;
+  border: 0;
   border-radius: var(--foundry-radius, 5px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
-.commerce-studio-product details a:hover {
+.commerce-studio-product details :is(a, button):hover {
   background: var(--panel);
 }
 

@@ -28,6 +28,7 @@ import { DataState, dollars } from "../components/ExpansionUI";
 import { ActiveFilters } from "../components/LiveControls";
 import { Badge, ErrorBox, PageHead } from "../components/ui";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { courseServices, type CourseCatalogueItem } from "../services/courses";
 import { CourseThumbnail, difficultyLabel, useCourseFileSource } from "./CourseMedia";
 import { LearningNavigation } from "./LearningNavigation";
@@ -120,6 +121,7 @@ export function CourseCatalog({
   );
   const [status, setStatus] = useState<"all" | CourseCatalogueItem["state"]>("all");
   const [mineQuery, setMineQuery] = useState("");
+  const [migrating, setMigrating] = useState<{ id: string; title: string }>();
   const courseFileSource = useCourseFileSource();
   const needle = mineQuery.trim().toLowerCase();
   const ownCourses =
@@ -470,6 +472,15 @@ export function CourseCatalog({
                           View
                         </Link>
                       )}
+                      <button
+                        type="button"
+                        className="text-link commerce-quiet-link"
+                        onClick={() =>
+                          setMigrating({ id: course.id, title: courseAuthoringTitle(course.title) })
+                        }
+                      >
+                        Move
+                      </button>
                     </div>
                   </article>
                 );
@@ -496,6 +507,15 @@ export function CourseCatalog({
           })
         }
       />
+      {migrating && (
+        <ListingMigrationModal
+          sourceKind="course"
+          sourceId={migrating.id}
+          sourceTitle={migrating.title}
+          onClose={() => setMigrating(undefined)}
+          onMigrated={() => void state.refresh()}
+        />
+      )}
     </div>
   );
 }

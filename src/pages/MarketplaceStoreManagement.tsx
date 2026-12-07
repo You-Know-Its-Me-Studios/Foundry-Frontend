@@ -12,6 +12,7 @@ import { FeatureGate, useMembership } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { PersonSelect } from "../components/PersonSelect";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { Badge, DateLabel, Empty, ErrorBox, Field } from "../components/ui";
 import { type MarketDiscount, type PublicMarketStore } from "../domain/marketplace";
 import { request } from "../services/api";
@@ -73,7 +74,8 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
   const [page, setPage] = useState(1),
     [filter, setFilter] = useState<"all" | "published" | "draft">("all"),
     [query, setQuery] = useState(""),
-    [search, setSearch] = useState("");
+    [search, setSearch] = useState(""),
+    [migrating, setMigrating] = useState<{ id: string; title: string }>();
   // Typing settles briefly before the list reloads.
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -227,6 +229,15 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
                           >
                             Product Support
                           </Link>
+                          <button
+                            type="button"
+                            onClick={event => {
+                              event.currentTarget.closest("details")?.removeAttribute("open");
+                              setMigrating({ id: product.id, title: product.title });
+                            }}
+                          >
+                            Move Listing
+                          </button>
                         </div>
                       </details>
                     </div>
@@ -237,6 +248,15 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
           ))}
         {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
+      {migrating && (
+        <ListingMigrationModal
+          sourceKind="product"
+          sourceId={migrating.id}
+          sourceTitle={migrating.title}
+          onClose={() => setMigrating(undefined)}
+          onMigrated={() => void state.refresh()}
+        />
+      )}
     </>
   );
 }

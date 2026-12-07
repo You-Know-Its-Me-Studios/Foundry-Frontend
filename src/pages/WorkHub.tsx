@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LearningEmpty } from "../courses/LearningEmpty";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { mergeView, useRelatedData } from "../app/data";
 import { PageNavigation } from "../components/PageNavigation";
 import { ResourceBundles } from "../components/ResourceBundles";
@@ -70,6 +71,7 @@ export function CreatorResourcesSection() {
     { workspace } = useWorkspaceSummary();
   const [status, setStatus] = useState<"all" | "published" | "draft">("all");
   const [query, setQuery] = useState("");
+  const [migrating, setMigrating] = useState<{ id: string; title: string }>();
   const page = Math.max(1, Number(params.get("resourcePage")) || 1);
   const selectPage = (value: number) => {
     setParams(previous => {
@@ -213,6 +215,15 @@ export function CreatorResourcesSection() {
                       >
                         Open
                       </Link>
+                      {r.ownerId === person.id && (
+                        <button
+                          type="button"
+                          className="text-link commerce-quiet-link"
+                          onClick={() => setMigrating({ id: r.id, title: r.title })}
+                        >
+                          Move
+                        </button>
+                      )}
                     </div>
                   </article>
                 );
@@ -223,6 +234,15 @@ export function CreatorResourcesSection() {
           <PageNavigation {...state.data} pending={state.loading} onPage={selectPage} />
         )}
       </DataState>
+      {migrating && (
+        <ListingMigrationModal
+          sourceKind="resource"
+          sourceId={migrating.id}
+          sourceTitle={migrating.title}
+          onClose={() => setMigrating(undefined)}
+          onMigrated={() => void state.refresh()}
+        />
+      )}
     </div>
   );
 }
