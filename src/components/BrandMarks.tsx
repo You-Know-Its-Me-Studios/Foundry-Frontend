@@ -84,20 +84,17 @@ export type ProoflineSize = "hero" | "small" | "icon";
 export const PROOFLINE_APPROVED_LABEL =
   "Proofline Approved: Verified identity, shipped work, real user traction, and good standing";
 
-/** Proofline Approved: forest green (#9AD4AE with dark ink on dark grounds). The hero lists what
- * it certifies; the pill reads "Approved"; the icon is the seal alone, for the tightest rows and,
- * in grey, for progress not yet earned. */
+/** Proofline Approved: forest green (#9AD4AE with dark ink on dark grounds). The full pill reads
+ * "Proofline Approved" at inline badge scale; the small pill reads "Approved"; the icon is the seal
+ * alone, for the tightest rows and, in grey, for progress not yet earned. */
 export function ProoflineBadge({ size, earned = true, label = PROOFLINE_APPROVED_LABEL, title, className, iconSize = 18 }: BadgeProps & { size: ProoflineSize; earned?: boolean; iconSize?: number }) {
   if (size === "hero")
     return (
       <span className={classes("proofline-badge proofline-hero", className)} title={title ?? label}>
         <span className="proofline-hero-disc">
-          <SealIcon size={30} />
+          <SealIcon size={13} />
         </span>
-        <span className="proofline-hero-copy">
-          <span className="proofline-hero-name">Proofline Approved</span>
-          <span className="proofline-hero-meta">Identity · Shipped · Traction · Standing</span>
-        </span>
+        <span className="proofline-hero-name">Proofline Approved</span>
       </span>
     );
   if (size === "small")
