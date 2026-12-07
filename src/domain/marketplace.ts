@@ -470,6 +470,7 @@ export interface MarketSearch {
   windows?: WindowsVersion[];
   aiFilter?: AiCatalogFilter;
   xrayClean?: boolean;
+  hideSpotlights?: boolean;
   sort?: "recent" | "price-low" | "title" | "rating";
 }
 export interface MarketPage<T> {

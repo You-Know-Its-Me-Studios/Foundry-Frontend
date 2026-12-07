@@ -136,7 +136,7 @@
 .portfolio-work > .text-link {
   margin-top: 18px;
 }
-.foundry-public-portfolio.editorial .portfolio-work:first-child {
+.foundry-public-portfolio.editorial .portfolio-work:first-child:has(.work-sample-media, img) {
   grid-column: 1 / -1;
 }
 .foundry-public-portfolio.compact .portfolio-work-grid {
@@ -286,7 +286,7 @@
     grid-template-columns: 45px minmax(0, 1fr);
   }
 }
-.portfolio-header > div {
+.portfolio-header > div:not(.actions) {
   min-width: 0;
   flex: 1 1 18rem;
 }

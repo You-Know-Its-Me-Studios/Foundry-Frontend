@@ -224,8 +224,16 @@ export function Marketplace() {
             </BrowseFilterSection>
             <BrowseFilterSection
               label="No-Slop &amp; Code Integrity"
-              count={(params.get("aiFilter") ? 1 : 0) + (params.get("xrayClean") === "1" ? 1 : 0)}
-              open={!!params.get("aiFilter") || params.get("xrayClean") === "1"}
+              count={
+                (params.get("aiFilter") ? 1 : 0) +
+                (params.get("xrayClean") === "1" ? 1 : 0) +
+                (params.get("hideSpotlights") === "1" ? 1 : 0)
+              }
+              open={
+                !!params.get("aiFilter") ||
+                params.get("xrayClean") === "1" ||
+                params.get("hideSpotlights") === "1"
+              }
             >
               <Field label="AI Authorship (Creator-declared)">
                 <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
@@ -246,6 +254,14 @@ export function Marketplace() {
                   Package X-Ray Clean (0 outbound hosts, 0 obfuscation)
                   <HintTip term="package-xray" align="start" />
                 </span>
+              </label>
+              <label className="check-row" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={params.get("hideSpotlights") === "1"}
+                  onChange={e => set("hideSpotlights", e.target.checked ? "1" : "")}
+                />
+                <span>Hide Paid Spotlights (Organic Only)</span>
               </label>
             </BrowseFilterSection>
             {codingFilters && (

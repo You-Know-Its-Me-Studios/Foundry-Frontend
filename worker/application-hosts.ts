@@ -210,6 +210,73 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
     }
   }
   if (url.pathname === "/llms.txt") return new Response(request.method === "HEAD" ? null : GLINT_LLMS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  const glintTwin = /^\/games\/([a-z0-9-]{3,48})\.(md|json)$/.exec(url.pathname);
+  if (glintTwin && env?.API_BASE_URL && ["GET", "HEAD"].includes(request.method)) {
+    const [, slug, ext] = glintTwin;
+    const canonical = `${url.origin}/games/${slug}`;
+    try {
+      const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/glint/games/${encodeURIComponent(slug)}`);
+      const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
+      const upstream = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(3000) });
+      if (upstream.status === 404) {
+        return new Response("Not Found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+      if (!upstream.ok) {
+        return new Response("Glint game temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+      const data = (await upstream.json()) as {
+        game?: {
+          id?: string;
+          slug?: string;
+          title?: string;
+          summary?: string;
+          description?: string;
+          price?: number;
+          genres?: string[];
+          controls?: string[];
+          playCount?: number;
+          rating?: { average?: number; count?: number };
+          creator?: { name?: string; handle?: string };
+        };
+      };
+      const g = data.game;
+      if (!g) {
+        return new Response("Not Found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+      const commonHeaders: Record<string, string> = {
+        "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+        "X-Robots-Tag": "noindex",
+        Link: `<${canonical}>; rel="canonical"`,
+      };
+      if (ext === "json") {
+        const body = JSON.stringify({ url: canonical, playUrl: `${canonical}/play`, game: g }, null, 2);
+        return new Response(request.method === "HEAD" ? null : body, {
+          status: 200,
+          headers: { ...commonHeaders, "Content-Type": "application/json; charset=utf-8" },
+        });
+      }
+      const priceText = typeof g.price === "number" && g.price > 0 ? `$${(g.price / 100).toFixed(2)}` : "Free";
+      const lines = [
+        `# ${g.title || slug}`,
+        "",
+        `- URL: ${canonical}`,
+        `- Play in Browser: ${canonical}/play`,
+        `- Price: ${priceText}`,
+        ...(g.creator?.name ? [`- Creator: ${g.creator.name}${g.creator.handle ? ` (@${g.creator.handle})` : ""}`] : []),
+        ...(Array.isArray(g.genres) && g.genres.length ? [`- Genres: ${g.genres.join(", ")}`] : []),
+        ...(Array.isArray(g.controls) && g.controls.length ? [`- Controls: ${g.controls.join(", ")}`] : []),
+        ...(g.summary ? ["", g.summary] : []),
+        ...(g.description ? ["", "## About", "", g.description] : []),
+        "",
+      ];
+      return new Response(request.method === "HEAD" ? null : lines.join("\n"), {
+        status: 200,
+        headers: { ...commonHeaders, "Content-Type": "text/markdown; charset=utf-8" },
+      });
+    } catch {
+      return new Response("Glint game temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+  }
   if (/^\/(?:assets|media|presentation-images|glint|schemas|sdk)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   // Search and AI crawlers get a public page itself in #root (glint-pages.tsx); everyone else

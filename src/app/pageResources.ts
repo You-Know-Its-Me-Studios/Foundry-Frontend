@@ -31,6 +31,7 @@ export function marketSearchFilters(params: URLSearchParams): MarketSearch {
     windows: get("windows") as MarketSearch["windows"],
     aiFilter: (["no-ai", "no-shipped-generated", "includes-ai", "ai-disclosed"].find(v => v === params.get("aiFilter")) as MarketSearch["aiFilter"]) || undefined,
     xrayClean: params.get("xrayClean") === "1" ? true : undefined,
+    hideSpotlights: params.get("hideSpotlights") === "1" ? true : undefined,
     sort: (params.get("sort") || "recent") as MarketSearch["sort"],
     page: Number(params.get("page") || 1),
     pageSize: DIRECTORY_PAGE_SIZE

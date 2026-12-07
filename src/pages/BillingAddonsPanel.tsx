@@ -33,6 +33,7 @@ type AddonsPayload = {
       id: string;
       memberId: string;
       status: string;
+      monthlyAmityCapCredits?: number | null;
       member: { id: string; name: string; handle: string } | null;
     }[];
   };
@@ -58,6 +59,7 @@ export function BillingAddonsPanel() {
   const { toast } = useApp();
   const task = useTask();
   const [seatMemberId, setSeatMemberId] = useState("");
+  const [seatCapDrafts, setSeatCapDrafts] = useState<Record<string, string>>({});
   const state = useExpansion(
     `billing-addons:${person?.id || "guest"}`,
     () => request<AddonsPayload>("/commerce/addons"),
@@ -210,36 +212,81 @@ export function BillingAddonsPanel() {
           <h3 style={{ fontSize: 15, marginBottom: 6 }}>
             Studio Team Seats ({studioSeats.seats.length} / {studioSeats.totalSlots} assigned)
           </h3>
-          {studioSeats.seats.map(seat => (
-            <div
-              key={seat.id}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 10,
-                padding: "8px 0"
-              }}
-            >
-              <span>
-                {seat.member ? `${seat.member.name} (@${seat.member.handle})` : seat.memberId}
-              </span>
-              <button
-                type="button"
-                className="button subtle small"
-                disabled={task.pending}
-                onClick={() =>
-                  void task.run(async () => {
-                    await request(`/commerce/studio-seats/${encodeURIComponent(seat.id)}`, "DELETE");
-                    toast("Studio seat unassigned.");
-                    await state.refresh();
-                  })
-                }
+          {studioSeats.seats.map(seat => {
+            const draftVal =
+              seatCapDrafts[seat.id] ??
+              (seat.monthlyAmityCapCredits ? String(seat.monthlyAmityCapCredits) : "");
+            return (
+              <div
+                key={seat.id}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 10,
+                  padding: "8px 0",
+                  borderBottom: "1px solid var(--line)"
+                }}
               >
-                Remove Seat
-              </button>
-            </div>
-          ))}
+                <div>
+                  <strong>
+                    {seat.member ? `${seat.member.name} (@${seat.member.handle})` : seat.memberId}
+                  </strong>
+                  <div className="muted" style={{ fontSize: 12.5 }}>
+                    Amity monthly cap:{" "}
+                    {seat.monthlyAmityCapCredits ? `${seat.monthlyAmityCapCredits} credits/mo` : "No cap"}
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100000}
+                    placeholder="No cap"
+                    aria-label="Monthly Amity credit cap"
+                    style={{ width: 115 }}
+                    value={draftVal}
+                    onChange={e =>
+                      setSeatCapDrafts(prev => ({ ...prev, [seat.id]: e.target.value }))
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    disabled={task.pending}
+                    onClick={() =>
+                      void task.run(async () => {
+                        const trimmed = draftVal.trim();
+                        const cap = trimmed ? Number(trimmed) : null;
+                        await request(`/commerce/studio-seats/${encodeURIComponent(seat.id)}`, "PATCH", {
+                          monthlyAmityCapCredits: cap
+                        });
+                        toast(cap ? `Amity seat cap set to ${cap} credits/mo.` : "Amity seat cap removed.");
+                        await state.refresh();
+                      })
+                    }
+                  >
+                    Save Cap
+                  </button>
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    disabled={task.pending}
+                    onClick={() =>
+                      void task.run(async () => {
+                        await request(`/commerce/studio-seats/${encodeURIComponent(seat.id)}`, "DELETE");
+                        toast("Studio seat unassigned.");
+                        await state.refresh();
+                      })
+                    }
+                  >
+                    Remove Seat
+                  </button>
+                </div>
+              </div>
+            );
+          })}
           {studioSeats.seats.length < studioSeats.totalSlots && (
             <form
               style={{ display: "flex", gap: 8, alignItems: "flex-end", marginTop: 10, flexWrap: "wrap" }}
