@@ -1353,6 +1353,47 @@ export function MarketplaceEditor() {
                   to publish this paid product.
                 </p>
               )}
+              <div className="market-editor-footer">
+                <span className="small muted" role="status">
+                  {dirty ? "Unsaved Changes" : id === "new" ? "Not Saved Yet" : "Saved"}
+                </span>
+                <div className="market-editor-actions">
+                  <button
+                    className="button subtle"
+                    type="submit"
+                    disabled={task.pending || releasePending}
+                  >
+                    Save Draft
+                  </button>
+                  {id !== "new" && (
+                    <Link
+                      className="button subtle"
+                      to={`/workspace/marketplace/products/${id}/preview`}
+                    >
+                      Preview
+                    </Link>
+                  )}
+                  <button
+                    className="button"
+                    type="button"
+                    disabled={task.pending || publishingProduct || missing.length > 0 || releasePending}
+                    onClick={() => setConfirm("publish")}
+                  >
+                    {publishingProduct ? (
+                      <>
+                        <LoadingIcon size={16} />
+                        Publishing…
+                      </>
+                    ) : published ? (
+                      "Publish Changes"
+                    ) : paid ? (
+                      "Publish Paid Product"
+                    ) : (
+                      "Publish Free Product"
+                    )}
+                  </button>
+                </div>
+              </div>
             </form>
             {editorStage === "product" && (
               <aside className="market-editor-aside" aria-labelledby="market-checklist-title">
@@ -1377,6 +1418,34 @@ export function MarketplaceEditor() {
                       </li>
                     ))}
                   </ul>
+                  <div className="market-checklist-actions">
+                    <button
+                      className="button"
+                      type="button"
+                      disabled={task.pending || publishingProduct || missing.length > 0 || releasePending}
+                      onClick={() => setConfirm("publish")}
+                    >
+                      {publishingProduct ? (
+                        <>
+                          <LoadingIcon size={16} />
+                          Publishing…
+                        </>
+                      ) : published ? (
+                        "Publish Changes"
+                      ) : paid ? (
+                        "Publish Paid Product"
+                      ) : (
+                        "Publish Free Product"
+                      )}
+                    </button>
+                    <button
+                      className="button subtle"
+                      form="market-product-form"
+                      disabled={task.pending || releasePending}
+                    >
+                      Save Draft
+                    </button>
+                  </div>
                 </div>
               </aside>
             )}

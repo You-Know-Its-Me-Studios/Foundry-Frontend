@@ -941,6 +941,59 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                       setupSelling={() => setSellingOpen("setup")}
                       onSaleSaved={() => void reloadCourse().catch(() => undefined)}
                     />
+                    <div
+                      className="actions end"
+                      style={{
+                        paddingTop: 16,
+                        marginTop: 8,
+                        borderTop: "1px solid var(--line)"
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="button subtle"
+                        disabled={pending || editor.saving || !!editor.conflict}
+                        onClick={() => void run(saveDraft)}
+                      >
+                        Save Draft
+                      </button>
+                      {blockers.length > 0 && !data.lessons.length ? (
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={() => {
+                            setArea("lessons");
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                        >
+                          Next: Lessons →
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="button primary"
+                          disabled={
+                            upToDate || publishing || pending || !!blockedReason || blockers.length > 0
+                          }
+                          onClick={() => void run(publishCourse)}
+                        >
+                          {upToDate ? (
+                            "Published"
+                          ) : publishing ? (
+                            <>
+                              <LoadingIcon size={16} />
+                              Publishing…
+                            </>
+                          ) : course.publishedVersion ? (
+                            "Publish Changes"
+                          ) : data.pricing.mode === "paid" ? (
+                            "Publish Paid Course"
+                          ) : (
+                            "Publish Free Course"
+                          )}
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <aside className="course-details-aside" aria-label="Live Catalog Card Preview">
                     <p className="small muted">Live Catalog Card Preview</p>

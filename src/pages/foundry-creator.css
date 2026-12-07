@@ -1259,6 +1259,28 @@
 .commerce-product-editor .market-checklist li > span {
   color: var(--text);
 }
+.commerce-product-editor .market-checklist-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.commerce-product-editor .market-checklist-actions > .button {
+  width: 100%;
+  justify-content: center;
+}
+.commerce-product-editor .market-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
 /* The checklist follows the form only where the window fits it whole. */
 @media (min-height: 720px) {
   .commerce-product-editor > .market-editor-aside {
