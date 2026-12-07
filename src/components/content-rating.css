@@ -7,9 +7,11 @@
   line-height: 0;
   vertical-align: middle;
 }
-.rating-badge img {
+.rating-badge img,
+.rating-badge-svg {
   display: block;
   max-width: none;
+  flex-shrink: 0;
 }
 .rating-badge:focus-visible {
   outline: 2px solid var(--foundry-text, var(--glint-title, var(--text)));
@@ -68,9 +70,13 @@
   color: var(--foundry-muted, var(--glint-muted, var(--muted)));
   font-size: 14px;
 }
-/* A Foundry product page sets the badge and its content tags in its row of labels. */
+/* A Foundry product page sets the square badge and its content tags inline in its row of labels. */
 .commerce-product-labels > .content-rating {
   display: contents;
+}
+.commerce-product-labels .rating-badge-svg {
+  width: 40px;
+  height: 40px;
 }
 .commerce-product-labels .content-rating-tags {
   display: inline-flex;
