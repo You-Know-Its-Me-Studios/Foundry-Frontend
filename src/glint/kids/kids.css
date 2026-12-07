@@ -609,6 +609,19 @@
   font-size: var(--type-16);
 }
 
+/* Mask numeric PIN digits visually without using type="password" so browsers never offer
+ * password autofill or prompt to save the PIN as a site login password. */
+.kids-pin-input {
+  -webkit-text-security: disc;
+  letter-spacing: 0.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kids-pin-input::placeholder {
+  -webkit-text-security: none;
+  letter-spacing: normal;
+}
+
 .kids-field input[type="range"] {
   min-height: var(--kids-target);
   accent-color: var(--kids-accent-strong);

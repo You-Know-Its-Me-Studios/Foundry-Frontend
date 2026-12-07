@@ -14,6 +14,7 @@ import { glintPath } from "../../domain/origins";
 import { MediaImage } from "../../components/ui/media";
 import { SectionLoader } from "../../components/loading/Loaders";
 import { useSignIn } from "../sign-in";
+import { useGlintMe } from "../GlintApp";
 import {
   kidsApi,
   windDownTheme,
@@ -34,6 +35,7 @@ const PAIR_ICONS = ["sun", "boat", "owl", "moon", "drum", "leaf", "star", "kite"
 function MagicPairScreen() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { reload: reloadGlintMe } = useGlintMe();
   const [sequence, setSequence] = useState<string[]>(() => {
     const hashParams =
       typeof window !== "undefined" && window.location.hash.startsWith("#")
@@ -63,6 +65,7 @@ function MagicPairScreen() {
     setError(null);
     try {
       await kidsApi.redeemPairToken(sequence, deviceLabel.trim() || "Child Tablet");
+      reloadGlintMe();
       navigate(glintPath("/kids"), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Those 6 pictures did not match. Try again!");
@@ -151,6 +154,7 @@ function MagicPairScreen() {
 function KidsHomeView() {
   const navigate = useNavigate();
   const signIn = useSignIn();
+  const { reload: reloadGlintMe, clearKidsSession } = useGlintMe();
 
   const [session, setSession] = useState<KidSessionResponse | null>(null);
   const [catalog, setCatalog] = useState<KidCatalogGame[]>([]);
@@ -205,6 +209,7 @@ function KidsHomeView() {
     setError(null);
     try {
       await kidsApi.enterKiosk(kidId, passcode);
+      reloadGlintMe();
       setPasscodeKid(null);
       setPasscodeSeq([]);
       await load();
@@ -216,20 +221,51 @@ function KidsHomeView() {
     }
   };
 
-  const handleExitKidsMode = async (e: FormEvent) => {
-    e.preventDefault();
+  const openParentGateModal = () => {
+    setError(null);
+    setExitPin("");
+    setExitOpen(true);
+  };
+
+  const closeParentGateModal = () => {
+    setExitOpen(false);
+    setExitPin("");
+    setError(null);
+  };
+
+  const submitParentGate = async (destination: "exit" | "parent") => {
+    if (exitPin.length < 4) {
+      setError("Enter your 4-8 digit Parent Gate PIN.");
+      return;
+    }
     setExitBusy(true);
     setError(null);
     try {
-      await kidsApi.exitSession(exitPin);
-      setExitOpen(false);
-      setExitPin("");
-      await load();
+      if (destination === "parent") {
+        await kidsApi.verifyParentGate(exitPin);
+        clearKidsSession();
+        reloadGlintMe();
+        setExitOpen(false);
+        setExitPin("");
+        navigate(glintPath("/kids/parent"));
+      } else {
+        await kidsApi.exitSession(exitPin);
+        clearKidsSession();
+        reloadGlintMe();
+        setExitOpen(false);
+        setExitPin("");
+        await load();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Incorrect Parent Gate PIN.");
     } finally {
       setExitBusy(false);
     }
+  };
+
+  const handleExitKidsMode = async (e: FormEvent) => {
+    e.preventDefault();
+    await submitParentGate("exit");
   };
 
   if (loading) {
@@ -242,39 +278,62 @@ function KidsHomeView() {
     );
   }
 
+  const isKioskSession = session?.state !== "none" && session?.deviceKind === "kiosk";
+
   const parentGateModal = exitOpen ? (
     <div className="kids-modal-backdrop" role="dialog" aria-modal="true" aria-label="Parent Gate">
       <div className="kids-modal kids-stack">
         <div className="kids-row-between">
           <h2>Parent Gate</h2>
-          <button type="button" className="kids-btn kids-btn-sm" aria-label="Close" onClick={() => setExitOpen(false)}>
+          <button type="button" className="kids-btn kids-btn-sm" aria-label="Close" onClick={closeParentGateModal}>
             <X size={16} />
           </button>
         </div>
-        <p className="kids-muted">Enter your Parent Gate PIN to switch profiles, open Parent Controls, or leave Kids Mode.</p>
+        <p className="kids-muted">
+          {isKioskSession
+            ? "Enter your Parent Gate PIN to switch profiles, open Parent Controls, or leave Kids Mode."
+            : "Enter your Parent Gate PIN to leave Kids Mode on this device."}
+        </p>
         {error && <div className="kids-alert">{error}</div>}
-        <form className="kids-stack" onSubmit={e => void handleExitKidsMode(e)}>
+        <form className="kids-stack" autoComplete="off" onSubmit={e => void handleExitKidsMode(e)}>
           <div className="kids-field">
             <label htmlFor="exit-pin">Parent Gate PIN</label>
             <input
               id="exit-pin"
-              className="kids-input"
-              type="password"
+              className="kids-input kids-pin-input"
+              type="text"
               inputMode="numeric"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
               pattern="[0-9]{4,8}"
               maxLength={8}
               value={exitPin}
               onChange={e => setExitPin(e.target.value.replace(/\D/g, ""))}
+              placeholder="4-8 digit PIN"
+              autoFocus
               required
             />
           </div>
           <div className="kids-row">
-            <button type="submit" className="kids-btn kids-btn-primary" disabled={exitBusy}>
+            <button type="submit" className="kids-btn kids-btn-primary" disabled={exitBusy || exitPin.length < 4}>
               {exitBusy ? "Checking..." : "Exit Kids Mode"}
             </button>
-            <button type="button" className="kids-btn" onClick={() => navigate(glintPath("/kids/parent"))}>
-              Parent Control Center
-            </button>
+            {isKioskSession && (
+              <button
+                type="button"
+                className="kids-btn"
+                disabled={exitBusy || exitPin.length < 4}
+                onClick={() => void submitParentGate("parent")}
+              >
+                {exitBusy ? "Checking..." : "Parent Control Center"}
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -296,7 +355,7 @@ function KidsHomeView() {
               <button type="button" className="kids-btn kids-btn-primary" onClick={() => void load()}>
                 Check Again
               </button>
-              <button type="button" className="kids-btn" onClick={() => setExitOpen(true)}>
+              <button type="button" className="kids-btn" onClick={openParentGateModal}>
                 <LockSimple size={16} /> Parent Gate
               </button>
             </div>
@@ -327,7 +386,7 @@ function KidsHomeView() {
             <span className={`kids-pill ${session.windDown.phase !== "active" ? "kids-pill-warm" : ""}`}>
               <Sun size={16} /> {session.windDown.phase === "tuck_in" ? "Bedtime Tuck-In" : `${minsLeft}m left today`}
             </span>
-            <button type="button" className="kids-btn" onClick={() => setExitOpen(true)}>
+            <button type="button" className="kids-btn" onClick={openParentGateModal}>
               <LockSimple size={16} /> Parents
             </button>
           </div>

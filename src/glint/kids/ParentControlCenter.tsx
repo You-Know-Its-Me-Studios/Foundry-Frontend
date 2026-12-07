@@ -19,6 +19,7 @@ import {
 } from "@/components/icons";
 import { glintPath } from "../../domain/origins";
 import { useSignIn } from "../sign-in";
+import { useGlintMe } from "../GlintApp";
 import {
   kidsApi,
   type KidAgeBand,
@@ -58,6 +59,7 @@ function triggerJsonDownload(filename: string, data: unknown) {
 export function ParentControlCenter() {
   const navigate = useNavigate();
   const signIn = useSignIn();
+  const { reload: reloadGlintMe, clearKidsSession } = useGlintMe();
 
   const [status, setStatus] = useState<ParentStatusResponse | null>(null);
   const [signedOut, setSignedOut] = useState(false);
@@ -181,6 +183,8 @@ export function ParentControlCenter() {
     setError(null);
     try {
       await kidsApi.verifyParentGate(gatePin);
+      clearKidsSession();
+      reloadGlintMe();
       setGatePin("");
       setNotice("Parent Gate unlocked for 15 minutes.");
       await loadStatus();
@@ -428,9 +432,6 @@ export function ParentControlCenter() {
             Glint Kids
             <span className="kids-brand-badge">Calm &amp; Safe</span>
           </Link>
-          <Link className="kids-btn" to={glintPath("/")}>
-            <ArrowLeft size={16} /> Adult Glint
-          </Link>
         </header>
         <div className="kids-container">
           <div className="kids-page-head">
@@ -467,14 +468,9 @@ export function ParentControlCenter() {
               <ArrowLeft size={16} /> Return to Kids Mode
             </Link>
           ) : (
-            <>
-              <Link className="kids-btn" to={glintPath("/kids")}>
-                <Play size={16} /> Open Kids Mode
-              </Link>
-              <Link className="kids-btn" to={glintPath("/")}>
-                <ArrowLeft size={16} /> Adult Glint
-              </Link>
-            </>
+            <Link className="kids-btn" to={glintPath("/kids")}>
+              <Play size={16} /> Open Kids Mode
+            </Link>
           )}
         </div>
       </header>
@@ -493,24 +489,33 @@ export function ParentControlCenter() {
             <p className="kids-muted">
               Kids Mode is active on this device. Enter your Parent Gate PIN to manage settings, view insights, or exit Kids Mode.
             </p>
-            <form className="kids-stack" onSubmit={e => void handleUnlockGate(e)}>
+            <form className="kids-stack" autoComplete="off" onSubmit={e => void handleUnlockGate(e)}>
               <div className="kids-field">
                 <label htmlFor="parent-gate-pin">Parent Gate PIN (4-8 digits)</label>
                 <input
                   id="parent-gate-pin"
-                  className="kids-input"
-                  type="password"
+                  className="kids-input kids-pin-input"
+                  type="text"
                   inputMode="numeric"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
                   pattern="[0-9]{4,8}"
                   maxLength={8}
                   value={gatePin}
                   onChange={e => setGatePin(e.target.value.replace(/\D/g, ""))}
                   placeholder="Enter PIN"
+                  autoFocus
                   required
                 />
               </div>
               <div className="kids-row">
-                <button type="submit" className="kids-btn kids-btn-primary" disabled={gateBusy}>
+                <button type="submit" className="kids-btn kids-btn-primary" disabled={gateBusy || gatePin.length < 4}>
                   {gateBusy ? "Checking..." : "Unlock Parent Controls"}
                 </button>
                 <button type="button" className="kids-btn" onClick={() => navigate(glintPath("/kids"))}>
@@ -543,7 +548,7 @@ export function ParentControlCenter() {
               )}
             </div>
 
-            <form className="kids-card kids-panel" onSubmit={e => void handleSetup(e)}>
+            <form className="kids-card kids-panel" autoComplete="off" onSubmit={e => void handleSetup(e)}>
               <h2>Verifiable Parental Consent &amp; Parent Gate</h2>
               <div className="kids-card-soft">
                 <strong>{status?.retention.title}</strong>
@@ -573,9 +578,17 @@ export function ParentControlCenter() {
                 <label htmlFor="setup-pin">Create Parent Gate PIN (4-8 digits)</label>
                 <input
                   id="setup-pin"
-                  className="kids-input"
-                  type="password"
+                  className="kids-input kids-pin-input"
+                  type="text"
                   inputMode="numeric"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
                   pattern="[0-9]{4,8}"
                   maxLength={8}
                   value={setupPin}

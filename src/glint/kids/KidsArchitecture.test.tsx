@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { act, createRef } from "react";
 import { createRoot } from "react-dom/client";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { glintSdkApi } from "../api";
 import { GameFrame } from "../player";
 import { createGlintSdkHost } from "../sdk-host";
 import { kidsApi } from "./api";
 import { ConstellationBloom } from "./ConstellationBloom";
+import { KidsApp } from "./KidsApp";
+import { ParentControlCenter } from "./ParentControlCenter";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -243,6 +246,234 @@ describe("Glint Kids SDK Host Guardrails & UI Components", () => {
     expect(hostEl.textContent).toContain("Causal Science");
     expect(hostEl.textContent).toContain("Teaching Others");
     expect(hostEl.textContent).not.toMatch(/%/);
+
+    act(() => root.unmount());
+  });
+
+  it("verifies Parent Gate PIN once from Kids Mode into unlocked Parent Control Center without password autofill or Adult Glint links", async () => {
+    let unlocked = false;
+    vi.spyOn(kidsApi, "session").mockResolvedValue({
+      state: "active",
+      sessionId: "sess-1",
+      deviceKind: "kiosk",
+      profile: {
+        kidId: "kid-1",
+        nickname: "Josh - Kid Test",
+        avatarId: "gloop",
+        ageBand: "4-6",
+        approvedAgeBands: ["4-6"],
+        skillHints: {
+          subitizingMax: 5,
+          readingStage: "partial_alphabetic",
+          causalLevel: 1,
+          inhibitionLevel: 1,
+          empathyLevel: 1,
+          logicLevel: 1,
+        },
+        allowedSensors: { localMicDSP: false, localVision: false, motionSensors: false },
+      },
+      windDown: {
+        phase: "active",
+        remainingSeconds: 1200,
+        dailyBudgetSeconds: 1200,
+        usedSeconds: 0,
+        bedtimeWindDownEnabled: true,
+      },
+    });
+    vi.spyOn(kidsApi, "catalog").mockResolvedValue({ items: [] });
+    const verifySpy = vi.spyOn(kidsApi, "verifyParentGate").mockImplementation(async () => {
+      unlocked = true;
+      return { unlocked: true, expiresAt: "2026-12-07T18:00:00Z" };
+    });
+    vi.spyOn(kidsApi, "parentStatus").mockImplementation(async () => ({
+      configured: true,
+      parentGateUnlocked: unlocked,
+      kioskLocked: !unlocked,
+      vpc: null,
+      eligibility: null,
+      kids: unlocked
+        ? [
+            {
+              id: "kid-1",
+              nickname: "Josh - Kid Test",
+              avatarId: "gloop",
+              ageBand: "4-6",
+              approvedAgeBands: ["4-6"],
+              hasPasscode: false,
+              dailyBudgetMinutes: 20,
+              bedtimeWindDownEnabled: true,
+              allowedSensors: { localMicDSP: false, localVision: false, motionSensors: false },
+              paused: false,
+              createdAt: "2026-12-07T00:00:00Z",
+              updatedAt: "2026-12-07T00:00:00Z",
+            },
+          ]
+        : [],
+      devices: [],
+      activeCoPlayRooms: [],
+      oath: [],
+      retention: {
+        version: "2026.1",
+        title: "COPPA",
+        zeroPiiGuarantee: "",
+        firstPartyOnly: "",
+        edgeSensorGuarantee: "",
+        rawEventRetentionDays: 90,
+        retentionSchedule: "",
+      },
+    }));
+    vi.spyOn(kidsApi, "kidDashboard").mockResolvedValue({
+      kid: {
+        id: "kid-1",
+        nickname: "Josh - Kid Test",
+        avatarId: "gloop",
+        ageBand: "4-6",
+        ageBandTitle: "Explorers",
+        dailyBudgetMinutes: 20,
+        allowedSensors: { localMicDSP: false, localVision: false, motionSensors: false },
+        paused: false,
+      },
+      constellation: [],
+      thinkingStyle: {
+        surpriseResilience: { score: null, summary: "" },
+        pauseBeforeLeap: { recentMedianMs: null, deltaMs: 0, summary: "" },
+        explorationVsExploitation: { ratio: 0.5, label: "Balanced" },
+        curiosityMagnets: [],
+      },
+      skillHints: {
+        subitizingMax: 5,
+        readingStage: "partial_alphabetic",
+        causalLevel: 1,
+        inhibitionLevel: 1,
+        empathyLevel: 1,
+        logicLevel: 1,
+      },
+      screenTimeRhythm: {
+        activeMinutesToday: 0,
+        dailyBudgetMinutes: 20,
+        avgDailyMinutes7d: 0,
+        activeAgencyRatio: 0,
+        tuckInCompleted7d: 0,
+        totalSessions7d: 0,
+        coPlaySessions7d: 0,
+        windDown: {
+          phase: "active",
+          remainingSeconds: 1200,
+          dailyBudgetSeconds: 1200,
+          usedSeconds: 0,
+          bedtimeWindDownEnabled: true,
+        },
+        daily: [],
+      },
+      fieldNote: {
+        headline: "Josh - Kid Test",
+        day: "2026-12-07",
+        activeMinutesToday: 0,
+        gamesPlayedToday: [],
+        tuckInCompletedToday: false,
+        breakthroughMoment: "",
+        comicPanels: [],
+        dinnerTablePrompts: [],
+      },
+    });
+    vi.spyOn(kidsApi, "listParentBreadcrumbs").mockResolvedValue({ items: [] });
+
+    const hostEl = document.createElement("div");
+    document.body.appendChild(hostEl);
+    const root = createRoot(hostEl);
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={["/glint/kids"]}>
+          <Routes>
+            <Route path="/glint/kids/*" element={<KidsApp />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      await new Promise(r => setTimeout(r, 20));
+    });
+
+    const parentsBtn = Array.from(hostEl.querySelectorAll("button")).find(b => b.textContent?.includes("Parents"));
+    expect(parentsBtn).toBeTruthy();
+
+    await act(async () => {
+      parentsBtn!.click();
+    });
+
+    const pinInput = hostEl.querySelector<HTMLInputElement>("#exit-pin")!;
+    expect(pinInput).toBeTruthy();
+    expect(pinInput.type).toBe("text");
+    expect(pinInput.getAttribute("inputmode")).toBe("numeric");
+    expect(pinInput.getAttribute("autocomplete")).toBe("off");
+    expect(pinInput.classList.contains("kids-pin-input")).toBe(true);
+
+    const nativeValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      nativeValueSetter.call(pinInput, "2468");
+      pinInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    const pccBtn = Array.from(hostEl.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Parent Control Center"),
+    );
+    expect(pccBtn).toBeTruthy();
+    expect(pccBtn!.disabled).toBe(false);
+
+    await act(async () => {
+      pccBtn!.click();
+      await new Promise(r => setTimeout(r, 40));
+    });
+
+    expect(verifySpy).toHaveBeenCalledTimes(1);
+    expect(verifySpy).toHaveBeenCalledWith("2468");
+    expect(hostEl.textContent).toContain("Parent Control Center");
+    expect(hostEl.textContent).not.toContain("Unlock Parent Gate");
+    expect(hostEl.textContent).not.toContain("Adult Glint");
+
+    act(() => root.unmount());
+  });
+
+  it("uses non-password PIN inputs on locked Parent Control Center and household setup", async () => {
+    vi.spyOn(kidsApi, "parentStatus").mockResolvedValueOnce({
+      configured: true,
+      parentGateUnlocked: false,
+      kioskLocked: true,
+      vpc: null,
+      eligibility: null,
+      kids: [],
+      devices: [],
+      activeCoPlayRooms: [],
+      oath: [],
+      retention: {
+        version: "2026.1",
+        title: "COPPA",
+        zeroPiiGuarantee: "",
+        firstPartyOnly: "",
+        edgeSensorGuarantee: "",
+        rawEventRetentionDays: 90,
+        retentionSchedule: "",
+      },
+    });
+
+    const hostEl = document.createElement("div");
+    document.body.appendChild(hostEl);
+    const root = createRoot(hostEl);
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={["/glint/kids/parent"]}>
+          <ParentControlCenter />
+        </MemoryRouter>,
+      );
+      await new Promise(r => setTimeout(r, 20));
+    });
+
+    const gatePin = hostEl.querySelector<HTMLInputElement>("#parent-gate-pin")!;
+    expect(gatePin).toBeTruthy();
+    expect(gatePin.type).toBe("text");
+    expect(gatePin.getAttribute("autocomplete")).toBe("off");
+    expect(gatePin.classList.contains("kids-pin-input")).toBe(true);
+    expect(hostEl.textContent).not.toContain("Adult Glint");
 
     act(() => root.unmount());
   });

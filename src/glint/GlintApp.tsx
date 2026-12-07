@@ -6,7 +6,6 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
-  useRef,
   useState,
   type ReactNode
 } from "react";
@@ -128,8 +127,8 @@ const GlintJamsPage = lazy(() =>
   import("../pages/GlintJamsPage").then(module => ({ default: module.GlintJamsPage }))
 );
 
-type MeState = { me: GlintMe | null; reload: () => void };
-const MeContext = createContext<MeState>({ me: null, reload: () => {} });
+type MeState = { me: GlintMe | null; reload: () => void; clearKidsSession: () => void };
+const MeContext = createContext<MeState>({ me: null, reload: () => {}, clearKidsSession: () => {} });
 export const useGlintMe = () => useContext(MeContext);
 
 let genreCache: Promise<GlintGenre[]> | undefined;
@@ -459,28 +458,19 @@ export function GlintApp() {
   const location = useLocation();
   const navigate = useNavigate();
   const reload = useCallback(() => setVersion(value => value + 1), []);
+  const clearKidsSession = useCallback(
+    () => setMe(prev => (prev ? { ...prev, kidsSession: null } : prev)),
+    [],
+  );
 
   const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
   const isKidsRoute = /^\/(?:glint\/)?kids(?:\/|$)/i.test(location.pathname);
-  // A parent's pages in Glint Kids sit in the arcade's frame; a child's profile has no family bar.
+  // A parent's pages in Glint Kids sit in the arcade's frame once unlocked; a child's active
+  // session (including the locked Parent Gate screen) keeps adult chrome hidden.
   const isKidsParentRoute = /^\/(?:glint\/)?kids\/parent(?:\/|$)/i.test(location.pathname);
   const isStudioRoute = /^\/(?:glint\/)?studio(?:\/|$)/i.test(location.pathname);
-  const wasKidsRoute = useRef(isKidsRoute);
-
-  // When leaving Glint Kids inside the SPA, refresh /glint/me so active/paused kid sessions
-  // or server Kiosk locks redirect back into /kids without polling /glint/kids/session on
-  // every adult navigation.
-  useEffect(() => {
-    const leftKids = wasKidsRoute.current && !isKidsRoute;
-    wasKidsRoute.current = isKidsRoute;
-    if (leftKids) reload();
-  }, [isKidsRoute, reload]);
-
-  useEffect(() => {
-    if (!isKidsRoute && (me?.kidsSession === "active" || me?.kidsSession === "paused")) {
-      navigate(glintPath("/kids"), { replace: true });
-    }
-  }, [isKidsRoute, me?.kidsSession, navigate]);
+  const hideArcadeChromeForKids =
+    isKidsRoute && (!isKidsParentRoute || me?.kidsSession === "active" || me?.kidsSession === "paused");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -531,10 +521,12 @@ export function GlintApp() {
     }
   }, [isFullscreenPlayer, isKidsRoute, isStudioRoute, location.pathname]);
 
-  if (isKidsRoute && !isKidsParentRoute) {
+  const meValue: MeState = { me, reload, clearKidsSession };
+
+  if (hideArcadeChromeForKids) {
     return (
       <GlintSurface.Provider value>
-        <MeContext.Provider value={{ me, reload }}>
+        <MeContext.Provider value={meValue}>
           <Suspense fallback={<GlintLoader page label="Loading Glint Kids…" />}>
             <Routes>
               <Route path="kids/*" element={<GlintKids />} />
@@ -548,7 +540,7 @@ export function GlintApp() {
   if (isFullscreenPlayer) {
     return (
       <GlintSurface.Provider value>
-        <MeContext.Provider value={{ me, reload }}>
+        <MeContext.Provider value={meValue}>
           <Suspense fallback={<GlintLoader page label="Loading game…" />}>
             <Routes>
               <Route path="games/:slug/play" element={<GlintFullScreen />} />
@@ -600,7 +592,7 @@ export function GlintApp() {
   if (isStudioRoute) {
     return (
       <GlintSurface.Provider value>
-        <MeContext.Provider value={{ me, reload }}>
+        <MeContext.Provider value={meValue}>
           <StudioShell>{routes}</StudioShell>
         </MeContext.Provider>
       </GlintSurface.Provider>
@@ -609,7 +601,7 @@ export function GlintApp() {
 
   return (
     <GlintSurface.Provider value>
-      <MeContext.Provider value={{ me, reload }}>
+      <MeContext.Provider value={meValue}>
         <ArcadeShell>{routes}</ArcadeShell>
       </MeContext.Provider>
     </GlintSurface.Provider>
