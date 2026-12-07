@@ -51,7 +51,7 @@
   flex-direction: column;
   gap: 32px;
   width: 100%;
-  max-width: calc(var(--page-frame-max, 1200px) + 2 * var(--page-frame-gutter, 32px));
+  max-width: calc(var(--page-frame-max, 1480px) + 2 * var(--page-frame-gutter, 32px));
   margin-inline: auto;
   padding: 24px var(--page-frame-gutter, 32px) 48px;
 }

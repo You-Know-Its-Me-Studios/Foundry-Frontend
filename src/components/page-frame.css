@@ -1,5 +1,5 @@
 /* The content frame, right of the rail (spec 1). Document pages (catalogues, product, course,
- * profile, settings, Workspace lists, help and reading pages) are at most 1200px wide inside 32px
+ * profile, settings, Workspace lists, help and reading pages) are at most 1480px wide inside 32px
  * gutters, 20px on phones (--page-frame-* in styles.css). App views (editors and conversations)
  * stay fluid inside the same gutters. The frame owns its gutters, so the shell around it adds
  * none. Scoped to Foundry's content (Alloy lays out its own panes), and specific enough to outrank

@@ -1,8 +1,8 @@
 /* Foundry's content area, beside the app rail. Page frames set a document page's width; these are
- * the gutters and the colophon's sheet (1200px between 32px gutters, 20px on phones). Grids keep
+ * the gutters and the colophon's sheet (1480px between 32px gutters, 20px on phones). Grids keep
  * twelve columns from 960px, six from 600px and one below. */
 :root {
-  --foundry-sheet: 1264px;
+  --foundry-sheet: calc(var(--page-frame-max, 1480px) + 2 * var(--foundry-layout-gutter, 32px));
   --foundry-layout-gutter: 20px;
   --foundry-grid-gap: 16px;
   --foundry-section-space: 40px;
@@ -35,7 +35,7 @@
   min-width: 0;
 }
 .app-content .container {
-  max-width: var(--page-frame-max, 1200px);
+  max-width: var(--page-frame-max, 1480px);
 }
 .container.narrow {
   max-width: 760px;
@@ -45,7 +45,7 @@
  * sheet width across public, browse, workspace, editor, and reading routes. */
 .app-content .page-frame {
   width: 100%;
-  max-width: calc(var(--page-frame-width, var(--page-frame-max, 1200px)) + 2 * var(--page-frame-gutter, 32px));
+  max-width: calc(var(--page-frame-width, var(--page-frame-max, 1480px)) + 2 * var(--page-frame-gutter, 32px));
   margin: clamp(28px, 4vw, 40px) auto 64px;
 }
 .app-content .page-frame:is(.workspace-frame, [data-layout="operational"], [data-layout="editor"]),

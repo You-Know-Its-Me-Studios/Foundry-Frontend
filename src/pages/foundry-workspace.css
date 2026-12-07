@@ -613,7 +613,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .recruitment-page > .page-head {
   gap: 20px 32px;
@@ -788,7 +788,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .recruitment-record .badge.info {
   background: var(--info-bg);
@@ -1624,7 +1624,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .analytics-page > .page-head {
   gap: 20px 32px;
@@ -1646,7 +1646,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .shortlists-page > .back-link {
   display: inline-flex;
@@ -1748,7 +1748,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .commerce-library-page > * {
   margin: 0;
@@ -1930,7 +1930,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .compare-page > .page-head {
   gap: 20px 32px;
@@ -2015,7 +2015,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .foundry-conversation > .back-link {
   display: inline-flex;

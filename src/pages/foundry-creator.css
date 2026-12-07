@@ -1299,7 +1299,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  max-width: 1080px;
+  max-width: 1320px;
 }
 .market-support-page > * {
   margin-block: 0;

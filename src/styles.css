@@ -59,8 +59,8 @@ html[data-alloy-layout] {
   --panel-padding: 24px;
   --layout-gap: 24px;
   /* The content frame right of the rail (components/page-frame.css): document pages are at most
-   * 1200px wide inside 32px gutters, 20px on phones. */
-  --page-frame-max: 1200px;
+   * 1480px wide inside 32px gutters, 20px on phones. */
+  --page-frame-max: 1480px;
   --page-frame-gutter: 32px;
 }
 @media (max-width: 767px) {

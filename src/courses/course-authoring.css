@@ -1,7 +1,7 @@
 /* Course editor shares the standard centered page frame so navigation never jumps horizontally. */
 .workspace-frame.page-frame.course-writing-frame {
   width: 100%;
-  max-width: calc(var(--page-frame-max, 1200px) + 2 * var(--page-frame-gutter, 32px));
+  max-width: calc(var(--page-frame-max, 1480px) + 2 * var(--page-frame-gutter, 32px));
   margin: 0 auto 32px;
   padding: 0 var(--page-frame-gutter);
   border: 0;

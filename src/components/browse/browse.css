@@ -136,7 +136,7 @@
 }
 .browse-toolbar > .browse-search {
   flex: 1 1 280px;
-  max-width: 420px;
+  max-width: 480px;
 }
 .browse-toolbar > .field {
   margin: 0;
@@ -545,8 +545,8 @@
 }
 .person-listings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 20px;
 }
 .project-listing,
 .person-listing {

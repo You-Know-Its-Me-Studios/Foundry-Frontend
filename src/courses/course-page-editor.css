@@ -1,7 +1,7 @@
 .course-authoring-workspace .course-page-editor {
   display: grid;
   gap: 28px;
-  max-width: 1200px;
+  max-width: var(--page-frame-max, 1480px);
   min-width: 0;
 }
 .course-page-editor :is(h3, p):not(.foundry-rich-text *) {
