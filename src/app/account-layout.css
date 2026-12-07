@@ -1,9 +1,6 @@
 /* Every account destination shares one frame, whatever layout family its route
    reports (Profile and Portfolio resolve to "editor", the rest to "operational"),
    so moving between sections never widens or narrows the shell. */
-.page-frame.workspace-frame:has(.account-workspace) {
-  max-width: 1440px;
-}
 .account-workspace {
   min-width: 0;
   width: 100%;

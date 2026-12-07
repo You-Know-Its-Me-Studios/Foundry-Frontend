@@ -534,7 +534,7 @@ export function PurchaseButton({
                       : ` / ${quote.recurring}`)}
                 </dd>
               </div>
-              {quote.sellerId && (
+              {quote.sellerId && quote.total > 0 && (
                 <>
                   <div>
                     <dt>

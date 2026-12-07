@@ -12,13 +12,9 @@
   color: var(--text);
   min-width: 0;
 }
-/* Editors and conversations are app views: fluid. Prose pages keep a reading measure. */
-.page-frame:is([data-layout="editor"], [data-layout="conversation"]) {
-  --page-frame-width: 100vw;
-}
-.page-frame[data-layout="reading"] {
-  --page-frame-width: 760px;
-}
+/* Every Foundry layout shares the same outer frame width and horizontal centering so clicking
+ * between pages never shifts the left edge on wide monitors. Reading prose keeps its 66ch
+ * inner line measure below. */
 .app-content[data-application="foundry"] .page-frame.foundry-page[data-layout]:not(.foundry-authentication) {
   width: 100%;
   max-width: calc(var(--page-frame-width, var(--page-frame-max)) + 2 * var(--page-frame-gutter));

@@ -719,9 +719,9 @@ export function StoreTransactions({ store }: { store: PublicMarketStore }) {
                 <Badge>{marketLabel(o.state)}</Badge>
               </div>
               <p>
-                {money(o.total)} · <DateLabel value={o.createdAt} />
+                {o.total > 0 ? money(o.total) : "Free"} · <DateLabel value={o.createdAt} />
               </p>
-              {state.data!.financial && (
+              {state.data!.financial && o.total > 0 && (
                 <dl className="compact-definition">
                   <div>
                     <dt>Foundry platform fee</dt>
@@ -746,7 +746,7 @@ export function StoreTransactions({ store }: { store: PublicMarketStore }) {
                 </dl>
               )}
               <Link className="text-link" to={`/workspace/marketplace-support?order=${o.id}`}>
-                Order Support & Refunds
+                {o.total > 0 ? "Order Support & Refunds" : "Order Support"}
               </Link>
             </article>
           ))

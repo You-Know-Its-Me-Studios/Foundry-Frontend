@@ -27,8 +27,9 @@ import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { ActiveFilters } from "../components/LiveControls";
 import { Badge, ErrorBox, PageHead } from "../components/ui";
-import { courseFileUrl, courseServices, type CourseCatalogueItem } from "../services/courses";
-import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { courseServices, type CourseCatalogueItem } from "../services/courses";
+import { CourseThumbnail, difficultyLabel, useCourseFileSource } from "./CourseMedia";
 import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
@@ -119,6 +120,7 @@ export function CourseCatalog({
   );
   const [status, setStatus] = useState<"all" | CourseCatalogueItem["state"]>("all");
   const [mineQuery, setMineQuery] = useState("");
+  const courseFileSource = useCourseFileSource();
   const needle = mineQuery.trim().toLowerCase();
   const ownCourses =
     state.data?.items.filter(course => {
@@ -407,7 +409,7 @@ export function CourseCatalog({
               {ownCourses.map(course => {
                 const editHref = `/workspace/courses/${encodeURIComponent(course.id)}/edit`;
                 const thumbSrc = course.thumbnailId
-                  ? courseFileUrl(course.id, course.thumbnailId, undefined, true)
+                  ? courseFileSource(course.id, course.thumbnailId, undefined, true)
                   : undefined;
                 const priceText =
                   course.pricingMode === "paid" && course.price
@@ -431,7 +433,7 @@ export function CourseCatalog({
                   <article className="commerce-studio-product" key={course.id}>
                     {thumbSrc ? (
                       <div className="commerce-studio-thumb">
-                        <img src={thumbSrc} alt="" loading="lazy" />
+                        <ResponsiveMedia src={thumbSrc} alt="" loading="lazy" retryable />
                       </div>
                     ) : (
                       <div className="commerce-studio-product-fallback" aria-hidden="true">

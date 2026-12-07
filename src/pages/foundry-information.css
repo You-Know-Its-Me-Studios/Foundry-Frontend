@@ -1,5 +1,5 @@
 .prose-page.page-frame {
-  --page-frame-width: 960px;
+  --page-frame-width: var(--page-frame-max);
 }
 .prose-page .prose-sections {
   max-width: 960px;

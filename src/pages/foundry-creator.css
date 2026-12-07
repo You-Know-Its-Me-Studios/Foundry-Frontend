@@ -4,7 +4,7 @@
 
 /* ---------- Project editor ---------- */
 .project-editor-page {
-  max-width: 1080px;
+  width: 100%;
 }
 .project-editor-page > .back-link {
   min-height: var(--control-44);
@@ -461,7 +461,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  max-width: 1080px;
 }
 .foundry-page.foundry-management > * {
   margin-block: 0;
@@ -857,7 +856,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  max-width: 1080px;
 }
 .commerce-studio-page > *,
 .commerce-studio-page > nav[aria-label="Creator Studio destinations"],
@@ -1155,7 +1153,6 @@
   grid-template-columns: minmax(0, 1fr) 320px;
   align-items: start;
   gap: 24px 40px;
-  max-width: 1080px;
 }
 .commerce-product-editor > * {
   grid-column: 1 / -1;

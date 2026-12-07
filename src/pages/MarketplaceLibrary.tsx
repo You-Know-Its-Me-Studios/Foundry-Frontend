@@ -386,7 +386,7 @@ export function MarketplaceLibrary() {
                     >
                       <summary>
                         {order.lines.map(l => l.title).join(", ") || "Marketplace Order"} ·{" "}
-                        {money(order.total)} · {marketLabel(order.state)}
+                        {order.total > 0 ? money(order.total) : "Free"} · {marketLabel(order.state)}
                       </summary>
                       <p>
                         Order {order.id} · <DateLabel value={order.createdAt} />
@@ -420,15 +420,20 @@ export function MarketplaceLibrary() {
                             <summary>Accepted License</summary>
                             <p>{line.license.text}</p>
                           </details>
-                          <details>
-                            <summary>Accepted Refund Policy</summary>
-                            <p>{line.refundPolicy.text}</p>
-                          </details>
+                          {line.productAmount > 0 && (
+                            <details>
+                              <summary>Accepted Refund Policy</summary>
+                              <p>{line.refundPolicy.text}</p>
+                            </details>
+                          )}
                           <p>
-                            Product {money(line.productAmount)} · Tax {money(line.tax)}
-                            {line.refundedProduct > 0
-                              ? ` · Refunded ${money(line.refundedProduct + line.refundedTax)}`
-                              : ""}
+                            {line.productAmount > 0 || line.tax > 0 || line.refundedProduct > 0
+                              ? `Product ${money(line.productAmount)} · Tax ${money(line.tax)}${
+                                  line.refundedProduct > 0
+                                    ? ` · Refunded ${money(line.refundedProduct + line.refundedTax)}`
+                                    : ""
+                                }`
+                              : "Free"}
                           </p>
                         </section>
                       ))}

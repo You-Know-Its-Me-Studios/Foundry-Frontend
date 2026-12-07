@@ -41,16 +41,12 @@
   max-width: 760px;
 }
 
-/* Every page frame starts at the same distance under the masthead and uses the full sheet;
- * reading pages narrow themselves to a measure. */
+/* Every page frame starts at the same distance under the masthead and shares the same centered
+ * sheet width across public, browse, workspace, editor, and reading routes. */
 .app-content .page-frame {
   width: 100%;
-  max-width: none;
-  margin: clamp(28px, 4vw, 40px) 0 0;
-}
-.app-content .page-frame[data-layout="reading"] {
-  max-width: 760px;
-  margin-inline: auto;
+  max-width: calc(var(--page-frame-width, var(--page-frame-max, 1200px)) + 2 * var(--page-frame-gutter, 32px));
+  margin: clamp(28px, 4vw, 40px) auto 64px;
 }
 .app-content .page-frame:is(.workspace-frame, [data-layout="operational"], [data-layout="editor"]),
 .app-content:is([data-layout="operational"], [data-layout="editor"]) > main > .page-frame {

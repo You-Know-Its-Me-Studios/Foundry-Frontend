@@ -945,13 +945,9 @@
   padding-block: 0;
   overflow: clip;
 }
-/* Lessons use a wider frame than other reading pages (--page-frame-width, components/page-frame.css);
- * the prose itself keeps a readable measure. */
+/* Lessons share the standard page frame; the prose itself keeps a 66ch reading measure. */
 .page-frame.learning-reader-page[data-layout] {
-  --page-frame-width: 1240px;
-}
-.app-content[data-layout="reading"]:has(.learning-reader-page) > main {
-  max-width: 1240px;
+  --page-frame-width: var(--page-frame-max);
 }
 /* The course line over the lesson: back to the course, progress, the outline toggle and Report a
  * Problem, closed by a rule. */
@@ -2994,11 +2990,7 @@
 /* Lessons use a 1240px frame (above), wider than other reading pages, so the outline sits beside
  * the lesson text rather than squeezing it. */
 @media (min-width: 720px) {
-  .app-content .page-frame.learning-reader-page[data-layout="reading"],
-  .app-content .page-frame[data-layout="reading"]:has(> .learning-reader-page) {
-    --page-frame-width: 1240px;
-  }
-  /* In that wider frame the lesson's text keeps a reading measure. Pictures, video, code and
+  /* In the standard page frame the lesson's text keeps a reading measure. Pictures, video, code and
    * exercises use the full column. */
   .learning-reader-page
     .course-reader-content
@@ -3049,7 +3041,6 @@
 /* ---------- Learning Start guides ---------- */
 /* One centred reading column: the way back, the heading, numbered steps, then the next step. */
 .app-content .page-frame.learning-start-page {
-  --page-frame-width: 760px;
   display: flex;
   flex-direction: column;
   gap: 16px;

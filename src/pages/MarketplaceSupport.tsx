@@ -102,8 +102,9 @@ export function MarketplaceSupport() {
     if (!productId && currentOrder.data?.lines[0])
       setProductId(currentOrder.data.lines[0].productId);
   }, [productId, currentOrder.data]);
-  const canRefund = !!(currentOrder.data as (MarketOrder & { canRefund?: boolean }) | null)
-    ?.canRefund;
+  const canRefund =
+    !!(currentOrder.data as (MarketOrder & { canRefund?: boolean }) | null)?.canRefund &&
+    (currentOrder.data?.total ?? 0) > 0;
   return (
     <div className="market-support-page">
       <PageHead
@@ -174,7 +175,8 @@ export function MarketplaceSupport() {
               <h2>Order Review</h2>
               <p>
                 {currentOrder.data.lines.map(l => l.title).join(", ")} ·{" "}
-                {money(currentOrder.data.total)} · {marketLabel(currentOrder.data.state)}
+                {currentOrder.data.total > 0 ? money(currentOrder.data.total) : "Free"} ·{" "}
+                {marketLabel(currentOrder.data.state)}
               </p>
               {canRefund && (
                 <button

@@ -176,6 +176,17 @@
   border-top: 1px solid var(--line);
   padding: 1rem 0;
 }
+article.market-order {
+  display: grid;
+  gap: 10px;
+}
+article.market-order > p,
+article.market-order > dl {
+  margin: 0;
+}
+article.market-order > .text-link {
+  justify-self: start;
+}
 .market-file p {
   margin: 0.5rem 0;
 }
