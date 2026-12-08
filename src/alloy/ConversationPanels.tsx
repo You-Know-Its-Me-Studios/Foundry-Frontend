@@ -44,18 +44,21 @@ export function ConversationMenu({
   const isCurrentTask = useTaskScope(`${conversation.id}:${report}:${acl}:${remove}`);
   const canManage =
     conversation.kind === "room"
-      ? conversation.permissions.manageRooms
+      ? conversation.permissions.manageRooms || conversation.permissions.owner
       : conversation.permissions.owner;
   const room = conversation.kind === "room";
+  const canReport = !room;
   // Either person in a plain direct message can delete it; the server applies the same rule.
   const canDelete =
     canManage ||
     (conversation.kind === "dm" && isDirectConversation(conversation) && !conversation.service);
-  if (report)
+  const canLeaveGroup = conversation.kind === "group" && !conversation.permissions.owner;
+  const hasSafetySection = (room && canManage) || canReport || canLeaveGroup || canDelete;
+  if (report && canReport)
     return (
       <ReportPanel
         conversationId={conversation.id}
-        title={room ? "Report Room" : "Report Conversation"}
+        title="Report Conversation"
         close={close}
       />
     );
@@ -167,73 +170,77 @@ export function ConversationMenu({
         {room && conversation.permissions.owner && (
           <RoomGitHubSetting conversationId={conversation.id} />
         )}
-        <section
-          className="alloy-settings-group"
-          aria-labelledby={`settings-danger-${conversation.id}`}
-        >
-          <h3 id={`settings-danger-${conversation.id}`}>
-            {room && canManage ? "Permissions & Danger Zone" : "Safety"}
-          </h3>
-          {conversation.kind === "room" && canManage && (
-            <button className="alloy-secondary" onClick={() => setAcl(true)}>
-              Room Permissions
-            </button>
-          )}
-          <button className="alloy-text-action" onClick={() => setReport(true)}>
-            <Flag size={18} /> {room ? "Report Room" : "Report Conversation"}
-          </button>
-          {conversation.kind === "group" && !conversation.permissions.owner && (
-            <button
-              className="alloy-secondary"
-              disabled={action.pending}
-              onClick={() =>
-                void action.run(async () => {
-                  await alloyApi.conversationAction(conversation.id, "leave");
-                  await global.refresh();
-                  if (!isCurrentTask()) return;
-                  close();
-                  navigate(alloyPath("/alloy/messages"));
-                })
-              }
-            >
-              Leave Group
-            </button>
-          )}
-          {canDelete && (
-            <button className="alloy-danger-text" onClick={() => setRemove(true)}>
-              {room ? "Delete Room" : "Delete Conversation"}
-            </button>
-          )}
-          {remove && (
-            <div className="alloy-confirm">
-              <p>
-                {room
-                  ? "Delete this Room and remove access for its members?"
-                  : "Delete this conversation and remove access for its participants?"}
-              </p>
-              <div className="alloy-actions">
-                <button className="alloy-secondary" onClick={() => setRemove(false)}>
-                  Cancel
-                </button>
-                <button
-                  className="alloy-danger"
-                  disabled={action.pending}
-                  onClick={() =>
-                    void action.run(async () => {
-                      await alloyApi.conversationAction(conversation.id, "delete");
-                      await global.refresh();
-                      if (!isCurrentTask()) return;
-                      close();
-                      navigate(alloyPath("/alloy/messages"));
-                    })
-                  }
-                >
-                  {room ? "Delete Room" : "Delete Conversation"}
-                </button>
+        {hasSafetySection && (
+          <section
+            className="alloy-settings-group"
+            aria-labelledby={`settings-danger-${conversation.id}`}
+          >
+            <h3 id={`settings-danger-${conversation.id}`}>
+              {room && canManage ? "Permissions & Danger Zone" : "Safety"}
+            </h3>
+            {conversation.kind === "room" && canManage && (
+              <button className="alloy-secondary" onClick={() => setAcl(true)}>
+                Room Permissions
+              </button>
+            )}
+            {canReport && (
+              <button className="alloy-text-action" onClick={() => setReport(true)}>
+                <Flag size={18} /> Report Conversation
+              </button>
+            )}
+            {canLeaveGroup && (
+              <button
+                className="alloy-secondary"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(async () => {
+                    await alloyApi.conversationAction(conversation.id, "leave");
+                    await global.refresh();
+                    if (!isCurrentTask()) return;
+                    close();
+                    navigate(alloyPath("/alloy/messages"));
+                  })
+                }
+              >
+                Leave Group
+              </button>
+            )}
+            {canDelete && (
+              <button className="alloy-danger-text" onClick={() => setRemove(true)}>
+                {room ? "Delete Room" : "Delete Conversation"}
+              </button>
+            )}
+            {remove && (
+              <div className="alloy-confirm">
+                <p>
+                  {room
+                    ? "Delete this Room and remove access for its members?"
+                    : "Delete this conversation and remove access for its participants?"}
+                </p>
+                <div className="alloy-actions">
+                  <button className="alloy-secondary" onClick={() => setRemove(false)}>
+                    Cancel
+                  </button>
+                  <button
+                    className="alloy-danger"
+                    disabled={action.pending}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await alloyApi.conversationAction(conversation.id, "delete");
+                        await global.refresh();
+                        if (!isCurrentTask()) return;
+                        close();
+                        navigate(alloyPath("/alloy/messages"));
+                      })
+                    }
+                  >
+                    {room ? "Delete Room" : "Delete Conversation"}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        )}
       </div>
     </TaskPage>
   );

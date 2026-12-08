@@ -472,3 +472,93 @@ it("saves the owner-only Room Amity AI setting independently, prevents repeats, 
   expect(toggle.checked).toBe(true);
   expect(container.textContent).toContain("Setting could not be saved");
 });
+
+it("keeps Report Room out of Room Settings for Hub owners and managers", async () => {
+  const detail = await mocks.api.conversation();
+  detail.conversation = {
+    ...detail.conversation,
+    kind: "room",
+    communityId: "hub",
+    permissions: { ...detail.conversation.permissions, owner: true, manageRooms: true }
+  };
+  mocks.api.conversation.mockImplementation(async () => structuredClone(detail));
+  await render("?panel=menu");
+  expect(container.textContent).toContain("Room Settings");
+  expect(container.textContent).toContain("Room Permissions");
+  expect(container.textContent).toContain("Delete Room");
+  expect(container.textContent).not.toContain("Report Room");
+
+  const backButton = [...container.querySelectorAll<HTMLButtonElement>("button")].find(
+    el => el.textContent?.trim() === "Back to Room"
+  )!;
+  await act(async () => backButton.click());
+  const toolsButton = container.querySelector<HTMLButtonElement>('[aria-label="Conversation Tools"]')!;
+  await act(async () => toolsButton.click());
+  const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].map(el =>
+    el.textContent?.trim()
+  );
+  expect(items).toContain("Mute Room");
+  expect(items).toContain("Room Settings");
+  expect(items).not.toContain("Report Room");
+});
+
+it("exposes Mute Room and Report Room directly in Conversation Tools for non-manager members without Room Settings", async () => {
+  const api = vi.mocked(request);
+  api.mockReset().mockResolvedValue({
+    reasons: [{ code: "spam", label: "Spam or unwanted advertising" }]
+  });
+  const detail = await mocks.api.conversation();
+  detail.conversation = {
+    ...detail.conversation,
+    kind: "room",
+    communityId: "hub",
+    muted: false,
+    permissions: { ...detail.conversation.permissions, owner: false, manageRooms: false }
+  };
+  mocks.api.conversation.mockImplementation(async () => structuredClone(detail));
+  mocks.api.conversationAction.mockResolvedValue({});
+
+  // Direct ?panel=menu URL does not render Room Settings for non-managers.
+  await render("?panel=menu");
+  expect(container.textContent).not.toContain("Room Settings");
+
+  const toolsButton = container.querySelector<HTMLButtonElement>('[aria-label="Conversation Tools"]')!;
+  await act(async () => toolsButton.click());
+  const menuItems = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const labels = menuItems.map(el => el.textContent?.trim());
+  expect(labels).toContain("Mute Room");
+  expect(labels).toContain("Report Room");
+  expect(labels).not.toContain("Room Settings");
+
+  await act(async () => {
+    menuItems.find(el => el.textContent?.trim() === "Mute Room")!.click();
+  });
+  expect(mocks.api.conversationAction).toHaveBeenCalledWith("conversation", "mute", { muted: true });
+
+  await act(async () => toolsButton.click());
+  const reportItem = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    el => el.textContent?.trim() === "Report Room"
+  )!;
+  await act(async () => reportItem.click());
+
+  const dialog = document.querySelector("dialog");
+  expect(dialog?.textContent).toContain("Report Room");
+  const select = dialog!.querySelector<HTMLButtonElement>('[role="combobox"][aria-label="Reason"]')!;
+  await act(async () => select.click());
+  await act(async () =>
+    [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+      .find(option => option.textContent === "Spam or unwanted advertising")!
+      .click()
+  );
+  api.mockResolvedValueOnce({ id: "report-room-1", state: "open" });
+  const form = dialog!.querySelector<HTMLFormElement>("form")!;
+  await act(async () => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  expect(api).toHaveBeenLastCalledWith("/alloy/reports", "POST", {
+    conversationId: "conversation",
+    messageId: undefined,
+    reasonCode: "spam",
+    details: ""
+  });
+});

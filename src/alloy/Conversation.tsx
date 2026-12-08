@@ -1,4 +1,4 @@
-import { messageDay, MessageDay, MessageRow } from "./ConversationMessages";
+import { messageDay, MessageDay, MessageRow, ReportPanel } from "./ConversationMessages";
 import { alloyPath } from "../domain/origins";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { EmojiPicker } from "./EmojiPicker";
@@ -33,6 +33,7 @@ import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation
 import { openAmityWidget } from "../amity/amityWidgetStore";
 import {
   ArrowLeft,
+  BellSlash,
   CaretDown,
   ChartBar,
   ChatCircle,
@@ -41,6 +42,7 @@ import {
   Copy,
   DotsThree,
   File,
+  Flag,
   FolderOpen,
   Hash,
   MagnifyingGlass,
@@ -342,11 +344,13 @@ export function ConversationScreen({
   if (current?.service === "amity") return <RedirectAmityConversation />;
   const panelParam = params.get("panel");
   const isRoom = current?.kind === "room";
+  const canManageCurrentRoom =
+    isRoom && (!!current?.permissions?.manageRooms || !!current?.permissions?.owner);
   // These views replace the conversation, so the context rail stays closed and loads nothing.
   const fullCanvasView =
     params.has("artifact") ||
     params.has("uploadWork") ||
-    panelParam === "menu" ||
+    (panelParam === "menu" && (!isRoom || canManageCurrentRoom)) ||
     panelParam === "request" ||
     (!isRoom && (panelParam === "pins" || panelParam === "members"));
   // Rooms offer Anchors, Workbench and Members; other conversations keep those as pages.
@@ -581,6 +585,7 @@ function ConversationContent({
   const thread = threadOnly ? params.get("thread") || undefined : undefined;
   const [threadDraft, setThreadDraft] = useState<"decision" | "tasks">();
   const [capsuleOpen, setCapsuleOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [roomPickerAnchor, setRoomPickerAnchor] = useState<HTMLButtonElement | null>(null);
   function setThread(value?: string) {
     const next = new URLSearchParams(params);
@@ -1302,29 +1307,34 @@ function ConversationContent({
         close={() => setPanel(null)}
       />
     );
-  if (panel === "members" && extras.loading) return <Loading label="Loading Members…" />;
-  if (panel && ["pins", "members", "menu"].includes(panel))
+  const canManageRoom =
+    conversation.kind === "room" &&
+    (conversation.permissions.manageRooms || conversation.permissions.owner);
+  const activePanel =
+    panel === "menu" && conversation.kind === "room" && !canManageRoom ? null : panel;
+  if (activePanel === "members" && extras.loading) return <Loading label="Loading Members…" />;
+  if (activePanel && ["pins", "members", "menu"].includes(activePanel))
     return (
       <div className="alloy-conversation-panel">
-        {panel === "pins" && <PinsPanel detail={detail} close={() => setPanel(null)} />}
-        {panel === "members" && (
+        {activePanel === "pins" && <PinsPanel detail={detail} close={() => setPanel(null)} />}
+        {activePanel === "members" && (
           <ConversationMembers detail={detail} close={() => setPanel(null)} done={refreshDetail} />
         )}
-        {panel === "members" && (
+        {activePanel === "members" && (
           <>
             <ErrorNotice error={extras.error || more.error} retry={() => void extras.refresh()} />
             {extras.data?.next && (
               <button
                 className="alloy-secondary"
                 disabled={more.pending}
-                onClick={() => void more.run(() => moreSection(panel))}
+                onClick={() => void more.run(() => moreSection(activePanel))}
               >
                 Load More
               </button>
             )}
           </>
         )}
-        {panel === "menu" && (
+        {activePanel === "menu" && (
           <ConversationMenu
             key={conversation.id}
             conversation={conversation}
@@ -2202,6 +2212,25 @@ function ConversationContent({
           </button>
         )}
         <div role="separator" />
+        {conversation.kind === "room" && (
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            disabled={action.pending}
+            onClick={() => {
+              setHeaderMenu(null);
+              void action.run(() =>
+                alloyApi.conversationAction(conversation.id, "mute", {
+                  muted: !conversation.muted
+                })
+              );
+            }}
+          >
+            <BellSlash size={18} />
+            {conversation.muted ? "Unmute Room" : "Mute Room"}
+          </button>
+        )}
         <button
           type="button"
           role="menuitem"
@@ -2214,19 +2243,45 @@ function ConversationContent({
           {linkCopied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
           {linkCopied ? "Link copied" : "Copy link"}
         </button>
-        <button
-          type="button"
-          role="menuitem"
-          tabIndex={-1}
-          onClick={() => {
-            setHeaderMenu(null);
-            setPanel("menu");
-          }}
-        >
-          <DotsThree size={18} />
-          {conversation.kind === "room" ? "Room Settings" : "Conversation Settings"}
-        </button>
+        {(conversation.kind !== "room" || canManageRoom) && (
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => {
+              setHeaderMenu(null);
+              setPanel("menu");
+            }}
+          >
+            <DotsThree size={18} />
+            {conversation.kind === "room" ? "Room Settings" : "Conversation Settings"}
+          </button>
+        )}
+        {conversation.kind === "room" && !canManageRoom && (
+          <>
+            <div role="separator" />
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => {
+                setHeaderMenu(null);
+                setReportOpen(true);
+              }}
+            >
+              <Flag size={18} />
+              Report Room
+            </button>
+          </>
+        )}
       </ActionPopover>
+      {reportOpen && conversation.kind === "room" && !canManageRoom && (
+        <ReportPanel
+          conversationId={conversation.id}
+          title="Report Room"
+          close={() => setReportOpen(false)}
+        />
+      )}
       <ActionPopover
         anchor={canSend && !support ? composerMenu : null}
         title="Add"
