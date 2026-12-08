@@ -13,12 +13,14 @@ import {
 const calls = vi.hoisted(() => ({
   list: vi.fn(),
   get: vi.fn(),
-  account: vi.fn()
+  account: vi.fn(),
+  claim: vi.fn()
 }));
 vi.mock("../services", () => ({
   expansionServices: {
     community: { list: calls.list, get: calls.get },
-    commerce: { account: calls.account }
+    commerce: { account: calls.account },
+    domains: { claim: calls.claim, verify: vi.fn(), disconnect: vi.fn() }
   }
 }));
 vi.mock("../components/MembershipTools", async importOriginal => ({
@@ -67,6 +69,7 @@ beforeEach(() => {
   calls.list.mockReset().mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 10 });
   calls.get.mockReset().mockResolvedValue(draft);
   calls.account.mockReset().mockResolvedValue({ entitlements: { portfolioPublishing: false } });
+  calls.claim.mockReset();
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -173,6 +176,77 @@ it("keeps retained drafts manageable in external mode without automatically pres
   expect(host.querySelector(".portfolio-preview")?.textContent).toContain("Actual Saved Draft");
   expect(host.textContent).toContain("External Portfolio");
   expect(host.querySelector('a[href="/community/portfolios/saved-draft"]')).not.toBeNull();
+});
+it("shows a fixed https:// prefix block on Custom Domain and rejects protocols, paths, and joinfoundry.xyz in the form", async () => {
+  const activeSite = { ...draft, isActiveDestination: true };
+  calls.account.mockResolvedValue({ entitlements: { portfolioPublishing: true } });
+  calls.list.mockResolvedValue({
+    items: [activeSite],
+    total: 1,
+    page: 1,
+    pageSize: 10
+  });
+  calls.claim.mockResolvedValue({
+    domain: "portfolio.example.com",
+    txtName: "_foundry.portfolio.example.com",
+    txtValue: "foundry-verification=tok",
+    cname: "domains.joinfoundry.xyz"
+  });
+  const state = externalState();
+  state.selection = {
+    mode: "foundry",
+    portfolioId: activeSite.id,
+    revision: 1,
+    updatedAt: "2026-11-03T12:00:00Z"
+  };
+  state.resolved = {
+    mode: "foundry",
+    profileId: "owner",
+    portfolioId: activeSite.id,
+    url: "/portfolio/owner",
+    selectionRequired: false
+  };
+  state.candidates = [activeSite];
+  state.total = 1;
+  await render(state);
+
+  const prefix = host.querySelector(".portfolio-domain .domain-input-prefix");
+  expect(prefix?.textContent?.trim()).toBe("https://");
+  expect(host.querySelector(".portfolio-domain .badge")).toBeNull();
+
+  const input = host.querySelector<HTMLInputElement>(".portfolio-domain input")!;
+  const form = host.querySelector<HTMLFormElement>(".portfolio-domain form")!;
+  const setInput = async (value: string) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      setter.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+  const submit = async () => {
+    await act(async () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+  };
+
+  await setInput("https://portfolio.example.com");
+  await submit();
+  expect(host.querySelector(".portfolio-domain .field-error")?.textContent).toBe(
+    "Enter just the domain (https:// is already included)."
+  );
+  expect(calls.claim).not.toHaveBeenCalled();
+
+  await setInput("joinfoundry.xyz");
+  await submit();
+  expect(host.querySelector(".portfolio-domain .field-error")?.textContent).toBe(
+    "joinfoundry.xyz is reserved by Foundry. Enter another domain you own."
+  );
+  expect(calls.claim).not.toHaveBeenCalled();
+
+  await setInput("portfolio.example.com");
+  await submit();
+  expect(calls.claim).toHaveBeenCalledWith(activeSite.id, "portfolio.example.com");
+  expect(host.querySelector(".portfolio-domain .field-error")).toBeNull();
 });
 async function selectDraft() {
   const select = Array.from(host.querySelectorAll("select")).find(item =>

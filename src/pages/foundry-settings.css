@@ -474,6 +474,49 @@
   min-width: 0;
   margin: 0;
 }
+.account-page.portfolio-publishing .domain-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.account-page.portfolio-publishing .domain-input-group:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.account-page.portfolio-publishing .field-invalid .domain-input-group {
+  border-color: var(--danger);
+}
+.account-page.portfolio-publishing .domain-input-prefix {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0 11px;
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  user-select: none;
+}
+.account-page.portfolio-publishing .domain-input-group > input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.account-page.portfolio-publishing .domain-input-group > input:focus {
+  outline: none;
+  box-shadow: none;
+}
 /* DNS records: a hairline above each record, its name left and its value right. */
 .account-page.portfolio-publishing .dns-records {
   display: flex;

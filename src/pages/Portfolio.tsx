@@ -470,6 +470,7 @@ function PortfolioPublishing() {
     sites.error instanceof ServiceError && sites.error.code === "PERMISSION";
   const [selected, setSelected] = useState(""),
     [domain, setDomain] = useState(""),
+    [domainError, setDomainError] = useState(""),
     [dns, setDns] = useState<DomainInstructions>();
   const selectedSite = useExpansion(
     `publishing-selected:${selected}`,
@@ -688,25 +689,51 @@ function PortfolioPublishing() {
                     </p>
                   )}
 
-                  <Badge>{label(site.domainState)}</Badge>
+                  {site.domainState !== "none" && <Badge>{label(site.domainState)}</Badge>}
                   {site.domain && <p>{site.domain}</p>}
                   <form
                     className="form-stack"
                     onSubmit={e => {
                       e.preventDefault();
+                      const raw = domain.trim();
+                      if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) || /^https?:/i.test(raw)) {
+                        setDomainError("Enter just the domain (https:// is already included).");
+                        return;
+                      }
+                      if (/[/?#]/.test(raw)) {
+                        setDomainError("Enter just the domain, without a path.");
+                        return;
+                      }
+                      const normalized = raw.toLowerCase().replace(/\.$/, "");
+                      if (normalized === "joinfoundry.xyz" || normalized.endsWith(".joinfoundry.xyz")) {
+                        setDomainError("joinfoundry.xyz is reserved by Foundry. Enter another domain you own.");
+                        return;
+                      }
+                      setDomainError("");
                       void task.run(async () => {
-                        setDns(await expansionServices.domains.claim(site.id, domain));
+                        setDns(await expansionServices.domains.claim(site.id, normalized));
                         await sites.refresh();
                       });
                     }}
                   >
-                    <Field label="Domain You Own">
-                      <input
-                        value={domain}
-                        onChange={e => setDomain(e.target.value)}
-                        placeholder="portfolio.example.com"
-                        required
-                      />
+                    <Field label="Domain You Own" error={domainError}>
+                      <div className="domain-input-group">
+                        <span className="domain-input-prefix" aria-hidden="true">
+                          https://
+                        </span>
+                        <input
+                          value={domain}
+                          onChange={e => {
+                            setDomain(e.target.value);
+                            if (domainError) setDomainError("");
+                          }}
+                          placeholder="portfolio.example.com"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          required
+                        />
+                      </div>
                     </Field>
                     <button
                       className="button subtle"
