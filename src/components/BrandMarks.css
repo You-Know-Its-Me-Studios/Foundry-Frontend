@@ -20,11 +20,11 @@
   text-decoration: none;
 }
 .xray-icon {
-  display: block;
+  display: inline-block;
   flex: none;
   width: var(--brand-mark-size, 20px);
   height: var(--brand-mark-size, 20px);
-  object-fit: contain;
+  background: url("../assets/icons/package-xray.svg") center / contain no-repeat;
 }
 .xray-hero {
   gap: 10px;

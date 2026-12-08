@@ -93,7 +93,7 @@ it("summarizes a release file's readability, hosts and touchpoints, never its co
   await render();
   expect(mocks.getProductXRay).toHaveBeenCalledWith("product");
   expect(host.querySelector("h3")?.textContent).toContain("Package X-Ray");
-  expect(host.querySelector("h3 img.xray-icon")).not.toBeNull();
+  expect(host.querySelector("h3 .xray-icon")).not.toBeNull();
   expect(host.querySelector("h3 .xray-hero-meta")?.textContent).toBe(`sha256:${"a".repeat(16)}…`);
   expect(host.querySelector(".xray-sheen")).toBeNull();
   expect(host.textContent).toContain("Version 1.2.0");

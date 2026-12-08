@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import packageXRayIcon from "../assets/icons/package-xray.svg";
 import "./BrandMarks.css";
 
 type BadgeProps = {
@@ -37,15 +36,7 @@ export function PackageXRayBadge({
     const px = iconSize ?? 28;
     return (
       <span className={classes("xray-badge xray-hero", className)} title={tip}>
-        <img
-          className="xray-icon"
-          src={packageXRayIcon}
-          alt=""
-          width={px}
-          height={px}
-          style={iconStyle(px)}
-          aria-hidden="true"
-        />
+        <span className="xray-icon" style={iconStyle(px)} aria-hidden="true" />
         <span className="xray-hero-copy">
           <span className="xray-hero-name">Package X-Ray</span>
           {sha256 && <span className="xray-hero-meta">{`sha256:${sha256.slice(0, 16)}…`}</span>}
@@ -57,15 +48,7 @@ export function PackageXRayBadge({
     const px = iconSize ?? 20;
     return (
       <span className={classes("xray-badge xray-large", className)} title={tip}>
-        <img
-          className="xray-icon"
-          src={packageXRayIcon}
-          alt=""
-          width={px}
-          height={px}
-          style={iconStyle(px)}
-          aria-hidden="true"
-        />
+        <span className="xray-icon" style={iconStyle(px)} aria-hidden="true" />
         <span className="xray-label">Package X-Ray</span>
       </span>
     );
@@ -78,15 +61,7 @@ export function PackageXRayBadge({
       title={tip}
       {...(announced ? { role: "img", "aria-label": label } : { "aria-hidden": true as const })}
     >
-      <img
-        className="xray-icon"
-        src={packageXRayIcon}
-        alt=""
-        width={px}
-        height={px}
-        style={iconStyle(px)}
-        aria-hidden="true"
-      />
+      <span className="xray-icon" style={iconStyle(px)} aria-hidden="true" />
     </span>
   );
 }
