@@ -228,7 +228,6 @@
 }
 .my-files[data-application="foundry"] .my-files-table tr[data-selected] {
   background: color-mix(in srgb, var(--accent) 12%, var(--panel));
-  box-shadow: inset 2px 0 0 var(--accent);
 }
 .my-files[data-application="foundry"] .my-files-row-menu {
   border: 0;

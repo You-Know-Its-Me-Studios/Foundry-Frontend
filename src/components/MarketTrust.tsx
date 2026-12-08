@@ -252,7 +252,7 @@ export function WhatsInside({ productId }: { productId: string }) {
     <section className={styles.whatsInside} aria-labelledby="whats-inside-heading">
       <div className={styles.whatsInsideHeader}>
         <h3 id="whats-inside-heading" className={styles.whatsInsideTitle}>
-          <PackageXRayBadge size="large" /> Files &amp; README
+          <PackageXRayBadge size="icon" iconSize={22} label="" /> Package X-Ray: Files &amp; README
         </h3>
         <p>Preview each package&apos;s file list and README before downloading.</p>
       </div>
@@ -512,7 +512,7 @@ export function ProofStrip({ profileId }: { profileId: string }) {
     <section className={styles.proof} aria-labelledby="proof-heading">
       <h2 id="proof-heading" className={styles.proofTitle}>
         {proof.proofline?.earned ? (
-          <ProoflineBadge size="hero" />
+          <ProoflineBadge size="hero" iconSize={20} />
         ) : (
           "Proofline"
         )}

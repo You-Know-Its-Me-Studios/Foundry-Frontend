@@ -189,7 +189,7 @@ function FileXRay({
         <Pillar icon={<SealCheck aria-hidden="true" />} label="Publisher Trust">
           <span className={styles.publisher}>
             {publisher.prooflineEarned && (
-              <ProoflineBadge size="hero" />
+              <ProoflineBadge size="hero" iconSize={18} className={styles.proofline} />
             )}
             {publisher.verified && (
               <span className={styles.verified}>

@@ -91,4 +91,36 @@ it("renders jam rules and live countdown for active and upcoming jams", async ()
   expect(host.textContent).toContain("Solo or duo entries only.");
   expect(host.textContent).toContain("Starts in");
   expect(host.textContent).toContain("Submissions Open Soon");
+  // Regression: jam cards must not render decorative colored top-edge stripe bars.
+  const detailCard = host.querySelector("section.toolkit-card");
+  expect(detailCard).not.toBeNull();
+  expect(detailCard?.querySelector('[aria-hidden="true"]')).toBeNull();
+  expect((detailCard as HTMLElement | null)?.style.borderTop).toBe("");
+});
+
+it("renders jam list cards without decorative top accent stripes", async () => {
+  const now = Date.now();
+  apiRequest.mockResolvedValue({
+    items: [
+      {
+        id: "jam-2",
+        slug: "neon-jam",
+        title: "Neon Jam",
+        theme: "Light & Shadow",
+        description: "Ship a fast browser game.",
+        accentColor: "#ec4899",
+        startsAt: new Date(now - 3600_000).toISOString(),
+        submissionsCloseAt: new Date(now + 48 * 3600_000).toISOString(),
+        votingClosesAt: new Date(now + 120 * 3600_000).toISOString(),
+        badgeTitle: "Neon Finisher",
+        submissionCount: 3
+      }
+    ]
+  });
+  await renderAt("/jams");
+  const card = host.querySelector("article.toolkit-card");
+  expect(card).not.toBeNull();
+  expect(card?.textContent).toContain("Neon Jam");
+  expect(card?.querySelector('[aria-hidden="true"]')).toBeNull();
+  expect((card as HTMLElement | null)?.style.borderTop).toBe("");
 });

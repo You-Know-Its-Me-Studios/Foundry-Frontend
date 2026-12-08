@@ -171,18 +171,6 @@
   -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--specular-top), var(--shadow-card), 0 0 42px -18px var(--glow);
 }
-.front-today::before,
-.front-plate::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 12%;
-  left: 12%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--accent-text) 45%, var(--glow-2) 65%, transparent 100%);
-  opacity: 0.75;
-  pointer-events: none;
-}
 .front-today-head,
 .front-plate > .foundry-kicker {
   margin: 0;
@@ -299,9 +287,8 @@
 }
 
 /* ---------- Sections ----------
- * Refined luminous hairline section headers with subtle accent beam. */
+ * Hairline section headers. */
 .front-section-head {
-  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -310,17 +297,6 @@
   margin-bottom: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
-}
-.front-section-head::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 72px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent) 0%, var(--glow-2) 100%);
-  box-shadow: 0 0 12px var(--glow);
 }
 .front-section-head h2 {
   margin: 0;
@@ -453,7 +429,7 @@
 
 /* ---------- One account, three apps ----------
  * Three elevated glass-bento cards, each carrying its own app accent glow (Foundry Indigo,
- * Alloy Cyan, Glint Lime) on its top hairline, ambient corner bloom, and hover halo. */
+ * Alloy Cyan, Glint Lime) in its ambient corner bloom and hover halo. */
 .front-family-set {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -487,18 +463,6 @@
   pointer-events: none;
   transition: opacity 200ms ease;
 }
-.front-family-set > a::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 16%;
-  left: 16%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--front-app-solid) 50%, transparent 100%);
-  opacity: 0.55;
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
 .front-family-set > a > * {
   position: relative;
   z-index: 1;
@@ -512,9 +476,6 @@
 }
 .front-family-set > a:hover::before {
   opacity: 0.62;
-}
-.front-family-set > a:hover::after {
-  opacity: 0.95;
 }
 @media (min-width: 840px) {
   .front-family-set {

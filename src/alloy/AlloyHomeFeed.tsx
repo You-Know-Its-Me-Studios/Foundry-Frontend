@@ -792,7 +792,7 @@ export function HomeProfilePage() {
             <h1>
               <span>{profile.person.name}</span>
               {profile.person.prooflineEarned && (
-                <ProoflineBadge size="small" />
+                <ProoflineBadge size="small" iconSize={20} />
               )}
             </h1>
             {profile.person.handle && <p className="alloy-muted">@{profile.person.handle}</p>}

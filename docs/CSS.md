@@ -81,7 +81,7 @@ Conventions that hold across all surfaces:
 
 - Labels are sentence case. Group labels and eyebrows are small capitals: 12px, 600,
   `0.08em` tracking.
-- No coloured bars on the left edge of anything. A current or selected item (the rail, an
+- No coloured top stripes or left-edge accent bars on cards, panels, banners, or rows. A current or selected item (the rail, an
   outline, a list row, a search result) uses the accent tint with ink text; an unread or
   attention row uses the accent tint; a status row uses its status tint or a coloured label.
   Quotations and reply previews keep a neutral 2px rule in the line colour.

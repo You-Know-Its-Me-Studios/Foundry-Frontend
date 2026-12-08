@@ -208,6 +208,19 @@ describe("Alloy Home post actions", () => {
     expect(host.querySelector('[aria-label="4 sparks"]')).not.toBeNull();
     expect(host.querySelector('[aria-label="1 reposts"]')).not.toBeNull();
   });
+
+  it("renders a compact Proofline icon beside approved authors without a text pill", async () => {
+    await render(
+      <Card initial={post({ author: { id: "author", name: "Ada Builder", handle: "ada", prooflineEarned: true } })} />
+    );
+    const byline = host.querySelector(".alloy-home-name");
+    expect(byline?.textContent).toBe("Ada Builder");
+    const mark = byline?.querySelector(".proofline-mark");
+    expect(mark?.getAttribute("role")).toBe("img");
+    expect(mark?.getAttribute("aria-label")).toContain("Proofline Approved");
+    expect(mark?.querySelector(".proofline-icon")).not.toBeNull();
+    expect(host.querySelector(".proofline-badge, .proofline-small")).toBeNull();
+  });
 });
 
 describe("Alloy Home tag filters", () => {

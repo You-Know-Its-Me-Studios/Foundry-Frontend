@@ -68,6 +68,7 @@ it("lists the four milestones with what is still missing and where to fix it", a
   mocks.ownProofline.mockResolvedValue(status());
   await render();
   expect(host.querySelector("h2")?.textContent).toBe("Proofline Progress");
+  expect(host.querySelector('.proofline-mark[data-earned="false"] .proofline-icon')).not.toBeNull();
   expect(host.textContent).toContain("1 of 4 milestones complete");
   expect(host.querySelector("section")?.getAttribute("data-earned")).toBe("false");
   expect(milestones()).toEqual([
@@ -119,6 +120,8 @@ it("shows the approved badge without the checklist once every milestone holds", 
   );
   await render();
   expect(host.querySelector("h2")?.textContent).toBe("Proofline Approved");
+  expect(host.querySelector('.proofline-mark[data-earned="true"] .proofline-icon')).not.toBeNull();
+  expect(host.querySelector(".proofline-badge")).toBeNull();
   expect(host.querySelector("section")?.getAttribute("data-earned")).toBe("true");
   expect(host.textContent).toContain("Your Proofline badge is live on your Profile, Storefront and Package X-Ray cards.");
   expect(host.querySelectorAll("li")).toHaveLength(0);

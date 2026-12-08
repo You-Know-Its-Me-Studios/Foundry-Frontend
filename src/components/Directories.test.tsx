@@ -276,7 +276,10 @@ describe("Directories & 15-per-page pagination", () => {
       "A practical guide for teams building software with AI coding agents."
     );
     expect(card.querySelector(".market-card-platforms")?.textContent).toBe("Platforms: PDF · Markdown");
-    expect(card.querySelector(".xray-small")?.textContent).toBe("X-RayPackage X-Ray inspected");
+    const xray = card.querySelector(".xray-small");
+    expect(xray?.getAttribute("aria-label")).toBe("Package X-Ray inspected");
+    expect(xray?.textContent).toBe("");
+    expect(xray?.querySelector("img.xray-icon")).not.toBeNull();
     expect(card.querySelector(".browse-card-price")?.textContent).toBe("$15.00");
     const view = card.querySelector(".browse-card-actions a");
     expect(view?.textContent).toBe("View Product");

@@ -3,7 +3,7 @@ import { CheckCircle, Circle } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { trustApi, type ProoflineStatus } from "../services/trust";
 import { Link } from "./ApplicationNavigation";
-import { ProoflineBadge } from "./BrandMarks";
+import { PROOFLINE_APPROVED_LABEL, ProoflineBadge } from "./BrandMarks";
 import { ErrorBox } from "./ui";
 import { HintTip } from "./ui/hint-tip";
 import styles from "./ProoflineProgress.module.css";
@@ -98,10 +98,16 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
       aria-labelledby="proofline-progress-heading"
     >
       <header className={styles.header}>
-        {!status.earned && <ProoflineBadge size="icon" earned={false} iconSize={32} />}
+        <ProoflineBadge
+          size="icon"
+          earned={status.earned}
+          iconSize={32}
+          label=""
+          title={status.earned ? PROOFLINE_APPROVED_LABEL : undefined}
+        />
         <div>
           <h2 id="proofline-progress-heading">
-            {status.earned ? <ProoflineBadge size="hero" /> : "Proofline Progress"}
+            {status.earned ? "Proofline Approved" : "Proofline Progress"}
             <HintTip term="proofline" align="start" />
           </h2>
           <p className="small muted">

@@ -172,9 +172,6 @@ export function GlintJamsPage() {
   }
 
   if (slug && detail) {
-    const accent = /^#[0-9a-fA-F]{6}$/.test(detail.jam.accentColor || "")
-      ? detail.jam.accentColor
-      : "var(--accent)";
     const status = jamPhase(detail.jam, nowMs);
     return (
       <PageFrame>
@@ -188,13 +185,8 @@ export function GlintJamsPage() {
               </Link>
             }
           />
-          <section
-            className="toolkit-card"
-            style={{ padding: 0, overflow: "hidden", gap: 0 }}
-          >
-            <div style={{ height: 3, background: accent }} aria-hidden="true" />
-            <div style={{ padding: "20px 22px", display: "grid", gap: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <section className="toolkit-card">
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <Badge tone={status.tone}>{status.label}</Badge>
                 <Badge>
                   {detail.submissions.length}{" "}
@@ -324,7 +316,6 @@ export function GlintJamsPage() {
             )}
             {notice && <p className="info-box" style={{ margin: 0 }}>{notice}</p>}
             <ErrorBox error={task.error} />
-            </div>
           </section>
 
           <section className="toolkit-stack" style={{ gap: 12 }}>
@@ -427,56 +418,47 @@ export function GlintJamsPage() {
             </section>
           )}
           {list.map(jam => {
-            const accent = /^#[0-9a-fA-F]{6}$/.test(jam.accentColor || "")
-              ? jam.accentColor
-              : "var(--accent)";
             const status = jamPhase(jam, nowMs);
             return (
               <article
                 key={jam.id}
                 className="toolkit-card"
-                style={{ padding: 0, overflow: "hidden", gap: 0 }}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 16
+                }}
               >
-                <div style={{ height: 3, background: accent }} aria-hidden="true" />
-                <div
-                  style={{
-                    padding: "20px 22px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: 16
-                  }}
-                >
-                  <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-                    <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>{jam.title}</h2>
-                    <p
-                      style={{
-                        margin: "0 0 6px",
-                        fontSize: 14,
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        gap: 8
-                      }}
-                    >
-                      <span>
-                        <strong>Theme:</strong> {jam.theme}
-                      </span>
-                      <Badge tone={status.tone}>{status.label}</Badge>
-                      <Badge>
-                        {jam.submissionCount ?? 0} {(jam.submissionCount ?? 0) === 1 ? "entry" : "entries"}
-                      </Badge>
-                    </p>
-                    <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                      {jam.description}
-                    </p>
-                  </div>
-                  <div className="toolkit-actions">
-                    <Link className="button subtle small" to={glintPath(`/jams/${encodeURIComponent(jam.slug)}`)}>
-                      Open Jam
-                    </Link>
-                  </div>
+                <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+                  <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>{jam.title}</h2>
+                  <p
+                    style={{
+                      margin: "0 0 6px",
+                      fontSize: 14,
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: 8
+                    }}
+                  >
+                    <span>
+                      <strong>Theme:</strong> {jam.theme}
+                    </span>
+                    <Badge tone={status.tone}>{status.label}</Badge>
+                    <Badge>
+                      {jam.submissionCount ?? 0} {(jam.submissionCount ?? 0) === 1 ? "entry" : "entries"}
+                    </Badge>
+                  </p>
+                  <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                    {jam.description}
+                  </p>
+                </div>
+                <div className="toolkit-actions">
+                  <Link className="button subtle small" to={glintPath(`/jams/${encodeURIComponent(jam.slug)}`)}>
+                    Open Jam
+                  </Link>
                 </div>
               </article>
             );

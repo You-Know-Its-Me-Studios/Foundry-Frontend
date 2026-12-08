@@ -301,7 +301,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <ContentRatingSummary value={p.contentRating} />
                   {/* As on the product's card: a preorder has no files to inspect yet. */}
                   {p.releaseState !== "preorder" && (
-                    <PackageXRayBadge size="large" />
+                    <PackageXRayBadge size="large" iconSize={18} />
                   )}
                 </div>
                 <div className="commerce-product-title-row detail-title-row">
@@ -594,10 +594,10 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         title="Package X-Ray: View inspection summary"
                         onClick={openPackageXRay}
                       >
-                        <PackageXRayBadge size="large" title="Package X-Ray: View inspection summary" />
+                        <PackageXRayBadge size="large" iconSize={18} title="Package X-Ray: View inspection summary" />
                       </button>
                     ) : (
-                      <PackageXRayBadge size="large" />
+                      <PackageXRayBadge size="large" iconSize={18} />
                     )}
                   </li>
                   {!free && (

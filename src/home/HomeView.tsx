@@ -481,7 +481,7 @@ export function HomeView({
             <article className="front-preview-card is-marketplace">
               <div className="front-preview-stage is-xray">
                 <div className="front-preview-stage-bar">
-                  <PackageXRayBadge size="small" />
+                  <PackageXRayBadge size="large" iconSize={18} />
                   <span className="front-preview-status">
                     <ShieldCheck size={14} weight="fill" aria-hidden="true" />
                     Static inspection before download

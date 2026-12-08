@@ -1,4 +1,4 @@
-/* Shared card, split-preview, swatch, list-row, watermark, telemetry, and jam banner primitives
+/* Shared card, split-preview, swatch, list-row, watermark, telemetry, and jam preview primitives
    used across Presence, Store/Product tools, Project sharing, Developers & AI, and public views. */
 
 .studio-toolkit-root {
@@ -375,21 +375,12 @@
 }
 
 .toolkit-jam-preview {
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-}
-
-.toolkit-jam-preview-bar {
-  height: 3px;
-  width: 100%;
-}
-
-.toolkit-jam-preview-body {
   padding: 20px;
   display: grid;
   gap: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
 }
 
 @media (max-width: 1020px) {

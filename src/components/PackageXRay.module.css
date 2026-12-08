@@ -239,6 +239,9 @@
   align-items: center;
   gap: 6px 14px;
 }
+.proofline {
+  gap: var(--xray-icon-gap);
+}
 .verified {
   display: inline-flex;
   align-items: center;
@@ -260,6 +263,7 @@
   .pillarValue {
     padding-inline-start: var(--xray-text);
   }
+  .proofline,
   .verified {
     margin-inline-start: calc(-1 * var(--xray-text));
   }

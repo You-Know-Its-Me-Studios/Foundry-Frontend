@@ -423,7 +423,7 @@ export function StudioJamsPage() {
 
             <div>
               <span className="glint-muted" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>
-                Jam banner accent
+                Participant badge accent
               </span>
               <div className="toolkit-accent-row">
                 {JAM_ACCENTS.map(hex => (
@@ -529,48 +529,54 @@ export function StudioJamsPage() {
               <span>/jams/{jamForm.slug || "your-jam"}</span>
             </div>
             <div className="toolkit-jam-preview">
+              <strong style={{ fontSize: 18 }}>
+                {jamForm.title || "Your Branded Game Jam"}
+              </strong>
               <div
-                className="toolkit-jam-preview-bar"
-                style={{ background: jamForm.accentColor }}
-                aria-hidden="true"
-              />
-              <div className="toolkit-jam-preview-body">
-                <strong style={{ fontSize: 18 }}>
-                  {jamForm.title || "Your Branded Game Jam"}
-                </strong>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 8,
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    fontSize: 13
-                  }}
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  fontSize: 13
+                }}
+              >
+                <span>
+                  <strong>Theme:</strong> {jamForm.theme || "Set a jam theme"}
+                </span>
+                <span
+                  className="glint-neutral-pill"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                 >
-                  <span>
-                    <strong>Theme:</strong> {jamForm.theme || "Set a jam theme"}
-                  </span>
-                  <span className="glint-neutral-pill">
-                    {jamForm.badgeTitle || "Jam Finisher"} Badge
-                  </span>
-                </div>
-                <p className="glint-muted" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5 }}>
-                  {jamForm.description ||
-                    "Entries are playable right in the browser on Glint with community voting."}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: "50%",
+                      background: jamForm.accentColor,
+                      flexShrink: 0
+                    }}
+                  />
+                  {jamForm.badgeTitle || "Jam Finisher"} Badge
+                </span>
+              </div>
+              <p className="glint-muted" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5 }}>
+                {jamForm.description ||
+                  "Entries are playable right in the browser on Glint with community voting."}
+              </p>
+              {jamForm.rules.trim() && (
+                <p
+                  className="glint-muted"
+                  style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, whiteSpace: "pre-wrap" }}
+                >
+                  <strong>Rules:</strong> {jamForm.rules.trim()}
                 </p>
-                {jamForm.rules.trim() && (
-                  <p
-                    className="glint-muted"
-                    style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, whiteSpace: "pre-wrap" }}
-                  >
-                    <strong>Rules:</strong> {jamForm.rules.trim()}
-                  </p>
-                )}
-                <div className="glint-muted" style={{ fontSize: 12 }}>
-                  {formatScheduledStart(jamForm.startsAt)} ·{" "}
-                  {jamDurationDays === 2 ? "48 hours" : `${jamDurationDays} days`} to submit · 7
-                  days community voting
-                </div>
+              )}
+              <div className="glint-muted" style={{ fontSize: 12 }}>
+                {formatScheduledStart(jamForm.startsAt)} ·{" "}
+                {jamDurationDays === 2 ? "48 hours" : `${jamDurationDays} days`} to submit · 7
+                days community voting
               </div>
             </div>
           </aside>

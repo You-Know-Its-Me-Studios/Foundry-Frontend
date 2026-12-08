@@ -201,7 +201,7 @@ function Builder({ person, onFollow }: { person: RailBuilder; onFollow: (on: boo
           <strong>
             <span>{person.name}</span>
             {person.prooflineEarned && (
-              <ProoflineBadge size="small" />
+              <ProoflineBadge size="small" iconSize={15} />
             )}
           </strong>
           {person.handle && <small>@{person.handle}</small>}
@@ -250,7 +250,7 @@ export function HomeRightRail() {
                     <small>{[item.ownerName, item.priceLabel].filter(Boolean).join(" · ")}</small>
                   </span>
                   {item.hasXRay && (
-                    <PackageXRayBadge size="small" />
+                    <PackageXRayBadge size="small" iconSize={16} />
                   )}
                 </RailProductLink>
               </li>

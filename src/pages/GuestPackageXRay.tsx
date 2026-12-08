@@ -288,7 +288,7 @@ export function GuestPackageXRay() {
           <div className="toolkit-card-head">
             <div>
               <h2 id="xray-dropzone-heading" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-                <PackageXRayBadge size="large" />
+                <PackageXRayBadge size="icon" iconSize={24} label="" />
                 <span>Drop a .zip archive to inspect</span>
               </h2>
               <p className="toolkit-card-sub">

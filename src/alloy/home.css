@@ -45,17 +45,6 @@
   box-shadow: var(--specular-top), var(--shadow-card);
   transition: border-color 160ms ease, box-shadow 180ms ease;
 }
-.alloy-app .alloy-home-page .alloy-section::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 18%;
-  left: 18%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--accent-text) 50%, transparent 100%);
-  opacity: 0.45;
-  pointer-events: none;
-}
 .alloy-app .alloy-home-page .alloy-section:hover {
   border-color: var(--accent-border);
 }

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 7 112 114" fill="none">
+  <defs>
+    <path id="pxr-hex" d="M61.6 15.2 L21.7 33.8 Q19.5 34.8 19.5 37.3 L19.5 91.7 Q19.5 94.2 21.7 95.2 L61.6 113.8 Q64.0 114.9 66.4 113.8 L106.3 95.2 Q108.5 94.2 108.5 91.7 L108.5 37.3 Q108.5 34.8 106.3 33.8 L66.4 15.2 Q64.0 14.1 61.6 15.2 Z" />
+    <clipPath id="pxr-clip-hex">
+      <use href="#pxr-hex" />
+    </clipPath>
+    <clipPath id="pxr-clip-solid">
+      <polygon points="0,0 128,0 128,22 108.5,35 21,95 0,109" />
+    </clipPath>
+    <clipPath id="pxr-clip-xray">
+      <polygon points="108.5,35 128,22 128,128 0,128 0,109 21,95" />
+    </clipPath>
+    <linearGradient id="pxr-top-face" x1="20" y1="18" x2="106" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5d86b0" />
+      <stop offset="100%" stop-color="#4d759f" />
+    </linearGradient>
+    <linearGradient id="pxr-left-face" x1="20" y1="36" x2="64" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#527ca6" />
+      <stop offset="100%" stop-color="#446d97" />
+    </linearGradient>
+    <linearGradient id="pxr-tape" x1="32" y1="20" x2="90" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b9cee4" />
+      <stop offset="100%" stop-color="#a2bad4" />
+    </linearGradient>
+    <linearGradient id="pxr-back-wall" x1="46" y1="45" x2="98" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#224a70" />
+      <stop offset="100%" stop-color="#2d5f89" />
+    </linearGradient>
+    <linearGradient id="pxr-floor" x1="22" y1="90" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2b5a83" />
+      <stop offset="55%" stop-color="#3a7099" />
+      <stop offset="100%" stop-color="#2a577e" />
+    </linearGradient>
+    <linearGradient id="pxr-doc" x1="65" y1="59" x2="94" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c9f7ff" />
+      <stop offset="100%" stop-color="#a1efff" />
+    </linearGradient>
+    <linearGradient id="pxr-beam" x1="22" y1="94.5" x2="108.5" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4ef0ff" />
+      <stop offset="50%" stop-color="#9cfaff" />
+      <stop offset="100%" stop-color="#4ef0ff" />
+    </linearGradient>
+  </defs>
+
+  <!-- Crisp pale-cyan outer rim matching the original artwork so it reads cleanly on dark and light themes -->
+  <use href="#pxr-hex" stroke="#a6ecff" stroke-width="8.8" stroke-linejoin="round" />
+
+  <g clip-path="url(#pxr-clip-hex)">
+    <!-- LOWER-RIGHT HALF: X-Ray translucent interior -->
+    <g clip-path="url(#pxr-clip-xray)">
+      <rect x="16" y="14" width="96" height="104" fill="url(#pxr-back-wall)" />
+      <polygon points="19.5,95 47,89 47,42 19.5,35" fill="#29577f" />
+      <polygon points="97.5,36 108.5,35 108.5,95 97.5,89" fill="#3c749e" />
+      <polygon points="19.5,95 47,89 97.5,89 108.5,95 64,114.5" fill="url(#pxr-floor)" />
+      <path d="M47 44 L47 89 L97.5 89 L97.5 39" stroke="#1b3f63" stroke-width="3.6" stroke-linejoin="round" />
+      <path d="M47 89 L21 95 M97.5 89 L106.5 94" stroke="#1b3f63" stroke-width="3.6" stroke-linecap="round" />
+
+      <!-- Glowing cyan document inside the scanned package -->
+      <path d="M63.5 60 L83.5 60 L94.5 71 L94.5 95.5 Q94.5 98 92 98 L66 98 Q63.5 98 63.5 95.5 Z" fill="url(#pxr-doc)" stroke="#091f3e" stroke-width="4.4" stroke-linejoin="round" />
+      <!-- Folded dog-ear corner -->
+      <path d="M83.5 60 L83.5 69 Q83.5 71 85.5 71 L94.5 71 Z" fill="#a8f1ff" stroke="#091f3e" stroke-width="3.6" stroke-linejoin="round" />
+    </g>
+
+    <!-- UPPER-LEFT HALF: Solid isometric shipping box exterior -->
+    <g clip-path="url(#pxr-clip-solid)">
+      <polygon points="64,14.5 108.5,35 64,55.5 19.5,35" fill="url(#pxr-top-face)" />
+      <polygon points="19.5,35 64,55.5 64,113.5 19.5,93" fill="url(#pxr-left-face)" />
+      <polygon points="64,55.5 108.5,35 108.5,93 64,113.5" fill="#3a6087" />
+
+      <!-- Packing tape strip across top and wrapping over front-left flap -->
+      <polygon points="32.4,40.9 76.9,20.4 89.8,26.4 45.3,46.9" fill="url(#pxr-tape)" stroke="#091f3e" stroke-width="3.8" stroke-linejoin="round" />
+      <path d="M32.4 40.9 L45.3 46.9 L45.3 63.2 Q45.3 65.0 43.5 64.2 L34.2 59.9 Q32.4 59.0 32.4 57.2 Z" fill="url(#pxr-tape)" stroke="#091f3e" stroke-width="3.8" stroke-linejoin="round" />
+
+      <!-- Bold interior box edges (top-front ridge and center vertical crease down to scan beam) -->
+      <path d="M19.5 35 L64 55.5 L108.5 35 M64 55.5 L64 70" stroke="#091f3e" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <!-- Bold dark-navy hexagon outline -->
+  <use href="#pxr-hex" stroke="#091f3e" stroke-width="5.4" stroke-linejoin="round" />
+
+  <!-- Glowing diagonal cyan X-Ray scan beam slicing from bottom-left to top-right -->
+  <line x1="22.8" y1="94.1" x2="108.4" y2="35.0" stroke="#26e4ff" stroke-opacity="0.35" stroke-width="7.2" stroke-linecap="round" />
+  <line x1="22.8" y1="94.1" x2="108.4" y2="35.0" stroke="url(#pxr-beam)" stroke-width="4.4" stroke-linecap="round" />
+  <line x1="23.5" y1="93.6" x2="107.6" y2="35.6" stroke="#e4ffff" stroke-width="1.6" stroke-linecap="round" />
+</svg>
