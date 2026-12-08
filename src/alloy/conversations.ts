@@ -1,9 +1,10 @@
 import type { Conversation } from "./api";
 
 export function isDirectConversation(
-  conversation: Pick<Conversation, "kind" | "communityId" | "projectId" | "supportTicketId">
+  conversation: Pick<Conversation, "kind" | "communityId" | "projectId" | "supportTicketId" | "service">
 ) {
   return (
+    conversation.service !== "amity" &&
     (conversation.kind === "dm" || conversation.kind === "group") &&
     [conversation.communityId, conversation.projectId, conversation.supportTicketId].every(
       context => context == null || context === ""

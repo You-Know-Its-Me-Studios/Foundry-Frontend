@@ -1,12 +1,11 @@
-import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { Link } from "../components/ApplicationNavigation";
 import { MagnifyingGlass, ArrowUpRight, ChatCircle, UsersThree, X } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { alloyApi, type Person } from "./api";
 import { personMessageDestination } from "./conversations";
-import { useAction, useAlloy, useResource, useTaskScope } from "./state";
+import { useAction, useAlloy, useResource } from "./state";
 import { Avatar, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import "./people.css";
@@ -14,8 +13,7 @@ import { profilePath } from "../domain/profile-path";
 
 export function PeopleDirectory() {
   const actor = usePerson()!,
-    { home, refresh } = useAlloy(),
-    navigate = useNavigate();
+    { home } = useAlloy();
   // The page's own title names it, so the context bar adds no crumb.
   useAlloyBreadcrumbs([]);
   const [params, setParams] = useSearchParams(),
@@ -27,22 +25,10 @@ export function PeopleDirectory() {
     `alloy-directory:${actor.id}:${query}`,
     { searchOnly: true }
   );
-  const opening = useAction(),
-    paging = useAction(),
-    currentTask = useTaskScope(`directory:${query}`);
-  const people = results.data?.people || [],
-    bots = results.data?.bots || [];
+  const paging = useAction();
+  const people = results.data?.people || [];
   const nextCursor = results.data?.next;
-  const available = people.length + bots.length;
-  function openBot(bot: Person) {
-    if (bot.service !== "amity") return;
-    void opening.run(async () => {
-      const conversation = await alloyApi.amityConversation();
-      if (!currentTask()) return;
-      navigate(alloyPath(`/alloy/messages/${encodeURIComponent(conversation.id)}`));
-      await refresh();
-    });
-  }
+  const available = people.length;
   // A person's row: portrait, name over role and handle, the Sample mark, then Message and
   // View Profile.
   const userRow = (person: Person) => (
@@ -88,7 +74,7 @@ export function PeopleDirectory() {
   );
   return (
     <div className="alloy-page alloy-pane-page alloy-people-page">
-      <PageTitle title="People" description="Find people and assistants in your directory." />
+      <PageTitle title="People" description="Find people in your directory." />
       <div className="alloy-pane-body">
         <form
           role="search"
@@ -131,7 +117,6 @@ export function PeopleDirectory() {
           </div>
         </form>
         <ErrorNotice error={results.error} retry={() => void results.refresh()} />
-        <ErrorNotice error={opening.error} />
         {results.loading ? (
           <Loading label={query ? "Searching people…" : "Loading people…"} />
         ) : results.loaded && !available && !results.error ? (
@@ -142,7 +127,7 @@ export function PeopleDirectory() {
             <p>
               {query
                 ? "Try another name or handle, or clear the search to browse."
-                : "No people or assistants are available right now."}
+                : "No people are available right now."}
             </p>
           </Empty>
         ) : null}
@@ -177,7 +162,6 @@ export function PeopleDirectory() {
                         signal => alloyApi.directory(query, nextCursor, signal),
                         (previous, page) => ({
                           ...page,
-                          bots: previous?.bots || page.bots,
                           people: [
                             ...new Map(
                               [...(previous?.people || []), ...page.people].map(person => [
@@ -194,38 +178,6 @@ export function PeopleDirectory() {
                   {paging.pending ? "Loading More…" : "Load More"}
                 </button>
               </div>
-            )}
-            {bots.length > 0 && (
-              <section
-                className="alloy-directory-section alloy-directory-assistants"
-                aria-labelledby="alloy-directory-bots"
-              >
-                <h2 id="alloy-directory-bots">System Assistants</h2>
-                <ul className="alloy-directory-list">
-                  {bots.map(bot => (
-                    <li className="alloy-directory-row alloy-directory-bot" key={bot.id}>
-                      <Avatar person={bot} />
-                      <div className="alloy-directory-identity">
-                        <strong className="alloy-directory-name">{bot.name}</strong>
-                        <span className="alloy-directory-meta">Private text conversation</span>
-                      </div>
-                      <span className="alloy-status">AI assistant</span>
-                      <div className="alloy-directory-actions">
-                        <button
-                          className="alloy-secondary"
-                          type="button"
-                          disabled={opening.pending || bot.service !== "amity"}
-                          onClick={() => openBot(bot)}
-                        >
-                          <ChatCircle size={16} aria-hidden="true" />
-                          {opening.pending ? "Opening…" : "Open Chat"}
-                          <span className="sr-only"> with {bot.name}</span>
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
             )}
           </>
         )}

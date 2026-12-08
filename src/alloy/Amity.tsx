@@ -2,15 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { alloyPath } from "../domain/origins";
 import { UsageWarnings } from "../components/UsageWarnings";
 import { CourseInstruction } from "../courses/CourseInstruction";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
+import { openAmityWidget } from "../amity/amityWidgetStore";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import { useAction, useAlloy, useResource } from "./state";
 import { watchAmityRequest, type AmityActivity, type AmityProgress } from "./amityStream";
 import type { TimelineMessage } from "./delivery";
 import { AMITY_PROFILE, AmityWordmark, Avatar, ErrorNotice, Loading } from "./ui";
-import { alloyApi, type AmityChange, type Message } from "./api";
+import type { AmityChange, Message } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -432,27 +433,7 @@ const AMITY_USES = [
   }
 ] as const;
 
-/** Opens the member's one Amity AI conversation, creating it on first use. */
-function useAmityConversation() {
-  const navigate = useNavigate(),
-    action = useAction(),
-    alloy = useAlloy();
-  const existing = alloy.home?.conversations.find(item => item.service === "amity")?.id;
-  const open = () => {
-    if (existing) {
-      navigate(alloyPath(`/alloy/messages/${existing}`));
-      return;
-    }
-    void action.run(async () => {
-      const conversation = await alloyApi.amityConversation();
-      navigate(alloyPath(`/alloy/messages/${conversation.id}`));
-    });
-  };
-  return { existing, open, pending: action.pending, error: action.error };
-}
-
 export function AmityScreen() {
-  const amity = useAmityConversation();
   // Amity's wordmark is the page title, so the context bar adds no crumb repeating it.
   useAlloyBreadcrumbs([]);
   return (
@@ -463,27 +444,20 @@ export function AmityScreen() {
             <AmityWordmark className="alloy-amity-heading-wordmark" height={24} />
           </h1>
           <p className="alloy-page-description">
-            Alloy’s assistant for your conversations and for finding work and people on Foundry.
+            Foundry’s assistant for your projects, conversations, and Hubs.
           </p>
         </div>
         <div className="alloy-amity-intro-actions">
           <Link className="alloy-text-action" to={alloyPath("/alloy/amity/usage")}>
             Usage <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <button
-            type="button"
-            className="alloy-primary"
-            disabled={amity.pending}
-            aria-busy={amity.pending || undefined}
-            onClick={amity.open}
-          >
-            {amity.pending ? "Opening…" : "Open Amity AI"}
+          <button type="button" className="alloy-primary" onClick={() => openAmityWidget()}>
+            Open Amity AI
           </button>
         </div>
       </header>
       <div className="alloy-pane-body">
         <AmityMembershipNotice />
-        <ErrorNotice error={amity.error} />
         <section className="alloy-amity-section" aria-labelledby="amity-uses-heading">
           <h2 id="amity-uses-heading">What You Can Ask</h2>
           <ul className="alloy-amity-uses">
@@ -516,7 +490,6 @@ export function AmityScreen() {
 }
 
 export function AmityUsageScreen() {
-  const amity = useAmityConversation();
   useAlloyBreadcrumbs([
     { label: "Amity AI", to: alloyPath("/alloy/amity") },
     { label: "Usage" }
@@ -820,14 +793,12 @@ export function AmityUsageScreen() {
           !state.error && <p role="status">Amity AI usage is unavailable.</p>
         )}
         <div className="alloy-amity-chat-link">
-          <ErrorNotice error={amity.error} />
           <button
             className="alloy-text-action"
             type="button"
-            disabled={amity.pending}
-            onClick={amity.open}
+            onClick={() => openAmityWidget()}
           >
-            {amity.pending ? "Opening…" : "Talk to Amity AI"} <ArrowRight size={16} />
+            Talk to Amity AI <ArrowRight size={16} />
           </button>
         </div>
         <div className="alloy-amity-legal">

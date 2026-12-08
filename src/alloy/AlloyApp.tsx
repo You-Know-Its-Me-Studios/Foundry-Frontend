@@ -44,7 +44,6 @@ import { useApp, usePerson } from "../app/state";
 import { AlloyProvider, useAction, useAlloy } from "./state";
 import {
   AMITY_AVATAR,
-  AmityWordmark,
   ConversationAvatar,
   Empty,
   ErrorNotice,
@@ -60,7 +59,7 @@ import type { ShellAction, ShellGroup, ShellLinkItem } from "../components/shell
 import { PlatformSearch } from "../components/search/PlatformSearch";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { FeedbackButton } from "../platform/FeedbackDialog";
-import { AmityHeaderLink } from "../amity/AmityWidget";
+import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { profilePath } from "../domain/profile-path";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
@@ -462,7 +461,7 @@ function Shell() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  // Alloy's tree is how Dashboard, People and Amity are reached; hiding it is the member's choice.
+  // Alloy's tree is how Dashboard and People are reached; hiding it is the member's choice.
   const sidebarCollapsed = collapsedPreference && wideViewport;
   const navigate = useNavigate();
   const collapseSidebar = (collapsed: boolean) => {
@@ -502,7 +501,7 @@ function Shell() {
   const routePath = legacyAlloyPath(location.pathname);
   const pulseIndex = /^\/alloy\/(?:pulse|home)\/?$/.test(routePath);
   const dashboardRoute = /^\/alloy\/?(?:dashboard\/?)?$/.test(routePath);
-  const amityRoute = /^\/alloy\/amity(?:\/|$)/.test(routePath) || current?.service === "amity";
+  const amityRoute = /^\/alloy\/amity(?:\/|$)/.test(routePath);
   // Pulse, Settings, Explore Hubs and Create a Hub follow from the address alone. A conversation
   // that is still opening counts as a direct message, so the tree does not drop out and come back
   // once it resolves; a Hub room or Amity takes over as soon as it is known.
@@ -539,10 +538,7 @@ function Shell() {
     }
   });
   usePageScroll("#alloy-main");
-  const recentDms = directConversations(home?.conversations || [])
-    .filter(dm => dm.service !== "amity")
-    .slice(0, 8);
-  const amityId = home?.conversations.find(c => c.service === "amity")?.id;
+  const recentDms = directConversations(home?.conversations || []).slice(0, 8);
   const dmRowCurrent = !sidebarCollapsed && recentDms.some(dm => dm.id === conversationId);
   const directMessagesCurrent = mode === "messages" && !dmRowCurrent;
   const foldedRooms = useRef(new Set<string>());
@@ -603,7 +599,6 @@ function Shell() {
     setNavigationOpen(false);
     requestAnimationFrame(() => toggle.current?.focus());
   }
-  const amityPath = alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity");
   const hubsCurrent = mode === "hub" || mode === "explore" || mode === "create";
   const icon = (Glyph: typeof Pulse) => <Glyph size={20} />;
   const homeLink: ShellLinkItem = {
@@ -630,21 +625,11 @@ function Shell() {
     icon: icon(Pulse),
     current: mode === "pulse" ? (pulseIndex ? "page" : "true") : undefined
   };
-  // Alloy's rail: its modes and Amity, then the member's Hubs with Explore Hubs and Create a Hub.
+  // Alloy's rail: its modes, then the member's Hubs with Explore Hubs and Create a Hub.
   const railGroups: ShellGroup[] = [
     {
       id: "alloy",
-      items: [
-        homeLink,
-        directMessages,
-        pulse,
-        {
-          href: amityPath,
-          label: "Amity AI",
-          icon: <img src={AMITY_AVATAR} alt="" width={20} height={20} />,
-          current: amityRoute ? "page" : undefined
-        }
-      ]
+      items: [homeLink, directMessages, pulse]
     },
     {
       id: "hubs",
@@ -857,7 +842,7 @@ function Shell() {
           search={<PlatformSearch app="alloy" />}
           actions={
             <>
-              <AmityHeaderLink to={amityPath} current={amityRoute} />
+              <AmityHeaderButton surface="alloy" desktopVisible />
               <FeedbackButton />
               <NotificationMenu app="alloy" />
               <AccountMenu
@@ -1141,14 +1126,6 @@ function Shell() {
                       <UsersThree size={16} aria-hidden="true" />
                       <span>People</span>
                     </NavLink>
-                    <Link
-                      to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
-                      className={amityRoute ? "active" : undefined}
-                      aria-current={amityRoute ? "page" : undefined}
-                    >
-                      <img src={AMITY_AVATAR} alt="" width={16} height={16} />
-                      <AmityWordmark height={20} />
-                    </Link>
                   </nav>
                 )}
                 <ErrorNotice error={paging.error} />
@@ -1282,10 +1259,10 @@ function Shell() {
           onClose={() => setCommandOpen(false)}
           communities={communities}
           conversations={home?.conversations || []}
-          amityId={amityId}
         />
         <UsageLimitNotice />
         <UploadManagerHost />
+        <AmityWidgetHost surface="alloy" hideLauncher />
         <PhoneNav
           app="alloy"
           label="Alloy"
@@ -1312,7 +1289,6 @@ function Shell() {
                   icon: icon(UsersThree),
                   current: /^\/alloy\/people\/?$/.test(routePath) ? "page" : undefined
                 },
-                railGroups[0].items[3],
                 railSettings
               ]
             },

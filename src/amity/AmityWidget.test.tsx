@@ -32,7 +32,7 @@ vi.mock("../alloy/amityStream", () => ({
   watchAmityRequest: () => ({ stop: () => {} })
 }));
 
-import { AmityHeaderButton, AmityHeaderLink, AmityWidgetHost } from "./AmityWidget";
+import { AmityHeaderButton, AmityWidgetHost } from "./AmityWidget";
 import { AmityWidgetDialog } from "./AmityWidgetDialog";
 import { closeAmityWidget, openAmityWidget } from "./amityWidgetStore";
 
@@ -80,7 +80,7 @@ describe("AmityWidget", () => {
     expect(document.querySelector('button[aria-label="Open Amity AI"]')).toBeNull();
   });
 
-  it("marks AmityHeaderButton as mobile-only so desktop hides it alongside the floating widget, while keeping Alloy's link always visible", async () => {
+  it("marks Foundry AmityHeaderButton mobile-only alongside the floating launcher, while keeping Alloy navbar button always visible without a floating launcher", async () => {
     state.account = {
       id: "acc-vis",
       profileId: "p-vis",
@@ -93,17 +93,28 @@ describe("AmityWidget", () => {
           MemoryRouter,
           null,
           createElement(AmityHeaderButton, { surface: "foundry" }),
-          createElement(AmityHeaderLink, { to: "/alloy/amity" }),
-          createElement(AmityWidgetHost, { surface: "foundry" })
+          createElement(AmityHeaderButton, { surface: "alloy", desktopVisible: true }),
+          createElement(AmityWidgetHost, { surface: "foundry" }),
+          createElement(AmityWidgetHost, { surface: "alloy", hideLauncher: true })
         )
       );
     });
-    const navButton = document.querySelector<HTMLButtonElement>("button.family-bar-amity");
-    const alloyLink = document.querySelector<HTMLAnchorElement>("a.family-bar-amity");
-    const floatingLauncher = document.querySelector<HTMLButtonElement>(".amity-floating-launcher");
-    expect(navButton?.classList.contains("amity-mobile-header-btn")).toBe(true);
-    expect(alloyLink?.classList.contains("amity-mobile-header-btn")).toBe(false);
-    expect(floatingLauncher).toBeTruthy();
+    const foundryBtn = document.querySelector<HTMLButtonElement>(
+      'button.family-bar-amity[data-surface="foundry"]'
+    );
+    const alloyBtn = document.querySelector<HTMLButtonElement>(
+      'button.family-bar-amity[data-surface="alloy"]'
+    );
+    const foundryLauncher = document.querySelector<HTMLButtonElement>(
+      '.amity-floating-launcher[data-surface="foundry"]'
+    );
+    const alloyLauncher = document.querySelector<HTMLButtonElement>(
+      '.amity-floating-launcher[data-surface="alloy"]'
+    );
+    expect(foundryBtn?.classList.contains("amity-mobile-header-btn")).toBe(true);
+    expect(alloyBtn?.classList.contains("amity-mobile-header-btn")).toBe(false);
+    expect(foundryLauncher).toBeTruthy();
+    expect(alloyLauncher).toBeNull();
   });
 
   it("shows the verify-email gate for signed-in unverified accounts", async () => {
@@ -227,6 +238,8 @@ describe("AmityWidget", () => {
 
     expect(document.body.textContent).toContain("25 credits");
     expect(document.body.textContent).toContain("Update VoltBreach description");
+    expect(document.body.querySelector('a[href*="/messages/"]')).toBeNull();
+    expect(document.body.textContent).not.toContain("Your conversation stays synced with Alloy.");
 
     const deepRadio = document.body.querySelector('button[role="radio"]:nth-of-type(2)') as HTMLButtonElement;
     expect(deepRadio.disabled).toBe(true);
@@ -261,6 +274,70 @@ describe("AmityWidget", () => {
       }),
       { application: "foundry" }
     );
+  });
+
+  it("uses the alloy application scope on Alloy without linking to an Alloy DM thread", async () => {
+    state.account = {
+      id: "acc-alloy",
+      profileId: "p-alloy",
+      email: "alloy@example.test",
+      emailVerified: true
+    };
+    state.request.mockImplementation(async (path: string) => {
+      if (path.startsWith("/amity/conversation/messages")) {
+        return {
+          conversation: {
+            id: "alloy-amity-palloy",
+            kind: "dm",
+            service: "amity",
+            subject: "Amity AI",
+            participantIds: ["p-alloy"],
+            readAt: {}
+          },
+          messages: [],
+          nextBefore: null,
+          requests: []
+        };
+      }
+      if (path === "/amity/usage") {
+        return {
+          eligible: true,
+          upgradeHref: "/pricing",
+          allowedModes: ["fast"],
+          enabled: true,
+          fullAccess: true,
+          balanceMicroUsd: 0,
+          balanceCredits: 0,
+          includedCredits: 0,
+          reservedCredits: 0,
+          reversalDebtCredits: 0
+        };
+      }
+      return {};
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(MemoryRouter, null, createElement(AmityWidgetDialog, { surface: "alloy" }))
+      );
+    });
+    await flush();
+
+    expect(state.request).toHaveBeenCalledWith(
+      "/amity/usage",
+      "GET",
+      undefined,
+      expect.objectContaining({ application: "alloy" })
+    );
+    expect(state.request).toHaveBeenCalledWith(
+      "/amity/conversation/messages?limit=40",
+      "GET",
+      undefined,
+      expect.objectContaining({ application: "alloy" })
+    );
+    expect(document.body.querySelector("a.amity-widget-open-alloy")).toBeNull();
+    expect(document.body.textContent).not.toContain("Your conversation stays synced with Alloy.");
+    expect(document.body.textContent).toContain("Summarize recent activity across my Hubs");
   });
 
   it("closes when another Foundry dock (Messages) opens", async () => {

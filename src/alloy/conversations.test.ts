@@ -18,24 +18,24 @@ const conversation = (id: string, input: Partial<Conversation> = {}): Conversati
   ...input
 });
 
-it("includes one-to-one, multiparty and Amity AI conversations with absent or empty context", () => {
-  const rows = [
-    conversation("dm"),
-    conversation("group", {
-      kind: "group",
-      participantIds: ["actor", "one", "two", "three"],
-      projectId: "",
-      communityId: "",
-      supportTicketId: ""
-    }),
-    conversation("amity", { service: "amity" })
-  ];
-  expect(rows.every(isDirectConversation)).toBe(true);
+it("includes one-to-one and multiparty conversations with absent or empty context while excluding Amity AI", () => {
+  const dm = conversation("dm");
+  const group = conversation("group", {
+    kind: "group",
+    participantIds: ["actor", "one", "two", "three"],
+    projectId: "",
+    communityId: "",
+    supportTicketId: ""
+  });
+  const amity = conversation("amity", { service: "amity" });
+  expect(isDirectConversation(dm)).toBe(true);
+  expect(isDirectConversation(group)).toBe(true);
+  expect(isDirectConversation(amity)).toBe(false);
   expect(
-    directConversations(rows)
+    directConversations([dm, group, amity])
       .map(row => row.id)
       .sort()
-  ).toEqual(["amity", "dm", "group"]);
+  ).toEqual(["dm", "group"]);
 });
 
 it.each(["communityId", "projectId", "supportTicketId"] as const)(

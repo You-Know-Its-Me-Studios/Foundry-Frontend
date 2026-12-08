@@ -1,9 +1,9 @@
 import { Link } from "../components/ApplicationNavigation";
 import { CourseInstruction } from "../courses/CourseInstruction";
-import { FOUNDRY_ORIGIN, GLINT_ORIGIN, glintPath } from "../domain/origins";
+import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, GLINT_ORIGIN, alloyPath, glintPath } from "../domain/origins";
 import type { AmityWidgetSurface } from "./amityWidgetStore";
 
-const FOUNDRY_SITES = [FOUNDRY_ORIGIN, "https://alloy.joinfoundry.xyz", GLINT_ORIGIN];
+const FOUNDRY_SITES = [FOUNDRY_ORIGIN, ALLOY_ORIGIN, GLINT_ORIGIN];
 
 function renderWidgetInline(
   text: string,
@@ -28,6 +28,17 @@ function renderWidgetInline(
           /^\/(?:alloy|projects|people|marketplace|learning|profiles|workspace)\//.test(target.pathname) &&
           !/%(?:2f|5c)/i.test(target.pathname)
         ) {
+          if (surface === "alloy" && target.pathname.startsWith("/alloy/")) {
+            return (
+              <Link
+                key={index}
+                to={alloyPath(`${target.pathname}${target.search}${target.hash}`)}
+                onClick={onNavigate}
+              >
+                {relativeFoundry[1]}
+              </Link>
+            );
+          }
           if (surface === "foundry" && !target.pathname.startsWith("/alloy/")) {
             return (
               <Link
@@ -56,6 +67,17 @@ function renderWidgetInline(
           !target.password &&
           !/%(?:2f|5c)/i.test(target.pathname)
         ) {
+          if (surface === "alloy" && target.origin === ALLOY_ORIGIN) {
+            return (
+              <Link
+                key={index}
+                to={alloyPath(`/alloy${target.pathname === "/" ? "" : target.pathname}${target.search}${target.hash}`)}
+                onClick={onNavigate}
+              >
+                {site[1]}
+              </Link>
+            );
+          }
           if (
             (surface === "glint" || surface === "glint-studio") &&
             target.origin === GLINT_ORIGIN

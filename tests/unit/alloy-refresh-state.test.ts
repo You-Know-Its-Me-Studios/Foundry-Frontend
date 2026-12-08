@@ -357,8 +357,9 @@ it("keeps authorized contextual deep links separate from direct pages and live r
     ...input
   });
   const direct = Array.from({ length: 50 }, (_, index) =>
-    row(`direct-${index}`, index === 0 ? { kind: "dm", service: "amity" } : {})
+    row(`direct-${index}`, index === 0 ? { kind: "dm" } : {})
   );
+  const amity = row("amity", { kind: "dm", service: "amity" });
   const project = row("project", { projectId: "project" });
   const hub = row("hub-chat", { communityId: "other-hub" }),
     support = row("support", { supportTicketId: "case" });
@@ -374,7 +375,7 @@ it("keeps authorized contextual deep links separate from direct pages and live r
   mocked.navigation.mockImplementation((scope: string) =>
     Promise.resolve(
       scope === "direct"
-        ? { conversations: [...direct, project, hub, support], communities: [] }
+        ? { conversations: [amity, ...direct, project, hub, support], communities: [] }
         : scope === "invitations"
           ? { ...empty, conversationRequests: invitations }
           : empty
@@ -384,6 +385,9 @@ it("keeps authorized contextual deep links separate from direct pages and live r
   expect(state.routeContext?.conversation?.id).toBe("project");
   expect(state.home?.conversations.some(row => row.id === "project")).toBe(true);
   expect(directConversations(state.home!.conversations)).toHaveLength(50);
+  expect(directConversations(state.home!.conversations).some(row => row.id === "amity")).toBe(
+    false
+  );
   expect(state.home?.conversations.some(row => row.id === "hub-chat" || row.id === "support")).toBe(
     false
   );

@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight, Plus, Stop, X } from "@/components/icons";
+import { ArrowUp, Plus, Stop, X } from "@/components/icons";
 import {
   useCallback,
   useEffect,
@@ -21,8 +21,10 @@ import { ServiceError } from "../domain/models";
 import type { WorkspaceSummary } from "../services/workspace";
 import { AmityAnswerText } from "./AmityAnswerText";
 import "./amity-widget.css";
+import type { Application } from "../services/application";
 import {
   amityWidgetApi,
+  amityWidgetApplication,
   closeAmityWidget,
   formatAmityCredits,
   formatAmityUsd,
@@ -60,6 +62,11 @@ const STARTERS: Record<AmityWidgetSurface, readonly string[]> = {
     "What listings or products do I have?",
     "Check my recent inbox and activity"
   ],
+  alloy: [
+    "Summarize recent activity across my Hubs",
+    "Find people or projects on Foundry",
+    "Draft a coding-agent handoff brief"
+  ],
   glint: [
     "Recommend a free multiplayer browser game",
     "What games are in my Glint library?",
@@ -93,9 +100,11 @@ function mergeMessages(existing: Message[], incoming: Message[]) {
 
 function WidgetChangeCard({
   message,
+  application,
   onUpdated
 }: {
   message: Message;
+  application: Application;
   onUpdated: () => void;
 }) {
   const saved = message.amityChange;
@@ -109,7 +118,7 @@ function WidgetChangeCard({
     setError("");
     setLocal({ ...saved, state: decision === "confirm" ? "running" : "cancelled" });
     try {
-      const next = await amityWidgetApi.decide(requestId, decision);
+      const next = await amityWidgetApi.decide(requestId, decision, application);
       setLocal(next);
       onUpdated();
     } catch (failure) {
@@ -173,12 +182,14 @@ function WidgetReplyRow({
   message,
   status,
   answered,
+  application,
   onDelivered,
   onRefresh
 }: {
   message: Message;
   status?: AmityStatus;
   answered: boolean;
+  application: Application;
   onDelivered: (reply: Message) => void;
   onRefresh: () => void;
 }) {
@@ -200,10 +211,10 @@ function WidgetReplyRow({
         if (value.message) onDelivered(value.message);
         setProgress(value);
       },
-      { application: "foundry", basePath: "/amity" }
+      { application, basePath: "/amity" }
     );
     return () => stream.stop();
-  }, [requestId, follow, onDelivered]);
+  }, [requestId, follow, application, onDelivered]);
 
   const ended = progress?.ended;
   useEffect(() => {
@@ -232,7 +243,7 @@ function WidgetReplyRow({
     setCancelError("");
     setStopped(true);
     try {
-      await amityWidgetApi.cancel(requestId);
+      await amityWidgetApi.cancel(requestId, application);
       onRefresh();
     } catch (failure) {
       setStopped(false);
@@ -281,8 +292,9 @@ function WidgetReplyRow({
   );
 }
 
-/** Floating desktop panel / full-screen mobile sheet for Amity AI on Foundry and Glint. */
+/** Floating desktop panel / full-screen mobile sheet for Amity AI across Foundry, Alloy, and Glint. */
 export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) {
+  const application = amityWidgetApplication(surface);
   const { account, data, resources } = useApp();
   const theme = useTheme();
   const titleId = useId();
@@ -333,12 +345,12 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
   const refreshUsage = useCallback(async (signal?: AbortSignal) => {
     if (!verified) return;
     try {
-      const next = await amityWidgetApi.usage(signal);
+      const next = await amityWidgetApi.usage(signal, application);
       setUsage(next);
     } catch {
       // Usage badge refreshes opportunistically without disrupting chat.
     }
-  }, [verified]);
+  }, [verified, application]);
 
   const loadThread = useCallback(async (signal?: AbortSignal) => {
     if (!verified) {
@@ -349,8 +361,8 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     setLoadError("");
     try {
       const [thread, usageData] = await Promise.all([
-        amityWidgetApi.messages({ limit: 40 }, signal),
-        amityWidgetApi.usage(signal)
+        amityWidgetApi.messages({ limit: 40 }, signal, application),
+        amityWidgetApi.usage(signal, application)
       ]);
       setConversation(thread.conversation);
       setMessages(Array.isArray(thread.messages) ? thread.messages : []);
@@ -364,14 +376,14 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [verified]);
+  }, [verified, application]);
 
   const refreshState = useCallback(async () => {
     if (!verified) return;
     try {
       const [thread, usageData] = await Promise.all([
-        amityWidgetApi.messages({ limit: 40 }),
-        amityWidgetApi.usage()
+        amityWidgetApi.messages({ limit: 40 }, undefined, application),
+        amityWidgetApi.usage(undefined, application)
       ]);
       setConversation(thread.conversation);
       setMessages(prev => mergeMessages(prev, Array.isArray(thread.messages) ? thread.messages : []));
@@ -381,7 +393,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     } catch {
       // Silent background refresh.
     }
-  }, [verified]);
+  }, [verified, application]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -421,7 +433,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     setQuoteError("");
     const timer = window.setTimeout(() => {
       void amityWidgetApi
-        .quote(trimmed, mode, controller.signal)
+        .quote(trimmed, mode, controller.signal, application)
         .then(
           data => {
             if (controller.signal.aborted) return;
@@ -442,7 +454,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [verified, trimmed, mode, quoteKey, usageIneligible]);
+  }, [verified, trimmed, mode, quoteKey, usageIneligible, application]);
 
   const loadOlder = async () => {
     if (!nextBefore || loadingMore) return;
@@ -450,7 +462,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     const el = listRef.current;
     const prevHeight = el?.scrollHeight ?? 0;
     try {
-      const older = await amityWidgetApi.messages({ before: nextBefore, limit: 40 });
+      const older = await amityWidgetApi.messages({ before: nextBefore, limit: 40 }, undefined, application);
       setMessages(prev => mergeMessages(older.messages, prev));
       setNextBefore(older.nextBefore);
       requestAnimationFrame(() => {
@@ -486,18 +498,21 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       const activeQuote =
         quote && quote.key === quoteKey
           ? quote.data
-          : await amityWidgetApi.quote(trimmed, mode);
+          : await amityWidgetApi.quote(trimmed, mode, undefined, application);
       if (!activeQuote.enabled) {
         setSendError(activeQuote.reason || "Amity AI is temporarily unavailable.");
         return;
       }
-      const status = await amityWidgetApi.submit({
-        body: trimmed,
-        clientId: crypto.randomUUID(),
-        maxChargeUnits: activeQuote.maximumUnits,
-        mode,
-        ...(supportEnabled && support ? { purpose: "support" as const } : {})
-      });
+      const status = await amityWidgetApi.submit(
+        {
+          body: trimmed,
+          clientId: crypto.randomUUID(),
+          maxChargeUnits: activeQuote.maximumUnits,
+          mode,
+          ...(supportEnabled && support ? { purpose: "support" as const } : {})
+        },
+        application
+      );
       setDraft("");
       setQuote(null);
       setQuoteError("");
@@ -531,7 +546,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     setStarting(true);
     setSendError("");
     try {
-      setConversation(await amityWidgetApi.newConversation());
+      setConversation(await amityWidgetApi.newConversation(application));
       setShowEarlier(false);
       setDraft("");
       setQuote(null);
@@ -574,22 +589,20 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
     return set;
   }, [messages]);
 
-  const verifyHref = surface === "foundry" ? "/verify-email" : glintPath("/verify-email");
+  const verifyHref =
+    surface === "foundry"
+      ? "/verify-email"
+      : surface === "alloy"
+        ? "/verify-email?app=alloy"
+        : glintPath("/verify-email");
   const pricingHref = surface === "foundry" ? "/pricing" : `${FOUNDRY_ORIGIN}/pricing`;
   const usageHref = verified
-    ? surface === "foundry"
+    ? surface === "foundry" || surface === "alloy"
       ? alloyPath("/alloy/amity/usage")
       : `${ALLOY_ORIGIN}/amity/usage`
     : surface === "foundry"
       ? "/workspace/billing"
       : `${FOUNDRY_ORIGIN}/workspace/billing`;
-  const alloyThreadHref = conversation
-    ? surface === "foundry"
-      ? alloyPath(`/alloy/messages/${conversation.id}`)
-      : `${ALLOY_ORIGIN}/messages/${conversation.id}`
-    : surface === "foundry"
-      ? alloyPath("/alloy/amity")
-      : `${ALLOY_ORIGIN}/amity`;
 
   const isFirstUse = messages.length === 0 && !nextBefore;
   const workspaceSummary = resources
@@ -672,16 +685,6 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
             >
               <Plus size={13} aria-hidden="true" /> New Chat
             </button>
-          )}
-          {verified && (
-            <a
-              className="amity-widget-open-alloy"
-              href={alloyThreadHref}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Alloy <ArrowUpRight size={13} aria-hidden="true" />
-            </a>
           )}
           <button
             type="button"
@@ -786,9 +789,11 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
             {listed.length === 0 ? (
               <div className="amity-widget-welcome">
                 <p className="amity-widget-welcome-copy">
-                  {isFoundryNewcomer
-                    ? "New to Foundry? Ask Amity AI to help draft your bio, plan a project pitch, or show what you can build for free. Your conversation stays synced with Alloy."
-                    : "Ask Amity AI about your projects, Glint games, library, sales, or account. Your conversation stays synced with Alloy."}
+                  {surface === "alloy"
+                    ? "Ask Amity AI about your Hubs, conversations, projects, or account."
+                    : isFoundryNewcomer
+                      ? "New to Foundry? Ask Amity AI to help draft your bio, plan a project pitch, or show what you can build for free."
+                      : "Ask Amity AI about your projects, Glint games, library, sales, or account."}
                 </p>
                 <div className="amity-widget-starters">
                   {starters.map(starter => (
@@ -853,6 +858,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                         {isAmity && msg.amityChange && (
                           <WidgetChangeCard
                             message={msg}
+                            application={application}
                             onUpdated={() => void refreshState()}
                           />
                         )}
@@ -863,6 +869,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                         message={msg}
                         status={reqStatus}
                         answered={answered}
+                        application={application}
                         onDelivered={handleDelivered}
                         onRefresh={() => void refreshState()}
                       />

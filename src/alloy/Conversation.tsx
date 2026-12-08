@@ -29,7 +29,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useParams, useSearchParams } from "react-router-dom";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
+import { openAmityWidget } from "../amity/amityWidgetStore";
 import {
   ArrowLeft,
   ChartBar,
@@ -171,6 +172,13 @@ const TimelineEntry = memo(function TimelineEntry({
   );
 });
 
+function RedirectAmityConversation() {
+  useEffect(() => {
+    openAmityWidget();
+  }, []);
+  return <Navigate replace to={alloyPath("/alloy")} />;
+}
+
 export function ConversationScreen() {
   const { conversationId = "" } = useParams(),
     { home, routeContext } = useAlloy();
@@ -178,6 +186,7 @@ export function ConversationScreen() {
     home?.conversations.find(conversation => conversation.id === conversationId) ||
     routeContext?.conversation;
   const [params] = useSearchParams();
+  if (current?.service === "amity") return <RedirectAmityConversation />;
   const panelParam = params.get("panel");
   const isRoom = current?.kind === "room";
   // These views replace the conversation, so the context rail stays closed and loads nothing.
@@ -1020,6 +1029,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         <Link to={alloyPath("/alloy/messages")}>Back to Direct Messages</Link>
       </div>
     );
+  if (conversation.service === "amity") return <RedirectAmityConversation />;
   const returnTo = workbenchReturn(conversation, params.get("returnTo"));
   const closeContribution = () => navigate(returnTo);
   const contributionQuery = new URLSearchParams(params);

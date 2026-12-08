@@ -57,7 +57,7 @@ export function Conversations() {
     );
   return (
     <div className="alloy-page alloy-pane-page alloy-dm-inbox">
-      <PageTitle title="Direct Messages" description="Conversations with people and assistants.">
+      <PageTitle title="Direct Messages" description="Conversations with people.">
         <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
           <Plus size={16} />
           New Conversation
@@ -210,7 +210,7 @@ export function Conversations() {
               </div>
             ) : (
               <Empty icon={ChatCircle} title="No Direct Messages Yet">
-                <p>Start a conversation with people or an assistant.</p>
+                <p>Start a conversation with people.</p>
                 <Link className="alloy-secondary" to={alloyPath("/alloy/messages/new")}>
                   Start a Conversation
                 </Link>
@@ -280,18 +280,12 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
     initializedRecipient.current = recipient.data.id;
     setSelectedPeople([recipient.data]);
   }, [recipient.data]);
-  const openAmity = () =>
-    action.run(async () => {
-      const conversation = await alloyApi.amityConversation();
-      if (mounted()) navigate(alloyPath(`/alloy/messages/${conversation.id}`));
-      await refresh();
-    });
   const nextCursor = results.data?.next;
   return (
     <div className="alloy-page alloy-pane-page alloy-compose-page">
       <PageTitle
         title="New Conversation"
-        description="Start a conversation with people or an assistant."
+        description="Start a conversation with people."
       >
         <Link className="alloy-secondary alloy-back-link" to={alloyPath("/alloy/messages")}>
           <ArrowLeft size={16} />
@@ -402,31 +396,6 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
             </button>
           )}
         </section>
-        {!!results.data?.bots.length && (
-          <section className="alloy-recipient-bots">
-            <h2>System Assistants</h2>
-            {results.data.bots.map(bot => (
-              <div className="alloy-recipient-row" key={bot.id}>
-                <Avatar person={bot} />
-                <span>
-                  <strong>
-                    {bot.name}
-                    <span className="alloy-status">AI assistant</span>
-                  </strong>
-                  <small>Private text conversation</small>
-                </span>
-                <button
-                  type="button"
-                  className="alloy-secondary"
-                  disabled={action.pending || bot.service !== "amity"}
-                  onClick={() => void openAmity()}
-                >
-                  Open Chat
-                </button>
-              </div>
-            ))}
-          </section>
-        )}
         <p className="alloy-recipient-count">
           {selectedPeople.length + 1}{" "}
           {selectedPeople.length

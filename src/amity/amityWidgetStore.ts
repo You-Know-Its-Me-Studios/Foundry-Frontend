@@ -1,8 +1,11 @@
 import { useSyncExternalStore } from "react";
 import type { AmityChange, Conversation, Message } from "../alloy/api";
+import type { Application } from "../services/application";
 import { request } from "../services/api";
 
-export type AmityWidgetSurface = "foundry" | "glint" | "glint-studio";
+export type AmityWidgetSurface = "foundry" | "alloy" | "glint" | "glint-studio";
+export const amityWidgetApplication = (surface: AmityWidgetSurface): Application =>
+  surface === "alloy" ? "alloy" : "foundry";
 export type AmityMode = "fast" | "deep";
 
 export type AmityQuote = {
@@ -143,9 +146,13 @@ export function formatCreditsUsd(credits: number) {
 }
 
 export const amityWidgetApi = {
-  usage: (signal?: AbortSignal) =>
-    request<AmityUsageSummary>("/amity/usage", "GET", undefined, { signal, application: "foundry" }),
-  messages: (query: { before?: string; limit?: number } = {}, signal?: AbortSignal) => {
+  usage: (signal?: AbortSignal, application: Application = "foundry") =>
+    request<AmityUsageSummary>("/amity/usage", "GET", undefined, { signal, application }),
+  messages: (
+    query: { before?: string; limit?: number } = {},
+    signal?: AbortSignal,
+    application: Application = "foundry"
+  ) => {
     const params = new URLSearchParams();
     if (query.before) params.set("before", query.before);
     if (query.limit) params.set("limit", String(query.limit));
@@ -154,35 +161,42 @@ export const amityWidgetApi = {
       `/amity/conversation/messages${qs ? `?${qs}` : ""}`,
       "GET",
       undefined,
-      { signal, application: "foundry" }
+      { signal, application }
     );
   },
-  quote: (body: string, mode: AmityMode, signal?: AbortSignal) =>
-    request<AmityQuote>("/amity/quote", "POST", { body, mode }, { signal, application: "foundry" }),
-  submit: (input: {
-    body: string;
-    clientId: string;
-    maxChargeUnits: number;
-    mode: AmityMode;
-    purpose?: "support";
-  }) => request<AmityStatus>("/amity/requests", "POST", input, { application: "foundry" }),
+  quote: (
+    body: string,
+    mode: AmityMode,
+    signal?: AbortSignal,
+    application: Application = "foundry"
+  ) => request<AmityQuote>("/amity/quote", "POST", { body, mode }, { signal, application }),
+  submit: (
+    input: {
+      body: string;
+      clientId: string;
+      maxChargeUnits: number;
+      mode: AmityMode;
+      purpose?: "support";
+    },
+    application: Application = "foundry"
+  ) => request<AmityStatus>("/amity/requests", "POST", input, { application }),
   /** Starts a new conversation: Amity AI is no longer given the earlier messages. */
-  newConversation: () =>
-    request<Conversation>("/amity/conversation/new", "POST", undefined, { application: "foundry" }),
-  requests: (signal?: AbortSignal) =>
+  newConversation: (application: Application = "foundry") =>
+    request<Conversation>("/amity/conversation/new", "POST", undefined, { application }),
+  requests: (signal?: AbortSignal, application: Application = "foundry") =>
     request<{ requests: AmityStatus[] }>("/amity/requests", "GET", undefined, {
       signal,
-      application: "foundry"
+      application
     }),
-  cancel: (id: string) =>
+  cancel: (id: string, application: Application = "foundry") =>
     request<AmityStatus>(`/amity/requests/${encodeURIComponent(id)}`, "DELETE", undefined, {
-      application: "foundry"
+      application
     }),
-  decide: (id: string, decision: "confirm" | "cancel") =>
+  decide: (id: string, decision: "confirm" | "cancel", application: Application = "foundry") =>
     request<AmityChange>(
       `/amity/requests/${encodeURIComponent(id)}/change`,
       "POST",
       { decision },
-      { application: "foundry" }
+      { application }
     )
 };

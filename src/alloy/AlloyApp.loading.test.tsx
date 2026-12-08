@@ -12,6 +12,12 @@ const mocks = vi.hoisted(() => {
       loadError: undefined as string | undefined,
       refresh: async () => {},
       mfaChallenge: undefined,
+      account: {
+        id: "acc-me",
+        profileId: "me",
+        email: "me@example.test",
+        emailVerified: true
+      },
       data: { session: { profileId: "me" } }
     },
     alloy: {} as Record<string, unknown>,
@@ -293,4 +299,19 @@ it("shows the bar over one loader while the session first loads, with no Hub lay
   await rerender();
   expect(main().querySelector('[role="status"][aria-busy="true"]')).toBeNull();
   expect(main().querySelector('[role="alert"]')?.textContent).toContain("Alloy could not load.");
+});
+
+it("keeps Amity AI out of Alloy's left rail and Home sidebar while opening it from the navbar button", async () => {
+  await render("/alloy");
+  const rail = container.querySelector(".app-rail");
+  const homeTree = sidebar();
+  const navBtn = container.querySelector<HTMLButtonElement>(
+    'header.family-bar button.family-bar-amity[data-surface="alloy"]'
+  );
+  expect(rail?.textContent).not.toContain("Amity");
+  expect(homeTree?.textContent).not.toContain("Amity");
+  expect(container.querySelector("header.family-bar a.family-bar-amity")).toBeNull();
+  expect(navBtn).not.toBeNull();
+  expect(navBtn?.classList.contains("amity-mobile-header-btn")).toBe(false);
+  expect(document.querySelector('.amity-floating-launcher[data-surface="alloy"]')).toBeNull();
 });
