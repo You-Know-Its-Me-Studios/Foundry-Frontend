@@ -1,7 +1,6 @@
 import { alloyPath } from "../domain/origins";
 
-/** The spine entry a screen belongs to. Alloy, Direct Messages and a Hub list their contents in the
- * tree; the other modes fill the page on their own. */
+/** The primary AppRail entry a screen belongs to inside Alloy's single-rail shell. */
 export type SpineMode = "pulse" | "alloy" | "messages" | "hub" | "explore" | "create" | "settings";
 
 /** Dedicated Pulse routes (feed, share, thread, and Alloy profile). */
@@ -17,18 +16,18 @@ export function isPulsePath(pathname: string) {
 }
 
 /** Public Alloy destinations: Pulse, threads, profiles, and the bare `/` landing for signed-out
- * visitors. Signed-in Alloy members opening `/` land directly on the Studio Floor. */
+ * visitors. Signed-in Alloy members opening `/` land on Adaptive Studio Home. */
 export function isHomePath(pathname: string) {
   const path = pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/";
   return path === "/" || isPulsePath(pathname);
 }
 
-/** The modes the address decides on its own. None of them has a tree, so the shell shown while
- * Alloy loads can leave the tree out too. This module stays small: the main bundle imports it. */
+/** Routes whose AppRail highlight is determined solely from the URL pathname. */
 export function treelessMode(pathname: string): SpineMode | undefined {
   if (isPulsePath(pathname)) return "pulse";
   if (pathname.startsWith(alloyPath("/alloy/settings"))) return "settings";
   if (pathname === alloyPath("/alloy/communities")) return "explore";
   if (pathname === alloyPath("/alloy/communities/new")) return "create";
+  if (pathname === alloyPath("/alloy/people")) return "messages";
   return undefined;
 }

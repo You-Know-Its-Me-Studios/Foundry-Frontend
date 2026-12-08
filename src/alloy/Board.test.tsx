@@ -9,6 +9,7 @@ let resources: PageResourceCache;
 const mocks = vi.hoisted(() => ({
   page: {} as any,
   detail: undefined as any,
+  capsules: [] as any[],
   save: vi.fn(),
   move: vi.fn(async () => ({})),
   refresh: vi.fn(async () => {}),
@@ -24,10 +25,11 @@ vi.mock("./state", () => ({
       ? mocks.detail
       : key.startsWith("board-options:")
         ? { items: [{ id: "person-1", name: "Current Assignee" }] }
-        : // A card's comments and session capsules: none yet.
-          key.startsWith("board-task-comments:") || key.startsWith("hive-capsules:")
-          ? { items: [] }
-          : mocks.page,
+        : key.startsWith("board-task-comments:")
+          ? { items: [], people: [], canComment: true }
+          : key.startsWith("hive-capsules:")
+            ? { items: mocks.capsules, omitted: false }
+            : mocks.page,
     loading: false,
     refresh: mocks.refresh,
     setData: vi.fn(),
@@ -76,6 +78,7 @@ beforeEach(() => {
     people: [],
     columns: { backlog: { total: 1, items: [task] } }
   };
+  mocks.capsules = [];
   mocks.move.mockClear();
   mocks.save.mockReset();
   mocks.detail = {
@@ -325,4 +328,92 @@ it("does not permit leaving during a pending save and rearms the guard after sav
   await act(() => router.navigate("/alloy/communities"));
   expect(container.textContent).toContain("Discard your unsaved task edits and leave this view?");
   expect(router.state.location.pathname).toBe("/");
+});
+
+it("surfaces per-card Session Capsule badges and toggles Scope Locks quick filter", async () => {
+  const lockedTask = {
+    ...task,
+    id: "task-locked",
+    title: "Refactor auth guard",
+    column: "in-progress",
+    number: 3,
+    scopePaths: ["src/auth/*"],
+    scopeConflicts: []
+  };
+  mocks.page = {
+    canWrite: true,
+    canManage: true,
+    people: [],
+    columns: {
+      backlog: { total: 1, items: [task] },
+      "in-progress": { total: 1, items: [lockedTask] }
+    }
+  };
+  mocks.capsules = [
+    {
+      id: "cap-1",
+      hubId: "hub-1",
+      taskId: "task-locked",
+      authorId: "me",
+      authorName: "Member",
+      agentLabel: "Codex",
+      summary: "Updated token check",
+      filesTouched: ["src/auth/guard.ts"],
+      decisions: [],
+      verification: "vitest passed",
+      nextContext: "Add edge test",
+      createdAt: "2026-11-03T11:00:00Z",
+      handoff: "# Handoff"
+    }
+  ];
+  await mount();
+  expect(container.textContent).toContain("Capsule · Codex");
+  expect(container.textContent).toContain("Review the work");
+  const locksChip = [...container.querySelectorAll<HTMLButtonElement>("button")].find(
+    button => button.textContent?.includes("Scope Locks")
+  )!;
+  await act(() => locksChip.click());
+  expect(new URLSearchParams(router.state.location.search).get("locked")).toBe("yes");
+  expect(container.textContent).toContain("Refactor auth guard");
+  expect(container.textContent).not.toContain("Review the work");
+});
+
+it("organizes Task Details into sticky Overview, Agent & Scope, and Discussion tabs", async () => {
+  mocks.detail = {
+    ...mocks.detail,
+    scopePaths: ["src/auth/*"]
+  };
+  mocks.capsules = [
+    {
+      id: "cap-1",
+      hubId: "hub-1",
+      taskId: "task-1",
+      authorId: "me",
+      authorName: "Member",
+      agentLabel: "Claude Code",
+      summary: "Prepared scope lock",
+      filesTouched: ["src/auth/index.ts"],
+      decisions: ["Keep token TTL"],
+      verification: "All tests green",
+      nextContext: "Continue integration",
+      createdAt: "2026-11-03T11:00:00Z",
+      handoff: "# Agent Handoff"
+    }
+  ];
+  await mount();
+  await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
+  const tabs = [...container.querySelectorAll<HTMLButtonElement>('.alloy-task-drawer-tabs [role="tab"]')];
+  expect(tabs.map(tab => tab.textContent)).toEqual(["Overview", "Agent & Scope2", "Discussion"]);
+  expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+  await act(() => tabs[1].click());
+  expect(tabs[1].getAttribute("aria-selected")).toBe("true");
+  const agentPanel = container.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!;
+  expect(agentPanel.textContent).toContain("Locked File Scope");
+  expect(agentPanel.textContent).toContain("src/auth/*");
+  expect(agentPanel.textContent).toContain("Draft Coding-Agent Prompt");
+  expect(agentPanel.textContent).toContain("Copy Context for Agent");
+  expect(agentPanel.textContent).toContain("Post Session Capsule");
+  await act(() => tabs[2].click());
+  const discussionPanel = container.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!;
+  expect(discussionPanel.textContent).toContain("Comments");
 });

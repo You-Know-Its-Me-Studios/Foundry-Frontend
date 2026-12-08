@@ -14,17 +14,21 @@ import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
+  ChatCircle,
   Code,
   CaretDown,
   Cube,
   FileText,
   FilmSlate,
   GameController,
+  GridFour,
   Hash,
   Image as ImageIcon,
+  List,
   MagnifyingGlass,
   File,
   Plus,
+  SealCheck,
   Waveform
 } from "@/components/icons";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
@@ -56,6 +60,7 @@ type CollectionArtifact = Artifact & {
   updatedAt?: string;
   observationCount?: number;
   previewMediaId?: string;
+  accepted?: boolean;
   owner?: Person;
   roomName?: string;
 };
@@ -83,7 +88,7 @@ const kindNames: Record<Artifact["kind"], string> = {
 function ContributionThumbnail({ artifact }: { artifact: CollectionArtifact }) {
   const fallback = <KindIcon kind={artifact.kind} size={16} />;
   return (
-    <span className="alloy-contribution-thumbnail">
+    <span className="alloy-contribution-thumbnail" data-kind={artifact.kind}>
       {artifact.previewMediaId ? (
         <ResponsiveMedia
           mediaId={artifact.previewMediaId}
@@ -97,6 +102,37 @@ function ContributionThumbnail({ artifact }: { artifact: CollectionArtifact }) {
         fallback
       )}
     </span>
+  );
+}
+function ContributionCardPreview({ artifact }: { artifact: CollectionArtifact }) {
+  const fallback = (
+    <div className="alloy-work-card-kind-visual" data-kind={artifact.kind}>
+      <KindIcon kind={artifact.kind} size={32} />
+      <span>{kindNames[artifact.kind]}</span>
+    </div>
+  );
+  return (
+    <div className="alloy-work-card-media" data-kind={artifact.kind}>
+      {artifact.previewMediaId ? (
+        <ResponsiveMedia
+          mediaId={artifact.previewMediaId}
+          imageWidth={512}
+          sizes="(max-width: 719px) 100vw, (max-width: 1100px) 50vw, 25vw"
+          alt=""
+          fallback={fallback}
+          retryable={false}
+        />
+      ) : (
+        fallback
+      )}
+      <span className="alloy-work-card-iteration">v{artifact.latestVersion}</span>
+      {artifact.accepted && (
+        <span className="alloy-work-card-accepted">
+          <SealCheck size={13} weight="fill" aria-hidden="true" />
+          Accepted
+        </span>
+      )}
+    </div>
   );
 }
 export function HubWorkbenchCollection({
@@ -121,8 +157,12 @@ export function HubWorkbenchCollection({
 }) {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(params.get("q") || ""),
+    [layout, setLayout] = useState<"grid" | "table">(() =>
+      params.get("layout") === "table" ? "table" : "grid"
+    ),
     searchId = useId();
   const roomId = params.get("roomId") || "";
+  const kind = params.get("kind") || "";
   useEffect(() => setQuery(params.get("q") || ""), [params]);
   const filter = (name: string, value: string) =>
     setParams(
@@ -138,9 +178,11 @@ export function HubWorkbenchCollection({
   const context = new URLSearchParams({
     view: "work",
     ...(params.get("q") ? { q: params.get("q")! } : {}),
-    ...(roomId ? { roomId } : {})
+    ...(roomId ? { roomId } : {}),
+    ...(kind ? { kind } : {})
   });
   const returnTo = alloyPath(`/alloy/communities/${communityId}?${context}`);
+  const hasFilters = params.has("q") || !!roomId || !!kind;
   const [addButton, setAddButton] = useState<HTMLButtonElement | null>(null);
   const closeRoomChoice = () => {
     const next = new URLSearchParams(params);
@@ -225,82 +267,187 @@ export function HubWorkbenchCollection({
               </Select>
             </span>
           </label>
+          <label className="alloy-workbench-kind-filter">
+            <span className="alloy-workbench-field-label">Filter by Type</span>
+            <Select
+              aria-label="Filter by Type"
+              value={kind}
+              onChange={event => filter("kind", event.target.value)}
+            >
+              <option value="">All Types</option>
+              {contributionTypes.map(item => (
+                <option key={item.kind} value={item.kind}>
+                  {kindNames[item.kind]}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <div className="alloy-workbench-view-toggle" role="group" aria-label="Workbench Layout">
+            <button
+              type="button"
+              aria-pressed={layout === "grid"}
+              onClick={() => setLayout("grid")}
+            >
+              <GridFour size={15} aria-hidden="true" />
+              Grid
+            </button>
+            <button
+              type="button"
+              aria-pressed={layout === "table"}
+              onClick={() => setLayout("table")}
+            >
+              <List size={15} aria-hidden="true" />
+              Table
+            </button>
+          </div>
         </form>
         {artifacts.length ? (
-          <div className="alloy-contribution-table" role="table" aria-label="Hub Contributions">
-            <div role="row" className="alloy-contribution-columns">
-              <span role="columnheader">Contribution</span>
-              <span role="columnheader">Sharing Purpose</span>
-              <span role="columnheader">Room</span>
-              <span role="columnheader">Latest Iteration</span>
-              <span role="columnheader">Updated</span>
-            </div>
-            {artifacts.map(artifact => {
-              const owner = artifact.owner || people.find(person => person.id === artifact.ownerId),
-                room = rooms.find(room => room.id === artifact.conversationId),
-                date = artifact.updatedAt || artifact.createdAt;
-              return (
-                <div role="row" key={artifact.id} className="alloy-contribution-row">
-                  <div role="cell" className="alloy-contribution-identity">
-                    <ContributionThumbnail artifact={artifact} />
-                    <span>
-                      <Link to={contributionPath(artifact.conversationId, artifact.id, returnTo)}>
-                        {artifact.title}
-                      </Link>
-                      <small>
-                        <KindIcon kind={artifact.kind} size={14} />
-                        {kindNames[artifact.kind]}
-                        {artifact.observationCount !== undefined && (
-                          <>
-                            {" "}
-                            · {artifact.observationCount}{" "}
-                            {artifact.observationCount === 1 ? "Observation" : "Observations"}
-                          </>
-                        )}
-                      </small>
-                    </span>
-                  </div>
-                  <div role="cell">
-                    <span
-                      className="alloy-sharing-purpose"
-                      data-purpose={artifact.intent || "just-sharing"}
+          layout === "grid" ? (
+            <div className="alloy-workbench-grid" aria-label="Hub Contributions">
+              {artifacts.map(artifact => {
+                const owner =
+                    artifact.owner || people.find(person => person.id === artifact.ownerId),
+                  room = rooms.find(room => room.id === artifact.conversationId),
+                  date = artifact.updatedAt || artifact.createdAt,
+                  roomLabel = room?.subject || artifact.roomName;
+                return (
+                  <article key={artifact.id} className="alloy-work-card">
+                    <Link
+                      className="alloy-work-card-link"
+                      to={contributionPath(artifact.conversationId, artifact.id, returnTo)}
                     >
-                      {intentLabels[artifact.intent || "just-sharing"]}
-                    </span>
-                  </div>
-                  <div role="cell" className="alloy-contribution-room">
-                    {room ? (
-                      <Link to={alloyPath(`/alloy/messages/${encodeURIComponent(room.id)}`)}>
-                        <Hash size={14} />
-                        {room.subject || "Room"}
-                      </Link>
-                    ) : (
-                      <Link
-                        to={alloyPath(
-                          `/alloy/messages/${encodeURIComponent(artifact.conversationId)}`
+                      <ContributionCardPreview artifact={artifact} />
+                      <div className="alloy-work-card-body">
+                        <div className="alloy-work-card-head">
+                          <h2>{artifact.title}</h2>
+                        </div>
+                        <div className="alloy-work-card-tags">
+                          <span
+                            className="alloy-sharing-purpose"
+                            data-purpose={artifact.intent || "just-sharing"}
+                          >
+                            {intentLabels[artifact.intent || "just-sharing"]}
+                          </span>
+                          <span className="alloy-work-card-kind-tag">
+                            <KindIcon kind={artifact.kind} size={13} />
+                            {kindNames[artifact.kind]}
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                    <footer className="alloy-work-card-footer">
+                      <span className="alloy-work-card-stats">
+                        <span
+                          title={`${artifact.observationCount ?? 0} ${artifact.observationCount === 1 ? "Observation" : "Observations"}`}
+                        >
+                          <ChatCircle size={13} aria-hidden="true" />
+                          {artifact.observationCount ?? 0}
+                        </span>
+                        {roomLabel && (
+                          <Link
+                            className="alloy-work-card-room"
+                            to={alloyPath(
+                              `/alloy/messages/${encodeURIComponent(room?.id || artifact.conversationId)}`
+                            )}
+                          >
+                            #{roomLabel}
+                          </Link>
                         )}
+                      </span>
+                      <span className="alloy-work-card-updated">
+                        {owner ? `${owner.name} · ` : ""}
+                        <time dateTime={date}>{humanDate(date)}</time>
+                      </span>
+                    </footer>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="alloy-contribution-table" role="table" aria-label="Hub Contributions">
+              <div role="row" className="alloy-contribution-columns">
+                <span role="columnheader">Contribution</span>
+                <span role="columnheader">Sharing Purpose</span>
+                <span role="columnheader">Room</span>
+                <span role="columnheader">Latest Iteration</span>
+                <span role="columnheader">Updated</span>
+              </div>
+              {artifacts.map(artifact => {
+                const owner =
+                    artifact.owner || people.find(person => person.id === artifact.ownerId),
+                  room = rooms.find(room => room.id === artifact.conversationId),
+                  date = artifact.updatedAt || artifact.createdAt;
+                return (
+                  <div role="row" key={artifact.id} className="alloy-contribution-row">
+                    <div role="cell" className="alloy-contribution-identity">
+                      <ContributionThumbnail artifact={artifact} />
+                      <span>
+                        <Link to={contributionPath(artifact.conversationId, artifact.id, returnTo)}>
+                          {artifact.title}
+                        </Link>
+                        <small>
+                          <KindIcon kind={artifact.kind} size={14} />
+                          {kindNames[artifact.kind]}
+                          {artifact.observationCount !== undefined && (
+                            <>
+                              {" "}
+                              · {artifact.observationCount}{" "}
+                              {artifact.observationCount === 1 ? "Observation" : "Observations"}
+                            </>
+                          )}
+                        </small>
+                      </span>
+                    </div>
+                    <div role="cell">
+                      <span
+                        className="alloy-sharing-purpose"
+                        data-purpose={artifact.intent || "just-sharing"}
                       >
-                        {artifact.roomName ? `#${artifact.roomName}` : "Open Room"}
-                      </Link>
-                    )}
+                        {intentLabels[artifact.intent || "just-sharing"]}
+                      </span>
+                    </div>
+                    <div role="cell" className="alloy-contribution-room">
+                      {room ? (
+                        <Link to={alloyPath(`/alloy/messages/${encodeURIComponent(room.id)}`)}>
+                          <Hash size={14} />
+                          {room.subject || "Room"}
+                        </Link>
+                      ) : (
+                        <Link
+                          to={alloyPath(
+                            `/alloy/messages/${encodeURIComponent(artifact.conversationId)}`
+                          )}
+                        >
+                          {artifact.roomName ? `#${artifact.roomName}` : "Open Room"}
+                        </Link>
+                      )}
+                    </div>
+                    <div role="cell" className="alloy-contribution-iteration-cell">
+                      <span className="alloy-iteration-badge">
+                        Iteration {artifact.latestVersion}
+                      </span>
+                      {artifact.accepted && (
+                        <span className="alloy-accepted-pill">
+                          <SealCheck size={13} weight="fill" aria-hidden="true" />
+                          Accepted
+                        </span>
+                      )}
+                    </div>
+                    <div role="cell" className="alloy-contribution-updated">
+                      {owner && <span>{owner.name} · </span>}
+                      <time dateTime={date}>{humanDate(date)}</time>
+                    </div>
                   </div>
-                  <div role="cell">
-                    <span className="alloy-iteration-badge">Iteration {artifact.latestVersion}</span>
-                  </div>
-                  <div role="cell" className="alloy-contribution-updated">
-                    {owner && <span>{owner.name} · </span>}
-                    <time dateTime={date}>{humanDate(date)}</time>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )
         ) : (
           <Empty
-            icon={joined && (params.has("q") || roomId) ? MagnifyingGlass : Cube}
+            icon={joined && hasFilters ? MagnifyingGlass : Cube}
             title={
               joined
-                ? params.has("q") || roomId
+                ? hasFilters
                   ? "No Matching Contributions"
                   : "No Contributions Here Yet"
                 : "Join to See This Hub’s Workbench"
@@ -308,8 +455,8 @@ export function HubWorkbenchCollection({
           >
             <p>
               {joined
-                ? params.has("q") || roomId
-                  ? "Try another title or Room."
+                ? hasFilters
+                  ? "Try another title, type, or Room."
                   : "Contributions in rooms you can access will appear here."
                 : "Workbench is available to members with room access."}
             </p>

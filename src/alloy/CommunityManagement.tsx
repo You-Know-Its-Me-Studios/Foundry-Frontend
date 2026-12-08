@@ -6,7 +6,6 @@ import { Invitations, InviteCreator } from "./CommunityInvitations";
 import { TransferOwnership, MembersPanel } from "./CommunityMembers";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { HubBriefing } from "./Briefing";
-import { ContextPackDialog } from "./Hive";
 import { HubWorkbenchCollection } from "./Worktable";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -18,7 +17,6 @@ import {
   ArrowUpRight,
   CaretDown,
   DotsThree,
-  FileText,
   Hash,
   LinkBreak,
   LockSimple,
@@ -27,7 +25,7 @@ import {
   X
 } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
-import { alloyApi, ROOM_PURPOSE_MAX_LENGTH, type Community } from "./api";
+import { alloyApi, ROOM_PURPOSE_MAX_LENGTH, type Artifact, type Community } from "./api";
 import { useAction, useAlloy, useResource, humanDate } from "./state";
 import {
   CommunityArtwork,
@@ -58,6 +56,9 @@ import {
   detailsErrors,
   DetailsFields
 } from "./communityShared";
+const hubTypeLabel = (template?: string) =>
+  template === "project" ? "Team Hub" : spaceTypeLabel(template);
+
 /** The Hub owner's export of the whole Hub: start it, see it being prepared, and download it
  * until it expires. */
 function HubExport({ community }: { community: Community }) {
@@ -230,9 +231,6 @@ function CommunityAppearanceForm({
             <button className="alloy-primary" disabled={action.pending}>
               {"Save Changes"}
             </button>
-            <Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}`)}>
-              Back to Hub
-            </Link>
           </div>
         </form>
         <details className="alloy-hub-advanced">
@@ -299,6 +297,7 @@ function CommunityWorkspace() {
         !!global.home?.communities.some(hub => hub.id === communityId && hub.joined)
     }
   );
+  const workKind = (query.get("kind") as Artifact["kind"]) || undefined;
   const state = useResource(
     signal =>
       alloyApi.community(
@@ -307,9 +306,13 @@ function CommunityWorkspace() {
         !query.has("view") || query.get("view") === "overview",
         "work",
         undefined,
-        { q: query.get("q") || undefined, roomId: query.get("roomId") || undefined }
+        {
+          q: query.get("q") || undefined,
+          roomId: query.get("roomId") || undefined,
+          kind: workKind
+        }
       ),
-    `community:${communityId}:${query.get("view") || "overview"}:${query.get("q") || ""}:${query.get("roomId") || ""}`,
+    `community:${communityId}:${query.get("view") || "overview"}:${query.get("q") || ""}:${query.get("roomId") || ""}:${workKind || ""}`,
     { hubId: communityId }
   );
   const paging = useAction();
@@ -343,7 +346,8 @@ function CommunityWorkspace() {
       signal =>
         alloyApi.community(communityId, signal, false, "work", next, {
           q: query.get("q") || undefined,
-          roomId: query.get("roomId") || undefined
+          roomId: query.get("roomId") || undefined,
+          kind: workKind
         }),
       (previous, page) =>
         previous
@@ -379,7 +383,7 @@ function CommunityWorkspace() {
         </Empty>
       </div>
     );
-  const typeLabel = spaceTypeLabel(community.template);
+  const typeLabel = hubTypeLabel(community.template);
   const purposeLabel = spacePurposeLabel(community, global.home?.templates);
   const membershipControls = !joined ? (
     community.visibility === "private" ? (
@@ -404,13 +408,6 @@ function CommunityWorkspace() {
       communityId={communityId}
       projectId={community.projectId}
       projectOwner={person.id === community.ownerId}
-      canManage={
-        person.id === community.ownerId ||
-        !!community.permissions?.owner ||
-        !!community.permissions?.manageRooms ||
-        !!community.permissions?.manageInvites ||
-        !!community.permissions?.manageMembers
-      }
       leaveLabel={person.id !== community.ownerId ? `Leave ${typeLabel.toLowerCase()}` : undefined}
       pending={action.pending}
       leave={() =>
@@ -612,18 +609,17 @@ export function CommunitySettings() {
           description={
             section === "ownership"
               ? "Review the new owner before continuing."
-              : `${community.name} · ${spaceTypeLabel(community.template)}`
+              : `${community.name} · ${hubTypeLabel(community.template)}`
           }
         >
-          <Link
-            className="alloy-secondary alloy-hub-settings-back"
-            to={alloyPath(
-              `/alloy/communities/${communityId}${section === "ownership" ? "/settings" : ""}`
-            )}
-          >
-            <ArrowLeft size={16} />{" "}
-            {section === "ownership" ? "Back to Hub Settings" : "Back to Hub"}
-          </Link>
+          {section === "ownership" && (
+            <Link
+              className="alloy-secondary alloy-hub-settings-back"
+              to={alloyPath(`/alloy/communities/${communityId}/settings`)}
+            >
+              <ArrowLeft size={16} /> Back to Hub Settings
+            </Link>
+          )}
         </PageTitle>
         <div className="alloy-pane-body alloy-hub-settings-body">
           <ErrorNotice error={state.error || paging.error || ordering.error} />
@@ -847,11 +843,10 @@ function HubDrawer({
   );
 }
 
-/** Briefing header actions: what members reach for, with the Team Context Pack and Leave tucked
- * behind More. */
+/** Briefing header actions: quick task creation, project link, and Leave for non-owners.
+ * Context Pack and Hub Settings now live permanently in the Unified Hub Header above. */
 function HubBriefingActions({
   communityId,
-  canManage,
   leaveLabel,
   pending,
   leave,
@@ -859,7 +854,6 @@ function HubBriefingActions({
   projectOwner = false
 }: {
   communityId: string;
-  canManage: boolean;
   leaveLabel?: string;
   pending: boolean;
   leave: () => void;
@@ -867,14 +861,17 @@ function HubBriefingActions({
   projectId?: string;
   projectOwner?: boolean;
 }) {
-  const [packOpen, setPackOpen] = useState(false),
-    [more, setMore] = useState<HTMLButtonElement | null>(null);
+  const [more, setMore] = useState<HTMLButtonElement | null>(null);
   return (
     <div className="alloy-actions alloy-briefing-actions">
       {projectId && (
         <Link
           className="alloy-secondary"
-          to={projectOwner ? `/manage/${encodeURIComponent(projectId)}` : `/projects/${encodeURIComponent(projectId)}`}
+          to={
+            projectOwner
+              ? `/manage/${encodeURIComponent(projectId)}`
+              : `/projects/${encodeURIComponent(projectId)}`
+          }
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Foundry Project (Opens in a New Tab)"
@@ -883,64 +880,46 @@ function HubBriefingActions({
         </Link>
       )}
       <Link
-        className="alloy-secondary"
+        className="alloy-primary"
         to={alloyPath(`/alloy/communities/${communityId}?view=board&task=new&column=backlog`)}
       >
+        <Plus size={15} aria-hidden="true" />
         New Task
       </Link>
-      {canManage && (
-        <Link
-          className="alloy-secondary"
-          to={alloyPath(`/alloy/communities/${communityId}/settings`)}
-        >
-          Hub Settings
-        </Link>
-      )}
-      <button
-        type="button"
-        className="alloy-icon"
-        aria-label="More Hub Actions"
-        aria-haspopup="menu"
-        aria-expanded={!!more}
-        onClick={event => setMore(more ? null : event.currentTarget)}
-      >
-        <DotsThree size={20} weight="bold" />
-      </button>
-      <ActionPopover
-        anchor={more}
-        title="More Hub Actions"
-        menu
-        align="end"
-        close={() => setMore(null)}
-      >
-        <button
-          type="button"
-          role="menuitem"
-          tabIndex={-1}
-          onClick={() => {
-            setMore(null);
-            setPackOpen(true);
-          }}
-        >
-          <FileText size={18} />
-          Team Context Pack
-        </button>
-        {leaveLabel && (
+      {leaveLabel && (
+        <>
           <button
             type="button"
-            role="menuitem"
-            tabIndex={-1}
-            disabled={pending}
-            onClick={() => {
-              setMore(null);
-              leave();
-            }}
+            className="alloy-icon"
+            aria-label="More Hub Actions"
+            aria-haspopup="menu"
+            aria-expanded={!!more}
+            onClick={event => setMore(more ? null : event.currentTarget)}
           >
-            {leaveLabel}
+            <DotsThree size={20} weight="bold" />
           </button>
-        )}
-      </ActionPopover>
-      {packOpen && <ContextPackDialog hubId={communityId} close={() => setPackOpen(false)} />}
+          <ActionPopover
+            anchor={more}
+            title="More Hub Actions"
+            menu
+            align="end"
+            close={() => setMore(null)}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              disabled={pending}
+              onClick={() => {
+                setMore(null);
+                leave();
+              }}
+            >
+              {leaveLabel}
+            </button>
+          </ActionPopover>
+        </>
+      )}
     </div>
   );
 }
@@ -1260,7 +1239,7 @@ export function InviteScreen() {
             </div>
             <div>
               <span className="alloy-hub-type">
-                {spaceTypeLabel(state.data.community.template)}
+                {hubTypeLabel(state.data.community.template)}
               </span>
               <h1>
                 You’re invited to

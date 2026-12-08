@@ -1,156 +1,71 @@
-/* People: the search field under its label, then the directory in ruled rows: portrait, name over
- * role and handle, then the Sample mark, Message and View Profile. */
-.alloy-app .alloy-directory-search {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  max-width: 480px;
-}
-.alloy-app .alloy-directory-search-label {
-  color: var(--alloy-text);
-  font: 500 14px/1.4 var(--font-sans);
-}
-.alloy-app .alloy-directory-search-field {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: var(--alloy-input-height);
-  padding: 0 2px;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--radius-sm);
-  background: var(--alloy-input);
-}
-/* The field draws the keyboard ring for the borderless input inside it. */
-:where(:root:not([data-input-mode="pointer"]))
-  .alloy-app
-  .alloy-directory-search-field:has(input:focus-visible) {
-  outline: 2px solid var(--focus-outer);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--focus-inner);
-}
-.alloy-app .alloy-directory-search-field input {
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  min-height: 0;
-  padding: 0 4px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  box-shadow: none;
-  font-size: var(--alloy-input-size);
-}
-/* The field's buttons fill its height inside the 2px inset: 36px in a 40px field. */
-.alloy-app .alloy-directory-search-field .alloy-icon {
-  flex: none;
-  width: calc(var(--alloy-input-height) - 4px);
-  min-width: calc(var(--alloy-input-height) - 4px);
-  height: calc(var(--alloy-input-height) - 4px);
-  min-height: calc(var(--alloy-input-height) - 4px);
-  padding: 0;
-  border-radius: var(--radius-sm);
+/* People tab inside Unified Master-Detail Inbox: compact directory status and collaborator quick-card. */
+.alloy-app .alloy-people-master-status {
+  margin: 0 0 6px;
+  padding: 2px 10px;
   color: var(--alloy-secondary);
-}
-.alloy-app .alloy-directory-status {
-  color: var(--alloy-secondary);
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.4;
 }
-.alloy-app .alloy-directory-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.alloy-app .alloy-directory-section > h2 {
-  font: 600 20px/1.2 var(--font-condensed);
-}
-.alloy-app .alloy-directory-assistants {
-  margin-top: 24px;
-}
-.alloy-app .alloy-directory-list {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--alloy-border);
-  list-style: none;
-}
-.alloy-app .alloy-directory-row {
+.alloy-app .alloy-person-card-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: 56px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--alloy-border);
-}
-.alloy-app .alloy-directory-row > .alloy-avatar {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  background: var(--alloy-raised);
-  color: var(--alloy-text);
-  font: 600 12px/1 var(--font-sans);
-}
-.alloy-app .alloy-directory-row > .alloy-avatar-amity {
-  background: transparent;
-}
-.alloy-app .alloy-directory-identity {
-  display: flex;
-  flex: 1 1 240px;
-  flex-direction: column;
-  min-width: 0;
-}
-.alloy-app .alloy-directory-name {
-  color: var(--alloy-text);
-  font-weight: 600;
-  overflow-wrap: break-word;
-}
-.alloy-app a.alloy-directory-name:hover {
-  color: var(--alloy-text);
-  text-decoration: underline;
-}
-.alloy-app .alloy-directory-meta {
-  color: var(--alloy-secondary);
-  font-size: 14px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.alloy-app .alloy-directory-row > .alloy-status {
-  flex: none;
-  align-self: center;
-  white-space: nowrap;
-}
-.alloy-app .alloy-directory-actions {
-  display: flex;
-  align-items: center;
-  flex: none;
   gap: 16px;
+  min-width: 0;
 }
-.alloy-app .alloy-directory-actions .alloy-text-action {
+.alloy-app .alloy-person-card-head > .alloy-avatar {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
+.alloy-app .alloy-person-card-identity {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: 4px;
-  min-height: 36px;
-  color: var(--alloy-link);
+  min-width: 0;
+}
+.alloy-app .alloy-person-card-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.alloy-app .alloy-person-card-meta {
+  color: var(--alloy-secondary);
   font-size: 14px;
+}
+.alloy-app .alloy-person-card-headline {
+  color: var(--alloy-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.alloy-app .alloy-person-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--alloy-secondary);
+  font-size: 13px;
+}
+.alloy-app .alloy-person-card-stats strong {
+  color: var(--alloy-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-person-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.alloy-app .alloy-person-card-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-person-card-foot .alloy-text-action {
+  font-size: 13px;
   font-weight: 600;
 }
-.alloy-app .alloy-directory-actions .alloy-text-action:hover {
+.alloy-app .alloy-person-card-foot .alloy-text-action:hover {
   color: var(--alloy-text);
   text-decoration: underline;
-}
-@media (max-width: 599px) {
-  .alloy-app .alloy-directory-row {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    padding-block: 12px;
-  }
-  .alloy-app .alloy-directory-identity {
-    flex: 1 1 0;
-  }
-  .alloy-app .alloy-directory-actions {
-    width: 100%;
-    padding-left: 44px;
-  }
 }

@@ -24,6 +24,7 @@ import {
   type Pin
 } from "./api";
 import { useAction, useResource } from "./state";
+import { useTransientRailCollapse } from "./PageContext";
 import { Avatar, ErrorNotice, Loading } from "./ui";
 import { profilePath } from "../domain/profile-path";
 import "./alloy.css";
@@ -88,6 +89,7 @@ export function RoomSidebarProvider({
 }) {
   /* Page 8: 336px right inspector docks beside work at >=1280px; overlays as drawer 720-1279px. */
   const wide = useMedia("(min-width: 1280px)");
+  const isBelow1440 = useMedia("(max-width: 1439px)");
   const [params, setParams] = useSearchParams(),
     location = useLocation(),
     navigate = useNavigate();
@@ -157,11 +159,15 @@ export function RoomSidebarProvider({
     [rail, close, show]
   );
   const views: RoomSidebarView[] = thread ? ["thread", ...baseViews] : baseViews;
+  const open = rail.open && !suppressed && views.includes(rail.view);
+  // Transiently collapse Alloy's AppRail when the context rail docks open below 1440px
+  // without touching the shared foundry_rail cookie.
+  useTransientRailCollapse(open && wide && isBelow1440);
   return (
     <RoomSidebarContext.Provider
       value={{
         view: rail.view,
-        open: rail.open && !suppressed && views.includes(rail.view),
+        open,
         presentation: wide ? "column" : "drawer",
         views,
         toggle,

@@ -11,6 +11,7 @@ import {
   Pulse,
   SquaresFour,
   Stack,
+  Tray,
   UsersThree
 } from "@/components/icons";
 import { useNavigate } from "../components/ApplicationNavigation";
@@ -50,8 +51,8 @@ function EntryIcon({ kind }: { kind: PaletteEntry["kind"] }) {
   }
 }
 
-/** Unified Cmd/Ctrl+K command palette and global search across Alloy: Studio Floor, Hubs,
- * Rooms, Direct Messages, People, Contributions, and Pulse. */
+/** Unified Cmd/Ctrl+K command palette and global search across Alloy: Studio Home, Hubs,
+ * Rooms, Inbox, People, Contributions, and Pulse. */
 export function AlloyCommandPalette({
   open,
   onClose,
@@ -120,24 +121,13 @@ export function AlloyCommandPalette({
   const entries = useMemo<PaletteEntry[]>(() => {
     const q = query.trim().toLowerCase();
     const list: PaletteEntry[] = [];
+    const hubById = new Map(communities.map(hub => [hub.id, hub]));
 
-    const jumps: PaletteEntry[] = [
-      { id: "jump:floor", group: "Navigate", title: "Studio Floor (Dashboard)", meta: "Hubs, rooms, and reviews", to: alloyPath("/alloy"), kind: "jump" },
-      { id: "jump:pulse", group: "Navigate", title: "Pulse Feed", meta: "Build logs and community updates", to: alloyPath("/alloy/pulse"), kind: "jump" },
-      { id: "jump:dms", group: "Navigate", title: "Direct Messages", meta: "All private conversations", to: alloyPath("/alloy/messages"), kind: "dm" },
-      { id: "jump:amity", group: "Navigate", title: "Amity AI", meta: "Open Amity AI assistant", action: openAmityWidget, kind: "jump" },
-      { id: "jump:people", group: "Navigate", title: "People Directory", meta: "Find builders and start DMs", to: alloyPath("/alloy/people"), kind: "person" },
-      { id: "jump:explore", group: "Navigate", title: "Explore Hubs", meta: "Browse public project hubs", to: alloyPath("/alloy/communities"), kind: "hub" },
-      { id: "jump:create", group: "Navigate", title: "Create a Hub", meta: "Start a new project workspace", to: alloyPath("/alloy/communities/new"), kind: "hub" },
-      { id: "jump:settings", group: "Navigate", title: "Alloy Settings", meta: "Appearance, notifications, profile", to: alloyPath("/alloy/settings"), kind: "jump" }
-    ];
-    for (const item of jumps) {
-      if (!q || item.title.toLowerCase().includes(q) || item.meta?.toLowerCase().includes(q)) {
-        list.push(item);
-      }
-    }
-
-    for (const hub of communities) {
+    // 1. Prioritize Joined Hubs at the top (unread hubs first).
+    const sortedHubs = [...communities].sort(
+      (a, b) => (b.unread || 0) - (a.unread || 0) || a.name.localeCompare(b.name)
+    );
+    for (const hub of sortedHubs) {
       if (!q || hub.name.toLowerCase().includes(q)) {
         list.push({
           id: `hub:${hub.id}`,
@@ -150,18 +140,73 @@ export function AlloyCommandPalette({
       }
     }
 
-    for (const convo of conversations.filter(c => c.service !== "amity").slice(0, 20)) {
+    // 2. Prioritize Unread Rooms & Direct Messages ahead of static Navigate items.
+    const visibleConversations = conversations.filter(c => c.service !== "amity");
+    const unreadConversations = visibleConversations
+      .filter(c => c.unread > 0)
+      .sort(
+        (a, b) =>
+          b.unread - a.unread ||
+          (b.updatedAt || "").localeCompare(a.updatedAt || "")
+      );
+    for (const convo of unreadConversations.slice(0, 10)) {
       const label = (convo.kind === "dm" && convo.peer?.name) || convo.subject;
       if (!label) continue;
-      if (!q || label.toLowerCase().includes(q)) {
+      const hubName = convo.communityId ? hubById.get(convo.communityId)?.name : undefined;
+      if (
+        !q ||
+        label.toLowerCase().includes(q) ||
+        (hubName && hubName.toLowerCase().includes(q))
+      ) {
+        list.push({
+          id: `unread:${convo.id}`,
+          group: "Unread",
+          title: label,
+          meta: hubName ? `${hubName} · ${convo.unread} unread` : `${convo.unread} unread`,
+          to: alloyPath(`/alloy/messages/${encodeURIComponent(convo.id)}`),
+          kind: convo.communityId ? "room" : "dm"
+        });
+      }
+    }
+
+    // 3. Other recent Rooms and Direct Messages.
+    const readConversations = visibleConversations
+      .filter(c => c.unread <= 0)
+      .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+    for (const convo of readConversations.slice(0, 14)) {
+      const label = (convo.kind === "dm" && convo.peer?.name) || convo.subject;
+      if (!label) continue;
+      const hubName = convo.communityId ? hubById.get(convo.communityId)?.name : undefined;
+      if (
+        !q ||
+        label.toLowerCase().includes(q) ||
+        (hubName && hubName.toLowerCase().includes(q))
+      ) {
         list.push({
           id: `convo:${convo.id}`,
           group: convo.communityId ? "Rooms" : "Direct Messages",
           title: label,
-          meta: convo.unread ? `${convo.unread} unread` : undefined,
+          meta: hubName,
           to: alloyPath(`/alloy/messages/${encodeURIComponent(convo.id)}`),
           kind: convo.communityId ? "room" : "dm"
         });
+      }
+    }
+
+    // 4. Static navigation destinations (Amity AI strictly launches the floating widget).
+    const jumps: PaletteEntry[] = [
+      { id: "jump:floor", group: "Navigate", title: "Studio Home", meta: "Attention, reviews, hubs, and rooms", to: alloyPath("/alloy"), kind: "jump" },
+      { id: "jump:pulse", group: "Navigate", title: "Pulse", meta: "Build logs and community updates", to: alloyPath("/alloy/pulse"), kind: "jump" },
+      { id: "jump:dms", group: "Navigate", title: "Inbox", meta: "Messages, attention, and people", to: alloyPath("/alloy/messages"), kind: "dm" },
+      { id: "jump:amity", group: "Navigate", title: "Amity AI", meta: "Open Amity AI assistant", action: openAmityWidget, kind: "jump" },
+      { id: "jump:people", group: "Navigate", title: "People Directory", meta: "Find collaborators in Inbox", to: alloyPath("/alloy/people"), kind: "person" },
+      { id: "jump:create", group: "Navigate", title: "Create a Hub", meta: "Start a new project workspace", to: alloyPath("/alloy/communities/new"), kind: "hub" },
+      { id: "jump:explore", group: "Navigate", title: "Explore Hubs", meta: "Browse public project hubs", to: alloyPath("/alloy/communities"), kind: "hub" },
+      { id: "jump:settings", group: "Navigate", title: "Alloy Settings", meta: "Appearance, notifications, profile, AI agents", to: alloyPath("/alloy/settings"), kind: "jump" }
+    ];
+    for (const item of jumps) {
+      if (!q || item.title.toLowerCase().includes(q) || item.meta?.toLowerCase().includes(q)) {
+        list.push(item);
       }
     }
 
@@ -315,6 +360,8 @@ export function AlloyCommandPalette({
                       <SquaresFour size={16} className={styles.itemIcon} aria-hidden="true" />
                     ) : entry.id === "jump:pulse" ? (
                       <Pulse size={16} className={styles.itemIcon} aria-hidden="true" />
+                    ) : entry.id === "jump:dms" ? (
+                      <Tray size={16} className={styles.itemIcon} aria-hidden="true" />
                     ) : entry.id === "jump:explore" ? (
                       <Compass size={16} className={styles.itemIcon} aria-hidden="true" />
                     ) : entry.id === "jump:create" ? (
@@ -337,7 +384,7 @@ export function AlloyCommandPalette({
       </div>
       <div className={styles.footer}>
         <span>{searching ? "Searching…" : "Use ↑↓ to move, Enter to open"}</span>
-        <span>Alloy Search</span>
+        <span>Alloy Quick Switcher</span>
       </div>
     </dialog>
   );

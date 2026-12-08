@@ -7,14 +7,17 @@ import {
   ArrowLeft,
   ArrowsIn,
   ArrowsOut,
+  CaretUp,
   Check,
-  Copy,
   DownloadSimple,
   File,
   FilmStrip,
   MagnifyingGlassMinus,
   MagnifyingGlassPlus,
+  MapPin,
   Plus,
+  SealCheck,
+  ShareNetwork,
   SidebarSimple,
   X
 } from "@/components/icons";
@@ -50,6 +53,7 @@ import {
 import { BuildPlayer } from "./BuildPlayer";
 import {
   IterationAcceptance,
+  IterationAcceptanceDialog,
   hasIterationAcceptance,
   useIterationAcceptance
 } from "./IterationAcceptance";
@@ -114,14 +118,19 @@ export function Worktable({
     [body, setBody] = useState(""),
     [modelView, setModelView] = useState<ModelView>(),
     [seekRequest, setSeekRequest] = useState<{ seconds: number; at: number }>();
+  const compact = useMedia("(max-width: 768px)");
   // The inspector holds observations, iterations, acceptance and file details beside the stage.
-  const [inspectorOpen, setInspectorOpen] = useState(true),
+  // On narrow mobile viewports it starts collapsed as a bottom sheet so the artwork gets full bleed.
+  const [inspectorOpen, setInspectorOpen] = useState(() => !compact),
     [inspectorTab, setInspectorTab] = useState<"observations" | "iterations" | "acceptance" | "details">("observations"),
     [composerOpen, setComposerOpen] = useState(false),
+    [pinMode, setPinMode] = useState(false),
+    [acceptanceModalOpen, setAcceptanceModalOpen] = useState(false),
     [linkCopied, setLinkCopied] = useState(false),
     observationInput = useRef<HTMLTextAreaElement>(null),
     viewerRef = useRef<HTMLElement>(null),
-    inspectorRef = useRef<HTMLElement>(null);
+    inspectorRef = useRef<HTMLElement>(null),
+    previousCompact = useRef(compact);
   const attachment = useAttachmentUpload(`observation:${id}`, "Observation Attachment");
   const paging = useAction();
   async function moreIterations() {
@@ -289,15 +298,22 @@ export function Worktable({
     setAnchor(undefined);
     setZoom(1);
     setBody("");
+    setPinMode(false);
+    setAcceptanceModalOpen(false);
     setPreviewAttempt(0);
     setModelView(undefined);
     setSeekRequest(undefined);
   }, [id, version?.id]);
-  // Comparing gives the two iterations the full width; the inspector reopens afterwards.
+  // Comparing gives the two iterations the full width; on desktop the inspector reopens afterwards.
   const comparing = !!comparison;
   useEffect(() => {
-    setInspectorOpen(!comparing);
-  }, [comparing]);
+    setInspectorOpen(!comparing && !compact);
+  }, [comparing, compact]);
+  useEffect(() => {
+    if (previousCompact.current === compact) return;
+    previousCompact.current = compact;
+    setInspectorOpen(!compact && !comparing);
+  }, [compact, comparing]);
   const mediaId = version?.mediaId;
   const spriteActive =
     artifact?.kind === "image" &&
@@ -349,7 +365,6 @@ export function Worktable({
   }, [version?.mediaId]);
   // Hooks stay above the loading and error returns below, so every render calls the same hooks.
   const fullscreen = useFullscreen(viewerRef, error => setMediaError(errorText(error)));
-  const compact = useMedia("(max-width: 768px)");
   async function download() {
     if (!version?.mediaId) return;
     const target = await services.media.url(version.mediaId);
@@ -423,6 +438,15 @@ export function Worktable({
   const observationLabel = `Observations (${comments.length})`;
   // Acceptance shows only when it has something for this viewer and Iteration.
   const showAcceptance = hasIterationAcceptance(acceptance);
+  const acceptanceStatus = acceptance.data;
+  const isAccepted = !!(showAcceptance && acceptanceStatus?.available && acceptanceStatus.receipt);
+  const canAcceptToolbar = !!(
+    showAcceptance &&
+    acceptanceStatus?.available &&
+    !acceptanceStatus.receipt &&
+    acceptanceStatus.viewer === "owner" &&
+    acceptanceStatus.canAccept
+  );
   const shownTab =
     inspectorTab === "acceptance" && !showAcceptance ? "observations" : inspectorTab;
   const otherWork = related.filter(item => item.id !== artifact.id);
@@ -430,43 +454,62 @@ export function Worktable({
   const chooseAnchor = (next: Anchor | undefined) => {
     setAnchor(next);
     if (!next) return;
+    setPinMode(false);
     setInspectorOpen(true);
     setInspectorTab("observations");
     setComposerOpen(true);
     requestAnimationFrame(() => observationInput.current?.focus({ preventScroll: true }));
   };
   const select = canPin ? chooseAnchor : undefined;
+  const openPinAction = () => {
+    if (!canComment) return;
+    if (artifact.kind === "image" && !spriteActive) {
+      setPinMode(current => !current);
+      return;
+    }
+    if (artifact.kind === "video") {
+      chooseAnchor({ kind: "video", seconds: media.current?.currentTime || 0 });
+      return;
+    }
+    setInspectorOpen(true);
+    setInspectorTab("observations");
+    setComposerOpen(true);
+    requestAnimationFrame(() => observationInput.current?.focus({ preventScroll: true }));
+  };
+  const shortBackLabel = "Back";
   return (
     <section
-      className={`alloy-worktable${comparison ? " is-comparing" : ""}`}
+      className={`alloy-worktable${comparison ? " is-comparing" : ""}${pinMode ? " is-pinning" : ""}`}
       data-inspector={inspectorOpen ? "open" : "closed"}
       aria-label={`Contribution: ${artifact.title}`}
     >
       <div className="alloy-contribution-main">
         <header className="alloy-worktable-bar">
-          <button
-            type="button"
-            className="alloy-icon alloy-worktable-back"
-            aria-label={closeLabel}
-            data-tooltip={closeLabel}
-            onClick={close}
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <div className="alloy-worktable-heading">
-            <h1 title={artifact.title}>{artifact.title}</h1>
-            <span className="alloy-artifact-byline">
-              <Avatar person={author} small />
-              <span>
-                {author?.name || "Member"}
-                {!comparison && artifact.intent ? ` · ${intentLabels[artifact.intent]}` : ""}
+          <div className="alloy-worktable-bar-left">
+            <button
+              type="button"
+              className="alloy-secondary alloy-worktable-back"
+              aria-label={closeLabel}
+              data-tooltip={closeLabel}
+              onClick={close}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span className="alloy-worktable-back-label">{shortBackLabel}</span>
+            </button>
+            <div className="alloy-worktable-heading">
+              <h1 title={artifact.title}>{artifact.title}</h1>
+              <span className="alloy-artifact-byline" title={author?.name || "Member"}>
+                <Avatar person={author} small />
+                <span className="alloy-artifact-byline-text">
+                  {author?.name || "Member"}
+                  {!comparison && artifact.intent ? ` · ${intentLabels[artifact.intent]}` : ""}
+                </span>
               </span>
-            </span>
-          </div>
-          <div className="alloy-worktable-bar-actions">
+            </div>
             {!comparison && (
               <Select
                 aria-label="Displayed Iteration"
+                className="alloy-worktable-version-select"
                 value={version.id}
                 onChange={event => setVersionId(event.target.value)}
               >
@@ -477,6 +520,8 @@ export function Worktable({
                 ))}
               </Select>
             )}
+          </div>
+          <div className="alloy-worktable-bar-actions">
             {comparableKinds.includes(artifact.kind) &&
               (comparison ? (
                 <button type="button" className="alloy-secondary" onClick={() => chooseComparison("")}>
@@ -491,22 +536,42 @@ export function Worktable({
                     chooseComparison(versions.filter(item => item.id !== version.id).at(-1)?.id || "")
                   }
                 >
-                  Compare Iterations
+                  Compare
                 </button>
               ))}
             {canRevise && !comparison && (
-              <button type="button" className="alloy-primary" onClick={() => setAddVersion(true)}>
-                <Plus size={16} />
-                New Iteration
+              <button
+                type="button"
+                className="alloy-primary"
+                aria-label="New Iteration"
+                data-tooltip="New Iteration"
+                onClick={() => setAddVersion(true)}
+              >
+                <Plus size={15} aria-hidden="true" />
+                <span className="alloy-worktable-action-label">
+                  New<span className="alloy-worktable-wide-label"> Iteration</span>
+                </span>
+              </button>
+            )}
+            {!comparison && (canAcceptToolbar || isAccepted) && (
+              <button
+                type="button"
+                className={`alloy-secondary ${isAccepted ? "alloy-worktable-accepted" : "alloy-worktable-accept"}`}
+                onClick={() => setAcceptanceModalOpen(true)}
+              >
+                <SealCheck size={15} weight={isAccepted ? "fill" : "regular"} aria-hidden="true" />
+                <span>{isAccepted ? "Accepted" : "Accept Iteration"}</span>
               </button>
             )}
             <button
               type="button"
-              className="alloy-secondary"
+              className="alloy-secondary alloy-worktable-share"
+              aria-label={linkCopied ? "Link copied" : "Share link to iteration"}
+              data-tooltip={linkCopied ? "Link copied" : "Copy link"}
               onClick={async () => {
-                const url = `${window.location.origin}${alloyPath(`/alloy/messages/${conversation.id}`)}?artifact=${encodeURIComponent(artifact.id)}&iteration=${encodeURIComponent(version.id)}`;
+                const shareUrl = `${window.location.origin}${alloyPath(`/alloy/messages/${conversation.id}`)}?artifact=${encodeURIComponent(artifact.id)}&iteration=${encodeURIComponent(version.id)}`;
                 try {
-                  await navigator.clipboard?.writeText(url);
+                  await navigator.clipboard?.writeText(shareUrl);
                   setLinkCopied(true);
                   window.setTimeout(() => setLinkCopied(false), 2000);
                 } catch {
@@ -514,34 +579,30 @@ export function Worktable({
                 }
               }}
             >
-              {linkCopied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-              {linkCopied ? "Link copied" : "Copy link"}
+              {linkCopied ? (
+                <Check size={15} aria-hidden="true" />
+              ) : (
+                <ShareNetwork size={15} aria-hidden="true" />
+              )}
+              <span className="alloy-worktable-wide-label">
+                {linkCopied ? "Copied" : "Share"}
+              </span>
             </button>
             <span className="sr-only" aria-live="polite">
               {linkCopied ? `Copied link to Iteration ${version.version}` : ""}
             </span>
             <button
               type="button"
-              className="alloy-icon"
-              aria-label="View fullscreen"
-              data-tooltip="Focus"
-              onClick={fullscreen.toggle}
-            >
-              <ArrowsOut size={20} />
-            </button>
-            <button
-              type="button"
               className="alloy-secondary alloy-inspector-toggle"
+              aria-label={`Inspector (${comments.length})`}
+              data-tooltip="Inspector"
               aria-pressed={inspectorOpen}
               aria-controls={`alloy-inspector-${id}`}
-              onClick={() => {
-                setInspectorOpen(!inspectorOpen);
-                // On phones the inspector sits below the stage, so opening it brings it into view.
-                if (!inspectorOpen && compact) requestAnimationFrame(() => inspectorRef.current?.scrollIntoView({ block: "start" }));
-              }}
+              onClick={() => setInspectorOpen(open => !open)}
             >
-              <SidebarSimple size={16} />
-              Inspector ({comments.length})
+              <SidebarSimple size={15} aria-hidden="true" />
+              <span className="alloy-worktable-wide-label">Inspector</span>
+              <span className="alloy-count">{comments.length}</span>
             </button>
           </div>
         </header>
@@ -589,66 +650,12 @@ export function Worktable({
               <ArrowsIn size={20} />
             </button>
           )}
-          {!comparison && (
-            <div className="alloy-viewer-toolbar">
-              <div className="alloy-actions">
-                {artifact.kind === "image" && (spriteActive || !!version.metadata?.sprite) && (
-                  <button
-                    type="button"
-                    className="alloy-secondary"
-                    aria-pressed={spriteActive}
-                    onClick={() => {
-                      setAnchor(undefined);
-                      setSpriteChoice(spriteActive ? "off" : "on");
-                    }}
-                  >
-                    <FilmStrip size={16} />
-                    Step Frames
-                  </button>
-                )}
-              </div>
-              <div className="alloy-actions">
-                {conversation.permissions.pinMessages && (
-                  <AnchorContribution
-                    conversationId={conversation.id}
-                    artifactId={artifact.id}
-                    title={artifact.title}
-                  />
-                )}
-                {artifact.kind === "image" && !spriteActive && (
-                  <>
-                    <button
-                      className="alloy-icon"
-                      aria-label="Zoom Out"
-                      disabled={zoom <= 0.5}
-                      onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
-                    >
-                      <MagnifyingGlassMinus size={16} />
-                    </button>
-                    <span>{Math.round(zoom * 100)}%</span>
-                    <button
-                      className="alloy-icon"
-                      aria-label="Zoom In"
-                      disabled={zoom >= 4}
-                      onClick={() => setZoom(Math.min(4, zoom + 0.25))}
-                    >
-                      <MagnifyingGlassPlus size={16} />
-                    </button>
-                  </>
-                )}
-                {version.mediaId && (
-                  <button
-                    type="button"
-                    className="alloy-icon"
-                    aria-label="Download Contribution"
-                    data-tooltip="Download"
-                    disabled={urlAction.pending}
-                    onClick={() => void urlAction.run(download)}
-                  >
-                    <DownloadSimple size={16} />
-                  </button>
-                )}
-              </div>
+          {pinMode && !comparison && (
+            <div className="alloy-canvas-pin-hint" role="status">
+              <span>Click anywhere on the image to place an observation pin.</span>
+              <button type="button" className="alloy-text-action" onClick={() => setPinMode(false)}>
+                Cancel
+              </button>
             </div>
           )}
           {comparison && (
@@ -976,6 +983,79 @@ export function Worktable({
               )}
             </Empty>
           )}
+          {!comparison && (
+            <div className="alloy-canvas-pill" role="toolbar" aria-label="Canvas Controls">
+              {canComment && (
+                <button
+                  type="button"
+                  className={`alloy-canvas-pill-btn${pinMode ? " is-active" : ""}`}
+                  aria-pressed={pinMode}
+                  onClick={openPinAction}
+                >
+                  <MapPin size={15} aria-hidden="true" />
+                  <span>{pinMode ? "Cancel Pin" : "Pin Observation"}</span>
+                </button>
+              )}
+              {artifact.kind === "image" && (spriteActive || !!version.metadata?.sprite) && (
+                <button
+                  type="button"
+                  className={`alloy-canvas-pill-btn${spriteActive ? " is-active" : ""}`}
+                  aria-pressed={spriteActive}
+                  onClick={() => {
+                    setAnchor(undefined);
+                    setSpriteChoice(spriteActive ? "off" : "on");
+                  }}
+                >
+                  <FilmStrip size={15} aria-hidden="true" />
+                  <span>Step Frames</span>
+                </button>
+              )}
+              {artifact.kind === "image" && !spriteActive && (
+                <div className="alloy-canvas-pill-zoom" role="group" aria-label="Zoom">
+                  <button
+                    type="button"
+                    className="alloy-icon"
+                    aria-label="Zoom Out"
+                    disabled={zoom <= 0.5}
+                    onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
+                  >
+                    <MagnifyingGlassMinus size={15} />
+                  </button>
+                  <span className="alloy-canvas-pill-percent">{Math.round(zoom * 100)}%</span>
+                  <button
+                    type="button"
+                    className="alloy-icon"
+                    aria-label="Zoom In"
+                    disabled={zoom >= 4}
+                    onClick={() => setZoom(Math.min(4, zoom + 0.25))}
+                  >
+                    <MagnifyingGlassPlus size={15} />
+                  </button>
+                </div>
+              )}
+              <button
+                type="button"
+                className="alloy-icon"
+                aria-label={fullscreen.active ? "Exit Fullscreen" : "View Fullscreen"}
+                data-tooltip={fullscreen.active ? "Exit Fullscreen" : "Focus"}
+                onClick={fullscreen.toggle}
+              >
+                {fullscreen.active ? <ArrowsIn size={16} /> : <ArrowsOut size={16} />}
+              </button>
+              {version.mediaId && (
+                <button
+                  type="button"
+                  className="alloy-icon"
+                  aria-label="Download Contribution"
+                  data-tooltip="Download"
+                  disabled={urlAction.pending}
+                  onClick={() => void urlAction.run(download)}
+                >
+                  <DownloadSimple size={16} />
+                </button>
+              )}
+            </div>
+          )}
         </figure>
         <p id={`contribution-guidance-${id}`} className="sr-only">
           {!canComment
@@ -993,6 +1073,48 @@ export function Worktable({
                       : "Observations stay attached to this iteration."}
         </p>
       </div>
+      {compact && !inspectorOpen && (
+        <div className="alloy-inspector-sheet-bar" role="region" aria-label="Inspector Bar">
+          <button
+            type="button"
+            className="alloy-inspector-sheet-trigger"
+            onClick={() => {
+              setInspectorTab("observations");
+              setInspectorOpen(true);
+            }}
+          >
+            <span>Observations ({comments.length})</span>
+          </button>
+          <button
+            type="button"
+            className="alloy-inspector-sheet-trigger"
+            onClick={() => {
+              setInspectorTab("iterations");
+              setInspectorOpen(true);
+            }}
+          >
+            <span>Iterations ({versions.length})</span>
+          </button>
+          <button
+            type="button"
+            className="alloy-inspector-sheet-trigger"
+            onClick={() => {
+              setInspectorTab("details");
+              setInspectorOpen(true);
+            }}
+          >
+            <span>Details</span>
+            <CaretUp size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {compact && inspectorOpen && (
+        <div
+          className="alloy-inspector-backdrop"
+          aria-hidden="true"
+          onClick={() => setInspectorOpen(false)}
+        />
+      )}
       {/* Hidden rather than removed when collapsed, so a draft observation survives. */}
       <aside
         ref={inspectorRef}
@@ -1001,7 +1123,8 @@ export function Worktable({
         aria-label="Inspector"
         hidden={!inspectorOpen}
       >
-        {/* Shown on phones only (workbench.css), where the bar's Inspector toggle can be far above. */}
+        <div className="alloy-inspector-sheet-handle" aria-hidden="true" />
+        {/* Shown on phones only (workbench.css), where the inspector opens as a bottom sheet. */}
         <button
           type="button"
           className="alloy-icon alloy-inspector-close"
@@ -1305,16 +1428,25 @@ export function Worktable({
               {version.version} · {humanDate(version.createdAt)}
             </dd>
           </dl>
-          {version.mediaId && (
-            <button
-              type="button"
-              className="alloy-secondary"
-              disabled={urlAction.pending}
-              onClick={() => void urlAction.run(download)}
-            >
-              <DownloadSimple size={18} /> Download
-            </button>
-          )}
+          <div className="alloy-actions alloy-inspector-detail-actions">
+            {version.mediaId && (
+              <button
+                type="button"
+                className="alloy-secondary"
+                disabled={urlAction.pending}
+                onClick={() => void urlAction.run(download)}
+              >
+                <DownloadSimple size={18} /> Download
+              </button>
+            )}
+            {conversation.permissions.pinMessages && (
+              <AnchorContribution
+                conversationId={conversation.id}
+                artifactId={artifact.id}
+                title={artifact.title}
+              />
+            )}
+          </div>
           {otherWork.length > 0 && (
             <section className="alloy-related-work">
               <h3>Also in This Conversation</h3>
@@ -1343,6 +1475,15 @@ export function Worktable({
           )}
         </section>
       </aside>
+      {acceptanceModalOpen && showAcceptance && (
+        <IterationAcceptanceDialog
+          state={acceptance}
+          artifactId={artifact.id}
+          versionId={version.id}
+          version={version.version}
+          close={() => setAcceptanceModalOpen(false)}
+        />
+      )}
     </section>
   );
 }

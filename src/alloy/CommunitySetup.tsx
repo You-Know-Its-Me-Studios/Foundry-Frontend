@@ -2,7 +2,16 @@ import { alloyPath } from "../domain/origins";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
-import { Check, ChatCircle } from "@/components/icons";
+import {
+  Check,
+  ChatCircle,
+  Cube,
+  GraduationCap,
+  Hash,
+  Kanban,
+  Stack,
+  UsersThree
+} from "@/components/icons";
 import { usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { alloyApi } from "./api";
@@ -59,6 +68,16 @@ const listingOptions = [
       "Does not appear in discovery. People reach it through a direct link or invitation."
   }
 ] as const;
+const templateDisplayName = (template?: { id: string; name: string }) =>
+  template ? (template.id === "project" ? "Team Hub" : template.name) : "";
+
+function TemplateGlyph({ id }: { id: string }) {
+  if (id === "project" || id === "studio") return <Kanban size={20} aria-hidden="true" />;
+  if (id === "study-group") return <GraduationCap size={20} aria-hidden="true" />;
+  if (id === "community") return <UsersThree size={20} aria-hidden="true" />;
+  return <Stack size={20} aria-hidden="true" />;
+}
+
 export function CommunitySetup() {
   const person = usePerson()!;
   return <SpaceCreation key={person.id} />;
@@ -220,7 +239,7 @@ function SpaceCreation() {
           step === "review" ? undefined : step === "type" ? (
             "Choose the kind of hub you want to create."
           ) : selectedTemplate ? (
-            selectedTemplate.name
+            templateDisplayName(selectedTemplate)
           ) : createdId ? (
             "Your created hub"
           ) : (
@@ -283,7 +302,7 @@ function SpaceCreation() {
             )
           )
         ) : step === "type" ? (
-          <section className="alloy-creation-step" aria-label="Choose a Hub">
+          <section className="alloy-creation-step alloy-creation-step-types" aria-label="Choose a Hub">
             <div className="alloy-space-types">
               {templates.map(item => (
                 <button
@@ -312,8 +331,40 @@ function SpaceCreation() {
                     go("details");
                   }}
                 >
-                  <strong>{item.name}</strong>
-                  <p>{item.description}</p>
+                  <div className="alloy-space-type-card-head">
+                    <span className="alloy-space-type-icon" aria-hidden="true">
+                      <TemplateGlyph id={item.id} />
+                    </span>
+                    <div>
+                      <strong>{templateDisplayName(item)}</strong>
+                      <span className="alloy-space-type-tools">
+                        Briefing · Board · Workbench
+                      </span>
+                    </div>
+                  </div>
+                  {item.description && <p>{item.description}</p>}
+                  {!!item.rooms.length && (
+                    <div className="alloy-space-type-rooms" aria-label="Starter rooms">
+                      <span className="alloy-space-type-rooms-label">Starter Rooms</span>
+                      <ul className="alloy-starter-room-chips">
+                        {item.rooms.map(room => (
+                          <li key={room}>
+                            <Hash size={12} aria-hidden="true" />
+                            <span>{room}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="alloy-space-type-card-foot">
+                    <span>
+                      <Cube size={13} aria-hidden="true" />
+                      {item.joiningPolicies.includes("open")
+                        ? "Open, Request, or Invite"
+                        : "Invite or Request"}
+                    </span>
+                    <span className="alloy-space-type-select-cue">Select</span>
+                  </div>
                 </button>
               ))}
             </div>
@@ -462,10 +513,11 @@ function SpaceCreation() {
             {!!selectedTemplate?.rooms.length && (
               <section className="alloy-space-review-section" aria-labelledby="space-starting-rooms">
                 <h3 id="space-starting-rooms">Starting Rooms</h3>
-                <ul className="alloy-space-review-channels">
+                <ul className="alloy-starter-room-grid">
                   {selectedTemplate.rooms.map(room => (
-                    <li key={room}>
-                      <ChatCircle size={16} aria-hidden="true" />#{room}
+                    <li key={room} className="alloy-starter-room-card">
+                      <ChatCircle size={15} aria-hidden="true" />
+                      <span>#{room}</span>
                     </li>
                   ))}
                 </ul>
@@ -500,7 +552,7 @@ function SpaceCreation() {
                   <h2>Hub Type</h2>
                   {edit("type", "Edit hub type")}
                 </header>
-                <p>{selectedTemplate?.name || "Previously created hub"}</p>
+                <p>{selectedTemplate ? templateDisplayName(selectedTemplate) : "Previously created hub"}</p>
               </section>
               <section className="alloy-space-review-section">
                 <header>
@@ -552,14 +604,15 @@ function SpaceCreation() {
                 </header>
                 {selectedTemplate?.rooms.length ? (
                   <div>
-                    <ul className="alloy-space-review-channels">
+                    <ul className="alloy-starter-room-grid">
                       {selectedTemplate.rooms.map(room => (
-                        <li key={room}>
-                          <ChatCircle size={16} aria-hidden="true" />#{room}
+                        <li key={room} className="alloy-starter-room-card">
+                          <ChatCircle size={15} aria-hidden="true" />
+                          <span>#{room}</span>
                         </li>
                       ))}
                     </ul>
-                    <p className="alloy-muted">Default rooms for this Hub type.</p>
+                    <p className="alloy-muted">Default rooms created with this Hub.</p>
                   </div>
                 ) : (
                   <p>Open your hub to see its rooms.</p>

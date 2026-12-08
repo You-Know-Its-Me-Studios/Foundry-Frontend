@@ -1,4 +1,4 @@
-import { useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { CaretLeft, CaretRight } from "@/components/icons";
 import {
   countLabel,
@@ -24,7 +24,8 @@ export function AppRail({
   footerLinks,
   settings,
   head,
-  className
+  className,
+  forceCollapsed
 }: {
   /** The navigation landmark's name, usually the app's name. */
   label: string;
@@ -38,8 +39,16 @@ export function AppRail({
   /** A line above the groups, such as Glint Studio's publisher. */
   head?: ReactNode;
   className?: string;
+  /** Temporarily collapse this rail locally without changing the shared `foundry_rail` cookie. */
+  forceCollapsed?: boolean;
 }) {
-  const collapsed = useRailCollapsed();
+  const persistedCollapsed = useRailCollapsed();
+  const [transientExpanded, setTransientExpanded] = useState(false);
+  useEffect(() => {
+    if (!forceCollapsed) setTransientExpanded(false);
+  }, [forceCollapsed]);
+  const transientCollapsed = !!forceCollapsed && !persistedCollapsed && !transientExpanded;
+  const collapsed = persistedCollapsed || transientCollapsed;
   const rail = useRef<HTMLElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
   // Only the strip of icons needs names on hover or focus; the wide rail shows them.
@@ -108,7 +117,12 @@ export function AppRail({
   };
   const toggleLabel = collapsed ? "Expand Sidebar" : "Collapse Sidebar";
   return (
-    <nav ref={rail} className={`app-rail${className ? ` ${className}` : ""}`} aria-label={label}>
+    <nav
+      ref={rail}
+      className={`app-rail${className ? ` ${className}` : ""}`}
+      data-rail-transient={transientCollapsed ? "collapsed" : undefined}
+      aria-label={label}
+    >
       {head && <div className="app-rail-head">{head}</div>}
       <div className="app-rail-scroll" onScroll={hide}>
         {!!actions?.length && <div className="app-rail-group">{actions.map(action)}</div>}
@@ -144,7 +158,12 @@ export function AppRail({
           onBlur={hide}
           onClick={() => {
             hide();
-            setRailCollapsed(!collapsed);
+            if (transientCollapsed) {
+              setTransientExpanded(true);
+            } else {
+              if (forceCollapsed && persistedCollapsed) setTransientExpanded(true);
+              setRailCollapsed(!persistedCollapsed);
+            }
           }}
         >
           <span className="app-rail-icon" aria-hidden="true">

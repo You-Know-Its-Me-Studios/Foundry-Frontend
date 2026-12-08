@@ -20,7 +20,8 @@ import {
   TextAlignLeft,
   TextT,
   LockSimple,
-  Package
+  Package,
+  Terminal
 } from "@/components/icons";
 import { ServiceError } from "../domain/models";
 import { usePerson } from "../app/state";
@@ -94,6 +95,7 @@ export function TaskDialog({
   canCreate,
   close,
   saved,
+  onCapsulePosted,
   onDirty,
   switching,
   cancelSwitch,
@@ -108,6 +110,7 @@ export function TaskDialog({
   canCreate: boolean;
   close: () => void;
   saved: (id?: string, beforeNavigate?: () => void) => Promise<void>;
+  onCapsulePosted?: () => void;
   onDirty: (dirty: boolean) => void;
   switching: boolean;
   cancelSwitch: () => void;
@@ -157,6 +160,7 @@ export function TaskDialog({
     headingId = useId();
   const [taskMenu, setTaskMenu] = useState<HTMLButtonElement | null>(null),
     [column, setColumn] = useState<BoardColumn>(initialColumn),
+    [activeTab, setActiveTab] = useState<"overview" | "agent" | "discussion">("overview"),
     fieldId = useId();
   useEffect(() => {
     setColumn(initialColumn);
@@ -353,12 +357,14 @@ export function TaskDialog({
             : {};
         setFieldErrors(fields);
         const first = Object.keys(fields)[0];
-        if (first)
+        if (first) {
+          setActiveTab(first === "scopePaths" || first.startsWith("scopePaths.") ? "agent" : "overview");
           requestAnimationFrame(() =>
             form.current
               ?.querySelector<HTMLElement>(`[data-task-field="${first.replace(/[^a-zA-Z]/g, "")}"]`)
               ?.focus()
           );
+        }
       }
     } finally {
       locked.current = false;
@@ -425,6 +431,11 @@ export function TaskDialog({
     close();
   };
   const canManageTask = !creating && !!resource.data?.canManage;
+  const capsuleCount = capsules.data?.items.length ?? 0;
+  const agentBadgeCount = data.scopePaths.length + capsuleCount;
+  const hasScopeConflict =
+    scopeCheck.conflicts.length > 0 || (resource.data?.scopeConflicts?.length ?? 0) > 0;
+  const shownTab = creating && activeTab === "discussion" ? "overview" : activeTab;
   return (
     <aside
       ref={drawer}
@@ -539,554 +550,643 @@ export function TaskDialog({
               void submit();
             }}
           >
-            <div className="alloy-task-scroll">
-            <fieldset className="alloy-task-form-body" disabled={pending || !writable}>
-              <div className="alloy-task-section">
-                <label className="alloy-task-field">
-                  <span className="alloy-task-field-label">
-                    <TextT size={16} />
-                    Task Title
-                  </span>
-                  <input
-                    type="text"
-                    className="alloy-task-title-input"
-                    data-task-field="title"
-                    value={data.title}
-                    maxLength={160}
-                    required
-                    onChange={event => update("title", event.target.value)}
-                    aria-invalid={!!fieldErrors.title}
-                  />
-                  {fieldErrors.title && (
-                    <small className="alloy-task-error">{fieldErrors.title}</small>
-                  )}
-                </label>
-                <label className="alloy-task-field">
-                  <span className="alloy-task-field-label">
-                    <TextAlignLeft size={16} />
-                    Description
-                  </span>
-                  <textarea
-                    className="alloy-task-description-input"
-                    data-task-field="description"
-                    rows={6}
-                    value={data.description}
-                    maxLength={12000}
-                    onChange={event => update("description", event.target.value)}
-                    aria-invalid={!!fieldErrors.description}
-                  />
-                  {fieldErrors.description && (
-                    <small className="alloy-task-error">{fieldErrors.description}</small>
-                  )}
-                </label>
-              </div>
-              <div className="alloy-task-section">
-                {creating ? (
-                  <label className="alloy-task-field">
-                    <span className="alloy-task-field-label">
-                      <Circle size={16} />
-                      Status
-                    </span>
-                    <Select
-                      data-task-field="column"
-                      value={column}
-                      onChange={event => setColumn(event.target.value as BoardColumn)}
-                    >
-                      {columns.map(value => (
-                        <option key={value} value={value}>
-                          {titles[value]}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
-                ) : resource.data && writable && !resource.data.archivedAt ? (
-                  <label className="alloy-task-field">
-                    <span className="alloy-task-field-label">
-                      <Circle size={16} />
-                      Status
-                    </span>
-                    <Select
-                      id={statusId}
-                      data-task-field="column"
-                      value={resource.data.column}
-                      disabled={pending}
-                      onChange={event => void moveTo(event.target.value as BoardColumn)}
-                    >
-                      {columns.map(value => (
-                        <option key={value} value={value}>
-                          {titles[value]}
-                        </option>
-                      ))}
-                    </Select>
-                    <small className="sr-only" role="status">
-                      {moveStatus}
-                    </small>
-                  </label>
-                ) : (
-                  resource.data && (
-                    <div className="alloy-task-field">
-                      <span className="alloy-task-field-label">
-                        <Circle size={16} />
-                        Status
-                      </span>
-                      <span className={`alloy-task-column-value column-${resource.data.column}`}>
-                        {titles[resource.data.column]}
-                      </span>
-                    </div>
-                  )
-                )}
-                {!creating && resource.data && resource.data.buildGateStatus !== "none" && (
-                  <div className="alloy-task-field">
-                    <span className="alloy-task-field-label">
-                      <Cube size={16} />
-                      Workbench Build
-                    </span>
-                    <span className="alloy-task-gate-row">
-                      <span className={`alloy-task-gate gate-${resource.data.buildGateStatus}`}>
-                        {buildGateLabel[resource.data.buildGateStatus]}
-                      </span>
-                      {resource.data.buildGateHref && (
-                        <Link className="alloy-text-action" to={resource.data.buildGateHref}>
-                          Open in Workbench
-                        </Link>
-                      )}
-                    </span>
-                  </div>
-                )}
-                <div className="alloy-task-field-row">
-                  <label className="alloy-task-field">
-                    <span className="alloy-task-field-label">
-                      <Flag size={16} />
-                      Priority
-                    </span>
-                    <Select
-                      data-task-field="priority"
-                      value={data.priority}
-                      onChange={event =>
-                        update("priority", event.target.value as TaskFields["priority"])
-                      }
-                    >
-                      {["low", "medium", "high", "urgent"].map(value => (
-                        <option key={value} value={value}>
-                          {titleCase(value)}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
-                  <label className="alloy-task-field">
-                    <span className="alloy-task-field-label">
-                      <CalendarBlank size={16} />
-                      Due Date
-                    </span>
-                    <input
-                      type="date"
-                      data-task-field="dueDate"
-                      value={data.dueDate || ""}
-                      onChange={event => update("dueDate", event.target.value || null)}
-                      aria-invalid={!!fieldErrors.dueDate}
-                    />
-                    {fieldErrors.dueDate && (
-                      <small className="alloy-task-error">{fieldErrors.dueDate}</small>
-                    )}
-                  </label>
-                </div>
-              </div>
-              <div className="alloy-task-section">
-                <div
-                  className="alloy-task-field"
-                  role="group"
-                  aria-labelledby={`${fieldId}-assignees`}
-                >
-                  <span className="alloy-task-field-label" id={`${fieldId}-assignees`}>
-                    <UsersThree size={16} />
-                    Assignees
-                  </span>
-                  {data.assigneeIds.length ? (
-                    <ul className="alloy-task-chip-list">
-                      {data.assigneeIds.map(id => {
-                        const person = taskPeople.find(person => person.id === id);
-                        return (
-                          <li key={id} className="alloy-task-chip">
-                            {person && <Avatar person={person} small />}
-                            <span>{person?.name || "Former Assignee"}</span>
-                            <button
-                              type="button"
-                              className="alloy-icon"
-                              aria-label={`Remove ${person?.name || "Assignee"}`}
-                              onClick={() =>
-                                update(
-                                  "assigneeIds",
-                                  data.assigneeIds.filter(value => value !== id)
-                                )
-                              }
-                            >
-                              <X size={14} />
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    <p className="alloy-task-empty">No Assignees</p>
-                  )}
-                  <button
-                    type="button"
-                    className="alloy-secondary alloy-task-add"
-                    aria-expanded={picker === "people"}
-                    data-task-field="assigneeIds"
-                    onClick={() => setPicker(picker === "people" ? undefined : "people")}
+            <div
+              className="alloy-task-drawer-tabs"
+              role="tablist"
+              aria-label="Task Sections"
+            >
+              <button
+                type="button"
+                role="tab"
+                id={`${fieldId}-tab-overview`}
+                aria-selected={shownTab === "overview"}
+                aria-controls={`${fieldId}-panel-overview`}
+                onClick={() => setActiveTab("overview")}
+              >
+                Overview
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id={`${fieldId}-tab-agent`}
+                aria-selected={shownTab === "agent"}
+                aria-controls={`${fieldId}-panel-agent`}
+                onClick={() => setActiveTab("agent")}
+              >
+                <span>Agent &amp; Scope</span>
+                {(agentBadgeCount > 0 || hasScopeConflict) && (
+                  <span
+                    className={`alloy-count${hasScopeConflict ? " is-warning" : ""}`}
+                    aria-label={`${agentBadgeCount} scope and capsule items${hasScopeConflict ? ", overlapping lock" : ""}`}
                   >
-                    <Plus size={16} />
-                    Choose Assignees
-                  </button>
-                  {fieldErrors.assigneeIds && (
-                    <small className="alloy-task-error">{fieldErrors.assigneeIds}</small>
-                  )}
-                  {picker === "people" && (
-                    <Options
-                      hub={hub}
-                      kind="people"
-                      select={person => {
-                        setExtraPeople(previous => [
-                          ...previous,
-                          { id: person.id, name: person.name || "Member" }
-                        ]);
-                        update("assigneeIds", [...new Set([...data.assigneeIds, person.id])]);
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-              <div className="alloy-task-section">
-                <label className="alloy-task-field">
-                  <span className="alloy-task-field-label">
-                    <Tag size={16} />
-                    Labels
+                    {agentBadgeCount}
                   </span>
-                  <input
-                    type="text"
-                    data-task-field="labels"
-                    placeholder="Separate Labels With Commas"
-                    value={labelsText}
-                    onChange={event => {
-                      setLabelsText(event.target.value);
-                      update(
-                        "labels",
-                        event.target.value
-                          .split(",")
-                          .map(value => value.trim())
-                          .filter(Boolean)
-                      );
-                    }}
-                    aria-invalid={!!fieldErrors.labels}
-                  />
-                  {fieldErrors.labels && (
-                    <small className="alloy-task-error">{fieldErrors.labels}</small>
-                  )}
-                </label>
-                <label className="alloy-task-check">
-                  <input
-                    type="checkbox"
-                    data-task-field="blocked"
-                    checked={data.blocked}
-                    onChange={event => update("blocked", event.target.checked)}
-                  />
-                  Blocked
-                </label>
-                {data.blocked && (
-                  <label className="alloy-task-field">
-                    <span className="alloy-task-field-label">
-                      <WarningCircle size={16} />
-                      Blocker Reason
-                    </span>
-                    <textarea
-                      className="alloy-task-reason-input"
-                      data-task-field="blockedReason"
-                      value={data.blockedReason}
-                      rows={3}
-                      maxLength={2000}
-                      required
-                      onChange={event => update("blockedReason", event.target.value)}
-                      aria-invalid={!!fieldErrors.blockedReason}
-                    />
-                    {fieldErrors.blockedReason && (
-                      <small className="alloy-task-error">{fieldErrors.blockedReason}</small>
-                    )}
-                  </label>
                 )}
-              </div>
-              <div className="alloy-task-section">
-                <div
-                  className="alloy-task-field"
-                  role="group"
-                  aria-labelledby={`${fieldId}-scope`}
+              </button>
+              {!creating && resource.data && (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`${fieldId}-tab-discussion`}
+                  aria-selected={shownTab === "discussion"}
+                  aria-controls={`${fieldId}-panel-discussion`}
+                  onClick={() => setActiveTab("discussion")}
                 >
-                  <span className="alloy-task-field-label" id={`${fieldId}-scope`}>
-                    <LockSimple size={16} />
-                    Locked File Scope
-                    <span className="alloy-task-optional">{data.scopePaths.length}/20</span>
-                  </span>
-                  {data.scopePaths.length ? (
-                    <ul className="alloy-task-scope-list">
-                      {data.scopePaths.map(path => (
-                        <li key={path}>
-                          <code>{path}</code>
+                  Discussion
+                </button>
+              )}
+            </div>
+            <div className="alloy-task-scroll">
+              <div
+                role="tabpanel"
+                id={`${fieldId}-panel-overview`}
+                aria-labelledby={`${fieldId}-tab-overview`}
+                hidden={shownTab !== "overview"}
+                className="alloy-task-tabpanel"
+              >
+                <fieldset className="alloy-task-form-body" disabled={pending || !writable}>
+                  <div className="alloy-task-section">
+                    <label className="alloy-task-field">
+                      <span className="alloy-task-field-label">
+                        <TextT size={16} />
+                        Task Title
+                      </span>
+                      <input
+                        type="text"
+                        className="alloy-task-title-input"
+                        data-task-field="title"
+                        value={data.title}
+                        maxLength={160}
+                        required
+                        onChange={event => update("title", event.target.value)}
+                        aria-invalid={!!fieldErrors.title}
+                      />
+                      {fieldErrors.title && (
+                        <small className="alloy-task-error">{fieldErrors.title}</small>
+                      )}
+                    </label>
+                    <div className="alloy-task-meta-grid">
+                      {creating ? (
+                        <label className="alloy-task-field">
+                          <span className="alloy-task-field-label">
+                            <Circle size={16} />
+                            Status
+                          </span>
+                          <Select
+                            data-task-field="column"
+                            value={column}
+                            onChange={event => setColumn(event.target.value as BoardColumn)}
+                          >
+                            {columns.map(value => (
+                              <option key={value} value={value}>
+                                {titles[value]}
+                              </option>
+                            ))}
+                          </Select>
+                        </label>
+                      ) : resource.data && writable && !resource.data.archivedAt ? (
+                        <label className="alloy-task-field">
+                          <span className="alloy-task-field-label">
+                            <Circle size={16} />
+                            Status
+                          </span>
+                          <Select
+                            id={statusId}
+                            data-task-field="column"
+                            value={resource.data.column}
+                            disabled={pending}
+                            onChange={event => void moveTo(event.target.value as BoardColumn)}
+                          >
+                            {columns.map(value => (
+                              <option key={value} value={value}>
+                                {titles[value]}
+                              </option>
+                            ))}
+                          </Select>
+                          <small className="sr-only" role="status">
+                            {moveStatus}
+                          </small>
+                        </label>
+                      ) : (
+                        resource.data && (
+                          <div className="alloy-task-field">
+                            <span className="alloy-task-field-label">
+                              <Circle size={16} />
+                              Status
+                            </span>
+                            <span className={`alloy-task-column-value column-${resource.data.column}`}>
+                              {titles[resource.data.column]}
+                            </span>
+                          </div>
+                        )
+                      )}
+                      <label className="alloy-task-field">
+                        <span className="alloy-task-field-label">
+                          <Flag size={16} />
+                          Priority
+                        </span>
+                        <Select
+                          data-task-field="priority"
+                          value={data.priority}
+                          onChange={event =>
+                            update("priority", event.target.value as TaskFields["priority"])
+                          }
+                        >
+                          {["low", "medium", "high", "urgent"].map(value => (
+                            <option key={value} value={value}>
+                              {titleCase(value)}
+                            </option>
+                          ))}
+                        </Select>
+                      </label>
+                      <label className="alloy-task-field">
+                        <span className="alloy-task-field-label">
+                          <CalendarBlank size={16} />
+                          Due Date
+                        </span>
+                        <input
+                          type="date"
+                          data-task-field="dueDate"
+                          value={data.dueDate || ""}
+                          onChange={event => update("dueDate", event.target.value || null)}
+                          aria-invalid={!!fieldErrors.dueDate}
+                        />
+                        {fieldErrors.dueDate && (
+                          <small className="alloy-task-error">{fieldErrors.dueDate}</small>
+                        )}
+                      </label>
+                      <div
+                        className="alloy-task-field"
+                        role="group"
+                        aria-labelledby={`${fieldId}-assignees`}
+                      >
+                        <span className="alloy-task-field-label" id={`${fieldId}-assignees`}>
+                          <UsersThree size={16} />
+                          Assignees
+                        </span>
+                        <button
+                          type="button"
+                          className="alloy-secondary alloy-task-assignees-trigger"
+                          aria-expanded={picker === "people"}
+                          data-task-field="assigneeIds"
+                          onClick={() => setPicker(picker === "people" ? undefined : "people")}
+                        >
+                          <Plus size={14} />
+                          {data.assigneeIds.length
+                            ? `${data.assigneeIds.length} Assigned`
+                            : "Choose Assignees"}
+                        </button>
+                      </div>
+                    </div>
+                    {data.assigneeIds.length > 0 && (
+                      <ul className="alloy-task-chip-list alloy-task-chip-pills">
+                        {data.assigneeIds.map(assigneeId => {
+                          const person = taskPeople.find(person => person.id === assigneeId);
+                          return (
+                            <li key={assigneeId} className="alloy-task-chip">
+                              {person && <Avatar person={person} small />}
+                              <span>{person?.name || "Former Assignee"}</span>
+                              <button
+                                type="button"
+                                className="alloy-icon"
+                                aria-label={`Remove ${person?.name || "Assignee"}`}
+                                onClick={() =>
+                                  update(
+                                    "assigneeIds",
+                                    data.assigneeIds.filter(value => value !== assigneeId)
+                                  )
+                                }
+                              >
+                                <X size={14} />
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                    {fieldErrors.assigneeIds && (
+                      <small className="alloy-task-error">{fieldErrors.assigneeIds}</small>
+                    )}
+                    {picker === "people" && (
+                      <Options
+                        hub={hub}
+                        kind="people"
+                        select={person => {
+                          setExtraPeople(previous => [
+                            ...previous,
+                            { id: person.id, name: person.name || "Member" }
+                          ]);
+                          update("assigneeIds", [...new Set([...data.assigneeIds, person.id])]);
+                        }}
+                      />
+                    )}
+                    {!creating && resource.data && resource.data.buildGateStatus !== "none" && (
+                      <div className="alloy-task-field">
+                        <span className="alloy-task-field-label">
+                          <Cube size={16} />
+                          Workbench Build
+                        </span>
+                        <span className="alloy-task-gate-row">
+                          <span className={`alloy-task-gate gate-${resource.data.buildGateStatus}`}>
+                            {buildGateLabel[resource.data.buildGateStatus]}
+                          </span>
+                          {resource.data.buildGateHref && (
+                            <Link className="alloy-text-action" to={resource.data.buildGateHref}>
+                              Open in Workbench
+                            </Link>
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="alloy-task-section">
+                    <label className="alloy-task-field">
+                      <span className="alloy-task-field-label">
+                        <TextAlignLeft size={16} />
+                        Description
+                      </span>
+                      <textarea
+                        className="alloy-task-description-input"
+                        data-task-field="description"
+                        rows={5}
+                        value={data.description}
+                        maxLength={12000}
+                        onChange={event => update("description", event.target.value)}
+                        aria-invalid={!!fieldErrors.description}
+                      />
+                      {fieldErrors.description && (
+                        <small className="alloy-task-error">{fieldErrors.description}</small>
+                      )}
+                    </label>
+                    <label className="alloy-task-field">
+                      <span className="alloy-task-field-label">
+                        <Tag size={16} />
+                        Labels
+                      </span>
+                      <input
+                        type="text"
+                        data-task-field="labels"
+                        placeholder="Separate Labels With Commas"
+                        value={labelsText}
+                        onChange={event => {
+                          setLabelsText(event.target.value);
+                          update(
+                            "labels",
+                            event.target.value
+                              .split(",")
+                              .map(value => value.trim())
+                              .filter(Boolean)
+                          );
+                        }}
+                        aria-invalid={!!fieldErrors.labels}
+                      />
+                      {fieldErrors.labels && (
+                        <small className="alloy-task-error">{fieldErrors.labels}</small>
+                      )}
+                    </label>
+                    <label className="alloy-task-check">
+                      <input
+                        type="checkbox"
+                        data-task-field="blocked"
+                        checked={data.blocked}
+                        onChange={event => update("blocked", event.target.checked)}
+                      />
+                      Blocked
+                    </label>
+                    {data.blocked && (
+                      <label className="alloy-task-field">
+                        <span className="alloy-task-field-label">
+                          <WarningCircle size={16} />
+                          Blocker Reason
+                        </span>
+                        <textarea
+                          className="alloy-task-reason-input"
+                          data-task-field="blockedReason"
+                          value={data.blockedReason}
+                          rows={3}
+                          maxLength={2000}
+                          required
+                          onChange={event => update("blockedReason", event.target.value)}
+                          aria-invalid={!!fieldErrors.blockedReason}
+                        />
+                        {fieldErrors.blockedReason && (
+                          <small className="alloy-task-error">{fieldErrors.blockedReason}</small>
+                        )}
+                      </label>
+                    )}
+                  </div>
+                  <div className="alloy-task-section">
+                    <details className="alloy-task-checklist" open={data.checklist.length > 0}>
+                      <summary>
+                        <CheckSquare size={18} />
+                        Checklist
+                        <span className="alloy-count">
+                          {data.checklist.filter(item => item.done).length}/{data.checklist.length}
+                        </span>
+                      </summary>
+                      {data.checklist.map((item, index) => (
+                        <div key={item.id}>
+                          <input
+                            type="checkbox"
+                            aria-label={`Complete ${item.text || `Checklist Item ${index + 1}`}`}
+                            checked={item.done}
+                            onChange={event =>
+                              update(
+                                "checklist",
+                                data.checklist.map(row =>
+                                  row.id === item.id ? { ...row, done: event.target.checked } : row
+                                )
+                              )
+                            }
+                          />
+                          <input
+                            value={item.text}
+                            required
+                            maxLength={500}
+                            aria-label={`Checklist Item ${index + 1}`}
+                            onChange={event =>
+                              update(
+                                "checklist",
+                                data.checklist.map(row =>
+                                  row.id === item.id ? { ...row, text: event.target.value } : row
+                                )
+                              )
+                            }
+                          />
                           <button
                             type="button"
                             className="alloy-icon"
-                            aria-label={`Remove ${path}`}
+                            aria-label={`Remove Checklist Item ${index + 1}`}
                             onClick={() =>
-                              changeScope(data.scopePaths.filter(value => value !== path))
+                              update(
+                                "checklist",
+                                data.checklist.filter(row => row.id !== item.id)
+                              )
                             }
                           >
-                            <X size={14} />
+                            <X size={15} />
                           </button>
-                        </li>
+                        </div>
                       ))}
-                    </ul>
-                  ) : (
-                    <p className="alloy-task-empty">No Locked Paths</p>
-                  )}
-                  <div className="alloy-task-scope-add">
-                    <input
-                      type="text"
-                      data-task-field="scopePaths"
-                      aria-label="Path or Glob to Lock"
-                      aria-describedby={`${fieldId}-scope-hint`}
-                      aria-invalid={!!scopeError}
-                      placeholder="src/auth/*"
-                      value={scopeText}
-                      maxLength={160}
-                      disabled={data.scopePaths.length >= 20}
-                      onChange={event => setScopeText(event.target.value)}
-                      onKeyDown={event => {
-                        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                          event.preventDefault();
-                          addScopePath();
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="alloy-secondary alloy-task-add"
-                      disabled={!scopeEntry(scopeText) || data.scopePaths.length >= 20}
-                      onClick={addScopePath}
-                    >
-                      <Plus size={16} />
-                      Add Path
-                    </button>
-                  </div>
-                  <small className="alloy-task-hint" id={`${fieldId}-scope-hint`}>
-                    Paths are relative to the repository root and include nested files. While the
-                    card is {titles["in-progress"]} or {titles["in-review"]}, they are locked to its
-                    assignees, or its creator if unassigned.
-                  </small>
-                  {scopeError && <small className="alloy-task-error">{scopeError}</small>}
-                  <ScopeWarnings conflicts={scopeCheck.conflicts} selfId={self?.id} />
-                  {scopeCheck.error && (
-                    <small className="alloy-task-error">{scopeCheck.error}</small>
-                  )}
-                </div>
-              </div>
-              <div className="alloy-task-section">
-                <details className="alloy-task-checklist" open={data.checklist.length > 0}>
-                  <summary>
-                    <CheckSquare size={18} />
-                    Checklist
-                    <span className="alloy-count">
-                      {data.checklist.filter(item => item.done).length}/{data.checklist.length}
-                    </span>
-                  </summary>
-                  {data.checklist.map((item, index) => (
-                    <div key={item.id}>
-                      <input
-                        type="checkbox"
-                        aria-label={`Complete ${item.text || `Checklist Item ${index + 1}`}`}
-                        checked={item.done}
-                        onChange={event =>
-                          update(
-                            "checklist",
-                            data.checklist.map(row =>
-                              row.id === item.id ? { ...row, done: event.target.checked } : row
-                            )
-                          )
-                        }
-                      />
-                      <input
-                        value={item.text}
-                        required
-                        maxLength={500}
-                        aria-label={`Checklist Item ${index + 1}`}
-                        onChange={event =>
-                          update(
-                            "checklist",
-                            data.checklist.map(row =>
-                              row.id === item.id ? { ...row, text: event.target.value } : row
-                            )
-                          )
-                        }
-                      />
                       <button
                         type="button"
-                        className="alloy-icon"
-                        aria-label={`Remove Checklist Item ${index + 1}`}
+                        className="alloy-secondary"
+                        data-task-field="checklist"
                         onClick={() =>
-                          update(
-                            "checklist",
-                            data.checklist.filter(row => row.id !== item.id)
-                          )
+                          update("checklist", [
+                            ...data.checklist,
+                            { id: crypto.randomUUID(), text: "", done: false }
+                          ])
                         }
                       >
-                        <X size={15} />
+                        <Plus size={15} />
+                        Add Checklist Item
                       </button>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    className="alloy-secondary"
-                    data-task-field="checklist"
-                    onClick={() =>
-                      update("checklist", [
-                        ...data.checklist,
-                        { id: crypto.randomUUID(), text: "", done: false }
-                      ])
-                    }
-                  >
-                    <Plus size={15} />
-                    Add Checklist Item
-                  </button>
-                  {fieldErrors.checklist && (
-                    <small className="alloy-task-error">{fieldErrors.checklist}</small>
-                  )}
-                </details>
-                <details className="alloy-task-sources" open={data.sources.length > 0}>
-                  <summary>
-                    <LinkSimple size={18} />
-                    Linked Sources
-                    {data.sources.length > 0 && (
-                      <span className="alloy-count">{data.sources.length}</span>
-                    )}
-                  </summary>
-                  {data.sources.map(ref => {
-                    const source = linkLabels.find(
-                      source => source.kind === ref.kind && source.id === ref.id
-                    );
-                    return (
-                      <div key={`${ref.kind}:${ref.id}`}>
-                        {source?.href ? (
-                          <Link to={source.href}>
-                            {source.kind === "artifact" ? (
-                              <Cube size={24} />
-                            ) : source.kind === "message" ? (
-                              <ChatCircle size={24} />
-                            ) : (
-                              <LinkSimple size={24} />
-                            )}
-                            <span>
-                              {source.title || titleCase(source.kind)}
-                              <small>
-                                {source.kind === "artifact"
-                                  ? "Workbench"
-                                  : source.kind === "message"
-                                    ? "Room Message"
-                                    : "Room Anchor"}
-                              </small>
-                            </span>
-                            <ArrowUpRight size={18} />
-                          </Link>
-                        ) : (
-                          <span className="alloy-muted">Unavailable Source</span>
+                      {fieldErrors.checklist && (
+                        <small className="alloy-task-error">{fieldErrors.checklist}</small>
+                      )}
+                    </details>
+                    <details className="alloy-task-sources" open={data.sources.length > 0}>
+                      <summary>
+                        <LinkSimple size={18} />
+                        Linked Sources
+                        {data.sources.length > 0 && (
+                          <span className="alloy-count">{data.sources.length}</span>
                         )}
+                      </summary>
+                      {data.sources.map(ref => {
+                        const source = linkLabels.find(
+                          source => source.kind === ref.kind && source.id === ref.id
+                        );
+                        return (
+                          <div key={`${ref.kind}:${ref.id}`}>
+                            {source?.href ? (
+                              <Link to={source.href}>
+                                {source.kind === "artifact" ? (
+                                  <Cube size={24} />
+                                ) : source.kind === "message" ? (
+                                  <ChatCircle size={24} />
+                                ) : (
+                                  <LinkSimple size={24} />
+                                )}
+                                <span>
+                                  {source.title || titleCase(source.kind)}
+                                  <small>
+                                    {source.kind === "artifact"
+                                      ? "Workbench"
+                                      : source.kind === "message"
+                                        ? "Room Message"
+                                        : "Room Anchor"}
+                                  </small>
+                                </span>
+                                <ArrowUpRight size={18} />
+                              </Link>
+                            ) : (
+                              <span className="alloy-muted">Unavailable Source</span>
+                            )}
+                            <button
+                              type="button"
+                              className="alloy-icon"
+                              aria-label={`Remove ${source?.title || "Unavailable Source"}`}
+                              onClick={() =>
+                                update(
+                                  "sources",
+                                  data.sources.filter(
+                                    value => value.kind !== ref.kind || value.id !== ref.id
+                                  )
+                                )
+                              }
+                            >
+                              <X size={15} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        className="alloy-secondary"
+                        data-task-field="sources"
+                        onClick={() => setPicker(picker === "sources" ? undefined : "sources")}
+                      >
+                        Link a Source
+                      </button>
+                      {picker === "sources" && (
+                        <SourcePicker
+                          hub={hub}
+                          add={source => {
+                            update("sources", [
+                              ...new Map(
+                                [...data.sources, { kind: source.kind, id: source.id }].map(ref => [
+                                  `${ref.kind}:${ref.id}`,
+                                  ref
+                                ])
+                              ).values()
+                            ]);
+                            setSourceLabels(previous => [...previous, source]);
+                          }}
+                        />
+                      )}
+                      {fieldErrors.sources && (
+                        <small className="alloy-task-error">{fieldErrors.sources}</small>
+                      )}
+                    </details>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div
+                role="tabpanel"
+                id={`${fieldId}-panel-agent`}
+                aria-labelledby={`${fieldId}-tab-agent`}
+                hidden={shownTab !== "agent"}
+                className="alloy-task-tabpanel"
+              >
+                <fieldset className="alloy-task-form-body" disabled={pending || !writable}>
+                  <div className="alloy-task-section">
+                    <div
+                      className="alloy-task-field"
+                      role="group"
+                      aria-labelledby={`${fieldId}-scope`}
+                    >
+                      <span className="alloy-task-field-label" id={`${fieldId}-scope`}>
+                        <LockSimple size={16} />
+                        Locked File Scope
+                        <span className="alloy-task-optional">{data.scopePaths.length}/20</span>
+                      </span>
+                      {data.scopePaths.length ? (
+                        <ul className="alloy-task-scope-list">
+                          {data.scopePaths.map(path => (
+                            <li key={path}>
+                              <code>{path}</code>
+                              <button
+                                type="button"
+                                className="alloy-icon"
+                                aria-label={`Remove ${path}`}
+                                onClick={() =>
+                                  changeScope(data.scopePaths.filter(value => value !== path))
+                                }
+                              >
+                                <X size={14} />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="alloy-task-empty">No Locked Paths</p>
+                      )}
+                      <div className="alloy-task-scope-add">
+                        <input
+                          type="text"
+                          data-task-field="scopePaths"
+                          aria-label="Path or Glob to Lock"
+                          aria-describedby={`${fieldId}-scope-hint`}
+                          aria-invalid={!!scopeError}
+                          placeholder="src/auth/*"
+                          value={scopeText}
+                          maxLength={160}
+                          disabled={data.scopePaths.length >= 20}
+                          onChange={event => setScopeText(event.target.value)}
+                          onKeyDown={event => {
+                            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                              event.preventDefault();
+                              addScopePath();
+                            }
+                          }}
+                        />
                         <button
                           type="button"
-                          className="alloy-icon"
-                          aria-label={`Remove ${source?.title || "Unavailable Source"}`}
-                          onClick={() =>
-                            update(
-                              "sources",
-                              data.sources.filter(
-                                value => value.kind !== ref.kind || value.id !== ref.id
-                              )
-                            )
-                          }
+                          className="alloy-secondary alloy-task-add"
+                          disabled={!scopeEntry(scopeText) || data.scopePaths.length >= 20}
+                          onClick={addScopePath}
                         >
-                          <X size={15} />
+                          <Plus size={16} />
+                          Add Path
                         </button>
                       </div>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    className="alloy-secondary"
-                    data-task-field="sources"
-                    onClick={() => setPicker(picker === "sources" ? undefined : "sources")}
-                  >
-                    Link a Source
-                  </button>
-                  {picker === "sources" && (
-                    <SourcePicker
-                      hub={hub}
-                      add={source => {
-                        update("sources", [
-                          ...new Map(
-                            [...data.sources, { kind: source.kind, id: source.id }].map(ref => [
-                              `${ref.kind}:${ref.id}`,
-                              ref
-                            ])
-                          ).values()
-                        ]);
-                        setSourceLabels(previous => [...previous, source]);
-                      }}
-                    />
-                  )}
-                  {fieldErrors.sources && (
-                    <small className="alloy-task-error">{fieldErrors.sources}</small>
-                  )}
-                </details>
+                      <small className="alloy-task-hint" id={`${fieldId}-scope-hint`}>
+                        Paths are relative to the repository root and include nested files. While the
+                        card is {titles["in-progress"]} or {titles["in-review"]}, they are locked to
+                        its assignees, or its creator if unassigned.
+                      </small>
+                      {scopeError && <small className="alloy-task-error">{scopeError}</small>}
+                      <ScopeWarnings conflicts={scopeCheck.conflicts} selfId={self?.id} />
+                      {scopeCheck.error && (
+                        <small className="alloy-task-error">{scopeCheck.error}</small>
+                      )}
+                    </div>
+                  </div>
+                </fieldset>
+
+                {/* Outside the fieldset so members who cannot edit the card can still copy briefs and handoffs. */}
+                {!creating && resource.data && (
+                  <>
+                    <section className="alloy-task-section alloy-task-agent-actions">
+                      <button
+                        type="button"
+                        className="alloy-secondary"
+                        disabled={pending}
+                        onClick={() => setPromptOpen(true)}
+                      >
+                        <Terminal size={15} aria-hidden="true" />
+                        Draft Coding-Agent Prompt
+                      </button>
+                      {resource.data.canWrite && !resource.data.archivedAt && (
+                        <button
+                          type="button"
+                          className="alloy-primary"
+                          disabled={pending}
+                          onClick={() => setCapsuleOpen(true)}
+                        >
+                          <Plus size={15} aria-hidden="true" />
+                          Post Session Capsule
+                        </button>
+                      )}
+                    </section>
+                    <section
+                      className="alloy-task-section alloy-task-capsules"
+                      aria-labelledby={`${fieldId}-capsules`}
+                    >
+                      <span className="alloy-task-field-label" id={`${fieldId}-capsules`}>
+                        <Package size={16} />
+                        Session Capsules
+                        {!!capsules.data?.items.length && (
+                          <span className="alloy-count">{capsules.data.items.length}</span>
+                        )}
+                      </span>
+                      <ErrorNotice error={capsules.error} retry={() => void capsules.refresh()} />
+                      {!capsules.data && !capsules.error && (
+                        <Loading label="Loading Session Capsules…" />
+                      )}
+                      {capsules.data &&
+                        (capsules.data.items.length ? (
+                          capsules.data.items.map(capsule => (
+                            <SessionCapsuleCard key={capsule.id} capsule={capsule} />
+                          ))
+                        ) : (
+                          <p className="alloy-task-empty">
+                            No Session Capsules yet. Post a structured handoff so teammates and
+                            coding agents can resume in one click.
+                          </p>
+                        ))}
+                      {capsules.data?.omitted && (
+                        <p className="alloy-task-empty">Only the newest 20 are shown.</p>
+                      )}
+                    </section>
+                  </>
+                )}
               </div>
-            </fieldset>
-            {/* Outside the fieldset, so members who cannot edit the card can still copy a handoff. */}
-            {!creating && resource.data && (
-              <section
-                className="alloy-task-section alloy-task-capsules"
-                aria-labelledby={`${fieldId}-capsules`}
-              >
-                <span className="alloy-task-field-label" id={`${fieldId}-capsules`}>
-                  <Package size={16} />
-                  Session Capsules
-                  {!!capsules.data?.items.length && (
-                    <span className="alloy-count">{capsules.data.items.length}</span>
-                  )}
-                </span>
-                <ErrorNotice error={capsules.error} retry={() => void capsules.refresh()} />
-                {!capsules.data && !capsules.error && (
-                  <Loading label="Loading Session Capsules…" />
-                )}
-                {capsules.data &&
-                  (capsules.data.items.length ? (
-                    capsules.data.items.map(capsule => (
-                      <SessionCapsuleCard key={capsule.id} capsule={capsule} />
-                    ))
-                  ) : (
-                    <p className="alloy-task-empty">No Session Capsules Yet</p>
-                  ))}
-                {capsules.data?.omitted && (
-                  <p className="alloy-task-empty">Only the newest 20 are shown.</p>
-                )}
-                {resource.data.canWrite && !resource.data.archivedAt && (
-                  <button
-                    type="button"
-                    className="alloy-secondary alloy-task-add"
-                    disabled={pending}
-                    onClick={() => setCapsuleOpen(true)}
-                  >
-                    <Plus size={16} />
-                    Post Session Capsule
-                  </button>
-                )}
-              </section>
-            )}
-            {!creating && resource.data && <TaskComments hub={hub} taskId={id} />}
+
+              {!creating && resource.data && (
+                <div
+                  role="tabpanel"
+                  id={`${fieldId}-panel-discussion`}
+                  aria-labelledby={`${fieldId}-tab-discussion`}
+                  hidden={shownTab !== "discussion"}
+                  className="alloy-task-tabpanel"
+                >
+                  <TaskComments hub={hub} taskId={id} />
+                </div>
+              )}
             </div>
             {!creating && resource.data && resource.data.revision !== revision && (
               <p className="alloy-task-conflict">
@@ -1128,6 +1228,7 @@ export function TaskDialog({
             posted={() => {
               setCapsuleOpen(false);
               void capsules.refresh();
+              onCapsulePosted?.();
             }}
           />
         )}

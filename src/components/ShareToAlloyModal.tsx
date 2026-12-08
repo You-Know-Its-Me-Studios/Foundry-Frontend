@@ -6,7 +6,7 @@ import { Link, useNavigate } from "./ApplicationNavigation";
 import { ErrorBox, Field, Modal } from "./ui";
 import "./share-to-alloy.css";
 
-/** A product or course a creator just published, offered as an Alloy Home post. */
+/** A product or course a creator just published, offered as a Pulse post. */
 export type ShareItem = { kind: "product" | "course"; id: string; title: string; version?: string };
 const POST_LIMIT = 4000;
 const KIND_LABEL = { product: "Marketplace Product", course: "Course" } as const;
@@ -52,8 +52,8 @@ function EmbedPreview({ item, embed }: { item: ShareItem; embed?: FoundryEmbed |
 }
 
 /**
- * After a creator publishes a product, a release or a course: an editable "shipped" post for Alloy
- * Home with the item attached as its Foundry card. Not now closes it; the publish already succeeded,
+ * After a creator publishes a product, a release or a course: an editable "shipped" post for Pulse
+ * with the item attached as its Foundry card. Not now closes it; the publish already succeeded,
  * so a failure here only shows an error in the prompt.
  */
 export function ShareToAlloyModal({ item, onClose }: { item: ShareItem; onClose: () => void }) {
@@ -74,10 +74,10 @@ export function ShareToAlloyModal({ item, onClose }: { item: ShareItem; onClose:
     });
 
   return (
-    <Modal title={postId ? "Shared to Alloy Home" : "Share to Alloy Home?"} onClose={onClose} dismissible={!task.pending}>
+    <Modal title={postId ? "Shared to Pulse" : "Share to Pulse?"} onClose={onClose} dismissible={!task.pending}>
       {postId ? (
         <div className="form-stack share-to-alloy">
-          <p role="status">Your post is on Alloy Home.</p>
+          <p role="status">Your post is on Pulse.</p>
           <div className="actions">
             <Link className="button" to={`/alloy/posts/${encodeURIComponent(postId)}`}>
               View Post
@@ -95,7 +95,7 @@ export function ShareToAlloyModal({ item, onClose }: { item: ShareItem; onClose:
             share();
           }}
         >
-          <p className="muted">Tell people on Alloy Home what you shipped.</p>
+          <p className="muted">Tell people on Pulse what you shipped.</p>
           <Field label="Post">
             <textarea
               value={text}
@@ -115,7 +115,7 @@ export function ShareToAlloyModal({ item, onClose }: { item: ShareItem; onClose:
           <ErrorBox error={task.error} />
           <div className="actions">
             <button className="button" disabled={task.pending || !text.trim()}>
-              {task.pending ? "Sharing…" : "Share to Alloy Home"}
+              {task.pending ? "Sharing…" : "Share to Pulse"}
             </button>
             <button type="button" className="button subtle" disabled={task.pending} onClick={onClose}>
               Not now

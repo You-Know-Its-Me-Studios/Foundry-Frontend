@@ -33,9 +33,11 @@ import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation
 import { openAmityWidget } from "../amity/amityWidgetStore";
 import {
   ArrowLeft,
+  CaretDown,
   ChartBar,
   ChatCircle,
   Check,
+  CheckSquare,
   Copy,
   DotsThree,
   File,
@@ -63,7 +65,9 @@ import {
   useConversationHistory,
   useTaskScope
 } from "./state";
-import { ConversationAvatar, Empty, ErrorNotice, Loading, PagePending } from "./ui";
+import { rememberHubRoom } from "./PageContext";
+import { AMITY_AVATAR, ConversationAvatar, Empty, ErrorNotice, Loading, PagePending } from "./ui";
+import { InlineLoader } from "../components/loading/Loaders";
 import {
   mergeMessages,
   messageIdentity,
@@ -179,13 +183,162 @@ function RedirectAmityConversation() {
   return <Navigate replace to={alloyPath("/alloy")} />;
 }
 
-export function ConversationScreen() {
-  const { conversationId = "" } = useParams(),
+/** Shared Hub room directory for the desktop 220px Room Picker rail and mobile Room Picker sheet. */
+function useHubRooms(communityId: string | undefined, activeRoom?: Conversation) {
+  const { home, routeContext, loadPage } = useAlloy();
+  const person = usePerson()!;
+  const paging = useAction();
+  const requested = useRef(new Set<string>());
+  useEffect(() => {
+    if (!communityId || typeof loadPage !== "function") return;
+    if (Object.hasOwn(home?.pages || {}, `rooms:${communityId}`)) return;
+    if (requested.current.has(communityId)) return;
+    requested.current.add(communityId);
+    void Promise.resolve(loadPage("rooms", communityId)).catch(() => {
+      requested.current.delete(communityId);
+    });
+  }, [communityId, home?.pages, loadPage]);
+  const rooms = useMemo(() => {
+    if (!communityId) return [];
+    const list = (home?.conversations || []).filter(
+      item => item.kind === "room" && item.communityId === communityId
+    );
+    if (
+      activeRoom &&
+      activeRoom.communityId === communityId &&
+      !list.some(item => item.id === activeRoom.id)
+    ) {
+      return [activeRoom, ...list];
+    }
+    return list;
+  }, [home?.conversations, communityId, activeRoom]);
+  const community = communityId
+    ? home?.communities.find(hub => hub.id === communityId) ||
+      (routeContext?.community?.id === communityId ? routeContext.community : undefined)
+    : undefined;
+  const canManageRooms =
+    !!community?.permissions?.manageRooms ||
+    !!activeRoom?.permissions?.manageRooms ||
+    (!!community && community.ownerId === person.id);
+  const nextPage = communityId ? home?.pages?.[`rooms:${communityId}`] : undefined;
+  const loadMoreRooms = () => {
+    if (!communityId || !nextPage || typeof loadPage !== "function") return;
+    void paging.run(() => Promise.resolve(loadPage("rooms", communityId, nextPage)));
+  };
+  return { rooms, community, canManageRooms, nextPage, paging, loadMoreRooms };
+}
+
+/** Dedicated 220px Room List rail shown on desktop beside Hub Rooms (zero Hub tab duplication). */
+function HubRoomRailHost({ id }: { id: string }) {
+  const compactViewport = useMedia("(max-width: 767px)");
+  const { home, routeContext } = useAlloy();
+  const detail = useConversationDetail(id);
+  const activeRoom =
+    detail.data?.conversation ||
+    home?.conversations.find(conversation => conversation.id === id) ||
+    (routeContext?.conversation?.id === id ? routeContext.conversation : undefined);
+  if (compactViewport || !activeRoom || activeRoom.kind !== "room" || !activeRoom.communityId)
+    return null;
+  return <HubRoomRail communityId={activeRoom.communityId} activeRoom={activeRoom} />;
+}
+
+function HubRoomRail({
+  communityId,
+  activeRoom
+}: {
+  communityId: string;
+  activeRoom: Conversation;
+}) {
+  const { rooms, canManageRooms, nextPage, paging, loadMoreRooms } = useHubRooms(
+    communityId,
+    activeRoom
+  );
+  return (
+    <aside className="alloy-hub-rooms-rail" aria-label="Hub Rooms">
+      <header className="alloy-hub-rooms-head">
+        <h2>Rooms</h2>
+        <span className="alloy-hub-rooms-count">{rooms.length}</span>
+      </header>
+      <nav className="alloy-hub-rooms-list" aria-label="Hub Rooms">
+        {rooms.map(room => {
+          const active = room.id === activeRoom.id;
+          return (
+            <Link
+              key={room.id}
+              to={alloyPath(`/alloy/messages/${encodeURIComponent(room.id)}`)}
+              className={`alloy-hub-room-item${active ? " active" : ""}${room.unread > 0 ? " has-unread" : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <Hash size={15} aria-hidden="true" />
+              <span className="alloy-hub-room-name">{room.subject}</span>
+              {room.amityEnabled && (
+                <img
+                  src={AMITY_AVATAR}
+                  className="alloy-room-amity"
+                  width={14}
+                  height={14}
+                  alt="Amity AI Enabled"
+                />
+              )}
+              {room.unread > 0 && (
+                <span className="alloy-hub-room-unread" aria-label={`${room.unread} Unread`}>
+                  {room.unread > 99 ? "99+" : room.unread}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+        {paging.pending && (
+          <p className="alloy-hub-rooms-status">
+            <InlineLoader status label="Loading Rooms…" />
+          </p>
+        )}
+        {nextPage && (
+          <button
+            type="button"
+            className="alloy-hub-rooms-more"
+            disabled={paging.pending}
+            onClick={loadMoreRooms}
+          >
+            More Rooms
+          </button>
+        )}
+        <ErrorNotice error={paging.error} />
+      </nav>
+      {canManageRooms && (
+        <div className="alloy-hub-rooms-foot">
+          <Link
+            className="alloy-hub-rooms-new"
+            to={alloyPath(`/alloy/communities/${encodeURIComponent(communityId)}/settings/rooms`)}
+          >
+            <Plus size={15} aria-hidden="true" />
+            <span>New Room</span>
+          </Link>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+export function ConversationScreen({
+  conversationId: propConversationId,
+  embedded = false
+}: {
+  conversationId?: string;
+  embedded?: boolean;
+} = {}) {
+  const { conversationId: routeConversationId = "" } = useParams(),
+    conversationId = propConversationId ?? routeConversationId,
     { home, routeContext } = useAlloy();
   const current =
     home?.conversations.find(conversation => conversation.id === conversationId) ||
-    routeContext?.conversation;
+    (routeContext?.conversation?.id === conversationId ? routeContext.conversation : undefined);
   const [params] = useSearchParams();
+  useEffect(() => {
+    if (current?.kind === "room" && current.communityId) {
+      rememberHubRoom(current.communityId, current.id);
+    }
+  }, [current?.kind, current?.communityId, current?.id]);
   if (current?.service === "amity") return <RedirectAmityConversation />;
   const panelParam = params.get("panel");
   const isRoom = current?.kind === "room";
@@ -203,14 +356,15 @@ export function ConversationScreen() {
       ? ["workbench"]
       : [];
   return (
-    <div className="alloy-conversation-layout">
+    <div className="alloy-conversation-layout" data-embedded={embedded || undefined}>
+      {!fullCanvasView && <HubRoomRailHost id={conversationId} />}
       <RoomSidebarProvider
         conversationId={conversationId}
         views={railViews}
         suppressed={fullCanvasView}
       >
         <RoomSidebarWorkspace>
-          <ConversationContent key={conversationId} id={conversationId} />
+          <ConversationContent key={conversationId} id={conversationId} embedded={embedded} />
         </RoomSidebarWorkspace>
         {!fullCanvasView && <RoomSidebarHost id={conversationId} />}
       </RoomSidebarProvider>
@@ -361,7 +515,15 @@ const artifactKindLabel: Record<Artifact["kind"], string> = {
   file: "File",
   build: "Playable Build"
 };
-function ConversationContent({ id, threadOnly = false }: { id: string; threadOnly?: boolean }) {
+function ConversationContent({
+  id,
+  threadOnly = false,
+  embedded = false
+}: {
+  id: string;
+  threadOnly?: boolean;
+  embedded?: boolean;
+}) {
   const isCurrentTask = useTaskScope(id);
   const person = usePerson()!,
     global = useAlloy(),
@@ -417,9 +579,9 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     setComposePopover(current => (current?.anchor === anchor ? null : { kind, anchor }));
   }
   const thread = threadOnly ? params.get("thread") || undefined : undefined;
-  const [threadDrafts, setThreadDrafts] = useState<HTMLButtonElement | null>(null);
   const [threadDraft, setThreadDraft] = useState<"decision" | "tasks">();
   const [capsuleOpen, setCapsuleOpen] = useState(false);
+  const [roomPickerAnchor, setRoomPickerAnchor] = useState<HTMLButtonElement | null>(null);
   function setThread(value?: string) {
     const next = new URLSearchParams(params);
     if (value) next.set("thread", value);
@@ -671,6 +833,26 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     selectedArtifact = params.get("artifact");
   const messageInput = useRef<HTMLTextAreaElement>(null);
   const mobileViewport = useMedia("(max-width: 719px)");
+  const compactViewport = useMedia("(max-width: 767px)");
+  const isHubRoom = conversation?.kind === "room" && !!conversation.communityId;
+  useEffect(() => {
+    if (!threadOnly && isHubRoom && conversation?.communityId) {
+      rememberHubRoom(conversation.communityId, conversation.id);
+    }
+  }, [threadOnly, isHubRoom, conversation?.communityId, conversation?.id]);
+  useEffect(() => {
+    setRoomPickerAnchor(null);
+  }, [conversation?.id]);
+  const {
+    rooms: hubRooms,
+    canManageRooms,
+    nextPage: nextRoomPage,
+    paging: roomPaging,
+    loadMoreRooms
+  } = useHubRooms(
+    isHubRoom && compactViewport && !threadOnly ? conversation?.communityId : undefined,
+    isHubRoom ? conversation : undefined
+  );
   const [mobileToolbarSlot, setMobileToolbarSlot] = useState<HTMLElement | null>(null);
   const mergeMobileAmityHeader =
     conversation?.service === "amity" && !threadOnly && !panel && mobileViewport;
@@ -1154,7 +1336,11 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     );
   const memberCount =
     conversation.kind === "room" ? detail.memberCount : conversation.participantIds.length;
+  const anchorCount = detail.pins.length;
+  const workbenchCount = detail.artifacts.length + detail.requests.length;
   const amity = conversation.service === "amity";
+  const displayTitle =
+    (conversation.kind === "dm" && conversation.peer?.name) || conversation.subject;
   const copyConversationLink = async () => {
     const query = new URLSearchParams();
     if (thread) query.set("thread", thread);
@@ -1169,37 +1355,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     }
   };
   const toggleSearch = () => setSearchOpen(value => !value);
-  const threadDraftMenu = threadDrafts && thread && (
-    <ActionPopover
-      anchor={threadDrafts}
-      title="Thread Drafts"
-      menu
-      close={() => setThreadDrafts(null)}
-    >
-      <button
-        type="button"
-        role="menuitem"
-        tabIndex={-1}
-        onClick={() => {
-          setThreadDrafts(null);
-          setThreadDraft("decision");
-        }}
-      >
-        Draft Decision Anchor
-      </button>
-      <button
-        type="button"
-        role="menuitem"
-        tabIndex={-1}
-        onClick={() => {
-          setThreadDrafts(null);
-          setThreadDraft("tasks");
-        }}
-      >
-        Extract Tasks from Thread
-      </button>
-    </ActionPopover>
-  );
   const searchButton = (
     <button
       type="button"
@@ -1227,6 +1382,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         setComposePopover(null);
         setComposerMenu(null);
         setEmojiAnchor(null);
+        setRoomPickerAnchor(null);
         setHeaderMenu(current => (current ? null : anchor));
       }}
     >
@@ -1237,6 +1393,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     <div
       data-kind={conversation.kind}
       data-surface={conversation.service === "amity" ? "amity" : undefined}
+      data-embedded={embedded || undefined}
       data-mobile-header={mobileToolbarSlot ? "merged" : undefined}
       className={`alloy-conversation${threadOnly ? " alloy-thread-panel" : ""}${conversation.service === "amity" ? " alloy-amity-conversation" : ""}`}
     >
@@ -1248,7 +1405,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           </>,
           mobileToolbarSlot
         )}
-      {threadDraftMenu}
       {threadDraft && thread && (
         <ThreadDraftDialog
           kind={threadDraft}
@@ -1270,34 +1426,46 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       )}
       <header className="alloy-conversation-heading">
         {threadOnly ? (
-          <>
+          <div className="alloy-thread-heading">
             {/* The context rail around the thread names it and closes it. */}
-            <p className="alloy-channel-description">
-              {conversation.kind === "room" ? "#" : ""}
-              {conversation.subject}
-            </p>
-            {conversation.kind === "room" && thread && (
-              <>
+            <div className="alloy-thread-heading-top">
+              <p className="alloy-channel-description">
+                {conversation.kind === "room" ? "#" : ""}
+                {conversation.subject}
+              </p>
+              {conversation.kind === "room" && thread && (
                 <button
                   type="button"
-                  className="alloy-secondary"
+                  className="alloy-icon alloy-thread-copy"
+                  aria-label={linkCopied ? "Link copied" : "Copy link"}
+                  data-tooltip={linkCopied ? "Link copied" : "Copy link"}
                   onClick={() => void copyConversationLink()}
                 >
                   {linkCopied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                  {linkCopied ? "Link copied" : "Copy link"}
+                </button>
+              )}
+            </div>
+            {conversation.kind === "room" && thread && (
+              <div className="alloy-thread-actions" role="group" aria-label="Thread Actions">
+                <button
+                  type="button"
+                  className="alloy-secondary alloy-thread-action"
+                  onClick={() => setThreadDraft("decision")}
+                >
+                  <Anchor size={14} aria-hidden="true" />
+                  <span>Save Decision Anchor</span>
                 </button>
                 <button
                   type="button"
-                  className="alloy-secondary"
-                  aria-haspopup="menu"
-                  aria-expanded={!!threadDrafts}
-                  onClick={event => setThreadDrafts(threadDrafts ? null : event.currentTarget)}
+                  className="alloy-secondary alloy-thread-action"
+                  onClick={() => setThreadDraft("tasks")}
                 >
-                  Drafts
+                  <CheckSquare size={14} aria-hidden="true" />
+                  <span>Extract Tasks</span>
                 </button>
-              </>
+              </div>
             )}
-          </>
+          </div>
         ) : (
           <>
             {conversation.kind !== "room" && conversation.service !== "amity" && (
@@ -1313,17 +1481,59 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
               <ConversationAvatar conversation={conversation} initials />
             )}
             <div className="alloy-channel-title">
-              <h1>
-                {conversation.kind === "room" ? (
-                  <Hash size={16} aria-hidden="true" />
-                ) : conversation.kind === "support" ? (
-                  <ChatCircle size={16} aria-hidden="true" />
-                ) : null}
-                <span>{conversation.subject}</span>
-                {conversation.service === "amity" && (
-                  <span className="alloy-status">AI assistant</span>
-                )}
-              </h1>
+              {isHubRoom && compactViewport ? (
+                <h1 className="alloy-mobile-room-heading">
+                  <button
+                    type="button"
+                    className="alloy-mobile-room-trigger"
+                    aria-label={`Switch Room: #${conversation.subject}`}
+                    aria-haspopup="menu"
+                    aria-expanded={!!roomPickerAnchor}
+                    onClick={event => {
+                      const anchor = event.currentTarget;
+                      setHeaderMenu(null);
+                      setComposerMenu(null);
+                      setEmojiAnchor(null);
+                      setRoomPickerAnchor(current => (current ? null : anchor));
+                    }}
+                  >
+                    <Hash size={15} aria-hidden="true" />
+                    <span className="alloy-mobile-room-label">{conversation.subject}</span>
+                    {conversation.amityEnabled && (
+                      <img
+                        src={AMITY_AVATAR}
+                        className="alloy-room-amity"
+                        width={14}
+                        height={14}
+                        alt="Amity AI Enabled"
+                      />
+                    )}
+                    <CaretDown size={14} aria-hidden="true" />
+                  </button>
+                </h1>
+              ) : (
+                <h1>
+                  {conversation.kind === "room" ? (
+                    <Hash size={16} aria-hidden="true" />
+                  ) : conversation.kind === "support" ? (
+                    <ChatCircle size={16} aria-hidden="true" />
+                  ) : null}
+                  <span>{displayTitle}</span>
+                  {conversation.kind === "room" && conversation.amityEnabled && (
+                    <img
+                      src={AMITY_AVATAR}
+                      className="alloy-room-amity"
+                      width={15}
+                      height={15}
+                      alt="Amity AI Enabled"
+                      data-tooltip="Amity AI enabled in this room"
+                    />
+                  )}
+                  {conversation.service === "amity" && (
+                    <span className="alloy-status">AI assistant</span>
+                  )}
+                </h1>
+              )}
               {conversation.kind === "room" && conversation.purpose ? (
                 <p className="alloy-room-purpose" title={conversation.purpose}>
                   {conversation.purpose}
@@ -1346,26 +1556,36 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 <button
                   type="button"
                   className="alloy-secondary alloy-room-anchors-toggle"
-                  aria-label="Anchors"
+                  aria-label={anchorCount > 0 ? `Anchors (${anchorCount})` : "Anchors"}
                   aria-pressed={sidebar.open && sidebar.view === "anchors"}
                   data-tooltip="Anchors"
                   onClick={() => sidebar.toggle("anchors")}
                 >
                   <Anchor size={16} />
                   <span className="alloy-room-tool-label">Anchors</span>
+                  {anchorCount > 0 && (
+                    <span className="alloy-tool-count" aria-hidden="true">
+                      {anchorCount}
+                    </span>
+                  )}
                 </button>
               )}
               {sidebar && railHas("workbench") && (
                 <button
                   type="button"
                   className="alloy-secondary alloy-room-workbench-toggle"
-                  aria-label="Workbench"
+                  aria-label={workbenchCount > 0 ? `Workbench (${workbenchCount})` : "Workbench"}
                   aria-pressed={sidebar.open && sidebar.view === "workbench"}
                   data-tooltip="Workbench"
                   onClick={() => sidebar.toggle("workbench")}
                 >
                   <FolderOpen size={16} />
                   <span className="alloy-room-tool-label">Workbench</span>
+                  {workbenchCount > 0 && (
+                    <span className="alloy-tool-count" aria-hidden="true">
+                      {workbenchCount}
+                    </span>
+                  )}
                 </button>
               )}
               {sidebar && railHas("members") && (
@@ -1404,6 +1624,78 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           </>
         )}
       </header>
+      {isHubRoom && compactViewport && !threadOnly && (
+        <ActionPopover
+          anchor={roomPickerAnchor}
+          title="Switch Room"
+          close={() => setRoomPickerAnchor(null)}
+          menu
+          placement="bottom"
+          width={280}
+          className="alloy-room-picker-popover"
+        >
+          <div className="alloy-room-picker-list">
+            {hubRooms.map(room => {
+              const active = room.id === conversation.id;
+              return (
+                <Link
+                  key={room.id}
+                  role="menuitem"
+                  tabIndex={-1}
+                  to={alloyPath(`/alloy/messages/${encodeURIComponent(room.id)}`)}
+                  className={`alloy-room-picker-option${active ? " active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setRoomPickerAnchor(null)}
+                >
+                  <Hash size={15} aria-hidden="true" />
+                  <span className="alloy-hub-room-name">{room.subject}</span>
+                  {room.amityEnabled && (
+                    <img
+                      src={AMITY_AVATAR}
+                      className="alloy-room-amity"
+                      width={14}
+                      height={14}
+                      alt="Amity AI Enabled"
+                    />
+                  )}
+                  {room.unread > 0 && (
+                    <span className="alloy-hub-room-unread" aria-label={`${room.unread} Unread`}>
+                      {room.unread > 99 ? "99+" : room.unread}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+            {nextRoomPage && (
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                disabled={roomPaging.pending}
+                onClick={loadMoreRooms}
+              >
+                {roomPaging.pending ? "Loading…" : "More Rooms"}
+              </button>
+            )}
+            {canManageRooms && conversation.communityId && (
+              <>
+                <div role="separator" />
+                <Link
+                  role="menuitem"
+                  tabIndex={-1}
+                  to={alloyPath(
+                    `/alloy/communities/${encodeURIComponent(conversation.communityId)}/settings/rooms`
+                  )}
+                  onClick={() => setRoomPickerAnchor(null)}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  New Room
+                </Link>
+              </>
+            )}
+          </div>
+        </ActionPopover>
+      )}
       {searchOpen && (
         <form
           id="alloy-conversation-search"
@@ -1772,6 +2064,81 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   </button>
                 </div>
               </div>
+              {isHubRoom && !threadOnly && !support && !amity && (
+                <div className="alloy-composer-bar" role="toolbar" aria-label="Room Composer Tools">
+                  <button
+                    type="button"
+                    className="alloy-composer-action"
+                    disabled={upload.pending}
+                    onClick={() =>
+                      openPicker({
+                        destination: "Message Attachments",
+                        accept:
+                          "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md",
+                        hint: "Images, plain text, or Markdown. Up to 10 MB per file.",
+                        choose: attachFiles
+                      })
+                    }
+                  >
+                    <Paperclip size={14} aria-hidden="true" />
+                    <span>Attach</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="alloy-composer-action"
+                    onClick={event => toggleCompose("share", event.currentTarget)}
+                  >
+                    <FolderOpen size={14} aria-hidden="true" />
+                    <span>Add to Workbench</span>
+                  </button>
+                  {canRecord("voice") && (
+                    <button
+                      type="button"
+                      className="alloy-composer-action"
+                      onClick={() => setRecording("voice")}
+                    >
+                      <Microphone size={14} aria-hidden="true" />
+                      <span>Voice Note</span>
+                    </button>
+                  )}
+                  {canRecord("screen") && (
+                    <button
+                      type="button"
+                      className="alloy-composer-action"
+                      onClick={() => setRecording("screen")}
+                    >
+                      <MonitorPlay size={14} aria-hidden="true" />
+                      <span>Screen Clip</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="alloy-composer-action alloy-composer-capsule"
+                    onClick={() => setCapsuleOpen(true)}
+                  >
+                    <Package size={14} aria-hidden="true" />
+                    <span>Post Session Capsule</span>
+                  </button>
+                  {conversation.amityEnabled === true && (
+                    <button
+                      type="button"
+                      className="alloy-composer-amity-hint"
+                      onClick={() => {
+                        const currentBody = draft.snapshot().body;
+                        if (!currentBody.startsWith("/amity")) {
+                          draft.change({ body: `/amity ${currentBody}` });
+                        }
+                        requestAnimationFrame(() =>
+                          messageInput.current?.focus({ preventScroll: true })
+                        );
+                      }}
+                    >
+                      <code>/amity</code>
+                      <span>Ask Amity AI</span>
+                    </button>
+                  )}
+                </div>
+              )}
               {amityInvocation && <AmityModeSelect value={amityMode} onChange={setAmityMode} />}
               {amityInvocation && <AmityCostNote mode={amityMode} />}
               {upload.pending && (
@@ -1832,21 +2199,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           >
             <Plus size={18} />
             Add to Workbench
-          </button>
-        )}
-        {conversation.kind === "room" && conversation.communityId && (
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            disabled={!canSend}
-            onClick={() => {
-              setHeaderMenu(null);
-              setCapsuleOpen(true);
-            }}
-          >
-            <Package size={18} />
-            Post Session Capsule
           </button>
         )}
         <div role="separator" />

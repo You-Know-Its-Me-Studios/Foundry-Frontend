@@ -12,6 +12,11 @@
 :root[data-rail="collapsed"] {
   --app-rail-width: 64px;
 }
+@media (min-width: 768px) {
+  .app-rail[data-rail-transient="collapsed"] {
+    --app-rail-width: 64px;
+  }
+}
 @media (max-width: 1023px) {
   :root {
     --app-rail-width: 64px;

@@ -15,11 +15,12 @@ import { errorText, useAction, useResource } from "./state";
 import { ErrorNotice, Field, Loading, Modal } from "./ui";
 import { ServiceError } from "../domain/models";
 import { Link } from "../components/ApplicationNavigation";
+import { alloyPath } from "../domain/origins";
 import styles from "./Hive.module.css";
 import "./alloy.css";
 import "./conversations.css";
 
-const CONTEXT_FILE = "HUB_CONTEXT.md";
+const CONTEXT_FILE = "HIVE_CONTEXT.md";
 /** The Team Context Pack for one Hub: what the viewer can read there, ready to give a coding agent. */
 export function ContextPackDialog({ hubId, close }: { hubId: string; close: () => void }) {
   const pack = useResource(signal => hiveApi.pack(hubId, signal), `hive-pack:${hubId}`);
@@ -55,9 +56,14 @@ export function ContextPackDialog({ hubId, close }: { hubId: string; close: () =
             <pre className={styles.preview} tabIndex={0} aria-label={`${CONTEXT_FILE} Preview`}>
               {pack.data.markdown}
             </pre>
-            <Link className="alloy-text-action" to="/workspace/agents">
-              Connect a Coding Agent
-            </Link>
+            <div className={styles.footerLinks}>
+              <Link className="alloy-text-action" to={alloyPath("/alloy/settings/agents")}>
+                AI Agents Setup (MCP)
+              </Link>
+              <Link className="alloy-text-action" to="/workspace/agents">
+                Manage Agent Keys in Foundry
+              </Link>
+            </div>
           </>
         )}
       </div>

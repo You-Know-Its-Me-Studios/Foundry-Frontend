@@ -151,7 +151,7 @@ export type BriefingEntry = {
   id: string;
   kind: string;
   title: string;
-  excerpt: string;
+  excerpt?: string;
   href: string;
   room?: { id: string; name: string };
   at: string;
@@ -280,6 +280,9 @@ export type Artifact = {
   updatedAt?: string;
   previewMediaId?: string;
   observationCount?: number;
+  iterationNumber?: number;
+  purpose?: "just-sharing" | "feedback" | "ready-review";
+  accepted?: boolean;
   owner?: Person;
   roomName?: string;
 };
@@ -551,7 +554,7 @@ export const alloyApi = {
     summaryOnly = false,
     section = "members",
     after?: string,
-    options: { q?: string; roomId?: string } = {}
+    options: { q?: string; roomId?: string; kind?: Artifact["kind"] } = {}
   ) =>
     request<{
       community: Community;
@@ -565,7 +568,7 @@ export const alloyApi = {
       requested?: boolean;
       next?: string;
     }>(
-      `/alloy/communities/${path(id)}?${new URLSearchParams({ ...(summaryOnly ? { view: "briefing" } : {}), section, ...(after ? { after } : {}), ...(options.q ? { q: options.q } : {}), ...(options.roomId ? { roomId: options.roomId } : {}) })}`,
+      `/alloy/communities/${path(id)}?${new URLSearchParams({ ...(summaryOnly ? { view: "briefing" } : {}), section, ...(after ? { after } : {}), ...(options.q ? { q: options.q } : {}), ...(options.roomId ? { roomId: options.roomId } : {}), ...(options.kind ? { kind: options.kind } : {}) })}`,
       "GET",
       undefined,
       { signal }

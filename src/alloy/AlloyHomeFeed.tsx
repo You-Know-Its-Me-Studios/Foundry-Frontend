@@ -12,6 +12,7 @@ import {
   ArrowsClockwise,
   ChatCircle,
   Heart,
+  MagnifyingGlass,
   UserPlus,
   X
 } from "@/components/icons";
@@ -38,7 +39,7 @@ import {
   type HomeProfile,
   type HomeTag
 } from "./homeApi";
-import { Composer, PostCard, feedPath, personPath, postPath, timeAgo } from "./HomePosts";
+import { Composer, DevlogDigestButton, PostCard, feedPath, personPath, postPath, timeAgo } from "./HomePosts";
 import { FollowButton, HomeRightRail, HomeSearch } from "./HomeRightRail";
 import { shareDraft, shareValues } from "./homeShare";
 import { countPostSeen } from "../app/impressions";
@@ -313,9 +314,17 @@ function ActivityList({ onSeen }: { onSeen: () => void }) {
 
 /** The feed, posts and profiles share one layout: the stream, with the rail beside it when there
  * is room. `top` spans both, as the feed's view tabs do. */
-function HomeShell({ top, children }: { top?: ReactNode; children: ReactNode }) {
+function HomeShell({
+  top,
+  className = "",
+  children
+}: {
+  top?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="alloy-page alloy-home-shell">
+    <div className={`alloy-page alloy-home-shell${className ? ` ${className}` : ""}`}>
       {top}
       <div className="alloy-home-layout">
         <div className="alloy-home-stream">{children}</div>
@@ -391,6 +400,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
     view === "bookmarks"
   );
   const [unread, setUnread] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
     if (!signedIn) return;
     const controller = new AbortController();
@@ -445,9 +455,29 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
       top={
         <>
           <header className="alloy-page-title alloy-home-head">
-            <div>
-              <h1>Pulse</h1>
-            </div>
+            <h1>Pulse</h1>
+            {stream && (
+              <div className={`alloy-home-head-tools${searchOpen || q ? " is-open" : ""}`}>
+                {searchOpen || q ? (
+                  <HomeSearch
+                    className="alloy-home-head-search"
+                    autoFocus={searchOpen && !q}
+                    onDone={() => setSearchOpen(false)}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className="alloy-home-search-toggle"
+                    aria-label="Search Pulse"
+                    aria-expanded={false}
+                    onClick={() => setSearchOpen(true)}
+                  >
+                    <MagnifyingGlass size={16} aria-hidden="true" />
+                    <span>Search Pulse</span>
+                  </button>
+                )}
+              </div>
+            )}
           </header>
           {signedIn && (
             <div className="alloy-home-top alloy-home-tabs" role="tablist" aria-label="Pulse">
@@ -475,8 +505,6 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
     >
       {stream && (
         <>
-          {/* Only below 1,000px, where the right column and its search are hidden (home-feed.css). */}
-          <HomeSearch className="alloy-home-search-inline" />
           {q && (
             <p className="alloy-home-searching">
               <span>
@@ -485,7 +513,10 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
               <button
                 type="button"
                 aria-label="Clear Search"
-                onClick={() => change({ q: undefined })}
+                onClick={() => {
+                  setSearchOpen(false);
+                  change({ q: undefined });
+                }}
               >
                 <X size={14} weight="bold" />
               </button>
@@ -496,45 +527,48 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
             key={share ? "share" : "home"}
             initialText={shared}
             autoFocus={share}
+            collapsibleOnPhone={!share}
             onCancel={share ? leaveShare : undefined}
             onPosted={post => {
               if (fits(post)) feed.setItems(current => [post, ...current]);
               if (share) leaveShare();
             }}
           />
-          <div className="alloy-home-pills" role="group" aria-label="Filter by tag">
-            <button type="button" aria-pressed={!tag} onClick={() => change({ tag: undefined })}>
-              All
-            </button>
-            {HOME_TAGS.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                data-tag={item.id}
-                aria-pressed={tag === item.id}
-                onClick={() => change({ tag: tag === item.id ? undefined : item.id })}
-              >
-                {item.label}
+          <div className="alloy-home-filterbar">
+            <div className="alloy-home-pills alloy-home-tag-pills" role="group" aria-label="Filter by tag">
+              <button type="button" aria-pressed={!tag} onClick={() => change({ tag: undefined })}>
+                All
               </button>
-            ))}
-          </div>
-          <div className="alloy-home-pills" role="group" aria-label="Feed view options">
-            {view === "for-you" && (
+              {HOME_TAGS.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-tag={item.id}
+                  aria-pressed={tag === item.id}
+                  onClick={() => change({ tag: tag === item.id ? undefined : item.id })}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="alloy-home-pills alloy-home-view-options" role="group" aria-label="Feed view options">
+              {view === "for-you" && (
+                <button
+                  type="button"
+                  aria-pressed={sortMode === "recent"}
+                  onClick={() => change({ sort: sortMode === "recent" ? undefined : "recent" })}
+                >
+                  Latest
+                </button>
+              )}
               <button
                 type="button"
-                aria-pressed={sortMode === "recent"}
-                onClick={() => change({ sort: sortMode === "recent" ? undefined : "recent" })}
+                aria-pressed={noSlop}
+                onClick={() => change({ noSlop: noSlop ? undefined : "1" })}
               >
-                Latest (Chronological)
+                No AI Drops
               </button>
-            )}
-            <button
-              type="button"
-              aria-pressed={noSlop}
-              onClick={() => change({ noSlop: noSlop ? undefined : "1" })}
-            >
-              No AI-Generated Drops
-            </button>
+            </div>
           </div>
           <PostList list={feed} empty={empty} />
         </>
@@ -569,6 +603,8 @@ function withLoadedReplies(current: ThreadPage | undefined, fresh: ThreadPage): 
     : fresh;
 }
 function HomeThread({ postId }: { postId: string }) {
+  // Back sits at the top of the thread column, so omit the redundant Pulse context toolbar above it.
+  useAlloyBreadcrumbs([]);
   const [thread, setThread] = useState<ThreadPage>();
   const [error, setError] = useState(""),
     [replyTo, setReplyTo] = useState<HomePost>();
@@ -637,14 +673,14 @@ function HomeThread({ postId }: { postId: string }) {
     );
   };
   return (
-    <HomeShell>
+    <HomeShell className="alloy-home-shell-thread">
       <HomeBackBar />
       <ErrorNotice error={error} retry={() => void load()} />
       {!thread && !error && <Loading label="Loading Post…" />}
       {thread && (
         <>
           {root ? (
-            <div id={`post-${root.id}`} className="alloy-home-list">
+            <div id={`post-${root.id}`} className="alloy-home-list alloy-home-thread-root">
               <PostCard
                 post={root}
                 focused={thread.focusId === root.id}
@@ -747,8 +783,9 @@ function HomeThread({ postId }: { postId: string }) {
 /** A member's Alloy profile: follow counts, Follow, their Foundry profile, and their posts and
  * reposts. */
 export function HomeProfilePage() {
+  useAlloyBreadcrumbs([]);
   const { personId = "" } = useParams();
-  const { data } = useApp(),
+  const { data, account } = useApp(),
     signedIn = !!data.session.profileId;
   const location = useLocation();
   const [profile, setProfile] = useState<HomeProfile>(),
@@ -778,6 +815,12 @@ export function HomeProfilePage() {
             viewerFollows: on,
             followers: Math.max(0, current.followers + (on ? 1 : -1))
           }
+        : current
+    );
+  const digestSubscribed = (on: boolean) =>
+    setProfile(current =>
+      current && !!current.viewerDevlogSubscribed !== on
+        ? { ...current, viewerDevlogSubscribed: on }
         : current
     );
   return (
@@ -816,12 +859,22 @@ export function HomeProfilePage() {
             </Link>
             {!profile.self &&
               (signedIn ? (
-                <FollowButton
-                  personId={profile.person.id}
-                  name={profile.person.name}
-                  following={profile.viewerFollows}
-                  onFollow={followed}
-                />
+                <>
+                  {account?.emailVerified !== false && (
+                    <DevlogDigestButton
+                      creatorId={profile.person.id}
+                      name={profile.person.name}
+                      subscribed={!!profile.viewerDevlogSubscribed}
+                      onSubscribed={digestSubscribed}
+                    />
+                  )}
+                  <FollowButton
+                    personId={profile.person.id}
+                    name={profile.person.name}
+                    following={profile.viewerFollows}
+                    onFollow={followed}
+                  />
+                </>
               ) : (
                 <Link
                   className="alloy-home-follow"

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   annotate: vi.fn(async () => ({})),
   create: vi.fn(),
   refresh: vi.fn(async () => {}),
+  receiptStatus: undefined as any,
   person: { id: "author", name: "Author" },
   artifact: {
     id: "work",
@@ -92,7 +93,9 @@ vi.mock("./state", () => ({
   useResource: (_load: unknown, key: string) => ({
     data: key.startsWith("media-url:")
       ? undefined
-      : { artifact: mocks.artifact, versions: mocks.versions, annotations: mocks.annotations },
+      : key.startsWith("receipt:")
+        ? mocks.receiptStatus
+        : { artifact: mocks.artifact, versions: mocks.versions, annotations: mocks.annotations },
     loading: false,
     refresh: mocks.refresh
   }),
@@ -106,7 +109,7 @@ vi.mock("./state", () => ({
     }
   })
 }));
-import { ArtifactCreator, Worktable } from "./Worktable";
+import { ArtifactCreator, HubWorkbenchCollection, Worktable } from "./Worktable";
 let root: Root, container: HTMLDivElement, search: string;
 function Location() {
   search = useLocation().search;
@@ -126,6 +129,7 @@ beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   HTMLElement.prototype.scrollIntoView = vi.fn();
   mocks.annotate.mockClear();
+  mocks.receiptStatus = undefined;
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -216,7 +220,7 @@ it("keeps comparison choices in the URL and returns to the full-width contributi
   await mount();
   await act(() =>
     [...container.querySelectorAll<HTMLButtonElement>("button")]
-      .find(button => button.textContent === "Compare Iterations")!
+      .find(button => button.textContent === "Compare")!
       .click()
   );
   expect(search).toContain("compare=v1");
@@ -301,4 +305,94 @@ it("keeps a manual contribution type until the requested initial type changes", 
   expect(select.textContent).toContain("Image");
   await act(() => renderCreator("code"));
   expect(select.textContent).toContain("Code");
+});
+
+it("keeps Accept Iteration strictly conditional via Acceptance Receipt ACLs and opens Portfolio Use dialog", async () => {
+  mocks.receiptStatus = {
+    available: true,
+    projectName: "Moss & Mechanics",
+    viewer: "owner",
+    canAccept: false,
+    reason: "You cannot accept your own iteration.",
+    portfolioUse: "Portfolio display allowed."
+  };
+  await mount();
+  expect(
+    [...container.querySelectorAll<HTMLButtonElement>(".alloy-worktable-bar button")].find(
+      button => button.textContent?.includes("Accept Iteration")
+    )
+  ).toBeUndefined();
+
+  mocks.receiptStatus = {
+    available: true,
+    projectName: "Moss & Mechanics",
+    viewer: "owner",
+    canAccept: true,
+    portfolioUse: "Contributor may show work after launch."
+  };
+  await mount();
+  const acceptButton = [
+    ...container.querySelectorAll<HTMLButtonElement>(".alloy-worktable-bar button")
+  ].find(button => button.textContent?.includes("Accept Iteration"))!;
+  expect(acceptButton).toBeDefined();
+  // jsdom lacks showModal on HTMLDialogElement unless stubbed.
+  HTMLDialogElement.prototype.showModal ??= function showModal() {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close ??= function close() {
+    this.removeAttribute("open");
+  };
+  await act(() => acceptButton.click());
+  expect(document.body.textContent).toContain("Agreed Portfolio Use");
+  expect(document.body.textContent).toContain("Contributor may show work after launch.");
+});
+
+it("defaults HubWorkbenchCollection to a Visual Studio Card Grid with Grid/Table toggle, Accepted badge, and kind filter", async () => {
+  await act(() =>
+    root.render(
+      <MemoryRouter initialEntries={["/alloy/communities/hub?view=work"]}>
+        <Location />
+        <div className="alloy-app">
+          <HubWorkbenchCollection
+            communityId="hub"
+            hubName="Moss & Mechanics"
+            joined
+            rooms={[conversation]}
+            people={[mocks.person]}
+            artifacts={[
+              {
+                id: "a1",
+                conversationId: "room",
+                title: "Key Art Lighting Pass",
+                kind: "image",
+                intent: "ready-review",
+                ownerId: "author",
+                latestVersion: 2,
+                createdAt: "2026-11-01T10:00:00Z",
+                observationCount: 3,
+                accepted: true
+              }
+            ]}
+          />
+        </div>
+      </MemoryRouter>
+    )
+  );
+  expect(container.querySelector(".alloy-workbench-grid")).not.toBeNull();
+  expect(container.querySelector(".alloy-work-card-accepted")?.textContent).toContain("Accepted");
+  expect(container.querySelector(".alloy-contribution-table")).toBeNull();
+  const tableToggle = [...container.querySelectorAll<HTMLButtonElement>("button")].find(
+    button => button.textContent === "Table"
+  )!;
+  await act(() => tableToggle.click());
+  expect(container.querySelector(".alloy-contribution-table")).not.toBeNull();
+  expect(container.querySelector(".alloy-accepted-pill")?.textContent).toContain("Accepted");
+  const kindTrigger = container.querySelector<HTMLButtonElement>('[aria-label="Filter by Type"]')!;
+  await act(() => kindTrigger.click());
+  await act(() =>
+    [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+      .find(option => option.textContent === "3D Model")!
+      .click()
+  );
+  expect(search).toContain("kind=model");
 });

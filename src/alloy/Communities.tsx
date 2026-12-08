@@ -31,6 +31,9 @@ import { discoveryJoiningLabels } from "./communityShared";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import "./hubs.css";
 
+const hubTypeLabel = (template?: string) =>
+  template === "project" ? "Team Hub" : spaceTypeLabel(template);
+
 export function Communities() {
   const { home, refresh } = useAlloy(),
     paging = useAction();
@@ -171,7 +174,7 @@ export function Communities() {
                 <option value="">All Types</option>
                 {(home?.templates || []).map(template => (
                   <option key={template.id} value={template.id}>
-                    {template.name}
+                    {template.id === "project" ? "Team Hub" : template.name}
                   </option>
                 ))}
               </Select>
@@ -216,7 +219,16 @@ export function Communities() {
                   </div>
                   <div className="alloy-hub-row-copy">
                     <h2>{community.name}</h2>
-                    <span className="alloy-hub-type">{spaceTypeLabel(community.template)}</span>
+                    <div className="alloy-hub-row-meta">
+                      <span className="alloy-hub-type">{hubTypeLabel(community.template)}</span>
+                      {typeof community.memberCount === "number" && (
+                        <span className="alloy-hub-row-members">
+                          <UsersThree size={14} aria-hidden="true" />
+                          {community.memberCount}{" "}
+                          {community.memberCount === 1 ? "member" : "members"}
+                        </span>
+                      )}
+                    </div>
                     <p>
                       {community.description ||
                         spacePurposeLabel(community, home?.templates) ||
@@ -235,8 +247,7 @@ export function Communities() {
                     )}
                     {community.joined ? "Joined" : membershipLabels[community.visibility]}
                   </span>
-                  {/* A joined Hub opens from its row itself. */}
-                  {community.joined ? null : community.visibility === "private" ? (
+                  {community.joined || community.visibility === "private" ? (
                     <Link
                       className="alloy-secondary"
                       to={alloyPath(`/alloy/communities/${community.id}`)}

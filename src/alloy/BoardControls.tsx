@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { DotsThree, ArrowUp, ArrowDown } from "@/components/icons";
+import { DotsThree, ArrowUp, ArrowDown, LockSimple, WarningCircle } from "@/components/icons";
 import { useAlloy, useResource } from "./state";
 import { ErrorNotice, Select } from "./ui";
 import { ActionPopover } from "./ActionPopover";
@@ -313,6 +313,34 @@ export function FilterChoice({
         </div>
       )}
     </div>
+  );
+}
+export function ScopeLocksFilterChip({
+  active,
+  lockCount,
+  conflictCount,
+  toggle
+}: {
+  active: boolean;
+  lockCount: number;
+  conflictCount: number;
+  toggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`alloy-board-quick-chip${active ? " is-active" : ""}${conflictCount > 0 ? " has-conflict" : ""}`}
+      aria-pressed={active}
+      onClick={toggle}
+    >
+      {conflictCount > 0 ? (
+        <WarningCircle size={14} weight="fill" aria-hidden="true" />
+      ) : (
+        <LockSimple size={14} aria-hidden="true" />
+      )}
+      <span>Scope Locks</span>
+      {lockCount > 0 && <span className="alloy-count">{lockCount}</span>}
+    </button>
   );
 }
 export function SourcePicker({ hub, add }: { hub: string; add: (source: TaskSource) => void }) {

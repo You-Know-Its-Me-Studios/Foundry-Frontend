@@ -71,7 +71,7 @@ const submit = () =>
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
 
-it("offers an editable Shipped post with the product attached, and posts it to Alloy Home", async () => {
+it("offers an editable Shipped post with the product attached, and posts it to Pulse", async () => {
   mocks.create.mockResolvedValue({ id: "post-9" });
   await render(<ShareToAlloyModal item={product} onClose={() => {}} />);
   expect(text().value).toBe("Just shipped Dialogue Kit on Foundry.");
@@ -88,7 +88,7 @@ it("offers an editable Shipped post with the product attached, and posts it to A
     tag: "shipped",
     embed: { kind: "product", id: "kit" }
   });
-  expect(document.querySelector('[role="status"]')?.textContent).toBe("Your post is on Alloy Home.");
+  expect(document.querySelector('[role="status"]')?.textContent).toBe("Your post is on Pulse.");
   const view = [...document.querySelectorAll("a")].find(link => link.textContent === "View Post");
   expect(view?.getAttribute("href")).toContain("/alloy/posts/post-9");
 });
@@ -115,13 +115,13 @@ it("still attaches the work when its preview cannot load", async () => {
 
 it("keeps the post and shows why when sharing fails; Not now closes, and an empty post cannot be shared", async () => {
   const close = vi.fn();
-  mocks.create.mockRejectedValue(new Error("Alloy Home is unavailable."));
+  mocks.create.mockRejectedValue(new Error("Pulse is unavailable."));
   await render(<ShareToAlloyModal item={product} onClose={close} />);
   await submit();
-  expect(document.body.textContent).toContain("Alloy Home is unavailable.");
+  expect(document.body.textContent).toContain("Pulse is unavailable.");
   expect(text().value).toBe("Just shipped Dialogue Kit on Foundry.");
   await type("   ");
-  expect(button("Share to Alloy Home")?.disabled).toBe(true);
+  expect(button("Share to Pulse")?.disabled).toBe(true);
   await act(async () => button("Not now")!.click());
   expect(close).toHaveBeenCalledOnce();
 });

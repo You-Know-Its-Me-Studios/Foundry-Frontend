@@ -19,8 +19,11 @@ import {
   BookmarkSimple,
   ChartBar,
   ChatCircle,
+  Check,
+  Clock,
   Code,
   DotsThree,
+  EnvelopeSimple,
   Eye,
   ImageSquare,
   LinkSimple,
@@ -55,9 +58,11 @@ import {
   homeApi,
   tagLabel,
   type FoundryEmbed,
+  type HomeExpressLimits,
   type HomePost,
   type HomeTag,
-  type LinkPreview
+  type LinkPreview,
+  type ScheduledPulsePost
 } from "./homeApi";
 import { HomeCodeCaption } from "./HomeCodeCaption";
 import { FoundryEmbedCard } from "./HomeEmbedCard";
@@ -746,7 +751,7 @@ function usePhoneViewport() {
 }
 
 /** On phones, portals sheets outside .alloy-home-shell (which uses container-type: inline-size
- * and traps position: fixed) while staying inside .alloy-app so all theme tokens apply. */
+ * and traps position: fixed) while staying inside the active dialog or .alloy-app so all theme tokens apply. */
 function PopoverLayer({
   anchor,
   children
@@ -756,11 +761,17 @@ function PopoverLayer({
 }) {
   const phone = usePhoneViewport();
   if (!phone || typeof document === "undefined") return <>{children}</>;
-  const host = anchor.current?.closest(".alloy-app") ?? document.body;
+  const host = anchor.current?.closest("dialog, .alloy-app") ?? document.body;
   return createPortal(children, host);
 }
 
-const KIND_NAME = { product: "Product", course: "Course", project: "Project", blog: "Blog Post" } as const;
+const KIND_NAME = {
+  product: "Product",
+  course: "Course",
+  project: "Project",
+  blog: "Blog Post",
+  glint: "Glint Game"
+} as const;
 const attachableLine = (item: FoundryEmbed) =>
   item.kind === "product"
     ? [item.priceLabel, item.categoryLabel].filter(Boolean).join(" · ")
@@ -768,10 +779,12 @@ const attachableLine = (item: FoundryEmbed) =>
       ? `${item.priceLabel} · ${item.lessonCount} ${item.lessonCount === 1 ? "Lesson" : "Lessons"}`
       : item.kind === "blog"
         ? item.description
-        : item.tagline || `${item.openRoles} ${item.openRoles === 1 ? "Open Role" : "Open Roles"}`;
+        : item.kind === "glint"
+          ? [item.priceLabel, item.genreLabel, item.summary].filter(Boolean).join(" · ")
+          : item.tagline || `${item.openRoles} ${item.openRoles === 1 ? "Open Role" : "Open Roles"}`;
 
-/** Attach from Foundry: the member's own published products, courses, blog posts and public projects, up
- * to ten of each, with a search of their titles to reach the rest. */
+/** Attach from Foundry or Glint: the member's own published products, courses, Glint games,
+ * blog posts and public projects, with a title search to reach the rest. */
 function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState(""),
@@ -809,8 +822,8 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
       <button
         type="button"
         className="alloy-icon"
-        aria-label="Attach from Foundry"
-        title="Attach a Product, Course, or Project"
+        aria-label="Attach from Foundry or Glint"
+        title="Attach a Product, Course, Project, Blog Post, or Glint Game"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(value => !value)}
@@ -824,9 +837,9 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
             aria-hidden="true"
             onClick={() => setOpen(false)}
           />
-          <div ref={sheet} className="alloy-home-popover" role="dialog" aria-label="Attach from Foundry">
+          <div ref={sheet} className="alloy-home-popover" role="dialog" aria-label="Attach from Foundry or Glint">
             <div className="alloy-home-popover-head">
-              <p className="alloy-home-popover-title">Attach from Foundry</p>
+              <p className="alloy-home-popover-title">Attach from Foundry &amp; Glint</p>
               <button
                 type="button"
                 className="alloy-icon alloy-home-popover-close"
@@ -840,8 +853,8 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
               <MagnifyingGlass size={16} aria-hidden="true" />
               <input
                 type="search"
-                aria-label="Search your products, courses and projects"
-                placeholder="Search your work"
+                aria-label="Search your products, courses, projects, blog posts and Glint games"
+                placeholder="Search your work and Glint games"
                 maxLength={100}
                 autoFocus={typeof window !== "undefined" && !!window.matchMedia?.("(pointer: fine)")?.matches}
                 value={query}
@@ -869,7 +882,7 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
                 <p className="alloy-home-popover-note">
                   {q
                     ? `Nothing of yours matches "${q}".`
-                    : "Publish a product or course, or a public project, on Foundry to attach it here."}
+                    : "Publish a product, course, Glint game, or public project to attach it here."}
                 </p>
               )}
               {items?.map(item => (
@@ -890,6 +903,295 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
             </div>
           </div>
         </PopoverLayer>
+      )}
+    </div>
+  );
+}
+
+const SCHEDULE_TEXT_LIMIT = 3000;
+
+function toLocalDateTimeInput(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function defaultScheduleDateTime() {
+  const target = new Date(Date.now() + 60 * 60_000);
+  target.setMinutes(Math.ceil(target.getMinutes() / 15) * 15, 0, 0);
+  return toLocalDateTimeInput(target);
+}
+
+function formatScheduledTime(iso: string) {
+  const parsed = Date.parse(iso);
+  if (!Number.isFinite(parsed)) return iso;
+  return new Date(parsed).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
+/** Schedule a Pulse post and manage the member's scheduled queue. Rendered only when
+ * `GET /api/alloy/home/express/limits` grants `scheduledPosts`. */
+function ScheduleMenu({
+  draftText,
+  tag,
+  hasNonTextAttachment,
+  queued,
+  defaultOpen = false,
+  onDefaultOpenHandled,
+  onScheduled,
+  onCancelled
+}: {
+  draftText: string;
+  tag?: HomeTag;
+  hasNonTextAttachment: boolean;
+  queued: ScheduledPulsePost[];
+  defaultOpen?: boolean;
+  onDefaultOpenHandled?: () => void;
+  onScheduled: (post: ScheduledPulsePost) => void;
+  onCancelled: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [when, setWhen] = useState(defaultScheduleDateTime);
+  const [sendDigest, setSendDigest] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string>();
+  const action = useAction();
+  const box = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const whenId = useId();
+  useDismiss(box, open, () => setOpen(false), sheet);
+
+  useEffect(() => {
+    if (!defaultOpen) return;
+    setOpen(true);
+    onDefaultOpenHandled?.();
+  }, [defaultOpen, onDefaultOpenHandled]);
+
+  const trimmed = draftText.trim();
+  const tooLong = trimmed.length > SCHEDULE_TEXT_LIMIT;
+  const parsedAt = when ? Date.parse(when) : NaN;
+  const futureEnough = Number.isFinite(parsedAt) && parsedAt > Date.now() + 60_000;
+  const canSubmit = !!trimmed && !tooLong && !hasNonTextAttachment && futureEnough && !action.pending;
+
+  const submitSchedule = () =>
+    void action.run(async () => {
+      if (!trimmed) throw new Error("Write your post text before scheduling.");
+      if (hasNonTextAttachment)
+        throw new Error("Scheduled posts support text and a tag. Remove images, code, or embeds first.");
+      if (tooLong) throw new Error(`Keep scheduled posts to ${SCHEDULE_TEXT_LIMIT.toLocaleString()} characters.`);
+      if (!Number.isFinite(parsedAt) || parsedAt <= Date.now() + 60_000)
+        throw new Error("Choose a publish time at least 1 minute in the future.");
+      const created = await homeApi.schedule({
+        text: trimmed,
+        ...(tag ? { tag } : {}),
+        publishAt: new Date(parsedAt).toISOString(),
+        sendDevlogDigest: sendDigest
+      });
+      setWhen(defaultScheduleDateTime());
+      setSendDigest(false);
+      setOpen(false);
+      onScheduled(created);
+    });
+
+  const cancelItem = (id: string) =>
+    void action.run(async () => {
+      setCancellingId(id);
+      try {
+        await homeApi.cancelScheduled(id);
+        onCancelled(id);
+      } finally {
+        setCancellingId(undefined);
+      }
+    });
+
+  return (
+    <div className="alloy-home-menu-anchor" ref={box}>
+      {queued.length > 0 ? (
+        <button
+          type="button"
+          className="alloy-home-schedule-pill"
+          aria-label={`Schedule post, ${queued.length} scheduled`}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => {
+            if (!open) setWhen(defaultScheduleDateTime());
+            setOpen(value => !value);
+          }}
+        >
+          <Clock size={14} aria-hidden="true" />
+          <span>Scheduled · {queued.length}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="alloy-icon"
+          aria-label="Schedule Post"
+          title="Schedule Post"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => {
+            if (!open) setWhen(defaultScheduleDateTime());
+            setOpen(value => !value);
+          }}
+        >
+          <Clock size={20} />
+        </button>
+      )}
+      {open && (
+        <PopoverLayer anchor={box}>
+          <div
+            className="alloy-home-popover-backdrop"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            ref={sheet}
+            className="alloy-home-popover alloy-home-popover-schedule"
+            role="dialog"
+            aria-label="Schedule Post"
+          >
+            <div className="alloy-home-popover-head">
+              <p className="alloy-home-popover-title">Schedule Post</p>
+              <button
+                type="button"
+                className="alloy-icon alloy-home-popover-close"
+                aria-label="Close"
+                onClick={() => setOpen(false)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="alloy-home-schedule-form">
+              <label className="alloy-home-schedule-field" htmlFor={whenId}>
+                <span>Publish at</span>
+                <input
+                  id={whenId}
+                  type="datetime-local"
+                  value={when}
+                  min={toLocalDateTimeInput(new Date(Date.now() + 2 * 60_000))}
+                  disabled={action.pending}
+                  onChange={event => setWhen(event.target.value)}
+                  onKeyDown={event => {
+                    if (event.key === "Enter") event.preventDefault();
+                  }}
+                />
+              </label>
+              <label className="alloy-home-schedule-check">
+                <input
+                  type="checkbox"
+                  checked={sendDigest}
+                  disabled={action.pending}
+                  onChange={event => setSendDigest(event.target.checked)}
+                />
+                <span>Send to Devlog Digest subscribers</span>
+              </label>
+              {hasNonTextAttachment && (
+                <p className="alloy-home-schedule-hint">
+                  Scheduled posts support text and a tag. Post now to include images, code, or embeds.
+                </p>
+              )}
+              {!hasNonTextAttachment && !trimmed && (
+                <p className="alloy-home-schedule-hint">
+                  Write your post above, then pick a future time to queue it.
+                </p>
+              )}
+              {tooLong && (
+                <p className="alloy-home-schedule-hint">
+                  Scheduled posts can be up to {SCHEDULE_TEXT_LIMIT.toLocaleString()} characters.
+                </p>
+              )}
+              <ErrorNotice error={action.error} />
+              <div className="alloy-home-schedule-actions">
+                <button
+                  type="button"
+                  className="alloy-primary"
+                  disabled={!canSubmit}
+                  onClick={submitSchedule}
+                >
+                  {action.pending && !cancellingId ? "Scheduling…" : "Schedule Post"}
+                </button>
+              </div>
+            </div>
+            {queued.length > 0 && (
+              <div className="alloy-home-schedule-queue">
+                <p className="alloy-home-popover-title">Queued ({queued.length})</p>
+                <ul className="alloy-home-schedule-list">
+                  {queued.map(item => (
+                    <li key={item.id}>
+                      <div className="alloy-home-schedule-item-copy">
+                        <small>
+                          {formatScheduledTime(item.publishAt)}
+                          {item.tag ? ` · ${tagLabel(item.tag)}` : ""}
+                          {item.sendDevlogDigest ? " · Digest" : ""}
+                        </small>
+                        <p>{item.text}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="alloy-icon"
+                        aria-label="Cancel scheduled post"
+                        disabled={action.pending}
+                        onClick={() => cancelItem(item.id)}
+                      >
+                        <Trash size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </PopoverLayer>
+      )}
+    </div>
+  );
+}
+
+/** Subscribe or unsubscribe from a creator's opt-in Devlog Digest emails. Open to all verified members. */
+export function DevlogDigestButton({
+  creatorId,
+  name,
+  subscribed,
+  onSubscribed
+}: {
+  creatorId: string;
+  name: string;
+  subscribed: boolean;
+  onSubscribed: (on: boolean) => void;
+}) {
+  const toggle = useOptimisticToggle(
+    subscribed,
+    on => homeApi.devlogSubscribe(creatorId, on),
+    onSubscribed
+  );
+  return (
+    <div className="alloy-home-digest-wrap">
+      <button
+        type="button"
+        className={`alloy-home-digest${subscribed ? " is-subscribed" : ""}`}
+        aria-pressed={subscribed}
+        aria-label={
+          subscribed
+            ? `Unsubscribe from ${name}'s Devlog Digest`
+            : `Subscribe to ${name}'s Devlog Digest`
+        }
+        onClick={toggle.toggle}
+      >
+        {subscribed ? (
+          <Check size={14} weight="bold" aria-hidden="true" />
+        ) : (
+          <EnvelopeSimple size={15} aria-hidden="true" />
+        )}
+        <span className="alloy-home-digest-state">
+          {subscribed ? "Digest Subscribed" : "Devlog Digest"}
+        </span>
+      </button>
+      {toggle.error && (
+        <p className="alloy-home-follow-error" role="alert">
+          {toggle.error}
+        </p>
       )}
     </div>
   );
@@ -981,6 +1283,7 @@ function TextSection({
   placeholder,
   disabled,
   autoFocus,
+  rows = 2,
   overFrom,
   fade
 }: {
@@ -990,6 +1293,7 @@ function TextSection({
   placeholder: string;
   disabled: boolean;
   autoFocus?: boolean;
+  rows?: number;
   /** Where the text passes the post limit; from there it shows in red. Display only. */
   overFrom?: number;
   /** What gives way to a trailing link's card once posted (hiddenForCard, the rule posts hide
@@ -1033,7 +1337,7 @@ function TextSection({
         className="alloy-home-input"
         aria-label={label}
         placeholder={placeholder}
-        rows={2}
+        rows={rows}
         disabled={disabled}
         autoFocus={autoFocus}
         value={value}
@@ -1058,13 +1362,14 @@ function TextSection({
 const MINUS = String.fromCharCode(0x2212);
 const characters = (n: number) => `${n} ${n === 1 ? "character" : "characters"}`;
 
-/** The post and reply composer: text, code blocks, one image and the first link's preview. */
+/** The post and reply composer: text, code blocks, one image, Foundry/Glint embeds and optional scheduling. */
 export function Composer({
   replyTo,
   onPosted,
   autoFocus = false,
   initialText,
-  onCancel
+  onCancel,
+  collapsibleOnPhone = false
 }: {
   replyTo?: HomePost;
   onPosted: (post: HomePost) => void;
@@ -1073,10 +1378,55 @@ export function Composer({
   initialText?: string;
   /** Shows Cancel, which discards the draft through the caller. */
   onCancel?: () => void;
+  /** Collapses the composer to a single-line trigger pill on mobile (<768px) until tapped. */
+  collapsibleOnPhone?: boolean;
 }) {
   const { application, data, account } = useApp(),
     profileId = data.session.profileId,
     me = usePerson();
+  const phone = usePhoneViewport();
+  const [expanded, setExpanded] = useState(false);
+  const [openScheduleOnExpand, setOpenScheduleOnExpand] = useState(false);
+  const [limits, setLimits] = useState<HomeExpressLimits>();
+  const [queued, setQueued] = useState<ScheduledPulsePost[]>([]);
+  const [scheduledNotice, setScheduledNotice] = useState("");
+  const verifiedMember = !!profileId && account?.emailVerified !== false && !me?.moderationHidden;
+
+  useEffect(() => {
+    if (!verifiedMember || replyTo) {
+      setLimits(undefined);
+      setQueued([]);
+      return;
+    }
+    const controller = new AbortController();
+    let active = true;
+    void homeApi
+      .expressLimits(controller.signal)
+      .then(result => {
+        if (!active) return;
+        setLimits(result);
+        if (!result.scheduledPosts) {
+          setQueued([]);
+          return;
+        }
+        return homeApi.scheduled(controller.signal).then(response => {
+          if (!active) return;
+          setQueued(response.items.filter(item => item.status === "scheduled"));
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [verifiedMember, profileId, replyTo]);
+
+  useEffect(() => {
+    if (!scheduledNotice) return;
+    const timer = setTimeout(() => setScheduledNotice(""), 4000);
+    return () => clearTimeout(timer);
+  }, [scheduledNotice]);
+
   const [blocks, setBlocks] = useState<DraftBlock[]>(() => [
     { ...textBlock(), text: initialText || "" }
   ]);
@@ -1211,6 +1561,56 @@ export function Composer({
       </div>
     );
 
+  const collapsedPhone = collapsibleOnPhone && !replyTo && phone && !expanded;
+  if (collapsedPhone) {
+    return (
+      <div className="alloy-home-composer-collapsed">
+        <button
+          type="button"
+          className="alloy-home-composer-trigger"
+          aria-expanded="false"
+          onClick={() => setExpanded(true)}
+        >
+          <span className="alloy-home-composer-avatar" aria-hidden="true">
+            <Avatar person={me} initials />
+          </span>
+          <span className="alloy-home-composer-prompt">What are you making?</span>
+          <span className="alloy-home-composer-pill">Post</span>
+        </button>
+        {limits?.scheduledPosts && queued.length > 0 && (
+          <button
+            type="button"
+            className="alloy-home-schedule-pill alloy-home-schedule-pill-inline"
+            onClick={() => {
+              setOpenScheduleOnExpand(true);
+              setExpanded(true);
+            }}
+          >
+            <Clock size={14} aria-hidden="true" />
+            <span>Scheduled · {queued.length}</span>
+          </button>
+        )}
+        {scheduledNotice && (
+          <p className="alloy-home-schedule-status" role="status">
+            {scheduledNotice}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const resetDraft = () => {
+    setBlocks([textBlock()]);
+    setImage(undefined);
+    setPicked(undefined);
+    setPreview(null);
+    setLinkEmbed(null);
+    setCardFor(undefined);
+    setAttached(undefined);
+    setTag(undefined);
+    setClientId(crypto.randomUUID());
+  };
+
   const change = (key: string, patch: Partial<PostBlock>) =>
     setBlocks(current =>
       current.map(block => (block.key === key ? ({ ...block, ...patch } as DraftBlock) : block))
@@ -1254,15 +1654,8 @@ export function Composer({
         ...(replyTo ? { replyToId: replyTo.id } : tag ? { tag } : {}),
         ...(attached ? { embed: { kind: attached.kind, id: attached.id } } : {})
       });
-      setBlocks([textBlock()]);
-      setImage(undefined);
-      setPicked(undefined);
-      setPreview(null);
-      setLinkEmbed(null);
-      setCardFor(undefined);
-      setAttached(undefined);
-      setTag(undefined);
-      setClientId(crypto.randomUUID());
+      resetDraft();
+      if (collapsibleOnPhone && phone) setExpanded(false);
       onPosted(post);
     });
   // As on the posted card: a trailing first link fades once its card shows here. Attached work in
@@ -1277,6 +1670,14 @@ export function Composer({
     !blocks.some(block => (block.kind === "text" ? block.text.trim() : block.code.trim())) &&
     !image &&
     !attached;
+  const plainDraftText = blocks
+    .filter((block): block is DraftBlock & { kind: "text" } => block.kind === "text")
+    .map(block => block.text)
+    .join("\n\n");
+  const hasNonTextAttachment =
+    blocks.some(block => block.kind === "code") || !!(image || picked || attached);
+  const dismissComposer =
+    onCancel || (collapsibleOnPhone && !replyTo && phone ? () => setExpanded(false) : undefined);
   return (
     <form
       className="alloy-home-composer"
@@ -1296,8 +1697,9 @@ export function Composer({
               label={replyTo ? "Reply" : "Post"}
               placeholder={replyTo ? "Write a reply" : "What are you making?"}
               value={block.text}
+              rows={replyTo ? 1 : 2}
               disabled={action.pending}
-              autoFocus={autoFocus && index === 0}
+              autoFocus={(autoFocus || (collapsibleOnPhone && phone && expanded)) && index === 0}
               overFrom={overFrom[index]}
               fade={
                 trailing?.block === index ? hiddenForCard(block.text, trailing.from) : undefined
@@ -1362,6 +1764,11 @@ export function Composer({
           linkEmbed && <FoundryEmbedCard embed={linkEmbed} interactive={false} />
         )}
         {preview && <LinkCard link={preview} />}
+        {scheduledNotice && (
+          <p className="alloy-home-schedule-status" role="status">
+            {scheduledNotice}
+          </p>
+        )}
         <ErrorNotice error={uploadError || startError || action.error} />
       </div>
       <div className="alloy-home-composer-bar">
@@ -1413,15 +1820,34 @@ export function Composer({
           </button>
           <AttachMenu onPick={setAttached} />
           {!replyTo && <TagMenu tag={tag} onPick={setTag} />}
+          {!replyTo && limits?.scheduledPosts && (
+            <ScheduleMenu
+              draftText={plainDraftText}
+              tag={tag}
+              hasNonTextAttachment={hasNonTextAttachment}
+              queued={queued}
+              defaultOpen={openScheduleOnExpand}
+              onDefaultOpenHandled={() => setOpenScheduleOnExpand(false)}
+              onScheduled={item => {
+                setQueued(current =>
+                  [...current, item].sort((a, b) => a.publishAt.localeCompare(b.publishAt))
+                );
+                resetDraft();
+                setScheduledNotice(`Scheduled for ${formatScheduledTime(item.publishAt)}.`);
+                if (collapsibleOnPhone && phone) setExpanded(false);
+              }}
+              onCancelled={id => setQueued(current => current.filter(item => item.id !== id))}
+            />
+          )}
           <span className="sr-only" aria-live="polite">
             {announcement}
           </span>
-          {onCancel && (
+          {dismissComposer && (
             <button
               type="button"
               className="alloy-secondary"
               disabled={action.pending}
-              onClick={onCancel}
+              onClick={dismissComposer}
             >
               Cancel
             </button>

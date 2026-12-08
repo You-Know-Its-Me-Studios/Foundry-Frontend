@@ -16,6 +16,7 @@ import {
   X,
   Cube,
   LockSimple,
+  Package,
   WarningCircle
 } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
@@ -42,8 +43,10 @@ import {
   initials,
   ColumnNameInput,
   TaskMoveMenu,
-  FilterChoice
+  FilterChoice,
+  ScopeLocksFilterChip
 } from "./BoardControls";
+import { hiveApi, type SessionCapsule } from "./hiveApi";
 import { TaskDialog } from "./BoardTaskDialog";
 import { ContextPackDialog } from "./Hive";
 export function HubBoard({ communityId }: { communityId: string }) {
@@ -88,8 +91,23 @@ export function HubBoard({ communityId }: { communityId: string }) {
   const key = JSON.stringify(query),
     state = useResource(
       signal => boardApi.list(communityId, query, signal),
-      `board:${communityId}:${key}`
+      `board:${communityId}:${key}`,
+      { hubId: communityId }
     );
+  const hubCapsules = useResource(
+    signal => hiveApi.capsules(communityId, undefined, signal),
+    `hive-capsules:${communityId}:all`,
+    { hubId: communityId }
+  );
+  const capsulesByTaskId = new Map<string, SessionCapsule[]>();
+  for (const capsule of hubCapsules.data?.items || []) {
+    const taskId = capsule.taskId || capsule.task?.id;
+    if (!taskId) continue;
+    const list = capsulesByTaskId.get(taskId) || [];
+    list.push(capsule);
+    capsulesByTaskId.set(taskId, list);
+  }
+  const lockedOnly = params.get("locked") === "yes";
   const [error, setError] = useState(""),
     [moving, setMoving] = useState(false),
     [announcement, setAnnouncement] = useState(""),
@@ -194,7 +212,24 @@ export function HubBoard({ communityId }: { communityId: string }) {
       : boardColumns;
   const titles: BoardColumnTitles = { ...columnTitles(state.data?.columnDefinitions), ...renamed },
     canRename = !!state.data?.canWrite && !!state.data?.canManage;
-  const rows = (column: BoardColumn) => state.data?.columns[column]?.items || [];
+  const allRows = (column: BoardColumn) => state.data?.columns[column]?.items || [];
+  const rows = (column: BoardColumn) => {
+    const items = allRows(column);
+    return lockedOnly ? items.filter(item => (item.scopePaths?.length ?? 0) > 0) : items;
+  };
+  const columnTotal = (column: BoardColumn) =>
+    lockedOnly ? rows(column).length : state.data?.columns[column]?.total || 0;
+  const activeLockedTasks = lockingColumns.flatMap(column =>
+    allRows(column).filter(task => !task.archivedAt && (task.scopePaths?.length ?? 0) > 0)
+  );
+  const scopedTaskCount = boardColumns.reduce(
+    (sum, column) => sum + allRows(column).filter(task => (task.scopePaths?.length ?? 0) > 0).length,
+    0
+  );
+  const lockCount = activeLockedTasks.length || scopedTaskCount;
+  const conflictCount = activeLockedTasks.filter(
+    task => (task.scopeConflicts?.length ?? 0) > 0
+  ).length;
   const focusRename = (column: BoardColumn) =>
     requestAnimationFrame(() =>
       Array.from(boardRoot.current?.querySelectorAll<HTMLElement>("[data-column-rename]") || [])
@@ -397,10 +432,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
       if (mounted.current) setLoadingMore(undefined);
     }
   }
-  const count = boardColumns.reduce(
-      (sum, column) => sum + (state.data?.columns[column]?.total || 0),
-      0
-    ),
+  const count = boardColumns.reduce((sum, column) => sum + columnTotal(column), 0),
     selectedTask = params.get("task"),
     initialColumn = boardColumns.includes(params.get("column") as BoardColumn)
       ? (params.get("column") as BoardColumn)
@@ -472,6 +504,14 @@ export function HubBoard({ communityId }: { communityId: string }) {
                   onChange={event => setSearch(event.target.value)}
                 />
               </span>
+            </div>
+            <div className="alloy-board-quick-filters" aria-label="Quick Filters">
+              <ScopeLocksFilterChip
+                active={lockedOnly}
+                lockCount={lockCount}
+                conflictCount={conflictCount}
+                toggle={() => change("locked", lockedOnly ? undefined : "yes")}
+              />
             </div>
             {activeFilters.length > 0 && (
               <div className="alloy-board-chips" aria-label="Active Filters">
@@ -602,20 +642,28 @@ export function HubBoard({ communityId }: { communityId: string }) {
           ) : (
             state.data && (
               <>
-                <div className="alloy-board-status-switcher" role="tablist" aria-label="Task status columns">
-                  {displayColumns.map(col => (
-                    <button
-                      key={col}
-                      type="button"
-                      role="tab"
-                      aria-selected={mobileColumn === col}
-                      className={mobileColumn === col ? "is-active" : undefined}
-                      onClick={() => setMobileColumn(col)}
-                    >
-                      <span>{titles[col]}</span>
-                      <span className="alloy-count">{state.data!.columns[col]?.total || 0}</span>
-                    </button>
-                  ))}
+                <div className="alloy-board-status-switcher-wrap">
+                  <div
+                    className="alloy-board-status-switcher"
+                    role="tablist"
+                    aria-label="Task status columns"
+                  >
+                    {displayColumns.map(col => (
+                      <button
+                        key={col}
+                        type="button"
+                        role="tab"
+                        aria-selected={mobileColumn === col}
+                        className={mobileColumn === col ? "is-active" : undefined}
+                        data-column={col}
+                        onClick={() => setMobileColumn(col)}
+                      >
+                        <span className="alloy-column-dot" aria-hidden="true" />
+                        <span>{titles[col]}</span>
+                        <span className="alloy-count">{columnTotal(col)}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="alloy-board-columns" aria-label="Kanban Board Columns">
                   {displayColumns.map(column => (
@@ -667,7 +715,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
                         ) : (
                           <span className="alloy-column-title">{titles[column]}</span>
                         )}{" "}
-                        <span className="alloy-count">{state.data!.columns[column]?.total || 0}</span>
+                        <span className="alloy-count">{columnTotal(column)}</span>
                       </h2>
                       {canRename && editingColumn !== column && (
                         <button
@@ -805,6 +853,24 @@ export function HubBoard({ communityId }: { communityId: string }) {
                                 </span>
                               );
                             })()}
+                            {(() => {
+                              const taskCapsules = capsulesByTaskId.get(task.id);
+                              if (!taskCapsules?.length) return null;
+                              const latest = taskCapsules[0];
+                              const label = latest.agentLabel
+                                ? `Capsule · ${latest.agentLabel}`
+                                : `${taskCapsules.length} ${taskCapsules.length === 1 ? "Capsule" : "Capsules"}`;
+                              return (
+                                <span
+                                  className="alloy-task-capsule-badge"
+                                  data-tooltip={latest.summary}
+                                  aria-label={`${taskCapsules.length} Session ${taskCapsules.length === 1 ? "Capsule" : "Capsules"}${latest.agentLabel ? ` from ${latest.agentLabel}` : ""}`}
+                                >
+                                  <Package size={13} aria-hidden="true" />
+                                  {label}
+                                </span>
+                              );
+                            })()}
                             {column !== "done" && task.checklist.total > 0 && (
                               <span>
                                 <CheckSquare size={14} />
@@ -935,6 +1001,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
           confirmSwitch={() => {
             if (requestedTask) openTask(requestedTask.id, requestedTask.column);
           }}
+          onCapsulePosted={() => void hubCapsules.refresh?.()}
           saved={async (id, beforeNavigate) => {
             await state.refresh();
             if (!isCurrent()) return;

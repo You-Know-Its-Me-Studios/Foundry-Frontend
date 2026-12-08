@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => {
     alloy: {} as Record<string, unknown>,
     settings: {} as Record<string, unknown>,
     platform: null as unknown,
+    openAmityWidget: vi.fn(),
     /** People's code arrives only once a test releases it. */
     peopleCode: new Promise<void>(resolve => {
       releasePeople = resolve;
@@ -43,6 +44,7 @@ vi.mock("./state", () => ({
   useResource: () => ({
     data: undefined,
     loading: false,
+    loaded: false,
     error: "",
     refresh: async () => {},
     loadMore: async () => {}
@@ -64,7 +66,26 @@ vi.mock("./Tooltips", () => ({ AlloyTooltips: () => null }));
 vi.mock("../platform/state", () => ({
   usePlatformState: () => mocks.platform
 }));
-vi.mock("./api", () => ({ alloyApi: {} }));
+vi.mock("./api", () => ({ alloyApi: { activity: vi.fn(async () => ({ conversations: [], requests: [] })) } }));
+vi.mock("./homeApi", async importOriginal => {
+  const actual = await importOriginal<typeof import("./homeApi")>();
+  return {
+    ...actual,
+    homeApi: {
+      ...actual.homeApi,
+      feed: vi.fn(async () => ({ items: [] })),
+      rail: vi.fn(async () => ({ marketplace: [], projects: [], builders: [] })),
+      unread: vi.fn(async () => ({ unread: 0 }))
+    }
+  };
+});
+vi.mock("../amity/amityWidgetStore", async importOriginal => {
+  const actual = await importOriginal<typeof import("../amity/amityWidgetStore")>();
+  return {
+    ...actual,
+    openAmityWidget: (...args: unknown[]) => mocks.openAmityWidget(...args)
+  };
+});
 vi.mock("./Conversation", () => ({
   Conversations: () => <h1>Direct Messages</h1>,
   NewConversationScreen: () => null,
@@ -87,6 +108,9 @@ vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../uploads/UploadManager", () => ({ UploadManagerHost: () => null }));
 vi.mock("../usage/UsageLimitNotice", () => ({ UsageLimitNotice: () => null }));
 import { AlloyApp } from "./AlloyApp";
+import { AlloyCommandPalette } from "./AlloyCommandPalette";
+import { AgentAccessSettings } from "./AgentAccess";
+import { rememberHubRoom, useTransientRailCollapse } from "./PageContext";
 
 let root: Root, container: HTMLDivElement;
 const home = { profileId: "me", conversations: [], communities: [], requests: [], pages: {} };
@@ -111,52 +135,17 @@ const rerender = () =>
       </MemoryRouter>
     )
   );
-const sidebar = () => container.querySelector("#alloy-navigation");
 const main = () => container.querySelector<HTMLElement>("#alloy-main")!;
-
-// On phones (matchMedia answers false here) the context bar's button opens the tree as a page.
-it("closes mobile navigation with its toggle or Escape and restores focus", async () => {
-  await render("/alloy/messages");
-  const toggle = container.querySelector<HTMLButtonElement>(".alloy-sidebar-collapse")!;
-  const back = container.querySelector<HTMLButtonElement>(".alloy-navigation-back")!;
-  await act(async () => toggle.click());
-  expect(toggle.getAttribute("aria-expanded")).toBe("true");
-  expect(document.activeElement).toBe(back);
-  await act(async () => toggle.click());
-  expect(toggle.getAttribute("aria-expanded")).toBe("false");
-  await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
-  expect(document.activeElement).toBe(toggle);
-  await act(async () => toggle.click());
-  await act(async () =>
-    back.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
-  );
-  expect(toggle.getAttribute("aria-expanded")).toBe("false");
-  await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
-  expect(document.activeElement).toBe(toggle);
-});
-
-it("does not consume Escape intended for a nested menu", async () => {
-  await render("/alloy/messages");
-  const toggle = container.querySelector<HTMLButtonElement>(".alloy-sidebar-collapse")!;
-  await act(async () => toggle.click());
-  const menu = document.createElement("div");
-  menu.setAttribute("role", "menu");
-  const item = document.createElement("button");
-  menu.append(item);
-  sidebar()?.append(menu);
-  const escape = new KeyboardEvent("keydown", {
-    key: "Escape",
-    bubbles: true,
-    cancelable: true
-  });
-  await act(async () => item.dispatchEvent(escape));
-  expect(escape.defaultPrevented).toBe(false);
-  expect(toggle.getAttribute("aria-expanded")).toBe("true");
-  menu.remove();
-});
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  // jsdom lacks showModal/close on HTMLDialogElement; stub cleanly for PhoneNav & CommandPalette tests.
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute("open");
+  };
   vi.stubGlobal("matchMedia", () => ({
     matches: false,
     addEventListener() {},
@@ -165,6 +154,7 @@ beforeEach(() => {
   mocks.app.appLoading = false;
   mocks.app.loadError = undefined;
   mocks.platform = null;
+  mocks.openAmityWidget.mockReset();
   mocks.alloy = {
     home,
     loading: false,
@@ -186,12 +176,93 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  document.documentElement.removeAttribute("data-rail");
   vi.unstubAllGlobals();
 });
 
-it("shows one loading state on entry while a conversation's context resolves, then the shell", async () => {
+it("renders the single-rail shell with no legacy sidebar or context toolbar and opens mobile Your Hubs sheet", async () => {
+  mocks.alloy = {
+    ...mocks.alloy,
+    home: {
+      ...home,
+      communities: [
+        {
+          id: "orbit",
+          name: "Orbit Crew",
+          joined: true,
+          template: "project",
+          memberCount: 4,
+          unread: 3,
+          permissions: {}
+        }
+      ]
+    }
+  };
+  await render("/alloy");
+  expect(container.querySelector(".alloy-sidebar")).toBeNull();
+  expect(container.querySelector(".alloy-context-toolbar")).toBeNull();
+
+  const railLabels = [...container.querySelectorAll(".app-rail .app-rail-label")].map(el =>
+    el.textContent?.trim()
+  );
+  expect(railLabels).toEqual(
+    expect.arrayContaining(["Jump to…", "Pulse", "Home", "Inbox", "Orbit Crew, 3 unread", "Create a Hub", "Explore Hubs", "Settings"])
+  );
+
+  // Mobile PhoneNav bottom tabs: Home, Pulse, Inbox, Hubs, More
+  const tabLabels = [...container.querySelectorAll(".phone-tabs .phone-tab-label")].map(el =>
+    el.textContent?.trim()
+  );
+  expect(tabLabels).toEqual(["Home", "Pulse", "Inbox", "Hubs, 3 unread", "More"]);
+
+  const hubsTab = [...container.querySelectorAll<HTMLButtonElement>(".phone-tabs button.phone-tab")].find(
+    btn => btn.textContent?.includes("Hubs")
+  )!;
+  await act(async () => hubsTab.click());
+  const openDialog = container.querySelector<HTMLDialogElement>("dialog.phone-drawer[open]");
+  expect(openDialog?.textContent).toContain("Your Hubs");
+  expect(openDialog?.textContent).toContain("Orbit Crew");
+  expect(openDialog?.textContent).toContain("Create a Hub");
+  expect(openDialog?.textContent).toContain("Explore Hubs");
+});
+
+it("applies transient rail collapse locally without mutating the shared foundry_rail cookie", async () => {
+  function TransientTrigger({ active }: { active: boolean }) {
+    useTransientRailCollapse(active);
+    return null;
+  }
+  const cookieBefore = document.cookie;
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={["/alloy"]}>
+        <TransientTrigger active />
+        <Routes>
+          <Route path="alloy/*" element={<AlloyApp />} />
+        </Routes>
+      </MemoryRouter>
+    )
+  );
+  const rail = container.querySelector(".app-rail");
+  expect(rail?.getAttribute("data-rail-transient")).toBe("collapsed");
+  expect(document.documentElement.getAttribute("data-rail")).toBeNull();
+  expect(document.cookie).toBe(cookieBefore);
+
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={["/alloy"]}>
+        <TransientTrigger active={false} />
+        <Routes>
+          <Route path="alloy/*" element={<AlloyApp />} />
+        </Routes>
+      </MemoryRouter>
+    )
+  );
+  expect(container.querySelector(".app-rail")?.getAttribute("data-rail-transient")).toBeNull();
+});
+
+it("shows one loading state on entry while a conversation's context resolves, then wraps DMs in the unified Inbox", async () => {
   await render("/alloy/messages/launch");
-  expect(sidebar()).toBeNull();
+  expect(container.querySelector(".alloy-inbox-shell")).toBeNull();
   expect(container.querySelector(".alloy-pending .family-bar")).not.toBeNull();
   expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
   expect(container.textContent).not.toContain("Conversation Screen");
@@ -202,19 +273,21 @@ it("shows one loading state on entry while a conversation's context resolves, th
       route: "/alloy/messages/launch",
       resolved: true,
       error: "",
-      conversation: { id: "launch", kind: "dm", subject: "Launch plan", unread: 0 }
+      conversation: { id: "launch", kind: "dm", subject: "Launch plan", unread: 0, participantIds: ["me", "sam"], readAt: {}, permissions: {} }
     }
   };
   await rerender();
-  expect(sidebar()?.querySelector('a[href="/alloy/messages"]')).not.toBeNull();
+  expect(container.querySelector(".alloy-inbox-shell")).not.toBeNull();
+  expect(container.querySelector('.alloy-inbox-shell a[href="/alloy/messages"]')).not.toBeNull();
   expect(container.querySelector(".alloy-pending")).toBeNull();
   expect(main().hasAttribute("aria-busy")).toBe(false);
   expect(main().querySelector("h1")?.textContent).toBe("Conversation Screen");
 });
 
-it("shows one loading state on entry while a Hub's context resolves, then the shell", async () => {
+it("shows one loading state on entry while a Hub's context resolves, then renders HubHeader with remembered room", async () => {
+  rememberHubRoom("orbit", "room-dev");
   await render("/alloy/communities/orbit");
-  expect(sidebar()).toBeNull();
+  expect(container.querySelector(".alloy-hub-header")).toBeNull();
   expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
   expect(container.textContent).not.toContain("Hub Screen");
   mocks.alloy = {
@@ -222,19 +295,26 @@ it("shows one loading state on entry while a Hub's context resolves, then the sh
     home: {
       ...home,
       communities: [
-        { id: "orbit", name: "Orbit Crew", joined: true, template: "project", permissions: {} }
+        { id: "orbit", name: "Orbit Crew", joined: true, template: "project", ownerId: "me", permissions: { owner: true }, roles: [], visibility: "private", description: "" }
+      ],
+      conversations: [
+        { id: "room-general", kind: "room", subject: "general", communityId: "orbit", unread: 0, participantIds: [], readAt: {}, permissions: {} },
+        { id: "room-dev", kind: "room", subject: "dev", communityId: "orbit", unread: 2, participantIds: [], readAt: {}, permissions: {} }
       ]
     }
   };
   await rerender();
-  expect(sidebar()?.getAttribute("aria-label")).toBe("Orbit Crew navigation");
+  const hubHeader = container.querySelector(".alloy-hub-header");
+  expect(hubHeader?.getAttribute("aria-label")).toBe("Orbit Crew Hub Navigation");
+  expect(hubHeader?.querySelector('a[href="/alloy/messages/room-dev"]')).not.toBeNull();
+  expect(container.querySelector(".alloy-sidebar")).toBeNull();
   expect(main().querySelector("h1")?.textContent).toBe("Hub Screen");
 });
 
 it("waits for a first-visit appearance in its one loading state and reports a failure inside the shell with retry", async () => {
   mocks.settings = { ...mocks.settings, appearanceReady: false };
   await render("/alloy/settings");
-  expect(sidebar()).toBeNull();
+  expect(container.querySelector(".app-rail")).toBeNull();
   expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
   expect(main().querySelector("h1")).toBeNull();
   const refresh = vi.fn(async () => {});
@@ -301,17 +381,70 @@ it("shows the bar over one loader while the session first loads, with no Hub lay
   expect(main().querySelector('[role="alert"]')?.textContent).toContain("Alloy could not load.");
 });
 
-it("keeps Amity AI out of Alloy's left rail and Home sidebar while opening it from the navbar button", async () => {
+it("keeps Amity AI out of Alloy's left rail while keeping the navbar button", async () => {
   await render("/alloy");
   const rail = container.querySelector(".app-rail");
-  const homeTree = sidebar();
   const navBtn = container.querySelector<HTMLButtonElement>(
     'header.family-bar button.family-bar-amity[data-surface="alloy"]'
   );
   expect(rail?.textContent).not.toContain("Amity");
-  expect(homeTree?.textContent).not.toContain("Amity");
   expect(container.querySelector("header.family-bar a.family-bar-amity")).toBeNull();
   expect(navBtn).not.toBeNull();
   expect(navBtn?.classList.contains("amity-mobile-header-btn")).toBe(false);
   expect(document.querySelector('.amity-floating-launcher[data-surface="alloy"]')).toBeNull();
+});
+
+it("prioritizes joined Hubs and unread rooms ahead of static Navigate items in AlloyCommandPalette", async () => {
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <AlloyCommandPalette
+          open
+          onClose={() => {}}
+          communities={[
+            { id: "h1", name: "Starlight", description: "", ownerId: "me", visibility: "private", roles: [], unread: 2 }
+          ]}
+          conversations={[
+            { id: "r1", kind: "room", subject: "shaders", communityId: "h1", participantIds: [], readAt: {}, unread: 4, permissions: {} },
+            { id: "d1", kind: "dm", subject: "Alex", participantIds: ["me", "alex"], readAt: {}, unread: 0, permissions: {} }
+          ]}
+        />
+      </MemoryRouter>
+    )
+  );
+  const options = [...container.querySelectorAll<HTMLButtonElement>('[role="option"]')].map(
+    el => el.textContent || ""
+  );
+  const hubIdx = options.findIndex(t => t.includes("Starlight"));
+  const unreadIdx = options.findIndex(t => t.includes("shaders"));
+  const studioHomeIdx = options.findIndex(t => t.includes("Studio Home"));
+  expect(hubIdx).toBeGreaterThanOrEqual(0);
+  expect(unreadIdx).toBeGreaterThan(hubIdx);
+  expect(studioHomeIdx).toBeGreaterThan(unreadIdx);
+  expect(container.textContent).not.toContain("Studio Floor");
+
+  const amityOption = [...container.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(
+    el => el.textContent?.includes("Amity AI")
+  )!;
+  await act(async () => amityOption.click());
+  expect(mocks.openAmityWidget).toHaveBeenCalledOnce();
+});
+
+it("renders MCP v2, HIVE_CONTEXT.md, and Scope Locks onboarding on Alloy AI Agents settings", async () => {
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <AgentAccessSettings />
+      </MemoryRouter>
+    )
+  );
+  expect(container.textContent).toContain("MCP v2");
+  expect(container.textContent).toContain("HIVE_CONTEXT.md");
+  expect(container.textContent).toContain("Scope Locks");
+  expect(container.textContent).toContain("Session Capsules");
+  const cta = [...container.querySelectorAll("a")].find(
+    link => link.textContent === "Open AI Agents Settings"
+  );
+  expect(cta?.getAttribute("href")).toBe("/workspace/agents");
+  expect(container.querySelector("input")).toBeNull();
 });

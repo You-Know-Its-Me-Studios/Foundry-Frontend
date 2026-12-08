@@ -6,29 +6,42 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { draftAnchor, draftTaskTitles } from "./hiveApi";
 
 const mocks = vi.hoisted(() => ({
+  pack: vi.fn(),
   taskBrief: vi.fn(),
   thread: vi.fn(),
   amityConversation: vi.fn(),
   quote: vi.fn(),
   create: vi.fn(),
+  boardList: vi.fn(),
+  navigation: vi.fn(),
   pin: vi.fn()
 }));
 vi.mock("./hiveApi", async importOriginal => ({
   ...(await importOriginal<typeof import("./hiveApi")>()),
   hiveApi: {
+    pack: mocks.pack,
     taskBrief: mocks.taskBrief,
     thread: mocks.thread
   }
 }));
 vi.mock("./api", () => ({
-  alloyApi: { amityConversation: mocks.amityConversation, pin: mocks.pin }
+  alloyApi: {
+    amityConversation: mocks.amityConversation,
+    pin: mocks.pin,
+    navigation: mocks.navigation
+  }
 }));
 vi.mock("./Amity", () => ({
   amityApi: { quote: mocks.quote },
   amityCredits: (units: number) => String(units)
 }));
-vi.mock("./boardApi", () => ({ boardApi: { create: mocks.create } }));
+vi.mock("./boardApi", () => ({
+  lockingColumns: ["in-progress", "in-review"],
+  boardApi: { create: mocks.create, list: mocks.boardList }
+}));
 vi.mock("./ui", () => ({
+  CommunityArtwork: () => null,
+  spaceTypeLabel: (template?: string) => (template === "project" ? "Project Hub" : "Hub"),
   ErrorNotice: ({ error }: { error?: string }) => (error ? <p role="alert">{error}</p> : null),
   Field: ({ label, children }: { label: string; children: React.ReactNode }) => (
     <label>
@@ -44,14 +57,21 @@ vi.mock("./ui", () => ({
 vi.mock("./state", async () => {
   const { useCallback, useEffect, useState } = await import("react");
   return {
-    useResource: <T,>(load: (signal: AbortSignal) => Promise<T>) => {
+    useAlloy: () => ({ home: { conversations: [], communities: [] } }),
+    useResource: <T,>(
+      load: (signal: AbortSignal) => Promise<T>,
+      _key?: string,
+      options?: { enabled?: boolean }
+    ) => {
       const [data, setData] = useState<T>();
+      const enabled = options?.enabled !== false;
       const refresh = useCallback(() => load(new AbortController().signal).then(setData), [load]);
       useEffect(() => {
+        if (!enabled) return;
         void load(new AbortController().signal).then(setData);
         // The fixture loads once per mount.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, []);
+      }, [enabled]);
       return { data, error: "", refresh };
     },
     useAction: (after?: () => Promise<unknown>) => {
@@ -74,7 +94,8 @@ vi.mock("./state", async () => {
   };
 });
 import { AgentAccessSettings } from "./AgentAccess";
-import { CardPromptDialog, ThreadDraftDialog } from "./Hive";
+import { CardPromptDialog, ContextPackDialog, ThreadDraftDialog } from "./Hive";
+import { HubHeader } from "./HubHeader";
 
 let root: Root, host: HTMLDivElement;
 beforeEach(() => {
@@ -166,6 +187,76 @@ it("adds each drafted task to the Backlog linked to the thread", async () => {
     })
   );
   expect(host.textContent).toContain("2 tasks added to the Backlog");
+});
+
+it("shows HIVE_CONTEXT.md and links to Alloy AI Agents settings in ContextPackDialog", async () => {
+  mocks.pack.mockResolvedValue({
+    hub: { id: "hub", name: "Garden" },
+    format: "markdown",
+    version: "1",
+    generatedAt: "2026-11-03T10:00:00Z",
+    markdown: "# HIVE_CONTEXT: Garden"
+  });
+  await render(<ContextPackDialog hubId="hub" close={() => undefined} />);
+  expect(host.textContent).toContain("Download HIVE_CONTEXT.md");
+  expect(host.textContent).toContain("# HIVE_CONTEXT: Garden");
+  const agentsLink = [...host.querySelectorAll("a")].find(item =>
+    item.getAttribute("href")?.includes("/alloy/settings/agents")
+  );
+  expect(agentsLink).toBeDefined();
+});
+
+it("renders HubHeader tabs, Rooms unread count, lazy Active Locks pill, and 1-click Context Pack", async () => {
+  mocks.boardList.mockResolvedValue({
+    columns: {
+      "in-progress": {
+        total: 1,
+        items: [{ id: "t1", scopePaths: ["src/auth/*"], scopeConflicts: [] }]
+      }
+    },
+    people: [],
+    canWrite: true,
+    canManage: true
+  });
+  mocks.pack.mockResolvedValue({
+    hub: { id: "hub-1", name: "Moss & Mechanics" },
+    format: "markdown",
+    version: "1",
+    generatedAt: "2026-11-03T10:00:00Z",
+    markdown: "# HIVE_CONTEXT: Moss & Mechanics"
+  });
+  const community = {
+    id: "hub-1",
+    name: "Moss & Mechanics",
+    description: "Game project hub",
+    ownerId: "me",
+    joined: true,
+    template: "project",
+    visibility: "restricted" as const,
+    permissions: { owner: true },
+    roles: []
+  };
+  await render(
+    <HubHeader
+      community={community}
+      communities={[community]}
+      activeTab="board"
+      roomsUnread={3}
+      defaultRoomId="room-1"
+      canManage
+    />
+  );
+  expect(host.querySelector(".alloy-hub-header-monogram")?.textContent).toBe("M&");
+  const tabs = [...host.querySelectorAll(".alloy-hub-header-tab")];
+  expect(tabs).toHaveLength(4);
+  expect(host.querySelector('.alloy-hub-header-tab[aria-current="page"]')?.textContent).toContain("Board");
+  expect(host.querySelector(".alloy-hub-header-badge")?.textContent).toBe("3");
+  const locksLink = host.querySelector<HTMLAnchorElement>(".alloy-hub-header-locks");
+  expect(locksLink?.getAttribute("href")).toContain("view=board&locked=yes");
+  expect(locksLink?.textContent).toContain("1 Lock");
+  const ctxButton = host.querySelector<HTMLButtonElement>(".alloy-hub-header-ctx")!;
+  await act(async () => ctxButton.click());
+  expect(host.textContent).toContain("Download HIVE_CONTEXT.md");
 });
 
 it("sends AI agent setup to Foundry's AI Agents settings", async () => {

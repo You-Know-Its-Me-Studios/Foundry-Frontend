@@ -14,6 +14,24 @@ import {
 } from "./ShellLink";
 import "./shell.css";
 
+/** A bottom tab that opens a labelled modal sheet instead of navigating directly. */
+export type PhoneSheetTab = {
+  kind: "sheet";
+  id: string;
+  label: string;
+  icon: ReactNode;
+  current?: boolean | "page" | "true";
+  count?: number;
+  title: string;
+  renderContent: (close: () => void) => ReactNode;
+};
+
+export type PhoneTab = ShellLinkItem | PhoneSheetTab;
+
+function isSheetTab(tab: PhoneTab): tab is PhoneSheetTab {
+  return "kind" in tab && tab.kind === "sheet";
+}
+
 /**
  * Phones (under 768px): four of the app's main destinations and More along the bottom, the same in
  * every app. More opens a labelled drawer: the apps, every destination on the app's rail, then the
@@ -30,7 +48,7 @@ export function PhoneNav({
   app: ShellApp;
   /** The app's name, for the tab bar's landmark. */
   label: string;
-  tabs: ShellLinkItem[];
+  tabs: PhoneTab[];
   /** The rail's entries that act in place; they lead the drawer's destinations. */
   actions?: ShellAction[];
   /** The rail's groups, with its settings link. */
@@ -40,39 +58,85 @@ export function PhoneNav({
   useRootFlag("phoneTabs");
   const location = useLocation();
   const dialog = useRef<HTMLDialogElement>(null);
+  const sheetDialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
   const id = useId(),
-    titleId = useId();
-  useEffect(() => setOpen(false), [location.key]);
+    titleId = useId(),
+    sheetId = useId(),
+    sheetTitleId = useId();
+  const activeSheet = tabs.find(
+    (tab): tab is PhoneSheetTab => isSheetTab(tab) && tab.id === activeSheetId
+  );
+  const hasSheetTabs = tabs.some(isSheetTab);
+  useEffect(() => {
+    setOpen(false);
+    setActiveSheetId(null);
+  }, [location.key]);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (open && !element.open) element.showModal();
     if (!open && element.open) element.close();
   }, [open]);
+  useEffect(() => {
+    const element = sheetDialog.current;
+    if (!element) return;
+    if (activeSheet && !element.open) element.showModal();
+    if (!activeSheet && element.open) element.close();
+  }, [activeSheet]);
   const close = () => setOpen(false);
+  const closeSheet = () => setActiveSheetId(null);
   return (
     <>
       <nav className="phone-tabs" aria-label={`${label} tabs`}>
-        {tabs.map(tab => (
-          <ShellLink key={tab.href} item={tab} className="phone-tab">
-            <span className="phone-tab-icon" aria-hidden="true">
-              {tab.icon}
-              {!!tab.count && <span className="phone-tab-count">{countLabel(tab.count)}</span>}
-            </span>
-            <span className="phone-tab-label">
-              {tab.label}
-              {!!tab.count && <span className="sr-only">, {tab.count} unread</span>}
-            </span>
-          </ShellLink>
-        ))}
+        {tabs.map(tab =>
+          isSheetTab(tab) ? (
+            <button
+              key={tab.id}
+              type="button"
+              className="phone-tab"
+              aria-haspopup="dialog"
+              aria-expanded={activeSheetId === tab.id}
+              aria-controls={sheetId}
+              aria-current={tab.current === true ? "page" : tab.current || undefined}
+              onClick={() => {
+                setOpen(false);
+                setActiveSheetId(current => (current === tab.id ? null : tab.id));
+              }}
+            >
+              <span className="phone-tab-icon" aria-hidden="true">
+                {tab.icon}
+                {!!tab.count && <span className="phone-tab-count">{countLabel(tab.count)}</span>}
+              </span>
+              <span className="phone-tab-label">
+                {tab.label}
+                {!!tab.count && <span className="sr-only">, {tab.count} unread</span>}
+              </span>
+            </button>
+          ) : (
+            <ShellLink key={tab.href} item={tab} className="phone-tab">
+              <span className="phone-tab-icon" aria-hidden="true">
+                {tab.icon}
+                {!!tab.count && <span className="phone-tab-count">{countLabel(tab.count)}</span>}
+              </span>
+              <span className="phone-tab-label">
+                {tab.label}
+                {!!tab.count && <span className="sr-only">, {tab.count} unread</span>}
+              </span>
+            </ShellLink>
+          )
+        )}
         <button
           type="button"
           className="phone-tab"
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={id}
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setActiveSheetId(null);
+            setOpen(true);
+          }}
         >
           <span className="phone-tab-icon" aria-hidden="true">
             <DotsThree size={22} weight="bold" />
@@ -148,6 +212,35 @@ export function PhoneNav({
           {account}
         </div>
       </dialog>
+      {hasSheetTabs && (
+        <dialog
+          ref={sheetDialog}
+          id={sheetId}
+          className="phone-drawer family-popover"
+          aria-labelledby={sheetTitleId}
+          onClose={closeSheet}
+          onClick={event => {
+            if (event.target === event.currentTarget) closeSheet();
+          }}
+        >
+          {activeSheet && (
+            <>
+              <div className="phone-drawer-head">
+                <h2 id={sheetTitleId}>{activeSheet.title}</h2>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={`Close ${activeSheet.title}`}
+                  onClick={closeSheet}
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="phone-drawer-body">{activeSheet.renderContent(closeSheet)}</div>
+            </>
+          )}
+        </dialog>
+      )}
     </>
   );
 }

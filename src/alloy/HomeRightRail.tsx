@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { ArrowRight, MagnifyingGlass, X } from "@/components/icons";
+import { ArrowRight, GameController, MagnifyingGlass, X } from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { PackageXRayBadge, ProoflineBadge } from "../components/BrandMarks";
 import { useApp } from "../app/state";
 import { authenticationPath } from "../domain/application";
+import { glintUrl } from "../domain/origins";
 import { pulseIsLive, pulseLabel } from "../domain/project-pulse";
 import { Avatar, ErrorNotice } from "./ui";
 import { errorText } from "./state";
@@ -15,7 +16,15 @@ import { useProductImpression } from "../app/impressions";
 import { feedPath, isFeedPath, personPath } from "./HomePosts";
 
 /** Search for Pulse. It narrows the feed it is on, or opens the feed from a post or profile. */
-export function HomeSearch({ className = "" }: { className?: string }) {
+export function HomeSearch({
+  className = "",
+  autoFocus = false,
+  onDone
+}: {
+  className?: string;
+  autoFocus?: boolean;
+  onDone?: () => void;
+}) {
   const [params] = useSearchParams();
   const location = useLocation(),
     navigate = useNavigate();
@@ -37,6 +46,7 @@ export function HomeSearch({ className = "" }: { className?: string }) {
       onSubmit={event => {
         event.preventDefault();
         search(value.trim());
+        onDone?.();
       }}
     >
       <MagnifyingGlass size={18} aria-hidden="true" />
@@ -46,16 +56,24 @@ export function HomeSearch({ className = "" }: { className?: string }) {
         placeholder="Search Pulse"
         enterKeyHint="search"
         maxLength={100}
+        autoFocus={autoFocus}
         value={value}
         onChange={event => setValue(event.target.value)}
+        onKeyDown={event => {
+          if (event.key === "Escape") onDone?.();
+        }}
       />
-      {value && (
+      {(value || onDone) && (
         <button
           type="button"
-          aria-label="Clear Search"
+          aria-label={value ? "Clear Search" : "Close Search"}
           onClick={() => {
-            setValue("");
-            if (active) search("");
+            if (value) {
+              setValue("");
+              if (active) search("");
+            } else {
+              onDone?.();
+            }
           }}
         >
           <X size={14} weight="bold" />
@@ -217,14 +235,82 @@ function Builder({ person, onFollow }: { person: RailBuilder; onFollow: (on: boo
   );
 }
 
-/** Search, live Foundry work and builders to follow, beside the feed on wide screens. */
+function GlintDestination({
+  href,
+  className,
+  children
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (/^https?:\/\//i.test(href)) {
+    return (
+      <a className={className} href={href}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link className={className} to={href}>
+      {children}
+    </Link>
+  );
+}
+
+/** Social and Foundry/Glint discovery beside the Pulse stream on wide screens. Empty sections stay hidden. */
 export function HomeRightRail() {
   const { data } = useApp();
   const { rail, error, retry, followed } = useRail(data.session.profileId || "");
+  const glintHome = glintUrl("/");
   return (
-    <aside className="alloy-home-rail" aria-label="Search and Foundry highlights">
-      <HomeSearch />
+    <aside className="alloy-home-rail" aria-label="Foundry and Glint discovery">
       <ErrorNotice error={error} retry={retry} />
+      {!!rail?.builders.length && (
+        <RailSection title="Builders to Follow">
+          <ul className="alloy-home-rail-list">
+            {rail.builders.map(person => (
+              <Builder key={person.id} person={person} onFollow={on => followed(person.id, on)} />
+            ))}
+          </ul>
+        </RailSection>
+      )}
+      {!!rail?.projects.length && (
+        <RailSection title="Active Foundry Projects" more={{ to: "/projects", label: "Browse All" }}>
+          <ul className="alloy-home-rail-list">
+            {rail.projects.map(project => {
+              // The rail keeps to the activity itself; the project page has the details.
+              const pulse = pulseLabel(
+                project.pulse && { ...project.pulse, tasksClosedLast7d: 0 }
+              );
+              return (
+                <li key={project.id}>
+                  <Link className="alloy-home-rail-item" to={project.href}>
+                    <span className="alloy-home-rail-copy">
+                      <strong>{project.name}</strong>
+                      <small>
+                        {pulse && (
+                          <span
+                            className={`alloy-home-pulse${pulseIsLive(project.pulse) ? " is-live" : ""}`}
+                          >
+                            {pulse}
+                          </span>
+                        )}
+                        {project.openRoles > 0 && (
+                          <span>
+                            {project.openRoles}{" "}
+                            {project.openRoles === 1 ? "Open Role" : "Open Roles"}
+                          </span>
+                        )}
+                      </small>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </RailSection>
+      )}
       {!!rail?.marketplace.length && (
         <RailSection title="Fresh on Marketplace" more={{ to: "/marketplace", label: "Browse All" }}>
           <ul className="alloy-home-rail-list">
@@ -258,67 +344,59 @@ export function HomeRightRail() {
           </ul>
         </RailSection>
       )}
-      {rail && (
-        <RailSection
-          title="Active Projects"
-          more={rail.projects.length ? { to: "/projects", label: "Browse All" } : undefined}
-        >
-          {rail.projects.length ? (
-            <ul className="alloy-home-rail-list">
-              {rail.projects.map(project => {
-                // The rail keeps to the activity itself; the project page has the details.
-                const pulse = pulseLabel(
-                  project.pulse && { ...project.pulse, tasksClosedLast7d: 0 }
-                );
-                return (
-                  <li key={project.id}>
-                    <Link className="alloy-home-rail-item" to={project.href}>
-                      <span className="alloy-home-rail-copy">
-                        <strong>{project.name}</strong>
-                        <small>
-                          {pulse && (
-                            <span
-                              className={`alloy-home-pulse${pulseIsLive(project.pulse) ? " is-live" : ""}`}
-                            >
-                              {pulse}
-                            </span>
-                          )}
-                          {project.openRoles > 0 && (
-                            <span>
-                              {project.openRoles}{" "}
-                              {project.openRoles === 1 ? "Open Role" : "Open Roles"}
-                            </span>
-                          )}
-                        </small>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="alloy-home-rail-empty">
-              <p>No active projects yet. Start a project and list the roles you need.</p>
-              <Link className="alloy-secondary" to="/projects/new">
-                Start a Project on Foundry
-              </Link>
-            </div>
-          )}
-        </RailSection>
-      )}
-      {!!rail?.builders.length && (
-        <RailSection title="Builders to Follow">
+      {!!rail?.glint?.length && (
+        <RailSection title="Playable on Glint">
           <ul className="alloy-home-rail-list">
-            {rail.builders.map(person => (
-              <Builder key={person.id} person={person} onFollow={on => followed(person.id, on)} />
-            ))}
+            {rail.glint.map(game => {
+              const target = /^https?:\/\//i.test(game.href)
+                ? game.href
+                : game.href.startsWith("/glint")
+                  ? game.href
+                  : glintUrl(game.href.startsWith("/") ? game.href : `/games/${encodeURIComponent(game.slug || game.id)}`);
+              return (
+                <li key={game.id}>
+                  <GlintDestination className="alloy-home-rail-item" href={target}>
+                    {game.thumbnailMediaId ? (
+                      <ResponsiveMedia
+                        className="alloy-home-rail-thumb"
+                        mediaId={game.thumbnailMediaId}
+                        alt=""
+                        imageWidth={128}
+                        sizes="40px"
+                        loading="lazy"
+                        retryable={false}
+                        fallback={
+                          <span className="alloy-home-rail-thumb alloy-home-rail-thumb-icon" aria-hidden="true">
+                            <GameController size={18} />
+                          </span>
+                        }
+                      />
+                    ) : (
+                      <span className="alloy-home-rail-thumb alloy-home-rail-thumb-icon" aria-hidden="true">
+                        <GameController size={18} />
+                      </span>
+                    )}
+                    <span className="alloy-home-rail-copy">
+                      <strong>{game.title}</strong>
+                      <small>
+                        {[game.genreLabel || game.authorName, game.priceLabel].filter(Boolean).join(" · ") || "Play on Glint"}
+                      </small>
+                    </span>
+                  </GlintDestination>
+                </li>
+              );
+            })}
           </ul>
+          <GlintDestination className="alloy-home-rail-more" href={glintHome}>
+            Explore Glint <ArrowRight size={14} aria-hidden="true" />
+          </GlintDestination>
         </RailSection>
       )}
-      <nav className="alloy-home-rail-links" aria-label="Foundry">
+      <nav className="alloy-home-rail-links" aria-label="Foundry and Glint">
         <Link to="/marketplace">Marketplace</Link>
         <Link to="/projects">Projects</Link>
         <Link to="/learning">Courses</Link>
+        <GlintDestination href={glintHome}>Glint</GlintDestination>
         <Link to="/help/foundry/security-and-trust">Security &amp; Trust</Link>
       </nav>
     </aside>

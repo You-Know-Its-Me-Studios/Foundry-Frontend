@@ -300,14 +300,28 @@
 .alloy-app .alloy-hub-row-main:hover h2 {
   text-decoration: underline;
 }
-/* In a Hub's row the type is the line under its name. */
+/* In a Hub's row the type and member count share one crisp metadata line under its name. */
+.alloy-app .alloy-hub-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
 .alloy-app .alloy-hub-row .alloy-hub-type {
   min-height: 0;
   padding: 0;
   background: transparent;
   color: var(--alloy-secondary);
-  font: 400 14px/1.4 var(--font-sans);
-  white-space: normal;
+  font: 500 13px/1.4 var(--font-sans);
+  white-space: nowrap;
+}
+.alloy-app .alloy-hub-row-members {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--alloy-secondary);
+  font: 400 13px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 .alloy-app .alloy-hub-row-main p {
   display: -webkit-box;
@@ -417,6 +431,9 @@
   gap: 16px;
   max-width: 720px;
 }
+.alloy-app .alloy-space-create .alloy-creation-step.alloy-creation-step-types {
+  max-width: 1040px;
+}
 .alloy-app .alloy-space-create .alloy-creation-step > h2 {
   margin: 0;
   color: var(--alloy-text);
@@ -430,31 +447,58 @@
 .alloy-app .alloy-space-create .alloy-field {
   gap: 8px;
 }
-/* Hub types as a ruled list of choices; choosing one moves on to the details. */
+/* Hub types as rich template preview cards showing starter rooms and studio tools. */
 .alloy-app .alloy-space-types {
   display: grid;
-  border-top: 1px solid var(--alloy-border);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  border-top: 0;
 }
 .alloy-app .alloy-space-type-card {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 4px;
-  min-height: 56px;
-  padding: 12px;
-  border: 0;
-  border-bottom: 1px solid var(--alloy-border);
-  border-radius: 0;
-  background: transparent;
+  gap: 12px;
+  min-height: 196px;
+  padding: 18px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
+  background: var(--alloy-surface);
   color: var(--alloy-text);
   text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 .alloy-app .alloy-space-type-card:hover:not(:disabled) {
+  border-color: var(--alloy-border-hover);
   background: var(--alloy-hover);
 }
+.alloy-app .alloy-space-type-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.alloy-app .alloy-space-type-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--alloy-raised);
+  color: var(--alloy-accent);
+}
+.alloy-app .alloy-space-type-card-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
 .alloy-app .alloy-space-type-card strong {
-  font-size: 16px;
-  font-weight: 600;
+  font: 600 17px/1.2 var(--font-condensed);
+}
+.alloy-app .alloy-space-type-tools {
+  color: var(--alloy-secondary);
+  font-size: 12px;
   line-height: 1.3;
 }
 .alloy-app .alloy-space-type-card p {
@@ -464,8 +508,86 @@
   font-size: 14px;
   line-height: 1.5;
 }
+.alloy-app .alloy-space-type-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-space-type-rooms-label {
+  color: var(--alloy-secondary);
+  font: 600 11px/1.2 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.alloy-app .alloy-starter-room-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alloy-app .alloy-starter-room-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 500 12px/1.2 var(--font-mono);
+}
+.alloy-app .alloy-space-type-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--alloy-border);
+  color: var(--alloy-secondary);
+  font-size: 12px;
+}
+.alloy-app .alloy-space-type-card-foot > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.alloy-app .alloy-space-type-select-cue {
+  color: var(--alloy-link);
+  font-weight: 600;
+}
 .alloy-app .alloy-space-type-card[aria-pressed="true"] {
+  border-color: var(--alloy-accent);
   background: var(--alloy-selected);
+}
+.alloy-app .alloy-starter-room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.alloy-app .alloy-starter-room-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  font: 500 13px/1.2 var(--font-sans);
+}
+.alloy-app .alloy-starter-room-card > svg {
+  flex: none;
+  color: var(--alloy-secondary);
 }
 /* Joining and visibility: a label, then one ruled row per choice. */
 .alloy-app .alloy-membership-options {
@@ -1614,5 +1736,288 @@
     max-width: 100%;
     padding: 24px 20px 20px;
     border-left: 0;
+  }
+}
+
+/* ---------- Unified Hub Header Strip ----------
+ * A single 52px workspace bar inside any active Hub on desktop, collapsing to a compact 80px
+ * 2-tier bar on mobile (Row 1: identity + actions; Row 2: single non-wrapping segmented tabs). */
+.alloy-app .alloy-hub-header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-surface);
+  z-index: 25;
+}
+.alloy-app .alloy-hub-header-identity {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.alloy-app .alloy-hub-header-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-text);
+  font: 600 16px/1.2 var(--font-condensed);
+  text-align: left;
+  cursor: pointer;
+}
+.alloy-app .alloy-hub-header-switcher:hover,
+.alloy-app .alloy-hub-header-switcher[aria-expanded="true"] {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-hub-header-monogram {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+  font: 700 11px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+}
+.alloy-app .alloy-hub-header-monogram .alloy-community-artwork {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+.alloy-app .alloy-hub-header-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-hub-header-switcher > svg:last-child {
+  flex: none;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-hub-header-tabs {
+  display: flex;
+  align-items: stretch;
+  flex: 0 1 auto;
+  gap: 2px;
+  height: 52px;
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-hub-header-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 transparent;
+  color: var(--alloy-secondary);
+  font: 600 14px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.alloy-app .alloy-hub-header-tab:hover {
+  background: transparent;
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-hub-header-tab.is-active,
+.alloy-app .alloy-hub-header-tab[aria-current="page"] {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--alloy-accent);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-hub-header-tab.is-active > svg,
+.alloy-app .alloy-hub-header-tab[aria-current="page"] > svg {
+  color: var(--alloy-accent);
+}
+.alloy-app .alloy-hub-tab-short,
+.alloy-app .alloy-hub-header-ctx-short {
+  display: none;
+}
+.alloy-app .alloy-hub-header-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+  font: 700 11px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-hub-header-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+.alloy-app .alloy-hub-header-locks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-pill);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 600 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.alloy-app .alloy-hub-header-locks:hover {
+  border-color: var(--alloy-text);
+}
+.alloy-app .alloy-hub-header-locks.has-conflict {
+  border-color: var(--alloy-warning-border);
+  background: var(--alloy-warning-bg);
+  color: var(--alloy-warning);
+}
+.alloy-app .alloy-hub-header-ctx {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.alloy-app .alloy-hub-header-settings {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  color: var(--alloy-secondary);
+  text-decoration: none;
+}
+.alloy-app .alloy-hub-header-settings.is-active,
+.alloy-app .alloy-hub-header-settings[aria-current="page"] {
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-hub-menu-item-info {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+@media (max-width: 980px) {
+  .alloy-app .alloy-hub-header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .alloy-app .alloy-hub-header-ctx-full,
+  .alloy-app .alloy-hub-header-locks-word {
+    display: none;
+  }
+  .alloy-app .alloy-hub-header-ctx-short {
+    display: inline;
+  }
+  .alloy-app .alloy-hub-header-tab {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 767px) {
+  .alloy-app .alloy-hub-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 40px 40px;
+    gap: 0;
+    min-height: 80px;
+    padding: 0;
+  }
+  .alloy-app .alloy-hub-header-identity {
+    grid-column: 1;
+    grid-row: 1;
+    padding-left: 8px;
+    min-width: 0;
+  }
+  .alloy-app .alloy-hub-header-switcher {
+    max-width: 100%;
+    min-height: 36px;
+    padding: 0 6px 0 4px;
+    font-size: 15px;
+  }
+  .alloy-app .alloy-hub-header-monogram {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+  .alloy-app .alloy-hub-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 4px;
+    margin-left: 0;
+    padding-right: 8px;
+  }
+  .alloy-app .alloy-hub-header-ctx {
+    min-height: 30px;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .alloy-app .alloy-hub-header-locks {
+    min-height: 28px;
+    height: 28px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .alloy-app .alloy-hub-header-settings {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .alloy-app .alloy-hub-header-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: 40px;
+    gap: 0;
+    padding: 0;
+    border-left: 0;
+    border-top: 1px solid var(--alloy-border);
+  }
+  .alloy-app .alloy-hub-header-tab {
+    padding: 0 4px;
+    font-size: 13px;
+    gap: 4px;
+    min-width: 0;
+  }
+  .alloy-app .alloy-hub-tab-full {
+    display: none;
+  }
+  .alloy-app .alloy-hub-tab-short {
+    display: inline;
+  }
+}
+@media (max-width: 520px) {
+  .alloy-app .alloy-hub-header-tab > svg {
+    display: none;
   }
 }

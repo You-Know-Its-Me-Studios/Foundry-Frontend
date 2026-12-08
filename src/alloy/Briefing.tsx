@@ -3,10 +3,44 @@ import { useApp } from "../app/state";
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
+import { boardApi, conflictCard, lockingColumns } from "./boardApi";
 import { humanDate, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading, Status } from "./ui";
-import { ArrowRight, BookmarkSimple, ChatCircle, Cube, Kanban } from "@/components/icons";
+import {
+  ArrowRight,
+  BookmarkSimple,
+  ChatCircle,
+  Cube,
+  Kanban,
+  LockSimple,
+  WarningCircle
+} from "@/components/icons";
 import "./workbench.css";
+
+const DEFAULT_BOARD_QUERY = { q: "", archived: "false" };
+const DEFAULT_BOARD_KEY = JSON.stringify(DEFAULT_BOARD_QUERY);
+
+function distinctExcerpt(title: string, excerpt?: string): string {
+  if (!excerpt) return "";
+  const normalize = (value: string) =>
+    value
+      .replace(/\s+/g, " ")
+      .replace(/[.…]+$/, "")
+      .trim()
+      .toLowerCase();
+  const normTitle = normalize(title);
+  const normExcerpt = normalize(excerpt);
+  if (!normExcerpt || normExcerpt === normTitle) return "";
+  if (normTitle.length >= 20 && normTitle.startsWith(normExcerpt)) return "";
+  if (normExcerpt.length >= 20 && normExcerpt.startsWith(normTitle)) {
+    return excerpt
+      .trim()
+      .slice(title.trim().length)
+      .replace(/^[\s:.\-\u2013\u2014]+/, "")
+      .trim();
+  }
+  return excerpt.trim();
+}
 
 const sections = [
   ["problems", "Problems and Blockers", "No Open Problems or Blockers"],
@@ -57,11 +91,24 @@ export function HubBriefing({
     `briefing-catchup:${community.id}:${visitId}:${cursors[page]}`,
     { hubId: community.id }
   );
+  const boardState = useResource(
+    signal => boardApi.list(community.id, DEFAULT_BOARD_QUERY, signal),
+    `board:${community.id}:${DEFAULT_BOARD_KEY}`,
+    { hubId: community.id }
+  );
+  const activeLocks = lockingColumns.flatMap(column =>
+    (boardState.data?.columns[column]?.items || []).filter(
+      task => !task.archivedAt && (task.scopePaths?.length ?? 0) > 0
+    )
+  );
+  const lockConflicts = activeLocks.filter(task => (task.scopeConflicts?.length ?? 0) > 0).length;
   const person = (id?: string) =>
     state.data?.people.find(person => person.id === id) ||
-    catchUp.data?.people.find(person => person.id === id);
+    catchUp.data?.people.find(person => person.id === id) ||
+    boardState.data?.people.find(person => person.id === id);
   const render = (item: BriefingEntry, section: string) => {
     const owner = person(item.ownerId) || person(item.authorId);
+    const excerpt = distinctExcerpt(item.title, item.excerpt);
     return (
       <li key={item.id}>
         <Link className="alloy-briefing-item" to={item.href}>
@@ -92,7 +139,7 @@ export function HubBriefing({
           {section === "problems" && item.room && (
             <span className="alloy-briefing-room">#{item.room.name}</span>
           )}
-          {item.excerpt && item.excerpt !== item.title && <p>{item.excerpt}</p>}
+          {excerpt && <p>{excerpt}</p>}
           <div
             className={`alloy-briefing-meta${section === "problems" || section === "work" ? " sr-only" : ""}`}
           >
@@ -133,6 +180,62 @@ export function HubBriefing({
       </header>
       <div className="alloy-briefing-body">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
+        {activeLocks.length > 0 && (
+          <section className="alloy-briefing-locks" aria-label="Active Agent Scope Locks">
+            <div className="alloy-briefing-locks-head">
+              <span className="alloy-briefing-locks-title">
+                {lockConflicts > 0 ? (
+                  <WarningCircle size={16} weight="fill" aria-hidden="true" />
+                ) : (
+                  <LockSimple size={16} aria-hidden="true" />
+                )}
+                <strong>Active Agent Scope Locks</strong>
+                <span className="alloy-count">{activeLocks.length}</span>
+                {lockConflicts > 0 && (
+                  <span className="alloy-briefing-locks-conflict">
+                    {lockConflicts} overlapping
+                  </span>
+                )}
+              </span>
+              <Link
+                className="alloy-text-action"
+                to={alloyPath(`/alloy/communities/${encodeURIComponent(community.id)}?view=board&locked=yes`)}
+              >
+                Inspect Locks on Board
+              </Link>
+            </div>
+            <ul className="alloy-briefing-locks-list">
+              {activeLocks.slice(0, 6).map(task => {
+                const overlap = (task.scopeConflicts?.length ?? 0) > 0;
+                const owner = task.assigneeIds[0] ? person(task.assigneeIds[0]) : undefined;
+                return (
+                  <li key={task.id}>
+                    <Link
+                      className={`alloy-briefing-lock-chip${overlap ? " has-conflict" : ""}`}
+                      to={alloyPath(
+                        `/alloy/communities/${encodeURIComponent(community.id)}?view=board&task=${encodeURIComponent(task.id)}`
+                      )}
+                      title={
+                        overlap
+                          ? `Overlaps ${task.scopeConflicts.map(conflictCard).join(", ")}`
+                          : task.scopePaths.join(", ")
+                      }
+                    >
+                      <span className="alloy-briefing-lock-card">
+                        {task.number ? `ALLOY-${task.number}` : task.title}
+                      </span>
+                      <code>
+                        {task.scopePaths[0]}
+                        {task.scopePaths.length > 1 ? ` +${task.scopePaths.length - 1}` : ""}
+                      </code>
+                      {owner && <span className="alloy-briefing-lock-owner">{owner.name}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         {state.loading && !state.data ? (
           <Loading page label="Opening Briefing…" />
         ) : (

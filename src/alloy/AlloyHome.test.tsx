@@ -10,7 +10,13 @@ const mocks = vi.hoisted(() => ({
   repost: vi.fn(),
   bookmark: vi.fn(),
   feed: vi.fn(),
+  rail: vi.fn(),
   unread: vi.fn(),
+  follow: vi.fn(),
+  person: vi.fn(),
+  alloyHome: null as Record<string, unknown> | null,
+  alloyActivity: null as Record<string, unknown> | null,
+  alloyDirectory: null as Record<string, unknown> | null,
   app: { data: { session: { profileId: "me" as string | null } } }
 }));
 vi.mock("./homeApi", async importOriginal => {
@@ -23,10 +29,43 @@ vi.mock("./homeApi", async importOriginal => {
       repost: mocks.repost,
       bookmark: mocks.bookmark,
       feed: mocks.feed,
-      unread: mocks.unread
+      rail: mocks.rail,
+      unread: mocks.unread,
+      follow: mocks.follow,
+      person: mocks.person
     }
   };
 });
+vi.mock("./state", async importOriginal => {
+  const actual = await importOriginal<typeof import("./state")>();
+  return {
+    ...actual,
+    useAlloy: () => ({
+      home: mocks.alloyHome,
+      loading: false,
+      error: "",
+      refresh: vi.fn(async () => {}),
+      loadPage: vi.fn(async () => {})
+    }),
+    useResource: (_load: unknown, key: string) => ({
+      data: key.startsWith("alloy-directory:") ? mocks.alloyDirectory : mocks.alloyActivity,
+      loading: false,
+      loaded: true,
+      error: "",
+      refresh: vi.fn(async () => {}),
+      loadMore: vi.fn(async () => {})
+    }),
+    useAction: () => ({
+      run: async (fn: () => Promise<unknown>) => fn(),
+      pending: false,
+      error: "",
+      clearError: () => {}
+    })
+  };
+});
+vi.mock("../onboarding/NextSteps", () => ({
+  NextSteps: () => <section data-testid="next-steps">Next Steps</section>
+}));
 vi.mock("../app/state", async importOriginal => ({
   ...(await importOriginal<typeof import("../app/state")>()),
   useApp: () => mocks.app,
@@ -50,6 +89,9 @@ vi.mock("./HomePosts", async importOriginal => ({
 import { PostCard } from "./HomePosts";
 import { HomeFeedPage } from "./AlloyHomeFeed";
 import { FoundryEmbedCard } from "./HomeEmbedCard";
+import { HomeScreen } from "./AlloyHome";
+import { Conversations } from "./ConversationDirectory";
+import { PeopleDirectory } from "./People";
 
 const post = (change: Partial<HomePost> = {}): HomePost => ({
   id: "post-1",
@@ -340,5 +382,293 @@ describe("Foundry work in a post", () => {
     expect(host.querySelector('[aria-label="Package X-Ray inspected"]')).toBeNull();
     await tap(host.querySelector<HTMLButtonElement>('[aria-label="Remove Dialogue Kit"]')!);
     expect(remove).toHaveBeenCalledOnce();
+  });
+});
+
+describe("Adaptive Studio Home", () => {
+  beforeEach(() => {
+    mocks.app.data.session.profileId = "me";
+    mocks.alloyHome = null;
+    mocks.alloyActivity = null;
+    mocks.feed.mockResolvedValue({ items: [post()] });
+    mocks.rail.mockResolvedValue({
+      marketplace: [],
+      projects: [],
+      builders: [
+        {
+          id: "ada",
+          name: "Ada Builder",
+          handle: "ada",
+          prooflineEarned: true,
+          shippedCount: 3,
+          following: false
+        }
+      ]
+    });
+  });
+
+  it("lands cold-start newcomers into live Pulse with Next Steps, builders to follow, and no empty Hub boxes or Explore Public Hubs pitch", async () => {
+    mocks.alloyHome = {
+      profileId: "me",
+      communities: [],
+      conversations: [],
+      requests: [],
+      invites: [],
+      conversationRequests: []
+    };
+    await render(<HomeScreen />);
+    await act(async () => new Promise(resolve => setTimeout(resolve, 0)));
+
+    expect(host.textContent).toContain("Live on Pulse");
+    expect(host.textContent).toContain("Shipped the level editor.");
+    expect(host.textContent).toContain("People to Follow");
+    expect(host.textContent).toContain("Ada Builder");
+    expect(host.textContent).toContain("Working on an active project?");
+    expect(host.textContent).toContain("Create a Hub");
+    expect(host.querySelector('[data-testid="next-steps"]')).not.toBeNull();
+    expect(host.textContent).not.toContain("Explore Hubs");
+    expect(host.textContent).not.toContain("Explore Public Hubs");
+    expect(host.textContent).not.toContain("No direct messages yet.");
+    expect(host.textContent).not.toContain("Contributions shared with you will appear here.");
+  });
+
+  it("renders active Studio Home without [Open] Open duplication or ordinary unread DM duplication in Needs Attention", async () => {
+    mocks.alloyHome = {
+      profileId: "me",
+      communities: [
+        {
+          id: "hub-1",
+          name: "Orbit Studio",
+          joined: true,
+          memberCount: 5,
+          unread: 2,
+          ownerId: "me",
+          visibility: "private",
+          roles: [],
+          description: ""
+        }
+      ],
+      conversations: [
+        {
+          id: "room-1",
+          kind: "room",
+          subject: "art-review",
+          communityId: "hub-1",
+          participantIds: ["me"],
+          readAt: {},
+          unread: 2,
+          lastMessage: "Uploaded lighting pass v3",
+          updatedAt: new Date().toISOString(),
+          permissions: {}
+        },
+        {
+          id: "dm-1",
+          kind: "dm",
+          subject: "Sam Rivera",
+          peer: { id: "sam", name: "Sam Rivera", handle: "sam" },
+          participantIds: ["me", "sam"],
+          readAt: {},
+          unread: 1,
+          lastMessage: "Ping when ready to playtest",
+          updatedAt: new Date().toISOString(),
+          // Ordinary unread DM alert should stay in Recent Messages, not duplicate into Needs Attention.
+          alert: { id: "msg-1", body: "Ping when ready to playtest", createdAt: new Date().toISOString() },
+          permissions: {}
+        },
+        {
+          id: "dm-pending",
+          kind: "dm",
+          subject: "Kai Chen",
+          peer: { id: "kai", name: "Kai Chen", handle: "kai" },
+          participantIds: ["me", "kai"],
+          readAt: {},
+          unread: 1,
+          requestState: "pending",
+          requestBy: "kai",
+          lastMessage: "Can we collaborate on audio?",
+          updatedAt: new Date().toISOString(),
+          permissions: {}
+        }
+      ],
+      requests: [
+        {
+          id: "req-1",
+          conversationId: "room-1",
+          title: "Lighting pass review",
+          body: "Check shadow contrast in room 4",
+          kind: "review",
+          state: "open",
+          authorId: "sam",
+          volunteerIds: []
+        }
+      ],
+      artifacts: [
+        {
+          id: "art-1",
+          conversationId: "room-1",
+          title: "Boss Arena Lighting",
+          kind: "image",
+          ownerId: "sam",
+          latestVersion: 3,
+          createdAt: new Date().toISOString(),
+          roomName: "art-review",
+          observationCount: 4,
+          accepted: true
+        }
+      ],
+      invites: [],
+      conversationRequests: []
+    };
+
+    await render(<HomeScreen />);
+
+    const radar = host.querySelector("#alloy-home-radar")!;
+    expect(radar.textContent).toContain("Lighting pass review");
+    expect(radar.textContent).toContain("Review Request");
+    expect(radar.textContent).not.toMatch(/Open\s*Open/);
+    expect(radar.textContent).toContain("DM Request");
+    expect(radar.textContent).toContain("Kai Chen");
+    // Ordinary unread DM must not be duplicated into Needs Attention.
+    expect(radar.textContent).not.toContain("Sam Rivera");
+
+    // Recent Messages has the active DM.
+    const recent = host.querySelector(".alloy-home-recent")!;
+    expect(recent.textContent).toContain("Sam Rivera");
+    expect(recent.textContent).toContain("Open Inbox");
+
+    // Workbench Reviews shows enriched card metadata.
+    const work = host.querySelector(".alloy-home-work")!;
+    expect(work.textContent).toContain("Boss Arena Lighting");
+    expect(work.textContent).toContain("Accepted");
+    expect(work.textContent).toContain("4 notes");
+
+    // Your Project Hubs shows memberCount and Briefing/Board/Work micro-links.
+    const hubs = host.querySelector(".alloy-home-hubs")!;
+    expect(hubs.textContent).toContain("Orbit Studio");
+    expect(hubs.textContent).toContain("5 members");
+    expect(hubs.querySelector('a[href="/alloy/communities/hub-1?view=board"]')).not.toBeNull();
+    expect(hubs.querySelector('a[href="/alloy/communities/hub-1?view=work"]')).not.toBeNull();
+  });
+
+  it("collapses Needs Attention to a slim caught-up bar when an active member has 0 attention items", async () => {
+    mocks.alloyHome = {
+      profileId: "me",
+      communities: [
+        {
+          id: "hub-1",
+          name: "Orbit Studio",
+          joined: true,
+          memberCount: 2,
+          unread: 0,
+          ownerId: "me",
+          visibility: "private",
+          roles: [],
+          description: ""
+        }
+      ],
+      conversations: [],
+      requests: [],
+      artifacts: [],
+      invites: [],
+      conversationRequests: []
+    };
+
+    await render(<HomeScreen />);
+    const attention = host.querySelector(".alloy-home-attention")!;
+    expect(attention.classList.contains("is-caught-up")).toBe(true);
+    expect(attention.textContent).toContain("All caught up");
+    expect(host.querySelector("#alloy-home-radar")).toBeNull();
+  });
+});
+
+describe("Unified Master-Detail Inbox", () => {
+  beforeEach(() => {
+    mocks.app.data.session.profileId = "me";
+    mocks.alloyActivity = null;
+    mocks.alloyDirectory = null;
+    mocks.person.mockResolvedValue({
+      person: { id: "ada", name: "Ada Builder", handle: "ada", headline: "Graphics programmer" },
+      followers: 12,
+      following: 5,
+      viewerFollows: false,
+      self: false
+    });
+    mocks.follow.mockResolvedValue({ on: true });
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("min-width: 768px"),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {}
+    }));
+  });
+
+  it("renders segmented Messages, Attention, People tabs with ONE New button and Attention inline detail", async () => {
+    mocks.alloyHome = {
+      profileId: "me",
+      communities: [],
+      conversations: [
+        {
+          id: "dm-1",
+          kind: "dm",
+          subject: "Sam Rivera",
+          peer: { id: "sam", name: "Sam Rivera", handle: "sam" },
+          participantIds: ["me", "sam"],
+          readAt: {},
+          unread: 2,
+          lastMessage: "See you in review",
+          updatedAt: new Date().toISOString(),
+          permissions: {}
+        }
+      ],
+      requests: [
+        {
+          id: "req-42",
+          conversationId: "room-1",
+          title: "Shader review",
+          body: "Check PBR specular falloff",
+          kind: "review",
+          state: "open",
+          authorId: "sam",
+          volunteerIds: []
+        }
+      ],
+      invites: [],
+      conversationRequests: []
+    };
+
+    await render(<Conversations />, "/alloy/messages?tab=attention");
+    const segments = [...host.querySelectorAll(".alloy-inbox-segment")].map(el => el.textContent);
+    expect(segments).toEqual(["Messages2", "Attention1", "People"]);
+    expect(host.querySelectorAll('a[href="/alloy/messages/new"]').length).toBe(1);
+    expect(host.querySelector(".alloy-inbox-detail")?.textContent).toContain("Shader review");
+    expect(host.querySelector(".alloy-inbox-detail")?.textContent).toContain("Open Request");
+  });
+
+  it("renders People inside the same Master-Detail Inbox with Collaborator Quick-Card actions", async () => {
+    mocks.alloyHome = {
+      profileId: "me",
+      communities: [],
+      conversations: [],
+      requests: [],
+      invites: [],
+      conversationRequests: []
+    };
+    mocks.alloyDirectory = {
+      people: [
+        { id: "ada", name: "Ada Builder", handle: "ada", role: "Technical Artist" }
+      ],
+      bots: []
+    };
+
+    await render(<PeopleDirectory />, "/alloy/people");
+    await act(async () => new Promise(resolve => setTimeout(resolve, 0)));
+
+    expect(host.querySelector('.alloy-inbox-segment[aria-current="page"]')?.textContent).toBe("People");
+    const detail = host.querySelector(".alloy-inbox-detail")!;
+    expect(detail.textContent).toContain("Ada Builder");
+    expect(detail.textContent).toContain("Graphics programmer");
+    expect(detail.textContent).toContain("Start Message");
+    expect(detail.textContent).toContain("Follow on Pulse");
+    expect(detail.textContent).toContain("View Foundry Profile");
   });
 });

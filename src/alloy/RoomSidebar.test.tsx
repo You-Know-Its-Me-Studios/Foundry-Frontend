@@ -6,12 +6,16 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   detail: undefined as any,
+  conversations: undefined as any[] | undefined,
+  communities: undefined as any[] | undefined,
+  draftBody: "",
   messaging: undefined as any,
   refresh: vi.fn(async () => {}),
   sections: vi.fn(),
   deletePin: vi.fn(async () => ({ deleted: true })),
   pin: vi.fn(async () => ({})),
   wide: true,
+  width: undefined as number | undefined,
   services: { media: { url: vi.fn(), upload: vi.fn() } },
   location: { search: "", hash: "" }
 }));
@@ -40,8 +44,8 @@ vi.mock("../uploads/hooks", () => ({
 vi.mock("../files/MyFiles", () => ({ ExistingFilePicker: () => null }));
 vi.mock("./useComposer", () => ({
   useComposer: () => ({
-    draft: { body: "", mediaIds: [] },
-    snapshot: () => ({ body: "", mediaIds: [] }),
+    draft: { body: mocks.draftBody, mediaIds: [] },
+    snapshot: () => ({ body: mocks.draftBody, mediaIds: [] }),
     change: vi.fn(),
     clearIfMatches: vi.fn()
   })
@@ -68,8 +72,10 @@ vi.mock("./state", async original => ({
   useAlloy: () => ({
     home: {
       profileId: "me",
-      conversations: [mocks.detail.conversation],
-      communities: [{ id: "hub", name: "Authorized Hub" }],
+      conversations: mocks.conversations || [mocks.detail.conversation],
+      communities: mocks.communities || [
+        { id: "hub", name: "Authorized Hub", ownerId: "me", permissions: { manageRooms: true } }
+      ],
       requests: []
     },
     messaging: mocks.messaging,
@@ -116,18 +122,36 @@ vi.mock("./state", async original => ({
 }));
 import { MessagingSession } from "./delivery";
 import { ConversationScreen } from "./Conversation";
+import { rememberedHubRoom, useIsTransientRailCollapsed } from "./PageContext";
 
 let root: Root, container: HTMLDivElement;
+let transientCollapsed = false;
 function LocationProbe() {
   const location = useLocation();
   mocks.location = { search: location.search, hash: location.hash };
+  transientCollapsed = useIsTransientRailCollapsed();
   return null;
+}
+function matchViewportQuery(query: string, width: number) {
+  const min = query.match(/min-width:\s*(\d+)px/);
+  if (min && width < Number(min[1])) return false;
+  const max = query.match(/max-width:\s*(\d+)px/);
+  if (max && width > Number(max[1])) return false;
+  return !!(min || max);
 }
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  sessionStorage.clear();
   mocks.wide = true;
+  mocks.width = undefined;
+  mocks.conversations = undefined;
+  mocks.communities = undefined;
+  mocks.draftBody = "";
+  transientCollapsed = false;
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  HTMLDialogElement.prototype.close = vi.fn();
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("1600") ? false : mocks.wide,
+    matches: matchViewportQuery(query, mocks.width ?? (mocks.wide ? 1440 : 700)),
     media: query,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn()
@@ -474,4 +498,189 @@ it("opens an older ?panel=pins link as the Anchors rail and keeps the anchor tar
     "pin-9"
   );
   expect(container.querySelector(".alloy-history")).not.toBeNull();
+});
+
+it("renders the dedicated 220px Hub Room Picker rail, remembers the active room, and omits Hub tab duplicates", async () => {
+  mocks.conversations = [
+    mocks.detail.conversation,
+    {
+      ...mocks.detail.conversation,
+      id: "room-decisions",
+      subject: "decisions-and-direction",
+      unread: 3
+    }
+  ];
+  await render();
+  await settle();
+  const rail = container.querySelector<HTMLElement>(".alloy-hub-rooms-rail");
+  expect(rail).not.toBeNull();
+  const items = [...rail!.querySelectorAll<HTMLAnchorElement>(".alloy-hub-room-item")];
+  expect(items.map(item => item.querySelector(".alloy-hub-room-name")?.textContent)).toEqual([
+    "review-room",
+    "decisions-and-direction"
+  ]);
+  expect(items[0].getAttribute("aria-current")).toBe("page");
+  expect(items[1].querySelector(".alloy-hub-room-unread")?.textContent).toBe("3");
+  expect(rail!.querySelector(".alloy-hub-rooms-new")?.textContent).toContain("New Room");
+  expect(rail!.textContent).not.toMatch(/Briefing|Kanban Board|Workbench|Hub Settings/);
+  expect(rememberedHubRoom("hub")).toBe("room");
+});
+
+it("replaces the desktop room rail with a compact mobile room dropdown picker on 390px viewports", async () => {
+  mocks.width = 390;
+  mocks.conversations = [
+    mocks.detail.conversation,
+    {
+      ...mocks.detail.conversation,
+      id: "room-open",
+      subject: "open-floor",
+      unread: 2
+    }
+  ];
+  await render();
+  await settle();
+  expect(container.querySelector(".alloy-hub-rooms-rail")).toBeNull();
+  const trigger = container.querySelector<HTMLButtonElement>(".alloy-mobile-room-trigger");
+  expect(trigger).not.toBeNull();
+  expect(trigger?.textContent).toContain("review-room");
+  await act(async () => trigger!.click());
+  const menu = document.querySelector('[role="menu"][aria-label="Switch Room"]');
+  expect(menu).not.toBeNull();
+  expect(menu?.textContent).toContain("open-floor");
+  expect(menu?.textContent).toContain("New Room");
+});
+
+it("requests transient AppRail collapse below 1440px when docked open without touching the foundry_rail cookie", async () => {
+  document.cookie = "foundry_rail=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  mocks.width = 1280;
+  await render();
+  await settle();
+  expect(transientCollapsed).toBe(false);
+  await act(async () => anchorsButton().click());
+  await settle();
+  expect(sidebar()?.dataset.presentation).toBe("column");
+  expect(transientCollapsed).toBe(true);
+  expect(document.cookie).not.toContain("foundry_rail=");
+  await act(async () => anchorsButton().click());
+  await settle();
+  expect(transientCollapsed).toBe(false);
+
+  await act(() => root.unmount());
+  root = createRoot(container);
+  mocks.width = 1440;
+  await render();
+  await settle();
+  await act(async () => anchorsButton().click());
+  await settle();
+  expect(sidebar()?.dataset.presentation).toBe("column");
+  expect(transientCollapsed).toBe(false);
+});
+
+it("promotes Post Session Capsule in the Hub Room composer bar, keeps /amity strictly owner-enabled, and surfaces header counts", async () => {
+  mocks.detail.pins = [
+    {
+      id: "pin-1",
+      conversationId: "room",
+      authorId: "me",
+      kind: "decision",
+      title: "Keep it small",
+      body: "",
+      createdAt: "2026-11-03T15:01:00Z"
+    }
+  ];
+  mocks.detail.artifacts = [
+    {
+      id: "art-1",
+      conversationId: "room",
+      title: "Working Reference",
+      kind: "image",
+      ownerId: "me",
+      latestVersion: 2,
+      createdAt: "2026-11-03T15:00:00Z"
+    }
+  ];
+  mocks.detail.conversation.amityEnabled = false;
+  await render();
+  await settle();
+  expect(anchorsButton().querySelector(".alloy-tool-count")?.textContent).toBe("1");
+  expect(workbenchButton().querySelector(".alloy-tool-count")?.textContent).toBe("1");
+  const bar = container.querySelector<HTMLElement>(".alloy-composer-bar");
+  expect(bar).not.toBeNull();
+  expect(bar?.textContent).toContain("Attach");
+  expect(bar?.textContent).toContain("Add to Workbench");
+  expect(bar?.textContent).toContain("Post Session Capsule");
+  expect(bar?.textContent).not.toContain("/amity");
+  // Empty draft keeps Send disabled cleanly.
+  const sendBtn = container.querySelector<HTMLButtonElement>("button.alloy-send")!;
+  expect(sendBtn.disabled).toBe(true);
+
+  // Conversation Tools menu no longer buries Post Session Capsule.
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('[aria-label="Conversation Tools"]')!.click()
+  );
+  const menu = document.querySelector('[role="menu"][aria-label="Conversation Tools"]')!;
+  expect(menu.textContent).not.toContain("Post Session Capsule");
+
+  // Clicking promoted Post Session Capsule opens its dialog.
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>(".alloy-composer-capsule")!.click()
+  );
+  expect(document.body.textContent).toContain("Post Session Capsule");
+
+  // Enabling Amity AI on the Hub Room reveals the /amity hint ONLY for that owner-enabled room.
+  await act(() => root.unmount());
+  root = createRoot(container);
+  mocks.detail.conversation.amityEnabled = true;
+  mocks.draftBody = "Ready to send";
+  await render();
+  await settle();
+  expect(container.querySelector(".alloy-composer-amity-hint")?.textContent).toContain("/amity");
+  expect(container.querySelector<HTMLButtonElement>("button.alloy-send")!.disabled).toBe(false);
+});
+
+it("promotes Save Decision Anchor and Extract Tasks directly into the Thread header without a Drafts dropdown", async () => {
+  await render("?thread=decision-message");
+  await settle();
+  const threadHeader = sidebar()!.querySelector<HTMLElement>(".alloy-thread-panel .alloy-conversation-heading")!;
+  const buttons = [...threadHeader.querySelectorAll<HTMLButtonElement>("button")];
+  const labels = buttons.map(button => button.textContent?.trim()).filter(Boolean);
+  expect(labels).toContain("Save Decision Anchor");
+  expect(labels).toContain("Extract Tasks");
+  expect(labels).not.toContain("Drafts");
+  await act(async () =>
+    buttons.find(button => button.textContent?.includes("Save Decision Anchor"))!.click()
+  );
+  expect(document.body.textContent).toContain("Draft Decision Anchor");
+});
+
+it("keeps DMs free of the Hub Room rail, Session Capsule bar, and /amity hint, and hides New Room for non-managers", async () => {
+  mocks.communities = [{ id: "hub", name: "Authorized Hub", ownerId: "someone-else", permissions: {} }];
+  mocks.detail.conversation.permissions = { read: true, send: true };
+  await render();
+  await settle();
+  expect(container.querySelector(".alloy-hub-rooms-rail")).not.toBeNull();
+  expect(container.querySelector(".alloy-hub-rooms-new")).toBeNull();
+
+  await act(() => root.unmount());
+  root = createRoot(container);
+  mocks.detail.conversation = {
+    id: "room",
+    kind: "dm",
+    subject: "Bob Chen",
+    peer: { id: "bob", name: "Bob Chen", handle: "bob" },
+    participantIds: ["me", "bob"],
+    readAt: {},
+    unread: 0,
+    amityEnabled: true,
+    permissions: { read: true, send: true }
+  };
+  await render();
+  await settle();
+  expect(container.querySelector(".alloy-hub-rooms-rail")).toBeNull();
+  expect(container.querySelector(".alloy-composer-bar")).toBeNull();
+  expect(container.textContent).not.toContain("/amity");
+  expect(container.textContent).not.toContain("Post Session Capsule");
+  expect(container.querySelector(".alloy-conversation-heading h1")?.textContent).toContain(
+    "Bob Chen"
+  );
 });

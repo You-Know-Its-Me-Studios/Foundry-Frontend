@@ -4,7 +4,7 @@ import { browserHostname, FOUNDRY_ORIGIN, isAlloyHostname } from "../domain/orig
 import { receiptPath, receiptsApi } from "../services/receipts";
 import { alloyApi, type Conversation } from "./api";
 import { humanDate, useAction, useResource } from "./state";
-import { ErrorNotice, Field } from "./ui";
+import { ErrorNotice, Field, Modal } from "./ui";
 import styles from "./WorkbenchMedia.module.css";
 
 /** The receipt page lives in Foundry; from Alloy's own address it opens there. */
@@ -38,15 +38,19 @@ export function IterationAcceptance({
   state,
   artifactId,
   versionId,
-  version
+  version,
+  initialAccepting = false,
+  onDone
 }: {
   state: AcceptanceState;
   artifactId: string;
   versionId: string;
   version: number;
+  initialAccepting?: boolean;
+  onDone?: () => void;
 }) {
   const action = useAction(state.refresh);
-  const [accepting, setAccepting] = useState(false),
+  const [accepting, setAccepting] = useState(initialAccepting),
     [sharing, setSharing] = useState<"" | "yes" | "no">(""),
     [withdrawing, setWithdrawing] = useState(false),
     [reason, setReason] = useState("");
@@ -167,6 +171,7 @@ export function IterationAcceptance({
                 publicSharing: sharing === "yes"
               });
               setAccepting(false);
+              onDone?.();
             });
           }}
         >
@@ -205,7 +210,14 @@ export function IterationAcceptance({
             <button className="alloy-primary" disabled={action.pending}>
               {action.pending ? "Accepting…" : "Accept Iteration"}
             </button>
-            <button type="button" className="alloy-secondary" onClick={() => setAccepting(false)}>
+            <button
+              type="button"
+              className="alloy-secondary"
+              onClick={() => {
+                setAccepting(false);
+                if (initialAccepting) onDone?.();
+              }}
+            >
               Cancel
             </button>
           </div>
@@ -222,5 +234,38 @@ export function IterationAcceptance({
         </div>
       )}
     </section>
+  );
+}
+
+/** Modal host for confirming Portfolio Use sharing and accepting an Iteration from the review toolbar. */
+export function IterationAcceptanceDialog({
+  state,
+  artifactId,
+  versionId,
+  version,
+  close
+}: {
+  state: AcceptanceState;
+  artifactId: string;
+  versionId: string;
+  version: number;
+  close: () => void;
+}) {
+  const status = state.data;
+  const title =
+    status?.available && status.receipt
+      ? `Accepted · Iteration ${version}`
+      : `Accept Iteration ${version}`;
+  return (
+    <Modal title={title} close={close}>
+      <IterationAcceptance
+        state={state}
+        artifactId={artifactId}
+        versionId={versionId}
+        version={version}
+        initialAccepting={!!(status?.available && !status.receipt && status.canAccept)}
+        onDone={close}
+      />
+    </Modal>
   );
 }

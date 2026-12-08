@@ -33,7 +33,7 @@ export const tagLabel = (tag: HomeTag) => HOME_TAGS.find(item => item.id === tag
 
 /** An uploaded image (`mediaId`) or a listing's image address (`src`). */
 type Thumbnail = { mediaId?: string; src?: string };
-/** A Foundry product, course or project shown natively in a post, read live from Foundry. */
+/** A Foundry product, course, project, blog post or Glint game shown natively in a post, read live. */
 export type FoundryEmbed =
   | (Thumbnail & {
       kind: "product";
@@ -74,7 +74,20 @@ export type FoundryEmbed =
       href: string;
       description: string;
       src?: string;
-    };
+    }
+  | (Thumbnail & {
+      /** A published Glint browser game. */
+      kind: "glint";
+      id: string;
+      slug: string;
+      title: string;
+      href: string;
+      summary?: string;
+      thumbnailMediaId?: string;
+      authorName?: string;
+      priceLabel: string;
+      genreLabel?: string;
+    });
 export type EmbedRef = { kind: FoundryEmbed["kind"]; id: string };
 
 export type HomePost = {
@@ -118,7 +131,35 @@ export type HomeProfile = {
   followers: number;
   following: number;
   viewerFollows: boolean;
+  viewerDevlogSubscribed?: boolean;
   self: boolean;
+};
+export type HomeExpressLimits = {
+  alloyExpress: boolean;
+  maxSingleUploadBytes: number;
+  scheduledPosts: boolean;
+};
+export type ScheduledPulsePost = {
+  id: string;
+  authorId: string;
+  text: string;
+  tag?: HomeTag;
+  sendDevlogDigest: boolean;
+  publishAt: string;
+  status: "scheduled" | "published" | "cancelled";
+  publishedPostId?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+export type ScheduledPostsResponse = {
+  entitled: boolean;
+  items: ScheduledPulsePost[];
+};
+export type SchedulePostInput = {
+  text: string;
+  tag?: HomeTag;
+  publishAt: string;
+  sendDevlogDigest?: boolean;
 };
 export type HomeActivity = {
   id: string;
@@ -165,6 +206,16 @@ export type HomeRail = {
     href: string;
     openRoles: number;
     pulse: ProjectPulse | null;
+  }[];
+  glint?: {
+    id: string;
+    slug: string;
+    title: string;
+    href: string;
+    authorName: string;
+    priceLabel: string;
+    thumbnailMediaId?: string;
+    genreLabel?: string;
   }[];
   builders: RailBuilder[];
 };
@@ -231,12 +282,25 @@ export const homeApi = {
     ),
   report: (id: string, reasonCode: string, details: string) =>
     request(`${base}/posts/${at(id)}/report`, "POST", { reasonCode, details }),
-  /** A Foundry link comes back as its native card; any other link as a preview. */
+  /** A Foundry or Glint link comes back as its native card; any other link as a preview. */
   preview: (url: string, signal?: AbortSignal) =>
     request<{ preview: LinkPreview | null; embed: FoundryEmbed | null }>(
       `${base}/link-preview?${new URLSearchParams({ url })}`,
       "GET",
       undefined,
       { signal }
+    ),
+  expressLimits: (signal?: AbortSignal) =>
+    request<HomeExpressLimits>(`${base}/express/limits`, "GET", undefined, { signal }),
+  scheduled: (signal?: AbortSignal) =>
+    request<ScheduledPostsResponse>(`${base}/scheduled`, "GET", undefined, { signal }),
+  schedule: (post: SchedulePostInput) =>
+    request<ScheduledPulsePost>(`${base}/scheduled`, "POST", post),
+  cancelScheduled: (id: string) =>
+    request<ScheduledPulsePost>(`${base}/scheduled/${at(id)}`, "DELETE"),
+  devlogSubscribe: (creatorId: string, on: boolean) =>
+    request<{ subscribed: boolean }>(
+      `${base}/creators/${at(creatorId)}/devlog-subscribe`,
+      on ? "POST" : "DELETE"
     )
 };
