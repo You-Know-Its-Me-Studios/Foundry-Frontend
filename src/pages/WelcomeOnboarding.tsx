@@ -49,7 +49,7 @@ type GoalOption = {
 };
 
 function buildGoalOptions(): GoalOption[] {
-  const alloyHome = alloyPath("/alloy");
+  const alloyPulse = alloyPath("/alloy/pulse");
   const glintStudio = glintUrl("/studio");
   const glintArcade = glintUrl("/");
   return [
@@ -88,14 +88,14 @@ function buildGoalOptions(): GoalOption[] {
     },
     {
       id: "community",
-      title: "Join the Foundry Community & Team Rooms in Alloy",
-      badge: "Live Hubs & Kanban Boards",
+      title: "Say Hello on Alloy Pulse & Team Hubs",
+      badge: "Social Feed · Live Team Rooms",
       description:
-        "Step into the Foundry Community Hub to introduce yourself, compare builds, and collaborate in live team rooms.",
-      cta: "Enter Alloy",
+        "Jump into Alloy Pulse to introduce yourself, share what you are building, and collaborate in team Hubs and Kanban boards.",
+      cta: "Open Alloy Pulse",
       goals: ["community", "business-card", "amity"],
-      destination: alloyHome,
-      external: /^https?:\/\//.test(alloyHome),
+      destination: alloyPulse,
+      external: /^https?:\/\//.test(alloyPulse),
       icon: <UsersThree size={24} aria-hidden="true" />
     },
     {

@@ -1053,11 +1053,7 @@ function DeleteCommunity({ community }: { community: Community }) {
               event.preventDefault();
               if (confirmName !== community.name) return;
               void action.run(async () => {
-                await alloyApi.communityAction(
-                  community.id,
-                  "delete",
-                  community.permanentCommunity ? { confirmPermanentDeletion: true } : {}
-                );
+                await alloyApi.communityAction(community.id, "delete", {});
                 // Access-revocation events can unmount this form before the request resolves.
                 // Still leave the deleted hub, but do not redirect a user who already left it.
                 const deletedPath = alloyPath(`/alloy/communities/${community.id}`);
@@ -1071,8 +1067,6 @@ function DeleteCommunity({ community }: { community: Community }) {
             }}
           >
             <p>
-              {community.permanentCommunity &&
-                "This is the main Community Hub. Only delete it if you want to remove the shared community. "}
               This removes the hub and access to its rooms. Type <strong>{community.name}</strong>{" "}
               to confirm.
             </p>

@@ -76,9 +76,9 @@ export function StartHere() {
     },
     {
       key: "alloy",
-      href: alloyPath("/alloy"),
-      title: "Join the Alloy Community & Team Rooms",
-      body: "Introduce yourself in the Foundry Community Hub, share builds, and use Kanban boards."
+      href: alloyPath("/alloy/pulse"),
+      title: "Say Hello on Alloy Pulse & Team Hubs",
+      body: "Post updates on the Pulse feed, compare builds in Workbench, and organize work on Kanban boards."
     },
     {
       key: "glint",

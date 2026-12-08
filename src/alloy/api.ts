@@ -18,7 +18,6 @@ export type IterationReceiptStatus =
 
 export type AlloyPreferences = {
   revision: number;
-  hubsEntryCompleted?: boolean;
   appearance: {
     textSize: "small" | "standard" | "large";
     density: "comfortable" | "compact";
@@ -179,7 +178,6 @@ export type Community = {
   requested?: boolean;
   artworkMediaId?: string;
   coverMediaId?: string;
-  permanentCommunity?: boolean;
   accent?: string;
   template?: string;
   purpose?: string;
@@ -571,12 +569,6 @@ export const alloyApi = {
       "GET",
       undefined,
       { signal }
-    ),
-  enterHubs: () =>
-    request<{ redirectCommunityId: string | null; entryCompleted: boolean }>(
-      "/alloy/communities/entry",
-      "POST",
-      {}
     ),
   saveCommunity: (data: Record<string, unknown>, id?: string) =>
     request<Community>(

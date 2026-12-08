@@ -66,7 +66,7 @@ import { Conversations, ConversationScreen, NewConversationScreen } from "./Conv
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { AmityScreen, AmityUsageScreen } from "./Amity";
 import { directConversations, isDirectConversation } from "./conversations";
-import { alloyApi, type Community } from "./api";
+import type { Community } from "./api";
 import { AlloyTooltips } from "./Tooltips";
 import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
 import { authClient } from "../services/api";
@@ -425,8 +425,6 @@ function HubSelector({
   );
 }
 
-const hubsAutoJoinAttempted = new Set<string>();
-const hubsAutoJoinKey = (profileId: string) => `foundry:alloy:hubs-entry-attempted:${profileId}`;
 
 function Shell() {
   const settings = useAlloyPreferences();
@@ -559,51 +557,6 @@ function Shell() {
   }, [current?.id, communityId, location.search]);
   const contextLabel = privateConversation ? "Opening Conversation…" : "Opening Hub…";
   const communities = home?.communities.filter(c => c.joined !== false) || [];
-  const joinedCommunityCount = communities.length;
-  const homeReady = !loading && !!home && home.profileId === person.id;
-  useEffect(() => {
-    if (!homeReady || !settings.appearanceReady) return;
-    if (preferences.hubsEntryCompleted || joinedCommunityCount > 0) return;
-    if (typeof alloyApi.enterHubs !== "function") return;
-    if (hubsAutoJoinAttempted.has(person.id)) return;
-    try {
-      if (window.sessionStorage.getItem(hubsAutoJoinKey(person.id)) === "1") {
-        hubsAutoJoinAttempted.add(person.id);
-        return;
-      }
-    } catch {
-      // Storage unavailable; the module-level Set still prevents duplicate calls.
-    }
-    hubsAutoJoinAttempted.add(person.id);
-    let active = true;
-    void alloyApi
-      .enterHubs()
-      .then(result => {
-        try {
-          window.sessionStorage.setItem(hubsAutoJoinKey(person.id), "1");
-        } catch {
-          // Ignore storage errors.
-        }
-        if (!active) return;
-        if (result?.redirectCommunityId || result?.entryCompleted) {
-          void Promise.all([refresh(), settings.refresh?.()]).catch(() => undefined);
-        }
-      })
-      .catch(() => {
-        // Keep the session guard so transient failures never loop.
-      });
-    return () => {
-      active = false;
-    };
-  }, [
-    homeReady,
-    settings.appearanceReady,
-    preferences.hubsEntryCompleted,
-    joinedCommunityCount,
-    person.id,
-    refresh,
-    settings
-  ]);
   const params = new URLSearchParams(location.search);
   const title = location.pathname.startsWith(alloyPath("/alloy/settings"))
     ? "Settings"
