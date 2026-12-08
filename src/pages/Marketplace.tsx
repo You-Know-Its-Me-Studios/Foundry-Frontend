@@ -134,7 +134,7 @@ export function Marketplace() {
     <PageFrame className="browse-page commerce-marketplace-page">
       <BrowseHeader
         title="Marketplace"
-        body="Package X-Ray inspected games, dev tools, MCPs, and creative assets delivered through Foundry."
+        body="Package X-Ray inspected dev tools, MCPs, games, and assets."
         actions={
           <>
             <Link
@@ -327,7 +327,7 @@ export function Marketplace() {
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 14px", minWidth: 0 }}>
             <PackageXRayBadge size="large" />
             <p className="small muted" style={{ margin: 0, maxWidth: "56ch" }}>
-              Every download is scanned before delivery for outbound hosts and obfuscation, with creator AI disclosure.
+              Every download is statically scanned for outbound hosts, obfuscation, and AI disclosure.
               <HintTip term="package-xray" align="start" />
             </p>
           </div>

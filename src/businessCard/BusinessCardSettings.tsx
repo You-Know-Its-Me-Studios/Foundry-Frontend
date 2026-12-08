@@ -438,7 +438,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
             <section className="operational-section">
               <h2>Contact Details</h2>
               <p className="muted small" style={{ marginTop: 0 }}>
-                Used on your shared digital card &amp; vCard, and synced into templates when you click Sync Contact Details above.
+                Used on your digital card, vCard, and synced templates.
               </p>
               <Field label="Name on Card" required error={errors.name}>
                 <input

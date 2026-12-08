@@ -277,9 +277,9 @@ export function Learning({
                   body={
                     kind === "sessions"
                       ? challenges
-                        ? "Self-paced practice prompts and build exercises from community creators appear here once published."
-                        : "Live workshops, build critiques, and office hours hosted by Foundry builders appear here once scheduled."
-                      : "Start with the beginner guides below while community tutorials, templates, and walkthroughs arrive, or publish your own guide."
+                        ? "Practice prompts and build exercises appear here once published."
+                        : "Live workshops, critiques, and office hours appear here once scheduled."
+                      : "Community tutorials, templates, and guides appear here. Start with the guides below or publish your own."
                   }
                   action={
                     !person ? (
@@ -405,8 +405,8 @@ export function Learning({
           body={
             kind === "sessions"
               ? challenges
-                ? "Learning materials for practicing at your own pace."
-                : "Live, interactive sessions."
+                ? "Self-paced practice prompts and exercises."
+                : "Live workshops, critiques, and office hours."
               : directory?.intro
           }
           actions={

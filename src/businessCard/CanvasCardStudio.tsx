@@ -638,7 +638,7 @@ export const CanvasCardStudio = forwardRef<
       front: sidesRef.current.front,
       back: sidesRef.current.back
     });
-    setStatusMsg(templateId === "blank" ? "Started fresh on a Blank Canvas (front & back)." : `Loaded ${preset.label} template.`);
+    setStatusMsg(templateId === "blank" ? "Blank canvas loaded." : `Loaded ${preset.label} template.`);
   };
 
   const defaultInkColor = () => {
@@ -1293,7 +1293,7 @@ export const CanvasCardStudio = forwardRef<
           <TextT size={14} aria-hidden="true" />
           + Heading
         </button>
-        <button type="button" className={styles.toolBtn} onClick={() => addText("Double-click to edit")}>
+        <button type="button" className={styles.toolBtn} onClick={() => addText("Text")}>
           <TextT size={13} aria-hidden="true" />
           + Text
         </button>
@@ -1379,7 +1379,7 @@ export const CanvasCardStudio = forwardRef<
         <div className={styles.stageColumn}>
           <div className={styles.stageFrame} ref={stageRef}>
             <div className={styles.canvasWrap}>
-              <canvas ref={canvasElRef} aria-label={`Interactive ${activeSide} business card canvas`} />
+              <canvas ref={canvasElRef} aria-label={`${activeSide} business card canvas`} />
               {showGrid && <div className={styles.gridOverlay} data-vertical={isVertical} aria-hidden="true" />}
               {showGuides && (
                 <div className={styles.guideOverlay} aria-hidden="true">
@@ -1398,7 +1398,7 @@ export const CanvasCardStudio = forwardRef<
 
           <div className={styles.guideLegend}>
             <span>
-              Shortcuts: Double-click text to edit · Arrow keys nudge (Shift = 10px) · Ctrl+D duplicate · Ctrl+C/V copy/paste · Ctrl+Z undo
+              300 DPI · {isVertical ? '2.25" × 3.75"' : '3.75" × 2.25"'} with bleed
             </span>
             <div className={styles.legendPills}>
               <span className={styles.legendSwatch}>
@@ -1448,8 +1448,7 @@ export const CanvasCardStudio = forwardRef<
 
       <div className={styles.templatesBar}>
         <div className={styles.templatesHeader}>
-          <strong style={{ fontSize: 13 }}>Starter Templates</strong>
-          <span className="muted small">Start from a Blank Canvas or load any preset with your details, then customize everything.</span>
+          <strong style={{ fontSize: 13 }}>Templates</strong>
         </div>
         <div className={styles.templatesGrid}>
           {STUDIO_TEMPLATE_PRESETS.map((preset) => (

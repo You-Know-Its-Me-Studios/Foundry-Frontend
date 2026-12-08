@@ -313,7 +313,7 @@ export function GuestResumeBuilder() {
   const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Free Local-Only PDF & Word Resume Builder · Foundry";
+    document.title = "Resume Builder · Foundry";
   }, []);
 
   useEffect(() => {
@@ -346,9 +346,9 @@ export function GuestResumeBuilder() {
     <PageFrame>
       <div className="studio-toolkit-root">
         <PageHead
-          eyebrow="100% Local-Only · Zero Watermarks · No Login Required"
-          title="Free PDF & Word Resume Builder"
-          body="Draft your developer or game-dev resume right in your browser and export clean, ATS-friendly PDF and Word (.docx) files. Your resume is generated locally on your device and never uploaded to any server."
+          eyebrow="Local Resume Builder"
+          title="PDF & Word Resume Builder"
+          body="Draft and export ATS-friendly PDF and .docx resumes locally in your browser. Files never leave your device."
           actions={
             <div className="toolkit-actions">
               <button
@@ -377,8 +377,7 @@ export function GuestResumeBuilder() {
           <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <LockSimple size={16} aria-hidden="true" />
             <span>
-              <strong>Private by design:</strong> Everything stays in your browser&apos;s local storage. Nothing is
-              sent to our servers, and exports have zero watermarks.
+              Stored locally in this browser. No server upload, no watermarks.
             </span>
           </span>
           <div className="toolkit-actions">
@@ -476,7 +475,7 @@ export function GuestResumeBuilder() {
               </div>
               {state.experience.length === 0 && (
                 <p className="small muted" style={{ margin: 0 }}>
-                  No experience entries yet. Click Add Role to include work history.
+                  No experience entries yet.
                 </p>
               )}
               {state.experience.map((item, idx) => (
@@ -827,9 +826,6 @@ export function GuestResumeBuilder() {
               <div className="toolkit-card-head">
                 <div>
                   <h2 id={previewId}>Live Resume Preview</h2>
-                  <p className="toolkit-card-sub">
-                    Rendered from the exact same document model that builds your PDF and .docx export.
-                  </p>
                 </div>
               </div>
               <ResumePreview document={doc} labelledBy={previewId} />
@@ -870,7 +866,7 @@ export function GuestResumeBuilder() {
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link className="text-link" to="/try/business-card">
-                  Try 3D Business Card Free <ArrowRight size={15} aria-hidden="true" />
+                  3D Business Card Studio <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             </div>

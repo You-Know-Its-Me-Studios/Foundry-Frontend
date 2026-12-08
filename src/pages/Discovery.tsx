@@ -659,10 +659,10 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 body={
                   people
                     ? !filterCount && !params.get("search")
-                      ? "Public creator profiles appear here once members publish them. Create yours to be discovered by teams looking for collaborators."
+                      ? "Public profiles appear here once published."
                       : "Try another skill or a wider weekly commitment."
                     : !filterCount && !params.get("search")
-                      ? "Post the first project. You can open roles once you're ready for collaborators."
+                      ? "Post a project and open roles when ready for collaborators."
                       : counterfactualHint || "Try fewer filters or a broader search."
                 }
                 action={
@@ -710,7 +710,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
                 <BrowseCreatorPrompt
                   title="Post your own project"
-                  body="Share what you're building. You can open roles once you're ready for collaborators."
+                  body="Share what you're building and open roles when ready."
                   action={
                     <Link className="button subtle" to="/projects/new">
                       + Start a Project
@@ -725,7 +725,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
                 <BrowseCreatorPrompt
                   title="List your public profile"
-                  body="Share your skills, availability, and portfolio so indie teams can invite you to collaborate."
+                  body="Publish your skills, availability, and portfolio for teams looking to collaborate."
                   action={
                     <Link className="button subtle" to={profileCtaTo}>
                       Create Your Profile

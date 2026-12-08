@@ -267,9 +267,9 @@ export function GuestPackageXRay() {
     <PageFrame>
       <div className="studio-toolkit-root">
         <PageHead
-          eyebrow="Free Static Security Scanner · No Login Required"
-          title="Package X-Ray ZIP Inspector"
-          body="Inspect Claude Code skills, MCP servers, indie dev tools, and game asset packs before you extract or run them. Every archive is scanned in memory for readability, outbound hosts, system touchpoints, and SHA-256 without executing code or storing your file."
+          eyebrow="Static Security Scanner"
+          title="Package X-Ray"
+          body="In-memory static inspection for .zip archives: source readability, outbound hosts, system touchpoints, and SHA-256. No code is executed or stored."
           actions={
             <div className="toolkit-actions">
               <Link className="button subtle" to="/marketplace?xrayClean=1">
@@ -277,7 +277,7 @@ export function GuestPackageXRay() {
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link className="button" to={person ? "/marketplace/sell" : "/register?next=/marketplace/sell"}>
-                Publish Your Tool Free
+                Publish a Tool
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -289,11 +289,10 @@ export function GuestPackageXRay() {
             <div>
               <h2 id="xray-dropzone-heading" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
                 <PackageXRayBadge size="icon" iconSize={24} label="" />
-                <span>Drop a .zip archive to inspect</span>
+                <span>Inspect a .zip archive</span>
               </h2>
               <p className="toolkit-card-sub">
-                Up to 15 MB per archive. Scanned completely in RAM using Foundry&apos;s production static
-                inspector and discarded immediately after returning your report.
+                Up to 15 MB · Scanned in memory and discarded after returning the report.
               </p>
             </div>
           </div>
@@ -322,10 +321,10 @@ export function GuestPackageXRay() {
             <CloudArrowUp size={36} aria-hidden="true" style={{ color: "var(--accent-text, var(--accent))" }} />
             <div style={{ display: "grid", gap: 4 }}>
               <strong style={{ fontSize: 16 }}>
-                {scanning ? "Running static Package X-Ray scan…" : "Drag and drop any .zip file here"}
+                {scanning ? "Scanning archive…" : "Drop .zip archive"}
               </strong>
               <span className="small muted">
-                Works with Claude Code skills, MCP bundles, browser game builds, Unity/Godot packs, and scripts.
+                Skills, MCP bundles, web builds, asset packs, or scripts (.zip, max 15 MB).
               </span>
             </div>
             <div className="toolkit-actions">
@@ -721,7 +720,7 @@ export function GuestPackageXRay() {
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link className="button subtle" to={person ? "/marketplace/sell" : "/register?next=/marketplace/sell"}>
-              Publish Your Tool Free
+              Publish a Tool
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link className="button subtle" to="/mcp">

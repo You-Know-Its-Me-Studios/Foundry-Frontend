@@ -93,15 +93,9 @@
 .front-lead-showcase-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px 16px;
-}
-.front-lead-kicker {
-  color: var(--accent-text);
-  font: 600 12px/1.3 var(--body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .front-lead-how {
   font-size: 13px;
@@ -313,7 +307,7 @@
   line-height: 1.5;
 }
 
-/* ---------- Try free in 60 seconds (instant wedges & moat band) ---------- */
+/* ---------- Built-in tools ---------- */
 .front-wedges-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

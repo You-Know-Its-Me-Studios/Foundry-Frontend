@@ -112,7 +112,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       }
     ],
     primaryCta: { label: "Explore Glint Browser Arcade", to: glintUrl("/"), external: true },
-    secondaryCta: { label: "Try Package X-Ray Scanner Free", to: "/try/package-xray" }
+    secondaryCta: { label: "Open Package X-Ray", to: "/try/package-xray" }
   },
   gumroad: {
     slug: "gumroad",
@@ -180,7 +180,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
           "No. Foundry uses Stripe Connect Express so you remain the seller of record and receive direct Stripe payouts. Check your local tax obligations or enable Stripe Tax in your Stripe account as needed."
       }
     ],
-    primaryCta: { label: "Test Package X-Ray on Your ZIP", to: "/try/package-xray" },
+    primaryCta: { label: "Open Package X-Ray", to: "/try/package-xray" },
     secondaryCta: { label: "Compare Foundry Pricing Plans", to: "/pricing" }
   },
   "linktree-for-developers": {
@@ -243,8 +243,8 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
           "No. Your 300-DPI business card PNG/PDF and your local PDF/Word resumes export cleanly without watermarks."
       }
     ],
-    primaryCta: { label: "Try Free 3D Business Card Studio", to: "/try/business-card" },
-    secondaryCta: { label: "Try Free Local Resume Builder", to: "/try/resume" }
+    primaryCta: { label: "3D Business Card Studio", to: "/try/business-card" },
+    secondaryCta: { label: "Resume Builder", to: "/try/resume" }
   },
   "dopresskit-press-kitty": {
     slug: "dopresskit-press-kitty",
@@ -252,7 +252,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     title: "Foundry Live Presskit vs dopresskit() & Press Kitty",
     eyebrow: "Honest Platform Comparison · Indie Press Kits",
     answerIntro:
-      "dopresskit() (PHP) and static generators like Press Kitty are free, self-hosted press kit tools you deploy manually via XML/Markdown files. Foundry compiles a live Project Presskit automatically from your project milestones, media gallery, verified team credits, and Built With stack on Creator ($24/mo) or the Game Dev Pack, with a free GitHub importer to start in 60 seconds.",
+      "dopresskit() (PHP) and static generators like Press Kitty are free, self-hosted press kit tools you deploy manually via XML/Markdown files. Foundry compiles a live Project Presskit automatically from your project milestones, media gallery, verified team credits, and Built With stack on Creator ($24/mo) or the Game Dev Pack, plus a free GitHub repository importer.",
     competitorName: "dopresskit() / Press Kitty",
     rows: [
       {
@@ -298,7 +298,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "Can I preview how my GitHub repository looks as a Foundry project first?",
         answer:
-          "Yes. Paste any public GitHub URL at /try/github-import with zero sign-in to preview your Foundry Project Card and live SVG Milestone & Recruitment Badge immediately."
+          "Yes. Paste a public GitHub URL at /try/github-import to preview your Foundry Project Card and live README SVG badge."
       },
       {
         question: "Does Foundry Presskit include verified team credits?",
@@ -306,7 +306,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
           "Yes. Accepted collaborators and confirmed roles on your Foundry project populate automatically so press and publishers see accurate studio credits."
       }
     ],
-    primaryCta: { label: "Try Free GitHub Repo Importer", to: "/try/github-import" },
+    primaryCta: { label: "GitHub Repo Importer", to: "/try/github-import" },
     secondaryCta: { label: "See Creator & Game Dev Pack Pricing", to: "/pricing" }
   },
   "discord-for-game-teams": {
@@ -375,8 +375,8 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
           "Connect Claude Code, Codex, or Cursor to https://api.joinfoundry.xyz/mcp via OAuth (free account). Agents can read Hub context and Kanban task briefs, check or claim file-scope locks before editing, and post structured Session Capsules when handing off."
       }
     ],
-    primaryCta: { label: "Connect Foundry MCP in 30 Seconds", to: "/mcp" },
-    secondaryCta: { label: "Import a GitHub Repo Free", to: "/try/github-import" }
+    primaryCta: { label: "Connect Foundry MCP", to: "/mcp" },
+    secondaryCta: { label: "Import a GitHub Repo", to: "/try/github-import" }
   }
 };
 
@@ -404,7 +404,7 @@ export function ComparePage() {
           <PageHead
             eyebrow="Transparent Platform Comparisons"
             title="How Foundry Compares"
-            body="Straightforward side-by-side comparisons of Foundry, Alloy, and Glint against the tools indie developers usually stitch together. Exact fees, real tradeoffs, and zero fluff."
+            body="Side-by-side comparisons of Foundry, Alloy, and Glint against the tools indie developers usually stitch together. Exact fees and tradeoffs."
           />
           <div className="toolkit-grid-2">
             {COMPARE_SLUGS.map(itemSlug => {
@@ -550,9 +550,9 @@ export function ComparePage() {
         <section className="toolkit-card" aria-labelledby="compare-cta-heading">
           <div className="toolkit-card-head">
             <div>
-              <h2 id="compare-cta-heading">Try Foundry without signing up first</h2>
+              <h2 id="compare-cta-heading">Get started on Foundry</h2>
               <p className="toolkit-card-sub">
-                Test our zero-login tools right now, or create one free account covering Foundry, Alloy, and Glint.
+                One free account covers Foundry, Alloy, and Glint.
               </p>
             </div>
             <div className="toolkit-actions">

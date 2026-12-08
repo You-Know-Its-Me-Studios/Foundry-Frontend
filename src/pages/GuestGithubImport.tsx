@@ -215,9 +215,9 @@ export function GuestGithubImport() {
     <PageFrame>
       <div className="studio-toolkit-root">
         <PageHead
-          eyebrow="Free Project Importer · No Login Required"
-          title="Import Any GitHub Repo into Foundry"
-          body="Paste a public GitHub URL to generate an instant Foundry Project Card, starter collaborator role suggestions, and a live SVG Milestone & Recruitment Badge for your README.md."
+          eyebrow="Project Importer"
+          title="GitHub Repo Importer"
+          body="Generate a Foundry project card, starter roles, and a live README SVG milestone badge from a public GitHub repository."
           actions={
             <div className="toolkit-actions">
               <Link className="button subtle" to="/projects">
@@ -225,7 +225,7 @@ export function GuestGithubImport() {
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link className="button subtle" to="/try/package-xray">
-                Try Package X-Ray
+                Package X-Ray
               </Link>
             </div>
           }
@@ -234,10 +234,9 @@ export function GuestGithubImport() {
         <section className="toolkit-card" aria-labelledby="github-import-form-heading">
           <div className="toolkit-card-head">
             <div>
-              <h2 id="github-import-form-heading">Paste a public GitHub repository URL</h2>
+              <h2 id="github-import-form-heading">Public GitHub repository</h2>
               <p className="toolkit-card-sub">
-                Reads only public repository metadata and README text. Nothing is saved to Foundry until you click
-                Claim &amp; Publish Free.
+                Reads public repository metadata and README text. Nothing is saved until you publish.
               </p>
             </div>
           </div>
@@ -245,7 +244,7 @@ export function GuestGithubImport() {
           <form className="form-stack" onSubmit={handleSubmit}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
               <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-                <Field label="Public GitHub Repository URL" hint="Example: https://github.com/owner/repository">
+                <Field label="Repository URL">
                   <input
                     type="url"
                     required
@@ -265,7 +264,7 @@ export function GuestGithubImport() {
           </form>
 
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-            <span className="small muted">Or try an example public repo:</span>
+            <span className="small muted">Examples:</span>
             {EXAMPLE_REPOS.map(repo => (
               <button
                 key={repo.url}
@@ -333,9 +332,6 @@ export function GuestGithubImport() {
                   <Users size={18} aria-hidden="true" />
                   <strong>Suggested Collaborator Roles</strong>
                 </div>
-                <p className="small muted" style={{ margin: 0 }}>
-                  Click any starter role to toggle it in your preview and README badge:
-                </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {preview.suggestedRoles.map(role => {
                     const active = selectedRoles.includes(role);
@@ -399,14 +395,14 @@ export function GuestGithubImport() {
                   <div style={{ display: "grid", gap: 3 }}>
                     <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                       <Sparkle size={16} aria-hidden="true" />
-                      Ready to publish this project and open a free Alloy Hub?
+                      Publish this project and open an Alloy Hub
                     </strong>
                     <span className="small muted">
                       Your imported draft carries straight into the Project Editor after sign-up.
                     </span>
                   </div>
                   <button type="button" className="button" onClick={handleClaim}>
-                    {person ? "Open Draft in Project Editor" : "Claim & Publish Free"}
+                    {person ? "Open Draft in Project Editor" : "Claim & Publish"}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </div>
@@ -472,7 +468,7 @@ export function GuestGithubImport() {
                 </p>
 
                 <button type="button" className="button full" onClick={handleClaim}>
-                  {person ? "Open Draft in Project Editor" : "Claim & Publish Free"}
+                  {person ? "Open Draft in Project Editor" : "Claim & Publish"}
                   <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </div>

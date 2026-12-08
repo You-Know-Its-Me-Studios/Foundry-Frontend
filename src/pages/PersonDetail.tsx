@@ -496,11 +496,11 @@ export function PersonDetail() {
       </div>
       {!actor && !appLoading && (
         <BrowseCreatorPrompt
-          title="Build your own creator profile & free digital business card on Foundry"
-          body="Showcase verified work samples, export a free PDF or Word resume, and design a 3D digital business card in 60 seconds."
+          title="Create your Foundry profile & 3D business card"
+          body="Publish work samples, export a local PDF or Word resume, and design a 3D digital business card."
           action={
             <Link className="button" to="/try/business-card">
-              Try Free Card Studio <ArrowRight size={17} aria-hidden="true" />
+              Open Card Studio <ArrowRight size={17} aria-hidden="true" />
             </Link>
           }
         />

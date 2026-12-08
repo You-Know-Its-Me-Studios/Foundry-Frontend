@@ -57,7 +57,6 @@ export function MarketFreeDownload({ detail, licenseId }: { detail: MarketProduc
   return (
     <section className="market-free-download" aria-labelledby="market-free-download-title">
       <h3 id="market-free-download-title">Get Free Download</h3>
-      <p className="small muted">No account needed.</p>
       <Turnstile siteKey={offer.siteKey} action="free-download" resetKey={resetKey} onToken={setToken} />
       <ul className="market-free-files">
         {offer.files.map(file => (

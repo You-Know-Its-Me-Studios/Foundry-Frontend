@@ -30,7 +30,7 @@ export function HomeHeroView({
         )}
         {signedOut ? (
           <Link className="button subtle large" to="/try/package-xray">
-            Try Package X-Ray Free <ArrowRight size={18} aria-hidden="true" />
+            Package X-Ray <ArrowRight size={18} aria-hidden="true" />
           </Link>
         ) : (
           <Link className="button subtle large" to="/marketplace">
@@ -38,14 +38,14 @@ export function HomeHeroView({
           </Link>
         )}
         <Link className="text-link" to={signedOut ? "/try/business-card" : "/learning"}>
-          {signedOut ? "Try 3D Card Free" : "Browse Learning"} <ArrowRight size={18} aria-hidden="true" />
+          {signedOut ? "3D Business Card" : "Browse Learning"} <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
       {signedOut && (
         <p className="small muted">
-          Free core tools with no sign-in required to try. One account covers Foundry,{" "}
+          One account covers Foundry,{" "}
           <a className="text-link" href="#front-family-title">
-            Team Workspace (Alloy) and Browser Arcade (Glint)
+            Alloy, and Glint
           </a>
           .
         </p>

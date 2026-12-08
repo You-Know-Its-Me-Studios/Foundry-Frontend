@@ -219,8 +219,8 @@ export function GlintJamsPage() {
               <div className="toolkit-divider">
                 <strong style={{ fontSize: 15 }}>Submissions Open Soon</strong>
                 <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
-                  Game submissions unlock automatically when this jam starts. Prepare your build in{" "}
-                  <a href={glintUrl("/studio")}>Glint Studio</a> so you are ready to submit.
+                  Submissions open when the jam starts. Prepare your build in{" "}
+                  <a href={glintUrl("/studio")}>Glint Studio</a>.
                 </p>
               </div>
             ) : status.phase === "voting" || status.phase === "ended" ? (
@@ -230,8 +230,8 @@ export function GlintJamsPage() {
                 </strong>
                 <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
                   {status.phase === "voting"
-                    ? "Play the submitted browser games below and cast your ratings before voting closes."
-                    : "Submissions and voting for this game jam have closed. All entries remain playable below."}
+                    ? "Play submitted entries below and rate them before voting closes."
+                    : "Submissions and voting are closed. Entries remain playable below."}
                 </p>
               </div>
             ) : person ? (
@@ -305,8 +305,8 @@ export function GlintJamsPage() {
                 <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                   <strong style={{ fontSize: 15 }}>Submit a Browser Game or Vote</strong>
                   <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
-                    Join free to submit your Glint game, vote on entries, and earn the{" "}
-                    <strong>{detail.jam.badgeTitle}</strong> profile badge.
+                    Create a free account to submit a game, vote on entries, and earn the{" "}
+                    <strong>{detail.jam.badgeTitle}</strong> badge.
                   </p>
                 </div>
                 <Link className="button small" to={registerUrl}>
@@ -322,7 +322,7 @@ export function GlintJamsPage() {
             <h2 style={{ margin: 0 }}>Submitted Browser Games ({detail.submissions.length})</h2>
             {detail.submissions.length === 0 && (
               <div className="toolkit-empty">
-                <p>No games submitted yet. Be the first to ship an entry!</p>
+                <p>No games submitted yet.</p>
               </div>
             )}
             {detail.submissions.map(sub => (
@@ -384,7 +384,7 @@ export function GlintJamsPage() {
       <div className="studio-toolkit-root">
         <BrowseHeader
           title="Glint Game Jams"
-          body="Branded community and studio game jams with instant browser-playable galleries, voting, and permanent participant profile badges."
+          body="Browser-playable game jams with galleries, voting, and participant profile badges."
           actions={
             <>
               {!person && (
@@ -403,9 +403,8 @@ export function GlintJamsPage() {
             <section className="toolkit-card">
               <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
               <p className="muted" style={{ margin: 0 }}>
-                Community and studio game jams will appear here with live countdowns, instant
-                browser-playable entries, voting, and permanent participant profile badges. In the
-                meantime, play free indie browser games or ship your own HTML5 build on Glint.
+                Upcoming and active game jams appear here with countdowns, playable browser
+                entries, and voting.
               </p>
               <div className="toolkit-actions">
                 <a className="button small" href={glintUrl("/")}>

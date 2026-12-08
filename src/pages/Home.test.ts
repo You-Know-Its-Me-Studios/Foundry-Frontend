@@ -181,7 +181,13 @@ it("elevates the interactive AlloyShowcase in the hero and lists the spotlight a
   const heroTabs = [...container.querySelectorAll(".front-lead .alloy-showcase [role='tab']")].map(
     tab => tab.textContent?.trim()
   );
-  expect(heroTabs).toEqual(["Compare Builds", "Kanban", "Ask /amity", "Pulse & Glint"]);
+  expect(heroTabs).toEqual(["Pulse", "Workbench", "Board", "Amity AI"]);
+  expect(container.querySelector(".front-lead-showcase")?.textContent).not.toContain(
+    "Interactive preview"
+  );
+  expect(container.querySelector(".front-lead-showcase")?.textContent).not.toContain(
+    "Zero sign-in"
+  );
   const spotlight = container.querySelector(".front-spotlight-inline .project-spotlight-card");
   expect(spotlight?.querySelector("h2")?.textContent).toBe("Project first");
   const row = [...container.querySelectorAll(".front-role-index li")].map(item =>
@@ -219,9 +225,11 @@ it("keeps clear benefit copy below 25 items and swaps to numeric counts at 25 or
   expect(doors[3]).toContain("140 courses and resources");
 });
 
-it("renders zero-login instant wedges and live or honest Marketplace and Glint preview cards", async () => {
+it("renders built-in tools and live or honest Marketplace and Glint preview cards", async () => {
   mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 3 };
   await render();
+  expect(container.querySelector("#front-wedges-title")?.textContent).toBe("Built-in tools");
+  expect(container.textContent).not.toContain("Try free in 60 seconds");
   expect(container.querySelector('.front-wedges a[href="/try/business-card"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/try/github-import"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/try/package-xray"]')).not.toBeNull();

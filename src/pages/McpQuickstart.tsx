@@ -193,8 +193,8 @@ export function McpQuickstart() {
       <div className="studio-toolkit-root">
         <PageHead
           eyebrow="Remote MCP Server · Streamable HTTP"
-          title="Connect Your Coding Agent to Foundry"
-          body="One remote MCP server for Claude Code, Codex, Cursor, Claude.ai, and ChatGPT. Start with 13 zero-auth tools in 10 seconds, or sign in with OAuth on a free Foundry account to unlock 50+ workspace, Glint SDK, and Marketplace tools."
+          title="Foundry MCP Server"
+          body="Connect Claude Code, Codex, Cursor, Claude.ai, or ChatGPT. 13 public read-only tools at /mcp/public, plus 50+ OAuth workspace, Glint SDK, and Marketplace tools at /mcp."
           actions={
             <div className="toolkit-actions">
               <Link className="button" to={person ? "/workspace/agents" : "/register?next=/workspace/agents"}>
@@ -203,7 +203,7 @@ export function McpQuickstart() {
               </Link>
               <Link className="button subtle" to="/try/package-xray">
                 <ShieldCheck size={16} aria-hidden="true" />
-                Try Package X-Ray Scanner
+                Package X-Ray
               </Link>
             </div>
           }
@@ -212,10 +212,7 @@ export function McpQuickstart() {
         <section className="toolkit-card" aria-labelledby="mcp-setup-heading">
           <div className="toolkit-card-head">
             <div>
-              <h2 id="mcp-setup-heading">1-Click Setup by Client</h2>
-              <p className="toolkit-card-sub">
-                Choose zero-auth public access to test immediately, or full OAuth access to connect your free Foundry account.
-              </p>
+              <h2 id="mcp-setup-heading">Client Setup</h2>
             </div>
             <div className="toolkit-actions" role="group" aria-label="Choose MCP endpoint mode">
               <button
@@ -224,7 +221,7 @@ export function McpQuickstart() {
                 aria-pressed={authMode === "public"}
                 onClick={() => setAuthMode("public")}
               >
-                Zero-Auth Public (13 tools)
+                Public (13 tools)
               </button>
               <button
                 type="button"
@@ -232,7 +229,7 @@ export function McpQuickstart() {
                 aria-pressed={authMode === "member"}
                 onClick={() => setAuthMode("member")}
               >
-                Free Member OAuth (50+ tools)
+                Member OAuth (50+ tools)
               </button>
             </div>
           </div>
@@ -240,8 +237,8 @@ export function McpQuickstart() {
           <div className="agent-endpoint-block">
             <span className="agent-endpoint-label">
               {authMode === "public"
-                ? "Zero-Auth Public MCP URL (no account or API key required)"
-                : "Member OAuth MCP URL (free Foundry account with scoped permissions)"}
+                ? "Public MCP URL (read-only, no auth)"
+                : "Member OAuth MCP URL (scoped permissions)"}
             </span>
             <div className="agent-snippet agent-snippet-inline">
               <code>{activeUrl}</code>
@@ -280,7 +277,7 @@ export function McpQuickstart() {
                     <strong>Add Foundry in your terminal</strong>
                     <p className="muted">
                       {authMode === "public"
-                        ? "Run this single command to connect the zero-auth public endpoint immediately:"
+                        ? "Connect the public endpoint:"
                         : "Add Foundry's OAuth MCP endpoint to Claude Code:"}
                     </p>
                     <CodeBlock
@@ -304,7 +301,7 @@ export function McpQuickstart() {
                   <li>
                     <span className="agent-step-num" aria-hidden="true">2</span>
                     <div className="agent-step-body">
-                      <strong>Try a prompt right away</strong>
+                      <strong>Example prompts</strong>
                       <p className="muted">
                         Ask Claude Code: <code>Search Foundry Marketplace for free coding assistant tools and show their Package X-Ray status</code> or <code>Load glint_sdk_rules and scaffold a Phaser browser game</code>.
                       </p>
@@ -320,7 +317,7 @@ export function McpQuickstart() {
                   <span className="agent-step-num" aria-hidden="true">1</span>
                   <div className="agent-step-body">
                     <strong>Register Foundry in Codex</strong>
-                    <p className="muted">Run this command in bash, PowerShell, or Terminal:</p>
+                    <p className="muted">Add the endpoint:</p>
                     <CodeBlock
                       text={`codex mcp add ${serverKey} --url ${activeUrl}`}
                       caption="Terminal"
@@ -360,7 +357,7 @@ export function McpQuickstart() {
                     <strong>{authMode === "public" ? "Save and start querying" : "Save and sign in via OAuth"}</strong>
                     <p className="muted">
                       {authMode === "public"
-                        ? "Cursor discovers all 13 public Foundry and Glint SDK tools automatically without any login prompt."
+                        ? "Cursor discovers all 13 public Foundry and Glint SDK tools automatically."
                         : "Click the Foundry connector in Cursor's MCP panel to sign in and choose area-by-area scopes."}
                     </p>
                   </div>
@@ -437,10 +434,9 @@ export function McpQuickstart() {
         <section className="toolkit-card" aria-labelledby="mcp-public-tools-heading">
           <div className="toolkit-card-head">
             <div>
-              <h2 id="mcp-public-tools-heading">13 Zero-Auth Public Tools (/mcp/public)</h2>
+              <h2 id="mcp-public-tools-heading">13 Public Tools (/mcp/public)</h2>
               <p className="toolkit-card-sub">
-                Works immediately with zero signup and zero API keys. Read-only access to the exact public data
-                visible on Foundry and Glint.
+                Read-only access to public Foundry and Glint data without authentication.
               </p>
             </div>
           </div>
@@ -455,7 +451,7 @@ export function McpQuickstart() {
                         <code>{tool.name}</code>
                         <div className="small muted">{tool.summary}</div>
                       </div>
-                      <span className="badge">Zero Auth</span>
+                      <span className="badge">Public</span>
                     </div>
                   ))}
                 </div>
@@ -467,7 +463,7 @@ export function McpQuickstart() {
         <section className="toolkit-card" aria-labelledby="mcp-member-tools-heading">
           <div className="toolkit-card-head">
             <div>
-              <h2 id="mcp-member-tools-heading">50+ Free Member Tools (/mcp)</h2>
+              <h2 id="mcp-member-tools-heading">50+ Member Tools (/mcp)</h2>
               <p className="toolkit-card-sub">
                 Included free with any Foundry account. Optional Solo+ plans add Amity Studio Memory injection and
                 AI release-note drafting without paywalling core agent workflows.

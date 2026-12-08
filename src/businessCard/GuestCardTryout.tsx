@@ -185,7 +185,7 @@ export function GuestCardTryout() {
   const templatePickRef = useRef(false);
 
   useEffect(() => {
-    document.title = "Free 3D Business Card Studio · Foundry";
+    document.title = "3D Business Card Studio · Foundry";
   }, []);
 
   // Persist guest card continuously to localStorage so mobile verification or tab switches never lose progress.
@@ -342,9 +342,9 @@ export function GuestCardTryout() {
       )}
 
       <PageHead
-        eyebrow="Free Interactive Studio · No Account Needed"
-        title="Design Your Free 3D Business Card"
-        body="Type your details right below for an instant live preview, customize every layer in the studio canvas, spin the 3D card, and claim your free live QR link and 300-DPI print PDF."
+        eyebrow="Business Card Studio"
+        title="3D Business Card Studio"
+        body="Print-ready 300-DPI PDF, vCard, and live QR share link."
         actions={
           <div className={styles.headerActions}>
             <button
@@ -354,10 +354,10 @@ export function GuestCardTryout() {
               onClick={() => void open3DPreview()}
             >
               <Cube size={18} aria-hidden="true" />
-              {opening3D ? "Rendering 3D…" : "Spin 3D Preview"}
+              {opening3D ? "Rendering 3D…" : "3D Preview"}
             </button>
             <button type="button" className="button" onClick={() => void handleClaimCard()}>
-              {person ? "Open in My Card Studio" : "Save & Get Your Live QR Card Free"}
+              {person ? "Open in My Card Studio" : "Save & Publish QR Card"}
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           </div>
@@ -376,10 +376,7 @@ export function GuestCardTryout() {
         <section className="toolkit-card" aria-labelledby="quick-card-details-heading">
           <div className="toolkit-card-head">
             <div>
-              <h2 id="quick-card-details-heading">Quick Live Details</h2>
-              <p className="toolkit-card-sub">
-                Start typing here. Both your Digital Share Card and the interactive print canvas update automatically.
-              </p>
+              <h2 id="quick-card-details-heading">Card Details</h2>
             </div>
             {canvasDetailsStale && (
               <button
@@ -467,9 +464,9 @@ export function GuestCardTryout() {
             }}
           >
             <section className="operational-section">
-              <h2>Full Contact Details</h2>
+              <h2>Contact Details</h2>
               <p className="muted small" style={{ marginTop: 0 }}>
-                Add email, phone, or separate job title and studio fields for your digital share page and downloadable vCard.
+                Included on your share page and downloadable vCard.
               </p>
               <Field label="Name on Card" required>
                 <input
@@ -591,14 +588,14 @@ export function GuestCardTryout() {
               <div style={{ display: "grid", gap: 4 }}>
                 <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <Sparkle size={16} aria-hidden="true" />
-                  Ready to claim your live QR link &amp; 300-DPI print PDF?
+                  Publish your live QR link &amp; 300-DPI print PDF
                 </strong>
                 <span className="muted small">
-                  Your design saves locally in your browser and publishes automatically when you finish creating your free Foundry account.
+                  Drafts stay in this browser and carry into your Foundry account on sign-up.
                 </span>
               </div>
               <button type="submit" className="button">
-                {person ? "Open in My Card Studio" : "Save & Get Your Live QR Card Free"}
+                {person ? "Open in My Card Studio" : "Save & Publish QR Card"}
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             </section>
@@ -611,7 +608,7 @@ export function GuestCardTryout() {
             </div>
             <BusinessCardView card={preview} preview />
             <button type="button" className="button full" onClick={() => void handleClaimCard()}>
-              {person ? "Open in My Card Studio" : "Save & Get Your Live QR Card Free"}
+              {person ? "Open in My Card Studio" : "Save & Publish QR Card"}
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           </aside>

@@ -368,7 +368,7 @@ it("deep-links ?feature=<id> to the exact unlocking tier with Custom Plan pack o
   const banner = host.querySelector(".pricing-feature-banner")!;
   expect(banner.textContent).toContain("Unlock with Solo");
   expect(banner.textContent).toContain("Or get just this pack with Custom Plan");
-  // FAQ fees match catalog (10% Free, 8% Solo, 5% Creator, 3% Studio — not "10% Free & Solo")
+  // FAQ fees match catalog (10% Free, 8% Solo, 5% Creator, 3% Studio; not "10% Free & Solo")
   const faq = host.querySelector("#marketplace-plans")!;
   expect(faq.textContent).toContain("10% Free, 8% Solo, 5% Creator, 3% Studio");
   expect(faq.textContent).not.toContain("Free & Solo");

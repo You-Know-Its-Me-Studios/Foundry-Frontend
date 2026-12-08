@@ -55,7 +55,7 @@ export function Card3DPreviewModal({
     <Modal title="3D Print Preview (Trimmed Card)" onClose={onClose}>
       <div style={{ display: "grid", gap: 16, justifyItems: "center", paddingBlock: 6 }}>
         <p className="muted small" style={{ margin: 0, textAlign: "center" }}>
-          Move your cursor to tilt the card or click to flip between Front and Back. Outer 0.125&quot; bleed is trimmed.
+          Outer 0.125&quot; bleed trimmed.
         </p>
 
         <div

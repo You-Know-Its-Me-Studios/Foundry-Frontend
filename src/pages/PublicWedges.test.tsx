@@ -61,13 +61,13 @@ describe("Public zero-login wedges & Compare pages", () => {
     }
   });
 
-  it("renders MCP Quickstart with zero-auth /mcp/public and OAuth /mcp endpoints", async () => {
+  it("renders MCP Quickstart with /mcp/public and OAuth /mcp endpoints", async () => {
     await renderRoute("/mcp", "/mcp", createElement(McpQuickstart));
     const text = container.textContent || "";
     expect(text).toContain("https://api.joinfoundry.xyz/mcp/public");
     expect(text).toContain("claude mcp add --transport http foundry-public https://api.joinfoundry.xyz/mcp/public");
-    expect(text).toContain("13 Zero-Auth Public Tools");
-    expect(text).toContain("50+ Free Member Tools");
+    expect(text).toContain("13 Public Tools");
+    expect(text).toContain("50+ Member Tools");
     expect(text).not.toContain("—");
   });
 
@@ -133,7 +133,7 @@ describe("Public zero-login wedges & Compare pages", () => {
     expect(container.textContent).toContain("a".repeat(64));
   });
 
-  it("previews a GitHub repo and saves draft to localStorage on Claim & Publish Free", async () => {
+  it("previews a GitHub repo and saves draft to localStorage on Claim & Publish", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -179,7 +179,7 @@ describe("Public zero-login wedges & Compare pages", () => {
     expect(container.textContent).toContain("FOUNDRY · PROJECT PROGRESS");
 
     const claimBtn = Array.from(container.querySelectorAll("button")).find(btn =>
-      btn.textContent?.includes("Claim & Publish Free")
+      btn.textContent?.includes("Claim & Publish")
     )!;
     await act(() => {
       claimBtn.click();

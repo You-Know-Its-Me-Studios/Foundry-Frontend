@@ -53,60 +53,57 @@ export function StartHere() {
     {
       key: "business-card",
       to: "/workspace/business-card",
-      title: "Free 3D Business Card Studio",
-      body: "Design a printable 3D digital business card with a live QR share link in under 2 minutes."
+      title: "Business Card",
+      body: "Design a 3D digital business card with a live QR link and 300-DPI print PDF."
     },
     {
       key: "project",
       to: "/projects/new",
-      title: "Start a Project or Import from GitHub",
-      body: "Show what you are building, import a GitHub repo in 1 click, or add open roles."
+      title: "Projects",
+      body: "Post what you are building, import from GitHub, or open collaborator roles."
     },
     {
       key: "resume",
       to: "/workspace/settings?tab=profile",
-      title: "Free PDF & Word Resume Export",
-      body: "Generate a clean PDF or Word (.docx) resume directly from your Foundry profile."
+      title: "Resume Export",
+      body: "Export your Foundry profile to PDF or Word (.docx)."
     },
     {
       key: "amity",
       onClick: () => openAmityWidget(),
-      title: "Ask Amity AI (25 Free Credits/mo)",
-      body: "Draft your creator bio, brainstorm project pitches, or get help anywhere on Foundry."
+      title: "Amity AI",
+      body: "25 monthly credits for drafting bios, pitches, and workspace search."
     },
     {
       key: "alloy",
       href: alloyPath("/alloy/pulse"),
-      title: "Say Hello on Alloy Pulse & Team Hubs",
-      body: "Post updates on the Pulse feed, compare builds in Workbench, and organize work on Kanban boards."
+      title: "Alloy Pulse & Hubs",
+      body: "Post updates on Pulse, compare builds in Workbench, and track tasks on Kanban boards."
     },
     {
       key: "glint",
       href: glintUrl("/studio"),
-      title: "Glint Studio & Browser Arcade",
-      body: "Publish playable web games or jump in with 5 free hours of browser play every month."
+      title: "Glint",
+      body: "Publish playable web builds or play browser games (5 hours/month free)."
     },
     {
       key: "store",
       to: "/workspace/marketplace/products/new",
-      title: "Share a Free Tool or Asset",
-      body: "List something you made for free with Package X-Ray. Free listings need no payout setup."
+      title: "Storefront",
+      body: "List tools or assets with Package X-Ray inspection. Free listings need no payout setup."
     },
     {
       key: "agents",
       to: "/workspace/agents",
-      title: "Connect Your Coding Agent",
-      body: "Let Claude Code, Codex, Cursor, or ChatGPT work with your Alloy Hubs."
+      title: "Coding Agents (MCP)",
+      body: "Connect Claude Code, Codex, Cursor, or ChatGPT to your Alloy Hubs."
     }
   ];
   return (
     <section className="start-here" aria-labelledby="start-here-title">
       <div className="start-here-heading">
         <div>
-          <h2 id="start-here-title">Start Here · Free Creator Launchpad</h2>
-          <p className="workspace-overview-meta">
-            Pick a quick first win to put your free Foundry tools to work right away.
-          </p>
+          <h2 id="start-here-title">Get Started</h2>
         </div>
         <div className="actions">
           <Link className="text-link small" to="/welcome">
@@ -338,7 +335,7 @@ function WorkspaceStats({ workspace }: { workspace: WorkspaceSummary }) {
       />
       <OverviewStat
         label="Presence"
-        line="Free 3D Business Card, Portfolio, Link-in-Bio & client proposals."
+        line="3D Business Card, Portfolio, Link-in-Bio & client proposals."
         to="/workspace/business-card"
         action="Open Business Card Studio"
       />
@@ -399,7 +396,7 @@ function FreeToolsSection() {
   return (
     <section className="workspace-overview-section" aria-labelledby="overview-free-tools">
       <header className="workspace-overview-section-head">
-        <h2 id="overview-free-tools">Included Free Tools</h2>
+        <h2 id="overview-free-tools">Included Tools</h2>
         <Link className="text-link" to="/welcome">
           Customize Goals
           <ArrowRight size={16} aria-hidden="true" />
@@ -408,16 +405,16 @@ function FreeToolsSection() {
       <div className="start-here-steps">
         <div className="start-here-step">
           <Link className="text-link" to="/workspace/business-card">
-            Free Business Card Studio
+            Business Card Studio
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
           <p className="workspace-overview-meta">
-            Printable 3D business card and live QR link, included free.
+            3D digital business card, live QR link, and 300-DPI print PDF.
           </p>
         </div>
         <div className="start-here-step">
           <Link className="text-link" to="/workspace/settings?tab=profile">
-            Free PDF / Word Resume
+            PDF / Word Resume
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
           <p className="workspace-overview-meta">
@@ -431,11 +428,11 @@ function FreeToolsSection() {
             style={{ justifyContent: "flex-start", padding: 0, textAlign: "left" }}
             onClick={() => openAmityWidget()}
           >
-            Open Amity AI
+            Amity AI
             <ArrowRight size={16} aria-hidden="true" />
           </button>
           <p className="workspace-overview-meta">
-            25 free monthly credits to draft bios, pitches, and search your workspace.
+            25 monthly credits for bios, pitches, and workspace search.
           </p>
         </div>
       </div>

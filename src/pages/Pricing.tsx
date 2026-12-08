@@ -757,8 +757,8 @@ export function Pricing() {
   return (
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
-        title="Pick the plan that fits how you work, or build your own"
-        body="One ecosystem across Foundry, Alloy, Marketplace, courses, and Glint. Every paid plan includes Glint Pass free, and collaborators join your Project Hubs at $0 per extra seat."
+        title="Plans & Pricing"
+        body="One account across Foundry, Alloy, Marketplace, courses, and Glint. Paid plans include Glint Pass, and project collaborators join Hubs at $0 per seat."
         actions={billingPeriod}
       />
       <DataState
@@ -1003,11 +1003,10 @@ export function Pricing() {
                 {/* Quick bridge for hybrid/single-need users */}
                 <div className="pricing-bridge-bar">
                   <div>
-                    <strong>Only need one tool, or just want to game on Glint?</strong>
+                    <strong>Need individual modules or standalone passes?</strong>
                     <p className="muted">
-                      Snap together 1 to 3 Feature Packs starting at $9/mo, or grab Glint Pass
-                      ($3.99/mo), Storage Packs ($3.99/mo), or 14/30-day Sprint Passes without a
-                      full tier.
+                      Combine 1 to 3 Feature Packs from $9/mo, or add Glint Pass ($3.99/mo),
+                      storage ($3.99/mo), or burst passes without a full plan.
                     </p>
                   </div>
                   <div className="pricing-bridge-actions">
@@ -1055,9 +1054,6 @@ export function Pricing() {
                   <div className="commerce-comparison-head">
                     <div>
                       <h2 id="compare-memberships-heading">Compare Memberships</h2>
-                      <p className="muted small">
-                        Inspect every limit, platform fee, and included tool side by side.
-                      </p>
                     </div>
                     <button
                       type="button"
@@ -1239,8 +1235,8 @@ export function Pricing() {
                   <div className="custom-plan-section">
                     <h2 id="custom-builder-heading">1. Choose your Feature Packs</h2>
                     <p className="muted">
-                      Pick only the modules you will actually use. Every custom plan keeps all Free
-                      Foundry, Alloy, and Business Card Studio tools included.
+                      Select the modules you need. Free Foundry, Alloy, and Business Card Studio
+                      tools remain included.
                     </p>
                     <div className="custom-pack-grid">
                       {(Object.keys(featurePacks) as FeaturePackId[]).map(packId => {
@@ -1511,9 +1507,8 @@ export function Pricing() {
                   <div className="passes-section-head">
                     <h2 id="passes-glint-heading">Glint Pass (Standalone Gamer Pass)</h2>
                     <p className="muted">
-                      Just want to play unlimited free browser games on Glint without buying a
-                      Foundry developer membership? Glint Pass stays completely standalone at
-                      $3.99/mo, and is included free if you ever join Solo, Creator, or Studio.
+                      Standalone unlimited free browser game play on Glint at $3.99/mo. Included at
+                      no extra charge on Solo, Creator, and Studio.
                     </p>
                   </div>
                   <div className="commerce-pricing-grid membership-pricing-grid">
@@ -1555,9 +1550,8 @@ export function Pricing() {
                     <div className="passes-section-head">
                       <h2 id="passes-burst-heading">One-Time Burst Passes &amp; Bid Top-Ups</h2>
                       <p className="muted">
-                        No recurring subscription required. Grab launch firepower, a 30-day hiring
-                        burst, extra applications, a Game Jam host pass, or an ID verification badge
-                        whenever you need it.
+                        One-time passes that never renew: launch and hiring sprints, extra project
+                        bids, Game Jam hosting, and ID verification.
                       </p>
                     </div>
                     <div className="commerce-pricing-grid membership-pricing-grid">

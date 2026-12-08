@@ -363,8 +363,8 @@ export function SandboxPreviewBanner({ feature }: { feature: FeatureId }) {
       }}
     >
       <span>
-        <strong>Interactive preview:</strong> test everything freely, then unlock to publish.{" "}
-        <span className="muted">{meta.anchorText}.</span>
+        Requires <strong>{meta.tierName} ({meta.tierPrice})</strong>
+        {meta.packLabel ? ` or ${meta.packLabel}` : ""} to publish.
       </span>
     </div>
   );

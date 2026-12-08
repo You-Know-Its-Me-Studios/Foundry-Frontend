@@ -55,10 +55,10 @@ function buildGoalOptions(): GoalOption[] {
   return [
     {
       id: "business-card",
-      title: "Make a Free 3D Digital Business Card & Profile",
-      badge: "Free · 2 min win",
+      title: "Business Card & Profile",
+      badge: "Business Card",
       description:
-        "Pick a starter template, customize colors and layout, spin the 3D preview, and claim your live QR share link.",
+        "Design a 3D digital business card with a live QR link, vCard, and 300-DPI print PDF.",
       cta: "Open Card Studio",
       goals: ["business-card", "community", "amity"],
       destination: "/workspace/business-card",
@@ -66,10 +66,10 @@ function buildGoalOptions(): GoalOption[] {
     },
     {
       id: "launch-project",
-      title: "Launch a Project (or Import from GitHub in 1 Click)",
-      badge: "Free · 1-Click GitHub Import",
+      title: "Projects",
+      badge: "Projects",
       description:
-        "Show what you are building, pull details straight from a GitHub repo, and list open roles when you want collaborators.",
+        "Publish what you are building, import from a GitHub repo, and open collaborator roles.",
       cta: "Start a Project",
       goals: ["launch-project", "business-card", "community", "amity"],
       destination: "/projects/new",
@@ -77,10 +77,10 @@ function buildGoalOptions(): GoalOption[] {
     },
     {
       id: "sell",
-      title: "Sell Tools, Assets & Games (0% setup fee)",
-      badge: "Keep up to 97% · Free listings ready",
+      title: "Storefront",
+      badge: "Storefront",
       description:
-        "Open your storefront and publish free or paid tools, kits, and games with built-in Package X-Ray security checks.",
+        "Publish free or paid tools, assets, and games with Package X-Ray inspection.",
       cta: "Open My Store",
       goals: ["sell", "business-card", "amity"],
       destination: "/workspace/store",
@@ -88,10 +88,10 @@ function buildGoalOptions(): GoalOption[] {
     },
     {
       id: "community",
-      title: "Say Hello on Alloy Pulse & Team Hubs",
-      badge: "Social Feed · Live Team Rooms",
+      title: "Alloy Pulse & Hubs",
+      badge: "Alloy",
       description:
-        "Jump into Alloy Pulse to introduce yourself, share what you are building, and collaborate in team Hubs and Kanban boards.",
+        "Share build logs on Pulse and collaborate in Hubs with Rooms, Kanban boards, and Workbench.",
       cta: "Open Alloy Pulse",
       goals: ["community", "business-card", "amity"],
       destination: alloyPulse,
@@ -100,10 +100,10 @@ function buildGoalOptions(): GoalOption[] {
     },
     {
       id: "glint",
-      title: "Play or Publish Browser Games on Glint",
-      badge: "5 Free Hours/mo · Instant Web Studio",
+      title: "Glint",
+      badge: "Glint",
       description:
-        "Upload a playable web game build in Glint Studio or jump straight into the Glint browser arcade.",
+        "Publish playable web builds in Glint Studio or play browser games in the arcade.",
       cta: "Open Glint Studio",
       goals: ["glint", "community", "amity"],
       destination: glintStudio,
@@ -326,15 +326,13 @@ function WelcomeOnboardingContent() {
         <header className="welcome-onboarding-head">
           <p className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: 6, margin: 0 }}>
             <Sparkle size={15} aria-hidden="true" />
-            Quick Start · 1 Step
+            Get Started
           </p>
           <h1>
-            {firstName ? `Welcome to Foundry, ${firstName}.` : "Welcome to Foundry."}{" "}
-            What do you want to build first?
+            {firstName ? `Welcome to Foundry, ${firstName}.` : "Welcome to Foundry."}
           </h1>
           <p>
-            Pick a 2-minute first win and we will tailor your workspace checklist. Every free tool
-            across Foundry, Alloy, Glint, and Amity AI stays unlocked anytime.
+            Choose where to start. Your workspace checklist updates to match.
           </p>
         </header>
 
@@ -423,7 +421,7 @@ function WelcomeOnboardingContent() {
 
         <footer className="welcome-onboarding-foot">
           <p className="muted small" style={{ margin: 0 }}>
-            Also included free: PDF &amp; Word resume export, 25 monthly Amity AI credits, and 5 free Glint hours/month.
+            Included on Free: PDF &amp; Word resume export, 25 monthly Amity AI credits, and 5 Glint hours/month.
           </p>
           <Link className="text-link" to="/workspace">
             Skip to Workspace Overview

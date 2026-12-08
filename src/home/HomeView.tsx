@@ -69,40 +69,40 @@ const sections = [
 
 const instantWedges = [
   {
-    kicker: "No login to try",
-    title: "Free 3D Business Card Studio",
+    kicker: "Business Card",
+    title: "3D Business Card Studio",
     summary:
-      "Type your details, spin the live 3D card, and claim a shareable QR link, vCard, and 300-DPI print PDF for free.",
-    tags: ["3D Interactive", "Live QR", "Free Forever"],
+      "Design a 3D card and export a live QR link, vCard, and 300-DPI print PDF.",
+    tags: ["3D Preview", "Live QR", "300-DPI PDF"],
     to: "/try/business-card",
-    action: "Try 3D Card Studio",
+    action: "Open Card Studio",
     Icon: IdentificationCard
   },
   {
-    kicker: "No login to try",
+    kicker: "Projects",
     title: "GitHub Repo Importer",
     summary:
-      "Paste any public GitHub URL to preview your Foundry project card, starter roles, and live README SVG milestone badge in seconds.",
+      "Generate a Foundry project card, starter roles, and a live README SVG milestone badge from a public GitHub URL.",
     tags: ["Project Card", "Live SVG Badge", "Starter Roles"],
     to: "/try/github-import",
-    action: "Preview a GitHub Repo",
+    action: "Import a Repo",
     Icon: Code
   },
   {
-    kicker: "No login to try",
-    title: "Security Scanner (Package X-Ray)",
+    kicker: "Security",
+    title: "Package X-Ray",
     summary:
-      "Drop any .zip skill, MCP server, or asset pack to inspect readability, outbound network hosts, system touchpoints, and SHA-256 in memory.",
-    tags: ["0 code executed", "Outbound hosts", "SHA-256"],
+      "Static in-memory scan for .zip skills, MCP servers, and asset packs: readability, outbound hosts, touchpoints, and SHA-256.",
+    tags: ["Static Scan", "Outbound Hosts", "SHA-256"],
     to: "/try/package-xray",
-    action: "Scan a ZIP Free",
+    action: "Open Package X-Ray",
     Icon: ShieldCheck
   },
   {
-    kicker: "10-second setup",
-    title: "Remote MCP Server Quickstart",
+    kicker: "MCP Server",
+    title: "Remote MCP Quickstart",
     summary:
-      "Copy one command to connect Claude Code, Codex, Cursor, Claude.ai, or ChatGPT to 13 zero-auth tools and 50+ free workspace tools.",
+      "Connect Claude Code, Codex, Cursor, Claude.ai, or ChatGPT to 13 public tools and 50+ workspace tools.",
     tags: ["Claude Code", "Codex", "Cursor", "ChatGPT"],
     to: "/mcp",
     action: "Connect Foundry MCP",
@@ -230,8 +230,8 @@ function FoundryToday({ across = false }: { across?: boolean }) {
   );
 }
 
-/** Foundry's front page: the headline beside the live Alloy workspace showcase, the four section
- * doors, the 60-second instant wedges, the three apps, public builders, open roles beside live
+/** Foundry's front page: the headline beside the Alloy workspace preview, the four section
+ * doors, the built-in tools, the three apps, public builders, open roles beside live
  * Marketplace and Glint preview cards, and a closing invitation. */
 export function HomeView({
   start,
@@ -310,9 +310,8 @@ export function HomeView({
       <div className="front-sheet">
         <div className="front-lead">
           {hero}
-          <aside className="front-lead-showcase" aria-label="Interactive Alloy workspace preview">
+          <aside className="front-lead-showcase" aria-label="Alloy workspace preview">
             <div className="front-lead-showcase-head">
-              <span className="front-lead-kicker">Interactive preview · Zero sign-in required</span>
               <Link className="text-link front-lead-how" to="/help/foundry/how-it-works">
                 How Foundry &amp; Alloy work <ArrowRight size={14} aria-hidden="true" />
               </Link>
@@ -328,9 +327,9 @@ export function HomeView({
         <section className="front-wedges" aria-labelledby="front-wedges-title">
           <header className="front-section-head">
             <div>
-              <h2 id="front-wedges-title">Try free in 60 seconds</h2>
+              <h2 id="front-wedges-title">Built-in tools</h2>
               <p className="front-section-sub">
-                Built for shipping real software and indie games without slop, bloat, or paywalls on core tools.
+                Core tools for indie software and game teams.
               </p>
             </div>
             <Link className="text-link" to="/pricing">
@@ -504,8 +503,7 @@ export function HomeView({
                 ) : (
                   <p className="front-preview-honest">
                     Every uploaded ZIP is statically checked for source readability, outbound network hosts,
-                    system touchpoints, and SHA-256 before anyone downloads it. Try scanning your own archive
-                    free right now.
+                    system touchpoints, and SHA-256 before download.
                   </p>
                 )}
               </div>
@@ -525,7 +523,7 @@ export function HomeView({
                     Free Tools <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                   <Link className="text-link" to="/try/package-xray">
-                    Scan a ZIP Free <ArrowRight size={16} aria-hidden="true" />
+                    Scan a ZIP <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -580,7 +578,7 @@ export function HomeView({
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <Link className="text-link" to="/try/business-card">
-                Try 3D Card Free <ArrowRight size={16} aria-hidden="true" />
+                3D Business Card Studio <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>

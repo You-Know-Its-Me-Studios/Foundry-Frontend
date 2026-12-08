@@ -149,7 +149,7 @@ export function StudioInspector({
         <div className={styles.layersList}>
           {layers.length === 0 ? (
             <p className="muted small" style={{ margin: 0 }}>
-              This side is blank. Add text, shapes, icons, a logo, or a QR code from the toolbar.
+              No layers on this side.
             </p>
           ) : (
             [...layers].reverse().map((layer) => (
