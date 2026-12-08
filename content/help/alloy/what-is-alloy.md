@@ -12,7 +12,7 @@ Alloy has no separate sign-up. You sign in with your Foundry account, and Alloy 
 
 - Changing your display name or photo in Alloy's **Settings > Profile** changes it on Foundry too.
 - Your handle, email, sign-in methods and profile privacy are managed in Foundry. Alloy's Profile settings link to **Profile & Privacy** and **Account & Sign-In** there. See [Account and Sign-In](/help/foundry/account-and-sign-in) and [Profiles and Proofline](/help/foundry/profiles-and-proofline).
-- One-to-one conversations are shared between the two apps. A conversation you start with **Message** on someone's Foundry profile is the same conversation in Alloy's Direct Messages, so replies show up in both places. The **Messages** button at the top of Foundry and Glint opens Alloy's Direct Messages.
+- One-to-one conversations are shared between the two apps. A conversation you start with **Message** on someone's Foundry profile is the same conversation in Alloy's Direct Messages, so replies show up in both places.
 - Files you upload in Alloy are kept in your Foundry **My Files** and count toward the same storage. See [Memberships and Storage](/help/foundry/memberships-and-storage).
 
 ## Getting to Alloy
@@ -32,7 +32,6 @@ The sidebar holds Alloy's main areas:
 | Home | Opens your **Dashboard**: On Your Radar (requests, invitations and new alerts), recent direct messages, active Hub Rooms and recent Workbench contributions. **People**, the list of members you can find and message, is here too. |
 | Direct Messages | Your one-to-one and group conversations. |
 | Pulse | A public feed of short posts. See [Home Feed and Follows](/help/alloy/home-feed-and-follows). |
-| Amity AI | Alloy's assistant. See [Amity AI](/help/alloy/amity). |
 | Hubs | Shared places for a team, a community or a study group, each with a Briefing, Kanban Board, Workbench and Rooms. **Explore Hubs** and **Create a Hub** are listed under your Hubs. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads) and [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds). |
 
 **Jump to…** in the sidebar (Ctrl+K, or Command+K on a Mac) finds messages, contributions, conversations, Hubs and people you have access to. On a phone it is in **More**. The search in the bar at the top finds projects, people, Marketplace listings, courses, Hubs and Glint games across Foundry, Alloy and Glint. **Settings**, at the bottom of the sidebar, covers appearance, notifications, blocked people, your profile and AI agents.

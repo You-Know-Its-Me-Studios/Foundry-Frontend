@@ -27,15 +27,16 @@ const tabButton = (name: string) =>
 it("renders authentic Alloy chrome and Pulse feed with Proofline, Package X-Ray, Glint, and zero slop copy", async () => {
   await act(async () => root.render(<AlloyShowcase compact />));
 
-  // Real Alloy views in left navigation spine + Kestrel Engine Hub
+  // Real Alloy views in left navigation spine + Kestrel Engine Hub (Amity AI stays out of Alloy's sidebar)
   const tabs = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).map(btn =>
     btn.textContent?.trim()
   );
-  expect(tabs).toEqual(["Pulse", "Workbench", "Board", "Amity AI"]);
+  expect(tabs).toEqual(["Pulse", "Workbench", "Board"]);
   expect(tabButton("Pulse").getAttribute("aria-selected")).toBe("true");
   expect(host.textContent).toContain("HUBS");
   expect(host.textContent).toContain("Kestrel Engine");
   expect(host.textContent).toContain("Jump to...");
+  expect(host.textContent).not.toContain("Amity AI");
 
   // Restored trust marks & embedded Marketplace + Glint cards on Pulse
   expect(host.querySelectorAll(".proofline-mark").length).toBeGreaterThanOrEqual(2);
@@ -82,7 +83,7 @@ it("renders authentic Alloy chrome and Pulse feed with Proofline, Package X-Ray,
   expect(host.textContent).not.toContain("Lanternfall Co-op Test");
 });
 
-it("syncs Workbench approval, Board MCP scope locks, Session Capsules, and Amity AI live context", async () => {
+it("syncs Workbench approval, Board MCP scope locks, and Session Capsules", async () => {
   await act(async () => root.render(<AlloyShowcase />));
 
   // Switch to Workbench via left Alloy spine
@@ -129,26 +130,5 @@ it("syncs Workbench approval, Board MCP scope locks, Session Capsules, and Amity
   await act(async () => lobbyCard().click());
   expect(host.textContent).toContain("3/4 done");
   expect(host.textContent).not.toContain("src/net/lobby.ts");
-
-  // Switch to Amity AI: real AmityWordmark + live Board/lock context
-  await act(async () => tabButton("Amity AI").click());
-  expect(host.querySelector<HTMLImageElement>('img[src="/media/amity-wordmark.png"]')).not.toBeNull();
-  expect(host.textContent).toContain("1 active file scope lock");
   expect(host.textContent).toContain("src/gfx/chunks.ts");
-
-  // Check open blockers reflects remaining open card KEST-24
-  const blockersBtn = Array.from(host.querySelectorAll<HTMLButtonElement>(".alloy-showcase-amity-prompts button")).find(
-    btn => btn.textContent?.includes("Check open blockers")
-  )!;
-  await act(async () => blockersBtn.click());
-  expect(host.textContent).toContain("Open items (1):");
-  expect(host.textContent).toContain("KEST-24");
-
-  // Draft release notes reflects the 3 Done cards including newly approved HUD v4
-  const notesBtn = Array.from(host.querySelectorAll<HTMLButtonElement>(".alloy-showcase-amity-prompts button")).find(
-    btn => btn.textContent?.includes("Draft release notes")
-  )!;
-  await act(async () => notesBtn.click());
-  expect(host.textContent).toContain("Draft release notes (3 shipped):");
-  expect(host.textContent).toContain("Lanternfall HUD & tile lighting v4");
 });

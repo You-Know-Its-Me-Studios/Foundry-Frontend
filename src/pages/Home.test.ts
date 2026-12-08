@@ -181,7 +181,7 @@ it("elevates the interactive AlloyShowcase in the hero and lists the spotlight a
   const heroTabs = [...container.querySelectorAll(".front-lead .alloy-showcase [role='tab']")].map(
     tab => tab.textContent?.trim()
   );
-  expect(heroTabs).toEqual(["Pulse", "Workbench", "Board", "Amity AI"]);
+  expect(heroTabs).toEqual(["Pulse", "Workbench", "Board"]);
   expect(container.querySelector(".front-lead-showcase")?.textContent).not.toContain(
     "Interactive preview"
   );

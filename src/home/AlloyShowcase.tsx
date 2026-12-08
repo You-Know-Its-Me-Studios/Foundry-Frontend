@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import {
   ArrowRight,
   ArrowsClockwise,
@@ -16,17 +16,15 @@ import {
   Stack
 } from "@/components/icons";
 import { AlloyMark, AlloyWordmarkText } from "../alloy/AlloyBrand";
-import { AMITY_AVATAR, AmityWordmark } from "../alloy/ui";
 import { PackageXRayBadge, ProoflineBadge } from "../components/BrandMarks";
 import { GlintMark } from "../glint/brand";
 import { alloyPath, glintUrl } from "../domain/origins";
 import "./alloy-showcase.css";
 
-type ShowcaseView = "pulse" | "workbench" | "board" | "amity";
+type ShowcaseView = "pulse" | "workbench" | "board";
 type PulseFilter = "all" | "shipped" | "build-log";
 type CompareMode = "wipe" | "onion";
 type BoardColumn = "progress" | "review" | "done";
-type AmityPromptId = "blockers" | "release-notes";
 
 interface BoardTask {
   id: string;
@@ -114,8 +112,7 @@ const COLUMN_META: Array<{ id: BoardColumn; label: string; next: BoardColumn }> 
 const NAV_VIEWS: Array<{ id: ShowcaseView; label: string }> = [
   { id: "pulse", label: "Pulse" },
   { id: "workbench", label: "Workbench" },
-  { id: "board", label: "Board" },
-  { id: "amity", label: "Amity AI" }
+  { id: "board", label: "Board" }
 ];
 
 const PULSE_FILTERS: Array<{ id: PulseFilter; label: string }> = [
@@ -521,7 +518,7 @@ function LanternfallSceneSvg({ mode, uid }: { mode: "v3" | "v4"; uid: string }) 
   );
 }
 
-/** Live Alloy workspace preview for the Foundry homepage mirroring Pulse, Workbench, Board + Hive, and Amity AI. */
+/** Live Alloy workspace preview for the Foundry homepage mirroring Pulse, Workbench, and Board + Hive. */
 export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [view, setView] = useState<ShowcaseView>("pulse");
@@ -536,19 +533,9 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
   const [tasks, setTasks] = useState<BoardTask[]>(INITIAL_TASKS);
   const [capsuleOpen, setCapsuleOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
-  const [amityPrompt, setAmityPrompt] = useState<AmityPromptId | null>(null);
-  const amityLogRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (view === "amity" && amityPrompt && amityLogRef.current) {
-      amityLogRef.current.scrollTop = amityLogRef.current.scrollHeight;
-    }
-  }, [view, amityPrompt]);
 
   const pin = WORKBENCH_PINS.find(item => item.id === activePin) || WORKBENCH_PINS[0];
 
-  const activeLocks = tasks.filter(task => task.column !== "done" && task.scopeLock);
-  const openTasks = tasks.filter(task => task.column !== "done");
   const doneTasks = tasks.filter(task => task.column === "done");
 
   const toggleApprove = () => {
@@ -575,8 +562,7 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
   const renderNavIcon = (id: ShowcaseView) => {
     if (id === "pulse") return <Pulse size={16} aria-hidden="true" />;
     if (id === "workbench") return <Stack size={16} aria-hidden="true" />;
-    if (id === "board") return <Kanban size={16} aria-hidden="true" />;
-    return <img className="alloy-showcase-amity-icon" src={AMITY_AVATAR} alt="" width={16} height={16} />;
+    return <Kanban size={16} aria-hidden="true" />;
   };
 
   const hubActive = view === "workbench" || view === "board";
@@ -1124,125 +1110,6 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                       </section>
                     );
                   })}
-                </div>
-              </div>
-            )}
-
-            {view === "amity" && (
-              <div className="alloy-showcase-amity">
-                <div className="alloy-showcase-pane-head">
-                  <div className="alloy-showcase-amity-head">
-                    <AmityWordmark height={18} className="alloy-showcase-amity-wordmark" />
-                    <span className="alloy-showcase-amity-scope">Kestrel Engine</span>
-                  </div>
-                </div>
-
-                <div ref={amityLogRef} className="alloy-showcase-messages">
-                  <div className="alloy-showcase-msg">
-                    <span className="alloy-showcase-avatar is-alt">TV</span>
-                    <div>
-                      <p className="alloy-showcase-msg-head">
-                        <strong>Tomas Vega</strong> <span>14:22</span>
-                      </p>
-                      <p>Which MCP file scope locks are active before Hana merges the HUD pass?</p>
-                    </div>
-                  </div>
-
-                  <div className="alloy-showcase-msg is-amity">
-                    <img src={AMITY_AVATAR} alt="" width={24} height={24} />
-                    <div>
-                      <p className="alloy-showcase-msg-head">
-                        <strong>Amity AI</strong> <span>14:22</span>
-                      </p>
-                      <p>
-                        {activeLocks.length ? (
-                          <>
-                            <strong>{activeLocks.length} active file scope {activeLocks.length === 1 ? "lock" : "locks"}</strong>{" "}
-                            in Kestrel Engine:{" "}
-                            {activeLocks.map((task, idx) => (
-                              <span key={task.id}>
-                                {idx > 0 ? ", " : ""}
-                                <code>{task.scopeLock!.path}</code> ({task.code} ·{" "}
-                                {task.scopeLock!.agent})
-                              </span>
-                            ))}
-                            . Zero overlap with <code>src/ui/hud/</code>.
-                          </>
-                        ) : (
-                          <>
-                            No active file scope locks in Kestrel Engine. All tracked paths are
-                            clear to merge.
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  {amityPrompt === "blockers" && (
-                    <div className="alloy-showcase-msg is-amity">
-                      <img src={AMITY_AVATAR} alt="" width={24} height={24} />
-                      <div>
-                        <p className="alloy-showcase-msg-head">
-                          <strong>Amity AI</strong> <span>just now</span>
-                        </p>
-                        <p>
-                          <strong>Open items ({openTasks.length}):</strong>{" "}
-                          {openTasks.length
-                            ? openTasks.map(task => `${task.code} ${task.title}`).join(" · ")
-                            : "All Milestone 06 cards are Done. Ready to tag Lanternfall Alpha."}
-                        </p>
-                        {!approved && (
-                          <button
-                            type="button"
-                            className="alloy-showcase-jump-chip"
-                            onClick={() => setView("workbench")}
-                          >
-                            Review HUD v4 in Workbench <ArrowRight size={12} aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {amityPrompt === "release-notes" && (
-                    <div className="alloy-showcase-msg is-amity">
-                      <img src={AMITY_AVATAR} alt="" width={24} height={24} />
-                      <div>
-                        <p className="alloy-showcase-msg-head">
-                          <strong>Amity AI</strong> <span>just now</span>
-                        </p>
-                        <p>
-                          <strong>Draft release notes ({doneTasks.length} shipped):</strong>{" "}
-                          {doneTasks.length
-                            ? doneTasks.map(task => `${task.title} (${task.code})`).join(" · ")
-                            : "No cards in Done yet."}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="alloy-showcase-amity-prompts">
-                  <button
-                    type="button"
-                    className={amityPrompt === "blockers" ? "is-active" : undefined}
-                    onClick={() =>
-                      setAmityPrompt(cur => (cur === "blockers" ? null : "blockers"))
-                    }
-                  >
-                    <Sparkle size={13} aria-hidden="true" />
-                    Check open blockers
-                  </button>
-                  <button
-                    type="button"
-                    className={amityPrompt === "release-notes" ? "is-active" : undefined}
-                    onClick={() =>
-                      setAmityPrompt(cur => (cur === "release-notes" ? null : "release-notes"))
-                    }
-                  >
-                    <Sparkle size={13} aria-hidden="true" />
-                    Draft release notes
-                  </button>
                 </div>
               </div>
             )}

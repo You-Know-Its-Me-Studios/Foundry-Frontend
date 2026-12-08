@@ -25,8 +25,7 @@ Amity AI doesn't browse the web, run code, generate images, edit repositories, m
 
 ## Where You Can Use It
 
-- **Your Amity AI conversation.** Choose **Amity AI** in the sidebar, then **Open Amity AI**. It's a private conversation that only you can see, created the first time you open it.
-- **Foundry and Glint Studio.** The Amity AI button at the top of Foundry and Glint Studio opens a panel with the same private conversation.
+- **In-browser Amity AI panel.** Open the Amity AI panel from the Amity AI button in the top bar on Alloy, or from the Amity AI launcher on Foundry and Glint. It keeps your private conversation in the floating panel without switching pages.
 - **Hub Rooms.** A Hub owner can allow Amity AI in a Room, when creating the Room or later in its settings. Rooms where it's on show the Amity AI icon to everyone who can see them. Start a message with `/amity` to ask there. The reply is shared with the whole Room, and only the person who asked uses credits.
 
 Amity AI takes text only, up to 10,000 characters per request. It doesn't answer in direct messages or group conversations with other people.
@@ -66,6 +65,6 @@ If more than one Foundry account uses the same email inbox, only the oldest one 
 
 ## Checking Your Usage
 
-Open **Amity AI**, then **Usage**, to see your available credits, your included and pack credits, credits set aside for replies in progress, your monthly allowance and your recent credit activity. **Manage Membership** opens Foundry Billing, where you can also buy a credit pack.
+Select your credit balance at the top of the **Amity AI** panel to open **Usage**, where you can see your available credits, your included and pack credits, credits set aside for replies in progress, your monthly allowance and your recent credit activity. **Manage Membership** opens Foundry Billing, where you can also buy a credit pack.
 
 Under **Monthly Spending Cap** you can set a monthly credit limit with **Save Cap**. Amity AI alerts you at 80% of the cap and pauses new requests at 100%, keeping your unsent draft. **Remove Cap** clears it.
