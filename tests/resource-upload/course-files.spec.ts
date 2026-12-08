@@ -140,6 +140,9 @@ test("Course Files are explicit learning materials, persist independently of pre
     expect(beforeEnrollment.details).not.toHaveProperty("downloadIds");
     expect(beforeEnrollment.materials).toBeUndefined();
     await learnerPage.getByRole("button", { name: "Start Free Course", exact: true }).click();
+    await expect(learnerPage.getByRole("heading", { name: "Inspect the supplied example", exact: true })).toBeVisible();
+    await expect(learnerPage.locator("main")).not.toContainText(/Starter Files|Needs Starter/);
+    await learnerPage.goto(`/learning/courses/${draft.courseId}`);
     await expect(learnerPage.getByRole("link", { name: "Start Learning", exact: true })).toBeVisible();
     const delivered = await learner.request.get(contentUrl, { headers: learnerHeaders });
     expect(delivered.status()).toBe(200);
@@ -157,9 +160,6 @@ test("Course Files are explicit learning materials, persist independently of pre
     expect((await learner.request.get(`${api}/courses/${draft.courseId}/files/${otherId}/content?version=1`, { headers: learnerHeaders })).status()).toBe(404);
     await learnerDownloads.scrollIntoViewIfNeeded();
     await learnerPage.screenshot({ path: "artifacts/resource-upload/course-files-learner.png" });
-    await learnerPage.getByRole("link", { name: "Start Learning", exact: true }).click();
-    await expect(learnerPage.getByRole("heading", { name: "Inspect the supplied example", exact: true })).toBeVisible();
-    await expect(learnerPage.locator("main")).not.toContainText(/Starter Files|Needs Starter/);
   } finally { await anonymous.close(); await learner.close(); }
   console.log("COURSE_FILES_VERIFIED", JSON.stringify({ courses: 2, presentationImagesExcluded: 1, unattachedUploadExcluded: true, otherCourseExcluded: true, selectedFiles: saved.data.downloadIds, draftSaveScrollPreserved: true, widths: [1024, 390], anonymousStatus: 404, nonEnrolledStatus: 404, enrolledStatus: 200, downloadedBytes: material.length }));
 });

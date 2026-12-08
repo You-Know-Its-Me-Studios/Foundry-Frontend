@@ -326,6 +326,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         overview={data}
                         refresh={() => void state.refresh()}
                         returnTo={returnTo}
+                        openOnEnroll
                         badge={<CourseAccessPills difficulty={data.details.difficulty} />}
                       />
                       <dl className="course-buy-specs">
@@ -450,16 +451,20 @@ export function CourseEnrollment({
   overview: data,
   refresh,
   returnTo,
+  openOnEnroll = false,
   badge
 }: {
   overview: Overview;
   refresh: () => void;
   returnTo?: string | null;
+  /** Navigate straight into the first lesson after enrolling from the course overview. */
+  openOnEnroll?: boolean;
   /** Shown beside the price. */
   badge?: ReactNode;
 }) {
   const person = usePerson(),
     location = useLocation(),
+    navigate = useNavigate(),
     [pending, setPending] = useState(false),
     [error, setError] = useState<Error>(),
     busy = useRef(false);
@@ -483,6 +488,9 @@ export function CourseEnrollment({
     try {
       await courseServices.enroll(data.course.id);
       refresh();
+      if (openOnEnroll && first) {
+        navigate(coursePath(data.course.id, { lessonId: first.id, version: data.version }));
+      }
     } catch (e) {
       setError(e instanceof Error ? e : new Error("Enrollment failed. Retry."));
     } finally {

@@ -95,6 +95,53 @@
   gap: 12px;
 }
 
+.toolkit-section-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.toolkit-card .glint-field > small {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.toolkit-prefix-input {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 6px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+
+.toolkit-prefix-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-tint);
+}
+
+.toolkit-prefix-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.toolkit-prefix-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+
 .toolkit-url-bar {
   display: flex;
   align-items: center;

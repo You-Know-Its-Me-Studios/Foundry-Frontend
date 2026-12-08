@@ -6,7 +6,14 @@ import { request } from "../../services/api";
 import { Section, StudioSignedOut } from "./shared";
 import "../../styles/toolkit-primitives.css";
 
-const JAM_ACCENTS = ["#a3e635", "#6366f1", "#0ea5e9", "#f59e0b", "#ec4899", "#10b981"] as const;
+const JAM_ACCENTS = [
+  { hex: "#a3e635", label: "Lime" },
+  { hex: "#6366f1", label: "Indigo" },
+  { hex: "#0ea5e9", label: "Sky" },
+  { hex: "#f59e0b", label: "Amber" },
+  { hex: "#ec4899", label: "Pink" },
+  { hex: "#10b981", label: "Emerald" }
+] as const;
 
 type PlaytestVault = {
   id: string;
@@ -21,6 +28,15 @@ function slugify(value: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+}
+
+function normalizeSlugInput(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-{2,}/g, "-")
     .slice(0, 48);
 }
 
@@ -315,11 +331,6 @@ export function StudioJamsPage() {
       </header>
 
       <div className="studio-toolkit-root">
-        {error && (
-          <p className="glint-form-error" role="alert">
-            {error}
-          </p>
-        )}
         <div className="toolkit-split">
           <section className="toolkit-card">
             <div className="toolkit-card-head">
@@ -335,64 +346,38 @@ export function StudioJamsPage() {
               </a>
             </div>
 
-            <div className="toolkit-grid-2">
-              <label className="glint-field">
-                <span>Jam title</span>
-                <input
-                  value={jamForm.title}
-                  onChange={e => {
-                    const title = e.target.value;
-                    setJamForm(f => ({
-                      ...f,
-                      title,
-                      ...(!jamSlugManual ? { slug: slugify(title) } : {})
-                    }));
-                  }}
-                  placeholder="Winter Browser Jam 2026"
-                />
-              </label>
-              <label className="glint-field">
-                <span>URL slug</span>
-                <input
-                  value={jamForm.slug}
-                  onChange={e => {
-                    setJamSlugManual(true);
-                    setJamForm(f => ({ ...f, slug: slugify(e.target.value) }));
-                  }}
-                  placeholder="winter-browser-jam"
-                />
-              </label>
-              <label className="glint-field">
-                <span>Theme</span>
-                <input
-                  value={jamForm.theme}
-                  onChange={e => setJamForm(f => ({ ...f, theme: e.target.value }))}
-                  placeholder="One Room, Endless Loops"
-                />
-              </label>
-              <label className="glint-field">
-                <span>Participant profile badge</span>
-                <input
-                  value={jamForm.badgeTitle}
-                  onChange={e => setJamForm(f => ({ ...f, badgeTitle: e.target.value }))}
-                  placeholder="Winter Jam Finisher"
-                />
-              </label>
-            </div>
+            <label className="glint-field">
+              <span>Jam title</span>
+              <input
+                value={jamForm.title}
+                onChange={e => {
+                  const title = e.target.value;
+                  if (error) setError("");
+                  setJamForm(f => ({
+                    ...f,
+                    title,
+                    ...(!jamSlugManual ? { slug: slugify(title) } : {})
+                  }));
+                }}
+                placeholder="Winter Browser Jam 2026"
+              />
+            </label>
 
             <div className="toolkit-grid-2">
               <label className="glint-field">
-                <span>Start date &amp; time (optional, defaults to now)</span>
+                <span>Theme (optional)</span>
                 <input
-                  type="datetime-local"
-                  value={jamForm.startsAt}
-                  onChange={e => setJamForm(f => ({ ...f, startsAt: e.target.value }))}
+                  value={jamForm.theme}
+                  onChange={e => {
+                    if (error) setError("");
+                    setJamForm(f => ({ ...f, theme: e.target.value }));
+                  }}
+                  placeholder="One Room, Endless Loops"
                 />
+                <small className="glint-muted">Leave blank for an open theme.</small>
               </label>
-              <div>
-                <span className="glint-muted" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>
-                  Submission window
-                </span>
+              <div className="glint-field">
+                <span>Submission window</span>
                 <div className="glint-actions">
                   {([2, 7, 14] as const).map(days => (
                     <button
@@ -403,85 +388,170 @@ export function StudioJamsPage() {
                           ? "glint-button glint-button-accent glint-button-small"
                           : "glint-button glint-button-small"
                       }
+                      aria-pressed={jamDurationDays === days}
                       onClick={() => setJamDurationDays(days)}
                     >
                       {days === 2 ? "48h Weekend" : `${days} Days`}
                     </button>
                   ))}
-                  {jamForm.startsAt && (
-                    <button
-                      type="button"
-                      className="glint-button glint-button-small"
-                      onClick={() => setJamForm(f => ({ ...f, startsAt: "" }))}
-                    >
-                      Start Now
-                    </button>
-                  )}
                 </div>
-              </div>
-            </div>
-
-            <div>
-              <span className="glint-muted" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>
-                Participant badge accent
-              </span>
-              <div className="toolkit-accent-row">
-                {JAM_ACCENTS.map(hex => (
-                  <button
-                    key={hex}
-                    type="button"
-                    className="toolkit-accent-dot"
-                    aria-label={`Accent ${hex}`}
-                    aria-pressed={jamForm.accentColor === hex}
-                    style={{ background: hex }}
-                    onClick={() => setJamForm(f => ({ ...f, accentColor: hex }))}
-                  />
-                ))}
+                <small className="glint-muted">
+                  Community voting runs for 7 days after submissions close.
+                </small>
               </div>
             </div>
 
             <label className="glint-field">
-              <span>Description</span>
+              <span>Description (optional)</span>
               <textarea
                 rows={3}
                 value={jamForm.description}
-                onChange={e => setJamForm(f => ({ ...f, description: e.target.value }))}
+                onChange={e => {
+                  if (error) setError("");
+                  setJamForm(f => ({ ...f, description: e.target.value }));
+                }}
                 placeholder="Overview of the jam, theme inspiration, and prizes..."
               />
             </label>
 
-            <label className="glint-field">
-              <span>Rules &amp; guidelines (optional)</span>
-              <textarea
-                rows={4}
-                maxLength={3000}
-                value={jamForm.rules}
-                onChange={e => setJamForm(f => ({ ...f, rules: e.target.value }))}
-                placeholder="Team size limits, engine rules, asset guidelines, and judging criteria..."
-              />
-            </label>
+            <div className="toolkit-divider">
+              <strong className="toolkit-section-label">
+                Schedule, Web Address &amp; Participant Badge (Optional)
+              </strong>
+
+              <div className="toolkit-grid-2">
+                <label className="glint-field">
+                  <span>Start date &amp; time</span>
+                  <input
+                    type="datetime-local"
+                    value={jamForm.startsAt}
+                    onChange={e => {
+                      if (error) setError("");
+                      setJamForm(f => ({ ...f, startsAt: e.target.value }));
+                    }}
+                  />
+                  <small className="glint-muted">
+                    Leave blank to start as soon as you publish.
+                    {jamForm.startsAt && (
+                      <>
+                        {" "}
+                        <button
+                          type="button"
+                          className="glint-link-button"
+                          onClick={() => setJamForm(f => ({ ...f, startsAt: "" }))}
+                        >
+                          Start now instead
+                        </button>
+                      </>
+                    )}
+                  </small>
+                </label>
+
+                <label className="glint-field">
+                  <span>Jam web address</span>
+                  <div className="toolkit-prefix-input">
+                    <span className="toolkit-prefix-label" aria-hidden="true">
+                      /jams/
+                    </span>
+                    <input
+                      value={jamForm.slug}
+                      onChange={e => {
+                        if (error) setError("");
+                        setJamSlugManual(true);
+                        setJamForm(f => ({ ...f, slug: normalizeSlugInput(e.target.value) }));
+                      }}
+                      placeholder="winter-browser-jam"
+                    />
+                  </div>
+                  <small className="glint-muted">
+                    Auto-filled from your jam title. Edit to customize the link.
+                  </small>
+                </label>
+              </div>
+
+              <div className="toolkit-grid-2">
+                <label className="glint-field">
+                  <span>Participant badge label</span>
+                  <input
+                    value={jamForm.badgeTitle}
+                    onChange={e => setJamForm(f => ({ ...f, badgeTitle: e.target.value }))}
+                    placeholder="Winter Jam Finisher"
+                  />
+                  <small className="glint-muted">
+                    Shown on entrants&apos; Foundry profiles after they submit.
+                  </small>
+                </label>
+
+                <div className="glint-field">
+                  <span>
+                    Badge color (
+                    {JAM_ACCENTS.find(accent => accent.hex === jamForm.accentColor)?.label ||
+                      "Custom"}
+                    )
+                  </span>
+                  <div className="toolkit-accent-row">
+                    {JAM_ACCENTS.map(({ hex, label }) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        className="toolkit-accent-dot"
+                        aria-label={`${label} badge color`}
+                        aria-pressed={jamForm.accentColor === hex}
+                        style={{ background: hex }}
+                        onClick={() => setJamForm(f => ({ ...f, accentColor: hex }))}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <label className="glint-field">
+                <span>Rules &amp; guidelines</span>
+                <textarea
+                  rows={4}
+                  maxLength={3000}
+                  value={jamForm.rules}
+                  onChange={e => setJamForm(f => ({ ...f, rules: e.target.value }))}
+                  placeholder="Team size limits, engine rules, asset guidelines, and judging criteria..."
+                />
+              </label>
+            </div>
+
+            {error && (
+              <p className="glint-form-error" role="alert">
+                {error}
+              </p>
+            )}
 
             <div className="glint-actions">
               <button
                 type="button"
                 className="glint-button glint-button-accent"
-                disabled={
-                  busy || jamForm.title.trim().length < 4 || jamForm.slug.trim().length < 4
-                }
+                disabled={busy}
                 onClick={async () => {
+                  const title = jamForm.title.trim();
+                  const slug = slugify(jamForm.slug.trim() || title);
+                  if (title.length < 4) {
+                    setError("Enter a jam title with at least 4 characters.");
+                    return;
+                  }
+                  if (slug.length < 4) {
+                    setError("Enter a jam web address with at least 4 letters or numbers.");
+                    return;
+                  }
+                  const startMs = jamForm.startsAt
+                    ? new Date(jamForm.startsAt).getTime()
+                    : Date.now();
+                  if (Number.isNaN(startMs)) {
+                    setError("Choose a valid start date and time.");
+                    return;
+                  }
                   setBusy(true);
                   setError("");
                   try {
-                    const startMs = jamForm.startsAt
-                      ? new Date(jamForm.startsAt).getTime()
-                      : Date.now();
-                    if (Number.isNaN(startMs)) {
-                      setError("Choose a valid start date and time.");
-                      return;
-                    }
                     await request("/glint/jams", "POST", {
-                      title: jamForm.title.trim(),
-                      slug: jamForm.slug.trim().toLowerCase(),
+                      title,
+                      slug,
                       theme: jamForm.theme.trim() || "Open Theme",
                       description:
                         jamForm.description.trim() ||
@@ -518,7 +588,9 @@ export function StudioJamsPage() {
                   }
                 }}
               >
-                Publish {jamDurationDays === 2 ? "48-Hour" : `${jamDurationDays}-Day`} Game Jam
+                {busy
+                  ? "Publishing..."
+                  : `Publish ${jamDurationDays === 2 ? "48-Hour" : `${jamDurationDays}-Day`} Game Jam`}
               </button>
             </div>
           </section>
