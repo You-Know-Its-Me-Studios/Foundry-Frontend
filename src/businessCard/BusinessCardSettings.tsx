@@ -37,7 +37,7 @@ const FIELD_COPY: Record<CardField, { label: string; type: string; autoComplete:
   website: { label: "Website", type: "url", autoComplete: "url", placeholder: "https://" }
 };
 
-// Shared key with Authentication.tsx and GuestCardTryout.tsx.
+// Shared localStorage key with Authentication.tsx and GuestCardTryout.tsx.
 const GUEST_CARD_DRAFT_KEY = "foundry:guest-business-card-draft:v1";
 
 type StoredGuestCardDraft = {
@@ -47,10 +47,13 @@ type StoredGuestCardDraft = {
 };
 
 let recentConsumedGuestDraft: { at: number; draft: StoredGuestCardDraft } | null = null;
+let pendingGuestAutoSave: { savedAt: number; promise: Promise<OwnBusinessCard> } | null = null;
 
 function readGuestCardDraft(): StoredGuestCardDraft | null {
   try {
-    const raw = window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY);
+    const raw =
+      window.localStorage.getItem(GUEST_CARD_DRAFT_KEY) ||
+      window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<StoredGuestCardDraft>;
       if (parsed?.version === 1 && parsed.card && typeof parsed.card === "object") {
@@ -70,6 +73,7 @@ function readGuestCardDraft(): StoredGuestCardDraft | null {
 
 function clearGuestCardDraft() {
   try {
+    window.localStorage.removeItem(GUEST_CARD_DRAFT_KEY);
     window.sessionStorage.removeItem(GUEST_CARD_DRAFT_KEY);
   } catch {
     // Ignore storage errors.
@@ -162,7 +166,9 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
     [initial]
   );
   const [restoredGuestDraft] = useState<StoredGuestCardDraft | null>(() => readGuestCardDraft());
-  const [restoredBanner, setRestoredBanner] = useState(() => Boolean(restoredGuestDraft));
+  const [guestSaveStatus, setGuestSaveStatus] = useState<"idle" | "saving" | "saved" | "failed">(() =>
+    restoredGuestDraft ? "saving" : "idle"
+  );
   const [saved, setSaved] = useState(normalizedInitial);
   const [draft, setDraft] = useState<CardSettings>(() =>
     restoredGuestDraft ? mergeGuestCardDraft(normalizedInitial.card, restoredGuestDraft.card) : normalizedInitial.card
@@ -173,7 +179,45 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
 
   useEffect(() => {
     if (!restoredGuestDraft) return;
-    clearGuestCardDraft();
+    let active = true;
+    const merged = mergeGuestCardDraft(normalizedInitial.card, restoredGuestDraft.card);
+    const payload: CardSettings = {
+      ...merged,
+      fields: {
+        ...merged.fields,
+        website: { ...merged.fields.website, value: withScheme(merged.fields.website.value) }
+      },
+      links: merged.links.map((link) => ({ ...link, url: withScheme(link.url) }))
+    };
+    const requestPromise =
+      pendingGuestAutoSave && pendingGuestAutoSave.savedAt === restoredGuestDraft.savedAt
+        ? pendingGuestAutoSave.promise
+        : (() => {
+            const promise = businessCards.save(payload);
+            pendingGuestAutoSave = { savedAt: restoredGuestDraft.savedAt, promise };
+            return promise;
+          })();
+    void requestPromise
+      .then((result) => {
+        clearGuestCardDraft();
+        if (pendingGuestAutoSave?.savedAt === restoredGuestDraft.savedAt) pendingGuestAutoSave = null;
+        if (!active) return;
+        setSaved(result);
+        setDraft(result.card);
+        setCanvasDirty(false);
+        setGuestSaveStatus("saved");
+        onSaved(result);
+      })
+      .catch(() => {
+        if (pendingGuestAutoSave?.savedAt === restoredGuestDraft.savedAt) pendingGuestAutoSave = null;
+        if (!active) return;
+        setGuestSaveStatus("failed");
+      });
+    return () => {
+      active = false;
+    };
+    // Auto-save restored guest draft once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restoredGuestDraft]);
 
   const photo = useMediaSource(person?.avatarMediaId || undefined, undefined, 256);
@@ -230,7 +274,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
       setSaved(result);
       setDraft(result.card);
       setCanvasDirty(false);
-      setRestoredBanner(false);
+      setGuestSaveStatus("idle");
       clearGuestCardDraft();
       onSaved(result);
       return result;
@@ -322,9 +366,29 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
       footer={footer}
     >
       <PresenceHubBar active="card" />
-      {restoredBanner && (
+      {guestSaveStatus === "saving" && (
         <div className="info-box" role="status">
-          Restored your draft card. Click Save Changes to publish your live QR link!
+          Publishing your business card draft so your live QR link is ready…
+        </div>
+      )}
+      {guestSaveStatus === "saved" && saved.token && (
+        <div
+          className="info-box"
+          role="status"
+          style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}
+        >
+          <span>
+            Your business card is saved and live! Your personal QR link is ready to share right away.
+          </span>
+          <button type="button" className="button small" onClick={() => setSharing(true)}>
+            <ShareNetwork size={16} aria-hidden="true" />
+            Open Live QR &amp; Share Link
+          </button>
+        </div>
+      )}
+      {guestSaveStatus === "failed" && (
+        <div className="info-box" role="status">
+          Restored your draft card. Review any details below and click Save Changes to publish your live QR link.
         </div>
       )}
       {blocker.state === "blocked" && (

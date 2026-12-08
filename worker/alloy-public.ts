@@ -1,7 +1,37 @@
-import { ALLOY_ORIGIN, FOUNDRY_ORIGIN } from "../src/domain/origins";
+import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, GLINT_ORIGIN } from "../src/domain/origins";
 import { PUBLIC_CRAWLER_GROUP } from "./crawler-policy";
 import { publicReadHeaders } from "./edge-identity";
 import { INDEXNOW_KEY } from "./indexnow";
+
+export const ALLOY_SHARE_IMAGE = `${ALLOY_ORIGIN}/media/alloy-share-card.png?v=luminous`;
+
+/** Social link-preview bots that need Alloy's Open Graph card and dynamic title/description. */
+export const SOCIAL_UNFURL_BOTS = [
+  "Twitterbot",
+  "Discordbot",
+  "Slackbot",
+  "Slack-ImgProxy",
+  "LinkedInBot",
+  "WhatsApp",
+  "TelegramBot",
+  "facebookexternalhit",
+  "Facebot",
+  "Meta-ExternalAgent",
+  "Applebot",
+  "Pinterestbot",
+  "Embedly",
+  "Iframely",
+  "Bluesky",
+  "Mastodon",
+] as const;
+const socialUnfurlBot = new RegExp(
+  String.raw`(?:^|[^A-Za-z0-9-])(?:${SOCIAL_UNFURL_BOTS.join("|")})(?:[/;)\s-]|$)`,
+  "i",
+);
+export const isSocialUnfurlBot = (request: Request) => {
+  const agent = request.headers.get("User-Agent");
+  return !!agent && agent.length <= 1024 && socialUnfurlBot.test(agent);
+};
 
 /** Alloy's public pages are Pulse (the feed), Pulse posts and members' Pulse profiles, which
  * signed-out visitors can read (Backend/src/alloy/home-routes.ts). Everything else on the Alloy host
@@ -25,6 +55,7 @@ export function alloyRobots(): string {
     `Allow: ${FEED_PATH}`,
     "Allow: /posts/",
     "Allow: /people/",
+    "Allow: /llms.txt",
     `Allow: /${INDEXNOW_KEY}.txt`,
     // The scripts, styles and images the public pages render with.
     "Allow: /assets/",
@@ -211,27 +242,59 @@ export async function alloyRecentPosts(env: Env): Promise<{ loc: string; lastmod
     .map(post => ({ loc: `${ALLOY_ORIGIN}/posts/${post.id}`, lastmod: post.createdAt }));
 }
 
+export function alloyLlms(): string {
+  return [
+    "# Alloy (by Foundry)",
+    "",
+    "> Alloy is Foundry's real-time team workspace and builder community: Hubs with Rooms and Threads, Kanban boards, visual Workbench build reviews, Anchored decisions, Amity AI, and the public Pulse builder feed. One free Foundry account signs in to Foundry, Alloy, and Glint.",
+    "",
+    "## Public Pages on Alloy",
+    `- [Pulse Builder Feed](${ALLOY_ORIGIN}/pulse): Public updates, shipped work, code snippets, build logs, and recruiting posts from indie builders.`,
+    `- [Robots Policy](${ALLOY_ORIGIN}/robots.txt): Crawler rules for public Pulse posts and member profiles.`,
+    "",
+    "## Connected Foundry Ecosystem",
+    `- [Foundry Main Platform](${FOUNDRY_ORIGIN}/): Projects, open roles, Marketplace, Learning, and free instant builder tools.`,
+    `- [Foundry llms.txt](${FOUNDRY_ORIGIN}/llms.txt): Complete public page index for Foundry.`,
+    `- [Foundry Full Docs (llms-full.txt)](${FOUNDRY_ORIGIN}/llms-full.txt): Full text of every Help Center article, developer guide, and blog summary.`,
+    `- [What Alloy Is (Help Guide)](${FOUNDRY_ORIGIN}/help/alloy/what-is-alloy.md): Hubs, Rooms, Kanban boards, Workbench, Pulse, and Amity AI.`,
+    `- [Foundry MCP Quickstart](${FOUNDRY_ORIGIN}/mcp): Connect Claude Code, Cursor, and Codex to Hubs, Kanban locks, and Session Capsules.`,
+    `- [Glint Browser Games](${GLINT_ORIGIN}/): Instant-play indie HTML5 and WebGL games, multiplayer rooms, and Game Jams.`,
+    `- [Glint SDK llms.txt](${GLINT_ORIGIN}/llms.txt): Glint SDK, CLI, and sandbox rules for AI coding agents.`,
+    "",
+  ].join("\n");
+}
+
 /** The crawler copy's own styles. A crawler that runs scripts has data-theme set by
  * application-branding.js and gets the app, which replaces #root; one that doesn't reads the copy. */
-const CRAWLER_STYLE = `<style>html[data-theme] .alloy-crawler-fallback{display:none}.alloy-crawler-fallback{max-width:680px;margin:0 auto;padding:16px 20px 48px;font:16px/1.5 system-ui,sans-serif}.alloy-crawler-fallback article{padding:12px 0;border-bottom:1px solid #d8ccb6}.alloy-crawler-fallback pre{overflow-x:auto}</style>`;
+const CRAWLER_STYLE = `<style>html[data-theme] .alloy-crawler-fallback{display:none}.alloy-crawler-fallback{max-width:680px;margin:0 auto;padding:16px 20px 48px;font:16px/1.5 system-ui,sans-serif}.alloy-crawler-fallback article{padding:12px 0;border-bottom:1px solid #d8ccb6}.alloy-crawler-fallback pre{overflow-x:auto}.alloy-crawler-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d8ccb6;font-size:14px}.alloy-crawler-footer a{margin-right:12px}</style>`;
 
-/** The Alloy shell (alloy.html) for a search or AI crawler (worker/crawler-policy.ts): the page's
- * robots directive, title, description, canonical and Open Graph tags, and its crawler copy after
- * the static family bar in #root. People get the plain shell (worker/application-hosts.ts). */
+const CRAWLER_FOOTER = `<footer class="alloy-crawler-footer"><nav aria-label="Foundry Ecosystem"><a href="${FOUNDRY_ORIGIN}/">Foundry</a><a href="${FOUNDRY_ORIGIN}/projects">Projects</a><a href="${FOUNDRY_ORIGIN}/marketplace">Marketplace</a><a href="${FOUNDRY_ORIGIN}/pricing">Pricing</a><a href="${FOUNDRY_ORIGIN}/help/alloy/what-is-alloy">Alloy Docs</a><a href="${GLINT_ORIGIN}/">Glint Browser Games</a><a href="${GLINT_ORIGIN}/jams">Glint Game Jams</a></nav></footer>`;
+
+/** The Alloy shell (alloy.html) for a search, AI, or social unfurl crawler (worker/crawler-policy.ts):
+ * the page's robots directive, title, description, canonical and Open Graph tags, and its crawler copy
+ * after the static family bar in #root. People get the plain shell (worker/application-hosts.ts). */
 export function renderAlloyPage(response: Response, page: AlloyPage): Response {
   if (indexesAlloyPage(page.robots)) response.headers.delete("X-Robots-Tag");
   else response.headers.set("X-Robots-Tag", page.robots);
   const title = escapeHtml(page.title), description = escapeHtml(page.description), canonical = escapeHtml(page.canonical);
   const head = [
     `<link rel="canonical" href="${canonical}">`,
+    `<link rel="describedby" href="/llms.txt">`,
     `<meta property="og:site_name" content="Alloy">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:url" content="${canonical}">`,
-    `<meta name="twitter:card" content="summary">`,
+    `<meta property="og:image" content="${ALLOY_SHARE_IMAGE}">`,
+    `<meta property="og:image:type" content="image/png">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${title}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${title}">`,
     `<meta name="twitter:description" content="${description}">`,
+    `<meta name="twitter:image" content="${ALLOY_SHARE_IMAGE}">`,
+    `<meta name="twitter:image:alt" content="${title}">`,
     ...(page.html ? [CRAWLER_STYLE] : []),
   ].join("");
   return new HTMLRewriter()
@@ -243,6 +306,6 @@ export function renderAlloyPage(response: Response, page: AlloyPage): Response {
     .on('meta[property^="og:"]', { element: element => { element.remove(); } })
     .on('meta[name^="twitter:"]', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(head, { html: true }); } })
-    .on("#root", { element: element => { if (page.html) element.append(`<main class="alloy-crawler-fallback">${page.html}</main>`, { html: true }); } })
+    .on("#root", { element: element => { if (page.html) element.append(`<main class="alloy-crawler-fallback">${page.html}${CRAWLER_FOOTER}</main>`, { html: true }); } })
     .transform(response);
 }

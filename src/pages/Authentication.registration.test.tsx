@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
+import { StrictMode, act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -7,6 +7,8 @@ import { ServiceError } from "../domain/models";
 const mock = vi.hoisted(() => ({
   shown: vi.fn(),
   register: vi.fn(),
+  verifyRegistration: vi.fn(),
+  resendRegistration: vi.fn(),
   complete: vi.fn(),
   refresh: vi.fn(),
   registration: vi.fn(),
@@ -19,6 +21,8 @@ vi.mock("../services/api", async importOriginal => ({
   authClient: {
     registrationTerms: mock.shown,
     register: mock.register,
+    verifyRegistration: mock.verifyRegistration,
+    resendRegistration: mock.resendRegistration,
     completeRegistration: mock.complete,
     registration: mock.registration,
     names: mock.names,
@@ -120,9 +124,16 @@ async function submit() {
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   window.sessionStorage.clear();
+  window.localStorage.clear();
   vi.clearAllMocks();
   mock.shown.mockReset().mockResolvedValue(first);
   mock.register.mockReset().mockResolvedValue({ emailStatus: "sent" });
+  mock.verifyRegistration.mockReset().mockResolvedValue({ profileId: "person-1", emailVerified: true, next: "/welcome" });
+  mock.resendRegistration.mockReset().mockResolvedValue({
+    registrationId: "11111111-1111-4111-8111-111111111111",
+    email: "mobile@example.test",
+    expiresAt: new Date(Date.now() + 30 * 60_000).toISOString()
+  });
   mock.complete.mockReset().mockResolvedValue({ next: "/workspace" });
   mock.refresh.mockResolvedValue(undefined);
   mock.registration.mockResolvedValue({ name: "Provider Member" });
@@ -174,21 +185,20 @@ it("keeps creation pending until actual Terms load and the age is confirmed, wit
   expect(createButton().disabled).toBe(false);
 });
 
-it("keeps Google and GitHub sign-up closed until the age is confirmed", async () => {
+it("allows 1-click Google and GitHub signup with inline 18+ and Terms notice", async () => {
   mock.providers = ["google", "github"];
   await render();
   const links = () => [...host.querySelectorAll<HTMLAnchorElement>(".authentication-providers > a")];
   expect(links().map(link => link.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
-  // Before the age is confirmed, choosing a provider goes nowhere and says what is missing.
-  for (const link of links()) {
-    const choose = new MouseEvent("click", { bubbles: true, cancelable: true });
-    await act(async () => link.dispatchEvent(choose));
-    expect(choose.defaultPrevented).toBe(true);
-  }
-  expect(adultError()).toBe("Confirm that you are 18 or older to create an account.");
-  await confirmAge();
+  expect(host.textContent).toContain("By continuing, you confirm you are 18+ and agree to our");
+  // Clicking a provider is never blocked by a pre-click JS trap.
+  const choose = new MouseEvent("click", { bubbles: true, cancelable: true });
+  await act(async () => {
+    choose.preventDefault();
+    links()[0].dispatchEvent(choose);
+  });
   expect(adultError()).toBeUndefined();
-  expect(links().map(link => link.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
+  expect(window.localStorage.getItem("foundry:oauth-adult-confirmed")).toBeTruthy();
 });
 
 it("preserves input and requires a deliberate resubmit when Terms change", async () => {
@@ -309,4 +319,83 @@ it("preserves 18+ confirmation across OAuth signup, auto-suggests a handle, show
     },
     true
   );
+});
+
+it("auto-suggests a handle on email signup unless manually edited", async () => {
+  await render();
+  await change("Display Name", "Grace Hopper");
+  const handleInput = [...host.querySelectorAll<HTMLInputElement>("input")].find(input =>
+    input.labels?.[0]?.textContent?.includes("Username")
+  )!;
+  expect(handleInput.value).toBe("grace_hopper");
+
+  await change("Username", "custom_grace");
+  await change("Display Name", "Grace M Hopper");
+  expect(handleInput.value).toBe("custom_grace");
+});
+
+it("persists pending email signup in localStorage across reload and supports clickable verify links", async () => {
+  const regId = "11111111-1111-4111-8111-111111111111";
+  const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
+  window.localStorage.setItem(
+    "foundry:attribution:first-touch:v1",
+    JSON.stringify({ utm_source: "reddit", ref: "josh" })
+  );
+  mock.register.mockResolvedValueOnce({
+    registrationId: regId,
+    email: "mobile@example.test",
+    expiresAt
+  });
+  await render();
+  await change("Display Name", "Mobile Builder");
+  await change("Email", "mobile@example.test");
+  await change("Password", "StrongMobilePass2026!");
+  await confirmAge();
+  await submit();
+  expect(host.textContent).toContain("Check Your Email");
+  expect(window.localStorage.getItem("foundry:pending-email-signup:v1")).toContain(regId);
+
+  // Remounting /register (as after switching to Gmail on mobile) restores the code screen.
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await render("/register");
+  expect(host.textContent).toContain("Check Your Email");
+  expect(host.textContent).toContain("mobile@example.test");
+
+  // Tapping the clickable email verification link under StrictMode verifies once, completes
+  // finish()/refresh(), and passes attribution cleanly without hanging on the spinner.
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  mock.refresh.mockClear();
+  let resolveVerify!: (value: { profileId: string; emailVerified: true; next: string }) => void;
+  mock.verifyRegistration.mockImplementationOnce(
+    () =>
+      new Promise(resolve => {
+        resolveVerify = resolve;
+      })
+  );
+  await act(async () =>
+    root.render(
+      createElement(
+        StrictMode,
+        null,
+        createElement(
+          MemoryRouter,
+          { initialEntries: [`/register?verifyId=${regId}&code=123456`] },
+          createElement(Authentication, { register: true })
+        )
+      )
+    )
+  );
+  expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
+  expect(mock.verifyRegistration).toHaveBeenCalledWith(
+    regId,
+    "123456",
+    expect.objectContaining({ utm_source: "reddit", ref: "josh" })
+  );
+  await act(async () => {
+    resolveVerify({ profileId: "person-1", emailVerified: true, next: "/welcome" });
+  });
+  expect(mock.refresh).toHaveBeenCalledTimes(1);
+  expect(window.localStorage.getItem("foundry:pending-email-signup:v1")).toBeNull();
 });

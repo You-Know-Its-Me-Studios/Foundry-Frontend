@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail } from "../content/legal-contact";
-import { glintUrl } from "../domain/origins";
+import { ALLOY_ORIGIN, glintUrl } from "../domain/origins";
 import { useFleetingBoil } from "../app/fleetingBoil";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 import { FoundryWordmark } from "./FoundryBrand";
@@ -32,6 +32,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/people">People</Link>
         <Link to="/learning">Learning</Link>
         <Link to="/marketplace">Marketplace</Link>
+        <a href={`${ALLOY_ORIGIN}/pulse`}>Alloy</a>
         <a href={glintUrl("/")}>Glint Games</a>
         <Link to="/jams">Game Jams</Link>
       </nav>
@@ -40,9 +41,13 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/about">About</Link>
         <Link to="/pricing">Pricing</Link>
         <Link to="/blog">Blog</Link>
+        <Link to="/try/business-card">3D Business Card</Link>
+        <Link to="/try/package-xray">Package X-Ray</Link>
+        <Link to="/mcp">Foundry MCP</Link>
         <Link to="/news">News</Link>
         <Link to="/roadmap">Roadmap</Link>
         <Link to="/help">Help &amp; Docs</Link>
+        <a href="/feeds/marketplace.rss">RSS Feeds</a>
       </nav>
       <nav aria-label="Foundry Policies">
         <strong>Legal</strong>

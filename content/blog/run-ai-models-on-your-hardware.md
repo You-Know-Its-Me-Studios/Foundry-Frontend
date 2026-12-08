@@ -2,6 +2,7 @@
 title: "Which AI Models Can You Run on Your Hardware?"
 description: "A plain guide to running local coding models and image models on 8, 16 and 32 GB machines, including Macs with unified memory."
 publishedAt: 2026-11-27
+updatedAt: 2026-12-07
 tags: [local-ai, hardware, vram, local-llm, stable-diffusion]
 author: leviathanisi
 ---
@@ -70,3 +71,5 @@ For images, ComfyUI and similar interfaces are the usual picks.
 4. Test with a real task from your project, not a demo prompt.
 
 If it's too slow, go one size down. A smaller model that answers fast is more useful than a bigger one you're waiting on.
+
+**Build and share what you make:** Hook your local or hosted coding assistant up to [Foundry MCP](/mcp) (including 13 zero-auth public tools), browse inspected agent utilities and starter kits on the [Foundry Marketplace](/marketplace) (or scan any ZIP free with [Package X-Ray](/try/package-xray)), and spin up a free studio card in 60 seconds with the [3D Business Card Studio](/try/business-card).

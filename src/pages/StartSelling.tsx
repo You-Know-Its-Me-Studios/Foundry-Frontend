@@ -59,7 +59,7 @@ export function StartSelling() {
               ? "/workspace/storefront"
               : person
                 ? "/workspace/storefront?create=true"
-                : "/sign-in?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
+                : "/register?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
           }
         >
           {owned ? "Your Storefront" : "Create Your Storefront"}

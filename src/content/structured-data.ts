@@ -12,7 +12,12 @@ const publisher = {
   name: "You Know Its Me Studios, Inc.",
   url: origin + "/",
   logo: { "@type": "ImageObject", url: `${origin}/media/foundry-f.png`, width: 144, height: 144 },
-  brand: { "@type": "Brand", name: "Foundry", url: origin + "/" }
+  brand: { "@type": "Brand", name: "Foundry", url: origin + "/" },
+  sameAs: [
+    "https://x.com/_ykims_",
+    "https://www.reddit.com/user/YouKnowItsMeStudios/",
+    "https://www.npmjs.com/package/@joinfoundry/glint-sdk"
+  ]
 };
 
 /** Membership prices in cents, as the pricing API sends them (pricing.memberships). */
@@ -22,6 +27,19 @@ export interface PlanPrice { id: CurrentPlanId | LegacyPlanId; name: string; mon
 export interface MembershipPlans { currency: string; plans: PlanPrice[] }
 /** Glint Pass prices in cents, as the Glint Pass API sends them (/glint/pass offer). */
 export interface GlintPassPrices { monthly: number; annual: number }
+
+export interface StructuredFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface StructuredWebApp {
+  name: string;
+  description: string;
+  applicationCategory?: string;
+  featureList?: string[];
+  price?: string;
+}
 
 /** What a page shows, as the discovery API or the static content describes it. */
 export interface StructuredPage {
@@ -34,6 +52,10 @@ export interface StructuredPage {
   plans?: MembershipPlans;
   /** And Glint with the current Glint Pass prices. */
   glintPass?: GlintPassPrices;
+  /** Optional WebApplication metadata for public instant tools and /mcp. */
+  webApp?: StructuredWebApp;
+  /** Optional FAQ items for public tool, MCP, and comparison pages. */
+  faq?: StructuredFaqItem[];
 }
 
 const CURRENT_PLAN_IDS: readonly CurrentPlanId[] = ["free", "solo", "creator", "studio"];
@@ -160,6 +182,88 @@ function entity(path: string, facts: Exclude<PublicFacts, { type: "article" }>) 
   };
 }
 
+export function webApplicationSchema(path: string, app: StructuredWebApp): Record<string, unknown> {
+  const url = `${origin}${path}`;
+  return {
+    "@type": "WebApplication",
+    "@id": `${url}#webapp`,
+    name: app.name,
+    url,
+    description: app.description,
+    applicationCategory: app.applicationCategory || "DeveloperApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires JavaScript. Modern web browser.",
+    image: SOCIAL_IMAGE,
+    publisher: { "@id": publisher["@id"] },
+    ...(app.featureList?.length ? { featureList: app.featureList } : {}),
+    offers: {
+      "@type": "Offer",
+      price: app.price ?? "0.00",
+      priceCurrency: "USD",
+      url
+    }
+  };
+}
+
+export function faqPageSchema(path: string, items: StructuredFaqItem[]): Record<string, unknown> {
+  return {
+    "@type": "FAQPage",
+    "@id": `${origin}${path}#faq`,
+    mainEntity: items.map(item => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer
+      }
+    }))
+  };
+}
+
+export function techArticleSchema(input: {
+  path: string;
+  headline: string;
+  description: string;
+  image?: string;
+  datePublished?: string;
+  dateModified?: string;
+  keywords?: string[];
+}): Record<string, unknown> {
+  const url = `${origin}${input.path}`;
+  return {
+    "@type": "TechArticle",
+    "@id": `${url}#techarticle`,
+    headline: input.headline,
+    description: input.description,
+    image: input.image || SOCIAL_IMAGE,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    author: publisher,
+    publisher,
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+    ...(input.keywords?.length ? { keywords: input.keywords.join(", ") } : {})
+  };
+}
+
+export function courseSchema(input: {
+  path: string;
+  name: string;
+  description: string;
+  image?: string;
+}): Record<string, unknown> {
+  const url = `${origin}${input.path}`;
+  return {
+    "@type": "Course",
+    "@id": `${url}#course`,
+    name: input.name,
+    description: input.description,
+    url,
+    ...(input.image ? { image: input.image } : {}),
+    provider: publisher
+  };
+}
+
 /** Only facts present in the public page are described. Call it only for an indexable, non-demo page. */
 export function pageStructuredData(path: string, page?: StructuredPage): Record<string, unknown> | undefined {
   if (path === "/") return {
@@ -167,10 +271,25 @@ export function pageStructuredData(path: string, page?: StructuredPage): Record<
     "@graph": [publisher, {
       "@type": "WebSite", "@id": `${origin}/#website`, name: "Foundry",
       url: origin + "/", headline: HOME_TITLE, description: homeCopy.description,
-      publisher: { "@id": publisher["@id"] }
+      publisher: { "@id": publisher["@id"] },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${origin}/projects?q={search_term_string}`
+        },
+        "query-input": "required name=search_term_string"
+      }
     }, ...applications(page?.plans, page?.glintPass)]
   };
   if (path === "/pricing") return { "@context": "https://schema.org", "@graph": [publisher, ...applications(page?.plans, page?.glintPass)] };
+  if (page?.webApp || page?.faq?.length) {
+    const nodes: Record<string, unknown>[] = [publisher];
+    if (page.breadcrumbs?.length) nodes.push(breadcrumbList(path, page.breadcrumbs));
+    if (page.webApp) nodes.push(webApplicationSchema(path, page.webApp));
+    if (page.faq?.length) nodes.push(faqPageSchema(path, page.faq));
+    return { "@context": "https://schema.org", "@graph": nodes };
+  }
   const editorial = editorialGuide(path);
   const start = /^\/learning\/start\/(join|project|work)$/.exec(path);
   const existing = start ? startingGuides[start[1] as keyof typeof startingGuides] : undefined;
@@ -201,6 +320,24 @@ export function pageStructuredData(path: string, page?: StructuredPage): Record<
         author: article.author ? { "@type": "Person", name: article.author.name, url: article.author.url } : publisher,
         publisher, ...(article.keywords.length ? { keywords: article.keywords.join(", ") } : {})
       }, breadcrumbList(path, [{ name: "Blog", path: "/blog" }, { name: article.name, path }])]
+    };
+  }
+  if (/^\/help\/developers\/[a-z0-9-]+$/.test(path) && page?.breadcrumbs) {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        breadcrumbList(path, page.breadcrumbs),
+        techArticleSchema({ path, headline: page.title, description: page.description, image: page.image })
+      ]
+    };
+  }
+  if (/^\/learning\/courses\/[a-zA-Z0-9_-]+$/.test(path) && page?.breadcrumbs && !page.facts) {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        breadcrumbList(path, page.breadcrumbs),
+        courseSchema({ path, name: page.title, description: page.description, image: page.image })
+      ]
     };
   }
   if (!page?.breadcrumbs) return;

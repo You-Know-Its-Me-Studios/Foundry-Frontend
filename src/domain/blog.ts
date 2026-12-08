@@ -3,7 +3,8 @@
  * from those files, and the browser reads the same files when it navigates. */
 export const BLOG_TITLE = "Blog";
 /** Search results, link previews and the RSS feed need a description; the page itself shows none. */
-export const BLOG_DESCRIPTION = "The Foundry blog.";
+export const BLOG_DESCRIPTION =
+  "Practical guides for indie game developers and software builders: AI coding agents, MCP workflows, local LLMs, consistent game assets, and shipping with Foundry, Alloy, and Glint.";
 export const BLOG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** /blog, or /blog/<slug>. */
 export const BLOG_PATH = /^\/blog(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?$/;

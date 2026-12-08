@@ -2,6 +2,7 @@
 title: "How to Keep Your AI Coding Agent on Track (and Stop It Undoing Fixes)"
 description: "How to stop your AI agent forgetting decisions, breaking things it already fixed and drifting off task, and how to check its fixes work."
 publishedAt: 2026-11-27
+updatedAt: 2026-12-07
 tags: [ai-agents, claude-code, workflow, testing, vibe-coding]
 author: leviathanisi
 ---
@@ -25,7 +26,7 @@ Anything decided in chat is gone next session. Keep a decisions file in your pro
 - No inventory weight system.
 ```
 
-The "Not doing" list matters as much as the decisions. It's how you stop the agent from steering the project somewhere you didn't want.
+The "Not doing" list matters as much as the decisions. It's how you stop the agent from steering the project somewhere you didn't want. If you're working with a team, connecting Claude Code, Cursor, or Codex to [Foundry MCP](/mcp) lets agents read shared project decisions, claim Kanban file-scope locks, and log short Session Capsules automatically so nothing gets lost between sessions.
 
 ## Protect what already works with tests
 
@@ -78,3 +79,5 @@ Long sessions get worse over time. The agent is juggling too much and starts mix
 7. Update the decisions file if anything new was decided.
 
 It adds a couple of minutes per task. That's still faster than fixing the same regressions over and over.
+
+**Keep your workflow structured:** Read [What Is Hive-Coding?](/learning/hive-coding) for how indie teams combine AI speed with human code review, connect your coding agent in one command on the [Foundry MCP quickstart](/mcp), and inspect any downloaded agent hooks or skills with [Package X-Ray](/try/package-xray) before running them locally.

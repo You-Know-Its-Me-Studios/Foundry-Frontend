@@ -1,7 +1,7 @@
 export const homeCopy = {
   headline: "Build indie games and software in one place.",
   introduction:
-    "Recruit collaborators, ship tools checked with Package X-Ray, review builds live in Alloy, and publish browser games on Glint with one free account.",
+    "Publish browser games, sell inspected dev tools, and collaborate with your team in one free workspace. Stop duct-taping itch.io, Gumroad, and Discord.",
   description:
-    "Foundry is a platform for indie game and software developers. Recruit collaborators for a project, take courses, get Package X-Ray inspected tools and assets, work with your team in Alloy, and play browser games on Glint."
+    "Foundry is a free workspace for indie game and software developers: Browser Arcade (Glint), Security Scanner (Package X-Ray) for Marketplace dev tools, and Team Workspace (Alloy) under one account."
 };

@@ -72,49 +72,55 @@ const instantWedges = [
     kicker: "No login to try",
     title: "Free 3D Business Card Studio",
     summary:
-      "Pick a template, customize your layout, spin the live 3D card, and publish a shareable QR and vCard link for free.",
+      "Type your details, spin the live 3D card, and claim a shareable QR link, vCard, and 300-DPI print PDF for free.",
     tags: ["3D Interactive", "Live QR", "Free Forever"],
     to: "/try/business-card",
     action: "Try 3D Card Studio",
     Icon: IdentificationCard
   },
   {
-    kicker: "1-click setup",
+    kicker: "No login to try",
     title: "GitHub Repo Importer",
     summary:
-      "Paste any GitHub repository URL to auto-fill your project page, tech stack, and starter collaborator roles in seconds.",
-    tags: ["Auto-fills stack", "Starter roles", "Live in 60s"],
-    to: "/projects/new",
-    action: "Import a GitHub Repo",
+      "Paste any public GitHub URL to preview your Foundry project card, starter roles, and live README SVG milestone badge in seconds.",
+    tags: ["Project Card", "Live SVG Badge", "Starter Roles"],
+    to: "/try/github-import",
+    action: "Preview a GitHub Repo",
     Icon: Code
   },
   {
-    kicker: "No-slop integrity",
-    title: "Package X-Ray Clean Verification",
+    kicker: "No login to try",
+    title: "Security Scanner (Package X-Ray)",
     summary:
-      "Every Marketplace archive is inspected before download for outbound hosts and obfuscation. Filter by Human-Made or AI-Disclosed work.",
-    tags: ["0 outbound hosts", "0 obfuscation", "AI disclosure"],
-    to: "/marketplace?xrayClean=1",
-    action: "Browse X-Ray Clean",
+      "Drop any .zip skill, MCP server, or asset pack to inspect readability, outbound network hosts, system touchpoints, and SHA-256 in memory.",
+    tags: ["0 code executed", "Outbound hosts", "SHA-256"],
+    to: "/try/package-xray",
+    action: "Scan a ZIP Free",
     Icon: ShieldCheck
   },
   {
-    kicker: "30-second setup",
-    title: "MCP Coding Agent Setup",
+    kicker: "10-second setup",
+    title: "Remote MCP Server Quickstart",
     summary:
-      "Connect Foundry to your coding agent via MCP to search tools, inspect builds, and publish packages straight from your workflow.",
+      "Copy one command to connect Claude Code, Codex, Cursor, Claude.ai, or ChatGPT to 13 zero-auth tools and 50+ free workspace tools.",
     tags: ["Claude Code", "Codex", "Cursor", "ChatGPT"],
-    to: "/marketplace?categories=coding-assistant-tools",
-    action: "Explore Agents & MCPs",
+    to: "/mcp",
+    action: "Connect Foundry MCP",
     Icon: Terminal
   }
 ] as const;
 
-const marketplacePreviewItems = [
-  { name: "Glint Cloud Save Kit", tag: "Free", status: "X-Ray Clean" },
-  { name: "Foundry MCP Agent Bridge", tag: "Free", status: "0 outbound hosts" },
-  { name: "Procedural Rim Shader Pack", tag: "Inspectable", status: "100% readable" }
-] as const;
+export type HomeMarketplaceItem = {
+  id: string;
+  title: string;
+  priceLabel: string;
+  categoryLabel: string;
+};
+
+export type HomeMarketplaceState =
+  | { status: "loading" }
+  | { status: "empty" }
+  | { status: "populated"; items: HomeMarketplaceItem[] };
 
 /** Compact arcade viewport illustration for the Glint showcase card. */
 function GlintMiniStage() {
@@ -232,6 +238,7 @@ export function HomeView({
   hero,
   spotlight,
   peopleState = { status: "loading" },
+  marketplaceState = { status: "loading" },
   nextSteps,
   roles,
   query = "",
@@ -243,6 +250,7 @@ export function HomeView({
   /** The lead project, when one is recruiting. Displayed above open project roles. */
   spotlight?: ReactNode;
   peopleState?: HomePeopleState;
+  marketplaceState?: HomeMarketplaceState;
   nextSteps?: ReactNode;
   /** Rows of the open-role index, or its loading and error states. */
   roles?: ReactNode;
@@ -361,12 +369,12 @@ export function HomeView({
             <Link className="front-family-foundry" to="/marketplace">
               <span className="front-family-brand">
                 <FoundryMark />
-                <span className="front-family-name">Foundry</span>
+                <span className="front-family-name">Marketplace &amp; Security Scanner (Foundry)</span>
               </span>
-              <h3>Build with a team and sell what you make.</h3>
+              <h3>Build with a team and sell inspected dev tools.</h3>
               <p>
-                Recruit for your project or join someone else&apos;s. Package X-Ray inspects every
-                Marketplace file before anyone downloads it.
+                Recruit collaborators, publish tools with 10% flat free-tier fees, and let our Security
+                Scanner (Package X-Ray) inspect every Marketplace file before download.
               </p>
               <span className="front-family-link">
                 Explore Marketplace <ArrowRight size={16} aria-hidden="true" />
@@ -375,12 +383,12 @@ export function HomeView({
             <a className="front-family-alloy" href={alloyPath("/alloy")} suppressHydrationWarning>
               <span className="front-family-brand">
                 <AlloyMark />
-                <span className="front-family-name">Alloy</span>
+                <span className="front-family-name">Team Workspace (Alloy)</span>
               </span>
-              <h3>Where your team talks and reviews work.</h3>
+              <h3>Where your team talks, tracks tasks, and reviews builds.</h3>
               <p>
-                Post progress on Pulse, message other builders, and run your project&apos;s Hub with
-                Rooms, a Kanban board and the Workbench.
+                Post devlogs on Pulse, message other builders, and run your project&apos;s Hub with
+                Rooms, a Kanban board, visual Workbench diffs, and MCP agent file-scope locks.
               </p>
               <span className="front-family-link">
                 Open Alloy <ArrowRight size={16} aria-hidden="true" />
@@ -389,12 +397,12 @@ export function HomeView({
             <a className="front-family-glint" href={glintUrl("/")} suppressHydrationWarning>
               <span className="front-family-brand">
                 <GlintMark />
-                <span className="front-family-name">Glint</span>
+                <span className="front-family-name">Browser Arcade (Glint)</span>
               </span>
-              <h3>Indie games that play in your browser.</h3>
+              <h3>Indie games that play instantly in your browser.</h3>
               <p>
-                Play free and paid games without installing anything, or publish your own builds in
-                Glint Studio.
+                Play free and paid WebGL and HTML5 games without installing anything, join Game Jams,
+                or ship multiplayer browser builds with the Glint SDK.
               </p>
               <span className="front-family-link">
                 Play on Glint <ArrowRight size={16} aria-hidden="true" />
@@ -476,28 +484,38 @@ export function HomeView({
                   <PackageXRayBadge size="small" />
                   <span className="front-preview-status">
                     <ShieldCheck size={14} weight="fill" aria-hidden="true" />
-                    Clean scan · 0 outbound hosts
+                    Static inspection before download
                   </span>
                 </div>
-                <ul className="front-preview-rows" aria-label="Sample inspected Marketplace releases">
-                  {marketplacePreviewItems.map(item => (
-                    <li key={item.name}>
-                      <span className="front-preview-row-name">{item.name}</span>
-                      <span className="front-preview-row-pills">
-                        <span className="front-preview-pill">{item.tag}</span>
-                        <span className="front-preview-pill is-clean">{item.status}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                {marketplaceState.status === "populated" ? (
+                  <ul className="front-preview-rows" aria-label="Latest inspected Marketplace listings">
+                    {marketplaceState.items.map(item => (
+                      <li key={item.id}>
+                        <Link to={`/marketplace/products/${encodeURIComponent(item.id)}`}>
+                          <span className="front-preview-row-name">{item.title}</span>
+                          <span className="front-preview-row-pills">
+                            <span className="front-preview-pill">{item.priceLabel}</span>
+                            <span className="front-preview-pill is-clean">{item.categoryLabel}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="front-preview-honest">
+                    Every uploaded ZIP is statically checked for source readability, outbound network hosts,
+                    system touchpoints, and SHA-256 before anyone downloads it. Try scanning your own archive
+                    free right now.
+                  </p>
+                )}
               </div>
               <div className="front-preview-body">
                 <h3>
-                  <Link to="/marketplace">Package X-Ray verified tools, MCPs, and game kits</Link>
+                  <Link to="/marketplace">Security Scanner (Package X-Ray) verified dev tools and kits</Link>
                 </h3>
                 <p>
-                  Every archive is scanned before download so you can inspect the file tree and security
-                  signals upfront. Free tools are ready now, and creators keep up to 97% on paid releases.
+                  Inspect every release&apos;s file tree and security signals upfront. Free tools are ready now,
+                  and paid listings start at 10% flat with zero per-sale surcharge (down to 3% on Studio).
                 </p>
                 <div className="front-preview-links">
                   <Link className="text-link" to="/marketplace">
@@ -505,6 +523,9 @@ export function HomeView({
                   </Link>
                   <Link className="text-link" to="/marketplace?pricing=free">
                     Free Tools <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link className="text-link" to="/try/package-xray">
+                    Scan a ZIP Free <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </div>
               </div>

@@ -428,9 +428,17 @@
   .family-app:not([aria-current="page"]),
   .family-bar-status,
   .family-bar-actions > .appearance-menu,
-  .family-bar-messages,
-  .family-bar-signup {
+  .family-bar-messages {
     display: none;
+  }
+  .family-bar-signin,
+  .family-bar-signup {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .family-bar-signin + .family-bar-signup {
+    margin-left: 2px;
   }
   .family-bar-icon.family-bar-search-toggle {
     display: inline-flex;

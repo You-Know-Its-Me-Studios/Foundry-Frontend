@@ -2,6 +2,7 @@
 title: "Which AI Tools to Use for Game Dev, and in What Order"
 description: "How to pick an engine, a coding agent and art tools for an AI-assisted game, and when placeholders, style and real assets come in."
 publishedAt: 2026-11-27
+updatedAt: 2026-12-07
 tags: [workflow, ai-tools, game-engines, claude-code, getting-started]
 author: leviathanisi
 ---
@@ -21,7 +22,7 @@ AI coding agents work by reading and editing files. The more of your game lives 
 
 > **Unreal Engine 6:** Epic has said UE6 won't support Blueprints or the Actor gameplay framework, reversing its earlier plan to keep both in early UE6 versions. Gameplay moves to Verse, Epic's text-based programming language, and a new Scene Graph, with "AI operability" as a stated goal. UE6 Early Access is targeted for the end of 2027, and Epic expects AI tools to help convert UE5 projects. If you start an Unreal project today, expect your Blueprint and Actor work to need converting before it runs on UE6. ([Epic's announcement](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6))
 
-If you're new and want to finish something, web or Godot will get you there fastest.
+If you're new and want to finish something, web or Godot will get you there fastest. When you're ready to share playable browser builds with friends or testers, the [Glint SDK Quickstart](/help/developers/glint-sdk) walks through exporting Godot 4.3+, Unity WebGL, Phaser, or Three.js builds with built-in cloud saves, leaderboards, and multiplayer rooms.
 
 ## Step 2: Set up your coding agent with context
 
@@ -73,8 +74,10 @@ Music and sound effects make a game feel finished more than almost anything else
 
 ## Plugins people ask about
 
-If you're using Blender or a game engine with a coding agent, look for MCP servers for that tool. They let the agent run actions in the program instead of you copying code back and forth. Install one at a time and test it. Connecting too many tools at once slows agents down and makes them pick the wrong one more often.
+If you're using Blender or a game engine with a coding agent, look for MCP servers for that tool. They let the agent run actions in the program instead of you copying code back and forth. Install one at a time and test it. Connecting too many tools at once slows agents down and makes them pick the wrong one more often. Before dropping third-party skills, hooks, or MCP packages into a project, you can inspect any ZIP archive for outbound URLs and risky scripts with [Package X-Ray](/try/package-xray), or browse pre-inspected developer tools on the [Foundry Marketplace](/marketplace).
 
 ## Summary
 
 Pick an engine your agent can read, add a project context file, get the game playable with placeholders, lock the art style, and replace assets in the order players see them. The specific tools will keep changing, but this order should still hold up.
+
+**Next steps on Foundry:** Connect Claude Code, Cursor, or Codex via [Foundry MCP](/mcp), read our [Hive-Coding guide](/learning/hive-coding) if you're building with teammates, or package a playable browser test with the [Glint SDK](/help/developers/glint-sdk).

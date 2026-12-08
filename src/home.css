@@ -905,11 +905,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   border-radius: var(--radius-md);
   background: var(--surface-2);
   font-size: 13px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.front-preview-rows li:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-1);
+}
+.front-preview-rows li > a {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.front-preview-honest {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
 }
 .front-preview-row-name {
   min-width: 0;
@@ -1064,8 +1089,8 @@
   }
 }
 
-/* Phones (<720px): a shorter lead, the next steps as a compact strip, the topic chips on one
- * scrolling line, and no closing section (the bar already offers the same account action). */
+/* Phones (<720px): a shorter lead, compact next steps, single-row scrolling topic chips,
+ * and a responsive closing CTA band so mobile visitors can sign up at the bottom too. */
 @media (max-width: 719px) {
   .foundry-home-page .front-sheet {
     padding-inline: var(--page-frame-gutter, 20px);
@@ -1094,8 +1119,15 @@
     padding: 0 20px;
     font-size: 16px;
   }
-  .foundry-home-page .front-closing {
-    display: none;
+  .foundry-home-page .front-closing-band {
+    padding: 22px 18px;
+    gap: 14px;
+  }
+  .foundry-home-page .front-closing-band h2 {
+    font-size: 26px;
+  }
+  .foundry-home-page .front-closing-band p {
+    font-size: 15px;
   }
   .foundry-home-page .front-today a {
     gap: 12px;

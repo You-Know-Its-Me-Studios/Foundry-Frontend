@@ -19,6 +19,7 @@ const button = (name: string) => [...host.querySelectorAll("button")].find(item 
 
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  window.sessionStorage.clear();
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -29,14 +30,18 @@ afterEach(async () => {
   delete window.foundryAnalytics;
 });
 
-it("asks on a public page when no choice is stored", async () => {
+it("suppresses the intrusive banner on cold first paint and shows it on a secondary visit", async () => {
   analytics(null);
   await show("/projects");
+  expect(banner()).toBeNull();
+  // A subsequent public visit in the session shows the prompt.
+  await show("/marketplace");
   expect(banner()).not.toBeNull();
 });
 
 it("does not ask on sign-in, registration or member pages, where Clarity never runs", async () => {
   analytics(null);
+  window.sessionStorage.setItem("foundry:analytics-consent:seen-landing", "1");
   for (const path of ["/sign-in", "/register", "/workspace", "/community/engagements/abc", "/marketplace/sell", "/learning/courses/c1/tests/t1"]) {
     await show(path);
     expect(banner(), path).toBeNull();
@@ -44,6 +49,7 @@ it("does not ask on sign-in, registration or member pages, where Clarity never r
 });
 
 it("does not ask once a choice is stored or on a host where Clarity cannot run", async () => {
+  window.sessionStorage.setItem("foundry:analytics-consent:seen-landing", "1");
   analytics("denied");
   await show("/projects");
   expect(banner()).toBeNull();
@@ -52,7 +58,7 @@ it("does not ask once a choice is stored or on a host where Clarity cannot run",
   expect(banner()).toBeNull();
 });
 
-it("opens from the footer settings link on any page and closes once answered", async () => {
+it("opens from the footer settings link on any page (including cold first paint) and closes once answered", async () => {
   const stored = analytics("denied");
   await show("/sign-in");
   expect(banner()).toBeNull();

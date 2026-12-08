@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   app: {} as any,
   route: {} as any,
   people: {} as any,
+  marketplace: {} as any,
   metrics: { data: undefined as any, error: false }
 }));
 vi.mock("../home/metrics", () => ({
@@ -28,7 +29,10 @@ vi.mock("../app/data", async () => ({
   useRouteData: () => mocks.route,
   RelatedData: ({ children }: any) => children
 }));
-vi.mock("../app/expansion", () => ({ useExpansion: () => mocks.people }));
+vi.mock("../app/expansion", () => ({
+  useExpansion: (key: string) =>
+    key === "marketplace:home:preview" ? mocks.marketplace : mocks.people
+}));
 vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../home/HomeHero", () => ({
   HomeHero: ({ start }: { start: string }) =>
@@ -89,6 +93,7 @@ beforeEach(() => {
   };
   mocks.route = { loading: false, error: undefined, refresh: vi.fn(), counts: {} };
   mocks.people = { data: undefined, error: undefined, refresh: vi.fn() };
+  mocks.marketplace = { data: undefined, error: undefined, refresh: vi.fn() };
   mocks.metrics = { data: undefined, error: false };
   container = document.createElement("div");
   document.body.append(container);
@@ -214,18 +219,65 @@ it("keeps clear benefit copy below 25 items and swaps to numeric counts at 25 or
   expect(doors[3]).toContain("140 courses and resources");
 });
 
-it("renders the 60-second instant wedges and live Marketplace and Glint preview cards", async () => {
+it("renders zero-login instant wedges and live or honest Marketplace and Glint preview cards", async () => {
+  mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 3 };
   await render();
   expect(container.querySelector('.front-wedges a[href="/try/business-card"]')).not.toBeNull();
-  expect(container.querySelector('.front-wedges a[href="/projects/new"]')).not.toBeNull();
-  expect(container.querySelector('.front-wedges a[href="/marketplace?xrayClean=1"]')).not.toBeNull();
-  expect(
-    container.querySelector('.front-wedges a[href="/marketplace?categories=coding-assistant-tools"]')
-      ?.textContent
-  ).toContain("Claude Code");
+  expect(container.querySelector('.front-wedges a[href="/try/github-import"]')).not.toBeNull();
+  expect(container.querySelector('.front-wedges a[href="/try/package-xray"]')).not.toBeNull();
+  expect(container.querySelector('.front-wedges a[href="/mcp"]')?.textContent).toContain("Claude Code");
   expect(container.querySelector(".front-preview-card.is-marketplace .xray-badge")).not.toBeNull();
   expect(container.querySelector('.front-preview-card.is-marketplace a[href="/marketplace?pricing=free"]')).not.toBeNull();
+  expect(container.querySelector('.front-preview-card.is-marketplace a[href="/try/package-xray"]')).not.toBeNull();
   expect(container.querySelector('.front-preview-card.is-glint a[href="/jams"]')).not.toBeNull();
+  // Never fabricate static sample product rows when the live catalog has 0 items.
+  expect(container.textContent).not.toContain("Glint Cloud Save Kit");
+  expect(container.querySelector(".front-preview-honest")?.textContent).toContain("SHA-256");
+
+  mocks.marketplace.data = {
+    items: [
+      {
+        id: "prod-live-1",
+        title: "Real Pixel Shader Kit",
+        state: "published",
+        pricing: "free",
+        category: "game-assets",
+        licenses: []
+      },
+      {
+        id: "prod-live-2",
+        title: "Indie Audio Pack",
+        state: "published",
+        pricing: "fixed",
+        category: "audio",
+        licenses: [{ id: "lic-1", kind: "audio-commercial", price: 1200, minimum: 0 }]
+      },
+      {
+        id: "prod-demo-skip",
+        title: "Demo Fake Item",
+        state: "published",
+        demo: true,
+        pricing: "free",
+        category: "tools-utilities",
+        licenses: []
+      }
+    ],
+    total: 2,
+    page: 1,
+    pageSize: 3
+  };
+  await render();
+  const marketLinks = [
+    ...container.querySelectorAll('.front-preview-rows a[href^="/marketplace/products/"]')
+  ];
+  expect(marketLinks.map(a => a.getAttribute("href"))).toEqual([
+    "/marketplace/products/prod-live-1",
+    "/marketplace/products/prod-live-2"
+  ]);
+  expect(marketLinks[0].textContent).toContain("Real Pixel Shader Kit");
+  expect(marketLinks[0].textContent).toContain("Free");
+  expect(marketLinks[1].textContent).toContain("$12.00");
+  expect(container.textContent).not.toContain("Demo Fake Item");
 });
 
 it("routes visitors to clean registration or MFA without forcing /projects/new", async () => {

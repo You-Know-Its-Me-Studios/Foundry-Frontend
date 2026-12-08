@@ -145,15 +145,6 @@ const FALLBACK_FEATURE_COPY: Partial<
       "Stable and beta release channels with buyer update notifications"
     ]
   },
-  "creator-affiliates": {
-    title: "Creator Affiliates & Drops",
-    shortLabel: "Affiliate Program",
-    description: "Partner with affiliates, track referrals, and run time-limited product drops.",
-    highlights: [
-      "10% to 30% referral links with automated attribution tracking",
-      "Configurable cookie windows per storefront"
-    ]
-  },
   "private-playtests": {
     title: "Private Glint Playtests",
     shortLabel: "Playtest Vault",

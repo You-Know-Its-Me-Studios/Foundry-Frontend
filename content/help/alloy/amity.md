@@ -43,7 +43,7 @@ If a source it relied on is deleted, or you lose access to it, while an answer i
 
 ## How Credits Work
 
-- Your membership adds included credits each month. Unused included credits don't roll over, and the Usage page shows when your current ones expire.
+- Your membership adds included credits each month. Monthly included credits refresh each billing period, and the Usage page shows when your current cycle resets.
 - When you send a request, Amity AI sets credits aside, up to that request's maximum. When the reply is finished, it keeps only what the reply used and returns the rest.
 - If a request fails due to a technical error or you cancel it before Amity AI starts, your reserved credits are returned. Blocked requests use no credits.
 - **Credit packs** are one-time purchases from [Pricing](/pricing) or Foundry Billing. Pack credits never expire and are used after your monthly credits. Packs are non-refundable, except where the law requires it, or if you were charged twice or your credits never arrived.
@@ -57,9 +57,10 @@ If a source it relied on is deleted, or you lose access to it, while an answer i
 
 | Membership | Amity AI |
 | --- | --- |
-| Free | Monthly credits once your account email is verified, Fast mode only |
-| Plus | A larger monthly allowance, Fast and Deep modes |
-| Pro | The largest monthly allowance, Fast and Deep modes |
+| Free | 25 credits/month once your account email is verified, Fast mode only |
+| Solo ($15/mo) | 300 credits/month, Fast and Deep modes, plus Amity Studio Memory & saved prompts |
+| Creator ($24/mo) | 400 credits/month, Fast and Deep modes, plus Amity Studio Memory & saved prompts |
+| Studio ($39/mo) | 1,000 credits/month, Fast and Deep modes, plus Amity Studio Memory & saved prompts |
 
 If more than one Foundry account uses the same email inbox, only the oldest one gets the Free allowance. Some earlier accounts have full access, which includes Amity AI without needing credits. [Pricing](/pricing) shows each membership's current monthly credits. For everything else a membership includes, see [Memberships and Storage](/help/foundry/memberships-and-storage).
 

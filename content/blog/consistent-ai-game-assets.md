@@ -2,6 +2,7 @@
 title: "How to Keep AI Game Characters and Assets Consistent"
 description: "Why your AI character changes between poses and frames, and a workflow that keeps the same hero, gear and style across a whole game."
 publishedAt: 2026-11-27
+updatedAt: 2026-12-07
 tags: [ai-art, game-assets, sprites, consistency, workflow]
 author: leviathanisi
 ---
@@ -68,4 +69,6 @@ If your menus and environments clash with your characters, define the visual sty
 
 You will still clean things up by hand. AI gets you 80% of the way fast, and the last 20% is you making sure every frame lines up and every asset uses the same palette. Devs shipping polished AI-assisted games still do this cleanup pass. The time AI saves is mostly in the early drafts.
 
-For some asset types it's easier to buy a matching asset pack and build around it than to keep generated ones consistent.
+For some asset types it's easier to buy a matching asset pack and build around it than to keep generated ones consistent. On the [Foundry Marketplace](/marketplace), every uploaded sprite sheet, shader, and 3D pack is scanned with [Package X-Ray](/try/package-xray) before anyone downloads it, so you can verify file contents and checksums up front.
+
+**Putting your assets to work:** Test animated scenes right in the browser with the [Glint SDK](/help/developers/glint-sdk), collaborate on visual feedback with teammates using our [Hive-Coding workflow](/learning/hive-coding), or share your studio portfolio and contact details with Foundry's free [3D Business Card Studio](/try/business-card).

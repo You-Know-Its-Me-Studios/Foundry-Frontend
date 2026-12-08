@@ -9,10 +9,16 @@ import { authenticationPath } from "../domain/application";
 import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
 import { homeProjects, projectSearchPath } from "../domain/home";
 import { enumLabel } from "../domain/labels";
+import { MARKET_CATEGORIES, type MarketProduct } from "../domain/marketplace";
 import type { Project, Role } from "../domain/models";
-import { HomeView, type HomePeopleState } from "../home/HomeView";
+import {
+  HomeView,
+  type HomeMarketplaceState,
+  type HomePeopleState
+} from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
 import { NextSteps } from "../onboarding/NextSteps";
+import { marketplaceServices } from "../services/marketplace";
 
 import { SectionLoader } from "../components/loading/Loaders";
 
@@ -62,6 +68,26 @@ function RoleRow({ project, role }: { project: Project; role: Role }) {
   );
 }
 
+const currencyFormat = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD"
+});
+
+function formatMarketplacePrice(product: MarketProduct): string {
+  if (product.pricing === "free") return "Free";
+  const cents = (product.licenses || [])
+    .map(license => (product.pricing === "pay-what-you-want" ? license.minimum : license.price))
+    .filter(value => Number.isFinite(value) && value >= 0);
+  if (!cents.length) return product.pricing === "pay-what-you-want" ? "PWYW" : "Paid";
+  const lowest = Math.min(...cents);
+  if (lowest === 0) return product.pricing === "pay-what-you-want" ? "Free+" : "Free";
+  return currencyFormat.format(lowest / 100);
+}
+
+function marketplaceCategoryLabel(value: MarketProduct["category"]): string {
+  return MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
+}
+
 export function Home() {
   const { data, services, mfaChallenge } = useApp(),
     person = usePerson(),
@@ -82,6 +108,25 @@ export function Home() {
   const people = useExpansion("catalog:true:home", () =>
     services.catalog.people({ page: 1, pageSize: 3, publicOnly: true })
   );
+  const market = useExpansion("marketplace:home:preview", () =>
+    marketplaceServices.search({ page: 1, pageSize: 3, sort: "recent" })
+  );
+  const liveMarketItems = (market.data?.items || []).filter(
+    item => item.state === "published" && !item.demo
+  );
+  const marketplaceState: HomeMarketplaceState = !market.data
+    ? { status: "loading" }
+    : liveMarketItems.length
+      ? {
+          status: "populated",
+          items: liveMarketItems.slice(0, 3).map(item => ({
+            id: item.id,
+            title: item.title,
+            priceLabel: formatMarketplacePrice(item),
+            categoryLabel: marketplaceCategoryLabel(item.category)
+          }))
+        }
+      : { status: "empty" };
   const publicPeople =
     people.data?.items.filter(
       profile => profile.visibility === "public" && !blockedIds.includes(profile.id)
@@ -127,6 +172,7 @@ export function Home() {
       hero={<HomeHero start={start} resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null} />}
       spotlight={lead ? <ProjectCard project={lead} variant="spotlight" /> : undefined}
       peopleState={peopleState}
+      marketplaceState={marketplaceState}
       nextSteps={<NextSteps key={data.session.profileId || "public"} dismissible mobileCollapsible />}
       query={query}
       onQueryChange={event => setQuery(event.target.value)}

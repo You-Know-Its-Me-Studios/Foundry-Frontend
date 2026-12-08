@@ -159,7 +159,8 @@ it("surfaces tier unlocks on plan cards, feature descriptions in comparison, and
   await render();
 
   expect(card("FREE").textContent).toContain("Full Alloy workspace");
-  expect(card("FREE").textContent).toContain("Read-only MCP server for Claude Code, Cursor & Codex");
+  expect(card("FREE").textContent).toContain("13 zero-auth /mcp/public tools & 50+ free MCP tools for Claude Code, Cursor & Codex");
+  expect(host.textContent).not.toMatch(/affiliate/i);
   expect(card("PLUS").textContent).toContain("Glint Pass included");
   expect(card("PLUS").textContent).toContain("Custom-domain portfolio");
   expect(card("PLUS").textContent).toContain("Storefront bundles");

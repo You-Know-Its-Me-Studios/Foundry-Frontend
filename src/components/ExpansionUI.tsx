@@ -452,7 +452,7 @@ export function PurchaseButton({
     confirmation.reset();
     setOpen(true);
   };
-  // A visitor choosing a membership has no account yet, so they start at sign-up.
+  // Membership purchases preserve plan/interval query params across registration; all signed-out purchases start at sign-up.
   const isMembershipPurchase =
     kind === "plus-monthly" ||
     kind === "plus-annual" ||
@@ -477,7 +477,7 @@ export function PurchaseButton({
     return (
       <Link
         className={className}
-        to={`${isMembershipPurchase ? "/register" : "/sign-in"}?next=${encodeURIComponent(returnTarget)}`}
+        to={`/register?next=${encodeURIComponent(returnTarget)}`}
       >
         {title}
         <ArrowRight size={17} />

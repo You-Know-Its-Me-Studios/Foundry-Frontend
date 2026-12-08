@@ -19,6 +19,7 @@ const read = async path => {
 };
 
 const help = await read("help/index.json");
+const blog = await read("blog/posts.json").catch(() => ({ posts: [] }));
 const documents = [];
 for (const section of help.sections)
   for (const group of section.groups)
@@ -30,10 +31,14 @@ for (const section of help.sections)
 for (const path of EDITORIAL_PATHS) documents.push({ path, markdown: editorialGuideMarkdown(editorialGuide(path)) });
 for (const [key, guide] of Object.entries(startingGuides)) documents.push({ path: `/learning/start/${key}`, markdown: startingGuideMarkdown(guide) });
 
+const blogList = Array.isArray(blog.posts) && blog.posts.length
+  ? `\n## Foundry Blog\n\n${blog.posts.map(post => `- [${post.title}](${CANONICAL_ORIGIN}/blog/${post.slug}) (${post.publishedAt.slice(0, 10)}): ${post.description}`).join("\n")}\n`
+  : "";
+
 const text = `# Foundry Help Center and Guides
 
-> The full text of every public Help Center article and public guide on Foundry, Alloy and Glint. The index of Foundry's public pages is ${CANONICAL_ORIGIN}/llms.txt.
-${llmsSections()}
+> The full text of every public Help Center article and public guide on Foundry, Alloy and Glint, plus summaries of published Foundry Blog posts. The index of Foundry's public pages is ${CANONICAL_ORIGIN}/llms.txt.
+${llmsSections()}${blogList}
 ${documents.map(({ path, markdown }) => `---\n\nSource: ${CANONICAL_ORIGIN}${path}\n\n${markdown.trim()}\n`).join("\n")}`;
 
 const final = new URL("llms-full.txt", PUBLIC), temporary = new URL(`llms-full.${process.pid}.tmp`, PUBLIC);

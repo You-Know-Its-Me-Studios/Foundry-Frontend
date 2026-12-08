@@ -49,7 +49,7 @@ These never use one:
 - Editing, replying, negotiating or messaging about an application
 - Interest messages, invitations and offers
 
-Free allowances reset each UTC calendar month, and Plus and Pro allowances reset each subscription month (including on annual memberships). Unused applications don't roll over, and new applications still use one of your monthly applications even if you already know the project owner.
+Free allowances (10/month) reset each UTC calendar month, and Solo (50/month), Creator (75/month), and Studio (200/month) allowances reset each subscription month (including on annual memberships). Unused project bids roll over up to **2x your monthly allowance** (for example, up to 20 on Free, 100 on Solo, 150 on Creator, and 400 on Studio), and if an owner never responds within 21 days your bid is refunded automatically. New applications still use one of your monthly bids even if you already know the project owner.
 
 The application form shows how many you have left, and Billing & Usage shows your allowance and its ledger. How many each membership includes is on [Pricing](/pricing).
 

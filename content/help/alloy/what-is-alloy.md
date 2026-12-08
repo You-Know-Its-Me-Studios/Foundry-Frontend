@@ -1,7 +1,7 @@
 ---
 title: "What Alloy Is"
 description: "Alloy is Foundry's messaging and community app. Learn how it shares your Foundry account, how to open it, and what each membership can use there."
-keywords: [alloy, messaging, chat, community, alloy.joinfoundry.xyz, free plan, plus, pro, alloy access, sign out]
+keywords: [alloy, messaging, chat, community, alloy.joinfoundry.xyz, free plan, solo, creator, studio, alloy access, sign out]
 ---
 
 Alloy is the messaging and community side of Foundry. You use it to post on Pulse, message people directly and work with others in Hubs. It lives at [alloy.joinfoundry.xyz](https://alloy.joinfoundry.xyz) and uses the same account you use on Foundry.
@@ -41,11 +41,11 @@ The sidebar holds Alloy's main areas:
 
 Alloy is included on every Foundry plan, including **Free**. Anyone can read Pulse, its posts and member profiles without signing in. Everything else needs a signed-in Foundry account with a verified email. See [Pricing](/pricing) for plan details on storage, Amity AI credits and Foundry tools.
 
-| | Free | Plus and Pro |
+| | Free | Solo, Creator and Studio |
 | --- | --- | --- |
 | Read Pulse | Yes, even signed out | Yes |
-| Post, reply, spark, repost and follow on Pulse | Yes, with a verified email | Yes |
+| Post, reply, spark, repost and follow on Pulse | Yes, with a verified email | Yes (plus scheduled Pulse posts) |
 | Direct and group messages | Yes, in Alloy and in Foundry | Yes |
-| Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes | Yes |
+| Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes (25 MB file uploads) | Yes (Alloy Express: 250 MB uploads, custom banner & vanity slug) |
 | Dashboard, People and Search | Yes | Yes |
-| Amity AI | Yes, with a verified email, in Fast mode | Yes, in Fast and Deep modes |
+| Amity AI | Yes, 25 credits/mo in Fast mode with a verified email | Yes, 300 (Solo), 400 (Creator), or 1,000 (Studio) credits/mo in Fast and Deep modes |

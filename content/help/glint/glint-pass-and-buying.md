@@ -4,7 +4,7 @@ description: "Try a paid game with its 15-minute demo, buy it to keep, ask the c
 keywords: [glint pass, subscription, buy, purchase, checkout, refund, receipt, demo, cancel, owned]
 ---
 
-Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Glint Pass is a separate subscription that removes the monthly limit on free games.
+Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Glint Pass gives you unlimited playtime on every free game on Glint: it is included free with Foundry Solo, Creator, and Studio memberships (and the Game Dev Pack), or available as a standalone subscription.
 
 ## Paid Game Demos
 
@@ -51,7 +51,7 @@ If the creator hasn't answered seven days after your last message, **Ask Foundry
 
 ## Glint Pass
 
-Glint Pass is a subscription that gives you unlimited time on every free game on Glint. It's separate from Foundry Plus and Pro, and you can have it alongside either.
+Glint Pass gives you unlimited time on every free game on Glint. It is **included free** with **Foundry Solo ($15/mo)**, **Creator ($24/mo)**, and **Studio ($39/mo)** memberships (as well as the Game Dev Pack), and can also be bought standalone ($3.99/month or $29.99/year) if you are on Foundry Free.
 
 | | Guest (signed out) | Free verified account | With Glint Pass |
 | --- | --- | --- | --- |

@@ -10,12 +10,13 @@ export interface EditorialGuideDocument {
   sources?: { label: string; href: string }[];
 }
 
-/** Authored public guidance, separate from creator resources and paid courses.
- * Dates are omitted until an actual publication record supplies them. */
+/** Authored public guidance, separate from creator resources and paid courses. */
 export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   "/learning/screening-game": {
     title: "How to Screen Game Development Collaborators",
     description: "Evaluate an indie game collaborator's playable work, contribution, availability, review habits, and expectations before committing to a shared project.",
+    publishedAt: "2026-11-15T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
     sections: [
       { heading: "Start with a contribution you can evaluate", paragraphs: [
         "Before looking for an indie game development team, describe the next piece of work. A broad request for a programmer or artist is difficult to assess. A request for a controller-ready pause menu, a short animation set, or a lighting pass on one existing scene gives both people something concrete to discuss.",
@@ -47,6 +48,8 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   "/learning/joining-project": {
     title: "How to Join a Collaborative Project",
     description: "Find a suitable project, evaluate its evidence and role, present relevant work, and agree on a manageable first contribution with clear expectations.",
+    publishedAt: "2026-11-15T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
     sections: [
       { heading: "Read the project before applying", paragraphs: [
         "Start with what already exists. Open the prototype, walkthrough, assets, or design docs linked on the project and compare them to the next milestone. A cool pitch and a long feature list are not the same as working progress.",
@@ -78,6 +81,8 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   "/learning/starting-project": {
     title: "How to Start a Collaborative Project",
     description: "Turn an existing prototype or design into a clear project brief, define the next contribution, and prepare evidence and terms before recruiting collaborators.",
+    publishedAt: "2026-11-15T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
     sections: [
       { heading: "Create a private draft around the next outcome", paragraphs: [
         "Name what you are making, who it serves, and what exists today. A private draft gives you space to improve the brief before asking other people to commit. Write the next outcome in plain language instead of describing every feature you might eventually add.",
@@ -109,6 +114,8 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   "/learning/indie-game-revenue-sharing": {
     title: "Planning Revenue-Sharing Arrangements for Indie Game Projects",
     description: "Define a revenue base, costs, contribution scope, reporting, ownership, and exit terms before agreeing to revenue share on an indie game project.",
+    publishedAt: "2026-11-15T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
     sections: [
       { heading: "Talk about risk before percentages", paragraphs: [
         "Revenue sharing ties pay to future sales. There is no guarantee a game will ship, sell, or pay out. Before negotiating percentages, lay out the work, expected costs, who decides when to ship, and how much risk each person can afford.",
@@ -148,6 +155,8 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   "/learning/vetting-ai-development-collaborators": {
     title: "How to Vet Collaborators for AI-Assisted Application Development",
     description: "Evaluate an AI-assisted developer's reasoning, code ownership, security habits, review evidence, and handoff quality before starting an application project together.",
+    publishedAt: "2026-11-15T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
     sections: [
       { heading: "Evaluate the person behind the generated output", paragraphs: [
         "AI tools can spin up a convincing UI fast, so ask how a collaborator turns vague requirements into code they understand and can support. Knowing the tools helps, but listing agents and models does not prove someone can maintain the app.",
@@ -183,6 +192,8 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   "/learning/remote-development-feedback": {
     title: "Organizing Remote Development Feedback and Reviews",
     description: "Make asynchronous development reviews useful with a clear question, exact artifact version, actionable observations, recorded decisions, and a practical handoff.",
+    publishedAt: "2026-11-15T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
     sections: [
       { heading: "Give each review a decision to make", paragraphs: [
         "Asking someone to \"take a look\" could mean anything from checking rough layout to approving a release. Spell out what needs a decision and what can wait. Share what fits the question: a sketch works for layout feedback, while permission changes need the actual code and behavior.",

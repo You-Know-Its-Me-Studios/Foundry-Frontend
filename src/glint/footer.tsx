@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { foundryUrl, glintPath } from "../domain/origins";
+import { ALLOY_ORIGIN, foundryUrl, glintPath } from "../domain/origins";
 import { GlintWordmark } from "./brand";
 
 /** Glint's own pages in its footer; the agent presentation lists them as Glint's navigation too. */
@@ -30,6 +30,10 @@ export function GlintFooter() {
             </Link>
           ))}
           <a href={foundryUrl("/")}>Foundry</a>
+          <a href={`${ALLOY_ORIGIN}/pulse`}>Alloy</a>
+          <a href={foundryUrl("/marketplace")}>Marketplace</a>
+          <a href={foundryUrl("/blog")}>Blog</a>
+          <a href={foundryUrl("/help/developers/glint-sdk")}>Glint SDK Docs</a>
           <a href={foundryUrl("/pricing")}>Pricing</a>
           <a href={foundryUrl("/terms")}>Terms</a>
           <a href={foundryUrl("/privacy")}>Privacy</a>

@@ -95,17 +95,17 @@ export const WORKSPACE_TIPS = {
   portfolio: {
     title: "Your Public Presence Hub",
     body: "Everything people see when they look you up lives here: your Foundry portfolio, Link-in-Bio page, digital business card, client proposals, and optional ID verification.",
-    helpHref: "/help/foundry/getting-started"
+    helpHref: "/help/foundry/profiles-and-proofline"
   },
   store: {
     title: "Your Store & Creator Catalog",
     body: "Sell digital tools, asset packs, standalone games, courses, and resources here with unlimited paid listings. Browser-playable games live in Glint Studio.",
-    helpHref: "/help/marketplace"
+    helpHref: "/help/foundry/selling-and-storefronts"
   },
   projects: {
     title: "Your Projects & Team Workspace",
     body: "Start a project to recruit collaborators, post devlog updates, manage open roles, invite expiring contractors, and open a connected Alloy Hub for chat and Kanban tasks.",
-    helpHref: "/help/foundry/projects"
+    helpHref: "/help/foundry/projects-and-collaboration"
   },
   developers: {
     title: "Developers, APIs & AI Agents",

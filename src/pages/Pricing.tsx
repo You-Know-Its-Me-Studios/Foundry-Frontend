@@ -501,7 +501,7 @@ export function Pricing() {
           "Full Alloy workspace (Pulse, DMs, Hubs, Rooms, Kanban, Workbench & Anchors)",
           "Business Card Studio: interactive front/back canvas editor, starter templates, logos, live QR & 300-DPI PDF/PNG",
           "Profiles, work samples, Scoped Trials & PDF/Word resume export",
-          "Read-only MCP server for Claude Code, Cursor & Codex"
+          "13 zero-auth /mcp/public tools & 50+ free MCP tools for Claude Code, Cursor & Codex (Hive context, Kanban locks, Capsules, Glint & Marketplace)"
         ]
       };
     }
@@ -514,8 +514,8 @@ export function Pricing() {
           "Custom Link-in-Bio Hub with click analytics + Freelance Proposal & View-Receipt Kit",
           "Alloy Express (250 MB uploads, Hub branding, scheduled Pulse posts) + Matching Alerts",
           partnerLearningIncluded
-            ? "Amity Studio Memory, read-write MCP power tools & partner learning"
-            : "Amity Studio Memory & read-write MCP power tools"
+            ? "Amity Studio Memory, MCP power tools (Studio Memory & AI release-note drafting) & partner learning"
+            : "Amity Studio Memory & MCP power tools (Studio Memory & AI release-note drafting)"
         ]
       };
     }
@@ -537,7 +537,7 @@ export function Pricing() {
         items: [
           "Timezone & Skill Overlap Radar + Publisher License & Credits Reports",
           "External Client & Publisher Review Portals (Workbench + Kanban + weekly digests)",
-          "Creator Affiliate Program (10% to 30% referral links) & Custom Storefront Domain",
+          "Custom Storefront & Course Domain with SSL & white-label receipts",
           "Automated buyer PDF/asset watermarking for books, guides & asset packs",
           "Unlimited Glint Game Jam hosting + Verified Identity Badge included",
           "Optional Extra Studio Team Seats (+$9/mo each on one consolidated bill)"
@@ -559,7 +559,7 @@ export function Pricing() {
       items: [
         "Team chemistry, 24-hour timezone overlap & skill bus-factor radar",
         "Provenance, Built With license clearance & signed Studio Credit Roll exports",
-        "Recruiting shortlists, External Client Review Portals, Affiliates & Outbound Webhooks"
+        "Recruiting shortlists, External Client Review Portals & Outbound Webhooks"
       ]
     };
   };
@@ -1393,7 +1393,7 @@ export function Pricing() {
                         {annual ? "/yr" : "/mo"}. <strong>Studio</strong> is{" "}
                         {dollars(annual ? tiers.studio.annual : tiers.studio.monthly)}
                         {annual ? "/yr" : "/mo"} and unlocks ALL 4 packs, 3% fees, unlimited
-                        products, 250 GB storage, 1,000 Amity credits, Affiliates &amp; Watermarking.
+                        products, 250 GB storage, 1,000 Amity credits, Custom Storefront Domain &amp; Watermarking.
                       </p>
                       <button
                         type="button"

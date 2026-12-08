@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Cube, Plus, Sparkle, Trash } from "@/components/icons";
+import { ArrowRight, ArrowsClockwise, Cube, Plus, Sparkle, Trash } from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { Field, PageHead } from "../components/ui";
@@ -16,12 +16,18 @@ import { BusinessCardView } from "./BusinessCardView";
 import { CanvasCardStudio, type CanvasStudioHandle } from "./CanvasCardStudio";
 import { Card3DPreviewModal } from "./Card3DPreviewModal";
 import { normalizeCardTemplate, type StarterCardTemplate } from "./CardArt";
-import type { CardOrientation } from "./cardTemplates";
+import {
+  buildBackTemplateJson,
+  buildFrontTemplateJson,
+  getPreset,
+  type CardOrientation
+} from "./cardTemplates";
 import "../pages/foundry-workspace.css";
 import "../pages/foundry-settings.css";
+import "../styles/toolkit-primitives.css";
 import styles from "./BusinessCardSettings.module.css";
 
-// Shared key with Authentication.tsx and BusinessCardSettings.tsx.
+// Shared localStorage key with Authentication.tsx and BusinessCardSettings.tsx.
 const GUEST_CARD_DRAFT_KEY = "foundry:guest-business-card-draft:v1";
 
 type GuestDraftCard = Pick<CardSettings, "template" | "name" | "fields" | "links" | "canvasLayout">;
@@ -60,7 +66,9 @@ const withScheme = (value: string) => {
 
 function readInitialGuestCard(): GuestDraftCard {
   try {
-    const raw = window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY);
+    const raw =
+      window.localStorage.getItem(GUEST_CARD_DRAFT_KEY) ||
+      window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY);
     if (!raw) return DEFAULT_GUEST_CARD;
     const parsed = JSON.parse(raw) as Partial<StoredGuestCardDraft>;
     if (parsed?.version !== 1 || !parsed.card || typeof parsed.card !== "object") {
@@ -104,12 +112,12 @@ function saveGuestCardDraft(card: GuestDraftCard) {
     card
   };
   try {
-    window.sessionStorage.setItem(GUEST_CARD_DRAFT_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(GUEST_CARD_DRAFT_KEY, JSON.stringify(payload));
   } catch {
-    // If a large embedded image overflows sessionStorage quota, keep template, details, and links.
+    // If a large embedded image overflows storage quota, keep template, details, and links.
     try {
       const { canvasLayout: _omitted, ...compactCard } = card;
-      window.sessionStorage.setItem(
+      window.localStorage.setItem(
         GUEST_CARD_DRAFT_KEY,
         JSON.stringify({ version: 1, savedAt: Date.now(), card: compactCard })
       );
@@ -143,12 +151,29 @@ function starterTemplateOf(template: CardSettings["template"]): StarterCardTempl
   return template === "custom" ? "obsidian-press" : template;
 }
 
+function formatRoleStudio(fields: CardSettings["fields"]): string {
+  return [fields.title.value.trim(), fields.company.value.trim()].filter(Boolean).join(" · ");
+}
+
+function splitRoleStudio(raw: string): { title: string; company: string } {
+  const separator = /\s+[·|]\s+/;
+  if (separator.test(raw)) {
+    const [first, ...rest] = raw.split(separator);
+    return { title: first.trim(), company: rest.join(" · ").trim() };
+  }
+  return { title: raw, company: "" };
+}
+
 export function GuestCardTryout() {
   const person = usePerson();
   const navigate = useNavigate();
   const studioRef = useRef<CanvasStudioHandle>(null);
 
   const [draft, setDraft] = useState<GuestDraftCard>(() => readInitialGuestCard());
+  const [roleStudioInput, setRoleStudioInput] = useState<string>(() => formatRoleStudio(draft.fields));
+  const [manualCanvasEdited, setManualCanvasEdited] = useState<boolean>(() => Boolean(draft.canvasLayout));
+  const [canvasSyncVersion, setCanvasSyncVersion] = useState(0);
+  const [canvasDetailsStale, setCanvasDetailsStale] = useState(false);
   const [preview3D, setPreview3D] = useState<{
     frontUrl: string;
     backUrl: string;
@@ -156,25 +181,91 @@ export function GuestCardTryout() {
   } | null>(null);
   const [opening3D, setOpening3D] = useState(false);
 
+  const syncTimerRef = useRef<number | null>(null);
+  const templatePickRef = useRef(false);
+
   useEffect(() => {
     document.title = "Free 3D Business Card Studio · Foundry";
   }, []);
 
-  const update = (patch: Partial<GuestDraftCard>) => {
-    setDraft(current => ({ ...current, ...patch }));
+  // Persist guest card continuously to localStorage so mobile verification or tab switches never lose progress.
+  useEffect(() => {
+    const timer = window.setTimeout(() => saveGuestCardDraft(draft), 200);
+    return () => window.clearTimeout(timer);
+  }, [draft]);
+
+  useEffect(() => {
+    return () => {
+      if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
+    };
+  }, []);
+
+  const scheduleCanvasLiveSync = () => {
+    if (manualCanvasEdited) {
+      setCanvasDetailsStale(true);
+      return;
+    }
+    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = window.setTimeout(() => {
+      setDraft(current => {
+        const { canvasLayout: _drop, ...rest } = current;
+        return rest;
+      });
+      setCanvasSyncVersion(v => v + 1);
+      setCanvasDetailsStale(false);
+    }, 320);
   };
 
-  const setField = (field: CardField, patch: Partial<CardSettings["fields"][CardField]>) => {
-    update({
-      fields: {
-        ...draft.fields,
+  const forceSyncToCanvas = () => {
+    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
+    setManualCanvasEdited(false);
+    setCanvasDetailsStale(false);
+    setDraft(current => {
+      const { canvasLayout: _drop, ...rest } = current;
+      return rest;
+    });
+    setCanvasSyncVersion(v => v + 1);
+  };
+
+  const update = (patch: Partial<GuestDraftCard>, syncCanvas = false) => {
+    setDraft(current => ({ ...current, ...patch }));
+    if (syncCanvas) scheduleCanvasLiveSync();
+  };
+
+  const setField = (
+    field: CardField,
+    patch: Partial<CardSettings["fields"][CardField]>,
+    syncCanvas = true
+  ) => {
+    setDraft(current => {
+      const nextFields = {
+        ...current.fields,
         [field]: {
-          ...draft.fields[field],
+          ...current.fields[field],
           ...patch,
           ...(patch.value !== undefined && !patch.value.trim() ? { include: false } : {})
         }
+      };
+      if (field === "title" || field === "company") {
+        setRoleStudioInput(formatRoleStudio(nextFields));
       }
+      return { ...current, fields: nextFields };
     });
+    if (syncCanvas) scheduleCanvasLiveSync();
+  };
+
+  const handleQuickRoleStudioChange = (value: string) => {
+    setRoleStudioInput(value);
+    const { title, company } = splitRoleStudio(value);
+    setDraft(current => ({
+      ...current,
+      fields: {
+        ...current.fields,
+        title: { value: title, include: Boolean(title.trim()) },
+        company: { value: company, include: Boolean(company.trim()) }
+      }
+    }));
+    scheduleCanvasLiveSync();
   };
 
   const setLink = (index: number, patch: Partial<CardSettings["links"][number]>) => {
@@ -185,7 +276,15 @@ export function GuestCardTryout() {
 
   const handleLayoutChange = (layout: CardCanvasLayout) => {
     setDraft(current => ({ ...current, canvasLayout: layout }));
+    if (templatePickRef.current) {
+      templatePickRef.current = false;
+      setCanvasDetailsStale(false);
+      return;
+    }
+    setManualCanvasEdited(true);
   };
+
+  const preview = recipientPreview(draft);
 
   const open3DPreview = async () => {
     if (!studioRef.current || opening3D) return;
@@ -206,8 +305,18 @@ export function GuestCardTryout() {
     }
   };
 
-  const handleClaimCard = () => {
-    const latestLayout = studioRef.current?.getLayoutSnapshot() ?? draft.canvasLayout;
+  const handleClaimCard = async () => {
+    let latestLayout = studioRef.current?.getLayoutSnapshot() ?? draft.canvasLayout;
+    if (!manualCanvasEdited) {
+      const orientation = latestLayout?.orientation === "vertical" ? "vertical" : "horizontal";
+      const preset = getPreset(starterTemplateOf(draft.template));
+      latestLayout = {
+        version: 1,
+        orientation,
+        front: buildFrontTemplateJson(preset, preview, orientation),
+        back: await buildBackTemplateJson(preset, preview, null, orientation)
+      };
+    }
     const payload: GuestDraftCard = {
       ...draft,
       fields: {
@@ -220,8 +329,6 @@ export function GuestCardTryout() {
     saveGuestCardDraft(payload);
     navigate(person ? "/workspace/business-card" : "/register?next=/workspace/business-card");
   };
-
-  const preview = recipientPreview(draft);
 
   return (
     <PageFrame className={`business-card-settings ${styles.editorPage}`}>
@@ -237,7 +344,7 @@ export function GuestCardTryout() {
       <PageHead
         eyebrow="Free Interactive Studio · No Account Needed"
         title="Design Your Free 3D Business Card"
-        body="Pick a starter template, customize your details and colors, spin the 3D print preview, and claim your live QR share link for free."
+        body="Type your details right below for an instant live preview, customize every layer in the studio canvas, spin the 3D card, and claim your free live QR link and 300-DPI print PDF."
         actions={
           <div className={styles.headerActions}>
             <button
@@ -249,7 +356,7 @@ export function GuestCardTryout() {
               <Cube size={18} aria-hidden="true" />
               {opening3D ? "Rendering 3D…" : "Spin 3D Preview"}
             </button>
-            <button type="button" className="button" onClick={handleClaimCard}>
+            <button type="button" className="button" onClick={() => void handleClaimCard()}>
               {person ? "Open in My Card Studio" : "Save & Get Your Live QR Card Free"}
               <ArrowRight size={17} aria-hidden="true" />
             </button>
@@ -259,20 +366,94 @@ export function GuestCardTryout() {
 
       {person && (
         <div className="info-box" style={{ marginBottom: 20 }}>
-          You are already signed in. Click <strong>Open in My Card Studio</strong> to transfer this
+          You are already signed in. Click <strong>Open in My Card Studio</strong> to save this
           draft straight into your account, or{" "}
           <Link to="/workspace/business-card">open your saved card</Link>.
         </div>
       )}
 
       <div style={{ display: "grid", gap: 24, minWidth: 0 }}>
+        <section className="toolkit-card" aria-labelledby="quick-card-details-heading">
+          <div className="toolkit-card-head">
+            <div>
+              <h2 id="quick-card-details-heading">Quick Live Details</h2>
+              <p className="toolkit-card-sub">
+                Start typing here. Both your Digital Share Card and the interactive print canvas update automatically.
+              </p>
+            </div>
+            {canvasDetailsStale && (
+              <button
+                type="button"
+                className="button subtle small"
+                onClick={forceSyncToCanvas}
+              >
+                <ArrowsClockwise size={14} aria-hidden="true" />
+                Apply Details to Custom Canvas
+              </button>
+            )}
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+              gap: 14
+            }}
+          >
+            <Field label="Name" required>
+              <input
+                type="text"
+                value={draft.name}
+                maxLength={80}
+                autoComplete="name"
+                placeholder="Alex Rivera"
+                onChange={event => update({ name: event.target.value }, true)}
+              />
+            </Field>
+            <Field label="Role / Studio">
+              <input
+                type="text"
+                value={roleStudioInput}
+                maxLength={140}
+                placeholder="Indie Game Designer · Northstar Interactive"
+                onChange={event => handleQuickRoleStudioChange(event.target.value)}
+              />
+            </Field>
+            <Field label="Website">
+              <input
+                type="url"
+                value={draft.fields.website.value}
+                autoComplete="url"
+                placeholder="https://yourstudio.com"
+                onChange={event =>
+                  setField("website", {
+                    value: event.target.value,
+                    include: Boolean(event.target.value.trim())
+                  })
+                }
+                onBlur={event =>
+                  setField(
+                    "website",
+                    { value: withScheme(event.target.value) },
+                    false
+                  )
+                }
+              />
+            </Field>
+          </div>
+        </section>
+
         <CanvasCardStudio
+          key={canvasSyncVersion}
           ref={studioRef}
           activeTemplate={starterTemplateOf(draft.template)}
           card={preview}
           shareUrl={null}
-          initialLayout={draft.canvasLayout}
-          onSelectTemplate={template => update({ template })}
+          initialLayout={manualCanvasEdited ? draft.canvasLayout : undefined}
+          onSelectTemplate={template => {
+            templatePickRef.current = true;
+            update({ template });
+          }}
           onLayoutChange={handleLayoutChange}
         />
 
@@ -282,15 +463,13 @@ export function GuestCardTryout() {
             noValidate
             onSubmit={event => {
               event.preventDefault();
-              handleClaimCard();
+              void handleClaimCard();
             }}
           >
             <section className="operational-section">
-              <h2>Your Card Details</h2>
+              <h2>Full Contact Details</h2>
               <p className="muted small" style={{ marginTop: 0 }}>
-                Type your details below to update the live Digital Share Preview, then click{" "}
-                <strong>Sync Info</strong> or choose a template in the canvas above to apply them to
-                both sides.
+                Add email, phone, or separate job title and studio fields for your digital share page and downloadable vCard.
               </p>
               <Field label="Name on Card" required>
                 <input
@@ -299,7 +478,7 @@ export function GuestCardTryout() {
                   maxLength={80}
                   autoComplete="name"
                   placeholder="Your Name"
-                  onChange={event => update({ name: event.target.value })}
+                  onChange={event => update({ name: event.target.value }, true)}
                 />
               </Field>
               {CARD_FIELDS.map(field => {
@@ -323,7 +502,7 @@ export function GuestCardTryout() {
                         }
                         onBlur={
                           field === "website"
-                            ? event => setField(field, { value: withScheme(event.target.value) })
+                            ? event => setField(field, { value: withScheme(event.target.value) }, false)
                             : undefined
                         }
                       />
@@ -399,14 +578,23 @@ export function GuestCardTryout() {
               )}
             </section>
 
-            <section className="panel" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+            <section
+              className="panel"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 16
+              }}
+            >
               <div style={{ display: "grid", gap: 4 }}>
                 <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <Sparkle size={16} aria-hidden="true" />
                   Ready to claim your live QR link &amp; 300-DPI print PDF?
                 </strong>
                 <span className="muted small">
-                  Your design transfers automatically when you create your free Foundry account.
+                  Your design saves locally in your browser and publishes automatically when you finish creating your free Foundry account.
                 </span>
               </div>
               <button type="submit" className="button">
@@ -419,10 +607,10 @@ export function GuestCardTryout() {
           <aside className={styles.preview} aria-labelledby="guest-card-preview-heading">
             <div className={styles.previewHeader}>
               <h2 id="guest-card-preview-heading">Digital Share Preview</h2>
-              <span className="muted small">Opened via QR / Link</span>
+              <span className="muted small">Live QR / Link View</span>
             </div>
             <BusinessCardView card={preview} preview />
-            <button type="button" className="button full" onClick={handleClaimCard}>
+            <button type="button" className="button full" onClick={() => void handleClaimCard()}>
               {person ? "Open in My Card Studio" : "Save & Get Your Live QR Card Free"}
               <ArrowRight size={17} aria-hidden="true" />
             </button>

@@ -50,6 +50,96 @@ import {
 } from "../domain/live-ux";
 
 const evidenceLimit = 30;
+const GUEST_GITHUB_IMPORT_DRAFT_KEY = "foundry:guest-github-import-draft:v1";
+const GUEST_GITHUB_IMPORT_TTL_MS = 24 * 60 * 60_000;
+
+type GuestGithubImportDraft = {
+  version: 1;
+  savedAt?: string | number;
+  name?: string;
+  tagline?: string;
+  overview?: string;
+  repoUrl?: string;
+  topics?: unknown;
+  suggestedRoles?: unknown;
+};
+
+function readGuestGithubImportDraft(): { input: ProjectInput; roles: RoleInput[] } | null {
+  try {
+    const raw = window.localStorage.getItem(GUEST_GITHUB_IMPORT_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<GuestGithubImportDraft>;
+    if (!parsed || parsed.version !== 1) return null;
+    if (parsed.savedAt !== undefined) {
+      const savedMs =
+        typeof parsed.savedAt === "number" ? parsed.savedAt : Date.parse(String(parsed.savedAt));
+      if (Number.isFinite(savedMs) && Date.now() - savedMs > GUEST_GITHUB_IMPORT_TTL_MS) {
+        return null;
+      }
+    }
+    const base = liveProjectDraft(blank());
+    const topics = Array.isArray(parsed.topics)
+      ? parsed.topics
+          .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+          .map(item => item.trim().slice(0, 60))
+          .slice(0, 12)
+      : [];
+    const repoUrl =
+      typeof parsed.repoUrl === "string" && /^https?:\/\//i.test(parsed.repoUrl.trim())
+        ? parsed.repoUrl.trim().slice(0, 2048)
+        : "";
+    const nextInput: ProjectInput = {
+      ...base,
+      name: typeof parsed.name === "string" ? parsed.name.trim().slice(0, 200) : base.name,
+      tagline: typeof parsed.tagline === "string" ? parsed.tagline.trim().slice(0, 200) : base.tagline,
+      overview:
+        typeof parsed.overview === "string" ? parsed.overview.trim().slice(0, 12000) : base.overview,
+      stack: topics.length ? topics : base.stack,
+      evidence: repoUrl
+        ? [
+            {
+              id: `evidence-${crypto.randomUUID()}`,
+              title: "GitHub Repo",
+              description: "Imported source link; ownership and rights are not verified.",
+              kind: "technical / design work",
+              visibility: "public",
+              url: repoUrl
+            }
+          ]
+        : base.evidence
+    };
+    const roles: RoleInput[] = Array.isArray(parsed.suggestedRoles)
+      ? parsed.suggestedRoles
+          .slice(0, 5)
+          .map((item): RoleInput | null => {
+            const title =
+              typeof item === "string"
+                ? item.trim()
+                : item && typeof item === "object" && typeof (item as { title?: unknown }).title === "string"
+                  ? (item as { title: string }).title.trim()
+                  : "";
+            if (!title) return null;
+            const role = blankRole();
+            const discipline =
+              item &&
+              typeof item === "object" &&
+              typeof (item as { discipline?: unknown }).discipline === "string"
+                ? (item as { discipline: string }).discipline.trim()
+                : "";
+            return {
+              ...role,
+              id: `role-${crypto.randomUUID()}`,
+              title: title.slice(0, 120),
+              ...(discipline ? { discipline: discipline.slice(0, 80), disciplines: [discipline.slice(0, 80)] } : {})
+            };
+          })
+          .filter((role): role is RoleInput => role !== null)
+      : [];
+    return { input: nextInput, roles };
+  } catch {
+    return null;
+  }
+}
 const blank = (): ProjectInput => ({
   name: "",
   categories: [],
@@ -224,11 +314,30 @@ function Editor() {
   const [reloadConfirmation, setReloadConfirmation] = useState(false);
   const [preview, setPreview] = useState(false);
   const task = useTask();
+  const [initialGuestImport] = useState(() =>
+    !existing && !projectId ? readGuestGithubImportDraft() : null
+  );
+  useEffect(() => {
+    if (!initialGuestImport) return;
+    try {
+      window.localStorage.removeItem(GUEST_GITHUB_IMPORT_DRAFT_KEY);
+    } catch {
+      // Storage unavailable.
+    }
+  }, [initialGuestImport]);
   const [input, setInput] = useState<ProjectInput>(
-    existing ? structuredClone(existing) : liveProjectDraft(blank())
+    existing
+      ? structuredClone(existing)
+      : initialGuestImport
+        ? structuredClone(initialGuestImport.input)
+        : liveProjectDraft(blank())
   );
   const [roles, setRoles] = useState<RoleInput[]>(
-    data.roles.filter(r => r.projectId === projectId).map(r => structuredClone(r))
+    existing
+      ? data.roles.filter(r => r.projectId === projectId).map(r => structuredClone(r))
+      : initialGuestImport?.roles.length
+        ? structuredClone(initialGuestImport.roles)
+        : []
   );
   // Roles already saved start folded; new roles open.
   const [savedRoleIds] = useState(
@@ -253,7 +362,7 @@ function Editor() {
     };
   }, []);
   useEffect(() => {
-    trackWorkflow("project-publish", "edit", "enter");
+    trackWorkflow("project-publish", "editor-open", "enter");
   }, []);
   useUpgradeDraft(
     `project:${projectId || "new"}:${expectedRevision.current}`,

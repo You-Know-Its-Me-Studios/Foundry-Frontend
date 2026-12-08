@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { publicIndexCandidate } from "../domain/public-routes";
 import { Link } from "./ApplicationNavigation";
@@ -16,24 +16,63 @@ declare global {
   }
 }
 const OPEN_EVENT = "foundry:analytics-settings";
+const SECONDARY_VISIT_KEY = "foundry:analytics-consent:seen-landing";
 export const openAnalyticsSettings = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
+function hasSeenLandingVisit(): boolean {
+  try {
+    return window.sessionStorage.getItem(SECONDARY_VISIT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markLandingVisit() {
+  try {
+    window.sessionStorage.setItem(SECONDARY_VISIT_KEY, "1");
+  } catch {
+    // Storage unavailable; navigating to a second page still unlocks the prompt in-session.
+  }
+}
+
 /**
- * Asks once whether Clarity may use cookies (analytics storage); declining is one click, like accepting.
- * The question appears only on pages Clarity can record, so it never covers sign-in, registration or
- * member pages. The footer's settings link opens it anywhere.
+ * Asks whether Clarity may use cookies (analytics storage); declining is one click, like accepting.
+ * Clarity stays cookie-free by default until accepted. To avoid covering mobile hero CTAs or
+ * interrupting cold first paint, the prompt waits until a secondary visit/navigation unless the
+ * visitor explicitly opens Analytics Settings from the footer.
  */
 export function AnalyticsConsent() {
   const { pathname } = useLocation();
   const [undecided, setUndecided] = useState(false);
   const [requested, setRequested] = useState(false);
+  const [eligibleVisit, setEligibleVisit] = useState(() => hasSeenLandingVisit());
+  const initialPathRef = useRef<string | null>(null);
+
   useEffect(() => {
     setUndecided(!!window.foundryAnalytics?.available && !window.foundryAnalytics.choice());
     const reopen = () => setRequested(true);
     window.addEventListener(OPEN_EVENT, reopen);
     return () => window.removeEventListener(OPEN_EVENT, reopen);
   }, []);
-  if (!requested && !(undecided && publicIndexCandidate(pathname))) return null;
+
+  useEffect(() => {
+    if (!publicIndexCandidate(pathname)) return;
+    if (initialPathRef.current === null) {
+      initialPathRef.current = pathname;
+      if (hasSeenLandingVisit()) {
+        setEligibleVisit(true);
+      } else {
+        markLandingVisit();
+      }
+      return;
+    }
+    if (pathname !== initialPathRef.current) {
+      markLandingVisit();
+      setEligibleVisit(true);
+    }
+  }, [pathname]);
+
+  if (!requested && !(undecided && eligibleVisit && publicIndexCandidate(pathname))) return null;
   const decide = (value: Choice) => {
     window.foundryAnalytics?.setChoice(value);
     setUndecided(false);

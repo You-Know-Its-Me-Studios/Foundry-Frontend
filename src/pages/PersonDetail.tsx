@@ -12,7 +12,7 @@ import { BrowseReturn } from "../components/BrowseReturn";
 import { ScopedData, useRouteData } from "../app/data";
 import { CourseCompletions } from "../courses/CourseCompletions";
 import { ConfirmedContributions } from "../components/ConfirmedContributions";
-import { ProofStrip, ShippedOnFoundry } from "../components/MarketTrust";
+import { ProofStrip, ShippedOnFoundry, useProfileProof } from "../components/MarketTrust";
 import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
 import { openMessages } from "../messaging/Messages";
 import { SharePortfolioButton } from "../components/share-card/ShareCard";
@@ -26,7 +26,7 @@ import { categoryLabels } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { alloyPath } from "../domain/origins";
+import { alloyPath, glintUrl } from "../domain/origins";
 import { ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
@@ -190,6 +190,55 @@ function WorkingWindowLabel({ window }: { window: WorkingWindow }) {
     </>
   );
 }
+function GlintJamBadges({ profileId }: { profileId: string }) {
+  const badges = useProfileProof(profileId).data?.glintJamBadges || [];
+  if (!badges.length) return null;
+  return (
+    <section
+      aria-label="Glint Game Jam badges"
+      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 }}
+    >
+      {badges.map(badge => {
+        const accent = /^#[0-9a-fA-F]{6}$/.test(badge.accentColor || "")
+          ? badge.accentColor
+          : "var(--accent)";
+        return (
+          <a
+            key={badge.id}
+            href={glintUrl(`/jams/${encodeURIComponent(badge.jamSlug)}`)}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 7,
+              padding: "4px 11px",
+              fontSize: 12.5,
+              fontWeight: 600,
+              lineHeight: 1.35,
+              color: "var(--text)",
+              background: "var(--foundry-panel, var(--panel))",
+              border: "1px solid var(--line)",
+              borderRadius: "var(--radius-sm, 999px)",
+              textDecoration: "none"
+            }}
+            title={`Earned in Glint Game Jam (${badge.jamSlug})`}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                background: accent,
+                flexShrink: 0
+              }}
+            />
+            {badge.badgeTitle}
+          </a>
+        );
+      })}
+    </section>
+  );
+}
 export function PersonDetail() {
   const { personId } = useParams();
   const { data, services, appLoading, publicPresentation } = useApp();
@@ -259,6 +308,7 @@ export function PersonDetail() {
           </h1>
           <p className="lede">{profile.headline}</p>
           <ProofStrip profileId={profile.id} />
+          <GlintJamBadges profileId={profile.id} />
         </div>
         <div
           className="actions profile-contact-actions"

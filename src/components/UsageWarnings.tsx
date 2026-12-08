@@ -36,7 +36,6 @@ export type FeatureId =
   | "project-clearance"
   | "advanced-reporting"
   | "client-review-portals"
-  | "creator-affiliates"
   | "custom-storefront-domain"
   | "buyer-watermarking"
   | "outbound-webhooks"
@@ -71,7 +70,6 @@ const STUDIO_FEATURES: readonly string[] = [
   "team-radar",
   "project-clearance",
   "client-review-portals",
-  "creator-affiliates",
   "custom-storefront-domain",
   "buyer-watermarking",
   "game-jam-host-unlimited",

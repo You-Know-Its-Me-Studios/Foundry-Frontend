@@ -16,6 +16,25 @@ import { useApp, usePerson } from "../app/state";
 import { request } from "../services/api";
 import { alloyPath, glintUrl } from "../domain/origins";
 
+type HeardFromOption =
+  | "reddit"
+  | "hacker-news"
+  | "discord"
+  | "x-bluesky"
+  | "youtube-twitch"
+  | "friend-card"
+  | "search-ai";
+
+const HEARD_FROM_CHIPS: { value: HeardFromOption; label: string }[] = [
+  { value: "reddit", label: "Reddit" },
+  { value: "hacker-news", label: "Hacker News" },
+  { value: "discord", label: "Discord" },
+  { value: "x-bluesky", label: "X / Bluesky" },
+  { value: "youtube-twitch", label: "YouTube / Twitch" },
+  { value: "friend-card", label: "Friend / Card" },
+  { value: "search-ai", label: "Search / AI" }
+];
+
 type GoalOption = {
   id: string;
   title: string;
@@ -100,6 +119,7 @@ function WelcomeOnboardingContent() {
   const { resources } = useApp();
   const navigate = useNavigate();
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [heardFrom, setHeardFrom] = useState<HeardFromOption | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [failedOption, setFailedOption] = useState<GoalOption | null>(null);
 
@@ -121,7 +141,11 @@ function WelcomeOnboardingContent() {
     setError(null);
     setFailedOption(null);
     try {
-      await request("/workspace/onboarding-plan", "POST", { goals: option.goals });
+      await request("/workspace/onboarding-plan", "POST", {
+        goals: option.goals,
+        primaryGoal: option.id,
+        ...(heardFrom ? { heardFrom } : {})
+      });
       void resources.invalidate(key => key.startsWith("next-steps:"));
       go(option.destination, option.external);
     } catch (failure) {
@@ -246,6 +270,47 @@ function WelcomeOnboardingContent() {
           flex-direction: column;
           gap: 6px;
         }
+        .welcome-heard-from {
+          display: grid;
+          gap: 10px;
+          padding: 16px 18px;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-lg);
+          background: var(--surface-2, transparent);
+        }
+        .welcome-heard-from-label {
+          margin: 0;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--muted);
+        }
+        .welcome-heard-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .welcome-heard-chip {
+          display: inline-flex;
+          align-items: center;
+          min-height: 34px;
+          padding: 0 12px;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-pill, 999px);
+          background: var(--panel, transparent);
+          color: var(--ink, var(--text));
+          font: 500 13px/1 var(--font-sans);
+          cursor: pointer;
+          transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+        }
+        .welcome-heard-chip:hover {
+          border-color: var(--accent);
+        }
+        .welcome-heard-chip[aria-pressed="true"] {
+          border-color: var(--accent);
+          background: color-mix(in srgb, var(--accent) 16%, transparent);
+          color: var(--accent);
+          font-weight: 600;
+        }
         .welcome-onboarding-foot {
           display: flex;
           flex-wrap: wrap;
@@ -332,6 +397,29 @@ function WelcomeOnboardingContent() {
             );
           })}
         </div>
+
+        <section className="welcome-heard-from" aria-label="How did you hear about Foundry?">
+          <p className="welcome-heard-from-label">
+            How did you hear about Foundry? <span className="muted">(Optional)</span>
+          </p>
+          <div className="welcome-heard-chips" role="group" aria-label="Referral source">
+            {HEARD_FROM_CHIPS.map(chip => {
+              const selected = heardFrom === chip.value;
+              return (
+                <button
+                  key={chip.value}
+                  type="button"
+                  className="welcome-heard-chip"
+                  aria-pressed={selected}
+                  disabled={pendingId !== null}
+                  onClick={() => setHeardFrom(current => (current === chip.value ? null : chip.value))}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         <footer className="welcome-onboarding-foot">
           <p className="muted small" style={{ margin: 0 }}>

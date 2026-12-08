@@ -123,7 +123,7 @@ export function Learning({
             : "Host a Session";
   const entry = (challenge = false) => {
     const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(location.pathname + location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
-    return person ? path : `/sign-in?next=${encodeURIComponent(path)}`;
+    return person ? path : `/register?next=${encodeURIComponent(path)}`;
   };
   const sorting = (
     <label className="browse-sort">

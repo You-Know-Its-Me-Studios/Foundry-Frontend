@@ -61,6 +61,14 @@ export type ProoflineStatus = {
     standingAndPresence: { met: boolean; hasAvatar: boolean; hasBio: boolean; cleanStanding: boolean };
   };
 };
+export type GlintJamBadge = {
+  id: string;
+  jamId: string;
+  jamSlug: string;
+  badgeTitle: string;
+  accentColor: string;
+  awardedAt: string;
+};
 /** Proofline proof of work: counts Foundry computes from its own records for a public profile. */
 export type ProfileProof = {
   identityVerified: boolean;
@@ -77,6 +85,7 @@ export type ProfileProof = {
     href: string;
     publishedAt: string;
   }[];
+  glintJamBadges?: GlintJamBadge[];
   /** Public proofs say only whether Proofline is earned; the milestones are the member's own. */
   proofline: { earned: boolean };
 };

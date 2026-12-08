@@ -35,7 +35,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Amity AI",
     summary:
-      "The AI assistant in Alloy for answering questions about your conversations and work, finding people and projects on Foundry, and drafting coding-agent handoffs. Included with monthly credits across Free (Fast mode) and Plus and Pro (Fast & Deep modes), plus one-time credit packs.",
+      "The AI assistant in Alloy for answering questions about your conversations and work, finding people and projects on Foundry, and drafting coding-agent handoffs. Included with monthly credits across Free (25/mo, Fast mode), Solo (300/mo), Creator (400/mo), and Studio (1,000/mo, Fast and Deep modes), plus one-time credit packs.",
     area: "Alloy",
     date: "2026-11-29"
   },
@@ -107,7 +107,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Simpler Amity AI and Project Applications",
     summary:
-      "Amity AI comes with Plus and Pro, and its credits page is now called Usage. Billing shows the project applications your membership includes each month.",
+      "Amity AI comes with Free (Fast mode) and Solo, Creator, and Studio (Fast and Deep modes), and its credits page is now called Usage. Billing shows your monthly project bids (with 2x rollover) and unlimited paid products within storage.",
     area: "Alloy",
     date: "2026-11-23"
   },

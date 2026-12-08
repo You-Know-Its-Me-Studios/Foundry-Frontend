@@ -333,6 +333,7 @@ export function DrawerAccount({
   signUp?: string;
 }) {
   const [signingOut, setSigningOut] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   const signingOutRef = useRef(false);
   const helpHref = app === "foundry" ? "/help" : foundryUrl("/help");
   return (
@@ -364,6 +365,14 @@ export function DrawerAccount({
               <span className="phone-drawer-label">Help &amp; Docs</span>
             </a>
           )}
+          <button
+            type="button"
+            className="phone-drawer-link"
+            onClick={() => setFeedback(true)}
+          >
+            <MegaphoneSimple size={18} aria-hidden="true" />
+            <span className="phone-drawer-label">Send Feedback</span>
+          </button>
           {onSignOut && (
             <button
               type="button"
@@ -403,6 +412,7 @@ export function DrawerAccount({
           </section>
         )
       )}
+      {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
     </>
   );
 }

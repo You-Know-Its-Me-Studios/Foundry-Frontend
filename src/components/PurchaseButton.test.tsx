@@ -204,3 +204,35 @@ it("shows the seller fee rate recorded on the server quote", async () => {
   expect(rows).toContain("Platform Fee (3%)$0.30");
   expect(rows).toContain("Seller Proceeds$9.69");
 });
+
+it("routes signed-out non-membership PurchaseButton clicks to /register?next=...", async () => {
+  const data = emptyPublicView();
+  const app = {
+    data,
+    resources: new PageResourceCache(),
+    application: "foundry",
+    appLoading: false,
+    act: async (task: () => Promise<unknown>) => task()
+  };
+  await act(async () =>
+    root.render(
+      createElement(
+        AppContext.Provider,
+        { value: app as never },
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/learning/courses/shader-basics"] },
+          createElement(PurchaseButton, {
+            kind: "course",
+            targetId: "shader-basics",
+            title: "Buy Course"
+          })
+        )
+      )
+    )
+  );
+  const link = container.querySelector("a");
+  expect(link?.getAttribute("href")).toBe(
+    `/register?next=${encodeURIComponent("/learning/courses/shader-basics")}`
+  );
+});

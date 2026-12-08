@@ -211,7 +211,7 @@ function AlloyContent() {
       <Navigate
         replace
         to={authenticationPath(
-          "/sign-in",
+          "/register",
           "alloy",
           shareReturnPath(shareValues(new URLSearchParams(location.search)))
         )}
@@ -249,20 +249,38 @@ function AlloyContent() {
             <p>
               {emailUnverified
                 ? "Confirm your email address to open Hubs, Rooms, and direct messages."
-                : "Sign in to continue."}
+                : mfaChallenge
+                  ? "Sign in to continue."
+                  : "Create a free account or sign in to open Hubs, Rooms, and direct messages."}
             </p>
-            <Link
-              className="alloy-primary"
-              to={
-                emailUnverified
-                  ? authenticationPath("/verify-email", "alloy", location.pathname + location.search)
-                  : mfaChallenge
-                    ? authenticationPath("/sign-in/mfa", "alloy", location.pathname + location.search)
-                    : authenticationPath("/sign-in", "alloy", location.pathname + location.search)
-              }
-            >
-              {emailUnverified ? "Verify Email" : mfaChallenge ? "Complete Sign-In" : "Sign In"}
-            </Link>
+            {emailUnverified || mfaChallenge ? (
+              <Link
+                className="alloy-primary"
+                to={
+                  emailUnverified
+                    ? authenticationPath("/verify-email", "alloy", location.pathname + location.search)
+                    : authenticationPath("/sign-in/mfa", "alloy", location.pathname + location.search)
+                }
+              >
+                {emailUnverified ? "Verify Email" : "Complete Sign-In"}
+              </Link>
+            ) : (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
+                <Link
+                  className="alloy-primary"
+                  style={{ marginTop: 0 }}
+                  to={authenticationPath("/register", "alloy", location.pathname + location.search)}
+                >
+                  Create Free Account
+                </Link>
+                <Link
+                  className="alloy-secondary"
+                  to={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
+                >
+                  Sign In
+                </Link>
+              </div>
+            )}
           </div>
         </main>
       </div>

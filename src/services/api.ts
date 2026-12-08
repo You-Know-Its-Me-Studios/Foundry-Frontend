@@ -44,6 +44,17 @@ export type RegistrationTerms = RegistrationTermsInput & {
   url: string;
   guidelinesUrl: string;
 };
+export type RegistrationAttribution = {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  ref?: string;
+  referrerDomain?: string;
+  landingPath?: string;
+  capturedAt?: string;
+};
 export type Account = AccountIdentity & {
   email: string;
   emailVerified: boolean;
@@ -576,15 +587,22 @@ export const authClient = {
     request<{ name: boolean; handle: boolean }>(
       `/auth/names?${new URLSearchParams({ name, handle })}`
     ),
-  registration: () => request<{ name: string; next: string }>("/auth/registration"),
+  registration: () =>
+    request<{ name: string; suggestedHandle?: string; next: string }>("/auth/registration"),
   registrationTerms: (signal?: AbortSignal) =>
     request<RegistrationTerms>("/auth/registration-terms", "GET", undefined, { signal }),
-  async completeRegistration(name: string, handle: string, terms: RegistrationTermsInput, ageConfirmed: true) {
+  async completeRegistration(
+    name: string,
+    handle: string,
+    terms: RegistrationTermsInput,
+    ageConfirmed: true,
+    attribution?: RegistrationAttribution
+  ) {
     const application = currentApplication();
     const result = await request<{ next: string }>(
       "/auth/registration",
       "POST",
-      { name, handle, terms, ageConfirmed },
+      { name, handle, terms, ageConfirmed, ...(attribution ? { attribution } : {}) },
       { application }
     );
     await reinitialize(application);
@@ -622,17 +640,22 @@ export const authClient = {
     terms: RegistrationTermsInput;
     ageConfirmed: true;
     humanToken?: string;
+    attribution?: RegistrationAttribution;
   }) =>
     request<PendingRegistration>("/auth/register", "POST", input, { application: currentApplication() }),
   resendRegistration: (registrationId: string) =>
     request<PendingRegistration>("/auth/register/resend", "POST", { registrationId }, { application: currentApplication() }),
   /** Sign-up step 2: the emailed code creates the verified account and signs in. */
-  async verifyRegistration(registrationId: string, code: string) {
+  async verifyRegistration(
+    registrationId: string,
+    code: string,
+    attribution?: RegistrationAttribution
+  ) {
     const application = currentApplication();
     const value = await request<LoginResult & { profile: Profile }>(
       "/auth/register/verify",
       "POST",
-      { registrationId, code },
+      { registrationId, code, ...(attribution ? { attribution } : {}) },
       { application }
     );
     bindPendingSave(value.profile.id);

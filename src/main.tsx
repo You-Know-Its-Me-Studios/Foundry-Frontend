@@ -146,6 +146,21 @@ const BusinessCardSettings = lazyPage(() =>
 const GuestCardTryout = lazyPage(() =>
   import("./businessCard/GuestCardTryout").then(module => ({ default: module.GuestCardTryout }))
 );
+const GuestPackageXRay = lazyPage(() =>
+  import("./pages/GuestPackageXRay").then(module => ({ default: module.GuestPackageXRay }))
+);
+const McpQuickstart = lazyPage(() =>
+  import("./pages/McpQuickstart").then(module => ({ default: module.McpQuickstart }))
+);
+const GuestGithubImport = lazyPage(() =>
+  import("./pages/GuestGithubImport").then(module => ({ default: module.GuestGithubImport }))
+);
+const GuestResumeBuilder = lazyPage(() =>
+  import("./pages/GuestResumeBuilder").then(module => ({ default: module.GuestResumeBuilder }))
+);
+const ComparePage = lazyPage(() =>
+  import("./pages/ComparePage").then(module => ({ default: module.ComparePage }))
+);
 const BusinessCardPage = lazyPage(() =>
   import("./businessCard/BusinessCardPage").then(module => ({ default: module.BusinessCardPage }))
 );
@@ -636,6 +651,12 @@ const routes: RouteObject[] = [
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
           { path: "try/business-card", element: <GuestCardTryout /> },
+          { path: "try/package-xray", element: <GuestPackageXRay /> },
+          { path: "try/github-import", element: <GuestGithubImport /> },
+          { path: "try/resume", element: <GuestResumeBuilder /> },
+          { path: "mcp", element: <McpQuickstart /> },
+          { path: "compare", element: <ComparePage /> },
+          { path: "compare/:slug", element: <ComparePage /> },
           { path: "links/:slug", element: <PublicLinkHub /> },
           { path: "proposal/:token", element: <PublicProposal /> },
           { path: "review/:token", element: <PublicReviewPortal /> },

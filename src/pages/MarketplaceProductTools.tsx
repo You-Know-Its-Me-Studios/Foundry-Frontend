@@ -508,14 +508,6 @@ export function StoreGrowthTools({
 }) {
   const { toast } = useApp();
   const task = useTask();
-  const membership = useMembership();
-  const features = membership.data?.features || {};
-  const affiliateLocked = Boolean(membership.data) && !features["creator-affiliates"];
-
-  const [affiliateEnabled, setAffiliateEnabled] = useState(true);
-  const [affiliatePct, setAffiliatePct] = useState(20);
-  const [affiliateCookieDays, setAffiliateCookieDays] = useState(30);
-  const [affiliateTerms, setAffiliateTerms] = useState("Standard Foundry creator affiliate terms.");
 
   const [spotlightProductId, setSpotlightProductId] = useState(products[0]?.id || "");
   const [spotlightChannel, setSpotlightChannel] = useState<"marketplace" | "glint">("marketplace");
@@ -533,25 +525,6 @@ export function StoreGrowthTools({
   }, [products, spotlightProductId]);
 
   useEffect(() => {
-    request<{
-      programs: {
-        storefrontId: string;
-        enabled: boolean;
-        commissionPercent: number;
-        cookieDays: number;
-        terms: string;
-      }[];
-    }>("/marketplace/growth/affiliates/program")
-      .then(r => {
-        const match = (r.programs || []).find(p => p.storefrontId === store.id);
-        if (match) {
-          setAffiliateEnabled(Boolean(match.enabled));
-          setAffiliatePct(match.commissionPercent || 20);
-          setAffiliateCookieDays(match.cookieDays || 30);
-          setAffiliateTerms(match.terms || "Standard Foundry creator affiliate terms.");
-        }
-      })
-      .catch(() => undefined);
     request<{ items: typeof activeSpotlights }>("/marketplace/spotlights/mine")
       .then(r => setActiveSpotlights(r.items || []))
       .catch(() => undefined);
@@ -581,79 +554,6 @@ export function StoreGrowthTools({
   return (
     <div className="toolkit-stack" style={{ marginTop: 20 }}>
       <ErrorBox error={task.error} />
-
-      <section className="panel toolkit-card">
-        <div className="toolkit-card-head">
-          <div>
-            <h2>Creator Affiliate Program (10% to 30%)</h2>
-            <p className="toolkit-card-sub">
-              Reward creators and partners with tracked referral payouts on{" "}
-              <strong>{store.name}</strong> sales.
-            </p>
-          </div>
-        </div>
-        {affiliateLocked && <SandboxPreviewBanner feature="creator-affiliates" />}
-
-        <div className="toolkit-grid-2">
-          <Field label="Referral Commission (%)">
-            <input
-              type="number"
-              min={10}
-              max={30}
-              value={affiliatePct}
-              onChange={e => setAffiliatePct(Number(e.target.value))}
-            />
-          </Field>
-          <Field label="Attribution Cookie Window (days)">
-            <input
-              type="number"
-              min={7}
-              max={90}
-              value={affiliateCookieDays}
-              onChange={e => setAffiliateCookieDays(Number(e.target.value))}
-            />
-          </Field>
-        </div>
-
-        <label className="toolkit-check-line">
-          <input
-            type="checkbox"
-            checked={affiliateEnabled}
-            onChange={e => setAffiliateEnabled(e.target.checked)}
-          />
-          Accept affiliate referrals ({affiliatePct}% payout)
-        </label>
-
-        <div className="toolkit-actions">
-          {affiliateLocked ? (
-            <SandboxUnlockButton feature="creator-affiliates" verb="Publish" />
-          ) : (
-            <button
-              type="button"
-              className="button subtle small"
-              disabled={task.pending || membership.loading}
-              onClick={() =>
-                void task.run(async () => {
-                  await request("/marketplace/growth/affiliates/program", "PUT", {
-                    storefrontId: store.id,
-                    enabled: affiliateEnabled,
-                    commissionPercent: affiliatePct,
-                    cookieDays: affiliateCookieDays,
-                    terms: affiliateTerms
-                  });
-                  toast?.(
-                    affiliateEnabled
-                      ? `Affiliate program saved at ${affiliatePct}% commission.`
-                      : "Affiliate program paused."
-                  );
-                })
-              }
-            >
-              Save Affiliate Program
-            </button>
-          )}
-        </div>
-      </section>
 
       <section className="panel toolkit-card">
         <div className="toolkit-card-head">

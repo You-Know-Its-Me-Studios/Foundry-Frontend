@@ -30,7 +30,29 @@ export const STATIC_PATHS = [
   "/roadmap",
   ...EDITORIAL_PATHS
 ];
-export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing", "/jams", "/try/business-card"];
+export const COMPARE_SLUGS = [
+  "itch-io",
+  "gumroad",
+  "linktree-for-developers",
+  "dopresskit-press-kitty",
+  "discord-for-game-teams"
+] as const;
+export type CompareSlug = (typeof COMPARE_SLUGS)[number];
+export const COMPARE_PATHS = COMPARE_SLUGS.map(slug => `/compare/${slug}`);
+export const TRY_PATHS = [
+  "/try/business-card",
+  "/try/package-xray",
+  "/try/github-import",
+  "/try/resume"
+];
+export const ADDITIONAL_PUBLIC_PATHS = [
+  "/news",
+  "/pricing",
+  "/jams",
+  "/mcp",
+  ...TRY_PATHS,
+  ...COMPARE_PATHS
+];
 export function publicEdgePath(path: string) {
   return (
     /^\/links\/[a-zA-Z0-9_-]{1,80}$/.test(path) ||

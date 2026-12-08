@@ -2,6 +2,7 @@
 title: "How to Stop Burning Through Tokens on AI Coding Projects"
 description: "Why AI coding agents eat your usage limits so fast, and how to finish a real project without paying for another plan."
 publishedAt: 2026-11-27
+updatedAt: 2026-12-07
 tags: [tokens, claude-code, usage-limits, workflow, vibe-coding]
 author: leviathanisi
 ---
@@ -57,7 +58,7 @@ If your tool lets you pick, use a smaller, cheaper model for simple stuff like r
 
 ## Turn off what you're not using
 
-Every connected MCP server adds something to each request. Claude Code now loads a server's tool definitions only when they're needed (tool search, on by default), which cuts most of that cost, but each server's name and instructions still go out with every message. Agents without on-demand loading send every tool definition, every time. Either way, if you have ten connected and use two, disconnect the rest for that project.
+Every connected MCP server adds something to each request. Claude Code now loads a server's tool definitions only when they're needed (tool search, on by default), which cuts most of that cost, but each server's name and instructions still go out with every message. Agents without on-demand loading send every tool definition, every time. Either way, if you have ten connected and use two, disconnect the rest for that project. When you do need project context, [Foundry MCP](/mcp) supports granular read/write scopes and a lightweight zero-auth `/mcp/public` endpoint so you only expose what a session actually needs.
 
 ## Should you upgrade?
 
@@ -66,3 +67,5 @@ Upgrading buys more room, but if your sessions are long and unfocused, a bigger 
 ## Summary
 
 Start a fresh session per task, keep a short project context file, point prompts at specific files, paste only relevant error lines, and review a plan before generating code.
+
+**Go deeper on Foundry:** See [What Is Hive-Coding?](/learning/hive-coding) for team-scale AI workflows, grab copy-paste setup commands on [Foundry MCP](/mcp), or browse free coding-agent hooks and templates on the [Foundry Marketplace](/marketplace) (every download is checked by [Package X-Ray](/try/package-xray)).

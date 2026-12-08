@@ -52,7 +52,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "What is Glint Pass?",
     answer:
-      "Glint Pass is a subscription for Glint, Foundry's browser-game arcade. It gives unlimited time on every free game, compared with 15 minutes a month signed out or 5 hours a month with a free account. It costs $3.99 a month or $29.99 a year. Paid games are bought separately, and demos stay at 15 minutes."
+      "Glint Pass gives you unlimited playtime on every free browser game on Glint, compared with 15 minutes a month signed out or 5 hours a month with a free account. Glint Pass is included free with Foundry Solo ($15/mo), Creator ($24/mo), and Studio ($39/mo) memberships, or available standalone for $3.99 a month or $29.99 a year. Paid games are bought separately, and demos stay at 15 minutes."
   },
   {
     question: "Is there a safe game site for young kids?",
@@ -72,7 +72,32 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How much does Foundry cost?",
     answer:
-      "Foundry starts free with 5 GB of shared storage, unlimited free and paid products within storage, 10 monthly project bids (rolling over up to 2x), and a 10% platform fee on sales. Role presets include Solo ($15/mo or $150/yr, 50 GB, 8% fee), Creator ($24/mo or $240/yr, 100 GB, 5% fee, webhooks, licenses, playtests), and Studio ($39/mo or $390/yr, 250 GB, 3% fee, full team & client suite), plus a Custom Plan builder."
+      "Foundry starts free with 5 GB of shared storage, unlimited free and paid products within storage, 10 monthly project bids (rolling over up to 2x), 25 monthly Amity AI credits (Fast mode), 50+ free MCP tools, Free 3D Business Card Studio, and a flat 10% platform fee on sales (no per-sale surcharge beyond Stripe processing). Paid plans are Solo ($15/mo or $150/yr, 50 GB, 8% fee, 300 Amity credits, Glint Pass included), Creator ($24/mo or $240/yr, 100 GB, 5% fee, 400 Amity credits, all Solo tools plus webhooks, licenses, playtests, and presskits), and Studio ($39/mo or $390/yr, 250 GB, 3% fee, 1,000 Amity credits, full team and client suite), plus a Custom Plan builder."
+  },
+  {
+    question: "How does Foundry's free 3D Business Card Studio work?",
+    answer:
+      "Anyone can try Foundry's 3D Digital Business Card Studio at joinfoundry.xyz/try/business-card with no sign-up required. Pick from six unbranded embossed, foil, frosted glass, titanium, or carbon templates or build a custom layout with your logo, then export a 300-DPI PNG or claim a free Foundry account to publish a live share link, QR code, and downloadable vCard contact file."
+  },
+  {
+    question: "What is Package X-Ray and can I scan a ZIP file for free?",
+    answer:
+      "Package X-Ray is Foundry's automated static security scanner for developer tools, Claude Code skills, MCP servers, and game asset packs. Every Marketplace upload and Glint build is inspected for obfuscation, outbound network hosts, shell or credential touchpoints, file tree contents, and SHA-256 checksums. You can also scan any ZIP package for free without signing in at joinfoundry.xyz/try/package-xray."
+  },
+  {
+    question: "Can I host HTML5 and WebGL multiplayer browser games on Glint?",
+    answer:
+      "Yes. Glint (glint.joinfoundry.xyz) hosts instant-play HTML5 and WebGL games built in Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or vanilla TypeScript inside a zero-network sandbox. The @joinfoundry/glint-sdk package provides host-authoritative online multiplayer rooms (2 to 16 players plus up to 32 spectators) with built-in room text and voice chat, cloud saves, achievements, leaderboards, controller remapping, and Glint Game Jams."
+  },
+  {
+    question: "How do Foundry Marketplace fees compare to Gumroad and itch.io?",
+    answer:
+      "Foundry charges a flat 10% platform fee on the Free plan with no extra $0.50 per-transaction surcharge, dropping to 8% on Solo ($15/mo), 5% on Creator ($24/mo), and 3% on Studio ($39/mo), with unlimited paid listings within your storage and direct Stripe Connect payouts where you stay seller of record. By comparison, Gumroad charges 10% plus $0.50 per direct sale (and 30% on Discover sales), while itch.io uses open revenue share but does not bundle automated Package X-Ray security inspection, cryptographic license keys, or integrated team Hubs. See joinfoundry.xyz/compare/gumroad and joinfoundry.xyz/compare/itch-io."
+  },
+  {
+    question: "What is Foundry's remote MCP server and /mcp/public endpoint?",
+    answer:
+      "Foundry operates a remote Model Context Protocol server at https://api.joinfoundry.xyz/mcp/public with 13 zero-auth tools for browsing projects, Marketplace listings, Glint SDK docs, and error diagnostics, plus https://api.joinfoundry.xyz/mcp with 50+ free member tools (Hive context, Kanban file-scope locks, Session Capsules, Glint Studio config, and Marketplace releases) via OAuth or personal token. Copy one-line setup commands for Claude Code, Cursor, Codex, Claude.ai, and ChatGPT at joinfoundry.xyz/mcp."
   }
 ];
 

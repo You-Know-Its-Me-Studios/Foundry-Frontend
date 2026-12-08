@@ -24,6 +24,19 @@ function slugify(value: string) {
     .slice(0, 48);
 }
 
+function formatScheduledStart(localDateTime: string) {
+  if (!localDateTime) return "Starts immediately on publish";
+  const parsed = new Date(localDateTime);
+  if (Number.isNaN(parsed.getTime())) return "Invalid start date";
+  return `Starts ${parsed.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  })}`;
+}
+
 export function StudioPlaytestsPage() {
   const { account, toast } = useApp();
   const [vaults, setVaults] = useState<PlaytestVault[]>([]);
@@ -259,6 +272,8 @@ export function StudioJamsPage() {
     slug: "",
     theme: "",
     description: "",
+    rules: "",
+    startsAt: "",
     badgeTitle: "",
     accentColor: "#a3e635"
   });
@@ -366,6 +381,14 @@ export function StudioJamsPage() {
             </div>
 
             <div className="toolkit-grid-2">
+              <label className="glint-field">
+                <span>Start date &amp; time (optional, defaults to now)</span>
+                <input
+                  type="datetime-local"
+                  value={jamForm.startsAt}
+                  onChange={e => setJamForm(f => ({ ...f, startsAt: e.target.value }))}
+                />
+              </label>
               <div>
                 <span className="glint-muted" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>
                   Submission window
@@ -385,25 +408,35 @@ export function StudioJamsPage() {
                       {days === 2 ? "48h Weekend" : `${days} Days`}
                     </button>
                   ))}
+                  {jamForm.startsAt && (
+                    <button
+                      type="button"
+                      className="glint-button glint-button-small"
+                      onClick={() => setJamForm(f => ({ ...f, startsAt: "" }))}
+                    >
+                      Start Now
+                    </button>
+                  )}
                 </div>
               </div>
-              <div>
-                <span className="glint-muted" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>
-                  Jam banner accent
-                </span>
-                <div className="toolkit-accent-row">
-                  {JAM_ACCENTS.map(hex => (
-                    <button
-                      key={hex}
-                      type="button"
-                      className="toolkit-accent-dot"
-                      aria-label={`Accent ${hex}`}
-                      aria-pressed={jamForm.accentColor === hex}
-                      style={{ background: hex }}
-                      onClick={() => setJamForm(f => ({ ...f, accentColor: hex }))}
-                    />
-                  ))}
-                </div>
+            </div>
+
+            <div>
+              <span className="glint-muted" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>
+                Jam banner accent
+              </span>
+              <div className="toolkit-accent-row">
+                {JAM_ACCENTS.map(hex => (
+                  <button
+                    key={hex}
+                    type="button"
+                    className="toolkit-accent-dot"
+                    aria-label={`Accent ${hex}`}
+                    aria-pressed={jamForm.accentColor === hex}
+                    style={{ background: hex }}
+                    onClick={() => setJamForm(f => ({ ...f, accentColor: hex }))}
+                  />
+                ))}
               </div>
             </div>
 
@@ -413,7 +446,18 @@ export function StudioJamsPage() {
                 rows={3}
                 value={jamForm.description}
                 onChange={e => setJamForm(f => ({ ...f, description: e.target.value }))}
-                placeholder="Rules, judging criteria, prizes, and browser game guidelines..."
+                placeholder="Overview of the jam, theme inspiration, and prizes..."
+              />
+            </label>
+
+            <label className="glint-field">
+              <span>Rules &amp; guidelines (optional)</span>
+              <textarea
+                rows={4}
+                maxLength={3000}
+                value={jamForm.rules}
+                onChange={e => setJamForm(f => ({ ...f, rules: e.target.value }))}
+                placeholder="Team size limits, engine rules, asset guidelines, and judging criteria..."
               />
             </label>
 
@@ -428,7 +472,13 @@ export function StudioJamsPage() {
                   setBusy(true);
                   setError("");
                   try {
-                    const nowMs = Date.now();
+                    const startMs = jamForm.startsAt
+                      ? new Date(jamForm.startsAt).getTime()
+                      : Date.now();
+                    if (Number.isNaN(startMs)) {
+                      setError("Choose a valid start date and time.");
+                      return;
+                    }
                     await request("/glint/jams", "POST", {
                       title: jamForm.title.trim(),
                       slug: jamForm.slug.trim().toLowerCase(),
@@ -436,17 +486,29 @@ export function StudioJamsPage() {
                       description:
                         jamForm.description.trim() ||
                         "Build and publish a browser-playable game on Glint.",
+                      rules: jamForm.rules.trim(),
                       accentColor: jamForm.accentColor,
                       badgeTitle: jamForm.badgeTitle.trim() || undefined,
-                      startsAt: new Date(nowMs).toISOString(),
+                      startsAt: new Date(startMs).toISOString(),
                       submissionsCloseAt: new Date(
-                        nowMs + jamDurationDays * 86400000
+                        startMs + jamDurationDays * 86400000
                       ).toISOString(),
                       votingClosesAt: new Date(
-                        nowMs + (jamDurationDays + 7) * 86400000
+                        startMs + (jamDurationDays + 7) * 86400000
                       ).toISOString()
                     });
                     toast?.("Branded Glint Game Jam published!");
+                    setJamForm({
+                      title: "",
+                      slug: "",
+                      theme: "",
+                      description: "",
+                      rules: "",
+                      startsAt: "",
+                      badgeTitle: "",
+                      accentColor: jamForm.accentColor
+                    });
+                    setJamSlugManual(false);
                     const fresh = await request<{ items: typeof existingJams }>("/glint/jams");
                     setExistingJams(fresh.items || []);
                   } catch (err) {
@@ -496,7 +558,16 @@ export function StudioJamsPage() {
                   {jamForm.description ||
                     "Entries are playable right in the browser on Glint with community voting."}
                 </p>
+                {jamForm.rules.trim() && (
+                  <p
+                    className="glint-muted"
+                    style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, whiteSpace: "pre-wrap" }}
+                  >
+                    <strong>Rules:</strong> {jamForm.rules.trim()}
+                  </p>
+                )}
                 <div className="glint-muted" style={{ fontSize: 12 }}>
+                  {formatScheduledStart(jamForm.startsAt)} ·{" "}
                   {jamDurationDays === 2 ? "48 hours" : `${jamDurationDays} days`} to submit · 7
                   days community voting
                 </div>

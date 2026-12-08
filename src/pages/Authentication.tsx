@@ -23,6 +23,7 @@ import { useGlintSurface } from "../glint/surface";
 import { ConsentBox, ConsentStatement } from "../components/ConsentText";
 import { foundryUrl } from "../domain/origins";
 import { passkeysSupported } from "../services/webauthn";
+import { readFirstTouchAttribution } from "../app/activityClient";
 /** Legal pages live on Foundry's host; on Glint's and Alloy's hosts they open there in a new tab. */
 const legalLink = (phrase: string, path: string) => {
   const to = foundryUrl(path);
@@ -40,15 +41,28 @@ const providerErrors: Record<string, string> = {
 };
 const OAUTH_ADULT_CONFIRMED_KEY = "foundry:oauth-adult-confirmed";
 const OAUTH_ADULT_TTL_MS = 30 * 60_000;
+const PENDING_SIGNUP_KEY = "foundry:pending-email-signup:v1";
 // Shared key with GuestCardTryout.tsx and BusinessCardSettings.tsx (kept literal to avoid importing Fabric.js here).
 const GUEST_CARD_DRAFT_KEY = "foundry:guest-business-card-draft:v1";
+const pendingAutoVerifications = new Map<
+  string,
+  ReturnType<typeof authClient.verifyRegistration>
+>();
+
+type StoredPendingSignUp = PendingRegistration & {
+  next?: string;
+  application?: string;
+};
 
 function readOAuthAdultConfirmed(): boolean {
   try {
-    const raw = window.sessionStorage.getItem(OAUTH_ADULT_CONFIRMED_KEY);
+    const raw =
+      window.localStorage.getItem(OAUTH_ADULT_CONFIRMED_KEY) ||
+      window.sessionStorage.getItem(OAUTH_ADULT_CONFIRMED_KEY);
     if (!raw) return false;
     const at = Number(raw);
     if (!Number.isFinite(at) || Date.now() - at > OAUTH_ADULT_TTL_MS) {
+      window.localStorage.removeItem(OAUTH_ADULT_CONFIRMED_KEY);
       window.sessionStorage.removeItem(OAUTH_ADULT_CONFIRMED_KEY);
       return false;
     }
@@ -60,16 +74,70 @@ function readOAuthAdultConfirmed(): boolean {
 
 function writeOAuthAdultConfirmed(confirmed: boolean) {
   try {
-    if (confirmed) window.sessionStorage.setItem(OAUTH_ADULT_CONFIRMED_KEY, String(Date.now()));
-    else window.sessionStorage.removeItem(OAUTH_ADULT_CONFIRMED_KEY);
+    if (confirmed) {
+      const stamp = String(Date.now());
+      window.localStorage.setItem(OAUTH_ADULT_CONFIRMED_KEY, stamp);
+      window.sessionStorage.setItem(OAUTH_ADULT_CONFIRMED_KEY, stamp);
+    } else {
+      window.localStorage.removeItem(OAUTH_ADULT_CONFIRMED_KEY);
+      window.sessionStorage.removeItem(OAUTH_ADULT_CONFIRMED_KEY);
+    }
   } catch {
     // Storage unavailable; the checkbox on the return screen remains usable.
   }
 }
 
+function readPendingSignUp(application: string): StoredPendingSignUp | undefined {
+  try {
+    const raw = window.localStorage.getItem(PENDING_SIGNUP_KEY);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as Partial<StoredPendingSignUp>;
+    if (
+      !parsed ||
+      typeof parsed.registrationId !== "string" ||
+      typeof parsed.email !== "string" ||
+      typeof parsed.expiresAt !== "string"
+    ) {
+      window.localStorage.removeItem(PENDING_SIGNUP_KEY);
+      return undefined;
+    }
+    const expiresMs = Date.parse(parsed.expiresAt);
+    if (!Number.isFinite(expiresMs) || expiresMs <= Date.now()) {
+      window.localStorage.removeItem(PENDING_SIGNUP_KEY);
+      return undefined;
+    }
+    if (parsed.application && parsed.application !== application) return undefined;
+    return {
+      registrationId: parsed.registrationId,
+      email: parsed.email,
+      expiresAt: parsed.expiresAt,
+      ...(typeof parsed.next === "string" ? { next: parsed.next } : {}),
+      application: parsed.application || application
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+function writePendingSignUp(pending: StoredPendingSignUp | undefined) {
+  try {
+    if (!pending) {
+      window.localStorage.removeItem(PENDING_SIGNUP_KEY);
+      return;
+    }
+    if (!pending.registrationId || !pending.email || !pending.expiresAt) return;
+    window.localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending));
+  } catch {
+    // Storage unavailable; in-memory pendingSignUp state still works in the active tab.
+  }
+}
+
 function hasGuestCardDraft(): boolean {
   try {
-    return Boolean(window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY));
+    return Boolean(
+      window.localStorage.getItem(GUEST_CARD_DRAFT_KEY) ||
+        window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY)
+    );
   } catch {
     return false;
   }
@@ -95,7 +163,7 @@ function suggestHandle(displayName?: string, emailAddress?: string): string {
   return `${base}_maker`.slice(0, 30);
 }
 export function Authentication({ register = false }: { register?: boolean }) {
-  const [params] = useSearchParams(),
+  const [params, setSearchParams] = useSearchParams(),
     providerRegistration = register && params.get("provider") === "connected",
     navigate = useNavigate(),
     app = useApp(),
@@ -119,12 +187,18 @@ export function Authentication({ register = false }: { register?: boolean }) {
     [name, setName] = useState(""),
     [handle, setHandle] = useState("");
   // Email sign-up: the human check token (single use) and, once submitted, the emailed-code step.
+  // Persist pendingSignUp in localStorage so mobile users switching to Gmail and reloading /register
+  // return directly to the code-entry screen instead of losing their progress.
   const [humanToken, setHumanToken] = useState<string | null>(null),
     [humanReset, setHumanReset] = useState(0),
-    [pendingSignUp, setPendingSignUp] = useState<PendingRegistration>();
+    [pendingSignUp, setPendingSignUp] = useState<StoredPendingSignUp | undefined>(() =>
+      register && !providerRegistration ? readPendingSignUp(application) : undefined
+    ),
+    [autoVerifying, setAutoVerifying] = useState(false),
+    [autoVerifyError, setAutoVerifyError] = useState<Error>(),
+    autoVerifySettledRef = useRef<string | null>(null),
+    finishRef = useRef<(result: LoginResult, isRegistration?: boolean) => Promise<void>>(async () => {});
   const humanCheck = register && !providerRegistration && !!turnstileSiteKey;
-  // Sign-up stays closed, for email and every provider, until the person confirms their age.
-  // The controls stay usable so an attempt explains what is missing instead of doing nothing.
   // Preserve prior 18+ confirmation across the Google/GitHub OAuth round-trip started on /register.
   const [adult, setAdult] = useState(() => providerRegistration && readOAuthAdultConfirmed()),
     [adultRequired, setAdultRequired] = useState(false),
@@ -134,6 +208,82 @@ export function Authentication({ register = false }: { register?: boolean }) {
   useEffect(() => {
     if (providerRegistration && readOAuthAdultConfirmed()) setAdult(true);
   }, [providerRegistration]);
+  useEffect(() => {
+    if (!register || providerRegistration) return;
+    setPendingSignUp(current => current ?? readPendingSignUp(application));
+  }, [register, providerRegistration, application]);
+  // Auto-suggest an available handle on email sign-up as the user types Display Name,
+  // unless they manually edited Username.
+  useEffect(() => {
+    if (!register || providerRegistration || handleTouchedRef.current) return;
+    if (!handle || handle.length < 3) return;
+    let active = true;
+    const candidate = handle;
+    const timer = window.setTimeout(async () => {
+      try {
+        const availability = await authClient.names(name, candidate);
+        if (active && !handleTouchedRef.current && availability.handle === false) {
+          const suffix = String(Math.floor(100 + Math.random() * 900));
+          const fallback = `${candidate.slice(0, 30 - suffix.length - 1).replace(/_+$/g, "")}_${suffix}`;
+          setHandle(current => (current === candidate ? fallback : current));
+        }
+      } catch {
+        // Advisory availability check only; server validation stays authoritative.
+      }
+    }, 450);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [register, providerRegistration, name, handle]);
+  const verifyIdParam = register && !providerRegistration ? params.get("verifyId")?.trim() || "" : "";
+  const verifyCodeParam = register && !providerRegistration ? params.get("code")?.trim() || "" : "";
+  const hasClickableVerifyLink =
+    /^[0-9a-f-]{36}$/i.test(verifyIdParam) && /^\d{6}$/.test(verifyCodeParam);
+  useEffect(() => {
+    if (!hasClickableVerifyLink || appLoading) return;
+    const attemptKey = `${verifyIdParam}:${verifyCodeParam}`;
+    if (autoVerifySettledRef.current === attemptKey) return;
+    let active = true;
+    setAutoVerifying(true);
+    setAutoVerifyError(undefined);
+    let verifyPromise = pendingAutoVerifications.get(attemptKey);
+    if (!verifyPromise) {
+      const attribution = readFirstTouchAttribution();
+      const started = attribution
+        ? authClient.verifyRegistration(verifyIdParam, verifyCodeParam, attribution)
+        : authClient.verifyRegistration(verifyIdParam, verifyCodeParam);
+      verifyPromise = started.finally(() => {
+        queueMicrotask(() => {
+          if (pendingAutoVerifications.get(attemptKey) === verifyPromise) {
+            pendingAutoVerifications.delete(attemptKey);
+          }
+        });
+      });
+      pendingAutoVerifications.set(attemptKey, verifyPromise);
+    }
+    void verifyPromise.then(
+      async result => {
+        autoVerifySettledRef.current = attemptKey;
+        writePendingSignUp(undefined);
+        if (!active) return;
+        await finishRef.current(result, true);
+      },
+      error => {
+        autoVerifySettledRef.current = attemptKey;
+        if (!active) return;
+        setAutoVerifying(false);
+        setAutoVerifyError(
+          error instanceof Error
+            ? error
+            : new Error("That verification link is invalid or has expired. Enter the 6-digit code or start again.")
+        );
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [hasClickableVerifyLink, verifyIdParam, verifyCodeParam, appLoading]);
   const requireAdult = () => {
     setAdultRequired(true);
     adultInput.current?.focus();
@@ -169,12 +319,14 @@ export function Authentication({ register = false }: { register?: boolean }) {
       .then(async value => {
         if (!active) return;
         setName(current => current || value.name);
-        const suggested = suggestHandle(
-          value.name,
-          (value as { name: string; email?: string }).email
-        );
+        const serverSuggested =
+          typeof value.suggestedHandle === "string" ? value.suggestedHandle.trim() : "";
+        const suggested =
+          serverSuggested ||
+          suggestHandle(value.name, (value as { name: string; email?: string }).email);
         if (!suggested || handleTouchedRef.current) return;
         setHandle(current => current || suggested);
+        if (serverSuggested) return;
         try {
           const availability = await authClient.names(value.name, suggested);
           if (active && !handleTouchedRef.current && availability.handle === false) {
@@ -216,6 +368,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
         : authenticationPath("/verify-email", application, isRegistration ? target : next)
     );
   }
+  finishRef.current = finish;
   // A provider link waits for the session bootstrap so both requests share this browser's cookies.
   // Every app shows the same provider buttons, each with its provider's mark, so they take Google's
   // required button colours (auth.css). Foundry returns to the page that was asked for; Alloy and
@@ -237,13 +390,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
         key={provider}
         className="button subtle provider-button"
         href={authClient.providerURL(provider, providerDestination)}
-        onClick={event => {
-          if (signUpBlocked) {
-            event.preventDefault();
-            requireAdult();
-            return;
-          }
-          writeOAuthAdultConfirmed(register && adult);
+        onClick={() => {
+          if (register) writeOAuthAdultConfirmed(true);
         }}
       >
         {label}
@@ -254,6 +402,19 @@ export function Authentication({ register = false }: { register?: boolean }) {
     !providerRegistration && providers.length > 0 ? (
       <>
         <div className="authentication-providers">{providers.map(providerLink)}</div>
+        {register && (
+          <p className="small muted authentication-provider-notice">
+            By continuing, you confirm you are 18+ and agree to our{" "}
+            <a href={foundryUrl("/terms")} target="_blank" rel="noopener noreferrer">
+              Terms of Service
+            </a>{" "}
+            and{" "}
+            <a href={foundryUrl("/guidelines")} target="_blank" rel="noopener noreferrer">
+              Community Guidelines
+            </a>
+            .
+          </p>
+        )}
         <div className="authentication-divider">or use email</div>
       </>
     ) : null;
@@ -281,31 +442,64 @@ export function Authentication({ register = false }: { register?: boolean }) {
   );
   if (mfaChallenge)
     return <Navigate replace to={authenticationPath("/sign-in/mfa", application, next)} />;
+  if (autoVerifying)
+    return (
+      <AuthenticationFrame>
+        <h1>Confirming Your Email</h1>
+        <p>
+          <InlineLoader status label="Creating your Foundry account..." />
+        </p>
+      </AuthenticationFrame>
+    );
   if (pendingSignUp)
     return (
       <AuthenticationFrame>
         <h1>Check Your Email</h1>
+        <ErrorBox error={autoVerifyError} />
         <VerificationCode
           title="Enter Your Sign-Up Code"
           showTitle={false}
           description={
             <>
-              Enter the 6-digit code we sent to <strong>{pendingSignUp.email}</strong>. Your account is
-              created once the code is confirmed. Check your spam or junk folder if you don't see it
-              within a minute.
+              Enter the 6-digit code we sent to <strong>{pendingSignUp.email}</strong> (or tap the
+              link in that email). Your account is created once the code is confirmed. Check your
+              spam or junk folder if you don't see it within a minute.
             </>
           }
           verifyLabel="Create Account"
           cancelLabel="Edit Email"
           onVerify={async code => {
-            const result = await authClient.verifyRegistration(pendingSignUp.registrationId, code);
-            await finish(result, true);
+            const attribution = readFirstTouchAttribution();
+            const result = attribution
+              ? await authClient.verifyRegistration(pendingSignUp.registrationId, code, attribution)
+              : await authClient.verifyRegistration(pendingSignUp.registrationId, code);
+            const fallbackNext = pendingSignUp.next;
+            writePendingSignUp(undefined);
+            await finish(
+              result.next || !fallbackNext ? result : { ...result, next: fallbackNext },
+              true
+            );
           }}
-          onResend={async () =>
-            setPendingSignUp(await authClient.resendRegistration(pendingSignUp.registrationId))
-          }
+          onResend={async () => {
+            const updated = await authClient.resendRegistration(pendingSignUp.registrationId);
+            const stored: StoredPendingSignUp = {
+              ...updated,
+              ...(pendingSignUp.next ? { next: pendingSignUp.next } : {}),
+              application
+            };
+            writePendingSignUp(stored);
+            setPendingSignUp(stored);
+          }}
           onCancel={() => {
+            writePendingSignUp(undefined);
             setPendingSignUp(undefined);
+            setAutoVerifyError(undefined);
+            if (params.has("verifyId") || params.has("code")) {
+              const cleaned = new URLSearchParams(params);
+              cleaned.delete("verifyId");
+              cleaned.delete("code");
+              setSearchParams(cleaned, { replace: true });
+            }
             task.clearError();
           }}
         />
@@ -329,13 +523,12 @@ export function Authentication({ register = false }: { register?: boolean }) {
             ? "Sign in to keep playing."
             : `Sign in to continue to ${appName}.`}
       </p>
-      <ErrorBox error={providerError} />
+      <ErrorBox error={providerError || autoVerifyError} />
       {params.get("error") && (
         <p role="alert" className="error-box">
           {providerErrors[params.get("error")!] || "Sign-in could not be completed."}
         </p>
       )}
-      {adultConfirmation}
       {providerControls}
       <form
         className="form-stack"
@@ -355,8 +548,11 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 guidelinesDigest: terms.guidelinesDigest,
                 statement: terms.statement
               };
+              const attribution = register ? readFirstTouchAttribution() : undefined;
               if (providerRegistration) {
-                const result = await authClient.completeRegistration(name, handle, acceptedTerms!, true);
+                const result = attribution
+                  ? await authClient.completeRegistration(name, handle, acceptedTerms!, true, attribution)
+                  : await authClient.completeRegistration(name, handle, acceptedTerms!, true);
                 writeOAuthAdultConfirmed(false);
                 await refresh();
                 if (currentApplication() !== application) return;
@@ -371,19 +567,25 @@ export function Authentication({ register = false }: { register?: boolean }) {
                           ? "/workspace/business-card"
                           : "/welcome"
                       : sentNext;
-                  setPendingSignUp(
-                    await authClient.register({
-                      email,
-                      password,
-                      name,
-                      handle,
-                      intent: "explore",
-                      next: emailNext,
-                      terms: acceptedTerms!,
-                      ageConfirmed: true,
-                      ...(humanToken ? { humanToken } : {})
-                    })
-                  );
+                  const created = await authClient.register({
+                    email,
+                    password,
+                    name,
+                    handle,
+                    intent: "explore",
+                    next: emailNext,
+                    terms: acceptedTerms!,
+                    ageConfirmed: true,
+                    ...(humanToken ? { humanToken } : {}),
+                    ...(attribution ? { attribution } : {})
+                  });
+                  const stored: StoredPendingSignUp = {
+                    ...created,
+                    ...(emailNext ? { next: emailNext } : {}),
+                    application
+                  };
+                  writePendingSignUp(stored);
+                  setPendingSignUp(stored);
                 } finally {
                   // A Turnstile token works once, so every attempt needs a new check.
                   if (humanCheck) setHumanReset(value => value + 1);
@@ -403,7 +605,12 @@ export function Authentication({ register = false }: { register?: boolean }) {
             handle={handle}
             errors={task.error?.fields}
             onChange={value => {
-              if (value.name !== undefined) setName(value.name);
+              if (value.name !== undefined) {
+                setName(value.name);
+                if (!providerRegistration && !handleTouchedRef.current) {
+                  setHandle(suggestHandle(value.name));
+                }
+              }
               if (value.handle !== undefined) {
                 handleTouchedRef.current = true;
                 setHandle(value.handle);
@@ -438,6 +645,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
             )}
           </>
         )}
+        {adultConfirmation}
         {humanCheck && (
           <Turnstile
             siteKey={turnstileSiteKey!}

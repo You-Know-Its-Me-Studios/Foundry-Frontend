@@ -5,7 +5,8 @@ import { pages } from "../src/content/information-copy";
 import { paths as learningGuides, startingGuideMarkdown } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
 import { editorialGuide, editorialGuideMarkdown } from "../src/content/editorial-guides";
-import { pageStructuredData, readGlintPass, readMembershipPlans, serializeStructuredData, SOCIAL_IMAGE, type GlintPassPrices, type MembershipPlans } from "../src/content/structured-data";
+import { pageStructuredData, readGlintPass, readMembershipPlans, serializeStructuredData, SOCIAL_IMAGE, type GlintPassPrices, type MembershipPlans, type StructuredFaqItem, type StructuredWebApp } from "../src/content/structured-data";
+import { ALLOY_ORIGIN, GLINT_ORIGIN } from "../src/domain/origins";
 import { readBreadcrumbs, readPublicFacts, type Breadcrumb, type PublicFacts } from "../src/domain/public-facts";
 import { canonicalPathFor, indexes, paginationSuffix, robotsFor, type RobotsDirective } from "../src/domain/seo";
 import { ROADMAP_INTRO, roadmapMarkdown } from "../src/content/roadmap";
@@ -33,7 +34,7 @@ export const siteOrigin = (url: URL) => (url.hostname === DEV_PREVIEW_HOST ? url
 const disallowed = PRIVATE_CRAWL_PATHS;
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request; ASSETS?: Fetcher };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
-export interface PageContent { path: string; title: string; description: string; html: string; shellOnly?: boolean; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[]; plans?: MembershipPlans; glintPass?: GlintPassPrices }
+export interface PageContent { path: string; title: string; description: string; html: string; shellOnly?: boolean; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[]; plans?: MembershipPlans; glintPass?: GlintPassPrices; webApp?: StructuredWebApp; faq?: StructuredFaqItem[]; canonicalUrl?: string }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
 export function escape(value: string) { return value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
 export function canonicalPath(value: unknown): string | undefined {
@@ -51,7 +52,64 @@ export function robots(production = true): string {
   return ["# Public content may be indexed for search and retrieved by user-requested agents; model training or fine-tuning on member content is not authorized without explicit creator permission.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
 }
 export function llms(): string {
-  return `# Foundry\n\n> Foundry is a site for indie builders making software, developer tools, coding-agent hooks and MCPs, automation utilities and games, and any software or game creator can join. Hive-Coding, as Foundry uses the term, means building with AI as a team and reviewing every change.Alloy is Foundry's chat and team workspace, and Glint is its browser-game arcade. One account signs in to all three, and each Alloy conversation keeps its own access rules.\n\nPublic information may be indexed for search and retrieved by user-requested AI agents. Crawling member content for foundation model training or fine-tuning is not authorized without explicit creator permission. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline and learning.\n- [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy and Glint, and developer docs.\n- [Full Help Center and Guides](${CANONICAL_ORIGIN}/llms-full.txt): The full text of every Help Center article and public guide in one file.\n- [Foundry MCP](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions and tools.\n- [Glint SDK Quickstart](${CANONICAL_ORIGIN}/help/developers/glint-sdk.md): Build and publish browser games on Glint.\n- [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.\n${llmsSections()}\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
+  return `# Foundry
+
+> Foundry is a site for indie builders making software, developer tools, coding-agent hooks and MCPs, automation utilities and games, and any software or game creator can join. Hive-Coding, as Foundry uses the term, means building with AI as a team and reviewing every change. Alloy is Foundry's chat and team workspace, and Glint is its browser-game arcade. One account signs in to all three, and each Alloy conversation keeps its own access rules.
+
+Public information may be indexed for search and retrieved by user-requested AI agents. Crawling member content for foundation model training or fine-tuning is not authorized without explicit creator permission. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.
+
+## About and Help
+- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.
+- [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free, Solo ($15/mo, 8% fee), Creator ($24/mo, 5% fee), Studio ($39/mo, 3% fee), and Custom Plan builder.
+- [Foundry Blog](${CANONICAL_ORIGIN}/blog): Engineering guides on AI coding agents, MCP workflows, local LLMs, and game asset pipelines.
+- [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline and learning.
+- [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy and Glint, and developer docs.
+- [Full Help Center and Guides](${CANONICAL_ORIGIN}/llms-full.txt): The full text of every Help Center article, public guide, and blog summary in one file.
+- [Foundry MCP Quickstart](${CANONICAL_ORIGIN}/mcp): Copy-paste MCP setup for Claude Code, Cursor, Codex, Claude.ai, and ChatGPT (13 zero-auth tools at https://api.joinfoundry.xyz/mcp/public + 50+ free member tools).
+- [Foundry MCP Reference](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions and tools.
+- [Glint SDK Quickstart](${CANONICAL_ORIGIN}/help/developers/glint-sdk.md): Build and publish browser games on Glint.
+- [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.
+
+## Free Instant Tools (No Sign-Up Required)
+- [Free 3D Business Card Studio](${CANONICAL_ORIGIN}/try/business-card): Design a 3D digital business card with QR code, vCard download, and 300-DPI PNG export.
+- [Package X-Ray ZIP Scanner](${CANONICAL_ORIGIN}/try/package-xray): Scan any ZIP archive for outbound URLs, obfuscation, system touchpoints, and SHA-256 checksums.
+- [GitHub Repo Importer & README Badges](${CANONICAL_ORIGIN}/try/github-import): Preview a Foundry project card and live GitHub README milestone badges from any public repo URL.
+- [Free Local Resume Builder](${CANONICAL_ORIGIN}/try/resume): Build and export watermark-free PDF and Word (.docx) resumes locally in your browser.
+
+## Comparisons
+- [Foundry vs itch.io](${CANONICAL_ORIGIN}/compare/itch-io): Browser game hosting, multiplayer SDK, Package X-Ray, and transparent fees.
+- [Foundry vs Gumroad](${CANONICAL_ORIGIN}/compare/gumroad): Flat 10% free fee (no $0.50 surcharge), 3% to 8% paid tiers, and direct Stripe Connect payouts.
+- [Foundry vs Linktree for Developers](${CANONICAL_ORIGIN}/compare/linktree-for-developers): Portfolios, Link-in-Bio Hub, 3D Business Card Studio, and verified Proofline.
+- [Foundry vs presskit() / press kitty](${CANONICAL_ORIGIN}/compare/dopresskit-press-kitty): Auto-compiled live project presskits, verified credits, and Markdown fact sheets.
+- [Foundry Alloy vs Discord for Game Teams](${CANONICAL_ORIGIN}/compare/discord-for-game-teams): Hubs, Kanban boards, visual Workbench build reviews, Anchors, and Amity AI.
+${llmsSections()}
+## Public Discovery
+- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.
+- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.
+- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.
+- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.
+- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.
+- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings inspected with Package X-Ray.
+- [Glint Game Jams](${CANONICAL_ORIGIN}/jams): Browser-playable game jams (canonical at ${GLINT_ORIGIN}/jams).
+- [Alloy Team Workspace](${ALLOY_ORIGIN}/llms.txt): Public Pulse builder feed and Alloy discovery.
+- [Glint Browser Arcade](${GLINT_ORIGIN}/llms.txt): Instant-play HTML5/WebGL games and Glint SDK docs.
+- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.
+
+## Feeds (RSS & JSON Feed)
+- [Blog RSS Feed](${CANONICAL_ORIGIN}/blog/rss.xml)
+- [Open Roles Feed](${CANONICAL_ORIGIN}/feeds/roles.rss)
+- [Project Devlogs Feed](${CANONICAL_ORIGIN}/feeds/devlogs.rss)
+- [Marketplace Releases Feed](${CANONICAL_ORIGIN}/feeds/marketplace.rss)
+- [Glint Games Feed](${CANONICAL_ORIGIN}/feeds/glint.rss)
+- [Courses Feed](${CANONICAL_ORIGIN}/feeds/courses.rss)
+
+## Policies
+- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)
+- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)
+- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)
+- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)
+- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.
+`;
 }
 export function agents(): string {
   // agents-txt/agents-txt v1.0 draft permits a comment-only file when no action protocol is implemented.
@@ -187,14 +245,20 @@ async function blogContent(env: Env, path: string, slug: string | undefined, que
   let post;
   try { post = readBlogPost(await contentAsset(env, `/blog/data/${slug}.json`), slug); }
   catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
-  let author = null;
-  try { author = readBlogAuthor(await api(env, `/blog/authors/${encodeURIComponent(post.authorId)}`)); } catch { author = null; }
+  const [author, index] = await Promise.all([
+    api(env, `/blog/authors/${encodeURIComponent(post.authorId)}`).then(readBlogAuthor).catch(() => null),
+    contentAsset(env, "/blog/posts.json").then(readBlogIndex).catch(() => null),
+  ]);
   const image = absoluteCover(post.cover, CANONICAL_ORIGIN);
   const page: PageContent = {
     path, title: post.title, description: post.description, html: "", ...(image ? { image } : {}),
     facts: { type: "article", name: post.title, description: post.description, ...(image ? { image } : {}), datePublished: post.publishedAt, ...(post.updatedAt ? { dateModified: post.updatedAt } : {}), ...(author ? { author: { name: author.name, url: CANONICAL_ORIGIN + author.path } } : {}), keywords: post.tags },
   };
-  page.snapshot = publicSnapshot(path, query, [{ key: `blog-post:${slug}`, data: post }, ...(author ? [{ key: `blog-author:${post.authorId}`, data: author }] : [])]);
+  page.snapshot = publicSnapshot(path, query, [
+    { key: `blog-post:${slug}`, data: post },
+    ...(author ? [{ key: `blog-author:${post.authorId}`, data: author }] : []),
+    ...(index ? [{ key: "blog-index", data: index }] : []),
+  ]);
   page.html = renderPublic(page.snapshot, env.API_BASE_URL);
   const plainBody = post.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   page.markdown = `# ${post.title}\n\n${post.description}\n\n${plainBody}\n`;
@@ -232,6 +296,280 @@ async function helpContent(env: Env, path: string, sectionId: string | undefined
     // The page uses the HTML; the markdown is only for the .md version, so the seed leaves it out.
     [{ key: `help-article:${section.id}/${slug}`, data: { ...article, markdown: "" } }]
   );
+}
+const WEDGE_PAGES: Record<string, {
+  title: string;
+  description: string;
+  eyebrow: string;
+  category: string;
+  bullets: string[];
+  links: { label: string; href: string }[];
+  faq: StructuredFaqItem[];
+}> = {
+  "/try/business-card": {
+    title: "Free 3D Digital Business Card Studio",
+    description: "Design a free 3D digital business card with QR code, vCard contact download, 300-DPI PNG export, and shareable link in 60 seconds. No sign-up required to try.",
+    eyebrow: "Free Instant Tool",
+    category: "DesignApplication",
+    bullets: [
+      "Six unbranded embossed, foil, frosted glass, brushed titanium, and carbon starter templates plus a custom studio canvas.",
+      "Live-updating preview for your name, role, studio, and website with instant front and back flip.",
+      "Export a 300-DPI PNG for free or claim a free Foundry account for a live share link, QR code, and downloadable vCard contact file."
+    ],
+    links: [
+      { label: "Create Free Account", href: "/register" },
+      { label: "Foundry vs Linktree for Developers", href: "/compare/linktree-for-developers" },
+      { label: "Explore Foundry", href: "/" }
+    ],
+    faq: [
+      { question: "Is the 3D Business Card Studio free to use without signing up?", answer: "Yes. You can design and preview your 3D business card and export a 300-DPI PNG immediately at joinfoundry.xyz/try/business-card with no account required. Claim a free Foundry account to publish your live QR code link and vCard contact file." },
+      { question: "Does the business card include Foundry watermarks?", answer: "No. All six starter templates and the custom canvas creator are completely unbranded and free on every Foundry plan." }
+    ]
+  },
+  "/try/package-xray": {
+    title: "Package X-Ray: Free ZIP Security Scanner for Dev Tools & Assets",
+    description: "Scan any ZIP archive for Claude Code skills, MCP servers, plugins, or game asset packs without signing in. Inspect source readability, outbound network hosts, sensitive path touchpoints, file tree, and SHA-256 checksums.",
+    eyebrow: "Free Security Scanner",
+    category: "SecurityApplication",
+    bullets: [
+      "Static in-memory ZIP inspection with zero file persistence on the server.",
+      "Flags obfuscated scripts, outbound URLs, shell execution, and sensitive path access (.env, .ssh, credentials).",
+      "Generates a complete file tree and SHA-256 checksum so buyers and teams can verify every package before running it."
+    ],
+    links: [
+      { label: "Browse X-Ray Verified Marketplace", href: "/marketplace" },
+      { label: "Package X-Ray Help Guide", href: "/help/foundry/package-xray" },
+      { label: "Publish a Tool Free", href: "/register" }
+    ],
+    faq: [
+      { question: "What does Package X-Ray check inside a ZIP file?", answer: "Package X-Ray inspects the file tree, computes a SHA-256 checksum, detects obfuscated or packed scripts, lists outbound network hosts, and highlights system touchpoints like shell commands, filesystem writes, or .env and .ssh access." },
+      { question: "Does the free Package X-Ray scanner store my uploaded ZIP?", answer: "No. Public scans at joinfoundry.xyz/try/package-xray run in memory and discard the archive immediately after returning your inspection report." }
+    ]
+  },
+  "/try/github-import": {
+    title: "Free GitHub Repo Importer & Dynamic README Badges",
+    description: "Paste any public GitHub repository URL to preview a Foundry project page, suggested collaborator roles, and live SVG milestone and recruitment badges for your README. No sign-up required to preview.",
+    eyebrow: "Free Instant Tool",
+    category: "DeveloperApplication",
+    bullets: [
+      "Instant project brief preview generated from your public GitHub repository metadata and topics.",
+      "Live dynamic SVG badges for your GitHub README showing project milestones and open collaborator roles.",
+      "Save and publish free on Foundry to recruit contributors with structured offers and Scoped Trials."
+    ],
+    links: [
+      { label: "Browse Recruiting Projects", href: "/projects" },
+      { label: "Create Free Account", href: "/register" },
+      { label: "How to Start a Collaborative Project", href: "/learning/starting-project" }
+    ],
+    faq: [
+      { question: "Do I need a Foundry account to preview a GitHub repo import?", answer: "No. Paste any public GitHub repository URL at joinfoundry.xyz/try/github-import to preview your generated project card and README badges instantly, then sign up free when you want to claim and publish it." },
+      { question: "What do Foundry's GitHub README badges show?", answer: "Dynamic SVG badges reflect your project's live milestone progress and open collaborator roles directly inside your GitHub README." }
+    ]
+  },
+  "/try/resume": {
+    title: "Free Developer & Game Dev Resume Builder (PDF & Word)",
+    description: "Build a clean, watermark-free developer or game dev resume locally in your browser and export to PDF or Word (.docx) with zero login and zero server uploads.",
+    eyebrow: "Free Local Tool",
+    category: "BusinessApplication",
+    bullets: [
+      "100% browser-local editing and export: your resume data stays on your device.",
+      "Export ATS-friendly PDF and editable Word (.docx) files with zero watermarks.",
+      "Optionally link a free Foundry profile to attach cryptographically signed Contribution Receipts and Proofline milestones."
+    ],
+    links: [
+      { label: "Try Free 3D Business Card", href: "/try/business-card" },
+      { label: "Browse Open Project Roles", href: "/projects" },
+      { label: "Create Free Account", href: "/register" }
+    ],
+    faq: [
+      { question: "Is my resume uploaded to Foundry's servers?", answer: "No. The public resume builder at joinfoundry.xyz/try/resume runs completely locally in your browser and exports PDF and Word (.docx) files directly on your device." },
+      { question: "Are there watermarks or paywalls on PDF and Word exports?", answer: "No. Both PDF and Word (.docx) exports are completely free and unbranded." }
+    ]
+  },
+  "/mcp": {
+    title: "Foundry MCP Server: 13 Zero-Auth Tools & 50+ Free Agent Tools",
+    description: "Connect Claude Code, Cursor, Codex, Claude.ai, or ChatGPT to Foundry's remote MCP server. Start instantly with 13 zero-auth tools at /mcp/public or connect via OAuth for 50+ free project, Kanban, Marketplace, and Glint SDK tools.",
+    eyebrow: "Remote MCP Quickstart",
+    category: "DeveloperApplication",
+    bullets: [
+      "Zero-auth public endpoint (https://api.joinfoundry.xyz/mcp/public): 13 live tools covering Foundry projects, Marketplace listings, Glint SDK rules, TypeScript APIs, engine guides, and error diagnostics.",
+      "Authenticated member endpoint (https://api.joinfoundry.xyz/mcp): 50+ free tools including Hive context, Kanban file-scope locks, Session Capsules, Glint Studio setup, and Marketplace releases.",
+      "Granular read/write scopes, daily write caps, full audit logs, and a 1-click emergency agent freeze switch."
+    ],
+    links: [
+      { label: "Full MCP Developer Reference", href: "/help/developers/mcp" },
+      { label: "Glint SDK Quickstart", href: "/help/developers/glint-sdk" },
+      { label: "Scan an MCP Package with X-Ray", href: "/try/package-xray" }
+    ],
+    faq: [
+      { question: "How do I connect Claude Code to Foundry MCP?", answer: "Run `claude mcp add --transport http foundry https://api.joinfoundry.xyz/mcp/public` for instant zero-auth access to 13 public tools, or use `https://api.joinfoundry.xyz/mcp` with OAuth for 50+ free member tools." },
+      { question: "Are Foundry MCP tools free?", answer: "Yes. All 13 tools on /mcp/public and 50+ member tools on /mcp (including Hive context, Kanban file-scope locks, Session Capsules, Glint Studio, and Marketplace release workflows) are included on Foundry Free. Paid Solo+ plans add Amity Studio Memory and AI release-note drafting." }
+    ]
+  }
+};
+
+const COMPARE_PAGES: Record<string, {
+  title: string;
+  description: string;
+  competitor: string;
+  summary: string;
+  points: string[];
+  ctaLabel: string;
+  ctaHref: string;
+  faq: StructuredFaqItem[];
+}> = {
+  "itch-io": {
+    title: "Foundry & Glint vs itch.io for Indie Browser Games & Dev Tools",
+    description: "Compare Foundry and Glint against itch.io on HTML5/WebGL browser hosting, built-in multiplayer rooms, Package X-Ray security inspection, direct Stripe Connect payouts, and transparent 3% to 10% platform fees.",
+    competitor: "itch.io",
+    summary: "Foundry pairs Glint (an instant-play HTML5 and WebGL arcade with multiplayer rooms, cloud saves, leaderboards, and Game Jams) with a Package X-Ray inspected Marketplace and Alloy team Hubs under one free account.",
+    points: [
+      "Browser-first arcade (Glint): built-in multiplayer rooms with text and voice chat, cloud saves, achievements, leaderboards, controller remapping, and automatic 15-minute demos on paid games.",
+      "Automated Package X-Ray security scanning and SHA-256 checksums on every Marketplace release and Glint build.",
+      "Transparent fees: flat 10% on Free (no $0.50 surcharge), 8% on Solo ($15/mo), 5% on Creator ($24/mo), and 3% on Studio ($39/mo), paid directly to your Stripe account as seller of record.",
+      "Unlimited free and paid listings within your shared storage allowance (5 GB Free up to 250 GB Studio)."
+    ],
+    ctaLabel: "Explore Glint Browser Games",
+    ctaHref: "https://glint.joinfoundry.xyz/",
+    faq: [
+      { question: "Can I publish Godot, Unity WebGL, and Phaser games on Glint?", answer: "Yes. Export a self-contained HTML5/WebGL ZIP from Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or vanilla TypeScript using @joinfoundry/glint-sdk and publish free in Glint Studio." },
+      { question: "How do fees compare between Foundry and itch.io?", answer: "Foundry charges a flat 10% fee on Free (8% Solo, 5% Creator, 3% Studio) with direct Stripe Connect payouts and bundled Package X-Ray inspection, license key APIs (Creator+), and Alloy team Hubs. itch.io lets sellers pick open revenue share without bundled multiplayer SDK hosting or automated security X-Ray reports." }
+    ]
+  },
+  "gumroad": {
+    title: "Foundry Marketplace vs Gumroad: Lower Fees & Package X-Ray Security",
+    description: "Compare Foundry Marketplace against Gumroad: flat 10% fee on Free with zero $0.50 per-sale surcharge, 3% to 8% fees on paid plans, direct Stripe Connect payouts, and Package X-Ray file inspection.",
+    competitor: "Gumroad",
+    summary: "Foundry Marketplace gives indie software, coding-agent tool, and game asset sellers a flat 10% free tier without Gumroad's $0.50 per-sale surcharge, dropping to 8% (Solo), 5% (Creator), or 3% (Studio), with direct Stripe payouts and automated Package X-Ray security reports.",
+    points: [
+      "No $0.50 per-transaction surcharge: Foundry Free is a flat 10% platform fee (plus standard Stripe processing), compared to Gumroad's 10% + $0.50 on direct sales and 30% on Discover sales.",
+      "Scale down to 8% on Solo ($15/mo), 5% on Creator ($24/mo), or 3% on Studio ($39/mo) with unlimited paid products within storage.",
+      "Direct Stripe Connect payouts where you remain seller of record with zero platform payout holds.",
+      "Built-in Package X-Ray scanning, cryptographic License Key API and signed outbound webhooks (Creator+), and integrated team Hubs in Alloy."
+    ],
+    ctaLabel: "Try Free Package X-Ray Scanner",
+    ctaHref: "/try/package-xray",
+    faq: [
+      { question: "Does Foundry take 30% on marketplace discovery sales like Gumroad Discover?", answer: "No. Foundry charges the same flat tier fee (10% Free, 8% Solo, 5% Creator, or 3% Studio) whether a buyer arrives via your direct link or Foundry Marketplace search." },
+      { question: "Is there a limit on how many paid products I can sell on Foundry Free?", answer: "No. Every Foundry plan, including Free, supports unlimited free and paid products within your shared storage allowance." }
+    ]
+  },
+  "linktree-for-developers": {
+    title: "Foundry vs Linktree for Developers & Indie Game Creators",
+    description: "Compare Foundry against Linktree for developers: free 3D digital business cards, PDF/Word resume builder, verified Proofline milestones, plus Link-in-Bio Hub and custom-domain portfolios on Solo.",
+    competitor: "Linktree",
+    summary: "Instead of a generic list of outbound links, Foundry gives developers a free 3D Business Card Studio, local PDF/Word resume exporter, and Proofline project profile, with custom Link-in-Bio Hubs and white-label NDA portfolios on Solo ($15/mo).",
+    points: [
+      "Free today: 3D Digital Business Card Studio (/try/business-card) with QR sharing and vCard export, public developer profile with Proofline trust marks, and local PDF/Word resume export.",
+      "Solo ($15/mo) unlocks custom Link-in-Bio Hub with privacy-safe click analytics, white-label portfolio with custom SSL domain, password-protected NDA vaults, and freelance proposals.",
+      "Automatically showcases your live Foundry projects, Marketplace storefront, and browser-playable Glint games in one connected profile."
+    ],
+    ctaLabel: "Try Free 3D Business Card Studio",
+    ctaHref: "/try/business-card",
+    faq: [
+      { question: "What is free on Foundry vs paid on Solo for developer links?", answer: "Your public Foundry profile, Proofline work showcase, free 3D Business Card Studio (/try/business-card), and local PDF/Word resume builder (/try/resume) are free. The dedicated Link-in-Bio Hub with click analytics, custom-domain white-label portfolio, NDA vaults, and freelance proposals are included in Solo ($15/mo)." },
+      { question: "Can people save my contact info from a Foundry Business Card?", answer: "Yes. Every published Foundry Business Card includes a QR code and a one-tap vCard (.vcf) contact download." }
+    ]
+  },
+  "dopresskit-press-kitty": {
+    title: "Foundry Live Presskit vs presskit() & press kitty for Indie Games",
+    description: "Compare Foundry's auto-compiled live project presskit against presskit() and press kitty: zero PHP/XML maintenance, verified team credits, Built With asset stack, and Markdown fact sheets.",
+    competitor: "presskit() / press kitty",
+    summary: "Foundry compiles a live public presskit page and downloadable Markdown fact sheet directly from your project overview, milestones, devlogs, verified team credits, and Built With stack with zero manual XML or PHP hosting.",
+    points: [
+      "Always up to date: pulls live facts, release stage, platforms, milestones, recent updates, and verified team credits straight from your Foundry project.",
+      "One-click Markdown fact sheet export alongside a clean public URL at /projects/:id/presskit.",
+      "Included with Foundry Creator ($24/mo, or Game Dev Pack), alongside Private Playtest Vaults, Glint telemetry, and 5% Marketplace fees.",
+      "Start free by importing your GitHub repository at /try/github-import and publishing your public project page."
+    ],
+    ctaLabel: "Preview Your Project from GitHub",
+    ctaHref: "/try/github-import",
+    faq: [
+      { question: "How is Foundry's project presskit different from dopresskit?", answer: "Instead of editing XML files and hosting PHP pages by hand, Foundry automatically compiles your live presskit from your project profile, milestones, devlogs, verified contributor credits, and Marketplace Built With stack." },
+      { question: "Which Foundry plan includes live project presskits?", answer: "Live public project presskits (/projects/:id/presskit) are included in Foundry Creator ($24/mo), Studio ($39/mo), and the Game Dev Pack, while public project pages and GitHub imports are free on every plan." }
+    ]
+  },
+  "discord-for-game-teams": {
+    title: "Foundry Alloy vs Discord for Indie Game & Software Teams",
+    description: "Compare Foundry Alloy against Discord for indie dev teams: structured Hubs with Rooms, Kanban task boards, visual Workbench build reviews, anchored decisions, Amity AI, and MCP coding-agent locks.",
+    competitor: "Discord",
+    summary: "Discord is built for general community chat where design decisions and build feedback vanish in scrollback. Alloy is Foundry's free team workspace with Hubs, Rooms, Kanban boards, visual Workbench build reviews, anchored decisions, and MCP coding-agent integration.",
+    points: [
+      "Included free on every Foundry account: create Hubs with Rooms, Threads, Kanban task boards, Briefings, and Workbench visual reviews.",
+      "Pin feedback directly onto exact spots in images, spritesheets, audio waveforms, 3D models, code diffs, and playable browser builds.",
+      "Anchor key decisions and handoffs so teammates and coding agents connected via Foundry MCP never lose context.",
+      "Built-in Amity AI assistant (25 free Fast credits/mo; 300 to 1,000 Fast & Deep credits on Solo, Creator, Studio) and Alloy Express 250 MB uploads on paid plans."
+    ],
+    ctaLabel: "Connect Your Coding Agent via MCP",
+    ctaHref: "/mcp",
+    faq: [
+      { question: "Is Alloy free for indie game and software teams?", answer: "Yes. Full Alloy workspace access including Hubs, Rooms, Threads, Kanban boards, Workbench build reviews, Direct Messages, and Pulse is included on Foundry Free with 25 MB uploads (250 MB with Alloy Express on Solo+)." },
+      { question: "Can AI coding agents read Alloy Hubs and Kanban boards?", answer: "Yes. Connect Claude Code, Cursor, or Codex to Foundry MCP (/mcp) to read Hub context, claim Kanban file-scope locks, and log Session Capsules automatically." }
+    ]
+  }
+};
+
+function wedgePageContent(path: string): PageContent | undefined {
+  const wedge = WEDGE_PAGES[path];
+  if (wedge) {
+    const bulletHtml = `<ul>${wedge.bullets.map(item => `<li>${escape(item)}</li>`).join("")}</ul>`;
+    const faqHtml = `<section><h2>Frequently Asked Questions</h2>${wedge.faq.map(item => `<h3>${escape(item.question)}</h3><p>${escape(item.answer)}</p>`).join("")}</section>`;
+    const linksHtml = `<p>${wedge.links.map(link => `<a class="text-link" href="${escape(link.href)}">${escape(link.label)}</a>`).join(" · ")}</p>`;
+    const markdown = [
+      `# ${wedge.title}`,
+      "",
+      wedge.description,
+      "",
+      "## Key Capabilities",
+      ...wedge.bullets.map(item => `- ${item}`),
+      "",
+      "## Frequently Asked Questions",
+      ...wedge.faq.flatMap(item => [`### ${item.question}`, "", item.answer, ""]),
+    ].join("\n");
+    return {
+      path,
+      title: wedge.title,
+      description: wedge.description,
+      html: `<section class="container narrow section content-stack"><p class="eyebrow">${escape(wedge.eyebrow)}</p><h1>${escape(wedge.title)}</h1><p>${escape(wedge.description)}</p>${bulletHtml}${faqHtml}${linksHtml}</section>`,
+      markdown,
+      breadcrumbs: [{ name: wedge.title, path }],
+      webApp: {
+        name: wedge.title,
+        description: wedge.description,
+        applicationCategory: wedge.category,
+        featureList: wedge.bullets,
+        price: "0.00"
+      },
+      faq: wedge.faq
+    };
+  }
+  const compareMatch = /^\/compare\/([a-z0-9-]+)$/.exec(path);
+  const compare = compareMatch ? COMPARE_PAGES[compareMatch[1]] : undefined;
+  if (compare) {
+    const pointsHtml = `<ul>${compare.points.map(item => `<li>${escape(item)}</li>`).join("")}</ul>`;
+    const faqHtml = `<section><h2>Frequently Asked Questions</h2>${compare.faq.map(item => `<h3>${escape(item.question)}</h3><p>${escape(item.answer)}</p>`).join("")}</section>`;
+    const markdown = [
+      `# ${compare.title}`,
+      "",
+      compare.summary,
+      "",
+      "## Key Differences",
+      ...compare.points.map(item => `- ${item}`),
+      "",
+      "## Frequently Asked Questions",
+      ...compare.faq.flatMap(item => [`### ${item.question}`, "", item.answer, ""]),
+    ].join("\n");
+    return {
+      path,
+      title: compare.title,
+      description: compare.description,
+      html: `<section class="container narrow section content-stack"><p class="eyebrow">Foundry vs ${escape(compare.competitor)}</p><h1>${escape(compare.title)}</h1><p>${escape(compare.summary)}</p>${pointsHtml}${faqHtml}<p><a class="button" href="${escape(compare.ctaHref)}">${escape(compare.ctaLabel)}</a> · <a class="text-link" href="/pricing">View Full Pricing</a></p></section>`,
+      markdown,
+      breadcrumbs: [{ name: "Pricing", path: "/pricing" }, { name: compare.title, path }],
+      faq: compare.faq
+    };
+  }
+  return undefined;
 }
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {
   // Every render below is synchronous; the page components are loaded once per isolate.
@@ -303,16 +641,8 @@ async function content(env: Env, path: string, version?: string | null, query = 
     return { path, title: path === "/learning/sprints" ? SPRINTS_TITLE : "Host a Sprint", description: SPRINTS_INTRO, html: "" };
   if (/^\/learning\/sprints\/(?!new$)[a-zA-Z0-9_-]+$/.test(path))
     return readPublicPage(await api(env, `/discovery/page?${new URLSearchParams({ path })}`), path);
-  if (path === "/try/business-card") {
-    const title = "Free 3D Digital Business Card Studio";
-    const description = "Design a free 3D digital business card with QR code, vCard contact download, and shareable link in 60 seconds. No sign-up required to try.";
-    return {
-      path,
-      title,
-      description,
-      html: `<section class="container narrow section content-stack"><h1>${escape(title)}</h1><p>${escape(description)}</p></section>`,
-    };
-  }
+  const wedge = wedgePageContent(path);
+  if (wedge) return wedge;
   const linkHubMatch = /^\/links\/([a-zA-Z0-9_-]{1,80})$/.exec(path);
   if (linkHubMatch) {
     try {
@@ -355,12 +685,22 @@ async function content(env: Env, path: string, version?: string | null, query = 
         const name = typeof proj.name === "string" && proj.name.trim() ? proj.name.trim() : "Project";
         const tagline = typeof proj.tagline === "string" ? proj.tagline.trim() : "";
         const overview = typeof proj.overview === "string" ? proj.overview.trim() : "";
+        let image = typeof proj.cover === "string" && proj.cover ? href(proj.cover) : undefined;
+        if (!image && typeof proj.coverMediaId === "string" && proj.coverMediaId) {
+          try {
+            const projMeta = await api(env, `/discovery/page?${new URLSearchParams({ path: `/projects/${presskitMatch[1]}` })}`, 2000);
+            if (isObject(projMeta) && typeof projMeta.image === "string") image = href(projMeta.image);
+          } catch {
+            /* Fall back to default social card if project cover lookup fails. */
+          }
+        }
         const title = `${name} Presskit`;
         const description = (tagline || overview.slice(0, 220) || `Official project presskit, fact sheet, verified team credits, and public work samples for ${name} on Foundry.`);
         return {
           path,
           title,
           description,
+          ...(image ? { image } : {}),
           html: `<section class="container narrow section content-stack"><h1>${escape(title)}</h1>${tagline ? `<p>${escape(tagline)}</p>` : ""}${overview ? `<p>${escape(overview)}</p>` : ""}</section>`,
         };
       }
@@ -393,11 +733,13 @@ async function content(env: Env, path: string, version?: string | null, query = 
       path,
       title,
       description,
+      canonicalUrl: `${GLINT_ORIGIN}/jams`,
       html: `<section class="container narrow section content-stack"><h1>${escape(title)}</h1><p>${escape(description)}</p>${listHtml}</section>`,
     };
   }
   const jamMatch = /^\/jams\/([a-zA-Z0-9_-]{1,80})$/.exec(path);
   if (jamMatch) {
+    const jamCanonical = `${GLINT_ORIGIN}/jams/${encodeURIComponent(jamMatch[1])}`;
     try {
       const value = await api(env, `/glint/jams/${encodeURIComponent(jamMatch[1])}`, 3000);
       if (isObject(value) && isObject(value.jam)) {
@@ -415,6 +757,7 @@ async function content(env: Env, path: string, version?: string | null, query = 
           path,
           title,
           description,
+          canonicalUrl: `${GLINT_ORIGIN}/jams/${encodeURIComponent(typeof jam.slug === "string" && jam.slug ? jam.slug : jamMatch[1])}`,
           html: `<section class="container narrow section content-stack"><h1>${escape(name)}</h1>${theme ? `<p>Theme: ${escape(theme)}</p>` : ""}${rawDesc ? `<p>${escape(rawDesc)}</p>` : ""}${subsHtml}</section>`,
         };
       }
@@ -425,11 +768,35 @@ async function content(env: Env, path: string, version?: string | null, query = 
       path,
       title: "Glint Game Jam",
       description: "Play browser game entries, vote, and earn participant badges in Glint Game Jams on Foundry.",
+      canonicalUrl: jamCanonical,
       html: "",
       shellOnly: true,
     };
   }
-  if (/^\/card\/[^/]+$/.test(path)) {
+  const cardMatch = /^\/card\/([a-zA-Z0-9_-]{4,80})$/.exec(path);
+  if (cardMatch) {
+    try {
+      const value = await api(env, `/public/cards/${encodeURIComponent(cardMatch[1])}`, 2500);
+      if (isObject(value) && typeof value.name === "string" && value.name.trim()) {
+        const ownerName = value.name.trim().slice(0, 80);
+        const ownerTitle = typeof value.title === "string" ? value.title.trim().slice(0, 80) : "";
+        const ownerCompany = typeof value.company === "string" ? value.company.trim().slice(0, 80) : "";
+        const rolePart = ownerTitle && ownerCompany ? `${ownerTitle} at ${ownerCompany}` : ownerTitle || (ownerCompany ? `at ${ownerCompany}` : "");
+        const title = `${ownerName} · Digital Business Card`;
+        const description = rolePart
+          ? `${ownerName}, ${rolePart}. View digital business card, links, and save contact details on Foundry.`
+          : `${ownerName}'s digital business card on Foundry. View links and save contact details.`;
+        return {
+          path,
+          title,
+          description,
+          html: "",
+          shellOnly: true,
+        };
+      }
+    } catch {
+      /* Graceful fallback keeps private cards usable even if the preview read fails. */
+    }
     return {
       path,
       title: "Digital Business Card",
@@ -524,7 +891,7 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
       const helpSource = source === "/help" || /^\/help\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(source);
       const blogSource = BLOG_PATH.test(source);
       const entitySource = publicDynamicPath(source) || /^\/portfolio\/[a-zA-Z0-9_-]+$/.test(source);
-      if ((!STATIC_PATHS.includes(source) && !helpSource && !blogSource && !entitySource) || source === "/") return;
+      if ((!STATIC_PATHS.includes(source) && !ADDITIONAL_PUBLIC_PATHS.includes(source) && !helpSource && !blogSource && !entitySource) || source === "/") return;
       const page = await content(env, source, url.searchParams.get("version"), url.search.slice(1));
       if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
       if (!page?.markdown) throw new DiscoveryFailure(404);
@@ -533,7 +900,7 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
       response.headers.set("X-Robots-Tag", "noindex");
     } else if (path.endsWith(".json") && !path.startsWith("/blog/") && !path.startsWith("/help/")) {
       const source = path.slice(0, -5);
-      if (!publicDynamicPath(source) && !STATIC_PATHS.includes(source)) return;
+      if (!publicDynamicPath(source) && !STATIC_PATHS.includes(source) && !ADDITIONAL_PUBLIC_PATHS.includes(source)) return;
       if (source === "/") return;
       const page = await content(env, source, url.searchParams.get("version"), url.search.slice(1));
       if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
@@ -599,8 +966,48 @@ export function publicRobots(url: URL, page: PageContent | undefined, status: nu
   const eligible = !!page && status === 200 && url.hostname === "joinfoundry.xyz" && publicIndexCandidate(url.pathname) && !privatePath(url.pathname);
   return robotsFor({ path: url.pathname, search: url.search, eligible, demo: page?.demo });
 }
-export const publicCanonical = (url: URL, page: PageContent | undefined) =>
-  CANONICAL_ORIGIN + canonicalPathFor(page?.path || url.pathname, url.search);
+export const publicCanonical = (url: URL, page: PageContent | undefined) => {
+  if (page?.canonicalUrl) return page.canonicalUrl;
+  const resolvedPath = canonicalPathFor(page?.path || url.pathname, url.search);
+  if (resolvedPath === "/jams" || /^\/jams\/[^/]+$/.test(resolvedPath)) return GLINT_ORIGIN + resolvedPath;
+  return CANONICAL_ORIGIN + resolvedPath;
+};
+
+function imageMimeType(imageUrl: string): string {
+  const pathname = new URL(imageUrl, CANONICAL_ORIGIN).pathname.toLowerCase();
+  if (pathname.endsWith(".webp")) return "image/webp";
+  if (pathname.endsWith(".jpg") || pathname.endsWith(".jpeg")) return "image/jpeg";
+  if (pathname.endsWith(".gif")) return "image/gif";
+  return "image/png";
+}
+
+function feedAlternateLinks(pathname: string): string {
+  const links: string[] = [];
+  const addPair = (topic: "roles" | "devlogs" | "marketplace" | "glint" | "courses", label: string) => {
+    links.push(`<link rel="alternate" type="application/rss+xml" title="${escape(label)} (RSS)" href="${CANONICAL_ORIGIN}/feeds/${topic}.rss">`);
+    links.push(`<link rel="alternate" type="application/feed+json" title="${escape(label)} (JSON Feed)" href="${CANONICAL_ORIGIN}/feeds/${topic}.json">`);
+  };
+  if (BLOG_PATH.test(pathname) || pathname === "/" || pathname === "/news") {
+    links.push(`<link rel="alternate" type="application/rss+xml" title="Foundry Blog" href="${CANONICAL_ORIGIN}${BLOG_FEED_PATH}">`);
+  }
+  if (pathname === "/" || pathname === "/news") {
+    addPair("roles", "Foundry Open Roles");
+    addPair("devlogs", "Foundry Project Devlogs");
+    addPair("marketplace", "Foundry Marketplace");
+    addPair("glint", "Glint Browser Games");
+    addPair("courses", "Foundry Courses");
+  } else if (pathname === "/projects" || pathname.startsWith("/projects/")) {
+    addPair("roles", "Foundry Open Roles");
+    addPair("devlogs", "Foundry Project Devlogs");
+  } else if (pathname === "/marketplace" || pathname.startsWith("/marketplace/") || pathname.startsWith("/stores/")) {
+    addPair("marketplace", "Foundry Marketplace");
+  } else if (pathname === "/learning/courses" || pathname.startsWith("/learning/courses/")) {
+    addPair("courses", "Foundry Courses");
+  } else if (pathname === "/jams" || pathname.startsWith("/jams/")) {
+    addPair("glint", "Glint Browser Games");
+  }
+  return links.join("");
+}
 /** Only a listing page that loaded carries its page number; an error page is titled by what it is. */
 export const publicTitle = (url: URL, page: PageContent, status: number) =>
   brandedTitle(page.title + (status === 200 ? paginationSuffix(url.pathname, url.search) : ""));
@@ -635,13 +1042,15 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const shareTitle = page ? escape(publicTitle(url, page, status)) : "";
   const article = page?.facts?.type === "article" ? page.facts : undefined;
   const articleTags = article ? `<meta property="article:published_time" content="${escape(article.datePublished)}">${article.dateModified ? `<meta property="article:modified_time" content="${escape(article.dateModified)}">` : ""}${article.keywords.map(tag => `<meta property="article:tag" content="${escape(tag)}">`).join("")}` : "";
-  // Every blog page advertises the feed for readers and browsers.
-  const feed = BLOG_PATH.test(url.pathname) ? `<link rel="alternate" type="application/rss+xml" title="Foundry Blog" href="${CANONICAL_ORIGIN}${BLOG_FEED_PATH}">` : "";
-  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="${article ? "article" : "website"}">${articleTags}<meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}${feed}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
+  // Advertise blog and topic RSS + JSON Feeds for readers and browsers on key discovery pages.
+  const feed = feedAlternateLinks(url.pathname);
+  const ogImage = page?.image || SOCIAL_IMAGE;
+  const ogImageType = imageMimeType(ogImage);
+  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="${article ? "article" : "website"}">${articleTags}<meta property="og:image" content="${escape(ogImage)}"><meta property="og:image:type" content="${ogImageType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(ogImage)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}${feed}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page, status)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
-    .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[property^="article:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], link[rel="alternate"][type="application/rss+xml"], #foundry-structured-data', { element: element => { element.remove(); } })
+    .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[property^="article:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], link[rel="alternate"][type="application/rss+xml"], link[rel="alternate"][type="application/feed+json"], #foundry-structured-data', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags + schema, { html: true }); } })
     .on("#root", { element: element => {
       if (!page || page.shellOnly) return;

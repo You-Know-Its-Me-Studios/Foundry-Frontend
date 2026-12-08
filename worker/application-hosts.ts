@@ -1,7 +1,7 @@
 import { ALLOY_ORIGIN, GLINT_ORIGIN, isAlloyHostname, isGlintHostname } from "../src/domain/origins";
 import { publicReadHeaders } from "./edge-identity";
 import { glintAgentPresentation, glintPublicPage, glintRoute } from "./glint-pages";
-import { alloyPage, alloyRobots, renderAlloyPage } from "./alloy-public";
+import { alloyLlms, alloyPage, alloyRobots, isSocialUnfurlBot, renderAlloyPage } from "./alloy-public";
 import { isPrerenderCrawler } from "./crawler-policy";
 
 export interface ApplicationShellEnv {
@@ -411,7 +411,7 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
   const canonicalPath = meta?.canonicalPath || url.pathname;
   const canonical = `${url.origin}${canonicalPath}`;
   const validCover = typeof meta?.imagePath === "string" && SAFE_IMAGE_PATH.test(meta.imagePath) ? meta.imagePath : null;
-  const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/glint/share-card.png?v=glint`;
+  const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/glint/share-card.png?v=luminous`;
   const imageWidth = validCover && meta?.imageWidth ? meta.imageWidth : 1200;
   const imageHeight = validCover && meta?.imageHeight ? meta.imageHeight : 630;
   const imageType = meta?.imageType || (validCover ? "image/webp" : "image/png");
@@ -472,11 +472,12 @@ export async function applicationShell(request: Request, assets: Fetcher, env?: 
   if (isGlintHostname(url.hostname)) return glintShell(request, assets, url, env);
   if (!alloy) return;
   if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : alloyRobots(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  if (url.pathname === "/llms.txt") return new Response(request.method === "HEAD" ? null : alloyLlms(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
   if (/^\/(?:assets|media|presentation-images|evidence|licenses)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  // Search and AI crawlers get the page read from the public API as plain HTML (dynamic rendering,
-  // worker/alloy-public.ts). People get the shell as before, with no API read.
-  const crawler = isPrerenderCrawler(request);
+  // Search, AI, and social unfurl crawlers get the page read from the public API with full Open Graph
+  // cards and plain HTML (worker/alloy-public.ts). People get the shell as before, with no API read.
+  const crawler = isPrerenderCrawler(request) || isSocialUnfurlBot(request);
   const [asset, page] = await Promise.all([assets.fetch(new Request(new URL("/alloy.html", url.origin), { headers: { Accept: "text/html" } })), crawler ? alloyPage(request, url, env) : undefined]);
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("X-Robots-Tag", "noindex, nofollow"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
