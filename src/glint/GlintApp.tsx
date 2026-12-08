@@ -39,10 +39,10 @@ import { PhoneNav } from "../components/shell/PhoneNav";
 import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { PlatformSearch } from "../components/search/PlatformSearch";
-import { MessagesButton } from "../messaging/MessagesButton";
+import { FeedbackButton } from "../platform/FeedbackDialog";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
-import { alloyPath, canonicalDestination, glintPath } from "../domain/origins";
+import { glintPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
 import {
@@ -151,7 +151,7 @@ export function useGenres() {
   return genres;
 }
 
-/** The right of the family bar after the theme control: Amity, Messages,
+/** The right of the family bar after the theme control: Amity, Feedback,
  * Notifications and the account, or Sign In and Sign Up. */
 function GlintBarActions({ studio = false }: { studio?: boolean }) {
   const { me, reload } = useGlintMe(),
@@ -171,7 +171,7 @@ function GlintBarActions({ studio = false }: { studio?: boolean }) {
   return (
     <>
       <AmityHeaderButton surface={studio ? "glint-studio" : "glint"} />
-      <MessagesButton href={alloyMessages()} />
+      <FeedbackButton />
       <NotificationMenu
         app={studio ? "studio" : "glint"}
         footer={
@@ -198,9 +198,6 @@ function GlintBarActions({ studio = false }: { studio?: boolean }) {
     </>
   );
 }
-
-/** Alloy's direct messages, from Glint: Alloy's own address, opened in this tab. */
-const alloyMessages = () => canonicalDestination(alloyPath("/alloy/messages"));
 
 /** Glint's own pages in the account menu and the phone drawer. */
 function glintLinks(unread: number): AccountLinkGroup {

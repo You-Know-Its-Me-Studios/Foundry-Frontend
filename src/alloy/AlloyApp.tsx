@@ -59,7 +59,7 @@ import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components
 import type { ShellAction, ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { PlatformSearch } from "../components/search/PlatformSearch";
 import { NotificationMenu } from "../components/NotificationMenu";
-import { MessagesButton } from "../messaging/MessagesButton";
+import { FeedbackButton } from "../platform/FeedbackDialog";
 import { AmityHeaderLink } from "../amity/AmityWidget";
 import { profilePath } from "../domain/profile-path";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
@@ -858,7 +858,7 @@ function Shell() {
           actions={
             <>
               <AmityHeaderLink to={amityPath} current={amityRoute} />
-              <MessagesButton href={alloyPath("/alloy/messages")} crossApp={false} unread={unread} />
+              <FeedbackButton />
               <NotificationMenu app="alloy" />
               <AccountMenu
                 app="alloy"

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
+import { MegaphoneSimple } from "@/components/icons";
 import { routePattern } from "../app/activityRoute";
 import { useTask } from "../app/state";
 import { Modal } from "../components/ui/core";
@@ -8,9 +9,29 @@ import { browserHostname, isAlloyHostname } from "../domain/origins";
 import { request } from "../services/api";
 import "./feedback.css";
 
-/** Send Feedback, opened from the account menu in every app. Feedback is reviewed in the local
- * Admin app. Only the message and the page's route pattern are sent, never query strings or page
- * content. */
+/** Send Feedback navbar icon button, rendered across Foundry, Alloy, and Glint. */
+export function FeedbackButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="family-bar-icon family-bar-feedback"
+        aria-label="Send Feedback"
+        title="Send Feedback"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <MegaphoneSimple size={20} aria-hidden="true" />
+      </button>
+      {open && <FeedbackDialog onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** Send Feedback, opened from the navbar or account menu in every app. Feedback is reviewed in the
+ * local Admin app. Only the message and the page's route pattern are sent, never query strings or
+ * page content. */
 export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const location = useLocation();
   const task = useTask();

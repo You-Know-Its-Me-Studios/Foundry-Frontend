@@ -3,19 +3,15 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { FamilyBarSignedOut } from "../components/FamilyBar";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { AccountMenu, DrawerAccount } from "../components/shell/AccountMenu";
-import { MessagesButton } from "../messaging/MessagesButton";
+import { FeedbackButton } from "../platform/FeedbackDialog";
 import { AmityHeaderButton } from "../amity/AmityWidget";
 import { authenticationPath } from "../domain/application";
-import { alloyPath, canonicalDestination } from "../domain/origins";
 import type { Profile } from "../domain/models";
 import { authClient } from "../services/api";
 import { useApp, usePerson } from "./state";
 import { profilePath } from "../domain/profile-path";
 
-/** Alloy's direct messages, from Foundry: Alloy's own address, opened in this tab. */
-const alloyMessages = () => canonicalDestination(alloyPath("/alloy/messages"));
-
-/** The right of Foundry's family bar after the theme control: Amity, Messages, Notifications and
+/** The right of Foundry's family bar after the theme control: Amity, Feedback, Notifications and
  * the account, or Sign In and Sign Up while the session resolves and for visitors. */
 export function HeaderAccount() {
   const person = usePerson();
@@ -56,7 +52,7 @@ function MemberControls({ person }: { person: Profile }) {
   return (
     <>
       {application === "foundry" && <AmityHeaderButton surface="foundry" />}
-      {application === "foundry" && <MessagesButton href={alloyMessages()} />}
+      <FeedbackButton />
       <NotificationMenu app="foundry" />
       <AccountMenu
         app="foundry"

@@ -427,8 +427,7 @@
   }
   .family-app:not([aria-current="page"]),
   .family-bar-status,
-  .family-bar-actions > .appearance-menu,
-  .family-bar-messages {
+  .family-bar-actions > .appearance-menu {
     display: none;
   }
   .family-bar-signin,

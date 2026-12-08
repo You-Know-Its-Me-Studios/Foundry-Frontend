@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Conversation, Message, Person } from "../alloy/api";
 import { usePerson } from "../app/state";
+import { request } from "../services/api";
 import "./messages.css";
 
 /** Foundry messaging. These are the member's one-to-one Alloy conversations, so a conversation
@@ -36,7 +37,7 @@ export const openMessages = (next: MessageTarget) => {
 };
 export const closeMessages = () => publish(null);
 
-export { loadInbox } from "./MessagesButton";
+export const loadInbox = () => request<Inbox>("/messages");
 
 /** Mounted once in Foundry. Opens from the header, a profile, or a `?message=` link. */
 export function MessagesHost() {

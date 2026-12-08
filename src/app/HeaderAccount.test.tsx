@@ -62,6 +62,8 @@ afterEach(async () => {
 
 it("opens from the avatar without navigating and exposes slim non-duplicative account destinations", async () => {
   await render();
+  expect(host.querySelector(".family-bar-messages")).toBeNull();
+  expect(host.querySelector('button.family-bar-feedback[aria-label="Send Feedback"]')).not.toBeNull();
   expect(host.querySelector(".account-menu a")).toBeNull();
   // The portrait, then one decorative caret: no generic account icon.
   expect(Array.from(avatar().children, child => child.getAttribute("class") || child.tagName)).toEqual([
