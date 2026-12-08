@@ -19,7 +19,7 @@ export const settingsDestinations = [
 export const accountDestinations = [
   ...settingsDestinations,
   ["/workspace/publishing", "Portfolio Publishing"],
-  ["/workspace/business-card", "Business Card"],
+  ["/business-card", "Business Card"],
   ["/workspace/link-hub", "Link-in-Bio"],
   ["/workspace/proposals", "Leads & Proposals"]
 ] as const;

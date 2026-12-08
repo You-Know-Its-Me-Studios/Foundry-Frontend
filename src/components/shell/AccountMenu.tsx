@@ -52,7 +52,7 @@ export function useAccountGroups(app: ShellApp): AccountLinkGroup[] {
     {
       label: "Account",
       links: [
-        link("/workspace/business-card", "Business Card", IdentificationCard),
+        link("/business-card", "Business Card", IdentificationCard),
         link("/workspace/billing", "Billing & Plans", CreditCard),
         link("/workspace/settings", "Settings", Gear)
       ]

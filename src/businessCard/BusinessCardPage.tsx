@@ -39,7 +39,7 @@ export function BusinessCardPage() {
         )}
       </DataState>
       <footer className={styles.viralFooter}>
-        <Link className={styles.viralPill} to="/try/business-card">
+        <Link className={styles.viralPill} to="/business-card">
           <span>Make your free 3D digital business card on Foundry</span>
           <ArrowRight size={15} aria-hidden="true" />
         </Link>

@@ -230,7 +230,7 @@ it("renders built-in tools and live or honest Marketplace and Glint preview card
   await render();
   expect(container.querySelector("#front-wedges-title")?.textContent).toBe("Built-in tools");
   expect(container.textContent).not.toContain("Try free in 60 seconds");
-  expect(container.querySelector('.front-wedges a[href="/try/business-card"]')).not.toBeNull();
+  expect(container.querySelector('.front-wedges a[href="/business-card"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/try/github-import"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/try/package-xray"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/mcp"]')?.textContent).toContain("Claude Code");

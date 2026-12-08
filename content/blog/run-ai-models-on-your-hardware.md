@@ -72,4 +72,4 @@ For images, ComfyUI and similar interfaces are the usual picks.
 
 If it's too slow, go one size down. A smaller model that answers fast is more useful than a bigger one you're waiting on.
 
-**Build and share what you make:** Hook your local or hosted coding assistant up to [Foundry MCP](/mcp) (including 13 zero-auth public tools), browse inspected agent utilities and starter kits on the [Foundry Marketplace](/marketplace) (or scan any ZIP free with [Package X-Ray](/try/package-xray)), and spin up a free studio card in 60 seconds with the [3D Business Card Studio](/try/business-card).
+**Build and share what you make:** Hook your local or hosted coding assistant up to [Foundry MCP](/mcp) (including 13 zero-auth public tools), browse inspected agent utilities and starter kits on the [Foundry Marketplace](/marketplace) (or scan any ZIP free with [Package X-Ray](/try/package-xray)), and spin up a free studio card in 60 seconds with the [3D Business Card Studio](/business-card).

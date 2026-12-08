@@ -379,7 +379,7 @@ export function Settings() {
             label="Export Free Resume (PDF / Word)"
             buttonClassName="button subtle small"
           />
-          <Link className="button subtle small" to="/workspace/business-card">
+          <Link className="button subtle small" to="/business-card">
             Business Card
           </Link>
         </div>

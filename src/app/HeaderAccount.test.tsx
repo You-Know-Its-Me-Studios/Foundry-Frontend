@@ -93,7 +93,7 @@ it("opens from the avatar without navigating and exposes slim non-duplicative ac
     )
   ).toEqual([
     ["Avery Studio@averyView Profile", "/people/member"],
-    ["Business Card", "/workspace/business-card"],
+    ["Business Card", "/business-card"],
     ["Billing & Plans", "/workspace/billing"],
     ["Settings", "/workspace/settings"],
     ["Help & Docs", "/help"]
@@ -105,7 +105,7 @@ it("opens from the avatar without navigating and exposes slim non-duplicative ac
 
 it.each([
   "/people/member",
-  "/workspace/business-card",
+  "/business-card",
   "/workspace/billing",
   "/workspace/settings",
   "/help"

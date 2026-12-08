@@ -71,7 +71,7 @@ Public information may be indexed for search and retrieved by user-requested AI 
 - [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.
 
 ## Free Instant Tools (No Sign-Up Required)
-- [Free 3D Business Card Studio](${CANONICAL_ORIGIN}/try/business-card): Design a 3D digital business card with QR code, vCard download, and 300-DPI PNG export.
+- [Free 3D Business Card Studio](${CANONICAL_ORIGIN}/business-card): Design a 3D digital business card with QR code, vCard download, and 300-DPI PNG export.
 - [Package X-Ray ZIP Scanner](${CANONICAL_ORIGIN}/try/package-xray): Scan any ZIP archive for outbound URLs, obfuscation, system touchpoints, and SHA-256 checksums.
 - [GitHub Repo Importer & README Badges](${CANONICAL_ORIGIN}/try/github-import): Preview a Foundry project card and live GitHub README milestone badges from any public repo URL.
 - [Free Local Resume Builder](${CANONICAL_ORIGIN}/try/resume): Build and export watermark-free PDF and Word (.docx) resumes locally in your browser.
@@ -306,7 +306,7 @@ const WEDGE_PAGES: Record<string, {
   links: { label: string; href: string }[];
   faq: StructuredFaqItem[];
 }> = {
-  "/try/business-card": {
+  "/business-card": {
     title: "Free 3D Digital Business Card Studio",
     description: "Design a free 3D digital business card with QR code, vCard contact download, 300-DPI PNG export, and shareable link in 60 seconds. No sign-up required to try.",
     eyebrow: "Free Instant Tool",
@@ -322,7 +322,7 @@ const WEDGE_PAGES: Record<string, {
       { label: "Explore Foundry", href: "/" }
     ],
     faq: [
-      { question: "Is the 3D Business Card Studio free to use without signing up?", answer: "Yes. You can design and preview your 3D business card and export a 300-DPI PNG immediately at joinfoundry.xyz/try/business-card with no account required. Claim a free Foundry account to publish your live QR code link and vCard contact file." },
+      { question: "Is the 3D Business Card Studio free to use without signing up?", answer: "Yes. You can design and preview your 3D business card and export a 300-DPI PNG immediately at joinfoundry.xyz/business-card with no account required. Claim a free Foundry account to publish your live QR code link and vCard contact file." },
       { question: "Does the business card include Foundry watermarks?", answer: "No. All six starter templates and the custom canvas creator are completely unbranded and free on every Foundry plan." }
     ]
   },
@@ -377,7 +377,7 @@ const WEDGE_PAGES: Record<string, {
       "Optionally link a free Foundry profile to attach cryptographically signed Contribution Receipts and Proofline milestones."
     ],
     links: [
-      { label: "Try Free 3D Business Card", href: "/try/business-card" },
+      { label: "Try Free 3D Business Card", href: "/business-card" },
       { label: "Browse Open Project Roles", href: "/projects" },
       { label: "Create Free Account", href: "/register" }
     ],
@@ -460,14 +460,14 @@ const COMPARE_PAGES: Record<string, {
     competitor: "Linktree",
     summary: "Instead of a generic list of outbound links, Foundry gives developers a free 3D Business Card Studio, local PDF/Word resume exporter, and Proofline project profile, with custom Link-in-Bio Hubs and white-label NDA portfolios on Solo ($15/mo).",
     points: [
-      "Free today: 3D Digital Business Card Studio (/try/business-card) with QR sharing and vCard export, public developer profile with Proofline trust marks, and local PDF/Word resume export.",
+      "Free today: 3D Digital Business Card Studio (/business-card) with QR sharing and vCard export, public developer profile with Proofline trust marks, and local PDF/Word resume export.",
       "Solo ($15/mo) unlocks custom Link-in-Bio Hub with privacy-safe click analytics, white-label portfolio with custom SSL domain, password-protected NDA vaults, and freelance proposals.",
       "Automatically showcases your live Foundry projects, Marketplace storefront, and browser-playable Glint games in one connected profile."
     ],
     ctaLabel: "Try Free 3D Business Card Studio",
-    ctaHref: "/try/business-card",
+    ctaHref: "/business-card",
     faq: [
-      { question: "What is free on Foundry vs paid on Solo for developer links?", answer: "Your public Foundry profile, Proofline work showcase, free 3D Business Card Studio (/try/business-card), and local PDF/Word resume builder (/try/resume) are free. The dedicated Link-in-Bio Hub with click analytics, custom-domain white-label portfolio, NDA vaults, and freelance proposals are included in Solo ($15/mo)." },
+      { question: "What is free on Foundry vs paid on Solo for developer links?", answer: "Your public Foundry profile, Proofline work showcase, free 3D Business Card Studio (/business-card), and local PDF/Word resume builder (/try/resume) are free. The dedicated Link-in-Bio Hub with click analytics, custom-domain white-label portfolio, NDA vaults, and freelance proposals are included in Solo ($15/mo)." },
       { question: "Can people save my contact info from a Foundry Business Card?", answer: "Yes. Every published Foundry Business Card includes a QR code and a one-tap vCard (.vcf) contact download." }
     ]
   },

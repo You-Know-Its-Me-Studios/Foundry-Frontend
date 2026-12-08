@@ -235,7 +235,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "Can I try the 3D Business Card Studio without creating an account?",
         answer:
-          "Yes. Visit /try/business-card to customize your details, pick a template, spin the 3D preview, and transfer your saved design straight into a free account when you want your live QR link."
+          "Yes. Visit /business-card to customize your details, pick a template, spin the 3D preview, and transfer your saved design straight into a free account when you want your live QR link."
       },
       {
         question: "Do free exports have Foundry watermarks?",
@@ -243,7 +243,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
           "No. Your 300-DPI business card PNG/PDF and your local PDF/Word resumes export cleanly without watermarks."
       }
     ],
-    primaryCta: { label: "3D Business Card Studio", to: "/try/business-card" },
+    primaryCta: { label: "3D Business Card Studio", to: "/business-card" },
     secondaryCta: { label: "Resume Builder", to: "/try/resume" }
   },
   "dopresskit-press-kitty": {

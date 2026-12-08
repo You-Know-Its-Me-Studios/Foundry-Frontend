@@ -61,7 +61,7 @@ function buildGoalOptions(): GoalOption[] {
         "Design a 3D digital business card with a live QR link, vCard, and 300-DPI print PDF.",
       cta: "Open Card Studio",
       goals: ["business-card", "community", "amity"],
-      destination: "/workspace/business-card",
+      destination: "/business-card",
       icon: <IdentificationCard size={24} aria-hidden="true" />
     },
     {

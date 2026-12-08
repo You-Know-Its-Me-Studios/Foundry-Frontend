@@ -37,7 +37,7 @@ export function HomeHeroView({
             Explore Marketplace <ArrowRight size={18} aria-hidden="true" />
           </Link>
         )}
-        <Link className="text-link" to={signedOut ? "/try/business-card" : "/learning"}>
+        <Link className="text-link" to={signedOut ? "/business-card" : "/learning"}>
           {signedOut ? "3D Business Card" : "Browse Learning"} <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>

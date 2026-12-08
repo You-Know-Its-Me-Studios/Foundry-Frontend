@@ -18,7 +18,7 @@ export function PresenceHubBar({ active }: { active: PresenceSection }) {
         },
         {
           label: "Business Card",
-          to: "/workspace/business-card",
+          to: "/business-card",
           active: active === "card",
           Icon: IdentificationCard
         },

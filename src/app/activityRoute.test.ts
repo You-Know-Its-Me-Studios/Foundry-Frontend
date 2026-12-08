@@ -5,6 +5,7 @@ import { captureFirstTouchAttribution, readFirstTouchAttribution } from "./activ
 
 describe("activityRoute taxonomy and host isolation", () => {
   it("normalizes all new Foundry public wedge, comparison, and community routes", () => {
+    expect(routePattern("/business-card", "joinfoundry.xyz")).toBe("/business-card");
     expect(routePattern("/try/business-card", "joinfoundry.xyz")).toBe("/try/business-card");
     expect(routePattern("/try/package-xray", "joinfoundry.xyz")).toBe("/try/package-xray");
     expect(routePattern("/try/github-import", "joinfoundry.xyz")).toBe("/try/github-import");

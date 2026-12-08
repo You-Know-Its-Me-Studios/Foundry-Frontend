@@ -69,9 +69,9 @@ it("renders the lean 2-group member rail with Pricing and Settings pinned at the
   expect(host.querySelector('.app-rail a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/toolkit"]')).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/workspace/business-card"]')?.textContent).toContain("Business Card");
+  expect(host.querySelector('.app-rail a[href="/business-card"]')?.textContent).toContain("Business Card");
   expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')?.textContent).toContain("Portfolio & Bio");
-  expect(render("/workspace/business-card", { signedIn: true }).querySelector('.app-rail a[href="/workspace/business-card"]')?.getAttribute("aria-current")).toBe("page");
+  expect(render("/business-card", { signedIn: true }).querySelector('.app-rail a[href="/business-card"]')?.getAttribute("aria-current")).toBe("page");
   for (const subPath of ["/workspace/link-hub", "/workspace/proposals"]) {
     const subHost = render(subPath, { signedIn: true });
     expect(subHost.querySelector('.app-rail a[href="/workspace/publishing"]')?.getAttribute("aria-current")).toBe("true");
@@ -89,7 +89,7 @@ it("gives signed-in phones Workspace in the bottom bar and a lean zero-duplicate
   expect(drawer.querySelector('.family-switch-pills a[href="/glint/"]')).not.toBeNull();
   expect(drawer.querySelector('a[href="/glint/studio"]')).toBeNull();
   // Essential mobile companion items are present without duplicating bottom tabs or heavy desktop tools.
-  for (const href of ["/people", "/learning", "/jams", "/workspace/business-card", "/workspace/projects", "/workspace/library", "/workspace/billing", "/workspace/settings"])
+  for (const href of ["/people", "/learning", "/jams", "/business-card", "/workspace/projects", "/workspace/library", "/workspace/billing", "/workspace/settings"])
     expect(drawer.querySelector(`a[href="${href}"]`)).not.toBeNull();
   for (const heavyOrDuplicate of ["/workspace/store", "/workspace/analytics", "/workspace/files"])
     expect(drawer.querySelector(`a[href="${heavyOrDuplicate}"]`)).toBeNull();

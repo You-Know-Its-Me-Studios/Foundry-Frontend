@@ -77,7 +77,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How does Foundry's free 3D Business Card Studio work?",
     answer:
-      "Anyone can try Foundry's 3D Digital Business Card Studio at joinfoundry.xyz/try/business-card with no sign-up required. Pick from six unbranded embossed, foil, frosted glass, titanium, or carbon templates or build a custom layout with your logo, then export a 300-DPI PNG or claim a free Foundry account to publish a live share link, QR code, and downloadable vCard contact file."
+      "Anyone can try Foundry's 3D Digital Business Card Studio at joinfoundry.xyz/business-card with no sign-up required. Pick from six unbranded embossed, foil, frosted glass, titanium, or carbon templates or build a custom layout with your logo, then export a 300-DPI PNG or claim a free Foundry account to publish a live share link, QR code, and downloadable vCard contact file."
   },
   {
     question: "What is Package X-Ray and can I scan a ZIP file for free?",

@@ -118,7 +118,7 @@ export function BlogPost() {
             <Link className="button" to="/register">
               Create Free Account
             </Link>
-            <Link className="button subtle" to="/try/business-card">
+            <Link className="button subtle" to="/business-card">
               3D Business Card
             </Link>
             <Link className="button subtle" to="/try/package-xray">

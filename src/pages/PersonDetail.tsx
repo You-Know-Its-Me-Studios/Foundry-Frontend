@@ -499,7 +499,7 @@ export function PersonDetail() {
           title="Create your Foundry profile & 3D business card"
           body="Publish work samples, export a local PDF or Word resume, and design a 3D digital business card."
           action={
-            <Link className="button" to="/try/business-card">
+            <Link className="button" to="/business-card">
               Open Card Studio <ArrowRight size={17} aria-hidden="true" />
             </Link>
           }

@@ -74,7 +74,7 @@ const instantWedges = [
     summary:
       "Design a 3D card and export a live QR link, vCard, and 300-DPI print PDF.",
     tags: ["3D Preview", "Live QR", "300-DPI PDF"],
-    to: "/try/business-card",
+    to: "/business-card",
     action: "Open Card Studio",
     Icon: IdentificationCard
   },
@@ -577,7 +577,7 @@ export function HomeView({
                     : "Start a Project"}{" "}
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link className="text-link" to="/try/business-card">
+              <Link className="text-link" to="/business-card">
                 3D Business Card Studio <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>

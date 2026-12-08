@@ -140,11 +140,8 @@ const PasswordRecovery = lazyPage(() =>
 const AccountSettings = lazyPage(() =>
   import("./pages/AccountSettings").then(module => ({ default: module.AccountSettings }))
 );
-const BusinessCardSettings = lazyPage(() =>
-  import("./businessCard/BusinessCardSettings").then(module => ({ default: module.BusinessCardSettings }))
-);
-const GuestCardTryout = lazyPage(() =>
-  import("./businessCard/GuestCardTryout").then(module => ({ default: module.GuestCardTryout }))
+const BusinessCardStudio = lazyPage(() =>
+  import("./businessCard/BusinessCardStudio").then(module => ({ default: module.BusinessCardStudio }))
 );
 const GuestPackageXRay = lazyPage(() =>
   import("./pages/GuestPackageXRay").then(module => ({ default: module.GuestPackageXRay }))
@@ -650,7 +647,8 @@ const routes: RouteObject[] = [
           { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
-          { path: "try/business-card", element: <GuestCardTryout /> },
+          { path: "business-card", element: <BusinessCardStudio /> },
+          { path: "try/business-card", element: <Navigate replace to="/business-card" /> },
           { path: "try/package-xray", element: <GuestPackageXRay /> },
           { path: "try/github-import", element: <GuestGithubImport /> },
           { path: "try/resume", element: <GuestResumeBuilder /> },
@@ -718,7 +716,7 @@ const routes: RouteObject[] = [
                 element: <AccountLayout />,
                 children: [
                   { path: "settings", element: <Settings /> },
-                  { path: "business-card", element: <BusinessCardSettings /> },
+                  { path: "business-card", element: <Navigate replace to="/business-card" /> },
                   { path: "account", element: <AccountSettings /> },
                   { path: "agreements", element: <Agreements /> },
                   { path: "security", element: <Security /> },

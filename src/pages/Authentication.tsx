@@ -350,7 +350,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     if (application !== "foundry" || glint) return resolved;
     const isDefaultOrHome = !resolved || resolved === "/" || resolved === "/workspace";
     if (!isDefaultOrHome) return resolved;
-    return hasGuestCardDraft() ? "/workspace/business-card" : "/welcome";
+    return hasGuestCardDraft() ? "/business-card" : "/welcome";
   };
   async function finish(result: LoginResult, isRegistration = false) {
     await refresh();
@@ -564,7 +564,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                       ? requestedNext && requestedNext !== "/" && requestedNext !== "/workspace"
                         ? requestedNext
                         : hasGuestCardDraft()
-                          ? "/workspace/business-card"
+                          ? "/business-card"
                           : "/welcome"
                       : sentNext;
                   const created = await authClient.register({

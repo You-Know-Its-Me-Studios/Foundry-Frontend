@@ -71,4 +71,4 @@ You will still clean things up by hand. AI gets you 80% of the way fast, and the
 
 For some asset types it's easier to buy a matching asset pack and build around it than to keep generated ones consistent. On the [Foundry Marketplace](/marketplace), every uploaded sprite sheet, shader, and 3D pack is scanned with [Package X-Ray](/try/package-xray) before anyone downloads it, so you can verify file contents and checksums up front.
 
-**Putting your assets to work:** Test animated scenes right in the browser with the [Glint SDK](/help/developers/glint-sdk), collaborate on visual feedback with teammates using our [Hive-Coding workflow](/learning/hive-coding), or share your studio portfolio and contact details with Foundry's free [3D Business Card Studio](/try/business-card).
+**Putting your assets to work:** Test animated scenes right in the browser with the [Glint SDK](/help/developers/glint-sdk), collaborate on visual feedback with teammates using our [Hive-Coding workflow](/learning/hive-coding), or share your studio portfolio and contact details with Foundry's free [3D Business Card Studio](/business-card).

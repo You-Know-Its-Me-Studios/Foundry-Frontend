@@ -209,7 +209,7 @@ it("keeps workspace subsections and account pages accurately highlighted in a st
   }
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
     expect(render(path)).toMatch(current("/workspace/projects"));
-  expect(render("/workspace/business-card")).toMatch(current("/workspace/business-card"));
+  expect(render("/business-card")).toMatch(current("/business-card"));
   for (const presencePath of ["/workspace/link-hub", "/workspace/proposals"])
     expect(render(presencePath)).toMatch(current("/workspace/publishing"));
   expect(render("/workspace/files")).toMatch(current("/workspace/library"));
@@ -242,7 +242,7 @@ it("renders the lean 2-group desktop rail with pinned Pricing/Settings and a lea
   // Mobile drawer uses compact 3-app pill switcher and omits heavy desktop studio links.
   expect(html).toContain('class="family-switch-pills"');
   const drawerHtml = html.slice(html.indexOf('<dialog'));
-  expect(drawerHtml).toContain('href="/workspace/business-card"');
+  expect(drawerHtml).toContain('href="/business-card"');
   expect(drawerHtml).not.toContain('href="/workspace/analytics"');
   expect(drawerHtml).not.toContain('href="/workspace/files"');
 });

@@ -8,6 +8,12 @@ export function publicPermanentRedirect(url: URL): string | undefined {
     const resources = RESOURCE_TYPES.some(({ value }) => value === url.searchParams.get("kind"));
     return `${resources ? "/learning/resources" : "/learning/courses"}${url.search}`;
   }
+  if (url.pathname === "/try/business-card" || url.pathname === "/try/business-card.md") {
+    return `${url.pathname.endsWith(".md") ? "/business-card.md" : "/business-card"}${url.search}`;
+  }
+  if (url.pathname === "/workspace/business-card") {
+    return `/business-card${url.search}`;
+  }
   // How It Works, Security & Trust and AI Agents & MCP now live in the Help Center.
   // Their markdown versions for agents (/security.md) move with them.
   const markdown = url.pathname.endsWith(".md");

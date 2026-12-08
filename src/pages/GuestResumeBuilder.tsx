@@ -865,7 +865,7 @@ export function GuestResumeBuilder() {
                   {person ? "Open My Profile Resume" : "Create Free Account"}
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link className="text-link" to="/try/business-card">
+                <Link className="text-link" to="/business-card">
                   3D Business Card Studio <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>

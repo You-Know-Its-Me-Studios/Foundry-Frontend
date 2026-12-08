@@ -52,7 +52,7 @@ export function StartHere() {
   }> = [
     {
       key: "business-card",
-      to: "/workspace/business-card",
+      to: "/business-card",
       title: "Business Card",
       body: "Design a 3D digital business card with a live QR link and 300-DPI print PDF."
     },
@@ -336,7 +336,7 @@ function WorkspaceStats({ workspace }: { workspace: WorkspaceSummary }) {
       <OverviewStat
         label="Presence"
         line="3D Business Card, Portfolio, Link-in-Bio & client proposals."
-        to="/workspace/business-card"
+        to="/business-card"
         action="Open Business Card Studio"
       />
     </div>
@@ -404,7 +404,7 @@ function FreeToolsSection() {
       </header>
       <div className="start-here-steps">
         <div className="start-here-step">
-          <Link className="text-link" to="/workspace/business-card">
+          <Link className="text-link" to="/business-card">
             Business Card Studio
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -458,7 +458,7 @@ export function WorkspaceOverview() {
         title="Overview"
         actions={
           <div className="actions">
-            <Link className="button subtle" to="/workspace/business-card" prefetch="intent">
+            <Link className="button subtle" to="/business-card" prefetch="intent">
               Business Card Studio
             </Link>
             <Link className="button" to="/projects/new" prefetch="intent">

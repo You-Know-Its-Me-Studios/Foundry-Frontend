@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowsClockwise, Cube, Plus, Sparkle, Trash } from "@/components/icons";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { Field, PageHead } from "../components/ui";
-import { usePerson } from "../app/state";
 import {
   CARD_FIELDS,
   MAX_CARD_LINKS,
@@ -64,15 +63,15 @@ const withScheme = (value: string) => {
   return trimmed && !/^[a-z][a-z\d+.-]*:/i.test(trimmed) ? `https://${trimmed}` : trimmed;
 };
 
-function readInitialGuestCard(): GuestDraftCard {
+function readInitialGuestCard(): { card: GuestDraftCard; restoredFromStorage: boolean } {
   try {
     const raw =
       window.localStorage.getItem(GUEST_CARD_DRAFT_KEY) ||
       window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY);
-    if (!raw) return DEFAULT_GUEST_CARD;
+    if (!raw) return { card: DEFAULT_GUEST_CARD, restoredFromStorage: false };
     const parsed = JSON.parse(raw) as Partial<StoredGuestCardDraft>;
     if (parsed?.version !== 1 || !parsed.card || typeof parsed.card !== "object") {
-      return DEFAULT_GUEST_CARD;
+      return { card: DEFAULT_GUEST_CARD, restoredFromStorage: false };
     }
     const card = parsed.card;
     const fields = { ...DEFAULT_GUEST_CARD.fields };
@@ -94,14 +93,17 @@ function readInitialGuestCard(): GuestDraftCard {
           )
       : DEFAULT_GUEST_CARD.links;
     return {
-      template: normalizeCardTemplate(card.template || DEFAULT_GUEST_CARD.template),
-      name: typeof card.name === "string" ? card.name : DEFAULT_GUEST_CARD.name,
-      fields,
-      links,
-      ...(card.canvasLayout?.version === 1 ? { canvasLayout: card.canvasLayout } : {})
+      card: {
+        template: normalizeCardTemplate(card.template || DEFAULT_GUEST_CARD.template),
+        name: typeof card.name === "string" ? card.name : DEFAULT_GUEST_CARD.name,
+        fields,
+        links,
+        ...(card.canvasLayout?.version === 1 ? { canvasLayout: card.canvasLayout } : {})
+      },
+      restoredFromStorage: true
     };
   } catch {
-    return DEFAULT_GUEST_CARD;
+    return { card: DEFAULT_GUEST_CARD, restoredFromStorage: false };
   }
 }
 
@@ -165,13 +167,14 @@ function splitRoleStudio(raw: string): { title: string; company: string } {
 }
 
 export function GuestCardTryout() {
-  const person = usePerson();
   const navigate = useNavigate();
   const studioRef = useRef<CanvasStudioHandle>(null);
 
-  const [draft, setDraft] = useState<GuestDraftCard>(() => readInitialGuestCard());
-  const [roleStudioInput, setRoleStudioInput] = useState<string>(() => formatRoleStudio(draft.fields));
-  const [manualCanvasEdited, setManualCanvasEdited] = useState<boolean>(() => Boolean(draft.canvasLayout));
+  const [initial] = useState(() => readInitialGuestCard());
+  const [draft, setDraft] = useState<GuestDraftCard>(initial.card);
+  const hasEditsRef = useRef(initial.restoredFromStorage);
+  const [roleStudioInput, setRoleStudioInput] = useState<string>(() => formatRoleStudio(initial.card.fields));
+  const [manualCanvasEdited, setManualCanvasEdited] = useState<boolean>(() => Boolean(initial.card.canvasLayout));
   const [canvasSyncVersion, setCanvasSyncVersion] = useState(0);
   const [canvasDetailsStale, setCanvasDetailsStale] = useState(false);
   const [preview3D, setPreview3D] = useState<{
@@ -188,8 +191,9 @@ export function GuestCardTryout() {
     document.title = "3D Business Card Studio · Foundry";
   }, []);
 
-  // Persist guest card continuously to localStorage so mobile verification or tab switches never lose progress.
+  // Only persist once the visitor actually edits the card (never auto-write default sample data on mount).
   useEffect(() => {
+    if (!hasEditsRef.current) return;
     const timer = window.setTimeout(() => saveGuestCardDraft(draft), 200);
     return () => window.clearTimeout(timer);
   }, [draft]);
@@ -228,6 +232,7 @@ export function GuestCardTryout() {
   };
 
   const update = (patch: Partial<GuestDraftCard>, syncCanvas = false) => {
+    hasEditsRef.current = true;
     setDraft(current => ({ ...current, ...patch }));
     if (syncCanvas) scheduleCanvasLiveSync();
   };
@@ -237,6 +242,7 @@ export function GuestCardTryout() {
     patch: Partial<CardSettings["fields"][CardField]>,
     syncCanvas = true
   ) => {
+    hasEditsRef.current = true;
     setDraft(current => {
       const nextFields = {
         ...current.fields,
@@ -255,6 +261,7 @@ export function GuestCardTryout() {
   };
 
   const handleQuickRoleStudioChange = (value: string) => {
+    hasEditsRef.current = true;
     setRoleStudioInput(value);
     const { title, company } = splitRoleStudio(value);
     setDraft(current => ({
@@ -275,6 +282,7 @@ export function GuestCardTryout() {
   };
 
   const handleLayoutChange = (layout: CardCanvasLayout) => {
+    hasEditsRef.current = true;
     setDraft(current => ({ ...current, canvasLayout: layout }));
     if (templatePickRef.current) {
       templatePickRef.current = false;
@@ -326,8 +334,9 @@ export function GuestCardTryout() {
       links: draft.links.map(link => ({ ...link, url: withScheme(link.url) })),
       ...(latestLayout ? { canvasLayout: latestLayout } : {})
     };
+    hasEditsRef.current = true;
     saveGuestCardDraft(payload);
-    navigate(person ? "/workspace/business-card" : "/register?next=/workspace/business-card");
+    navigate("/register?next=/business-card");
   };
 
   return (
@@ -357,20 +366,12 @@ export function GuestCardTryout() {
               {opening3D ? "Rendering 3D…" : "3D Preview"}
             </button>
             <button type="button" className="button" onClick={() => void handleClaimCard()}>
-              {person ? "Open in My Card Studio" : "Save & Publish QR Card"}
+              Save &amp; Publish QR Card
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           </div>
         }
       />
-
-      {person && (
-        <div className="info-box" style={{ marginBottom: 20 }}>
-          You are already signed in. Click <strong>Open in My Card Studio</strong> to save this
-          draft straight into your account, or{" "}
-          <Link to="/workspace/business-card">open your saved card</Link>.
-        </div>
-      )}
 
       <div style={{ display: "grid", gap: 24, minWidth: 0 }}>
         <section className="toolkit-card" aria-labelledby="quick-card-details-heading">
@@ -595,7 +596,7 @@ export function GuestCardTryout() {
                 </span>
               </div>
               <button type="submit" className="button">
-                {person ? "Open in My Card Studio" : "Save & Publish QR Card"}
+                Save &amp; Publish QR Card
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             </section>
@@ -608,7 +609,7 @@ export function GuestCardTryout() {
             </div>
             <BusinessCardView card={preview} preview />
             <button type="button" className="button full" onClick={() => void handleClaimCard()}>
-              {person ? "Open in My Card Studio" : "Save & Publish QR Card"}
+              Save &amp; Publish QR Card
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           </aside>

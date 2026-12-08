@@ -40,7 +40,6 @@ export const COMPARE_SLUGS = [
 export type CompareSlug = (typeof COMPARE_SLUGS)[number];
 export const COMPARE_PATHS = COMPARE_SLUGS.map(slug => `/compare/${slug}`);
 export const TRY_PATHS = [
-  "/try/business-card",
   "/try/package-xray",
   "/try/github-import",
   "/try/resume"
@@ -50,6 +49,7 @@ export const ADDITIONAL_PUBLIC_PATHS = [
   "/pricing",
   "/jams",
   "/mcp",
+  "/business-card",
   ...TRY_PATHS,
   ...COMPARE_PATHS
 ];

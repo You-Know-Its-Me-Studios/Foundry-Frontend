@@ -72,6 +72,7 @@ export function routePattern(path: string, hostname?: string): string {
     "/sign-in",
     "/verify-email",
     "/welcome",
+    "/business-card",
     "/try/business-card",
     "/try/package-xray",
     "/try/github-import",

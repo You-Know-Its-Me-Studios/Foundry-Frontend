@@ -531,7 +531,7 @@ function PortfolioPublishing() {
                 </p>
               </div>
               <div className="toolkit-row-actions">
-                <Link className="button" to="/workspace/business-card">
+                <Link className="button" to="/business-card">
                   Open Business Card Studio
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
