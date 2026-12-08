@@ -302,7 +302,7 @@ it("opens creation as a page, restores navigation drafts and isolates different 
     [...container.querySelectorAll('[aria-label="Choose a Hub"] strong')].map(
       (item) => item.textContent,
     ),
-  ).toEqual(["Team", "Community", "Study group"]);
+  ).toEqual(["Team Hub", "Community", "Study group"]);
   await chooseCommunity();
   await fill("Name", "Animation collective");
   await choosePurpose("Showcasing work and exchanging feedback");
@@ -398,6 +398,34 @@ it("ignores retired creation artwork drafts and validates required details inlin
   expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty(
     "artworkName",
   );
+});
+
+it("navigates straight to the new Hub when post-create refresh resolves asynchronously", async () => {
+  await mount("/alloy/communities/new");
+  await chooseCommunity();
+  await fill("Name", "Async created hub");
+  await choosePurpose();
+  let finishRefresh!: () => void;
+  mocked.refresh.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finishRefresh = resolve;
+      }),
+  );
+  await submit("Hub Details");
+  // Wait for saveCommunity to commit createdId while refresh is still in flight.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+  expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
+  // Must stay on details (not hijack URL to ?step=review and invalidate task scope).
+  expect(router.state.location.search).toBe("?step=details");
+  expect(container.textContent).not.toContain("Continue to Hub");
+  await act(async () => {
+    finishRefresh();
+  });
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(localStorage.getItem(draftKey())).toBeNull();
 });
 
 it("does not repeat a successful creation when the following refresh fails", async () => {

@@ -136,21 +136,22 @@ function SpaceCreation() {
   const [visibilityError, setVisibilityError] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
   const templatesReady = !!home?.templates;
-  const step: CreationStep = createdId
-    ? "review"
-    : templatesReady && !selectedTemplate
-      ? "type"
-      : requestedStep === "review" && !submissionStarted
-        ? "details"
-        : requestedStep;
+  const step: CreationStep =
+    createdId && !action.pending
+      ? "review"
+      : templatesReady && !selectedTemplate
+        ? "type"
+        : requestedStep === "review" && !submissionStarted
+          ? "details"
+          : requestedStep;
   const progressIndex = step === "review" ? activeSteps.length : activeSteps.indexOf(step);
   function go(next: CreationStep, replace = false) {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
   useEffect(() => {
-    if (templatesReady && step !== rawStep)
+    if (templatesReady && !action.pending && step !== rawStep)
       setQuery(step === "type" ? {} : { step }, { replace: true });
-  }, [templatesReady, step, rawStep, setQuery]);
+  }, [templatesReady, action.pending, step, rawStep, setQuery]);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
   }, [step]);
@@ -267,7 +268,7 @@ function SpaceCreation() {
         </ol>
         <ErrorNotice error={action.error || draft.error} />
         <ErrorNotice error={homeError} retry={() => void refresh()} />
-        {createdId && (
+        {createdId && !action.pending && (
           <p role="status" className="alloy-form-feedback">
             Your hub was created.{" "}
             {step === "review" ? (
@@ -533,7 +534,7 @@ function SpaceCreation() {
                 Back
               </button>
               <button className="alloy-primary" disabled={locked}>
-                {action.pending ? "Creating Hub…" : "Create Hub"}
+                {action.pending ? (createdId ? "Opening Hub…" : "Creating Hub…") : "Create Hub"}
               </button>
             </div>
           </form>
