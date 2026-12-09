@@ -4,21 +4,29 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { apiRequest, toastMock } = vi.hoisted(() => ({
+const { apiRequest, toastMock, studioGamesMock } = vi.hoisted(() => ({
   apiRequest: vi.fn(),
-  toastMock: vi.fn()
+  toastMock: vi.fn(),
+  studioGamesMock: vi.fn()
 }));
 
 vi.mock("../../services/api", async importOriginal => {
   const actual = await importOriginal<typeof import("../../services/api")>();
   return { ...actual, request: apiRequest };
 });
+vi.mock("../api", async importOriginal => {
+  const actual = await importOriginal<typeof import("../api")>();
+  return {
+    ...actual,
+    studioApi: { ...actual.studioApi, games: studioGamesMock }
+  };
+});
 vi.mock("../../app/state", () => ({
   useApp: () => ({ account: { id: "acct-1", email: "host@example.com" }, toast: toastMock })
 }));
 
-import { StudioJamsPage, StudioPlaytestsPage } from "./StudioJamsPlaytests";
-import { ArcadePlaytestsPanel } from "../playtests";
+import { StudioJamsPage } from "./StudioJamsPlaytests";
+import { StudioHome } from "../GlintStudio";
 
 let root: Root;
 let host: HTMLDivElement;
@@ -37,6 +45,7 @@ beforeEach(() => {
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
   apiRequest.mockReset().mockResolvedValue({ items: [] });
   toastMock.mockReset();
+  studioGamesMock.mockReset().mockResolvedValue({ items: [] });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -116,163 +125,63 @@ describe("StudioJamsPage", () => {
   });
 });
 
-describe("Private Playtest Vaults UI (Studio & Arcade)", () => {
-  it("preserves joined playtests on reload in StudioPlaytestsPage and submits bug feedback", async () => {
-    apiRequest.mockImplementation(async (path: string, method = "GET") => {
-      if (path === "/glint/playtests" && method === "GET") {
-        return {
-          entitled: true,
-          owned: [],
-          joined: [
-            {
-              id: "ptv-joined-1",
-              title: "Combat Alpha Vault",
-              versionLabel: "0.3.0-alpha",
-              buildKind: "glint",
-              gameId: "game-combat-alpha",
-              summary: "Test the new parry timing."
-            }
-          ]
-        };
-      }
-      if (path === "/member-tools/toolkit-context") return { games: [], projects: [] };
-      if (path === "/glint/playtests/ptv-joined-1/feedback" && method === "GET") {
-        return { items: [] };
-      }
-      if (path === "/glint/playtests/ptv-joined-1/feedback" && method === "POST") {
-        return {
-          id: "ptf-1",
-          vaultId: "ptv-joined-1",
-          testerName: "Nova",
-          category: "bug",
-          severity: "high",
-          summary: "Parry freezes input",
-          details: "Pressing parry twice locks movement until reload.",
-          kanbanTaskId: "task-123",
-          status: "open",
-          createdAt: "2026-12-08T12:00:00Z"
-        };
-      }
-      return {};
+describe("StudioHome Tester Suite CTAs", () => {
+  it("shows direct Request Playtesters CTAs linking to /testing/new?glintGameId= for both draft and published games", async () => {
+    studioGamesMock.mockResolvedValue({
+      items: [
+        {
+          id: "game-draft-1",
+          ownerId: "p-1",
+          slug: "combat-alpha",
+          title: "Combat Alpha",
+          description: "Unpublished draft build",
+          state: "draft",
+          price: 0,
+          revision: 2,
+          rightsConfirmed: false,
+          createdAt: "2026-12-08T00:00:00Z",
+          updatedAt: "2026-12-08T00:00:00Z",
+          sample: false,
+          genres: ["action"],
+          controls: ["keyboard"],
+          orientation: "landscape",
+          advanced: false,
+          screenshots: [],
+          contentRating: null
+        },
+        {
+          id: "game-live-2",
+          ownerId: "p-1",
+          slug: "star-runner",
+          title: "Star Runner",
+          description: "Published live build",
+          state: "published",
+          price: 499,
+          revision: 5,
+          rightsConfirmed: true,
+          createdAt: "2026-12-08T00:00:00Z",
+          updatedAt: "2026-12-08T00:00:00Z",
+          sample: false,
+          genres: ["arcade"],
+          controls: ["keyboard"],
+          orientation: "landscape",
+          advanced: false,
+          screenshots: [],
+          contentRating: null
+        }
+      ]
     });
 
     await act(async () => {
-      root.render(createElement(MemoryRouter, {}, createElement(StudioPlaytestsPage)));
+      root.render(createElement(MemoryRouter, {}, createElement(StudioHome)));
       await new Promise(r => setTimeout(r, 20));
     });
 
-    expect(host.textContent).toContain("Joined Playtests (1)");
-    expect(host.textContent).toContain("Combat Alpha Vault");
-
-    const openFormBtn = Array.from(host.querySelectorAll("button")).find(btn =>
-      btn.textContent?.includes("Send Bug / Feedback")
+    const playtesterLinks = [...host.querySelectorAll<HTMLAnchorElement>("a")].filter(
+      a => a.textContent?.trim() === "Request Playtesters"
     );
-    expect(openFormBtn).toBeTruthy();
-
-    await act(async () => {
-      openFormBtn!.click();
-      await new Promise(r => setTimeout(r, 20));
-    });
-
-    const summaryInput = host.querySelector<HTMLInputElement>(
-      'input[placeholder*="Character clips"]'
-    )!;
-    const detailsInput = host.querySelector<HTMLTextAreaElement>(
-      'textarea[placeholder*="What happened"]'
-    )!;
-    expect(summaryInput).toBeTruthy();
-    expect(detailsInput).toBeTruthy();
-
-    await act(async () => {
-      setInputValue(summaryInput, "Parry freezes input");
-      setInputValue(detailsInput, "Pressing parry twice locks movement until reload.");
-    });
-
-    const submitBtn = Array.from(host.querySelectorAll("button")).find(btn =>
-      btn.textContent?.includes("Submit Feedback")
-    );
-    expect(submitBtn?.disabled).toBe(false);
-
-    await act(async () => {
-      submitBtn!.click();
-      await new Promise(r => setTimeout(r, 20));
-    });
-
-    expect(apiRequest).toHaveBeenCalledWith(
-      "/glint/playtests/ptv-joined-1/feedback",
-      "POST",
-      expect.objectContaining({
-        category: "bug",
-        summary: "Parry freezes input",
-        details: "Pressing parry twice locks movement until reload."
-      })
-    );
-    expect(host.textContent).toContain("Parry freezes input");
-    expect(host.textContent).toContain("Synced to Kanban");
-  });
-
-  it("lets players redeem an invite code in ArcadePlaytestsPanel and loads the joined playtest", async () => {
-    let redeemed = false;
-    apiRequest.mockImplementation(async (path: string, method = "GET") => {
-      if (path === "/glint/playtests" && method === "GET") {
-        return {
-          entitled: false,
-          owned: [],
-          joined: redeemed
-            ? [
-                {
-                  id: "ptv-2",
-                  title: "Dungeon Beta",
-                  versionLabel: "0.4.0-beta",
-                  buildKind: "glint",
-                  gameId: "game-dungeon"
-                }
-              ]
-            : []
-        };
-      }
-      if (path === "/glint/playtests/redeem" && method === "POST") {
-        redeemed = true;
-        return {
-          vaultId: "ptv-2",
-          title: "Dungeon Beta",
-          versionLabel: "0.4.0-beta",
-          buildKind: "glint",
-          gameId: "game-dungeon",
-          buildUrl: null
-        };
-      }
-      if (path === "/glint/playtests/ptv-2/feedback" && method === "GET") {
-        return { items: [] };
-      }
-      return {};
-    });
-
-    await act(async () => {
-      root.render(createElement(MemoryRouter, {}, createElement(ArcadePlaytestsPanel)));
-      await new Promise(r => setTimeout(r, 20));
-    });
-
-    const codeInput = host.querySelector<HTMLInputElement>(
-      'input[placeholder="PLAY-XXXX-XXXX-XXXX"]'
-    )!;
-    await act(async () => {
-      setInputValue(codeInput, "PLAY-ABCD-EF12-3456");
-    });
-
-    const redeemBtn = Array.from(host.querySelectorAll("button")).find(btn =>
-      btn.textContent?.includes("Redeem Code")
-    );
-    await act(async () => {
-      redeemBtn!.click();
-      await new Promise(r => setTimeout(r, 30));
-    });
-
-    expect(apiRequest).toHaveBeenCalledWith("/glint/playtests/redeem", "POST", {
-      code: "PLAY-ABCD-EF12-3456"
-    });
-    expect(host.textContent).toContain("Joined Playtests (1)");
-    expect(host.textContent).toContain("Dungeon Beta");
-    expect(host.textContent).toContain("Submit Feedback");
+    const hrefs = playtesterLinks.map(a => a.getAttribute("href"));
+    expect(hrefs).toContain("/testing/new?glintGameId=game-draft-1");
+    expect(hrefs).toContain("/testing/new?glintGameId=game-live-2");
   });
 });

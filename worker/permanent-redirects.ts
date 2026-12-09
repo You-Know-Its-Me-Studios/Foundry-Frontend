@@ -11,6 +11,18 @@ export function publicPermanentRedirect(url: URL): string | undefined {
       ? `/glint/jams${suffix}${url.search}`
       : `${GLINT_ORIGIN}/jams${suffix}${url.search}`;
   };
+  if (
+    url.pathname === "/glint/studio/playtests" ||
+    url.pathname.startsWith("/glint/studio/playtests/")
+  ) {
+    return `/testing${url.search}`;
+  }
+  if (
+    url.pathname === "/glint/library" &&
+    (url.searchParams.get("tab") === "playtests" || url.searchParams.get("view") === "playtests")
+  ) {
+    return "/workspace/testing";
+  }
   if (url.pathname === "/jams") return glintJams();
   const jamSlug = /^\/jams\/([a-zA-Z0-9_-]{1,80})$/.exec(url.pathname);
   if (jamSlug) return glintJams(jamSlug[1]);

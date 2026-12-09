@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { canonicalPathFor, paginationSuffix, robotsFor } from "./seo";
+import { canonicalDestination } from "./origins";
 import { publicPermanentRedirect } from "../../worker/permanent-redirects";
 import { pageStructuredData, readGlintPass, readMembershipPlans } from "../content/structured-data";
 
@@ -31,6 +32,18 @@ it("moves ?page=1 to the bare listing and consolidates retired learning and jam 
   expect(move("https://joinfoundry.xyz/learning/hive-coding")).toBe("/help/foundry/hive-coding");
   expect(move("https://joinfoundry.xyz/jams")).toBe("https://glint.joinfoundry.xyz/jams");
   expect(move("https://joinfoundry.xyz/learning/sprints")).toBe("https://glint.joinfoundry.xyz/jams");
+  expect(move("https://joinfoundry.xyz/glint/studio/playtests")).toBe("/testing");
+  expect(move("https://joinfoundry.xyz/glint/studio/playtests?target=glint")).toBe("/testing?target=glint");
+  expect(move("https://joinfoundry.xyz/glint/library?tab=playtests")).toBe("/workspace/testing");
+  expect(move("https://joinfoundry.xyz/glint/library?view=playtests")).toBe("/workspace/testing");
+  expect(move("https://joinfoundry.xyz/glint/library")).toBeUndefined();
+
+  expect(canonicalDestination("/testing/new?hubId=hub-1", "alloy.joinfoundry.xyz")).toBe(
+    "https://joinfoundry.xyz/testing/new?hubId=hub-1"
+  );
+  expect(canonicalDestination("/testing?target=glint", "glint.joinfoundry.xyz")).toBe(
+    "https://joinfoundry.xyz/testing?target=glint"
+  );
 });
 
 it("describes Foundry, Alloy and Glint with the pricing API's plan prices on the home and pricing pages", () => {

@@ -552,6 +552,9 @@ function EmptyArcade({ passBand }: { passBand: ReactNode }) {
             <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/studio")}>
               Open Glint Studio
             </Link>
+            <a className="glint-button" href={foundryUrl("/testing?target=glint")}>
+              Test Unreleased Games
+            </a>
             <Link className="glint-button" to={glintPath("/help")}>
               How Glint works
             </Link>
@@ -606,6 +609,17 @@ export function GlintHomeView({ home, passBand }: { home: GlintHomeData; passBan
       <GameWall title="New on Glint" items={newest} more={glintPath("/search")} genres={genres} />
       <GameRow title="Multiplayer" items={multiplayer} more={glintPath("/rooms")} genres={genres} />
       <GameRow title="On Sale" items={onSale} more={`${glintPath("/search")}?price=sale`} genres={genres} />
+      <section className="glint-band" aria-label="Test Unreleased Games">
+        <div className="glint-band-copy">
+          <h2>Test unreleased Glint builds</h2>
+          <p>
+            Play draft browser builds before launch, file structured bug reports with verified playtime, and earn 0%-fee bounties or merit rank on Foundry.
+          </p>
+        </div>
+        <a className="glint-button" href={foundryUrl("/testing?target=glint")}>
+          Test Unreleased Games
+        </a>
+      </section>
       {passBand}
       {genres.length > 0 && (
         <section className="glint-genre-index" aria-label="Genres">

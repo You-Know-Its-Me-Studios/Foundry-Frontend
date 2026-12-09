@@ -80,6 +80,7 @@ Public information may be indexed for search and retrieved by user-requested AI 
 - [Foundry vs Linktree for Developers](${CANONICAL_ORIGIN}/compare/linktree-for-developers): Free basic Link-in-Bio, 3D Business Card Studio, earned Proofline, and Pro white-label portfolios.
 - [Foundry vs presskit() / press kitty](${CANONICAL_ORIGIN}/compare/dopresskit-press-kitty): Free auto-compiled live project presskits, verified credits, and Markdown fact sheets.
 - [Foundry Alloy vs Discord for Game Teams](${CANONICAL_ORIGIN}/compare/discord-for-game-teams): Hubs, Kanban boards, visual Workbench build reviews, Pinned Decisions, and MCP file-scope locks.
+- [Foundry Testing vs testfi.app & getplaytests.dev](${CANONICAL_ORIGIN}/compare/playtesting-platforms): 0% platform fee, merit-ranked human testers, inline Glint draft launches, Package X-Ray binary scans, and 1-click Alloy Kanban export.
 ${llmsSections()}
 ## Public Discovery
 - [Projects](${CANONICAL_ORIGIN}/projects): Published projects and open roles.
@@ -508,6 +509,24 @@ const COMPARE_PAGES: Record<string, {
     faq: [
       { question: "Is Alloy free for indie game and software teams?", answer: "Yes. Full Alloy workspace access including Hubs, Rooms, Threads, Kanban boards, Workbench build reviews, Direct Messages, Pulse, and 10 MB attachments is free at $0 per collaborator seat." },
       { question: "Can AI coding agents read Alloy Hubs and Kanban boards?", answer: "Yes. Connect Claude Code, Cursor, or Codex to Foundry MCP (/mcp) to read Agent Context, create Kanban cards, claim file-scope locks, and post handoffs automatically." }
+    ]
+  },
+  "playtesting-platforms": {
+    title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
+    description: "Compare Foundry's 0%-fee merit-ranked Tester Suite against testfi.app and getplaytests.dev: $0 platform cut, Glint draft builds with verified playtime, Package X-Ray APK/ZIP scans, and 1-click Alloy Kanban export.",
+    competitor: "testfi.app / getplaytests.dev",
+    summary: "Foundry Testing lets builders run $0 community tests or upfront-funded human bounties ($3 to $500 per tester) at 0% platform fee, backed by a 5-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
+    points: [
+      "0% Foundry platform fee on paid bounties (standard Stripe card processing passes through transparently); $0 free community tests require zero payout setup.",
+      "5-tier Bayesian merit ladder (Probation to Top-Tier) with mandatory Proof-of-Work checks and anti-slop similarity filtering.",
+      "Inline claim-scoped Glint draft launches with server-verified active playtime and automatic crash capture.",
+      "Package X-Ray static inspection on uploaded APK and ZIP builds plus 1-click bug export to Alloy Hub Kanban boards."
+    ],
+    ctaLabel: "Open Foundry Testing",
+    ctaHref: "/testing",
+    faq: [
+      { question: "Does Foundry charge a platform fee on paid playtests?", answer: "No. Foundry takes a 0% platform fee on test bounties. Creators fund the bounty pool upfront and cover only standard Stripe card processing pass-through." },
+      { question: "What build types does Foundry Testing support?", answer: "Foundry Testing supports unpublished draft or published Glint HTML5/WebGL builds, web app URLs, TestFlight links, and Package X-Ray inspected Android APKs and Desktop ZIP archives." }
     ]
   }
 };

@@ -1,4 +1,4 @@
-import { ALLOY_ORIGIN, GLINT_ORIGIN, isAlloyHostname, isGlintHostname } from "../src/domain/origins";
+import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, GLINT_ORIGIN, isAlloyHostname, isGlintHostname } from "../src/domain/origins";
 import { publicReadHeaders } from "./edge-identity";
 import { glintAgentPresentation, glintPublicPage, glintRoute } from "./glint-pages";
 import { alloyLlms, alloyPage, alloyRobots, isSocialUnfurlBot, renderAlloyPage } from "./alloy-public";
@@ -27,15 +27,31 @@ interface GlintPublicMeta {
 
 const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password)\/?$/;
 const glintStaticAsset = /^\/glint\/(?:fonts\/|.*\.(?:woff2?|svg|png|jpe?g|webp|ico|css|js|json|webmanifest)$)/i;
+const retiredGlintPlaytests = /^\/(?:glint\/)?studio\/playtests(?:\/.*)?$/;
+const isRetiredGlintLibraryPlaytests = (url: URL) =>
+  /^\/(?:glint\/)?library\/?$/.test(url.pathname) &&
+  (url.searchParams.get("tab") === "playtests" || url.searchParams.get("view") === "playtests");
 export function applicationHostRedirect(request: Request): Response | undefined {
   const url = new URL(request.url), foundry = ["joinfoundry.xyz", "www.joinfoundry.xyz"].includes(url.hostname);
   if (foundry && (/^\/alloy(?:\/|$)/.test(url.pathname) || accountPath.test(url.pathname) && url.searchParams.get("app") === "alloy")) {
     const target = new URL(ALLOY_ORIGIN); target.pathname = url.pathname.replace(/^\/alloy(?=\/|$)/, "") || "/"; target.search = url.search;
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   }
-  if (foundry && /^\/glint(?:\/|$)/.test(url.pathname) && !glintStaticAsset.test(url.pathname)) {
+  if (
+    foundry &&
+    /^\/glint(?:\/|$)/.test(url.pathname) &&
+    !glintStaticAsset.test(url.pathname) &&
+    !retiredGlintPlaytests.test(url.pathname) &&
+    !isRetiredGlintLibraryPlaytests(url)
+  ) {
     const target = new URL(GLINT_ORIGIN); target.pathname = url.pathname.replace(/^\/glint(?=\/|$)/, "") || "/"; target.search = url.search;
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  }
+  if (isGlintHostname(url.hostname) && retiredGlintPlaytests.test(url.pathname)) {
+    return new Response(null, { status: 301, headers: { Location: `${FOUNDRY_ORIGIN}/testing${url.search}`, "Cache-Control": "no-store" } });
+  }
+  if (isGlintHostname(url.hostname) && isRetiredGlintLibraryPlaytests(url)) {
+    return new Response(null, { status: 301, headers: { Location: `${FOUNDRY_ORIGIN}/workspace/testing`, "Cache-Control": "no-store" } });
   }
   const prefix = isAlloyHostname(url.hostname) ? "/alloy" : isGlintHostname(url.hostname) ? "/glint" : undefined;
   if (prefix && (url.pathname === prefix || url.pathname.startsWith(prefix + "/")) && !(prefix === "/glint" && glintStaticAsset.test(url.pathname))) {

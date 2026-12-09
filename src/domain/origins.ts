@@ -92,14 +92,14 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     url.hostname = "alloy.joinfoundry.xyz";
   } else if (
     isAlloyHostname(hostname) &&
-    /^(?:\/(?:workspace|projects|marketplace|stores|learning|pricing|help|terms|privacy|portfolio|blog)(?:\/|$)|\/people\/)/.test(
+    /^(?:\/(?:workspace|projects|testing|marketplace|stores|learning|pricing|help|terms|privacy|portfolio|blog)(?:\/|$)|\/people\/)/.test(
       url.pathname
     )
   )
     url.hostname = "joinfoundry.xyz";
   else if (
     isGlintHostname(hostname) &&
-    /^(?:\/(?:workspace|projects|marketplace|stores|learning|pricing|terms|privacy|portfolio|blog)(?:\/|$)|\/people\/)/.test(
+    /^(?:\/(?:workspace|projects|testing|marketplace|stores|learning|pricing|terms|privacy|portfolio|blog)(?:\/|$)|\/people\/)/.test(
       url.pathname
     )
   )

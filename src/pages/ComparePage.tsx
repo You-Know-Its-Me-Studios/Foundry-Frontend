@@ -14,7 +14,8 @@ export type CompareSlug =
   | "gumroad"
   | "linktree-for-developers"
   | "dopresskit-press-kitty"
-  | "discord-for-game-teams";
+  | "discord-for-game-teams"
+  | "playtesting-platforms";
 
 type ComparisonRow = {
   capability: string;
@@ -376,6 +377,75 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     ],
     primaryCta: { label: "Connect Foundry MCP", to: "/mcp" },
     secondaryCta: { label: "Import a GitHub Repo", to: "/try/github-import" }
+  },
+  "playtesting-platforms": {
+    slug: "playtesting-platforms",
+    navLabel: "Foundry Testing vs testfi.app & getplaytests.dev",
+    title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
+    eyebrow: "Honest Platform Comparison · Playtesting & QA",
+    answerIntro:
+      "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry Testing takes a 0% platform fee, supports both $0 open community tests and upfront-funded human bounties ($3 to $500 per tester), enforces merit-ranked quality tiers, and connects directly to Glint draft builds, Package X-Ray binary scans, and Alloy Kanban.",
+    competitorName: "testfi.app / getplaytests.dev",
+    rows: [
+      {
+        capability: "Platform fee & pricing model",
+        foundry: "0% Foundry fee. Post $0 free community tests anytime, or fund paid bounties ($3 to $500 per tester, $10 minimum pool) upfront with only standard Stripe card processing passed through.",
+        alternative: "Fixed per-session packages, recurring subscriptions, or platform markups on top of tester compensation."
+      },
+      {
+        capability: "Tester quality & anti-slop enforcement",
+        foundry: "5-tier Bayesian merit ladder (Probation, Unproven, Proven, Trusted, Top-Tier). Paid requests filter by earned rank; mandatory 40+ char per-scenario notes, media or verified playtime proof, and copy-paste similarity checks filter out AI slop.",
+        alternative: "External tester pools or AI-assisted summaries with limited transparent per-tester merit history or creator-side reliability scores."
+      },
+      {
+        capability: "Browser game & unpublished draft testing",
+        foundry: "Direct claim-scoped Glint draft launches inside an isolated iframe with tamper-proof server playtime tracking (3 to 15 min) and automatic client crash attachment.",
+        alternative: "External links, Steam keys, or standalone build uploads with manual playtime self-reporting and no integrated crash capture."
+      },
+      {
+        capability: "Mobile APK & Desktop ZIP safety",
+        foundry: "Uploaded APK and ZIP builds stay quarantined until automated Package X-Ray static inspection passes, displaying outbound hosts, binary counts, system touchpoints, and SHA-256 before download.",
+        alternative: "Manual file sharing or TestFlight links without automated static inspection cards for testers."
+      },
+      {
+        capability: "Built-in capture & bug triage workflow",
+        foundry: "In-browser screen+mic (60s) and voice (180s) recorder, structured severity/repro bug entries, and 1-click export straight to an Alloy Hub Kanban board.",
+        alternative: "External Loom/OBS uploads and manual copy-paste into Jira, Linear, or Trello."
+      },
+      {
+        capability: "Payment fairness & review accountability",
+        foundry: "Upfront funded pool on paid tests. Rating (1 to 5 stars) never withholds payout on approved work; objective rejections require a strict 4-reason code with a 48-hour appeal window and 5-day auto-release countdown.",
+        alternative: "Platform-specific moderation or upfront agency fees with variable revision and dispute terms."
+      }
+    ],
+    chooseFoundry: [
+      "You want 100% of your testing budget to reach real humans at 0% platform fee, or you want $0 community testing without paying per-seat QA subscriptions.",
+      "You build browser games on Glint, ship APK/ZIP releases that need Package X-Ray trust checks, or triage bugs inside an Alloy Hub Kanban board.",
+      "You want bidirectional accountability where sharp testers climb into paid work and low-effort AI filler gets dropped into Probation."
+    ],
+    chooseAlternative: [
+      "You want a managed enterprise QA vendor or agency to recruit niche demographics, run scheduled live interviews, or handle Steam/console NDA logistics for you.",
+      "You want instant automated smoke scripts or synthetic AI personas running nightly CI checks instead of human playtesters."
+    ],
+    faqs: [
+      {
+        question: "How does Foundry Testing operate at a 0% platform fee?",
+        answer:
+          "Foundry takes $0 on test bounties. On paid tests, the creator funds the bounty pool upfront and covers Stripe's standard card processing pass-through (2.9% + $0.30 US domestic, 4.4% + $0.30 international) so Foundry neither profits nor loses money on payouts. Foundry makes its revenue from optional Pro ($19/mo) and Studio ($39/mo) plans and Marketplace fees."
+      },
+      {
+        question: "Can I run free $0 tests without setting up Stripe?",
+        answer:
+          "Yes. Free ($0) community test requests and free test claims require zero Stripe setup. Builders who hold Proven or higher Tester Rank can gate free tests to Proven+ testers; otherwise free tests are open to all verified accounts."
+      },
+      {
+        question: "How does Foundry stop testers from submitting ChatGPT filler?",
+        answer:
+          "Every submission requires concrete Pass/Fail/Blocked results with 40+ character notes per scenario, server-verified Glint playtime (or a screen/voice clip or 2+ unique-hash screenshots on non-Glint builds), and server-side n-gram similarity checks against recycled reports. Low creator ratings drop bad testers below 2.80 into Probation, locking them out of all paid tests."
+      }
+    ],
+    primaryCta: { label: "Browse Open Tests", to: "/testing" },
+    secondaryCta: { label: "Post a Test Request", to: "/testing/new" }
   }
 };
 

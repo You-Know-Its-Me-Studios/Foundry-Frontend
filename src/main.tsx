@@ -110,11 +110,25 @@ const Agreements = lazyPage(() =>
 const CommercialOnboardingPage = lazyPage(() =>
   import("./pages/CommercialOnboarding").then(module => ({ default: module.CommercialOnboardingPage }))
 );
-const Testing = lazyPage(() =>
-  import("./pages/Testing").then(module => ({ default: module.Testing }))
+const TestingDirectory = lazyPage(() =>
+  import("./testing/TestingDirectory").then(module => ({ default: module.TestingDirectory }))
+);
+const TestingCreate = lazyPage(() =>
+  import("./testing/TestingCreate").then(module => ({ default: module.TestingCreate }))
+);
+const TestingDetail = lazyPage(() =>
+  import("./testing/TestingDetail").then(module => ({ default: module.TestingDetail }))
+);
+const TestingClaimWorkbench = lazyPage(() =>
+  import("./testing/TestingClaimWorkbench").then(module => ({
+    default: module.TestingClaimWorkbench
+  }))
+);
+const TestingManage = lazyPage(() =>
+  import("./testing/TestingManage").then(module => ({ default: module.TestingManage }))
 );
 const WorkspaceTesting = lazyPage(() =>
-  import("./pages/Testing").then(module => ({ default: module.WorkspaceTesting }))
+  import("./testing/WorkspaceTesting").then(module => ({ default: module.WorkspaceTesting }))
 );
 const IdentityComplete = lazyPage(() =>
   import("./pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
@@ -546,9 +560,33 @@ const routes: RouteObject[] = [
           { path: "blog", element: <BlogIndex /> },
           { path: "blog/:slug", element: <BlogPost /> },
           { path: "projects", element: <Discovery /> },
-          { path: "testing", element: <Testing /> },
-          { path: "testing/new", element: <Testing create /> },
+          { path: "testing", element: <TestingDirectory /> },
+          {
+            path: "testing/new",
+            element: (
+              <RequireSession>
+                <TestingCreate />
+              </RequireSession>
+            )
+          },
           { path: "testing/me", element: <Navigate replace to="/workspace/testing" /> },
+          {
+            path: "testing/claims/:claimId",
+            element: (
+              <RequireSession>
+                <TestingClaimWorkbench />
+              </RequireSession>
+            )
+          },
+          {
+            path: "testing/manage/:id",
+            element: (
+              <RequireSession>
+                <TestingManage />
+              </RequireSession>
+            )
+          },
+          { path: "testing/:id", element: <TestingDetail /> },
           { path: "people", element: <Discovery people /> },
           { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
           { path: "oauth/consent/:uid", element: <OAuthConsent /> },

@@ -193,11 +193,11 @@ function security(response) {
   // JavaScript eval and inline scripts stay blocked; only WebAssembly compilation is allowed.
   assert.doesNotMatch(policy, /script-src(?:-elem|-attr)?[^;]*'(?:unsafe-inline|unsafe-eval)'/);
   assert.match(policy, /script-src [^;]*'wasm-unsafe-eval'/);
-  assert.match(policy, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms https:\/\/api\.joinfoundry\.xyz wss:\/\/api\.joinfoundry\.xyz/);
+  assert.match(policy, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms https:\/\/api\.joinfoundry\.xyz wss:\/\/api\.joinfoundry\.xyz https:\/\/\*\.r2\.cloudflarestorage\.com https:\/\/api\.stripe\.com https:\/\/js\.stripe\.com/);
   assert.match(policy, /script-src [^;]*https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms/);
-  assert.match(policy, /frame-src 'self' https:\/\/verify\.didit\.me https:\/\/api\.joinfoundry\.xyz https:\/\/downloads\.joinfoundry\.xyz https:\/\/games\.joinfoundry\.xyz https:\/\/challenges\.cloudflare\.com(?:;|$)/);
+  assert.match(policy, /frame-src 'self' https:\/\/verify\.didit\.me https:\/\/api\.joinfoundry\.xyz https:\/\/downloads\.joinfoundry\.xyz https:\/\/games\.joinfoundry\.xyz https:\/\/challenges\.cloudflare\.com https:\/\/js\.stripe\.com https:\/\/hooks\.stripe\.com(?:;|$)/);
   assert.doesNotMatch(policy, /foundry-delivery-dev\.youknowitsmestudios\.workers\.dev/);
-  assert.match(policy, /script-src [^;]*https:\/\/challenges\.cloudflare\.com/);
+  assert.match(policy, /script-src [^;]*https:\/\/challenges\.cloudflare\.com https:\/\/js\.stripe\.com/);
   for (const directive of ["object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'"])
     assert.ok(policy.split(";").map(value => value.trim()).includes(directive));
   if (!response.headers["content-type"]?.includes("text/html")) return;
@@ -324,6 +324,8 @@ try {
     ["/learning/challenges", "https://joinfoundry.xyz/learning/courses"],
     ["/learning/sprints", "https://glint.joinfoundry.xyz/jams"],
     ["/jams", "https://glint.joinfoundry.xyz/jams"],
+    ["/glint/studio/playtests", "https://joinfoundry.xyz/testing"],
+    ["/glint/library?tab=playtests", "https://joinfoundry.xyz/workspace/testing"],
     ["/news", "https://joinfoundry.xyz/blog"],
     ["/learning/hive-coding", "https://joinfoundry.xyz/help/foundry/hive-coding"],
     ["/learning/hive-coding.md", "https://joinfoundry.xyz/help/foundry/hive-coding.md"],
@@ -333,6 +335,12 @@ try {
     ["/projects?page=1", "https://joinfoundry.xyz/projects"]
   ]) {
     const response = await get(path); assert.equal(response.status, 301, path); assert.equal(response.headers.location, location, path); checks++;
+  }
+  for (const [path, location] of [
+    ["/studio/playtests", "https://joinfoundry.xyz/testing"],
+    ["/library?tab=playtests", "https://joinfoundry.xyz/workspace/testing"]
+  ]) {
+    const response = await get(path, "glint.joinfoundry.xyz"); assert.equal(response.status, 301, path); assert.equal(response.headers.location, location, path); checks++;
   }
   const second = await get("/projects?page=2"), secondDocument = new JSDOM(second.body).window.document;
   assert.equal(second.status, 200); assert.equal(second.headers["x-robots-tag"], undefined);

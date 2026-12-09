@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useId, type ReactNode } from "react";
+import { Link, Navigate } from "react-router-dom";
 import { PageLoader, SectionLoader } from "../components/loading/Loaders";
+import { foundryUrl } from "../domain/origins";
 import "./brand.css";
 
 function GlintEmblemPaths({ uid }: { uid: string }) {
@@ -151,4 +152,19 @@ export function GlintEmpty({
       {action}
     </section>
   );
+}
+
+/** Redirects a retired Glint route to its Foundry destination (cross-origin on Glint's host, client-side locally). */
+export function FoundryRedirect({ to }: { to: string }) {
+  const destination = foundryUrl(to);
+  const isExternal = /^https?:\/\//.test(destination);
+  useEffect(() => {
+    if (isExternal) {
+      window.location.replace(destination);
+    }
+  }, [destination, isExternal]);
+  if (!isExternal) {
+    return <Navigate to={destination} replace />;
+  }
+  return <GlintLoader label="Redirecting to Foundry Tester Suite…" />;
 }

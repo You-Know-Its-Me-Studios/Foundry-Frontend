@@ -19,8 +19,7 @@ import {
 import { useGlintMobileScreen, useGlintTouchDevice } from "./surface";
 import { useGenres, useGlintMe } from "./GlintApp";
 import { useSignIn } from "./sign-in";
-import { GlintEmpty, GlintLoader, SectionHead } from "./brand";
-import { ArcadePlaytestsPanel } from "./playtests";
+import { FoundryRedirect, GlintEmpty, GlintLoader, SectionHead } from "./brand";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
 import { supportContactEmail } from "../content/legal-contact";
 import {
@@ -424,19 +423,20 @@ export function GlintCreator() {
   );
 }
 
-const LIBRARY_VIEWS = [
-  { value: "all", label: "All" },
-  { value: "owned", label: "Owned" },
-  { value: "recent", label: "Recently Played" },
-  { value: "wishlist", label: "Wishlist" },
-  { value: "playtests", label: "Playtests" },
-] as const;
+type LibraryView = "all" | "owned" | "recent" | "wishlist";
 
-type LibraryView = (typeof LIBRARY_VIEWS)[number]["value"];
+function getLibraryViews() {
+  return [
+    { value: "all", label: "All" },
+    { value: "owned", label: "Owned" },
+    { value: "recent", label: "Recently Played" },
+    { value: "wishlist", label: "Wishlist" },
+  ] as const;
+}
 
 function readLibraryView(params: URLSearchParams): LibraryView {
   const raw = params.get("tab") || params.get("view");
-  return LIBRARY_VIEWS.some(tab => tab.value === raw) ? (raw as LibraryView) : "all";
+  return raw === "owned" || raw === "recent" || raw === "wishlist" ? raw : "all";
 }
 
 function libraryTags(item: GlintLibraryItem) {
@@ -501,9 +501,22 @@ function FreeMeter({ meter, onSignIn }: { meter: GlintFreeMeter; onSignIn: () =>
 }
 
 export function GlintLibrary() {
+  const [params, setParams] = useSearchParams();
+  if (params.get("tab") === "playtests" || params.get("view") === "playtests") {
+    return <FoundryRedirect to="/workspace/testing" />;
+  }
+  return <GlintLibraryContent params={params} setParams={setParams} />;
+}
+
+function GlintLibraryContent({
+  params,
+  setParams,
+}: {
+  params: URLSearchParams;
+  setParams: ReturnType<typeof useSearchParams>[1];
+}) {
   const { account } = useApp(), signIn = useSignIn();
   const mobileScreen = useGlintMobileScreen();
-  const [params, setParams] = useSearchParams();
   const view = readLibraryView(params);
   const setView = (nextView: LibraryView) => {
     const next = new URLSearchParams(params);
@@ -528,11 +541,23 @@ export function GlintLibrary() {
 
   return (
     <div className="glint-page glint-library">
-      <h1>Library</h1>
+      <header className="glint-page-head">
+        <h1>Library</h1>
+        <div className="glint-page-head-actions">
+          <a className="glint-button glint-button-small" href={foundryUrl("/testing?target=glint")}>
+            Test Unreleased Games
+          </a>
+          {account && (
+            <a className="glint-head-link" href={foundryUrl("/workspace/testing")}>
+              My Tests
+            </a>
+          )}
+        </div>
+      </header>
       <div className="glint-library-layout">
         <div className="glint-library-main">
           <div className="glint-tabs" role="tablist" aria-label="Library">
-            {LIBRARY_VIEWS.map(tab => (
+            {getLibraryViews().map(tab => (
               <button
                 key={tab.value}
                 type="button"
@@ -545,22 +570,7 @@ export function GlintLibrary() {
               </button>
             ))}
           </div>
-          {view === "playtests" ? (
-            account ? (
-              <ArcadePlaytestsPanel />
-            ) : (
-              <GlintEmpty
-                title="Private Playtests"
-                action={
-                  <button type="button" className="glint-button glint-button-accent" onClick={signIn}>
-                    Sign In
-                  </button>
-                }
-              >
-                <p>Sign in to redeem a playtest invite code, access private builds, and send bug reports to creators.</p>
-              </GlintEmpty>
-            )
-          ) : library.loading && !library.value ? (
+          {library.loading && !library.value ? (
             <GlintLoader label="Loading your library…" />
           ) : library.error ? (
             <GlintError message={library.error} retry={library.retry} />
@@ -777,6 +787,7 @@ export function GlintHelp() {
               <li><a href={foundryUrl("/help/glint/upload-a-build")}>Upload a build</a></li>
               <li><a href={foundryUrl("/help/developers/glint-sdk")}>Glint SDK quickstart</a></li>
               <li><a href={foundryUrl("/help/developers/glint-sdk-api")}>JavaScript API reference</a></li>
+              <li><a href={foundryUrl("/testing/new")}>Request human playtesters on Foundry Testing</a></li>
             </ul>
           </section>
           <p className="glint-muted">

@@ -377,6 +377,9 @@ export function GlintAccount() {
               <a className="glint-button" href={foundryUrl("/workspace/billing")}>
                 Billing &amp; Plan
               </a>
+              <a className="glint-button" href={foundryUrl("/workspace/testing")}>
+                My Tests
+              </a>
             </div>
           </section>
           <section className="glint-card" id="sign-out" aria-label="Sign out">

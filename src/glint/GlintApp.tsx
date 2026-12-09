@@ -51,7 +51,7 @@ import {
   type GlintGenre,
   type GlintMe
 } from "./api";
-import { GlintEmpty, GlintLoader } from "./brand";
+import { FoundryRedirect, GlintEmpty, GlintLoader } from "./brand";
 import { GlintFooter } from "./footer";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { GlintSurface } from "./surface";
@@ -113,9 +113,6 @@ const StudioStoragePage = lazy(() =>
 );
 const StudioDocsPage = lazy(() =>
   import("./GlintStudio").then(module => ({ default: module.StudioDocsPage }))
-);
-const StudioPlaytestsPage = lazy(() =>
-  import("./GlintStudio").then(module => ({ default: module.StudioPlaytestsPage }))
 );
 const StudioJamsPage = lazy(() =>
   import("./GlintStudio").then(module => ({ default: module.StudioJamsPage }))
@@ -663,7 +660,8 @@ export function GlintApp() {
         <Route path="help/*" element={<GlintHelp />} />
         <Route path="kids/*" element={<GlintKids />} />
         <Route path="studio" element={<StudioHome />} />
-        <Route path="studio/playtests" element={<StudioPlaytestsPage />} />
+        <Route path="studio/playtests" element={<FoundryRedirect to={`/testing${location.search}`} />} />
+        <Route path="studio/playtests/*" element={<FoundryRedirect to={`/testing${location.search}`} />} />
         <Route path="studio/jams" element={<StudioJamsPage />} />
         <Route path="studio/orders" element={<StudioOrdersPage />} />
         <Route path="studio/payouts" element={<StudioPayoutsPage />} />

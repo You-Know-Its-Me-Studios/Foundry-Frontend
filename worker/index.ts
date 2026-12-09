@@ -34,14 +34,14 @@ function buildContentSecurityPolicy(allowDevDelivery: boolean) {
     "default-src 'self'",
     // 'wasm-unsafe-eval' lets the Workbench 3D viewer compile its meshopt decoder (WebAssembly only;
     // JavaScript eval stays blocked).
-    "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://challenges.cloudflare.com",
+    "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://challenges.cloudflare.com https://js.stripe.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https: data: blob:",
     "font-src 'self'",
-    "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
+    "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com https://api.stripe.com https://js.stripe.com",
     "media-src 'self' https: blob:",
     // games.joinfoundry.xyz serves Glint games; foundry-delivery-dev plays Workbench builds on dev preview only.
-    `frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://games.joinfoundry.xyz${allowDevDelivery ? ` ${DEV_DELIVERY_FRAME_ORIGIN}` : ""} https://challenges.cloudflare.com`,
+    `frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://games.joinfoundry.xyz${allowDevDelivery ? ` ${DEV_DELIVERY_FRAME_ORIGIN}` : ""} https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",

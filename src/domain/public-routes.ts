@@ -30,7 +30,8 @@ export const COMPARE_SLUGS = [
   "gumroad",
   "linktree-for-developers",
   "dopresskit-press-kitty",
-  "discord-for-game-teams"
+  "discord-for-game-teams",
+  "playtesting-platforms"
 ] as const;
 export type CompareSlug = (typeof COMPARE_SLUGS)[number];
 export const COMPARE_PATHS = COMPARE_SLUGS.map(slug => `/compare/${slug}`);

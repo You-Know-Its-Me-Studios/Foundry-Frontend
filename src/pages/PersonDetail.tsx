@@ -262,6 +262,117 @@ type CreatorLinkHubPayload = {
 
 type CreatorHubTab = "overview" | "links" | "store" | "games";
 
+type TesterTier = "probation" | "unproven" | "proven" | "trusted" | "top_tier";
+
+export type TesterReputationResponse = {
+  reputation: {
+    profileId: string;
+    tier: TesterTier;
+    qualityScore: number;
+    completionRate: number;
+    completedCount: number;
+    expiredCount: number;
+    uniqueQualifiedCreators: number;
+    probationRecoveryCount?: number;
+  };
+  isProbation?: boolean;
+  probationRecoveryTarget?: number;
+};
+
+const TESTER_TIER_LABEL: Record<TesterTier, string> = {
+  top_tier: "Top-Tier",
+  trusted: "Trusted",
+  proven: "Proven",
+  unproven: "Unproven",
+  probation: "Probation"
+};
+
+const TESTER_TIER_TONE: Record<TesterTier, string> = {
+  top_tier: "active",
+  trusted: "active",
+  proven: "active",
+  unproven: "neutral",
+  probation: "danger"
+};
+
+export function TesterRankCard({ profileId }: { profileId: string }) {
+  const [payload, setPayload] = useState<TesterReputationResponse | null>(null);
+
+  useEffect(() => {
+    if (!profileId) {
+      setPayload(null);
+      return;
+    }
+    let active = true;
+    fetch(`${API_ROOT}/testing/testers/${encodeURIComponent(profileId)}/reputation`, {
+      credentials: "omit"
+    })
+      .then(res => (res.ok ? (res.json() as Promise<TesterReputationResponse>) : null))
+      .then(data => {
+        if (active) setPayload(data);
+      })
+      .catch(() => {
+        if (active) setPayload(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [profileId]);
+
+  const rep = payload?.reputation;
+  if (!rep) return null;
+  if (rep.completedCount <= 0 && rep.tier !== "probation") return null;
+
+  const tierLabel = TESTER_TIER_LABEL[rep.tier] || "Unproven";
+  const tierTone = TESTER_TIER_TONE[rep.tier] || "neutral";
+  const qualityScore = Number.isFinite(rep.qualityScore) ? rep.qualityScore.toFixed(2) : "0.00";
+  const completionPct = Number.isFinite(rep.completionRate)
+    ? `${Math.round(Math.max(0, Math.min(1, rep.completionRate)) * 100)}%`
+    : "0%";
+  const remainingRecovery = Math.max(
+    0,
+    (payload?.probationRecoveryTarget ?? 3) - (rep.probationRecoveryCount ?? 0)
+  );
+
+  return (
+    <section
+      className="sidebar-box profile-availability"
+      aria-labelledby="profile-tester-rank-title"
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          flexWrap: "wrap"
+        }}
+      >
+        <h3 id="profile-tester-rank-title">Tester Rank</h3>
+        <Badge tone={tierTone}>{tierLabel}</Badge>
+      </div>
+      <dl>
+        <dt>Quality Score</dt>
+        <dd>{qualityScore} / 5.00</dd>
+        <dt>Completion Rate</dt>
+        <dd>{completionPct}</dd>
+        <dt>Completed Passes</dt>
+        <dd>{rep.completedCount.toLocaleString("en-US")}</dd>
+      </dl>
+      {rep.tier === "probation" && (
+        <p className="small muted" style={{ margin: 0 }}>
+          {remainingRecovery > 0
+            ? `Restricted from paid bounties until ${remainingRecovery} more open free ${remainingRecovery === 1 ? "test is" : "tests are"} rated 4★ or higher by distinct established creators.`
+            : "Probation status is being re-evaluated after recovery passes."}
+        </p>
+      )}
+      <Link className="small text-link" to="/testing">
+        Foundry Tester Suite <ArrowRight size={14} aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
 export function PersonDetail() {
   const { personId } = useParams();
   const { data, services, appLoading, publicPresentation } = useApp();
@@ -701,6 +812,7 @@ export function PersonDetail() {
             </dl>
             <ContributorTrackRecord profileId={profile.id} />
           </section>
+          <TesterRankCard profileId={profile.id} />
           <ShippedOnFoundry profileId={profile.id} />
           <CourseCompletions profileId={profile.id} />
           {actor?.id !== profile.id && (

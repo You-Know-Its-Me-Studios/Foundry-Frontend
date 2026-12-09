@@ -34,7 +34,7 @@ import {
 import { StudioPromoteBanner } from "./studio/StudioPromoteBanner";
 
 export { StudioDocsPage, StudioOrdersPage, StudioPayoutsPage, StudioStoragePage } from "./studio/StudioCommerce";
-export { StudioJamsPage, StudioPlaytestsPage } from "./studio/StudioJamsPlaytests";
+export { StudioJamsPage } from "./studio/StudioJamsPlaytests";
 
 const STUDIO_TABS = [
   { id: "build", label: "Build & Playtest" },
@@ -101,6 +101,13 @@ export function StudioHome() {
               <strong>{game.title}</strong>
             </Link>
             <span className="studio-register-slug glint-mono">/games/{game.slug}</span>
+            <a
+              className="studio-row-expand"
+              style={{ minHeight: "auto", fontSize: 12.5, justifySelf: "start", marginTop: 2 }}
+              href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
+            >
+              Request Playtesters
+            </a>
           </div>
           <div className="studio-register-cell glint-num" data-label="Offer">
             {game.price ? dollars(game.price) : "Free"}
