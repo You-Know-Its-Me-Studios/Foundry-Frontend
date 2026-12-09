@@ -24,7 +24,6 @@ import {
   Compass,
   Pulse,
   SquaresFour,
-  MagnifyingGlass,
   Plus,
   UsersThree,
   GearSix,
@@ -43,7 +42,6 @@ import { PhoneNav, type PhoneTab } from "../components/shell/PhoneNav";
 import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
 import {
   countLabel,
-  type ShellAction,
   type ShellGroup,
   type ShellLinkItem
 } from "../components/shell/ShellLink";
@@ -129,7 +127,7 @@ function screenFor(pathname: string): LoadedOnFirstUse | undefined {
   const path = legacyAlloyPath(pathname).toLowerCase().replace(/\/+$/, "");
   if (path === "/alloy/people") return PeopleDirectory;
   if (path === "/alloy/search") return SearchScreen;
-  if (/^\/alloy\/settings(?:\/(?:notifications|communication|profile|agents))?$/.test(path))
+  if (/^\/alloy\/settings(?:\/notifications)?$/.test(path))
     return AlloySettings;
   if (path === "/alloy/communities") return Communities;
   if (path === "/alloy/communities/new") return CommunitySetup;
@@ -154,7 +152,10 @@ const FOUNDRY_DESTINATIONS: Record<string, string> = {
   "/alloy/analytics": "/workspace/analytics",
   "/alloy/settings/account": "/workspace/account",
   "/alloy/settings/security": "/workspace/security",
-  "/alloy/settings/agreements": "/workspace/agreements"
+  "/alloy/settings/agreements": "/workspace/agreements",
+  "/alloy/settings/profile": "/workspace/settings",
+  "/alloy/settings/communication": "/workspace/settings",
+  "/alloy/settings/agents": "/workspace/agents"
 };
 export const foundryDestination = (pathname: string) =>
   FOUNDRY_DESTINATIONS[legacyAlloyPath(pathname).replace(/\/+$/, "")];
@@ -238,14 +239,14 @@ function AlloyContent() {
                 ? "Verify Your Email to Open Alloy"
                 : mfaChallenge
                   ? "Complete Your Sign-in"
-                  : "A Place to Make Things Together"}
+                  : "Team rooms built for shipping."}
             </h1>
             <p>
               {emailUnverified
                 ? "Confirm your email address to open Hubs, Rooms, and direct messages."
                 : mfaChallenge
                   ? "Sign in to continue."
-                  : "Create a free account or sign in to open Hubs, Rooms, and direct messages."}
+                  : "Sign in with your Foundry account to open Hubs, Kanban boards, visual Workbench reviews, and direct messages."}
             </p>
             {emailUnverified || mfaChallenge ? (
               <Link
@@ -340,7 +341,7 @@ function Shell() {
             ? "alloy"
             : undefined));
 
-  const searchShortcut = usePrimaryShortcut({
+  usePrimaryShortcut({
     key: "k",
     scope: shell,
     invoke: () => {
@@ -455,18 +456,6 @@ function Shell() {
     icon: icon(GearSix),
     current: mode === "settings" ? "page" : undefined
   };
-  // The command palette by pointer and touch; Ctrl+K (Cmd+K) opens it from the keyboard.
-  const railActions: ShellAction[] = [
-    {
-      id: "jump-to",
-      label: "Jump to…",
-      icon: icon(MagnifyingGlass),
-      dialog: true,
-      keyshortcuts: searchShortcut,
-      keyLabel: searchShortcut ? (searchShortcut.startsWith("Meta") ? "⌘K" : "Ctrl K") : undefined,
-      onSelect: () => setCommandOpen(true)
-    }
-  ];
   const alloyLinks: AccountLinkGroup = {
     label: "Alloy",
     links: [{ label: "Alloy Settings", href: alloyPath("/alloy/settings"), Icon: GearSix }]
@@ -625,8 +614,7 @@ function Shell() {
           Skip to content
         </a>
 
-        {/* The family bar spans the top, with the platform search. Alloy's command palette opens
-            from Jump to… on the rail, or Ctrl+K. */}
+        {/* The family bar spans the top with unified platform search. Ctrl+K opens Alloy's quick palette. */}
         <FamilyBar
           app="alloy"
           home={alloyPath("/alloy")}
@@ -659,7 +647,6 @@ function Shell() {
         <AppRail
           className="alloy-rail"
           label="Alloy"
-          actions={railActions}
           groups={railGroups}
           settings={railSettings}
           forceCollapsed={transientRailCollapsed}
@@ -736,12 +723,6 @@ function Shell() {
                       path="settings/notifications"
                       element={<AlloySettings section="notifications" />}
                     />
-                    <Route
-                      path="settings/communication"
-                      element={<AlloySettings section="communication" />}
-                    />
-                    <Route path="settings/profile" element={<AlloySettings section="profile" />} />
-                    <Route path="settings/agents" element={<AlloySettings section="agents" />} />
                     <Route path="invites/:inviteId" element={<InviteScreen />} />
                     <Route path="search" element={<SearchScreen />} />
                     <Route
@@ -773,7 +754,6 @@ function Shell() {
           app="alloy"
           label="Alloy"
           tabs={phoneTabs}
-          actions={railActions}
           groups={[
             {
               id: "alloy-extra",

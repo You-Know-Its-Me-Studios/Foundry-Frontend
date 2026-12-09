@@ -1,7 +1,6 @@
 import { HOME_TITLE } from "./information-metadata";
 import { homeCopy } from "../home/content";
 import { paths as startingGuides } from "./learning-start";
-import { editorialGuide } from "./editorial-guides";
 import type { Breadcrumb, PublicFacts } from "../domain/public-facts";
 
 const origin = "https://joinfoundry.xyz";
@@ -21,9 +20,10 @@ const publisher = {
 };
 
 /** Membership prices in cents, as the pricing API sends them (pricing.memberships). */
+export type OptionAPlanId = "free" | "pro" | "studio";
 export type CurrentPlanId = "free" | "solo" | "creator" | "studio";
 export type LegacyPlanId = "free" | "plus" | "pro";
-export interface PlanPrice { id: CurrentPlanId | LegacyPlanId; name: string; monthly: number; annual: number }
+export interface PlanPrice { id: OptionAPlanId | CurrentPlanId | LegacyPlanId; name: string; monthly: number; annual: number }
 export interface MembershipPlans { currency: string; plans: PlanPrice[] }
 /** Glint Pass prices in cents, as the Glint Pass API sends them (/glint/pass offer). */
 export interface GlintPassPrices { monthly: number; annual: number }
@@ -58,10 +58,11 @@ export interface StructuredPage {
   faq?: StructuredFaqItem[];
 }
 
+const OPTION_A_PLAN_IDS: readonly OptionAPlanId[] = ["free", "pro", "studio"];
 const CURRENT_PLAN_IDS: readonly CurrentPlanId[] = ["free", "solo", "creator", "studio"];
 const LEGACY_PLAN_IDS: readonly LegacyPlanId[] = ["free", "plus", "pro"];
 
-function extractPlans<T extends CurrentPlanId | LegacyPlanId>(
+function extractPlans<T extends OptionAPlanId | CurrentPlanId | LegacyPlanId>(
   memberships: Record<string, unknown>,
   ids: readonly T[]
 ): PlanPrice[] | undefined {
@@ -87,6 +88,8 @@ export function readMembershipPlans(pricing: unknown): MembershipPlans | undefin
   if (!pricing || typeof pricing !== "object") return undefined;
   const { currency, memberships } = pricing as { currency?: unknown; memberships?: Record<string, unknown> };
   if (typeof currency !== "string" || !/^[a-z]{3}$/.test(currency) || !memberships || typeof memberships !== "object") return undefined;
+  const optionA = extractPlans(memberships, OPTION_A_PLAN_IDS);
+  if (optionA) return { currency, plans: optionA };
   const current = extractPlans(memberships, CURRENT_PLAN_IDS);
   if (current) return { currency, plans: current };
   const legacy = extractPlans(memberships, LEGACY_PLAN_IDS);
@@ -128,7 +131,14 @@ const glintPassOffers = (pass: GlintPassPrices, currency: string) => {
 const APPLICATIONS = [
   {
     name: "Foundry", url: `${origin}/`, applicationCategory: "DeveloperApplication", description: homeCopy.description,
-    featureList: ["Profiles and work samples", "Projects with openings, applications and offers", "Courses, sessions and challenges", "Marketplace for software, developer tools and games", "Storefronts and seller payouts", "Foundry MCP server for AI agents"]
+    featureList: [
+      "Profiles, earned Didit Proofline, and free Link-in-Bio",
+      "Projects with clear terms and $0 collaborator seats",
+      "0%-fee merit-ranked Tester Suite",
+      "Package X-Ray inspected Marketplace and Courses",
+      "Unified Stripe Connect seller payouts",
+      "Foundry MCP server for AI coding agents"
+    ]
   },
   {
     name: "Alloy", url: "https://alloy.joinfoundry.xyz/", applicationCategory: "CommunicationApplication",
@@ -290,22 +300,18 @@ export function pageStructuredData(path: string, page?: StructuredPage): Record<
     if (page.faq?.length) nodes.push(faqPageSchema(path, page.faq));
     return { "@context": "https://schema.org", "@graph": nodes };
   }
-  const editorial = editorialGuide(path);
   const start = /^\/learning\/start\/(join|project|work)$/.exec(path);
   const existing = start ? startingGuides[start[1] as keyof typeof startingGuides] : undefined;
-  if (editorial || existing) {
-    const headline = editorial?.title || existing!.title;
-    const date = (value?: string) => value && Number.isFinite(Date.parse(value)) ? value : undefined;
+  if (existing) {
+    const headline = existing.title;
     return {
       "@context": "https://schema.org",
       "@graph": [{
         "@type": "Article", "@id": `${origin}${path}#article`,
-        headline, description: editorial?.description || existing!.intro, image: SOCIAL_IMAGE,
+        headline, description: existing.intro, image: SOCIAL_IMAGE,
         url: origin + path, mainEntityOfPage: { "@type": "WebPage", "@id": origin + path },
-        author: publisher, publisher,
-        ...(date(editorial?.publishedAt) ? { datePublished: editorial!.publishedAt } : {}),
-        ...(date(editorial?.updatedAt) ? { dateModified: editorial!.updatedAt } : {})
-      }, breadcrumbList(path, [{ name: "Learning", path: "/learning/courses" }, { name: headline, path }])]
+        author: publisher, publisher
+      }, breadcrumbList(path, [{ name: "Courses", path: "/learning/courses" }, { name: headline, path }])]
     };
   }
   if (page?.facts?.type === "article") {

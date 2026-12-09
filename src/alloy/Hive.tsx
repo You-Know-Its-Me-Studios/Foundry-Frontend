@@ -15,57 +15,274 @@ import { errorText, useAction, useResource } from "./state";
 import { ErrorNotice, Field, Loading, Modal } from "./ui";
 import { ServiceError } from "../domain/models";
 import { Link } from "../components/ApplicationNavigation";
-import { alloyPath } from "../domain/origins";
 import styles from "./Hive.module.css";
 import "./alloy.css";
 import "./conversations.css";
 
 const CONTEXT_FILE = "HIVE_CONTEXT.md";
-/** The Team Context Pack for one Hub: what the viewer can read there, ready to give a coding agent. */
+const DEFAULT_BOARD_QUERY = { q: "", archived: "false" };
+const DEFAULT_BOARD_KEY = JSON.stringify(DEFAULT_BOARD_QUERY);
+
+type AgentContextTab = "context" | "task" | "handoff";
+
+/** Unified Agent Context / MCP popover for a Hub: folds HIVE_CONTEXT.md, TASK.md briefs,
+ * quick human-friendly AI Handoff notes, and Foundry MCP management into one plain control. */
 export function ContextPackDialog({ hubId, close }: { hubId: string; close: () => void }) {
+  const [tab, setTab] = useState<AgentContextTab>("context");
   const pack = useResource(signal => hiveApi.pack(hubId, signal), `hive-pack:${hubId}`);
+  const board = useResource(
+    signal => boardApi.list(hubId, DEFAULT_BOARD_QUERY, signal),
+    `board:${hubId}:${DEFAULT_BOARD_KEY}`,
+    { enabled: tab === "task", hubId }
+  );
+  const openTasks = board.data
+    ? Object.values(board.data.columns).flatMap(col =>
+        (col?.items || []).filter(item => !item.archivedAt)
+      )
+    : [];
+  const [selectedTaskId, setSelectedTaskId] = useState("");
+  const effectiveTaskId =
+    openTasks.some(item => item.id === selectedTaskId) ? selectedTaskId : openTasks[0]?.id || "";
+  const taskBrief = useResource(
+    signal => hiveApi.taskBrief(hubId, effectiveTaskId, signal),
+    `hive-brief:${hubId}:${effectiveTaskId}`,
+    { enabled: tab === "task" && Boolean(effectiveTaskId), hubId }
+  );
+  const [handoffSummary, setHandoffSummary] = useState("");
+  const [handoffFiles, setHandoffFiles] = useState("");
+  const [handoffDecisions, setHandoffDecisions] = useState("");
+  const [handoffVerification, setHandoffVerification] = useState("");
+  const [handoffAgent, setHandoffAgent] = useState("");
+  const [handoffPending, setHandoffPending] = useState(false);
+  const [handoffError, setHandoffError] = useState("");
+  const [handoffSaved, setHandoffSaved] = useState(false);
+
+  async function submitHandoff(event: FormEvent) {
+    event.preventDefault();
+    const summary = handoffSummary.trim();
+    if (!summary || handoffPending) return;
+    setHandoffPending(true);
+    setHandoffError("");
+    setHandoffSaved(false);
+    try {
+      await hiveApi.postCapsule(hubId, crypto.randomUUID(), {
+        ...(handoffAgent.trim() ? { agentLabel: handoffAgent.trim() } : {}),
+        summary,
+        filesTouched: listLines(handoffFiles),
+        decisions: listLines(handoffDecisions),
+        verification: handoffVerification.trim() || "Manual handoff summary",
+        nextContext: summary
+      });
+      setHandoffSummary("");
+      setHandoffFiles("");
+      setHandoffDecisions("");
+      setHandoffVerification("");
+      setHandoffAgent("");
+      setHandoffSaved(true);
+      void pack.refresh();
+    } catch (cause) {
+      setHandoffError(errorText(cause));
+    } finally {
+      setHandoffPending(false);
+    }
+  }
+
   return (
-    <Modal title="Team Context Pack" close={close}>
+    <Modal title="Agent Context / MCP" close={close}>
       <div className={`${styles.stack} ${styles.wide}`}>
-        <p>
-          {CONTEXT_FILE} lists this Hub&apos;s anchored decisions, references and handoffs, open
-          Kanban cards, accepted Iterations and Workbench feedback, limited to what you can read.
-          Give it to a coding agent, or connect the agent to Alloy so it reads the latest version
-          itself.
-        </p>
-        <ErrorNotice error={pack.error} retry={() => void pack.refresh()} />
-        {!pack.data && !pack.error && <Loading label="Building the Context Pack…" />}
-        {pack.data && (
+        <div className={styles.tabs} role="tablist" aria-label="Agent Context Views">
+          <button
+            type="button"
+            role="tab"
+            className={tab === "context" ? styles.tabActive : styles.tab}
+            aria-selected={tab === "context"}
+            onClick={() => setTab("context")}
+          >
+            {CONTEXT_FILE}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className={tab === "task" ? styles.tabActive : styles.tab}
+            aria-selected={tab === "task"}
+            onClick={() => setTab("task")}
+          >
+            TASK.md
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className={tab === "handoff" ? styles.tabActive : styles.tab}
+            aria-selected={tab === "handoff"}
+            onClick={() => setTab("handoff")}
+          >
+            AI Handoff
+          </button>
+        </div>
+
+        {tab === "context" && (
           <>
-            <p className={styles.meta}>
-              Version {pack.data.version} · Built {when(pack.data.generatedAt)}
+            <p>
+              Snapshot of this Hub&apos;s pinned decisions, open Kanban cards, and Workbench
+              feedback. Paste into a coding agent or connect over MCP so it reads live state.
             </p>
-            <div className="alloy-actions">
-              <button
-                type="button"
-                className="alloy-primary"
-                onClick={() => saveText(CONTEXT_FILE, pack.data!.markdown)}
-              >
-                Download {CONTEXT_FILE}
-              </button>
-              <CopyButton text={pack.data.markdown} />
-              <button type="button" className="alloy-secondary" onClick={() => void pack.refresh()}>
-                Rebuild
-              </button>
-            </div>
-            <pre className={styles.preview} tabIndex={0} aria-label={`${CONTEXT_FILE} Preview`}>
-              {pack.data.markdown}
-            </pre>
-            <div className={styles.footerLinks}>
-              <Link className="alloy-text-action" to={alloyPath("/alloy/settings/agents")}>
-                AI Agents Setup (MCP)
-              </Link>
-              <Link className="alloy-text-action" to="/workspace/agents">
-                Manage Agent Keys in Foundry
-              </Link>
-            </div>
+            <ErrorNotice error={pack.error} retry={() => void pack.refresh()} />
+            {!pack.data && !pack.error && <Loading label="Building Hub Context…" />}
+            {pack.data && (
+              <>
+                <p className={styles.meta}>
+                  Version {pack.data.version} · Built {when(pack.data.generatedAt)}
+                </p>
+                <div className="alloy-actions">
+                  <button
+                    type="button"
+                    className="alloy-primary"
+                    onClick={() => saveText(CONTEXT_FILE, pack.data!.markdown)}
+                  >
+                    Download {CONTEXT_FILE}
+                  </button>
+                  <CopyButton text={pack.data.markdown} />
+                  <button type="button" className="alloy-secondary" onClick={() => void pack.refresh()}>
+                    Rebuild
+                  </button>
+                </div>
+                <pre className={styles.preview} tabIndex={0} aria-label={`${CONTEXT_FILE} Preview`}>
+                  {pack.data.markdown}
+                </pre>
+              </>
+            )}
           </>
         )}
+
+        {tab === "task" && (
+          <>
+            <p>
+              Export a single Kanban card&apos;s checklist, linked decisions, and Workbench context
+              as <code>TASK.md</code>.
+            </p>
+            <ErrorNotice error={board.error || taskBrief.error} />
+            {board.loading && !board.data ? (
+              <Loading label="Loading Hub Tasks…" />
+            ) : !openTasks.length ? (
+              <p className={styles.meta}>
+                No open tasks on this Hub&apos;s Kanban Board yet. Add a task to export TASK.md.
+              </p>
+            ) : (
+              <>
+                <Field label="Task">
+                  <select
+                    aria-label="Select task for TASK.md"
+                    value={effectiveTaskId}
+                    onChange={event => setSelectedTaskId(event.target.value)}
+                  >
+                    {openTasks.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {item.number ? `ALLOY-${item.number}: ` : ""}
+                        {item.title}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {!taskBrief.data && !taskBrief.error && <Loading label="Building TASK.md…" />}
+                {taskBrief.data && (
+                  <>
+                    <div className="alloy-actions">
+                      <CopyButton text={taskBrief.data.markdown} label="Copy TASK.md" primary />
+                      <button
+                        type="button"
+                        className="alloy-secondary"
+                        onClick={() => saveText("TASK.md", taskBrief.data!.markdown)}
+                      >
+                        Download TASK.md
+                      </button>
+                    </div>
+                    <pre className={styles.preview} tabIndex={0} aria-label="TASK.md Preview">
+                      {taskBrief.data.markdown}
+                    </pre>
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        {tab === "handoff" && (
+          <form className={styles.stack} onSubmit={event => void submitHandoff(event)}>
+            <p>
+              Leave one plain summary for the next teammate or coding agent. Coding agents over MCP
+              can still attach structured metadata automatically.
+            </p>
+            <Field
+              label="Handoff Summary"
+              hint="Optional note on what changed and what should happen next. Up to 1,000 characters."
+            >
+              <textarea
+                rows={4}
+                maxLength={1000}
+                placeholder="Finished auth migration; remaining step is verifying refresh rotation."
+                value={handoffSummary}
+                onChange={event => {
+                  setHandoffSummary(event.target.value);
+                  setHandoffSaved(false);
+                }}
+              />
+            </Field>
+            <details className={styles.thread}>
+              <summary>Optional agent metadata (files, decisions, checks, tool)</summary>
+              <div className={styles.stack}>
+                <Field label="Files Touched" hint="One path per line.">
+                  <textarea
+                    rows={3}
+                    value={handoffFiles}
+                    onChange={event => setHandoffFiles(event.target.value)}
+                  />
+                </Field>
+                <Field label="Decisions" hint="One short decision per line.">
+                  <textarea
+                    rows={2}
+                    value={handoffDecisions}
+                    onChange={event => setHandoffDecisions(event.target.value)}
+                  />
+                </Field>
+                <Field label="Verification" hint="Tests or checks run.">
+                  <textarea
+                    rows={2}
+                    maxLength={1000}
+                    value={handoffVerification}
+                    onChange={event => setHandoffVerification(event.target.value)}
+                  />
+                </Field>
+                <Field label="Agent or Tool" hint="Optional. E.g. Claude Code, Codex, or Manual.">
+                  <input
+                    value={handoffAgent}
+                    maxLength={60}
+                    onChange={event => setHandoffAgent(event.target.value)}
+                  />
+                </Field>
+              </div>
+            </details>
+            <ErrorNotice error={handoffError} />
+            {handoffSaved && (
+              <p role="status" className={styles.meta}>
+                Handoff saved to Hub context.
+              </p>
+            )}
+            <div className="alloy-actions">
+              <button
+                className="alloy-primary"
+                disabled={handoffPending || !handoffSummary.trim()}
+              >
+                {handoffPending ? "Saving…" : "Post AI Handoff"}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className={styles.footerLinks}>
+          <Link className="alloy-text-action" to="/workspace/agents">
+            Manage MCP Keys &amp; Agents in Foundry
+          </Link>
+        </div>
       </div>
     </Modal>
   );
@@ -419,7 +636,8 @@ const listLines = (text: string) =>
     .map(line => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim())
     .filter(Boolean);
 
-/** "Post Session Capsule" from a Kanban card's Task Actions or a Room's Conversation Tools. */
+/** "Post AI Handoff" from a Kanban card's Task Actions or a Room's + menu.
+ * Humans fill one plain summary box; optional agent metadata stays collapsed. */
 export function SessionCapsuleDialog({
   hubId,
   taskId,
@@ -433,9 +651,6 @@ export function SessionCapsuleDialog({
   close: () => void;
   posted: (capsule: SessionCapsule) => void;
 }) {
-  // The last content sent and its identifier. Sending the same content again reuses the
-  // identifier, so a post whose response was lost returns the capsule it already created; any
-  // different content gets a new identifier and never collides with an earlier attempt.
   const attempt = useRef<{ clientId: string; payload: string }>(undefined);
   const [agentLabel, setAgentLabel] = useState(""),
     [summary, setSummary] = useState(""),
@@ -453,6 +668,8 @@ export function SessionCapsuleDialog({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (pending) return;
+    const trimmedSummary = summary.trim();
+    if (!trimmedSummary) return;
     setPending(true);
     setError("");
     setFields({});
@@ -460,11 +677,11 @@ export function SessionCapsuleDialog({
       ...(taskId ? { taskId } : {}),
       ...(conversationId ? { conversationId } : {}),
       ...(agentLabel.trim() ? { agentLabel: agentLabel.trim() } : {}),
-      summary,
+      summary: trimmedSummary,
       filesTouched,
       decisions: decisionList,
-      verification,
-      nextContext
+      verification: verification.trim() || "Manual handoff summary",
+      nextContext: nextContext.trim() || trimmedSummary
     };
     const payload = JSON.stringify(input);
     if (attempt.current?.payload !== payload) attempt.current = { clientId: crypto.randomUUID(), payload };
@@ -482,16 +699,16 @@ export function SessionCapsuleDialog({
     return text ? <p className="alloy-error-text">{text}</p> : null;
   };
   return (
-    <Modal title="Post Session Capsule" close={close}>
+    <Modal title="Post AI Handoff" close={close}>
       <form className={`${styles.stack} ${styles.wide}`} onSubmit={event => void submit(event)}>
         <p>
           {taskId
-            ? "Save a handoff summary on this card. A teammate can copy it into their coding agent in one click."
-            : "Share a structured handoff in this Room. A teammate can copy it into their coding agent in one click."}
+            ? "Save a handoff note on this card. A teammate can copy it into their coding agent in one click."
+            : "Share a handoff note in this Room. A teammate can copy it into their coding agent in one click."}
         </p>
-        <Field label="Summary" required hint="What this session did. Up to 1,000 characters.">
+        <Field label="Handoff Summary" required hint="What changed and what the next person or agent needs. Up to 1,000 characters.">
           <textarea
-            rows={3}
+            rows={4}
             maxLength={1000}
             required
             value={summary}
@@ -499,67 +716,68 @@ export function SessionCapsuleDialog({
           />
         </Field>
         {problem("summary")}
-        <Field
-          label="Files Touched"
-          hint={`One repository path per line, such as src/auth/login.ts. ${filesTouched.length} of 50.`}
-        >
-          <textarea rows={4} value={files} onChange={event => setFiles(event.target.value)} />
-        </Field>
-        {problem("filesTouched")}
-        <Field
-          label="Decisions"
-          hint={`One short decision per line. ${decisionList.length} of 20.`}
-        >
-          <textarea
-            rows={3}
-            value={decisions}
-            onChange={event => setDecisions(event.target.value)}
-          />
-        </Field>
-        {problem("decisions")}
-        <Field
-          label="Verification"
-          required
-          hint="What you ran and what passed, or that nothing was run."
-        >
-          <textarea
-            rows={2}
-            maxLength={1000}
-            required
-            value={verification}
-            onChange={event => setVerification(event.target.value)}
-          />
-        </Field>
-        {problem("verification")}
-        <Field
-          label="Handoff Context"
-          required
-          hint="What the next teammate or coding agent needs to continue. Up to 4,000 characters."
-        >
-          <textarea
-            rows={6}
-            maxLength={4000}
-            required
-            value={nextContext}
-            onChange={event => setNextContext(event.target.value)}
-          />
-        </Field>
-        {problem("nextContext")}
-        <Field label="Agent or Tool" hint="Optional. The coding agent or tool you used, or Manual.">
-          <input
-            value={agentLabel}
-            maxLength={60}
-            onChange={event => setAgentLabel(event.target.value)}
-          />
-        </Field>
-        {problem("agentLabel")}
+        <details className={styles.thread}>
+          <summary>Optional agent metadata (files, decisions, checks, next context)</summary>
+          <div className={styles.stack}>
+            <Field
+              label="Files Touched"
+              hint={`One repository path per line, such as src/auth/login.ts. ${filesTouched.length} of 50.`}
+            >
+              <textarea rows={3} value={files} onChange={event => setFiles(event.target.value)} />
+            </Field>
+            {problem("filesTouched")}
+            <Field
+              label="Decisions"
+              hint={`One short decision per line. ${decisionList.length} of 20.`}
+            >
+              <textarea
+                rows={2}
+                value={decisions}
+                onChange={event => setDecisions(event.target.value)}
+              />
+            </Field>
+            {problem("decisions")}
+            <Field
+              label="Verification"
+              hint="Optional. What you ran and what passed."
+            >
+              <textarea
+                rows={2}
+                maxLength={1000}
+                value={verification}
+                onChange={event => setVerification(event.target.value)}
+              />
+            </Field>
+            {problem("verification")}
+            <Field
+              label="Extended Handoff Context"
+              hint="Optional extra context for the next agent. Defaults to your summary."
+            >
+              <textarea
+                rows={4}
+                maxLength={4000}
+                value={nextContext}
+                onChange={event => setNextContext(event.target.value)}
+              />
+            </Field>
+            {problem("nextContext")}
+            <Field label="Agent or Tool" hint="Optional. The coding agent or tool you used, or Manual.">
+              <input
+                value={agentLabel}
+                maxLength={60}
+                onChange={event => setAgentLabel(event.target.value)}
+              />
+            </Field>
+            {problem("agentLabel")}
+          </div>
+        </details>
         <ErrorNotice error={error} />
         <div className="alloy-actions">
           <button
             className="alloy-primary"
-            disabled={pending || !summary.trim() || !verification.trim() || !nextContext.trim()}
+            disabled={pending || !summary.trim()}
           >
-            Post Session Capsule
+            Post AI Handoff
           </button>
           <button type="button" className="alloy-secondary" disabled={pending} onClick={close}>
             Cancel

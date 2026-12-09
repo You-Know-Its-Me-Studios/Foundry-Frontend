@@ -13,9 +13,9 @@ const workspace: Record<string, string> = {
   notifications: "Notifications",
   billing: "Billing & Plans",
   agents: "Developers & AI",
-  publishing: "Portfolio Publishing",
+  publishing: "Presence",
   "link-hub": "Link-in-Bio",
-  proposals: "Leads & Proposals",
+  testing: "My Tests",
   portfolio: "Portfolio Editor",
   projects: "Projects",
   recruitment: "Recruitment",
@@ -31,7 +31,6 @@ const workspace: Record<string, string> = {
   searches: "Saved Searches",
   teams: "Your Hubs",
   updates: "Activity",
-  compare: "Compare Profiles",
   analytics: "Analytics"
 };
 export const brandedTitle = (label: string) =>
@@ -68,10 +67,9 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (parts[0] === "portfolio") return "Portfolio";
   if (path === "/business-card") return "3D Business Card Studio";
   if (parts[0] === "card") return "Business Card";
+  if (parts[0] === "testing") return parts[1] === "new" ? "Post a Test Request" : "Testing";
   if (parts[0] === "links") return "Links";
-  if (parts[0] === "proposal") return "Project Proposal";
   if (parts[0] === "review") return "Client Review Portal";
-  if (parts[0] === "jams") return parts[1] ? "Glint Game Jam" : "Glint Game Jams";
   if (parts[0] === "blog") return parts[1] ? "Blog Post" : "Blog";
   if (parts[0] === "help") return parts[2] ? "Help Article" : "Help";
   if (parts[0] === "learning") {
@@ -81,15 +79,8 @@ export function foundryPageLabel(path: string, search = ""): string {
           ? "Course Assessment"
           : "Course Lesson"
         : "Course Overview";
-    if (parts[1] === "sprints")
-      return parts[2] === "new" || parts[3] === "edit"
-        ? "Host a Sprint"
-        : parts[2]
-          ? "Sprint"
-          : "Sprints and Jams";
-    if (["resources", "sessions", "challenges"].includes(parts[1]))
-      return parts[1] === "sessions" ? "Session or Challenge" : "Resource";
-    return "Learning Resource";
+    if (parts[1] === "resources") return "Resource";
+    return "Courses";
   }
   const auth: Record<string, string> = {
     "sign-in": parts[1] === "mfa" ? "Verify Sign-In" : "Sign In",

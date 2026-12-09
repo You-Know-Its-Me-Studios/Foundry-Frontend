@@ -29,9 +29,8 @@ import {
   useSellingReadiness,
   type ReadyItem
 } from "../components/ReadyToSell";
-import { Confirm, Empty, ErrorBox, Field, PageHead } from "../components/ui";
+import { Confirm, ErrorBox, Field, PageHead } from "../components/ui";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
-import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import {
   CODING_AGENTS,
   CODING_ASSISTANT_CATEGORY,
@@ -165,7 +164,6 @@ export function MarketplaceEditor() {
     [dirty, setDirty] = useState(false),
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon" | "delete">(),
     [publishingProduct, setPublishingProduct] = useState(false),
-    [migrateOpen, setMigrateOpen] = useState(false),
     // "publish" retries the publish after setup; "setup" only refreshes the checklist.
     [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false),
     [termsConfirmed, setTermsConfirmed] = useState(false),
@@ -387,9 +385,8 @@ export function MarketplaceEditor() {
       (release.state === "published" || release.state === "scheduled") &&
       (release.files?.length || 0) > 0
   );
-  /** Saves the draft and returns its id; a new product gets its address here. */
+  /** Saves the draft and returns its id; a new product auto-creates a default storefront if needed. */
   const saveDraft = async () => {
-    if (!shop) throw new Error("Create a storefront first.");
     const submittedRevision = editRevision.current;
     const nextPayload: MarketProductInput = {
       ...form,
@@ -403,13 +400,18 @@ export function MarketplaceEditor() {
         !hasReleaseFiles &&
         Boolean(form.completeCollection)
     };
-    const p = await market.saveProduct(shop.id, nextPayload, id === "new" ? undefined : id);
+    const p = await market.saveProduct(
+      shop?.id || "default",
+      nextPayload,
+      id === "new" ? undefined : id
+    );
     acknowledgedRevision.current = { id: p.id, revision: p.revision };
     const changedDuringSave = editRevision.current !== submittedRevision;
     setDirty(changedDuringSave);
     setForm(current => ({ ...current, revision: p.revision }));
     setSaveNotice(changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved.");
     galleryUpload.current.savedId = p.id;
+    if (!shop) void account.refresh();
     if (id === "new") navigate(`/workspace/marketplace/products/${p.id}`, { replace: true });
     else if (!changedDuringSave) await state.refresh();
     return p.id;
@@ -668,7 +670,6 @@ export function MarketplaceEditor() {
         body={state.data?.product.title}
         actions={
           editorReady &&
-          shop &&
           editorStage === "product" && (
             <div className="market-editor-actions">
               <span className="small muted" role="status">
@@ -692,19 +693,9 @@ export function MarketplaceEditor() {
                 Save Draft
               </button>
               {id !== "new" && (
-                <>
-                  <button
-                    type="button"
-                    className="button subtle"
-                    disabled={task.pending || publishingProduct || releasePending}
-                    onClick={() => setMigrateOpen(true)}
-                  >
-                    Move
-                  </button>
-                  <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
-                    Preview
-                  </Link>
-                </>
+                <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
+                  Preview
+                </Link>
               )}
               <button
                 className="button"
@@ -738,18 +729,12 @@ export function MarketplaceEditor() {
           void account.refresh();
         }}
       >
-        {!shop ? (
-          <Empty
-            title="Create a Storefront First"
-            body="A storefront holds your catalog, collaborators and support details."
-            action={
-              <Link className="button" to="/marketplace/sell">
-                Start Selling
-              </Link>
-            }
-          />
-        ) : (
-          <>
+        <>
+            {!shop && (
+              <p className="info-box">
+                A default storefront will be created automatically under your profile handle when you save or publish your first product.
+              </p>
+            )}
             {published && (
               <nav className="tab-bar" aria-label="Product Editor">
                 {(
@@ -1176,7 +1161,7 @@ export function MarketplaceEditor() {
                       >
                         <option value="">No Portfolio Entry Linked</option>
                         {core.profiles
-                          .find(p => p.id === shop.ownerId)
+                          .find(p => p.id === (shop?.ownerId || person.id))
                           ?.portfolio.map(w => (
                             <option value={w.id} key={w.id}>
                               {w.title}
@@ -1490,18 +1475,11 @@ export function MarketplaceEditor() {
                 )}
               </section>
             )}
-            {editorStage === "listing" && id !== "new" && state.data && (
+            {id !== "new" && state.data && (editorStage === "listing" || !published) && (
               <MarketplaceProductTools
                 productId={id}
                 productTitle={form.title || state.data.product.title}
                 category={form.category}
-                companionProducts={(all.data?.items || []).map(item => ({
-                  id: item.id,
-                  title: item.title,
-                  priceCents: Math.min(
-                    ...(item.licenses?.length ? item.licenses.map(l => l.price) : [0])
-                  )
-                }))}
               />
             )}
             {editorStage === "listing" && id !== "new" && state.data && (
@@ -1520,7 +1498,6 @@ export function MarketplaceEditor() {
               </section>
             )}
           </>
-        )}
       </DataState>
       {discard && (
         <Confirm
@@ -1651,17 +1628,6 @@ export function MarketplaceEditor() {
         active={publishingProduct}
         label={published ? "Publishing changes…" : "Publishing product…"}
       />
-      {migrateOpen && id !== "new" && (
-        <ListingMigrationModal
-          sourceKind="product"
-          sourceId={id}
-          sourceTitle={form.title}
-          onClose={() => setMigrateOpen(false)}
-          onMigrated={() => {
-            setDirty(false);
-          }}
-        />
-      )}
     </div>
   );
 }

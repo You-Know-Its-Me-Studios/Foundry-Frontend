@@ -1,7 +1,7 @@
 ---
 title: "What Alloy Is"
 description: "Alloy is Foundry's messaging and community app. Learn how it shares your Foundry account, how to open it, and what each membership can use there."
-keywords: [alloy, messaging, chat, community, alloy.joinfoundry.xyz, free plan, solo, creator, studio, alloy access, sign out]
+keywords: [alloy, messaging, chat, community, alloy.joinfoundry.xyz, free plan, pro, studio, alloy access, sign out]
 ---
 
 Alloy is the messaging and community side of Foundry. You use it to post on Pulse, message people directly and work with others in Hubs. It lives at [alloy.joinfoundry.xyz](https://alloy.joinfoundry.xyz) and uses the same account you use on Foundry.
@@ -34,17 +34,17 @@ The sidebar holds Alloy's main areas:
 | Pulse | A public feed of short posts. See [Home Feed and Follows](/help/alloy/home-feed-and-follows). |
 | Hubs | Shared places for a team, a community or a study group, each with a Briefing, Kanban Board, Workbench and Rooms. **Explore Hubs** and **Create a Hub** are listed under your Hubs. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads) and [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds). |
 
-**Jump to…** in the sidebar (Ctrl+K, or Command+K on a Mac) finds messages, contributions, conversations, Hubs and people you have access to. On a phone it is in **More**. The search in the bar at the top finds projects, people, Marketplace listings, courses, Hubs and Glint games across Foundry, Alloy and Glint. **Settings**, at the bottom of the sidebar, covers appearance, notifications, blocked people, your profile and AI agents.
+The search in the top bar (Ctrl+K, or Command+K on a Mac) finds messages, contributions, conversations, Hubs, projects, people, Marketplace listings, courses, and Glint games across Foundry, Alloy and Glint. **Settings**, at the bottom of the sidebar, covers Alloy appearance and notification alerts, with a direct link to Foundry Settings for account, security, password, and MCP controls.
 
 ## Who Can Use What
 
-Alloy is included on every Foundry plan, including **Free**. Anyone can read Pulse, its posts and member profiles without signing in. Everything else needs a signed-in Foundry account with a verified email. See [Pricing](/pricing) for plan details on storage, Amity AI credits and Foundry tools.
+Alloy is included on every Foundry plan, including **Free**, with $0 per collaborator seat. Anyone can read Pulse, its posts and member profiles without signing in. Everything else needs a signed-in Foundry account with a verified email. See [Pricing](/pricing) for plan details on storage and Foundry tools.
 
-| | Free | Solo, Creator and Studio |
+| | Free | Pro and Studio |
 | --- | --- | --- |
 | Read Pulse | Yes, even signed out | Yes |
 | Post, reply, spark, repost and follow on Pulse | Yes, with a verified email | Yes (plus scheduled Pulse posts) |
 | Direct and group messages | Yes, in Alloy and in Foundry | Yes |
-| Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes (25 MB file uploads) | Yes (Alloy Express: 250 MB uploads, custom banner & vanity slug) |
+| Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes (10 MB attachments) | Yes (10 MB attachments; Studio adds Client Review Portals) |
 | Dashboard, People and Search | Yes | Yes |
-| Amity AI | Yes, 25 credits/mo in Fast mode with a verified email | Yes, 300 (Solo), 400 (Creator), or 1,000 (Studio) credits/mo in Fast and Deep modes |
+| Amity AI (when enabled) | Basic allowance | Pro/Studio allowance + Studio Memory |

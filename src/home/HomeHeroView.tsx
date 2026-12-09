@@ -2,7 +2,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
 import { homeCopy } from "./content";
 
-/** The front page's lead: clear account creation or project start plus direct doors into the ecosystem. */
+/** The front page's lead: direct entry into building, Package X-Ray, and the 0%-fee Tester Suite. */
 export function HomeHeroView({
   start,
   resumeDraft
@@ -24,28 +24,22 @@ export function HomeHeroView({
           </Link>
         ) : (
           <Link className="button large" to={start}>
-            {signedOut ? "Create Free Account" : mfaPending ? "Complete Sign-In" : "Start a Project"}{" "}
+            {signedOut ? "Start Building" : mfaPending ? "Complete Sign-In" : "Open Workspace"}{" "}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         )}
-        {signedOut ? (
-          <Link className="button subtle large" to="/try/package-xray">
-            Package X-Ray <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        ) : (
-          <Link className="button subtle large" to="/marketplace">
-            Explore Marketplace <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        )}
-        <Link className="text-link" to={signedOut ? "/business-card" : "/learning"}>
-          {signedOut ? "3D Business Card" : "Browse Learning"} <ArrowRight size={18} aria-hidden="true" />
+        <Link className="button subtle large" to="/try/package-xray">
+          Run Package X-Ray <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+        <Link className="text-link" to="/testing">
+          Open Tester Suite <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
       {signedOut && (
         <p className="small muted">
           One account covers Foundry,{" "}
           <a className="text-link" href="#front-family-title">
-            Alloy, and Glint
+            Alloy, Testing, and Glint
           </a>
           .
         </p>

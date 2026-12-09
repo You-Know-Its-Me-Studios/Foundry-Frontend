@@ -10,7 +10,6 @@ import { Empty, ErrorBox, PageHead, RefreshIndicator } from "../components/ui";
 import "./foundry-notifications.css";
 
 import { SectionLoader } from "../components/loading/Loaders";
-import { StartHere } from "./WorkspaceOverview";
 
 export function Notifications() {
   const read = useNotificationRead();
@@ -59,7 +58,6 @@ export function Notifications() {
           </>
         }
       />
-      <StartHere />
       <div className="tab-bar" role="group" aria-label="Notification filters">
         <button
           className={!unreadOnly ? "active" : ""}

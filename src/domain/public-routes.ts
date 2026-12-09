@@ -1,4 +1,3 @@
-import { EDITORIAL_PATHS } from "./editorial-paths.ts";
 import { BLOG_PATH } from "./blog.ts";
 import { HELP_PATH } from "./help.ts";
 
@@ -7,9 +6,6 @@ export const DIRECTORY_PATHS = [
   "/people",
   "/projects",
   "/learning/courses",
-  "/learning/resources",
-  "/learning/sessions",
-  "/learning/challenges",
   "/marketplace"
 ];
 export const INFORMATION_PATHS = ["/about", "/biometric-data-policy"];
@@ -27,8 +23,7 @@ export const STATIC_PATHS = [
   "/learning/start/join",
   "/learning/start/project",
   "/learning/start/work",
-  "/roadmap",
-  ...EDITORIAL_PATHS
+  "/roadmap"
 ];
 export const COMPARE_SLUGS = [
   "itch-io",
@@ -45,9 +40,8 @@ export const TRY_PATHS = [
   "/try/resume"
 ];
 export const ADDITIONAL_PUBLIC_PATHS = [
-  "/news",
+  "/testing",
   "/pricing",
-  "/jams",
   "/mcp",
   "/business-card",
   ...TRY_PATHS,
@@ -56,8 +50,7 @@ export const ADDITIONAL_PUBLIC_PATHS = [
 export function publicEdgePath(path: string) {
   return (
     /^\/links\/[a-zA-Z0-9_-]{1,80}$/.test(path) ||
-    /^\/projects\/[a-zA-Z0-9_-]{1,100}\/presskit$/.test(path) ||
-    /^\/jams\/[a-zA-Z0-9_-]{1,80}$/.test(path)
+    /^\/projects\/[a-zA-Z0-9_-]{1,100}\/presskit$/.test(path)
   );
 }
 export function publicDynamicPath(path: string) {
@@ -65,11 +58,7 @@ export function publicDynamicPath(path: string) {
     DIRECTORY_PATHS.includes(path) ||
     (/^\/(people|projects|portfolio|stores)\/[a-zA-Z0-9_-]+$/.test(path) &&
       path !== "/projects/new") ||
-    (!EDITORIAL_PATHS.includes(path) &&
-      /^\/learning\/(?!start\/|courses\/|sessions\/)[a-zA-Z0-9_-]+$/.test(path) &&
-      path !== "/learning/tools" &&
-      path !== "/learning/sprints") ||
-    /^\/learning\/(courses|resources|sessions|challenges)\/[a-zA-Z0-9_-]+$/.test(path) ||
+    /^\/learning\/(courses|resources)\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/projects\/[a-zA-Z0-9_-]{1,100}\/roles\/[a-zA-Z0-9_-]{1,100}$/.test(path) ||
     /^\/marketplace\/products\/[a-zA-Z0-9_-]+$/.test(path)

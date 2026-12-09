@@ -49,6 +49,7 @@ export function presetRole(preset: RolePreset): Pick<RoleInput, "relationship" |
       compensation: {
         ...blankCompensation(),
         kinds: ["unpaid"],
+        summary: "Hobby collaboration, named credit and portfolio permission.",
         unpaidCredit: "Credit by name in the project credits and on the project page."
       },
       terms: { duration: "Ongoing, with a monthly check-in", review, weeklyCommitment: { flexible: true } }
@@ -60,6 +61,7 @@ export function presetRole(preset: RolePreset): Pick<RoleInput, "relationship" |
         ...blankCompensation(),
         kinds: ["revenue share"],
         negotiable: true,
+        summary: "Negotiable net revenue share after platform and processing fees.",
         revenueBasis:
           "Net revenue the project receives after platform and payment processing fees.",
         revenueDeductions: "Platform fees, payment processing fees, refunds and collected taxes.",
@@ -72,10 +74,11 @@ export function presetRole(preset: RolePreset): Pick<RoleInput, "relationship" |
     compensation: {
       ...blankCompensation(),
       kinds: ["cash"],
+      summary: "Fixed milestone or hourly cash rate, paid within 14 days.",
       cashBasis: "fixed fee",
       paymentSchedule: "Paid within 14 days of each accepted milestone."
     },
-    terms: { duration: "Until the agreed deliverables are accepted", review, weeklyCommitment: { flexible: false } }
+    terms: { duration: "Until the agreed deliverables are accepted", review, weeklyCommitment: { min: 6, max: 10, flexible: false } }
   };
 }
 export function liveProjectDraft(input: ProjectInput): ProjectInput {

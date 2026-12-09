@@ -7,7 +7,27 @@ import {
   validateTerms
 } from "./validation";
 import { makeSeed } from "../../tests/fixtures/domain-data";
-describe("structured compensation validation", () => {
+
+describe("structured and 1-line compensation validation", () => {
+  it("accepts a compensation category with a 1-line summary", () => {
+    expect(() =>
+      validateCompensation({
+        kinds: ["revenue share"],
+        negotiable: true,
+        currency: "USD",
+        summary: "15% net revenue share paid quarterly"
+      })
+    ).not.toThrow();
+    expect(() =>
+      validateCompensation({
+        kinds: ["cash"],
+        negotiable: false,
+        currency: "USD",
+        summary: "$65/hr paid biweekly"
+      })
+    ).not.toThrow();
+  });
+
   it("accepts cash with separately stated equity", () =>
     expect(() =>
       validateCompensation({
@@ -17,7 +37,8 @@ describe("structured compensation validation", () => {
         vesting: "24 months, 3-month cliff"
       })
     ).not.toThrow());
-  it("rejects reversed ranges, non-finite amounts and zero", () => {
+
+  it("rejects reversed ranges, non-finite amounts and zero when structured numbers are provided", () => {
     for (const c of [
       { cashMin: 70, cashMax: 40 },
       { cashMin: NaN },
@@ -26,6 +47,7 @@ describe("structured compensation validation", () => {
     ])
       expect(() => validateCompensation({ ...defaultCompensation(), ...c })).toThrow();
   });
+
   it("rejects unpaid mixed with cash or contingent compensation", () => {
     for (const kind of ["cash", "equity", "revenue share"] as const)
       expect(() =>
@@ -36,8 +58,10 @@ describe("structured compensation validation", () => {
         })
       ).toThrow(/compensation/);
   });
-  it("requires the calculation basis and conditions for every contingent category", () => {
+
+  it("rejects compensation with neither a 1-line summary nor kind-specific detail", () => {
     for (const kind of [
+      "cash",
       "revenue share",
       "profit share",
       "equity",
@@ -45,40 +69,49 @@ describe("structured compensation validation", () => {
       "skill exchange",
       "unpaid"
     ] as const)
-      expect(() => validateCompensation({ ...defaultCompensation(), kinds: [kind] })).toThrow();
+      expect(() =>
+        validateCompensation({ kinds: [kind], negotiable: false, currency: "USD" })
+      ).toThrow();
   });
-  it("bounds percentage values and validates all required fields", () => {
+
+  it("bounds percentage values when provided", () => {
     const c = {
-      ...defaultCompensation(),
       kinds: ["revenue share"] as const,
-      revenuePercent: 101,
-      revenueBasis: "Gross receipts",
-      revenueDeductions: "None",
-      revenueDuration: "24 months"
+      negotiable: false,
+      currency: "USD",
+      revenuePercent: 101
     };
     expect(() => validateCompensation({ ...c, kinds: [...c.kinds] })).toThrow();
     expect(() =>
       validateCompensation({ ...c, kinds: [...c.kinds], revenuePercent: 4 })
     ).not.toThrow();
   });
-  it("requires concrete deliverables and a realistic commitment", () => {
-    expect(() => validateTerms(defaultTerms())).toThrow();
+
+  it("requires only a realistic weekly commitment and allows quiet project defaults for IP/departure terms", () => {
+    expect(() => validateTerms(defaultTerms())).not.toThrow();
     expect(() =>
       validateTerms({
         ...defaultTerms(),
-        deliverables: "Ship the review panel",
+        ownership: "",
+        departure: "",
+        deliverables: "",
         hours: 169
       })
     ).toThrow();
     expect(() =>
       validateTerms({
         ...defaultTerms(),
-        deliverables: "Ship the review panel"
+        ownership: "",
+        departure: "",
+        deliverables: "",
+        weeklyCommitment: { flexible: true },
+        hours: 0
       })
     ).not.toThrow();
   });
 });
-describe("recruitment checklist", () => {
+
+describe("6-field recruitment checklist", () => {
   it("accepts all active sample projects with their roles", () => {
     const d = makeSeed();
     for (const p of d.projects.filter(p => p.recruitment === "active"))
@@ -89,27 +122,65 @@ describe("recruitment checklist", () => {
         )
       ).toEqual([]);
   });
-  it("allows recruiting projects without a separate work sample and requires zero AI textareas for No AI", () => {
+
+  it("passes with only the 6 required fields (Name, Pitch, Overview 40+, Role Title, Compensation + 1 line, Weekly Commitment)", () => {
     const d = makeSeed();
-    const p = d.projects[0];
-    const roles = d.roles.filter(r => r.projectId === p.id);
-    expect(
-      recruitmentChecklist(
-        { ...p, evidence: [], aiUsage: "none", aiTools: "", aiResponsibilities: "", humanReview: "" },
-        roles
-      )
-    ).toEqual([]);
-    expect(
-      recruitmentChecklist(
-        { ...p, aiUsage: "assisted", aiTools: "", aiResponsibilities: "", humanReview: "" },
-        roles
-      )
-    ).toContainEqual(expect.stringContaining("AI tools"));
+    const p = {
+      ...d.projects[0],
+      name: "Volt Engine",
+      tagline: "A lightweight deterministic physics engine for web games.",
+      overview: "Building a zero-dependency deterministic 2D physics engine for browser games.",
+      nextMilestone: "",
+      stack: [],
+      platforms: "",
+      evidence: [],
+      aiUsage: "none" as const,
+      aiTools: "",
+      aiResponsibilities: "",
+      humanReview: ""
+    };
+    const role = {
+      ...d.roles[0],
+      projectId: p.id,
+      status: "open" as const,
+      title: "Physics Programmer",
+      discipline: "",
+      disciplines: [],
+      skills: [],
+      description: "",
+      responsibilities: "",
+      compensation: {
+        kinds: ["cash" as const],
+        negotiable: false,
+        currency: "USD",
+        summary: "$60/hr contract"
+      },
+      terms: {
+        ownership: "",
+        portfolioUse: "",
+        credit: "",
+        access: "",
+        departure: "",
+        review: "",
+        deliverables: "",
+        duration: "",
+        hours: 10,
+        weeklyCommitment: { min: 6, max: 10, flexible: false }
+      },
+      opportunities: []
+    };
+    expect(recruitmentChecklist(p, [role])).toEqual([]);
   });
-  it("rejects whitespace-only stack and incomplete roles", () => {
+
+  it("rejects short overview, missing open role, or missing compensation summary", () => {
     const d = makeSeed();
-    expect(recruitmentChecklist({ ...d.projects[0], stack: [" "] }, [])).toContain(
-      "Tools or stack and target platforms"
+    expect(
+      recruitmentChecklist({ ...d.projects[0], overview: "Too short" }, [])
+    ).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("overview of at least 40"),
+        expect.stringContaining("At least one open role")
+      ])
     );
   });
 });

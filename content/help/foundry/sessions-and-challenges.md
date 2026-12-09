@@ -4,11 +4,14 @@ description: "Register for live online Sessions and what happens when you or the
 keywords: [session, workshop, demonstration, troubleshooting, register, cancel registration, session refund, challenge, challenge solution, suggested prep, sprints, game jam]
 ---
 
-Sessions are scheduled, hosted online events. Challenges are practice materials you work through at your own pace. Both have their own tab at the top of [Learning](/learning), next to Sprints.
+> [!NOTE]
+> Standalone Sessions, Challenges, and Sprints directories have been retired to focus Learning on self-paced [Courses](/learning/courses) and unify game jams under [Glint Game Jams](https://glint.joinfoundry.xyz/jams). Existing records and historical orders remain preserved.
+
+Sessions were scheduled, hosted online events, Challenges were standalone practice materials, and Sprints were weekend build events. New learning content lives under [Courses](/learning/courses), starter kits and templates live in the [Marketplace](/marketplace), and game jams live on [Glint Game Jams](https://glint.joinfoundry.xyz/jams).
 
 ## Sessions
 
-[Sessions](/learning/sessions) lists upcoming events, and you can filter by Session Type: Demonstration, Workshop or Troubleshooting. A session page shows:
+Historical Sessions covered Demonstrations, Workshops, and Troubleshooting calls. Each session showed:
 
 - The date and time, shown in your own time zone, and that it takes place online
 - The price per place, or Free
@@ -49,7 +52,7 @@ While you host an upcoming paid session that has registrations, you can't delete
 
 ## Challenges
 
-[Challenges](/learning/challenges) are practice materials you can work through whenever you like. They don't have dates, registration, prizes or grading. Filter by Access to see free or paid ones.
+Historical Challenges were self-paced practice materials without dates, registration, prizes, or grading. New self-paced instruction and exercises live in [Courses](/learning/courses).
 
 Free Challenge materials are available right away. A paid Challenge is a one-time purchase through **Review Challenge Purchase**.
 
@@ -74,6 +77,6 @@ Other members can choose **Report This Solution**. If a moderator hides your sol
 
 A project owner can list up to three published Challenges as Suggested Prep on a role. The role page shows them, and when you apply, the owner sees any solutions to them you've chosen to show. Applying never requires them. See [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers).
 
-## Sprints
+## Sprints and Game Jams
 
-[Sprints and Jams](/learning/sprints) are weekend game jams and short build sprints. Join one, find a team, build together in your team's Hub in Alloy, and submit something people can play. See [What Is Alloy?](/help/alloy/what-is-alloy)
+Weekend game jams and build events are now unified on [Glint Game Jams](https://glint.joinfoundry.xyz/jams), free for verified creators in good standing. See [What Alloy Is](/help/alloy/what-is-alloy) for team Hubs.

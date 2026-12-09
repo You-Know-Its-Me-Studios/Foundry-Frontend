@@ -267,7 +267,10 @@ const worker = {
         return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${url.origin}${url.pathname.replace(/\/+$/, "")}${url.search}` } }));
       }
       const permanent = publicPermanentRedirect(url);
-      if (permanent) return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${siteOrigin(url)}${permanent}` } }));
+      if (permanent) {
+        const location = /^https?:\/\//.test(permanent) ? permanent : `${siteOrigin(url)}${permanent}`;
+        return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: location } }));
+      }
     }
     if (platform) {
       const sitemap = await sitemapResource(request, env);

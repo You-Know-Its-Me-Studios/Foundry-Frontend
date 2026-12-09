@@ -2,14 +2,11 @@ import type { ReactNode } from "react";
 import {
   Books,
   Briefcase,
-  ChartLine,
   Compass,
+  Flask,
   Folder,
-  GameController,
   GearSix,
   GraduationCap,
-  House,
-  IdentificationCard,
   Notebook,
   Question,
   ShoppingBag,
@@ -29,18 +26,18 @@ import { authenticationPath } from "../domain/application";
 import { publicDestination, workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
 import { isSettingsDestination } from "./AccountLayout";
 
-const icon = (Icon: typeof House) => <Icon size={20} />;
+const icon = (Icon: typeof Briefcase) => <Icon size={20} />;
 
 /** The rail's destination for a path: maps consolidated sub-routes cleanly to their parent rail item. */
 function currentDestination(pathname: string, signedIn: boolean) {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (signedIn) {
     if (isSettingsDestination(path)) return "/workspace/settings";
-    if (path === "/business-card") return "/business-card";
+    if (path === "/workspace/testing" || path === "/testing/me") return "/workspace/testing";
     if (
+      path === "/business-card" ||
       path === "/workspace/publishing" ||
       path === "/workspace/link-hub" ||
-      path === "/workspace/proposals" ||
       path.startsWith("/workspace/portfolio/") ||
       path.startsWith("/workspace/editor/portfolios/")
     )
@@ -76,14 +73,13 @@ function currentDestination(pathname: string, signedIn: boolean) {
   const section = publicDestination(path);
   if (section) return section;
   if (path === "/pricing") return "/pricing";
-  if (/^\/jams(?:\/|$)/.test(path)) return "/jams";
   if (/^\/blog(?:\/|$)/.test(path)) return "/blog";
   if (path === "/roadmap") return "/roadmap";
   if (/^\/help(?:\/|$)/.test(path)) return "/help";
   return undefined;
 }
 
-/** Desktop left rail: fixed 3-group hierarchy (12-13 links signed-in), never mutating on Settings. */
+/** Desktop left rail: streamlined 4-pillar Explore (5 items) + Workspace (6 items) hierarchy. */
 function foundryDesktopRail({
   pathname,
   signedIn
@@ -112,12 +108,11 @@ function foundryDesktopRail({
       id: "explore",
       label: "Explore",
       items: [
-        link("/", "Home", icon(House)),
         link("/projects", "Projects", icon(Briefcase)),
-        link("/people", "People", icon(Users)),
+        link("/testing", "Testing", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
-        link("/learning", "Learning", icon(GraduationCap)),
-        link("/jams", "Game Jams", icon(GameController))
+        link("/learning/courses", "Courses", icon(GraduationCap)),
+        link("/people", "People", icon(Users))
       ]
     }
   ];
@@ -129,11 +124,10 @@ function foundryDesktopRail({
       items: [
         link("/workspace", "Overview", icon(SquaresFour)),
         link("/workspace/projects", "My Projects", icon(Folder)),
+        link("/workspace/testing", "My Tests", icon(Flask)),
         link("/workspace/store", "My Store", icon(Storefront)),
-        link("/business-card", "Business Card", icon(IdentificationCard)),
-        link("/workspace/publishing", "Portfolio & Bio", icon(Notebook)),
-        link("/workspace/library", "Library & Files", icon(Books)),
-        link("/workspace/analytics", "Analytics", icon(ChartLine))
+        link("/workspace/publishing", "Presence", icon(Notebook)),
+        link("/workspace/library", "Library & Files", icon(Books))
       ]
     });
   } else {
@@ -166,8 +160,7 @@ function foundryDesktopRail({
   return { groups, footerLinks, settings };
 }
 
-/** Lean mobile companion navigation: 4 bottom tabs + a short, zero-duplicate More drawer
- * tailored for browsing, quick replies, Business Card QR sharing, and account basics. */
+/** Lean mobile companion navigation: 4 bottom tabs + a short, zero-duplicate More drawer. */
 function foundryMobileNav({
   pathname,
   signedIn
@@ -193,18 +186,18 @@ function foundryMobileNav({
 
   const tabs: ShellLinkItem[] = signedIn
     ? [
-        link("/", "Home", icon(House)),
         link("/projects", "Projects", icon(Briefcase)),
+        link("/testing", "Testing", icon(Flask)),
         link("/marketplace", "Market", icon(ShoppingBag)),
         link("/workspace", "Workspace", icon(SquaresFour), {
           current: path === "/workspace" ? "page" : path.startsWith("/workspace/") ? "true" : undefined
         })
       ]
     : [
-        link("/", "Home", icon(House)),
         link("/projects", "Projects", icon(Briefcase)),
+        link("/testing", "Testing", icon(Flask)),
         link("/marketplace", "Market", icon(ShoppingBag)),
-        link("/learning", "Learning", icon(GraduationCap))
+        link("/learning/courses", "Courses", icon(GraduationCap))
       ];
 
   const groups: ShellGroup[] = [
@@ -213,8 +206,7 @@ function foundryMobileNav({
       label: "Browse",
       items: [
         link("/people", "People", icon(Users)),
-        ...(signedIn ? [link("/learning", "Learning", icon(GraduationCap))] : []),
-        link("/jams", "Game Jams", icon(GameController))
+        ...(signedIn ? [link("/learning/courses", "Courses", icon(GraduationCap))] : [])
       ]
     }
   ];
@@ -225,9 +217,10 @@ function foundryMobileNav({
         id: "mobile-quick",
         label: "Quick Access",
         items: [
-          link("/business-card", "Business Card", icon(IdentificationCard)),
+          link("/workspace/testing", "My Tests", icon(Flask)),
           link("/workspace/projects", "My Projects", icon(Folder)),
-          link("/workspace/library", "Library & Saved", icon(Books))
+          link("/workspace/publishing", "Presence", icon(Notebook)),
+          link("/workspace/library", "Library & Files", icon(Books))
         ]
       },
       {

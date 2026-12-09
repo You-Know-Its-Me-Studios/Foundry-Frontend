@@ -9,7 +9,9 @@ import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
+import { request } from "../services/api";
 import { marketplaceServices as market } from "../services/marketplace";
+import { CopyTextButton } from "../components/PresenceHubBar";
 import { PageHead, Badge, Empty, ErrorBox, DateLabel, Confirm } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { PackageExplorer } from "../components/PackageExplorer";
@@ -24,6 +26,20 @@ import {
   money,
   marketFileSize
 } from "../components/MarketplaceUI";
+type BuyerLicenseKey = {
+  id: string;
+  key: string;
+  productId: string;
+  productTitle?: string;
+  orderId?: string;
+  channel: string;
+  status: "active" | "revoked";
+  activations: { machineId: string; label?: string; activatedAt: string }[];
+  maxActivations: number;
+  expiresAt?: string;
+  createdAt: string;
+};
+
 export function MarketplaceLibrary() {
   const [params, setParams] = useSearchParams();
   const orderId = params.get("order") || undefined;
@@ -37,6 +53,7 @@ export function MarketplaceLibrary() {
   };
   const person = usePerson()!,
     isGlintTab = collection === "glint",
+    isLicensesTab = collection === "licenses",
     state = useExpansion(
       `market-library:${person.id}:${collection}:${page}:${orderId || ""}`,
       () =>
@@ -46,12 +63,17 @@ export function MarketplaceLibrary() {
           pageSize: 20,
           targetId: orderId
         }),
-      { enabled: !isGlintTab }
+      { enabled: !isGlintTab && !isLicensesTab }
     ),
     glintLibrary = useExpansion(
       `glint-library:${person.id}`,
       () => glintApi.library(false),
       { enabled: isGlintTab }
+    ),
+    buyerLicenses = useExpansion(
+      `market-buyer-licenses:${person.id}`,
+      () => request<{ items: BuyerLicenseKey[] }>("/marketplace/licenses/mine"),
+      { enabled: !isGlintTab }
     ),
     config = useExpansion("market-library-config", () => market.configuration()),
     task = useTask(),
@@ -72,6 +94,7 @@ export function MarketplaceLibrary() {
         await refresh.current();
       });
   }, [orderId]);
+  const licenseKeys = buyerLicenses.data?.items || [];
   return (
     <div className="commerce-library-page">
       <PageHead
@@ -201,6 +224,7 @@ export function MarketplaceLibrary() {
           <nav className="sub-filter-pills" aria-label="Library History">
             {[
               ["entitlements", "Owned Items"],
+              ["licenses", `License Keys${licenseKeys.length ? ` (${licenseKeys.length})` : ""}`],
               ["orders", "Orders & Preorders"],
               ["legacyOrders", "Earlier Purchases"]
             ].map(([key, title]) => (
@@ -221,6 +245,67 @@ export function MarketplaceLibrary() {
               </button>
             ))}
           </nav>
+      {isLicensesTab ? (
+        <DataState
+          loading={buyerLicenses.loading}
+          hasData={buyerLicenses.data !== undefined}
+          error={buyerLicenses.error}
+          retry={() => void buyerLicenses.refresh()}
+        >
+          <section className="market-section" aria-labelledby="buyer-license-keys-heading">
+            <h2 id="buyer-license-keys-heading">License Keys</h2>
+            {!licenseKeys.length ? (
+              <Empty
+                icon="products"
+                title="No License Keys Yet"
+                body="When you buy a Marketplace product that uses Foundry's License Key API, your verifiable license key appears here automatically."
+              />
+            ) : (
+              <div className="form-stack">
+                {licenseKeys.map(lic => (
+                  <article className="panel" key={lic.id} style={{ padding: 16 }}>
+                    <div className="section-heading">
+                      <div>
+                        <h3 style={{ margin: 0 }}>
+                          <Link to={`/marketplace/products/${lic.productId}`}>
+                            {lic.productTitle || lic.productId}
+                          </Link>
+                        </h3>
+                        <p className="small muted" style={{ margin: "4px 0 0" }}>
+                          Channel: {lic.channel} · {lic.activations.length}/{lic.maxActivations}{" "}
+                          device activations · Issued <DateLabel value={lic.createdAt} />
+                          {lic.expiresAt && (
+                            <>
+                              {" "}
+                              · Expires <DateLabel value={lic.expiresAt} />
+                            </>
+                          )}
+                        </p>
+                      </div>
+                      <Badge tone={lic.status === "active" ? "active" : "neutral"}>
+                        {lic.status}
+                      </Badge>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 10,
+                        marginTop: 10
+                      }}
+                    >
+                      <code style={{ fontSize: 14 }}>{lic.key}</code>
+                      <CopyTextButton value={lic.key} label="Copy License Key" />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </DataState>
+      ) : (
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}
@@ -317,6 +402,44 @@ export function MarketplaceLibrary() {
                               onChanged={() => void state.refresh()}
                             />
                           )}
+                          {(() => {
+                            const productKeys = licenseKeys.filter(
+                              lic =>
+                                lic.productId === item.product.id &&
+                                (!lic.orderId || lic.orderId === item.entitlement.orderId)
+                            );
+                            if (!productKeys.length) return null;
+                            return (
+                              <div className="panel" style={{ padding: "10px 12px" }}>
+                                <strong style={{ fontSize: 13 }}>License Key</strong>
+                                {productKeys.map(lic => (
+                                  <div
+                                    key={lic.id}
+                                    style={{
+                                      display: "flex",
+                                      flexWrap: "wrap",
+                                      alignItems: "center",
+                                      justifyContent: "space-between",
+                                      gap: 8,
+                                      marginTop: 6
+                                    }}
+                                  >
+                                    <div>
+                                      <code>{lic.key}</code>
+                                      <span className="small muted" style={{ marginLeft: 8 }}>
+                                        {lic.activations.length}/{lic.maxActivations} activations ·{" "}
+                                        {lic.channel}
+                                      </span>{" "}
+                                      <Badge tone={lic.status === "active" ? "active" : "neutral"}>
+                                        {lic.status}
+                                      </Badge>
+                                    </div>
+                                    <CopyTextButton value={lic.key} label="Copy Key" />
+                                  </div>
+                                ))}
+                              </div>
+                            );
+                          })()}
                           {item.available ? (
                             item.files.map(file => (
                               <div className="market-file" key={file.id}>
@@ -599,6 +722,7 @@ export function MarketplaceLibrary() {
           />
         )}
       </DataState>
+      )}
         </>
       )}
       <ErrorBox error={task.error} />

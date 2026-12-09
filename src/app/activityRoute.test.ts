@@ -13,11 +13,11 @@ describe("activityRoute taxonomy and host isolation", () => {
     expect(routePattern("/mcp", "joinfoundry.xyz")).toBe("/mcp");
     expect(routePattern("/compare/itch-io", "joinfoundry.xyz")).toBe("/compare/:slug");
     expect(routePattern("/welcome", "joinfoundry.xyz")).toBe("/welcome");
-    expect(routePattern("/jams", "joinfoundry.xyz")).toBe("/jams");
-    expect(routePattern("/jams/arcade-jam-1", "joinfoundry.xyz")).toBe("/jams/:slug");
+    expect(routePattern("/testing", "joinfoundry.xyz")).toBe("/testing");
+    expect(routePattern("/testing/new", "joinfoundry.xyz")).toBe("/testing/new");
+    expect(routePattern("/workspace/testing", "joinfoundry.xyz")).toBe("/workspace/testing");
     expect(routePattern("/about", "joinfoundry.xyz")).toBe("/about");
     expect(routePattern("/roadmap", "joinfoundry.xyz")).toBe("/roadmap");
-    expect(routePattern("/news", "joinfoundry.xyz")).toBe("/news");
   });
 
   it("isolates Glint and Alloy root routes from Foundry root and normalizes all Glint routes", () => {

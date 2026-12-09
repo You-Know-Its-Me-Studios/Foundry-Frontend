@@ -41,7 +41,11 @@ function representation(path, query) {
   return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, ...(path === "/projects/demo-sample" ? { demo: true } : {}), title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
 }
 // Synthetic public pricing contract for SSR checks; never imported by application code.
-const membershipFixture = Object.fromEntries(["free", "plus", "pro"].map((id,index)=>[id,{id,name:id.toUpperCase(),purpose:"Isolated public pricing fixture",monthly:index ? 999 : 0,annual:index ? 9900 : 0,introductions:index ? 30 : 5,amityCredits:0,amityActions:null,storageBytes:1e9,paidProducts:2,productCommissionBps:1000,premium:index>0}]));
+const membershipFixture = {
+  free: { id: "free", name: "Free", purpose: "Isolated free pricing fixture", monthly: 0, annual: 0, introductions: 15, amityCredits: 25, amityActions: null, storageBytes: 5e9, paidProducts: null, productCommissionBps: 1000, premium: false },
+  pro: { id: "pro", name: "Pro", purpose: "Isolated pro pricing fixture", monthly: 1900, annual: 19000, introductions: 75, amityCredits: 400, amityActions: null, storageBytes: 100e9, paidProducts: null, productCommissionBps: 500, premium: true },
+  studio: { id: "studio", name: "Studio", purpose: "Isolated studio pricing fixture", monthly: 3900, annual: 39000, introductions: 200, amityCredits: 1000, amityActions: null, storageBytes: 250e9, paidProducts: null, productCommissionBps: 300, premium: true }
+};
 const fixture = createServer((request, response) => {
   calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
   response.setHeader("Content-Type", "application/json");
@@ -61,7 +65,7 @@ const fixture = createServer((request, response) => {
   }
   if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", effectiveAt: fixtureAt, version: "1", operator: { contact: "support@example.test" }, sections: [{ id: "published", title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
   if (url.pathname === "/api/news") return send({ items: [{ id: "story", sourceId: "fixture", title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", author: "Original Author", publishedAt: fixtureAt, topics: [], url: "https://publisher.example/story", license: { attribution: "Original credit", attributionUrl: "https://publisher.example/story", label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", modified: true, notice: "Original notice" } }], total: 1, page: 1, pageSize: 20 });
-  if (["/api/commerce/pricing", "/api/discovery/pricing"].includes(url.pathname)) return send({ pricing: { memberships: membershipFixture, freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, marketplaceFeeBps: 1000, supportFeeBps: 500 } });
+  if (["/api/commerce/pricing", "/api/discovery/pricing"].includes(url.pathname)) return send({ pricing: { activeTiers: ["free", "pro", "studio"], memberships: membershipFixture, recurringAddons: { "addon-storage-250": { id: "addon-storage-250", name: "+250 GB R2 Storage", category: "storage", summary: "Stackable 250 GB R2 storage.", monthly: 1000, annual: 10000, stackable: true, storageBytes: 250e9 } }, freeIntroductions: 15, plusIntroductions: 75, plusMonthly: 1900, plusAnnual: 19000, marketplaceFeeBps: 1000, supportFeeBps: 500 } });
   if (url.pathname === "/api/marketplace/configuration") return send({ pricing: { plans: { standard: { name: "Standard", monthly: 0, allowance: 2, commissionBps: 1000 } } } });
   if (url.pathname === "/api/portfolio-host/external.example.test") return send({ destination: { mode: "external", url: "https://portfolio.example/work" }, profile: { name: "Avery & Co" } });
   if (url.pathname === "/api/portfolio-host/previous.example.test") return send({ destination: { mode: "foundry", url: "/portfolio/public" }, profile: { name: "Avery & Co" } });
@@ -221,13 +225,13 @@ try {
   assert.ok(ready, `Local Worker did not start: ${log}`);
   calls.length = 0;
   let checks = 0;
-  for (const path of ["/", "/about", "/help/foundry/how-it-works", "/guidelines", "/help", "/learning/start/work", "/terms", "/privacy", "/news", "/pricing", "/roadmap", "/help/developers/mcp", "/biometric-data-policy"]) {
+  for (const path of ["/", "/about", "/testing", "/help/foundry/how-it-works", "/guidelines", "/help", "/learning/start/work", "/terms", "/privacy", "/pricing", "/roadmap", "/help/developers/mcp", "/biometric-data-policy"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.match(response.body, /<h1[ >]/, path);
     assert.doesNotMatch(response.body, /<div id="root"><\/div>/, path);
     const documentTitle = new JSDOM(response.body).window.document.title;
-    if (path === "/") assert.equal(documentTitle, "Foundry | Build & Sell Indie Software, Dev Tools & Games");
+    if (path === "/") assert.equal(documentTitle, "Foundry | Build, Test, Ship & Play Real Software and Games");
     else assert.match(documentTitle, /.+ \| Foundry$/, path);
     assert.notEqual(documentTitle, "Foundry", path);
     assert.match(response.body, /rel="canonical" href="https:\/\/joinfoundry.xyz/);
@@ -298,7 +302,7 @@ try {
   assert.equal(homeHead.status, 200); assert.equal(homeHead.body, ""); checks++;
   const about = await get("/about.md");
   assert.equal(about.status, 200); assert.match(about.headers["content-type"], /text\/markdown/);
-  assert.match(about.body, /^# About Foundry/); assert.match(about.body, /People Remain Responsible/); assert.doesNotMatch(about.body, /<!doctype/i);
+  assert.match(about.body, /^# About Foundry/); assert.match(about.body, /Who Foundry Is NOT For/); assert.doesNotMatch(about.body, /<!doctype/i);
   assert.match(about.headers.link, /rel="canonical"/); checks++;
   const terms = await get("/terms.md"); assert.match(terms.body, /Current public policy text/); checks++;
   for (const path of ["/people/public", "/projects/afterlight", "/learning/courses/public", "/marketplace/products/public", "/stores/public", "/portfolio/public"]) {
@@ -312,8 +316,23 @@ try {
     assert.equal(response.headers["cache-control"], "no-store");
     assert.equal(publicDocument.title, `${profile.name} | Foundry`, path); checks++;
   }
-  for (const [path, location] of [["/learning", "/learning/courses"], ["/learning?kind=guide", "/learning/resources?kind=guide"], ["/projects?page=1", "/projects"]]) {
-    const response = await get(path); assert.equal(response.status, 301, path); assert.equal(response.headers.location, `https://joinfoundry.xyz${location}`, path); checks++;
+  for (const [path, location] of [
+    ["/learning", "https://joinfoundry.xyz/learning/courses"],
+    ["/learning?kind=guide", "https://joinfoundry.xyz/marketplace?kind=guide"],
+    ["/learning/resources", "https://joinfoundry.xyz/marketplace"],
+    ["/learning/sessions", "https://joinfoundry.xyz/learning/courses"],
+    ["/learning/challenges", "https://joinfoundry.xyz/learning/courses"],
+    ["/learning/sprints", "https://glint.joinfoundry.xyz/jams"],
+    ["/jams", "https://glint.joinfoundry.xyz/jams"],
+    ["/news", "https://joinfoundry.xyz/blog"],
+    ["/learning/hive-coding", "https://joinfoundry.xyz/help/foundry/hive-coding"],
+    ["/learning/hive-coding.md", "https://joinfoundry.xyz/help/foundry/hive-coding.md"],
+    ["/workspace/shortlists", "https://joinfoundry.xyz/workspace/saved"],
+    ["/workspace/compare", "https://joinfoundry.xyz/workspace/saved"],
+    ["/workspace/proposals", "https://joinfoundry.xyz/workspace/publishing"],
+    ["/projects?page=1", "https://joinfoundry.xyz/projects"]
+  ]) {
+    const response = await get(path); assert.equal(response.status, 301, path); assert.equal(response.headers.location, location, path); checks++;
   }
   const second = await get("/projects?page=2"), secondDocument = new JSDOM(second.body).window.document;
   assert.equal(second.status, 200); assert.equal(second.headers["x-robots-tag"], undefined);
@@ -349,7 +368,7 @@ try {
   checks += 2;
   assert.match(how.querySelector("h1")?.textContent || "", /How/i);
   assert.equal(how.querySelector("main.prose-page"), null);
-  for (const path of ["/projects", "/learning/courses", "/news", "/pricing"]) {
+  for (const path of ["/projects", "/testing", "/learning/courses", "/pricing"]) {
     const response = await get(path);
     const document = new JSDOM(response.body).window.document;
     assert.equal(response.status, 200, path);
@@ -382,11 +401,10 @@ try {
   assert.equal(avatarSource.origin, `http://127.0.0.1:${fixturePort}`);
   assert.equal(avatarSource.pathname, "/api/media/public-avatar/image/128");
   assert.equal(avatarSource.searchParams.get("app"), "foundry");
-  const newsDocument = new JSDOM((await get("/news")).body).window.document;
-  assert.match(newsDocument.querySelector(".news-attribution").textContent, /Original Author/);
-  assert.match(newsDocument.querySelector(".news-credits").textContent, /Original credit.*CC BY 4.0.*excerpt adapted.*Original notice/is);
-  assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 project applications per month/);
-  checks += 5;
+  const pricingText = new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent;
+  assert.match(pricingText, /75 project applications per month/);
+  assert.match(pricingText, /\+250 GB R2 Storage/);
+  checks += 4;
   // Business cards open by unguessable link: served as the application, never indexed.
   for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/card/AbCdEfGhIjKlMnOpQrStUv"]) {
     const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root">(?:<\/div>|<header class="family-bar family-bar-static")/); assert.doesNotMatch(response.body, /id="foundry-public-snapshot"/); checks++;
@@ -484,14 +502,14 @@ try {
   // llms-full.txt is built from the Help Center and guides, and llms.txt links to it.
   assert.match((await get("/llms.txt")).body, /\(https:\/\/joinfoundry\.xyz\/llms-full\.txt\)/);
   const llmsFull = await get("/llms-full.txt"); assert.equal(llmsFull.status, 200); assert.match(llmsFull.headers["content-type"], /text\/plain/);
-  assert.match(llmsFull.body, /^# Foundry Help Center and Guides/); assert.match(llmsFull.body, /Source: https:\/\/joinfoundry\.xyz\/help\/glint\/create-a-game\n/); assert.match(llmsFull.body, /Source: https:\/\/joinfoundry\.xyz\/learning\/hive-coding\n/); checks++;
+  assert.match(llmsFull.body, /^# Foundry Help Center and Guides/); assert.match(llmsFull.body, /Source: https:\/\/joinfoundry\.xyz\/help\/glint\/create-a-game\n/); assert.match(llmsFull.body, /Source: https:\/\/joinfoundry\.xyz\/help\/foundry\/hive-coding\n/); checks++;
   const build = await readFile("dist/index.html", "utf8"); const script = build.match(/src="(\/assets\/[^\"]+\.js)"/)[1];
   const count = calls.length;
   for (const [path, type] of [[script, "javascript"], ["/media/foundry-f.png", "image/png"]]) { const response = await get(path); assert.equal(response.status, 200); assert.ok(response.headers["content-type"].includes(type)); security(response); checks++; }
   assert.equal(calls.length, count);
   for (const path of ["/sitemap.xml", "/robots.txt", "/people/public", "/about.md"]) { const response = await get(path, "joinfoundry.xyz", "HEAD"); assert.equal(response.status, 200); assert.equal(response.body, ""); checks++; }
   for (const [path, target] of [["/products/public", "https://joinfoundry.xyz/marketplace/products/public"], ["/community/products/public", "https://joinfoundry.xyz/marketplace/products/public"]]) { const response = await get(path); assert.equal(response.status, 301); assert.equal(new URL(response.headers.location).host, new URL(target).host); assert.equal(new URL(response.headers.location).pathname + new URL(response.headers.location).search, new URL(target).pathname + new URL(target).search); checks++; }
-  const tools = await get("/learning/tools"); assert.equal(tools.status, 200); assert.equal(tools.headers.location, undefined); assert.doesNotMatch(tools.body, /Page Not Found/); checks++;
+  const tools = await get("/learning/tools"); assert.equal(tools.status, 301); assert.equal(tools.headers.location, "https://joinfoundry.xyz/learning/courses"); checks++;
   const alloyRedirect=await get("/alloy/messages/example");assert.equal(alloyRedirect.status,301);assert.equal(alloyRedirect.headers.location,"https://alloy.joinfoundry.xyz/messages/example");checks++;
   const canonical = await get("/projects?category=games", "www.joinfoundry.xyz"); assert.equal(canonical.status, 301); assert.equal(canonical.headers.location, "https://joinfoundry.xyz/projects?category=games"); checks++;
   const alias = await get("/stores/public_handle"); assert.equal(alias.status, 301); assert.equal(new URL(alias.headers.location).pathname, "/stores/public"); assert.equal(new URL(alias.headers.location).hostname, "joinfoundry.xyz"); checks++;

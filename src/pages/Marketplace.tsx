@@ -23,7 +23,7 @@ import {
 } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
 import { PackageXRayBadge } from "../components/BrandMarks";
-import { Field, Empty, HintTip } from "../components/ui";
+import { Field, Empty } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
 import { MarketplaceDirectory } from "../components/MarketplaceDirectory";
@@ -229,8 +229,7 @@ export function Marketplace() {
               label="No-Slop &amp; Code Integrity"
               count={
                 (params.get("aiFilter") ? 1 : 0) +
-                (params.get("xrayClean") === "1" ? 1 : 0) +
-                (params.get("hideSpotlights") === "1" ? 1 : 0)
+                (params.get("xrayClean") === "1" ? 1 : 0)
               }
               open
             >
@@ -251,16 +250,7 @@ export function Marketplace() {
                 />
                 <span>
                   Package X-Ray Clean (0 outbound hosts, 0 obfuscation)
-                  <HintTip term="package-xray" align="start" />
                 </span>
-              </label>
-              <label className="check-row" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
-                <input
-                  type="checkbox"
-                  checked={params.get("hideSpotlights") === "1"}
-                  onChange={e => set("hideSpotlights", e.target.checked ? "1" : "")}
-                />
-                <span>Hide Paid Spotlights (Organic Only)</span>
               </label>
             </BrowseFilterSection>
             {codingFilters && (
@@ -328,7 +318,6 @@ export function Marketplace() {
             <PackageXRayBadge size="large" />
             <p className="small muted" style={{ margin: 0, maxWidth: "56ch" }}>
               Every download is statically scanned for outbound hosts, obfuscation, and AI disclosure.
-              <HintTip term="package-xray" align="start" />
             </p>
           </div>
           <div className="actions" style={{ gap: 8 }}>
@@ -347,14 +336,6 @@ export function Marketplace() {
               onClick={() => set("aiFilter", params.get("aiFilter") === "no-ai" ? "" : "no-ai")}
             >
               Human-Made Only
-            </button>
-            <button
-              type="button"
-              className={`button subtle small${params.get("hideSpotlights") === "1" ? " selected" : ""}`}
-              aria-pressed={params.get("hideSpotlights") === "1"}
-              onClick={() => set("hideSpotlights", params.get("hideSpotlights") === "1" ? "" : "1")}
-            >
-              Organic Only
             </button>
           </div>
         </section>
@@ -415,8 +396,7 @@ export function Marketplace() {
             agents: "Coding Agent",
             windows: "Windows",
             xrayClean: "Package X-Ray Clean",
-            aiFilter: "AI Policy",
-            hideSpotlights: "Organic Only"
+            aiFilter: "AI Policy"
           }}
         />
         <DataState

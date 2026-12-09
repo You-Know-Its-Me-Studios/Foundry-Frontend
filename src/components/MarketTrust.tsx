@@ -7,6 +7,7 @@ import {
   Copy,
   FileArchive,
   Package,
+  ShieldCheck,
   Terminal
 } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
@@ -479,6 +480,38 @@ export function CompanionProducts({ courseId }: { courseId: string }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Free Didit identity-verified badge shown across profiles, storefronts, products, and Glint. */
+export function VerifiedCreatorBadge({
+  verified,
+  prooflineEarned = false
+}: {
+  verified?: boolean;
+  prooflineEarned?: boolean;
+}) {
+  if (!verified && !prooflineEarned) return null;
+  return (
+    <>
+      {verified && (
+        <span
+          className="badge"
+          title="Identity verified for free through Didit"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+            color: "var(--success, #16a34a)",
+            borderColor: "color-mix(in srgb, var(--success, #16a34a) 40%, var(--line))"
+          }}
+        >
+          <ShieldCheck size={14} weight="fill" aria-hidden="true" />
+          ID Verified
+        </span>
+      )}
+      {prooflineEarned && <ProoflineBadge size="small" iconSize={18} />}
+    </>
   );
 }
 

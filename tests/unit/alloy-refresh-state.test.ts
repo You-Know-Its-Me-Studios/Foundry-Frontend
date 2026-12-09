@@ -181,7 +181,7 @@ it("keeps the first settings read pending, then uses authorized preferences befo
   expect(state.loading).toBe(true);
   expect(settings.ready).toBe(true);
   expect(settings.preferences.appearance.textSize).toBe("large");
-  expect(container.textContent).toContain("Saved to your account across devices.");
+  expect(container.textContent).toContain("Display preferences sync across devices.");
   expect(mocked.bootstrap).toHaveBeenCalledTimes(1);
   expect(mocked.preferences).not.toHaveBeenCalled();
   await act(async () => pendingNavigation.resolve(empty));

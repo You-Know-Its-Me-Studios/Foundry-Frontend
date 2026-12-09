@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Compartment, EditorSelection, EditorState, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, keymap, placeholder, type DecorationSet } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
@@ -10,7 +10,7 @@ import {
 } from "@codemirror/language";
 import { classHighlighter } from "@lezer/highlight";
 import { CODE_LANGUAGES, CODE_LANGUAGE_LABELS, normalizeCode, type CodeLanguage } from "./homeText";
-import { canFormat, codeLanguage, detectLanguage, formatCode } from "./homeCode";
+import { codeLanguage } from "./homeCode";
 import "./alloy.css";
 import "./home-feed.css";
 
@@ -59,9 +59,8 @@ const overLimit = StateField.define<DecorationSet>({
   provide: field => EditorView.decorations.from(field)
 });
 
-/** One code block in the composer. Once a language is known, Enter keeps the right indentation
- * and a closing bracket returns to its level. The block is formatted when it loses focus, when
- * its language changes and on publish. */
+/** One code block in the composer. Once a language is chosen, Enter keeps the right indentation
+ * and a closing bracket returns to its level. Whitespace is normalized on blur and on publish. */
 export default function HomeCodeEditor({
   value,
   language,
@@ -86,26 +85,16 @@ export default function HomeCodeEditor({
     editableSlot = useRef(new Compartment());
   const latest = useRef({ onChange, onLanguage, language });
   latest.current = { onChange, onLanguage, language };
-  // Detection stops once the member picks a language, or once one is found.
-  const [manual, setManual] = useState(language !== "plaintext");
-  const manualRef = useRef(manual);
-  manualRef.current = manual;
-  const [formatting, setFormatting] = useState(false);
 
   const replace = (code: string) => {
     const current = view.current;
     if (!current || current.state.doc.toString() === code) return;
     current.dispatch({ changes: { from: 0, to: current.state.doc.length, insert: code } });
   };
-  const format = async (target: CodeLanguage) => {
+  const normalize = () => {
     const current = view.current;
     if (!current) return;
-    const before = current.state.doc.toString();
-    setFormatting(canFormat(target));
-    const after = canFormat(target) ? await formatCode(before, target) : normalizeCode(before);
-    setFormatting(false);
-    // A member who kept typing while formatting ran keeps what they typed.
-    if (view.current?.state.doc.toString() === before) replace(after);
+    replace(normalizeCode(current.state.doc.toString()));
   };
 
   useEffect(() => {
@@ -135,7 +124,7 @@ export default function HomeCodeEditor({
           }),
           EditorView.domEventHandlers({
             blur: () => {
-              void format(latest.current.language);
+              normalize();
             }
           })
         ]
@@ -174,21 +163,6 @@ export default function HomeCodeEditor({
       alive = false;
     };
   }, [language]);
-  // Detection waits for a pause in typing.
-  useEffect(() => {
-    if (manual || language !== "plaintext") return;
-    const timer = setTimeout(() => {
-      detectLanguage(value)
-        .then(found => {
-          if (found && !manualRef.current && latest.current.language === "plaintext") {
-            setManual(true);
-            latest.current.onLanguage(found);
-          }
-        })
-        .catch(() => undefined);
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [value, language, manual]);
 
   return (
     <div className="alloy-home-code-editor">
@@ -199,9 +173,8 @@ export default function HomeCodeEditor({
           disabled={disabled}
           onChange={event => {
             const next = event.target.value as CodeLanguage;
-            setManual(true);
             onLanguage(next);
-            void format(next);
+            normalize();
           }}
         >
           {CODE_LANGUAGES.map(item => (
@@ -210,7 +183,6 @@ export default function HomeCodeEditor({
             </option>
           ))}
         </select>
-        {formatting && <span className="alloy-muted">Formatting…</span>}
       </div>
       <div ref={host} className="alloy-home-code-host" />
     </div>

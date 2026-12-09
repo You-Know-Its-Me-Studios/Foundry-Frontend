@@ -34,34 +34,34 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
     >
       {app === "alloy" && <RootFlag name="alloySurface" />}
       {app === "alloy" && (
-        <Link className="authentication-brand" to={alloyPath("/alloy")} aria-label="Alloy Home">
+        <Link className="authentication-brand" to={alloyPath("/alloy")} aria-label="Alloy Pulse">
           <AlloyWordmark decorative />
         </Link>
       )}
       <div className="authentication-content">{children}</div>
-      {account ? (
+      {account && (
         <FamilyOwnershipLine
           manageHref={app === "foundry" ? "/workspace/account" : `${FOUNDRY_ORIGIN}/workspace/account`}
         />
-      ) : (
-        <div className="family-ownership-line">
-          <span>One account across Foundry, Alloy, Glint &amp; Amity AI · A product of You Know Its Me Studios</span>
-        </div>
       )}
       <nav className="authentication-footer" aria-label="Account Help">
+        <span>You Know Its Me Studios</span>
+        <span aria-hidden="true">·</span>
         {app === "glint" ? (
           <>
-            <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
-            <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
             <Link to={glintPath("/help")}>Help</Link>
-            <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>Contact Support</a>
+            <span aria-hidden="true">·</span>
+            <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>
+              {supportContactEmail}
+            </a>
           </>
         ) : (
           <>
-            <Link to="/terms">Terms</Link>
-            <Link to="/privacy">Privacy</Link>
             <Link to="/help">Help</Link>
-            <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Support</a>
+            <span aria-hidden="true">·</span>
+            <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>
+              {supportContactEmail}
+            </a>
           </>
         )}
       </nav>

@@ -20,8 +20,7 @@ export const accountDestinations = [
   ...settingsDestinations,
   ["/workspace/publishing", "Portfolio Publishing"],
   ["/business-card", "Business Card"],
-  ["/workspace/link-hub", "Link-in-Bio"],
-  ["/workspace/proposals", "Leads & Proposals"]
+  ["/workspace/link-hub", "Link-in-Bio"]
 ] as const;
 
 const normalizedPath = (pathname: string) => pathname.replace(/\/+$/, "");

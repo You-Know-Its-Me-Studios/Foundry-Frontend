@@ -1899,7 +1899,8 @@
   background: var(--alloy-warning-bg);
   color: var(--alloy-warning);
 }
-.alloy-app .alloy-hub-header-ctx {
+.alloy-app .alloy-hub-header-ctx,
+.alloy-app .alloy-hub-header-test {
   min-height: 32px;
   padding: 0 10px;
   font-size: 13px;
@@ -1973,7 +1974,8 @@
     margin-left: 0;
     padding-right: 8px;
   }
-  .alloy-app .alloy-hub-header-ctx {
+  .alloy-app .alloy-hub-header-ctx,
+  .alloy-app .alloy-hub-header-test {
     min-height: 28px;
     height: 28px;
     padding: 0 7px;

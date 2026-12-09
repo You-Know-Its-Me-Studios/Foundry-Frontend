@@ -10,7 +10,7 @@ import vietnamese from "@fontsource/inter/files/inter-vietnamese-400-normal.woff
 import vietnameseBold from "@fontsource/inter/files/inter-vietnamese-700-normal.woff?url";
 import { buildResumeDocx } from "./docx";
 import { paperForLocale, resumeFileName, type ResumeDocument, type ResumeFormat } from "./model";
-import { renderResumePdf, type ResumeRasterText } from "./pdf";
+import type { ResumeRasterText } from "./pdf";
 
 /** Browser-only: loads the bundled Inter subsets, creates the file on this device and saves it. */
 const FACES = [
@@ -94,12 +94,15 @@ export async function downloadResume(doc: ResumeDocument, format: ResumeFormat) 
     );
     return;
   }
-  const faces = await Promise.all(
-    FACES.map(async ([regular, bold]) => ({
-      regular: await fontBytes(regular),
-      bold: await fontBytes(bold)
-    }))
-  );
+  const [{ renderResumePdf }, faces] = await Promise.all([
+    import("./pdf"),
+    Promise.all(
+      FACES.map(async ([regular, bold]) => ({
+        regular: await fontBytes(regular),
+        bold: await fontBytes(bold)
+      }))
+    )
+  ]);
   const { bytes } = await renderResumePdf(doc, { faces, paper, raster: canvasRaster() });
   save(bytes, "application/pdf", resumeFileName(doc.name, "pdf"));
 }

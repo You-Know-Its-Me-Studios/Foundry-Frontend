@@ -1,8 +1,6 @@
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
 import { OwnerReliability } from "../member-tools/Reliability";
 import { OverlapBar } from "../components/OverlapBar";
-import { SuggestedPrep } from "../courses/SuggestedPrep";
-import { RoleTrialSummary } from "../components/ScopedTrial";
 import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
 import { PageFrame } from "../components/PageFrame";
@@ -96,7 +94,6 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
                 compensation: r.compensation.kinds
               }}
             />
-            <SuggestedPrep ids={r.suggestedPrepIds} />
             <FitPanel roleId={r.id} personId={person?.id} />
             <section className="detail-section">
               <p className="eyebrow">Compensation & Expectations</p>
@@ -106,16 +103,11 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
                 opportunities={r.opportunities}
               />
             </section>
-            <RoleTrialSummary trial={r.trial} />
             <section className="detail-section">
               <h2>The Recruitment Process</h2>
               <ol className="process-list">
                 <li>The owner reviews your relevant examples and working availability.</li>
-                <li>
-                  {r.trial
-                    ? "The owner may offer this role's Scoped Trial first. Its work, hours and compensation are stated above."
-                    : "You can discuss the scope in chat first. Any trial must list its own tasks and pay."}
-                </li>
+                <li>You can discuss role scope and expectations directly in chat.</li>
                 <li>
                   If it's a fit, you'll get a written offer. Accept the latest version to join the
                   team.

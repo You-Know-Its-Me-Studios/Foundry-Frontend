@@ -5,8 +5,6 @@
 import "../member-tools/member-tools.css";
 import "../member-tools/Reliability.module.css";
 import "../components/OverlapBar.module.css";
-import "../courses/ChallengeSolution.module.css";
-import "../components/ScopedTrial.module.css";
 import "../components/listing-images.css";
 import "../pages/foundry-details.css";
 import "../components/ConfirmedContributions.module.css";

@@ -12,7 +12,7 @@ import {
   useMembership,
   useUpgradeDraft
 } from "../components/MembershipTools";
-import { Badge, Confirm, ErrorBox, Field, FirstVisitTip, HintTip, Modal } from "../components/ui";
+import { Badge, Confirm, ErrorBox, Field, Modal } from "../components/ui";
 import { CodeInput } from "../components/ui/code-input";
 import { agentsApi, mcpEndpoint, type AgentArea, type ConnectedApp, type PersonalToken } from "../services/agents";
 import { authClient, request } from "../services/api";
@@ -104,7 +104,7 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
     <section className="panel form-stack agent-setup-panel" aria-labelledby="agents-setup">
       <div className="agent-setup-head">
         <h2 id="agents-setup">
-          Connect an AI App <HintTip term="mcp-agents" align="start" />
+          Connect an AI App
         </h2>
         <p className="muted">
           All supported apps use the same MCP endpoint. Sign in with your Foundry account to choose what each app can read or edit.
@@ -653,7 +653,7 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
                   {item.allowedProjectIds?.length
                     ? ` · Scoped to ${item.allowedProjectIds.length} project(s)`
                     : ""}
-                  {item.coordination ? " · May claim task files and post AI Work Summaries (Session Capsules)" : ""}
+                  {item.coordination ? " · May claim task files and post AI Handoffs" : ""}
                 </span>
                 <span className="small muted">
                   Created {when(item.createdAt)} · {item.lastUsedAt ? `Last used ${when(item.lastUsedAt)}` : "Not used yet"}
@@ -769,8 +769,7 @@ const WEBHOOK_EVENTS = [
   { id: "order.completed", label: "Order completed" },
   { id: "license.activated", label: "License activated" },
   { id: "playtest.feedback", label: "Playtest feedback" },
-  { id: "milestone.shipped", label: "Milestone shipped" },
-  { id: "proposal.accepted", label: "Proposal accepted" }
+  { id: "milestone.shipped", label: "Milestone shipped" }
 ] as const;
 
 type SavedPrompt = { id: string; title: string; mode: "fast" | "deep"; prompt: string };
@@ -805,8 +804,7 @@ function WebhooksSection() {
     "order.completed",
     "license.activated",
     "playtest.feedback",
-    "milestone.shipped",
-    "proposal.accepted"
+    "milestone.shipped"
   ]);
 
   useUpgradeDraft(
@@ -830,11 +828,11 @@ function WebhooksSection() {
       <div className="toolkit-card-head">
         <div>
           <h2 id="developers-webhooks-heading">
-            Signed Outbound Webhooks <HintTip term="outbound-webhooks" align="start" />
+            Signed Outbound Webhooks
           </h2>
           <p className="toolkit-card-sub">
             Receive HMAC-SHA256 signed HTTPS deliveries whenever orders complete, licenses activate,
-            playtesters file feedback, milestones ship, or proposals are accepted.
+            playtesters file feedback, or milestones ship.
           </p>
         </div>
       </div>
@@ -1057,7 +1055,7 @@ function AmityMemorySection() {
       <div className="toolkit-card-head">
         <div>
           <h2 id="developers-memory-heading">
-            Amity AI Studio Memory &amp; Saved Prompts <HintTip term="amity" align="start" />
+            Amity AI Studio Memory &amp; Saved Prompts
           </h2>
           <p className="toolkit-card-sub">
             Automatically injected into Amity AI and MCP coding sessions so you never repeat your
@@ -1245,7 +1243,6 @@ export function AgentSettings() {
       body="Connect coding agents via MCP, configure signed outbound webhooks, and manage persistent Amity AI Studio Memory."
       className="agent-settings"
     >
-      <FirstVisitTip id="developers" />
       <div className="sub-filter-pills" role="tablist" aria-label="Developers and AI sections">
         {(
           [

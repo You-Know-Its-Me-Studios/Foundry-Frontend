@@ -227,30 +227,12 @@ async function submit(name: string) {
     ),
   );
 }
-async function chooseCommunity() {
-  const button = [
-    ...container.querySelectorAll<HTMLButtonElement>(
-      '[aria-label="Choose a Hub"] button',
-    ),
-  ].find((item) => item.querySelector("strong")?.textContent === "Community");
-  expect(button).toBeTruthy();
-  await act(async () => button!.click());
-  expect(router.state.location.search).toBe("?step=details");
-}
-function purposeSelect() {
-  const select = container.querySelector<HTMLButtonElement>(
-    'button[role="combobox"][aria-label="Purpose"]',
+async function chooseAccess(access: "private" | "open") {
+  const radio = container.querySelector<HTMLInputElement>(
+    `input[type="radio"][name="hub-access"][value="${access}"]`,
   );
-  expect(select, "Purpose select").toBeTruthy();
-  return select!;
-}
-async function choosePurpose(label = "Discussion and knowledge sharing") {
-  await act(async () => purposeSelect().click());
-  const option = [
-    ...container.querySelectorAll<HTMLElement>('[role="option"]'),
-  ].find((item) => item.textContent === label);
-  expect(option, `Purpose option ${label}`).toBeTruthy();
-  await act(async () => option!.click());
+  expect(radio, `access radio ${access}`).toBeTruthy();
+  await act(async () => radio!.click());
 }
 beforeEach(() => {
   resources = new PageResourceCache();
@@ -291,40 +273,37 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-it("opens creation as a page, restores navigation drafts and isolates different accounts", async () => {
+it("opens creation as a single-step form, restores navigation drafts and isolates different accounts", async () => {
   await mount("/alloy/communities");
   expect(
     container.querySelector('a[href="/alloy/communities/new"]'),
   ).toBeTruthy();
   await act(async () => router.navigate("/alloy/communities/new"));
   expect(container.querySelector("dialog")).toBeNull();
-  expect(
-    [...container.querySelectorAll('[aria-label="Choose a Hub"] strong')].map(
-      (item) => item.textContent,
-    ),
-  ).toEqual(["Team Hub", "Community", "Study group"]);
-  await chooseCommunity();
-  await fill("Name", "Animation collective");
-  await choosePurpose("Showcasing work and exchanging feedback");
+  expect(container.querySelector('form[aria-label="New Hub"]')).toBeTruthy();
+  await fill("Hub Name", "Animation collective");
+  await chooseAccess("open");
   const stored = JSON.parse(localStorage.getItem(draftKey())!);
   expect(stored.clientId).toBeTruthy();
-  expect(stored.purpose).toBe("showcase-feedback");
-  expect(
-    container.querySelector('form[aria-label="Hub Details"]')?.textContent,
-  ).toContain("Starting Rooms");
+  expect(stored.access).toBe("open");
   expect(mocked.saveCommunity).not.toHaveBeenCalled();
   await act(async () => router.navigate("/alloy/communities"));
-  await act(async () => router.navigate("/alloy/communities/new?step=details"));
-  expect(input("Name").value).toBe("Animation collective");
-  expect(purposeSelect().textContent).toBe(
-    "Showcasing work and exchanging feedback",
-  );
+  await act(async () => router.navigate("/alloy/communities/new"));
+  expect(input("Hub Name").value).toBe("Animation collective");
+  expect(
+    container.querySelector<HTMLInputElement>(
+      'input[type="radio"][name="hub-access"][value="open"]',
+    )?.checked,
+  ).toBe(true);
   mocked.person = { id: "second-person", name: "Second" };
   await mount("/alloy/communities/new");
-  await chooseCommunity();
-  expect(input("Name").value).toBe("");
-  expect(purposeSelect().textContent).toBe("Select a Purpose");
-  await fill("Name", "Other account draft");
+  expect(input("Hub Name").value).toBe("");
+  expect(
+    container.querySelector<HTMLInputElement>(
+      'input[type="radio"][name="hub-access"][value="private"]',
+    )?.checked,
+  ).toBe(true);
+  await fill("Hub Name", "Other account draft");
   expect(JSON.parse(localStorage.getItem(draftKey())!).name).toBe(
     "Animation collective",
   );
@@ -332,9 +311,7 @@ it("opens creation as a page, restores navigation drafts and isolates different 
 
 it("keeps a stable creation request after failure and remount, locks double submits and clears only on success", async () => {
   await mount("/alloy/communities/new");
-  await chooseCommunity();
-  await fill("Name", "Retry community");
-  await choosePurpose();
+  await fill("Hub Name", "Retry community");
   let reject!: (error: Error) => void;
   mocked.saveCommunity.mockImplementationOnce(
     () =>
@@ -342,11 +319,12 @@ it("keeps a stable creation request after failure and remount, locks double subm
         reject = fail;
       }),
   );
-  await submit("Hub Details");
-  await submit("Hub Details");
+  await submit("New Hub");
+  await submit("New Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   const payload = mocked.saveCommunity.mock.calls[0][0];
-  expect(payload.purpose).toBe("discussion");
+  expect(payload.template).toBe("project");
+  expect(payload.purpose).toBe("ongoing-work");
   expect(payload.joiningPolicy).toBe("invite-only");
   expect(payload.listingVisibility).toBe("unlisted");
   expect(payload).not.toHaveProperty("visibility");
@@ -357,14 +335,14 @@ it("keeps a stable creation request after failure and remount, locks double subm
   await act(async () => reject(new Error("Connection interrupted")));
   expect(container.textContent).toContain("Connection interrupted");
   expect(localStorage.getItem(draftKey())).not.toBeNull();
-  await mount("/alloy/communities/new?step=review");
-  await submit("Create a Hub");
+  await mount("/alloy/communities/new");
+  await submit("New Hub");
   expect(mocked.saveCommunity.mock.calls[1][0]).toEqual(payload);
-  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-open-floor");
   expect(localStorage.getItem(draftKey())).toBeNull();
 });
 
-it("does not strand on ?step=review when entering the new Hub suspends in a lazy route transition", async () => {
+it("creates an Open Hub directly into its initial room without stranding during a lazy route transition", async () => {
   let releaseRoom!: () => void;
   const LazyRoom = lazy(
     () =>
@@ -390,12 +368,17 @@ it("does not strand on ?step=review when entering the new Hub suspends in a lazy
     { initialEntries: ["/alloy/communities/new"] },
   );
   await act(async () => root.render(createElement(RouterProvider, { router })));
-  await chooseCommunity();
-  await fill("Name", "Direct Landing Check");
-  await choosePurpose();
-  await submit("Hub Details");
-  // Even while the lazy destination room is still loading after action.pending clears,
-  // CommunitySetup must NOT rewrite the URL to ?step=review or strand the owner.
+  await fill("Hub Name", "Direct Landing Check");
+  await chooseAccess("open");
+  await submit("New Hub");
+  expect(mocked.saveCommunity).toHaveBeenCalledWith(
+    expect.objectContaining({
+      name: "Direct Landing Check",
+      template: "community",
+      joiningPolicy: "open",
+      listingVisibility: "listed",
+    }),
+  );
   expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
   expect(router.state.location.search).toBe("");
   expect(localStorage.getItem(draftKey())).toBeNull();
@@ -407,33 +390,29 @@ it("does not strand on ?step=review when entering the new Hub suspends in a lazy
   expect(container.textContent).toContain("Initial room ready");
 });
 
-it("ignores retired creation artwork drafts and validates required details inline", async () => {
+it("ignores retired creation artwork drafts and validates required Hub Name inline", async () => {
   localStorage.setItem(
     draftKey(),
     JSON.stringify({
       name: "   ",
-      template: "community",
+      access: "private",
       artworkMediaId: "media-one",
       artworkName: "cover.png",
       clientId: "durable-id",
     }),
   );
-  await mount("/alloy/communities/new?step=details");
+  await mount("/alloy/communities/new");
   expect(mocked.mediaUrl).not.toHaveBeenCalled();
   expect(mocked.upload).not.toHaveBeenCalled();
   expect(container.querySelector("img")).toBeNull();
   expect(container.querySelector('input[type="file"]')).toBeNull();
   expect(container.textContent).not.toContain("cover.png");
-  await submit("Hub Details");
+  await submit("New Hub");
   expect(mocked.saveCommunity).not.toHaveBeenCalled();
-  expect(input("Name").getAttribute("aria-invalid")).toBe("true");
+  expect(input("Hub Name").getAttribute("aria-invalid")).toBe("true");
   expect(container.textContent).toContain("Enter a name.");
-  expect(purposeSelect().getAttribute("aria-invalid")).toBe("true");
-  expect(container.textContent).toContain("Select a purpose.");
-  expect(router.state.location.search).toBe("?step=details");
-  await fill("Name", "Restored community");
-  await choosePurpose();
-  await submit("Hub Details");
+  await fill("Hub Name", "Restored community");
+  await submit("New Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty(
     "artworkMediaId",
@@ -445,9 +424,7 @@ it("ignores retired creation artwork drafts and validates required details inlin
 
 it("navigates straight to the new Hub when post-create refresh resolves asynchronously", async () => {
   await mount("/alloy/communities/new");
-  await chooseCommunity();
-  await fill("Name", "Async created hub");
-  await choosePurpose();
+  await fill("Hub Name", "Async created hub");
   let finishRefresh!: () => void;
   mocked.refresh.mockImplementationOnce(
     () =>
@@ -455,98 +432,47 @@ it("navigates straight to the new Hub when post-create refresh resolves asynchro
         finishRefresh = resolve;
       }),
   );
-  await submit("Hub Details");
-  // Wait for saveCommunity to commit createdId while refresh is still in flight.
+  await submit("New Hub");
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
-  // Must stay on details (not hijack URL to ?step=review and invalidate task scope).
-  expect(router.state.location.search).toBe("?step=details");
-  expect(container.textContent).not.toContain("Continue to Hub");
+  expect(router.state.location.pathname).toBe("/alloy/communities/new");
   await act(async () => {
     finishRefresh();
   });
-  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-open-floor");
   expect(localStorage.getItem(draftKey())).toBeNull();
-});
-
-it("does not strand on ?step=review when entering the new Hub suspends in a lazy route transition", async () => {
-  let releaseRoom!: () => void;
-  const LazyRoom = lazy(
-    () =>
-      new Promise<{ default: () => ReturnType<typeof createElement> }>((resolve) => {
-        releaseRoom = () =>
-          resolve({
-            default: () => createElement("main", null, "Initial room ready"),
-          });
-      }),
-  );
-  router = createMemoryRouter(
-    [
-      { path: "/alloy/communities/new", element: createElement(CommunitySetup) },
-      {
-        path: "/alloy/messages/:conversationId",
-        element: createElement(
-          Suspense,
-          { fallback: createElement("div", null, "Loading room...") },
-          createElement(LazyRoom),
-        ),
-      },
-    ],
-    { initialEntries: ["/alloy/communities/new"] },
-  );
-  await act(async () => root.render(createElement(RouterProvider, { router })));
-  await chooseCommunity();
-  await fill("Name", "Direct Landing Check");
-  await choosePurpose();
-  await submit("Hub Details");
-  // Even while the lazy destination room is still loading after action.pending clears,
-  // CommunitySetup must NOT rewrite the URL to ?step=review or strand the owner.
-  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
-  expect(router.state.location.search).toBe("");
-  expect(localStorage.getItem(draftKey())).toBeNull();
-  await act(async () => {
-    releaseRoom();
-    await Promise.resolve();
-  });
-  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
-  expect(container.textContent).toContain("Initial room ready");
 });
 
 it("does not repeat a successful creation when the following refresh fails", async () => {
   await mount("/alloy/communities/new");
-  await chooseCommunity();
-  await fill("Name", "Created before refresh");
-  await choosePurpose();
+  await fill("Hub Name", "Created before refresh");
   mocked.refresh.mockRejectedValueOnce(
     new Error("Refresh temporarily unavailable"),
   );
-  await submit("Hub Details");
+  await submit("New Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(router.state.location.pathname).toBe("/alloy/communities/new");
   expect(container.textContent).toContain("Refresh temporarily unavailable");
-  expect(router.state.location.search).toBe("?step=review");
   expect(container.textContent).toContain("Continue to Hub");
   expect(localStorage.getItem(draftKey())).not.toBeNull();
   expect(JSON.parse(localStorage.getItem(draftKey())!).createdId).toBe(
     "community-one",
   );
-  await mount("/alloy/communities/new?step=review");
+  await mount("/alloy/communities/new");
   expect(container.textContent).toContain("Continue to Hub");
-  await submit("Create a Hub");
+  await submit("New Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.refresh).toHaveBeenCalledTimes(2);
-  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-open-floor");
   expect(localStorage.getItem(draftKey())).toBeNull();
-  expect(container.querySelector('form[aria-label="Create a Hub"]')).toBeNull();
+  expect(container.querySelector('form[aria-label="New Hub"]')).toBeNull();
 });
 
 it("keeps a newer setup draft and its route when an earlier page's request finishes", async () => {
   await mount("/alloy/communities/new");
-  await chooseCommunity();
-  await fill("Name", "Submitted community");
-  await choosePurpose();
+  await fill("Hub Name", "Submitted community");
   let finish!: (community: { id: string }) => void;
   mocked.saveCommunity.mockImplementationOnce(
     () =>
@@ -554,7 +480,7 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
         finish = resolve;
       }),
   );
-  await submit("Hub Details");
+  await submit("New Hub");
   await act(async () => router.navigate("/alloy/communities"));
   const newClientId = crypto.randomUUID();
   expect(newClientId).not.toBe(mocked.saveCommunity.mock.calls[0][0].clientId);
@@ -563,22 +489,17 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
     draftKey(),
     JSON.stringify({
       name: "",
-      purpose: "",
-      joiningPolicy: "invite-only",
-      listingVisibility: "",
-      template: "",
+      access: "private",
       clientId: newClientId,
       createdId: "",
       submissionStarted: 0,
     }),
   );
   await act(async () => router.navigate("/alloy/communities/new"));
-  await chooseCommunity();
-  await fill("Name", "Newer unsent work");
+  await fill("Hub Name", "Newer unsent work");
   await act(async () => finish({ id: "community-one" }));
   expect(router.state.location.pathname).toBe("/alloy/communities/new");
-  expect(router.state.location.search).toBe("?step=details");
-  expect(input("Name").value).toBe("Newer unsent work");
+  expect(input("Hub Name").value).toBe("Newer unsent work");
   expect(JSON.parse(localStorage.getItem(draftKey())!).name).toBe(
     "Newer unsent work",
   );

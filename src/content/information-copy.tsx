@@ -13,111 +13,101 @@ export const pages: Record<string, PageCopy> = {
   about: {
     title: "About Foundry",
     intro:
-      "Foundry is a community for people making software, games, and other digital work. Show what you build, find collaborators, learn from other builders, and sell what you make.",
+      "Most developer platforms fail the same way: they get scared of losing users, bury serious work under low-effort noise, and stack fees while doing nothing to protect craft. Foundry runs on the opposite premise: act like a professional, show real work, and get out what you put in.",
     sections: [
       {
-        id: "purpose",
-        title: "A Better Basis for Choosing Collaborators",
+        id: "why",
+        title: "Why Foundry Exists",
         body: (
           <>
             <p>
-              Good collaborations need more than shared interest in an idea. Both sides need proof
-              of skill, a realistic scope, enough weekly hours, and clear terms.
+              Indie developers and small studios burn half their week gluing together chat apps that
+              bury decisions, storefronts that ship uninspected ZIPs, and $40 testing services that
+              hand back AI-generated filler.
             </p>
             <p>
-              Foundry brings those details together. Project pages show what exists and what needs
-              attention next. Profiles let people present their contributions, tool experience, work
-              history, and examples someone else can inspect.
-            </p>
-            <p>
-              People use Foundry to learn, collaborate, form teams, hire, find paid work, and
-              release free or paid products.
+              Foundry puts the four real stages of shipping under one account: Build (
+              <Link to="/projects">Projects</Link> + Alloy Hubs and Workbench), Test (
+              <Link to="/testing">0%-fee merit-ranked human testing</Link>), Ship and Sell (
+              <Link to="/marketplace">Package X-Ray Marketplace</Link> and{" "}
+              <Link to="/learning/courses">Courses</Link>), and Play (Glint browser arcade).
             </p>
           </>
         )
       },
       {
-        id: "people",
-        title: "Built Around Individuals",
+        id: "for",
+        title: "Who Foundry Is For",
+        body: (
+          <ul>
+            <li>
+              Engineers, game developers, artists, designers, and small studios with real output:
+              code, playable builds, art, audio, or shipping history.
+            </li>
+            <li>
+              Teams using AI coding agents responsibly over{" "}
+              <Link to="/mcp">Foundry MCP</Link> where humans still own the architecture, review
+              diffs, and ship verified work. See{" "}
+              <Link to="/help/foundry/hive-coding">What Is Hive-Coding?</Link>
+            </li>
+            <li>
+              Testers willing to run thorough passes, capture real repro clips, and climb a public
+              merit rank into higher-paying test requests.
+            </li>
+            <li>
+              Buyers and sellers who want{" "}
+              <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link> static
+              inspection, clear license terms, and direct Stripe Connect payouts.
+            </li>
+          </ul>
+        )
+      },
+      {
+        id: "not-for",
+        title: "Who Foundry Is NOT For",
+        body: (
+          <ul>
+            <li>
+              Idea guys fishing for free labor on a pitch deck with zero prototype, zero weekly
+              hours, and zero budget.
+            </li>
+            <li>
+              Drive-by testers pasting AI summaries to farm bounties. Merit ranking exists to filter
+              slop out of paid work.
+            </li>
+            <li>
+              Anyone hunting vanity badges, pay-to-win spotlights, or algorithmic clout without
+              shipping. Proofline and Tester Rank cannot be bought.
+            </li>
+            <li>
+              Anyone expecting an infinite free bandwidth charity host. Hosting costs money;
+              transparent plans and clear transaction economics keep Foundry sustainable without
+              dark patterns.
+            </li>
+          </ul>
+        )
+      },
+      {
+        id: "standards",
+        title: "Standards We Enforce",
         body: (
           <>
             <p>
-              You can run one project and contribute to another from the same account. Foundry is
-              built for programmers, designers, artists, writers, audio creators, producers,
-              testers, and AI builders.
+              Evidence comes before promises. Project pages show real builds, milestones, and
+              written role terms. Every Marketplace release and Glint upload is statically inspected
+              by <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link>{" "}
+              before download, and creators disclose AI involvement plainly so buyers and teammates
+              can judge the work on its merits.
             </p>
             <p>
-              Solo creators can find their first teammate, contributors can join specific roles, and
-              cofounders can team up for the long haul. Hubs group projects and people together
-              without forcing everyone into a formal organization.
+              Economics stay direct. Paid Marketplace, Course, and Glint sales pay out through your
+              unified Stripe Connect account, and the{" "}
+              <Link to="/testing">Tester Suite</Link> charges a 0% Foundry platform fee.{" "}
+              <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link> and Tester Rank
+              are earned strictly from verified identity, shipped work, and real member feedback;
+              neither can be purchased.
             </p>
           </>
-        )
-      },
-      {
-        id: "ai",
-        title: "People Remain Responsible for the Work",
-        body: (
-          <>
-            <p>
-              AI can help with code, assets, research, testing, and production. Foundry asks people
-              to explain how they use it and what they contributed themselves, so others can judge
-              the work by its results.
-            </p>
-            <p>
-              <Link to="/learning/hive-coding">Hive-Coding</Link> means building with AI as a team:
-              deciding what to make, dividing responsibility, checking the results, and fixing what
-              does not work.
-            </p>
-          </>
-        )
-      },
-      {
-        id: "arrangements",
-        title: "Different Arrangements, Clear Expectations",
-        body: (
-          <>
-            <p>
-              A paid contract, a revenue-share role, an equity discussion, skill exchange, and an
-              unpaid hobby project carry different expectations. Roles and offers keep those
-              arrangements explicit, including hours, deliverables, conditions, and proposed credit.
-            </p>
-            <p>
-              Paid memberships do not boost credibility rankings. Self-reported skills are clearly
-              labeled as self-reported, and a confirmed contribution verifies that specific piece of
-              work rather than someone&apos;s whole resume.
-            </p>
-            <p>
-              <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link>, Foundry&apos;s green approval mark,
-              is earned from what the platform records: a verified identity, shipped work, real
-              traction and a profile in good standing. It cannot be bought.
-            </p>
-          </>
-        )
-      },
-      {
-        id: "learning",
-        title: "Learn From Other Builders",
-        body: (
-          <p>
-            <Link to="/learning">Learning</Link> holds courses, starter kits, templates, guides, live
-            sessions and practice challenges, each linked to the member who made it. Only content
-            you choose to publish appears publicly; your applications and messages stay private.
-          </p>
-        )
-      },
-      {
-        id: "marketplace",
-        title: "Products from the People Who Make Them",
-        body: (
-          <p>
-            <Link to="/marketplace">Marketplace</Link> connects games, tools, assets and other
-            digital products with their creators. Review the deliverables, compatibility, license
-            and update terms, then keep acquired products in your Library. Every release file is
-            inspected by <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link> before anyone can
-            download it. Creators start with a private storefront draft and complete seller setup
-            before publishing.
-          </p>
         )
       },
       {
@@ -126,8 +116,8 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Foundry is operated by You Know Its Me Studios in Saint Augustine, Florida, United
-              States. Follow studio updates on{" "}
+              Built and operated by You Know Its Me Studios, Inc. in Saint Augustine, Florida.
+              Follow studio updates on{" "}
               <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
                 X (@_ykims_)
               </a>{" "}
@@ -142,11 +132,10 @@ export const pages: Record<string, PageCopy> = {
               .
             </p>
             <p>
-              For support or questions about the service, contact {contact}. Send legal and privacy
-              requests to {legalContact}. Read the <Link to="/help/foundry/security-and-trust">Security & Trust</Link>{" "}
-              overview, <Link to="/terms">Terms of Service</Link>,{" "}
-              <Link to="/privacy">Privacy Policy</Link>, and{" "}
-              <Link to="/guidelines">Community Guidelines</Link>.
+              Support: {contact}. Legal and privacy: {legalContact}. Read the{" "}
+              <Link to="/help/foundry/security-and-trust">Security &amp; Trust</Link> overview,{" "}
+              <Link to="/terms">Terms of Service</Link>, <Link to="/privacy">Privacy Policy</Link>,
+              and <Link to="/guidelines">Community Guidelines</Link>.
             </p>
           </>
         )
@@ -333,11 +322,10 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         </p>
       ],
       [
-        "Can I Save and Compare Opportunities?",
+        "Can I Save Opportunities?",
         <p>
-          Use Save on a project or person, then open <Link to="/workspace/saved">Bookmarks</Link>.
-          Saved roles can be reviewed in <Link to="/workspace/compare">Opportunity Comparison</Link>
-          , including responsibilities, hours, compensation, and mentoring where stated.
+          Use Save on a project, role, or person, then open <Link to="/workspace/saved">Bookmarks</Link>{" "}
+          to review saved listings and keep track of open roles.
         </p>
       ]
     ]
@@ -458,10 +446,10 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         "What Can I Do for Free?",
         <p>
           Register without a card, browse projects and people, publish a prepared project, apply to
-          openings, receive invitations, reply, and communicate within existing collaborations. Use
-          free guides and work samples to prepare. Free includes 10 project applications per month;
-          only successful new proposals use them. Interest messages, invitations, replies and edits are
-          free.
+          openings, receive invitations, reply, and communicate in Alloy Hubs and DMs. Free
+          includes 15 project applications per month (rolling over up to 2x), 5 GB of shared
+          storage, Package X-Ray inspection, live Presskits, basic Link-in-Bio, free Glint Game
+          Jams, and 0%-fee Tester Suite access.
         </p>
       ],
       [
@@ -511,13 +499,11 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Do I Publish a Product?",
         <p>
-          Choose <Link to="/marketplace/sell">Start Selling</Link> and create a private storefront
-          with a name and address. Free products need a verified email. To sell paid products, also
-          complete identity verification, sign the separate Marketplace Seller Agreement and connect
-          payments. Create a draft, add previews and policies, then upload a usable release.
-          Files stay private until file inspection passes. Inspection checks structure and available
-          threat data; it does not guarantee safety. Preorders need an announced date within 180
-          days and clearly describe the future deliverable.
+          Open <Link to="/workspace/store">My Store</Link> and create a product draft. Your default
+          storefront is created automatically on first publish. Free products only need a verified
+          email, title, release file, and rights check. Paid products also require identity
+          verification, the unified Creator Payout Agreement, and Stripe Connect payout setup. Every
+          uploaded file passes Package X-Ray static inspection before download.
         </p>
       ],
       [

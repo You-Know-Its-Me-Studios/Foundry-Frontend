@@ -14,7 +14,6 @@ import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Badge, ErrorBox, Modal } from "../components/ui";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
-import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { ServiceError } from "../domain/models";
 import type {
   CourseArea,
@@ -119,7 +118,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     [checking, setChecking] = useState(false),
     [pending, setPending] = useState(false),
     [publishing, setPublishing] = useState(false),
-    [migrateOpen, setMigrateOpen] = useState(false),
     [replacing, setReplacing] = useState(false),
     [readinessOpen, setReadinessOpen] = useState(false);
   const [focus, setFocus] = useState<{ path: string; request: number }>(),
@@ -748,13 +746,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             {course.publishedVersion > 0 && (
               <Link to={coursePath(id)}>View Published Course</Link>
             )}
-            <button
-              type="button"
-              disabled={pending || uploading}
-              onClick={() => setMigrateOpen(true)}
-            >
-              Move Listing
-            </button>
             {published && (
               <button
                 type="button"
@@ -1310,17 +1301,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         active={publishing}
         label={course.publishedVersion ? "Publishing changes…" : "Publishing course…"}
       />
-      {migrateOpen && (
-        <ListingMigrationModal
-          sourceKind="course"
-          sourceId={id}
-          sourceTitle={data.title || course.title}
-          onClose={() => setMigrateOpen(false)}
-          onMigrated={() => {
-            allowLeave.current = true;
-          }}
-        />
-      )}
     </div>
   );
 }

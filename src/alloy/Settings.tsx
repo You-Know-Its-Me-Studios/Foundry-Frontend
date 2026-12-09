@@ -1,180 +1,37 @@
 import { alloyPath } from "../domain/origins";
 import { supportContactEmail } from "../content/legal-contact";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode
 } from "react";
-import { useLocation } from "react-router-dom";
-import { Link, Navigate } from "../components/ApplicationNavigation";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, CheckCircle, Stack } from "@/components/icons";
-import { useApp, usePerson } from "../app/state";
-import { ServiceError } from "../domain/models";
-import { ProfilePhotoField } from "../components/ProfilePhotoField";
-import { request } from "../services/api";
-import { readData } from "../services/data";
+import { usePerson } from "../app/state";
 import { useAlloyPreferences } from "./preferences";
 import {
   enableNotificationSound,
   errorText,
   playNotificationSound,
   useAction,
-  useAlloy,
-  useResource
+  useAlloy
 } from "./state";
 import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
-import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
+import type { AlloyPreferences, PreferencePatch } from "./api";
 import "./settings.css";
 
-/** Two-step verification and passkeys are edited here too: the same account settings as on Foundry and Glint. */
-const SecurityControls = lazy(() => import("../pages/Security").then(module => ({ default: module.SecurityControls })));
-import { AgentAccessSettings } from "./AgentAccess";
-
-export type SettingsSection = "appearance" | "notifications" | "communication" | "profile" | "agents";
+export type SettingsSection = "appearance" | "notifications";
 const sections: { id: SettingsSection; label: string; path: string }[] = [
-  { id: "appearance", label: "Appearance", path: alloyPath("/alloy/settings") },
+  { id: "appearance", label: "Appearance & Sound", path: alloyPath("/alloy/settings") },
   {
     id: "notifications",
     label: "Notifications",
     path: alloyPath("/alloy/settings/notifications")
-  },
-  {
-    id: "communication",
-    label: "Communication",
-    path: alloyPath("/alloy/settings/communication")
-  },
-  { id: "profile", label: "Profile", path: alloyPath("/alloy/settings/profile") },
-  { id: "agents", label: "AI Agents", path: alloyPath("/alloy/settings/agents") }
+  }
 ];
-/** The two profile details people see in conversation. They belong to the one
- * profile shared with Foundry, which keeps every other account setting. */
-function ProfileSettings() {
-  const person = usePerson()!,
-    { refresh } = useApp(),
-    { refresh: refreshWorkspace } = useAlloy();
-  const [name, setName] = useState(person.name),
-    [nameError, setNameError] = useState(""),
-    [saved, setSaved] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const save = useAction(),
-    photo = useAction();
-  useEffect(() => {
-    setName(person.name);
-    setNameError("");
-    setSaved("");
-  }, [person.id, person.name]);
-  const next = name.trim(),
-    busy = save.pending || photo.pending || uploading;
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (busy || next === person.name) return;
-    setNameError("");
-    setSaved("");
-    void save.run(async () => {
-      try {
-        const updated = await alloyApi.updateProfile({ name: next });
-        setName(updated.name);
-        await refresh();
-        await refreshWorkspace();
-        setSaved("Display name saved.");
-      } catch (cause) {
-        if (cause instanceof ServiceError && cause.fields.name) setNameError(cause.fields.name);
-        throw cause;
-      }
-    });
-  };
-  return (
-    <section
-      className="alloy-settings-section alloy-profile-settings"
-      aria-labelledby="profile-heading"
-    >
-      <header className="alloy-settings-section-heading">
-        <div>
-          <h2 id="profile-heading" className="sr-only">Profile</h2>
-          <p>Your name and photo in Alloy and on Foundry.</p>
-        </div>
-        <p className="alloy-settings-status" role="status">
-          {busy ? null : (
-            saved && (
-              <>
-                <CheckCircle size={19} weight="fill" />
-                {saved}
-              </>
-            )
-          )}
-        </p>
-      </header>
-      <ProfilePhotoField
-        profile={person}
-        actionLabel="Change Photo"
-        removeLabel="Remove"
-        disabled={save.pending || photo.pending}
-        onUploading={setUploading}
-        onChange={id => {
-          setSaved("");
-          void photo.run(async () => {
-            await alloyApi.updateProfile({ avatarMediaId: id || "" });
-            await refresh();
-            setSaved(id ? "Profile photo saved." : "Profile photo removed.");
-          });
-        }}
-      />
-      <ErrorNotice error={photo.error} />
-      <form className="alloy-profile-name" onSubmit={submit} noValidate>
-        <label htmlFor="alloy-profile-name">Display Name</label>
-        <input
-          id="alloy-profile-name"
-          value={name}
-          required
-          minLength={2}
-          maxLength={80}
-          autoComplete="name"
-          disabled={save.pending}
-          aria-invalid={!!nameError}
-          aria-describedby={nameError ? "alloy-profile-name-error" : undefined}
-          onChange={event => {
-            setName(event.target.value);
-            setNameError("");
-            setSaved("");
-          }}
-        />
-        <button
-          className="alloy-primary"
-          disabled={busy || next.length < 2 || next === person.name}
-          aria-busy={save.pending || undefined}
-        >
-          {"Save Display Name"}
-        </button>
-        {nameError && (
-          <p id="alloy-profile-name-error" className="alloy-field-error" role="alert">
-            {nameError}
-          </p>
-        )}
-      </form>
-      {!nameError && <ErrorNotice error={save.error} />}
-      <p className="alloy-settings-footnote">
-        Your handle, email, sign-in and privacy are managed in Foundry.{" "}
-        <Link to="/workspace/settings">
-          Profile &amp; Privacy <ArrowRight size={16} />
-        </Link>{" "}
-        <Link to="/workspace/account">
-          Account &amp; Sign-In <ArrowRight size={16} />
-        </Link>
-        {" "}<a href={`mailto:${supportContactEmail}?subject=Alloy%20Account%20Assistance`}>Contact Support</a>
-      </p>
-      <section className="alloy-settings-security" aria-label="Sign-in security">
-        <Suspense fallback={<Loading label="Loading security settings…" />}>
-          <SecurityControls reauthReturnPath="/alloy/settings/profile" />
-        </Suspense>
-      </section>
-    </section>
-  );
-}
+
 function PreferenceChoices<T extends string>({
   label,
   value,
@@ -204,13 +61,11 @@ function PreferenceChoices<T extends string>({
     </div>
   );
 }
+
 export function AlloySettings({ section = "appearance" }: { section?: SettingsSection }) {
-  const location = useLocation();
-  if (section === "appearance" && new URLSearchParams(location.search).has("reauth")) {
-    return <Navigate replace to={`${alloyPath("/alloy/settings/profile")}${location.search}`} />;
-  }
   return <SettingsView key={section} section={section} />;
 }
+
 function SettingsView({ section }: { section: SettingsSection }) {
   const sectionNavigation = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -230,6 +85,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
     observer.observe(nav);
     return () => observer.disconnect();
   }, [section]);
+
   const settings = useAlloyPreferences(),
     {
       home,
@@ -240,26 +96,11 @@ function SettingsView({ section }: { section: SettingsSection }) {
       refresh: refreshNavigation
     } = useAlloy(),
     person = usePerson()!;
-  const { act } = useApp();
-  const [blockedPage, setBlockedPage] = useState(1);
-  const privacy = useResource(
-    signal =>
-      readData(
-        "profile-edit",
-        { collection: "blockedPeople", page: blockedPage, pageSize: 20 },
-        signal
-      ),
-    `data:profile-edit:${person.id}:blockedPeople:${blockedPage}`,
-    { enabled: section === "communication" }
-  );
-  const blocked = privacy.data?.blockedPeople || [],
-    blockedPaging = privacy.data?.pages?.blockedPeople;
   const action = useAction(),
     [status, setStatus] = useState("");
-  // The screen stays mounted between sections, so one section's confirmation never shows in another.
   useEffect(() => setStatus(""), [section]);
   const disabled = !settings.ready || settings.saving || action.pending,
-    error = settings.error || action.error || privacy.error;
+    error = settings.error || action.error;
   const saveState = (
     <p className="alloy-settings-status" role="status">
       {settings.saving || action.pending ? null : !error && settings.ready ? (
@@ -272,6 +113,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
       )}
     </p>
   );
+
   function save(patch: PreferencePatch) {
     setStatus("");
     void action.run(async () => {
@@ -279,6 +121,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
       setStatus("All changes saved");
     });
   }
+
   const toggle = (
     label: string,
     checked: boolean,
@@ -300,8 +143,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
       />
     </label>
   );
-  // Browser notifications follow the browser's own permission. This device
-  // setting only records whether Alloy uses that permission.
+
   const browserAlertsSupported = typeof Notification !== "undefined" && !!navigator.locks;
   const [permission, setPermission] = useState<NotificationPermission | undefined>(() =>
     typeof Notification !== "undefined" ? Notification.permission : undefined
@@ -309,10 +151,11 @@ function SettingsView({ section }: { section: SettingsSection }) {
   const [requestingPermission, setRequestingPermission] = useState(false),
     permissionRequest = useRef(false),
     [deviceError, setDeviceError] = useState("");
+
   useEffect(() => {
     if (typeof Notification === "undefined") return;
     let cancelled = false,
-      status: PermissionStatus | undefined;
+      permStatus: PermissionStatus | undefined;
     const sync = () => {
       if (!cancelled) setPermission(Notification.permission);
     };
@@ -320,8 +163,8 @@ function SettingsView({ section }: { section: SettingsSection }) {
       void navigator.permissions?.query({ name: "notifications" }).then(
         result => {
           if (cancelled) return;
-          status = result;
-          status.addEventListener("change", sync);
+          permStatus = result;
+          permStatus.addEventListener("change", sync);
         },
         () => undefined
       );
@@ -331,10 +174,11 @@ function SettingsView({ section }: { section: SettingsSection }) {
     window.addEventListener("focus", sync);
     return () => {
       cancelled = true;
-      status?.removeEventListener("change", sync);
+      permStatus?.removeEventListener("change", sync);
       window.removeEventListener("focus", sync);
     };
   }, []);
+
   function storeBrowserNotifications(enabled: boolean) {
     try {
       settings.updateDevice({ browserNotifications: enabled });
@@ -342,6 +186,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
       setDeviceError(errorText(cause));
     }
   }
+
   function browserNotifications(enabled: boolean) {
     if (permissionRequest.current || typeof Notification === "undefined") return;
     setDeviceError("");
@@ -355,13 +200,11 @@ function SettingsView({ section }: { section: SettingsSection }) {
       storeBrowserNotifications(true);
       return;
     }
-    // A decision the person already made in the browser is respected.
     if (current === "denied") return;
     permissionRequest.current = true;
     setRequestingPermission(true);
     let decision: Promise<NotificationPermission>;
     try {
-      // Requested directly from the click so the browser can ask.
       decision = Promise.resolve(Notification.requestPermission());
     } catch {
       decision = Promise.resolve(Notification.permission);
@@ -380,9 +223,45 @@ function SettingsView({ section }: { section: SettingsSection }) {
         setRequestingPermission(false);
       });
   }
+
+  const soundControls =
+    typeof AudioContext !== "undefined" && !!navigator.locks ? (
+      <div className="alloy-sound-setting">
+        {toggle("Notification Sounds", settings.device.sounds, enabled => {
+          setStatus("");
+          void action.run(async () => {
+            if (enabled) await enableNotificationSound();
+            settings.updateDevice({ sounds: enabled });
+            if (enabled) playNotificationSound();
+            setStatus(
+              enabled
+                ? "Notification sounds enabled on this device."
+                : "Notification sounds disabled on this device."
+            );
+          });
+        })}
+        <button
+          type="button"
+          className="alloy-secondary"
+          disabled={disabled || !settings.device.sounds}
+          onClick={() =>
+            void action.run(async () => {
+              await enableNotificationSound();
+              playNotificationSound();
+              setStatus("Sound played.");
+            })
+          }
+        >
+          Play Notification Sound
+        </button>
+      </div>
+    ) : (
+      <p className="alloy-muted">Notification sounds are unavailable in this browser.</p>
+    );
+
   return (
     <div className={`alloy-page alloy-pane-page alloy-settings alloy-settings-${section}`}>
-      <PageTitle title="Settings" />
+      <PageTitle title="Alloy Settings" />
       <div className="alloy-pane-body">
         <nav
           ref={sectionNavigation}
@@ -398,14 +277,11 @@ function SettingsView({ section }: { section: SettingsSection }) {
               {item.label}
             </Link>
           ))}
+          <Link to="/workspace/settings">
+            Foundry Account, Security &amp; MCP <ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </nav>
-        <ErrorNotice
-          error={error}
-          retry={() => {
-            void settings.refresh();
-            if (section === "communication") void privacy.refresh();
-          }}
-        />
+        <ErrorNotice error={error} retry={() => void settings.refresh()} />
         {!settings.ready ? (
           !settings.error && <Loading page label="Loading Your Alloy Settings…" />
         ) : (
@@ -416,9 +292,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
                   <header className="alloy-settings-section-heading">
                     <div>
                       <h2 id="appearance-heading" className="sr-only">
-                        Appearance
+                        Appearance &amp; Sound
                       </h2>
-                      <p>Saved to your account across devices.</p>
+                      <p>Display preferences sync across devices. Sound applies on this browser.</p>
                     </div>
                   </header>
                   <div className="alloy-appearance-controls">
@@ -455,26 +331,50 @@ function SettingsView({ section }: { section: SettingsSection }) {
                       {settings.appearanceError}
                     </p>
                   )}
+                  <div className="alloy-settings-group">
+                    <h3>Sound</h3>
+                    {soundControls}
+                  </div>
+                  <div className="alloy-settings-group">
+                    <h3>Account, Security &amp; MCP</h3>
+                    <p className="alloy-muted">
+                      Your profile, password, two-step verification, passkeys, blocked people, and
+                      MCP agent keys live in one place on Foundry.
+                    </p>
+                    <p className="alloy-settings-footnote">
+                      <Link to="/workspace/settings">
+                        Foundry Settings <ArrowRight size={16} aria-hidden="true" />
+                      </Link>{" "}
+                      <Link to="/workspace/security">
+                        Password &amp; Security <ArrowRight size={16} aria-hidden="true" />
+                      </Link>{" "}
+                      <Link to="/workspace/agents">
+                        AI Agents &amp; MCP <ArrowRight size={16} aria-hidden="true" />
+                      </Link>{" "}
+                      <a href={`mailto:${supportContactEmail}?subject=Alloy%20Account%20Assistance`}>
+                        Contact Support
+                      </a>
+                    </p>
+                  </div>
                 </section>
                 <aside
                   className="alloy-appearance-preview"
                   aria-labelledby="appearance-preview-heading"
                 >
                   <h2 id="appearance-preview-heading">Preview</h2>
-                  {/* Built from the same size and spacing tokens as a real conversation. */}
                   <div className="alloy-preview-conversation">
                     <div className="alloy-preview-message">
                       <Avatar person={person} initials />
                       <div>
                         <strong>{person.name}</strong>
-                        <p>Here’s the latest build. Fixed the menu shifting when it opens.</p>
+                        <p>Here&apos;s the latest build. Fixed the menu shifting when it opens.</p>
                       </div>
                     </div>
                     <div className="alloy-preview-message">
                       <Avatar person={person} initials />
                       <div>
                         <strong>{person.name}</strong>
-                        <p>Thanks. I’ll review it this afternoon.</p>
+                        <p>Thanks. I&apos;ll review it this afternoon.</p>
                       </div>
                     </div>
                     <div className="alloy-preview-controls" aria-hidden="true">
@@ -555,6 +455,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
                     ))}
                   {home?.pages?.hubs && (
                     <button
+                      type="button"
                       className="alloy-text-action"
                       disabled={action.pending}
                       onClick={() =>
@@ -569,6 +470,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
                   )}
                   {bootstrap?.departedOverrideIds?.length ? (
                     <button
+                      type="button"
                       className="alloy-secondary"
                       disabled={disabled}
                       onClick={() =>
@@ -581,7 +483,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
                         })
                       }
                     >
-                      Clear Preferences for Hubs You’ve Left
+                      Clear Preferences for Hubs You&apos;ve Left
                     </button>
                   ) : null}
                 </div>
@@ -603,121 +505,16 @@ function SettingsView({ section }: { section: SettingsSection }) {
                       {deviceError}
                     </p>
                   )}
-                  {typeof AudioContext !== "undefined" && !!navigator.locks ? (
-                    <div className="alloy-sound-setting">
-                      {toggle("Notification Sounds", settings.device.sounds, enabled => {
-                        setStatus("");
-                        void action.run(async () => {
-                          if (enabled) await enableNotificationSound();
-                          settings.updateDevice({ sounds: enabled });
-                          if (enabled) playNotificationSound();
-                          setStatus(
-                            enabled
-                              ? "Notification sounds enabled on this device."
-                              : "Notification sounds disabled on this device."
-                          );
-                        });
-                      })}
-                      <button
-                        className="alloy-secondary"
-                        disabled={disabled || !settings.device.sounds}
-                        onClick={() =>
-                          void action.run(async () => {
-                            await enableNotificationSound();
-                            playNotificationSound();
-                            setStatus("Sound played.");
-                          })
-                        }
-                      >
-                        Play Notification Sound
-                      </button>
-                    </div>
-                  ) : (
-                    <p>Notification sounds are unavailable in this browser.</p>
-                  )}
+                  {soundControls}
                 </div>
+                <p className="alloy-settings-footnote">
+                  Manage email alerts, account security, and blocked people in{" "}
+                  <Link to="/workspace/settings">
+                    Foundry Settings <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </p>
               </section>
             )}
-            {section === "communication" && (
-              <section
-                className="alloy-settings-section alloy-communication-settings"
-                aria-labelledby="communication-heading"
-              >
-                <h2 id="communication-heading" className="sr-only">
-                  Communication
-                </h2>
-                <div className="alloy-settings-group">
-                  <h3>Blocked People</h3>
-                  <p>
-                    People you’ve blocked won’t be able to start new direct conversations with you.
-                  </p>
-                  {privacy.loading && !privacy.data && (
-                    <Loading label="Loading Blocked People…" />
-                  )}
-                  {blocked.map(profile => (
-                    <div className="alloy-setting-row alloy-blocked-person" key={profile.id}>
-                      <Avatar person={profile} initials />
-                      <span>{profile.name}</span>
-                      <button
-                        className="alloy-secondary"
-                        disabled={disabled}
-                        onClick={() =>
-                          void action.run(async () => {
-                            await act(() =>
-                              request(
-                                `/alloy/people/${encodeURIComponent(profile.id)}/block`,
-                                "POST",
-                                { blocked: false }
-                              )
-                            );
-                            await privacy.refresh();
-                            if (blocked.length === 1 && blockedPage > 1)
-                              setBlockedPage(blockedPage - 1);
-                            setStatus("Person unblocked.");
-                          })
-                        }
-                      >
-                        Unblock
-                      </button>
-                    </div>
-                  ))}
-                  {privacy.data && !privacy.error && !blocked.length && (
-                    <p className="alloy-settings-footnote">You haven’t blocked anyone.</p>
-                  )}
-                  {blockedPaging && blockedPaging.total > blockedPaging.pageSize && (
-                    <nav className="alloy-actions" aria-label="Blocked People Pages">
-                      <button
-                        type="button"
-                        className="alloy-secondary"
-                        disabled={privacy.loading || blockedPage <= 1}
-                        onClick={() => setBlockedPage(blockedPage - 1)}
-                      >
-                        Previous
-                      </button>
-                      <span>Page {blockedPage}</span>
-                      <button
-                        type="button"
-                        className="alloy-secondary"
-                        disabled={
-                          privacy.loading ||
-                          blockedPage * blockedPaging.pageSize >= blockedPaging.total
-                        }
-                        onClick={() => setBlockedPage(blockedPage + 1)}
-                      >
-                        Next
-                      </button>
-                    </nav>
-                  )}
-                  <p className="alloy-settings-footnote">
-                    Block or report someone from their conversation.
-                  </p>
-                </div>
-                {/* Nothing here is edited in place, so the status shows only after an unblock or an error. */}
-                {(!!error || !!status) && saveState}
-              </section>
-            )}
-            {section === "profile" && <ProfileSettings />}
-            {section === "agents" && <AgentAccessSettings />}
           </>
         )}
       </div>

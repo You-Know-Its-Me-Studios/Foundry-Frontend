@@ -10,14 +10,13 @@ export type FeatureId =
   | "alloy"
   | "amity"
   | "glint-pass-included"
-  | "alloy-express"
   | "matching-alerts"
   | "basic-analytics"
   | "portfolio-publishing"
   | "white-label-portfolio"
   | "nda-portfolio-vault"
   | "link-in-bio-hub"
-  | "freelance-proposals"
+  | "link-hub-analytics"
   | "amity-studio-memory"
   | "mcp-power-tools"
   | "scheduled-posts"
@@ -26,18 +25,12 @@ export type FeatureId =
   | "premium-learning"
   | "storefront-promotions"
   | "license-key-api"
-  | "checkout-order-bumps"
-  | "prelaunch-waitlists"
   | "private-playtests"
   | "glint-telemetry"
-  | "game-jam-host-quarterly"
-  | "recruiting-shortlists"
   | "team-radar"
   | "project-clearance"
   | "advanced-reporting"
   | "client-review-portals"
-  | "custom-storefront-domain"
-  | "buyer-watermarking"
   | "outbound-webhooks"
   | "game-jam-host-unlimited"
   | "verified-trust-badge";
@@ -45,7 +38,6 @@ export type FeatureId =
 export type FeatureDefinition = {
   id: string;
   minimum: string;
-  pack?: string;
   category?: string;
   title: string;
   description: string;
@@ -57,94 +49,32 @@ export const tool = <T,>(path: string, method = "GET", body?: unknown) =>
 export type UpgradeFeatureKey = FeatureId | "storage" | "project-bids" | "introductions" | "products";
 
 export interface FeaturePricingMeta {
-  tierId: "solo" | "creator" | "studio";
-  tierName: "Solo" | "Creator" | "Studio";
+  tierId: "pro" | "studio";
+  tierName: "Pro" | "Studio";
   tierPrice: string;
-  packId?: string;
-  packLabel?: string;
   anchorText: string;
 }
 
 const STUDIO_FEATURES: readonly string[] = [
-  "recruiting-shortlists",
   "team-radar",
   "project-clearance",
-  "client-review-portals",
-  "custom-storefront-domain",
-  "buyer-watermarking",
-  "game-jam-host-unlimited",
-  "verified-trust-badge"
+  "client-review-portals"
 ];
-
-const CREATOR_FEATURES: readonly string[] = [
-  "storefront-promotions",
-  "advanced-reporting",
-  "license-key-api",
-  "interactive-previews",
-  "checkout-order-bumps",
-  "prelaunch-waitlists",
-  "outbound-webhooks",
-  "project-presskit",
-  "private-playtests",
-  "glint-telemetry",
-  "game-jam-host-quarterly",
-  "products"
-];
-
-const PACK_BY_FEATURE: Record<string, { packId: string; packLabel: string }> = {
-  "portfolio-publishing": { packId: "pack-portfolio", packLabel: "Portfolio Pack ($9/mo)" },
-  "white-label-portfolio": { packId: "pack-portfolio", packLabel: "Portfolio Pack ($9/mo)" },
-  "nda-portfolio-vault": { packId: "pack-portfolio", packLabel: "Portfolio Pack ($9/mo)" },
-  "link-in-bio-hub": { packId: "pack-portfolio", packLabel: "Portfolio Pack ($9/mo)" },
-  "freelance-proposals": { packId: "pack-portfolio", packLabel: "Portfolio Pack ($9/mo)" },
-  "matching-alerts": { packId: "pack-portfolio", packLabel: "Portfolio Pack ($9/mo)" },
-  "basic-analytics": { packId: "pack-portfolio", packLabel: "Portfolio Pack ($9/mo)" },
-  "storefront-promotions": { packId: "pack-storefront", packLabel: "Storefront Pack ($12/mo)" },
-  "license-key-api": { packId: "pack-storefront", packLabel: "Storefront Pack ($12/mo)" },
-  "interactive-previews": { packId: "pack-storefront", packLabel: "Storefront Pack ($12/mo)" },
-  "checkout-order-bumps": { packId: "pack-storefront", packLabel: "Storefront Pack ($12/mo)" },
-  "prelaunch-waitlists": { packId: "pack-storefront", packLabel: "Storefront Pack ($12/mo)" },
-  "outbound-webhooks": { packId: "pack-storefront", packLabel: "Storefront Pack ($12/mo)" },
-  "advanced-reporting": { packId: "pack-storefront", packLabel: "Storefront Pack ($12/mo)" },
-  "glint-pass-included": { packId: "pack-gamedev", packLabel: "Game Dev Pack ($9/mo)" },
-  "project-presskit": { packId: "pack-gamedev", packLabel: "Game Dev Pack ($9/mo)" },
-  "private-playtests": { packId: "pack-gamedev", packLabel: "Game Dev Pack ($9/mo)" },
-  "glint-telemetry": { packId: "pack-gamedev", packLabel: "Game Dev Pack ($9/mo)" },
-  "game-jam-host-quarterly": { packId: "pack-gamedev", packLabel: "Game Dev Pack ($9/mo)" },
-  "recruiting-shortlists": { packId: "pack-team", packLabel: "Team & Client Ops Pack ($14/mo)" },
-  "team-radar": { packId: "pack-team", packLabel: "Team & Client Ops Pack ($14/mo)" },
-  "project-clearance": { packId: "pack-team", packLabel: "Team & Client Ops Pack ($14/mo)" },
-  "client-review-portals": { packId: "pack-team", packLabel: "Team & Client Ops Pack ($14/mo)" },
-  "alloy-express": { packId: "addon-alloy-express", packLabel: "Alloy Express ($5.99/mo)" },
-  "scheduled-posts": { packId: "addon-alloy-express", packLabel: "Alloy Express ($5.99/mo)" },
-  "amity-studio-memory": { packId: "addon-amity-400", packLabel: "Amity AI Add-On ($7/mo)" },
-  "mcp-power-tools": { packId: "addon-amity-400", packLabel: "Amity AI Add-On ($7/mo)" }
-};
 
 export function featurePricingMeta(
   feature: UpgradeFeatureKey,
-  definition?: Pick<FeatureDefinition, "minimum" | "pack">
+  definition?: Pick<FeatureDefinition, "minimum">
 ): FeaturePricingMeta {
   const min = definition?.minimum;
-  const tierId: "solo" | "creator" | "studio" =
-    min === "studio" || STUDIO_FEATURES.includes(feature)
-      ? "studio"
-      : min === "creator" || CREATOR_FEATURES.includes(feature)
-        ? "creator"
-        : "solo";
-  const tierName = tierId === "studio" ? "Studio" : tierId === "creator" ? "Creator" : "Solo";
-  const tierPrice = tierId === "studio" ? "$39/mo" : tierId === "creator" ? "$24/mo" : "$15/mo";
-  const pack = PACK_BY_FEATURE[feature];
-  const anchorText = pack
-    ? `Included with ${tierName} (${tierPrice}) or ${pack.packLabel}`
-    : feature === "verified-trust-badge"
-      ? `Included with Studio ($39/mo) or one-time Verified Badge ($9.99)`
-      : `Included with ${tierName} (${tierPrice})`;
+  const tierId: "pro" | "studio" =
+    min === "studio" || STUDIO_FEATURES.includes(feature) ? "studio" : "pro";
+  const tierName = tierId === "studio" ? "Studio" : "Pro";
+  const tierPrice = tierId === "studio" ? "$39/mo" : "$19/mo";
+  const anchorText = `Included with ${tierName} (${tierPrice})`;
   return {
     tierId,
     tierName,
     tierPrice,
-    ...(pack ? { packId: pack.packId, packLabel: pack.packLabel } : {}),
     anchorText
   };
 }
@@ -154,15 +84,13 @@ export function UpgradeLink({
   children,
   preserve,
   variant = "subtle",
-  className,
-  tab
+  className
 }: {
   feature: UpgradeFeatureKey;
   children?: ReactNode;
   preserve?: () => void;
   variant?: "subtle" | "primary";
   className?: string;
-  tab?: "roles" | "custom" | "passes";
 }) {
   const location = useLocation(),
     [error, setError] = useState("");
@@ -171,7 +99,6 @@ export function UpgradeLink({
     feature,
     returnTo: location.pathname + location.search + location.hash
   });
-  if (tab) query.set("tab", tab);
   const resolvedClass = className || (variant === "primary" ? "button" : "button subtle small");
   return (
     <>
@@ -229,9 +156,7 @@ export function UsageWarnings({ metric }: { metric?: string }) {
         .filter(row => row.nearLimit && (!metric || metric === row.id))
         .map(row => {
           const isBids = ["introductions", "project-bids"].includes(row.id);
-          const isAmity = row.id === "amity";
           const isStorage = row.id === "storage";
-          const isProducts = row.id === "products";
           return (
             <div
               className="info-box"
@@ -250,69 +175,27 @@ export function UsageWarnings({ metric }: { metric?: string }) {
                 included allowance used. <Link to="/workspace/billing">View usage</Link>
               </span>
               <span style={{ display: "inline-flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                {isBids && (
-                  <>
-                    <Link
-                      className="button subtle small"
-                      to={`/pricing?tab=passes&pass=bid-pack-15&returnTo=${returnTo}`}
-                    >
-                      15 Bids ($4.99)
-                    </Link>
-                    <Link
-                      className="button subtle small"
-                      to={`/pricing?tab=passes&pass=bid-pack-40&returnTo=${returnTo}`}
-                    >
-                      40 Bids ($9.99)
-                    </Link>
-                    <UpgradeLink feature="project-bids" variant="primary" className="button small">
-                      Solo ($15/mo)
-                    </UpgradeLink>
-                  </>
-                )}
-                {isAmity && (
-                  <>
-                    <Link
-                      className="button subtle small"
-                      to={`/pricing?tab=passes&pack=amity-pack-5&returnTo=${returnTo}`}
-                    >
-                      250 Credits ($5)
-                    </Link>
-                    <Link
-                      className="button subtle small"
-                      to={`/pricing?tab=passes&pack=amity-pack-10&returnTo=${returnTo}`}
-                    >
-                      600 Credits ($10)
-                    </Link>
-                    <UpgradeLink feature="amity" variant="primary" className="button small">
-                      Solo ($15/mo)
-                    </UpgradeLink>
-                  </>
-                )}
                 {isStorage && (
                   <>
                     <Link
                       className="button subtle small"
-                      to={`/pricing?tab=passes&addon=addon-storage-50&returnTo=${returnTo}`}
+                      to={`/pricing?addon=addon-storage-250&returnTo=${returnTo}`}
                     >
-                      +50 GB ($3.99/mo)
+                      +250 GB ($10/mo)
                     </Link>
                     <UpgradeLink feature="storage" variant="primary" className="button small">
-                      Upgrade plan
+                      Upgrade Plan
                     </UpgradeLink>
                   </>
                 )}
-                {isProducts && (
-                  <UpgradeLink
-                    feature="storefront-promotions"
-                    variant="primary"
-                    className="button small"
-                  >
-                    Explore Creator ($24/mo)
+                {isBids && (
+                  <UpgradeLink feature="project-bids" variant="primary" className="button small">
+                    Pro ($19/mo)
                   </UpgradeLink>
                 )}
-                {!isBids && !isAmity && !isStorage && !isProducts && (
+                {!isBids && !isStorage && (
                   <UpgradeLink feature="storage" variant="primary" className="button small">
-                    Compare plans
+                    Compare Plans
                   </UpgradeLink>
                 )}
               </span>

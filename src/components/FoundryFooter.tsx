@@ -24,17 +24,18 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         >
           <FoundryWordmark decorative />
         </Link>
-        <p>Build and sell digital products with a team.</p>
+        <p>Build, test, ship, and play real software and games.</p>
       </div>
       <nav aria-label="Explore Foundry">
         <strong>Explore</strong>
         <Link to="/projects">Projects</Link>
-        <Link to="/people">People</Link>
-        <Link to="/learning">Learning</Link>
+        <Link to="/testing">Testing</Link>
         <Link to="/marketplace">Marketplace</Link>
+        <Link to="/learning/courses">Courses</Link>
+        <Link to="/people">People</Link>
         <a href={`${ALLOY_ORIGIN}/pulse`}>Alloy</a>
         <a href={glintUrl("/")}>Glint Games</a>
-        <Link to="/jams">Game Jams</Link>
+        <a href={glintUrl("/jams")}>Game Jams</a>
       </nav>
       <nav aria-label="About Foundry">
         <strong>Foundry</strong>
@@ -44,7 +45,6 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/business-card">3D Business Card</Link>
         <Link to="/try/package-xray">Package X-Ray</Link>
         <Link to="/mcp">Foundry MCP</Link>
-        <Link to="/news">News</Link>
         <Link to="/roadmap">Roadmap</Link>
         <Link to="/help">Help &amp; Docs</Link>
         <a href="/feeds/marketplace.rss">RSS Feeds</a>

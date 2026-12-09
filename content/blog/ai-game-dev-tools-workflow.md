@@ -80,4 +80,4 @@ If you're using Blender or a game engine with a coding agent, look for MCP serve
 
 Pick an engine your agent can read, add a project context file, get the game playable with placeholders, lock the art style, and replace assets in the order players see them. The specific tools will keep changing, but this order should still hold up.
 
-**Next steps on Foundry:** Connect Claude Code, Cursor, or Codex via [Foundry MCP](/mcp), read our [Hive-Coding guide](/learning/hive-coding) if you're building with teammates, or package a playable browser test with the [Glint SDK](/help/developers/glint-sdk).
+**Next steps on Foundry:** Connect Claude Code, Cursor, or Codex via [Foundry MCP](/mcp), read our [Hive-Coding guide](/help/foundry/hive-coding) if you're building with teammates, or package a playable browser test with the [Glint SDK](/help/developers/glint-sdk).

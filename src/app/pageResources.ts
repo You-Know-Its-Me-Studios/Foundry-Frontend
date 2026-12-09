@@ -6,8 +6,6 @@ import type { Page, Profile, Project } from "../domain/models";
 import type { OpennessKind, Proficiency, ProjectCategory } from "../domain/labels";
 import { marketplaceServices as market } from "../services/marketplace";
 import { courseServices } from "../services/courses";
-import { newsService } from "../services/news";
-import { newsQuery } from "../domain/news";
 import { courseVersion } from "../courses/coursePaths";
 
 /** The cache key and loader of a page that reads through `useExpansion`. Each page and link
@@ -84,15 +82,6 @@ export const courseOverviewResource = (courseId: string, version: number | undef
   load: () => courseServices.overview(courseId, version, preview)
 });
 
-export function newsResource(params: URLSearchParams) {
-  const { topics, page, invalidTopic } = newsQuery(params);
-  return {
-    key: `news:${topics.join(",")}:${page}:${invalidTopic}`,
-    load: () => (invalidTopic ? Promise.reject(new Error("Choose a supported news category.")) : newsService.list(topics, page)),
-    invalidTopic
-  };
-}
-
 /** The page resource a link to `url` will read, for the pages that read through `useExpansion`. */
 function pageResourceFor(url: URL, profileId: string | undefined, services: FoundryServices): { key: string; load: () => Promise<unknown> } | undefined {
   const path = url.pathname, params = url.searchParams;
@@ -106,10 +95,6 @@ function pageResourceFor(url: URL, profileId: string | undefined, services: Foun
   if (path === "/learning/courses") return courseListResource(false, courseListQuery(params));
   const course = /^\/learning\/courses\/([^/]+)$/.exec(path);
   if (course) return courseOverviewResource(decodeURIComponent(course[1]), courseVersion(params), false);
-  if (path === "/news") {
-    const news = newsResource(params);
-    return news.invalidTopic ? undefined : news;
-  }
   return undefined;
 }
 /** Loads the page resource behind a link before it is followed, unless it is still fresh. */

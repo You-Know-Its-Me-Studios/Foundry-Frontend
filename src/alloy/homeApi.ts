@@ -134,11 +134,6 @@ export type HomeProfile = {
   viewerDevlogSubscribed?: boolean;
   self: boolean;
 };
-export type HomeExpressLimits = {
-  alloyExpress: boolean;
-  maxSingleUploadBytes: number;
-  scheduledPosts: boolean;
-};
 export type ScheduledPulsePost = {
   id: string;
   authorId: string;
@@ -290,8 +285,6 @@ export const homeApi = {
       undefined,
       { signal }
     ),
-  expressLimits: (signal?: AbortSignal) =>
-    request<HomeExpressLimits>(`${base}/express/limits`, "GET", undefined, { signal }),
   scheduled: (signal?: AbortSignal) =>
     request<ScheduledPostsResponse>(`${base}/scheduled`, "GET", undefined, { signal }),
   schedule: (post: SchedulePostInput) =>

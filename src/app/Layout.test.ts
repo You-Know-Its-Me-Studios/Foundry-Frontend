@@ -158,7 +158,7 @@ it("lists Explore and compact More on the rail without retired section strips or
   expect(html).toContain('class="family-bar"');
   for (const retired of ["site-header", "site-navigation", "site-section", "workspace-sidebar", "workspace-shell"])
     expect(html).not.toContain(retired);
-  for (const path of ["/", "/projects", "/people", "/marketplace", "/learning", "/help/foundry/how-it-works", "/pricing", "/help"])
+  for (const path of ["/projects", "/testing", "/marketplace", "/learning/courses", "/people", "/help/foundry/how-it-works", "/pricing", "/help"])
     expect(html).toContain(`href="${path}"`);
   expect(html).toMatch(current("/projects"));
 });
@@ -209,8 +209,8 @@ it("keeps workspace subsections and account pages accurately highlighted in a st
   }
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
     expect(render(path)).toMatch(current("/workspace/projects"));
-  expect(render("/business-card")).toMatch(current("/business-card"));
-  for (const presencePath of ["/workspace/link-hub", "/workspace/proposals"])
+  expect(render("/workspace/testing")).toMatch(current("/workspace/testing"));
+  for (const presencePath of ["/business-card", "/workspace/link-hub"])
     expect(render(presencePath)).toMatch(current("/workspace/publishing"));
   expect(render("/workspace/files")).toMatch(current("/workspace/library"));
 });
@@ -228,21 +228,22 @@ it("renders the lean 2-group desktop rail with pinned Pricing/Settings and a lea
   for (const path of [
     "/workspace",
     "/workspace/projects",
+    "/workspace/testing",
     "/workspace/store",
-    "/workspace/library",
-    "/workspace/analytics",
     "/workspace/publishing",
+    "/workspace/library",
     "/pricing",
     "/workspace/settings"
   ]) {
     expect(html).toContain(`href="${path}"`);
   }
+  expect(html).not.toContain('href="/workspace/analytics"');
   // Pinned footer holds Pricing and Settings cleanly.
   expect(html).toMatch(/<div class="app-rail-foot">[\s\S]*href="\/pricing"[\s\S]*href="\/workspace\/settings"/);
   // Mobile drawer uses compact 3-app pill switcher and omits heavy desktop studio links.
   expect(html).toContain('class="family-switch-pills"');
   const drawerHtml = html.slice(html.indexOf('<dialog'));
-  expect(drawerHtml).toContain('href="/business-card"');
+  expect(drawerHtml).toContain('href="/workspace/testing"');
   expect(drawerHtml).not.toContain('href="/workspace/analytics"');
   expect(drawerHtml).not.toContain('href="/workspace/files"');
 });

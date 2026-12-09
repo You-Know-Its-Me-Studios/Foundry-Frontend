@@ -116,7 +116,7 @@ it("recognizes only a paid-publishing rejection that lists missing requirements"
 it("presents seller acceptance before identity and blocks continuing until all requirements are complete", async () => {
   mocks.requirements = requirement(["identity", "agreement", "payments"]);
   await render(<SellingRequirements scope="marketplace" close={() => {}} resume={mocks.resume} />);
-  expect(text()).toContain("Drafts and free products do not need paid seller setup.");
+  expect(text()).toContain("Drafts and free listings skip this step.");
   expect(document.querySelector('[data-testid="identity"]')).not.toBeNull();
   expect(text()).toContain("Seller Agreement Acceptance");
   expect(document.querySelector('a[href*="/workspace/security"]')).toBeNull();

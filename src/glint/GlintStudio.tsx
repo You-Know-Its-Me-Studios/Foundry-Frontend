@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { ArrowLeft, Check, Clock, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { ServiceError } from "../domain/models";
-import { alloyPath, glintPath } from "../domain/origins";
+import { alloyPath, foundryUrl, glintPath } from "../domain/origins";
 import { GlintLoader } from "./brand";
 import { dollars, sizeLabel, studioApi, type GlintGame, type StudioGame } from "./api";
 import { GlintError, useGlintResource } from "./GlintPages";
@@ -28,6 +28,7 @@ import {
   PricingPayoutsTab,
   RatingAiTab,
   StoreDetailsTab,
+  StudioSaveBar,
   useStudioGameDraft,
 } from "./studio/StudioGameEditor";
 import { StudioPromoteBanner } from "./studio/StudioPromoteBanner";
@@ -36,17 +37,17 @@ export { StudioDocsPage, StudioOrdersPage, StudioPayoutsPage, StudioStoragePage 
 export { StudioJamsPage, StudioPlaytestsPage } from "./studio/StudioJamsPlaytests";
 
 const STUDIO_TABS = [
-  { id: "build", label: "Build & X-Ray" },
-  { id: "store", label: "Store Page & Media" },
-  { id: "pricing", label: "Pricing & Payouts" },
-  { id: "rating", label: "Rating & AI" },
-  { id: "features", label: "Features & Manuals" },
+  { id: "build", label: "Build & Playtest" },
+  { id: "listing", label: "Listing & Price" },
+  { id: "sdk", label: "SDK & Features" },
 ] as const;
 
 type StudioTabId = (typeof STUDIO_TABS)[number]["id"];
 
-function isStudioTab(value: string | null): value is StudioTabId {
-  return STUDIO_TABS.some(tab => tab.id === value);
+function normalizeStudioTab(value: string | null): StudioTabId {
+  if (value === "listing" || value === "store" || value === "pricing" || value === "rating") return "listing";
+  if (value === "sdk" || value === "features") return "sdk";
+  return "build";
 }
 
 /** Glint Studio home: the release log. One row per game, newest change first, and a line to start a new one. */
@@ -162,6 +163,22 @@ export function StudioHome() {
                   )}
                 </dd>
               </div>
+              <div>
+                <dt>Playtesting</dt>
+                <dd>
+                  <a href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}>
+                    Request Playtesters
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>Manuals</dt>
+                <dd>
+                  <Link to={glintPath(`/studio/games/${game.id}?tab=sdk#documents`)}>
+                    Game Manuals &amp; Docs
+                  </Link>
+                </dd>
+              </div>
             </dl>
           </div>
         )}
@@ -174,7 +191,9 @@ export function StudioHome() {
       <header className="studio-head">
         <div className="studio-head-copy">
           <h1>Releases</h1>
-          <p className="glint-muted">Upload builds, preview drafts, and publish games to Glint.</p>
+          <p className="glint-muted">
+            Upload an HTML5 or WebGL ZIP, run Package X-Ray and Brotli-11 optimization, preview live, and ship.
+          </p>
         </div>
         <form className="studio-new-entry" onSubmit={create}>
           <label className="glint-field">
@@ -285,7 +304,11 @@ function PublishReviewModal({
           </div>
           <div>
             <dt>Pricing</dt>
-            <dd>{game.price ? dollars(game.price) : "Free (included in Glint Pass)"}</dd>
+            <dd>
+              {game.price
+                ? dollars(game.price)
+                : "Free to play (does not earn from Glint Pass; set a price to earn)"}
+            </dd>
           </div>
           <div>
             <dt>Visibility</dt>
@@ -298,7 +321,7 @@ function PublishReviewModal({
         </dl>
         {!hasBuild && (
           <p className="glint-note" role="status">
-            Upload a ZIP build in Build &amp; X-Ray before publishing to Glint.
+            Upload a ZIP build in Build &amp; Playtest before publishing to Glint.
           </p>
         )}
         {!hasContentRating && (
@@ -308,7 +331,7 @@ function PublishReviewModal({
               <>
                 {" "}
                 <button type="button" className="glint-link-button" onClick={onOpenRating}>
-                  Go to Rating &amp; AI
+                  Go to Listing &amp; Price
                 </button>
               </>
             )}
@@ -353,7 +376,7 @@ function StudioGameWorkspace({
   const editor = useStudioGameDraft(value, onSaved);
 
   const rawTab = params.get("tab");
-  const activeTab: StudioTabId = isStudioTab(rawTab) ? rawTab : "build";
+  const activeTab: StudioTabId = normalizeStudioTab(rawTab);
   const selectTab = (tab: StudioTabId) => {
     const next = new URLSearchParams(params);
     if (tab === "build") next.delete("tab");
@@ -400,6 +423,12 @@ function StudioGameWorkspace({
           </p>
         </div>
         <div className="glint-actions">
+          <a
+            className="glint-button"
+            href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
+          >
+            Request Playtesters
+          </a>
           {game.build ? (
             <Link className="glint-button" to={previewHref}>
               Private preview
@@ -407,25 +436,6 @@ function StudioGameWorkspace({
           ) : (
             <button type="button" className="glint-button" disabled title="Upload a build first">
               Private preview
-            </button>
-          )}
-          {game.state === "published" ? (
-            <button
-              type="button"
-              className="glint-button"
-              disabled={busy}
-              onClick={() => void act(() => studioApi.unpublish(game.id), "Unpublished.")}
-            >
-              Unpublish
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="glint-button glint-button-accent"
-              disabled={busy || game.state === "hidden"}
-              onClick={() => setReviewOpen(true)}
-            >
-              Publish
             </button>
           )}
           <button type="button" className="glint-button" disabled={busy} onClick={() => setConfirmDelete(true)}>
@@ -586,8 +596,7 @@ function StudioGameWorkspace({
         {STUDIO_TABS.map(tab => {
           const isActive = activeTab === tab.id;
           const showDot =
-            (tab.id === "rating" && ratingAttention) ||
-            (tab.id === "store" && editor.dirty) ||
+            (tab.id === "listing" && (ratingAttention || editor.dirty)) ||
             (tab.id === "build" && pending);
           return (
             <button
@@ -616,25 +625,44 @@ function StudioGameWorkspace({
         {activeTab === "build" && (
           <div className="studio-entries">
             <Section title="Build & X-Ray" id="build">
-              <UploadSlot studio={value} slot="build" onChange={onRetry} onOpenRating={() => selectTab("rating")} />
+              <UploadSlot studio={value} slot="build" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
             </Section>
             {paid && (
               <Section title="Demo build" id="demo">
-                <UploadSlot studio={value} slot="demo" onChange={onRetry} onOpenRating={() => selectTab("rating")} />
+                <UploadSlot studio={value} slot="demo" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
               </Section>
             )}
+            <Section title="Human Playtesting" id="playtest">
+              <p className="glint-muted">
+                Send your draft or published build to Foundry&apos;s 0%-fee merit-ranked Tester Suite for real human playtests,
+                verified playtime, and auto-attached crash logs.
+              </p>
+              <div className="glint-actions">
+                <a
+                  className="glint-button glint-button-accent"
+                  href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
+                >
+                  Request Playtesters
+                </a>
+                {game.build && (
+                  <Link className="glint-button" to={previewHref}>
+                    Open private preview
+                  </Link>
+                )}
+              </div>
+            </Section>
           </div>
         )}
 
-        {activeTab === "store" && <StoreDetailsTab studio={value} editor={editor} />}
-
-        {activeTab === "pricing" && (
-          <PricingPayoutsTab studio={value} editor={editor} onSaved={onSaved} onRefresh={onRetry} />
+        {activeTab === "listing" && (
+          <div className="studio-entries">
+            <StoreDetailsTab studio={value} editor={editor} showSaveBar={false} />
+            <PricingPayoutsTab studio={value} editor={editor} onSaved={onSaved} onRefresh={onRetry} showSaveBar={false} />
+            <RatingAiTab studio={value} editor={editor} onSaved={onSaved} showSaveBar={false} />
+          </div>
         )}
 
-        {activeTab === "rating" && <RatingAiTab studio={value} editor={editor} onSaved={onSaved} />}
-
-        {activeTab === "features" && (
+        {activeTab === "sdk" && (
           <div className="studio-entries">
             <Analytics gameId={game.id} />
             <StudioTelemetry gameId={game.id} />
@@ -645,6 +673,31 @@ function StudioGameWorkspace({
         )}
       </div>
 
+      <StudioSaveBar
+        editor={editor}
+        publishControls={
+          game.state === "published" ? (
+            <button
+              type="button"
+              className="glint-button glint-button-large"
+              disabled={busy}
+              onClick={() => void act(() => studioApi.unpublish(game.id), "Unpublished.")}
+            >
+              Unpublish
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="glint-button glint-button-large"
+              disabled={busy || game.state === "hidden"}
+              onClick={() => setReviewOpen(true)}
+            >
+              Publish
+            </button>
+          )
+        }
+      />
+
       {reviewOpen && (
         <PublishReviewModal
           game={game}
@@ -653,7 +706,7 @@ function StudioGameWorkspace({
           onConfirm={() => void act(() => studioApi.publish(game.id), "Published on Glint.")}
           onOpenRating={() => {
             setReviewOpen(false);
-            selectTab("rating");
+            selectTab("listing");
           }}
           onClose={() => setReviewOpen(false)}
         />

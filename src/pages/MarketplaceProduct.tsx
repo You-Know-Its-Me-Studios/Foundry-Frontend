@@ -49,7 +49,16 @@ import {
   type MarketQuote
 } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
-import { QuickStart, RelatedCourses, UsedInProjects, usePackagePreviews, useProductRelated, WhatsInside } from "../components/MarketTrust";
+import {
+  QuickStart,
+  RelatedCourses,
+  UsedInProjects,
+  VerifiedCreatorBadge,
+  usePackagePreviews,
+  useProductRelated,
+  useProfileProof,
+  WhatsInside
+} from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { PackageXRay, useProductXRay } from "../components/PackageXRay";
 import { LightboxImage } from "../components/ImageLightbox";
@@ -92,6 +101,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   const state = useExpansion(productResource.key, productResource.load);
   const d = state.data,
     p = d?.product;
+  const ownerProof = useProfileProof(p?.ownerId || "", { enabled: !!p?.ownerId });
   const [teamProject, setTeamProject] = useState<string | null>(null);
   const [licenseChoice, setLicenseChoice] = useState<string>();
   const [amount, setAmount] = useState(""),
@@ -313,8 +323,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     />
                   )}
                 </div>
-                <p className="commerce-product-byline">
-                  by <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
+                <p className="commerce-product-byline inline-badges">
+                  <span>
+                    by <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
+                  </span>
+                  <VerifiedCreatorBadge
+                    verified={ownerProof.data?.identityVerified}
+                    prooflineEarned={ownerProof.data?.proofline?.earned}
+                  />
                 </p>
                 <p className="commerce-product-summary">{p.summary}</p>
                 <MarketRatingSummary rating={p.rating} />

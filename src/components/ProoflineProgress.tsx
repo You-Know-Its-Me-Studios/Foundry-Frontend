@@ -5,7 +5,6 @@ import { trustApi, type ProoflineStatus } from "../services/trust";
 import { Link } from "./ApplicationNavigation";
 import { PROOFLINE_APPROVED_LABEL, ProoflineBadge } from "./BrandMarks";
 import { ErrorBox } from "./ui";
-import { HintTip } from "./ui/hint-tip";
 import styles from "./ProoflineProgress.module.css";
 
 function Milestone({ met, title, children, action }: { met: boolean; title: string; children: ReactNode; action?: ReactNode }) {
@@ -108,7 +107,6 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
         <div>
           <h2 id="proofline-progress-heading">
             {status.earned ? "Proofline Approved" : "Proofline Progress"}
-            <HintTip term="proofline" align="start" />
           </h2>
           <p className="small muted">
             {status.earned

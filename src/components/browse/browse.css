@@ -307,8 +307,7 @@
   border-bottom-color: var(--foundry-accent);
   color: var(--text);
 }
-/* Learning pages already show LearningNavigation's underline tabs above, so topic quick filters
- * render as compact pill chips instead of a second stacked underline bar. */
+/* Course catalog pages render topic quick filters as compact pill chips instead of a stacked underline bar. */
 .browse-learning-page .browse-quick-filters {
   gap: 8px;
   padding: 2px 0 4px;

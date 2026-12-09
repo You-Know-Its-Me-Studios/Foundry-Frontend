@@ -7,7 +7,8 @@ describe("workspace context", () => {
     expect(publicDestination("/marketplace/products/real-product")).toBe("/marketplace");
     expect(publicDestination("/products/legacy-product")).toBe("/marketplace");
     expect(publicDestination("/portfolio/member")).toBe("/people");
-    expect(publicDestination("/community/sessions/workshop")).toBe("/learning");
+    expect(publicDestination("/testing")).toBe("/testing");
+    expect(publicDestination("/community/sessions/workshop")).toBe("/learning/courses");
     expect(publicDestination("/manage/project")).toBe("/projects");
     expect(publicDestination("/workspace/account")).toBeUndefined();
     expect(publicDestination("/workspace/account", true)).toBe("/workspace");

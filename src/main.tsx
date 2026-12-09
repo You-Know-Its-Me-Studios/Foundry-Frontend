@@ -1,5 +1,5 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
-import { isAlloyHostname, isGlintHostname, servesGlintUnderPath } from "./domain/origins";
+import { glintUrl, isAlloyHostname, isGlintHostname, servesGlintUnderPath } from "./domain/origins";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
@@ -34,11 +34,9 @@ import "./expansion.css";
 import "./live.css";
 import "./app/publicPageStyles";
 import { AppProvider, useApp } from "./app/state";
-import { PartnerToolsGate } from "./platform/PartnerToolsGate";
 import { readPublicSnapshot } from "./app/publicSnapshot";
 import type { PublicSnapshot } from "./app/publicSnapshot";
 import { API_ROOT } from "./services/connection";
-import { EDITORIAL_PATHS } from "./domain/editorial-paths";
 import { HELP_MOVES } from "./domain/help";
 import { installHeaderSwitchState } from "./app/headerSwitch";
 import { installKeyboardFocus } from "./app/keyboardFocus";
@@ -52,7 +50,6 @@ import { PageNotFound } from "./components/PageNotFound";
 
 import "./marketplace.css";
 import "./journeys.css";
-import "./news.css";
 import "./shell.css";
 import "./home.css";
 import "./collections.css";
@@ -83,6 +80,20 @@ function SignUpRedirect() {
   const location = useLocation();
   return <Navigate replace to={`/register${location.search}${location.hash}`} />;
 }
+function GlintJamsRedirect() {
+  const { slug } = useParams();
+  const location = useLocation();
+  const targetPath = slug ? `/jams/${encodeURIComponent(slug)}` : "/jams";
+  const underPath = servesGlintUnderPath();
+  React.useEffect(() => {
+    if (!underPath) {
+      window.location.replace(`${glintUrl(targetPath)}${location.search}${location.hash}`);
+    }
+  }, [underPath, targetPath, location.search, location.hash]);
+  return underPath ? (
+    <Navigate replace to={`/glint${targetPath}${location.search}${location.hash}`} />
+  ) : null;
+}
 function AlloyRoute() {
   return (
     <React.Suspense fallback={<ShellPending label="Opening Alloy…" />}>
@@ -99,8 +110,11 @@ const Agreements = lazyPage(() =>
 const CommercialOnboardingPage = lazyPage(() =>
   import("./pages/CommercialOnboarding").then(module => ({ default: module.CommercialOnboardingPage }))
 );
-const EditorialGuide = lazyPage(() =>
-  import("./pages/EditorialGuide").then(module => ({ default: module.EditorialGuide }))
+const Testing = lazyPage(() =>
+  import("./pages/Testing").then(module => ({ default: module.Testing }))
+);
+const WorkspaceTesting = lazyPage(() =>
+  import("./pages/Testing").then(module => ({ default: module.WorkspaceTesting }))
 );
 const IdentityComplete = lazyPage(() =>
   import("./pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
@@ -164,20 +178,11 @@ const BusinessCardPage = lazyPage(() =>
 const PresenceLinkHub = lazyPage(() =>
   import("./pages/PresenceLinkHub").then(module => ({ default: module.PresenceLinkHub }))
 );
-const PresenceProposals = lazyPage(() =>
-  import("./pages/PresenceProposals").then(module => ({ default: module.PresenceProposals }))
-);
 const PublicLinkHub = lazyPage(() =>
   import("./pages/PublicLinkHub").then(module => ({ default: module.PublicLinkHub }))
 );
-const PublicProposal = lazyPage(() =>
-  import("./pages/PublicProposal").then(module => ({ default: module.PublicProposal }))
-);
 const PublicReviewPortal = lazyPage(() =>
   import("./pages/PublicReviewPortal").then(module => ({ default: module.PublicReviewPortal }))
-);
-const GlintJamsPage = lazyPage(() =>
-  import("./pages/GlintJamsPage").then(module => ({ default: module.GlintJamsPage }))
 );
 const OAuthConsent = lazyPage(() => import("./pages/OAuthConsent").then(module => ({ default: module.OAuthConsent })));
 const SellerAgreement = lazyPage(() =>
@@ -258,7 +263,6 @@ function GlintRoute() {
 }
 const onPlay = (pathname: string) =>
   isGlintHostname(window.location.hostname) || (servesGlintUnderPath() && /^\/glint(?:\/|$)/.test(pathname));
-const News = lazyPage(() => import("./pages/News").then(module => ({ default: module.News })));
 const BlogIndex = lazyPage(() => import("./pages/BlogIndex").then(module => ({ default: module.BlogIndex })));
 const BlogPost = lazyPage(() => import("./pages/BlogPost").then(module => ({ default: module.BlogPost })));
 const Discovery = lazyPage(() =>
@@ -293,28 +297,11 @@ const PersonDetail = personDetail.Component;
 const Roadmap = lazyPage(() =>
   import("./pages/Roadmap").then(module => ({ default: module.Roadmap }))
 );
-const SprintsPage = lazyPage(() =>
-  import("./pages/Sprints").then(module => ({ default: module.SprintsPage }))
-);
-const SprintPage = lazyPage(() =>
-  import("./pages/Sprints").then(module => ({ default: module.SprintPage }))
-);
-const SprintEditorPage = lazyPage(() =>
-  import("./pages/Sprints").then(module => ({ default: module.SprintEditorPage }))
-);
-const ChallengeSolutionPage = lazyPage(() =>
-  import("./courses/ChallengeSolution").then(module => ({ default: module.ChallengeSolutionPage }))
-);
 const ReceiptVerification = lazyPage(() =>
   import("./pages/ReceiptVerification").then(module => ({ default: module.ReceiptVerification }))
 );
 const Pricing = lazyPage(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
-);
-const OpportunityComparison = lazyPage(() =>
-  import("./pages/OpportunityComparison").then(module => ({
-    default: module.OpportunityComparison
-  }))
 );
 /** A page that moved into the Help Center keeps working at its old address, query and heading included. */
 function MovedToHelp({ to }: { to: string }) {
@@ -326,7 +313,7 @@ function LegacyProduct() {
   return <Navigate replace to={`/marketplace/products/${id}`} />;
 }
 /** Learning records moved from /community/:kind/:id and /learning/:id to /learning/:kind/:id. */
-const LEARNING_KINDS: Record<string, string> = { resources: "resources", sessions: "sessions", submissions: "submissions" };
+const LEARNING_KINDS: Record<string, string> = { resources: "resources", submissions: "submissions" };
 function LegacyLearningRecord({ kind = "resources" }: { kind?: string }) {
   const { id = "" } = useParams(),
     location = useLocation();
@@ -334,28 +321,18 @@ function LegacyLearningRecord({ kind = "resources" }: { kind?: string }) {
 }
 function ExistingCommunityRoute() {
   const { kind, id } = useParams();
+  if (kind === "sessions") return <Navigate replace to="/learning/courses" />;
   if (kind && LEARNING_KINDS[kind]) return <LegacyLearningRecord kind={LEARNING_KINDS[kind]} />;
-  return kind === "products" ? (
-    <Navigate replace to={`/marketplace/products/${id}`} />
-  ) : kind === "partners" ? (
-    <PartnerToolsGate>
-      <RecordDetail />
-    </PartnerToolsGate>
-  ) : (
-    <RecordDetail />
-  );
+  if (kind === "products") return <Navigate replace to={`/marketplace/products/${id}`} />;
+  if (kind === "partners") return <Navigate replace to="/learning/courses" />;
+  return <RecordDetail />;
 }
 function ExistingEditorRoute() {
   const { kind, id } = useParams();
   if (kind === "portfolios") return <Navigate replace to={`/workspace/portfolio/${id}`} />;
-  return kind === "products" ? (
-    <Navigate replace to={`/workspace/marketplace/products/${id}`} />
-  ) : kind === "partners" ? (
-    // Partner tools are edited in the local Admin app.
-    <Navigate replace to="/learning/tools" />
-  ) : (
-    <CommunityEditor />
-  );
+  if (kind === "products") return <Navigate replace to={`/workspace/marketplace/products/${id}`} />;
+  if (kind === "partners" || kind === "sessions") return <Navigate replace to="/learning/courses" />;
+  return <CommunityEditor />;
 }
 // Independently entered working tools retain the shared shell and resource owner.
 // Layout owns the persistent Suspense boundary for these.
@@ -428,9 +405,6 @@ const MarketplaceLibrary = lazyPage(() =>
 const MarketplaceSupport = lazyPage(() =>
   import("./pages/MarketplaceSupport").then(module => ({ default: module.MarketplaceSupport }))
 );
-const Shortlists = lazyPage(() =>
-  import("./pages/MembershipWorkspace").then(module => ({ default: module.Shortlists }))
-);
 const MembershipAnalytics = lazyPage(() =>
   import("./pages/MembershipWorkspace").then(module => ({ default: module.MembershipAnalytics }))
 );
@@ -460,9 +434,6 @@ const FoundryConversation = lazyPage(() =>
 );
 const CollaborationHistory = lazyPage(() =>
   import("./pages/FoundryConversation").then(module => ({ default: module.CollaborationHistory }))
-);
-const Learning = lazyPage(() =>
-  import("./pages/Learning").then(module => ({ default: module.Learning }))
 );
 const CommunityEditor = lazyPage(() =>
   import("./pages/CommunityEditor").then(module => ({ default: module.CommunityEditor }))
@@ -571,10 +542,13 @@ const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Home /> },
-          { path: "news", element: <News /> },
+          { path: "news", element: <Navigate replace to="/blog" /> },
           { path: "blog", element: <BlogIndex /> },
           { path: "blog/:slug", element: <BlogPost /> },
           { path: "projects", element: <Discovery /> },
+          { path: "testing", element: <Testing /> },
+          { path: "testing/new", element: <Testing create /> },
+          { path: "testing/me", element: <Navigate replace to="/workspace/testing" /> },
           { path: "people", element: <Discovery people /> },
           { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
           { path: "oauth/consent/:uid", element: <OAuthConsent /> },
@@ -593,29 +567,17 @@ const routes: RouteObject[] = [
           { path: "learning/courses/:courseId", element: <CourseOverview /> },
           { path: "learning/courses/:courseId/lessons/:lessonId", element: <CourseReader /> },
           { path: "learning/courses/:courseId/tests/:testId", element: <CourseReader test /> },
-          { path: "learning/resources", element: <Learning /> },
-          { path: "learning/sessions", element: <Learning kind="sessions" /> },
-          { path: "learning/challenges", element: <Learning kind="sessions" challenges /> },
-          { path: "learning/solutions/:solutionId", element: <ChallengeSolutionPage /> },
-          { path: "learning/sprints", element: <SprintsPage /> },
-          { path: "learning/sprints/new", element: <SprintEditorPage /> },
-          { path: "learning/sprints/:slug", element: <SprintPage /> },
-          { path: "learning/sprints/:slug/edit", element: <SprintEditorPage /> },
+          { path: "learning/resources", element: <Navigate replace to="/marketplace" /> },
+          { path: "learning/sessions", element: <Navigate replace to="/learning/courses" /> },
+          { path: "learning/sessions/*", element: <Navigate replace to="/learning/courses" /> },
+          { path: "learning/challenges", element: <Navigate replace to="/learning/courses" /> },
+          { path: "learning/challenges/*", element: <Navigate replace to="/learning/courses" /> },
+          { path: "learning/solutions/*", element: <Navigate replace to="/learning/courses" /> },
+          { path: "learning/sprints", element: <GlintJamsRedirect /> },
+          { path: "learning/sprints/*", element: <GlintJamsRedirect /> },
           { path: "learning/resources/:id", element: <RecordDetail kind="resources" /> },
-          {
-            path: "learning/sessions/:id",
-            element: <RecordDetail kind="sessions" />
-          },
-          { path: "learning/challenges/:id", element: <RecordDetail kind="sessions" /> },
           { path: "learning/submissions/:id", element: <RecordDetail kind="submissions" /> },
-          {
-            path: "learning/tools",
-            element: (
-              <PartnerToolsGate>
-                <Learning kind="partners" />
-              </PartnerToolsGate>
-            )
-          },
+          { path: "learning/tools", element: <Navigate replace to="/learning/courses" /> },
           { path: "marketplace", element: <Marketplace /> },
           { path: "marketplace/sell", element: <StartSelling /> },
           {
@@ -641,7 +603,7 @@ const routes: RouteObject[] = [
             )
           },
           { path: "learning/start/:path", element: <LearningStart /> },
-          ...EDITORIAL_PATHS.map(path => ({ path: path.slice(1), element: <EditorialGuide /> })),
+          ...Object.entries(HELP_MOVES).map(([from, to]) => ({ path: from.slice(1), element: <MovedToHelp to={to} /> })),
           { path: "learning/:id", element: <LegacyLearningRecord /> },
           { path: "products/:id", element: <LegacyProduct /> },
           { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
@@ -656,14 +618,12 @@ const routes: RouteObject[] = [
           { path: "compare", element: <ComparePage /> },
           { path: "compare/:slug", element: <ComparePage /> },
           { path: "links/:slug", element: <PublicLinkHub /> },
-          { path: "proposal/:token", element: <PublicProposal /> },
           { path: "review/:token", element: <PublicReviewPortal /> },
-          { path: "jams", element: <GlintJamsPage /> },
-          { path: "jams/:slug", element: <GlintJamsPage /> },
+          { path: "jams", element: <GlintJamsRedirect /> },
+          { path: "jams/:slug", element: <GlintJamsRedirect /> },
           { path: "pricing", element: <Pricing /> },
           { path: "roadmap", element: <Roadmap /> },
           { path: "receipts/:receiptId", element: <ReceiptVerification /> },
-          ...Object.entries(HELP_MOVES).map(([from, to]) => ({ path: from.slice(1), element: <MovedToHelp to={to} /> })),
           ...[
             "about",
             "biometric-data-policy",
@@ -690,8 +650,9 @@ const routes: RouteObject[] = [
               { index: true, element: <WorkspaceOverview /> },
               { path: "commercial-onboarding", element: <CommercialOnboardingPage /> },
               { path: "projects", element: <WorkspaceProjects /> },
+              { path: "testing", element: <WorkspaceTesting /> },
               { path: "recruitment", element: <Recruitment /> },
-              { path: "shortlists", element: <Shortlists /> },
+              { path: "shortlists", element: <Navigate replace to="/workspace/saved" /> },
               { path: "recruitment/conversations/:id", element: <FoundryConversation /> },
               { path: "collaboration-history", element: <CollaborationHistory /> },
               {
@@ -728,7 +689,7 @@ const routes: RouteObject[] = [
                   { path: "agents", element: <AgentSettings /> },
                   { path: "publishing", element: <Publishing /> },
                   { path: "link-hub", element: <PresenceLinkHub /> },
-                  { path: "proposals", element: <PresenceProposals /> },
+                  { path: "proposals", element: <Navigate replace to="/workspace/publishing" /> },
                   { path: "portfolio/:id", element: <PortfolioWizard /> }
                 ]
               },
@@ -769,7 +730,7 @@ const routes: RouteObject[] = [
                 element: <MarketplaceSupport />
               },
               { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
-              { path: "compare", element: <OpportunityComparison /> },
+              { path: "compare", element: <Navigate replace to="/workspace/saved" /> },
               { path: "analytics", element: <MembershipAnalytics /> }
             ]
           },

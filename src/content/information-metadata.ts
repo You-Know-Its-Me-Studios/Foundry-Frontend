@@ -1,19 +1,24 @@
 import { homeCopy } from "../home/content";
-import { editorialGuideMetadata } from "./editorial-guide-metadata";
 import { paths as startingGuides } from "./learning-start";
 import { listingMetadata } from "./listing-metadata";
 import { HELP_DESCRIPTION, HELP_TITLE } from "../domain/help";
 
-export const HOME_TITLE = "Foundry | Build & Sell Indie Software, Dev Tools & Games";
+export const HOME_TITLE = "Foundry | Build, Test, Ship & Play Real Software and Games";
 
 export const informationMetadata: Record<string, { title: string; description: string }> = {
   "/": {
     title: HOME_TITLE,
     description: homeCopy.description
   },
+  "/testing": {
+    title: "Foundry Testing · 0% Platform Fee",
+    description:
+      "Real human playtests and app checks at 0% platform fee. Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs to a merit-ranked tester pool."
+  },
   "/marketplace/seller-agreement": {
-    title: "Marketplace Seller Agreement",
-    description: "Read Foundry's Marketplace Seller Agreement before selling paid products, including seller rules, ID verification, payments, and publishing requirements."
+    title: "Creator Payout Agreement",
+    description:
+      "Read Foundry's Creator Payout Agreement covering Marketplace, Courses, Glint, and Testing payouts, ID verification, and publishing rules."
   },
   "/commercial-access-agreement": {
     title: "Foundry Commercial Access Agreement",
@@ -23,17 +28,17 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/biometric-data-policy": {
     title: "Biometric Data Policy",
     description:
-      "What ID images and face data Foundry’s identity verification collects, why, who holds them, and the schedule for destroying them."
+      "What ID images and face data Foundry's identity verification collects, why, who holds them, and the schedule for destroying them."
   },
   "/roadmap": {
     title: "Roadmap",
     description:
-      "What Foundry has shipped, what is being built now, and ideas under consideration."
+      "What Foundry has shipped, what is actively in progress across Waves 1-3, and ideas under consideration."
   },
   "/about": {
     title: "About Foundry",
     description:
-      "A community for indie builders shipping software, dev tools, and games, often with AI. Show your work, earn Proofline, find collaborators, and sell downloads inspected by Package X-Ray."
+      "Act like a professional, show real work, and get out what you put in. Why Foundry exists, who it is built for, and who should look elsewhere."
   },
   "/help": {
     title: HELP_TITLE,
@@ -42,7 +47,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/guidelines": {
     title: "Community Guidelines",
     description:
-      "Foundry’s standards for honest work, respectful collaboration, AI transparency, recruitment, reporting, and community participation."
+      "Foundry's standards for honest work, respectful collaboration, AI transparency, recruitment, reporting, and community participation."
   },
   "/terms": {
     title: "Terms of Service",
@@ -55,6 +60,10 @@ export const informationMetadata: Record<string, { title: string; description: s
       "How Foundry handles account, profile, project, conversation, upload, activity, and community information, and how to make a privacy request."
   },
   ...listingMetadata,
-  ...Object.fromEntries(Object.entries(startingGuides).map(([id, guide]) => [`/learning/start/${id}`, { title: guide.title, description: guide.intro }])),
-  ...editorialGuideMetadata
+  ...Object.fromEntries(
+    Object.entries(startingGuides).map(([id, guide]) => [
+      `/learning/start/${id}`,
+      { title: guide.title, description: guide.intro }
+    ])
+  )
 };

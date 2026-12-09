@@ -1,12 +1,47 @@
 import { RESOURCE_TYPES } from "../src/domain/learning";
+import { GLINT_ORIGIN, servesGlintUnderPath } from "../src/domain/origins";
 import { isListingPath, listingQuery } from "../src/domain/seo";
 import { HELP_ARTICLE_MOVES, HELP_MOVES, HELP_SECTION_MOVES } from "../src/domain/help";
 
-/** Fixed public URL moves, answered before any page is loaded. Returns the destination path and query. */
+/** Fixed public URL moves, answered before any page is loaded. Returns the destination path/query (or absolute URL for Glint host moves). */
 export function publicPermanentRedirect(url: URL): string | undefined {
+  const glintJams = (slug = "") => {
+    const suffix = slug ? `/${encodeURIComponent(slug)}` : "";
+    return servesGlintUnderPath(url.hostname)
+      ? `/glint/jams${suffix}${url.search}`
+      : `${GLINT_ORIGIN}/jams${suffix}${url.search}`;
+  };
+  if (url.pathname === "/jams") return glintJams();
+  const jamSlug = /^\/jams\/([a-zA-Z0-9_-]{1,80})$/.exec(url.pathname);
+  if (jamSlug) return glintJams(jamSlug[1]);
+  if (url.pathname === "/learning/sprints" || url.pathname.startsWith("/learning/sprints/")) {
+    return glintJams();
+  }
   if (url.pathname === "/learning") {
     const resources = RESOURCE_TYPES.some(({ value }) => value === url.searchParams.get("kind"));
-    return `${resources ? "/learning/resources" : "/learning/courses"}${url.search}`;
+    return `${resources ? "/marketplace" : "/learning/courses"}${url.search}`;
+  }
+  if (url.pathname === "/learning/resources") {
+    return `/marketplace${url.search}`;
+  }
+  if (
+    url.pathname === "/learning/sessions" ||
+    url.pathname.startsWith("/learning/sessions/") ||
+    url.pathname === "/learning/challenges" ||
+    url.pathname.startsWith("/learning/challenges/") ||
+    url.pathname.startsWith("/learning/solutions/") ||
+    url.pathname === "/learning/tools"
+  ) {
+    return `/learning/courses${url.search}`;
+  }
+  if (url.pathname === "/news") {
+    return `/blog${url.search}`;
+  }
+  if (url.pathname === "/workspace/shortlists" || url.pathname === "/workspace/compare") {
+    return `/workspace/saved${url.search}`;
+  }
+  if (url.pathname === "/workspace/proposals") {
+    return `/workspace/publishing${url.search}`;
   }
   if (url.pathname === "/try/business-card" || url.pathname === "/try/business-card.md") {
     return `${url.pathname.endsWith(".md") ? "/business-card.md" : "/business-card"}${url.search}`;
@@ -14,8 +49,7 @@ export function publicPermanentRedirect(url: URL): string | undefined {
   if (url.pathname === "/workspace/business-card") {
     return `/business-card${url.search}`;
   }
-  // How It Works, Security & Trust and AI Agents & MCP now live in the Help Center.
-  // Their markdown versions for agents (/security.md) move with them.
+  // Moved guides and documentation now live in the Help Center (both HTML and .md agent views).
   const markdown = url.pathname.endsWith(".md");
   const moved = HELP_MOVES[markdown ? url.pathname.slice(0, -3) : url.pathname];
   if (moved) return moved + (markdown ? ".md" : "") + url.search;

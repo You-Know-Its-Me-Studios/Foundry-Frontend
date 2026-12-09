@@ -121,19 +121,19 @@ const FALLBACK_FEATURE_COPY: Partial<
   "link-in-bio-hub": {
     title: "Link-in-Bio Hub",
     shortLabel: "Link-in-Bio Hub",
-    description: "Share one customizable landing page linking your storefront, portfolio, games, and social channels.",
+    description: "Share one landing page linking your Business Card, Portfolio, Storefront, Glint games, and external channels.",
     highlights: [
-      "Auto-links your Business Card, Portfolio, Storefront, and Glint games",
-      "Privacy-safe 30-day view and click analytics"
+      "Included free on every Foundry account",
+      "Appears on your canonical /people/:handle hub and /links/:slug"
     ]
   },
-  "freelance-proposals": {
-    title: "Client Proposals",
-    shortLabel: "Client Proposals",
-    description: "Draft structured scope, milestone, and pricing proposals and share them directly with prospective clients.",
+  "link-hub-analytics": {
+    title: "Link-in-Bio Click Analytics",
+    shortLabel: "Link Click Analytics",
+    description: "Track 30-day page views and per-link click counts across your Link-in-Bio and creator hub.",
     highlights: [
-      "Branded Statement of Work links with client view receipts",
-      "Convert accepted proposals into Foundry engagements in one click"
+      "Privacy-safe 30-day view and click totals without third-party trackers",
+      "Included with Pro ($19/mo) and Studio ($39/mo)"
     ]
   },
   "license-key-api": {
@@ -154,21 +154,12 @@ const FALLBACK_FEATURE_COPY: Partial<
       "Tester bug reports route straight into your Alloy Kanban board"
     ]
   },
-  "game-jam-host-quarterly": {
-    title: "Host Game Jams",
-    shortLabel: "Game Jam Hosting",
-    description: "Organize community game jams on Glint with submissions, voting, and leaderboards.",
-    highlights: [
-      "Countdown timers, playable browser submission galleries, and voting",
-      "Automatic participant profile badges for entrants"
-    ]
-  },
   "game-jam-host-unlimited": {
-    title: "Unlimited Game Jam Hosting",
-    shortLabel: "Unlimited Game Jams",
-    description: "Host unlimited branded game jams with custom rules, prizes, and team submissions.",
+    title: "Game Jam Hosting",
+    shortLabel: "Game Jam Hosting",
+    description: "Host community or launch game jams on Glint with submissions, voting, and participant badges.",
     highlights: [
-      "Run as many community or launch jams as you want at no per-jam charge",
+      "Free for verified, good-standing creators",
       "Full submission gallery, voting, and participant badges included"
     ]
   },
@@ -179,15 +170,6 @@ const FALLBACK_FEATURE_COPY: Partial<
     highlights: [
       "HMAC-SHA256 signed deliveries for orders, licenses, playtests, and milestones",
       "Built-in delivery history, test pings, and one-click replay"
-    ]
-  },
-  "recruiting-shortlists": {
-    title: "Recruiting Shortlists",
-    shortLabel: "Recruiting Shortlists",
-    description: "Save and organize promising candidates into private shortlists across open project roles.",
-    highlights: [
-      "Compare up to three candidates side by side with private notes",
-      "Feeds directly into Team Radar overlap and skill coverage analysis"
     ]
   },
   "team-radar": {
@@ -217,15 +199,6 @@ const FALLBACK_FEATURE_COPY: Partial<
       "Stays synced with your project milestones, media, and verified credits"
     ]
   },
-  "custom-storefront-domain": {
-    title: "Custom Storefront Domain",
-    shortLabel: "Custom Domain",
-    description: "Connect your own domain directly to your Foundry storefront.",
-    highlights: [
-      "Serve your Marketplace storefront and courses on your studio domain",
-      "Automatic SSL provisioning and white-label buyer receipts"
-    ]
-  },
   "client-review-portals": {
     title: "Client Review Portals",
     shortLabel: "Client Review Portals",
@@ -245,21 +218,12 @@ const FALLBACK_FEATURE_COPY: Partial<
     ]
   },
   "scheduled-posts": {
-    title: "Scheduled Pulse Posts & Devlog Digests",
+    title: "Scheduled Pulse Posts",
     shortLabel: "Scheduled Posts",
     description: "Schedule Alloy Pulse posts for launch windows and email opt-in followers on publish.",
     highlights: [
       "Queue launch updates ahead of time for exact release windows",
-      "Optional devlog email digests to opt-in followers and buyers"
-    ]
-  },
-  "buyer-watermarking": {
-    title: "Buyer Download Watermarking",
-    shortLabel: "Buyer Watermarking",
-    description: "Automatically stamp buyer details and order ID onto PDF and image downloads.",
-    highlights: [
-      "Custom stamp template with buyer name, email, and order ID variables",
-      "Applied automatically on download without altering your source files"
+      "Included with Pro ($19/mo) and Studio ($39/mo)"
     ]
   }
 };
@@ -333,11 +297,6 @@ export function FeatureGate({ feature, children }: { feature: FeatureId; childre
         <UpgradeLink feature={feature} variant="primary">
           Unlock {ctaLabel}
         </UpgradeLink>
-        {meta.packId?.startsWith("pack-") && (
-          <UpgradeLink feature={feature} tab="custom" className="button subtle">
-            Or build a Custom Plan ({meta.packLabel})
-          </UpgradeLink>
-        )}
       </div>
     </section>
   );
@@ -363,8 +322,7 @@ export function SandboxPreviewBanner({ feature }: { feature: FeatureId }) {
       }}
     >
       <span>
-        Requires <strong>{meta.tierName} ({meta.tierPrice})</strong>
-        {meta.packLabel ? ` or ${meta.packLabel}` : ""} to publish.
+        Requires <strong>{meta.tierName} ({meta.tierPrice})</strong> to publish.
       </span>
     </div>
   );

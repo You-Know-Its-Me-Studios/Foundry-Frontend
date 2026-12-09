@@ -9,7 +9,6 @@ import { AlloyAppearanceContext } from "../alloy/appearance";
 import { Modal } from "../components/ui";
 import { HomePeople } from "../home/HomeView";
 import { FoundryTranscript } from "../components/FoundryTranscript";
-import { CandidateNote } from "./MembershipWorkspace";
 const mock = vi.hoisted(() => ({
   tool: vi.fn(),
   refresh: vi.fn(async () => {})
@@ -43,17 +42,6 @@ async function click(label: string) {
   const b = [...host.querySelectorAll("button")].find(b => b.textContent?.trim() === label);
   expect(b, `button ${label}`).toBeTruthy();
   await act(async () => b!.click());
-}
-async function enter(control: HTMLInputElement | HTMLTextAreaElement, value: string) {
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(
-      control instanceof HTMLTextAreaElement
-        ? HTMLTextAreaElement.prototype
-        : HTMLInputElement.prototype,
-      "value"
-    )!.set!.call(control, value);
-    control.dispatchEvent(new Event("input", { bubbles: true }));
-  });
 }
 beforeAll(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -108,40 +96,6 @@ it("hydrates the initial people state without replacement or hydration errors", 
   });
   expect(host.firstChild).toBe(original);
   expect(errors).toEqual([]);
-});
-it("saves a private note against the selected candidate and retains it on failure", async () => {
-  const row = {
-    id: "note-one",
-    personId: "person-one",
-    person: { name: "Candidate One" },
-    revision: 4,
-    note: "Original"
-  };
-  await mount(h(CandidateNote, { project: "project-one", row, saved: mock.refresh }));
-  await click("Edit private note");
-  const input = host.querySelector("textarea")!;
-  await enter(input, "Retained private edit");
-  row.revision = 5;
-  row.note = "Changed in another tab";
-  mock.tool.mockRejectedValueOnce(new Error("Try again"));
-  await act(async () =>
-    host
-      .querySelector("form")!
-      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
-  );
-  expect(input.value).toBe("Retained private edit");
-  expect(mock.tool).toHaveBeenCalledWith("/projects/project-one/shortlists", "POST", {
-    personId: "person-one",
-    note: "Retained private edit",
-    revision: 4
-  });
-  expect(host.querySelector("form")?.getAttribute("aria-label")).toContain("Candidate One");
-  await click("Cancel");
-  await act(async () => {
-    await new Promise(resolve => requestAnimationFrame(resolve));
-  });
-  expect(host.querySelector("form")).toBeNull();
-  expect(host.querySelector("button")).toBe(document.activeElement);
 });
 it("carries live Alloy appearance into a stable portaled dialog", async () => {
   const render = (textSize: "small" | "large", density: "compact" | "comfortable") =>

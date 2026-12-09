@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PageResourceCache } from "../../app/resources";
 import type { StudioGame } from "../api";
 
 const mocks = vi.hoisted(() => ({
@@ -12,12 +13,15 @@ const mocks = vi.hoisted(() => ({
   uploadMedia: vi.fn(),
   mediaStatus: vi.fn(),
   toast: vi.fn(),
+  resources: null as PageResourceCache | null,
 }));
 
 vi.mock("../../app/state", () => ({
   useApp: () => ({
     account: { id: "acct-1", email: "creator@example.com" },
     application: "foundry",
+    appLoading: false,
+    resources: mocks.resources,
     data: { session: { profileId: "p-1" }, media: [], notifications: [] },
     toast: mocks.toast,
   }),
@@ -90,7 +94,8 @@ let host: HTMLDivElement;
 beforeEach(() => {
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
   resetTelemetryEntitlementCache();
-  mocks.request.mockReset();
+  mocks.resources = new PageResourceCache();
+  mocks.request.mockReset().mockResolvedValue({ questions: [], versions: {} });
   mocks.studioGame.mockReset();
   mocks.genres.mockReset().mockResolvedValue({ items: [{ value: "arcade", label: "Arcade" }] });
   mocks.uploadMedia.mockReset();
@@ -179,6 +184,18 @@ describe("Glint Studio Polish Regressions", () => {
     expect(confirmPublish).toBeTruthy();
     expect(confirmPublish!.disabled).toBe(true);
     expect(host.textContent).toContain("Save your Content Rating before publishing to Glint.");
+    expect(host.textContent).toContain("Free to play (does not earn from Glint Pass; set a price to earn)");
+    expect(host.textContent).not.toContain("Free (included in Glint Pass)");
+
+    const tabLabels = [...host.querySelectorAll('[role="tablist"] [role="tab"]')].map(t =>
+      t.textContent?.trim(),
+    );
+    expect(tabLabels).toEqual(["Build & Playtest", "Listing & Price", "SDK & Features"]);
+
+    const playtestersLink = [...host.querySelectorAll<HTMLAnchorElement>("a")].find(a =>
+      a.textContent?.includes("Request Playtesters"),
+    );
+    expect(playtestersLink?.getAttribute("href")).toContain("/testing/new?glintGameId=game-1");
   });
 
   it("renders freshly uploaded 16:10 cover via local preview URL instead of firing an immediate 404 image request", async () => {

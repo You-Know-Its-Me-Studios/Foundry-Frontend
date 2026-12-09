@@ -27,7 +27,7 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
   )
     return "conversation";
   if (
-    /^\/(?:workspace|manage)(?:\/|$)|^\/(?:settings|analytics|amity|files)(?:\/|$)/.test(
+    /^\/(?:workspace|manage)(?:\/|$)|^\/(?:settings|analytics|amity|files)(?:\/|$)|^\/testing\/me(?:\/|$)/.test(
       route
     )
   )
@@ -35,15 +35,13 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
   if (
     [
       "/projects",
+      "/testing",
+      "/testing/new",
       "/people",
       "/marketplace",
       "/learning",
       "/learning/courses",
       "/learning/resources",
-      "/learning/sessions",
-      "/learning/challenges",
-      "/learning/sprints",
-      "/news",
       "/communities",
       // Every top navigation destination shares the same left edge.
       "/pricing"

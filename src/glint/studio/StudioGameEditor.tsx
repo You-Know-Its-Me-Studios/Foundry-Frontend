@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../../components/AiDisclosure";
 import { RatingQuestions } from "../../components/RatingQuestions";
@@ -233,9 +233,15 @@ function StudioMediaPreview({
   return <MediaImage mediaId={media.id} media={media} alt={alt} className={className} />;
 }
 
-export function StudioSaveBar({ editor }: { editor: StudioGameDraftState }) {
+export function StudioSaveBar({
+  editor,
+  publishControls,
+}: {
+  editor: StudioGameDraftState;
+  publishControls?: ReactNode;
+}) {
   return (
-    <div className="studio-save-bar" role="region" aria-label="Save draft changes">
+    <div className="studio-save-bar" role="region" aria-label="Save and publish">
       <div className="studio-save-bar-copy">
         <label className="glint-check">
           <input
@@ -261,12 +267,21 @@ export function StudioSaveBar({ editor }: { editor: StudioGameDraftState }) {
         >
           {editor.busy ? "Saving…" : "Save draft changes"}
         </button>
+        {publishControls}
       </div>
     </div>
   );
 }
 
-export function StoreDetailsTab({ studio, editor }: { studio: StudioGame; editor: StudioGameDraftState }) {
+export function StoreDetailsTab({
+  studio,
+  editor,
+  showSaveBar = true,
+}: {
+  studio: StudioGame;
+  editor: StudioGameDraftState;
+  showSaveBar?: boolean;
+}) {
   const genres = useGlintResource(() => glintApi.genres(), []);
   const { draft, set, setDraft, toggle, cover, setCover, shots, setShots, localPreviews, rememberPreview } = editor;
   const game = studio.game;
@@ -441,7 +456,7 @@ export function StoreDetailsTab({ studio, editor }: { studio: StudioGame; editor
         </label>
       </Section>
 
-      <StudioSaveBar editor={editor} />
+      {showSaveBar && <StudioSaveBar editor={editor} />}
     </form>
   );
 }
@@ -451,11 +466,13 @@ export function PricingPayoutsTab({
   editor,
   onSaved,
   onRefresh,
+  showSaveBar = true,
 }: {
   studio: StudioGame;
   editor: StudioGameDraftState;
   onSaved: (value: StudioGame) => void;
   onRefresh: () => void;
+  showSaveBar?: boolean;
 }) {
   const { draft, set } = editor;
   const game = studio.game;
@@ -526,7 +543,7 @@ export function PricingPayoutsTab({
             </Link>
           </div>
         </Section>
-        <StudioSaveBar editor={editor} />
+        {showSaveBar && <StudioSaveBar editor={editor} />}
       </form>
 
       {paid && (
@@ -543,10 +560,12 @@ export function RatingAiTab({
   studio,
   editor,
   onSaved,
+  showSaveBar = true,
 }: {
   studio: StudioGame;
   editor: StudioGameDraftState;
   onSaved: (value: StudioGame) => void;
+  showSaveBar?: boolean;
 }) {
   const game = studio.game;
   return (
@@ -570,7 +589,7 @@ export function RatingAiTab({
             onChange={next => editor.set("aiDisclosure", next)}
           />
         </Section>
-        <StudioSaveBar editor={editor} />
+        {showSaveBar && <StudioSaveBar editor={editor} />}
       </form>
     </div>
   );

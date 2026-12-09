@@ -17,7 +17,6 @@ import {
   type HomePeopleState
 } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
-import { NextSteps } from "../onboarding/NextSteps";
 import { marketplaceServices } from "../services/marketplace";
 
 import { SectionLoader } from "../components/loading/Loaders";
@@ -96,7 +95,7 @@ export function Home() {
   const [query, setQuery] = useState("");
   const start =
     person && !mfaChallenge
-      ? "/projects/new"
+      ? "/workspace"
       : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry");
   const blockedIds = data.blockedPeople.map(person => person.id);
   const excludedProjectOwners = [
@@ -173,7 +172,6 @@ export function Home() {
       spotlight={lead ? <ProjectCard project={lead} variant="spotlight" /> : undefined}
       peopleState={peopleState}
       marketplaceState={marketplaceState}
-      nextSteps={<NextSteps key={data.session.profileId || "public"} dismissible mobileCollapsible />}
       query={query}
       onQueryChange={event => setQuery(event.target.value)}
       onSearch={event => {

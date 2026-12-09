@@ -82,7 +82,7 @@ it("opens from the avatar without navigating and exposes slim non-duplicative ac
   expect(menu()?.querySelector(".family-switch-group")).toBeNull();
   // Family Cue #04: single account ownership line
   expect(menu()?.querySelector(".family-ownership-line")?.textContent).toContain(
-    "One account across Foundry, Alloy, Glint & Amity AI"
+    "One account across Foundry, Alloy, Testing, and Glint"
   );
   expect(
     [...menu()!.querySelectorAll("a:not(.family-ownership-line a)")].map(

@@ -52,20 +52,20 @@ const ACTIVITY_LABELS: Record<AmityActivity, string> = {
 };
 
 const FOUNDRY_NEWCOMER_STARTERS: readonly string[] = [
-  "Help me write a strong creator bio",
-  "What can I build for free on Foundry?",
-  "Draft a project pitch and open roles"
+  "Summarize blockers across my active Hubs",
+  "Check my latest Package X-Ray warnings",
+  "Pull open test reports for my build"
 ];
 
 const STARTERS: Record<AmityWidgetSurface, readonly string[]> = {
   foundry: [
-    "Summarize my active projects and roles",
-    "What listings or products do I have?",
-    "Check my recent inbox and activity"
+    "Summarize blockers across my active Hubs",
+    "Check my latest Package X-Ray warnings",
+    "Pull open test reports for my build"
   ],
   alloy: [
     "Summarize recent activity across my Hubs",
-    "Find people or projects on Foundry",
+    "Summarize blockers across my active Hubs",
     "Draft a coding-agent handoff brief"
   ],
   glint: [
@@ -76,7 +76,7 @@ const STARTERS: Record<AmityWidgetSurface, readonly string[]> = {
   "glint-studio": [
     "Summarize my Glint game stats and sales",
     "List my recent Glint game orders",
-    "Help me improve my game listing copy"
+    "Pull open test reports for my build"
   ]
 };
 

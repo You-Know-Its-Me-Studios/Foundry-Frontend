@@ -153,7 +153,7 @@ describe("Phase 4: Workshop Loop, Tabbed Glint Studio, Unified Player, Kids Quar
     vi.clearAllMocks();
   });
 
-  it("organizes StudioGamePage into 5 focused tabs and preserves unsaved draft edits across tab switches", async () => {
+  it("organizes StudioGamePage into 3 focused tabs and preserves unsaved draft edits across tab switches", async () => {
     const appValue = {
       account: { email: "creator@example.com", emailVerified: true },
       toast: vi.fn(),
@@ -182,18 +182,16 @@ describe("Phase 4: Workshop Loop, Tabbed Glint Studio, Unified Player, Kids Quar
 
     const tabs = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].map(btn => btn.textContent?.trim());
     expect(tabs).toEqual([
-      "Build & X-Ray",
-      "Store Page & Media",
-      "Pricing & Payouts",
-      "Rating & AI",
-      "Features & Manuals",
+      "Build & Playtest",
+      "Listing & Price",
+      "SDK & Features",
     ]);
 
-    // Switch to Store Page & Media and edit title
-    const storeTab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
-      btn => btn.textContent?.trim() === "Store Page & Media",
+    // Switch to Listing & Price and edit title
+    const listingTab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+      btn => btn.textContent?.trim() === "Listing & Price",
     )!;
-    await act(async () => storeTab.click());
+    await act(async () => listingTab.click());
 
     const titleInput = host.querySelector<HTMLInputElement>("input[minlength='2']")!;
     expect(titleInput.value).toBe("VoltBreach");
@@ -204,25 +202,20 @@ describe("Phase 4: Workshop Loop, Tabbed Glint Studio, Unified Player, Kids Quar
     });
     expect(host.textContent).toContain("Unsaved changes");
 
-    // Switch to Pricing & Payouts, then back to Store Page & Media: edit must persist!
-    const pricingTab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
-      btn => btn.textContent?.trim() === "Pricing & Payouts",
+    // Switch to SDK & Features (embeds per-game Manuals & PDFs, Achievements, Leaderboards),
+    // then back to Listing & Price: edit must persist!
+    const sdkTab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+      btn => btn.textContent?.trim() === "SDK & Features",
     )!;
-    await act(async () => pricingTab.click());
-    expect(host.textContent).toContain("Unsaved changes");
-
-    await act(async () => storeTab.click());
-    expect(host.querySelector<HTMLInputElement>("input[minlength='2']")?.value).toBe("VoltBreach Turbo");
-
-    // Features & Manuals embeds per-game PDFs inline
-    const featuresTab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
-      btn => btn.textContent?.trim() === "Features & Manuals",
-    )!;
-    await act(async () => featuresTab.click());
+    await act(async () => sdkTab.click());
     await act(async () => {});
+    expect(host.textContent).toContain("Unsaved changes");
     expect(host.textContent).toContain("Manuals & PDFs");
     expect(host.textContent).toContain("Achievements");
     expect(host.textContent).toContain("Leaderboards");
+
+    await act(async () => listingTab.click());
+    expect(host.querySelector<HTMLInputElement>("input[minlength='2']")?.value).toBe("VoltBreach Turbo");
   });
 
   it("bridges Alloy Workbench BuildPlayer directly into Glint Studio promote-to-release flow", async () => {

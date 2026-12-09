@@ -17,7 +17,7 @@ import { expansionServices, useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
 import { Link } from "../components/ApplicationNavigation";
-import { DataState, PurchaseButton, dollars, label, recordPath } from "../components/ExpansionUI";
+import { DataState, dollars, label, recordPath } from "../components/ExpansionUI";
 import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
@@ -29,7 +29,6 @@ import {
   Empty,
   ErrorBox,
   Field,
-  HintTip,
   Modal
 } from "../components/ui";
 import { CourseRefund } from "../courses/CourseRefund";
@@ -58,7 +57,7 @@ export function Billing() {
     { value: "orders", label: "Purchase History" },
     { value: "refunds", label: "Refund Requests" },
     { value: "credits", label: "Application History" },
-    { value: "creator", label: "Creator Payments" }
+    { value: "creator", label: "Creator Payouts" }
   ] as const;
   type BillingTab = (typeof tabs)[number]["value"];
   // A checkout return shows the order it concerns; every other visit opens Your Plan.
@@ -215,8 +214,7 @@ export function Billing() {
                           {isGrandfatheredLower
                             ? `Grandfathered Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`
                             : `Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`}
-                        </Badge>
-                        <HintTip term="locked-rate" align="start" />{" "}
+                        </Badge>{" "}
                         <span className="small muted">
                           {isGrandfatheredLower
                             ? `Protected below the current ${dollars(currentCatalogCents!)}/${sub.plan === "annual" ? "yr" : "mo"} catalog rate.`
@@ -229,7 +227,7 @@ export function Billing() {
                   {sub.fundedTerms && (
                     <p>
                       {sub.fundedTerms.introductionsPerMonth} included project applications per subscription
-                      month <HintTip term="project-bids" align="start" />{" "}
+                      month{" "}
                       {fundedPeriodCurrent
                         ? "during this funded period"
                         : "in the recorded funded period"}
@@ -830,7 +828,7 @@ function CreatorPayments({
   return (
     <section id="creator-payments" className="billing-section panel form-stack">
       <div className="section-heading">
-        <h2>Creator Payments</h2>
+        <h2>Unified Creator Payouts</h2>
         <Badge>
           {ready
             ? "Ready"
@@ -844,8 +842,8 @@ function CreatorPayments({
         </Badge>
       </div>
       <p>
-        Set up payments before publishing a paid Resource or Session, or accepting paid work on
-        Foundry. Marketplace store payments are managed separately.
+        One Stripe Connect account and one Creator Payout Agreement cover paid listings across
+        Marketplace, Courses, Glint games, and Testing. Free listings need no payout setup.
       </p>
       <p>{DIRECT_PAYMENTS_NOTE}</p>
       {!ready && (
@@ -870,9 +868,9 @@ function CreatorPayments({
           }
         >
           {ready ? (
-            "Manage Creator Payments"
+            "Manage Creator Payouts"
           ) : seller.status === "not-started" ? (
-            "Set Up Creator Payments"
+            "Connect Stripe Payouts"
           ) : (
             "Continue Setup"
           )}
@@ -1073,26 +1071,6 @@ function AmityCredits() {
             )}
           </div>
           {capNotice && <p className="small" role="status">{capNotice}</p>}
-          <h3>Buy Credit Pack</h3>
-          <p className="small muted">
-            One-time purchase (250 credits for $5, or 600 for $10, covering token processing and
-            platform costs). Credits don't expire while Amity AI is active, and unused pack credits
-            are refundable if the service shuts down.
-          </p>
-          <div className="actions">
-            <PurchaseButton
-              kind="amity-pack-5"
-              title="Buy 250 Credits · $5"
-              className="button subtle small"
-              onComplete={() => void usage.refresh()}
-            />
-            <PurchaseButton
-              kind="amity-pack-10"
-              title="Buy 600 Credits · $10"
-              className="button subtle small"
-              onComplete={() => void usage.refresh()}
-            />
-          </div>
         </div>
       )}
       {u?.ledger && u.ledger.filter(row => row.kind === "spend").length > 0 && (

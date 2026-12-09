@@ -21,7 +21,7 @@ import { ArrowLeft, Check, Clock, LinkSimple, Plus, Trash } from "@/components/i
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Evidence, Project, ProjectInput, RoleInput, Role as ProjectRole } from "../domain/models";
-import { compensationLabel, defaultTerms, isNoAiProject, publicationChecklist } from "../domain/validation";
+import { compensationLabel, defaultTerms, publicationChecklist } from "../domain/validation";
 import {
   Badge,
   ErrorBox,
@@ -36,8 +36,6 @@ import {
 import { UploadField } from "../components/ui/upload-field";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 import { trackWorkflow } from "../app/siteActivity";
-import { SuggestedPrepEditor } from "../courses/SuggestedPrep";
-import { RoleTrialEditor } from "../components/ScopedTrial";
 import { BuiltWithEditor } from "../components/MarketTrust";
 import { DeleteProjectDraft, canDeleteDraft } from "../components/DeleteProjectDraft";
 import {
@@ -529,14 +527,18 @@ function Editor() {
   const openRoles = roles.filter(role => role.status === "open");
   const aiUsage = resolvedAiUsage(input);
   const readiness = [
-    { label: "Name & Pitch", complete: input.name.trim().length >= 3 && input.tagline.trim().length >= 15 },
-    { label: "Overview", complete: input.overview.trim().length >= 80 },
+    { label: "Project Name", complete: input.name.trim().length >= 3 },
+    { label: "Pitch", complete: input.tagline.trim().length >= 15 },
+    { label: "Overview", complete: input.overview.trim().length >= 40 },
     {
-      label: "1+ Open Role",
+      label: "Open Role Title",
+      complete: openRoles.some(r => r.title.trim().length >= 3)
+    },
+    {
+      label: "Compensation & Weekly Commitment",
       complete: openRoles.length > 0 && !missing.some(item => item.startsWith("Role "))
     },
-    { label: "Next Milestone", complete: !!input.nextMilestone.trim() },
-    { label: "AI Disclosure", complete: isNoAiProject(model) || !!input.aiTools.trim() }
+    { label: "Category", complete: input.categories.length > 0 || !!input.legacyCategory }
   ];
   const [publishing, setPublishing] = useState(false);
   const save = async (publish = false) => {
@@ -547,9 +549,23 @@ function Editor() {
     let navigatingAway = false;
     try {
       const current = prepare(input, publish);
+      const preparedRoles = roles.map(r => ({
+        ...r,
+        terms: ensureDefaultOwnershipTerms({
+          ...current.terms,
+          ...r.terms,
+          ownership: r.terms.ownership?.trim() ? r.terms.ownership : current.terms.ownership,
+          portfolioUse: r.terms.portfolioUse?.trim() ? r.terms.portfolioUse : current.terms.portfolioUse,
+          credit: r.terms.credit?.trim() ? r.terms.credit : current.terms.credit,
+          access: r.terms.access?.trim() ? r.terms.access : current.terms.access,
+          departure: r.terms.departure?.trim() ? r.terms.departure : current.terms.departure,
+          review: r.terms.review?.trim() ? r.terms.review : current.terms.review,
+          duration: r.terms.duration?.trim() ? r.terms.duration : current.terms.duration
+        })
+      }));
       const p = await services.projects.save(
         current,
-        roles,
+        preparedRoles,
         savedId,
         undefined,
         savedId ? expectedRevision.current : undefined
@@ -930,7 +946,7 @@ function Editor() {
                 required={recruiting}
                 hint={
                   recruiting
-                    ? "At least 80 characters: the product, who it serves and the work a collaborator would take on."
+                    ? "At least 40 characters: what you are building and what a collaborator would work on."
                     : "Optional for a showcase."
                 }
               >
@@ -1277,6 +1293,7 @@ function Editor() {
                           <Field label="Role Title" required>
                             <input
                               value={r.title}
+                              placeholder="e.g., Gameplay Programmer or 3D Environment Artist"
                               onChange={e =>
                                 setRoles(
                                   roles.map((x, n) => (n === i ? { ...x, title: e.target.value } : x))
@@ -1284,65 +1301,12 @@ function Editor() {
                               }
                             />
                           </Field>
-                          <DisciplineSelect
-                            label="Disciplines"
-                            required
-                            collapsible={false}
-                            value={roleDisciplines(r)}
-                            onChange={disciplines =>
-                              setRoles(
-                                roles.map((x, n) =>
-                                  n === i ? { ...x, disciplines, discipline: disciplines[0] || "" } : x
-                                )
-                              )
-                            }
-                          />
-                          <MultiSelect
-                            label="Relevant Skills"
-                            required
-                            collapsible={false}
-                            searchable
-                            allowCustom
-                            options={skillOptions}
-                            value={r.skills}
-                            onChange={skills =>
-                              setRoles(roles.map((x, n) => (n === i ? { ...x, skills } : x)))
-                            }
-                          />
-                          <Field label="Role Scope" required>
-                            <textarea
-                              rows={3}
-                              value={r.description}
-                              onChange={e =>
-                                setRoles(
-                                  roles.map((x, n) =>
-                                    n === i ? { ...x, description: e.target.value } : x
-                                  )
-                                )
-                              }
-                            />
-                          </Field>
-                          <Field label="Responsibilities" required>
-                            <textarea
-                              rows={3}
-                              value={r.responsibilities}
-                              onChange={e =>
-                                setRoles(
-                                  roles.map((x, n) =>
-                                    n === i ? { ...x, responsibilities: e.target.value } : x
-                                  )
-                                )
-                              }
-                            />
-                          </Field>
-                          <h4>Compensation</h4>
                           <CompensationEditor
                             value={r.compensation}
                             onChange={compensation =>
                               setRoles(roles.map((x, n) => (n === i ? { ...x, compensation } : x)))
                             }
                           />
-                          <h4>Hours &amp; Deliverables</h4>
                           <TermsEditor
                             full={false}
                             value={r.terms}
@@ -1354,9 +1318,84 @@ function Editor() {
                           />
                           <details className="project-role-advanced">
                             <summary>
-                              Optional Role Details (Relationship, Scoped Trial, Prep, Seats &amp; Custom Terms)
+                              Optional Role Details (Disciplines, Scope, Deliverables, Seats &amp; Custom Terms)
                             </summary>
                             <div className="project-role-fields" style={{ marginTop: 12 }}>
+                              <DisciplineSelect
+                                label="Disciplines"
+                                collapsible={false}
+                                value={roleDisciplines(r)}
+                                onChange={disciplines =>
+                                  setRoles(
+                                    roles.map((x, n) =>
+                                      n === i ? { ...x, disciplines, discipline: disciplines[0] || "" } : x
+                                    )
+                                  )
+                                }
+                              />
+                              <MultiSelect
+                                label="Relevant Skills"
+                                collapsible={false}
+                                searchable
+                                allowCustom
+                                options={skillOptions}
+                                value={r.skills}
+                                onChange={skills =>
+                                  setRoles(roles.map((x, n) => (n === i ? { ...x, skills } : x)))
+                                }
+                              />
+                              <Field label="Role Scope">
+                                <textarea
+                                  rows={3}
+                                  value={r.description}
+                                  onChange={e =>
+                                    setRoles(
+                                      roles.map((x, n) =>
+                                        n === i ? { ...x, description: e.target.value } : x
+                                      )
+                                    )
+                                  }
+                                />
+                              </Field>
+                              <Field label="Responsibilities">
+                                <textarea
+                                  rows={3}
+                                  value={r.responsibilities}
+                                  onChange={e =>
+                                    setRoles(
+                                      roles.map((x, n) =>
+                                        n === i ? { ...x, responsibilities: e.target.value } : x
+                                      )
+                                    )
+                                  }
+                                />
+                              </Field>
+                              <Field label="Expected Duration">
+                                <input
+                                  value={r.terms.duration}
+                                  placeholder="e.g., 6 weeks"
+                                  onChange={e =>
+                                    setRoles(current =>
+                                      current.map((x, n) =>
+                                        n === i ? { ...x, terms: { ...x.terms, duration: e.target.value } } : x
+                                      )
+                                    )
+                                  }
+                                />
+                              </Field>
+                              <Field label="Deliverables">
+                                <textarea
+                                  rows={2}
+                                  value={r.terms.deliverables}
+                                  onChange={e =>
+                                    setRoles(current =>
+                                      current.map((x, n) =>
+                                        n === i ? { ...x, terms: { ...x.terms, deliverables: e.target.value } } : x
+                                      )
+                                    )
+                                  }
+                                />
+                              </Field>
                               <Field label="Relationship">
                                 <select
                                   value={r.relationship}
@@ -1385,20 +1424,6 @@ function Editor() {
                                   ))}
                                 </select>
                               </Field>
-                              <RoleTrialEditor
-                                value={r.trial}
-                                onChange={trial =>
-                                  setRoles(roles.map((x, n) => (n === i ? { ...x, trial } : x)))
-                                }
-                              />
-                              <SuggestedPrepEditor
-                                value={r.suggestedPrepIds || []}
-                                onChange={suggestedPrepIds =>
-                                  setRoles(
-                                    roles.map((x, n) => (n === i ? { ...x, suggestedPrepIds } : x))
-                                  )
-                                }
-                              />
                               <OpportunityEditor
                                 value={r.opportunities}
                                 onChange={opportunities =>
@@ -1473,10 +1498,9 @@ function Editor() {
                     ))}
                   </div>
                   <Field
-                    label="Next Milestone"
+                    label="Next Milestone (Optional)"
                     name="nextMilestone"
-                    required
-                    hint="For example: implement keyboard navigation for the existing inventory screen, with a short usability check."
+                    hint="For example: implement keyboard navigation for the inventory screen."
                   >
                     <textarea
                       value={input.nextMilestone}
@@ -1484,17 +1508,8 @@ function Editor() {
                       onChange={e => set({ nextMilestone: e.target.value })}
                     />
                   </Field>
-                  <details
-                    className="project-shared-terms"
-                    open={
-                      !input.terms.ownership?.trim() ||
-                      !input.terms.portfolioUse?.trim() ||
-                      !input.terms.credit?.trim() ||
-                      !input.terms.access?.trim() ||
-                      !input.terms.departure?.trim()
-                    }
-                  >
-                    <summary>Shared Ownership &amp; Access Terms (Pre-filled Defaults)</summary>
+                  <details className="project-shared-terms">
+                    <summary>IP, Ownership &amp; Departure Terms (Quiet Project Defaults)</summary>
                     <TermsEditor
                       principlesOnly={true}
                       value={{

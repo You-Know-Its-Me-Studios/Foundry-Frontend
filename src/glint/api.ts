@@ -144,6 +144,7 @@ export type GlintMeterState =
   | { kind: "owned" | "pass" | "preview" };
 export type GlintLaunch = {
   mode: "game" | "demo";
+  gameId?: string;
   gameTitle?: string;
   pricing?: "free" | "paid";
   price?: number;

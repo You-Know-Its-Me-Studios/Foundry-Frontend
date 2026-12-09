@@ -7,15 +7,15 @@ import {
 import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
-  BookOpen,
   Code,
+  Flask,
+  GameController,
   IdentificationCard,
   MagnifyingGlass,
   Play,
   ShieldCheck,
   Tag,
   Terminal,
-  UserCircle,
   Users
 } from "@/components/icons";
 import { PackageXRayBadge } from "../components/BrandMarks";
@@ -30,40 +30,52 @@ import { usePublicMetrics } from "./metrics";
 /** Only replace helpful section summaries with live totals once a category reaches 25 items. */
 export const PUBLIC_METRIC_THRESHOLD = 25;
 
-/** Foundry's four sections. Each row keeps clear benefit copy until the category reaches
- * PUBLIC_METRIC_THRESHOLD, then displays live public counts. */
+/** Foundry's four-stage loop: Build -> Test -> Ship & Sell -> Play. Live counts replace
+ * benefit copy once a catalog category reaches PUBLIC_METRIC_THRESHOLD items. */
 const sections = [
   {
-    key: "projects",
-    title: "Projects & Roles",
-    summary: "Post what you're building, state the terms, and open roles for collaborators.",
+    key: "projects" as const,
+    metricKey: "projects" as const,
+    title: "1. Build",
+    summary:
+      "Define real roles, put terms in writing, and run your team in Alloy Hubs with Kanban, visual Workbench diffs, signed Contribution Receipts, and MCP agent scope locks.",
     to: "/projects",
+    external: false,
     Icon: Users,
     plural: "projects"
   },
   {
-    key: "people",
-    title: "People",
-    summary: "Find indie engineers, artists, designers, and audio creators open to teaming up.",
-    to: "/people",
-    Icon: UserCircle,
-    plural: "people with public profiles"
+    key: "testing" as const,
+    metricKey: null,
+    title: "2. Test",
+    summary:
+      "Get real human pass-throughs on Glint builds, web apps, TestFlight links, or X-Ray scanned APKs and ZIPs. Fund paid bounties upfront or post a $0 open test. Merit-ranked: sharp testers rise, slop gets filtered out.",
+    to: "/testing",
+    external: false,
+    Icon: Flask,
+    plural: "open tests"
   },
   {
-    key: "products",
-    title: "Marketplace",
-    summary: "Free and paid dev tools, hooks, and game kits checked with Package X-Ray before delivery.",
+    key: "products" as const,
+    metricKey: "products" as const,
+    title: "3. Ship & Sell",
+    summary:
+      "Distribute dev tools, assets, and courses with automated Package X-Ray static inspection and direct Stripe Connect payouts. No mystery binaries, no hidden discovery tax.",
     to: "/marketplace",
+    external: false,
     Icon: Tag,
     plural: "products"
   },
   {
-    key: "learning",
-    title: "Learning",
-    summary: "Courses, starter resources, live sessions and practice challenges from other builders.",
-    to: "/learning",
-    Icon: BookOpen,
-    plural: "courses and resources"
+    key: "play" as const,
+    metricKey: null,
+    title: "4. Play",
+    summary:
+      "Run HTML5 and WebGL games straight in the browser with Brotli-11 packaging, cloud saves, achievements, and multiplayer rooms. Built for devs who ship playable builds, not pitch decks.",
+    to: glintUrl("/"),
+    external: true,
+    Icon: GameController,
+    plural: "browser games"
   }
 ] as const;
 
@@ -196,32 +208,40 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
 
 const formatter = new Intl.NumberFormat("en-US");
 
-/** The doors into Foundry's sections, with clear benefit copy until a category reaches
- * PUBLIC_METRIC_THRESHOLD items. */
+/** The four-stage loop into Foundry: Build -> Test -> Ship & Sell -> Play. */
 function FoundryToday({ across = false }: { across?: boolean }) {
   const { data } = usePublicMetrics();
   return (
-    <nav className={`front-today${across ? " is-across" : ""}`} aria-label="On Foundry today">
-      <p className="front-today-head">On Foundry today</p>
+    <nav className={`front-today${across ? " is-across" : ""}`} aria-label="Build, test, ship, and play">
+      <p className="front-today-head">Build, test, ship, and play</p>
       <ul>
-        {sections.map(({ key, title, summary, to, Icon, plural }) => {
-          const total = data?.[key] ?? 0;
+        {sections.map(({ key, metricKey, title, summary, to, external, Icon, plural }) => {
+          const total = metricKey ? (data?.[metricKey] ?? 0) : 0;
+          const body = (
+            <>
+              <span className="front-today-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span className="front-today-copy">
+                <strong>{title}</strong>
+                <span>
+                  {total >= PUBLIC_METRIC_THRESHOLD
+                    ? `${formatter.format(total)} ${plural}`
+                    : summary}
+                </span>
+              </span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </>
+          );
           return (
             <li key={key}>
-              <Link to={to}>
-                <span className="front-today-icon" aria-hidden="true">
-                  <Icon size={20} />
-                </span>
-                <span className="front-today-copy">
-                  <strong>{title}</strong>
-                  <span>
-                    {total >= PUBLIC_METRIC_THRESHOLD
-                      ? `${formatter.format(total)} ${plural}`
-                      : summary}
-                  </span>
-                </span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
+              {external ? (
+                <a href={to} suppressHydrationWarning>
+                  {body}
+                </a>
+              ) : (
+                <Link to={to}>{body}</Link>
+              )}
             </li>
           );
         })}
@@ -239,7 +259,6 @@ export function HomeView({
   spotlight,
   peopleState = { status: "loading" },
   marketplaceState = { status: "loading" },
-  nextSteps,
   roles,
   query = "",
   onQueryChange,
@@ -251,7 +270,6 @@ export function HomeView({
   spotlight?: ReactNode;
   peopleState?: HomePeopleState;
   marketplaceState?: HomeMarketplaceState;
-  nextSteps?: ReactNode;
   /** Rows of the open-role index, or its loading and error states. */
   roles?: ReactNode;
   query?: string;
@@ -322,8 +340,6 @@ export function HomeView({
 
         <FoundryToday across />
 
-        {nextSteps && <div className="front-next-steps">{nextSteps}</div>}
-
         <section className="front-wedges" aria-labelledby="front-wedges-title">
           <header className="front-section-head">
             <div>
@@ -368,12 +384,12 @@ export function HomeView({
             <Link className="front-family-foundry" to="/marketplace">
               <span className="front-family-brand">
                 <FoundryMark />
-                <span className="front-family-name">Marketplace &amp; Security Scanner (Foundry)</span>
+                <span className="front-family-name">Foundry</span>
               </span>
-              <h3>Build with a team and sell inspected dev tools.</h3>
+              <h3>Projects, 0%-fee testing, courses, and inspected releases.</h3>
               <p>
-                Recruit collaborators, publish tools with 10% flat free-tier fees, and let our Security
-                Scanner (Package X-Ray) inspect every Marketplace file before download.
+                Recruit collaborators on clear written terms, run merit-ranked human tests, and sell
+                dev tools and courses checked by Package X-Ray with direct Stripe Connect payouts.
               </p>
               <span className="front-family-link">
                 Explore Marketplace <ArrowRight size={16} aria-hidden="true" />
@@ -382,12 +398,12 @@ export function HomeView({
             <a className="front-family-alloy" href={alloyPath("/alloy")} suppressHydrationWarning>
               <span className="front-family-brand">
                 <AlloyMark />
-                <span className="front-family-name">Team Workspace (Alloy)</span>
+                <span className="front-family-name">Alloy</span>
               </span>
-              <h3>Where your team talks, tracks tasks, and reviews builds.</h3>
+              <h3>Team rooms built for shipping.</h3>
               <p>
-                Post devlogs on Pulse, message other builders, and run your project&apos;s Hub with
-                Rooms, a Kanban board, visual Workbench diffs, and MCP agent file-scope locks.
+                Post devlogs on Pulse, message other builders, and run your project Hub with Rooms,
+                a Kanban board, visual Workbench diffs, and MCP agent file-scope locks.
               </p>
               <span className="front-family-link">
                 Open Alloy <ArrowRight size={16} aria-hidden="true" />
@@ -396,12 +412,12 @@ export function HomeView({
             <a className="front-family-glint" href={glintUrl("/")} suppressHydrationWarning>
               <span className="front-family-brand">
                 <GlintMark />
-                <span className="front-family-name">Browser Arcade (Glint)</span>
+                <span className="front-family-name">Glint</span>
               </span>
-              <h3>Indie games that play instantly in your browser.</h3>
+              <h3>HTML5 and WebGL games that run straight in the browser.</h3>
               <p>
-                Play free and paid WebGL and HTML5 games without installing anything, join Game Jams,
-                or ship multiplayer browser builds with the Glint SDK.
+                Ship playable builds with Brotli-11 packaging, cloud saves, achievements, multiplayer
+                rooms, and free Game Jams instead of static pitch decks.
               </p>
               <span className="front-family-link">
                 Play on Glint <ArrowRight size={16} aria-hidden="true" />
@@ -509,11 +525,12 @@ export function HomeView({
               </div>
               <div className="front-preview-body">
                 <h3>
-                  <Link to="/marketplace">Security Scanner (Package X-Ray) verified dev tools and kits</Link>
+                  <Link to="/marketplace">Package X-Ray verified dev tools and kits</Link>
                 </h3>
                 <p>
-                  Inspect every release&apos;s file tree and security signals upfront. Free tools are ready now,
-                  and paid listings start at 10% flat with zero per-sale surcharge (down to 3% on Studio).
+                  Inspect every release file tree and security signal upfront. Free tools are ready
+                  now, and paid listings are 10% flat on Free, 5% on Pro ($19/mo), and 3% on Studio
+                  ($39/mo) with zero per-sale surcharge.
                 </p>
                 <div className="front-preview-links">
                   <Link className="text-link" to="/marketplace">
@@ -555,9 +572,9 @@ export function HomeView({
                   <a className="text-link" href={glintUrl("/")} suppressHydrationWarning>
                     Play on Glint <ArrowRight size={16} aria-hidden="true" />
                   </a>
-                  <Link className="text-link" to="/jams">
+                  <a className="text-link" href={glintUrl("/jams")} suppressHydrationWarning>
                     Explore Game Jams <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
+                  </a>
                 </div>
               </div>
             </article>
@@ -566,19 +583,21 @@ export function HomeView({
 
         <section className="front-closing" aria-labelledby="foundry-closing-heading">
           <div className="front-closing-band">
-            <h2 id="foundry-closing-heading">Ready to build, learn, or play?</h2>
-            <p>Use one free account across Foundry, Alloy, and Glint.</p>
+            <h2 id="foundry-closing-heading">Built for people who ship.</h2>
+            <p>
+              Free to start. One account across Foundry, Alloy, Testing, and Glint. Bring real work.
+            </p>
             <div className="front-actions">
               <Link className="button large" to={start}>
                 {start.startsWith("/register")
-                  ? "Create Free Account"
+                  ? "Create Account"
                   : start.startsWith("/sign-in/mfa")
                     ? "Complete Sign-In"
-                    : "Start a Project"}{" "}
+                    : "Open Workspace"}{" "}
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link className="text-link" to="/business-card">
-                3D Business Card Studio <ArrowRight size={16} aria-hidden="true" />
+              <Link className="text-link" to="/about">
+                Read Our Stance <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>

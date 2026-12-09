@@ -30,8 +30,10 @@ import { ArrowRight, Folder, Plus, UsersThree } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
-import { Badge, Empty, ErrorBox, Field, FirstVisitTip, Modal, PageHead } from "../components/ui";
+import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
 import { profilePath } from "../domain/profile-path";
+import { useExpansion } from "../app/expansion";
+import { tool } from "../components/MembershipTools";
 import { ProoflineProgress } from "../components/ProoflineProgress";
 import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 export function WorkspaceProjects() {
@@ -50,6 +52,12 @@ export function WorkspaceProjects() {
     if (tab === "owned") return owns;
     return owns || joined.has(project.id);
   });
+  const basicStats = useExpansion("projects-inline-basic-summary", () =>
+    tool<{
+      totals: { projectViews: number; publishedProjects: number; totalViews: number };
+    }>("/basic-summary")
+  );
+  const totals = basicStats.data?.totals;
   return (
     <>
       <div className="workspace-projects">
@@ -71,7 +79,35 @@ export function WorkspaceProjects() {
             { label: "Recruitment", to: "/workspace/recruitment", Icon: UsersThree }
           ]}
         />
-        <FirstVisitTip id="projects" />
+        {totals && (
+          <section
+            className="panel"
+            aria-label="Project basic stats"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px 20px",
+              padding: "10px 16px",
+              marginBottom: 14
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", fontSize: 13.5 }}>
+              <span>
+                <strong>{totals.projectViews.toLocaleString()}</strong>{" "}
+                <span className="muted">Project views</span>
+              </span>
+              <span>
+                <strong>{totals.publishedProjects.toLocaleString()}</strong>{" "}
+                <span className="muted">Published projects</span>
+              </span>
+            </div>
+            <Link className="text-link small" to="/workspace/analytics">
+              Trends &amp; CSV Exports <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </section>
+        )}
         {activity && (
           <section className="info-box">
             <strong>Choose a Project</strong>

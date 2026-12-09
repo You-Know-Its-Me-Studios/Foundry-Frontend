@@ -1,13 +1,14 @@
 export function workspaceProjectSection(path: string): "list" | "recruitment" | undefined {
   if (/^\/workspace\/projects\/?$/.test(path)) return "list";
   if (
-    /^\/workspace\/(?:recruitment|applications|invitations|offers|shortlists|collaboration-history)(?:\/|$)/.test(path)
+    /^\/workspace\/(?:recruitment|applications|invitations|offers|collaboration-history)(?:\/|$)/.test(path)
   )
     return "recruitment";
   return undefined;
 }
 
 export function workspaceContext(path: string): string | undefined {
+  if (/^\/workspace\/testing(?:\/|$)/.test(path) || path === "/testing/me") return "/workspace/testing";
   // Managing and editing courses happens from My Store, so those pages highlight it.
   if (/^\/workspace\/(?:store|storefront|marketplace\/products|courses)(?:\/|$)/.test(path))
     return "/workspace/store";
@@ -49,13 +50,13 @@ export function publicDestination(path: string, signedIn = false) {
   if (path === "/pricing") return "/pricing";
   if (path === "/help/foundry/how-it-works") return "/help/foundry/how-it-works";
   if (/^\/(projects|manage)(\/|$)/.test(path)) return "/projects";
+  if (/^\/testing(\/|$)/.test(path)) return "/testing";
   if (/^\/(people|portfolio)(\/|$)/.test(path)) return "/people";
   if (/^\/(marketplace|products|stores)(\/|$)/.test(path)) return "/marketplace";
   if (
     /^\/learning(\/|$)/.test(path) ||
     /^\/community\/(resources|sessions|submissions)\//.test(path)
   )
-    return "/learning";
-  if (path === "/news") return "/news";
+    return "/learning/courses";
   return undefined;
 }

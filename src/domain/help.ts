@@ -15,7 +15,14 @@ export const STATUS_URL = "https://status.joinfoundry.xyz";
 export const HELP_MOVES: Record<string, string> = {
   "/how-it-works": "/help/foundry/how-it-works",
   "/security": "/help/foundry/security-and-trust",
-  "/developers/mcp": "/help/developers/mcp"
+  "/developers/mcp": "/help/developers/mcp",
+  "/learning/screening-game": "/help/foundry/screening-game",
+  "/learning/joining-project": "/help/foundry/joining-project",
+  "/learning/starting-project": "/help/foundry/starting-project",
+  "/learning/indie-game-revenue-sharing": "/help/foundry/indie-game-revenue-sharing",
+  "/learning/vetting-ai-development-collaborators": "/help/foundry/vetting-ai-development-collaborators",
+  "/learning/remote-development-feedback": "/help/foundry/remote-development-feedback",
+  "/learning/hive-coding": "/help/foundry/hive-coding"
 };
 /** Help sections that were renamed. The old section address, its articles and their markdown
  * versions redirect to the same place in the new section. */

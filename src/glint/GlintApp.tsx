@@ -21,10 +21,8 @@ import {
   CreditCard,
   Cube,
   Flask,
-  FolderSimple,
   GameController,
   GearSix,
-  ListBullets,
   Smiley,
   Star,
   Tag,
@@ -336,7 +334,15 @@ function useArcadeNavigation() {
     {
       id: "glint-more",
       label: "Explore Glint",
-      items: [destinations[2]]
+      items: [
+        destinations[2],
+        {
+          href: foundryUrl("/testing?target=glint"),
+          label: "Test Unreleased Games",
+          icon: glyph(Flask),
+          crossApp: true
+        }
+      ]
     },
     ...(genres?.length
       ? [
@@ -389,7 +395,15 @@ function useArcadeNavigation() {
     {
       id: "make",
       label: "Make",
-      items: [{ href: glintPath("/studio"), label: "Publish a game", icon: glyph(ArrowUp) }]
+      items: [
+        {
+          href: foundryUrl("/testing?target=glint"),
+          label: "Test Unreleased Games",
+          icon: glyph(Flask),
+          crossApp: true
+        },
+        { href: glintPath("/studio"), label: "Publish a game", icon: glyph(ArrowUp) }
+      ]
     }
   ];
   const settings: ShellLinkItem = {
@@ -401,20 +415,17 @@ function useArcadeNavigation() {
   return { groups, settings, tabs: phoneTabs, phoneGroups };
 }
 
-/** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
+/** Glint Studio's 4 focused destinations: Releases (with per-game Manuals & Playtesters),
+ * Game Jams, Sales & Payouts (shared with Foundry Store), and SDK Docs. */
 const STUDIO_DESTINATIONS = [
   { to: "/studio", label: "Releases", Icon: Cube },
-  { to: "/studio/playtests", label: "Playtests", Icon: Flask },
   { to: "/studio/jams", label: "Game Jams", Icon: Trophy },
-  { to: "/studio/orders", label: "Orders", Icon: ListBullets },
-  { to: "/studio/payouts", label: "Payouts", Icon: CreditCard },
-  { to: "/studio/storage", label: "Storage", Icon: FolderSimple },
-  { to: "/studio/docs", label: "Game Manuals", Icon: BookOpen }
+  { to: "/studio/payouts", label: "Sales & Payouts", Icon: CreditCard }
 ] as const;
 
 /**
- * Glint Studio's frame: the family bar with GLINT Studio current, then the shared rail (whose
- * studio, Releases, Orders, Payouts, Storage and Docs) beside the register column.
+ * Glint Studio's frame: the family bar with GLINT Studio current, then the 4-item shared rail
+ * (Releases, Game Jams, Sales & Payouts, SDK Docs) beside the register column.
  */
 function StudioShell({ children }: { children: ReactNode }) {
   const { me } = useGlintMe(),
@@ -425,15 +436,22 @@ function StudioShell({ children }: { children: ReactNode }) {
   const publisherName = profile?.foundryName || profile?.name || account?.email || null;
   const resolvedTheme = theme.value === 1 ? "dark" : "light";
   const studioPath = location.pathname.replace(/^\/glint(?=\/)/, "");
-  const current =
-    STUDIO_DESTINATIONS.find(item => item.to !== "/studio" && studioPath.startsWith(item.to))?.to || "/studio";
-  const destinations: ShellLinkItem[] = STUDIO_DESTINATIONS.map(({ to, label, Icon }) => ({
-    href: glintPath(to),
-    label,
-    icon: glyph(Icon),
-    current: current === to ? (studioPath.replace(/\/+$/, "") === to ? "page" : "true") : undefined
-  }));
-  const studioResourceLinks: ShellLinkItem[] = [
+  const isSalesPayoutsPath =
+    studioPath.startsWith("/studio/payouts") ||
+    studioPath.startsWith("/studio/orders") ||
+    studioPath.startsWith("/studio/storage");
+  const current = studioPath.startsWith("/studio/jams")
+    ? "/studio/jams"
+    : isSalesPayoutsPath
+      ? "/studio/payouts"
+      : "/studio";
+  const destinations: ShellLinkItem[] = [
+    ...STUDIO_DESTINATIONS.map(({ to, label, Icon }) => ({
+      href: glintPath(to),
+      label,
+      icon: glyph(Icon),
+      current: current === to ? (studioPath.replace(/\/+$/, "") === to ? ("page" as const) : ("true" as const)) : undefined
+    })),
     {
       href: foundryUrl("/help/developers/glint-sdk"),
       label: "SDK Docs",
@@ -462,10 +480,7 @@ function StudioShell({ children }: { children: ReactNode }) {
       <div className="studio-body">
         <AppRail
           label="Glint Studio"
-          groups={[
-            { id: "studio", items: destinations },
-            { id: "resources", label: "Developer", items: studioResourceLinks }
-          ]}
+          groups={[{ id: "studio", items: destinations }]}
           settings={settings}
           head={
             publisherName && (
@@ -483,10 +498,9 @@ function StudioShell({ children }: { children: ReactNode }) {
       <PhoneNav
         app="studio"
         label="Glint Studio"
-        tabs={destinations.slice(0, 4)}
+        tabs={destinations}
         groups={[
           { id: "studio", label: "Glint Studio", items: destinations },
-          { id: "resources", label: "Developer", items: studioResourceLinks },
           { id: "settings", label: "Settings", items: [settings] }
         ]}
         account={<GlintDrawerAccount studio />}

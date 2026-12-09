@@ -18,7 +18,7 @@ import { useState, useEffect } from "react";
 import { editorReturn } from "../domain/live-ux";
 import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
 import { useParams, useSearchParams } from "react-router-dom";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight, BookmarkSimple } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -29,7 +29,6 @@ import { DataState, PurchaseButton, dollars, label, recordPath } from "../compon
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { CommunityBody } from "../components/CommunityBodies";
 import { profilePath } from "../domain/profile-path";
-import { ChallengeSolutionPanel } from "../courses/ChallengeSolution";
 
 type CommunityRecord = CommunityMap[CommunityKind];
 type CommunityRecordKeys<T> = T extends unknown ? keyof T : never;
@@ -99,7 +98,13 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     { enabled: dialog === "respond" && kind === "submissions" }
   );
   const detail = state.data ? ({ kind, record: state.data } as RecordDetailEntry) : undefined;
-  const record = detail?.record as CommunityViewRecord | undefined;
+  const record = detail?.record as (CommunityViewRecord & { redirectTo?: string | null }) | undefined;
+  const resourceRedirect =
+    kind === "resources" &&
+    typeof record?.redirectTo === "string" &&
+    record.redirectTo.startsWith("/marketplace/products/")
+      ? record.redirectTo
+      : undefined;
   const joined = useRelatedData(
     {
       profileIds: [
@@ -164,6 +169,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     setSelected([]);
     setDialog(action);
   };
+  if (resourceRedirect) return <Navigate replace to={resourceRedirect} />;
   return (
     <RelatedData related={record?.related || joined.data}>
       <LearningDetailFrame
@@ -177,44 +183,30 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
           </button>
         )}
         <BrowseReturn
-          paths={
-            kind === "resources"
-              ? ["/learning/resources"]
-              : kind === "sessions"
-                ? [r?.kind === "challenge" ? "/learning/challenges" : "/learning/sessions"]
-                : []
-          }
+          paths={kind === "resources" ? ["/marketplace"] : []}
           fallback={
             kind === "resources"
-              ? "/learning/resources"
-              : kind === "sessions"
-                ? r?.kind === "challenge"
-                  ? "/learning/challenges"
-                  : "/learning/sessions"
-                : kind === "partners"
-                  ? "/learning/tools"
-                  : r?.projectId &&
-                      [
-                        "contributions",
-                        "references",
-                        "rolePlans",
-                        "wrapUps",
-                        "support",
-                        "engagements"
-                      ].includes(kind)
-                      ? `/manage/${r.projectId}/work?tab=${kind}`
-                      : editorReturn(kind).to
+              ? "/marketplace"
+              : kind === "sessions" || kind === "partners"
+                ? "/learning/courses"
+                : r?.projectId &&
+                    [
+                      "contributions",
+                      "references",
+                      "rolePlans",
+                      "wrapUps",
+                      "support",
+                      "engagements"
+                    ].includes(kind)
+                    ? `/manage/${r.projectId}/work?tab=${kind}`
+                    : editorReturn(kind).to
           }
           label={`Back to ${
             kind === "resources"
-              ? "Resources"
-              : kind === "sessions"
-                ? r?.kind === "challenge"
-                  ? "Challenges"
-                  : "Sessions"
-                : kind === "partners"
-                  ? "Tools"
-                  : "Workspace"
+              ? "Marketplace"
+              : kind === "sessions" || kind === "partners"
+                ? "Courses"
+                : "Workspace"
           }`}
         />
         <DataState
@@ -426,12 +418,6 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   )}
                   {kind === "sessions" && !challenge && r.resourceId && (
                     <SessionRelatedResource id={r.resourceId} />
-                  )}
-                  {detail?.kind === "sessions" && detail.record.kind === "challenge" && !own && (
-                    <ChallengeSolutionPanel
-                      challengeId={detail.record.id}
-                      challengeTitle={detail.record.title}
-                    />
                   )}
                   <ErrorBox error={task.error} />
                 </article>

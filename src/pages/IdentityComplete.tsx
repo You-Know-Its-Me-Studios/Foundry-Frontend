@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { API_ROOT } from "../services/connection";
 import { ErrorBox } from "../components/ui/errors";
 import { FoundryWordmark } from "../components/FoundryBrand";
-import "../onboarding/onboarding.css";
 
 type Confirmation = {
   status: "pending" | "verified" | "failed";
@@ -98,7 +97,7 @@ export function IdentityComplete() {
   return (
     <main className="container section narrow">
       <section className="panel form-stack" aria-labelledby="identity-complete-title">
-        <span className="setup-modal-brand">
+        <span style={{ display: "flex", alignItems: "center", width: 140 }}>
           <FoundryWordmark />
         </span>
         <h1 id="identity-complete-title">Identity Verification</h1>

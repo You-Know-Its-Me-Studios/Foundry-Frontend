@@ -37,7 +37,6 @@ import {
   plainMessagePreview
 } from "./ui";
 import { useAlloyBreadcrumbs } from "./PageContext";
-import { NextSteps } from "../onboarding/NextSteps";
 
 function hubMonogram(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -185,7 +184,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
     <div className="alloy-page alloy-pane-page alloy-home-page alloy-home-newcomer">
       <PageTitle
         title="Studio Home"
-        description="Live updates from builders on Pulse. Start a Project Hub whenever you team up."
+        description="Live devlogs on Pulse. Open a Hub when a project needs rooms, tasks, and build review."
       >
         <Link className="alloy-primary" to={alloyPath("/alloy/pulse")}>
           <Pulse size={16} aria-hidden="true" />
@@ -205,7 +204,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
             {feedLoading && <Loading label="Loading Pulse…" />}
             {!feedLoading && !feedError && !posts.length && (
               <div className="alloy-home-pulse-empty">
-                <p className="alloy-muted">No posts on Pulse yet. Share what you are making.</p>
+                <p className="alloy-muted">No devlogs yet. Post what you shipped today.</p>
                 <Link className="alloy-secondary" to={alloyPath("/alloy/pulse")}>
                   Share on Pulse
                 </Link>
@@ -234,9 +233,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
           </section>
         </div>
 
-        <aside className="alloy-home-side-col" aria-label="Getting Started and Builders">
-          <NextSteps key={personId} dismissible mobileCollapsible />
-
+        <aside className="alloy-home-side-col" aria-label="Builders and Hubs">
           {builders.length > 0 && (
             <section className="alloy-section alloy-home-builders" aria-labelledby="alloy-home-builders-title">
               <div className="alloy-section-title">
@@ -810,8 +807,6 @@ export function HomeScreen() {
                 )}
               </div>
             </section>
-
-            <NextSteps key={person.id} dismissible mobileCollapsible />
           </aside>
         </div>
       </div>

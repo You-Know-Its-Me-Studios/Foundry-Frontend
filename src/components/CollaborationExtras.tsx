@@ -236,7 +236,6 @@ export function ProjectExtras({ projectId }: { projectId: string }) {
     <>
       <LinkedRecords kind="contributions" projectId={projectId} />
       <LinkedRecords kind="wrapUps" projectId={projectId} />
-      <LinkedRecords kind="sessions" projectId={projectId} />
     </>
   );
 }

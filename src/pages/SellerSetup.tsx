@@ -829,9 +829,9 @@ export function SellerIdentity({
           sign();
         }}
       >
-        {!onboarding && <h2>Marketplace Seller Agreement</h2>}
+        {!onboarding && <h2>Creator Payout Agreement</h2>}
         <a className="text-link" href={market.agreementUrl()} download>
-          Download Seller Agreement
+          Download Creator Payout Agreement
         </a>
         <p className="small">
           Version {account.agreement.version} · Effective{" "}
@@ -844,7 +844,7 @@ export function SellerIdentity({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read the Seller Agreement
+            Read the Creator Payout Agreement
           </Link>
         </p>
         {account.sellerEligibility?.allowed === false && (
@@ -852,7 +852,7 @@ export function SellerIdentity({
             {account.sellerEligibility.reason}
           </p>
         )}
-        <p className="small">Accept this agreement for paid selling. You can prepare drafts before identity verification and payment setup. Free products do not require this agreement.</p>
+        <p className="small">Accept once for paid selling across Marketplace, Courses, Glint, and Testing. Free products and drafts skip this step.</p>
         {!account.agreementSigned ? (
           <>
             <label className="checkbox-label market-consent">
@@ -873,12 +873,12 @@ export function SellerIdentity({
                 disabled={task.pending || !eligible || !consent}
                 onClick={sign}
               >
-                {"Accept Marketplace Seller Agreement"}
+                {"Accept Creator Payout Agreement"}
               </button>
             )}
           </>
         ) : (
-          <p className="info-box" role="status">Marketplace Seller Agreement Accepted</p>
+          <p className="info-box" role="status">Creator Payout Agreement Accepted</p>
         )}
         {(account.signatures.length > 0 || !!account.pages?.signatures?.total) && (
           <SignatureHistory />

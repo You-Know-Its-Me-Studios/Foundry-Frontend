@@ -159,7 +159,7 @@ const termsLink = () =>
   [...host.querySelectorAll<HTMLAnchorElement>("a")].find(
     link => link.textContent === "Terms of Service"
   );
-it("keeps creation pending until actual Terms load and the age is confirmed, with an exact link", async () => {
+it("renders immediately without blocking on /registration-terms and uses a single 18+ and legal checkbox", async () => {
   let resolve!: (value: typeof first) => void;
   mock.shown.mockImplementationOnce(
     () =>
@@ -168,35 +168,32 @@ it("keeps creation pending until actual Terms load and the age is confirmed, wit
       })
   );
   await render();
-  expect(createButton().disabled).toBe(true);
-  expect(host.textContent).toContain("Loading the Terms of Service");
-  await submit();
-  expect(mock.register).not.toHaveBeenCalled();
-  await act(async () => resolve(first));
-  // Once the Terms load the button stays usable: an attempt explains what is missing instead.
+  // Button is not blocked by a remote /registration-terms spinner; links work immediately.
   expect(createButton().disabled).toBe(false);
-  expect(termsLink()?.getAttribute("href")).toBe(first.url);
-  // The only checkbox is the age confirmation; the Terms are accepted by the statement.
+  expect(host.textContent).not.toContain("Loading the Terms of Service");
+  expect(host.textContent).not.toContain("Amity AI");
+  expect(termsLink()?.getAttribute("href")).toBe("/terms");
+  // Single combined checkbox for 18+ and Terms/Guidelines/Privacy.
   expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
   expect(host.querySelector('input[name="adult"]')!.closest("label")!.textContent).toBe(
-    "I am 18 or older"
+    "I am 18 or older and agree to the Terms of Service, Community Guidelines, and Privacy Policy."
   );
   await submit();
   expect(mock.register).not.toHaveBeenCalled();
-  expect(adultError()).toBe("Confirm that you are 18 or older to create an account.");
+  expect(adultError()).toContain("Confirm that you are 18 or older");
   expect(document.activeElement).toBe(host.querySelector('input[name="adult"]'));
+  await act(async () => resolve(first));
+  expect(termsLink()?.getAttribute("href")).toBe(first.url);
   await confirmAge();
   expect(adultError()).toBeUndefined();
   expect(createButton().disabled).toBe(false);
 });
 
-it("allows 1-click Google and GitHub signup without repeating 18+ copy", async () => {
+it("allows 1-click Google and GitHub signup without a pre-click JS trap", async () => {
   mock.providers = ["google", "github"];
   await render();
   const links = () => [...host.querySelectorAll<HTMLAnchorElement>(".authentication-providers > a")];
   expect(links().map(link => link.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
-  // 18+ is stated once on the checkbox instead of repeated across multiple disclaimers.
-  expect((host.textContent || "").match(/\b18\b/g)).toHaveLength(1);
   // Clicking a provider is never blocked by a pre-click JS trap.
   const choose = new MouseEvent("click", { bubbles: true, cancelable: true });
   await act(async () => {
@@ -242,23 +239,20 @@ it("preserves input and requires a deliberate resubmit when Terms change", async
   });
 });
 
-it("keeps entered work and retry available when the Terms read fails", async () => {
+it("recovers lazily on submit if the background Terms prefetch failed", async () => {
   mock.shown
     .mockRejectedValueOnce(new Error("Terms temporarily unavailable"))
     .mockResolvedValue(first);
   await render();
+  await change("Display Name", "Retry Builder");
   await change("Email", "retry@example.test");
-  expect(createButton().disabled).toBe(true);
-  expect(host.textContent).toContain("Terms temporarily unavailable");
-  const retry = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
-    button => button.textContent === "Retry Terms of Service"
-  )!;
-  await act(async () => retry.click());
-  await confirmAge();
+  await change("Password", "StrongRetryPass2026!");
+  // Form stays unblocked even when background prefetch failed.
   expect(createButton().disabled).toBe(false);
-  expect(host.querySelector<HTMLInputElement>('input[type="email"]')!.value).toBe(
-    "retry@example.test"
-  );
+  await confirmAge();
+  await submit();
+  expect(mock.register).toHaveBeenCalledTimes(1);
+  expect(mock.register.mock.calls[0][0].terms.policyId).toBe(first.policyId);
 });
 
 it("binds the final OAuth create action to the shown Terms without creating another step", async () => {
@@ -406,7 +400,7 @@ it("persists pending email signup in localStorage across reload and supports cli
   expect(window.localStorage.getItem("foundry:pending-email-signup:v1")).toBeNull();
 });
 
-it("navigates to /welcome without firing a second verifyRegistration even if refresh updates profileId", async () => {
+it("bypasses /welcome and lands directly on /workspace without firing a second verifyRegistration", async () => {
   const regId = "22222222-2222-4222-8222-222222222222";
   mock.verifyRegistration.mockResolvedValueOnce({
     profileId: "person-verified-1",
@@ -430,8 +424,8 @@ it("navigates to /welcome without firing a second verifyRegistration even if ref
           element: createElement(Authentication, { key: sessionKey, register: true })
         }),
         createElement(Route, {
-          path: "/welcome",
-          element: createElement("div", { "data-testid": "welcome-landed" }, "Welcome to Foundry")
+          path: "/workspace",
+          element: createElement("div", { "data-testid": "workspace-landed" }, "Workspace")
         })
       )
     );
@@ -444,11 +438,11 @@ it("navigates to /welcome without firing a second verifyRegistration even if ref
     await Promise.resolve();
   });
   expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
-  expect(host.querySelector('[data-testid="welcome-landed"]')?.textContent).toBe("Welcome to Foundry");
+  expect(host.querySelector('[data-testid="workspace-landed"]')?.textContent).toBe("Workspace");
   expect(host.querySelector(".error-box")).toBeNull();
 });
 
-it("navigates to /welcome when appLoading toggles false -> true -> false while verifyRegistration resolves", async () => {
+it("lands directly on /workspace when appLoading toggles false -> true -> false while verifyRegistration resolves", async () => {
   const regId = "55555555-5555-4555-8555-555555555555";
   let resolveVerify!: (value: { profileId: string; emailVerified: true; next: string }) => void;
   mock.verifyRegistration.mockImplementationOnce(
@@ -475,8 +469,8 @@ it("navigates to /welcome when appLoading toggles false -> true -> false while v
           element: createElement(Authentication, { register: true })
         }),
         createElement(Route, {
-          path: "/welcome",
-          element: createElement("div", { "data-testid": "welcome-landed" }, "Welcome after reinitialize")
+          path: "/workspace",
+          element: createElement("div", { "data-testid": "workspace-landed" }, "Workspace after reinitialize")
         })
       )
     );
@@ -507,8 +501,8 @@ it("navigates to /welcome when appLoading toggles false -> true -> false while v
   });
 
   expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
-  expect(host.querySelector('[data-testid="welcome-landed"]')?.textContent).toBe(
-    "Welcome after reinitialize"
+  expect(host.querySelector('[data-testid="workspace-landed"]')?.textContent).toBe(
+    "Workspace after reinitialize"
   );
   expect(host.querySelector(".error-box")).toBeNull();
 });

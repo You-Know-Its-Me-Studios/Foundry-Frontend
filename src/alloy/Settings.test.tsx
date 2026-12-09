@@ -142,65 +142,25 @@ it("applies only the selected appearance field without blocking the settings scr
   expect(container.querySelector('[aria-label="Settings Sections"]')).not.toBeNull();
   expect(container.querySelector('[aria-label="Camera"]')).toBeNull();
 });
-it("keeps message requests and blocking in Communication and sends profile visibility to Foundry", async () => {
-  await render("communication");
-  expect(container.querySelector('[aria-label="Profile Visibility"]')).toBeNull();
-  expect(container.querySelector('a[href="/workspace/settings"]')).toBeNull();
-  await act(async () => button("Unblock").click());
-  expect(mocks.block).toHaveBeenCalledWith("blocked", false);
-  expect(mocks.profileUpdate).not.toHaveBeenCalled();
-});
-it("lists only Alloy's own settings sections", async () => {
+it("lists only Appearance & Sound, Notifications, and Foundry handoff links with no duplicate password or security forms", async () => {
   await render();
-  const links = [...container.querySelectorAll('[aria-label="Settings Sections"] a')].map(
-    link => link.textContent
+  const links = [...container.querySelectorAll('[aria-label="Settings Sections"] a')].map(link =>
+    link.textContent?.trim()
   );
-  expect(links).toEqual(["Appearance", "Notifications", "Communication", "Profile", "AI Agents"]);
-  expect(container.textContent).not.toMatch(/Account & Sign-In|Security|Agreements/);
-});
-it("edits only the shared display name and photo inline, through the shared profile endpoint", async () => {
-  mocks.profileUpdate.mockResolvedValue({ ...mocks.person, name: "Renamed Person" });
-  await render("profile");
-  const field = container.querySelector<HTMLInputElement>("#alloy-profile-name")!;
-  expect(field.value).toBe("Test Person");
+  expect(links).toEqual(["Appearance & Sound", "Notifications", "Foundry Account, Security & MCP"]);
+  expect(container.querySelector('a[href="/workspace/settings"]')).not.toBeNull();
+  expect(container.querySelector('a[href="/workspace/security"]')).not.toBeNull();
+  expect(container.querySelector('a[href="/workspace/agents"]')).not.toBeNull();
   expect(
-    container.querySelector(
-      'input[autocomplete="username"], input[type="email"], input[type="password"]'
-    )
+    container.querySelector('input[type="password"], input[type="email"], input[autocomplete="username"]')
   ).toBeNull();
-  expect(button("Save Display Name").disabled).toBe(true);
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-  await act(async () => {
-    setter.call(field, "  Renamed Person ");
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  await act(async () => button("Save Display Name").click());
-  expect(mocks.profileUpdate).toHaveBeenCalledWith({ name: "Renamed Person" });
-  expect(mocks.app.refresh).toHaveBeenCalled();
-  expect(container.textContent).toContain("Display name saved.");
-  expect(container.querySelector('a[href="/workspace/account"]')).not.toBeNull();
 });
-it("shows the server's field error and keeps the typed name when saving fails", async () => {
-  const { ServiceError } = await import("../domain/models");
-  mocks.profileUpdate.mockRejectedValue(
-    new ServiceError("VALIDATION", "Check the highlighted fields.", {
-      name: "Use at least 2 characters."
-    })
-  );
-  await render("profile");
-  const field = container.querySelector<HTMLInputElement>("#alloy-profile-name")!;
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-  await act(async () => {
-    setter.call(field, "New Name");
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  await act(async () => button("Save Display Name").click());
-  expect(container.querySelector("#alloy-profile-name-error")?.textContent).toBe(
-    "Use at least 2 characters."
-  );
-  expect(field.getAttribute("aria-invalid")).toBe("true");
-  expect(field.value).toBe("New Name");
-  expect(container.textContent).not.toContain("Display name saved.");
+it("renders Notifications toggles and lets the member toggle sound on this browser", async () => {
+  await render("notifications");
+  const checkboxes = [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+  const labels = checkboxes.map(input => input.closest("label")?.textContent);
+  expect(labels).toContain("Messages");
+  expect(labels).toContain("Mentions");
 });
 it("exposes mutation failures without a saved message", async () => {
   mocks.settings.update.mockRejectedValue(new Error("Settings could not be saved"));
@@ -398,59 +358,4 @@ it("keeps the Hub form and saved feedback mounted while retained data refreshes,
   await act(async () => show());
   expect(container.querySelector('form[aria-label="General Hub Settings"]')).toBeNull();
   expect(container.textContent).not.toContain("Retained Hub");
-});
-
-it("keeps Alloy OAuth re-authentication on /alloy/settings/profile and redirects /alloy/settings?reauth=* to Profile", async () => {
-  await import("../pages/Security");
-  const { authClient } = await import("../services/api");
-  mocks.app.providers = ["google"];
-  mocks.app.refreshAccount = vi.fn(async () => {});
-  mocks.app.account = {
-    ...mocks.app.account,
-    hasPassword: false,
-    providers: ["google"]
-  };
-  vi.mocked(authClient.mfa.status).mockResolvedValue({
-    enabled: false,
-    configured: true,
-    recoveryRemaining: 0,
-    adminRequired: false,
-    recentPrimaryAuthentication: false,
-    setupPending: true,
-    revision: 1
-  });
-
-  await act(async () =>
-    root.render(
-      createElement(
-        MemoryRouter,
-        { initialEntries: ["/alloy/settings?reauth=confirmed"] },
-        createElement(
-          Routes,
-          null,
-          createElement(Route, {
-            path: "/alloy/settings",
-            element: createElement(AlloySettings)
-          }),
-          createElement(Route, {
-            path: "/alloy/settings/profile",
-            element: createElement(AlloySettings, { section: "profile" })
-          })
-        )
-      )
-    )
-  );
-  // Flush lazy SecurityControls resolution + MFA status effect.
-  await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 60));
-  });
-
-  const googleReauth = [...container.querySelectorAll<HTMLAnchorElement>("a")].find(link =>
-    link.textContent?.includes("Confirm with Google")
-  );
-  expect(googleReauth).toBeDefined();
-  expect(googleReauth!.getAttribute("href")).toContain(
-    `next=${encodeURIComponent("/alloy/settings/profile")}`
-  );
-  expect(googleReauth!.getAttribute("href")).not.toContain("workspace%2Fsecurity");
 });

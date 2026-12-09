@@ -62,14 +62,8 @@ vi.mock("../components/SavedSearches", () => ({
   SavedSearchAccess: () => null
 }));
 
-vi.mock("../courses/LearningNavigation", () => ({
-  LearningNavigation: () => null
-}));
-
 import { Discovery } from "./Discovery";
 import { Marketplace } from "./Marketplace";
-import { Learning } from "./Learning";
-import { SprintsPage } from "./Sprints";
 import { CourseCatalog } from "../courses/CourseCatalog";
 
 let root: Root, container: HTMLDivElement;
@@ -167,34 +161,6 @@ it("gates Reset All on active filters, surfaces Package X-Ray badge, and links e
 
   await renderAt("/marketplace?pricing=free", createElement(Marketplace));
   expect(container.querySelector(".browse-filter-heading")?.textContent).toContain("Reset All");
-});
-
-it("always shows BeginnerPaths at 0 resources and adds helpful empty copy and logged-out CTAs across Learning and Sprints", async () => {
-  await renderAt("/learning/resources", createElement(Learning, { kind: "resources" }));
-  expect(container.querySelector(".learning-start")?.textContent).toContain("Start Here");
-  expect(container.querySelector(".empty p")?.textContent?.trim().length).toBeGreaterThan(20);
-  expect(container.querySelector('.empty a[href="/register?app=foundry"]')?.textContent).toBe(
-    "Create Free Account"
-  );
-
-  await renderAt("/learning/sessions", createElement(Learning, { kind: "sessions" }));
-  expect(container.querySelector(".empty p")?.textContent?.trim().length).toBeGreaterThan(20);
-  expect(container.querySelector('.empty a[href="/register?app=foundry"]')?.textContent).toBe(
-    "Create Free Account"
-  );
-
-  await renderAt("/learning/challenges", createElement(Learning, { kind: "sessions", challenges: true }));
-  expect(container.querySelector(".empty p")?.textContent?.trim().length).toBeGreaterThan(20);
-  expect(container.querySelector('.empty a[href="/register?app=foundry"]')?.textContent).toBe(
-    "Create Free Account"
-  );
-
-  await renderAt("/learning/sprints", createElement(SprintsPage));
-  expect(container.querySelector(".empty h2")?.textContent).toBe("No Sprints are scheduled yet.");
-  expect(container.querySelector(".empty p")?.textContent?.trim().length).toBeGreaterThan(20);
-  expect(container.querySelector('.empty a[href="/register?app=foundry"]')?.textContent).toBe(
-    "Create Free Account"
-  );
 });
 
 it("hides My Learning when logged out and provides helpful empty body copy on CourseCatalog", async () => {

@@ -1,4 +1,3 @@
-import { PDFDocument } from "pdf-lib";
 import type { CardOrientation } from "./cardTemplates";
 
 /** Exact US business card dimensions with 0.125" bleed on all sides: 3.75" x 2.25" = 270pt x 162pt. */
@@ -22,6 +21,7 @@ export async function buildBusinessCardPrintPdf(params: {
   orientation?: CardOrientation;
   title?: string;
 }): Promise<Blob> {
+  const { PDFDocument } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   if (params.title) doc.setTitle(params.title);
   doc.setCreator("Foundry Business Card Studio");

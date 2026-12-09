@@ -2,6 +2,33 @@
   display: grid;
   gap: 12px;
 }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.tab,
+.tabActive {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
+  font: 600 13px/1 var(--font-sans);
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--alloy-text);
+  border-color: var(--alloy-border-hover);
+}
+.tabActive {
+  border-color: var(--alloy-accent);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
 /* Hive dialogs hold long previews: a wider dialog where only the preview or draft scrolls. */
 :global(.alloy-modal[open]):has(.wide) {
   display: flex;

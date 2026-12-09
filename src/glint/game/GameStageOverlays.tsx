@@ -44,13 +44,16 @@ export function PreviewFrameBanner({ buildLabel, studioHref }: { buildLabel: str
   );
 }
 
-/** Shared meter timer, low-time threshold notice, and free-time refill popover used in both inline and fullscreen players. */
+/** Shared meter timer, low-time threshold notice, and free-time refill popover.
+ * Pass `hideFreeMeter` inside inline game stages so the single top-bar meter in FamilyBar stays authoritative. */
 export function MeterStatusControl({
   session,
   onBuy,
+  hideFreeMeter = false,
 }: {
   session: ReturnType<typeof useGameSession>;
   onBuy?: () => void;
+  hideFreeMeter?: boolean;
 }) {
   const [refillOpen, setRefillOpen] = useState(false);
   const { launch, meter } = session;
@@ -63,7 +66,7 @@ export function MeterStatusControl({
     }
     if (meter.kind === "free") {
       if (meter.remaining <= 60) return "Under 1 minute of free play left · saving checkpoint soon";
-      if (meter.remaining <= 1800) return `${Math.ceil(meter.remaining / 60)} minutes of free play left this month`;
+      if (!hideFreeMeter && meter.remaining <= 1800) return `${Math.ceil(meter.remaining / 60)} minutes of free play left this month`;
     }
     return null;
   })();
@@ -82,7 +85,7 @@ export function MeterStatusControl({
           )}
         </>
       )}
-      {meter.kind === "free" && (
+      {meter.kind === "free" && !hideFreeMeter && (
         <span className="glint-refill-wrap">
           <span className="glint-num glint-muted" aria-label="Free time left">
             {durationLabel(meter.remaining)} free
@@ -93,13 +96,13 @@ export function MeterStatusControl({
             aria-expanded={refillOpen}
             onClick={() => setRefillOpen(v => !v)}
           >
-            When does this refill?
+            Refill info
           </button>
           {refillOpen && (
             <div className="glint-refill-popover" role="status">
               {meter.guest
-                ? "Guests get 15 minutes free. Sign in with a free verified account for 5 hours every month."
-                : `Refills ${new Date(meter.resetsAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} at 00:00 UTC (1st of each month UTC).`}
+                ? "Guests get 15 minutes free per month. Sign in with a free verified account for 5 hours every month."
+                : `Refills ${new Date(meter.resetsAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} at 00:00 UTC.`}
             </div>
           )}
         </span>

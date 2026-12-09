@@ -29,10 +29,8 @@ import { ActiveFilters } from "../components/LiveControls";
 import { Badge, Empty, ErrorBox, PageHead } from "../components/ui";
 import { authenticationPath } from "../domain/application";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { courseServices, type CourseCatalogueItem } from "../services/courses";
 import { CourseThumbnail, difficultyLabel, useCourseFileSource } from "./CourseMedia";
-import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
 import { RESOURCE_TYPES } from "../domain/learning";
@@ -53,7 +51,7 @@ const COURSE_TOPICS: QuickFilter[] = [
   { label: "Games", params: { q: "game" } }
 ];
 
-/** /learning has no page of its own: Resource type links open Resources, everything else opens Courses. */
+/** /learning redirects to Marketplace when filtering by resource type, otherwise to Courses. */
 export function LearningHome() {
   const location = useLocation();
   const resourceEntry = RESOURCE_TYPES.some(
@@ -64,7 +62,7 @@ export function LearningHome() {
       replace
       state={location.state}
       to={{
-        pathname: resourceEntry ? "/learning/resources" : "/learning/courses",
+        pathname: resourceEntry ? "/marketplace" : "/learning/courses",
         search: location.search,
         hash: location.hash
       }}
@@ -123,7 +121,6 @@ export function CourseCatalog({
   );
   const [status, setStatus] = useState<"all" | CourseCatalogueItem["state"]>("all");
   const [mineQuery, setMineQuery] = useState("");
-  const [migrating, setMigrating] = useState<{ id: string; title: string }>();
   const courseFileSource = useCourseFileSource();
   const needle = mineQuery.trim().toLowerCase();
   const ownCourses =
@@ -172,7 +169,6 @@ export function CourseCatalog({
   if (!mine)
     return (
       <PageFrame className="browse-page browse-learning-page foundry-course-catalog">
-        <LearningNavigation active="courses" />
         <BrowseHeader
           title="Courses"
           body="Self-paced courses with hands-on exercises."
@@ -500,15 +496,6 @@ export function CourseCatalog({
                           View
                         </Link>
                       )}
-                      <button
-                        type="button"
-                        className="text-link commerce-quiet-link"
-                        onClick={() =>
-                          setMigrating({ id: course.id, title: courseAuthoringTitle(course.title) })
-                        }
-                      >
-                        Move
-                      </button>
                     </div>
                   </article>
                 );
@@ -535,15 +522,6 @@ export function CourseCatalog({
           })
         }
       />
-      {migrating && (
-        <ListingMigrationModal
-          sourceKind="course"
-          sourceId={migrating.id}
-          sourceTitle={migrating.title}
-          onClose={() => setMigrating(undefined)}
-          onMigrated={() => void state.refresh()}
-        />
-      )}
     </div>
   );
 }

@@ -189,7 +189,7 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
       root.render(
         createElement(
           MemoryRouter,
-          { initialEntries: ["/glint/"] },
+          { key: "arcade", initialEntries: ["/glint/"] },
           createElement(
             Routes,
             {},
@@ -221,7 +221,7 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
       root.render(
         createElement(
           MemoryRouter,
-          { initialEntries: ["/glint/"] },
+          { key: "arcade", initialEntries: ["/glint/"] },
           createElement(
             Routes,
             {},
@@ -240,7 +240,7 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
     expect(document.body.textContent).toContain("Glint Kids (Parents)");
   });
 
-  it("labels Studio's manuals route Game Manuals and exposes SDK Docs separately", async () => {
+  it("collapses Studio sidebar to 4 items (Releases, Game Jams, Sales & Payouts, SDK Docs) and adds Test Unreleased Games to Arcade rail", async () => {
     mocks.me.mockResolvedValue({
       signedIn: true,
       profile: { id: "p-1", name: "Studio", handle: "studio" },
@@ -263,8 +263,38 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
       await new Promise(r => setTimeout(r, 40));
     });
 
-    const rail = host.querySelector(".app-rail");
-    expect(rail?.textContent).toContain("Game Manuals");
-    expect(rail?.textContent).toContain("SDK Docs");
+    const studioRail = host.querySelector(".app-rail");
+    const studioLabels = [...(studioRail?.querySelectorAll(".app-rail-label") || [])].map(el =>
+      el.textContent?.trim(),
+    );
+    expect(studioLabels).toContain("Releases");
+    expect(studioLabels).toContain("Game Jams");
+    expect(studioLabels).toContain("Sales & Payouts");
+    expect(studioLabels).toContain("SDK Docs");
+    expect(studioLabels).not.toContain("Game Manuals");
+    expect(studioLabels).not.toContain("Playtests");
+    expect(studioLabels).not.toContain("Orders");
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { key: "arcade", initialEntries: ["/glint/"] },
+          createElement(
+            Routes,
+            {},
+            createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
+          ),
+        ),
+      );
+      await new Promise(r => setTimeout(r, 40));
+    });
+
+    const arcadeRail = host.querySelector(".app-rail");
+    const testGamesLink = [...(arcadeRail?.querySelectorAll<HTMLAnchorElement>("a") || [])].find(a =>
+      a.textContent?.includes("Test Unreleased Games"),
+    );
+    expect(testGamesLink).toBeDefined();
+    expect(testGamesLink?.getAttribute("href")).toContain("/testing?target=glint");
   });
 });

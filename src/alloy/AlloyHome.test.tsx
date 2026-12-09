@@ -63,9 +63,6 @@ vi.mock("./state", async importOriginal => {
     })
   };
 });
-vi.mock("../onboarding/NextSteps", () => ({
-  NextSteps: () => <section data-testid="next-steps">Next Steps</section>
-}));
 vi.mock("../app/state", async importOriginal => ({
   ...(await importOriginal<typeof import("../app/state")>()),
   useApp: () => mocks.app,
@@ -407,7 +404,7 @@ describe("Adaptive Studio Home", () => {
     });
   });
 
-  it("lands cold-start newcomers into live Pulse with Next Steps, builders to follow, and no empty Hub boxes or Explore Public Hubs pitch", async () => {
+  it("lands cold-start newcomers into live Pulse with builders to follow, no NextSteps nagging, and no empty Hub boxes or Explore Public Hubs pitch", async () => {
     mocks.alloyHome = {
       profileId: "me",
       communities: [],
@@ -425,7 +422,7 @@ describe("Adaptive Studio Home", () => {
     expect(host.textContent).toContain("Ada Builder");
     expect(host.textContent).toContain("Working on an active project?");
     expect(host.textContent).toContain("Create a Hub");
-    expect(host.querySelector('[data-testid="next-steps"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="next-steps"]')).toBeNull();
     expect(host.textContent).not.toContain("Explore Hubs");
     expect(host.textContent).not.toContain("Explore Public Hubs");
     expect(host.textContent).not.toContain("No direct messages yet.");

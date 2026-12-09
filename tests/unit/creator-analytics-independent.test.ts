@@ -89,7 +89,7 @@ describe("creator analytics presentation with controlled API fixtures", () => {
     expect(host.textContent).toContain("Downloads");
     expect(host.textContent).toContain("19");
     expect(host.textContent).toContain("Followers");
-    expect(host.textContent).toContain("Unlock Daily Trends, Funnels, Attribution & CSV Exports");
+    expect(host.textContent).toContain("Unlock 366-Day Trends, Funnels & Bookkeeping CSVs");
     expect(state.calls.some(call => call.key === "creator-analytics-free-basic-summary" && call.enabled)).toBe(true);
     expect(state.calls.some(call => call.key.startsWith("creator-analytics-plus:") && call.enabled)).toBe(false);
     expect(state.calls.some(call => call.key.startsWith("creator-analytics-pro:") && call.enabled)).toBe(false);
@@ -101,7 +101,7 @@ describe("creator analytics presentation with controlled API fixtures", () => {
     // A metric with nothing recorded reads as a quiet note.
     expect(host.textContent).toContain("No data yet");
     await act(async () => button("Advanced Insights").click());
-    expect(host.textContent).toContain("included with Creator and Studio");
+    expect(host.textContent).toContain("included with Pro and Studio");
     expect(state.calls.some(call => call.key.startsWith("creator-analytics-pro:") && call.enabled)).toBe(false);
   });
 

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Check, Copy, FileText, IdentificationCard, LinkSimple, Notebook } from "@/components/icons";
+import { Check, Copy, IdentificationCard, LinkSimple, Notebook } from "@/components/icons";
 import { SurfaceHubBar } from "./SurfaceHubBar";
 
-export type PresenceSection = "portfolio" | "card" | "links" | "proposals";
+export type PresenceSection = "portfolio" | "card" | "links";
 
 export function PresenceHubBar({ active }: { active: PresenceSection }) {
   return (
@@ -27,12 +27,6 @@ export function PresenceHubBar({ active }: { active: PresenceSection }) {
           to: "/workspace/link-hub",
           active: active === "links",
           Icon: LinkSimple
-        },
-        {
-          label: "Leads & Proposals",
-          to: "/workspace/proposals",
-          active: active === "proposals",
-          Icon: FileText
         }
       ]}
     />

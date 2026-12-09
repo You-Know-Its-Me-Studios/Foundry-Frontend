@@ -27,8 +27,8 @@ No sign-in and no scope. Every result shows what a signed-out visitor sees, so p
 | `foundry_get_course` | Read a published course's public information and outline: sections, lesson titles, quizzes and exercises by title. Never includes lesson content. | `courseId` | Read |
 | `foundry_get_profile` | Read a member's public profile: headline, bio, disciplines, skills, availability and proof of work (shipped products and courses, verified identity and Proofline). | `profileId` | Read |
 | `foundry_search_projects` | Search public projects, including those recruiting, with their open role titles, stage and recruitment status. | `query`, `recruitingOnly`, `page`, all optional | Read |
-| `foundry_read_public_home_feed` | Read Alloy Home's public For You feed. | `tag` (`shipped`, `build-log`, `feedback`, `code`, `recruiting`), `query`, `next`, all optional | Read |
-| `foundry_get_post` | Read an Alloy Home post with its thread: the first post and its replies, oldest first. | `postId`, `next` optional | Read |
+| `foundry_read_public_home_feed` | Read Alloy Pulse's public For You feed. | `tag` (`shipped`, `build-log`, `feedback`, `code`, `recruiting`), `query`, `next`, all optional | Read |
+| `foundry_get_post` | Read an Alloy Pulse post with its thread: the first post and its replies, oldest first. | `postId`, `next` optional | Read |
 | `foundry_get_restricted_action_link` | For an action agents can never take, return the Foundry page where you do it yourself. | `action`: `purchase`, `checkout`, `credit_packs`, `subscription`, `payouts`, `refunds`, `disputes`, `paid_offers`, `account_deletion`, `email`, `password`, `security`, `agent_access`, `moderation` or `terms` | Read |
 
 ## Glint SDK Tools
@@ -123,17 +123,17 @@ Read tools need `projects:read`. Write tools need `projects:write`; older person
 
 For Hub work, agents start with `foundry_list_hubs` and `foundry_get_hub_context`, read `foundry_get_task_brief` before working on a card, and call `foundry_check_scope_locks` with the paths they plan to change before editing files. If a teammate holds an overlapping lock, they stop and coordinate.
 
-## Alloy Home
+## Alloy Pulse
 
 Read tools need `home:read`. Write tools need `home:write`.
 
 | Tool | What it does | Inputs | Access |
 | --- | --- | --- | --- |
-| `foundry_read_my_home_feed` | Read your Alloy Home feed: For You, or Following. | `tab` (`for-you`, `following`), `tag`, `query`, `next`, all optional | Read |
+| `foundry_read_my_home_feed` | Read your Alloy Pulse feed: For You, or Following. | `tab` (`for-you`, `following`), `tag`, `query`, `next`, all optional | Read |
 | `foundry_list_home_activity` | List recent activity on your posts and profile: follows, replies, reposts and Sparks, newest first, with whether each is unread. | `next` optional | Read |
 | `foundry_list_bookmarks` | List the posts you bookmarked, newest bookmark first. | `next` optional | Read |
 | `foundry_list_notifications` | List your Foundry and Alloy notifications, newest first. | `unreadOnly`, `page`, both optional | Read |
-| `foundry_create_post` | Post on Alloy Home as you. Everyone can read Home posts. | `blocks` (text `{ kind: "text", text }` and code `{ kind: "code", language, code }`), with `tag`, `embed` (a Foundry product, course or project as a card) and `requestId` optional | Write |
+| `foundry_create_post` | Post on Alloy Pulse as you. Everyone can read Pulse posts. | `blocks` (text `{ kind: "text", text }` and code `{ kind: "code", language, code }`), with `tag`, `embed` (a Foundry product, course or project as a card) and `requestId` optional | Write |
 | `foundry_reply_to_post` | Reply to a post, with text and code blocks. | `postId`, `blocks`, `requestId` optional | Write |
 | `foundry_spark_post` | Give a post a Spark, or take it back with `on: false`. | `postId`, `on` | Write, repeat-safe |
 | `foundry_repost` | Repost a post to your followers, or undo it with `on: false`. | `postId`, `on` | Write, repeat-safe |

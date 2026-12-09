@@ -188,7 +188,7 @@ it("opens Your Plan first and keeps the whole plan summary in that one tab", asy
     "Purchase History",
     "Refund Requests",
     "Application History",
-    "Creator Payments"
+    "Creator Payouts"
   ]);
   expect(selected()).toBe("Your Plan");
   const plan = panel("plan");
@@ -235,7 +235,7 @@ it("switches tabs by pointer and keyboard without repeating the plan in other ta
   await act(async () => {
     tabs()[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
   });
-  expect(selected()).toBe("Creator Payments");
+  expect(selected()).toBe("Creator Payouts");
 });
 
 it("opens Your Plan directly from a Manage Membership link and the order history from a checkout return", async () => {

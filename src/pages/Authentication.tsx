@@ -20,15 +20,9 @@ import {
 } from "../domain/application";
 import { InlineLoader } from "../components/loading/Loaders";
 import { useGlintSurface } from "../glint/surface";
-import { ConsentBox, ConsentStatement } from "../components/ConsentText";
 import { foundryUrl } from "../domain/origins";
 import { passkeysSupported } from "../services/webauthn";
 import { readFirstTouchAttribution } from "../app/activityClient";
-/** Legal pages live on Foundry's host; on Glint's and Alloy's hosts they open there in a new tab. */
-const legalLink = (phrase: string, path: string) => {
-  const to = foundryUrl(path);
-  return { phrase, to, external: /^https?:\/\//.test(to) };
-};
 const providerErrors: Record<string, string> = {
   "oauth-state": "Your sign-in request expired. Please try again.",
   "oauth-cancelled": "Sign-in was canceled.",
@@ -314,25 +308,22 @@ export function Authentication({ register = false }: { register?: boolean }) {
     adultInput.current?.focus();
   };
   const [terms, setTerms] = useState<RegistrationTerms>(),
-    [termsError, setTermsError] = useState<Error>(),
     [termsRevision, setTermsRevision] = useState(0);
   const reloadTerms = () => {
     setTerms(undefined);
-    setTermsError(undefined);
     setTermsRevision(value => value + 1);
   };
+  // Prefetch current Terms/Guidelines digests silently in the background without blocking the form.
   useEffect(() => {
     if (!register) return;
     const controller = new AbortController();
-    setTerms(undefined);
-    setTermsError(undefined);
     void authClient
       .registrationTerms(controller.signal)
       .then(value => {
         if (!controller.signal.aborted) setTerms(value);
       })
-      .catch(error => {
-        if (!controller.signal.aborted) setTermsError(error);
+      .catch(() => {
+        /* Resolved lazily on submit if the background prefetch failed. */
       });
     return () => controller.abort();
   }, [register, application, termsRevision]);
@@ -373,9 +364,10 @@ export function Authentication({ register = false }: { register?: boolean }) {
   const registrationDestination = (serverNext?: string) => {
     const resolved = authenticationResultDestination(serverNext, application, sentNext);
     if (application !== "foundry" || glint) return resolved;
-    const isDefaultOrHome = !resolved || resolved === "/" || resolved === "/workspace";
+    const isDefaultOrHome =
+      !resolved || resolved === "/" || resolved === "/workspace" || resolved === "/welcome";
     if (!isDefaultOrHome) return resolved;
-    return hasGuestCardDraft() ? "/business-card" : "/welcome";
+    return hasGuestCardDraft() ? "/business-card" : "/workspace";
   };
   async function finish(result: LoginResult, isRegistration = false, replace = false) {
     const verifiedProfileId = "profileId" in result ? result.profileId : undefined;
@@ -447,11 +439,30 @@ export function Authentication({ register = false }: { register?: boolean }) {
           aria-describedby={adultRequired && !adult ? "authentication-adult-error" : undefined}
           onChange={event => setAdult(event.target.checked)}
         />
-        <span>I am 18 or older</span>
+        <span>
+          I am 18 or older and agree to the{" "}
+          <a href={foundryUrl(terms?.url || "/terms")} target="_blank" rel="noopener noreferrer">
+            Terms of Service
+          </a>
+          ,{" "}
+          <a
+            href={foundryUrl(terms?.guidelinesUrl || "/guidelines")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Community Guidelines
+          </a>
+          , and{" "}
+          <a href={foundryUrl("/privacy")} target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </a>
+          .
+        </span>
       </label>
       {adultRequired && !adult && (
         <small className="field-error" id="authentication-adult-error" role="alert">
-          Confirm that you are 18 or older to create an account.
+          Confirm that you are 18 or older and agree to the Terms of Service, Community Guidelines,
+          and Privacy Policy to create an account.
         </small>
       )}
     </div>
@@ -541,10 +552,12 @@ export function Authentication({ register = false }: { register?: boolean }) {
             : "Sign in to return to the page you requested."}
         </p>
       )}
-      <h1>{register ? `Create Your ${appName} Account` : `Sign In to ${appName}`}</h1>
+      <h1>{register ? `Create your ${appName} account` : `Sign In to ${appName}`}</h1>
       <p className="authentication-intro">
         {register
-          ? glint ? "One account works across Glint, Foundry, and Alloy." : "Use one account for Foundry, Alloy, and Glint."
+          ? glint
+            ? "One account for Glint, Foundry, Alloy, and Testing. 18+ only."
+            : "One account for Foundry, Alloy, Testing, and Glint. 18+ only."
           : glint
             ? "Sign in to keep playing."
             : `Sign in to continue to ${appName}.`}
@@ -564,15 +577,18 @@ export function Authentication({ register = false }: { register?: boolean }) {
             requireAdult();
             return;
           }
-          if (register && !terms) return;
           void task.run(async () => {
             try {
-              const acceptedTerms = terms && {
-                policyId: terms.policyId,
-                digest: terms.digest,
-                guidelinesPolicyId: terms.guidelinesPolicyId,
-                guidelinesDigest: terms.guidelinesDigest,
-                statement: terms.statement
+              const activeTerms = register
+                ? terms ?? (await authClient.registrationTerms())
+                : undefined;
+              if (activeTerms && !terms) setTerms(activeTerms);
+              const acceptedTerms = activeTerms && {
+                policyId: activeTerms.policyId,
+                digest: activeTerms.digest,
+                guidelinesPolicyId: activeTerms.guidelinesPolicyId,
+                guidelinesDigest: activeTerms.guidelinesDigest,
+                statement: activeTerms.statement
               };
               const attribution = register ? readFirstTouchAttribution() : undefined;
               if (providerRegistration) {
@@ -595,11 +611,14 @@ export function Authentication({ register = false }: { register?: boolean }) {
                   }
                   const emailNext =
                     application === "foundry" && !glint
-                      ? requestedNext && requestedNext !== "/" && requestedNext !== "/workspace"
+                      ? requestedNext &&
+                        requestedNext !== "/" &&
+                        requestedNext !== "/workspace" &&
+                        requestedNext !== "/welcome"
                         ? requestedNext
                         : hasGuestCardDraft()
                           ? "/business-card"
-                          : "/welcome"
+                          : "/workspace"
                       : sentNext;
                   const created = await authClient.register({
                     email,
@@ -689,42 +708,9 @@ export function Authentication({ register = false }: { register?: boolean }) {
           />
         )}
         <ErrorBox error={formBannerError} />
-        {register && (
-          <ConsentBox plain>
-            {terms ? (
-              <p>
-                <ConsentStatement
-                  text={terms.statement}
-                  links={[
-                    legalLink("Terms of Service", terms.url),
-                    legalLink("Community Guidelines", terms.guidelinesUrl)
-                  ]}
-                />{" "}
-                See our{" "}
-                <a href={foundryUrl("/privacy")} target="_blank" rel="noopener noreferrer">
-                  Privacy Policy
-                </a>
-                .
-              </p>
-            ) : termsError ? (
-              <>
-                <ErrorBox error={termsError} />
-                <button type="button" className="button subtle" onClick={reloadTerms}>
-                  Retry Terms of Service
-                </button>
-              </>
-            ) : (
-              <p>
-                <InlineLoader status label="Loading the Terms of Service…" />
-              </p>
-            )}
-          </ConsentBox>
-        )}
         <button
           className="button full"
-          disabled={
-            task.pending || appLoading || (register && !terms) || (humanCheck && !humanToken)
-          }
+          disabled={task.pending || appLoading || (humanCheck && !humanToken)}
         >
           {register ? "Create Account" : "Sign In"}
         </button>

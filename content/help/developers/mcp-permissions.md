@@ -18,8 +18,8 @@ There are ten scopes, a Read and a Write for each of five areas. The consent pag
 | Learning | `learning:write` | Create and edit your courses, publish and unpublish them, and mark your own lesson progress. |
 | Projects and Hubs | `projects:read` | Read your projects, roles and applications, and your Hubs: team context, card briefs, threads, file scope locks and card comments. |
 | Projects and Hubs | `projects:write` | Create and edit projects and roles, close roles, shortlist or decline applications, create Hubs and Rooms, post Room messages, create, edit, assign, move and comment on Kanban cards, claim file scope and post Session Capsules. |
-| Alloy Home | `home:read` | Read For You, Following, Activity, Bookmarks and your notifications. |
-| Alloy Home | `home:write` | Post, reply, Spark, repost, bookmark, delete your own posts and mark notifications read. |
+| Alloy Pulse | `home:read` | Read For You, Following, Activity, Bookmarks and your notifications. |
+| Alloy Pulse | `home:write` | Post, reply, Spark, repost, bookmark, delete your own posts and mark notifications read. |
 | Inbox | `inbox:read` | Read your direct, recruitment and support conversations. |
 | Inbox | `inbox:write` | Send messages and replies, and start a direct message. |
 

@@ -33,14 +33,13 @@ vi.mock("../app/expansion", () => ({
   useExpansion: (key: string) =>
     key === "marketplace:home:preview" ? mocks.marketplace : mocks.people
 }));
-vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../home/HomeHero", () => ({
   HomeHero: ({ start }: { start: string }) =>
     createElement(
       "section",
       {},
       createElement("h1", {}, homeCopy.headline),
-      createElement("a", { href: start }, "Start a Project")
+      createElement("a", { href: start }, "Start Building")
     )
 }));
 import { Home } from "./Home";
@@ -207,7 +206,7 @@ it("elevates the interactive AlloyShowcase in the hero and lists the spotlight a
   ).toContain("All Projects");
 });
 
-it("keeps clear benefit copy below 25 items and swaps to numeric counts at 25 or more", async () => {
+it("keeps clear 4-pillar benefit copy below 25 items and swaps to numeric counts at 25 or more", async () => {
   mocks.metrics.data = {
     projects: 1,
     people: 24,
@@ -217,12 +216,15 @@ it("keeps clear benefit copy below 25 items and swaps to numeric counts at 25 or
   };
   await render();
   const doors = [...container.querySelectorAll(".front-today li")].map(item => item.textContent);
-  expect(doors[0]).toContain("Post what you're building");
+  expect(doors[0]).toContain("1. Build");
+  expect(doors[0]).toContain("Define real roles");
   expect(doors[0]).not.toContain("1 project");
-  expect(doors[1]).toContain("Find indie engineers");
-  expect(doors[1]).not.toContain("24 people");
+  expect(doors[1]).toContain("2. Test");
+  expect(doors[1]).toContain("Merit-ranked");
+  expect(doors[2]).toContain("3. Ship & Sell");
   expect(doors[2]).toContain("25 products");
-  expect(doors[3]).toContain("140 courses and resources");
+  expect(doors[3]).toContain("4. Play");
+  expect(doors[3]).toContain("Brotli-11");
 });
 
 it("renders built-in tools and live or honest Marketplace and Glint preview cards", async () => {
@@ -237,7 +239,9 @@ it("renders built-in tools and live or honest Marketplace and Glint preview card
   expect(container.querySelector(".front-preview-card.is-marketplace .xray-badge")).not.toBeNull();
   expect(container.querySelector('.front-preview-card.is-marketplace a[href="/marketplace?pricing=free"]')).not.toBeNull();
   expect(container.querySelector('.front-preview-card.is-marketplace a[href="/try/package-xray"]')).not.toBeNull();
-  expect(container.querySelector('.front-preview-card.is-glint a[href="/jams"]')).not.toBeNull();
+  expect(container.querySelector('.front-preview-card.is-glint a[href*="/jams"]')).not.toBeNull();
+  expect(container.querySelector("#foundry-closing-heading")?.textContent).toBe("Built for people who ship.");
+  expect(container.querySelector('.front-closing a[href="/about"]')?.textContent).toContain("Read Our Stance");
   // Never fabricate static sample product rows when the live catalog has 0 items.
   expect(container.textContent).not.toContain("Glint Cloud Save Kit");
   expect(container.querySelector(".front-preview-honest")?.textContent).toContain("SHA-256");
@@ -298,7 +302,7 @@ it("routes visitors to clean registration or MFA without forcing /projects/new",
   expect(container.querySelector('a[href="/sign-in/mfa?app=foundry"]')).not.toBeNull();
   mocks.app.mfaChallenge = undefined;
   await render();
-  expect(container.querySelector('a[href="/projects/new"]')).not.toBeNull();
+  expect(container.querySelector('a[href="/workspace"]')).not.toBeNull();
 });
 
 it("keeps the homepage usable while the project request loads or fails", async () => {

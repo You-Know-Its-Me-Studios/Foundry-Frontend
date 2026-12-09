@@ -4,7 +4,6 @@ import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
 import { ContributorTrackRecord, OwnerReliability } from "../member-tools/Reliability";
 import { OverlapBar } from "../components/OverlapBar";
-import { ShowcasedSolutions } from "../courses/ChallengeSolution";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseCreatorPrompt } from "../components/browse/BrowseLayout";
 import "./foundry-details.css";
@@ -12,7 +11,13 @@ import { BrowseReturn } from "../components/BrowseReturn";
 import { ScopedData, useRouteData } from "../app/data";
 import { CourseCompletions } from "../courses/CourseCompletions";
 import { ConfirmedContributions } from "../components/ConfirmedContributions";
-import { ProofStrip, ShippedOnFoundry, useProfileProof } from "../components/MarketTrust";
+import {
+  ProofStrip,
+  ShippedOnFoundry,
+  VerifiedCreatorBadge,
+  useProfileProof
+} from "../components/MarketTrust";
+import { API_ROOT } from "../services/connection";
 import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
 import { openMessages } from "../messaging/Messages";
 import { SharePortfolioButton } from "../components/share-card/ShareCard";
@@ -27,7 +32,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { alloyPath, glintUrl } from "../domain/origins";
-import { ArrowRight } from "@/components/icons";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
 import type { Profile } from "../domain/models";
@@ -239,6 +244,24 @@ function GlintJamBadges({ profileId }: { profileId: string }) {
     </section>
   );
 }
+type CreatorLinkHubPayload = {
+  hub: {
+    slug: string;
+    headline: string;
+    bio: string;
+    links: { id: string; label: string; url: string; subtitle?: string; featured?: boolean }[];
+  };
+  ecosystem: {
+    businessCardPath: string | null;
+    portfolioUrl: string | null;
+    storefrontPath: string | null;
+    storefrontName: string | null;
+    glintGames: { id: string; title: string; slug: string }[];
+  };
+};
+
+type CreatorHubTab = "overview" | "links" | "store" | "games";
+
 export function PersonDetail() {
   const { personId } = useParams();
   const { data, services, appLoading, publicPresentation } = useApp();
@@ -246,6 +269,27 @@ export function PersonDetail() {
   const { resolvedProfile } = useRouteData();
   const profile = data.profiles.find(p => addressesProfile(p, personId, resolvedProfile));
   useEngagementTracking("profile", profile?.id);
+  const proofState = useProfileProof(profile?.id || "", { enabled: !!profile?.id });
+  const proof = proofState.data;
+  const [hubData, setHubData] = useState<CreatorLinkHubPayload | null>(null);
+  useEffect(() => {
+    if (!profile?.handle) {
+      setHubData(null);
+      return;
+    }
+    let active = true;
+    fetch(`${API_ROOT}/public/links/${encodeURIComponent(profile.handle)}`, { credentials: "omit" })
+      .then(res => (res.ok ? (res.json() as Promise<CreatorLinkHubPayload>) : null))
+      .then(payload => {
+        if (active) setHubData(payload);
+      })
+      .catch(() => {
+        if (active) setHubData(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [profile?.handle]);
   const location = useLocation();
   const navigate = useNavigate();
   // An id or earlier address moves to the profile's current slug.
@@ -258,7 +302,7 @@ export function PersonDetail() {
   }, [profile, personId, location.search, location.hash, navigate]);
   const [params, setParams] = useSearchParams();
   useEffect(() => {
-    if (["overview", "work", "experience"].includes(params.get("tab") || "")) {
+    if (["work", "experience"].includes(params.get("tab") || "")) {
       const next = new URLSearchParams(params);
       next.delete("tab");
       setParams(next, { replace: true });
@@ -270,6 +314,40 @@ export function PersonDetail() {
   const current = data.memberships.filter(m => m.profileId === profile.id);
   const memberProjects = data.projects.filter(p => current.some(m => m.projectId === p.id));
   const blocked = actor?.blockedIds.includes(profile.id);
+  const hubLinks = hubData?.hub.links || [];
+  const ecosystem = hubData?.ecosystem;
+  const glintGames = ecosystem?.glintGames || [];
+  const shippedItems = proof?.recentShipped || [];
+  const hasLinksTab =
+    hubLinks.length > 0 || Boolean(ecosystem?.businessCardPath || ecosystem?.portfolioUrl);
+  const hasStoreTab = Boolean(ecosystem?.storefrontPath) || shippedItems.length > 0;
+  const hasGamesTab = glintGames.length > 0 || (proof?.glintJamBadges?.length || 0) > 0;
+  const hubTabs: { id: CreatorHubTab; label: string }[] = [
+    { id: "overview", label: "Overview & Portfolio" },
+    ...(hasLinksTab ? [{ id: "links" as const, label: "Links" }] : []),
+    ...(hasStoreTab ? [{ id: "store" as const, label: "Store & Courses" }] : []),
+    ...(hasGamesTab ? [{ id: "games" as const, label: "Games" }] : [])
+  ];
+  const requestedHubTab = params.get("tab") as CreatorHubTab | null;
+  const activeHubTab: CreatorHubTab =
+    requestedHubTab && hubTabs.some(tab => tab.id === requestedHubTab)
+      ? requestedHubTab
+      : "overview";
+  const selectHubTab = (tab: CreatorHubTab) => {
+    const next = new URLSearchParams(params);
+    if (tab === "overview") next.delete("tab");
+    else next.set("tab", tab);
+    setParams(next, { preventScrollReset: true });
+  };
+  const trackHubClick = (linkId: string) => {
+    if (!hubData?.hub.slug) return;
+    void fetch(`${API_ROOT}/public/links/${encodeURIComponent(hubData.hub.slug)}/click`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ linkId }),
+      keepalive: true
+    }).catch(() => undefined);
+  };
   return (
     <PageFrame className="person-detail detail-page">
       <BrowseReturn paths={["/people"]} fallback="/people" label="All People" />
@@ -284,6 +362,10 @@ export function PersonDetail() {
         <div className="profile-heading">
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
+            <VerifiedCreatorBadge
+              verified={proof?.identityVerified}
+              prooflineEarned={proof?.proofline?.earned}
+            />
             {profile.demo && <Badge>Sample</Badge>}
             {/* Unset availability and hours are left out rather than shown as "Not Set". */}
             {(profile.availability !== "unset" || !!weeklySummary(profile)) && (
@@ -385,54 +467,193 @@ export function PersonDetail() {
       />
       <OwnerResponsiveness ownerId={profile.id} />
       <OwnerReliability ownerId={profile.id} />
+      {hubTabs.length > 1 && (
+        <nav className="tab-bar" aria-label="Creator hub sections" style={{ marginBottom: 20 }}>
+          {hubTabs.map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              className={activeHubTab === tab.id ? "active" : ""}
+              aria-current={activeHubTab === tab.id ? "page" : undefined}
+              onClick={() => selectHubTab(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      )}
       <div className="profile-body">
         <div>
-          <ProfessionalSections
-            profile={profile}
-            afterWork={
-              <>
-                {(profile.skills.length > 0 || profile.disciplines.length > 0) && (
-                  <section className="detail-section profile-skills">
-                    <h2>Skills & Disciplines</h2>
-                    <Tags items={profile.skills} />
-                    {profile.disciplines.length > 0 && (
-                      <p className="small muted">
-                        <strong>Disciplines:</strong>{" "}
-                        {profile.disciplines.map(enumLabel).join(" · ")}
-                      </p>
+          {activeHubTab === "overview" && (
+            <>
+              <ProfessionalSections
+                profile={profile}
+                afterWork={
+                  <>
+                    {(profile.skills.length > 0 || profile.disciplines.length > 0) && (
+                      <section className="detail-section profile-skills">
+                        <h2>Skills & Disciplines</h2>
+                        <Tags items={profile.skills} />
+                        {profile.disciplines.length > 0 && (
+                          <p className="small muted">
+                            <strong>Disciplines:</strong>{" "}
+                            {profile.disciplines.map(enumLabel).join(" · ")}
+                          </p>
+                        )}
+                      </section>
                     )}
-                  </section>
-                )}
-                <section className="detail-section" id="overview">
-                  <h2>About {profile.name.split(" ")[0]}</h2>
-                  <p className="body-large">
-                    {profile.bio || "This contributor has not added a bio yet."}
-                  </p>
+                    <section className="detail-section" id="overview">
+                      <h2>About {profile.name.split(" ")[0]}</h2>
+                      <p className="body-large">
+                        {profile.bio || "This contributor has not added a bio yet."}
+                      </p>
+                    </section>
+                    {hubLinks.length > 0 && (
+                      <section className="detail-section" aria-labelledby="profile-links-preview">
+                        <h2 id="profile-links-preview">Links</h2>
+                        <div className="actions" style={{ flexWrap: "wrap", gap: 8 }}>
+                          {hubLinks.slice(0, 6).map(item => (
+                            <a
+                              key={item.id}
+                              className="button subtle small"
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => trackHubClick(item.id)}
+                            >
+                              {item.label}
+                              <ArrowUpRight size={14} aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                  </>
+                }
+              />
+              {memberProjects.length > 0 && (
+                <section className="detail-section profile-projects">
+                  <h2>Foundry Projects</h2>
+                  <div className="project-grid">
+                    {memberProjects.map(p => (
+                      <ProjectCard project={p} key={p.id} compact />
+                    ))}
+                  </div>
                 </section>
-              </>
-            }
-          />
-          {memberProjects.length > 0 && (
-            <section className="detail-section profile-projects">
-              <h2>Foundry Projects</h2>
-              {memberProjects.length ? (
-                <div className="project-grid">
-                  {memberProjects.map(p => (
-                    <ProjectCard project={p} key={p.id} compact />
+              )}
+              <ConfirmedContributions profileId={profile.id} />
+              <Freshness personId={profile.id} />
+              <ProfileExtras personId={profile.id} />
+            </>
+          )}
+          {activeHubTab === "links" && (
+            <section className="detail-section" aria-labelledby="hub-links-heading">
+              <h2 id="hub-links-heading">Links</h2>
+              <div className="form-stack">
+                {ecosystem?.businessCardPath && (
+                  <Link
+                    className="button subtle"
+                    to={ecosystem.businessCardPath}
+                    onClick={() => trackHubClick("eco:business-card")}
+                  >
+                    3D Digital Business Card
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                )}
+                {ecosystem?.portfolioUrl && (
+                  <a
+                    className="button subtle"
+                    href={ecosystem.portfolioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackHubClick("eco:portfolio")}
+                  >
+                    External Portfolio
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                )}
+                {ecosystem?.storefrontPath && (
+                  <Link
+                    className="button subtle"
+                    to={ecosystem.storefrontPath}
+                    onClick={() => trackHubClick("eco:storefront")}
+                  >
+                    {ecosystem.storefrontName || "Storefront"}
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                )}
+                {hubLinks.map(item => (
+                  <a
+                    key={item.id}
+                    className={item.featured ? "button" : "button subtle"}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackHubClick(item.id)}
+                  >
+                    <span>
+                      {item.label}
+                      {item.subtitle ? ` · ${item.subtitle}` : ""}
+                    </span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+          {activeHubTab === "store" && (
+            <section className="detail-section" aria-labelledby="hub-store-heading">
+              <h2 id="hub-store-heading">Store &amp; Courses</h2>
+              {ecosystem?.storefrontPath && (
+                <p>
+                  <Link className="button" to={ecosystem.storefrontPath}>
+                    Open {ecosystem.storefrontName || "Storefront"}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </p>
+              )}
+              {shippedItems.length > 0 ? (
+                <div className="form-stack">
+                  {shippedItems.map(item => (
+                    <article className="panel" key={`${item.kind}:${item.id}`}>
+                      <h3>
+                        <Link to={item.href}>{item.title}</Link>
+                      </h3>
+                      <p className="small muted">
+                        {item.kind === "product" ? "Marketplace Product" : "Course"}
+                      </p>
+                    </article>
                   ))}
                 </div>
               ) : (
-                <p className="muted">
-                  Not part of any Foundry projects yet. Portfolio work above may include outside
-                  projects.
-                </p>
+                <p className="muted">No published products or courses yet.</p>
               )}
             </section>
           )}
-          <ConfirmedContributions profileId={profile.id} />
-          <ShowcasedSolutions profileId={profile.id} />
-          <Freshness personId={profile.id} />
-          <ProfileExtras personId={profile.id} />
+          {activeHubTab === "games" && (
+            <section className="detail-section" aria-labelledby="hub-games-heading">
+              <h2 id="hub-games-heading">Glint Games</h2>
+              {glintGames.length > 0 ? (
+                <div className="form-stack">
+                  {glintGames.map(game => (
+                    <article className="panel" key={game.id}>
+                      <h3>
+                        <a
+                          href={glintUrl(`/games/${encodeURIComponent(game.slug)}`)}
+                          onClick={() => trackHubClick(`eco:glint:${game.id}`)}
+                        >
+                          {game.title}
+                        </a>
+                      </h3>
+                      <p className="small muted">Playable in browser on Glint</p>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">No published Glint games yet.</p>
+              )}
+            </section>
+          )}
         </div>
         <aside className="project-sidebar">
           <section className="sidebar-box profile-availability" aria-labelledby="profile-availability-title">

@@ -133,7 +133,7 @@ function PlayerStage({
           <div className="glint-stage-bar" role="toolbar" aria-label="Game controls">
             <div className="glint-stage-bar-left">
               <span className="glint-stage-bar-title">{game.title}</span>
-              <MeterStatusControl session={session} onBuy={onBuy} />
+              <MeterStatusControl session={session} onBuy={onBuy} hideFreeMeter />
             </div>
             <div className="glint-stage-bar-actions">
               <button
@@ -266,6 +266,7 @@ export function GlintGamePage() {
   const purchase = usePurchaseReturn(page.value?.viewer.owned, page.retry);
 
   const session = useGameSession(slug, {
+    gameId: page.value?.game.id,
     inviteCode,
     onBuy: () => {
       if (!isPreviewParam && page.value && page.value.game.price > 0 && !page.value.viewer.owned) {
@@ -300,7 +301,7 @@ export function GlintGamePage() {
 
   const openInPlayerTab = (mode: "game" | "demo", withRoom = false) => {
     if (session.launch) session.stop();
-    const qs = new URLSearchParams({ mode });
+    const qs = new URLSearchParams({ mode, gameId: game.id });
     if (!game.advanced) qs.set("isolated", "0");
     if (withRoom && inviteCode) qs.set("room", inviteCode);
     if (isPreview) {
@@ -513,6 +514,7 @@ export function GlintFullScreen() {
   const lastSeenCountRef = useRef(0);
 
   const session = useGameSession(slug, {
+    gameId: params.get("gameId") || undefined,
     inviteCode,
     onBuy: isPreview ? undefined : () => window.location.assign(`${back}?buy=1`),
   });

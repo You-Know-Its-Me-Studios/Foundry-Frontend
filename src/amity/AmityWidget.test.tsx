@@ -422,6 +422,61 @@ describe("AmityWidget", () => {
     expect(document.body.querySelector("a.amity-widget-open-alloy")).toBeNull();
     expect(document.body.textContent).not.toContain("Your conversation stays synced with Alloy.");
     expect(document.body.textContent).toContain("Summarize recent activity across my Hubs");
+    expect(document.body.textContent).not.toContain("Help me write a strong creator bio");
+  });
+
+  it("shows operational builder starter prompts on Foundry instead of bio/pitch slop", async () => {
+    state.account = {
+      id: "acc-ops",
+      profileId: "p-ops",
+      email: "builder@example.test",
+      emailVerified: true
+    };
+    state.request.mockImplementation(async (path: string) => {
+      if (path.startsWith("/amity/conversation/messages")) {
+        return {
+          conversation: {
+            id: "alloy-amity-pops",
+            kind: "dm",
+            service: "amity",
+            subject: "Amity AI",
+            participantIds: ["p-ops"],
+            readAt: {}
+          },
+          messages: [],
+          nextBefore: null,
+          requests: []
+        };
+      }
+      if (path === "/amity/usage") {
+        return {
+          eligible: true,
+          upgradeHref: "/pricing",
+          allowedModes: ["fast"],
+          enabled: true,
+          fullAccess: false,
+          balanceMicroUsd: 250000,
+          balanceCredits: 25,
+          includedCredits: 25,
+          reservedCredits: 0,
+          reversalDebtCredits: 0
+        };
+      }
+      return {};
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(MemoryRouter, null, createElement(AmityWidgetDialog, { surface: "foundry" }))
+      );
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("Summarize blockers across my active Hubs");
+    expect(document.body.textContent).toContain("Check my latest Package X-Ray warnings");
+    expect(document.body.textContent).toContain("Pull open test reports for my build");
+    expect(document.body.textContent).not.toContain("Help me write a strong creator bio");
+    expect(document.body.textContent).not.toContain("Draft a project pitch and open roles");
   });
 
   it("closes when another Foundry dock (Messages) opens", async () => {

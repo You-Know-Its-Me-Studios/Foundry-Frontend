@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({
   unread: vi.fn(),
   create: vi.fn(),
   attachables: vi.fn(),
-  expressLimits: vi.fn(),
   scheduled: vi.fn(),
   schedule: vi.fn(),
   cancelScheduled: vi.fn(),
@@ -43,7 +42,6 @@ vi.mock("./homeApi", async importOriginal => {
       unread: mocks.unread,
       create: mocks.create,
       attachables: mocks.attachables,
-      expressLimits: mocks.expressLimits,
       scheduled: mocks.scheduled,
       schedule: mocks.schedule,
       cancelScheduled: mocks.cancelScheduled,
@@ -128,11 +126,6 @@ beforeEach(() => {
   mocks.unread.mockResolvedValue({ unread: 0 });
   mocks.feed.mockResolvedValue({ items: [samplePost()] });
   mocks.rail.mockResolvedValue({ marketplace: [], projects: [], builders: [], glint: [] });
-  mocks.expressLimits.mockResolvedValue({
-    alloyExpress: false,
-    maxSingleUploadBytes: 25 * 1024 * 1024,
-    scheduledPosts: false
-  });
   mocks.scheduled.mockResolvedValue({ entitled: false, items: [] });
   mocks.attachables.mockResolvedValue({ items: [] });
   stubPhone(false);
@@ -286,16 +279,11 @@ describe("Pulse clean social right rail", () => {
 });
 
 describe("Scheduled Pulse posts and Devlog Digest wiring", () => {
-  it("hides schedule controls when express limits do not grant scheduled-posts", async () => {
-    mocks.expressLimits.mockResolvedValue({
-      alloyExpress: false,
-      maxSingleUploadBytes: 25 * 1024 * 1024,
-      scheduledPosts: false
-    });
+  it("hides schedule controls when scheduled posts are not entitled on the current plan", async () => {
+    mocks.scheduled.mockResolvedValue({ entitled: false, items: [] });
 
     await render(<Composer onPosted={vi.fn()} />);
-    expect(mocks.expressLimits).toHaveBeenCalledOnce();
-    expect(mocks.scheduled).not.toHaveBeenCalled();
+    expect(mocks.scheduled).toHaveBeenCalledOnce();
     expect(host.querySelector('[aria-label="Schedule Post"]')).toBeNull();
     expect(host.querySelector(".alloy-home-schedule-pill")).toBeNull();
   });
@@ -317,11 +305,6 @@ describe("Scheduled Pulse posts and Devlog Digest wiring", () => {
       id: "spost-2",
       text: "Next devlog milestone"
     };
-    mocks.expressLimits.mockResolvedValue({
-      alloyExpress: true,
-      maxSingleUploadBytes: 250 * 1024 * 1024,
-      scheduledPosts: true
-    });
     mocks.scheduled.mockResolvedValue({ entitled: true, items: [existing] });
     mocks.schedule.mockResolvedValue(created);
     mocks.cancelScheduled.mockResolvedValue({ ...existing, status: "cancelled" });
@@ -432,7 +415,7 @@ describe("Pulse feed framing, thread toolbar removal, and mobile composer collap
 
     const trigger = host.querySelector<HTMLButtonElement>(".alloy-home-composer-trigger");
     expect(trigger).not.toBeNull();
-    expect(trigger?.textContent).toContain("What are you making?");
+    expect(trigger?.textContent).toContain("Share a build update, diff, screenshot, or shipped link.");
     expect(host.querySelector("form.alloy-home-composer")).toBeNull();
 
     await click(trigger!);

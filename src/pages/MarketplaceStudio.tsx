@@ -8,7 +8,8 @@ import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
-import { Badge, ErrorBox, Field, FirstVisitTip, MediaImage, PageHead } from "../components/ui";
+import { tool } from "../components/MembershipTools";
+import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
@@ -271,7 +272,7 @@ export function MarketplaceStudio() {
           </button>
         </p>
       )}
-      <FirstVisitTip id="store" />
+      <StoreInlineBasicStats />
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}
@@ -535,26 +536,70 @@ function DraftReadiness({
     </section>
   );
 }
-/** Free products need nothing more. This opens the same workflow a paid publish would. */
+/** Free basic inline stats strip shown directly in My Store for every creator. */
+function StoreInlineBasicStats() {
+  const stats = useExpansion("store-inline-basic-summary", () =>
+    tool<{
+      totals: {
+        storefrontViews: number;
+        productViews: number;
+        courseViews: number;
+        downloads: number;
+        followers: number;
+      };
+    }>("/basic-summary")
+  );
+  const t = stats.data?.totals;
+  if (!t) return null;
+  return (
+    <section
+      className="panel"
+      aria-label="Store basic stats"
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "10px 20px",
+        padding: "12px 16px",
+        marginBottom: 16
+      }}
+    >
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", fontSize: 13.5 }}>
+        <span>
+          <strong>{(t.storefrontViews + t.productViews + t.courseViews).toLocaleString()}</strong>{" "}
+          <span className="muted">Store &amp; course views</span>
+        </span>
+        <span>
+          <strong>{t.downloads.toLocaleString()}</strong>{" "}
+          <span className="muted">Downloads</span>
+        </span>
+        <span>
+          <strong>{t.followers.toLocaleString()}</strong>{" "}
+          <span className="muted">Followers</span>
+        </span>
+      </div>
+      <Link className="text-link small" to="/workspace/analytics">
+        366-Day Trends &amp; Tax CSVs <ArrowRight size={14} aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
+/** Free products need nothing more. This opens the unified payout workflow a paid publish would. */
 function PaidSelling() {
   const [open, setOpen] = useState(false);
   return (
     <section className="panel market-form">
-      <h2>Paid Selling</h2>
+      <h2>Unified Creator Payouts</h2>
       <p>
-        Before publishing a paid product, accept the Marketplace Seller Agreement, verify your
-        identity if needed, and set up payouts. Drafts and free products don't need any of these
-        steps.
+        Accept the Creator Payout Agreement, complete free Didit identity verification, and connect
+        one Stripe Connect account for Marketplace, Courses, Glint, and Testing. Drafts and free
+        products skip this step.
       </p>
       <button type="button" className="button subtle" onClick={() => setOpen(true)}>
         Review Selling Requirements
       </button>
-      <Link
-        className="text-link"
-        to="/workspace/commercial-onboarding?capabilities=commercial,marketplace&returnTo=%2Fworkspace%2Fstorefront"
-      >
-        Set Up Commercial Access and Paid Selling Together
-      </Link>
       {open && (
         <SellingRequirements
           scope="marketplace"

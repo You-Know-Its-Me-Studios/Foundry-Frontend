@@ -106,12 +106,12 @@ export function StudioPlaytestsPage() {
         <div className="studio-head-copy">
           <h1>Playtests</h1>
           <p className="glint-muted">
-            Share gated alpha invite keys for your Glint browser builds or standalone desktop
-            builds, and route tester bug reports straight onto your Alloy Kanban board.
+            Share invite keys for your Glint browser builds or standalone desktop builds, or open a
+            public playtest in the 0%-fee Foundry Tester Suite.
           </p>
         </div>
-        <a className="glint-button" href={foundryUrl("/pricing?feature=private-playtests")}>
-          Plans &amp; Game Dev Pack
+        <a className="glint-button" href={foundryUrl("/testing/new")}>
+          Open Tester Suite
         </a>
       </header>
 
@@ -388,15 +388,12 @@ export function StudioJamsPage() {
           <section className="toolkit-card">
             <div className="toolkit-card-head">
               <div>
-                <h2>Host a Branded Glint Game Jam</h2>
+                <h2>Host a Glint Game Jam</h2>
                 <p className="toolkit-card-sub">
-                  Included unlimited on Studio, 1 free per quarter on Creator / Game Dev Pack, or
-                  via a Game Jam Host Pass.
+                  Free for verified creators in good standing. Includes playable browser galleries,
+                  community voting, and entrant profile badges.
                 </p>
               </div>
-              <a className="glint-link-button" href={foundryUrl("/pricing?tab=passes")}>
-                Jam Passes
-              </a>
             </div>
 
             <label className="glint-field">

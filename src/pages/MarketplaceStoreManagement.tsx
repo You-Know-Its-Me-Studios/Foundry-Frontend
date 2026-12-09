@@ -12,7 +12,6 @@ import { FeatureGate, useMembership } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { PersonSelect } from "../components/PersonSelect";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { ListingMigrationModal } from "../components/ListingMigrationModal";
 import { useSellingReadiness } from "../components/ReadyToSell";
 import { Badge, DateLabel, Empty, ErrorBox, Field } from "../components/ui";
 import { type MarketDiscount, type PublicMarketStore } from "../domain/marketplace";
@@ -76,8 +75,7 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
   const [page, setPage] = useState(1),
     [filter, setFilter] = useState<"all" | "published" | "draft">("all"),
     [query, setQuery] = useState(""),
-    [search, setSearch] = useState(""),
-    [migrating, setMigrating] = useState<{ id: string; title: string }>();
+    [search, setSearch] = useState("");
   // Typing settles briefly before the list reloads.
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -231,15 +229,6 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
                           >
                             Product Support
                           </Link>
-                          <button
-                            type="button"
-                            onClick={event => {
-                              event.currentTarget.closest("details")?.removeAttribute("open");
-                              setMigrating({ id: product.id, title: product.title });
-                            }}
-                          >
-                            Move Listing
-                          </button>
                         </div>
                       </details>
                     </div>
@@ -250,15 +239,6 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
           ))}
         {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
-      {migrating && (
-        <ListingMigrationModal
-          sourceKind="product"
-          sourceId={migrating.id}
-          sourceTitle={migrating.title}
-          onClose={() => setMigrating(undefined)}
-          onMigrated={() => void state.refresh()}
-        />
-      )}
     </>
   );
 }
@@ -378,9 +358,13 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
         <>
           <section className="panel">
             <div className="section-heading">
-              <h2>Payment Account</h2>
+              <h2>Unified Creator Payouts</h2>
               <Badge>{marketLabel(b.store.paymentStatus || "not-started")}</Badge>
             </div>
+            <p>
+              One Stripe Connect account handles payouts across your Marketplace store, Courses, Glint
+              games, and Testing.
+            </p>
             <p>{DIRECT_PAYMENTS_NOTE}</p>
             {!b.paidAvailable && (
               <p className="info-box">{b.reason} Free products do not require Stripe onboarding.</p>
@@ -389,10 +373,10 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
               <p className="info-box" role="status">
                 Complete{" "}
                 {!agreementReady && !identityReady
-                  ? "the Marketplace Seller Agreement and identity verification"
+                  ? "the Creator Payout Agreement and Didit identity verification"
                   : !agreementReady
-                    ? "the Marketplace Seller Agreement"
-                    : "identity verification"}{" "}
+                    ? "the Creator Payout Agreement"
+                    : "Didit identity verification"}{" "}
                 in Paid Selling above before connecting Stripe payouts.
               </p>
             )}
@@ -733,10 +717,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
           Save Discount
         </button>
       </form>
-      <StoreGrowthTools
-        store={store}
-        products={(products.data?.items || []).map(p => ({ id: p.id, title: p.title }))}
-      />
+      <StoreGrowthTools store={store} />
     </section>
   );
 }

@@ -1,7 +1,6 @@
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { receiptsApi } from "../services/receipts";
-import { challengeSolutionsApi } from "../services/challengeSolutions";
 import { DateLabel } from "../components/ui";
 import styles from "./Reliability.module.css";
 
@@ -61,7 +60,7 @@ export function OwnerReliability({ ownerId }: { ownerId: string }) {
   );
 }
 
-/** Work Foundry itself recorded for a contributor: accepted contributions, Challenge solutions and completed courses. */
+/** Work Foundry itself recorded for a contributor: accepted contributions and completed courses. */
 export function ContributorTrackRecord({
   profileId,
   showEmpty = false
@@ -75,17 +74,13 @@ export function ContributorTrackRecord({
   const courses = useExpansion(`course-completions:${profileId}`, () =>
     request<{ items: unknown[] }>(`/courses/completions/${encodeURIComponent(profileId)}`)
   );
-  const solutions = useExpansion(`showcased-solutions:${profileId}`, () =>
-    challengeSolutionsApi.forProfile(profileId)
-  );
-  if (!receipts.data || !courses.data || (!solutions.data && !solutions.error)) return null;
+  if (!receipts.data || !courses.data) return null;
   const facts = [
     [
       receipts.data.receipts.length,
       "Project-Confirmed Contribution",
       "Project-Confirmed Contributions"
     ],
-    [solutions.data?.items.length || 0, "Challenge Solution", "Challenge Solutions"],
     [courses.data.items.length, "Foundry Course Completed", "Foundry Courses Completed"]
   ] as const;
   const recorded = facts.filter(([count]) => count > 0);
@@ -95,7 +90,7 @@ export function ContributorTrackRecord({
       <strong>Track Record on Foundry:</strong>{" "}
       {recorded.length
         ? recorded.map(([count, one, many]) => `${count} ${count === 1 ? one : many}`).join(" · ")
-        : "No accepted contributions, Challenge solutions or completed courses recorded yet."}
+        : "No accepted contributions or completed courses recorded yet."}
     </p>
   );
 }

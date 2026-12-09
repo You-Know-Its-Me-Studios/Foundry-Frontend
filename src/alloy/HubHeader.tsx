@@ -6,6 +6,7 @@ import {
   Compass,
   Cube,
   FileText,
+  Flask,
   GearSix,
   Kanban,
   LockSimple,
@@ -15,7 +16,7 @@ import {
   WarningCircle
 } from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { alloyPath } from "../domain/origins";
+import { alloyPath, foundryUrl } from "../domain/origins";
 import { ActionPopover } from "./ActionPopover";
 import { alloyApi, type Community } from "./api";
 import { boardApi, lockingColumns } from "./boardApi";
@@ -325,17 +326,32 @@ export function HubHeader({
         )}
 
         {isJoined && (
+          <Link
+            className="alloy-secondary alloy-hub-header-test"
+            to={foundryUrl(`/testing/new?hubId=${encodedId}`)}
+            aria-label="Send Build to Testers"
+            data-tooltip="Post a build from this Hub to the 0%-fee Tester Suite"
+          >
+            <Flask size={15} aria-hidden="true" />
+            <span className="alloy-hub-header-ctx-full">Send Build to Testers</span>
+            <span className="alloy-hub-header-ctx-short" aria-hidden="true">
+              Test
+            </span>
+          </Link>
+        )}
+
+        {isJoined && (
           <button
             type="button"
             className="alloy-secondary alloy-hub-header-ctx"
-            aria-label="Open Team Context Pack"
-            data-tooltip="Export HIVE_CONTEXT.md for AI coding agents"
+            aria-label="Open Agent Context / MCP"
+            data-tooltip="HIVE_CONTEXT.md, TASK.md, AI Handoffs, and MCP"
             onClick={() => setPackOpen(true)}
           >
             <FileText size={15} aria-hidden="true" />
-            <span className="alloy-hub-header-ctx-full">Context Pack</span>
+            <span className="alloy-hub-header-ctx-full">Agent Context / MCP</span>
             <span className="alloy-hub-header-ctx-short" aria-hidden="true">
-              Context
+              MCP
             </span>
           </button>
         )}

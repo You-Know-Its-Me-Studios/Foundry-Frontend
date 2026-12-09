@@ -90,7 +90,7 @@ The export is a ZIP file. It holds your records as JSON, your original uploaded 
 What's in it:
 
 - Your profile, settings, portfolio and the projects you own
-- Your Alloy Home posts, replies, reposts and bookmarks
+- Your Alloy Pulse posts, replies, reposts and bookmarks
 - Your conversations, including direct messages, and your Amity AI history
 - What you wrote or uploaded yourself in any Hub
 - Your purchases, with receipts and the license terms you accepted

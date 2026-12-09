@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, Sparkle, X } from "@/components/icons";
+import { ArrowRight } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { useWorkspaceSummary } from "../app/state";
 import { notificationServices } from "../services/data";
@@ -14,164 +14,90 @@ import { useNotificationRead } from "../components/useNotificationRead";
 import { notificationAge } from "../components/NotificationMenu";
 import { ErrorBox, PageHead } from "../components/ui";
 import { SectionLoader } from "../components/loading/Loaders";
-import { NextSteps } from "../onboarding/NextSteps";
 import { openAmityWidget, useAmityAvailability } from "../amity/amityWidgetStore";
 import "./foundry-workspace.css";
 
-const startHereKey = (profileId: string) => `foundry:start-here-dismissed:${profileId}`;
-function startHereDismissed(profileId: string) {
-  try {
-    return localStorage.getItem(startHereKey(profileId)) === "1";
-  } catch {
-    return false;
-  }
-}
-/** First steps for a new member (no projects and no products), including connecting a coding
- * agent with Alloy Hubs, until the member dismisses them on this device. */
-export function StartHere() {
-  const { workspace } = useWorkspaceSummary();
-  const amity = useAmityAvailability("foundry");
-  const [dismissed, setDismissed] = useState(() =>
-    workspace ? startHereDismissed(workspace.profileId) : false
-  );
-  if (
-    !workspace ||
-    dismissed ||
-    startHereDismissed(workspace.profileId) ||
-    workspace.counts.projects > 0 ||
-    workspace.ownedProjectIds.length > 0 ||
-    (workspace.counts.products ?? 0) > 0
-  )
-    return null;
-  const steps: Array<{
+const NEEDS_ACTION_LIMIT = 5;
+
+/** Compact 1-row 4-door quick-start strip shown only while the member has no active work. */
+function QuickStartStrip() {
+  const doors: Array<{
     key: string;
     title: string;
     body: string;
     to?: string;
     href?: string;
-    onClick?: () => void;
   }> = [
     {
       key: "project",
       to: "/projects/new",
-      title: "Projects",
-      body: "Post what you are building, import from GitHub, or open collaborator roles."
+      title: "Start or Import a Project",
+      body: "Create a project, import from GitHub, or open collaborator roles."
+    },
+    {
+      key: "testing",
+      to: "/testing",
+      title: "Run or Take a Test",
+      body: "Post a build for 0%-fee human testing or take open tests."
     },
     {
       key: "store",
-      to: "/workspace/marketplace/products/new",
-      title: "Storefront",
-      body: "List tools or assets with Package X-Ray inspection. Free listings need no payout setup."
-    },
-    {
-      key: "alloy",
-      href: alloyPath("/alloy/pulse"),
-      title: "Alloy Pulse & Hubs",
-      body: "Post updates on Pulse, compare builds in Workbench, and track tasks on Kanban boards."
+      to: "/workspace/store",
+      title: "Publish a Product or Course",
+      body: "List tools, assets, or courses with Package X-Ray inspection."
     },
     {
       key: "glint",
       href: glintUrl("/studio"),
-      title: "Glint",
-      body: "Publish playable web builds or play browser games."
-    },
-    {
-      key: "resume",
-      to: "/workspace/settings",
-      title: "Resume Export",
-      body: "Export your Foundry profile to PDF or Word (.docx)."
-    },
-    ...(amity.enabled
-      ? [
-          {
-            key: "amity",
-            onClick: () => openAmityWidget(),
-            title: "Amity AI",
-            body: "Draft bios, pitches, and search across your workspace."
-          }
-        ]
-      : []),
-    {
-      key: "agents",
-      to: "/workspace/agents",
-      title: "Coding Agents (MCP)",
-      body: "Connect Claude Code, Codex, Cursor, or ChatGPT to your Alloy Hubs."
+      title: "Upload a Glint Build",
+      body: "Ship an HTML5 or WebGL ZIP with Brotli-11 browser delivery."
     }
   ];
   return (
-    <section className="start-here" aria-labelledby="start-here-title">
-      <div className="start-here-heading">
-        <div>
-          <h2 id="start-here-title">Get Started</h2>
-        </div>
-        <div className="actions">
-          <Link className="text-link small" to="/welcome">
-            <Sparkle size={15} aria-hidden="true" />
-            Choose Goals
-          </Link>
-          <button
-            type="button"
-            className="start-here-dismiss"
-            onClick={() => {
-              try {
-                localStorage.setItem(startHereKey(workspace.profileId), "1");
-              } catch {
-                // Without storage the launchpad still hides for this visit.
-              }
-              setDismissed(true);
-            }}
-          >
-            <X size={18} aria-hidden="true" />
-            Dismiss
-          </button>
-        </div>
-      </div>
-      <div className="start-here-steps">
-        {steps.map(step => (
-          <div className="start-here-step" key={step.key}>
-            {step.onClick ? (
-              <button
-                type="button"
-                className="text-link"
-                style={{ justifyContent: "flex-start", padding: 0, textAlign: "left" }}
-                onClick={step.onClick}
-              >
-                {step.title}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            ) : step.href ? (
-              <a className="text-link" href={step.href}>
-                {step.title}
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
-            ) : (
-              <Link className="text-link" to={step.to!}>
-                {step.title}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            )}
-            <p className="workspace-overview-meta">{step.body}</p>
-          </div>
-        ))}
+    <section className="workspace-quick-start" aria-labelledby="workspace-quick-start-title">
+      <h2 id="workspace-quick-start-title" className="workspace-quick-start-label">
+        Nothing active yet. Pick a starting point:
+      </h2>
+      <div className="workspace-quick-start-grid">
+        {doors.map(door =>
+          door.href ? (
+            <a className="workspace-quick-start-door" href={door.href} key={door.key}>
+              <span className="workspace-quick-start-title">
+                {door.title}
+                <ArrowRight size={15} aria-hidden="true" />
+              </span>
+              <span className="workspace-overview-meta">{door.body}</span>
+            </a>
+          ) : (
+            <Link className="workspace-quick-start-door" to={door.to!} key={door.key}>
+              <span className="workspace-quick-start-title">
+                {door.title}
+                <ArrowRight size={15} aria-hidden="true" />
+              </span>
+              <span className="workspace-overview-meta">{door.body}</span>
+            </Link>
+          )
+        )}
       </div>
     </section>
   );
 }
 
-const NEEDS_YOU_LIMIT = 5;
-
-/** Unread notifications, newest first; each one opens where it happened. */
-function NeedsYou() {
+/** Unread notifications and pending actions, newest first. */
+function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
   const read = useNotificationRead();
   const state = useExpansion("notifications:overview:unread", () =>
-    notificationServices.list({ page: 1, pageSize: NEEDS_YOU_LIMIT, unread: true })
+    notificationServices.list({ page: 1, pageSize: NEEDS_ACTION_LIMIT, unread: true })
   );
   const items = state.data?.items || [];
+  const recruitmentAttention = (workspace?.attention || []).filter(item =>
+    item.href.startsWith("/workspace/recruitment")
+  );
   const now = Date.now();
   return (
-    <section className="workspace-overview-section" aria-labelledby="overview-needs-you">
+    <section className="workspace-overview-section" aria-labelledby="overview-needs-action">
       <header className="workspace-overview-section-head">
-        <h2 id="overview-needs-you">Needs you</h2>
+        <h2 id="overview-needs-action">Needs Action</h2>
         {!!state.data && state.data.unread > items.length && (
           <Link className="text-link" to="/workspace/notifications?filter=unread">
             All {state.data.unread} Unread
@@ -182,6 +108,24 @@ function NeedsYou() {
       {state.loading && !state.data && <SectionLoader label="Loading notifications…" />}
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
       <ErrorBox error={read.error} retry={() => void read.retry()} />
+      {recruitmentAttention.length > 0 && (
+        <div className="workspace-overview-rows">
+          {recruitmentAttention.map(item => (
+            <article className="workspace-overview-row" key={item.href}>
+              <span className="workspace-overview-dot" role="img" aria-label="Action needed" />
+              <div className="workspace-overview-row-copy">
+                <strong>
+                  {item.label}: {item.count}
+                </strong>
+                <p className="workspace-overview-meta">Recruiting item waiting for your response.</p>
+              </div>
+              <Link className="button subtle small" to={item.href}>
+                Review
+              </Link>
+            </article>
+          ))}
+        </div>
+      )}
       {items.length ? (
         <div className="workspace-overview-rows">
           {items.map(notice => {
@@ -234,11 +178,11 @@ function NeedsYou() {
             );
           })}
         </div>
-      ) : state.data && !state.error ? (
+      ) : state.data && !state.error && recruitmentAttention.length === 0 ? (
         <div className="workspace-overview-row workspace-overview-clear">
-          <p className="workspace-overview-meta">Nothing needs you right now.</p>
+          <p className="workspace-overview-meta">Nothing waiting on you right now.</p>
           <Link className="text-link" to="/workspace/notifications">
-            Open Notifications
+            Notifications
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
@@ -275,87 +219,70 @@ function OverviewStat({
   );
 }
 
-/** The summary counts only what it can count: items waiting on the member in Recruitment and the
- * projects they own or have joined. My Store and Learning Activity have no count in it, so those
- * cards say what is true instead of showing a number. */
-function WorkspaceStats({ workspace }: { workspace: WorkspaceSummary }) {
-  const recruitment = workspace.attention.filter(item =>
-    item.href.startsWith("/workspace/recruitment")
-  );
-  const toReview = recruitment.reduce((sum, item) => sum + item.count, 0);
+function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
   const projects = workspace.counts.projects;
   const store =
     workspace.stores.find(entry => entry.owner) || workspace.stores.find(entry => !entry.invitation);
   return (
-    <div className="workspace-overview-stats">
-      <OverviewStat
-        label="Recruitment"
-        figure={toReview}
-        line={
-          toReview
-            ? recruitment.map(item => `${item.label}: ${item.count}`).join(" · ")
-            : "Nothing waiting for your review."
-        }
-        to="/workspace/recruitment"
-        action="Open Recruitment"
-      />
-      <OverviewStat
-        label="Projects"
-        figure={projects}
-        line={
-          projects
-            ? `${projects === 1 ? "Project" : "Projects"} you own or have joined`
-            : "No Projects Yet"
-        }
-        to={projects ? "/workspace/projects" : "/projects/new"}
-        action={projects ? "Open Projects" : "Create Project"}
-      />
-      <OverviewStat
-        label="My Store"
-        line={
-          store
-            ? `${store.name} · ${store.published ? "Public" : "Private"}`
-            : workspace.counts.products
-              ? "You have products in the Marketplace."
-              : "No Products Yet"
-        }
-        to="/workspace/store"
-        action="Open My Store"
-      />
-      <OverviewStat
-        label="Learning Activity"
-        line={
-          workspace.areas.includes("learning")
-            ? "Your courses, sessions and challenges."
-            : "No Learning Activity Yet"
-        }
-        to="/workspace/learning"
-        action="Open Learning Activity"
-      />
-      <OverviewStat
-        label="Presence"
-        line="Portfolio, Link-in-Bio, and client proposals."
-        to="/workspace/publishing"
-        action="Manage Presence"
-      />
-    </div>
+    <section className="workspace-overview-section" aria-labelledby="overview-active-work">
+      <header className="workspace-overview-section-head">
+        <h2 id="overview-active-work">Active Work</h2>
+      </header>
+      <div className="workspace-overview-stats">
+        <OverviewStat
+          label="Projects"
+          figure={projects}
+          line={
+            projects
+              ? `${projects === 1 ? "Project" : "Projects"} you own or joined`
+              : "No projects yet"
+          }
+          to={projects ? "/workspace/projects" : "/projects/new"}
+          action={projects ? "Open Projects" : "New Project"}
+        />
+        <OverviewStat
+          label="Tests"
+          line="Active claims, hosted test requests, and tester rank."
+          to="/workspace/testing"
+          action="Open My Tests"
+        />
+        <OverviewStat
+          label="Store"
+          line={
+            store
+              ? `${store.name} · ${store.published ? "Public" : "Draft"}`
+              : workspace.counts.products
+                ? "Products and courses in your catalog."
+                : "Products, courses, and payouts"
+          }
+          to="/workspace/store"
+          action="Open My Store"
+        />
+        <OverviewStat
+          label="Presence"
+          line="Profile hub, portfolio, 3D card, and Link-in-Bio."
+          to="/workspace/publishing"
+          action="Manage Presence"
+        />
+      </div>
+    </section>
   );
 }
 
 function WorkspaceAreas() {
   const { workspace, workspaceLoading } = useWorkspaceSummary();
-  // The summary context carries no error, so the same cached read supplies one and a retry.
   const summary = useExpansion("workspace-navigation", () => workspaceServices.summary());
-  if (workspace) return <WorkspaceStats workspace={workspace} />;
+  if (workspace) return <ActiveWork workspace={workspace} />;
   if (summary.error) return <ErrorBox error={summary.error} retry={() => void summary.refresh()} />;
   return workspaceLoading || summary.loading ? (
     <SectionLoader label="Loading your Workspace…" />
   ) : null;
 }
 
-function ContinueIn() {
+function StudioApps() {
   const unread = useAlloyUnread(),
     unreadError = useAlloyUnreadError();
+  const amity = useAmityAvailability("foundry");
   const unreadLabel =
     unread > 0 && !unreadError ? `${unread} unread ${unread === 1 ? "message" : "messages"}` : "";
   return (
@@ -364,7 +291,24 @@ function ContinueIn() {
       aria-labelledby="overview-continue"
     >
       <header className="workspace-overview-section-head">
-        <h2 id="overview-continue">Continue in</h2>
+        <h2 id="overview-continue">Open Alloy / Glint Studio</h2>
+        <div className="actions">
+          <Link className="text-link small" to="/workspace/agents">
+            Coding Agents (MCP)
+          </Link>
+          <Link className="text-link small" to="/workspace/settings">
+            Resume Export
+          </Link>
+          {amity.enabled && (
+            <button
+              type="button"
+              className="text-link small"
+              onClick={() => openAmityWidget()}
+            >
+              Amity AI
+            </button>
+          )}
+        </div>
       </header>
       <div className="workspace-overview-apps">
         <a
@@ -391,101 +335,48 @@ function ContinueIn() {
   );
 }
 
-function FreeToolsSection() {
-  const amity = useAmityAvailability("foundry");
-  return (
-    <section className="workspace-overview-section" aria-labelledby="overview-free-tools">
-      <header className="workspace-overview-section-head">
-        <h2 id="overview-free-tools">Included Tools</h2>
-        <Link className="text-link" to="/welcome">
-          Customize Goals
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </header>
-      <div className="start-here-steps">
-        <div className="start-here-step">
-          <Link className="text-link" to="/workspace/settings">
-            PDF / Word Resume
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <p className="workspace-overview-meta">
-            Export your Foundry profile to PDF or .docx directly on your device.
-          </p>
-        </div>
-        <div className="start-here-step">
-          <Link className="text-link" to="/workspace/agents">
-            Coding Agents (MCP)
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <p className="workspace-overview-meta">
-            Connect Claude Code, Codex, Cursor, or ChatGPT to your Alloy Hubs.
-          </p>
-        </div>
-        {amity.enabled && (
-          <div className="start-here-step">
-            <button
-              type="button"
-              className="text-link"
-              style={{ justifyContent: "flex-start", padding: 0, textAlign: "left" }}
-              onClick={() => openAmityWidget()}
-            >
-              Amity AI
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-            <p className="workspace-overview-meta">
-              Draft bios, pitches, and search across your workspace.
-            </p>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-/** The Workspace landing: newcomers see one focused Next Steps checklist without empty zero-count
- * stat walls; returning members see what needs attention, areas at a glance, included tools,
- * and the way into Alloy and Glint Studio. */
+/** Workspace overview: new accounts get one compact 4-door quick-start row that disappears
+ * automatically as soon as they have active work; returning builders go straight to Needs Action,
+ * Active Work, and Alloy / Glint Studio. */
 export function WorkspaceOverview() {
   const { workspace } = useWorkspaceSummary();
-  const isNewcomer = Boolean(
+  const hasActiveWork = Boolean(
     workspace &&
-      workspace.counts.projects === 0 &&
-      workspace.ownedProjectIds.length === 0 &&
-      (workspace.counts.products ?? 0) === 0
+      (workspace.counts.projects > 0 ||
+        workspace.ownedProjectIds.length > 0 ||
+        (workspace.counts.products ?? 0) > 0 ||
+        workspace.stores.length > 0 ||
+        workspace.areas.includes("learning"))
   );
+  const isNewcomer = Boolean(workspace && !hasActiveWork);
   return (
     <div className="workspace-overview">
       <PageHead
         variant="operational"
-        title="Overview"
+        title="Workspace"
         actions={
           <div className="actions">
-            {isNewcomer && (
-              <Link className="button subtle" to="/welcome">
-                <Sparkle size={15} aria-hidden="true" />
-                Choose Goals
-              </Link>
-            )}
             <Link className="button" to="/projects/new" prefetch="intent">
-              + Start a Project
+              + New Project
+            </Link>
+            <Link className="button subtle" to="/testing" prefetch="intent">
+              + New Test Request
             </Link>
           </div>
         }
       />
       {isNewcomer ? (
         <>
-          <NextSteps dismissible mobileCollapsible />
-          <NeedsYou />
+          <QuickStartStrip />
+          <NeedsAction workspace={workspace} />
         </>
       ) : (
         <>
-          <NeedsYou />
+          <NeedsAction workspace={workspace} />
           <WorkspaceAreas />
-          <NextSteps dismissible mobileCollapsible />
-          <FreeToolsSection />
         </>
       )}
-      <ContinueIn />
+      <StudioApps />
     </div>
   );
 }

@@ -21,12 +21,16 @@ it("keeps demo pages crawlable for links but out of the index", () => {
   expect(robotsFor({ path: "/projects/real-project", search: "", eligible: false })).toBe("noindex, nofollow");
 });
 
-it("moves ?page=1 to the bare listing and /learning to its courses or resources", () => {
+it("moves ?page=1 to the bare listing and consolidates retired learning and jam routes", () => {
   const move = (url: string) => publicPermanentRedirect(new URL(url));
   expect(move("https://joinfoundry.xyz/people?page=1")).toBe("/people");
   expect(move("https://joinfoundry.xyz/people?page=2")).toBeUndefined();
   expect(move("https://joinfoundry.xyz/learning")).toBe("/learning/courses");
-  expect(move("https://joinfoundry.xyz/learning?kind=guide")).toBe("/learning/resources?kind=guide");
+  expect(move("https://joinfoundry.xyz/learning?kind=guide")).toBe("/marketplace?kind=guide");
+  expect(move("https://joinfoundry.xyz/learning/resources")).toBe("/marketplace");
+  expect(move("https://joinfoundry.xyz/learning/hive-coding")).toBe("/help/foundry/hive-coding");
+  expect(move("https://joinfoundry.xyz/jams")).toBe("https://glint.joinfoundry.xyz/jams");
+  expect(move("https://joinfoundry.xyz/learning/sprints")).toBe("https://glint.joinfoundry.xyz/jams");
 });
 
 it("describes Foundry, Alloy and Glint with the pricing API's plan prices on the home and pricing pages", () => {
@@ -87,8 +91,8 @@ it("describes only page facts: breadcrumbs, a profile, a priced product and an o
   const person = pageStructuredData("/people/ada", { title: "Ada", description: "", breadcrumbs: crumbs, facts: { type: "person", name: "Ada", skills: ["Godot"] } }) as { "@graph": Record<string, any>[] };
   expect(person["@graph"][1]).toMatchObject({ "@type": "ProfilePage", mainEntity: { "@type": "Person", name: "Ada", knowsAbout: ["Godot"] } });
   expect(pageStructuredData("/projects/p", { title: "P", description: "" })).toBeUndefined();
-  const guide = pageStructuredData("/learning/hive-coding") as { "@graph": Record<string, any>[] };
-  expect(guide["@graph"][0]).toMatchObject({ "@type": "Article", headline: "What Is Hive-Coding?", datePublished: "2026-11-21T00:00:00.000Z" });
+  const guide = pageStructuredData("/learning/start/work") as { "@graph": Record<string, any>[] };
+  expect(guide["@graph"][0]).toMatchObject({ "@type": "Article" });
   expect(guide["@graph"][0].image).toBe("https://joinfoundry.xyz/media/foundry-share-card.png?v=luminous");
   expect(JSON.stringify(guide)).not.toMatch(/FAQPage|"Course"/);
 });

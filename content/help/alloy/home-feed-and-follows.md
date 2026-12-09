@@ -1,10 +1,10 @@
 ---
 title: "Home Feed and Follows"
 description: "Post short updates on Pulse, Alloy's public feed, reply, spark, repost and bookmark posts, follow people, and see how the For You and Following feeds are ordered."
-keywords: [alloy home, feed, post, reply, spark, like, repost, bookmark, follow, followers, for you, share to alloy, tags]
+keywords: [pulse, alloy pulse, feed, post, reply, spark, like, repost, bookmark, follow, followers, for you, share to alloy, tags]
 ---
 
-Pulse is Alloy's public feed of short posts from Foundry members. Signed-out visitors see it when they open Alloy, and members open it from **Pulse** in the sidebar. Some Foundry screens still call it Alloy Home.
+Pulse is Alloy's public feed of short posts and devlogs from Foundry members. Signed-out visitors see it when they open Alloy, and members open it from **Pulse** in the sidebar. Pulse stays strictly social-only with zero Hubs mixed into the feed.
 
 ## Who Can Read and Post
 
@@ -14,7 +14,7 @@ Pulse is Alloy's public feed of short posts from Foundry members. Signed-out vis
 
 ## Writing a Post
 
-Type in **What are you making?** at the top of the feed and choose **Post**. A post can hold:
+Type in the Pulse composer at the top of the feed and choose **Post**. A post can hold:
 
 - **Text.** Up to 280 characters. Spaces, line breaks, and links don't count toward the limit, and each emoji counts as one character. Extra spaces and blank lines are trimmed when you post.
 - **A code block.** Choose **Add Code Block** and pick a language, such as C#, C++, JavaScript, TypeScript, Python, Lua, GDScript or PowerShell. Code counts toward the 280 characters, but its indentation doesn't. Code is shown as text and never runs.
@@ -56,7 +56,7 @@ Open **Post Actions** on your own post and choose **Delete**. Its text, image an
 
 ## Share to Alloy
 
-The Share menu on Foundry's Marketplace product, course, resource, session, challenge, and Sprint pages includes **Alloy**. Choosing it opens the Pulse composer pre-filled with the page's title and link. If you're signed out, you'll return to the draft after signing in.
+The Share menu on Foundry's Marketplace product, course, and project pages includes **Alloy**. Choosing it opens the Pulse composer pre-filled with the page's title and link. If you're signed out, you'll return to the draft after signing in.
 
 Other websites can open the same screen with a link like `https://alloy.joinfoundry.xyz/share?url=<link>&text=<text>`, with both values URL-encoded. Only `http` and `https` links are kept.
 

@@ -14,7 +14,7 @@ import {
 } from "../components/MembershipTools";
 import { PlaytestVaultSection } from "../components/PlaytestVaultSection";
 import { CopyTextButton } from "../components/PresenceHubBar";
-import { Badge, DateLabel, ErrorBox, Field, HintTip } from "../components/ui";
+import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { API_BASE, request } from "../services/api";
 import { applicationHeaders } from "../services/application";
 import "./project-studio-tools.css";
@@ -190,7 +190,7 @@ function TeamRadarContent({ projectId }: { projectId: string }) {
       <div className="studio-tool-head">
         <div>
           <h2 id="team-radar-heading">
-            Timezone &amp; Skill Overlap <HintTip term="team-radar" align="start" />
+            Timezone &amp; Skill Overlap
           </h2>
           <p>
             Shows when your team&apos;s working hours overlap, which skills only one person covers,
@@ -375,10 +375,8 @@ function TeamRadarContent({ projectId }: { projectId: string }) {
               ) : (
                 <p className="small muted">
                   Save candidates in{" "}
-                  <Link to={`/workspace/shortlists?project=${encodeURIComponent(projectId)}`}>
-                    Recruiting Shortlists
-                  </Link>{" "}
-                  to see how they would change team overlap and skill gaps.
+                  <Link to="/workspace/saved">Bookmarks</Link>{" "}
+                  to compare team overlap and skill gaps.
                 </p>
               )}
             </div>
@@ -438,7 +436,7 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
       <div className="studio-tool-head">
         <div>
           <h2 id="project-clearance-heading">
-            Publisher License &amp; Credits Report <HintTip term="clearance-pack" align="start" />
+            Publisher License &amp; Credits Report
           </h2>
           <p>
             Check your Built With licenses against your team size, review human and AI work in the
@@ -530,13 +528,11 @@ function ProjectClearanceContent({ projectId }: { projectId: string }) {
                 <dd>{report.licenseSummary.attentionCount}</dd>
               </div>
               <div className="studio-stat">
-                <dt>Workbench Iterations</dt>
+                <dt>Workbench Versions</dt>
                 <dd>{report.provenance.workbenchIterations}</dd>
               </div>
               <div className="studio-stat">
-                <dt>
-                  AI Work Summaries / MCP <HintTip term="session-capsules" />
-                </dt>
+                <dt>AI Handoffs / MCP</dt>
                 <dd>
                   {report.provenance.sessionCapsules} / {report.provenance.mcpWriteEvents}
                 </dd>
@@ -1035,7 +1031,7 @@ export function ProjectContractorGrantsPanel({ projectId }: { projectId: string 
       <div className="toolkit-card-head">
         <div>
           <h2>
-            Expiring Contractor Access <HintTip term="contractor-access" align="start" />
+            Expiring Contractor Access
           </h2>
           <p className="toolkit-card-sub">
             Grant temporary, time-boxed workspace access to external QA, audio, or art contractors

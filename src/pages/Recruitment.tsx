@@ -33,7 +33,6 @@ import {
 } from "../components/ui";
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
-import { useMembership } from "../components/MembershipTools";
 import { ProjectHubLink } from "../components/ProjectHubLink";
 import { weeklySummary } from "../domain/collaboration";
 import { compensationLabel } from "../domain/validation";
@@ -50,7 +49,6 @@ export function Recruitment() {
   const route = useRouteData();
   const { data } = useApp();
   const person = usePerson()!;
-  const { data: membership } = useMembership();
   const [params, setParams] = useSearchParams();
   const tab =
     params.get("tab") === "incoming" ? "applications" : params.get("tab") || "applications";
@@ -95,19 +93,9 @@ export function Recruitment() {
         title="Recruitment"
         body="Manage applications, invitations, offers, and interest messages."
         actions={
-          <>
-            {membership?.features["recruiting-shortlists"] && (
-              <Link
-                className="text-link"
-                to={`/workspace/shortlists${project ? `?project=${encodeURIComponent(project)}` : ""}`}
-              >
-                Shortlists
-              </Link>
-            )}
-            <Link className="text-link quiet-link" to="/workspace/collaboration-history">
-              Collaboration history
-            </Link>
-          </>
+          <Link className="text-link quiet-link" to="/workspace/collaboration-history">
+            Collaboration history
+          </Link>
         }
       />
       <SurfaceHubBar
@@ -390,7 +378,6 @@ export function ApplicationDetail() {
         counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length
       ).offer
     ) && r?.status === "open";
-  const trialOpen = canOffer && ["submitted", "shortlisted", "offered"].includes(a.status);
   return (
     <div className="recruitment-record">
       <Link className="back-link" to="/workspace/recruitment">
@@ -435,9 +422,6 @@ export function ApplicationDetail() {
               );
             })}
             {applicant && owner && <ContributorTrackRecord profileId={applicant.id} showEmpty />}
-            {applicant && owner && (
-              <ApplicantPrep applicantId={applicant.id} ids={r?.suggestedPrepIds} />
-            )}
           </section>
           <section className="recruitment-record-section" aria-labelledby="application-offers">
             <h2 id="application-offers">Offers for This Application</h2>
@@ -558,12 +542,6 @@ export function ApplicationDetail() {
               </Link>
             )}
           </section>
-          <TrialPanel
-            source={{ applicationId: a.id }}
-            owner={owner}
-            roleTrial={trialOpen ? r?.trial : undefined}
-            canOffer={trialOpen}
-          />
         </aside>
       </div>
       {compose && <OfferEditor application={a} onClose={() => setCompose(false)} />}
@@ -604,18 +582,6 @@ export function InvitationDetail() {
   const sender = data.profiles.find(p => p.id === i.senderId);
   const to = data.profiles.find(p => p.id === i.recipientId);
   const offers = data.offers.filter(o => o.invitationId === i.id);
-  const invitationCanOffer =
-    i.status === "conversation" &&
-    !!(
-      p &&
-      r &&
-      recruitmentPolicy(
-        p,
-        r,
-        counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length
-      ).offer
-    ) &&
-    r?.status === "open";
   const other = recipient ? sender : to;
   return (
     <div className="recruitment-record">
@@ -656,14 +622,6 @@ export function InvitationDetail() {
               </Link>
             ))}
           </section>
-          {i.status === "conversation" && (
-            <TrialPanel
-              source={{ invitationId: i.id }}
-              owner={p?.ownerId === person.id}
-              roleTrial={invitationCanOffer ? r?.trial : undefined}
-              canOffer={invitationCanOffer}
-            />
-          )}
         </div>
         <aside className="panel fit">
           <h2>{recipient ? "Review the Invitation" : "What Happens Next"}</h2>
@@ -1162,5 +1120,3 @@ export function OfferDetail() {
 import { ApplicationFeedback, FitPanel } from "../components/CollaborationExtras";
 import { profilePath } from "../domain/profile-path";
 import { ContributorTrackRecord } from "../member-tools/Reliability";
-import { ApplicantPrep } from "../courses/SuggestedPrep";
-import { TrialPanel } from "../components/ScopedTrial";

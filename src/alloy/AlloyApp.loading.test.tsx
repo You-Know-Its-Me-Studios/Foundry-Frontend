@@ -105,7 +105,6 @@ vi.mock("./People", async () => {
   return { PeopleDirectory: () => <h1>People Directory</h1> };
 });
 vi.mock("./Search", () => ({ SearchScreen: () => null }));
-vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../uploads/UploadManager", () => ({ UploadManagerHost: () => null }));
 vi.mock("../usage/UsageLimitNotice", () => ({ UsageLimitNotice: () => null }));
 import { AlloyApp } from "./AlloyApp";
@@ -212,8 +211,9 @@ it("renders the single-rail shell with no legacy sidebar or context toolbar and 
     el.textContent?.trim()
   );
   expect(railLabels).toEqual(
-    expect.arrayContaining(["Jump to…", "Pulse", "Home", "Inbox", "Orbit Crew, 3 unread", "Create a Hub", "Explore Hubs", "Settings"])
+    expect.arrayContaining(["Pulse", "Home", "Inbox", "Orbit Crew, 3 unread", "Create a Hub", "Explore Hubs", "Settings"])
   );
+  expect(railLabels).not.toContain("Jump to…");
 
   // Mobile PhoneNav bottom tabs: Home, Pulse, Inbox, Hubs, More
   const tabLabels = [...container.querySelectorAll(".phone-tabs .phone-tab-label")].map(el =>

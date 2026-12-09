@@ -135,8 +135,13 @@ it("shares recovery through the real authenticated-session and public-news clien
   });
   vi.stubGlobal("fetch", fetcher);
   const { authClient } = await import("./api");
-  const { newsService } = await import("./news");
-  const pending = Promise.all([authClient.session(), newsService.list([], 1)]);
+  const { fetchJsonWithRecovery, API_ROOT } = await import("./connection");
+  const pending = Promise.all([
+    authClient.session(),
+    fetchJsonWithRecovery<{ items: unknown[] }>(`${API_ROOT}/discovery/pricing`, { credentials: "omit" }).then(
+      result => result.data
+    )
+  ]);
   await vi.advanceTimersByTimeAsync(1000);
   expect(await pending).toEqual([
     {
@@ -149,7 +154,7 @@ it("shares recovery through the real authenticated-session and public-news clien
     { items: [] }
   ]);
   expect(fetcher.mock.calls.filter(([url]) => url.endsWith("/ready"))).toHaveLength(1);
-  expect(fetcher.mock.calls.find(([url]) => url.endsWith("/news?page=1"))?.[1]?.credentials).toBe(
+  expect(fetcher.mock.calls.find(([url]) => url.endsWith("/discovery/pricing"))?.[1]?.credentials).toBe(
     "omit"
   );
   expect(fetcher.mock.calls.find(([url]) => url.endsWith("/auth/session"))?.[1]?.credentials).toBe(

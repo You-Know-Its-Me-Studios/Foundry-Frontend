@@ -501,7 +501,7 @@ export function TaskDialog({
                 setCapsuleOpen(true);
               }}
             >
-              Post Session Capsule
+              Post AI Handoff
             </button>
           )}
           {canManageTask && (
@@ -1138,7 +1138,7 @@ export function TaskDialog({
                           onClick={() => setCapsuleOpen(true)}
                         >
                           <Plus size={15} aria-hidden="true" />
-                          Post Session Capsule
+                          Post AI Handoff
                         </button>
                       )}
                     </section>
@@ -1148,7 +1148,7 @@ export function TaskDialog({
                     >
                       <span className="alloy-task-field-label" id={`${fieldId}-capsules`}>
                         <Package size={16} />
-                        Session Capsules
+                        AI Handoffs
                         {!!capsules.data?.items.length && (
                           <span className="alloy-count">{capsules.data.items.length}</span>
                         )}

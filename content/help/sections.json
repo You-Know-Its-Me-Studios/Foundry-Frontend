@@ -9,6 +9,7 @@
         { "title": "Account and Security", "articles": ["account-and-sign-in", "two-factor-authentication", "passkeys", "identity-verification", "security-and-trust"] },
         { "title": "Profiles", "articles": ["profiles-and-proofline"] },
         { "title": "Projects and Collaboration", "articles": ["projects-and-collaboration", "openings-applications-and-offers"] },
+        { "title": "Guides", "articles": ["starting-project", "joining-project", "screening-game", "indie-game-revenue-sharing", "vetting-ai-development-collaborators", "remote-development-feedback", "hive-coding"] },
         { "title": "Learning", "articles": ["courses", "sessions-and-challenges"] },
         { "title": "Marketplace", "articles": ["buying-on-the-marketplace", "selling-and-storefronts", "payouts-and-refunds", "package-xray", "content-ratings"] },
         { "title": "Memberships", "articles": ["memberships-and-storage"] },
@@ -18,7 +19,7 @@
     {
       "id": "alloy",
       "title": "Alloy",
-      "description": "Hubs, Rooms, the Home feed, Workbench and Amity, with the same account as Foundry.",
+      "description": "Hubs, Rooms, Pulse, Workbench and Amity, with the same account as Foundry.",
       "groups": [
         { "title": "Getting Started", "articles": ["what-is-alloy"] },
         { "title": "Using Alloy", "articles": ["home-feed-and-follows", "hubs-rooms-and-threads", "workbench-and-shared-builds", "amity", "notifications"] },

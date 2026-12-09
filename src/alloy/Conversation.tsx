@@ -2366,7 +2366,7 @@ function ConversationContent({
               setCapsuleOpen(true);
             }}
           >
-            <Package size={20} /> Post Session Capsule
+            <Package size={20} /> Post AI Handoff
           </button>
         )}
       </ActionPopover>

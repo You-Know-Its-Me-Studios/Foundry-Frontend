@@ -256,7 +256,7 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
     expect(page).toContain("Trending Now");
     expect(page).toContain("New on Glint");
     expect(page).toContain("Skyline Drift");
-    expect(page).toContain("Unlimited time on free games");
+    expect(page).toContain("Unmetered play on free games");
     expect(page).toContain('href="/genres/arcade"');
   });
 

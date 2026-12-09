@@ -4,8 +4,6 @@
 // https://joinfoundry.xyz/llms-full.txt; llms.txt links to it.
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { CANONICAL_ORIGIN } from "../src/domain/public-routes.ts";
-import { EDITORIAL_PATHS } from "../src/domain/editorial-paths.ts";
-import { editorialGuide, editorialGuideMarkdown } from "../src/content/editorial-guides.ts";
 import { paths as startingGuides, startingGuideMarkdown } from "../src/content/learning-start.ts";
 import { llmsSections } from "../src/content/llms-sections.ts";
 
@@ -28,7 +26,6 @@ for (const section of help.sections)
       if (typeof article.markdown !== "string" || !article.markdown.trim()) throw new Error(`public/help/data/${section.id}/${slug}.json has no markdown`);
       documents.push({ path: `/help/${section.id}/${slug}`, markdown: article.markdown });
     }
-for (const path of EDITORIAL_PATHS) documents.push({ path, markdown: editorialGuideMarkdown(editorialGuide(path)) });
 for (const [key, guide] of Object.entries(startingGuides)) documents.push({ path: `/learning/start/${key}`, markdown: startingGuideMarkdown(guide) });
 
 const blogList = Array.isArray(blog.posts) && blog.posts.length

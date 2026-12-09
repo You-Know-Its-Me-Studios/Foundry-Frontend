@@ -14,6 +14,7 @@ import {
   type GlintSaveConflict,
 } from "./api";
 import { isGlintMobileScreen } from "./surface";
+import { sanitizeCrashEntry, sendGlintTelemetryBeacon, type GlintTelemetryCrash } from "./telemetry";
 import "./glint.css";
 import {
   createGlintSdkHost,
@@ -93,6 +94,7 @@ function readInitialMuted() {
 }
 
 export type GameSessionOptions = {
+  gameId?: string;
   inviteCode?: string | null;
   onBuy?: () => void;
 };
@@ -135,9 +137,13 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
 
   const frame = useRef<HTMLIFrameElement>(null);
   const current = useRef<GlintLaunch | null>(null),
+    gameIdRef = useRef<string>(options?.gameId || ""),
     session = useRef(""),
     leaseRef = useRef<string | undefined>(undefined),
     active = useRef(0),
+    totalActiveSeconds = useRef(0),
+    pendingCrashes = useRef<GlintTelemetryCrash[]>([]),
+    lastFlushedSeconds = useRef(0),
     input = useRef(0),
     reporting = useRef(false),
     finishingRef = useRef(false);
@@ -145,6 +151,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const mutedRef = useRef(muted);
   const gameReadyRef = useRef(false);
   gameReadyRef.current = gameReady;
+  if (options?.gameId) gameIdRef.current = options.gameId;
   const inviteCodeRef = useRef(options?.inviteCode ?? null);
   const onBuyRef = useRef(options?.onBuy);
   const endTimerRef = useRef<number>(0);
@@ -154,7 +161,35 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   inviteCodeRef.current = options?.inviteCode ?? null;
   onBuyRef.current = options?.onBuy;
 
+  const flushTelemetry = useCallback((beacon = false) => {
+    const running = current.current;
+    const targetGameId = gameIdRef.current || running?.gameId || "";
+    const sessionId = session.current;
+    if (!targetGameId || !sessionId || running?.meter.kind === "preview") return;
+    const crashes = pendingCrashes.current.splice(0, 10);
+    const seconds = totalActiveSeconds.current;
+    if (crashes.length === 0 && seconds <= lastFlushedSeconds.current) return;
+    if (sendGlintTelemetryBeacon({ gameId: targetGameId, sessionId, sessionSeconds: seconds, crashes }, { beacon })) {
+      lastFlushedSeconds.current = Math.max(lastFlushedSeconds.current, seconds);
+    } else if (crashes.length > 0) {
+      pendingCrashes.current.unshift(...crashes.slice(0, Math.max(0, 10 - pendingCrashes.current.length)));
+    }
+  }, []);
+
+  const recordCrash = useCallback(
+    (entry: { message?: unknown; stack?: unknown; at?: unknown }) => {
+      const sanitized = sanitizeCrashEntry(entry);
+      if (!sanitized) return;
+      if (pendingCrashes.current.length < 10) {
+        pendingCrashes.current.push(sanitized);
+      }
+      flushTelemetry(false);
+    },
+    [flushTelemetry],
+  );
+
   const finish = useCallback((end: SessionEnd | null) => {
+    flushTelemetry(true);
     window.clearTimeout(endTimerRef.current);
     endTimerRef.current = 0;
     finishingRef.current = false;
@@ -179,7 +214,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     setSaveRetryState(null);
     setSuperseded(false);
     setEnded(end);
-  }, []);
+  }, [flushTelemetry]);
 
   /** Pauses SDK-connected games and awaits explicit cloud-save flush ACK before unmounting.
    * If a save write fails, keeps the game paused so the player can retry saving instead of losing progress. */
@@ -300,9 +335,13 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
         // The screen is read once, at the start: a session already running keeps going if the window is resized.
         mobileScreen.current = isGlintMobileScreen();
         const next = await glintApi.launch(slug, mode, mobileScreen.current);
+        if (next.gameId) gameIdRef.current = next.gameId;
         session.current = crypto.randomUUID();
         leaseRef.current = next.leaseId;
         active.current = 0;
+        totalActiveSeconds.current = 0;
+        lastFlushedSeconds.current = 0;
+        pendingCrashes.current = [];
         input.current = Date.now();
         current.current = next;
         setLaunch(next);
@@ -443,6 +482,11 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
         },
         onOpenInvite: invite => setRoomInvite(invite),
         onPlayerReady: player => setPlayerIdentity(player),
+        onBootReady: boot => {
+          if (boot.gameId) gameIdRef.current = boot.gameId;
+          flushTelemetry(false);
+        },
+        onRuntimeError: err => recordCrash(err),
         onSaveStatus: status => {
           if (status.savedAt) setLastSavedAt(status.savedAt);
         },
@@ -512,6 +556,13 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       sdkHost.handleWindowMessage(event);
       if (event.origin !== launch.gamesOrigin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === "glint:activity") input.current = Date.now();
+      if (event.data?.type === "glint:error" || event.data?.type === "glint:crash") {
+        recordCrash({
+          message: event.data.message || event.data.error || "Uncaught game runtime error",
+          stack: event.data.stack || "",
+          at: event.data.at,
+        });
+      }
       if (event.data?.type === "glint:renewed") {
         if (event.data.ok) {
           renewFailures = 0;
@@ -536,13 +587,17 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
         return;
       }
       active.current++;
+      totalActiveSeconds.current++;
       setMeter(value => {
         const next = metered(value) ? { ...value, remaining: Math.max(0, value.remaining - 1) } : value;
         if (next) sdkHost.updateMeter(next);
         return next;
       });
     }, 1000);
-    const beat = window.setInterval(() => void report(), BEAT_MS);
+    const beat = window.setInterval(() => {
+      void report();
+      flushTelemetry(false);
+    }, BEAT_MS);
     const presenceBeat = window.setInterval(() => {
       if (document.visibilityState === "visible") void glintApi.presence(slug, launch.mode).catch(() => {});
     }, PRESENCE_BEAT_MS);
@@ -550,28 +605,50 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       if (document.visibilityState === "hidden") {
         sdkHost.setPaused(true, "tab_hidden");
         void report({ keepalive: true });
+        flushTelemetry(true);
       } else {
         sdkHost.setPaused(false);
       }
     };
     document.addEventListener("visibilitychange", leave);
     const onPageHide = () => {
+      flushTelemetry(true);
       void glintApi.leave(slug, true).catch(() => {});
     };
+    const onWindowError = (event: ErrorEvent) => {
+      if (!current.current) return;
+      recordCrash({
+        message: event.message || "Uncaught player runtime error",
+        stack: event.error instanceof Error ? event.error.stack || "" : `${event.filename || ""}:${event.lineno || 0}:${event.colno || 0}`,
+      });
+    };
+    const onUnhandledRejection = (event: PromiseRejectionEvent) => {
+      if (!current.current) return;
+      const reason = event.reason;
+      recordCrash({
+        message: reason instanceof Error ? reason.message : String(reason || "Unhandled promise rejection"),
+        stack: reason instanceof Error ? reason.stack || "" : "",
+      });
+    };
     window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("error", onWindowError);
+    window.addEventListener("unhandledrejection", onUnhandledRejection);
     renewal = window.setTimeout(renew, Math.max(15_000, Date.parse(launch.expiresAt) - Date.now() - 90_000));
     return () => {
+      flushTelemetry(true);
       sdkHost.destroy();
       if (sdkHostRef.current === sdkHost) sdkHostRef.current = null;
       window.removeEventListener("message", onMessage);
       window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("error", onWindowError);
+      window.removeEventListener("unhandledrejection", onUnhandledRejection);
       document.removeEventListener("visibilitychange", leave);
       window.clearInterval(tick);
       window.clearInterval(beat);
       window.clearInterval(presenceBeat);
       window.clearTimeout(renewal);
     };
-  }, [launch, slug, report, finish, finishWithSaveGrace]);
+  }, [launch, slug, report, finish, finishWithSaveGrace, flushTelemetry, recordCrash]);
 
   useEffect(() => {
     if (launch && metered(meter) && meter.remaining <= 0) void report({ force: true });
@@ -584,9 +661,10 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       window.clearTimeout(toastTimerRef.current);
       window.clearTimeout(chatErrorTimerRef.current);
       window.clearTimeout(controllerSaveTimerRef.current);
+      flushTelemetry(true);
       void report({ keepalive: true });
     },
-    [report],
+    [report, flushTelemetry],
   );
 
   const showControllerButton = Boolean(launch && (launch.gamepadEnabled || gamepadActions.length > 0 || gamepadCount > 0));

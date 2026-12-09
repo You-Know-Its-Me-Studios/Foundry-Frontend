@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -167,11 +167,7 @@ type Tab =
   | "marketplace"
   | "recruitment"
   | "learning"
-  | "advanced"
-  | "charts";
-const ChartsGraphsTab = lazy(() =>
-  import("./ChartsGraphsTab").then(module => ({ default: module.ChartsGraphsTab }))
-);
+  | "advanced";
 const tabs: { id: Tab; title: string; pro?: boolean }[] = [
   { id: "overview", title: "Overview" },
   { id: "audience", title: "Audience" },
@@ -179,8 +175,7 @@ const tabs: { id: Tab; title: string; pro?: boolean }[] = [
   { id: "marketplace", title: "Marketplace" },
   { id: "recruitment", title: "Recruitment", pro: true },
   { id: "learning", title: "Learning", pro: true },
-  { id: "advanced", title: "Advanced Insights", pro: true },
-  { id: "charts", title: "Charts & Graphs" }
+  { id: "advanced", title: "Advanced Insights", pro: true }
 ];
 const dateText = (date: Date) => date.toISOString().slice(0, 10);
 const today = () => dateText(new Date());
@@ -295,16 +290,6 @@ function ChartCard({ children }: { children: ReactNode }) {
 /** `actionsTarget` is the page heading's actions slot, where Refresh and Export sit. */
 export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElement | null }) {
   const [params, setParams] = useSearchParams();
-  // While the custom report builder is open it has its own range and actions, so the page's are hidden.
-  const [building, setBuilding] = useState(false);
-  // The report builder has its own actions; the page heading's slot is hidden while it is open.
-  useEffect(() => {
-    if (!actionsTarget) return;
-    actionsTarget.hidden = building && params.get("tab") === "charts";
-    return () => {
-      actionsTarget.hidden = false;
-    };
-  }, [actionsTarget, building, params]);
   const membership = useMembership();
   const membershipPending = Boolean(membership.loading && !membership.data);
   const isFreeBasicOnly = membership.data?.features["basic-analytics"] === false;
@@ -481,13 +466,13 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
                 </p>
               )}
               <section className="creator-analytics-lock">
-                <h3>Unlock Daily Trends, Funnels, Attribution &amp; CSV Exports</h3>
+                <h3>Unlock 366-Day Trends, Funnels &amp; Bookkeeping CSVs</h3>
                 <p className="small muted">
-                  Your Free account includes aggregate views, downloads, and follower totals above.
-                  Upgrade to inspect date-range charts, traffic sources, conversion funnels, and
-                  exportable reports.
+                  Your Free account includes basic aggregate views, downloads, and follower totals
+                  above. Upgrade to Pro ($19/mo) for 366-day date-range charts, conversion funnels,
+                  and tax/bookkeeping CSV exports.
                 </p>
-                <UpgradeLink feature="basic-analytics" />
+                <UpgradeLink feature="advanced-reporting" />
               </section>
             </div>
           )}
@@ -499,7 +484,7 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
     <MetricCardProvider>
       <section className="creator-analytics">
         {(() => {
-          const actions = !(building && activeTab === "charts") && (
+          const actions = (
             <div className="creator-analytics-actions">
               <button
                 type="button"
@@ -526,7 +511,6 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
         <form
           className="creator-analytics-filters"
           onSubmit={applyRange}
-          hidden={(building && activeTab === "charts") || undefined}
         >
           <label>
             From{" "}
@@ -580,7 +564,6 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
           aria-label="Analytics sections"
           aria-busy={(plus.loading && !plus.data) || undefined}
           inert={(plus.loading && !plus.data) || undefined}
-          hidden={(building && activeTab === "charts") || undefined}
           ref={tabsRef}
         >
           {tabs
@@ -602,20 +585,13 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
                 onClick={() => setTab(tab.id)}
               >
                 {tab.title}
-                {tab.pro && !isPro ? <small>Creator</small> : null}
+                {tab.pro && !isPro ? <small>Pro</small> : null}
               </button>
             ))}
         </nav>
-        {activeTab === "charts" ? (
-          <Suspense fallback={<SectionLoader label="Loading your chart workspace…" />}>
-            <ChartsGraphsTab
-              inheritedRange={{ from, to, interval }}
-              onBuildingChange={setBuilding}
-            />
-          </Suspense>
-        ) : needsPro && !isPro ? (
+        {needsPro && !isPro ? (
           <section className="creator-analytics-lock">
-            <h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Creator and Studio</h3>
+            <h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Pro and Studio</h3>
             <UpgradeLink feature="advanced-reporting" />
           </section>
         ) : (
@@ -980,7 +956,7 @@ function ContentSection({ visual }: { visual: Visual }) {
                       ] as const
                     ).map(([value, label]) => (
                       <span key={label}>
-                        {value === null || value === undefined ? "—" : `${number(value)} ${label}`}
+                        {value === null || value === undefined ? "-" : `${number(value)} ${label}`}
                       </span>
                     ))}
                   </Link>

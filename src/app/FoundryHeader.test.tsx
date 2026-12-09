@@ -12,7 +12,7 @@ const alloyApp = "https://alloy.joinfoundry.xyz";
 // Where Foundry's own address for Alloy and Glint lead on this (local) host.
 const localAlloy = "/alloy";
 const glintApp = "/glint/";
-const explore = ["/", "/projects", "/people", "/marketplace", "/learning", "/jams"];
+const explore = ["/projects", "/testing", "/marketplace", "/learning/courses", "/people"];
 const visitorMore = ["/pricing", "/help/foundry/how-it-works", "/help"];
 
 function render(pathname: string, props: Partial<Parameters<typeof FoundryHeader>[0]> = {}) {
@@ -69,33 +69,35 @@ it("renders the lean 2-group member rail with Pricing and Settings pinned at the
   expect(host.querySelector('.app-rail a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/toolkit"]')).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/business-card"]')?.textContent).toContain("Business Card");
-  expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')?.textContent).toContain("Portfolio & Bio");
-  expect(render("/business-card", { signedIn: true }).querySelector('.app-rail a[href="/business-card"]')?.getAttribute("aria-current")).toBe("page");
-  for (const subPath of ["/workspace/link-hub", "/workspace/proposals"]) {
+  expect(host.querySelector('.app-rail a[href="/business-card"]')).toBeNull();
+  expect(host.querySelector('.app-rail a[href="/workspace/analytics"]')).toBeNull();
+  expect(host.querySelector('.app-rail a[href="/workspace/testing"]')?.textContent).toContain("My Tests");
+  expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')?.textContent).toContain("Presence");
+  for (const subPath of ["/business-card", "/workspace/link-hub"]) {
     const subHost = render(subPath, { signedIn: true });
     expect(subHost.querySelector('.app-rail a[href="/workspace/publishing"]')?.getAttribute("aria-current")).toBe("true");
   }
+  expect(render("/workspace/testing", { signedIn: true }).querySelector('.app-rail a[href="/workspace/testing"]')?.getAttribute("aria-current")).toBe("page");
   expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/pricing", "/workspace/settings"]);
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe("true");
 });
 
 it("gives signed-in phones Workspace in the bottom bar and a lean zero-duplicate More drawer", () => {
   const host = render("/marketplace", { signedIn: true });
-  expect(hrefs(host.querySelectorAll(".phone-tabs a"))).toEqual(["/", "/projects", "/marketplace", "/workspace"]);
+  expect(hrefs(host.querySelectorAll(".phone-tabs a"))).toEqual(["/projects", "/testing", "/marketplace", "/workspace"]);
   expect(host.querySelector(".phone-tabs button")?.textContent).toBe("More");
   const drawer = host.querySelector("dialog.phone-drawer")!;
   // Compact 3-app switcher pills (Foundry, Alloy, Glint; no Glint Studio on phone).
   expect(drawer.querySelector('.family-switch-pills a[href="/glint/"]')).not.toBeNull();
   expect(drawer.querySelector('a[href="/glint/studio"]')).toBeNull();
   // Essential mobile companion items are present without duplicating bottom tabs or heavy desktop tools.
-  for (const href of ["/people", "/learning", "/jams", "/business-card", "/workspace/projects", "/workspace/library", "/workspace/billing", "/workspace/settings"])
+  for (const href of ["/people", "/learning/courses", "/workspace/testing", "/workspace/projects", "/workspace/publishing", "/workspace/library", "/workspace/billing", "/workspace/settings"])
     expect(drawer.querySelector(`a[href="${href}"]`)).not.toBeNull();
-  for (const heavyOrDuplicate of ["/workspace/store", "/workspace/analytics", "/workspace/files"])
+  for (const heavyOrDuplicate of ["/workspace/store", "/workspace/analytics", "/workspace/files", "/jams"])
     expect(drawer.querySelector(`a[href="${heavyOrDuplicate}"]`)).toBeNull();
-  // Signed-out visitors still get Learning in the 4th phone tab slot and How It Works in the More drawer.
+  // Signed-out visitors get Courses in the 4th phone tab slot and How It Works in the More drawer.
   const signedOut = render("/marketplace", { signedIn: false });
-  expect(hrefs(signedOut.querySelectorAll(".phone-tabs a"))).toEqual(["/", "/projects", "/marketplace", "/learning"]);
+  expect(hrefs(signedOut.querySelectorAll(".phone-tabs a"))).toEqual(["/projects", "/testing", "/marketplace", "/learning/courses"]);
   expect(signedOut.querySelector('dialog.phone-drawer a[href="/help/foundry/how-it-works"]')).not.toBeNull();
 });
 

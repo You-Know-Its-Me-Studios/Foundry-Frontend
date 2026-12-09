@@ -28,9 +28,9 @@ type Requirements = {
 };
 const titles: Record<Requirement["id"], string> = {
   account: "Account in Good Standing",
-  identity: "Verify Your Identity",
-  agreement: "Accept the Marketplace Seller Agreement",
-  payments: "Set Up Payments"
+  identity: "Verify Your Identity (Didit)",
+  agreement: "Accept the Creator Payout Agreement",
+  payments: "Connect Unified Stripe Payouts"
 };
 
 /** A paid-publishing rejection names what is missing; everything else is an ordinary error. */
@@ -70,7 +70,8 @@ export function SellingRequirements({
     { enabled: commercial, maxAge: 0 }
   );
   const value = state.data,
-    sellerAgreementComplete = scope !== "marketplace" || value?.requirements.some(item => item.id === "agreement" && item.complete) === true,
+    hasAgreementRequirement = Boolean(value?.requirements.some(item => item.id === "agreement")),
+    sellerAgreementComplete = !hasAgreementRequirement || value?.requirements.some(item => item.id === "agreement" && item.complete) === true,
     current = value?.requirements.find(item => !item.complete && item.id !== "agreement" && (item.id !== "payments" || sellerAgreementComplete)),
     commercialComplete = !commercial || !!commercialState.data && commercialState.data.signing.canSign && ["signed-current", "signed-valid"].includes(commercialState.data.signing.agreement.state),
     ready = (!scope || value?.ready === true) && commercialComplete,
@@ -83,7 +84,8 @@ export function SellingRequirements({
     <Modal title={commercial ? "Commercial Onboarding" : "Selling Requirements"} onClose={close}>
       <div className="selling-requirements form-stack">
         <p>
-          Finish the steps below to continue. Drafts and free products do not need paid seller setup.
+          Complete these steps once to receive payouts across Marketplace, Courses, Glint, and
+          Testing. Drafts and free listings skip this step.
         </p>
         <ErrorBox error={state.error} retry={() => void state.refresh()} />
         {commercial && <ErrorBox error={commercialState.error} retry={() => void commercialState.refresh()} />}
@@ -111,7 +113,7 @@ export function SellingRequirements({
         )}
         {commercial && commercialState.data && <CommercialAgreement value={commercialState.data} done={refresh} />}
         {commercial && commercialState.loading && !commercialState.data && <SectionLoader label="Loading Commercial Access Agreement…" />}
-        {scope === "marketplace" && value && value.requirements.find(item => item.id === "account")?.complete && <SellerAgreementStep done={refresh} />}
+        {hasAgreementRequirement && value && value.requirements.find(item => item.id === "account")?.complete && <SellerAgreementStep done={refresh} />}
         {identityMissing && <AccountIdentity onVerified={() => void refresh()} />}
         {current && current.id !== "identity" && (
           <section className="selling-requirements-current" aria-label={titles[current.id]}>
@@ -197,7 +199,7 @@ function MarketplacePayments({ done }: { done: () => Promise<unknown> }) {
   );
 }
 
-/** Courses, resources and sessions are paid through Creator Payments. */
+/** Unified Stripe Connect v2 onboarding for Courses, Marketplace, Glint, and Testing. */
 function CreatorPaymentsStep({ done }: { done: () => Promise<unknown> }) {
   const { application, data } = useApp(),
     task = useTask();
@@ -205,7 +207,10 @@ function CreatorPaymentsStep({ done }: { done: () => Promise<unknown> }) {
     [opened, setOpened] = useState(false);
   return (
     <div className="form-stack">
-      <p>Connect a payment account through Stripe so learners can pay you.</p>
+      <p>
+        Connect one unified Stripe Connect account to receive payouts across Marketplace, Courses,
+        Glint, and Testing.
+      </p>
       <p className="small muted">{DIRECT_PAYMENTS_NOTE}</p>
       <div className="actions">
         <button
@@ -223,11 +228,7 @@ function CreatorPaymentsStep({ done }: { done: () => Promise<unknown> }) {
             })
           }
         >
-          {opened ? (
-            "Continue Payment Setup"
-          ) : (
-            "Set Up Creator Payments"
-          )}
+          {opened ? "Continue Payout Setup" : "Connect Stripe Payouts"}
         </button>
         {opened && (
           <button

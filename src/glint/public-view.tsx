@@ -5,6 +5,7 @@ import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/avatar";
 import { MediaImage } from "../components/ui/media";
 import { AiDisclosureSummary } from "../components/AiDisclosure";
+import { ProoflineBadge } from "../components/BrandMarks";
 import { IdentityGate } from "../components/IdentityGate";
 import { ContentRatingSummary, RatingBadge } from "../components/RatingBadge";
 import { isRestrictedRating } from "../domain/content-rating";
@@ -13,7 +14,6 @@ import { foundryUrl, glintPath } from "../domain/origins";
 import {
   clockLabel,
   dollars,
-  durationLabel,
   glintApi,
   glintDocumentUrl,
   priceLabel,
@@ -435,9 +435,11 @@ export function PassBandView({ pass }: { pass?: GlintPassState }) {
   return (
     <section className="glint-band" aria-label="Glint Pass">
       <div className="glint-band-copy">
-        <h2>Unlimited time on free games</h2>
+        <h2>Unmetered play on free games</h2>
         <p>
-          Glint Pass is <span className="glint-num">{dollars(offer.monthly)}/month</span>. Paid games are separate purchases.
+          Hosting browser builds and multiplayer relays costs money. Glint Pass is{" "}
+          <span className="glint-num">{dollars(offer.monthly)}/month</span> (included with Pro and Studio) to keep Glint ad-free.
+          Paid games are bought once directly from their creators.
         </p>
       </div>
       <Link className="glint-button" to={glintPath("/glint-pass")}>
@@ -541,9 +543,10 @@ function EmptyArcade({ passBand }: { passBand: ReactNode }) {
               strokeWidth="1.5"
             />
           </svg>
-          <h1 id="glint-opening-title">No games published yet</h1>
+          <h1 id="glint-opening-title">The arcade floor is open.</h1>
           <p className="glint-lede">
-            Nobody has published a game on Glint yet. Check back soon, or publish the first one from Glint Studio.
+            Upload an HTML5 or WebGL ZIP in Glint Studio to ship the first playable build with Brotli-11 delivery, cloud saves, and
+            multiplayer rooms.
           </p>
           <div className="glint-actions">
             <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/studio")}>
@@ -748,10 +751,14 @@ export function Proofline({ proofline }: { proofline: { earned: boolean; identit
       <h2>Proofline</h2>
       <p>
         {proofline.earned
-          ? "This creator has earned Proofline. Their identity is verified, they have published work and an active community, and their account is in good standing."
-          : "This creator hasn't earned Proofline yet."}
+          ? "This creator has earned Proofline. Their identity is verified through Didit, they have published work and an active community, and their account is in good standing. Proofline cannot be bought."
+          : proofline.identityVerified
+            ? "This creator has verified their identity through Didit (free on Foundry). Full Proofline unlocks after shipping work with sustained community standing."
+            : "This creator hasn't verified their identity or earned Proofline yet."}
       </p>
-      <p className="glint-muted">{proofline.identityVerified ? "Identity verified" : "Identity not verified"}</p>
+      <p className="glint-muted">
+        {proofline.identityVerified ? "Didit identity verified" : "Identity not verified"}
+      </p>
     </section>
   );
 }
@@ -775,7 +782,23 @@ export function GlintCreatorView({
       <header className="glint-channel">
         <Avatar person={creator} size="large" />
         <div className="glint-channel-copy">
-          <h1>{creator.name}</h1>
+          <h1>
+            {creator.name}
+            {(creator.proofline.earned || creator.proofline.identityVerified) && (
+              <>
+                {" "}
+                <ProoflineBadge
+                  size="small"
+                  earned
+                  label={
+                    creator.proofline.earned
+                      ? "Proofline Approved"
+                      : "Verified Creator (Didit)"
+                  }
+                />
+              </>
+            )}
+          </h1>
           {creator.headline && <p className="glint-lede">{creator.headline}</p>}
           <dl className="glint-channel-counts">
             <div>
@@ -830,7 +853,10 @@ export function PassHeader() {
   return (
     <header className="glint-pass-head">
       <h1>Glint Pass</h1>
-      <p className="glint-lede">Unlimited time on free games. Paid games are separate purchases.</p>
+      <p className="glint-lede">
+        Unmetered browser play on every free game. Hosting browser builds and multiplayer relays costs money; Glint Pass covers the
+        servers while we stay ad-free (included with paid Foundry plans). Paid games are bought once directly from their creators.
+      </p>
     </header>
   );
 }
@@ -922,16 +948,16 @@ export function PassIncluded() {
       <ul className="glint-check-list">
         <li>
           <Check size={18} aria-hidden="true" />
-          Unlimited time on every free game
+          Unmetered play on every free game on Glint
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
-          No monthly 5-hour limit
+          Covers hosting and multiplayer relays while Glint stays ad-free
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
           <span>
-            Included with <a href={foundryUrl("/pricing")}>paid Foundry plans</a>, or standalone on Free
+            Included with <a href={foundryUrl("/pricing")}>Foundry Pro and Studio</a>, or standalone on Free
           </span>
         </li>
       </ul>
@@ -1011,11 +1037,23 @@ export function GameHeadCopy({ data, genres }: { data: GamePageData; genres?: Gl
 }
 
 export function GameCreator({ creator, onFollowChange }: { creator: GamePageData["creator"]; onFollowChange: (on: boolean) => void }) {
+  const verified = Boolean(creator.proofline?.earned || creator.proofline?.identityVerified);
+  const badgeLabel = creator.proofline?.earned
+    ? "Proofline Approved (Verified Creator)"
+    : "Verified Identity (Didit)";
   return (
     <div className="glint-creator">
       <Link to={glintPath(`/creators/${creator.handle}`)} className="glint-creator-link">
         <Avatar person={creator} size="small" />
         <span>{creator.name}</span>
+        {verified && (
+          <span className="glint-creator-verified" title={badgeLabel}>
+            <ProoflineBadge size="small" earned label={badgeLabel} />
+            <span className="glint-verified-pill">
+              {creator.proofline?.earned ? "Proofline" : "Verified"}
+            </span>
+          </span>
+        )}
       </Link>
       <FollowButton
         creatorId={creator.id}
@@ -1347,15 +1385,7 @@ export function AccessActionView({
         )}
       </div>
       <p className="glint-muted">
-        {freeMeter?.pass ? (
-          "Included with your Pass"
-        ) : freeMeter ? (
-          <>
-            <span className="glint-num">{durationLabel(freeMeter.free.remaining)}</span> of free play left this month
-          </>
-        ) : (
-          "Free to play"
-        )}
+        {freeMeter?.pass ? "Included with Glint Pass" : "Free to play"}
       </p>
     </div>
   );

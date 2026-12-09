@@ -1,6 +1,5 @@
 import type { ComponentType } from "react";
 import { matchRoutes } from "react-router-dom";
-import { EDITORIAL_PATHS } from "../domain/editorial-paths";
 
 // A page entry accepts its own props; the table only records them.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -19,24 +18,18 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { path: "/projects/:projectId/presskit", load: () => import("../pages/ProjectPresskit").then(module => module.ProjectPresskit) },
   { path: "/projects/:projectId/roles/:roleId", load: () => import("../pages/RoleDetail").then(module => module.RoleDetail) },
   { path: "/people/:personId", load: () => import("../pages/PersonDetail").then(module => module.PersonDetail) },
+  { path: "/testing", load: () => import("../pages/Testing").then(module => module.Testing) },
   { path: "/learning", load: () => import("../courses/CourseCatalog").then(module => module.LearningHome) },
   { path: "/learning/courses", load: () => import("../courses/CourseCatalog").then(module => module.CourseCatalog) },
   { path: "/learning/courses/:courseId", load: () => import("../courses/CourseOverview").then(module => module.CourseOverview) },
   { path: "/learning/courses/:courseId/lessons/:lessonId", load: () => import("../courses/CourseReader").then(module => module.CourseReader) },
-  { path: "/learning/resources", load: () => import("../pages/Learning").then(module => module.Learning) },
-  { path: "/learning/sessions", load: () => import("../pages/Learning").then(module => module.Learning), props: { kind: "sessions" } },
-  { path: "/learning/challenges", load: () => import("../pages/Learning").then(module => module.Learning), props: { kind: "sessions", challenges: true } },
   { path: "/learning/resources/:id", load: () => import("../pages/RecordDetail").then(module => module.RecordDetail), props: { kind: "resources" } },
-  { path: "/learning/sessions/:id", load: () => import("../pages/RecordDetail").then(module => module.RecordDetail), props: { kind: "sessions" } },
-  { path: "/learning/challenges/:id", load: () => import("../pages/RecordDetail").then(module => module.RecordDetail), props: { kind: "sessions" } },
   { path: "/learning/start/:path", load: () => import("../pages/BeginLearning").then(module => module.LearningStart) },
-  ...EDITORIAL_PATHS.map(path => ({ path, load: () => import("../pages/EditorialGuide").then(module => module.EditorialGuide), props: { path } })),
   { path: "/marketplace", load: () => import("../pages/Marketplace").then(module => module.Marketplace) },
   { path: "/marketplace/seller-agreement", load: () => import("../pages/SellerAgreement").then(module => module.SellerAgreement) },
   { path: "/marketplace/products/:id", load: () => import("../pages/MarketplaceProduct").then(module => module.MarketplaceProduct) },
   { path: "/stores/:id", load: () => import("../pages/MarketplaceStoreCart").then(module => module.MarketplaceStore) },
   { path: "/portfolio/:personId", load: () => import("../pages/Portfolio").then(module => module.PublicPortfolio) },
-  { path: "/news", load: () => import("../pages/News").then(module => module.News) },
   { path: "/blog", load: () => import("../pages/BlogIndex").then(module => module.BlogIndex) },
   { path: "/blog/:slug", load: () => import("../pages/BlogPost").then(module => module.BlogPost) },
   { path: "/pricing", load: () => import("../pages/Pricing").then(module => module.Pricing) },

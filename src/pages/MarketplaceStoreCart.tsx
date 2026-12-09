@@ -28,8 +28,7 @@ import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
 import { glintUrl } from "../domain/origins";
 import type { MediaAttachment } from "../domain/models";
-import { ProoflineBadge } from "../components/BrandMarks";
-import { useProfileProof } from "../components/MarketTrust";
+import { VerifiedCreatorBadge, useProfileProof } from "../components/MarketTrust";
 
 /** The creator's browser games, which live on Glint, below the Marketplace listings. */
 function AlsoOnGlint({ games, only = false }: { games: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[]; only?: boolean }) {
@@ -136,9 +135,10 @@ export function MarketplaceStore() {
                 <div className="commerce-store-title">
                   <div className="inline-badges">
                     <h1>{s.name}</h1>
-                    {ownerProof.data?.proofline?.earned && (
-                      <ProoflineBadge size="small" iconSize={22} />
-                    )}
+                    <VerifiedCreatorBadge
+                      verified={ownerProof.data?.identityVerified}
+                      prooflineEarned={ownerProof.data?.proofline?.earned}
+                    />
                     {s.demo && <Badge>Sample</Badge>}
                   </div>
                   <p>{s.description}</p>

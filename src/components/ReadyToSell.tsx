@@ -29,12 +29,12 @@ export function useSellingReadiness(scope: SellingScope, enabled: boolean) {
 
 const accountItems: Record<SellingScope, { id: string; label: string; requires: string[] }[]> = {
   marketplace: [
-    { id: "agreement", label: "Seller Agreement Accepted", requires: ["account", "agreement"] },
-    { id: "payouts", label: "Payouts Connected and Verified", requires: ["identity", "payments"] }
+    { id: "agreement", label: "Creator Payout Agreement Accepted", requires: ["account", "agreement"] },
+    { id: "payouts", label: "Unified Stripe Payouts Connected & Verified", requires: ["identity", "payments"] }
   ],
   learning: [
-    { id: "account", label: "Account in Good Standing", requires: ["account"] },
-    { id: "payouts", label: "Payouts Connected and Verified", requires: ["identity", "payments"] }
+    { id: "account", label: "Creator Payout Agreement & Good Standing", requires: ["account", "agreement"] },
+    { id: "payouts", label: "Unified Stripe Payouts Connected & Verified", requires: ["identity", "payments"] }
   ]
 };
 

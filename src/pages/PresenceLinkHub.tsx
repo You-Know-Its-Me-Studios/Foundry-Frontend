@@ -4,10 +4,8 @@ import { AccountPage } from "../app/AccountLayout";
 import { useApp, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import {
-  SandboxPreviewBanner,
-  SandboxUnlockButton,
-  useMembership,
-  useUpgradeDraft
+  UpgradeLink,
+  useMembership
 } from "../components/MembershipTools";
 import { CopyTextButton, PresenceHubBar } from "../components/PresenceHubBar";
 import { Badge, ErrorBox, Field } from "../components/ui";
@@ -100,7 +98,8 @@ export function PresenceLinkHub() {
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
-  const linkHubLocked = Boolean(membership.data) && !features["link-in-bio-hub"];
+  const [analyticsEntitled, setAnalyticsEntitled] = useState(false);
+  const canViewAnalytics = analyticsEntitled || Boolean(features["link-hub-analytics"]);
 
   const [ctx, setCtx] = useState<EcosystemContext>({
     stores: [],
@@ -134,8 +133,6 @@ export function PresenceLinkHub() {
   const [newLinkFeatured, setNewLinkFeatured] = useState(false);
   const [linkStats, setLinkStats] = useState<{ views30d: number; clicks30d: number } | null>(null);
 
-  useUpgradeDraft("link-hub", linkHub, setLinkHub, Boolean(membership.data));
-
   useEffect(() => {
     request<EcosystemContext>("/member-tools/toolkit-context")
       .then(data => {
@@ -152,8 +149,11 @@ export function PresenceLinkHub() {
         });
       })
       .catch(() => undefined);
-    request<{ hub: LinkHubResponse }>("/member-tools/link-hub")
+    request<{ entitled?: boolean; analyticsEntitled?: boolean; hub: LinkHubResponse }>(
+      "/member-tools/link-hub"
+    )
       .then(r => {
+        if (typeof r.analyticsEntitled === "boolean") setAnalyticsEntitled(r.analyticsEntitled);
         if (r.hub) {
           setLinkHub(toLinkHubPayload(r.hub));
           setSavedHub(Boolean(r.hub.updatedAt));
@@ -163,7 +163,7 @@ export function PresenceLinkHub() {
   }, []);
 
   useEffect(() => {
-    if (membership.loading || !membership.data || linkHubLocked) return;
+    if (membership.loading || !canViewAnalytics) return;
     let active = true;
     request<{ views30d: number; clicks30d: number }>("/member-tools/link-hub/analytics")
       .then(stats => {
@@ -173,12 +173,15 @@ export function PresenceLinkHub() {
     return () => {
       active = false;
     };
-  }, [membership.loading, membership.data, linkHubLocked]);
+  }, [membership.loading, canViewAnalytics]);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "https://joinfoundry.xyz";
   const cleanSlug = finalizeSlug(linkHub.slug);
   const publicLinkUrl = cleanSlug ? `${origin}/links/${encodeURIComponent(cleanSlug)}` : "";
-  const liveReady = !linkHubLocked && savedHub && linkHub.enabled && Boolean(cleanSlug);
+  const canonicalProfileUrl = ctx.profile?.handle
+    ? `${origin}/people/${encodeURIComponent(ctx.profile.handle)}`
+    : "";
+  const liveReady = savedHub && linkHub.enabled && Boolean(cleanSlug);
 
   const moveLink = (index: number, delta: number) => {
     setLinkHub(h => {
@@ -202,22 +205,36 @@ export function PresenceLinkHub() {
           <section className="toolkit-card">
             <div className="toolkit-card-head">
               <div>
-                <h2>Custom Link-in-Bio Hub</h2>
+                <h2>Link-in-Bio (Free)</h2>
                 <p className="toolkit-card-sub">
-                  One clean landing page connecting your Business Card, Portfolio, Storefront, Glint
-                  games, and external links.
+                  Your links appear on your canonical profile hub ({canonicalProfileUrl || "/people/you"}) and at /links/{cleanSlug || "you"}. Basic Link-in-Bio is free for all accounts; 30-day click analytics are included in Pro.
                 </p>
               </div>
+              <Badge tone="active">Free</Badge>
             </div>
-            {linkHubLocked && <SandboxPreviewBanner feature="link-in-bio-hub" />}
 
-            {publicLinkUrl && !linkHubLocked && (
+            {publicLinkUrl && (
               <div className="toolkit-url-bar">
                 <div>
                   <code>{publicLinkUrl}</code>
-                  {liveReady && linkStats ? (
+                  {liveReady && canViewAnalytics && linkStats ? (
                     <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
                       Last 30 days: {linkStats.views30d} views · {linkStats.clicks30d} clicks
+                    </div>
+                  ) : liveReady && !canViewAnalytics ? (
+                    <div
+                      className="muted"
+                      style={{
+                        fontSize: 12,
+                        marginTop: 4,
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        gap: 8
+                      }}
+                    >
+                      <span>30-day click analytics are included in Pro ($19/mo).</span>
+                      <UpgradeLink feature="link-hub-analytics">Unlock Click Analytics</UpgradeLink>
                     </div>
                   ) : !liveReady ? (
                     <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
@@ -524,30 +541,26 @@ export function PresenceLinkHub() {
 
             <div className="toolkit-divider">
               <div className="toolkit-actions">
-                {linkHubLocked ? (
-                  <SandboxUnlockButton feature="link-in-bio-hub" verb="Publish" />
-                ) : (
-                  <button
-                    type="button"
-                    className="button small"
-                    disabled={task.pending || membership.loading}
-                    onClick={() =>
-                      void task.run(async () => {
-                        const payload = toLinkHubPayload(linkHub);
-                        const saved = await request<LinkHubResponse>(
-                          "/member-tools/link-hub",
-                          "PUT",
-                          payload
-                        );
-                        setLinkHub(toLinkHubPayload(saved));
-                        setSavedHub(true);
-                        toast("Link-in-Bio Hub saved!");
-                      })
-                    }
-                  >
-                    Save Link-in-Bio Hub
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="button small"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      const payload = toLinkHubPayload(linkHub);
+                      const saved = await request<LinkHubResponse>(
+                        "/member-tools/link-hub",
+                        "PUT",
+                        payload
+                      );
+                      setLinkHub(toLinkHubPayload(saved));
+                      setSavedHub(true);
+                      toast("Link-in-Bio saved.");
+                    })
+                  }
+                >
+                  Save Link-in-Bio
+                </button>
               </div>
             </div>
           </section>

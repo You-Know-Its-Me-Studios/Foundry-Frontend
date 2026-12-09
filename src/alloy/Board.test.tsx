@@ -412,7 +412,8 @@ it("organizes Task Details into sticky Overview, Agent & Scope, and Discussion t
   expect(agentPanel.textContent).toContain("src/auth/*");
   expect(agentPanel.textContent).toContain("Draft Coding-Agent Prompt");
   expect(agentPanel.textContent).toContain("Copy Context for Agent");
-  expect(agentPanel.textContent).toContain("Post Session Capsule");
+  expect(agentPanel.textContent).toContain("Post AI Handoff");
+  expect(agentPanel.textContent).toContain("AI Handoffs");
   await act(() => tabs[2].click());
   const discussionPanel = container.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!;
   expect(discussionPanel.textContent).toContain("Comments");

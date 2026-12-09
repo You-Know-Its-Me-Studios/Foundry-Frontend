@@ -437,9 +437,10 @@ export interface ListResult<T> {
   page: number;
   pageSize: number;
 }
+export type OptionATier = "free" | "pro" | "studio";
 export type PersonaTier = "free" | "solo" | "creator" | "studio";
 export type LegacyTier = "plus" | "pro";
-export type CatalogTier = PersonaTier | LegacyTier;
+export type CatalogTier = OptionATier | PersonaTier | LegacyTier;
 export type MembershipTier = CatalogTier | "custom";
 export type FeaturePackId = "pack-portfolio" | "pack-storefront" | "pack-gamedev" | "pack-team";
 export type RecurringAddonId =
@@ -539,7 +540,8 @@ export interface PricingConfig {
   memberships?: Partial<Record<CatalogTier, MembershipBenefits>> & {
     free: MembershipBenefits;
   };
-  personaTiers?: readonly PersonaTier[];
+  activeTiers?: readonly OptionATier[];
+  personaTiers?: readonly (OptionATier | PersonaTier)[];
   featurePacks?: Record<FeaturePackId, FeaturePackDefinition>;
   recurringAddons?: Record<RecurringAddonId, RecurringAddonDefinition>;
   oneTimePasses?: Record<OneTimePassKind, OneTimePassDefinition>;

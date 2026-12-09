@@ -8,9 +8,9 @@ Foundry runs one Model Context Protocol (MCP) server for the whole site. Connect
 
 ## What the Server Does
 
-Without signing in, an agent can search the Marketplace, courses, projects and open roles, read public profiles and the public Alloy Home feed, and read a product's Package X-Ray summary and its publisher's Proofline. It can also look up the Glint SDK's rules, API and engine guides while it builds a game.
+Without signing in, an agent can search the Marketplace, courses, projects and open roles, read public profiles and the public Alloy Pulse feed, and read a product's Package X-Ray summary and its publisher's Proofline. It can also look up the Glint SDK's rules, API and engine guides while it builds a game.
 
-Signed in, it works with your stores and listings, your courses and lessons, your projects, Hubs and Kanban cards, Alloy Home and your inbox, only in the areas you allowed. Every call is checked again against your real permissions on Foundry at that moment. An agent can never do more than you could do yourself.
+Signed in, it works with your stores and listings, your courses and lessons, your projects, Hubs and Kanban cards, Alloy Pulse and your inbox, only in the areas you allowed. Every call is checked again against your real permissions on Foundry at that moment. An agent can never do more than you could do yourself.
 
 Foundry doesn't run an AI model for this. The app you connect runs the model, and Foundry's server answers its calls.
 

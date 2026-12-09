@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SellerNetPreview, sellerNet, useSellerFeeTerms } from "../../components/SellerNetPreview";
 import { useApp } from "../../app/state";
-import { FOUNDRY_ORIGIN, glintPath } from "../../domain/origins";
+import { FOUNDRY_ORIGIN, foundryUrl, glintPath } from "../../domain/origins";
 import { GlintLoader } from "../brand";
 import { GlintError, useGlintResource } from "../GlintPages";
 import { requestState, SupportThread } from "../support";
@@ -257,9 +257,9 @@ function Payouts({ returning = false }: { returning?: boolean }) {
           </div>
         ) : needsAgreement ? (
           <div className="studio-payout-step">
-            <h2 className="studio-payout-step-title">Accept the Marketplace Seller Agreement</h2>
+            <h2 className="studio-payout-step-title">Accept the Foundry Creator Payout Agreement</h2>
             <p className="glint-muted">
-              Review and accept the Marketplace Seller Agreement before connecting Stripe payouts.
+              Accept once to cover Stripe payouts across Glint, Marketplace, Courses, and Testing.
               {requirements.agreement.version ? ` (Version ${requirements.agreement.version})` : ""}
             </p>
             <p>
@@ -269,7 +269,7 @@ function Payouts({ returning = false }: { returning?: boolean }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Read the Marketplace Seller Agreement
+                Read the Creator Payout Agreement
               </a>
             </p>
             <label className="glint-check">
@@ -283,7 +283,7 @@ function Payouts({ returning = false }: { returning?: boolean }) {
                 disabled={!consent || accepting}
                 onClick={() => void acceptAgreement()}
               >
-                {accepting ? "Saving…" : "Accept Seller Agreement"}
+                {accepting ? "Saving…" : "Accept Payout Agreement"}
               </button>
             </div>
           </div>
@@ -570,13 +570,31 @@ export function StudioPayoutsPage() {
   if (!account) return <StudioSignedOut />;
   const returning = params.get("payment") === "return";
   return (
-    <StudioSheet title="Payouts" lede="Where the money from your paid games is sent.">
+    <StudioSheet
+      title="Sales & Payouts"
+      lede="One Stripe Connect payout account shared with Foundry Store and Courses, plus paid game orders and shared storage."
+    >
       {returning && (
         <p className="glint-note" role="status">
           Back from payout setup. Your status below updates once Stripe confirms it.
         </p>
       )}
-      <Payouts returning={returning} />
+      <div className="studio-entries">
+        <Section title="Stripe Payouts" id="payouts">
+          <Payouts returning={returning} />
+          <div className="glint-actions" style={{ marginTop: 12 }}>
+            <a className="glint-button" href={foundryUrl("/workspace/store")}>
+              Manage Store &amp; Payouts in Foundry
+            </a>
+          </div>
+        </Section>
+        <Section title="Orders & Refunds" id="orders">
+          <Orders />
+        </Section>
+        <Section title="Shared Storage" id="storage">
+          <Storage />
+        </Section>
+      </div>
     </StudioSheet>
   );
 }
@@ -591,7 +609,7 @@ export function StudioStoragePage() {
   );
 }
 
-/** Legacy deep link for Game Manuals: each game's manuals also live inside its Features & Manuals tab. */
+/** Legacy deep link for Game Manuals: each game's manuals live inside its SDK & Features tab. */
 export function StudioDocsPage() {
   const { account } = useApp();
   const [params, setParams] = useSearchParams();
@@ -615,7 +633,7 @@ export function StudioDocsPage() {
       ) : !selected ? (
         <div className="studio-sheet-body">
           <p className="glint-muted">
-            Create a game in <Link to={glintPath("/studio")}>Releases</Link> first, then add its manuals in its Features &amp; Manuals tab.
+            Create a game in <Link to={glintPath("/studio")}>Releases</Link> first, then add its manuals in its SDK &amp; Features tab.
           </p>
         </div>
       ) : (

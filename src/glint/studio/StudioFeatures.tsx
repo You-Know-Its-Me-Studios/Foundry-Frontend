@@ -244,7 +244,7 @@ export function StudioTelemetry({ gameId }: { gameId: string }) {
       ) : (
         <p className="glint-muted" style={{ marginTop: 10 }}>
           {entitled === false
-            ? "Unlock Glint Game Telemetry on Creator, Studio, or the Game Dev Pack to inspect session funnels and crash logs."
+            ? "Unlock Glint Game Telemetry on Pro or Studio to inspect session funnels and runtime crash logs."
             : "No telemetry events recorded in the last 30 days yet."}
         </p>
       )}

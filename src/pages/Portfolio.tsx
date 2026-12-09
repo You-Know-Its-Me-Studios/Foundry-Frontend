@@ -22,11 +22,11 @@ import {
 import { PageNavigation } from "../components/PageNavigation";
 import { portfolioDestination } from "../services/portfolioDestination";
 import { publicRedirect } from "../domain/public-redirect";
-import { ArrowUpRight, ArrowRight, Check, IdentificationCard, Sparkle } from "@/components/icons";
+import { ArrowUpRight, ArrowRight, Check, IdentificationCard } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 
-import { Badge, ErrorBox, Field, FirstVisitTip, HintTip, PageHead, Unavailable } from "../components/ui";
+import { Badge, ErrorBox, Field, PageHead, Unavailable } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
 
 import type { DomainInstructions } from "../domain/expansion";
@@ -249,15 +249,11 @@ function VerifiedTrustBadgeBanner() {
     <section className="panel toolkit-card" style={{ marginBottom: 16 }}>
       <div className="toolkit-card-head">
         <div>
-          <h2>
-            Identity Verification <HintTip term="identity-verification" align="start" />
-          </h2>
+          <h2>Didit Identity Verification (Free)</h2>
           <p className="toolkit-card-sub">
             {status.badgeActive
-              ? "Your Verified checkmark is live across your profile, Marketplace storefront, and Glint game pages."
-              : status.entitled
-                ? "Included with your plan. Verify your ID to show a Verified checkmark on your profile, store, and game pages."
-                : "Show a Verified checkmark across Foundry, Marketplace, and Glint so buyers and collaborators know you're real (included in Studio, or one-time on Pricing)."}
+              ? "Your free Verified Proofline badge is live across your profile, storefront, products, and Glint games."
+              : "Verify your identity once for free with Didit to display a Verified badge across your profile, storefront, products, and Glint games. Verification cannot be bought."}
           </p>
         </div>
         <div className="toolkit-row-actions">
@@ -265,11 +261,8 @@ function VerifiedTrustBadgeBanner() {
             {status.badgeActive ? "Verified" : "Unverified"}
           </Badge>
           {!status.badgeActive && (
-            <Link
-              className="button subtle small"
-              to={status.entitled ? "/workspace/commercial-onboarding" : "/pricing?tab=passes"}
-            >
-              {status.entitled ? "Verify Your ID" : "Get Verified"}
+            <Link className="button subtle small" to="/workspace/security#identity">
+              Verify Identity (Free)
             </Link>
           )}
         </div>
@@ -277,6 +270,17 @@ function VerifiedTrustBadgeBanner() {
     </section>
   );
 }
+
+type PortfolioLead = {
+  id: string;
+  senderName: string;
+  senderEmail: string;
+  company: string;
+  budget: string;
+  message: string;
+  status: string;
+  createdAt: string;
+};
 
 function PortfolioExtrasPanel({
   portfolioId,
@@ -290,6 +294,7 @@ function PortfolioExtrasPanel({
   const membership = useMembership();
   const features = membership.data?.features || {};
   const [hasNdaPasscode, setHasNdaPasscode] = useState(false);
+  const [leads, setLeads] = useState<PortfolioLead[]>([]);
   const [extras, setExtras] = useState({
     hideFoundryBranding: false,
     ndaEnabled: false,
@@ -327,23 +332,23 @@ function PortfolioExtrasPanel({
         });
       })
       .catch(() => undefined);
+    request<{ items: PortfolioLead[] }>("/member-tools/portfolio-leads")
+      .then(r => setLeads(r.items || []))
+      .catch(() => undefined);
   }, [portfolioId]);
 
   return (
     <section className="panel toolkit-card" style={{ marginTop: 20 }}>
       <div className="toolkit-card-head">
         <div>
-          <h2>White-Label, NDA Vault &amp; Hire Me Form</h2>
+          <h2>White-Label, NDA Vault &amp; Hire Me Leads</h2>
           <p className="toolkit-card-sub">
             Configure visitor access, branding, and client inquiry capture for{" "}
-            <strong>{portfolioTitle}</strong>.
+            <strong>{portfolioTitle}</strong>. Included in Pro and Studio.
           </p>
         </div>
         <div className="toolkit-row-actions">
           {!features["white-label-portfolio"] && <UpgradeLink feature="white-label-portfolio" />}
-          <Link className="button subtle small" to="/workspace/proposals">
-            Open Lead Inbox
-          </Link>
         </div>
       </div>
 
@@ -445,6 +450,51 @@ function PortfolioExtrasPanel({
           Save Portfolio Access &amp; Branding
         </button>
       </div>
+      {leads.length > 0 && (
+        <div className="toolkit-divider" style={{ marginTop: 16 }}>
+          <strong style={{ fontSize: 14 }}>Hire Me Lead Inbox ({leads.length})</strong>
+          <div className="toolkit-list" style={{ marginTop: 8 }}>
+            {leads.map(lead => (
+              <div key={lead.id} className="toolkit-row">
+                <div className="toolkit-row-main">
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <strong>{lead.senderName}</strong>
+                    <span className="muted" style={{ fontSize: 13 }}>
+                      {lead.senderEmail}
+                    </span>
+                    {lead.company && <Badge>{lead.company}</Badge>}
+                    {lead.budget && <Badge>{lead.budget}</Badge>}
+                    <Badge>{lead.status}</Badge>
+                  </div>
+                  <p style={{ margin: "6px 0 0", fontSize: 14 }}>{lead.message}</p>
+                </div>
+                {lead.status !== "replied" && (
+                  <div className="toolkit-row-actions">
+                    <button
+                      type="button"
+                      className="button subtle small"
+                      disabled={task.pending}
+                      onClick={() =>
+                        void task.run(async () => {
+                          await request(`/member-tools/portfolio-leads/${lead.id}`, "PATCH", {
+                            status: "replied"
+                          });
+                          setLeads(prev =>
+                            prev.map(l => (l.id === lead.id ? { ...l, status: "replied" } : l))
+                          );
+                          toast?.("Lead marked as replied.");
+                        })
+                      }
+                    >
+                      Mark Replied
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -495,7 +545,6 @@ function PortfolioPublishing() {
       }
     >
       <PresenceHubBar active="portfolio" />
-      <FirstVisitTip id="portfolio" />
       <VerifiedTrustBadgeBanner />
       <PortfolioDestination
         onSaved={value => {
@@ -541,15 +590,14 @@ function PortfolioPublishing() {
           <section className="panel toolkit-card">
             <div className="toolkit-card-head">
               <div>
-                <p className="eyebrow" style={{ margin: "0 0 6px", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  <Sparkle size={15} aria-hidden="true" />
-                  Solo, Creator &amp; Studio
+                <p className="eyebrow" style={{ margin: "0 0 6px" }}>
+                  Pro &amp; Studio
                 </p>
-                <h2>Hosted Foundry Portfolio &amp; Custom Domain</h2>
+                <h2>Custom-Domain White-Label Portfolio, NDA Vault &amp; Hire Me Leads</h2>
                 <p className="toolkit-card-sub">
-                  Publish a dedicated Foundry portfolio synced with your work samples and verified
-                  contributions, or keep pointing your Portfolio Destination above to any external
-                  website for free.
+                  Your Foundry profile hub, basic Link-in-Bio, and external portfolio link are free.
+                  Upgrade to Pro ($19/mo) for custom-domain white-label portfolios, passcode-gated
+                  NDA vaults, and Hire Me lead capture.
                 </p>
               </div>
               <div className="toolkit-row-actions">

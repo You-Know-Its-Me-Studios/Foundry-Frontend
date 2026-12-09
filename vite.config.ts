@@ -38,9 +38,29 @@ export default defineConfig(({ mode }) => {
         glint: fileURLToPath(new URL("./glint.html", import.meta.url)),
       },
       output: {
-        manualChunks: {
-          "react-vendor": ["react", "react-dom", "react-router-dom"],
-          services: ["./src/services/index.ts"],
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, "/");
+          if (
+            normalized.includes("/node_modules/react/") ||
+            normalized.includes("/node_modules/react-dom/") ||
+            normalized.includes("/node_modules/react-router/") ||
+            normalized.includes("/node_modules/react-router-dom/")
+          ) {
+            return "react-vendor";
+          }
+          if (normalized.includes("/node_modules/three/")) return "three-vendor";
+          if (normalized.includes("/node_modules/fabric/")) return "fabric-vendor";
+          if (normalized.includes("/node_modules/@tiptap/") || normalized.includes("/node_modules/prosemirror-")) {
+            return "tiptap-vendor";
+          }
+          if (
+            normalized.includes("/node_modules/pdf-lib/") ||
+            normalized.includes("/node_modules/@pdf-lib/")
+          ) {
+            return "pdf-vendor";
+          }
+          if (normalized.endsWith("/src/services/index.ts")) return "services";
+          return undefined;
         },
       },
     },

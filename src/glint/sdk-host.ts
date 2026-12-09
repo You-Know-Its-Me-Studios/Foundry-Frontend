@@ -63,6 +63,8 @@ export type GlintSdkHostCallbacks = {
   onSaveConflicts?: (conflicts: GlintSaveConflict[]) => void;
   onWindDownTuckIn?: () => void;
   onFieldPanelPublished?: (info: { panelIndex: number }) => void;
+  onBootReady?: (boot: GlintSdkBoot) => void;
+  onRuntimeError?: (error: { message: string; stack: string; at?: string }) => void;
 };
 
 export interface GlintSdkHostController {
@@ -153,6 +155,7 @@ export function createGlintSdkHost(opts: {
   const bootPromise: Promise<GlintSdkBoot | null> = glintSdkApi
     .boot(opts.slug)
     .then(boot => {
+      if (!destroyed && boot) opts.callbacks.onBootReady?.(boot);
       if (!destroyed && boot?.player) opts.callbacks.onPlayerReady?.(boot.player);
       if (!destroyed && boot?.saveConflicts?.length) opts.callbacks.onSaveConflicts?.(boot.saveConflicts);
       if (!destroyed && boot) {
@@ -642,6 +645,16 @@ export function createGlintSdkHost(opts: {
               await kidsApi.ackKidBreadcrumb(String(payload.id || ""));
             }
             reply(reqId, true, { acknowledged: true });
+            break;
+          }
+          case "telemetry:error":
+          case "telemetry:crash": {
+            const message = String(payload.message || payload.error || "Runtime error").trim().slice(0, 400);
+            const stack = String(payload.stack || "").trim().slice(0, 1500);
+            if (message) {
+              opts.callbacks.onRuntimeError?.({ message, stack, at: new Date().toISOString() });
+            }
+            reply(reqId, true, { recorded: true });
             break;
           }
           default:

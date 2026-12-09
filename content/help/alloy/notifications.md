@@ -55,11 +55,11 @@ Email and in-app choices are in Foundry's **Notification Preferences**:
 | Preference | In-app (bell) | Email |
 | --- | --- | --- |
 | Messages: new messages and conversation activity | On unless you turn it off | Off unless you turn it on |
-| Alloy Home Activity: new followers, and replies, reposts and likes on your posts | On unless you turn it off | Off unless you turn it on |
+| Pulse Activity: new followers, and replies, reposts and likes on your posts | On unless you turn it off | Off unless you turn it on |
 
 **Optional email** must also be on, and your account email verified, for any of these emails to be sent. Alloy emails you about a message only when someone mentions you or replies to you directly, and only if you haven't read the alert 20 minutes later. Message emails follow the same choices as Alloy's alerts, so a muted conversation, or a Hub set to Off, doesn't email you either.
 
-## Alloy Home Activity
+## Pulse Activity
 
 Activity records each new follower, reply, repost and spark once. Undoing a spark, repost or follow and doing it again doesn't send another alert. The Activity tab marks anything new since you last opened it. For more about Pulse, see [Home Feed and Follows](/help/alloy/home-feed-and-follows).
 

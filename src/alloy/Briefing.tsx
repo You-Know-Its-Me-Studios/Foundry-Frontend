@@ -351,7 +351,7 @@ export function HubBriefing({
                       className="alloy-primary"
                       to={alloyPath(`/alloy/communities/${community.id}?view=board`)}
                     >
-                      {canManage ? "Write the first objective" : "Open Kanban Board"}
+                      {canManage ? "Add first task" : "Open Kanban Board"}
                     </Link>
                     <Link
                       className="alloy-secondary"

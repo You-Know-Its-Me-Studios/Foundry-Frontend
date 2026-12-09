@@ -58,7 +58,6 @@ import {
   homeApi,
   tagLabel,
   type FoundryEmbed,
-  type HomeExpressLimits,
   type HomePost,
   type HomeTag,
   type LinkPreview,
@@ -933,7 +932,7 @@ function formatScheduledTime(iso: string) {
 }
 
 /** Schedule a Pulse post and manage the member's scheduled queue. Rendered only when
- * `GET /api/alloy/home/express/limits` grants `scheduledPosts`. */
+ * `GET /api/alloy/home/scheduled` reports `entitled: true` (Pro or Studio). */
 function ScheduleMenu({
   draftText,
   tag,
@@ -1387,32 +1386,27 @@ export function Composer({
   const phone = usePhoneViewport();
   const [expanded, setExpanded] = useState(false);
   const [openScheduleOnExpand, setOpenScheduleOnExpand] = useState(false);
-  const [limits, setLimits] = useState<HomeExpressLimits>();
+  const [canSchedule, setCanSchedule] = useState(false);
   const [queued, setQueued] = useState<ScheduledPulsePost[]>([]);
   const [scheduledNotice, setScheduledNotice] = useState("");
   const verifiedMember = !!profileId && account?.emailVerified !== false && !me?.moderationHidden;
 
   useEffect(() => {
     if (!verifiedMember || replyTo) {
-      setLimits(undefined);
+      setCanSchedule(false);
       setQueued([]);
       return;
     }
     const controller = new AbortController();
     let active = true;
     void homeApi
-      .expressLimits(controller.signal)
-      .then(result => {
+      .scheduled(controller.signal)
+      .then(response => {
         if (!active) return;
-        setLimits(result);
-        if (!result.scheduledPosts) {
-          setQueued([]);
-          return;
-        }
-        return homeApi.scheduled(controller.signal).then(response => {
-          if (!active) return;
-          setQueued(response.items.filter(item => item.status === "scheduled"));
-        });
+        setCanSchedule(Boolean(response.entitled));
+        setQueued(
+          response.entitled ? response.items.filter(item => item.status === "scheduled") : []
+        );
       })
       .catch(() => undefined);
     return () => {
@@ -1574,10 +1568,10 @@ export function Composer({
           <span className="alloy-home-composer-avatar" aria-hidden="true">
             <Avatar person={me} initials />
           </span>
-          <span className="alloy-home-composer-prompt">What are you making?</span>
+          <span className="alloy-home-composer-prompt">Share a build update, diff, screenshot, or shipped link.</span>
           <span className="alloy-home-composer-pill">Post</span>
         </button>
-        {limits?.scheduledPosts && queued.length > 0 && (
+        {canSchedule && queued.length > 0 && (
           <button
             type="button"
             className="alloy-home-schedule-pill alloy-home-schedule-pill-inline"
@@ -1629,18 +1623,7 @@ export function Composer({
     });
   const publish = () =>
     void action.run(async () => {
-      let ready: PostBlock[] = blocks.map(({ key: _key, ...block }) => block as PostBlock);
-      // Each code block gets a last format pass in its language before it is sent.
-      if (ready.some(block => block.kind === "code")) {
-        const { formatCode } = await import("./homeCode");
-        ready = await Promise.all(
-          ready.map(async block =>
-            block.kind === "code" && block.language !== "plaintext"
-              ? { ...block, code: await formatCode(block.code, block.language) }
-              : block
-          )
-        );
-      }
+      const ready: PostBlock[] = blocks.map(({ key: _key, ...block }) => block as PostBlock);
       const sent = publishBlocks(ready);
       if (!sent.length && !image && !attached)
         throw new Error("Write something, add an image or attach your work.");
@@ -1695,7 +1678,7 @@ export function Composer({
             <TextSection
               key={block.key}
               label={replyTo ? "Reply" : "Post"}
-              placeholder={replyTo ? "Write a reply" : "What are you making?"}
+              placeholder={replyTo ? "Write a reply" : "Share a build update, diff, screenshot, or shipped link."}
               value={block.text}
               rows={replyTo ? 1 : 2}
               disabled={action.pending}
@@ -1820,7 +1803,7 @@ export function Composer({
           </button>
           <AttachMenu onPick={setAttached} />
           {!replyTo && <TagMenu tag={tag} onPick={setTag} />}
-          {!replyTo && limits?.scheduledPosts && (
+          {!replyTo && canSchedule && (
             <ScheduleMenu
               draftText={plainDraftText}
               tag={tag}

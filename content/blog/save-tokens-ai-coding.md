@@ -3,7 +3,7 @@ title: "How to Stop Burning Through Tokens on AI Coding Projects"
 description: "Why AI coding agents eat your usage limits so fast, and how to finish a real project without paying for another plan."
 publishedAt: 2026-11-27
 updatedAt: 2026-12-07
-tags: [tokens, claude-code, usage-limits, workflow, vibe-coding]
+tags: [tokens, claude-code, usage-limits, workflow]
 author: leviathanisi
 ---
 
@@ -68,4 +68,4 @@ Upgrading buys more room, but if your sessions are long and unfocused, a bigger 
 
 Start a fresh session per task, keep a short project context file, point prompts at specific files, paste only relevant error lines, and review a plan before generating code.
 
-**Go deeper on Foundry:** See [What Is Hive-Coding?](/learning/hive-coding) for team-scale AI workflows, grab copy-paste setup commands on [Foundry MCP](/mcp), or browse free coding-agent hooks and templates on the [Foundry Marketplace](/marketplace) (every download is checked by [Package X-Ray](/try/package-xray)).
+**Go deeper on Foundry:** See [What Is Hive-Coding?](/help/foundry/hive-coding) for team-scale AI workflows, grab copy-paste setup commands on [Foundry MCP](/mcp), or browse free coding-agent hooks and templates on the [Foundry Marketplace](/marketplace) (every download is checked by [Package X-Ray](/try/package-xray)).

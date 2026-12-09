@@ -189,7 +189,7 @@ it("adds each drafted task to the Backlog linked to the thread", async () => {
   expect(host.textContent).toContain("2 tasks added to the Backlog");
 });
 
-it("shows HIVE_CONTEXT.md and links to Alloy AI Agents settings in ContextPackDialog", async () => {
+it("shows HIVE_CONTEXT.md, TASK.md, and simplified AI Handoff in Agent Context / MCP dialog and links to Foundry AI Agents", async () => {
   mocks.pack.mockResolvedValue({
     hub: { id: "hub", name: "Garden" },
     format: "markdown",
@@ -198,15 +198,23 @@ it("shows HIVE_CONTEXT.md and links to Alloy AI Agents settings in ContextPackDi
     markdown: "# HIVE_CONTEXT: Garden"
   });
   await render(<ContextPackDialog hubId="hub" close={() => undefined} />);
+  const tabLabels = [...host.querySelectorAll('[role="tab"]')].map(item => item.textContent?.trim());
+  expect(tabLabels).toEqual(["HIVE_CONTEXT.md", "TASK.md", "AI Handoff"]);
   expect(host.textContent).toContain("Download HIVE_CONTEXT.md");
   expect(host.textContent).toContain("# HIVE_CONTEXT: Garden");
   const agentsLink = [...host.querySelectorAll("a")].find(item =>
-    item.getAttribute("href")?.includes("/alloy/settings/agents")
+    item.getAttribute("href")?.includes("/workspace/agents")
   );
   expect(agentsLink).toBeDefined();
+  const handoffTab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(item =>
+    item.textContent?.includes("AI Handoff")
+  );
+  expect(handoffTab).toBeDefined();
+  await act(async () => handoffTab!.click());
+  expect(host.textContent).toContain("Handoff Summary");
 });
 
-it("renders HubHeader tabs, Rooms unread count, lazy Active Locks pill, and 1-click Context Pack", async () => {
+it("renders HubHeader tabs, Rooms unread count, lazy Active Locks pill, Send Build to Testers, and 1-click Agent Context / MCP", async () => {
   mocks.boardList.mockResolvedValue({
     columns: {
       "in-progress": {
@@ -254,6 +262,9 @@ it("renders HubHeader tabs, Rooms unread count, lazy Active Locks pill, and 1-cl
   const locksLink = host.querySelector<HTMLAnchorElement>(".alloy-hub-header-locks");
   expect(locksLink?.getAttribute("href")).toContain("view=board&locked=yes");
   expect(locksLink?.textContent).toContain("1 Lock");
+  const testerLink = host.querySelector<HTMLAnchorElement>(".alloy-hub-header-test");
+  expect(testerLink?.getAttribute("href")).toContain("/testing/new?hubId=hub-1");
+  expect(testerLink?.textContent).toContain("Send Build to Testers");
   const ctxButton = host.querySelector<HTMLButtonElement>(".alloy-hub-header-ctx")!;
   await act(async () => ctxButton.click());
   expect(host.textContent).toContain("Download HIVE_CONTEXT.md");

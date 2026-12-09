@@ -5,7 +5,6 @@ import { createBrowserRouter, RouterProvider, useLocation } from "react-router-d
 import { PageResourceCache } from "../../src/app/resources";
 import { AppContext } from "../../src/app/state";
 import { AlloyAppearanceContext } from "../../src/alloy/appearance";
-import { CandidateNote } from "../../src/pages/MembershipWorkspace";
 import { CourseExerciseContent } from "../../src/courses/CourseExerciseContent";
 import { LearningInstruction as CourseInstruction } from "../../src/courses/LearningInstruction";
 import { MyFiles, ExistingFilePicker } from "../../src/files/MyFiles";
@@ -102,34 +101,7 @@ function Fixture() {
     </div>
   );
   let content: React.ReactNode;
-  if (path.includes("notes"))
-    content = (
-      <>
-        <CandidateNote
-          project="fixture-project"
-          row={{
-            id: "note-one",
-            personId: "candidate-one",
-            person: { name: "First Candidate" },
-            note: "First private note",
-            revision: 1
-          }}
-          saved={async () => {}}
-        />
-        <CandidateNote
-          project="fixture-project"
-          row={{
-            id: "note-two",
-            personId: "candidate-two",
-            person: { name: "Second Candidate" },
-            note: "Second private note",
-            revision: 2
-          }}
-          saved={async () => {}}
-        />
-      </>
-    );
-  else if (path.includes("products")) content = <MarketplaceProduct />;
+  if (path.includes("products")) content = <MarketplaceProduct />;
   else if (path.includes("recruitment")) content = <FoundryConversation />;
   else if (path.includes("support")) content = <SupportConversation caseId="test-case" />;
   else if (path.includes("history")) content = <CollaborationHistory />;

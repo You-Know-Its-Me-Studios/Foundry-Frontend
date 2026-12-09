@@ -338,7 +338,7 @@ export function ResourceCard({
             {r.access === "free"
               ? "Free"
               : r.plusIncluded
-                ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Solo, Creator & Studio`
+                ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Pro & Studio`
                 : dollars(r.price.amount)}
           </strong>
           <BrowseFacts
@@ -435,7 +435,7 @@ export function PurchaseButton({
         `membership-return:${person?.id}`,
         JSON.stringify({
           path: safeTaskReturn(params.get("returnTo")),
-          tier: kind.startsWith("custom-") ? "custom" : targetId || "solo"
+          tier: kind.startsWith("custom-") ? "custom" : targetId || "pro"
         })
       );
     }
