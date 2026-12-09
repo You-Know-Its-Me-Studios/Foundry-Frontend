@@ -911,6 +911,11 @@ th {
   word-break: normal;
   overflow-wrap: normal;
 }
+tbody th,
+th[scope="row"] {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
 td {
   padding: 14px 14px 14px 0;
   border-bottom: var(--rule-hair);

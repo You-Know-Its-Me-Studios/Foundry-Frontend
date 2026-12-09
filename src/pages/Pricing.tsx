@@ -413,14 +413,30 @@ export function Pricing() {
                 </div>
                 {compareOpen && (
                   <div id="pricing-feature-comparison" className="commerce-wide-compare">
-                    <table>
-                      <thead><tr><th scope="col">Capability</th>{tierList.map(plan => <th scope="col" key={plan.id}>{plan.name}</th>)}</tr></thead>
+                    <table className="commerce-compare-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Capability</th>
+                          {tierList.map(plan => (
+                            <th scope="col" key={plan.id}>{plan.name}</th>
+                          ))}
+                        </tr>
+                      </thead>
                       <tbody>
                         {featureMatrix.map(feature => (
                           <tr key={feature.id}>
-                            <th scope="row"><strong>{feature.title}</strong><p className="muted small">{feature.description}</p></th>
+                            <th scope="row">
+                              <span className="commerce-compare-feature-title">{feature.title}</span>
+                              <span className="commerce-compare-feature-desc">{feature.description}</span>
+                            </th>
                             {tierList.map(plan => (
-                              <td key={plan.id}>{featureIncludedInPlan(plan, feature) ? <Check size={16} aria-label="Included" /> : <span aria-label="Not included">-</span>}</td>
+                              <td key={plan.id}>
+                                {featureIncludedInPlan(plan, feature) ? (
+                                  <Check size={16} aria-label="Included" />
+                                ) : (
+                                  <span className="muted" aria-label="Not included">-</span>
+                                )}
+                              </td>
                             ))}
                           </tr>
                         ))}

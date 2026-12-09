@@ -3001,30 +3001,8 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.commerce-mobile-compare,
-.commerce-comparison-head .button.commerce-mobile-compare-toggle {
-  display: none;
-}
-.commerce-mobile-compare-bar {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-  align-items: end;
-}
-.commerce-mobile-compare-bar > button {
-  grid-column: 1 / -1;
-}
-@media (max-width: 767px) {
-  .commerce-wide-compare {
-    display: none;
-  }
-  .commerce-mobile-compare {
-    display: block;
-  }
-  .commerce-comparison-head .button.commerce-mobile-compare-toggle {
-    display: inline-flex;
-  }
+.commerce-pricing-page .commerce-comparison {
+  margin-top: 0;
 }
 
 /* Mobile-only Pricing page optimization (<720px):
@@ -3049,17 +3027,6 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
     border: 1px solid var(--line);
     border-radius: var(--radius-card, 10px);
     background: var(--panel);
-  }
-  .commerce-pricing-page .commerce-comparison-head .button.commerce-mobile-compare-toggle {
-    flex-shrink: 0;
-    min-height: 36px;
-    padding: 4px 12px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  .commerce-pricing-page .commerce-mobile-compare-bar {
-    gap: 8px;
-    margin-bottom: 12px;
   }
   .commerce-pricing-page .commerce-amity-packs h2 {
     margin-bottom: 10px;
