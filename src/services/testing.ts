@@ -26,6 +26,7 @@ export const TESTING_LIMITS = {
 } as const;
 
 export type TestTargetKind = "glint" | "web" | "testflight" | "apk" | "desktop_zip";
+export type WebDeviceTarget = "mobile" | "desktop" | "either";
 export type TestVisibility = "public" | "invite_only";
 export type TesterTier = "probation" | "unproven" | "proven" | "trusted" | "top_tier";
 export type MinTesterTier = "open" | "proven" | "trusted" | "top_tier";
@@ -114,8 +115,14 @@ export const TARGET_KIND_LABELS: Record<TestTargetKind, string> = {
   desktop_zip: "Desktop ZIP"
 };
 
+export const WEB_DEVICE_TARGET_LABELS: Record<WebDeviceTarget, string> = {
+  mobile: "Mobile",
+  desktop: "Desktop",
+  either: "Either"
+};
+
 export const REJECTION_REASON_LABELS: Record<TestRejectionReason, string> = {
-  wrong_app_or_blank_media: "Wrong app, blank recording, or unrelated proof",
+  wrong_app_or_blank_media: "Wrong app, wrong device, blank recording, or unrelated proof",
   ignored_required_scenarios: "Ignored required test scenarios",
   obvious_ai_hallucination: "Obvious AI hallucination or fabricated steps",
   duplicate_or_copied_submission: "Duplicate or copied submission"
@@ -192,6 +199,7 @@ export interface PublicTestRequestCard {
   title: string;
   versionLabel: string;
   targetKind: TestTargetKind;
+  webDeviceTarget?: WebDeviceTarget;
   gameId?: string;
   targetUrl?: string;
   buildFileId?: string;
@@ -525,6 +533,7 @@ export interface CreateTestRequestInput {
   title: string;
   versionLabel: string;
   targetKind: TestTargetKind;
+  webDeviceTarget?: WebDeviceTarget;
   gameId?: string;
   targetUrl?: string;
   instructions: string;
@@ -629,6 +638,7 @@ export interface WorkspaceTestingClaimItem extends TestClaim {
   requestTitle?: string;
   requestVersion?: string;
   targetKind?: TestTargetKind;
+  webDeviceTarget?: WebDeviceTarget;
   minGlintSeconds?: number;
   request?: PublicTestRequestCard | null;
 }
@@ -687,7 +697,14 @@ export function formatCountdown(iso: string | undefined | null, nowMs = Date.now
   return `${Math.max(1, mins)}m left`;
 }
 
-export function formatTargetBadge(request: Pick<PublicTestRequestCard, "targetKind" | "buildScanState">): string {
+export function formatTargetBadge(
+  request: Pick<PublicTestRequestCard, "targetKind" | "buildScanState" | "webDeviceTarget">
+): string {
+  if (request.targetKind === "web") {
+    if (request.webDeviceTarget === "desktop") return "Web · Desktop Only";
+    if (request.webDeviceTarget === "mobile") return "Web · Mobile Only";
+    return "Web · Mobile or Desktop";
+  }
   if (request.targetKind === "apk") {
     return request.buildScanState === "passed" ? "APK · X-Ray Passed" : "APK · X-Ray Pending";
   }
@@ -746,6 +763,17 @@ export function calculateLocalFundingQuote(poolCents: number): FundingQuote {
   };
 }
 
+const MOBILE_UA_PATTERN = /Android.*Mobile|iPhone|iPod|Windows Phone|BlackBerry|Opera Mini|IEMobile|Mobile Safari/i;
+const TABLET_UA_PATTERN = /iPad|Tablet|Android(?!.*Mobile)/i;
+
+function parseViewportWidth(viewport?: string): number | null {
+  if (!viewport) return null;
+  const match = viewport.trim().match(/^(\d{2,5})\s*[x×]\s*(\d{2,5})$/i);
+  if (!match) return null;
+  const width = Number(match[1]);
+  return Number.isFinite(width) && width > 0 ? width : null;
+}
+
 export function detectBrowserEnvironment(): SubmissionEnvironment {
   if (typeof window === "undefined" || typeof navigator === "undefined") {
     return { device: "desktop" };
@@ -767,7 +795,11 @@ export function detectBrowserEnvironment(): SubmissionEnvironment {
   const width = window.innerWidth || 0;
   const height = window.innerHeight || 0;
   const device: SubmissionEnvironment["device"] =
-    width > 0 && width <= 640 ? "mobile" : width > 0 && width <= 1024 ? "tablet" : "desktop";
+    MOBILE_UA_PATTERN.test(ua) || (width > 0 && width < 768)
+      ? "mobile"
+      : TABLET_UA_PATTERN.test(ua)
+        ? "tablet"
+        : "desktop";
 
   return {
     os,
@@ -776,6 +808,31 @@ export function detectBrowserEnvironment(): SubmissionEnvironment {
     device,
     userAgent: ua.slice(0, 390)
   };
+}
+
+export function getWebDeviceMismatch(
+  request: Pick<PublicTestRequestCard, "targetKind" | "webDeviceTarget">,
+  env: SubmissionEnvironment
+): string | null {
+  if (request.targetKind !== "web") return null;
+  const target = request.webDeviceTarget || "either";
+  if (target === "either") return null;
+
+  const vw = parseViewportWidth(env.viewport);
+  const isMobileEnv =
+    env.device === "mobile" ||
+    MOBILE_UA_PATTERN.test(env.userAgent || "") ||
+    env.os === "iOS" ||
+    env.os === "Android" ||
+    (vw !== null && vw < 768);
+
+  if (target === "desktop" && isMobileEnv) {
+    return "This web test requires a Desktop browser (viewport 768px or wider). Switch to a desktop computer to claim and submit.";
+  }
+  if (target === "mobile" && !isMobileEnv) {
+    return "This web test requires a Mobile browser (phone or viewport under 768px). Open this test on a mobile device to claim and submit.";
+  }
+  return null;
 }
 
 export const testingApi = {

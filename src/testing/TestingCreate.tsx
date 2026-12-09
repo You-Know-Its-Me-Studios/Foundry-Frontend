@@ -8,6 +8,7 @@ import { ContentLoading, ErrorBox, Field, PageHead } from "../components/ui";
 import { isRequestCancelled } from "../services/connection";
 import {
   TESTING_LIMITS,
+  WEB_DEVICE_TARGET_LABELS,
   calculateLocalFundingQuote,
   formatCents,
   testingApi,
@@ -19,7 +20,8 @@ import {
   type TestTargetKind,
   type TestVisibility,
   type TesterTier,
-  type TestingConfigResponse
+  type TestingConfigResponse,
+  type WebDeviceTarget
 } from "../services/testing";
 import {
   PackageXRaySafetyCard,
@@ -38,6 +40,8 @@ const TARGET_CHOICES: Array<{ id: TestTargetKind; label: string; hint: string }>
   { id: "apk", label: "Android APK", hint: "Scanned by Package X-Ray before download" },
   { id: "desktop_zip", label: "Desktop ZIP", hint: "Windows/macOS/Linux archive via Package X-Ray" }
 ];
+
+const WEB_DEVICE_OPTIONS: readonly WebDeviceTarget[] = ["mobile", "desktop", "either"];
 
 function createEmptyScenario(index: number): ScenarioDraft {
   return { id: `sc_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`, title: "", instructions: "" };
@@ -73,6 +77,7 @@ export function TestingCreate() {
   const [creatorTier, setCreatorTier] = useState<TesterTier | null>(null);
 
   const [targetKind, setTargetKind] = useState<TestTargetKind>(initialGlintGameId ? "glint" : "web");
+  const [webDeviceTarget, setWebDeviceTarget] = useState<WebDeviceTarget>("desktop");
   const [gameId, setGameId] = useState(initialGlintGameId);
   const [targetUrl, setTargetUrl] = useState("");
   const [buildFile, setBuildFile] = useState<File | null>(null);
@@ -282,6 +287,7 @@ export function TestingCreate() {
         title: title.trim(),
         versionLabel: versionLabel.trim() || "0.1.0",
         targetKind,
+        ...(targetKind === "web" ? { webDeviceTarget } : {}),
         ...(targetKind === "glint" ? { gameId: gameId.trim() } : {}),
         ...(targetKind === "web" || targetKind === "testflight" ? { targetUrl: targetUrl.trim() } : {}),
         instructions: instructions.trim(),
@@ -564,6 +570,35 @@ export function TestingCreate() {
                     />
                   </Field>
                 </div>
+              )}
+
+              {targetKind === "web" && (
+                <Field
+                  label="Required Tester Device"
+                  name="webDeviceTarget"
+                  required
+                  hint={
+                    webDeviceTarget === "desktop"
+                      ? "Enforced: mobile browsers are blocked from claiming or submitting. Testers must use a desktop browser."
+                      : webDeviceTarget === "mobile"
+                        ? "Enforced: desktop browsers are blocked from claiming or submitting. Testers must use a mobile browser."
+                        : "Testers may run and submit from either a mobile or desktop browser."
+                  }
+                >
+                  <div className="testing-row" role="group" aria-label="Required tester device">
+                    {WEB_DEVICE_OPTIONS.map(option => (
+                      <button
+                        key={option}
+                        type="button"
+                        className="testing-pill"
+                        aria-pressed={webDeviceTarget === option}
+                        onClick={() => setWebDeviceTarget(option)}
+                      >
+                        {WEB_DEVICE_TARGET_LABELS[option]}
+                      </button>
+                    ))}
+                  </div>
+                </Field>
               )}
 
               {(targetKind === "web" || targetKind === "testflight") && (

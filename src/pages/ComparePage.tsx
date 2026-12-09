@@ -393,9 +393,9 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
         alternative: "Fixed per-session packages, recurring subscriptions, or platform markups on top of tester compensation."
       },
       {
-        capability: "Tester quality & anti-slop enforcement",
-        foundry: "5-tier Bayesian merit ladder (Probation, Unproven, Proven, Trusted, Top-Tier). Paid requests filter by earned rank; mandatory 40+ char per-scenario notes, media or verified playtime proof, and copy-paste similarity checks filter out AI slop.",
-        alternative: "External tester pools or AI-assisted summaries with limited transparent per-tester merit history or creator-side reliability scores."
+        capability: "Tester quality & device enforcement",
+        foundry: "5-tier Bayesian merit ladder (Probation, Unproven, Proven, Trusted, Top-Tier) plus enforced Mobile, Desktop, or Either targeting on Web URL tests (blocking phone testers from claiming or submitting desktop-only web apps), mandatory 40+ char scenario notes, media or verified playtime proof, and anti-slop similarity checks.",
+        alternative: "Generic Web links that let testers phone in desktop web apps on mobile devices, with limited transparent per-tester merit history or creator-side reliability scores."
       },
       {
         capability: "Browser game & unpublished draft testing",

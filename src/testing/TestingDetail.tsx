@@ -10,11 +10,14 @@ import { profilePath } from "../domain/profile-path";
 import { openStripeWindow } from "../services/stripe-window";
 import {
   TESTER_TIER_LABELS,
+  detectBrowserEnvironment,
   formatCents,
   formatCountdown,
   formatCreatorReliability,
   formatTargetBadge,
+  getWebDeviceMismatch,
   testingApi,
+  type SubmissionEnvironment,
   type TestRequestDetailResponse
 } from "../services/testing";
 import {
@@ -37,6 +40,13 @@ export function TestingDetail() {
   const [error, setError] = useState<Error | string>();
   const [claiming, setClaiming] = useState(false);
   const [payoutOpening, setPayoutOpening] = useState(false);
+  const [envInfo, setEnvInfo] = useState<SubmissionEnvironment>(() => detectBrowserEnvironment());
+
+  useEffect(() => {
+    const onResize = () => setEnvInfo(detectBrowserEnvironment());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -128,6 +138,7 @@ export function TestingDetail() {
   const needsPayoutSetup = Boolean(
     person && !isCreator && isPaid && payoutReadiness && !payoutReadiness.ready
   );
+  const deviceMismatch = getWebDeviceMismatch(request, envInfo);
   const canClaim = Boolean(
     person &&
       !isCreator &&
@@ -136,6 +147,7 @@ export function TestingDetail() {
       request.openSlots > 0 &&
       request.eligibleForViewer !== false &&
       !needsPayoutSetup &&
+      !deviceMismatch &&
       !(isProbation && (isPaid || request.minTesterTier !== "open"))
   );
 
@@ -184,6 +196,18 @@ export function TestingDetail() {
           </div>
         )}
 
+        {deviceMismatch && !isCreator && !viewerClaim && (
+          <div className="testing-banner is-warning" role="alert">
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Warning size={16} aria-hidden="true" />
+              {request.webDeviceTarget === "desktop"
+                ? "Desktop Browser Required"
+                : "Mobile Browser Required"}
+            </strong>
+            <p>{deviceMismatch}</p>
+          </div>
+        )}
+
         {isProbation && !isCreator && (
           <div className="testing-banner is-error" role="alert">
             <strong>Probation Lockout Active</strong>
@@ -198,13 +222,19 @@ export function TestingDetail() {
 
         {person && !isCreator && (
           <div
-            className={`testing-banner ${request.eligibleForViewer === false ? "is-warning" : "is-info"}`}
+            className={`testing-banner ${request.eligibleForViewer === false || deviceMismatch ? "is-warning" : "is-info"}`}
             role="status"
           >
             <div className="testing-row-between">
               <strong>
                 Eligibility:{" "}
-                {request.eligibleForViewer === false ? "Not Eligible Yet" : "Eligible to Claim"}
+                {request.eligibleForViewer === false
+                  ? "Not Eligible Yet"
+                  : deviceMismatch
+                    ? request.webDeviceTarget === "desktop"
+                      ? "Rank Met · Switch to Desktop to Claim"
+                      : "Rank Met · Switch to Mobile to Claim"
+                    : "Eligible to Claim"}
               </strong>
               <div className="testing-row">
                 {viewerReputation && (
@@ -391,11 +421,15 @@ export function TestingDetail() {
                 >
                   {claiming
                     ? "Claiming Slot..."
-                    : request.openSlots <= 0
-                      ? "All Slots Claimed"
-                      : request.status !== "open"
-                        ? "Not Open for Claims"
-                        : "Claim Slot"}
+                    : deviceMismatch
+                      ? request.webDeviceTarget === "desktop"
+                        ? "Desktop Browser Required"
+                        : "Mobile Browser Required"
+                      : request.openSlots <= 0
+                        ? "All Slots Claimed"
+                        : request.status !== "open"
+                          ? "Not Open for Claims"
+                          : "Claim Slot"}
                 </button>
               )}
 

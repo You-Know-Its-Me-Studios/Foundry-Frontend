@@ -33,6 +33,7 @@ import {
   formatCountdown,
   formatDurationClock,
   formatTargetBadge,
+  getWebDeviceMismatch,
   testingApi,
   type ClaimWorkbenchResponse,
   type GlintClaimLaunchResponse,
@@ -107,7 +108,7 @@ export function TestingClaimWorkbench() {
   const localUrlsRef = useRef<Set<string>>(new Set());
   const [activeRecorder, setActiveRecorder] = useState<RecordingKind | null>(null);
   const [uploadingFiles, setUploadingFiles] = useState(false);
-  const [envInfo] = useState<SubmissionEnvironment>(() => detectBrowserEnvironment());
+  const [envInfo, setEnvInfo] = useState<SubmissionEnvironment>(() => detectBrowserEnvironment());
   const [submitting, setSubmitting] = useState(false);
   const [validationError, setValidationError] = useState("");
 
@@ -169,6 +170,12 @@ export function TestingClaimWorkbench() {
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 15_000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => setEnvInfo(detectBrowserEnvironment());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   // Poll verified Glint playtime while an inline Glint build is active.
@@ -383,6 +390,14 @@ export function TestingClaimWorkbench() {
     setValidationError("");
     setError(undefined);
 
+    const liveEnv = detectBrowserEnvironment();
+    setEnvInfo(liveEnv);
+    const submitDeviceMismatch = getWebDeviceMismatch(data.request, liveEnv);
+    if (submitDeviceMismatch) {
+      setValidationError(submitDeviceMismatch);
+      return;
+    }
+
     for (let i = 0; i < scenarioDrafts.length; i++) {
       const item = scenarioDrafts[i];
       if (item.note.trim().length < TESTING_LIMITS.minScenarioNoteChars) {
@@ -443,7 +458,7 @@ export function TestingClaimWorkbench() {
         })),
         bugs: parsedBugs,
         mediaIds: attachedMedia.map(m => m.id),
-        environment: envInfo,
+        environment: liveEnv,
         glintSessionIds: data.claim.glintSessionIds || []
       });
       toast("Test report submitted. Creator has 5 days to review before auto-release.");
@@ -520,6 +535,7 @@ export function TestingClaimWorkbench() {
 
   const { claim, request, submission, crashes, canPenaltyFreeRelease, penaltyFreeEndsAt } = data;
   const isClaimed = claim.status === "claimed";
+  const deviceMismatch = getWebDeviceMismatch(request, envInfo);
   const isReviewed = [
     "approved",
     "auto_approved",
@@ -577,6 +593,18 @@ export function TestingClaimWorkbench() {
         />
 
         <ErrorBox error={error || validationError} />
+
+        {isClaimed && deviceMismatch && (
+          <div className="testing-banner is-error" role="alert">
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Warning size={16} aria-hidden="true" />
+              {request.webDeviceTarget === "desktop"
+                ? "Desktop Browser Required to Submit"
+                : "Mobile Browser Required to Submit"}
+            </strong>
+            <p>{deviceMismatch}</p>
+          </div>
+        )}
 
         {isClaimed && (
           <div className="testing-banner is-info">
@@ -1032,12 +1060,20 @@ export function TestingClaimWorkbench() {
                     {envInfo.device && <span className="testing-chip">{envInfo.device}</span>}
                   </div>
                 </div>
-                <button type="submit" className="button" disabled={submitting || hasPendingProof}>
+                <button
+                  type="submit"
+                  className="button"
+                  disabled={submitting || hasPendingProof || Boolean(deviceMismatch)}
+                >
                   {submitting
                     ? "Submitting Report..."
-                    : hasPendingProof
-                      ? "Scanning Proof Files..."
-                      : "Submit Test Report"}
+                    : deviceMismatch
+                      ? request.webDeviceTarget === "desktop"
+                        ? "Desktop Browser Required"
+                        : "Mobile Browser Required"
+                      : hasPendingProof
+                        ? "Scanning Proof Files..."
+                        : "Submit Test Report"}
                 </button>
               </div>
             </section>

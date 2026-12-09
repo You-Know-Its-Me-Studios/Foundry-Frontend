@@ -54,6 +54,7 @@ import { MediaRecorderWidget, canRecord, recordingFile } from "../components/Med
 import { SubmissionMediaCard } from "./shared";
 import { TestingClaimWorkbench } from "./TestingClaimWorkbench";
 import { TestingCreate } from "./TestingCreate";
+import { TestingDetail } from "./TestingDetail";
 import { TestingDirectory } from "./TestingDirectory";
 import { TestingManage } from "./TestingManage";
 import { WorkspaceTesting } from "./WorkspaceTesting";
@@ -370,11 +371,170 @@ describe("TestingCreate", () => {
       expect.objectContaining({
         title: "Staging Checkout Smoke Test",
         targetKind: "web",
+        webDeviceTarget: "desktop",
         targetUrl: "https://staging.example.dev",
         bountyPerTesterCents: 0,
         minTesterTier: "open"
       })
     );
+  });
+
+  it("shows Mobile, Desktop, Either directly below Build Target and above Web App URL only for Web URL", async () => {
+    vi.spyOn(testingApi, "config").mockResolvedValue({
+      paidEnabled: false,
+      stripePublishableKey: null,
+      supportedCorridors: ["US"],
+      minPoolCents: 1000,
+      minBountyCents: 300,
+      maxBountyCents: 50000,
+      payoutBatchMode: false,
+      payoutBatchMinCents: 2000
+    });
+    vi.spyOn(testingApi, "listMyGlintGames").mockResolvedValue([]);
+    vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([]);
+    vi.spyOn(testingApi, "reputation").mockResolvedValue({
+      reputation: makeReputation({ tier: "unproven" }),
+      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
+      isProbation: false,
+      probationRecoveryTarget: 3
+    });
+    const createSpy = vi.spyOn(testingApi, "create").mockResolvedValue({
+      request: makeRequestCard({
+        id: "test-mobile-web",
+        targetKind: "web",
+        webDeviceTarget: "mobile",
+        bountyPerTesterCents: 0,
+        poolCents: 0
+      }),
+      quote: null,
+      escrowCap: null
+    });
+
+    await renderAt("/testing/new", <TestingCreate />, "/testing/new");
+
+    const targetGrid = container.querySelector('[aria-label="Target platform"]')!;
+    const deviceField = container.querySelector('[data-field="webDeviceTarget"]')!;
+    const urlField = container.querySelector('[data-field="targetUrl"]')!;
+    expect(targetGrid).toBeTruthy();
+    expect(deviceField).toBeTruthy();
+    expect(urlField).toBeTruthy();
+
+    // Verify exact DOM order: Build Target -> Required Tester Device -> Web App URL.
+    expect(targetGrid.compareDocumentPosition(deviceField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(deviceField.compareDocumentPosition(urlField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const deviceButtons = Array.from(deviceField.querySelectorAll<HTMLButtonElement>("button"));
+    expect(deviceButtons.map(b => b.textContent?.trim())).toEqual(["Mobile", "Desktop", "Either"]);
+    expect(deviceButtons[1].getAttribute("aria-pressed")).toBe("true");
+
+    // Switching away to TestFlight hides the Web device selector; switching back restores it.
+    const testFlightBtn = Array.from(targetGrid.querySelectorAll<HTMLButtonElement>("button")).find(b =>
+      b.textContent?.includes("TestFlight")
+    )!;
+    await act(async () => testFlightBtn.click());
+    expect(container.querySelector('[data-field="webDeviceTarget"]')).toBeNull();
+
+    const webBtn = Array.from(targetGrid.querySelectorAll<HTMLButtonElement>("button")).find(b =>
+      b.textContent?.includes("Web URL")
+    )!;
+    await act(async () => webBtn.click());
+
+    // Select Mobile and submit.
+    const mobileBtn = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[data-field="webDeviceTarget"] button')
+    ).find(b => b.textContent?.trim() === "Mobile")!;
+    await act(async () => mobileBtn.click());
+    expect(mobileBtn.getAttribute("aria-pressed")).toBe("true");
+
+    await act(async () => {
+      setInputValue(
+        container.querySelector<HTMLInputElement>('[data-field="targetUrl"] input')!,
+        "https://m.example.dev"
+      );
+      setInputValue(
+        container.querySelector<HTMLInputElement>('[data-field="title"] input')!,
+        "Mobile Web Menu Pass"
+      );
+      setInputValue(
+        container.querySelector<HTMLTextAreaElement>('[data-field="instructions"] textarea')!,
+        "Test mobile navigation drawer and bottom sticky action buttons on a phone browser."
+      );
+      setInputValue(
+        container.querySelector<HTMLInputElement>('input[aria-label="Scenario 1 title"]')!,
+        "Drawer open"
+      );
+      setInputValue(
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 1 instructions"]')!,
+        "Tap hamburger icon and verify links scroll without clipping."
+      );
+      setInputValue(
+        container.querySelector<HTMLInputElement>('input[aria-label="Scenario 2 title"]')!,
+        "Checkout bar"
+      );
+      setInputValue(
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 2 instructions"]')!,
+        "Tap checkout CTA and verify numeric keypad opens cleanly."
+      );
+    });
+
+    await act(async () => {
+      container.querySelector<HTMLFormElement>("form")!.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true })
+      );
+    });
+    await flush();
+
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targetKind: "web",
+        webDeviceTarget: "mobile"
+      })
+    );
+  });
+});
+
+describe("TestingDetail webDeviceTarget enforcement", () => {
+  it("disables Claim Slot with Desktop Browser Required on a mobile viewport for Desktop-only web tests", async () => {
+    mockState.person = { id: "tester-9", name: "Dana Tester", handle: "dana" };
+    const origWidth = window.innerWidth;
+    const origHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+
+    try {
+      vi.spyOn(testingApi, "get").mockResolvedValue({
+        request: makeRequestCard({
+          id: "test-desktop-only",
+          creatorId: "creator-1",
+          targetKind: "web",
+          webDeviceTarget: "desktop",
+          targetUrl: "https://cad.example.dev",
+          bountyPerTesterCents: 0,
+          poolCents: 0,
+          minTesterTier: "open",
+          eligibleForViewer: true
+        }),
+        escrow: null,
+        viewerClaim: null,
+        viewerReputation: makeReputation({ profileId: "tester-9", tier: "unproven" }),
+        payoutReadiness: null,
+        transferPreview: null,
+        quote: null
+      });
+
+      await renderAt("/testing/test-desktop-only", <TestingDetail />, "/testing/:id");
+
+      expect(container.textContent).toContain("Web · Desktop Only");
+      expect(container.textContent).toContain("Desktop Browser Required");
+      const claimBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
+        b.textContent?.includes("Desktop Browser Required")
+      );
+      expect(claimBtn).toBeTruthy();
+      expect(claimBtn?.disabled).toBe(true);
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origHeight });
+    }
   });
 });
 
