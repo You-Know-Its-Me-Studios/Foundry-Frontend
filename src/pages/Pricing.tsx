@@ -358,7 +358,7 @@ export function Pricing() {
                 <h2 id="standalone-addons-heading">Standalone Storage &amp; Glint Pass</h2>
                 <p className="muted">Only two standalone options. No burst packs, no paid badges, no seat taxes.</p>
               </div>
-              <div className="commerce-pricing-grid membership-pricing-grid">
+              <div className="commerce-pricing-grid membership-pricing-grid is-two-col">
                 <section className="commerce-plan" id="addon-storage-250">
                   <div className="commerce-plan-title">
                     <h3>{storageAddon?.name || "+250 GB R2 Storage"}</h3>

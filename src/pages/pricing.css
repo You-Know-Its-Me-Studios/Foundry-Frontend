@@ -15,6 +15,7 @@
     .browse-header,
     .pricing-notices,
     .commerce-pricing-grid,
+    .passes-section,
     .commerce-pricing-trust,
     .commerce-fee-calculator,
     .commerce-commercial-copy,
@@ -1041,6 +1042,18 @@
   flex-direction: column;
   gap: 18px;
 }
+.pricing-page .passes-section .commerce-pricing-grid.membership-pricing-grid.is-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.pricing-page .passes-section .commerce-plan > :is(.button, form) {
+  margin-top: auto;
+}
+.pricing-page .passes-section .commerce-plan-title {
+  flex-wrap: wrap;
+}
 .pricing-page .passes-section-head h2 {
   margin: 0 0 6px;
 }
@@ -1068,6 +1081,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col,
+  .pricing-page .passes-section .commerce-pricing-grid.membership-pricing-grid.is-two-col,
   .pricing-page .commerce-fee-results.is-four-col,
   .pricing-page .custom-pack-grid,
   .pricing-page .custom-capacity-grid {
