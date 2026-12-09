@@ -42,7 +42,7 @@ function payoutStatusLabel(status: TestPayoutStatus): { label: string; tone: str
 
 export function WorkspaceTesting() {
   const person = usePerson();
-  const { toast } = useApp();
+  const { account, toast } = useApp();
   const navigate = useNavigate();
 
   const [data, setData] = useState<WorkspaceTestingResponse | null>(null);
@@ -163,6 +163,9 @@ export function WorkspaceTesting() {
   const payouts = data.payouts || [];
 
   const isProbation = reputation.tier === "probation";
+  const isDiditVerified = Boolean(data.diditVerified ?? account?.identityVerified);
+  const showPayoutSetupButton = !payoutReadiness.ready;
+  const showDiditVerifyButton = !isDiditVerified;
   const hasRatings = hasTesterRatings(reputation);
   const hasClaims = hasTesterClaimHistory(reputation);
   const metRequirements = nextTierProgress.requirements.filter(r => r.met).length;
@@ -325,24 +328,26 @@ export function WorkspaceTesting() {
               {payoutReadiness.reason && (
                 <p className="testing-muted">{payoutReadiness.reason}</p>
               )}
-              <div className="testing-row">
-                <button
-                  type="button"
-                  className="button small"
-                  disabled={payoutOpening}
-                  onClick={() => void handleSetupPayouts()}
-                >
-                  {payoutOpening
-                    ? "Opening Stripe..."
-                    : payoutReadiness.ready
-                      ? "Manage Stripe Payouts"
-                      : "Set Up Payouts"}
-                </button>
-                <Link className="button subtle small" to="/workspace/security">
-                  <ShieldCheck size={14} aria-hidden="true" />
-                  Free Didit Verification
-                </Link>
-              </div>
+              {(showPayoutSetupButton || showDiditVerifyButton) && (
+                <div className="testing-row">
+                  {showPayoutSetupButton && (
+                    <button
+                      type="button"
+                      className="button small"
+                      disabled={payoutOpening}
+                      onClick={() => void handleSetupPayouts()}
+                    >
+                      {payoutOpening ? "Opening Stripe..." : "Set Up Payouts"}
+                    </button>
+                  )}
+                  {showDiditVerifyButton && (
+                    <Link className="button subtle small" to="/workspace/security#identity">
+                      <ShieldCheck size={14} aria-hidden="true" />
+                      Free Didit Verification
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
 
             {escrowCap && (

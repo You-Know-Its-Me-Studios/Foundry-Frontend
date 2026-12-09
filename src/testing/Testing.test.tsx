@@ -938,6 +938,73 @@ describe("WorkspaceTesting", () => {
     expect(rankCard.textContent).not.toContain("100%");
     expect(rankCard.textContent).not.toContain("40%");
     expect(rankCard.textContent).not.toContain("3.2 / 3.8");
+
+    // Unverified & no payouts -> both setup buttons visible.
+    const payoutsCard = container.querySelector('section[aria-labelledby="ws-payouts-heading"]')!;
+    expect(payoutsCard.textContent).toContain("Set Up Payouts");
+    expect(payoutsCard.textContent).toContain("Free Didit Verification");
+  });
+
+  it("hides Free Didit Verification when already verified and hides Set Up Payouts when payouts are ready", async () => {
+    const baseDashboard: WorkspaceTestingResponse = {
+      reputation: makeReputation(),
+      nextTierProgress: { currentTier: "proven", nextTier: "trusted", requirements: [] },
+      diditVerified: true,
+      payoutReadiness: {
+        ready: false,
+        connected: false,
+        stripeAccountId: null,
+        status: "not-started",
+        transfersEnabled: false,
+        country: "",
+        corridorSupported: false,
+        corridor: "unsupported"
+      },
+      escrowCap: {
+        capCents: 50000,
+        activeEscrowedCents: 0,
+        remainingCapCents: 50000,
+        verifiedTier: true,
+        reason: "Didit identity verified ($500.00 active funding cap)."
+      },
+      activeClaims: [],
+      pastClaims: [],
+      hostedRequests: [],
+      payouts: []
+    };
+
+    const meSpy = vi.spyOn(testingApi, "me").mockResolvedValue(baseDashboard);
+    await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
+
+    let payoutsCard = container.querySelector('section[aria-labelledby="ws-payouts-heading"]')!;
+    expect(payoutsCard.textContent).toContain("Set Up Payouts");
+    expect(payoutsCard.textContent).not.toContain("Free Didit Verification");
+
+    // Both Didit verified AND Stripe payouts ready -> hide both buttons completely.
+    meSpy.mockResolvedValue({
+      ...baseDashboard,
+      diditVerified: true,
+      payoutReadiness: {
+        ready: true,
+        connected: true,
+        stripeAccountId: "acct_ready_1",
+        status: "ready",
+        transfersEnabled: true,
+        country: "US",
+        corridorSupported: true,
+        corridor: "domestic_us"
+      }
+    });
+    await act(async () => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
+
+    payoutsCard = container.querySelector('section[aria-labelledby="ws-payouts-heading"]')!;
+    expect(payoutsCard.textContent).not.toContain("Set Up Payouts");
+    expect(payoutsCard.textContent).not.toContain("Manage Stripe Payouts");
+    expect(payoutsCard.textContent).not.toContain("Free Didit Verification");
   });
 });
 

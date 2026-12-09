@@ -646,6 +646,7 @@ export interface WorkspaceTestingClaimItem extends TestClaim {
 export interface WorkspaceTestingResponse {
   reputation: TesterReputation;
   nextTierProgress: NextTierProgress;
+  diditVerified?: boolean;
   payoutReadiness: TesterPayoutReadiness;
   activeClaims: WorkspaceTestingClaimItem[];
   pastClaims: WorkspaceTestingClaimItem[];
