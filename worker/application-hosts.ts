@@ -386,7 +386,7 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
       return new Response("Glint game temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
     }
   }
-  if (/^\/(?:assets|media|presentation-images|glint|schemas|sdk)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
+  if (/^\/(?:assets|media|presentation-images|glint|schemas|sdk)\/|^\/(?:ads\.txt|application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   // Search and AI crawlers get a public page itself in #root (glint-pages.tsx); everyone else
   // gets the shell with its short summary and no further reads.

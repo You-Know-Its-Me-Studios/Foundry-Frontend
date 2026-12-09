@@ -537,6 +537,13 @@ try {
     assert.match(claimed.body, /id="foundry-public-snapshot"/, path);
     checks++;
   }
+  for (const host of ["joinfoundry.xyz", "glint.joinfoundry.xyz"]) {
+    const adsTxt = await get("/ads.txt", host);
+    assert.equal(adsTxt.status, 200, `${host}/ads.txt`);
+    assert.match(adsTxt.headers["content-type"] || "", /^text\/plain/i, `${host}/ads.txt content-type`);
+    assert.match(adsTxt.body, /google\.com,\s*pub-2273116991881774,\s*DIRECT,\s*f08c47fec0942fa0/, `${host}/ads.txt line`);
+    security(adsTxt); checks++;
+  }
   if (process.env.HEADER_BROWSER_CHECK === "1") {
     const { checkHeaderBrowser } = await import("./test-header-browser.mjs");
     await checkHeaderBrowser({ port, fixturePort, publicData });
