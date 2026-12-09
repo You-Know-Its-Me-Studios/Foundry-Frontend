@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { AmityChange, Conversation, Message } from "../alloy/api";
+import { useApp } from "../app/state";
 import type { Application } from "../services/application";
 import { request } from "../services/api";
 
@@ -115,6 +116,103 @@ export const toggleAmityWidget = () => {
 
 export const useAmityWidgetOpen = () =>
   useSyncExternalStore(subscribe, () => openState, () => false);
+
+export type AmityAvailabilityState = {
+  status: "hidden" | "unverified" | "loading" | "enabled" | "disabled";
+  enabled: boolean;
+  usage?: AmityUsageSummary;
+};
+
+const HIDDEN_AVAILABILITY: AmityAvailabilityState = { status: "hidden", enabled: false };
+const UNVERIFIED_AVAILABILITY: AmityAvailabilityState = { status: "unverified", enabled: true };
+const LOADING_AVAILABILITY: AmityAvailabilityState = { status: "loading", enabled: false };
+
+const availabilityCache = new Map<string, AmityAvailabilityState>();
+const availabilityInflight = new Map<string, Promise<void>>();
+const availabilityListeners = new Set<() => void>();
+
+const emitAvailability = () => {
+  availabilityListeners.forEach(listener => listener());
+};
+
+const subscribeAvailability = (listener: () => void) => {
+  availabilityListeners.add(listener);
+  return () => {
+    availabilityListeners.delete(listener);
+  };
+};
+
+export function resetAmityAvailabilityCache() {
+  availabilityCache.clear();
+  availabilityInflight.clear();
+  emitAvailability();
+}
+
+export function setAmityAvailabilityUsage(
+  profileId: string,
+  application: Application,
+  usage: AmityUsageSummary
+) {
+  const key = `${profileId}:${application}`;
+  const next: AmityAvailabilityState = usage.enabled
+    ? { status: "enabled", enabled: true, usage }
+    : { status: "disabled", enabled: false, usage };
+  availabilityCache.set(key, next);
+  if (!next.enabled && openState) closeAmityWidget();
+  emitAvailability();
+}
+
+function ensureAmityAvailability(profileId: string, application: Application) {
+  const key = `${profileId}:${application}`;
+  if (availabilityCache.has(key) || availabilityInflight.has(key)) return;
+  const pending = amityWidgetApi
+    .usage(undefined, application)
+    .then(usage => {
+      const next: AmityAvailabilityState =
+        usage && usage.enabled === true
+          ? { status: "enabled", enabled: true, usage }
+          : { status: "disabled", enabled: false, usage: usage || undefined };
+      availabilityCache.set(key, next);
+      if (!next.enabled && openState) closeAmityWidget();
+    })
+    .catch(() => {
+      availabilityCache.set(key, { status: "disabled", enabled: false });
+      if (openState) closeAmityWidget();
+    })
+    .finally(() => {
+      availabilityInflight.delete(key);
+      emitAvailability();
+    });
+  availabilityInflight.set(key, pending);
+}
+
+/** Checks whether Amity AI is currently enabled on the server for the signed-in account.
+ * Keeps the launcher and header trigger hidden when `AMITY_ENABLED=false` without removing
+ * any Amity AI code. */
+export function useAmityAvailability(surface: AmityWidgetSurface): AmityAvailabilityState {
+  const { account, data, mfaChallenge } = useApp();
+  const application = amityWidgetApplication(surface);
+  const ownerKey = data?.session?.profileId || account?.email || "";
+  const verified = Boolean(account?.emailVerified);
+  const active = Boolean(account && !mfaChallenge);
+  const key = active && verified && ownerKey ? `${ownerKey}:${application}` : "";
+
+  useEffect(() => {
+    if (!key) return;
+    ensureAmityAvailability(ownerKey, application);
+  }, [key, ownerKey, application]);
+
+  return useSyncExternalStore(
+    subscribeAvailability,
+    () => {
+      if (!active) return HIDDEN_AVAILABILITY;
+      if (!verified) return UNVERIFIED_AVAILABILITY;
+      if (!key) return HIDDEN_AVAILABILITY;
+      return availabilityCache.get(key) || LOADING_AVAILABILITY;
+    },
+    () => HIDDEN_AVAILABILITY
+  );
+}
 
 /** Amity AI accounts in units of 1/10,000 of a credit. */
 export function formatAmityCredits(units: number) {

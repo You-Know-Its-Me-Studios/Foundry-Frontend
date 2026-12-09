@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from "react";
-import { useApp } from "../app/state";
 import {
   closeAmityWidget,
   toggleAmityWidget,
+  useAmityAvailability,
   useAmityWidgetOpen,
   type AmityWidgetSurface
 } from "./amityWidgetStore";
@@ -36,8 +36,8 @@ export function AmityHeaderButton({
   desktopVisible?: boolean;
 }) {
   const open = useAmityWidgetOpen();
-  const { account, mfaChallenge } = useApp();
-  if (!account || mfaChallenge) return null;
+  const availability = useAmityAvailability(surface);
+  if (!availability.enabled) return null;
   return (
     <button
       type="button"
@@ -67,8 +67,8 @@ export function AmityWidgetHost({
   hideLauncher?: boolean;
 }) {
   const open = useAmityWidgetOpen();
-  const { account, mfaChallenge } = useApp();
-  const allowed = Boolean(account && !mfaChallenge);
+  const availability = useAmityAvailability(surface);
+  const allowed = availability.enabled;
 
   useEffect(() => {
     if (!allowed && open) closeAmityWidget();

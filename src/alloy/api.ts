@@ -526,8 +526,13 @@ export const alloyApi = {
       undefined,
       { signal }
     ),
-  startBriefingVisit: (id: string, visitId: string) =>
-    request(`/alloy/communities/${path(id)}/briefing/visits`, "POST", { visitId }),
+  startBriefingVisit: (id: string, visitId: string, signal?: AbortSignal) =>
+    request(
+      `/alloy/communities/${path(id)}/briefing/visits`,
+      "POST",
+      { visitId },
+      { signal, safeRead: true }
+    ),
   briefing: (
     id: string,
     visitId?: string,

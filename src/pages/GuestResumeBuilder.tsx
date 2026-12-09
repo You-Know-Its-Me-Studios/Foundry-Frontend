@@ -10,7 +10,6 @@ import {
 } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { ErrorBox, Field, PageHead } from "../components/ui";
 import {
@@ -873,7 +872,6 @@ export function GuestResumeBuilder() {
           </aside>
         </div>
       </div>
-      <FoundryFooter marketing />
     </PageFrame>
   );
 }

@@ -576,7 +576,7 @@ it("requests transient AppRail collapse below 1440px when docked open without to
   expect(transientCollapsed).toBe(false);
 });
 
-it("promotes Post Session Capsule in the Hub Room composer bar, keeps /amity strictly owner-enabled, and surfaces header counts", async () => {
+it("moves Post Session Capsule into the + composer menu, keeps /amity strictly owner-enabled, and surfaces header counts", async () => {
   mocks.detail.pins = [
     {
       id: "pin-1",
@@ -608,23 +608,29 @@ it("promotes Post Session Capsule in the Hub Room composer bar, keeps /amity str
   expect(bar).not.toBeNull();
   expect(bar?.textContent).toContain("Attach");
   expect(bar?.textContent).toContain("Add to Workbench");
-  expect(bar?.textContent).toContain("Post Session Capsule");
+  expect(bar?.textContent).not.toContain("Post Session Capsule");
   expect(bar?.textContent).not.toContain("/amity");
   // Empty draft keeps Send disabled cleanly.
   const sendBtn = container.querySelector<HTMLButtonElement>("button.alloy-send")!;
   expect(sendBtn.disabled).toBe(true);
 
-  // Conversation Tools menu no longer buries Post Session Capsule.
+  // Conversation Tools menu does not duplicate Post Session Capsule.
   await act(async () =>
     container.querySelector<HTMLButtonElement>('[aria-label="Conversation Tools"]')!.click()
   );
   const menu = document.querySelector('[role="menu"][aria-label="Conversation Tools"]')!;
   expect(menu.textContent).not.toContain("Post Session Capsule");
 
-  // Clicking promoted Post Session Capsule opens its dialog.
+  // Opening the + composer menu reveals Post Session Capsule and opens its dialog.
   await act(async () =>
-    container.querySelector<HTMLButtonElement>(".alloy-composer-capsule")!.click()
+    container.querySelector<HTMLButtonElement>(".alloy-composer-add")!.click()
   );
+  const addMenu = document.querySelector('[role="menu"][aria-label="Add"]')!;
+  const capsuleItem = [...addMenu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+    item => item.textContent?.includes("Post Session Capsule")
+  );
+  expect(capsuleItem).toBeDefined();
+  await act(async () => capsuleItem!.click());
   expect(document.body.textContent).toContain("Post Session Capsule");
 
   // Enabling Amity AI on the Hub Room reveals the /amity hint ONLY for that owner-enabled room.

@@ -499,26 +499,40 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       className={free ? "button" : "button subtle"}
                       disabled={unavailable || teamProject === ""}
                       onClick={() =>
-                        signedAction(async () =>
-                          setQuote(
-                            await market.quote({
-                              storefrontId: d.store.id,
-                              kind: p.releaseState === "preorder" ? "preorder" : "purchase",
-                              lines: [
-                                {
-                                  ...selectedLine(),
-                                  ...(teamProject ? { team: { projectId: teamProject } } : {})
-                                }
-                              ]
-                            })
-                          )
-                        )
+                        signedAction(async () => {
+                          const next = await market.quote({
+                            storefrontId: d.store.id,
+                            kind: p.releaseState === "preorder" ? "preorder" : "purchase",
+                            lines: [
+                              {
+                                ...selectedLine(),
+                                ...(teamProject ? { team: { projectId: teamProject } } : {})
+                              }
+                            ]
+                          });
+                          if (free && p.releaseState !== "preorder" && next.total === 0) {
+                            await market.checkout({
+                              quoteId: next.id,
+                              requestId: crypto.randomUUID(),
+                              accepted: true,
+                              immediateDelivery: false,
+                              withdrawalAcknowledged: false,
+                              preorderConsent: ""
+                            });
+                            setSaved(true);
+                            await state.refresh();
+                            return;
+                          }
+                          setQuote(next);
+                        })
                       }
                     >
                       {p.releaseState === "preorder"
                         ? "Review Preorder"
                         : free
-                          ? "Add to Library"
+                          ? task.pending
+                            ? "Adding to Library…"
+                            : "Add to Library"
                           : "Buy Now"}
                     </button>
                   </div>

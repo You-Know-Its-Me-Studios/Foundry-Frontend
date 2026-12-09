@@ -36,9 +36,9 @@ export const STATE_LABELS: Record<GlintGame["state"], string> = {
   hidden: "Removed by Foundry",
 };
 
-/** Uploads still moving through storage, inspection and Package X-Ray. */
+/** Uploads still moving through server-side inspection and Package X-Ray. */
 export const working = (upload?: StudioUpload) =>
-  !!upload && ["uploading", "quarantined", "scanning", "inspecting", "inspection_passed"].includes(upload.state);
+  !!upload && ["quarantined", "scanning", "inspecting", "inspection_passed"].includes(upload.state);
 
 /** A status stamp: a square dot, an icon and the word (Public, Private draft, Removed by Foundry). */
 export function VisibilityPill({ state }: { state: GlintGame["state"] }) {

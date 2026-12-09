@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Check,
   Code,
-  Copy,
   LinkSimple,
   Sparkle,
   Star,
@@ -11,7 +10,6 @@ import {
 } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { ErrorBox, Field, PageHead } from "../components/ui";
 import { API_BASE } from "../services/api";
@@ -105,13 +103,20 @@ function LiveReadmeBadgePreview({
   );
 }
 
+function cleanReadmeOverview(raw: string): string {
+  return raw
+    .replace(/^\s*(?:>\s*)?\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/gim, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function saveDraftToLocalStorage(preview: GithubPreviewResponse, selectedRoles: string[]) {
   const payload: StoredGithubImportDraft = {
     version: 1,
     savedAt: Date.now(),
     name: preview.name,
     tagline: preview.tagline,
-    overview: preview.overview,
+    overview: cleanReadmeOverview(preview.overview),
     repoUrl: preview.repoUrl,
     topics: preview.topics,
     suggestedRoles: selectedRoles,
@@ -134,7 +139,6 @@ export function GuestGithubImport() {
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [badgeMilestonesComplete, setBadgeMilestonesComplete] = useState(2);
   const [badgeMilestonesTotal, setBadgeMilestonesTotal] = useState(4);
-  const [copiedMarkdown, setCopiedMarkdown] = useState(false);
 
   useEffect(() => {
     document.title = "GitHub Repo Importer & Live README Badges · Foundry";
@@ -194,22 +198,12 @@ export function GuestGithubImport() {
     navigate(person ? "/projects/new" : "/register?next=/projects/new");
   };
 
-  const slugHint = (preview?.name || "your-project")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "your-project";
-
-  const markdownSnippet = `[![Project progress and open roles on Foundry](https://api.joinfoundry.xyz/api/public/project-badges/<your-project-id>.svg)](https://joinfoundry.xyz/projects/${slugHint})`;
-
-  const copyMarkdown = async () => {
-    try {
-      await navigator.clipboard.writeText(markdownSnippet);
-      setCopiedMarkdown(true);
-      window.setTimeout(() => setCopiedMarkdown(false), 2000);
-    } catch {
-      // Clipboard unavailable.
-    }
-  };
+  const cleanedOverview = preview ? cleanReadmeOverview(preview.overview) : "";
+  const distinctTopics = preview
+    ? preview.topics.filter(
+        topic => !preview.language || topic.toLowerCase() !== preview.language.toLowerCase()
+      )
+    : [];
 
   return (
     <PageFrame>
@@ -307,9 +301,9 @@ export function GuestGithubImport() {
                 </div>
               </div>
 
-              {preview.topics.length > 0 && (
+              {distinctTopics.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {preview.topics.map(topic => (
+                  {distinctTopics.map(topic => (
                     <span
                       key={topic}
                       style={{
@@ -367,8 +361,8 @@ export function GuestGithubImport() {
                     lineHeight: 1.55
                   }}
                 >
-                  {preview.overview.slice(0, 1800)}
-                  {preview.overview.length > 1800 ? "\n\n…" : ""}
+                  {cleanedOverview.slice(0, 1800)}
+                  {cleanedOverview.length > 1800 ? "\n\n…" : ""}
                 </div>
               </div>
 
@@ -456,16 +450,13 @@ export function GuestGithubImport() {
                   </Field>
                 </div>
 
-                <div className="toolkit-code-box">
-                  <pre>{markdownSnippet}</pre>
-                  <button type="button" className="button subtle small" onClick={() => void copyMarkdown()}>
-                    {copiedMarkdown ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                    {copiedMarkdown ? "Copied" : "Copy"}
-                  </button>
+                <div className="toolkit-doc-preview" style={{ padding: 14, gap: 6 }}>
+                  <strong style={{ fontSize: 13.5 }}>Ready-to-paste README embed after publish</strong>
+                  <p className="small muted" style={{ margin: 0, lineHeight: 1.5 }}>
+                    Once you publish this imported draft in Foundry, Project Settings generates your live SVG badge
+                    URL and copyable Markdown snippet bound directly to your published project.
+                  </p>
                 </div>
-                <p className="small muted" style={{ margin: 0 }}>
-                  Your unique badge URL is generated automatically once you publish your project in Foundry.
-                </p>
 
                 <button type="button" className="button full" onClick={handleClaim}>
                   {person ? "Open Draft in Project Editor" : "Claim & Publish"}
@@ -476,7 +467,6 @@ export function GuestGithubImport() {
           </section>
         )}
       </div>
-      <FoundryFooter marketing />
     </PageFrame>
   );
 }

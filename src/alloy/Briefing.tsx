@@ -70,7 +70,8 @@ export function HubBriefing({
     resources.select(`briefing-pages:${community.id}`, next);
     setPaging(next);
   };
-  const visit = useRef<Promise<unknown> | undefined>(undefined);
+  const startedVisit = useRef("");
+  const visitFlight = useRef<{ key: string; promise: Promise<unknown> } | undefined>(undefined);
   const [expanded, setExpanded] = useState<string[]>([]);
   const state = useResource(
     signal => alloyApi.briefing(community.id, undefined, cursors[page], signal, "content"),
@@ -79,12 +80,26 @@ export function HubBriefing({
   );
   const catchUp = useResource(
     async signal => {
-      if (!visit.current)
-        visit.current = alloyApi.startBriefingVisit(community.id, visitId).catch(error => {
-          visit.current = undefined;
-          throw error;
-        });
-      await visit.current;
+      const visitKey = `${community.id}:${visitId}`;
+      if (startedVisit.current !== visitKey) {
+        if (visitFlight.current?.key !== visitKey) {
+          // Detach visit registration from this run's abort signal so StrictMode or cache
+          // refreshes cannot abort the shared promise and poison the subsequent Catch Up run.
+          const detached = new AbortController();
+          const promise = alloyApi
+            .startBriefingVisit(community.id, visitId, detached.signal)
+            .then(() => {
+              startedVisit.current = visitKey;
+              if (visitFlight.current?.key === visitKey) visitFlight.current = undefined;
+            })
+            .catch(error => {
+              if (visitFlight.current?.key === visitKey) visitFlight.current = undefined;
+              throw error;
+            });
+          visitFlight.current = { key: visitKey, promise };
+        }
+        await visitFlight.current.promise;
+      }
       if (signal.aborted) throw new DOMException("The visit changed.", "AbortError");
       return alloyApi.briefing(community.id, visitId, cursors[page], signal, "catchup");
     },

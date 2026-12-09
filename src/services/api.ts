@@ -732,7 +732,14 @@ export const authClient = {
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}), ...(isGlintHostname(window.location.hostname) ? { site: "glint" } : {}) })}`,
   reauthenticationURL: (
     provider: "google" | "github",
-    next: "/workspace/security" | "/workspace/account" | "/workspace/agents" = "/workspace/security"
+    next:
+      | "/workspace/security"
+      | "/workspace/account"
+      | "/workspace/agents"
+      | "/alloy/settings"
+      | "/alloy/settings/profile"
+      | "/settings"
+      | "/settings/profile" = "/workspace/security"
   ) =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
   passkeys: {

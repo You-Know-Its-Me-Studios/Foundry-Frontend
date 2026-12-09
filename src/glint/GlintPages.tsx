@@ -20,6 +20,7 @@ import { useGlintMobileScreen, useGlintTouchDevice } from "./surface";
 import { useGenres, useGlintMe } from "./GlintApp";
 import { useSignIn } from "./sign-in";
 import { GlintEmpty, GlintLoader, SectionHead } from "./brand";
+import { ArcadePlaytestsPanel } from "./playtests";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
 import { supportContactEmail } from "../content/legal-contact";
 import {
@@ -428,7 +429,15 @@ const LIBRARY_VIEWS = [
   { value: "owned", label: "Owned" },
   { value: "recent", label: "Recently Played" },
   { value: "wishlist", label: "Wishlist" },
+  { value: "playtests", label: "Playtests" },
 ] as const;
+
+type LibraryView = (typeof LIBRARY_VIEWS)[number]["value"];
+
+function readLibraryView(params: URLSearchParams): LibraryView {
+  const raw = params.get("tab") || params.get("view");
+  return LIBRARY_VIEWS.some(tab => tab.value === raw) ? (raw as LibraryView) : "all";
+}
 
 function libraryTags(item: GlintLibraryItem) {
   const tags: string[] = [];
@@ -494,7 +503,15 @@ function FreeMeter({ meter, onSignIn }: { meter: GlintFreeMeter; onSignIn: () =>
 export function GlintLibrary() {
   const { account } = useApp(), signIn = useSignIn();
   const mobileScreen = useGlintMobileScreen();
-  const [view, setView] = useState<(typeof LIBRARY_VIEWS)[number]["value"]>("all");
+  const [params, setParams] = useSearchParams();
+  const view = readLibraryView(params);
+  const setView = (nextView: LibraryView) => {
+    const next = new URLSearchParams(params);
+    if (nextView === "all") next.delete("tab");
+    else next.set("tab", nextView);
+    next.delete("view");
+    setParams(next, { replace: true });
+  };
   const library = useGlintResource(() => glintApi.library(mobileScreen), [account?.email, mobileScreen]);
   const genres = useGenres();
   const all = library.value?.items;
@@ -528,7 +545,22 @@ export function GlintLibrary() {
               </button>
             ))}
           </div>
-          {library.loading && !library.value ? (
+          {view === "playtests" ? (
+            account ? (
+              <ArcadePlaytestsPanel />
+            ) : (
+              <GlintEmpty
+                title="Private Playtests"
+                action={
+                  <button type="button" className="glint-button glint-button-accent" onClick={signIn}>
+                    Sign In
+                  </button>
+                }
+              >
+                <p>Sign in to redeem a playtest invite code, access private builds, and send bug reports to creators.</p>
+              </GlintEmpty>
+            )
+          ) : library.loading && !library.value ? (
             <GlintLoader label="Loading your library…" />
           ) : library.error ? (
             <GlintError message={library.error} retry={library.retry} />

@@ -149,13 +149,17 @@ export function StudioHome() {
               <div>
                 <dt>Preview</dt>
                 <dd>
-                  <Link
-                    to={glintPath(
-                      `/games/${game.slug}?preview=1&studio=${encodeURIComponent(game.id)}&build=${game.revision}`,
-                    )}
-                  >
-                    Open private preview
-                  </Link>
+                  {game.build ? (
+                    <Link
+                      to={glintPath(
+                        `/games/${game.slug}?preview=1&studio=${encodeURIComponent(game.id)}&build=${game.revision}`,
+                      )}
+                    >
+                      Open private preview
+                    </Link>
+                  ) : (
+                    <span className="glint-muted">Upload a build to preview</span>
+                  )}
                 </dd>
               </div>
             </dl>
@@ -231,13 +235,17 @@ export function StudioHome() {
 /** The sign-off sheet: what is about to go public, confirmed once before it does. */
 function PublishReviewModal({
   game,
+  ratingDue = false,
   busy,
   onConfirm,
+  onOpenRating,
   onClose,
 }: {
   game: GlintGame;
+  ratingDue?: boolean;
   busy: boolean;
   onConfirm: () => void;
+  onOpenRating?: () => void;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -247,6 +255,10 @@ function PublishReviewModal({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [busy, onClose]);
+
+  const hasBuild = Boolean(game.build);
+  const hasContentRating = Boolean(game.contentRating?.rating && game.contentRating?.answeredAt && !ratingDue);
+  const canPublish = hasBuild && hasContentRating;
 
   return (
     <div className="glint-invite-backdrop" role="dialog" aria-modal="true" aria-labelledby="publish-review-title">
@@ -281,11 +293,34 @@ function PublishReviewModal({
           </div>
           <div>
             <dt>Content Rating</dt>
-            <dd>{game.contentRating?.rating || "Not rated yet"}</dd>
+            <dd>{ratingDue ? "Update required" : game.contentRating?.rating || "Not rated yet"}</dd>
           </div>
         </dl>
+        {!hasBuild && (
+          <p className="glint-note" role="status">
+            Upload a ZIP build in Build &amp; X-Ray before publishing to Glint.
+          </p>
+        )}
+        {!hasContentRating && (
+          <p className="glint-note" role="status">
+            Save your Content Rating before publishing to Glint.
+            {onOpenRating && (
+              <>
+                {" "}
+                <button type="button" className="glint-link-button" onClick={onOpenRating}>
+                  Go to Rating &amp; AI
+                </button>
+              </>
+            )}
+          </p>
+        )}
         <div className="glint-actions">
-          <button type="button" className="glint-button glint-button-accent" disabled={busy} onClick={onConfirm}>
+          <button
+            type="button"
+            className="glint-button glint-button-accent"
+            disabled={busy || !canPublish}
+            onClick={onConfirm}
+          >
             {busy ? "Publishing…" : "Publish to Glint"}
           </button>
           <button type="button" className="glint-button" disabled={busy} onClick={onClose}>
@@ -365,9 +400,15 @@ function StudioGameWorkspace({
           </p>
         </div>
         <div className="glint-actions">
-          <Link className="glint-button" to={previewHref}>
-            Private preview
-          </Link>
+          {game.build ? (
+            <Link className="glint-button" to={previewHref}>
+              Private preview
+            </Link>
+          ) : (
+            <button type="button" className="glint-button" disabled title="Upload a build first">
+              Private preview
+            </button>
+          )}
           {game.state === "published" ? (
             <button
               type="button"
@@ -493,11 +534,21 @@ function StudioGameWorkspace({
                 <strong className="glint-mono">{value.uploads.pendingBuild.name}</strong> ·{" "}
                 <span className="glint-num">{sizeLabel(value.uploads.pendingBuild.size)}</span>
               </p>
-              <p className="glint-muted">
-                {working(value.uploads.pendingBuild)
-                  ? value.uploads.pendingBuild.processing?.detail || "Inspection running"
-                  : value.uploads.pendingBuild.state.replace(/_/g, " ")}
-              </p>
+              {value.uploads.pendingBuild.state === "uploading" ? (
+                <p className="glint-form-error" role="alert">
+                  {value.uploads.pendingBuild.validationError ||
+                    "Upload did not finish. Upload the ZIP again in Build & X-Ray below."}
+                </p>
+              ) : working(value.uploads.pendingBuild) ? (
+                <p className="glint-muted">
+                  {value.uploads.pendingBuild.processing?.detail || "Inspection running"}
+                </p>
+              ) : (
+                <p className="glint-form-error" role="alert">
+                  {value.uploads.pendingBuild.validationError ||
+                    `Build stopped: ${value.uploads.pendingBuild.state.replace(/_/g, " ")}`}
+                </p>
+              )}
             </>
           ) : game.build ? (
             <>
@@ -510,11 +561,13 @@ function StudioGameWorkspace({
           ) : (
             <p className="glint-muted">No draft build uploaded yet. Upload a ZIP file in Build &amp; X-Ray below.</p>
           )}
-          <div className="glint-actions">
-            <Link className="glint-link-button" to={previewHref}>
-              Open private preview
-            </Link>
-          </div>
+          {game.build && (
+            <div className="glint-actions">
+              <Link className="glint-link-button" to={previewHref}>
+                Open private preview
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -595,8 +648,13 @@ function StudioGameWorkspace({
       {reviewOpen && (
         <PublishReviewModal
           game={game}
+          ratingDue={value.ratingDue.length > 0}
           busy={busy}
           onConfirm={() => void act(() => studioApi.publish(game.id), "Published on Glint.")}
+          onOpenRating={() => {
+            setReviewOpen(false);
+            selectTab("rating");
+          }}
           onClose={() => setReviewOpen(false)}
         />
       )}

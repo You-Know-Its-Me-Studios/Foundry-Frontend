@@ -26,14 +26,14 @@
 /* Desktop floating launcher: visible on >=720px, hidden on mobile (<720px). */
 .amity-floating-launcher {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 16px;
+  bottom: 14px;
   z-index: 65;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 16px 8px 10px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 12px 6px 8px;
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-lg);
   background: var(--surface-glass);
@@ -42,7 +42,7 @@
   box-shadow: var(--specular-top), var(--shadow-float), 0 0 20px -6px var(--glow);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -599,56 +599,54 @@
   cursor: not-allowed;
 }
 
-/* Foundry's pinned action bars (the product editor's release bar and account forms) sit at the
- * bottom of the window, where the launcher floats, so the launcher covered their last button
- * (Publish). While the launcher is on the page, a pinned bar keeps its right end clear for it.
- * Past 1620px the bars end short of the launcher and need no room. */
-@media (min-width: 720px) and (max-width: 1619px) {
+/* Keep bottom scroll space and pinned action bars clear of the floating launcher on desktop
+ * so it never covers Save Changes, Clear front, Open Pulse, Save draft changes, or footer links. */
+@media (min-width: 720px) {
+  :root:has(.amity-floating-launcher) {
+    scroll-padding-bottom: 84px;
+  }
+  :root:has(.amity-floating-launcher[data-surface="foundry"]) .foundry-footer {
+    padding-bottom: 84px;
+  }
   :root:has(.amity-floating-launcher[data-surface="foundry"])
-    :is(
-      .commerce-editor-footer,
-      .account-page-footer:has(> .account-save-footer[data-dirty])
-    ) {
-    padding-right: 94px;
+    :is(.workspace-overview, .business-card-settings) {
+    padding-bottom: 76px;
+  }
+  :root:has(.amity-floating-launcher[data-surface="glint-studio"]) .studio-save-bar {
+    padding-right: 164px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1679px) {
+  :root:has(.amity-floating-launcher[data-surface="foundry"])
+    :is(.commerce-editor-footer, .account-page-footer:has(> .account-save-footer)) {
+    padding-right: 164px;
   }
 }
 /* Under 1024px that room would push a bar's buttons onto another line. There the launcher shows
- * its mark alone beside a pinned bar, and the bar's buttons are a little narrower. */
+ * its mark alone beside a pinned bar, and the bar's buttons stay clear of it. */
 @media (min-width: 720px) and (max-width: 1023px) {
-  :root:has(:is(.commerce-editor-footer, .account-save-footer[data-dirty]))
-    .amity-floating-launcher[data-surface="foundry"] {
+  :root:has(:is(.commerce-editor-footer, .account-save-footer, .studio-save-bar))
+    .amity-floating-launcher {
     gap: 0;
     padding: 8px 10px;
   }
-  :root:has(:is(.commerce-editor-footer, .account-save-footer[data-dirty]))
-    .amity-floating-launcher[data-surface="foundry"]
+  :root:has(:is(.commerce-editor-footer, .account-save-footer, .studio-save-bar))
+    .amity-floating-launcher
     > span {
     display: none;
   }
   :root:has(.amity-floating-launcher[data-surface="foundry"])
-    :is(
-      .commerce-editor-footer,
-      .account-page-footer:has(> .account-save-footer[data-dirty])
-    ) {
-    padding-right: 28px;
+    :is(.commerce-editor-footer, .account-page-footer:has(> .account-save-footer)) {
+    padding-right: 68px;
+  }
+  :root:has(.amity-floating-launcher[data-surface="glint-studio"]) .studio-save-bar {
+    padding-right: 68px;
   }
   :root:has(.amity-floating-launcher[data-surface="foundry"])
-    :is(
-      .commerce-editor-footer,
-      .account-page-footer:has(> .account-save-footer[data-dirty])
-    )
+    :is(.commerce-editor-footer, .account-page-footer:has(> .account-save-footer))
     .button:not(.small, .large) {
     padding-inline: 16px;
-  }
-}
-/* Under 960px the page margins are narrower, so the mark reaches further into the bar. */
-@media (min-width: 720px) and (max-width: 959px) {
-  :root:has(.amity-floating-launcher[data-surface="foundry"])
-    :is(
-      .commerce-editor-footer,
-      .account-page-footer:has(> .account-save-footer[data-dirty])
-    ) {
-    padding-right: 48px;
   }
 }
 

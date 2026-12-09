@@ -2056,15 +2056,23 @@
   outline: 2px dashed var(--alloy-accent);
   outline-offset: 3px;
 }
-/* The card's Move controls float over the title's end while the card is hovered or focused. */
+/* Card header keeps the title and Move controls side-by-side so focus rings and buttons never overlap title text. */
+.alloy-app .alloy-task-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
 .alloy-app .alloy-task-open {
   display: flex;
   align-items: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 8px;
   border: 0;
   padding: 0;
   min-height: 0;
-  width: 100%;
+  width: auto;
   background: transparent;
   color: var(--alloy-text);
   font-size: var(--alloy-body-size);
@@ -2172,23 +2180,27 @@
 }
 .alloy-app .alloy-task-controls {
   display: flex;
-  position: absolute;
-  top: 4px;
-  right: 4px;
+  flex: none;
+  align-items: center;
   gap: 2px;
+  margin: -4px -4px 0 0;
   padding: 0;
   opacity: 0;
-  border: 1px solid var(--alloy-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--alloy-surface);
+  background: transparent;
+  transition: opacity 120ms ease;
 }
 .alloy-app .alloy-task-card:is(:hover, :focus-within) .alloy-task-controls {
   opacity: 1;
+  border-color: var(--alloy-border);
+  background: var(--alloy-surface);
 }
 .alloy-app .alloy-task-controls button {
-  width: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
@@ -3351,10 +3363,13 @@
     display: none;
   }
   .alloy-app .alloy-task-controls {
+    position: relative;
     z-index: 2;
+    margin: -8px -8px 0 0;
     padding: 0;
     opacity: 1;
     pointer-events: auto;
+    border-color: transparent;
     background: transparent;
   }
   .alloy-app .alloy-task-controls button {
@@ -3362,9 +3377,6 @@
     min-width: 44px;
     height: 44px;
     min-height: 44px;
-  }
-  .alloy-app .alloy-task-open {
-    padding-right: 52px;
   }
   .alloy-app .alloy-task-open::after {
     content: "";

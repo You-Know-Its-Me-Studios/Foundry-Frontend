@@ -212,14 +212,14 @@ export function PresenceProposals() {
                 <input
                   value={propForm.clientName}
                   onChange={e => setPropForm(f => ({ ...f, clientName: e.target.value }))}
-                  placeholder="Alex Rivera"
+                  placeholder="Client Name"
                 />
               </Field>
               <Field label="Client Company (optional)">
                 <input
                   value={propForm.clientCompany}
                   onChange={e => setPropForm(f => ({ ...f, clientCompany: e.target.value }))}
-                  placeholder="Orbit Games"
+                  placeholder="Client Studio"
                 />
               </Field>
               <Field label="Client Email (optional)">
@@ -227,7 +227,7 @@ export function PresenceProposals() {
                   type="email"
                   value={propForm.clientEmail}
                   onChange={e => setPropForm(f => ({ ...f, clientEmail: e.target.value }))}
-                  placeholder="alex@orbitgames.io"
+                  placeholder="client@example.com"
                 />
               </Field>
               <Field label="Total Quote (USD)">

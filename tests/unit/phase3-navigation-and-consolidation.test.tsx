@@ -308,7 +308,7 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
 
     const input = host.querySelector<HTMLInputElement>('input[role="combobox"]')!;
     expect(input).not.toBeNull();
-    expect(host.textContent).toContain("Studio Floor (Dashboard)");
+    expect(host.textContent).toContain("Studio Home");
     expect(host.textContent).toContain("Starfall Protocol");
     expect(host.textContent).toContain("Maya");
 

@@ -15,7 +15,7 @@ import { notificationAge } from "../components/NotificationMenu";
 import { ErrorBox, PageHead } from "../components/ui";
 import { SectionLoader } from "../components/loading/Loaders";
 import { NextSteps } from "../onboarding/NextSteps";
-import { openAmityWidget } from "../amity/amityWidgetStore";
+import { openAmityWidget, useAmityAvailability } from "../amity/amityWidgetStore";
 import "./foundry-workspace.css";
 
 const startHereKey = (profileId: string) => `foundry:start-here-dismissed:${profileId}`;
@@ -30,6 +30,7 @@ function startHereDismissed(profileId: string) {
  * agent with Alloy Hubs, until the member dismisses them on this device. */
 export function StartHere() {
   const { workspace } = useWorkspaceSummary();
+  const amity = useAmityAvailability("foundry");
   const [dismissed, setDismissed] = useState(() =>
     workspace ? startHereDismissed(workspace.profileId) : false
   );
@@ -51,28 +52,16 @@ export function StartHere() {
     onClick?: () => void;
   }> = [
     {
-      key: "business-card",
-      to: "/business-card",
-      title: "Business Card",
-      body: "Design a 3D digital business card with a live QR link and 300-DPI print PDF."
-    },
-    {
       key: "project",
       to: "/projects/new",
       title: "Projects",
       body: "Post what you are building, import from GitHub, or open collaborator roles."
     },
     {
-      key: "resume",
-      to: "/workspace/settings?tab=profile",
-      title: "Resume Export",
-      body: "Export your Foundry profile to PDF or Word (.docx)."
-    },
-    {
-      key: "amity",
-      onClick: () => openAmityWidget(),
-      title: "Amity AI",
-      body: "25 monthly credits for drafting bios, pitches, and workspace search."
+      key: "store",
+      to: "/workspace/marketplace/products/new",
+      title: "Storefront",
+      body: "List tools or assets with Package X-Ray inspection. Free listings need no payout setup."
     },
     {
       key: "alloy",
@@ -84,14 +73,24 @@ export function StartHere() {
       key: "glint",
       href: glintUrl("/studio"),
       title: "Glint",
-      body: "Publish playable web builds or play browser games (5 hours/month free)."
+      body: "Publish playable web builds or play browser games."
     },
     {
-      key: "store",
-      to: "/workspace/marketplace/products/new",
-      title: "Storefront",
-      body: "List tools or assets with Package X-Ray inspection. Free listings need no payout setup."
+      key: "resume",
+      to: "/workspace/settings",
+      title: "Resume Export",
+      body: "Export your Foundry profile to PDF or Word (.docx)."
     },
+    ...(amity.enabled
+      ? [
+          {
+            key: "amity",
+            onClick: () => openAmityWidget(),
+            title: "Amity AI",
+            body: "Draft bios, pitches, and search across your workspace."
+          }
+        ]
+      : []),
     {
       key: "agents",
       to: "/workspace/agents",
@@ -335,9 +334,9 @@ function WorkspaceStats({ workspace }: { workspace: WorkspaceSummary }) {
       />
       <OverviewStat
         label="Presence"
-        line="3D Business Card, Portfolio, Link-in-Bio & client proposals."
-        to="/business-card"
-        action="Open Business Card Studio"
+        line="Portfolio, Link-in-Bio, and client proposals."
+        to="/workspace/publishing"
+        action="Manage Presence"
       />
     </div>
   );
@@ -393,6 +392,7 @@ function ContinueIn() {
 }
 
 function FreeToolsSection() {
+  const amity = useAmityAvailability("foundry");
   return (
     <section className="workspace-overview-section" aria-labelledby="overview-free-tools">
       <header className="workspace-overview-section-head">
@@ -404,16 +404,7 @@ function FreeToolsSection() {
       </header>
       <div className="start-here-steps">
         <div className="start-here-step">
-          <Link className="text-link" to="/business-card">
-            Business Card Studio
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <p className="workspace-overview-meta">
-            3D digital business card, live QR link, and 300-DPI print PDF.
-          </p>
-        </div>
-        <div className="start-here-step">
-          <Link className="text-link" to="/workspace/settings?tab=profile">
+          <Link className="text-link" to="/workspace/settings">
             PDF / Word Resume
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -422,26 +413,37 @@ function FreeToolsSection() {
           </p>
         </div>
         <div className="start-here-step">
-          <button
-            type="button"
-            className="text-link"
-            style={{ justifyContent: "flex-start", padding: 0, textAlign: "left" }}
-            onClick={() => openAmityWidget()}
-          >
-            Amity AI
+          <Link className="text-link" to="/workspace/agents">
+            Coding Agents (MCP)
             <ArrowRight size={16} aria-hidden="true" />
-          </button>
+          </Link>
           <p className="workspace-overview-meta">
-            25 monthly credits for bios, pitches, and workspace search.
+            Connect Claude Code, Codex, Cursor, or ChatGPT to your Alloy Hubs.
           </p>
         </div>
+        {amity.enabled && (
+          <div className="start-here-step">
+            <button
+              type="button"
+              className="text-link"
+              style={{ justifyContent: "flex-start", padding: 0, textAlign: "left" }}
+              onClick={() => openAmityWidget()}
+            >
+              Amity AI
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            <p className="workspace-overview-meta">
+              Draft bios, pitches, and search across your workspace.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-/** The Workspace landing: newcomers see their Launchpad and Next Steps checklist above empty
- * zero-count cards; returning members see what needs attention, areas at a glance, free tools,
+/** The Workspace landing: newcomers see one focused Next Steps checklist without empty zero-count
+ * stat walls; returning members see what needs attention, areas at a glance, included tools,
  * and the way into Alloy and Glint Studio. */
 export function WorkspaceOverview() {
   const { workspace } = useWorkspaceSummary();
@@ -458,9 +460,12 @@ export function WorkspaceOverview() {
         title="Overview"
         actions={
           <div className="actions">
-            <Link className="button subtle" to="/business-card" prefetch="intent">
-              Business Card Studio
-            </Link>
+            {isNewcomer && (
+              <Link className="button subtle" to="/welcome">
+                <Sparkle size={15} aria-hidden="true" />
+                Choose Goals
+              </Link>
+            )}
             <Link className="button" to="/projects/new" prefetch="intent">
               + Start a Project
             </Link>
@@ -469,10 +474,8 @@ export function WorkspaceOverview() {
       />
       {isNewcomer ? (
         <>
-          <StartHere />
           <NextSteps dismissible mobileCollapsible />
           <NeedsYou />
-          <WorkspaceAreas />
         </>
       ) : (
         <>

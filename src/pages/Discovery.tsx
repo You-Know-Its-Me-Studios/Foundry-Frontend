@@ -211,8 +211,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
     }
     return hints.join(" ");
   })();
-  const profileCtaTo = data.session.profileId
-    ? "/workspace/settings?tab=profile"
+  const signedIn = Boolean(data.session.profileId);
+  const profileCtaTo = signedIn
+    ? "/workspace/settings"
     : authenticationPath("/register", "foundry");
   return (
     <RelatedData related={result?.related}>
@@ -224,9 +225,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
           }
           actions={
             people ? (
-              <Link className="button" to={profileCtaTo}>
-                Create Your Profile
-              </Link>
+              !signedIn ? (
+                <Link className="button" to={profileCtaTo}>
+                  Create Your Profile
+                </Link>
+              ) : undefined
             ) : (
               <Link className="button" to="/projects/new">
                 + Start a Project
@@ -669,10 +672,12 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   !filterCount && !params.get("search") ? (
                     people ? (
                       <div className="actions">
-                        <Link className="button" to={profileCtaTo}>
-                          Create Your Profile
-                        </Link>
-                        <Link className="button subtle" to="/projects">
+                        {!signedIn && (
+                          <Link className="button" to={profileCtaTo}>
+                            Create Your Profile
+                          </Link>
+                        )}
+                        <Link className={signedIn ? "button" : "button subtle"} to="/projects">
                           Explore Projects
                         </Link>
                       </div>
@@ -719,6 +724,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 />
               )}
             {people &&
+              !signedIn &&
               result &&
               !error &&
               result.total < FEW_RESULTS &&

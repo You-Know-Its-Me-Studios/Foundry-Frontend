@@ -1,6 +1,6 @@
 import { alloyPath } from "../domain/origins";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
 import {
   Check,
@@ -15,7 +15,7 @@ import {
 import { usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { alloyApi } from "./api";
-import { useAction, useAlloy, useTaskScope } from "./state";
+import { useAction, useAlloy } from "./state";
 import { ErrorNotice, Field, Loading, PageTitle, Select } from "./ui";
 
 import { InlineLoader } from "../components/loading/Loaders";
@@ -85,10 +85,14 @@ export function CommunitySetup() {
 function SpaceCreation() {
   const { home, loading, error: homeError, refresh } = useAlloy();
   const [query, setQuery] = useSearchParams();
+  const location = useLocation();
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
   const navigate = useNavigate();
   const action = useAction();
-  const isCurrentTask = useTaskScope("space-creation");
   const active = useActivePage();
+  const [openingHub, setOpeningHub] = useState(false);
+  const openingRef = useRef(false);
   const draft = useCommunityDraft("new", {
     name: "",
     purpose: "",
@@ -136,8 +140,9 @@ function SpaceCreation() {
   const [visibilityError, setVisibilityError] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
   const templatesReady = !!home?.templates;
+  const inFlight = action.pending || openingHub || openingRef.current;
   const step: CreationStep =
-    createdId && !action.pending
+    createdId && !inFlight
       ? "review"
       : templatesReady && !selectedTemplate
         ? "type"
@@ -149,9 +154,9 @@ function SpaceCreation() {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
   useEffect(() => {
-    if (templatesReady && !action.pending && step !== rawStep)
+    if (templatesReady && !action.pending && !openingHub && !openingRef.current && step !== rawStep)
       setQuery(step === "type" ? {} : { step }, { replace: true });
-  }, [templatesReady, action.pending, step, rawStep, setQuery]);
+  }, [templatesReady, action.pending, openingHub, step, rawStep, setQuery]);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
   }, [step]);
@@ -205,12 +210,17 @@ function SpaceCreation() {
       if (!active.current) return;
       const acknowledged = { ...submitted, createdId: result.id };
       if (!draft.updateIfUnchanged(acknowledged, submitted)) return;
+      const setupPath = alloyPath("/alloy/communities/new");
+      const stillActive = () =>
+        active.current && pathnameRef.current === setupPath && draft.matches(acknowledged);
       await refresh();
-      if (!isCurrentTask() || !draft.matches(acknowledged)) return;
+      if (!stillActive()) return;
       const created = await alloyApi.community(result.id, undefined, false, "rooms");
-      if (!isCurrentTask() || !draft.matches(acknowledged)) return;
+      if (!stillActive()) return;
       const initialRoom =
         created.rooms.find(room => room.subject === selectedTemplate?.rooms[0]) || created.rooms[0];
+      openingRef.current = true;
+      setOpeningHub(true);
       draft.clear(acknowledged);
       navigate(
         initialRoom
@@ -220,7 +230,7 @@ function SpaceCreation() {
       );
     });
   }
-  const locked = action.pending || !!createdId || !!submissionStarted;
+  const locked = action.pending || openingHub || !!createdId || !!submissionStarted;
   const edit = (target: CreationStep, label: string) => (
     <button
       type="button"
@@ -268,7 +278,7 @@ function SpaceCreation() {
         </ol>
         <ErrorNotice error={action.error || draft.error} />
         <ErrorNotice error={homeError} retry={() => void refresh()} />
-        {createdId && !action.pending && (
+        {createdId && !inFlight && (
           <p role="status" className="alloy-form-feedback">
             Your hub was created.{" "}
             {step === "review" ? (
@@ -534,7 +544,7 @@ function SpaceCreation() {
                 Back
               </button>
               <button className="alloy-primary" disabled={locked}>
-                {action.pending ? (createdId ? "Opening Hub…" : "Creating Hub…") : "Create Hub"}
+                {inFlight ? (createdId ? "Opening Hub…" : "Creating Hub…") : "Create Hub"}
               </button>
             </div>
           </form>

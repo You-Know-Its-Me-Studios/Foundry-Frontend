@@ -428,6 +428,7 @@ describe("Phase 4: Workshop Loop, Tabbed Glint Studio, Unified Player, Kids Quar
           activeCoPlayRooms: [{ code: "K7M2", slug: "whisper-compass", kidNickname: "Maya", playerCount: 1, maxPlayers: 2 }],
           selectedKidId: "kid-1",
           breadcrumbs: [],
+          availableGames: [{ slug: "whisper-compass", title: "Whisper Compass" }],
           crumbGameSlug: "whisper-compass",
           setCrumbGameSlug: vi.fn(),
           crumbKind: "treasure",

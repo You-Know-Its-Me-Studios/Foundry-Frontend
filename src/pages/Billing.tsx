@@ -975,7 +975,7 @@ function AmityCredits() {
         setCapNotice("Enter a cap between 1 and 100,000 credits, or leave blank for no cap.");
         return;
       }
-      await request<AmityUsageView>("/alloy/amity/spending-cap", "PUT", { monthlyCapCredits: value });
+      await request<AmityUsageView>("/amity/spending-cap", "PUT", { monthlyCapCredits: value });
       await usage.refresh();
       setCapNotice(value === null ? "Monthly spending cap removed." : `Monthly cap set to ${credits(value)} credits (${creditsUsd(value)}).`);
     } catch (error) {
@@ -1336,7 +1336,7 @@ function B2BInvoiceSettings() {
           <input
             value={companyName}
             maxLength={160}
-            placeholder="Acme Interactive LLC"
+            placeholder="Your Studio LLC"
             onChange={e => setCompanyName(e.target.value)}
           />
         </Field>

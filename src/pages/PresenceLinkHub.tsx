@@ -32,6 +32,69 @@ type EcosystemContext = {
   };
 };
 
+type LinkHubLink = {
+  id: string;
+  label: string;
+  url: string;
+  subtitle?: string;
+  featured?: boolean;
+};
+
+type LinkHubPayload = {
+  enabled: boolean;
+  slug: string;
+  headline: string;
+  bio: string;
+  theme: LinkHubThemeId;
+  accentColor: string;
+  showBusinessCard: boolean;
+  showPortfolio: boolean;
+  showStorefront: boolean;
+  showGlintGames: boolean;
+  links: LinkHubLink[];
+};
+
+type LinkHubResponse = LinkHubPayload & {
+  id?: string;
+  ownerId?: string;
+  updatedAt?: string;
+};
+
+function normalizeSlugInput(raw: string) {
+  return raw
+    .toLowerCase()
+    .replace(/[_\s]+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+}
+
+function finalizeSlug(raw: string) {
+  return normalizeSlugInput(raw)
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function toLinkHubPayload(hub: LinkHubPayload): LinkHubPayload {
+  return {
+    enabled: Boolean(hub.enabled),
+    slug: finalizeSlug(hub.slug),
+    headline: hub.headline || "",
+    bio: hub.bio || "",
+    theme: hub.theme,
+    accentColor: hub.accentColor,
+    showBusinessCard: Boolean(hub.showBusinessCard),
+    showPortfolio: Boolean(hub.showPortfolio),
+    showStorefront: Boolean(hub.showStorefront),
+    showGlintGames: Boolean(hub.showGlintGames),
+    links: (hub.links || []).map(link => ({
+      id: link.id,
+      label: link.label,
+      url: link.url,
+      ...(link.subtitle ? { subtitle: link.subtitle } : {}),
+      ...(link.featured ? { featured: true } : {})
+    }))
+  };
+}
+
 export function PresenceLinkHub() {
   const { toast } = useApp();
   const task = useTask();
@@ -51,7 +114,7 @@ export function PresenceLinkHub() {
     }
   });
 
-  const [linkHub, setLinkHub] = useState({
+  const [linkHub, setLinkHub] = useState<LinkHubPayload>({
     enabled: true,
     slug: "",
     headline: "",
@@ -62,8 +125,9 @@ export function PresenceLinkHub() {
     showPortfolio: true,
     showStorefront: true,
     showGlintGames: true,
-    links: [] as { id: string; label: string; url: string; subtitle?: string; featured?: boolean }[]
+    links: []
   });
+  const [savedHub, setSavedHub] = useState(false);
   const [newLinkLabel, setNewLinkLabel] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
   const [newLinkSubtitle, setNewLinkSubtitle] = useState("");
@@ -88,18 +152,33 @@ export function PresenceLinkHub() {
         });
       })
       .catch(() => undefined);
-    request<{ hub: typeof linkHub }>("/member-tools/link-hub")
+    request<{ hub: LinkHubResponse }>("/member-tools/link-hub")
       .then(r => {
-        if (r.hub) setLinkHub(r.hub);
+        if (r.hub) {
+          setLinkHub(toLinkHubPayload(r.hub));
+          setSavedHub(Boolean(r.hub.updatedAt));
+        }
       })
-      .catch(() => undefined);
-    request<{ views30d: number; clicks30d: number }>("/member-tools/link-hub/analytics")
-      .then(setLinkStats)
       .catch(() => undefined);
   }, []);
 
+  useEffect(() => {
+    if (membership.loading || !membership.data || linkHubLocked) return;
+    let active = true;
+    request<{ views30d: number; clicks30d: number }>("/member-tools/link-hub/analytics")
+      .then(stats => {
+        if (active) setLinkStats(stats);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [membership.loading, membership.data, linkHubLocked]);
+
   const origin = typeof window !== "undefined" ? window.location.origin : "https://joinfoundry.xyz";
-  const publicLinkUrl = linkHub.slug ? `${origin}/links/${encodeURIComponent(linkHub.slug)}` : "";
+  const cleanSlug = finalizeSlug(linkHub.slug);
+  const publicLinkUrl = cleanSlug ? `${origin}/links/${encodeURIComponent(cleanSlug)}` : "";
+  const liveReady = !linkHubLocked && savedHub && linkHub.enabled && Boolean(cleanSlug);
 
   const moveLink = (index: number, delta: number) => {
     setLinkHub(h => {
@@ -132,25 +211,33 @@ export function PresenceLinkHub() {
             </div>
             {linkHubLocked && <SandboxPreviewBanner feature="link-in-bio-hub" />}
 
-            {publicLinkUrl && (
+            {publicLinkUrl && !linkHubLocked && (
               <div className="toolkit-url-bar">
                 <div>
                   <code>{publicLinkUrl}</code>
-                  {linkStats && (
+                  {liveReady && linkStats ? (
                     <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
                       Last 30 days: {linkStats.views30d} views · {linkStats.clicks30d} clicks
                     </div>
-                  )}
+                  ) : !liveReady ? (
+                    <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+                      {!linkHub.enabled
+                        ? "Enable your public page and save to publish this URL."
+                        : "Save your Link-in-Bio Hub to publish this live URL."}
+                    </div>
+                  ) : null}
                 </div>
-                <div className="toolkit-row-actions">
-                  <CopyTextButton value={publicLinkUrl} label="Copy URL" />
-                  <Link
-                    className="button subtle small"
-                    to={`/links/${encodeURIComponent(linkHub.slug)}`}
-                  >
-                    Open Live Page
-                  </Link>
-                </div>
+                {liveReady && (
+                  <div className="toolkit-row-actions">
+                    <CopyTextButton value={publicLinkUrl} label="Copy URL" />
+                    <Link
+                      className="button subtle small"
+                      to={`/links/${encodeURIComponent(cleanSlug)}`}
+                    >
+                      Open Live Page
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
 
@@ -158,7 +245,9 @@ export function PresenceLinkHub() {
               <Field label="Custom Slug" hint="Lowercase letters, numbers, and hyphens.">
                 <input
                   value={linkHub.slug}
-                  onChange={e => setLinkHub(h => ({ ...h, slug: e.target.value.toLowerCase() }))}
+                  onChange={e =>
+                    setLinkHub(h => ({ ...h, slug: normalizeSlugInput(e.target.value) }))
+                  }
                 />
               </Field>
               <Field label="Status">
@@ -444,12 +533,14 @@ export function PresenceLinkHub() {
                     disabled={task.pending || membership.loading}
                     onClick={() =>
                       void task.run(async () => {
-                        const saved = await request<typeof linkHub>(
+                        const payload = toLinkHubPayload(linkHub);
+                        const saved = await request<LinkHubResponse>(
                           "/member-tools/link-hub",
                           "PUT",
-                          linkHub
+                          payload
                         );
-                        setLinkHub(saved);
+                        setLinkHub(toLinkHubPayload(saved));
+                        setSavedHub(true);
                         toast("Link-in-Bio Hub saved!");
                       })
                     }

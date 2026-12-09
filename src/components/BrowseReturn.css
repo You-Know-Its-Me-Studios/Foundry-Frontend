@@ -1,0 +1,22 @@
+.back-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--muted);
+  padding-block: var(--space-1, 4px);
+  line-height: 1.5;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-bottom: var(--space-6, 24px);
+}
+.back-link:hover {
+  color: var(--accent);
+}
+@media (pointer: coarse) {
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

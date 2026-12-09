@@ -39,6 +39,7 @@ import { RESOURCE_TYPES } from "../domain/learning";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
+import "../pages/foundry-creator.css";
 import { courseListQuery, courseListResource } from "../app/pageResources";
 
 /** The course catalog filters by title and summary text and by level, not by category, so these

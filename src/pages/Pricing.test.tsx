@@ -255,26 +255,50 @@ it("renders Option C persona tiers, Custom Plan Builder with Studio auto-cap, an
     "Studio"
   ]);
 
-  // Switch to Custom Plan Builder and trigger Studio Auto-Cap (>= $35/mo)
+  // Bridge copy reflects all 4 Feature Packs (not 1 to 3).
+  expect(host.textContent).toContain("Combine 1 to 4 Feature Packs");
+  expect(host.textContent).not.toContain("1 to 3 Feature Packs");
+
+  // Switch to Custom Plan Builder (Annual is default).
   const customTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>
     tab.textContent?.includes("Build a Custom Plan")
   ) as HTMLButtonElement;
   await act(async () => customTab.click());
   const packButtons = [...host.querySelectorAll("button.custom-pack-card")] as HTMLButtonElement[];
   expect(packButtons.length).toBe(4);
-  // Default has pack-portfolio ($9) selected; select pack-storefront ($12) and pack-team ($14) => $35 => triggers Studio Auto-Cap!
+  // Portfolio ($90/yr) + Storefront ($120/yr) = $210/yr < Creator ($240/yr): must NOT show a false "Save with Creator" banner.
   await act(async () => {
     packButtons[1].click();
+  });
+  expect(host.querySelector(".custom-autocap-banner")).toBeNull();
+
+  // Adding Game Dev ($90/yr) => $300/yr > Creator ($240/yr): shows Creator savings using the active annual rate.
+  await act(async () => {
+    packButtons[2].click();
+  });
+  const creatorBanner = host.querySelector(".custom-autocap-banner")?.textContent || "";
+  expect(creatorBanner).toContain("Save with Creator ($240.00/yr)");
+  expect(creatorBanner).not.toContain("$24/mo");
+
+  // Removing Game Dev and adding Team ($140/yr) => $350/yr ($35/mo) triggers Studio Auto-Cap without false "unlimited products" claim.
+  await act(async () => {
+    packButtons[2].click();
     packButtons[3].click();
   });
-  expect(host.querySelector(".custom-autocap-banner")?.textContent).toContain("Studio");
+  const studioBanner = host.querySelector(".custom-autocap-banner")?.textContent || "";
+  expect(studioBanner).toContain("Studio");
+  expect(studioBanner).not.toContain("unlimited products");
 
-  // Switch to Standalone Passes & Top-Ups tab
+  // Switch to Standalone Passes & Top-Ups tab: Glint Pass subhead matches active Annual rate ($29.99/yr), then $3.99/mo in Monthly.
   const passesTab = [...host.querySelectorAll('[role="tab"]')].find(tab =>
     tab.textContent?.includes("Standalone Passes")
   ) as HTMLButtonElement;
   await act(async () => passesTab.click());
   expect(host.textContent).toContain("Glint Pass (Standalone Gamer Pass)");
+  expect(host.textContent).toContain("on Glint at $29.99/yr");
+  expect(host.textContent).not.toContain("on Glint at $3.99/mo");
+  await act(async () => monthlyToggle().click());
+  expect(host.textContent).toContain("on Glint at $3.99/mo");
   expect(host.textContent).toContain("15 Project Bids Pack");
   expect(host.textContent).toContain("14-Day Launch Sprint Pass");
   expect(host.textContent).not.toContain("Peecho");

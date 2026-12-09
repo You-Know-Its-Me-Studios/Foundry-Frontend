@@ -10,7 +10,8 @@ import {
   type FormEvent,
   type ReactNode
 } from "react";
-import { Link } from "../components/ApplicationNavigation";
+import { useLocation } from "react-router-dom";
+import { Link, Navigate } from "../components/ApplicationNavigation";
 import { ArrowRight, CheckCircle, Stack } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
@@ -168,7 +169,7 @@ function ProfileSettings() {
       </p>
       <section className="alloy-settings-security" aria-label="Sign-in security">
         <Suspense fallback={<Loading label="Loading security settings…" />}>
-          <SecurityControls />
+          <SecurityControls reauthReturnPath="/alloy/settings/profile" />
         </Suspense>
       </section>
     </section>
@@ -204,6 +205,10 @@ function PreferenceChoices<T extends string>({
   );
 }
 export function AlloySettings({ section = "appearance" }: { section?: SettingsSection }) {
+  const location = useLocation();
+  if (section === "appearance" && new URLSearchParams(location.search).has("reauth")) {
+    return <Navigate replace to={`${alloyPath("/alloy/settings/profile")}${location.search}`} />;
+  }
   return <SettingsView key={section} section={section} />;
 }
 function SettingsView({ section }: { section: SettingsSection }) {

@@ -19,7 +19,6 @@ import {
 import { usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PackageXRayBadge } from "../components/BrandMarks";
-import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { ErrorBox, PageHead } from "../components/ui";
 import { zipStored } from "../member-tools/resume/zip";
@@ -733,7 +732,6 @@ export function GuestPackageXRay() {
           </div>
         </section>
       </div>
-      <FoundryFooter marketing />
     </PageFrame>
   );
 }

@@ -1,0 +1,270 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ServiceError } from "../domain/models";
+
+const mocks = vi.hoisted(() => ({
+  me: vi.fn(),
+  genres: vi.fn(),
+  parentStatus: vi.fn(),
+  home: vi.fn(),
+  pass: vi.fn(),
+  logout: vi.fn(),
+}));
+
+vi.mock("../app/state", () => ({
+  useApp: () => ({
+    account: { id: "acct-1", email: "parent@example.com", hasPassword: true },
+    application: "foundry",
+    data: { session: { profileId: "p-1" }, media: [], notifications: [] },
+    toast: vi.fn(),
+    refresh: vi.fn(),
+  }),
+  useNotificationSummary: () => ({
+    notificationSummary: { unread: 0 },
+    refreshNotificationSummary: vi.fn(),
+  }),
+  usePerson: () => ({ id: "p-1", name: "Parent", handle: "parent" }),
+}));
+
+vi.mock("../app/theme", () => ({
+  useTheme: () => ({ value: 0, set: vi.fn() }),
+}));
+
+vi.mock("../components/NotificationMenu", () => ({
+  NotificationMenu: () => null,
+}));
+
+vi.mock("../components/search/PlatformSearch", () => ({
+  PlatformSearch: () => createElement("div", { className: "mock-platform-search" }, "Search Foundry"),
+}));
+
+vi.mock("../amity/AmityWidget", () => ({
+  AmityHeaderButton: () => null,
+  AmityWidgetHost: () => null,
+}));
+
+vi.mock("../platform/FeedbackDialog", () => ({
+  FeedbackButton: () => null,
+}));
+
+vi.mock("../services/api", async importOriginal => {
+  const actual = await importOriginal<typeof import("../services/api")>();
+  return {
+    ...actual,
+    authClient: { ...actual.authClient, logout: mocks.logout },
+  };
+});
+
+vi.mock("./api", async importOriginal => {
+  const actual = await importOriginal<typeof import("./api")>();
+  return {
+    ...actual,
+    glintApi: {
+      ...actual.glintApi,
+      me: mocks.me,
+      genres: mocks.genres,
+      home: mocks.home,
+      pass: mocks.pass,
+    },
+  };
+});
+
+vi.mock("./kids/api", async importOriginal => {
+  const actual = await importOriginal<typeof import("./kids/api")>();
+  return {
+    ...actual,
+    kidsApi: {
+      ...actual.kidsApi,
+      parentStatus: mocks.parentStatus,
+    },
+  };
+});
+
+import { GlintApp } from "./GlintApp";
+
+let root: Root;
+let host: HTMLDivElement;
+
+beforeEach(() => {
+  (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+  window.localStorage.clear();
+  mocks.me.mockReset();
+  mocks.genres.mockReset().mockResolvedValue({
+    items: [
+      { value: "action", label: "Action" },
+      { value: "horror", label: "Horror" },
+    ],
+  });
+  mocks.parentStatus.mockReset();
+  mocks.home.mockReset().mockResolvedValue({
+    featured: null,
+    continuing: [],
+    trending: [],
+    newest: [],
+    genres: [],
+    rows: [],
+  });
+  mocks.pass.mockReset().mockResolvedValue({
+    offer: { available: true, monthly: 399, annual: 2999 },
+    status: { active: false },
+  });
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  window.localStorage.clear();
+});
+
+describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
+  it("hides ALL adult chrome on /glint/kids/parent when /glint/me returns 403 kid_mode_locked", async () => {
+    mocks.me.mockRejectedValue(
+      new ServiceError("PERMISSION", "Locked while Kids Mode is active.", { reason: "kid_mode_locked" }),
+    );
+    mocks.parentStatus.mockResolvedValue({
+      configured: true,
+      parentGateUnlocked: false,
+      kioskLocked: true,
+      vpc: null,
+      eligibility: null,
+      kids: [],
+      devices: [],
+      activeCoPlayRooms: [],
+      oath: [],
+      retention: {
+        version: "2026.1",
+        title: "COPPA",
+        zeroPiiGuarantee: "",
+        firstPartyOnly: "",
+        edgeSensorGuarantee: "",
+        rawEventRetentionDays: 90,
+        retentionSchedule: "",
+      },
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/glint/kids/parent"] },
+          createElement(
+            Routes,
+            {},
+            createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
+          ),
+        ),
+      );
+    });
+    for (let i = 0; i < 40 && !host.textContent?.includes("Unlock Parent Gate"); i += 1) {
+      await act(async () => {
+        await new Promise(r => setTimeout(r, 25));
+      });
+    }
+
+    expect(host.textContent).toContain("Unlock Parent Gate");
+    expect(host.querySelector(".family-bar")).toBeNull();
+    expect(host.querySelector(".app-rail")).toBeNull();
+    expect(host.querySelector(".glint-footer")).toBeNull();
+    expect(host.textContent).not.toContain("Search Foundry");
+    expect(host.textContent).not.toContain("Glint Pass");
+    expect(host.textContent).not.toContain("Marketplace");
+    expect(host.textContent).not.toContain("Pricing");
+  });
+
+  it("hides Glint Kids account menu entry when kidsBeta is false and shows it when kidsBeta is true", async () => {
+    mocks.me.mockResolvedValue({
+      signedIn: true,
+      profile: { id: "p-1", name: "Parent", handle: "parent" },
+      unread: 0,
+      kidsBeta: false,
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/glint/"] },
+          createElement(
+            Routes,
+            {},
+            createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
+          ),
+        ),
+      );
+      await new Promise(r => setTimeout(r, 40));
+    });
+
+    const accountButton = host.querySelector<HTMLButtonElement>(".account-menu > button");
+    expect(accountButton).toBeTruthy();
+    await act(async () => {
+      accountButton!.click();
+    });
+    expect(document.body.textContent).not.toContain("Glint Kids (Parents)");
+
+    await act(async () => root.unmount());
+    root = createRoot(host);
+
+    mocks.me.mockResolvedValue({
+      signedIn: true,
+      profile: { id: "p-1", name: "Parent", handle: "parent" },
+      unread: 0,
+      kidsBeta: true,
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/glint/"] },
+          createElement(
+            Routes,
+            {},
+            createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
+          ),
+        ),
+      );
+      await new Promise(r => setTimeout(r, 40));
+    });
+
+    const accountButtonBeta = host.querySelector<HTMLButtonElement>(".account-menu > button");
+    expect(accountButtonBeta).toBeTruthy();
+    await act(async () => {
+      accountButtonBeta!.click();
+    });
+    expect(document.body.textContent).toContain("Glint Kids (Parents)");
+  });
+
+  it("labels Studio's manuals route Game Manuals and exposes SDK Docs separately", async () => {
+    mocks.me.mockResolvedValue({
+      signedIn: true,
+      profile: { id: "p-1", name: "Studio", handle: "studio" },
+      unread: 0,
+      kidsBeta: false,
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/glint/studio"] },
+          createElement(
+            Routes,
+            {},
+            createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
+          ),
+        ),
+      );
+      await new Promise(r => setTimeout(r, 40));
+    });
+
+    const rail = host.querySelector(".app-rail");
+    expect(rail?.textContent).toContain("Game Manuals");
+    expect(rail?.textContent).toContain("SDK Docs");
+  });
+});

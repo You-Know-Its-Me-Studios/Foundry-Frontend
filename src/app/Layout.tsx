@@ -237,7 +237,7 @@ function FoundryLayout() {
             {isHome ? (
               <Outlet />
             ) : isAuthenticationPath(location.pathname) ? (
-              <Outlet key={data.session.profileId || "public"} />
+              <Outlet />
             ) : initializing ? (
               <PageFrame className="operational-page app-initialization" aria-busy={!loadError}>
                 <header className="page-head page-head-operational">

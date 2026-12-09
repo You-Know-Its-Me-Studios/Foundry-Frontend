@@ -18,6 +18,14 @@
   align-items: center;
   gap: 10px;
 }
+@media (max-width: 640px) {
+  .headerActions {
+    gap: 8px;
+  }
+  .form > section:global(.operational-section) {
+    padding: 16px;
+  }
+}
 .layout {
   display: grid;
   gap: 24px 40px;

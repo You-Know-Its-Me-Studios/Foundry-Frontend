@@ -89,20 +89,22 @@ describe("recruitment checklist", () => {
         )
       ).toEqual([]);
   });
-  it("does not count covers or private supporting work as public evidence", () => {
+  it("allows recruiting projects without a separate work sample and requires zero AI textareas for No AI", () => {
     const d = makeSeed();
     const p = d.projects[0];
-    for (const evidence of [
-      [{ ...p.evidence[0], kind: "cover" as const }],
-      [{ ...p.evidence[0], visibility: "private" as const }],
-      []
-    ])
-      expect(
-        recruitmentChecklist(
-          { ...p, evidence },
-          d.roles.filter(r => r.projectId === p.id)
-        )
-      ).toContainEqual(expect.stringContaining("public work sample"));
+    const roles = d.roles.filter(r => r.projectId === p.id);
+    expect(
+      recruitmentChecklist(
+        { ...p, evidence: [], aiUsage: "none", aiTools: "", aiResponsibilities: "", humanReview: "" },
+        roles
+      )
+    ).toEqual([]);
+    expect(
+      recruitmentChecklist(
+        { ...p, aiUsage: "assisted", aiTools: "", aiResponsibilities: "", humanReview: "" },
+        roles
+      )
+    ).toContainEqual(expect.stringContaining("AI tools"));
   });
   it("rejects whitespace-only stack and incomplete roles", () => {
     const d = makeSeed();

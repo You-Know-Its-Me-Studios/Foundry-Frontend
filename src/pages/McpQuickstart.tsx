@@ -12,7 +12,6 @@ import {
 } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { PageHead } from "../components/ui";
 import "./agent-settings.css";
@@ -512,7 +511,6 @@ export function McpQuickstart() {
           </div>
         </section>
       </div>
-      <FoundryFooter marketing />
     </PageFrame>
   );
 }

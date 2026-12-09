@@ -15,6 +15,7 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { useApp, usePerson } from "../app/state";
 import { request } from "../services/api";
 import { alloyPath, glintUrl } from "../domain/origins";
+import { useAmityAvailability } from "../amity/amityWidgetStore";
 
 type HeardFromOption =
   | "reddit"
@@ -38,7 +39,6 @@ const HEARD_FROM_CHIPS: { value: HeardFromOption; label: string }[] = [
 type GoalOption = {
   id: string;
   title: string;
-  badge: string;
   description: string;
   cta: string;
   goals: string[];
@@ -56,7 +56,6 @@ function buildGoalOptions(): GoalOption[] {
     {
       id: "business-card",
       title: "Business Card & Profile",
-      badge: "Business Card",
       description:
         "Design a 3D digital business card with a live QR link, vCard, and 300-DPI print PDF.",
       cta: "Open Card Studio",
@@ -67,7 +66,6 @@ function buildGoalOptions(): GoalOption[] {
     {
       id: "launch-project",
       title: "Projects",
-      badge: "Projects",
       description:
         "Publish what you are building, import from a GitHub repo, and open collaborator roles.",
       cta: "Start a Project",
@@ -78,7 +76,6 @@ function buildGoalOptions(): GoalOption[] {
     {
       id: "sell",
       title: "Storefront",
-      badge: "Storefront",
       description:
         "Publish free or paid tools, assets, and games with Package X-Ray inspection.",
       cta: "Open My Store",
@@ -89,7 +86,6 @@ function buildGoalOptions(): GoalOption[] {
     {
       id: "community",
       title: "Alloy Pulse & Hubs",
-      badge: "Alloy",
       description:
         "Share build logs on Pulse and collaborate in Hubs with Rooms, Kanban boards, and Workbench.",
       cta: "Open Alloy Pulse",
@@ -101,7 +97,6 @@ function buildGoalOptions(): GoalOption[] {
     {
       id: "glint",
       title: "Glint",
-      badge: "Glint",
       description:
         "Publish playable web builds in Glint Studio or play browser games in the arcade.",
       cta: "Open Glint Studio",
@@ -117,6 +112,7 @@ function buildGoalOptions(): GoalOption[] {
 function WelcomeOnboardingContent() {
   const person = usePerson();
   const { resources } = useApp();
+  const amity = useAmityAvailability("foundry");
   const navigate = useNavigate();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [heardFrom, setHeardFrom] = useState<HeardFromOption | null>(null);
@@ -367,7 +363,6 @@ function WelcomeOnboardingContent() {
                 >
                   <div className="welcome-goal-top">
                     <span className="welcome-goal-icon">{option.icon}</span>
-                    <span className="welcome-goal-badge">{option.badge}</span>
                   </div>
                   <h2 className="welcome-goal-title">{option.title}</h2>
                   <p className="welcome-goal-desc">{option.description}</p>
@@ -421,7 +416,9 @@ function WelcomeOnboardingContent() {
 
         <footer className="welcome-onboarding-foot">
           <p className="muted small" style={{ margin: 0 }}>
-            Included on Free: PDF &amp; Word resume export, 25 monthly Amity AI credits, and 5 Glint hours/month.
+            {amity.enabled
+              ? "Included on Free: PDF & Word resume export, 3D Business Card Studio, Amity AI credits, and 5 Glint hours/month."
+              : "Included on Free: PDF & Word resume export, 3D Business Card Studio, and 5 Glint hours/month."}
           </p>
           <Link className="text-link" to="/workspace">
             Skip to Workspace Overview

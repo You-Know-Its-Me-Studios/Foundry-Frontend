@@ -4,9 +4,21 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ pro: false, error: false, calls: [] as { key: string; enabled: boolean }[] }));
+const state = vi.hoisted(() => ({
+  basic: undefined as boolean | undefined,
+  pro: false,
+  error: false,
+  calls: [] as { key: string; enabled: boolean }[]
+}));
 vi.mock("../../src/components/MembershipTools", () => ({
-  useMembership: () => ({ data: { features: { "advanced-reporting": state.pro } } }),
+  useMembership: () => ({
+    data: {
+      features: {
+        ...(state.basic !== undefined ? { "basic-analytics": state.basic } : {}),
+        "advanced-reporting": state.pro
+      }
+    }
+  }),
   UpgradeLink: () => "Explore Pro",
   tool: vi.fn(async () => ({ styles: {} })),
 }));
@@ -15,6 +27,33 @@ vi.mock("../../src/creator-insights/InsightsChart", () => ({ AnalyticsChart: ({ 
 vi.mock("../../src/app/expansion", () => ({
   useExpansion: (key: string, _load: unknown, options?: { enabled?: boolean }) => {
     state.calls.push({ key, enabled: options?.enabled !== false });
+    if (key === "creator-analytics-free-basic-summary") {
+      return {
+        data: state.error
+          ? null
+          : {
+              basicOnly: true,
+              totals: {
+                profileViews: 12,
+                projectViews: 34,
+                productViews: 56,
+                courseViews: 8,
+                storefrontViews: 10,
+                totalViews: 120,
+                downloads: 19,
+                enrollments: 4,
+                followers: 7,
+                publishedProjects: 1,
+                publishedProducts: 2,
+                publishedCourses: 1
+              },
+              note: "Aggregate totals across your public Foundry listings."
+            },
+        loading: false,
+        error: state.error ? new Error("Analytics temporarily unavailable") : null,
+        refresh: vi.fn()
+      };
+    }
     return { data: state.error ? null : { visual }, loading: false, error: state.error ? new Error("Analytics temporarily unavailable") : null, refresh: vi.fn() };
   },
 }));
@@ -34,7 +73,7 @@ const visual = {
 let host: HTMLDivElement, root: Root;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  state.pro = false; state.error = false; state.calls = [];
+  state.basic = undefined; state.pro = false; state.error = false; state.calls = [];
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
 });
 afterEach(async () => { await act(() => root.unmount()); host.remove(); });
@@ -42,6 +81,20 @@ const render = async () => act(() => root.render(createElement(MemoryRouter, { i
 const button = (name: string) => [...host.querySelectorAll("button")].find(item => item.textContent?.startsWith(name))!;
 
 describe("creator analytics presentation with controlled API fixtures", () => {
+  it("renders Free basic aggregate summary metrics above an upgrade card without hitting paid endpoints", async () => {
+    state.basic = false;
+    await render();
+    expect(host.textContent).toContain("Total Views");
+    expect(host.textContent).toContain("120");
+    expect(host.textContent).toContain("Downloads");
+    expect(host.textContent).toContain("19");
+    expect(host.textContent).toContain("Followers");
+    expect(host.textContent).toContain("Unlock Daily Trends, Funnels, Attribution & CSV Exports");
+    expect(state.calls.some(call => call.key === "creator-analytics-free-basic-summary" && call.enabled)).toBe(true);
+    expect(state.calls.some(call => call.key.startsWith("creator-analytics-plus:") && call.enabled)).toBe(false);
+    expect(state.calls.some(call => call.key.startsWith("creator-analytics-pro:") && call.enabled)).toBe(false);
+  });
+
   it("keeps Plus data available while Pro tabs stay locked and Pro requests disabled", async () => {
     await render();
     expect(host.textContent).toContain("Profile views");

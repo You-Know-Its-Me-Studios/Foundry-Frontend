@@ -405,6 +405,7 @@ const ACCOUNT_SECTIONS = [
   ["controller", "Controller"],
   ["glint-pass", "Glint Pass"],
   ["purchases", "Purchases"],
+  ["playtests", "Playtests"],
   ["password", "Password"],
   ["security", "Sign-in security"],
   ["notifications", "Email notifications"],
@@ -451,6 +452,15 @@ export function GlintAccount() {
           <ControllerSettingsCard />
           <PassManagement />
           <Purchases />
+          <section className="glint-card" id="playtests" aria-label="Private playtests">
+            <h2>Private playtests</h2>
+            <p className="glint-muted">
+              Redeem invite keys from creators, open private test builds, and send bug reports straight from your Library.
+            </p>
+            <Link className="glint-button" to={glintPath("/library?tab=playtests")}>
+              Open Playtests in Library
+            </Link>
+          </section>
           <PasswordForm />
           <section className="glint-card glint-security" id="security" aria-label="Sign-in security">
             <Suspense fallback={<GlintLoader label="Loading security settings…" />}>

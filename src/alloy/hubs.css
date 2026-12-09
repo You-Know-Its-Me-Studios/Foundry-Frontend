@@ -1929,8 +1929,7 @@
     padding: 0 12px;
     gap: 8px;
   }
-  .alloy-app .alloy-hub-header-ctx-full,
-  .alloy-app .alloy-hub-header-locks-word {
+  .alloy-app .alloy-hub-header-ctx-full {
     display: none;
   }
   .alloy-app .alloy-hub-header-ctx-short {
@@ -1944,9 +1943,9 @@
   .alloy-app .alloy-hub-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 40px 40px;
+    grid-template-rows: 36px 34px;
     gap: 0;
-    min-height: 80px;
+    min-height: 70px;
     padding: 0;
   }
   .alloy-app .alloy-hub-header-identity {
@@ -1957,14 +1956,14 @@
   }
   .alloy-app .alloy-hub-header-switcher {
     max-width: 100%;
-    min-height: 36px;
+    min-height: 32px;
     padding: 0 6px 0 4px;
-    font-size: 15px;
+    font-size: 14px;
   }
   .alloy-app .alloy-hub-header-monogram {
-    flex-basis: 24px;
-    width: 24px;
-    height: 24px;
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
     font-size: 10px;
   }
   .alloy-app .alloy-hub-header-actions {
@@ -1975,29 +1974,31 @@
     padding-right: 8px;
   }
   .alloy-app .alloy-hub-header-ctx {
-    min-height: 30px;
-    height: 30px;
-    padding: 0 8px;
-    font-size: 12px;
-  }
-  .alloy-app .alloy-hub-header-locks {
     min-height: 28px;
     height: 28px;
     padding: 0 7px;
-    font-size: 12px;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+  .alloy-app .alloy-hub-header-locks {
+    min-height: 26px;
+    height: 26px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 11.5px;
   }
   .alloy-app .alloy-hub-header-settings {
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
-    min-height: 32px;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
   }
   .alloy-app .alloy-hub-header-tabs {
     grid-column: 1 / -1;
     grid-row: 2;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    height: 40px;
+    height: 34px;
     gap: 0;
     padding: 0;
     border-left: 0;
@@ -2005,7 +2006,7 @@
   }
   .alloy-app .alloy-hub-header-tab {
     padding: 0 4px;
-    font-size: 13px;
+    font-size: 12.5px;
     gap: 4px;
     min-width: 0;
   }

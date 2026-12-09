@@ -436,31 +436,42 @@ export function MarketplaceEditor() {
     draftFiles.some(file => fileReady(file)) ||
     form.bundleProductIds.length > 0 ||
     form.releaseState === "preorder";
-  // Mirrors the server's publication checks so the checklist can say what is left. Checks that
-  // only apply to some products (interactive previews, preorders, paid listings) appear when they do.
+  // Mirrors the server's publication checks so the checklist can say what is left. Free ($0)
+  // listings keep publishing fast while paid listings keep every commercial & payout gate.
+  const minDescriptionLength = paid ? 120 : 20;
+  const previewsValid = !form.previews.some(
+    preview => !((preview.kind === "image" && preview.mediaId) || preview.url) || !preview.alt
+  );
+  const previewRequired = paid || form.category === "small-games";
   const publishChecks: { label: string; complete: boolean }[] = [
     { label: "Title", complete: !!form.title.trim() },
     { label: "Summary", complete: !!form.summary.trim() },
     {
-      label: "Description of at least 120 characters",
-      complete: form.description.trim().length >= 120
+      label: `Description of at least ${minDescriptionLength} characters`,
+      complete: form.description.trim().length >= minDescriptionLength
     },
-    {
-      label: "An included item with a name and a description",
-      complete: form.deliverables.items.some(item => item.name.trim() && item.description.trim())
-    },
-    {
-      label: "Compatibility and a platform",
-      complete: form.compatibility.trim().length >= 10 && !!form.platforms.length
-    },
-    {
-      label: "A preview with alt text",
-      complete:
-        !!form.previews.length &&
-        !form.previews.some(
-          preview => !((preview.kind === "image" && preview.mediaId) || preview.url) || !preview.alt
-        )
-    },
+    ...(paid
+      ? [
+          {
+            label: "An included item with a name and a description",
+            complete: form.deliverables.items.some(
+              item => item.name.trim() && item.description.trim()
+            )
+          },
+          {
+            label: "Compatibility and a platform",
+            complete: form.compatibility.trim().length >= 10 && !!form.platforms.length
+          }
+        ]
+      : []),
+    ...(previewRequired || form.previews.length > 0
+      ? [
+          {
+            label: "A preview with alt text",
+            complete: (previewRequired ? !!form.previews.length : true) && previewsValid
+          }
+        ]
+      : []),
     ...((form.interactivePreviews || []).length
       ? [
           {
@@ -1092,7 +1103,7 @@ export function MarketplaceEditor() {
                 <Field
                   label="Description"
                   required
-                  hint="At least 120 characters about what it does and who it is for."
+                  hint={`At least ${minDescriptionLength} characters about what it does and who it is for.`}
                 >
                   <textarea
                     value={form.description}
@@ -1106,14 +1117,14 @@ export function MarketplaceEditor() {
                   onChange={deliverables => change({ deliverables })}
                 />
                 <div className="form-grid">
-                  <Field label="Compatibility & Requirements" required>
+                  <Field label="Compatibility & Requirements" required={paid}>
                     <textarea
                       value={form.compatibility}
                       maxLength={4000}
                       onChange={e => change({ compatibility: e.target.value })}
                     />
                   </Field>
-                  <Field label="Platforms" required>
+                  <Field label="Platforms" required={paid}>
                     <input
                       value={form.platforms.join(", ")}
                       placeholder="Windows, macOS, Linux"
@@ -1539,9 +1550,11 @@ export function MarketplaceEditor() {
           body={
             confirm === "publish"
               ? `${!liveRelease && draftRelease && form.releaseState !== "preorder" ? `Release v${draftRelease.version} is published with it. ` : ""}${
-                  shop?.allowance?.fullAccess
-                    ? "Automated checks must pass. Your full access includes paid releases."
-                    : "Automated checks must pass. Paid releases use the applicable annual allowance."
+                  !paid
+                    ? "Automated checks must pass. Free products need no payout setup."
+                    : shop?.allowance?.fullAccess
+                      ? "Automated checks must pass. Your full access includes paid releases."
+                      : "Automated checks must pass. Paid releases use the applicable annual allowance."
                 }`
               : confirm === "delete"
                 ? "The product, its releases and its files are removed for good. This can't be undone."

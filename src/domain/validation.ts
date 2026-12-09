@@ -111,6 +111,19 @@ export function validateCompensation(c: Compensation) {
   if (Object.keys(errors).length)
     throw new ServiceError("VALIDATION", "Review the compensation details.", errors);
 }
+const TERM_LABELS: Record<
+  "duration" | "deliverables" | "review" | "ownership" | "portfolioUse" | "credit" | "access" | "departure",
+  string
+> = {
+  duration: "Expected Duration",
+  deliverables: "Deliverables",
+  review: "Review Process",
+  ownership: "Ownership & IP",
+  portfolioUse: "Portfolio Use",
+  credit: "Credit",
+  access: "Access",
+  departure: "Departure & Handover"
+};
 export function validateTerms(t: CollaborationTerms) {
   const errors: Record<string, string> = {};
   try {
@@ -129,7 +142,7 @@ export function validateTerms(t: CollaborationTerms) {
     "access",
     "departure"
   ] as const)
-    if (!t[key]?.trim()) errors[key] = "Complete this collaboration term.";
+    if (!t[key]?.trim()) errors[key] = `Complete ${TERM_LABELS[key]}.`;
   if (Object.keys(errors).length)
     throw new ServiceError(
       "VALIDATION",
@@ -153,26 +166,23 @@ export function publicationChecklist(p: Project, roles: Role[]): string[] {
     ? recruitmentChecklist(p, roles)
     : showcaseChecklist(p);
 }
+export function isNoAiProject(p: Pick<Project, "aiUsage" | "aiTools">): boolean {
+  if (p.aiUsage === "none") return true;
+  if (p.aiUsage === "assisted" || p.aiUsage === "generated") return false;
+  return /^(none|no ai|none used|n\/a)$/i.test((p.aiTools || "").trim());
+}
 export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
   const missing = showcaseChecklist(p);
   if (p.overview.trim().length < 80) missing.push("An overview of at least 80 characters");
   if (!p.nextMilestone.trim()) missing.push("A defined next milestone");
   if (!p.stack.some(x => x.trim()) || !p.platforms.trim())
     missing.push("Tools or stack and target platforms");
-  if (!p.aiTools.trim() || !p.aiResponsibilities.trim() || !p.humanReview.trim())
-    missing.push("AI tools, responsibilities and human review process");
-  if (
-    !p.evidence.some(
-      e =>
-        e.kind !== "cover" &&
-        e.visibility === "public" &&
-        e.title.trim() &&
-        (e.url || e.mediaId || e.description.trim().length >= 40)
-    )
-  )
-    missing.push(
-      "Add at least one public work sample (a cover image alone doesn't count), such as a technical note, demo clip, link, or attachment."
-    );
+  if (!isNoAiProject(p)) {
+    const tools = (p.aiTools || "").trim();
+    if (!tools || /^(none|no ai|none used|n\/a)$/i.test(tools)) {
+      missing.push("List the AI tools used (or select No AI)");
+    }
+  }
   if (!roles.some(r => r.status === "open"))
     missing.push("At least one open role with work expectations and compensation details");
   for (const r of roles.filter(r => r.status === "open")) {

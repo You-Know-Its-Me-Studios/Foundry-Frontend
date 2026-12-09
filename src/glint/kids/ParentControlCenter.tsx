@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -18,6 +18,7 @@ import {
   X,
 } from "@/components/icons";
 import { glintPath } from "../../domain/origins";
+import { glintApi, type GlintCard } from "../api";
 import { useSignIn } from "../sign-in";
 import { useGlintMe } from "../GlintApp";
 import {
@@ -56,10 +57,23 @@ function triggerJsonDownload(filename: string, data: unknown) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function isKidsCatalogCard(game: GlintCard): boolean {
+  const audience = (game.manifest as { audience?: { branch?: string } } | undefined)?.audience;
+  return audience?.branch === "kids";
+}
+
+function formatSlugFallback(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 export function ParentControlCenter() {
   const navigate = useNavigate();
   const signIn = useSignIn();
-  const { reload: reloadGlintMe, clearKidsSession } = useGlintMe();
+  const { reload: reloadGlintMe, clearKidsSession, lockKidsSession } = useGlintMe();
 
   const [status, setStatus] = useState<ParentStatusResponse | null>(null);
   const [signedOut, setSignedOut] = useState(false);
@@ -114,7 +128,9 @@ export function ParentControlCenter() {
 
   // Co-Play & Breadcrumbs state
   const [breadcrumbs, setBreadcrumbs] = useState<ParentBreadcrumb[]>([]);
-  const [crumbGameSlug, setCrumbGameSlug] = useState("whisper-compass");
+  const [catalogKidsGames, setCatalogKidsGames] = useState<Array<{ slug: string; title: string }>>([]);
+  const [gamesLoading, setGamesLoading] = useState(false);
+  const [crumbGameSlug, setCrumbGameSlug] = useState("");
   const [crumbKind, setCrumbKind] = useState<"treasure" | "riddle" | "cheer" | "challenge">("treasure");
   const [crumbIcon, setCrumbIcon] = useState("star");
   const [crumbText, setCrumbText] = useState("");
@@ -131,6 +147,9 @@ export function ParentControlCenter() {
       const data = await kidsApi.parentStatus();
       setStatus(data);
       setSignedOut(false);
+      if (data.kioskLocked) {
+        lockKidsSession();
+      }
       if (data.kids.length > 0) {
         setSelectedKidId(prev => (prev && data.kids.some(k => k.id === prev) ? prev : data.kids[0].id));
         setPairKidId(prev => (prev && data.kids.some(k => k.id === prev) ? prev : data.kids[0].id));
@@ -144,11 +163,64 @@ export function ParentControlCenter() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [lockKidsSession]);
 
   useEffect(() => {
     void loadStatus();
   }, [loadStatus]);
+
+  useEffect(() => {
+    if (!status?.configured || status.kioskLocked) {
+      setCatalogKidsGames([]);
+      return;
+    }
+    let cancelled = false;
+    setGamesLoading(true);
+    void glintApi
+      .list({ sort: "title" })
+      .then(result => {
+        if (cancelled) return;
+        const items = (result.items || [])
+          .filter(isKidsCatalogCard)
+          .map(game => ({ slug: game.slug, title: game.title }));
+        setCatalogKidsGames(items);
+      })
+      .catch(() => {
+        if (!cancelled) setCatalogKidsGames([]);
+      })
+      .finally(() => {
+        if (!cancelled) setGamesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [status?.configured, status?.kioskLocked]);
+
+  const availableCoPlayGames = useMemo(() => {
+    const bySlug = new Map<string, string>();
+    for (const game of catalogKidsGames) {
+      bySlug.set(game.slug, game.title);
+    }
+    for (const played of dashboard?.fieldNote.gamesPlayedToday || []) {
+      if (played.slug && !bySlug.has(played.slug)) {
+        bySlug.set(played.slug, played.title || formatSlugFallback(played.slug));
+      }
+    }
+    for (const room of status?.activeCoPlayRooms || []) {
+      if (room.slug && !bySlug.has(room.slug)) {
+        bySlug.set(room.slug, formatSlugFallback(room.slug));
+      }
+    }
+    return [...bySlug.entries()].map(([slug, title]) => ({ slug, title }));
+  }, [catalogKidsGames, dashboard?.fieldNote.gamesPlayedToday, status?.activeCoPlayRooms]);
+
+  useEffect(() => {
+    setCrumbGameSlug(prev => {
+      if (availableCoPlayGames.length === 0) return "";
+      if (prev && availableCoPlayGames.some(game => game.slug === prev)) return prev;
+      return availableCoPlayGames[0].slug;
+    });
+  }, [availableCoPlayGames]);
 
   useEffect(() => {
     if (!status?.configured || status.kioskLocked || !selectedKidId) {
@@ -349,13 +421,13 @@ export function ParentControlCenter() {
 
   const handleCreateBreadcrumb = async (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedKidId) return;
+    if (!selectedKidId || !crumbGameSlug.trim()) return;
     setCrumbBusy(true);
     setError(null);
     try {
       await kidsApi.createBreadcrumb({
         kidId: selectedKidId,
-        gameSlug: crumbGameSlug.trim() || "whisper-compass",
+        gameSlug: crumbGameSlug.trim(),
         clueKind: crumbKind,
         clueIcon: crumbIcon,
         clueText: crumbText,
@@ -838,6 +910,8 @@ export function ParentControlCenter() {
                   activeCoPlayRooms={status.activeCoPlayRooms}
                   selectedKidId={selectedKidId}
                   breadcrumbs={breadcrumbs}
+                  availableGames={availableCoPlayGames}
+                  gamesLoading={gamesLoading}
                   crumbGameSlug={crumbGameSlug}
                   setCrumbGameSlug={setCrumbGameSlug}
                   crumbKind={crumbKind}

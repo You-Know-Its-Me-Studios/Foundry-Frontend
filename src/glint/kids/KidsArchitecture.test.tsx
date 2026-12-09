@@ -2,14 +2,18 @@
 import { act, createRef } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { glintSdkApi } from "../api";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { glintApi, glintSdkApi } from "../api";
 import { GameFrame } from "../player";
 import { createGlintSdkHost } from "../sdk-host";
 import { kidsApi } from "./api";
 import { ConstellationBloom } from "./ConstellationBloom";
 import { KidsApp } from "./KidsApp";
 import { ParentControlCenter } from "./ParentControlCenter";
+
+beforeEach(() => {
+  (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -474,6 +478,213 @@ describe("Glint Kids SDK Host Guardrails & UI Components", () => {
     expect(gatePin.getAttribute("autocomplete")).toBe("off");
     expect(gatePin.classList.contains("kids-pin-input")).toBe(true);
     expect(hostEl.textContent).not.toContain("Adult Glint");
+
+    act(() => root.unmount());
+  });
+
+  it("populates Co-Play notes with a real Kids game picker dropdown and avoids raw whisper-compass slug input", async () => {
+    vi.spyOn(kidsApi, "parentStatus").mockResolvedValue({
+      configured: true,
+      parentGateUnlocked: true,
+      kioskLocked: false,
+      vpc: null,
+      eligibility: null,
+      kids: [
+        {
+          id: "kid-1",
+          nickname: "Milo",
+          avatarId: "gloop",
+          ageBand: "4-6",
+          approvedAgeBands: ["4-6"],
+          hasPasscode: false,
+          dailyBudgetMinutes: 20,
+          bedtimeWindDownEnabled: true,
+          allowedSensors: { localMicDSP: false, localVision: false, motionSensors: false },
+          paused: false,
+          createdAt: "2026-12-07T00:00:00Z",
+          updatedAt: "2026-12-07T00:00:00Z",
+        },
+      ],
+      devices: [],
+      activeCoPlayRooms: [],
+      oath: [],
+      retention: {
+        version: "2026.1",
+        title: "COPPA",
+        zeroPiiGuarantee: "",
+        firstPartyOnly: "",
+        edgeSensorGuarantee: "",
+        rawEventRetentionDays: 90,
+        retentionSchedule: "",
+      },
+    });
+    vi.spyOn(kidsApi, "kidDashboard").mockResolvedValue({
+      kid: {
+        id: "kid-1",
+        nickname: "Milo",
+        avatarId: "gloop",
+        ageBand: "4-6",
+        ageBandTitle: "Explorers",
+        dailyBudgetMinutes: 20,
+        allowedSensors: { localMicDSP: false, localVision: false, motionSensors: false },
+        paused: false,
+      },
+      constellation: [],
+      thinkingStyle: {
+        surpriseResilience: { score: null, summary: "" },
+        pauseBeforeLeap: { recentMedianMs: null, deltaMs: 0, summary: "" },
+        explorationVsExploitation: { ratio: 0.5, label: "Balanced" },
+        curiosityMagnets: [],
+      },
+      skillHints: {
+        subitizingMax: 5,
+        readingStage: "partial_alphabetic",
+        causalLevel: 1,
+        inhibitionLevel: 1,
+        empathyLevel: 1,
+        logicLevel: 1,
+      },
+      screenTimeRhythm: {
+        activeMinutesToday: 0,
+        dailyBudgetMinutes: 20,
+        avgDailyMinutes7d: 0,
+        activeAgencyRatio: 0,
+        tuckInCompleted7d: 0,
+        totalSessions7d: 0,
+        coPlaySessions7d: 0,
+        windDown: {
+          phase: "active",
+          remainingSeconds: 1200,
+          dailyBudgetSeconds: 1200,
+          usedSeconds: 0,
+          bedtimeWindDownEnabled: true,
+        },
+        daily: [],
+      },
+      fieldNote: {
+        headline: "Milo",
+        day: "2026-12-07",
+        activeMinutesToday: 0,
+        gamesPlayedToday: [],
+        tuckInCompletedToday: false,
+        breakthroughMoment: "",
+        comicPanels: [],
+        dinnerTablePrompts: [],
+      },
+    });
+    vi.spyOn(kidsApi, "listParentBreadcrumbs").mockResolvedValue({ items: [] });
+    vi.spyOn(glintApi, "list").mockResolvedValue({
+      items: [
+        {
+          id: "g-kids-1",
+          ownerId: "p-1",
+          slug: "starlight-pond",
+          title: "Starlight Pond",
+          description: "Calm pond exploration.",
+          state: "published",
+          price: 0,
+          revision: 1,
+          rightsConfirmed: true,
+          createdAt: "2026-12-07T00:00:00Z",
+          updatedAt: "2026-12-07T00:00:00Z",
+          sample: false,
+          genres: ["educational"],
+          controls: ["touch"],
+          orientation: "landscape",
+          advanced: false,
+          screenshots: [],
+          contentRating: null,
+          manifest: { audience: { branch: "kids", ageBands: ["4-6"] } },
+          creator: { id: "p-1", name: "Studio", handle: "studio" },
+          rating: { average: null, count: 0 },
+        },
+        {
+          id: "g-adult-1",
+          ownerId: "p-1",
+          slug: "neon-shooter",
+          title: "Neon Shooter",
+          description: "Fast adult shooter.",
+          state: "published",
+          price: 0,
+          revision: 1,
+          rightsConfirmed: true,
+          createdAt: "2026-12-07T00:00:00Z",
+          updatedAt: "2026-12-07T00:00:00Z",
+          sample: false,
+          genres: ["shooter"],
+          controls: ["keyboard"],
+          orientation: "landscape",
+          advanced: false,
+          screenshots: [],
+          contentRating: null,
+          creator: { id: "p-1", name: "Studio", handle: "studio" },
+          rating: { average: null, count: 0 },
+        },
+      ],
+      page: 1,
+      pageSize: 24,
+      total: 2,
+    });
+    const createCrumbSpy = vi.spyOn(kidsApi, "createBreadcrumb").mockResolvedValue({
+      breadcrumb: {
+        id: "b-1",
+        kidId: "kid-1",
+        gameSlug: "starlight-pond",
+        clueKind: "treasure",
+        clueIcon: "star",
+        clueText: "Look by the lily pad!",
+        createdAt: "2026-12-08T00:00:00Z",
+      },
+    });
+
+    const hostEl = document.createElement("div");
+    document.body.appendChild(hostEl);
+    const root = createRoot(hostEl);
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={["/glint/kids/parent"]}>
+          <ParentControlCenter />
+        </MemoryRouter>,
+      );
+      await new Promise(r => setTimeout(r, 30));
+    });
+
+    const coplayTab = Array.from(hostEl.querySelectorAll('[role="tab"]')).find(el =>
+      el.textContent?.includes("Co-Play"),
+    ) as HTMLButtonElement | undefined;
+    expect(coplayTab).toBeTruthy();
+
+    await act(async () => {
+      coplayTab!.click();
+      await new Promise(r => setTimeout(r, 20));
+    });
+
+    const picker = hostEl.querySelector<HTMLSelectElement>("#crumb-slug");
+    expect(picker).toBeTruthy();
+    expect(picker!.tagName).toBe("SELECT");
+    const optionValues = Array.from(picker!.options).map(o => o.value);
+    const optionLabels = Array.from(picker!.options).map(o => o.textContent);
+    expect(optionValues).toEqual(["starlight-pond"]);
+    expect(optionLabels).toEqual(["Starlight Pond"]);
+    expect(picker!.value).toBe("starlight-pond");
+    expect(hostEl.innerHTML).not.toContain("whisper-compass");
+
+    const textInput = hostEl.querySelector<HTMLInputElement>("#crumb-text")!;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      setter.call(textInput, "Look by the lily pad!");
+      textInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const form = picker!.closest("form")!;
+    await act(async () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await new Promise(r => setTimeout(r, 20));
+    });
+
+    expect(createCrumbSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ kidId: "kid-1", gameSlug: "starlight-pond", clueText: "Look by the lily pad!" }),
+    );
 
     act(() => root.unmount());
   });

@@ -122,20 +122,31 @@ it("adds Create Your Profile CTA, empty CTA, sparse prompt, and plain 48h copy o
     "Create Your Profile"
   );
 
-  // Logged-in sparse people directory shows profile settings CTA and BrowseCreatorPrompt
+  // Signed-in members who already have a profile do not see "Create Your Profile" CTAs
   mocks.person = { id: "me", name: "Builder", blockedIds: [] };
   mocks.sessionProfileId = "me";
   mocks.expansionResult.data = {
-    items: [{ id: "p1", name: "Ada", handle: "ada", visibility: "public", skills: [], disciplines: [] }],
+    items: [
+      {
+        id: "p1",
+        name: "Ada",
+        handle: "ada",
+        headline: "Engine & tools programmer",
+        visibility: "public",
+        skills: ["Rust", "WebGPU"],
+        disciplines: []
+      }
+    ],
     total: 1,
     page: 1,
     pageSize: 15
   };
   await renderAt("/people", createElement(Discovery, { people: true }));
-  expect(
-    container.querySelector('.browse-header a[href="/workspace/settings?tab=profile"]')?.textContent
-  ).toBe("Create Your Profile");
-  expect(container.querySelector(".browse-creator-prompt")?.textContent).toContain("List your public profile");
+  expect(container.querySelector(".browse-header a")).toBeNull();
+  expect(container.textContent).not.toContain("Create Your Profile");
+  expect(container.textContent).toContain("Engine & tools programmer");
+  expect(container.textContent).toContain("Rust");
+  expect(container.querySelector(".browse-creator-prompt")).toBeNull();
 
   // Projects filter uses plain 48-hour copy instead of internal SLA jargon
   mocks.expansionResult.data = { items: [], total: 0, page: 1, pageSize: 15 };

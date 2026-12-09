@@ -142,6 +142,24 @@ type Visual = {
 const Metric = MetricCard;
 type PlusReport = { visual: Visual; profileViews: number; projectViews: number; note?: string };
 type ProReport = { visual: Visual; note?: string; rows?: unknown[] };
+type FreeBasicSummary = {
+  basicOnly: boolean;
+  totals: {
+    profileViews: number;
+    projectViews: number;
+    productViews: number;
+    courseViews: number;
+    storefrontViews: number;
+    totalViews: number;
+    downloads: number;
+    enrollments: number;
+    followers: number;
+    publishedProjects: number;
+    publishedProducts: number;
+    publishedCourses: number;
+  };
+  note: string;
+};
 type Tab =
   | "overview"
   | "audience"
@@ -288,6 +306,8 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
     };
   }, [actionsTarget, building, params]);
   const membership = useMembership();
+  const membershipPending = Boolean(membership.loading && !membership.data);
+  const isFreeBasicOnly = membership.data?.features["basic-analytics"] === false;
   const isPro = !!membership.data?.features["advanced-reporting"];
   const tabValue = params.get("tab");
   const activeTab = tabs.find(tab => tab.id === tabValue)?.id || "overview";
@@ -323,14 +343,21 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
   }, [from, to]);
   const query = new URLSearchParams({ from, to, interval }).toString();
   const visualQuery = `${query}&view=visual`;
-  const plus = useExpansion(`creator-analytics-plus:${query}`, () =>
-    tool<PlusReport>(`/basic-analytics?${visualQuery}`)
+  const basicSummary = useExpansion(
+    "creator-analytics-free-basic-summary",
+    () => tool<FreeBasicSummary>("/basic-summary"),
+    { enabled: isFreeBasicOnly }
+  );
+  const plus = useExpansion(
+    `creator-analytics-plus:${query}`,
+    () => tool<PlusReport>(`/basic-analytics?${visualQuery}`),
+    { enabled: !membershipPending && !isFreeBasicOnly }
   );
   const needsPro = tabs.find(tab => tab.id === activeTab)?.pro === true;
   const pro = useExpansion(
     `creator-analytics-pro:${query}`,
     () => tool<ProReport>(`/reports?${visualQuery}`),
-    { enabled: isPro && needsPro }
+    { enabled: !membershipPending && !isFreeBasicOnly && isPro && needsPro }
   );
   const task = useTask();
   const setTab = (tab: Tab) => {
@@ -372,6 +399,102 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
     });
   const visual = needsPro ? pro.data?.visual : plus.data?.visual;
   const state = needsPro ? pro : plus;
+  if (membershipPending) {
+    return (
+      <section className="creator-analytics">
+        <SectionLoader label="Loading creator analytics…" />
+      </section>
+    );
+  }
+  if (isFreeBasicOnly) {
+    const actions = (
+      <div className="creator-analytics-actions">
+        <button
+          type="button"
+          className="button subtle small"
+          disabled={basicSummary.refreshing}
+          onClick={() => void basicSummary.refresh()}
+        >
+          Refresh
+        </button>
+      </div>
+    );
+    const totals = basicSummary.data?.totals;
+    return (
+      <section className="creator-analytics">
+        {actionsTarget ? createPortal(actions, actionsTarget) : actions}
+        <OwnVisitsSwitch />
+        <DataState
+          loading={basicSummary.loading}
+          hasData={!!totals}
+          error={basicSummary.error}
+          retry={() => void basicSummary.refresh()}
+          loadingLabel="Loading your analytics summary…"
+        >
+          {totals && (
+            <div className="creator-analytics-body">
+              <div className="creator-analytics-metrics">
+                <article className="creator-analytics-basic-card">
+                  <span>Total Views</span>
+                  <strong>{number(totals.totalViews)}</strong>
+                  <small>Across your profile, projects, store, and courses</small>
+                </article>
+                <article className="creator-analytics-basic-card">
+                  <span>Profile Views</span>
+                  <strong>{number(totals.profileViews)}</strong>
+                  <small>Visits to your public creator profile</small>
+                </article>
+                <article className="creator-analytics-basic-card">
+                  <span>Project Views</span>
+                  <strong>{number(totals.projectViews)}</strong>
+                  <small>
+                    {totals.publishedProjects}{" "}
+                    {totals.publishedProjects === 1 ? "published project" : "published projects"}
+                  </small>
+                </article>
+                <article className="creator-analytics-basic-card">
+                  <span>Store &amp; Product Views</span>
+                  <strong>{number(totals.productViews + totals.storefrontViews)}</strong>
+                  <small>
+                    {totals.publishedProducts}{" "}
+                    {totals.publishedProducts === 1 ? "published product" : "published products"}
+                  </small>
+                </article>
+                <article className="creator-analytics-basic-card">
+                  <span>Downloads</span>
+                  <strong>{number(totals.downloads)}</strong>
+                  <small>Marketplace and free asset downloads</small>
+                </article>
+                <article className="creator-analytics-basic-card">
+                  <span>Followers</span>
+                  <strong>{number(totals.followers)}</strong>
+                  <small>
+                    {totals.enrollments > 0
+                      ? `${number(totals.enrollments)} course ${totals.enrollments === 1 ? "enrollment" : "enrollments"}`
+                      : `${totals.publishedCourses} published ${totals.publishedCourses === 1 ? "course" : "courses"}`}
+                  </small>
+                </article>
+              </div>
+              {basicSummary.data?.note && (
+                <p className="small muted" style={{ margin: 0 }}>
+                  {basicSummary.data.note}
+                </p>
+              )}
+              <section className="creator-analytics-lock">
+                <h3>Unlock Daily Trends, Funnels, Attribution &amp; CSV Exports</h3>
+                <p className="small muted">
+                  Your Free account includes aggregate views, downloads, and follower totals above.
+                  Upgrade to inspect date-range charts, traffic sources, conversion funnels, and
+                  exportable reports.
+                </p>
+                <UpgradeLink feature="basic-analytics" />
+              </section>
+            </div>
+          )}
+        </DataState>
+      </section>
+    );
+  }
   return (
     <MetricCardProvider>
       <section className="creator-analytics">

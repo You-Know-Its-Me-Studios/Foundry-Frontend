@@ -94,7 +94,10 @@ function pipelineView({
   const scanned = percent === undefined ? 0 : Math.min(0.95, Math.max(0, percent / 55));
   const optimized = percent === undefined ? 0 : Math.min(0.95, Math.max(0, (percent - 55) / 45));
   if (upload.state === "uploading")
-    return view("upload", "Waiting for the upload to finish. If it stopped, upload the ZIP again", "working", 0);
+    return {
+      ...view("upload", "Upload did not finish. Upload the ZIP again.", "failed"),
+      title: "Upload incomplete",
+    };
   if (upload.state === "quarantined") return view("scan", upload.processing?.detail || "Queued for security scan", "working", scanned);
   if (["scanning", "inspecting"].includes(upload.state))
     return view("scan", upload.processing?.detail || "Running security scan & Package X-Ray", "working", scanned);
@@ -533,7 +536,7 @@ export function ImagePicker({
   disabled,
 }: {
   label: string;
-  onUploaded: (media: MediaAttachment) => void;
+  onUploaded: (media: MediaAttachment, localPreviewUrl?: string) => void;
   disabled?: boolean;
 }) {
   const { toast } = useApp();
@@ -542,16 +545,25 @@ export function ImagePicker({
     setBusy(true);
     try {
       for (const file of Array.from(files || [])) {
-        const media = await services.media.upload(file, {
-          destination: {
-            key: `glint-studio:${label}:${crypto.randomUUID()}`,
-            label,
-            href: window.location.pathname,
-            replace: true,
-            silent: true,
-          },
-        });
-        onUploaded(media);
+        const localUrl =
+          typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
+            ? URL.createObjectURL(file)
+            : undefined;
+        try {
+          const media = await services.media.upload(file, {
+            destination: {
+              key: `glint-studio:${label}:${crypto.randomUUID()}`,
+              label,
+              href: window.location.pathname,
+              replace: true,
+              silent: true,
+            },
+          });
+          onUploaded(media, localUrl);
+        } catch (error) {
+          if (localUrl && typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(localUrl);
+          throw error;
+        }
       }
     } catch (error) {
       toast(error instanceof Error ? error.message : "The image didn't upload. Try again.");

@@ -3,22 +3,61 @@
 
 .studio-toolkit-root {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
   padding-bottom: 48px;
+}
+
+.studio-toolkit-root > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .toolkit-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+  min-width: 0;
 }
 
 .toolkit-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg, 12px);
   background: var(--surface-1);
+}
+
+.toolkit-card > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.studio-toolkit-root .agent-endpoint-block,
+.studio-toolkit-root .agent-client-tabs,
+.studio-toolkit-root .agent-client-panel,
+.studio-toolkit-root .agent-steps,
+.studio-toolkit-root .agent-step-body {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.studio-toolkit-root .agent-client-tabs {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.studio-toolkit-root .agent-step-body code,
+.studio-toolkit-root .toolkit-row-main code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .toolkit-card-head {
@@ -92,7 +131,9 @@
   border-top: 1px solid var(--line);
   padding-top: 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
 }
 
 .toolkit-section-label {
@@ -253,7 +294,9 @@
 
 .toolkit-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  min-width: 0;
 }
 
 .toolkit-row {
@@ -303,6 +346,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -413,7 +459,9 @@
   border-radius: 12px;
   background: var(--surface-2);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  min-width: 0;
 }
 
 .toolkit-doc-preview h3 {
@@ -440,6 +488,14 @@
 }
 
 @media (max-width: 680px) {
+  .toolkit-card {
+    padding: 16px;
+  }
+  .toolkit-actions .button {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
   .toolkit-grid-2 {
     grid-template-columns: minmax(0, 1fr);
   }

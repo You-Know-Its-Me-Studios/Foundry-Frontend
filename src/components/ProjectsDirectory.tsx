@@ -103,7 +103,7 @@ function ProjectListing({ project, priority }: { project: Project; priority: boo
             alt={project.coverAlt || ""}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
-            imageWidth={384}
+            imageWidth={512}
             sizes="136px"
             retryable={false}
           />

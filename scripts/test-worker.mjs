@@ -238,7 +238,7 @@ try {
   // Refresh must paint the actual homepage, not the separate text-document layout.
   const home = await get("/");
   const homeDocument = new JSDOM(home.body).window.document;
-  const peopleRegion = homeDocument.querySelector('.foundry-home-people');
+  const peopleRegion = homeDocument.querySelector('.front-people');
   assert.ok(peopleRegion, "Homepage SSR includes the public people section");
   assert.equal(peopleRegion.querySelector('[role="status"]'), null, "SSR seeds the actual public people response");
   assert.equal(peopleRegion.querySelectorAll('.browse-person-card').length, 1, "SSR includes the single public fixture profile");
@@ -286,10 +286,10 @@ try {
   assert.ok(homeDocument.querySelector('.app-rail a[href="/help/foundry/how-it-works"]'));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
-  assert.ok(homeDocument.querySelector('.foundry-home-opening .foundry-home-hero h1'));
+  assert.ok(homeDocument.querySelector('.front-lead .front-lead-copy h1'));
   assert.equal(homeDocument.querySelectorAll('.foundry-vortex,canvas').length,0);
-  assert.ok(homeDocument.querySelector('.foundry-home-actions a[href="/register?app=foundry&next=%2Fprojects%2Fnew"]'));
-  assert.ok(homeDocument.querySelector(".foundry-home-collaboration .foundry-collaboration-example"));
+  assert.ok(homeDocument.querySelector('.front-actions a[href="/register?app=foundry"]'));
+  assert.ok(homeDocument.querySelector(".front-lead-showcase .alloy-showcase"));
   assert.ok(homeDocument.querySelector('.foundry-footer a[href="/privacy"]'));
   assert.ok(homeDocument.querySelector('head link[rel="stylesheet"][href^="/assets/"]'));
   assert.equal(homeDocument.querySelector("main.prose-page"), null);
@@ -360,7 +360,7 @@ try {
     checks++;
   }
   const projectsDocument = new JSDOM((await get("/projects?search=Actual&page=2")).body).window.document;
-  assert.ok(projectsDocument.querySelector(".browse-page .browse-layout .browse-card"));
+  assert.ok(projectsDocument.querySelector(".browse-page .browse-layout .project-listing"));
   assert.equal(projectsDocument.querySelector('input[aria-label="Search Projects"]').value, "Actual");
   const initialSnapshot = JSON.parse(projectsDocument.querySelector("#foundry-public-snapshot").textContent);
   assert.equal(initialSnapshot.location, "/projects?search=Actual&page=2");
@@ -389,7 +389,7 @@ try {
   checks += 5;
   // Business cards open by unguessable link: served as the application, never indexed.
   for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/card/AbCdEfGhIjKlMnOpQrStUv"]) {
-    const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root"><\/div>/); checks++;
+    const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root">(?:<\/div>|<header class="family-bar family-bar-static")/); assert.doesNotMatch(response.body, /id="foundry-public-snapshot"/); checks++;
   }
   const protectedLesson = await get("/learning/courses/public/lessons/paid-lesson");
   assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<h1>Page Not Found<\/h1>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
@@ -404,7 +404,7 @@ try {
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
   for (const path of ["/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
     const redirect=await get(path);assert.equal(redirect.status,301);const target=new URL(redirect.headers.location);assert.equal(target.hostname,"alloy.joinfoundry.xyz");
-    const response=await get(target.pathname+target.search,target.hostname);assert.equal(response.status,200);assert.equal(new JSDOM(response.body).window.document.title,"Alloy");assert.match(response.body,/href="\/media\/alloy-mark.svg\?v=copper"/);if(target.pathname!=="/")assert.match(response.headers["x-robots-tag"],/noindex/);checks++;
+    const response=await get(target.pathname+target.search,target.hostname);assert.equal(response.status,200);assert.equal(new JSDOM(response.body).window.document.title,"Alloy");assert.match(response.body,/href="\/media\/alloy-mark\.svg\?v=[a-z0-9-]+"/);if(target.pathname!=="/")assert.match(response.headers["x-robots-tag"],/noindex/);checks++;
   }
   const dom = new JSDOM("");
   const xml = body => { const document = new dom.window.DOMParser().parseFromString(body, "application/xml"); assert.equal(document.querySelector("parsererror"), null); assert.equal(document.documentElement.namespaceURI, "http://www.sitemaps.org/schemas/sitemap/0.9"); return document; };

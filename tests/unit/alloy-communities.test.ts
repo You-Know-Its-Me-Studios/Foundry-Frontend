@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
+import { act, createElement, lazy, Suspense } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -364,6 +364,49 @@ it("keeps a stable creation request after failure and remount, locks double subm
   expect(localStorage.getItem(draftKey())).toBeNull();
 });
 
+it("does not strand on ?step=review when entering the new Hub suspends in a lazy route transition", async () => {
+  let releaseRoom!: () => void;
+  const LazyRoom = lazy(
+    () =>
+      new Promise<{ default: () => ReturnType<typeof createElement> }>((resolve) => {
+        releaseRoom = () =>
+          resolve({
+            default: () => createElement("main", null, "Initial room ready"),
+          });
+      }),
+  );
+  router = createMemoryRouter(
+    [
+      { path: "/alloy/communities/new", element: createElement(CommunitySetup) },
+      {
+        path: "/alloy/messages/:conversationId",
+        element: createElement(
+          Suspense,
+          { fallback: createElement("div", null, "Loading room...") },
+          createElement(LazyRoom),
+        ),
+      },
+    ],
+    { initialEntries: ["/alloy/communities/new"] },
+  );
+  await act(async () => root.render(createElement(RouterProvider, { router })));
+  await chooseCommunity();
+  await fill("Name", "Direct Landing Check");
+  await choosePurpose();
+  await submit("Hub Details");
+  // Even while the lazy destination room is still loading after action.pending clears,
+  // CommunitySetup must NOT rewrite the URL to ?step=review or strand the owner.
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(router.state.location.search).toBe("");
+  expect(localStorage.getItem(draftKey())).toBeNull();
+  await act(async () => {
+    releaseRoom();
+    await Promise.resolve();
+  });
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(container.textContent).toContain("Initial room ready");
+});
+
 it("ignores retired creation artwork drafts and validates required details inline", async () => {
   localStorage.setItem(
     draftKey(),
@@ -426,6 +469,49 @@ it("navigates straight to the new Hub when post-create refresh resolves asynchro
   });
   expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
   expect(localStorage.getItem(draftKey())).toBeNull();
+});
+
+it("does not strand on ?step=review when entering the new Hub suspends in a lazy route transition", async () => {
+  let releaseRoom!: () => void;
+  const LazyRoom = lazy(
+    () =>
+      new Promise<{ default: () => ReturnType<typeof createElement> }>((resolve) => {
+        releaseRoom = () =>
+          resolve({
+            default: () => createElement("main", null, "Initial room ready"),
+          });
+      }),
+  );
+  router = createMemoryRouter(
+    [
+      { path: "/alloy/communities/new", element: createElement(CommunitySetup) },
+      {
+        path: "/alloy/messages/:conversationId",
+        element: createElement(
+          Suspense,
+          { fallback: createElement("div", null, "Loading room...") },
+          createElement(LazyRoom),
+        ),
+      },
+    ],
+    { initialEntries: ["/alloy/communities/new"] },
+  );
+  await act(async () => root.render(createElement(RouterProvider, { router })));
+  await chooseCommunity();
+  await fill("Name", "Direct Landing Check");
+  await choosePurpose();
+  await submit("Hub Details");
+  // Even while the lazy destination room is still loading after action.pending clears,
+  // CommunitySetup must NOT rewrite the URL to ?step=review or strand the owner.
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(router.state.location.search).toBe("");
+  expect(localStorage.getItem(draftKey())).toBeNull();
+  await act(async () => {
+    releaseRoom();
+    await Promise.resolve();
+  });
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
+  expect(container.textContent).toContain("Initial room ready");
 });
 
 it("does not repeat a successful creation when the following refresh fails", async () => {

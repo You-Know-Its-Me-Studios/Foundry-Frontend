@@ -223,6 +223,7 @@ export type GlintNotification = { id: string; kind: string; title: string; body:
 export type GlintMe = ({ signedIn: false } | { signedIn: true; profile: GlintProfile | null; unread: number }) & {
   meter?: GlintFreeMeter;
   kidsSession?: "active" | "paused" | null;
+  kidsBeta?: boolean;
 };
 /** A purchase quote: the total and the exact consent wording the buyer agrees to. */
 export type GlintQuote = { id: string; total: number; subtotal: number; discount?: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };

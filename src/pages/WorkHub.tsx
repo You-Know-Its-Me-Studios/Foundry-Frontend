@@ -17,6 +17,7 @@ import { DataState, dollars, label, recordPath } from "../components/ExpansionUI
 import { ArrowLeft, BookmarkSimple, File, FileText, GameController, GraduationCap, Plus, ShoppingBag } from "@/components/icons";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { LearningActivity } from "../courses/LearningActivity";
+import "./foundry-creator.css";
 const titles: Partial<Record<CommunityKind, string>> = {
   resources: "Your Resources",
   sessions: "Sessions & Challenges",

@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { ArrowRight, Check, ShieldCheck } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { PageNotFound } from "../components/PageNotFound";
 import { PageHead } from "../components/ui";
@@ -427,7 +426,6 @@ export function ComparePage() {
             })}
           </div>
         </div>
-        <FoundryFooter marketing />
       </PageFrame>
     );
   }
@@ -585,7 +583,6 @@ export function ComparePage() {
           </div>
         </section>
       </div>
-      <FoundryFooter marketing />
     </PageFrame>
   );
 }

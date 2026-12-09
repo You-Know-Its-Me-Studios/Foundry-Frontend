@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../app/state";
 import { foundryUrl } from "../../domain/origins";
 import { services } from "../../services";
@@ -76,8 +76,37 @@ export function Analytics({ gameId }: { gameId: string }) {
   );
 }
 
+type TelemetryEntitlementCache = {
+  key: string;
+  promise: Promise<boolean>;
+};
+let telemetryEntitlementCache: TelemetryEntitlementCache | undefined;
+
+function fetchTelemetryEntitlement(accountKey: string): Promise<boolean> {
+  if (telemetryEntitlementCache && telemetryEntitlementCache.key === accountKey) {
+    return telemetryEntitlementCache.promise;
+  }
+  const promise = request<{ fullAccess?: boolean; features?: Record<string, boolean> }>(
+    "/membership-tools/entitlements",
+  )
+    .then(res => Boolean(res.fullAccess || res.features?.["glint-telemetry"]))
+    .catch(err => {
+      if (telemetryEntitlementCache?.key === accountKey) telemetryEntitlementCache = undefined;
+      throw err;
+    });
+  telemetryEntitlementCache = { key: accountKey, promise };
+  return promise;
+}
+
+export function resetTelemetryEntitlementCache() {
+  telemetryEntitlementCache = undefined;
+}
+
 export function StudioTelemetry({ gameId }: { gameId: string }) {
+  const { account } = useApp();
+  const accountKey = account?.email || "";
   const [entitled, setEntitled] = useState<boolean | null>(null);
+  const [checkingEntitlement, setCheckingEntitlement] = useState(Boolean(accountKey));
   const [telemetry, setTelemetry] = useState<{
     totalSessions: number;
     totalPlayers: number;
@@ -86,27 +115,62 @@ export function StudioTelemetry({ gameId }: { gameId: string }) {
   } | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const load = () => {
-    setLoading(true);
-    request<NonNullable<typeof telemetry>>(
-      `/glint/studio/games/${encodeURIComponent(gameId)}/telemetry`
-    )
-      .then(res => {
-        setEntitled(true);
-        setTelemetry(res);
-      })
-      .catch(err => {
-        if (err && typeof err === "object" && "code" in err && err.code === "PERMISSION") {
-          setEntitled(false);
-        }
-        setTelemetry(null);
-      })
-      .finally(() => setLoading(false));
-  };
+  const load = useCallback(
+    (signal?: AbortSignal) => {
+      if (!gameId) return;
+      setLoading(true);
+      request<NonNullable<typeof telemetry>>(
+        `/glint/studio/games/${encodeURIComponent(gameId)}/telemetry`,
+        "GET",
+        undefined,
+        signal ? { signal } : undefined,
+      )
+        .then(res => {
+          if (signal?.aborted) return;
+          setEntitled(true);
+          setTelemetry(res);
+        })
+        .catch(err => {
+          if (signal?.aborted) return;
+          if (err && typeof err === "object" && "code" in err && err.code === "PERMISSION") {
+            setEntitled(false);
+          }
+          setTelemetry(null);
+        })
+        .finally(() => {
+          if (!signal?.aborted) setLoading(false);
+        });
+    },
+    [gameId],
+  );
 
   useEffect(() => {
-    if (gameId) load();
-  }, [gameId]);
+    if (!gameId || !accountKey) return;
+    let active = true;
+    const controller = new AbortController();
+    setCheckingEntitlement(true);
+    fetchTelemetryEntitlement(accountKey)
+      .then(hasFeature => {
+        if (!active) return;
+        setCheckingEntitlement(false);
+        if (!hasFeature) {
+          setEntitled(false);
+          setTelemetry(null);
+          setLoading(false);
+          return;
+        }
+        setEntitled(true);
+        load(controller.signal);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCheckingEntitlement(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [gameId, accountKey, load]);
 
   return (
     <Section title="Telemetry & Crash Logs" id="telemetry">
@@ -115,14 +179,20 @@ export function StudioTelemetry({ gameId }: { gameId: string }) {
           30-day session drop-off funnel, Day-1 / Day-7 retention, and runtime crash groups.
         </p>
         <div className="glint-actions">
-          {entitled === false && (
+          {entitled === false ? (
             <a className="glint-link-button" href={foundryUrl("/pricing?feature=glint-telemetry")}>
               Unlock Telemetry
             </a>
+          ) : (
+            <button
+              type="button"
+              className="glint-button"
+              disabled={loading || checkingEntitlement}
+              onClick={() => load()}
+            >
+              {loading ? "Refreshing…" : "Refresh Telemetry"}
+            </button>
           )}
-          <button type="button" className="glint-button" disabled={loading} onClick={load}>
-            {loading ? "Refreshing…" : "Refresh Telemetry"}
-          </button>
         </div>
       </div>
       {telemetry?.retention ? (

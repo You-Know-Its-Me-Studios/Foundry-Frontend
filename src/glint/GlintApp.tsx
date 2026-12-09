@@ -16,6 +16,8 @@ import {
   BookOpen,
   Books,
   Clock,
+  Code,
+  Compass,
   CreditCard,
   Cube,
   Flask,
@@ -42,7 +44,7 @@ import { PlatformSearch } from "../components/search/PlatformSearch";
 import { FeedbackButton } from "../platform/FeedbackDialog";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
-import { glintPath } from "../domain/origins";
+import { foundryUrl, glintPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
 import {
@@ -127,9 +129,41 @@ const GlintJamsPage = lazy(() =>
   import("../pages/GlintJamsPage").then(module => ({ default: module.GlintJamsPage }))
 );
 
-type MeState = { me: GlintMe | null; reload: () => void; clearKidsSession: () => void };
-const MeContext = createContext<MeState>({ me: null, reload: () => {}, clearKidsSession: () => {} });
+type MeState = {
+  me: GlintMe | null;
+  kidsBeta: boolean;
+  reload: () => void;
+  clearKidsSession: () => void;
+  lockKidsSession: () => void;
+};
+const MeContext = createContext<MeState>({
+  me: null,
+  kidsBeta: false,
+  reload: () => {},
+  clearKidsSession: () => {},
+  lockKidsSession: () => {},
+});
 export const useGlintMe = () => useContext(MeContext);
+
+const KIDS_BETA_STORAGE_KEY = "glint_kids_beta";
+
+function readKidsBetaOverride(search: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const param = new URLSearchParams(search).get("kidsBeta");
+    if (param === "1" || param === "true") {
+      window.localStorage.setItem(KIDS_BETA_STORAGE_KEY, "1");
+      return true;
+    }
+    if (param === "0" || param === "false") {
+      window.localStorage.removeItem(KIDS_BETA_STORAGE_KEY);
+      return false;
+    }
+    return window.localStorage.getItem(KIDS_BETA_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 let genreCache: Promise<GlintGenre[]> | undefined;
 /** Genre names, fetched once per visit. The rail and the pages share them. */
@@ -154,7 +188,7 @@ export function useGenres() {
 /** The right of the family bar after the theme control: Amity, Feedback,
  * Notifications and the account, or Sign In and Sign Up. */
 function GlintBarActions({ studio = false }: { studio?: boolean }) {
-  const { me, reload } = useGlintMe(),
+  const { me, kidsBeta, reload } = useGlintMe(),
     { account } = useApp();
   const navigate = useNavigate(),
     location = useLocation();
@@ -188,7 +222,7 @@ function GlintBarActions({ studio = false }: { studio?: boolean }) {
           avatarMediaId: profile.avatarMediaId,
           profilePath: profilePath(profile)
         }}
-        appLinks={studio ? studioLinks() : glintLinks(unread)}
+        appLinks={studio ? studioLinks() : glintLinks(unread, kidsBeta)}
         onSignOut={async () => {
           await authClient.logout();
           reload();
@@ -200,7 +234,7 @@ function GlintBarActions({ studio = false }: { studio?: boolean }) {
 }
 
 /** Glint's own pages in the account menu and the phone drawer. */
-function glintLinks(unread: number): AccountLinkGroup {
+function glintLinks(unread: number, kidsBeta: boolean): AccountLinkGroup {
   return {
     label: "Glint",
     links: [
@@ -208,7 +242,7 @@ function glintLinks(unread: number): AccountLinkGroup {
       { label: "Glint Pass", href: glintPath("/glint-pass"), Icon: Star },
       { label: "Glint Account", href: glintPath("/account"), Icon: UserCircle },
       { label: "Glint Notifications", href: glintPath("/notifications"), Icon: Bell, count: unread },
-      { label: "Glint Kids (Parents)", href: glintPath("/kids/parent"), Icon: Smiley }
+      ...(kidsBeta ? [{ label: "Glint Kids (Parents)", href: glintPath("/kids/parent"), Icon: Smiley }] : [])
     ]
   };
 }
@@ -224,7 +258,7 @@ function studioLinks(): AccountLinkGroup {
 
 /** The account section of Glint's phone drawer. */
 function GlintDrawerAccount({ studio = false }: { studio?: boolean }) {
-  const { me, reload } = useGlintMe();
+  const { me, kidsBeta, reload } = useGlintMe();
   const location = useLocation();
   const navigate = useNavigate();
   const returnTo = location.pathname + location.search;
@@ -235,7 +269,7 @@ function GlintDrawerAccount({ studio = false }: { studio?: boolean }) {
     links: [
       { label: "Glint Account", href: glintPath("/account"), Icon: UserCircle },
       { label: "Glint Notifications", href: glintPath("/notifications"), Icon: Bell, count: unread },
-      { label: "Glint Kids (Parents)", href: glintPath("/kids/parent"), Icon: Smiley }
+      ...(kidsBeta ? [{ label: "Glint Kids (Parents)", href: glintPath("/kids/parent"), Icon: Smiley }] : [])
     ]
   };
   return (
@@ -319,17 +353,38 @@ function useArcadeNavigation() {
         ]
       : [])
   ];
+  const railGenres = (() => {
+    const all = genres || [];
+    const top = all.slice(0, 8);
+    if (genre && !top.some(item => item.value === genre)) {
+      const currentGenre = all.find(item => item.value === genre);
+      if (currentGenre) return [...top.slice(0, 7), currentGenre];
+    }
+    return top;
+  })();
   const groups: ShellGroup[] = [
     { id: "glint", items: destinations },
     {
       id: "genres",
       label: "Genres",
-      items: (genres || []).map(item => ({
-        href: glintPath(`/genres/${item.value}`),
-        label: item.label,
-        icon: glyph(Tag),
-        current: genre === item.value ? ("page" as const) : undefined
-      }))
+      items: [
+        ...railGenres.map(item => ({
+          href: glintPath(`/genres/${item.value}`),
+          label: item.label,
+          icon: glyph(Tag),
+          current: genre === item.value ? ("page" as const) : undefined
+        })),
+        ...((genres?.length || 0) > railGenres.length
+          ? [
+              {
+                href: glintPath("/search"),
+                label: "All genres",
+                icon: glyph(Compass),
+                current: at(path === "/search", true)
+              }
+            ]
+          : [])
+      ]
     },
     {
       id: "make",
@@ -354,7 +409,7 @@ const STUDIO_DESTINATIONS = [
   { to: "/studio/orders", label: "Orders", Icon: ListBullets },
   { to: "/studio/payouts", label: "Payouts", Icon: CreditCard },
   { to: "/studio/storage", label: "Storage", Icon: FolderSimple },
-  { to: "/studio/docs", label: "Docs", Icon: BookOpen }
+  { to: "/studio/docs", label: "Game Manuals", Icon: BookOpen }
 ] as const;
 
 /**
@@ -378,6 +433,14 @@ function StudioShell({ children }: { children: ReactNode }) {
     icon: glyph(Icon),
     current: current === to ? (studioPath.replace(/\/+$/, "") === to ? "page" : "true") : undefined
   }));
+  const studioResourceLinks: ShellLinkItem[] = [
+    {
+      href: foundryUrl("/help/developers/glint-sdk"),
+      label: "SDK Docs",
+      icon: glyph(Code),
+      crossApp: true
+    }
+  ];
   const settings: ShellLinkItem = {
     href: glintPath("/account"),
     label: "Settings",
@@ -399,7 +462,10 @@ function StudioShell({ children }: { children: ReactNode }) {
       <div className="studio-body">
         <AppRail
           label="Glint Studio"
-          groups={[{ id: "studio", items: destinations }]}
+          groups={[
+            { id: "studio", items: destinations },
+            { id: "resources", label: "Developer", items: studioResourceLinks }
+          ]}
           settings={settings}
           head={
             publisherName && (
@@ -420,6 +486,7 @@ function StudioShell({ children }: { children: ReactNode }) {
         tabs={destinations.slice(0, 4)}
         groups={[
           { id: "studio", label: "Glint Studio", items: destinations },
+          { id: "resources", label: "Developer", items: studioResourceLinks },
           { id: "settings", label: "Settings", items: [settings] }
         ]}
         account={<GlintDrawerAccount studio />}
@@ -459,15 +526,26 @@ export function GlintApp() {
     () => setMe(prev => (prev ? { ...prev, kidsSession: null } : prev)),
     [],
   );
+  const lockKidsSession = useCallback(
+    () =>
+      setMe(prev =>
+        prev ? { ...prev, kidsSession: prev.kidsSession || "active" } : { signedIn: false, kidsSession: "active" },
+      ),
+    [],
+  );
+
+  const kidsBetaOverride = readKidsBetaOverride(location.search);
+  const kidsBeta = Boolean(me?.kidsBeta === true || kidsBetaOverride);
 
   const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
   const isKidsRoute = /^\/(?:glint\/)?kids(?:\/|$)/i.test(location.pathname);
   // A parent's pages in Glint Kids sit in the arcade's frame once unlocked; a child's active
-  // session (including the locked Parent Gate screen) keeps adult chrome hidden.
+  // session (including the locked Parent Gate screen and initial session check) keeps adult chrome hidden.
   const isKidsParentRoute = /^\/(?:glint\/)?kids\/parent(?:\/|$)/i.test(location.pathname);
   const isStudioRoute = /^\/(?:glint\/)?studio(?:\/|$)/i.test(location.pathname);
   const hideArcadeChromeForKids =
-    isKidsRoute && (!isKidsParentRoute || me?.kidsSession === "active" || me?.kidsSession === "paused");
+    isKidsRoute &&
+    (!isKidsParentRoute || me === null || me.kidsSession === "active" || me.kidsSession === "paused");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -483,8 +561,13 @@ export function GlintApp() {
         },
         error => {
           if (controller.signal.aborted) return;
-          if (!isKidsRoute && error instanceof ServiceError && error.fields?.reason === "kid_mode_locked") {
-            navigate(glintPath("/kids"), { replace: true });
+          if (error instanceof ServiceError && error.fields?.reason === "kid_mode_locked") {
+            setMe(prev =>
+              prev ? { ...prev, kidsSession: prev.kidsSession || "active" } : { signedIn: false, kidsSession: "active" },
+            );
+            if (!isKidsRoute) {
+              navigate(glintPath("/kids"), { replace: true });
+            }
             return;
           }
           setMe({ signedIn: false });
@@ -518,7 +601,7 @@ export function GlintApp() {
     }
   }, [isFullscreenPlayer, isKidsRoute, isStudioRoute, location.pathname]);
 
-  const meValue: MeState = { me, reload, clearKidsSession };
+  const meValue: MeState = { me, kidsBeta, reload, clearKidsSession, lockKidsSession };
 
   if (hideArcadeChromeForKids) {
     return (

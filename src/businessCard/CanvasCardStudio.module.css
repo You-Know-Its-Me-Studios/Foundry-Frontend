@@ -124,6 +124,69 @@
   height: 20px;
   background: var(--line);
   margin: 0 2px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .studio {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .topBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .topLeft,
+  .topActions,
+  .toolbar,
+  .subToolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .topLeft::-webkit-scrollbar,
+  .topActions::-webkit-scrollbar,
+  .toolbar::-webkit-scrollbar,
+  .subToolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sideTabs {
+    flex-shrink: 0;
+  }
+
+  .sideTab {
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .toolbar,
+  .subToolbar {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .subLabel {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .toolBtn {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .stageFrame {
+    padding: 10px;
+  }
 }
 
 .workspace {

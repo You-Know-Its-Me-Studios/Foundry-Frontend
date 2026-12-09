@@ -80,34 +80,64 @@ function clearGuestCardDraft() {
   }
 }
 
+const DEMO_GUEST_EMAILS = new Set(["alex@northstar.studio"]);
+const DEMO_GUEST_URLS = new Set(["https://northstar.studio", "http://northstar.studio", "northstar.studio"]);
+
+const isDemoGuestEmail = (value: string) => DEMO_GUEST_EMAILS.has(value.trim().toLowerCase());
+const isDemoGuestUrl = (value: string) =>
+  DEMO_GUEST_URLS.has(value.trim().toLowerCase().replace(/\/+$/, ""));
+
 function mergeGuestCardDraft(base: CardSettings, guest: StoredGuestCardDraft["card"]): CardSettings {
   const fields = { ...base.fields };
+  const isUntouchedDemoIdentity =
+    !guest.name || guest.name.trim().toLowerCase() === "alex rivera";
   for (const field of CARD_FIELDS) {
     const incoming = guest.fields?.[field];
-    if (incoming && typeof incoming.value === "string") {
-      fields[field] = {
-        value: incoming.value,
-        include: Boolean(incoming.include && incoming.value.trim())
-      };
+    if (!incoming || typeof incoming.value !== "string") continue;
+    const trimmed = incoming.value.trim();
+    if (!trimmed) continue;
+    if (field === "email" && isDemoGuestEmail(trimmed)) continue;
+    if (field === "website" && isDemoGuestUrl(trimmed)) continue;
+    if (
+      isUntouchedDemoIdentity &&
+      ((field === "title" && trimmed.toLowerCase() === "indie game designer") ||
+        (field === "company" && trimmed.toLowerCase() === "northstar interactive"))
+    ) {
+      continue;
     }
+    fields[field] = {
+      value: incoming.value,
+      include: Boolean(incoming.include && trimmed)
+    };
   }
-  const links = Array.isArray(guest.links)
+  const incomingLinks = Array.isArray(guest.links)
     ? guest.links
         .slice(0, MAX_CARD_LINKS)
         .filter(
           (item): item is CardSettings["links"][number] =>
-            Boolean(item && typeof item.label === "string" && typeof item.url === "string")
+            Boolean(
+              item &&
+                typeof item.label === "string" &&
+                typeof item.url === "string" &&
+                item.url.trim() &&
+                !isDemoGuestUrl(item.url)
+            )
         )
         .map((item) => ({
           label: item.label,
           url: item.url,
           include: Boolean(item.include)
         }))
-    : base.links;
+    : [];
+  const links = incomingLinks.length > 0 ? incomingLinks : base.links;
+  const guestName =
+    typeof guest.name === "string" && guest.name.trim() && guest.name.trim().toLowerCase() !== "alex rivera"
+      ? guest.name
+      : base.name;
   return {
     ...base,
     template: normalizeCardTemplate(guest.template || base.template),
-    name: typeof guest.name === "string" && guest.name.trim() ? guest.name : base.name,
+    name: guestName,
     fields,
     links,
     ...(guest.canvasLayout?.version === 1 ? { canvasLayout: guest.canvasLayout } : {})

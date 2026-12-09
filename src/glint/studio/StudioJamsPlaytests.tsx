@@ -1,8 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../../app/state";
 import { foundryUrl, glintPath } from "../../domain/origins";
 import { request } from "../../services/api";
+import {
+  JoinedPlaytestsList,
+  PlaytestFeedbackPanel,
+  type PlaytestVault,
+  type PlaytestsResponse,
+} from "../playtests";
 import { Section, StudioSignedOut } from "./shared";
 import "../../styles/toolkit-primitives.css";
 
@@ -14,14 +20,6 @@ const JAM_ACCENTS = [
   { hex: "#ec4899", label: "Pink" },
   { hex: "#10b981", label: "Emerald" }
 ] as const;
-
-type PlaytestVault = {
-  id: string;
-  title: string;
-  versionLabel: string;
-  keys: { code: string; uses: number; maxUses: number }[];
-  redeemedProfileIds: string[];
-};
 
 function slugify(value: string) {
   return value
@@ -56,6 +54,9 @@ function formatScheduledStart(localDateTime: string) {
 export function StudioPlaytestsPage() {
   const { account, toast } = useApp();
   const [vaults, setVaults] = useState<PlaytestVault[]>([]);
+  const [joinedVaults, setJoinedVaults] = useState<PlaytestVault[]>([]);
+  const [recentJoinedId, setRecentJoinedId] = useState<string | null>(null);
+  const [expandedOwnedId, setExpandedOwnedId] = useState<string | null>(null);
   const [games, setGames] = useState<{ id: string; title: string; state: string }[]>([]);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [vaultForm, setVaultForm] = useState({
@@ -68,13 +69,24 @@ export function StudioPlaytestsPage() {
   const [redeemCode, setRedeemCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [redeemError, setRedeemError] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!account) return;
-    request<{ owned: PlaytestVault[] }>("/glint/playtests")
-      .then(r => setVaults(r.owned || []))
+  const accountEmail = account?.email || "";
+
+  const loadPlaytests = useCallback(() => {
+    if (!accountEmail) return Promise.resolve();
+    return request<PlaytestsResponse>("/glint/playtests")
+      .then(r => {
+        setVaults(r.owned || []);
+        setJoinedVaults(r.joined || []);
+      })
       .catch(() => undefined);
+  }, [accountEmail]);
+
+  useEffect(() => {
+    if (!accountEmail) return;
+    void loadPlaytests();
     request<{
       games?: { id: string; title: string; state: string }[];
       projects?: { id: string; name: string }[];
@@ -84,7 +96,7 @@ export function StudioPlaytestsPage() {
         setProjects(ctx.projects || []);
       })
       .catch(() => undefined);
-  }, [account]);
+  }, [accountEmail, loadPlaytests]);
 
   if (!account) return <StudioSignedOut />;
 
@@ -211,9 +223,12 @@ export function StudioPlaytestsPage() {
             <label className="glint-field" style={{ maxWidth: 280 }}>
               <span>Invite code</span>
               <input
-                placeholder="PLAY-XXXX-XXXX"
+                placeholder="PLAY-XXXX-XXXX-XXXX"
                 value={redeemCode}
-                onChange={e => setRedeemCode(e.target.value)}
+                onChange={e => {
+                  setRedeemCode(e.target.value);
+                  if (redeemError) setRedeemError("");
+                }}
               />
             </label>
             <button
@@ -222,15 +237,21 @@ export function StudioPlaytestsPage() {
               disabled={busy || redeemCode.trim().length < 6}
               onClick={async () => {
                 setBusy(true);
-                setError("");
+                setRedeemError("");
                 try {
-                  const res = await request<{ title: string }>("/glint/playtests/redeem", "POST", {
-                    code: redeemCode.trim()
-                  });
+                  const res = await request<{ vaultId?: string; title: string }>(
+                    "/glint/playtests/redeem",
+                    "POST",
+                    {
+                      code: redeemCode.trim()
+                    }
+                  );
                   setRedeemCode("");
+                  if (res.vaultId) setRecentJoinedId(res.vaultId);
                   toast?.(`Unlocked playtest: ${res.title}`);
+                  await loadPlaytests();
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "Could not redeem code.");
+                  setRedeemError(err instanceof Error ? err.message : "Could not redeem code.");
                 } finally {
                   setBusy(false);
                 }
@@ -239,38 +260,70 @@ export function StudioPlaytestsPage() {
               Redeem Code
             </button>
           </div>
+          {redeemError && (
+            <p className="glint-form-error" role="alert" style={{ marginTop: 10 }}>
+              {redeemError}
+            </p>
+          )}
         </Section>
+
+        {joinedVaults.length > 0 && (
+          <Section title={`Joined Playtests (${joinedVaults.length})`} id="joined-playtests">
+            <JoinedPlaytestsList vaults={joinedVaults} defaultExpandedId={recentJoinedId} />
+          </Section>
+        )}
 
         {vaults.length > 0 && (
           <Section title={`Active Playtest Vaults (${vaults.length})`} id="vault-list">
             <div className="toolkit-list">
-              {vaults.map(v => (
-                <div key={v.id} className="toolkit-row">
-                  <div className="toolkit-row-main">
-                    <strong>{v.title}</strong> ({v.versionLabel}) · {v.redeemedProfileIds.length}{" "}
-                    tester(s)
-                    <div className="glint-muted" style={{ fontSize: 12.5, marginTop: 4 }}>
-                      Invite keys: {v.keys.slice(0, 5).map(k => k.code).join(" · ")}
+              {vaults.map(v => {
+                const keys = v.keys || [];
+                const testers = v.redeemedProfileIds?.length || 0;
+                const showingFeedback = expandedOwnedId === v.id;
+                return (
+                  <div key={v.id} className="toolkit-card" style={{ gap: 12 }}>
+                    <div className="toolkit-row" style={{ padding: 0, border: 0 }}>
+                      <div className="toolkit-row-main">
+                        <strong>{v.title}</strong> ({v.versionLabel}) · {testers} tester(s)
+                        {keys.length > 0 && (
+                          <div className="glint-muted" style={{ fontSize: 12.5, marginTop: 4 }}>
+                            Invite keys: {keys.slice(0, 5).map(k => k.code).join(" · ")}
+                          </div>
+                        )}
+                      </div>
+                      <div className="glint-actions">
+                        <button
+                          type="button"
+                          className="glint-button glint-button-small"
+                          aria-expanded={showingFeedback}
+                          onClick={() =>
+                            setExpandedOwnedId(current => (current === v.id ? null : v.id))
+                          }
+                        >
+                          {showingFeedback ? "Hide Feedback" : "Feedback"}
+                        </button>
+                        {keys[0] && (
+                          <button
+                            type="button"
+                            className="glint-button glint-button-small"
+                            onClick={() => {
+                              void navigator.clipboard
+                                ?.writeText(keys.map(k => k.code).join("\n"))
+                                .then(() => {
+                                  setCopiedId(v.id);
+                                  window.setTimeout(() => setCopiedId(null), 1800);
+                                });
+                            }}
+                          >
+                            {copiedId === v.id ? "Copied" : "Copy Keys"}
+                          </button>
+                        )}
+                      </div>
                     </div>
+                    {showingFeedback && <PlaytestFeedbackPanel vault={v} />}
                   </div>
-                  {v.keys[0] && (
-                    <button
-                      type="button"
-                      className="glint-button glint-button-small"
-                      onClick={() => {
-                        void navigator.clipboard
-                          ?.writeText(v.keys.map(k => k.code).join("\n"))
-                          .then(() => {
-                            setCopiedId(v.id);
-                            window.setTimeout(() => setCopiedId(null), 1800);
-                          });
-                      }}
-                    >
-                      {copiedId === v.id ? "Copied" : "Copy Keys"}
-                    </button>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Section>
         )}

@@ -83,6 +83,7 @@ vi.mock("../amity/amityWidgetStore", async importOriginal => {
   const actual = await importOriginal<typeof import("../amity/amityWidgetStore")>();
   return {
     ...actual,
+    useAmityAvailability: () => ({ checked: true, enabled: true }),
     openAmityWidget: (...args: unknown[]) => mocks.openAmityWidget(...args)
   };
 });
@@ -110,6 +111,11 @@ vi.mock("../usage/UsageLimitNotice", () => ({ UsageLimitNotice: () => null }));
 import { AlloyApp } from "./AlloyApp";
 import { AlloyCommandPalette } from "./AlloyCommandPalette";
 import { AgentAccessSettings } from "./AgentAccess";
+import {
+  countInboxAttention,
+  countInboxBadge,
+  countInboxMessages
+} from "./ConversationDirectory";
 import { rememberHubRoom, useTransientRailCollapse } from "./PageContext";
 
 let root: Root, container: HTMLDivElement;
@@ -447,4 +453,74 @@ it("renders MCP v2, HIVE_CONTEXT.md, and Scope Locks onboarding on Alloy AI Agen
   );
   expect(cta?.getAttribute("href")).toBe("/workspace/agents");
   expect(container.querySelector("input")).toBeNull();
+});
+
+it("resolves both /alloy and / identically when mounted behind alloy/* and * routes", async () => {
+  for (const entryPath of ["/alloy", "/alloy/", "/"]) {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={[entryPath]}>
+          <Routes>
+            <Route path="alloy/*" element={<AlloyApp />} />
+            <Route path="*" element={<AlloyApp />} />
+          </Routes>
+        </MemoryRouter>
+      )
+    );
+    expect(container.textContent).not.toContain("This Page Is Unavailable");
+  }
+});
+
+it("does not double-count an incoming pending DM request across Messages, Attention, and Rail Inbox badges", () => {
+  const homeWithPendingDm = {
+    profileId: "me",
+    directUnread: 1,
+    messageNotificationsEnabled: true,
+    preferences: {
+      revision: 0,
+      appearance: { textSize: "standard" as const, density: "comfortable" as const },
+      notifications: { messages: true, mentions: true, communities: {} }
+    },
+    communities: [],
+    requests: [],
+    invites: [],
+    conversationRequests: [],
+    conversations: [
+      {
+        id: "dm-req-1",
+        kind: "dm" as const,
+        subject: "Samira Okafor",
+        participantIds: ["me", "samira"],
+        readAt: {},
+        unread: 1,
+        requestState: "pending" as const,
+        requestBy: "samira",
+        permissions: {}
+      }
+    ],
+    pages: {}
+  };
+  expect(countInboxMessages(homeWithPendingDm, "me")).toBe(0);
+  expect(countInboxAttention(homeWithPendingDm, "me")).toBe(1);
+  expect(countInboxBadge(homeWithPendingDm, "me")).toBe(1);
+
+  const mixedHome = {
+    ...homeWithPendingDm,
+    directUnread: 3,
+    conversations: [
+      ...homeWithPendingDm.conversations,
+      {
+        id: "dm-accepted-1",
+        kind: "dm" as const,
+        subject: "Alex",
+        participantIds: ["me", "alex"],
+        readAt: {},
+        unread: 2,
+        permissions: {}
+      }
+    ]
+  };
+  expect(countInboxMessages(mixedHome, "me")).toBe(2);
+  expect(countInboxAttention(mixedHome, "me")).toBe(1);
+  expect(countInboxBadge(mixedHome, "me")).toBe(3);
 });

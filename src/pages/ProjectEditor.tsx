@@ -14,14 +14,14 @@ import { ServiceError } from "../domain/models";
 import { categoryOptions, OpportunityEditor } from "../components/ProfileFeatures";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import type { ProjectCategory } from "../domain/labels";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowLeft, Check, Clock, LinkSimple, Plus, Trash } from "@/components/icons";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Evidence, Project, ProjectInput, RoleInput, Role as ProjectRole } from "../domain/models";
-import { compensationLabel, defaultTerms, publicationChecklist } from "../domain/validation";
+import { compensationLabel, defaultTerms, isNoAiProject, publicationChecklist } from "../domain/validation";
 import {
   Badge,
   ErrorBox,
@@ -162,6 +162,7 @@ const blank = (): ProjectInput => ({
   cover: "",
   preview: "software",
   nextMilestone: "",
+  aiUsage: "none",
   aiTools: "",
   aiResponsibilities: "",
   humanReview: "",
@@ -170,6 +171,32 @@ const blank = (): ProjectInput => ({
   evidence: [],
   terms: defaultTerms()
 });
+const isTechnicalNote = (item: Evidence) =>
+  item.kind === "technical / design work" && !item.mediaId && item.url === undefined;
+function resolvedAiUsage(
+  value: Pick<ProjectInput, "aiUsage" | "aiTools">
+): "none" | "assisted" | "generated" {
+  if (value.aiUsage === "none" || value.aiUsage === "assisted" || value.aiUsage === "generated") {
+    return value.aiUsage;
+  }
+  const tools = (value.aiTools || "").trim();
+  if (!tools || /^(none|no ai|none used|n\/a)$/i.test(tools)) return "none";
+  return "assisted";
+}
+function ensureDefaultOwnershipTerms(terms: ProjectInput["terms"]): ProjectInput["terms"] {
+  const defaults = defaultTerms();
+  return {
+    ...terms,
+    ownership: terms.ownership?.trim() ? terms.ownership : defaults.ownership,
+    portfolioUse: terms.portfolioUse?.trim() ? terms.portfolioUse : defaults.portfolioUse,
+    credit: terms.credit?.trim() ? terms.credit : defaults.credit,
+    access: terms.access?.trim() ? terms.access : defaults.access,
+    departure: terms.departure?.trim() ? terms.departure : defaults.departure,
+    review: terms.review?.trim() ? terms.review : defaults.review,
+    duration: terms.duration?.trim() ? terms.duration : defaults.duration,
+    hours: terms.hours || defaults.hours
+  };
+}
 /** The four stages the editor offers, mapped to the stored stage values. */
 const STAGES: [Project["stage"], string][] = [
   ["prototype", "Prototype"],
@@ -178,7 +205,7 @@ const STAGES: [Project["stage"], string][] = [
   ["released", "Shipped"]
 ];
 const STACK_CHOICES = ["TypeScript", "React", "Unity", "Unreal", "Godot", "Blender", "Figma", "Docker"];
-const AI_TOOL_CHOICES = ["Claude Code", "Codex", "Cursor", "ChatGPT", "ComfyUI", "None"];
+const AI_TOOL_CHOICES = ["Claude Code", "Codex", "Cursor", "ChatGPT", "ComfyUI"];
 const PLATFORM_CHOICES = ["Web", "Windows", "macOS", "Linux", "Mobile"];
 const LINK_TYPES: [string, Evidence["kind"]][] = [
   ["GitHub Repo", "technical / design work"],
@@ -327,10 +354,18 @@ function Editor() {
   }, [initialGuestImport]);
   const [input, setInput] = useState<ProjectInput>(
     existing
-      ? structuredClone(existing)
+      ? { ...structuredClone(existing), aiUsage: resolvedAiUsage(existing) }
       : initialGuestImport
-        ? structuredClone(initialGuestImport.input)
-        : liveProjectDraft(blank())
+        ? {
+            ...structuredClone(initialGuestImport.input),
+            aiUsage: "none",
+            terms: ensureDefaultOwnershipTerms(initialGuestImport.input.terms)
+          }
+        : {
+            ...liveProjectDraft(blank()),
+            aiUsage: "none",
+            terms: defaultTerms()
+          }
   );
   const [roles, setRoles] = useState<RoleInput[]>(
     existing
@@ -348,7 +383,9 @@ function Editor() {
   );
   const [baseline, setBaseline] = useState(() =>
     JSON.stringify({
-      input: existing ? structuredClone(existing) : liveProjectDraft(blank()),
+      input: existing
+        ? { ...structuredClone(existing), aiUsage: resolvedAiUsage(existing) }
+        : { ...liveProjectDraft(blank()), aiUsage: "none", terms: defaultTerms() },
       roles: data.roles.filter(r => r.projectId === projectId).map(r => structuredClone(r))
     })
   );
@@ -412,6 +449,7 @@ function Editor() {
   const recruiting = ["active", "interest"].includes(input.recruitment);
   const addRole = (preset?: RolePreset) => {
     const start = preset ? presetRole(preset) : undefined;
+    const defaults = ensureDefaultOwnershipTerms(input.terms);
     setRoles(current => [
       ...current,
       {
@@ -420,13 +458,17 @@ function Editor() {
         id: `role-${crypto.randomUUID()}`,
         terms: {
           ...blankTerms(),
-          ownership: input.terms.ownership,
-          portfolioUse: input.terms.portfolioUse,
-          credit: input.terms.credit,
-          access: input.terms.access,
-          departure: input.terms.departure,
+          ownership: defaults.ownership,
+          portfolioUse: defaults.portfolioUse,
+          credit: defaults.credit,
+          access: defaults.access,
+          departure: defaults.departure,
+          review: defaults.review,
+          duration: defaults.duration,
+          hours: defaults.hours,
+          weeklyCommitment: { min: 5, max: 10, flexible: true },
           ...(start?.terms || {}),
-          deliverables: input.nextMilestone
+          deliverables: input.nextMilestone || "Deliverables for the agreed milestone."
         }
       }
     ]);
@@ -441,7 +483,7 @@ function Editor() {
       kind: mediaId ? "walkthrough" : "technical / design work",
       description: "",
       visibility: "public",
-      mediaId
+      ...(mediaId ? { mediaId } : { url: "" })
     };
     inputRevision.current++;
     setInput(current => ({ ...current, evidence: [...current.evidence, artifact] }));
@@ -449,13 +491,25 @@ function Editor() {
   const setEvidence = (id: string, patch: Partial<Evidence>) =>
     set({ evidence: input.evidence.map(item => (item.id === id ? { ...item, ...patch } : item)) });
   /** The values sent to the server. Save Draft keeps a draft private and Publish makes it
-   * public; the one review rule also stands in for the older responsibilities field. */
-  const prepare = (value: ProjectInput, publish: boolean): ProjectInput => ({
-    ...value,
-    visibility: published ? value.visibility : publish ? "public" : "private",
-    aiResponsibilities: value.aiResponsibilities.trim() ? value.aiResponsibilities : value.humanReview,
-    terms: { ...value.terms, deliverables: value.nextMilestone || value.terms.deliverables }
-  });
+   * public; No AI projects send empty AI fields while assisted/generated carry AI tools. */
+  const prepare = (value: ProjectInput, publish: boolean): ProjectInput => {
+    const aiUsage = resolvedAiUsage(value);
+    const terms = ensureDefaultOwnershipTerms(value.terms);
+    return {
+      ...value,
+      aiUsage,
+      aiTools: aiUsage === "none" ? "" : value.aiTools,
+      aiResponsibilities:
+        aiUsage === "none"
+          ? ""
+          : value.aiResponsibilities.trim()
+            ? value.aiResponsibilities
+            : value.humanReview,
+      humanReview: aiUsage === "none" ? "" : value.humanReview,
+      visibility: published ? value.visibility : publish ? "public" : "private",
+      terms: { ...terms, deliverables: value.nextMilestone || terms.deliverables }
+    };
+  };
   const model = {
     ...prepare(input, true),
     id: savedId || "draft-preview",
@@ -473,23 +527,16 @@ function Editor() {
   // The same checks the server applies on publish: basics for a showcase, everything for recruiting.
   const missing = publicationChecklist(model, modeledRoles);
   const openRoles = roles.filter(role => role.status === "open");
-  const hasEvidence = input.evidence.some(
-    item =>
-      item.kind !== "cover" &&
-      item.visibility === "public" &&
-      item.title.trim() &&
-      (item.url || item.mediaId || item.description.trim().length >= 40)
-  );
+  const aiUsage = resolvedAiUsage(input);
   const readiness = [
     { label: "Name & Pitch", complete: input.name.trim().length >= 3 && input.tagline.trim().length >= 15 },
     { label: "Overview", complete: input.overview.trim().length >= 80 },
-    { label: "Evidence / Media", complete: hasEvidence },
     {
       label: "1+ Open Role",
       complete: openRoles.length > 0 && !missing.some(item => item.startsWith("Role "))
     },
     { label: "Next Milestone", complete: !!input.nextMilestone.trim() },
-    { label: "AI & Review Rule", complete: !!input.aiTools.trim() && !!input.humanReview.trim() }
+    { label: "AI Disclosure", complete: isNoAiProject(model) || !!input.aiTools.trim() }
   ];
   const [publishing, setPublishing] = useState(false);
   const save = async (publish = false) => {
@@ -569,11 +616,14 @@ function Editor() {
   const mediaCount =
     projectListingImageIds(input).length + input.evidence.filter(item => item.mediaId).length;
   const autoSaved = useRef(false);
-  useEffect(() => {
+  const autoSaveDraft = useEffectEvent(() => {
     if (savedId || autoSaved.current || !mediaCount || input.name.trim().length < 3 || task.pending)
       return;
     autoSaved.current = true;
     void task.run(() => save(), "Private draft created.");
+  });
+  useEffect(() => {
+    autoSaveDraft();
   }, [mediaCount]);
   const reloadProject = () =>
     task.run(async () => {
@@ -606,8 +656,9 @@ function Editor() {
         </Link>
       </div>
     );
-  const links = input.evidence.filter(item => !item.mediaId);
-  const clips = input.evidence.filter(item => item.mediaId);
+  const technicalNotes = input.evidence.filter(isTechnicalNote);
+  const links = input.evidence.filter(item => !item.mediaId && !isTechnicalNote(item));
+  const clips = input.evidence.filter(item => Boolean(item.mediaId));
   const stageLabel =
     STAGES.find(([value]) => value === input.stage)?.[1] || enumLabel(input.stage);
   const categoryLabel = categoryOptions.find(option => option.value === input.categories[0])?.label;
@@ -1005,9 +1056,7 @@ function Editor() {
                       <Plus size={15} /> Write a Technical Note
                     </button>
                   </div>
-                  {input.evidence
-                    .filter(item => item.kind === "technical / design work" && !item.url && !item.mediaId)
-                    .map(note => (
+                  {technicalNotes.map(note => (
                       <div className="project-technical-note" key={note.id}>
                         <Field
                           label="Technical Note (Public)"
@@ -1039,7 +1088,7 @@ function Editor() {
               />
             </section>
             <section className="project-editor-section">
-              <h2>Stack, AI Tools & Platforms</h2>
+              <h2>Stack, Platforms &amp; AI Disclosure</h2>
               <ChipPicker
                 label="Tech Stack / Engine"
                 name="stack"
@@ -1050,15 +1099,6 @@ function Editor() {
                 onChange={stack => set({ stack })}
               />
               <ChipPicker
-                label="AI Tools Used"
-                name="aiTools"
-                required={recruiting}
-                choices={AI_TOOL_CHOICES.map(item => ({ value: item, label: item }))}
-                other={toolNames}
-                value={splitList(input.aiTools)}
-                onChange={tools => set({ aiTools: tools.join(", ") })}
-              />
-              <ChipPicker
                 label="Platforms"
                 name="platforms"
                 required={recruiting}
@@ -1066,6 +1106,85 @@ function Editor() {
                 value={splitList(input.platforms)}
                 onChange={platforms => set({ platforms: platforms.join(", ") })}
               />
+              <fieldset className="project-access-choice" data-field="aiUsage">
+                <legend className="field-label">
+                  AI Disclosure{recruiting && <span aria-hidden="true"> *</span>}
+                </legend>
+                <div className="project-option-cards" role="radiogroup" aria-label="AI Disclosure">
+                  {(
+                    [
+                      ["none", "No AI", "Human-made work. No AI tools or prompts required."],
+                      ["assisted", "AI-Assisted", "People create and review; AI tools help with drafts or tasks."],
+                      ["generated", "AI-Generated", "Substantial code, art, or media is generated with AI tools."]
+                    ] as const
+                  ).map(([choice, title, desc]) => (
+                    <label
+                      key={choice}
+                      className="project-option-card"
+                      data-selected={aiUsage === choice || undefined}
+                    >
+                      <input
+                        type="radio"
+                        name="project-ai-usage"
+                        checked={aiUsage === choice}
+                        onChange={() =>
+                          set(
+                            choice === "none"
+                              ? { aiUsage: "none", aiTools: "", aiResponsibilities: "", humanReview: "" }
+                              : { aiUsage: choice }
+                          )
+                        }
+                      />
+                      <strong>{title}</strong>
+                      <span>{desc}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              {aiUsage !== "none" && (
+                <>
+                  <ChipPicker
+                    label="AI Tools Used"
+                    name="aiTools"
+                    required={recruiting}
+                    choices={AI_TOOL_CHOICES.map(item => ({ value: item, label: item }))}
+                    other={toolNames}
+                    value={splitList(input.aiTools).filter(t => !/^none$/i.test(t))}
+                    onChange={tools => set({ aiTools: tools.join(", ") })}
+                  />
+                  <Field
+                    label="Human Review Rule (Optional)"
+                    name="humanReview"
+                    hint="Optional note on how AI-assisted contributions are reviewed."
+                  >
+                    <div
+                      className="project-option-cards is-stacked"
+                      role="group"
+                      aria-label="Review Rule Presets"
+                    >
+                      {REVIEW_RULES.filter(([label]) => label !== "Human-Only Work").map(([label, text]) => (
+                        <button
+                          key={label}
+                          type="button"
+                          className="project-option-card"
+                          aria-pressed={input.humanReview === text}
+                          onClick={() => set({ humanReview: text })}
+                        >
+                          <strong>{label}</strong>
+                          <span>{text}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      value={input.humanReview}
+                      aria-label="Human Review Rule"
+                      maxLength={500}
+                      placeholder="Optional: explain how changes are reviewed before shipping"
+                      onChange={e => set({ humanReview: e.target.value })}
+                    />
+                  </Field>
+                </>
+              )}
             </section>
             <section className="project-editor-section">
               <div className="project-section-heading">
@@ -1083,7 +1202,12 @@ function Editor() {
                     type="button"
                     role="radio"
                     aria-checked={recruiting}
-                    onClick={() => set({ recruitment: "active" })}
+                    onClick={() =>
+                      set({
+                        recruitment: "active",
+                        terms: ensureDefaultOwnershipTerms(input.terms)
+                      })
+                    }
                   >
                     Recruiting
                   </button>
@@ -1162,6 +1286,8 @@ function Editor() {
                           </Field>
                           <DisciplineSelect
                             label="Disciplines"
+                            required
+                            collapsible={false}
                             value={roleDisciplines(r)}
                             onChange={disciplines =>
                               setRoles(
@@ -1171,37 +1297,10 @@ function Editor() {
                               )
                             }
                           />
-                          <Field label="Relationship">
-                            <select
-                              value={r.relationship}
-                              onChange={e =>
-                                setRoles(
-                                  roles.map((x, n) =>
-                                    n === i
-                                      ? {
-                                          ...x,
-                                          relationship: e.target.value as RoleInput["relationship"]
-                                        }
-                                      : x
-                                  )
-                                )
-                              }
-                            >
-                              {[
-                                "cofounder",
-                                "ongoing collaborator",
-                                "contractor",
-                                "scoped contributor"
-                              ].map(s => (
-                                <option value={s} key={s}>
-                                  {enumLabel(s)}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
                           <MultiSelect
                             label="Relevant Skills"
                             required
+                            collapsible={false}
                             searchable
                             allowCustom
                             options={skillOptions}
@@ -1236,20 +1335,6 @@ function Editor() {
                               }
                             />
                           </Field>
-                          <RoleTrialEditor
-                            value={r.trial}
-                            onChange={trial =>
-                              setRoles(roles.map((x, n) => (n === i ? { ...x, trial } : x)))
-                            }
-                          />
-                          <SuggestedPrepEditor
-                            value={r.suggestedPrepIds || []}
-                            onChange={suggestedPrepIds =>
-                              setRoles(
-                                roles.map((x, n) => (n === i ? { ...x, suggestedPrepIds } : x))
-                              )
-                            }
-                          />
                           <h4>Compensation</h4>
                           <CompensationEditor
                             value={r.compensation}
@@ -1257,23 +1342,9 @@ function Editor() {
                               setRoles(roles.map((x, n) => (n === i ? { ...x, compensation } : x)))
                             }
                           />
-                          <OpportunityEditor
-                            value={r.opportunities}
-                            onChange={opportunities =>
-                              setRoles(roles.map((x, n) => (n === i ? { ...x, opportunities } : x)))
-                            }
-                          />
-                          <h4>Hours, Deliverables & Terms</h4>
+                          <h4>Hours &amp; Deliverables</h4>
                           <TermsEditor
-                            ownershipDefaults={input.terms}
-                            ownershipOverride={r.ownershipOverride}
-                            onOverrideChange={ownershipOverride =>
-                              setRoles(current =>
-                                current.map((role, n) =>
-                                  n === i ? { ...role, ownershipOverride } : role
-                                )
-                              )
-                            }
+                            full={false}
                             value={r.terms}
                             onChange={terms =>
                               setRoles(current =>
@@ -1281,42 +1352,115 @@ function Editor() {
                               )
                             }
                           />
-                          <div className="form-row">
-                            <Field label="Role Status">
-                              <select
-                                value={r.status}
-                                onChange={e =>
-                                  setRoles(
-                                    roles.map((x, n) =>
-                                      n === i
-                                        ? { ...x, status: e.target.value as RoleInput["status"] }
-                                        : x
-                                    )
-                                  )
-                                }
-                              >
-                                <option value="open">Open</option>
-                                <option value="closed">Closed</option>
-                              </select>
-                            </Field>
-                            {input.recruitmentType !== "ongoing" && (
-                              <Field label="Seats">
-                                <input
-                                  type="number"
-                                  min={1}
-                                  max={20}
-                                  value={r.seats}
+                          <details className="project-role-advanced">
+                            <summary>
+                              Optional Role Details (Relationship, Scoped Trial, Prep, Seats &amp; Custom Terms)
+                            </summary>
+                            <div className="project-role-fields" style={{ marginTop: 12 }}>
+                              <Field label="Relationship">
+                                <select
+                                  value={r.relationship}
                                   onChange={e =>
                                     setRoles(
                                       roles.map((x, n) =>
-                                        n === i ? { ...x, seats: Number(e.target.value) } : x
+                                        n === i
+                                          ? {
+                                              ...x,
+                                              relationship: e.target.value as RoleInput["relationship"]
+                                            }
+                                          : x
                                       )
                                     )
                                   }
-                                />
+                                >
+                                  {[
+                                    "cofounder",
+                                    "ongoing collaborator",
+                                    "contractor",
+                                    "scoped contributor"
+                                  ].map(s => (
+                                    <option value={s} key={s}>
+                                      {enumLabel(s)}
+                                    </option>
+                                  ))}
+                                </select>
                               </Field>
-                            )}
-                          </div>
+                              <RoleTrialEditor
+                                value={r.trial}
+                                onChange={trial =>
+                                  setRoles(roles.map((x, n) => (n === i ? { ...x, trial } : x)))
+                                }
+                              />
+                              <SuggestedPrepEditor
+                                value={r.suggestedPrepIds || []}
+                                onChange={suggestedPrepIds =>
+                                  setRoles(
+                                    roles.map((x, n) => (n === i ? { ...x, suggestedPrepIds } : x))
+                                  )
+                                }
+                              />
+                              <OpportunityEditor
+                                value={r.opportunities}
+                                onChange={opportunities =>
+                                  setRoles(roles.map((x, n) => (n === i ? { ...x, opportunities } : x)))
+                                }
+                              />
+                              <TermsEditor
+                                principlesOnly={true}
+                                ownershipDefaults={input.terms}
+                                ownershipOverride={r.ownershipOverride}
+                                onOverrideChange={ownershipOverride =>
+                                  setRoles(current =>
+                                    current.map((role, n) =>
+                                      n === i ? { ...role, ownershipOverride } : role
+                                    )
+                                  )
+                                }
+                                value={r.terms}
+                                onChange={terms =>
+                                  setRoles(current =>
+                                    current.map((x, n) => (n === i ? { ...x, terms } : x))
+                                  )
+                                }
+                              />
+                              <div className="form-row">
+                                <Field label="Role Status">
+                                  <select
+                                    value={r.status}
+                                    onChange={e =>
+                                      setRoles(
+                                        roles.map((x, n) =>
+                                          n === i
+                                            ? { ...x, status: e.target.value as RoleInput["status"] }
+                                            : x
+                                        )
+                                      )
+                                    }
+                                  >
+                                    <option value="open">Open</option>
+                                    <option value="closed">Closed</option>
+                                  </select>
+                                </Field>
+                                {input.recruitmentType !== "ongoing" && (
+                                  <Field label="Seats">
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      max={20}
+                                      value={r.seats}
+                                      onChange={e =>
+                                        setRoles(
+                                          roles.map((x, n) =>
+                                            n === i ? { ...x, seats: Number(e.target.value) } : x
+                                          )
+                                        )
+                                      }
+                                    />
+                                  </Field>
+                                )}
+                              </div>
+                            </div>
+                          </details>
                           <button
                             type="button"
                             className="text-link"
@@ -1340,8 +1484,17 @@ function Editor() {
                       onChange={e => set({ nextMilestone: e.target.value })}
                     />
                   </Field>
-                  <details className="project-shared-terms">
-                    <summary>Shared Ownership & Access Terms</summary>
+                  <details
+                    className="project-shared-terms"
+                    open={
+                      !input.terms.ownership?.trim() ||
+                      !input.terms.portfolioUse?.trim() ||
+                      !input.terms.credit?.trim() ||
+                      !input.terms.access?.trim() ||
+                      !input.terms.departure?.trim()
+                    }
+                  >
+                    <summary>Shared Ownership &amp; Access Terms (Pre-filled Defaults)</summary>
                     <TermsEditor
                       principlesOnly={true}
                       value={{
@@ -1354,39 +1507,6 @@ function Editor() {
                 </>
               )}
             </section>
-            {recruiting && (
-              <section className="project-editor-section">
-                <h2>
-                  AI & Review Rule <span aria-hidden="true">*</span>
-                </h2>
-                <Field label="AI & Review Rule" name="humanReview" required labelHidden>
-                  <div
-                    className="project-option-cards is-stacked"
-                    role="group"
-                    aria-label="Review Rule Presets"
-                  >
-                    {REVIEW_RULES.map(([label, text]) => (
-                      <button
-                        key={label}
-                        type="button"
-                        className="project-option-card"
-                        aria-pressed={input.humanReview === text}
-                        onClick={() => set({ humanReview: text })}
-                      >
-                        <strong>{label}</strong>
-                        <span>{text}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    value={input.humanReview}
-                    aria-label="AI & Review Rule"
-                    maxLength={500}
-                    onChange={e => set({ humanReview: e.target.value })}
-                  />
-                </Field>
-              </section>
-            )}
             <ErrorBox
               error={task.error}
               hideFields={task.error?.code === "CONFLICT" && !!task.error.fields.expectedRevision}
@@ -1477,8 +1597,8 @@ function Editor() {
             <h3>Applicant-Inspectable Evidence</h3>
             {model.evidence.filter(item => item.kind !== "cover").length === 0 ? (
               <p className="small muted">
-                No evidence added yet. Cover images don't count on their own, so add a technical
-                note, demo clip, or public link.
+                No optional work samples added yet. You can add a technical note, demo clip, or
+                public link if you want applicants to inspect more.
               </p>
             ) : (
               <ul>

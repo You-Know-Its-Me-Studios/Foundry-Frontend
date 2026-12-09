@@ -28,6 +28,8 @@ type ProposalPayload = {
   sender: { name: string; handle: string; headline?: string } | null;
 };
 
+const recordedProposalViews = new Set<string>();
+
 export function PublicProposal() {
   const { token = "" } = useParams();
   const [data, setData] = useState<ProposalPayload | null>(null);
@@ -45,9 +47,37 @@ export function PublicProposal() {
         return (await res.json()) as ProposalPayload;
       })
       .then(payload => {
-        if (active) {
-          setData(payload);
-          setSignerName(payload.proposal.clientName || "");
+        if (!active) return;
+        setData(payload);
+        setSignerName(payload.proposal.clientName || "");
+        if (token && !recordedProposalViews.has(token)) {
+          recordedProposalViews.add(token);
+          void fetch(`${API_ROOT}/public/proposals/${encodeURIComponent(token)}/view`, {
+            method: "POST",
+            credentials: "omit"
+          })
+            .then(async viewRes => {
+              if (!viewRes.ok) return null;
+              return (await viewRes.json()) as { status?: string; viewCount?: number };
+            })
+            .then(recorded => {
+              if (!active || !recorded) return;
+              setData(prev =>
+                prev
+                  ? {
+                      ...prev,
+                      proposal: {
+                        ...prev.proposal,
+                        ...(recorded.status ? { status: recorded.status } : {}),
+                        ...(typeof recorded.viewCount === "number"
+                          ? { viewCount: recorded.viewCount }
+                          : {})
+                      }
+                    }
+                  : prev
+              );
+            })
+            .catch(() => undefined);
         }
       })
       .catch(err => {

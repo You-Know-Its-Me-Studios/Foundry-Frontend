@@ -167,7 +167,7 @@ function ResourceRow({
             media={resource.thumbnail}
             alt=""
             loading={priority ? "eager" : "lazy"}
-            imageWidth={384}
+            imageWidth={512}
             sizes="(max-width: 759px) 96px, 172px"
             retryable={false}
           />

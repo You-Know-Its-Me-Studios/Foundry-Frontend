@@ -148,7 +148,9 @@ export function LinkHubCanvas({
     const content = (
       <>
         <div style={{ minWidth: 0 }}>
-          <strong style={{ display: "block", overflowWrap: "anywhere" }}>{label}</strong>
+          <strong style={{ display: "block", overflowWrap: "anywhere", color: "inherit" }}>
+            {label}
+          </strong>
           {opts.subtitle && (
             <span style={{ display: "block", fontSize: compact ? 11 : 13, opacity: 0.8, fontWeight: 400 }}>
               {opts.subtitle}
@@ -230,9 +232,13 @@ export function LinkHubCanvas({
             {initials(displayName)}
           </div>
           {compact ? (
-            <div style={{ margin: 0, fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{displayName}</div>
+            <div style={{ margin: 0, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color: palette.fg }}>
+              {displayName}
+            </div>
           ) : (
-            <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.15 }}>{displayName}</h1>
+            <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.15, color: palette.fg }}>
+              {displayName}
+            </h1>
           )}
           {data.handle && (
             <p style={{ margin: "4px 0 0", color: palette.muted, fontSize: compact ? 12 : 15 }}>

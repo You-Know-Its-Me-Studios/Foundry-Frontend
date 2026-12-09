@@ -427,7 +427,9 @@ function ProjectManagement() {
           <section className="panel">
             <div className="section-heading">
               <h2>Team Roster</h2>
-              <Badge>{team.length} Members</Badge>
+              <Badge>
+                {team.length} {team.length === 1 ? "Member" : "Members"}
+              </Badge>
             </div>
             <ProjectTeamLifecycle project={p} />
             {team.map(m => {

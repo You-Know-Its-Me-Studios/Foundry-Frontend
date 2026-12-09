@@ -102,6 +102,16 @@
   color: var(--foundry-muted, var(--glint-muted, var(--muted)));
   font-size: 14px;
 }
+.rating-quick-fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--foundry-line, var(--glint-rule, var(--line)));
+  border-radius: var(--radius-control, 8px);
+  background: var(--foundry-panel-raised, var(--glint-surface, var(--panel)));
+}
 /* Every step shares one grid cell, so the card keeps the height of its tallest step.
    Negative margins + matching padding keep focus rings and Glint's buttons unclipped
    while still clipping the horizontal slide transitions inside the card. */

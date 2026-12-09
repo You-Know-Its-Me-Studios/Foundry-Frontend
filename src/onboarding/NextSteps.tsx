@@ -8,7 +8,7 @@ import { request } from "../services/api";
 import { currentApplication } from "../services/application";
 import type { Application } from "../domain/application";
 import { alloyPath, glintUrl } from "../domain/origins";
-import { openAmityWidget } from "../amity/amityWidgetStore";
+import { openAmityWidget, useAmityAvailability } from "../amity/amityWidgetStore";
 import { SectionLoader } from "../components/loading/Loaders";
 import "./onboarding.css";
 
@@ -34,6 +34,7 @@ export function NextSteps({
 }: { dismissible?: boolean; mobileCollapsible?: boolean } = {}) {
   const person = usePerson(),
     application = currentApplication();
+  const amity = useAmityAvailability(application === "alloy" ? "alloy" : "foundry");
   const enabled = !!person;
   const hiddenKey = `foundry:${application}:next-steps-hidden:${person?.id || "public"}`;
   const [hidden, setHidden] = useState(() => {
@@ -64,8 +65,11 @@ export function NextSteps({
     () => request<Suggestions>("/workspace/next-steps"),
     { enabled }
   );
-  const total = state.data?.total ?? 0;
-  const completed = state.data?.completed ?? 0;
+  const visibleItems = (state.data?.items || []).filter(
+    item => !(item.href === "#amity" && amity.status === "disabled")
+  );
+  const total = state.data ? visibleItems.length : 0;
+  const completed = state.data ? visibleItems.filter(item => item.complete).length : 0;
   if (!enabled) return null;
   if (
     dismissible &&
@@ -128,12 +132,12 @@ export function NextSteps({
         <>
           <progress
             aria-label="Suggested next steps completed"
-            value={state.data.completed}
-            max={state.data.total}
+            value={completed}
+            max={total}
           />
           {!collapsed && (
             <ul>
-              {state.data.items.map(item => (
+              {visibleItems.map(item => (
                 <li key={item.id} className={item.complete ? "is-complete" : undefined}>
                   <span
                     className="setup-suggestion-check"

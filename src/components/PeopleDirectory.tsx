@@ -12,6 +12,8 @@ import "./browse/browse.css";
 
 /** Discipline pills a card shows before it counts the rest ("+3"). */
 const DISCIPLINE_PILLS = 2;
+/** Skill tags shown in the compact card preview. */
+const SKILL_PREVIEW_LIMIT = 4;
 
 function availabilityLabel(availability: Profile["availability"]): string {
   if (availability === "open") return "Open to Projects";
@@ -38,6 +40,10 @@ function PersonListing({ person }: { person: Profile }) {
   const availability = availabilityLabel(person.availability);
   const disciplines = person.disciplines.slice(0, DISCIPLINE_PILLS);
   const moreDisciplines = person.disciplines.length - disciplines.length;
+  const headline = person.headline?.trim() || "";
+  const skills = (person.skills || []).map(item => item.trim()).filter(Boolean);
+  const previewSkills = skills.slice(0, SKILL_PREVIEW_LIMIT);
+  const moreSkills = skills.length - previewSkills.length;
   const nameStyle = shared.text(SHARED_ELEMENTS.personName);
   const canMessage = actor?.id !== person.id && !blocked;
 
@@ -81,6 +87,7 @@ function PersonListing({ person }: { person: Profile }) {
           {handle && <p>{handle}</p>}
         </div>
       </div>
+      {headline && <p className="person-listing-headline">{headline}</p>}
       <div className="person-listing-pills">
         {person.demo && <span className="person-listing-pill is-sample">Sample</span>}
         {availability && (
@@ -95,6 +102,14 @@ function PersonListing({ person }: { person: Profile }) {
         ))}
         {moreDisciplines > 0 && <span className="person-listing-pill">+{moreDisciplines}</span>}
       </div>
+      {previewSkills.length > 0 && (
+        <ul className="person-listing-skills" aria-label="Skills">
+          {previewSkills.map(skill => (
+            <li key={skill}>{skill}</li>
+          ))}
+          {moreSkills > 0 && <li className="person-listing-skill-more">+{moreSkills}</li>}
+        </ul>
+      )}
       <div className="person-listing-actions">
         <Link className="button subtle small" to={profilePath(person)} {...shared.link}>
           View profile

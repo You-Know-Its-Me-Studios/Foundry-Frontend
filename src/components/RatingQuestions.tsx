@@ -124,6 +124,28 @@ export function RatingQuestions({
       setBusy(false);
     }
   };
+  const applyAllAges = async () => {
+    if (!questionnaire || busy) return;
+    const allAgesAnswers: Record<string, string> = {};
+    for (const question of questionnaire.questions) {
+      const safeOption =
+        question.options.find(option => !option.rating && !option.tag) || question.options[0];
+      if (safeOption) allAgesAnswers[question.id] = safeOption.id;
+    }
+    setAnswers(allAgesAnswers);
+    setBusy(true);
+    setError("");
+    try {
+      await onApply({ questionnaire: questionnaire.version, answers: allAgesAnswers });
+      setOpen(false);
+      setStep(0);
+      setMove(null);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "The rating didn't save. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const retake = () => {
     setStep(0);
     setMove(null);
@@ -176,6 +198,26 @@ export function RatingQuestions({
             <p className="rating-questions-note">
               Required before publishing. Answer every question truthfully; Foundry works out the rating and content tags
               from your answers.
+            </p>
+          )}
+          {!floor && (
+            <div className="rating-quick-fill">
+              <button
+                type="button"
+                className="button subtle small"
+                disabled={busy}
+                onClick={() => void applyAllAges()}
+              >
+                {busy ? "Applying…" : "All Ages / General (No Mature Content)"}
+              </button>
+              <span className="rating-questions-note">
+                1-click rating for tools, UI kits, and general content with no mature themes or AI-generated material.
+              </span>
+            </div>
+          )}
+          {error && step !== "result" && (
+            <p className="field-error" role="alert">
+              {error}
             </p>
           )}
           <div className="rating-steps" ref={steps} onKeyDown={onKeyDown}>

@@ -351,9 +351,10 @@ export const CanvasCardStudio = forwardRef<
   const fitDisplayDimensions = useCallback(() => {
     const canvas = fabricRef.current;
     const stage = stageRef.current;
-    if (!canvas || !stage) return;
+    if (!canvas || canvas.disposed || !stage) return;
     const { width, height } = cardDimensions(orientationRef.current);
-    const availableW = Math.max(240, stage.clientWidth - 40);
+    const pad = stage.clientWidth < 480 ? 20 : 40;
+    const availableW = Math.max(220, stage.clientWidth - pad);
     const maxDisplayW = orientationRef.current === "vertical" ? 360 : width;
     const displayW = Math.min(maxDisplayW, availableW);
     const displayH = Math.round(displayW * (height / width));
@@ -363,11 +364,12 @@ export const CanvasCardStudio = forwardRef<
   const loadJsonIntoCanvas = useCallback(
     async (json: Record<string, unknown>, side: CardSide, resetHistory = false) => {
       const canvas = fabricRef.current;
-      if (!canvas) return;
+      if (!canvas || canvas.disposed) return;
       loadingRef.current = true;
       try {
         canvas.discardActiveObject();
         await canvas.loadFromJSON(json);
+        if (fabricRef.current !== canvas || canvas.disposed) return;
         canvas.renderAll();
         setBackground((prev) => readBackgroundState(canvas, prev));
         setSelection(DEFAULT_SELECTION);
@@ -378,8 +380,14 @@ export const CanvasCardStudio = forwardRef<
         }
         syncHistoryCounts(side);
         syncLayers();
+      } catch (error) {
+        // Ignore disposal races when the studio unmounts or remounts mid-loadFromJSON.
+        if (fabricRef.current !== canvas || canvas.disposed) return;
+        throw error;
       } finally {
-        loadingRef.current = false;
+        if (fabricRef.current === canvas) {
+          loadingRef.current = false;
+        }
       }
     },
     [syncHistoryCounts, syncLayers]
@@ -442,8 +450,9 @@ export const CanvasCardStudio = forwardRef<
       if (!initialLayout?.back) {
         sidesRef.current.back = await buildBackTemplateJson(preset, card, shareUrl, orientationRef.current);
       }
-      if (cancelled) return;
+      if (cancelled || fabricRef.current !== canvas || canvas.disposed) return;
       await loadJsonIntoCanvas(sidesRef.current.front, "front", true);
+      if (cancelled || fabricRef.current !== canvas || canvas.disposed) return;
       historyRef.current.back = { stack: [sidesRef.current.back], index: 0 };
     })();
 
@@ -452,7 +461,7 @@ export const CanvasCardStudio = forwardRef<
       window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       fabricRef.current = null;
-      void canvas.dispose();
+      void canvas.dispose().catch(() => {});
     };
     // Mount once for studio lifecycle
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -528,8 +537,9 @@ export const CanvasCardStudio = forwardRef<
   const duplicateSelected = useCallback(async () => {
     const canvas = fabricRef.current;
     const obj = canvas?.getActiveObject();
-    if (!canvas || !obj) return;
+    if (!canvas || canvas.disposed || !obj) return;
     const cloned = await obj.clone();
+    if (fabricRef.current !== canvas || canvas.disposed) return;
     cloned.set({
       originX: "left",
       originY: "top",
@@ -586,6 +596,7 @@ export const CanvasCardStudio = forwardRef<
       if (mod && key === "v" && clipboardRef.current) {
         e.preventDefault();
         void clipboardRef.current.clone().then((cloned) => {
+          if (fabricRef.current !== canvas || canvas.disposed) return;
           cloned.set({
             originX: "left",
             originY: "top",
@@ -767,10 +778,11 @@ export const CanvasCardStudio = forwardRef<
 
   const addQrCode = async () => {
     const canvas = fabricRef.current;
-    if (!canvas) return;
+    if (!canvas || canvas.disposed) return;
     const qrTarget = shareUrl || card.website || "https://joinfoundry.xyz";
     const dataUrl = await generateQrDataUrl(qrTarget, "#0D111A", "#FFFFFF");
     const img = await FabricImage.fromURL(dataUrl);
+    if (fabricRef.current !== canvas || canvas.disposed) return;
     const dims = cardDimensions(orientationRef.current);
     img.set({
       originX: "left",
@@ -791,10 +803,12 @@ export const CanvasCardStudio = forwardRef<
   const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file || !fabricRef.current) return;
+    const canvas = fabricRef.current;
+    if (!file || !canvas || canvas.disposed) return;
     try {
       const dataUrl = await readImageFileAsDataUrl(file, 720);
       const img = await FabricImage.fromURL(dataUrl);
+      if (fabricRef.current !== canvas || canvas.disposed) return;
       const dims = cardDimensions(orientationRef.current);
       const maxW = 240;
       const maxH = 180;
@@ -807,9 +821,9 @@ export const CanvasCardStudio = forwardRef<
         scaleX: scale,
         scaleY: scale
       });
-      fabricRef.current.add(img);
-      fabricRef.current.setActiveObject(img);
-      fabricRef.current.renderAll();
+      canvas.add(img);
+      canvas.setActiveObject(img);
+      canvas.renderAll();
       setSelection(readSelectionState(img));
       commitCurrentCanvas(true);
       setStatusMsg(`Added ${file.name} to card.`);
@@ -822,10 +836,11 @@ export const CanvasCardStudio = forwardRef<
     const file = e.target.files?.[0];
     e.target.value = "";
     const canvas = fabricRef.current;
-    if (!file || !canvas) return;
+    if (!file || !canvas || canvas.disposed) return;
     try {
       const dataUrl = await readImageFileAsDataUrl(file, 960);
       const img = await FabricImage.fromURL(dataUrl);
+      if (fabricRef.current !== canvas || canvas.disposed) return;
       const dims = cardDimensions(orientationRef.current);
       const scale = Math.max(dims.width / (img.width || dims.width), dims.height / (img.height || dims.height));
       img.set({

@@ -9,7 +9,6 @@ import { alloyPath, FOUNDRY_ORIGIN, glintPath } from "../domain/origins";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
-  PASSWORD_REQUIREMENTS_MESSAGE,
   passwordRequirementsError,
   passwordRules
 } from "../domain/password";
@@ -90,7 +89,7 @@ export function AuthenticationPassword({
     inputRef.current.setCustomValidity(newPassword ? passwordRequirementsError(value) : "");
   }, [newPassword, value]);
   return (
-    <Field label={label} required hint={newPassword ? PASSWORD_REQUIREMENTS_MESSAGE : undefined}>
+    <Field label={label} required>
       <div className="authentication-password">
         <input
           ref={inputRef}
@@ -116,7 +115,11 @@ export function AuthenticationPassword({
         <ul className="authentication-password-rules" aria-label="Password requirements">
           {rules.map(rule => (
             <li key={rule.id} data-met={rule.met}>
-              <Check size={13} weight="bold" aria-hidden="true" />
+              {rule.met ? (
+                <Check size={13} weight="bold" aria-hidden="true" />
+              ) : (
+                <span className="authentication-password-dot" aria-hidden="true" />
+              )}
               <span>{rule.label}</span>
             </li>
           ))}

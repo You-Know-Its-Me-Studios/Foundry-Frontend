@@ -38,7 +38,13 @@ export function ProjectBidCost() {
           ? "Unlimited project applications are included with your plan"
           : "1 project application on successful submission"}
       </strong>
-      {!state.data.unlimited && <span>{state.data.remaining} applications remaining</span>}
+      {!state.data.unlimited && (
+        <span>
+          {" "}
+          · {state.data.remaining}{" "}
+          {state.data.remaining === 1 ? "application" : "applications"} remaining
+        </span>
+      )}
       <p>
         Failed submissions and retries don't count against your limit. Edits, replies, negotiations,
         and messages don't use extra applications.

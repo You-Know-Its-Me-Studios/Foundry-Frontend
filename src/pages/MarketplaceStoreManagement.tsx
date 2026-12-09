@@ -13,6 +13,7 @@ import { PageNavigation } from "../components/PageNavigation";
 import { PersonSelect } from "../components/PersonSelect";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { ListingMigrationModal } from "../components/ListingMigrationModal";
+import { useSellingReadiness } from "../components/ReadyToSell";
 import { Badge, DateLabel, Empty, ErrorBox, Field } from "../components/ui";
 import { type MarketDiscount, type PublicMarketStore } from "../domain/marketplace";
 import { request } from "../services/api";
@@ -345,6 +346,7 @@ export function StoreTeam({
 export function StoreBilling({ store }: { store: PublicMarketStore }) {
   const state = useExpansion(`market-billing:${store.id}`, () => market.billing(store.id));
   const countries = useExpansion(`market-countries:${store.id}`, () => market.countries());
+  const readiness = useSellingReadiness("marketplace", true);
   const task = useTask(),
     stripeTask = useTask(),
     [country, setCountry] = useState("");
@@ -353,6 +355,7 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
       void task.run(async () => {
         await market.paymentStatus(store.id);
         await state.refresh();
+        await readiness.refresh();
       });
   });
   useEffect(() => {
@@ -360,6 +363,10 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
     return () => window.removeEventListener("focus", onReturn);
   }, [store.id]);
   const b = state.data;
+  const requirements = readiness.data?.requirements || [];
+  const agreementReady = requirements.find(item => item.id === "agreement")?.complete === true;
+  const identityReady = requirements.find(item => item.id === "identity")?.complete === true;
+  const prerequisitesReady = Boolean(readiness.data) && agreementReady && identityReady;
   return (
     <DataState
       loading={state.loading}
@@ -377,6 +384,17 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
             <p>{DIRECT_PAYMENTS_NOTE}</p>
             {!b.paidAvailable && (
               <p className="info-box">{b.reason} Free products do not require Stripe onboarding.</p>
+            )}
+            {b.paidAvailable && readiness.data && !prerequisitesReady && (
+              <p className="info-box" role="status">
+                Complete{" "}
+                {!agreementReady && !identityReady
+                  ? "the Marketplace Seller Agreement and identity verification"
+                  : !agreementReady
+                    ? "the Marketplace Seller Agreement"
+                    : "identity verification"}{" "}
+                in Paid Selling above before connecting Stripe payouts.
+              </p>
             )}
             <Field label="Seller Country">
               <select
@@ -398,7 +416,9 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
                 disabled={
                   task.pending ||
                   stripeTask.pending ||
+                  readiness.loading ||
                   !b.paidAvailable ||
+                  !prerequisitesReady ||
                   (!country && !b.store.country)
                 }
                 onClick={() =>

@@ -11,6 +11,8 @@ export function ParentCoPlayTab({
   activeCoPlayRooms,
   selectedKidId,
   breadcrumbs,
+  availableGames = [],
+  gamesLoading = false,
   crumbGameSlug,
   setCrumbGameSlug,
   crumbKind,
@@ -28,6 +30,8 @@ export function ParentCoPlayTab({
   activeCoPlayRooms: ParentStatusResponse["activeCoPlayRooms"];
   selectedKidId: string | null;
   breadcrumbs: ParentBreadcrumb[];
+  availableGames?: Array<{ slug: string; title: string }>;
+  gamesLoading?: boolean;
   crumbGameSlug: string;
   setCrumbGameSlug: (value: string) => void;
   crumbKind: "treasure" | "riddle" | "cheer" | "challenge";
@@ -44,6 +48,8 @@ export function ParentCoPlayTab({
 }) {
   const [joiningCode, setJoiningCode] = useState<string | null>(null);
   const [launchedRoom, setLaunchedRoom] = useState<{ label: string; code: string; href: string } | null>(null);
+  const gameTitleBySlug = new Map(availableGames.map(game => [game.slug, game.title]));
+  const gameTitle = (slug?: string) => (slug ? gameTitleBySlug.get(slug) || slug : "");
 
   const joinRoom = async (room: ParentStatusResponse["activeCoPlayRooms"][number]) => {
     setJoiningCode(room.code);
@@ -51,7 +57,7 @@ export function ParentCoPlayTab({
       const joined = await kidsApi.parentJoinCoPlayRoom(room.slug, room.code);
       const code = joined.code || room.code;
       const href = glintPath(`/games/${encodeURIComponent(room.slug)}/play?room=${encodeURIComponent(code)}`);
-      setLaunchedRoom({ label: `${room.kidNickname || "Your child"} in ${room.slug}`, code, href });
+      setLaunchedRoom({ label: `${room.kidNickname || "Your child"} in ${gameTitle(room.slug)}`, code, href });
       const opened = window.open(href, "_blank");
       if (opened) {
         opened.opener = null;
@@ -100,7 +106,7 @@ export function ParentCoPlayTab({
             <div className="kids-card-soft kids-row-between" key={room.code}>
               <div>
                 <strong>
-                  {room.kidNickname || "Child"} in {room.slug}
+                  {room.kidNickname || "Child"} in {gameTitle(room.slug)}
                 </strong>
                 <div className="kids-meta">
                   Room {room.code} · {room.playerCount}/{room.maxPlayers} connected
@@ -129,13 +135,26 @@ export function ParentCoPlayTab({
           <div className="kids-grid kids-grid-2">
             <div className="kids-field">
               <label htmlFor="crumb-slug">Game</label>
-              <input
+              <select
                 id="crumb-slug"
-                className="kids-input"
+                className="kids-select"
                 value={crumbGameSlug}
-                onChange={e => setCrumbGameSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                onChange={e => setCrumbGameSlug(e.target.value)}
+                disabled={availableGames.length === 0}
                 required
-              />
+              >
+                {availableGames.length === 0 ? (
+                  <option value="">
+                    {gamesLoading ? "Loading Kids games..." : "No Kids games available yet"}
+                  </option>
+                ) : (
+                  availableGames.map(game => (
+                    <option key={game.slug} value={game.slug}>
+                      {game.title}
+                    </option>
+                  ))
+                )}
+              </select>
             </div>
             <div className="kids-field">
               <label htmlFor="crumb-kind">Note Style</label>
@@ -178,9 +197,18 @@ export function ParentCoPlayTab({
               </button>
             ))}
           </div>
-          <button type="submit" className="kids-btn kids-btn-primary" disabled={crumbBusy || !selectedKidId}>
+          <button
+            type="submit"
+            className="kids-btn kids-btn-primary"
+            disabled={crumbBusy || !selectedKidId || !crumbGameSlug}
+          >
             {crumbBusy ? "Saving..." : "Save Family Note"}
           </button>
+          {!gamesLoading && availableGames.length === 0 && (
+            <p className="kids-meta">
+              Publish or add a Glint Kids game to send a note or clue into your child&apos;s next session.
+            </p>
+          )}
         </form>
 
         {breadcrumbs.length > 0 && (
@@ -192,7 +220,7 @@ export function ParentCoPlayTab({
                   <div>
                     <div className="kids-item-title">{b.clueText}</div>
                     <div className="kids-meta">
-                      {b.gameSlug} · {b.deliveredAt ? "Delivered" : "Waiting for next session"}
+                      {gameTitle(b.gameSlug)} · {b.deliveredAt ? "Delivered" : "Waiting for next session"}
                     </div>
                   </div>
                 </div>

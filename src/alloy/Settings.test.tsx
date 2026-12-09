@@ -23,6 +23,10 @@ vi.mock("../services/api", async importOriginal => ({
 
   authClient: {
     logout: mocks.logout,
+    reauthenticationURL: vi.fn(
+      (provider: string, next = "/workspace/security") =>
+        `/api/auth/${provider}?app=alloy&reauth=true&next=${encodeURIComponent(next)}`
+    ),
     mfa: { status: vi.fn(async () => ({ enabled: false, recentPrimaryAuthentication: false })) },
     passkeys: { status: vi.fn(async () => ({ passkeys: [], limit: 10 })) }
   },
@@ -394,4 +398,59 @@ it("keeps the Hub form and saved feedback mounted while retained data refreshes,
   await act(async () => show());
   expect(container.querySelector('form[aria-label="General Hub Settings"]')).toBeNull();
   expect(container.textContent).not.toContain("Retained Hub");
+});
+
+it("keeps Alloy OAuth re-authentication on /alloy/settings/profile and redirects /alloy/settings?reauth=* to Profile", async () => {
+  await import("../pages/Security");
+  const { authClient } = await import("../services/api");
+  mocks.app.providers = ["google"];
+  mocks.app.refreshAccount = vi.fn(async () => {});
+  mocks.app.account = {
+    ...mocks.app.account,
+    hasPassword: false,
+    providers: ["google"]
+  };
+  vi.mocked(authClient.mfa.status).mockResolvedValue({
+    enabled: false,
+    configured: true,
+    recoveryRemaining: 0,
+    adminRequired: false,
+    recentPrimaryAuthentication: false,
+    setupPending: true,
+    revision: 1
+  });
+
+  await act(async () =>
+    root.render(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ["/alloy/settings?reauth=confirmed"] },
+        createElement(
+          Routes,
+          null,
+          createElement(Route, {
+            path: "/alloy/settings",
+            element: createElement(AlloySettings)
+          }),
+          createElement(Route, {
+            path: "/alloy/settings/profile",
+            element: createElement(AlloySettings, { section: "profile" })
+          })
+        )
+      )
+    )
+  );
+  // Flush lazy SecurityControls resolution + MFA status effect.
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 60));
+  });
+
+  const googleReauth = [...container.querySelectorAll<HTMLAnchorElement>("a")].find(link =>
+    link.textContent?.includes("Confirm with Google")
+  );
+  expect(googleReauth).toBeDefined();
+  expect(googleReauth!.getAttribute("href")).toContain(
+    `next=${encodeURIComponent("/alloy/settings/profile")}`
+  );
+  expect(googleReauth!.getAttribute("href")).not.toContain("workspace%2Fsecurity");
 });

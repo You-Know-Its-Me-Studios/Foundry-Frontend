@@ -12,7 +12,7 @@ import { PassageLinks } from "../components/PassageLinks";
 import { ShareRoleButton } from "../components/share-card/ShareCard";
 import { InterestAction } from "../components/Interest";
 import { RolePlanPanel, FitPanel, ProjectBidCost } from "../components/CollaborationExtras";
-import { weeklyLabel, roleDisciplines as displayedRoleDisciplines } from "../domain/collaboration";
+import { weeklyLabel, weeklySummary, roleDisciplines as displayedRoleDisciplines } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { useRef, useState, type FormEvent } from "react";
@@ -197,7 +197,10 @@ function ApplicationFields({ role }: { role: Role }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [message, setMessage] = useState("");
-  const initialAvailability = useRef(`${weeklyLabel(person)}. ${person.workingHours}`);
+  const defaultAvailability = [weeklySummary(person), person.workingHours?.trim()]
+    .filter(Boolean)
+    .join(". ");
+  const initialAvailability = useRef(defaultAvailability);
   const [availability, setAvailability] = useState(initialAvailability.current);
   const [portfolioIds, setPortfolioIds] = useState<string[]>(
     person.portfolio.slice(0, 1).map(p => p.id)
@@ -307,6 +310,7 @@ function ApplicationFields({ role }: { role: Role }) {
             onChange={e => setAvailability(e.target.value)}
             rows={3}
             minLength={8}
+            placeholder="e.g., 8 to 10 hours/week, evenings and weekends (UTC-5)"
             required
           />
         </Field>

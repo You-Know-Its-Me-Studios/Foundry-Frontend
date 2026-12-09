@@ -125,7 +125,11 @@ describe("BusinessCardStudio unified /business-card route", () => {
     });
     expect(window.localStorage.getItem("foundry:guest-business-card-draft:v1")).toBeNull();
 
-    // Editing a field persists the visitor's real draft after the debounce.
+    // Only one Name input exists (no duplicate top Card Details vs lower Contact Details form).
+    const nameInputs = host.querySelectorAll<HTMLInputElement>('input[autoComplete="name"], input[autocomplete="name"]');
+    expect(nameInputs).toHaveLength(1);
+
+    // Editing a field persists the visitor's real draft after the debounce without leaking fake demo contact info.
     const nameInput = host.querySelector<HTMLInputElement>('input[placeholder="Alex Rivera"]')!;
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(nameInput, "Sam Builder");
@@ -136,7 +140,14 @@ describe("BusinessCardStudio unified /business-card route", () => {
     });
     const stored = window.localStorage.getItem("foundry:guest-business-card-draft:v1");
     expect(stored).not.toBeNull();
-    expect(JSON.parse(stored!).card.name).toBe("Sam Builder");
+    const parsedCard = JSON.parse(stored!).card;
+    expect(parsedCard.name).toBe("Sam Builder");
+    expect(parsedCard.fields.email.value).toBe("");
+    expect(parsedCard.fields.email.include).toBe(false);
+    expect(parsedCard.fields.website.value).toBe("");
+    expect(parsedCard.links).toEqual([]);
+    expect(stored).not.toContain("alex@northstar.studio");
+    expect(stored).not.toContain("northstar.studio");
 
     // Clicking Save & Publish QR Card routes to /register?next=/business-card.
     const claimButton = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
@@ -146,6 +157,9 @@ describe("BusinessCardStudio unified /business-card route", () => {
       claimButton.click();
     });
     expect(currentLocation).toBe("/register?next=/business-card");
+    const claimed = window.localStorage.getItem("foundry:guest-business-card-draft:v1");
+    expect(claimed).not.toContain("alex@northstar.studio");
+    expect(claimed).not.toContain("northstar.studio");
   });
 
   it("permanently redirects legacy /try/business-card and /workspace/business-card URLs at the edge", () => {

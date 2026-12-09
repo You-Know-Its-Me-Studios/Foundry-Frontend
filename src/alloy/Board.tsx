@@ -774,19 +774,54 @@ export function HubBoard({ communityId }: { communityId: string }) {
                           }}
                           onDrop={event => drop(event, column, task.id)}
                         >
-                          <button
-                            type="button"
-                            className="alloy-task-open"
-                            aria-pressed={selectedTask === task.id}
-                            onClick={() => open(task.id)}
-                          >
-                            {column === "done" && (
-                              <span className="alloy-task-completed" aria-label={titles.done}>
-                                <Check size={14} weight="bold" aria-hidden="true" />
-                              </span>
+                          <div className="alloy-task-card-head">
+                            <button
+                              type="button"
+                              className="alloy-task-open"
+                              aria-pressed={selectedTask === task.id}
+                              onClick={() => open(task.id)}
+                            >
+                              {column === "done" && (
+                                <span className="alloy-task-completed" aria-label={titles.done}>
+                                  <Check size={14} weight="bold" aria-hidden="true" />
+                                </span>
+                              )}
+                              <span className="alloy-task-title">{task.title}</span>
+                            </button>
+                            {state.data!.canWrite && query.archived !== "true" && (
+                              <div className="alloy-task-controls">
+                                <button
+                                  type="button"
+                                  className="alloy-task-grip"
+                                  data-task-grip={task.id}
+                                  aria-label={`Move ${task.title}`}
+                                  aria-pressed={grabbed === task.id}
+                                  aria-keyshortcuts="Space ArrowLeft ArrowRight ArrowUp ArrowDown"
+                                  onKeyDown={event => keyboard(event, task)}
+                                  onClick={() => {
+                                    setGrabbed(grabbed === task.id ? undefined : task.id);
+                                    setAnnouncement(
+                                      "Use Arrow Keys to Move the Task. Press Space to Finish."
+                                    );
+                                  }}
+                                >
+                                  <DotsSixVertical size={15} />
+                                </button>
+                                <TaskMoveMenu
+                                  task={task}
+                                  column={column}
+                                  columns={displayColumns}
+                                  titles={titles}
+                                  moving={moving}
+                                  previousId={rows(column)[index - 1]?.id}
+                                  nextId={rows(column)[index + 1]?.id}
+                                  move={(destination, before, after) =>
+                                    move(task, destination, before, after)
+                                  }
+                                />
+                              </div>
                             )}
-                            <span className="alloy-task-title">{task.title}</span>
-                          </button>
+                          </div>
                           {(task.labels.length > 0 ||
                             task.blocked ||
                             (task.buildGateStatus !== "none" && task.buildGateHref)) && (
@@ -915,39 +950,6 @@ export function HubBoard({ communityId }: { communityId: string }) {
                               })()}
                             </span>
                           </footer>
-                          {state.data!.canWrite && query.archived !== "true" && (
-                            <div className="alloy-task-controls">
-                              <button
-                                type="button"
-                                className="alloy-task-grip"
-                                data-task-grip={task.id}
-                                aria-label={`Move ${task.title}`}
-                                aria-pressed={grabbed === task.id}
-                                aria-keyshortcuts="Space ArrowLeft ArrowRight ArrowUp ArrowDown"
-                                onKeyDown={event => keyboard(event, task)}
-                                onClick={() => {
-                                  setGrabbed(grabbed === task.id ? undefined : task.id);
-                                  setAnnouncement(
-                                    "Use Arrow Keys to Move the Task. Press Space to Finish."
-                                  );
-                                }}
-                              >
-                                <DotsSixVertical size={15} />
-                              </button>
-                              <TaskMoveMenu
-                                task={task}
-                                column={column}
-                                columns={displayColumns}
-                                titles={titles}
-                                moving={moving}
-                                previousId={rows(column)[index - 1]?.id}
-                                nextId={rows(column)[index + 1]?.id}
-                                move={(destination, before, after) =>
-                                  move(task, destination, before, after)
-                                }
-                              />
-                            </div>
-                          )}
                         </article>
                         </Fragment>
                       ))}

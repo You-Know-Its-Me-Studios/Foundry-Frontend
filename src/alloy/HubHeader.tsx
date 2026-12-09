@@ -335,7 +335,7 @@ export function HubHeader({
             <FileText size={15} aria-hidden="true" />
             <span className="alloy-hub-header-ctx-full">Context Pack</span>
             <span className="alloy-hub-header-ctx-short" aria-hidden="true">
-              Ctx
+              Context
             </span>
           </button>
         )}

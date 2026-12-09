@@ -761,7 +761,7 @@ export function ProjectReviewPortalsPanel({ projectId }: { projectId: string }) 
           <input
             value={portalForm.clientName}
             onChange={e => setPortalForm(p => ({ ...p, clientName: e.target.value }))}
-            placeholder="Orbit Games"
+            placeholder="Client or Publisher"
           />
         </Field>
         <Field label="Recipient Email (optional)">
@@ -769,7 +769,7 @@ export function ProjectReviewPortalsPanel({ projectId }: { projectId: string }) 
             type="email"
             value={portalForm.recipientEmail}
             onChange={e => setPortalForm(p => ({ ...p, recipientEmail: e.target.value }))}
-            placeholder="producer@orbitgames.io"
+            placeholder="client@example.com"
           />
         </Field>
         <Field label="Optional Portal Passcode">

@@ -45,18 +45,66 @@ const FIELD_COPY: Record<CardField, { label: string; type: string; autoComplete:
   website: { label: "Website", type: "url", autoComplete: "url", placeholder: "https://yourstudio.com" }
 };
 
-const DEFAULT_GUEST_CARD: GuestDraftCard = {
+const EMPTY_GUEST_CARD: GuestDraftCard = {
   template: "obsidian-press",
-  name: "Alex Rivera",
+  name: "",
   fields: {
-    title: { value: "Indie Game Designer", include: true },
-    company: { value: "Northstar Interactive", include: true },
-    email: { value: "alex@northstar.studio", include: true },
+    title: { value: "", include: false },
+    company: { value: "", include: false },
+    email: { value: "", include: false },
     phone: { value: "", include: false },
-    website: { value: "https://northstar.studio", include: true }
+    website: { value: "", include: false }
   },
-  links: [{ label: "Portfolio", url: "https://northstar.studio", include: true }]
+  links: []
 };
+
+// Visual sample shown on the canvas before a visitor enters their own details.
+// Never written to storage or persisted onto a signed-up user's card.
+const DEMO_PREVIEW_CARD: Omit<RecipientBusinessCard, "template"> = {
+  name: "Alex Rivera",
+  title: "Indie Game Designer",
+  company: "Northstar Interactive",
+  website: "https://northstar.studio",
+  photo: false,
+  links: []
+};
+
+const DEMO_EMAILS = new Set(["alex@northstar.studio"]);
+const DEMO_URLS = new Set(["https://northstar.studio", "http://northstar.studio", "northstar.studio"]);
+
+const isDemoEmail = (value: string) => DEMO_EMAILS.has(value.trim().toLowerCase());
+const isDemoUrl = (value: string) => DEMO_URLS.has(value.trim().toLowerCase().replace(/\/+$/, ""));
+
+function hasUserDetails(card: GuestDraftCard): boolean {
+  if (card.name.trim()) return true;
+  if (CARD_FIELDS.some(field => card.fields[field].value.trim().length > 0)) return true;
+  if (card.links.some(link => link.label.trim().length > 0 || link.url.trim().length > 0)) return true;
+  return false;
+}
+
+function sanitizeGuestDraft(card: GuestDraftCard): GuestDraftCard {
+  const fields = { ...EMPTY_GUEST_CARD.fields };
+  for (const field of CARD_FIELDS) {
+    const incoming = card.fields[field];
+    const value = incoming?.value ?? "";
+    const stripped =
+      (field === "email" && isDemoEmail(value)) || (field === "website" && isDemoUrl(value))
+        ? ""
+        : value;
+    fields[field] = {
+      value: stripped,
+      include: Boolean(incoming?.include && stripped.trim())
+    };
+  }
+  const links = card.links
+    .slice(0, MAX_CARD_LINKS)
+    .filter(link => !isDemoUrl(link.url));
+  return {
+    ...card,
+    fields,
+    links
+  };
+}
 
 const withScheme = (value: string) => {
   const trimmed = value.trim();
@@ -68,13 +116,13 @@ function readInitialGuestCard(): { card: GuestDraftCard; restoredFromStorage: bo
     const raw =
       window.localStorage.getItem(GUEST_CARD_DRAFT_KEY) ||
       window.sessionStorage.getItem(GUEST_CARD_DRAFT_KEY);
-    if (!raw) return { card: DEFAULT_GUEST_CARD, restoredFromStorage: false };
+    if (!raw) return { card: EMPTY_GUEST_CARD, restoredFromStorage: false };
     const parsed = JSON.parse(raw) as Partial<StoredGuestCardDraft>;
     if (parsed?.version !== 1 || !parsed.card || typeof parsed.card !== "object") {
-      return { card: DEFAULT_GUEST_CARD, restoredFromStorage: false };
+      return { card: EMPTY_GUEST_CARD, restoredFromStorage: false };
     }
     const card = parsed.card;
-    const fields = { ...DEFAULT_GUEST_CARD.fields };
+    const fields = { ...EMPTY_GUEST_CARD.fields };
     for (const field of CARD_FIELDS) {
       const incoming = card.fields?.[field];
       if (incoming && typeof incoming.value === "string") {
@@ -91,34 +139,36 @@ function readInitialGuestCard(): { card: GuestDraftCard; restoredFromStorage: bo
             (item): item is CardSettings["links"][number] =>
               Boolean(item && typeof item.label === "string" && typeof item.url === "string")
           )
-      : DEFAULT_GUEST_CARD.links;
+      : [];
+    const cleaned = sanitizeGuestDraft({
+      template: normalizeCardTemplate(card.template || EMPTY_GUEST_CARD.template),
+      name: typeof card.name === "string" ? card.name : "",
+      fields,
+      links,
+      ...(card.canvasLayout?.version === 1 ? { canvasLayout: card.canvasLayout } : {})
+    });
     return {
-      card: {
-        template: normalizeCardTemplate(card.template || DEFAULT_GUEST_CARD.template),
-        name: typeof card.name === "string" ? card.name : DEFAULT_GUEST_CARD.name,
-        fields,
-        links,
-        ...(card.canvasLayout?.version === 1 ? { canvasLayout: card.canvasLayout } : {})
-      },
+      card: cleaned,
       restoredFromStorage: true
     };
   } catch {
-    return { card: DEFAULT_GUEST_CARD, restoredFromStorage: false };
+    return { card: EMPTY_GUEST_CARD, restoredFromStorage: false };
   }
 }
 
 function saveGuestCardDraft(card: GuestDraftCard) {
+  const cleanCard = sanitizeGuestDraft(card);
   const payload: StoredGuestCardDraft = {
     version: 1,
     savedAt: Date.now(),
-    card
+    card: cleanCard
   };
   try {
     window.localStorage.setItem(GUEST_CARD_DRAFT_KEY, JSON.stringify(payload));
   } catch {
     // If a large embedded image overflows storage quota, keep template, details, and links.
     try {
-      const { canvasLayout: _omitted, ...compactCard } = card;
+      const { canvasLayout: _omitted, ...compactCard } = cleanCard;
       window.localStorage.setItem(
         GUEST_CARD_DRAFT_KEY,
         JSON.stringify({ version: 1, savedAt: Date.now(), card: compactCard })
@@ -131,6 +181,9 @@ function saveGuestCardDraft(card: GuestDraftCard) {
 
 function recipientPreview(card: GuestDraftCard): RecipientBusinessCard {
   const template = normalizeCardTemplate(card.template);
+  if (!hasUserDetails(card)) {
+    return { template, ...DEMO_PREVIEW_CARD };
+  }
   const shown: RecipientBusinessCard = {
     template,
     name: card.name.trim() || "Your Name",
@@ -153,19 +206,6 @@ function starterTemplateOf(template: CardSettings["template"]): StarterCardTempl
   return template === "custom" ? "obsidian-press" : template;
 }
 
-function formatRoleStudio(fields: CardSettings["fields"]): string {
-  return [fields.title.value.trim(), fields.company.value.trim()].filter(Boolean).join(" · ");
-}
-
-function splitRoleStudio(raw: string): { title: string; company: string } {
-  const separator = /\s+[·|]\s+/;
-  if (separator.test(raw)) {
-    const [first, ...rest] = raw.split(separator);
-    return { title: first.trim(), company: rest.join(" · ").trim() };
-  }
-  return { title: raw, company: "" };
-}
-
 export function GuestCardTryout() {
   const navigate = useNavigate();
   const studioRef = useRef<CanvasStudioHandle>(null);
@@ -173,7 +213,6 @@ export function GuestCardTryout() {
   const [initial] = useState(() => readInitialGuestCard());
   const [draft, setDraft] = useState<GuestDraftCard>(initial.card);
   const hasEditsRef = useRef(initial.restoredFromStorage);
-  const [roleStudioInput, setRoleStudioInput] = useState<string>(() => formatRoleStudio(initial.card.fields));
   const [manualCanvasEdited, setManualCanvasEdited] = useState<boolean>(() => Boolean(initial.card.canvasLayout));
   const [canvasSyncVersion, setCanvasSyncVersion] = useState(0);
   const [canvasDetailsStale, setCanvasDetailsStale] = useState(false);
@@ -252,27 +291,9 @@ export function GuestCardTryout() {
           ...(patch.value !== undefined && !patch.value.trim() ? { include: false } : {})
         }
       };
-      if (field === "title" || field === "company") {
-        setRoleStudioInput(formatRoleStudio(nextFields));
-      }
       return { ...current, fields: nextFields };
     });
     if (syncCanvas) scheduleCanvasLiveSync();
-  };
-
-  const handleQuickRoleStudioChange = (value: string) => {
-    hasEditsRef.current = true;
-    setRoleStudioInput(value);
-    const { title, company } = splitRoleStudio(value);
-    setDraft(current => ({
-      ...current,
-      fields: {
-        ...current.fields,
-        title: { value: title, include: Boolean(title.trim()) },
-        company: { value: company, include: Boolean(company.trim()) }
-      }
-    }));
-    scheduleCanvasLiveSync();
   };
 
   const setLink = (index: number, patch: Partial<CardSettings["links"][number]>) => {
@@ -314,24 +335,30 @@ export function GuestCardTryout() {
   };
 
   const handleClaimCard = async () => {
-    let latestLayout = studioRef.current?.getLayoutSnapshot() ?? draft.canvasLayout;
-    if (!manualCanvasEdited) {
-      const orientation = latestLayout?.orientation === "vertical" ? "vertical" : "horizontal";
-      const preset = getPreset(starterTemplateOf(draft.template));
+    const cleanDraft = sanitizeGuestDraft(draft);
+    const userEnteredDetails = hasUserDetails(cleanDraft);
+    let latestLayout = manualCanvasEdited
+      ? (studioRef.current?.getLayoutSnapshot() ?? cleanDraft.canvasLayout)
+      : undefined;
+    if (!manualCanvasEdited && userEnteredDetails) {
+      const currentSnapshot = studioRef.current?.getLayoutSnapshot() ?? cleanDraft.canvasLayout;
+      const orientation = currentSnapshot?.orientation === "vertical" ? "vertical" : "horizontal";
+      const preset = getPreset(starterTemplateOf(cleanDraft.template));
+      const cleanPreview = recipientPreview(cleanDraft);
       latestLayout = {
         version: 1,
         orientation,
-        front: buildFrontTemplateJson(preset, preview, orientation),
-        back: await buildBackTemplateJson(preset, preview, null, orientation)
+        front: buildFrontTemplateJson(preset, cleanPreview, orientation),
+        back: await buildBackTemplateJson(preset, cleanPreview, null, orientation)
       };
     }
     const payload: GuestDraftCard = {
-      ...draft,
+      ...cleanDraft,
       fields: {
-        ...draft.fields,
-        website: { ...draft.fields.website, value: withScheme(draft.fields.website.value) }
+        ...cleanDraft.fields,
+        website: { ...cleanDraft.fields.website, value: withScheme(cleanDraft.fields.website.value) }
       },
-      links: draft.links.map(link => ({ ...link, url: withScheme(link.url) })),
+      links: cleanDraft.links.map(link => ({ ...link, url: withScheme(link.url) })),
       ...(latestLayout ? { canvasLayout: latestLayout } : {})
     };
     hasEditsRef.current = true;
@@ -374,73 +401,6 @@ export function GuestCardTryout() {
       />
 
       <div style={{ display: "grid", gap: 24, minWidth: 0 }}>
-        <section className="toolkit-card" aria-labelledby="quick-card-details-heading">
-          <div className="toolkit-card-head">
-            <div>
-              <h2 id="quick-card-details-heading">Card Details</h2>
-            </div>
-            {canvasDetailsStale && (
-              <button
-                type="button"
-                className="button subtle small"
-                onClick={forceSyncToCanvas}
-              >
-                <ArrowsClockwise size={14} aria-hidden="true" />
-                Apply Details to Custom Canvas
-              </button>
-            )}
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
-              gap: 14
-            }}
-          >
-            <Field label="Name" required>
-              <input
-                type="text"
-                value={draft.name}
-                maxLength={80}
-                autoComplete="name"
-                placeholder="Alex Rivera"
-                onChange={event => update({ name: event.target.value }, true)}
-              />
-            </Field>
-            <Field label="Role / Studio">
-              <input
-                type="text"
-                value={roleStudioInput}
-                maxLength={140}
-                placeholder="Indie Game Designer · Northstar Interactive"
-                onChange={event => handleQuickRoleStudioChange(event.target.value)}
-              />
-            </Field>
-            <Field label="Website">
-              <input
-                type="url"
-                value={draft.fields.website.value}
-                autoComplete="url"
-                placeholder="https://yourstudio.com"
-                onChange={event =>
-                  setField("website", {
-                    value: event.target.value,
-                    include: Boolean(event.target.value.trim())
-                  })
-                }
-                onBlur={event =>
-                  setField(
-                    "website",
-                    { value: withScheme(event.target.value) },
-                    false
-                  )
-                }
-              />
-            </Field>
-          </div>
-        </section>
-
         <CanvasCardStudio
           key={canvasSyncVersion}
           ref={studioRef}
@@ -465,17 +425,31 @@ export function GuestCardTryout() {
             }}
           >
             <section className="operational-section">
-              <h2>Contact Details</h2>
-              <p className="muted small" style={{ marginTop: 0 }}>
-                Included on your share page and downloadable vCard.
-              </p>
+              <div className={styles.studioHeader}>
+                <div>
+                  <h2>Contact Details</h2>
+                  <p className="muted small">
+                    Included on your share page, downloadable vCard, and card canvas.
+                  </p>
+                </div>
+                {canvasDetailsStale && (
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    onClick={forceSyncToCanvas}
+                  >
+                    <ArrowsClockwise size={14} aria-hidden="true" />
+                    Apply Details to Custom Canvas
+                  </button>
+                )}
+              </div>
               <Field label="Name on Card" required>
                 <input
                   type="text"
                   value={draft.name}
                   maxLength={80}
                   autoComplete="name"
-                  placeholder="Your Name"
+                  placeholder="Alex Rivera"
                   onChange={event => update({ name: event.target.value }, true)}
                 />
               </Field>

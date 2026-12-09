@@ -19,7 +19,8 @@ export function DisciplineSelect({
   name,
   error,
   hint,
-  required
+  required,
+  collapsible
 }: {
   value: readonly string[];
   onChange: (value: string[]) => void;
@@ -30,6 +31,7 @@ export function DisciplineSelect({
   error?: string;
   hint?: string;
   required?: boolean;
+  collapsible?: boolean;
 }) {
   return (
     <MultiSelect
@@ -38,6 +40,7 @@ export function DisciplineSelect({
       error={error}
       hint={hint}
       required={required}
+      collapsible={collapsible}
       options={
         includeLegacy
           ? [

@@ -879,7 +879,11 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+}
+/* Push short transcripts to the bottom without flexbox flex-end top-clipping on overflow. */
+.alloy-app .alloy-history-content::before {
+  content: "";
+  flex: 1 0 0;
 }
 .alloy-history-content > * {
   flex-shrink: 0;
@@ -1084,7 +1088,7 @@
   opacity: 0.85;
   cursor: not-allowed;
 }
-/* Hub Room composer action strip: Attach, Add to Workbench, Voice/Clip, Post Session Capsule, and owner-enabled /amity hint. */
+/* Hub Room composer action strip: Attach, Add to Workbench, Voice/Clip, and owner-enabled /amity hint. */
 .alloy-app .alloy-composer-bar {
   display: flex;
   align-items: center;
@@ -1120,15 +1124,6 @@
 .alloy-app .alloy-composer-bar > .alloy-composer-action:hover:not(:disabled) {
   border-color: var(--alloy-border-hover);
   background: var(--alloy-hover);
-  color: var(--alloy-text);
-}
-.alloy-app .alloy-composer-bar > .alloy-composer-capsule {
-  border-color: color-mix(in srgb, var(--alloy-accent) 36%, var(--alloy-border));
-  color: var(--alloy-text);
-}
-.alloy-app .alloy-composer-bar > .alloy-composer-capsule:hover:not(:disabled) {
-  border-color: var(--alloy-accent);
-  background: var(--alloy-selected);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-conversation .alloy-composer .alloy-composer-bar button.alloy-composer-action:disabled {
@@ -1989,17 +1984,28 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
   gap: 8px;
   margin: 8px 0 0;
 }
-/* History padding matches the shell from tablet width down. */
+/* History padding and compact mobile room composer chrome. */
 @media (max-width: 768px) {
   .alloy-app .alloy-history {
     padding: 12px;
   }
+  /* On phones/narrow panes, all composer actions live in the + menu so the strip does not steal chat height. */
+  .alloy-app .alloy-composer-bar > .alloy-composer-action {
+    display: none;
+  }
+  .alloy-app .alloy-composer-bar:not(:has(> .alloy-composer-amity-hint)) {
+    display: none;
+  }
+  .alloy-app .alloy-composer-bar > .alloy-composer-amity-hint {
+    margin-left: 0;
+  }
 }
-/* Phones: keep Room and DM headers on one crisp row; the message field takes a full row
- * with its controls under it, clear of the home indicator. */
+/* Phones: keep Room/DM headers and the composer on single compact rows so chat gets full breathing room. */
 @media (max-width: 600px) {
   .alloy-app .alloy-conversation-heading {
     flex-wrap: nowrap;
+    min-height: 38px;
+    padding: 4px 10px;
   }
   .alloy-app .alloy-conversation-heading .alloy-channel-title {
     flex: 1 1 auto;
@@ -2007,36 +2013,36 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
   }
   .alloy-app .alloy-conversation-tools {
     flex-wrap: nowrap;
-    gap: 4px;
+    gap: 2px;
   }
   .alloy-app .alloy-history {
-    padding: 10px;
+    padding: 10px 12px;
   }
   .alloy-app .alloy-composer {
-    margin-bottom: max(12px, env(safe-area-inset-bottom));
+    margin: 0 10px max(8px, env(safe-area-inset-bottom));
+    padding: 6px;
   }
   .alloy-app .alloy-conversation[data-kind="room"]:not(.alloy-thread-panel) .alloy-composer {
-    padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 6px 10px max(8px, env(safe-area-inset-bottom));
   }
   .alloy-app .alloy-composer-input {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 6px;
   }
   .alloy-app .alloy-composer-input > textarea {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 1 1 auto;
     min-width: 0;
   }
-  /* The message takes the first row; the add button and the other controls share the second. */
-  .alloy-app .alloy-composer-input > .alloy-composer-add {
-    order: 1;
-  }
   .alloy-app .alloy-composer-controls {
-    order: 2;
-    margin-left: auto;
+    flex: none;
+    gap: 4px;
   }
   .alloy-app .alloy-composer .alloy-send {
     height: 36px;
     min-height: 36px;
+    padding: 0 12px;
   }
   .alloy-app .alloy-reply-to > button,
   .alloy-app .alloy-attachments button {

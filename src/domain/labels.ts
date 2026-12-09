@@ -155,7 +155,7 @@ export const SHARED_LABELS: Record<string, string> = {
   certification: "Certification",
   course: "Course",
   "independent-study": "Independent Study",
-  code: "Code Sample",
+  code: "Verification Code",
   playable: "Playable Build",
   demonstration: "Demonstration",
   "art-design": "Art & Design",
@@ -257,6 +257,9 @@ const smallWords = new Set([
   "via",
   "with"
 ]);
+const ENUM_ONLY_LABELS: Record<string, string> = {
+  code: "Code Sample"
+};
 const collaborationLabels: Record<string, string> = Object.fromEntries([
   ...DISCIPLINE_OPTIONS.map(o => [o.value, o.label]),
   ...STAGE_OPTIONS,
@@ -290,6 +293,7 @@ export function uiLabel(value: string): string {
 export const enumLabel = (value: string | number | undefined | null) =>
   typeof value === "string"
     ? (collaborationLabels[value] ??
+      ENUM_ONLY_LABELS[value] ??
       SHARED_LABELS[value] ??
       (/^(Revision |Recruitment |Role |Application |Offer |[0-9]+ (open|members|roles|preferences|hrs))/i.test(
         value

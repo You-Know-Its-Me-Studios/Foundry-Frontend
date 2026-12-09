@@ -128,6 +128,7 @@ const router = createBrowserRouter([
           { path: "reset-password", element: <PasswordRecovery reset /> }
         ]
       },
+      { path: "alloy/*", element: <AlloyRoute /> },
       { path: "*", element: <AlloyRoute /> }
     ]
   }

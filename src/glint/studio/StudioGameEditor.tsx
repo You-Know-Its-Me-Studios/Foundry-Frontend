@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../../components/AiDisclosure";
 import { RatingQuestions } from "../../components/RatingQuestions";
@@ -7,6 +7,7 @@ import { MediaImage } from "../../components/ui/media";
 import { useApp } from "../../app/state";
 import type { MediaAttachment } from "../../domain/models";
 import { glintPath } from "../../domain/origins";
+import { services } from "../../services";
 import { glintApi, studioApi, type GlintGame, type StudioGame, type StudioGameInput } from "../api";
 import { useGlintResource } from "../GlintPages";
 import { GLINT_PASS_CREATOR_NOTE } from "../public-view";
@@ -47,10 +48,35 @@ export function useStudioGameDraft(studio: StudioGame, onSaved: (value: StudioGa
   const [draft, setDraft] = useState(() => initialDraft(studio));
   const [cover, setCover] = useState<MediaAttachment | undefined>(game.cover);
   const [shots, setShots] = useState<MediaAttachment[]>(game.screenshots);
+  const [localPreviews, setLocalPreviews] = useState<Record<string, string>>({});
+  const previewsRef = useRef<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [baseline, setBaseline] = useState(() =>
     JSON.stringify({ draft: initialDraft(studio), cover: game.cover?.id || "", shots: game.screenshots.map(s => s.id) }),
+  );
+
+  const rememberPreview = (mediaId: string, url?: string) => {
+    if (!url) return;
+    setLocalPreviews(current => {
+      const previous = current[mediaId];
+      if (previous && previous !== url && typeof URL.revokeObjectURL === "function") {
+        URL.revokeObjectURL(previous);
+      }
+      const next = { ...current, [mediaId]: url };
+      previewsRef.current = next;
+      return next;
+    });
+  };
+
+  useEffect(
+    () => () => {
+      if (typeof URL.revokeObjectURL === "function") {
+        for (const url of Object.values(previewsRef.current)) URL.revokeObjectURL(url);
+      }
+      previewsRef.current = {};
+    },
+    [],
   );
 
   // Sync baseline when switching to a different game id.
@@ -60,6 +86,11 @@ export function useStudioGameDraft(studio: StudioGame, onSaved: (value: StudioGa
     setDraft(next);
     setCover(studio.game.cover);
     setShots(studio.game.screenshots);
+    if (typeof URL.revokeObjectURL === "function") {
+      for (const url of Object.values(previewsRef.current)) URL.revokeObjectURL(url);
+    }
+    previewsRef.current = {};
+    setLocalPreviews({});
     setError("");
     setBaseline(
       JSON.stringify({
@@ -119,7 +150,87 @@ export function useStudioGameDraft(studio: StudioGame, onSaved: (value: StudioGa
     }
   };
 
-  return { draft, setDraft, set, toggle, cover, setCover, shots, setShots, busy, error, dirty, save };
+  return {
+    draft,
+    setDraft,
+    set,
+    toggle,
+    cover,
+    setCover,
+    shots,
+    setShots,
+    localPreviews,
+    rememberPreview,
+    busy,
+    error,
+    dirty,
+    save,
+  };
+}
+
+/** Shows a local object-URL preview immediately after upload and polls until media inspection passes
+ * so freshly uploaded covers/screenshots never flash a 404 while variants or inspection finish. */
+function StudioMediaPreview({
+  media,
+  localUrl,
+  alt,
+  className,
+  onReady,
+}: {
+  media: MediaAttachment;
+  localUrl?: string;
+  alt: string;
+  className: string;
+  onReady: (fresh: MediaAttachment) => void;
+}) {
+  const pendingInspection =
+    media.inspectionState === "pending" || media.inspectionState === "inspecting";
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
+
+  useEffect(() => {
+    if (!pendingInspection) return;
+    let alive = true;
+    const controller = new AbortController();
+    let attempts = 0;
+    const poll = () => {
+      if (!alive || attempts >= 20) return;
+      attempts += 1;
+      void services.media
+        .status(media.id, controller.signal)
+        .then(status => {
+          if (!alive) return;
+          if (status.inspectionState === "passed") {
+            readyRef.current({ ...media, ...status });
+            return;
+          }
+          if (status.inspectionState === "pending" || status.inspectionState === "inspecting") {
+            timer = window.setTimeout(poll, 1200);
+          }
+        })
+        .catch(() => {
+          if (alive && attempts < 20) timer = window.setTimeout(poll, 2000);
+        });
+    };
+    let timer = window.setTimeout(poll, 800);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [media, pendingInspection]);
+
+  if (localUrl) {
+    return <img src={localUrl} alt={alt} className={className} />;
+  }
+  if (pendingInspection) {
+    return (
+      <span className="glint-cover-blank" role="status">
+        Processing…
+      </span>
+    );
+  }
+  return <MediaImage mediaId={media.id} media={media} alt={alt} className={className} />;
 }
 
 export function StudioSaveBar({ editor }: { editor: StudioGameDraftState }) {
@@ -157,7 +268,7 @@ export function StudioSaveBar({ editor }: { editor: StudioGameDraftState }) {
 
 export function StoreDetailsTab({ studio, editor }: { studio: StudioGame; editor: StudioGameDraftState }) {
   const genres = useGlintResource(() => glintApi.genres(), []);
-  const { draft, set, setDraft, toggle, cover, setCover, shots, setShots } = editor;
+  const { draft, set, setDraft, toggle, cover, setCover, shots, setShots, localPreviews, rememberPreview } = editor;
   const game = studio.game;
   return (
     <form className="glint-studio-form" onSubmit={editor.save} noValidate>
@@ -204,10 +315,26 @@ export function StoreDetailsTab({ studio, editor }: { studio: StudioGame; editor
       <Section title="Cover and screenshots" id="media">
         <div className="glint-studio-images">
           <div className="glint-studio-cover">
-            {cover ? <MediaImage mediaId={cover.id} media={cover} alt="Cover" className="glint-cover-image" /> : <span className="glint-cover-blank">16:10</span>}
+            {cover ? (
+              <StudioMediaPreview
+                media={cover}
+                localUrl={localPreviews[cover.id]}
+                alt="Cover"
+                className="glint-cover-image"
+                onReady={fresh => setCover(current => (current?.id === fresh.id ? fresh : current))}
+              />
+            ) : (
+              <span className="glint-cover-blank">16:10</span>
+            )}
           </div>
           <div className="glint-actions">
-            <ImagePicker label={cover ? "Replace cover" : "Upload cover"} onUploaded={setCover} />
+            <ImagePicker
+              label={cover ? "Replace cover" : "Upload cover"}
+              onUploaded={(media, localUrl) => {
+                rememberPreview(media.id, localUrl);
+                setCover(media);
+              }}
+            />
             {cover && (
               <button type="button" className="glint-button" onClick={() => setCover(undefined)}>
                 Remove cover
@@ -219,7 +346,15 @@ export function StoreDetailsTab({ studio, editor }: { studio: StudioGame; editor
         <div className="glint-shots">
           {shots.map(shot => (
             <figure key={shot.id} className="glint-studio-shot">
-              <MediaImage mediaId={shot.id} media={shot} alt="Screenshot" className="glint-shot" />
+              <StudioMediaPreview
+                media={shot}
+                localUrl={localPreviews[shot.id]}
+                alt="Screenshot"
+                className="glint-shot"
+                onReady={fresh =>
+                  setShots(current => current.map(item => (item.id === fresh.id ? fresh : item)))
+                }
+              />
               <button
                 type="button"
                 className="glint-link-button"
@@ -233,7 +368,10 @@ export function StoreDetailsTab({ studio, editor }: { studio: StudioGame; editor
         {shots.length < 8 && (
           <ImagePicker
             label="Add screenshots"
-            onUploaded={media => setShots(current => (current.length < 8 ? [...current, media] : current))}
+            onUploaded={(media, localUrl) => {
+              rememberPreview(media.id, localUrl);
+              setShots(current => (current.length < 8 ? [...current, media] : current));
+            }}
           />
         )}
       </Section>

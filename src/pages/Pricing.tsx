@@ -416,6 +416,13 @@ export function Pricing() {
     }
     const studioMonthly = p?.customPlanCap?.studioMonthly ?? 3900;
     const nudgeThreshold = p?.customPlanCap?.nudgeThresholdMonthly ?? 3500;
+    const activeTotal = annual ? annualTotal : monthly;
+    const creatorThreshold = annual
+      ? (tiers?.creator?.annual ?? 24000)
+      : (tiers?.creator?.monthly ?? 2400);
+    const soloThreshold = annual
+      ? (tiers?.solo?.annual ?? 15000)
+      : (tiers?.solo?.monthly ?? 1500);
     const onlySoloCompatible =
       !customPlan.packs.includes("pack-storefront") &&
       !customPlan.packs.includes("pack-gamedev") &&
@@ -423,6 +430,18 @@ export function Pricing() {
       customPlan.storageTier !== "250" &&
       customPlan.storageTier !== "1000" &&
       customPlan.amityTier !== "1000";
+
+    const suggestStudio = monthly >= nudgeThreshold;
+    const suggestCreator =
+      !suggestStudio &&
+      !customPlan.packs.includes("pack-team") &&
+      (customPlan.packs.includes("pack-storefront") || customPlan.packs.includes("pack-gamedev")) &&
+      activeTotal >= creatorThreshold;
+    const suggestSolo =
+      !suggestStudio &&
+      !suggestCreator &&
+      onlySoloCompatible &&
+      activeTotal >= soloThreshold;
 
     return {
       monthly,
@@ -434,16 +453,12 @@ export function Pricing() {
       paidProducts,
       chosenItems,
       hasGameDevPack,
-      suggestStudio: monthly >= nudgeThreshold,
-      suggestCreator:
-        !customPlan.packs.includes("pack-team") &&
-        (customPlan.packs.includes("pack-storefront") || customPlan.packs.includes("pack-gamedev")) &&
-        monthly >= 2100 &&
-        monthly < nudgeThreshold,
-      suggestSolo: onlySoloCompatible && monthly >= 1300 && monthly < 2400,
+      suggestStudio,
+      suggestCreator,
+      suggestSolo,
       studioMonthly
     };
-  }, [customPlan, featurePacks, recurringAddons, p?.customPlanCap]);
+  }, [annual, customPlan, featurePacks, recurringAddons, p?.customPlanCap, tiers?.creator, tiers?.solo]);
 
   const togglePack = (packId: FeaturePackId) => {
     setCustomPlan(prev => ({
@@ -1005,8 +1020,9 @@ export function Pricing() {
                   <div>
                     <strong>Need individual modules or standalone passes?</strong>
                     <p className="muted">
-                      Combine 1 to 3 Feature Packs from $9/mo, or add Glint Pass ($3.99/mo),
-                      storage ($3.99/mo), or burst passes without a full plan.
+                      Combine 1 to 4 Feature Packs from {annual ? "$90/yr" : "$9/mo"}, or add Glint Pass (
+                      {annual ? "$29.99/yr" : "$3.99/mo"}), storage ({annual ? "$39.90/yr" : "$3.99/mo"}),
+                      or burst passes without a full plan.
                     </p>
                   </div>
                   <div className="pricing-bridge-actions">
@@ -1388,8 +1404,8 @@ export function Pricing() {
                         {dollars(annual ? customCalc.annual : customCalc.monthly)}
                         {annual ? "/yr" : "/mo"}. <strong>Studio</strong> is{" "}
                         {dollars(annual ? tiers.studio.annual : tiers.studio.monthly)}
-                        {annual ? "/yr" : "/mo"} and unlocks ALL 4 packs, 3% fees, unlimited
-                        products, 250 GB storage, 1,000 Amity credits, Custom Storefront Domain &amp; Watermarking.
+                        {annual ? "/yr" : "/mo"} and unlocks ALL 4 packs, 3% fees, 250 GB storage,
+                        1,000 Amity credits, Custom Storefront Domain &amp; Watermarking.
                       </p>
                       <button
                         type="button"
@@ -1405,7 +1421,14 @@ export function Pricing() {
                   )}
                   {!customCalc.suggestStudio && customCalc.suggestCreator && tiers.creator && (
                     <div className="custom-autocap-banner">
-                      <strong>Save with Creator ($24/mo)</strong>
+                      <strong>
+                        {(annual ? customCalc.annual : customCalc.monthly) >
+                        (annual ? tiers.creator.annual : tiers.creator.monthly)
+                          ? "Save with Creator"
+                          : "Get more with Creator"}{" "}
+                        ({dollars(annual ? tiers.creator.annual : tiers.creator.monthly)}
+                        {annual ? "/yr" : "/mo"})
+                      </strong>
                       <p>
                         Creator includes everything in Solo plus Storefront, Game Dev, Glint Pass,
                         100 GB storage, and 400 Deep Amity credits for{" "}
@@ -1426,7 +1449,14 @@ export function Pricing() {
                   )}
                   {!customCalc.suggestStudio && customCalc.suggestSolo && tiers.solo && (
                     <div className="custom-autocap-banner">
-                      <strong>Save with Solo ($15/mo)</strong>
+                      <strong>
+                        {(annual ? customCalc.annual : customCalc.monthly) >
+                        (annual ? tiers.solo.annual : tiers.solo.monthly)
+                          ? "Save with Solo"
+                          : "Get more with Solo"}{" "}
+                        ({dollars(annual ? tiers.solo.annual : tiers.solo.monthly)}
+                        {annual ? "/yr" : "/mo"})
+                      </strong>
                       <p>
                         Solo includes the Portfolio Pack, Glint Pass, Alloy Express, 50 GB
                         storage, and 300 Deep Amity credits for{" "}
@@ -1507,8 +1537,9 @@ export function Pricing() {
                   <div className="passes-section-head">
                     <h2 id="passes-glint-heading">Glint Pass (Standalone Gamer Pass)</h2>
                     <p className="muted">
-                      Standalone unlimited free browser game play on Glint at $3.99/mo. Included at
-                      no extra charge on Solo, Creator, and Studio.
+                      Standalone unlimited free browser game play on Glint at{" "}
+                      {dollars(annual ? (glintPassInfo?.annual ?? 2999) : (glintPassInfo?.monthly ?? 399))}
+                      {annual ? "/yr" : "/mo"}. Included at no extra charge on Solo, Creator, and Studio.
                     </p>
                   </div>
                   <div className="commerce-pricing-grid membership-pricing-grid">

@@ -58,6 +58,7 @@ describe("Public zero-login wedges & Compare pages", () => {
       expect(text.toLowerCase()).not.toContain("affiliate");
       expect(container.querySelector("table")).not.toBeNull();
       expect(container.querySelector("h1")?.textContent).toBeTruthy();
+      expect(container.querySelector("footer")).toBeNull();
     }
   });
 
@@ -69,6 +70,7 @@ describe("Public zero-login wedges & Compare pages", () => {
     expect(text).toContain("13 Public Tools");
     expect(text).toContain("50+ Member Tools");
     expect(text).not.toContain("—");
+    expect(container.querySelector("footer")).toBeNull();
   });
 
   it("renders GuestPackageXRay scanner and displays scan verdict from API response", async () => {
@@ -131,15 +133,16 @@ describe("Public zero-login wedges & Compare pages", () => {
     expect(container.textContent).toContain("Clean Static Scan");
     expect(container.textContent).toContain("skill/SKILL.md");
     expect(container.textContent).toContain("a".repeat(64));
+    expect(container.querySelector("footer")).toBeNull();
   });
 
-  it("previews a GitHub repo and saves draft to localStorage on Claim & Publish", async () => {
+  it("previews a GitHub repo, strips callout tags, omits literal badge IDs, and saves draft to localStorage on Claim & Publish", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
           name: "neon-drift",
           tagline: "WebGL synthwave arcade racer",
-          overview: "Play fast in the browser.\n\nSource: https://github.com/indie/neon-drift.",
+          overview: "> [!IMPORTANT]\nPlay fast in the browser.\n\n[!NOTE] Local high scores included.\n\nSource: https://github.com/indie/neon-drift.",
           repoUrl: "https://github.com/indie/neon-drift",
           topics: ["TypeScript", "webgl"],
           suggestedRoles: ["Gameplay Programmer", "Sound Designer & Composer"],
@@ -175,8 +178,17 @@ describe("Public zero-login wedges & Compare pages", () => {
       exampleBtn.click();
     });
 
-    expect(container.textContent).toContain("neon-drift");
-    expect(container.textContent).toContain("FOUNDRY · PROJECT PROGRESS");
+    const renderedText = container.textContent || "";
+    expect(renderedText).toContain("neon-drift");
+    expect(renderedText).toContain("FOUNDRY · PROJECT PROGRESS");
+    expect(renderedText).not.toContain("[!IMPORTANT]");
+    expect(renderedText).not.toContain("[!NOTE]");
+    expect(renderedText).not.toContain("<your-project-id>.svg");
+    expect(container.querySelector("footer")).toBeNull();
+    // Primary language TypeScript is rendered once as a badge, not duplicated in the topics row.
+    const badgesAndTopics = [...container.querySelectorAll("article span")].map(el => el.textContent?.trim());
+    expect(badgesAndTopics.filter(text => text === "TypeScript")).toHaveLength(1);
+    expect(badgesAndTopics).toContain("webgl");
 
     const claimBtn = Array.from(container.querySelectorAll("button")).find(btn =>
       btn.textContent?.includes("Claim & Publish")
@@ -200,5 +212,6 @@ describe("Public zero-login wedges & Compare pages", () => {
     expect(container.textContent).toContain("Download PDF");
     expect(container.textContent).toContain("Download Word (.docx)");
     expect(container.textContent).not.toContain("—");
+    expect(container.querySelector("footer")).toBeNull();
   });
 });

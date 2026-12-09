@@ -1,0 +1,35 @@
+.project-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 1.95;
+}
+.project-art.product-art {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+.project-evidence-preview {
+  min-height: 180px;
+  height: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--bg);
+}
+.project-evidence-preview > span {
+  font: 28px/1.2 var(--display);
+  margin-bottom: 14px;
+}
+.project-evidence-preview p {
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (pointer: coarse) {
+  .save-button,
+  .browse-card .save-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

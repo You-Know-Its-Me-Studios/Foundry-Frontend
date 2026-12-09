@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { StrictMode, act, createElement } from "react";
+import { StrictMode, act, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { enumLabel } from "../domain/labels";
 import { ServiceError } from "../domain/models";
 const mock = vi.hoisted(() => ({
   shown: vi.fn(),
@@ -13,7 +14,9 @@ const mock = vi.hoisted(() => ({
   refresh: vi.fn(),
   registration: vi.fn(),
   names: vi.fn(),
-  providers: [] as string[]
+  providers: [] as string[],
+  profileId: null as string | null,
+  appLoading: false
 }));
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
@@ -36,8 +39,8 @@ vi.mock("../app/state", async () => {
       application: "foundry",
       refresh: mock.refresh,
       providers: mock.providers,
-      appLoading: false,
-      data: { session: { profileId: null }, profiles: [] }
+      appLoading: mock.appLoading,
+      data: { session: { profileId: mock.profileId }, profiles: [] }
     }),
     useTask: () => {
       const [error, setError] = useState<Error>(),
@@ -139,6 +142,8 @@ beforeEach(() => {
   mock.registration.mockResolvedValue({ name: "Provider Member" });
   mock.names.mockResolvedValue({ name: true, handle: true });
   mock.providers = [];
+  mock.profileId = null;
+  mock.appLoading = false;
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -185,12 +190,13 @@ it("keeps creation pending until actual Terms load and the age is confirmed, wit
   expect(createButton().disabled).toBe(false);
 });
 
-it("allows 1-click Google and GitHub signup with inline 18+ and Terms notice", async () => {
+it("allows 1-click Google and GitHub signup without repeating 18+ copy", async () => {
   mock.providers = ["google", "github"];
   await render();
   const links = () => [...host.querySelectorAll<HTMLAnchorElement>(".authentication-providers > a")];
   expect(links().map(link => link.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
-  expect(host.textContent).toContain("By continuing, you confirm you are 18+ and agree to our");
+  // 18+ is stated once on the checkbox instead of repeated across multiple disclaimers.
+  expect((host.textContent || "").match(/\b18\b/g)).toHaveLength(1);
   // Clicking a provider is never blocked by a pre-click JS trap.
   const choose = new MouseEvent("click", { bubbles: true, cancelable: true });
   await act(async () => {
@@ -198,7 +204,7 @@ it("allows 1-click Google and GitHub signup with inline 18+ and Terms notice", a
     links()[0].dispatchEvent(choose);
   });
   expect(adultError()).toBeUndefined();
-  expect(window.localStorage.getItem("foundry:oauth-adult-confirmed")).toBeTruthy();
+  expect(window.localStorage.getItem("foundry:oauth-adult-confirmed")).toBeNull();
 });
 
 it("preserves input and requires a deliberate resubmit when Terms change", async () => {
@@ -398,4 +404,161 @@ it("persists pending email signup in localStorage across reload and supports cli
   });
   expect(mock.refresh).toHaveBeenCalledTimes(1);
   expect(window.localStorage.getItem("foundry:pending-email-signup:v1")).toBeNull();
+});
+
+it("navigates to /welcome without firing a second verifyRegistration even if refresh updates profileId", async () => {
+  const regId = "22222222-2222-4222-8222-222222222222";
+  mock.verifyRegistration.mockResolvedValueOnce({
+    profileId: "person-verified-1",
+    emailVerified: true,
+    next: "/welcome"
+  });
+  function SessionShell() {
+    const [sessionKey, setSessionKey] = useState("public");
+    mock.refresh.mockImplementationOnce(async () => {
+      mock.profileId = "person-verified-1";
+      setSessionKey("person-verified-1");
+    });
+    return createElement(
+      MemoryRouter,
+      { initialEntries: [`/register?verifyId=${regId}&code=654321&app=foundry`] },
+      createElement(
+        Routes,
+        null,
+        createElement(Route, {
+          path: "/register",
+          element: createElement(Authentication, { key: sessionKey, register: true })
+        }),
+        createElement(Route, {
+          path: "/welcome",
+          element: createElement("div", { "data-testid": "welcome-landed" }, "Welcome to Foundry")
+        })
+      )
+    );
+  }
+  await act(async () => {
+    root.render(createElement(SessionShell));
+  });
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
+  expect(host.querySelector('[data-testid="welcome-landed"]')?.textContent).toBe("Welcome to Foundry");
+  expect(host.querySelector(".error-box")).toBeNull();
+});
+
+it("navigates to /welcome when appLoading toggles false -> true -> false while verifyRegistration resolves", async () => {
+  const regId = "55555555-5555-4555-8555-555555555555";
+  let resolveVerify!: (value: { profileId: string; emailVerified: true; next: string }) => void;
+  mock.verifyRegistration.mockImplementationOnce(
+    () =>
+      new Promise(resolve => {
+        resolveVerify = resolve;
+      })
+  );
+  let setLoadingState!: (next: boolean) => void;
+  function LoadingToggleShell() {
+    const [, setLoading] = useState(false);
+    setLoadingState = (next: boolean) => {
+      mock.appLoading = next;
+      setLoading(next);
+    };
+    return createElement(
+      MemoryRouter,
+      { initialEntries: [`/register?verifyId=${regId}&code=112233&app=foundry`] },
+      createElement(
+        Routes,
+        null,
+        createElement(Route, {
+          path: "/register",
+          element: createElement(Authentication, { register: true })
+        }),
+        createElement(Route, {
+          path: "/welcome",
+          element: createElement("div", { "data-testid": "welcome-landed" }, "Welcome after reinitialize")
+        })
+      )
+    );
+  }
+  await act(async () => {
+    root.render(createElement(LoadingToggleShell));
+  });
+  expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
+  expect(host.textContent).toContain("Confirming Your Email");
+
+  // Simulate AppProvider's foundry-account-changed -> install(undefined) flipping appLoading true
+  // right as verifyRegistration resolves, then install(nextState) flipping appLoading back false.
+  await act(async () => {
+    setLoadingState(true);
+  });
+  await act(async () => {
+    resolveVerify({ profileId: "person-reinit-1", emailVerified: true, next: "/welcome" });
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  await act(async () => {
+    mock.profileId = "person-reinit-1";
+    setLoadingState(false);
+  });
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+
+  expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
+  expect(host.querySelector('[data-testid="welcome-landed"]')?.textContent).toBe(
+    "Welcome after reinitialize"
+  );
+  expect(host.querySelector(".error-box")).toBeNull();
+});
+
+it("labels verification code field errors as Verification Code without breaking Code Sample enum labels", async () => {
+  const regId = "33333333-3333-4333-8333-333333333333";
+  mock.verifyRegistration.mockRejectedValueOnce(
+    new ServiceError("VALIDATION", "That code is incorrect or has expired.", {
+      code: "Enter the 6-digit code from your latest email."
+    })
+  );
+  await render(`/register?verifyId=${regId}&code=999999`);
+  expect(host.textContent).toContain("Verification Code:");
+  expect(host.textContent).not.toContain("Code Sample:");
+  expect(enumLabel("code")).toBe("Code Sample");
+});
+
+it("resolves a taken auto-suggested handle before submit and avoids 3 redundant lines on manual 409", async () => {
+  mock.names.mockResolvedValueOnce({ name: true, handle: false });
+  mock.register.mockResolvedValueOnce({
+    registrationId: "44444444-4444-4444-8444-444444444444",
+    email: "fast@example.test",
+    expiresAt: new Date(Date.now() + 30 * 60_000).toISOString()
+  });
+  await render();
+  await change("Display Name", "Alex Rivera");
+  await change("Email", "fast@example.test");
+  await change("Password", "StrongFastPass2026!");
+  await confirmAge();
+  await submit();
+  expect(mock.register).toHaveBeenCalledTimes(1);
+  expect(mock.register.mock.calls[0][0].handle).toMatch(/^alex_rivera_\d{3}$/);
+
+  // Manual taken handle 409 displays inline once without duplicating in ErrorBox.
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  window.localStorage.clear();
+  mock.register.mockRejectedValueOnce(
+    new ServiceError("CONFLICT", "Choose an available handle.", {
+      handle: "That handle is already in use."
+    })
+  );
+  await render();
+  await change("Display Name", "Jordan");
+  await change("Username", "taken_handle");
+  await change("Email", "jordan@example.test");
+  await change("Password", "StrongFastPass2026!");
+  await confirmAge();
+  await submit();
+  const fieldErrors = [...host.querySelectorAll(".field-error")].map(el => el.textContent);
+  expect(fieldErrors).toEqual(["That handle is already in use."]);
+  expect(host.querySelector(".error-box")).toBeNull();
 });

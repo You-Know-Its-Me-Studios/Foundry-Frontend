@@ -166,8 +166,14 @@ export function MarketplaceStudio() {
   const tab: StudioTab = TABS.some(([key]) => key === requested) ? requested : "products";
   const storeTabsRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const active = storeTabsRef.current?.querySelector<HTMLElement>("button.active");
-    active?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+    const strip = storeTabsRef.current;
+    const active = strip?.querySelector<HTMLElement>("button.active");
+    if (!strip || !active) return;
+    // Scroll only the horizontal tab strip; avoid vertical scrollIntoView clipping header actions on mobile.
+    const bounds = strip.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.left < bounds.left) strip.scrollLeft += item.left - bounds.left;
+    else if (item.right > bounds.right) strip.scrollLeft += item.right - bounds.right;
   }, [tab, selected?.id]);
   // Managers work on products, orders, promotions and the team; the rest is the owner's.
   const sections = SECTIONS.filter(([key]) => owner || key === "team");
@@ -239,31 +245,14 @@ export function MarketplaceStudio() {
                   {selected.visibility === "private" ? "Draft Storefront" : "Live Storefront"}
                 </span>
                 {selected.visibility === "private" ? (
-                  <>
-                    <button
-                      className="button subtle"
-                      type="submit"
-                      form={STOREFRONT_SETTINGS_FORM}
-                      disabled={publishing.pending}
-                    >
-                      Save Draft
-                    </button>
-                    <button
-                      className="button"
-                      type="button"
-                      disabled={publishing.pending}
-                      onClick={publish}
-                    >
-                      {publishing.pending ? (
-                        <>
-                          <LoadingIcon size={16} />
-                          Publishing…
-                        </>
-                      ) : (
-                        "Save & Publish Storefront"
-                      )}
-                    </button>
-                  </>
+                  <button
+                    className="button subtle"
+                    type="submit"
+                    form={STOREFRONT_SETTINGS_FORM}
+                    disabled={publishing.pending}
+                  >
+                    Save Draft
+                  </button>
                 ) : (
                   <button className="button" type="submit" form={STOREFRONT_SETTINGS_FORM}>
                     Save Changes

@@ -513,11 +513,9 @@ export function MembershipAnalytics() {
         title="Analytics"
         actions={<div className="actions" ref={setActions} />}
       />
-      <FeatureGate feature="basic-analytics">
-        <Suspense fallback={<PageLoader label="Loading creator insights…" />}>
-          <CreatorInsights actionsTarget={actions} />
-        </Suspense>
-      </FeatureGate>
+      <Suspense fallback={<PageLoader label="Loading creator insights…" />}>
+        <CreatorInsights actionsTarget={actions} />
+      </Suspense>
     </div>
   );
 }

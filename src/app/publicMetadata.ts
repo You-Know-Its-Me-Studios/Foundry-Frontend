@@ -8,7 +8,7 @@ import {
   ADDITIONAL_PUBLIC_PATHS,
   CANONICAL_ORIGIN,
   STATIC_PATHS,
-  publicDynamicPath,
+  publicMetadataPath,
   publicIndexCandidate
 } from "../domain/public-routes";
 import { API_ROOT } from "../services/connection";
@@ -94,7 +94,7 @@ export function updatePublicMetadata(pathname: string, search: string) {
   meta("name", "twitter:title", info ? brandedTitle(info.title) : "Foundry");
   meta("name", "twitter:description", summary);
   meta("name", "robots", staticRobots);
-  if (!publicDynamicPath(pathname)) return () => undefined;
+  if (!publicMetadataPath(pathname)) return () => undefined;
   const controller = new AbortController();
   let timeout: ReturnType<typeof setTimeout> | undefined;
   const apply = (page: unknown) => {

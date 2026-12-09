@@ -63,8 +63,7 @@ export function useCommunityDraft<T extends Record<string, DraftValue>>(route: s
   const [error, setError] = useState(restored.error);
   const [value, setValue] = useState<T>(restored.value);
   const lastStored = useRef(restored.stored);
-  const current = useRef(value);
-  current.current = value;
+  const current = useRef(restored.value);
   function update(next: SetStateAction<T>) {
     const updated = typeof next === "function" ? next(current.current) : next;
     current.current = updated;

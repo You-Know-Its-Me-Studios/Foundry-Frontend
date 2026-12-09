@@ -34,7 +34,7 @@ vi.mock("../alloy/amityStream", () => ({
 
 import { AmityHeaderButton, AmityWidgetHost } from "./AmityWidget";
 import { AmityWidgetDialog } from "./AmityWidgetDialog";
-import { closeAmityWidget, openAmityWidget } from "./amityWidgetStore";
+import { closeAmityWidget, openAmityWidget, resetAmityAvailabilityCache } from "./amityWidgetStore";
 
 let root: Root;
 let host: HTMLDivElement;
@@ -51,6 +51,7 @@ beforeEach(() => {
   document.body.append(host);
   root = createRoot(host);
   closeAmityWidget();
+  resetAmityAvailabilityCache();
   state.request.mockReset();
   state.account = null;
   state.mfaChallenge = null;
@@ -59,6 +60,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   closeAmityWidget();
+  resetAmityAvailabilityCache();
   await act(async () => {
     root.unmount();
   });
@@ -87,6 +89,23 @@ describe("AmityWidget", () => {
       email: "member@example.test",
       emailVerified: true
     };
+    state.request.mockImplementation(async (path: string) => {
+      if (path === "/amity/usage") {
+        return {
+          eligible: true,
+          upgradeHref: "/pricing",
+          allowedModes: ["fast"],
+          enabled: true,
+          fullAccess: false,
+          balanceMicroUsd: 250000,
+          balanceCredits: 25,
+          includedCredits: 25,
+          reservedCredits: 0,
+          reversalDebtCredits: 0
+        };
+      }
+      return {};
+    });
     await act(async () => {
       root.render(
         createElement(
@@ -99,6 +118,7 @@ describe("AmityWidget", () => {
         )
       );
     });
+    await flush();
     const foundryBtn = document.querySelector<HTMLButtonElement>(
       'button.family-bar-amity[data-surface="foundry"]'
     );
@@ -115,6 +135,70 @@ describe("AmityWidget", () => {
     expect(alloyBtn?.classList.contains("amity-mobile-header-btn")).toBe(false);
     expect(foundryLauncher).toBeTruthy();
     expect(alloyLauncher).toBeNull();
+  });
+
+  it("hides launchers and renders clean unavailable state when Amity is disabled on the server", async () => {
+    state.account = {
+      id: "acc-off",
+      profileId: "p-off",
+      email: "member@example.test",
+      emailVerified: true
+    };
+    state.request.mockImplementation(async (path: string) => {
+      if (path === "/amity/usage") {
+        return {
+          eligible: true,
+          upgradeHref: "/pricing",
+          allowedModes: ["fast"],
+          enabled: false,
+          fullAccess: false,
+          balanceMicroUsd: 250000,
+          balanceCredits: 25,
+          includedCredits: 25,
+          reservedCredits: 0,
+          reversalDebtCredits: 0
+        };
+      }
+      if (path.startsWith("/amity/conversation/messages")) {
+        return {
+          conversation: {
+            id: "alloy-amity-poff",
+            kind: "dm",
+            service: "amity",
+            subject: "Amity AI",
+            participantIds: ["p-off"],
+            readAt: {}
+          },
+          messages: [],
+          nextBefore: null,
+          requests: []
+        };
+      }
+      return {};
+    });
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          null,
+          createElement(AmityHeaderButton, { surface: "foundry" }),
+          createElement(AmityWidgetHost, { surface: "foundry" })
+        )
+      );
+    });
+    await flush();
+    expect(document.querySelector(".amity-floating-launcher")).toBeNull();
+    expect(document.querySelector(".family-bar-amity")).toBeNull();
+
+    await act(async () => {
+      root.render(
+        createElement(MemoryRouter, null, createElement(AmityWidgetDialog, { surface: "foundry" }))
+      );
+    });
+    await flush();
+    expect(document.body.textContent).toContain("Amity AI is currently unavailable");
+    expect(document.body.querySelector('textarea[aria-label="Ask Amity AI"]')).toBeNull();
+    expect(document.body.textContent).not.toContain("25 credits");
   });
 
   it("shows the verify-email gate for signed-in unverified accounts", async () => {

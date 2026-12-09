@@ -162,6 +162,22 @@ function suggestHandle(displayName?: string, emailAddress?: string): string {
   if (!base) return "";
   return `${base}_maker`.slice(0, 30);
 }
+const INLINE_REGISTER_ERROR_FIELDS = new Set(["name", "handle"]);
+
+async function resolveAvailableHandle(displayName: string, candidate: string): Promise<string> {
+  if (!candidate || candidate.length < 3) return candidate;
+  try {
+    const availability = await authClient.names(displayName, candidate);
+    if (availability.handle === false) {
+      const suffix = String(Math.floor(100 + Math.random() * 900));
+      return `${candidate.slice(0, 30 - suffix.length - 1).replace(/_+$/g, "")}_${suffix}`;
+    }
+  } catch {
+    // Advisory availability check only; server validation stays authoritative.
+  }
+  return candidate;
+}
+
 export function Authentication({ register = false }: { register?: boolean }) {
   const [params, setSearchParams] = useSearchParams(),
     providerRegistration = register && params.get("provider") === "connected",
@@ -197,7 +213,9 @@ export function Authentication({ register = false }: { register?: boolean }) {
     [autoVerifying, setAutoVerifying] = useState(false),
     [autoVerifyError, setAutoVerifyError] = useState<Error>(),
     autoVerifySettledRef = useRef<string | null>(null),
-    finishRef = useRef<(result: LoginResult, isRegistration?: boolean) => Promise<void>>(async () => {});
+    finishRef = useRef<(result: LoginResult, isRegistration?: boolean, replace?: boolean) => Promise<void>>(
+      async () => {}
+    );
   const humanCheck = register && !providerRegistration && !!turnstileSiteKey;
   // Preserve prior 18+ confirmation across the Google/GitHub OAuth round-trip started on /register.
   const [adult, setAdult] = useState(() => providerRegistration && readOAuthAdultConfirmed()),
@@ -220,17 +238,11 @@ export function Authentication({ register = false }: { register?: boolean }) {
     let active = true;
     const candidate = handle;
     const timer = window.setTimeout(async () => {
-      try {
-        const availability = await authClient.names(name, candidate);
-        if (active && !handleTouchedRef.current && availability.handle === false) {
-          const suffix = String(Math.floor(100 + Math.random() * 900));
-          const fallback = `${candidate.slice(0, 30 - suffix.length - 1).replace(/_+$/g, "")}_${suffix}`;
-          setHandle(current => (current === candidate ? fallback : current));
-        }
-      } catch {
-        // Advisory availability check only; server validation stays authoritative.
+      const resolved = await resolveAvailableHandle(name, candidate);
+      if (active && !handleTouchedRef.current && resolved !== candidate) {
+        setHandle(current => (current === candidate ? resolved : current));
       }
-    }, 450);
+    }, 200);
     return () => {
       active = false;
       window.clearTimeout(timer);
@@ -250,28 +262,41 @@ export function Authentication({ register = false }: { register?: boolean }) {
     let verifyPromise = pendingAutoVerifications.get(attemptKey);
     if (!verifyPromise) {
       const attribution = readFirstTouchAttribution();
-      const started = attribution
+      verifyPromise = attribution
         ? authClient.verifyRegistration(verifyIdParam, verifyCodeParam, attribution)
         : authClient.verifyRegistration(verifyIdParam, verifyCodeParam);
-      verifyPromise = started.finally(() => {
-        queueMicrotask(() => {
-          if (pendingAutoVerifications.get(attemptKey) === verifyPromise) {
-            pendingAutoVerifications.delete(attemptKey);
-          }
-        });
-      });
+      if (pendingAutoVerifications.size >= 20) {
+        const oldestKey = pendingAutoVerifications.keys().next().value;
+        if (oldestKey) pendingAutoVerifications.delete(oldestKey);
+      }
       pendingAutoVerifications.set(attemptKey, verifyPromise);
+      void verifyPromise.catch(() => {
+        // Clear rejected verification attempts so the user can retry or inspect the error cleanly.
+        if (pendingAutoVerifications.get(attemptKey) === verifyPromise) {
+          pendingAutoVerifications.delete(attemptKey);
+        }
+      });
     }
     void verifyPromise.then(
       async result => {
-        autoVerifySettledRef.current = attemptKey;
         writePendingSignUp(undefined);
-        if (!active) return;
-        await finishRef.current(result, true);
+        if (!active || autoVerifySettledRef.current === attemptKey) return;
+        autoVerifySettledRef.current = attemptKey;
+        try {
+          await finishRef.current(result, true, true);
+        } catch (error) {
+          if (!active) return;
+          setAutoVerifying(false);
+          setAutoVerifyError(
+            error instanceof Error
+              ? error
+              : new Error("Your email was verified, but we could not finish signing you in. Sign in to continue.")
+          );
+        }
       },
       error => {
+        if (!active || autoVerifySettledRef.current === attemptKey) return;
         autoVerifySettledRef.current = attemptKey;
-        if (!active) return;
         setAutoVerifying(false);
         setAutoVerifyError(
           error instanceof Error
@@ -352,11 +377,14 @@ export function Authentication({ register = false }: { register?: boolean }) {
     if (!isDefaultOrHome) return resolved;
     return hasGuestCardDraft() ? "/business-card" : "/welcome";
   };
-  async function finish(result: LoginResult, isRegistration = false) {
-    await refresh();
+  async function finish(result: LoginResult, isRegistration = false, replace = false) {
+    const verifiedProfileId = "profileId" in result ? result.profileId : undefined;
+    if (!verifiedProfileId || app.data?.session?.profileId !== verifiedProfileId) {
+      await refresh();
+    }
     if (currentApplication() !== application) return;
     if (result.mfaRequired) {
-      navigate(authenticationPath("/sign-in/mfa", application, next));
+      navigate(authenticationPath("/sign-in/mfa", application, next), { replace });
       return;
     }
     const target = isRegistration
@@ -365,7 +393,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
     navigate(
       result.emailVerified
         ? target
-        : authenticationPath("/verify-email", application, isRegistration ? target : next)
+        : authenticationPath("/verify-email", application, isRegistration ? target : next),
+      { replace }
     );
   }
   finishRef.current = finish;
@@ -391,7 +420,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
         className="button subtle provider-button"
         href={authClient.providerURL(provider, providerDestination)}
         onClick={() => {
-          if (register) writeOAuthAdultConfirmed(true);
+          if (register) writeOAuthAdultConfirmed(adult);
         }}
       >
         {label}
@@ -402,19 +431,6 @@ export function Authentication({ register = false }: { register?: boolean }) {
     !providerRegistration && providers.length > 0 ? (
       <>
         <div className="authentication-providers">{providers.map(providerLink)}</div>
-        {register && (
-          <p className="small muted authentication-provider-notice">
-            By continuing, you confirm you are 18+ and agree to our{" "}
-            <a href={foundryUrl("/terms")} target="_blank" rel="noopener noreferrer">
-              Terms of Service
-            </a>{" "}
-            and{" "}
-            <a href={foundryUrl("/guidelines")} target="_blank" rel="noopener noreferrer">
-              Community Guidelines
-            </a>
-            .
-          </p>
-        )}
         <div className="authentication-divider">or use email</div>
       </>
     ) : null;
@@ -440,6 +456,16 @@ export function Authentication({ register = false }: { register?: boolean }) {
       )}
     </div>
   );
+  const formBannerError = (() => {
+    const err = task.error;
+    if (!err || !register || !(err instanceof ServiceError) || !err.fields) return err;
+    const entries = Object.entries(err.fields);
+    if (!entries.length) return err;
+    const remaining = entries.filter(([key]) => !INLINE_REGISTER_ERROR_FIELDS.has(key));
+    if (remaining.length === 0) return undefined;
+    if (remaining.length === entries.length) return err;
+    return new ServiceError(err.code, err.message, Object.fromEntries(remaining));
+  })();
   if (mfaChallenge)
     return <Navigate replace to={authenticationPath("/sign-in/mfa", application, next)} />;
   if (autoVerifying)
@@ -559,6 +585,14 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 navigate(registrationDestination(result.next));
               } else if (register) {
                 try {
+                  let submitHandle = handle;
+                  if (!handleTouchedRef.current && submitHandle.length >= 3) {
+                    const resolved = await resolveAvailableHandle(name, submitHandle);
+                    if (resolved !== submitHandle) {
+                      submitHandle = resolved;
+                      setHandle(resolved);
+                    }
+                  }
                   const emailNext =
                     application === "foundry" && !glint
                       ? requestedNext && requestedNext !== "/" && requestedNext !== "/workspace"
@@ -571,7 +605,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                     email,
                     password,
                     name,
-                    handle,
+                    handle: submitHandle,
                     intent: "explore",
                     next: emailNext,
                     terms: acceptedTerms!,
@@ -654,7 +688,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
             onToken={setHumanToken}
           />
         )}
-        <ErrorBox error={task.error} />
+        <ErrorBox error={formBannerError} />
         {register && (
           <ConsentBox plain>
             {terms ? (
@@ -670,7 +704,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 <a href={foundryUrl("/privacy")} target="_blank" rel="noopener noreferrer">
                   Privacy Policy
                 </a>
-                . Accounts are for adults aged 18 and older.
+                .
               </p>
             ) : termsError ? (
               <>

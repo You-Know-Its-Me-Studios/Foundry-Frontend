@@ -26,6 +26,8 @@ import {
 } from "./ui";
 import { directConversations } from "./conversations";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import "./alloy.css";
+import "./alloy-shell.css";
 import "./conversations.css";
 
 export type InboxTab = "messages" | "attention" | "people";
@@ -115,12 +117,27 @@ type AttentionItem =
       alertId: string;
     };
 
+const isIncomingDmRequest = (conversation: Conversation, actorId: string) =>
+  conversation.requestState === "pending" && conversation.requestBy !== actorId;
+
+/** Unread count for accepted direct messages (excludes incoming pending DM requests owned by Attention). */
+export function countInboxMessages(home: Home | undefined, actorId: string): number {
+  if (!home) return 0;
+  const dms = directConversations(home.conversations || []);
+  const pendingUnread = dms
+    .filter(conversation => isIncomingDmRequest(conversation, actorId))
+    .reduce((count, conversation) => count + conversation.unread, 0);
+  const totalDirectUnread =
+    home.directUnread ?? dms.reduce((count, conversation) => count + conversation.unread, 0);
+  return Math.max(0, totalDirectUnread - pendingUnread);
+}
+
 /** Actionable Radar items (excluding ordinary unread DMs so they are never double-counted). */
 export function countInboxAttention(home: Home | undefined, actorId: string): number {
   if (!home) return 0;
   const conversations = home.conversations || [];
-  const pendingDms = conversations.filter(
-    conversation => conversation.requestState === "pending" && conversation.requestBy !== actorId
+  const pendingDms = conversations.filter(conversation =>
+    isIncomingDmRequest(conversation, actorId)
   ).length;
   const roomMentions = conversations.filter(
     conversation =>
@@ -135,31 +152,9 @@ export function countInboxAttention(home: Home | undefined, actorId: string): nu
   );
 }
 
-/** Combined AppRail/PhoneNav Inbox badge: unread DMs plus actionable Radar items without double-counting. */
+/** Combined AppRail/PhoneNav Inbox badge: exact sum of Messages unread + Attention items (never double-counted). */
 export function countInboxBadge(home: Home | undefined, actorId: string): number {
-  if (!home) return 0;
-  const conversations = home.conversations || [];
-  const directUnread =
-    home.directUnread ??
-    directConversations(conversations).reduce((count, conversation) => count + conversation.unread, 0);
-  const pendingWithoutUnread = conversations.filter(
-    conversation =>
-      conversation.requestState === "pending" &&
-      conversation.requestBy !== actorId &&
-      !conversation.unread
-  ).length;
-  const roomMentions = conversations.filter(
-    conversation =>
-      !!conversation.communityId && !!conversation.alert && conversation.requestState !== "pending"
-  ).length;
-  return (
-    directUnread +
-    (home.requests?.length || 0) +
-    (home.invites?.length || 0) +
-    (home.conversationRequests?.length || 0) +
-    pendingWithoutUnread +
-    roomMentions
-  );
+  return countInboxMessages(home, actorId) + countInboxAttention(home, actorId);
 }
 
 export function InboxShell({
@@ -181,9 +176,10 @@ export function InboxShell({
   const paging = useAction();
   const [filter, setFilter] = useState("");
   const filterId = useId();
-  const conversations = directConversations(home?.conversations || []);
-  const directUnread =
-    home?.directUnread ?? conversations.reduce((count, conversation) => count + conversation.unread, 0);
+  const conversations = directConversations(home?.conversations || []).filter(
+    conversation => !isIncomingDmRequest(conversation, actor.id)
+  );
+  const directUnread = countInboxMessages(home, actor.id);
   const attentionCount = countInboxAttention(home, actor.id);
 
   const normalizedFilter = filter.trim().toLowerCase();
@@ -493,8 +489,10 @@ export function Conversations() {
       </div>
     );
 
-  const dms = directConversations(home.conversations || []);
-  const primaryDm = dms.find(c => c.requestState !== "pending") || dms[0];
+  const dms = directConversations(home.conversations || []).filter(
+    conversation => !isIncomingDmRequest(conversation, actor.id)
+  );
+  const primaryDm = dms[0];
 
   // Auto-select the top conversation on desktop /alloy/messages when DMs exist.
   if (!attentionTab && isDesktop && primaryDm) {

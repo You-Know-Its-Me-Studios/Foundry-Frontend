@@ -12,6 +12,7 @@ const mocked = vi.hoisted(() => ({
   }
 }));
 vi.mock("../app/state", () => ({
+  useApp: () => ({ account: null, data: { session: { profileId: "person" } }, mfaChallenge: null }),
   usePerson: () => ({ id: "person" })
 }));
 vi.mock("../app/expansion", () => ({ useExpansion: () => mocked.state }));

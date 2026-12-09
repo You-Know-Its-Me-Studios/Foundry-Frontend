@@ -39,6 +39,11 @@ it("shows live password requirements and marks all-numeric passwords invalid for
     ["Number", "true"],
     ["Special character", "false"]
   ]);
+  // Unmet rules use neutral empty circles rather than checkmarks, and redundant prose is omitted.
+  expect(host.querySelectorAll(".authentication-password-rules li[data-met='false'] .authentication-password-dot")).toHaveLength(3);
+  expect(host.querySelectorAll(".authentication-password-rules li[data-met='false'] svg")).toHaveLength(0);
+  expect(host.querySelectorAll(".authentication-password-rules li[data-met='true'] svg")).toHaveLength(2);
+  expect(host.textContent).not.toContain(PASSWORD_REQUIREMENTS_MESSAGE);
 });
 
 it("marks strong new passwords valid and omits the checklist on sign-in inputs", async () => {

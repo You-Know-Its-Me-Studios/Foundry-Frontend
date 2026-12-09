@@ -49,24 +49,28 @@ export function CoursePublish({
           change={rightsAttested => change(current => ({ ...current, rightsAttested }))}
           error={error("rightsAttested")}
         />
-        <CheckField
-          path="testedAttested"
-          label="I have checked the included instructions and materials."
-          required
-          checked={data.testedAttested}
-          change={testedAttested => change(current => ({ ...current, testedAttested }))}
-          error={error("testedAttested")}
-        />
-        <CheckField
-          path="outcomeCompleteAttested"
-          label="All lessons and listed learning outcomes are complete."
-          required
-          checked={data.outcomeCompleteAttested}
-          change={outcomeCompleteAttested =>
-            change(current => ({ ...current, outcomeCompleteAttested }))
-          }
-          error={error("outcomeCompleteAttested")}
-        />
+        {paid && (
+          <>
+            <CheckField
+              path="testedAttested"
+              label="I have checked the included instructions and materials."
+              required
+              checked={data.testedAttested}
+              change={testedAttested => change(current => ({ ...current, testedAttested }))}
+              error={error("testedAttested")}
+            />
+            <CheckField
+              path="outcomeCompleteAttested"
+              label="All lessons and listed learning outcomes are complete."
+              required
+              checked={data.outcomeCompleteAttested}
+              change={outcomeCompleteAttested =>
+                change(current => ({ ...current, outcomeCompleteAttested }))
+              }
+              error={error("outcomeCompleteAttested")}
+            />
+          </>
+        )}
         {!!course.publishedVersion && (
           <TextField
             path="updateMessage"

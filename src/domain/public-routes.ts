@@ -75,6 +75,12 @@ export function publicDynamicPath(path: string) {
     /^\/marketplace\/products\/[a-zA-Z0-9_-]+$/.test(path)
   );
 }
+export function publicMetadataPath(path: string) {
+  return (
+    publicDynamicPath(path) &&
+    !/^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path)
+  );
+}
 export function publicIndexCandidate(path: string) {
   return (
     (STATIC_PATHS.includes(path) ||

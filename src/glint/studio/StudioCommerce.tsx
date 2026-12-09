@@ -604,6 +604,10 @@ export function StudioDocsPage() {
   const selected = items.find(game => game.id === params.get("game")) || items[0];
   return (
     <StudioSheet title="Game Manuals" lede="PDF manuals, controls guides, and terms attached to each game's page.">
+      <p className="glint-muted" style={{ marginTop: 0 }}>
+        Looking for developer documentation? Read the{" "}
+        <a href={`${FOUNDRY_ORIGIN}/help/developers/glint-sdk`}>Glint SDK Docs</a>.
+      </p>
       {games.loading && !games.value ? (
         <GlintLoader label="Loading your games…" />
       ) : !games.value ? (

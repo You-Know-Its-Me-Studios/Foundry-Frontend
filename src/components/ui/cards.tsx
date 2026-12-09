@@ -22,6 +22,7 @@ import { SHARED_ELEMENTS, useSharedElements } from "../../app/sharedElements";
 import { profilePath } from "../../domain/profile-path";
 import { openMessages } from "../../messaging/Messages";
 import { Arrow, Avatar, controlLabel } from "./avatar";
+import "./cards.css";
 export { Arrow, Avatar, controlLabel };
 
 export function SaveButton({

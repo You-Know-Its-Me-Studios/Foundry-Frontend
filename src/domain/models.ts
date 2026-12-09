@@ -225,6 +225,7 @@ export interface Project extends DemoMetadata {
   /** Retained historical data; no longer an editable or published project field. */
   completed?: string;
   nextMilestone: string;
+  aiUsage?: "none" | "assisted" | "generated";
   aiTools: string;
   aiResponsibilities: string;
   humanReview: string;

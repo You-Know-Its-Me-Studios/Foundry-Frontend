@@ -2121,14 +2121,6 @@ function ConversationContent({
                       <span>Screen Clip</span>
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className="alloy-composer-action alloy-composer-capsule"
-                    onClick={() => setCapsuleOpen(true)}
-                  >
-                    <Package size={14} aria-hidden="true" />
-                    <span>Post Session Capsule</span>
-                  </button>
                   {conversation.amityEnabled === true && (
                     <button
                       type="button"
@@ -2364,6 +2356,19 @@ function ConversationContent({
         >
           <ChatCircle size={20} /> Ask for Help
         </button>
+        {isHubRoom && !threadOnly && !amity && (
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => {
+              setComposerMenu(null);
+              setCapsuleOpen(true);
+            }}
+          >
+            <Package size={20} /> Post Session Capsule
+          </button>
+        )}
       </ActionPopover>
       <EmojiPicker
         anchor={canSend ? emojiAnchor : null}

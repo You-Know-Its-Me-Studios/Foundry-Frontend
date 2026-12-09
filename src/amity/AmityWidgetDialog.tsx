@@ -30,6 +30,7 @@ import {
   formatAmityUsd,
   formatCreditBalance,
   formatCreditsUsd,
+  setAmityAvailabilityUsage,
   type AmityMode,
   type AmityQuote,
   type AmityStatus,
@@ -325,6 +326,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
   const [support, setSupport] = useState(false);
 
   const verified = Boolean(account?.emailVerified);
+  const ownerKey = data?.session?.profileId || account?.email || "";
   const resolvedTheme = theme.value === 1 ? "dark" : "light";
 
   // Restore focus on close and lock background scroll on mobile full-screen sheet.
@@ -370,13 +372,16 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       setRequests(Array.isArray(thread.requests) ? thread.requests : []);
       setSupportEnabled(Boolean(thread.support?.enabled));
       setUsage(usageData);
+      if (ownerKey && usageData) {
+        setAmityAvailabilityUsage(ownerKey, application, usageData);
+      }
     } catch (failure) {
       if (signal?.aborted) return;
       setLoadError(errorMessage(failure, "Amity AI could not load right now."));
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [verified, application]);
+  }, [verified, application, ownerKey]);
 
   const refreshState = useCallback(async () => {
     if (!verified) return;
@@ -420,7 +425,8 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
   // Debounced credit quote while typing.
   const trimmed = draft.trim();
   const quoteKey = `${mode}:${trimmed}`;
-  const usageIneligible = usage ? !usage.eligible : false;
+  const amityDisabled = usage ? usage.enabled === false : false;
+  const usageIneligible = usage ? !usage.enabled || !usage.eligible : false;
   useEffect(() => {
     if (!verified || !trimmed || usageIneligible) {
       setQuote(null);
@@ -618,7 +624,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
         (data?.projects?.some(project => project.ownerId === profileId) ||
           data?.memberships?.some(membership => membership.profileId === profileId)))
   );
-  const isFoundryNewcomer = surface === "foundry" && (isFirstUse || !hasFoundryRecords);
+  const isFoundryNewcomer = surface === "foundry" && isFirstUse && !hasFoundryRecords;
   const starters = isFoundryNewcomer ? FOUNDRY_NEWCOMER_STARTERS : STARTERS[surface];
 
   const currentQuote = quote && quote.key === quoteKey ? quote.data : null;
@@ -651,7 +657,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
           />
           <div className="amity-widget-head-titles">
             <h2 id={titleId}>Amity AI</h2>
-            {verified && usage && (
+            {verified && usage && usage.enabled && (
               usageHref.startsWith("http") ? (
                 <a
                   className="amity-widget-credits-link"
@@ -709,9 +715,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
           />
           <h3>Verify your email to use Amity AI</h3>
           <p className="amity-widget-muted">
-            Get 25 free Amity AI credits every month (Fast mode) once your email is verified. Solo
-            includes 300, Creator includes 400, and Studio includes 1,000 monthly credits with Fast
-            and Deep modes.
+            Verify your email address to chat with Amity AI across Foundry, Alloy, and Glint.
           </p>
           <div className="amity-widget-gate-actions">
             <Link
@@ -758,6 +762,21 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
           >
             Try Again
           </button>
+        </div>
+      ) : amityDisabled ? (
+        <div className="amity-widget-gate">
+          <img
+            src="/media/amity-ai.png"
+            alt=""
+            aria-hidden="true"
+            className="amity-widget-gate-avatar"
+            width={44}
+            height={44}
+          />
+          <h3>Amity AI is currently unavailable</h3>
+          <p className="amity-widget-muted">
+            Amity AI is offline right now while we transition to our in-house Foundry assistant.
+          </p>
         </div>
       ) : (
         <>

@@ -365,12 +365,28 @@ export function Security() {
 }
 /** Two-step verification, recovery and passkeys on their own, for the account pages of Foundry
  * Glint and Alloy: the same account settings, without Foundry's account layout. */
-export function SecurityControls() {
+export function SecurityControls({
+  reauthReturnPath = "/workspace/security"
+}: {
+  reauthReturnPath?: Parameters<typeof authClient.reauthenticationURL>[1];
+} = {}) {
   const { data } = useApp();
-  return <SecuritySettings key={data.session.profileId} embedded />;
+  return (
+    <SecuritySettings
+      key={data.session.profileId}
+      embedded
+      reauthReturnPath={reauthReturnPath}
+    />
+  );
 }
 
-function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
+function SecuritySettings({
+  embedded = false,
+  reauthReturnPath = "/workspace/security"
+}: {
+  embedded?: boolean;
+  reauthReturnPath?: Parameters<typeof authClient.reauthenticationURL>[1];
+}) {
   const { account, refreshAccount, providers } = useApp();
   const [params] = useSearchParams();
   const [status, setStatus] = useState<MfaStatus>();
@@ -695,7 +711,7 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                                       key={provider}
                                       href={authClient.reauthenticationURL(
                                         provider,
-                                        "/workspace/security"
+                                        reauthReturnPath
                                       )}
                                     >
                                       Confirm with {provider === "google" ? "Google" : "GitHub"}

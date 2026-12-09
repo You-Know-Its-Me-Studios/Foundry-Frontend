@@ -111,9 +111,9 @@ export function MarketplaceProductTools({
   const candidates = companionProducts.filter(p => p.id !== productId);
   const selectedBumpProduct = candidates.find(p => p.id === bumpProductId);
   const renderedWatermark = watermarkTemplate
-    .replace(/\{\{buyerName\}\}/g, "Alex Rivera")
+    .replace(/\{\{buyerName\}\}/g, "Sample Buyer")
     .replace(/\{\{orderId\}\}/g, "ORD-2048")
-    .replace(/\{\{buyerEmail\}\}/g, "alex@orbitgames.io");
+    .replace(/\{\{buyerEmail\}\}/g, "buyer@example.com");
 
   const verifySnippet = `curl -X POST "${API_ROOT}/public/licenses/verify" \\
   -H "Content-Type: application/json" \\
