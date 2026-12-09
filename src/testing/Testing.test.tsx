@@ -878,6 +878,67 @@ describe("WorkspaceTesting", () => {
     expect(container.textContent).toContain("US Domestic ($0 fee)");
     expect(container.textContent).toContain("$15.00");
   });
+
+  it("shows empty dash states and 0% progress (no fake 3.20 / 100% / 40% priors) for a fresh 0-test account", async () => {
+    const freshDashboard: WorkspaceTestingResponse = {
+      reputation: makeReputation({
+        tier: "unproven",
+        qualityScore: 3.2,
+        weightedMass: 0,
+        weightedSum: 0,
+        completionRate: 1,
+        completedCount: 0,
+        expiredCount: 0,
+        uniqueQualifiedCreators: 0,
+        paidOrDiditCreatorsCount: 0,
+        paidCreatorsCount: 0,
+        slopStrikes30d: 0
+      }),
+      nextTierProgress: {
+        currentTier: "unproven",
+        nextTier: "proven",
+        requirements: [
+          { label: "QualityScore >= 3.80", met: false, current: 0, target: 3.8 },
+          { label: "Completed tests >= 3", met: false, current: 0, target: 3 },
+          { label: "Unique qualified creators >= 2", met: false, current: 0, target: 2 },
+          { label: "Completion rate >= 80%", met: false, current: 0, target: 80 }
+        ]
+      },
+      payoutReadiness: {
+        ready: false,
+        connected: false,
+        stripeAccountId: null,
+        status: "not-started",
+        transfersEnabled: false,
+        country: "",
+        corridorSupported: false,
+        corridor: "unsupported"
+      },
+      escrowCap: {
+        capCents: 5000,
+        activeEscrowedCents: 0,
+        remainingCapCents: 5000,
+        verifiedTier: false,
+        reason: "Unverified account ($50 active escrow cap)."
+      },
+      activeClaims: [],
+      pastClaims: [],
+      hostedRequests: [],
+      payouts: []
+    };
+    vi.spyOn(testingApi, "me").mockResolvedValue(freshDashboard);
+
+    await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
+
+    const rankCard = container.querySelector('section[aria-labelledby="ws-rank-heading"]')!;
+    expect(rankCard.textContent).toContain("0%");
+    expect(rankCard.textContent).toContain("— / 3.80");
+    expect(rankCard.textContent).toContain("— / 80%");
+    expect(rankCard.textContent).not.toContain("3.20");
+    expect(rankCard.textContent).not.toContain("100%");
+    expect(rankCard.textContent).not.toContain("40%");
+    expect(rankCard.textContent).not.toContain("3.2 / 3.8");
+  });
 });
 
 describe("MediaRecorderWidget", () => {

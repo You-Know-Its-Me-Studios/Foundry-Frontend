@@ -9,7 +9,11 @@ import { openStripeWindow } from "../services/stripe-window";
 import {
   TESTER_TIER_LABELS,
   formatCents,
+  formatCompletionRate,
   formatCountdown,
+  formatQualityScore,
+  hasTesterClaimHistory,
+  hasTesterRatings,
   testingApi,
   type TestPayoutStatus,
   type WorkspaceTestingClaimItem,
@@ -159,12 +163,32 @@ export function WorkspaceTesting() {
   const payouts = data.payouts || [];
 
   const isProbation = reputation.tier === "probation";
+  const hasRatings = hasTesterRatings(reputation);
+  const hasClaims = hasTesterClaimHistory(reputation);
   const metRequirements = nextTierProgress.requirements.filter(r => r.met).length;
   const tierProgressPercent = isProbation
     ? Math.min(100, Math.round((reputation.probationRecoveryCount / 3) * 100))
     : nextTierProgress.requirements.length
       ? Math.round((metRequirements / nextTierProgress.requirements.length) * 100)
       : 100;
+
+  function formatRequirementValue(req: {
+    label: string;
+    current: string | number | boolean;
+    target: string | number | boolean;
+  }): string {
+    if (typeof req.target === "boolean") {
+      return req.current ? "Verified" : "Not verified";
+    }
+    if (/QualityScore/i.test(req.label)) {
+      const targetStr = Number(req.target).toFixed(2);
+      return hasRatings ? `${Number(req.current).toFixed(2)} / ${targetStr}` : `— / ${targetStr}`;
+    }
+    if (/Completion/i.test(req.label)) {
+      return hasClaims ? `${req.current}% / ${req.target}%` : `— / ${req.target}%`;
+    }
+    return `${req.current} / ${req.target}`;
+  }
 
   return (
     <PageFrame>
@@ -200,13 +224,11 @@ export function WorkspaceTesting() {
             <div className="testing-escrow-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
               <div className="testing-stat-tile">
                 <span className="testing-stat-label">QualityScore</span>
-                <strong className="testing-stat-value">{reputation.qualityScore.toFixed(2)}</strong>
+                <strong className="testing-stat-value">{formatQualityScore(reputation)}</strong>
               </div>
               <div className="testing-stat-tile">
                 <span className="testing-stat-label">Completion Rate</span>
-                <strong className="testing-stat-value">
-                  {Math.round(reputation.completionRate * 100)}%
-                </strong>
+                <strong className="testing-stat-value">{formatCompletionRate(reputation)}</strong>
               </div>
               <div className="testing-stat-tile">
                 <span className="testing-stat-label">Completed Passes</span>
@@ -258,7 +280,7 @@ export function WorkspaceTesting() {
                         {req.label}
                       </span>
                       <span className="testing-muted testing-num">
-                        {req.current} / {req.target}
+                        {formatRequirementValue(req)}
                       </span>
                     </li>
                   ))}

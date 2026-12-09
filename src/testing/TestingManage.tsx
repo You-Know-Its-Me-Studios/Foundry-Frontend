@@ -21,9 +21,13 @@ import {
   BUG_SEVERITY_LABELS,
   REJECTION_REASON_LABELS,
   formatCents,
+  formatCompletionRate,
   formatCountdown,
   formatDurationClock,
+  formatQualityScore,
   formatTargetBadge,
+  hasTesterClaimHistory,
+  hasTesterRatings,
   testingApi,
   type AlloyHubOption,
   type ManageSubmissionsResponse,
@@ -566,11 +570,15 @@ export function TestingManage() {
                       </Link>
                       <TierBadge tier={item.testerReputation.tier} />
                       <span className="testing-chip testing-num">
-                        Score {item.testerReputation.qualityScore.toFixed(2)}
+                        {hasTesterRatings(item.testerReputation)
+                          ? `Score ${formatQualityScore(item.testerReputation)}`
+                          : "Unrated"}
                       </span>
-                      <span className="testing-chip testing-num">
-                        {Math.round(item.testerReputation.completionRate * 100)}% completion
-                      </span>
+                      {hasTesterClaimHistory(item.testerReputation) && (
+                        <span className="testing-chip testing-num">
+                          {formatCompletionRate(item.testerReputation)} completion
+                        </span>
+                      )}
                     </div>
 
                     <div className="testing-row">

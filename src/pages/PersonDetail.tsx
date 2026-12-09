@@ -269,6 +269,7 @@ export type TesterReputationResponse = {
     profileId: string;
     tier: TesterTier;
     qualityScore: number;
+    weightedMass?: number;
     completionRate: number;
     completedCount: number;
     expiredCount: number;
@@ -325,10 +326,16 @@ export function TesterRankCard({ profileId }: { profileId: string }) {
 
   const tierLabel = TESTER_TIER_LABEL[rep.tier] || "Unproven";
   const tierTone = TESTER_TIER_TONE[rep.tier] || "neutral";
-  const qualityScore = Number.isFinite(rep.qualityScore) ? rep.qualityScore.toFixed(2) : "0.00";
-  const completionPct = Number.isFinite(rep.completionRate)
-    ? `${Math.round(Math.max(0, Math.min(1, rep.completionRate)) * 100)}%`
-    : "0%";
+  const hasRatings =
+    typeof rep.weightedMass === "number"
+      ? Number.isFinite(rep.weightedMass) && rep.weightedMass > 0
+      : rep.completedCount > 0 || rep.tier === "probation";
+  const hasClaims = (rep.completedCount || 0) + (rep.expiredCount || 0) > 0;
+  const qualityScore = hasRatings && Number.isFinite(rep.qualityScore) ? rep.qualityScore.toFixed(2) : null;
+  const completionPct =
+    hasClaims && Number.isFinite(rep.completionRate)
+      ? `${Math.round(Math.max(0, Math.min(1, rep.completionRate)) * 100)}%`
+      : "—";
   const remainingRecovery = Math.max(
     0,
     (payload?.probationRecoveryTarget ?? 3) - (rep.probationRecoveryCount ?? 0)
@@ -353,7 +360,7 @@ export function TesterRankCard({ profileId }: { profileId: string }) {
       </div>
       <dl>
         <dt>Quality Score</dt>
-        <dd>{qualityScore} / 5.00</dd>
+        <dd>{qualityScore ? `${qualityScore} / 5.00` : "—"}</dd>
         <dt>Completion Rate</dt>
         <dd>{completionPct}</dd>
         <dt>Completed Passes</dt>

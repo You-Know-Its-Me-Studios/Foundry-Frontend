@@ -714,6 +714,32 @@ export function formatTargetBadge(
   return TARGET_KIND_LABELS[request.targetKind];
 }
 
+export function hasTesterRatings(rep: Pick<TesterReputation, "weightedMass">): boolean {
+  return Number.isFinite(rep.weightedMass) && rep.weightedMass > 0;
+}
+
+export function hasTesterClaimHistory(
+  rep: Pick<TesterReputation, "completedCount" | "expiredCount">
+): boolean {
+  return (rep.completedCount || 0) + (rep.expiredCount || 0) > 0;
+}
+
+export function formatQualityScore(
+  rep: Pick<TesterReputation, "weightedMass" | "qualityScore">,
+  empty = "—"
+): string {
+  if (!hasTesterRatings(rep) || !Number.isFinite(rep.qualityScore)) return empty;
+  return rep.qualityScore.toFixed(2);
+}
+
+export function formatCompletionRate(
+  rep: Pick<TesterReputation, "completedCount" | "expiredCount" | "completionRate">,
+  empty = "—"
+): string {
+  if (!hasTesterClaimHistory(rep) || !Number.isFinite(rep.completionRate)) return empty;
+  return `${Math.round(Math.max(0, Math.min(1, rep.completionRate)) * 100)}%`;
+}
+
 export function formatCreatorReliability(creator: TestCreatorSummary): string {
   const parts: string[] = [];
   if (creator.reliabilityScore !== null && Number.isFinite(creator.reliabilityScore)) {
