@@ -103,7 +103,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "How does Glint free play time work for players?",
         answer:
-          "Hosting browser builds and multiplayer relays costs money. Signed-out guests get 15 minutes per month on free Glint games, free verified Foundry accounts get 5 hours per month with persistent cloud saves and achievements, and Glint Pass ($3.99/mo or $29.99/yr standalone, or included with Pro and Studio) unlocks unmetered free-game play while Glint stays ad-free. Paid games are one-time purchases kept permanently."
+          "Hosting browser builds and multiplayer relays costs money. Signed-out guests get 15 minutes per month on free Glint games, free verified Foundry accounts get 5 hours per month with persistent cloud saves and achievements, and Glint Pass ($3.99/mo or $29.99/yr standalone, or included with Pro and Studio) unlocks unmetered free-game play. Paid games are one-time purchases kept permanently."
       },
       {
         question: "Does Foundry take a flat per-transaction fee like $0.50 on top of the percentage?",

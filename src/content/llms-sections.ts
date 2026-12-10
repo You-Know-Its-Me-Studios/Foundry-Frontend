@@ -52,7 +52,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "What is Glint Pass?",
     answer:
-      "Glint Pass provides unmetered browser play on every free game on Glint (hosting browser builds and multiplayer relays costs money, so free accounts include 5 hours/month and signed-out visitors get 15 minutes/month while Glint remains ad-free). Glint Pass is included automatically with Foundry Pro ($19/mo) and Studio ($39/mo), or available standalone on Glint for $3.99/mo or $29.99/yr. Paid games are purchased once directly from creators."
+      "Glint Pass provides unmetered browser play on every free game on Glint (hosting browser builds and multiplayer relays costs money, so free accounts include 5 hours/month and signed-out visitors get 15 minutes/month). Glint Pass is included automatically with Foundry Pro ($19/mo) and Studio ($39/mo), or available standalone on Glint for $3.99/mo or $29.99/yr. Paid games are purchased once directly from creators."
   },
   {
     question: "How can a software or game team share builds and get feedback in one place?",

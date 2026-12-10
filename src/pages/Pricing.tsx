@@ -385,7 +385,7 @@ export function Pricing() {
                     <small>{annual ? "/ year" : "/ month"}</small>
                   </div>
                   <p className="commerce-plan-purpose">
-                    Unmetered browser play on every free Glint game while we stay ad-free. Sold standalone on Glint or auto-included (and auto-cancelled if standalone) on Pro and Studio.
+                    Unmetered browser play on every free Glint game. Sold standalone on Glint or auto-included (and auto-cancelled if standalone) on Pro and Studio.
                   </p>
                   <a className="button subtle" href={glintUrl("/glint-pass")}>
                     {glintPassInfo?.status?.active ? "Open Glint Pass" : "View Glint Pass on Glint"} <ArrowRight size={16} aria-hidden="true" />

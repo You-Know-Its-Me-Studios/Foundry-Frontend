@@ -275,7 +275,7 @@ function PassManagement() {
         </>
       ) : (
         <>
-          <p className="glint-muted">Hosting browser builds costs money. Glint Pass covers server costs for unmetered free-game play while Glint stays ad-free.</p>
+          <p className="glint-muted">Hosting browser builds costs money. Glint Pass covers server costs for unmetered free-game play.</p>
           <Link className="glint-button glint-button-accent" to={glintPath("/glint-pass")}>See Glint Pass</Link>
         </>
       )}

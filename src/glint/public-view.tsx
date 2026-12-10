@@ -438,7 +438,7 @@ export function PassBandView({ pass }: { pass?: GlintPassState }) {
         <h2>Unmetered play on free games</h2>
         <p>
           Hosting browser builds and multiplayer relays costs money. Glint Pass is{" "}
-          <span className="glint-num">{dollars(offer.monthly)}/month</span> (included with Pro and Studio) to keep Glint ad-free.
+          <span className="glint-num">{dollars(offer.monthly)}/month</span> (included with Pro and Studio) for unmetered free-game play.
           Paid games are bought once directly from their creators.
         </p>
       </div>
@@ -869,7 +869,7 @@ export function PassHeader() {
       <h1>Glint Pass</h1>
       <p className="glint-lede">
         Unmetered browser play on every free game. Hosting browser builds and multiplayer relays costs money; Glint Pass covers the
-        servers while we stay ad-free (included with paid Foundry plans). Paid games are bought once directly from their creators.
+        servers and is included with paid Foundry plans. Paid games are bought once directly from their creators.
       </p>
     </header>
   );
@@ -966,7 +966,7 @@ export function PassIncluded() {
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
-          Covers hosting and multiplayer relays while Glint stays ad-free
+          Covers browser build hosting and multiplayer relays
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
