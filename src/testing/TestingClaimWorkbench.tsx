@@ -38,11 +38,14 @@ import {
   testingApi,
   type ClaimWorkbenchResponse,
   type GlintClaimLaunchResponse,
+  type PublicTestRecording,
   type ScenarioVerdict,
   type SubmissionEnvironment,
   type TestBugCategory,
   type TestBugSeverity
 } from "../services/testing";
+import { SessionRecorderBar, type SessionRecorderHandle } from "./SessionRecorderBar";
+import { SessionRecordingPlayer } from "./SessionRecordingPlayer";
 import {
   PackageXRaySafetyCard,
   StarRatingInput,
@@ -111,6 +114,9 @@ export function TestingClaimWorkbench() {
   const [bugs, setBugs] = useState<BugDraftState[]>([]);
   const [attachedMedia, setAttachedMedia] = useState<AttachedProof[]>([]);
   const localUrlsRef = useRef<Set<string>>(new Set());
+  const sessionRecorderRef = useRef<SessionRecorderHandle | null>(null);
+  const [sessionRecording, setSessionRecording] = useState<PublicTestRecording | null>(null);
+  const [recordingBusy, setRecordingBusy] = useState(false);
   const [activeRecorder, setActiveRecorder] = useState<RecordingKind | null>(null);
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [uploadingTaskIndex, setUploadingTaskIndex] = useState<number | null>(null);
@@ -142,6 +148,7 @@ export function TestingClaimWorkbench() {
         const res = await testingApi.getClaim(claimId, signal);
         if (signal?.aborted) return;
         setData(res);
+        setSessionRecording(res.sessionRecording ?? null);
         setScenarioDrafts(prev => {
           if (prev.length === res.request.scenarios.length) return prev;
           return res.request.scenarios.map(sc => ({
@@ -294,16 +301,19 @@ export function TestingClaimWorkbench() {
   const hasPendingProof = attachedMedia.some(item => isPendingProofState(item.inspectionState));
   const hasFailedProof = attachedMedia.some(item => isFailedProofState(item.inspectionState));
 
+  const hasReadySessionRecording = Boolean(sessionRecording && sessionRecording.status === "ready");
+
   const mediaRequirementMet = useMemo(() => {
     if (!data) return false;
     if (data.request.targetKind === "glint") return true;
+    if (hasReadySessionRecording) return true;
     const usable = attachedMedia.filter(m => !isFailedProofState(m.inspectionState));
     const hasClip = usable.some(
       m => m.mime.startsWith("video/") || m.mime.startsWith("audio/")
     );
     const imageCount = usable.filter(m => m.mime.startsWith("image/")).length;
     return hasClip || imageCount >= 2;
-  }, [data, attachedMedia]);
+  }, [data, attachedMedia, hasReadySessionRecording]);
 
   const verifiedSeconds = Math.max(
     data?.claim.verifiedGlintSeconds || 0,
@@ -474,6 +484,33 @@ export function TestingClaimWorkbench() {
       return;
     }
 
+    if (recordingBusy) {
+      setValidationError(
+        "Stop and finish saving your active session recording before submitting your report."
+      );
+      return;
+    }
+
+    const recReq = data.request.recordingRequirement || "optional";
+    if (recReq === "screen_and_mic") {
+      if (!hasReadySessionRecording || !sessionRecording?.hasVideo || !sessionRecording?.hasMicAudio) {
+        setValidationError(
+          "This test requires a full session recording with both screen video and microphone audio."
+        );
+        return;
+      }
+    } else if (recReq === "screen_only") {
+      if (!hasReadySessionRecording || !sessionRecording?.hasVideo) {
+        setValidationError("This test requires a screen session recording before submitting.");
+        return;
+      }
+    } else if (recReq === "voice_only") {
+      if (!hasReadySessionRecording || !sessionRecording?.hasMicAudio) {
+        setValidationError("This test requires a voice narration recording before submitting.");
+        return;
+      }
+    }
+
     const mediaById = new Map(attachedMedia.map(m => [m.id, m]));
 
     for (let i = 0; i < data.request.scenarios.length; i++) {
@@ -509,12 +546,14 @@ export function TestingClaimWorkbench() {
           return;
         }
       } else if (scenario.evidenceType === "clip") {
-        const hasClip = item.evidenceMediaIds.some(id => {
-          const mime = mediaById.get(id)?.mime || "";
-          return mime.startsWith("video/") || mime.startsWith("audio/");
-        });
+        const hasClip =
+          hasReadySessionRecording ||
+          item.evidenceMediaIds.some(id => {
+            const mime = mediaById.get(id)?.mime || "";
+            return mime.startsWith("video/") || mime.startsWith("audio/");
+          });
         if (!hasClip) {
-          setValidationError(`Task ${i + 1} (${scenario.title}) requires an attached video or voice clip.`);
+          setValidationError(`Task ${i + 1} (${scenario.title}) requires an attached video or voice clip (or a saved session recording).`);
           return;
         }
       }
@@ -584,6 +623,7 @@ export function TestingClaimWorkbench() {
         }),
         bugs: parsedBugs,
         mediaIds: attachedMedia.map(m => m.id),
+        ...(hasReadySessionRecording && sessionRecording ? { sessionRecordingId: sessionRecording.id } : {}),
         environment: liveEnv,
         glintSessionIds: data.claim.glintSessionIds || []
       });
@@ -874,6 +914,17 @@ export function TestingClaimWorkbench() {
 
         {isClaimed ? (
           <form className="testing-stack" onSubmit={event => void handleSubmitReport(event)}>
+            {/* Full-Session Direct-to-R2 Screen & Audio Recorder */}
+            <SessionRecorderBar
+              ref={sessionRecorderRef}
+              claimId={claim.id}
+              requirement={request.recordingRequirement || "optional"}
+              initialRecording={sessionRecording}
+              onRecordingChange={setSessionRecording}
+              onBusyChange={setRecordingBusy}
+              disabled={submitting}
+            />
+
             {/* General Proof-of-Work Media */}
             <section className="testing-panel" aria-labelledby="workbench-proof-heading">
               <div className="testing-row-between">
@@ -1123,6 +1174,13 @@ export function TestingClaimWorkbench() {
                             rows={3}
                             aria-label={`Task ${idx + 1} notes`}
                             value={draft.note}
+                            onFocus={() => {
+                              sessionRecorderRef.current?.stampChapter(
+                                `Task ${idx + 1}: ${scenario.title}`,
+                                "task",
+                                scenario.id
+                              );
+                            }}
                             onChange={e =>
                               setScenarioDrafts(prev =>
                                 prev.map((item, i) =>
@@ -1200,7 +1258,12 @@ export function TestingClaimWorkbench() {
                 <button
                   type="button"
                   className="button subtle small"
-                  onClick={() =>
+                  onClick={() => {
+                    const bugNum = bugs.length + 1;
+                    const stampedSec = sessionRecorderRef.current?.stampChapter(
+                      `Bug #${bugNum}`,
+                      "bug"
+                    );
                     setBugs(prev => [
                       ...prev,
                       {
@@ -1209,10 +1272,10 @@ export function TestingClaimWorkbench() {
                         severity: "medium",
                         summary: "",
                         reproSteps: "",
-                        clipTimestampSec: ""
+                        clipTimestampSec: stampedSec !== undefined ? String(stampedSec) : ""
                       }
-                    ])
-                  }
+                    ]);
+                  }}
                 >
                   <Plus size={14} aria-hidden="true" />
                   Add Bug / Friction
@@ -1473,6 +1536,13 @@ export function TestingClaimWorkbench() {
 
                 {submission.creatorRatingNote && (
                   <p className="testing-muted">Creator feedback: {submission.creatorRatingNote}</p>
+                )}
+
+                {sessionRecording && (
+                  <SessionRecordingPlayer
+                    recording={sessionRecording}
+                    bountyLabel={claim.bountyCents > 0 ? formatCents(claim.bountyCents) : undefined}
+                  />
                 )}
 
                 <div className="testing-stack-sm">

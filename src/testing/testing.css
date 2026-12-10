@@ -685,6 +685,110 @@
   border-color: var(--error);
 }
 
+/* Full-session direct-to-R2 recorder & chapter player */
+.testing-session-recorder {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+
+.testing-recorder-live {
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+  border-radius: var(--radius-md, 8px);
+  background: color-mix(in srgb, var(--error-bg) 55%, var(--surface-1));
+}
+
+.testing-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--error);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.testing-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  animation: testing-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes testing-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.testing-mic-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+}
+
+.testing-mic-track {
+  width: 68px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.testing-mic-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--success, #16a34a);
+  transition: width 80ms linear;
+}
+
+.testing-recording-player {
+  display: grid;
+  gap: 10px;
+}
+
+.testing-session-video {
+  width: 100%;
+  max-height: 460px;
+  border-radius: var(--radius-sm, 6px);
+  background: #000;
+}
+
+.testing-session-video.is-compact {
+  max-height: 280px;
+}
+
+.testing-session-audio {
+  width: 100%;
+}
+
+.testing-chapter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.testing-chapter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.testing-chapter-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* Star rating picker */
 .testing-stars {
   display: inline-flex;

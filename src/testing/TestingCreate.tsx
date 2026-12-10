@@ -6,6 +6,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, ErrorBox, Field, PageHead } from "../components/ui";
 import {
+  RECORDING_REQUIREMENT_LABELS,
   SCENARIO_EVIDENCE_TYPE_LABELS,
   SCENARIO_RESPONSE_TYPE_LABELS,
   TESTING_LIMITS,
@@ -17,6 +18,7 @@ import {
   type MinTesterTier,
   type ScenarioEvidenceType,
   type ScenarioResponseType,
+  type TestRecordingRequirement,
   type TestTargetKind,
   type TestVisibility,
   type TesterTier,
@@ -101,6 +103,8 @@ export function TestingCreate() {
   const [versionLabel, setVersionLabel] = useState("0.1.0");
   const [instructions, setInstructions] = useState("");
   const [minTestMinutes, setMinTestMinutes] = useState<number>(TESTING_LIMITS.defaultMinTestMinutes);
+  const [recordingRequirement, setRecordingRequirement] =
+    useState<TestRecordingRequirement>("optional");
   const [scenarios, setScenarios] = useState<ScenarioDraft[]>(() => [
     createEmptyScenario(1),
     createEmptyScenario(2)
@@ -269,6 +273,7 @@ export function TestingCreate() {
         minTestMinutes,
         durationDays,
         minGlintSeconds: minGlintMinutes * 60,
+        recordingRequirement,
         visibility,
         ...(visibility === "invite_only" ? { initialInviteCodeCount } : {}),
         ...(alloyHubId.trim() ? { alloyHubId: alloyHubId.trim() } : {})
@@ -534,6 +539,25 @@ export function TestingCreate() {
               </div>
 
               <Field
+                label="Session Recording Requirement"
+                name="recordingRequirement"
+                hint="Full-session recordings run up to 30 min (150 MB), auto-stamp task chapters, unlock on payment, and auto-delete after 30 days."
+              >
+                <select
+                  value={recordingRequirement}
+                  onChange={e => setRecordingRequirement(e.target.value as TestRecordingRequirement)}
+                >
+                  {(Object.keys(RECORDING_REQUIREMENT_LABELS) as TestRecordingRequirement[]).map(
+                    opt => (
+                      <option key={opt} value={opt}>
+                        {RECORDING_REQUIREMENT_LABELS[opt]}
+                      </option>
+                    )
+                  )}
+                </select>
+              </Field>
+
+              <Field
                 label="Testing Instructions"
                 name="instructions"
                 required
@@ -639,7 +663,7 @@ export function TestingCreate() {
                           </select>
                         </Field>
 
-                        <Field label="Min Characters" name={`task-min-${idx}`}>
+                        <Field label="Min Tester Answer (chars)" name={`task-min-${idx}`}>
                           <input
                             type="number"
                             aria-label={`Task ${idx + 1} minimum characters`}
@@ -657,7 +681,7 @@ export function TestingCreate() {
                           />
                         </Field>
 
-                        <Field label="Max Chars (optional)" name={`task-max-${idx}`}>
+                        <Field label="Max Tester Answer (optional)" name={`task-max-${idx}`}>
                           <input
                             type="number"
                             aria-label={`Task ${idx + 1} maximum characters`}

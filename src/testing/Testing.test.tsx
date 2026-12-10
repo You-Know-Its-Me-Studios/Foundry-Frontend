@@ -51,6 +51,7 @@ vi.mock("../app/state", async importOriginal => {
 
 import { MediaRecorderWidget, canRecord, recordingFile } from "../components/MediaRecorderWidget";
 import { SubmissionMediaCard } from "./shared";
+import { SessionRecordingPlayer } from "./SessionRecordingPlayer";
 import { TestingClaimWorkbench } from "./TestingClaimWorkbench";
 import { TestingCreate } from "./TestingCreate";
 import { TestingDetail } from "./TestingDetail";
@@ -369,6 +370,10 @@ describe("TestingCreate", () => {
         "Sign up and verify the dashboard loads cleanly."
       );
       setInputValue(
+        container.querySelector<HTMLSelectElement>('[data-field="recordingRequirement"] select')!,
+        "screen_and_mic"
+      );
+      setInputValue(
         container.querySelector<HTMLSelectElement>('[data-field="task-ev-0"] select')!,
         "screenshot"
       );
@@ -390,6 +395,9 @@ describe("TestingCreate", () => {
       );
     });
 
+    expect(container.textContent).toContain("Min Tester Answer (chars)");
+    expect(container.textContent).toContain("Max Tester Answer (optional)");
+
     const form = container.querySelector<HTMLFormElement>("form")!;
     await act(async () => {
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
@@ -403,6 +411,7 @@ describe("TestingCreate", () => {
         webDeviceTarget: "desktop",
         targetUrl: "https://staging.example.dev",
         minTestMinutes: 5,
+        recordingRequirement: "screen_and_mic",
         bountyPerTesterCents: 0,
         scenarios: [
           expect.objectContaining({
@@ -622,7 +631,9 @@ describe("TestingClaimWorkbench", () => {
     expect(container.textContent).toContain("Attach at least 1 screen/voice recording clip");
     expect(submitSpy).not.toHaveBeenCalled();
 
-    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const fileInput = container.querySelector<HTMLInputElement>(
+      'section[aria-labelledby="workbench-proof-heading"] input[type="file"]'
+    )!;
     const clipFile = new File(["video"], "repro.webm", { type: "video/webm" });
     await act(async () => {
       Object.defineProperty(fileInput, "files", { value: [clipFile], configurable: true });
@@ -1080,5 +1091,72 @@ describe("SubmissionMediaCard inspection gating", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBe(
       "https://cdn.example/verified-proof.png"
     );
+  });
+});
+
+describe("SessionRecordingPlayer payment lock, chapters, and 30-day expiry", () => {
+  const baseRecording = {
+    id: "rec-100",
+    claimId: "claim-1",
+    mode: "screen_and_mic" as const,
+    mime: "video/webm" as const,
+    filename: "walkthrough.webm",
+    status: "ready" as const,
+    sizeBytes: 64_500_000,
+    durationSec: 842,
+    hasVideo: true,
+    hasMicAudio: true,
+    hasSystemAudio: true,
+    chapters: [
+      { id: "ch-1", timeSec: 15, label: "Task 1: Onboarding", kind: "task" as const, scenarioId: "sc-1" },
+      { id: "ch-2", timeSec: 185, label: "Bug #1", kind: "bug" as const }
+    ],
+    locked: true,
+    expiresAt: new Date(Date.now() + 29 * 86_400_000).toISOString()
+  };
+
+  it("hides video playback and shows locked metadata + chapters until paid, then unlocks player + download", async () => {
+    await act(async () => {
+      root.render(<SessionRecordingPlayer recording={baseRecording} bountyLabel="$20.00" />);
+    });
+    await flush();
+
+    expect(container.textContent).toContain("Full Session Recording Locked Until Payment");
+    expect(container.textContent).toContain("Mic Audio Verified");
+    expect(container.textContent).toContain("00:15 · Task 1: Onboarding");
+    expect(container.textContent).toContain("03:05 · Bug #1");
+    expect(container.querySelector("video")).toBeNull();
+
+    await act(async () => {
+      root.render(
+        <SessionRecordingPlayer
+          recording={{
+            ...baseRecording,
+            locked: false,
+            contentUrl: "/api/testing/recordings/rec-100/content",
+            downloadUrl: "/api/testing/recordings/rec-100/content?download=1"
+          }}
+        />
+      );
+    });
+    await flush();
+
+    const video = container.querySelector<HTMLVideoElement>("video")!;
+    expect(video).not.toBeNull();
+    expect(video.getAttribute("src")).toContain("/testing/recordings/rec-100/content");
+    expect(container.querySelector('a[href*="download=1"]')).not.toBeNull();
+    expect(container.textContent).toContain("Auto-deletes");
+
+    await act(async () => {
+      root.render(
+        <SessionRecordingPlayer
+          recording={{ ...baseRecording, locked: false, status: "expired" }}
+        />
+      );
+    });
+    await flush();
+
+    expect(container.textContent).toContain("Session Recording Expired (30-Day Retention)");
+    expect(container.querySelector("video")).toBeNull();
   });
 });

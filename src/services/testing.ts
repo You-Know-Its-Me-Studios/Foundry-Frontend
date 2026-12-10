@@ -26,7 +26,13 @@ export const TESTING_LIMITS = {
   appealWindowHours: 48,
   earlyAccessHours: 2,
   earlyAccessMinBountyCents: 1500,
-  maxBuildBytes: 100 * 1024 * 1024
+  maxBuildBytes: 100 * 1024 * 1024,
+  recordingMinPartBytes: 5 * 1024 * 1024,
+  recordingTargetPartBytes: 5_767_168,
+  recordingMaxBytes: 150 * 1024 * 1024,
+  recordingMaxDurationSec: 1800,
+  recordingRetentionDays: 30,
+  recordingMaxChapters: 60
 } as const;
 
 export type TestTargetKind = "glint" | "web" | "testflight" | "apk" | "desktop_zip";
@@ -76,6 +82,10 @@ export type TestBugSeverity = "low" | "medium" | "high" | "critical";
 export type ScenarioVerdict = "pass" | "fail" | "blocked";
 export type ScenarioResponseType = "verdict" | "rating" | "yes_no";
 export type ScenarioEvidenceType = "none" | "screenshot" | "clip";
+export type TestRecordingRequirement = "optional" | "screen_and_mic" | "screen_only" | "voice_only";
+export type TestRecordingMode = "screen_and_mic" | "screen_only" | "voice_only" | "mobile_upload";
+export type TestRecordingStatus = "uploading" | "ready" | "aborted" | "expired";
+export type TestRecordingMime = "video/webm" | "video/mp4" | "audio/webm" | "audio/mp4" | "audio/ogg";
 
 export type TestingDirectoryFilter =
   | "all"
@@ -127,6 +137,20 @@ export const SCENARIO_EVIDENCE_TYPE_LABELS: Record<ScenarioEvidenceType, string>
   none: "No extra task file",
   screenshot: "Screenshot required",
   clip: "Video / Voice clip required"
+};
+
+export const RECORDING_REQUIREMENT_LABELS: Record<TestRecordingRequirement, string> = {
+  optional: "Optional (clips or screenshots)",
+  screen_and_mic: "Screen + Mic Required",
+  screen_only: "Screen Recording Required",
+  voice_only: "Voice Narration Required"
+};
+
+export const RECORDING_MODE_LABELS: Record<TestRecordingMode, string> = {
+  screen_and_mic: "Screen + Mic",
+  screen_only: "Screen Only",
+  voice_only: "Voice Narration",
+  mobile_upload: "Uploaded Screen Recording"
 };
 
 export const REJECTION_REASON_LABELS: Record<TestRejectionReason, string> = {
@@ -233,6 +257,7 @@ export interface PublicTestRequestCard {
   claimTtlHours: 12 | 24 | 48 | 72;
   minTestMinutes: number;
   minGlintSeconds: number;
+  recordingRequirement?: TestRecordingRequirement;
   visibility: TestVisibility;
   alloyHubId?: string;
   status: TestRequestStatus;
@@ -260,6 +285,7 @@ export interface TestClaim {
   glintPlaytimeBaselineSeconds: number;
   verifiedGlintSeconds: number;
   glintSessionIds?: string[];
+  sessionRecordingId?: string;
   submissionId?: string;
   reviewDeadlineAt?: string;
   reviewedAt?: string;
@@ -353,6 +379,46 @@ export interface SubmissionPreviewStats {
   elapsedSeconds: number;
 }
 
+export interface TestRecordingChapter {
+  id: string;
+  timeSec: number;
+  label: string;
+  kind: "task" | "bug" | "note";
+  scenarioId?: string;
+}
+
+export interface PublicTestRecording {
+  id: string;
+  claimId: string;
+  mode: TestRecordingMode;
+  mime: TestRecordingMime;
+  filename: string;
+  status: TestRecordingStatus;
+  sizeBytes: number;
+  durationSec: number;
+  hasVideo: boolean;
+  hasMicAudio: boolean;
+  hasSystemAudio: boolean;
+  chapters: TestRecordingChapter[];
+  locked: boolean;
+  contentUrl?: string;
+  downloadUrl?: string;
+  expiresAt: string;
+  completedAt?: string;
+  expiredAt?: string;
+}
+
+export interface InitRecordingResponse {
+  recordingId: string;
+  uploadId: string;
+  minPartBytes: number;
+  targetPartBytes: number;
+  maxPartBytes: number;
+  maxBytes: number;
+  maxDurationSec: number;
+  retentionDays: number;
+}
+
 export interface TestSubmission {
   id: string;
   claimId: string;
@@ -365,6 +431,7 @@ export interface TestSubmission {
   bugs: SubmissionBug[];
   mediaIds: string[];
   media?: SubmissionMediaMeta[];
+  sessionRecordingId?: string;
   previewScenarioIds?: string[];
   previewMediaIds?: string[];
   elapsedSeconds?: number;
@@ -532,6 +599,7 @@ export interface CreateTestRequestInput {
   minTestMinutes: number;
   durationDays: number;
   minGlintSeconds: number;
+  recordingRequirement?: TestRecordingRequirement;
   visibility: TestVisibility;
   initialInviteCodeCount?: number;
   allowlistEmails?: string[];
@@ -547,6 +615,7 @@ export interface ClaimWorkbenchResponse {
   claim: TestClaim;
   request: PublicTestRequestCard;
   submission: TestSubmission | null;
+  sessionRecording?: PublicTestRecording | null;
   crashes: TestingCrash[];
   canPenaltyFreeRelease: boolean;
   penaltyFreeEndsAt: string;
@@ -583,6 +652,7 @@ export interface SubmitClaimInput {
     clipTimestampSec?: number;
   }>;
   mediaIds?: string[];
+  sessionRecordingId?: string;
   environment?: SubmissionEnvironment;
   glintSessionIds?: string[];
 }
@@ -591,6 +661,7 @@ export interface ManagedSubmissionItem extends TestSubmission {
   paymentStatus: SubmissionPaymentStatus;
   redacted: boolean;
   previewStats: SubmissionPreviewStats;
+  sessionRecording?: PublicTestRecording | null;
   claim: TestClaim;
   tester: { id: string; slug?: string; name: string; handle: string; avatar?: string | null };
   testerReputation: TesterReputation;
@@ -980,6 +1051,62 @@ export const testingApi = {
       "POST",
       input
     ),
+
+  initRecording: (
+    claimId: string,
+    input: { mode: TestRecordingMode; mime: TestRecordingMime; filename: string }
+  ) =>
+    request<InitRecordingResponse>(
+      `/testing/claims/${encodeURIComponent(claimId)}/recordings/init`,
+      "POST",
+      input
+    ),
+
+  presignRecordingPart: (
+    claimId: string,
+    recordingId: string,
+    input: { partNumber: number; sizeBytes: number }
+  ) =>
+    request<{ url: string; partNumber: number }>(
+      `/testing/claims/${encodeURIComponent(claimId)}/recordings/${encodeURIComponent(recordingId)}/parts`,
+      "POST",
+      input
+    ),
+
+  completeRecording: (
+    claimId: string,
+    recordingId: string,
+    input: {
+      parts: Array<{ number: number; etag: string }>;
+      sizeBytes: number;
+      durationSec: number;
+      hasVideo: boolean;
+      hasMicAudio: boolean;
+      hasSystemAudio?: boolean;
+      chapters: Array<{
+        id?: string;
+        timeSec: number;
+        label: string;
+        kind: "task" | "bug" | "note";
+        scenarioId?: string;
+      }>;
+    }
+  ) =>
+    request<{ recording: PublicTestRecording }>(
+      `/testing/claims/${encodeURIComponent(claimId)}/recordings/${encodeURIComponent(recordingId)}/complete`,
+      "POST",
+      input
+    ),
+
+  abortRecording: (claimId: string, recordingId: string) =>
+    request<{ aborted: boolean }>(
+      `/testing/claims/${encodeURIComponent(claimId)}/recordings/${encodeURIComponent(recordingId)}/abort`,
+      "POST",
+      {}
+    ),
+
+  recordingContentUrl: (recordingId: string, download = false) =>
+    `${API_BASE}/testing/recordings/${encodeURIComponent(recordingId)}/content${download ? "?download=1" : ""}`,
 
   appealSubmission: (submissionId: string, note: string) =>
     request<{ submission: TestSubmission; claim: TestClaim }>(

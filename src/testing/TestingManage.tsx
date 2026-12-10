@@ -43,6 +43,7 @@ import {
   SubmissionMediaCard,
   TierBadge
 } from "./shared";
+import { SessionRecordingPlayer } from "./SessionRecordingPlayer";
 import "./testing.css";
 
 const REJECTION_OPTIONS = Object.keys(REJECTION_REASON_LABELS) as TestRejectionReason[];
@@ -715,9 +716,16 @@ export function TestingManage() {
                         {stats?.answeredTasks ?? item.scenarioResults.length} tasks shown)
                       </strong>
                       <p>
-                        Preview tasks are chosen randomly per report so testers cannot predict which answers show up. Pay {formatCents(item.claim.bountyCents)} directly to @{item.tester.handle} via Stripe Checkout (0% Foundry fee) to unlock all remaining tasks, bug reproduction steps, and locked proof.
+                        Preview tasks are chosen randomly per report so testers cannot predict which answers show up. Pay {formatCents(item.claim.bountyCents)} directly to @{item.tester.handle} via Stripe Checkout (0% Foundry fee) to unlock all remaining tasks, bug reproduction steps, full session recording, and locked proof.
                       </p>
                     </div>
+                  )}
+
+                  {item.sessionRecording && (
+                    <SessionRecordingPlayer
+                      recording={item.sessionRecording}
+                      bountyLabel={item.isPaid ? formatCents(item.claim.bountyCents) : undefined}
+                    />
                   )}
 
                   {item.crashes.length > 0 && (

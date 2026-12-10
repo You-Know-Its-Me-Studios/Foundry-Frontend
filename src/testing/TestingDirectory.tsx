@@ -7,6 +7,7 @@ import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, Empty, ErrorBox, PageHead } from "../components/ui";
 import { isRequestCancelled } from "../services/connection";
 import {
+  RECORDING_REQUIREMENT_LABELS,
   formatCents,
   formatCountdown,
   formatCreatorReliability,
@@ -312,6 +313,11 @@ export function TestingDirectory() {
                       <div className="testing-card-meta">
                         <span className="testing-chip">{formatTargetBadge(card)}</span>
                         <MinTierBadge minTier={card.minTesterTier} />
+                        {card.recordingRequirement && card.recordingRequirement !== "optional" && (
+                          <span className="testing-chip is-info">
+                            {RECORDING_REQUIREMENT_LABELS[card.recordingRequirement]}
+                          </span>
+                        )}
                         <span className="testing-chip">
                           <Clock size={12} aria-hidden="true" />
                           {card.claimTtlHours}h TTL

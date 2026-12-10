@@ -9,6 +9,7 @@ import { isRequestCancelled } from "../services/connection";
 import { profilePath } from "../domain/profile-path";
 import { openStripeWindow } from "../services/stripe-window";
 import {
+  RECORDING_REQUIREMENT_LABELS,
   SCENARIO_EVIDENCE_TYPE_LABELS,
   SCENARIO_RESPONSE_TYPE_LABELS,
   TESTER_TIER_LABELS,
@@ -299,6 +300,11 @@ export function TestingDetail() {
                 {request.minTestMinutes > 0 && (
                   <span className="testing-chip is-info">
                     Min {request.minTestMinutes}m time on test
+                  </span>
+                )}
+                {request.recordingRequirement && request.recordingRequirement !== "optional" && (
+                  <span className="testing-chip is-info">
+                    {RECORDING_REQUIREMENT_LABELS[request.recordingRequirement]}
                   </span>
                 )}
                 {request.targetKind === "glint" && (
