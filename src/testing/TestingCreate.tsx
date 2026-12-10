@@ -6,6 +6,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, ErrorBox, Field, PageHead } from "../components/ui";
 import { isRequestCancelled } from "../services/connection";
+import { openStripeWindow } from "../services/stripe-window";
 import {
   TESTING_LIMITS,
   WEB_DEVICE_TARGET_LABELS,
@@ -13,12 +14,14 @@ import {
   formatCents,
   testingApi,
   type AlloyHubOption,
+  type CreatorEscrowCap,
   type FundingQuote,
   type GlintGameOption,
   type MinTesterTier,
   type PublicTestRequestCard,
   type TestTargetKind,
   type TestVisibility,
+  type TesterPayoutReadiness,
   type TesterTier,
   type TestingConfigResponse,
   type WebDeviceTarget
@@ -75,6 +78,9 @@ export function TestingCreate() {
   const [glintGames, setGlintGames] = useState<GlintGameOption[]>([]);
   const [alloyHubs, setAlloyHubs] = useState<AlloyHubOption[]>([]);
   const [creatorTier, setCreatorTier] = useState<TesterTier | null>(null);
+  const [payoutReadiness, setPayoutReadiness] = useState<TesterPayoutReadiness | null>(null);
+  const [escrowCap, setEscrowCap] = useState<CreatorEscrowCap | null>(null);
+  const [payoutSetupBusy, setPayoutSetupBusy] = useState(false);
 
   const [targetKind, setTargetKind] = useState<TestTargetKind>(initialGlintGameId ? "glint" : "web");
   const [webDeviceTarget, setWebDeviceTarget] = useState<WebDeviceTarget>("desktop");
@@ -131,13 +137,20 @@ export function TestingCreate() {
             .reputation(person.id, controller.signal)
             .then(res => res.reputation.tier)
             .catch(() => null)
+        : Promise.resolve(null),
+      person
+        ? testingApi
+            .me(controller.signal)
+            .catch(() => null)
         : Promise.resolve(null)
-    ]).then(([cfg, games, hubs, tier]) => {
+    ]).then(([cfg, games, hubs, tier, me]) => {
       if (controller.signal.aborted) return;
       setConfig(cfg);
       setGlintGames(games);
       setAlloyHubs(hubs);
-      setCreatorTier(tier);
+      setCreatorTier(tier ?? me?.reputation?.tier ?? null);
+      setPayoutReadiness(me?.payoutReadiness ?? null);
+      setEscrowCap(me?.escrowCap ?? null);
       setConfigLoading(false);
     });
     return () => controller.abort();
@@ -248,6 +261,24 @@ export function TestingCreate() {
     };
   }, [createdRequest, config?.paidEnabled, config?.stripePublishableKey, displayQuote?.domesticUs.grossChargedCents]);
 
+  const paidEnabled = config?.paidEnabled === true;
+  const stripeAccountReady = payoutReadiness?.ready === true;
+  const exceedsEscrowCap = Boolean(escrowCap && poolCents > escrowCap.remainingCapCents);
+
+  async function handleConnectStripe() {
+    if (payoutSetupBusy) return;
+    setPayoutSetupBusy(true);
+    setError(undefined);
+    try {
+      const href = window.location.href;
+      await openStripeWindow(() => testingApi.payoutSetup({ returnUrl: href, refreshUrl: href }));
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not open Stripe onboarding.");
+    } finally {
+      setPayoutSetupBusy(false);
+    }
+  }
+
   async function handleCreateSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting) return;
@@ -255,7 +286,15 @@ export function TestingCreate() {
 
     if (pricingMode === "paid") {
       if (!config?.paidEnabled) {
-        setError("Paid bounty funding is not live yet. Switch to a $0 Free Community test to publish immediately.");
+        setError("Paid bounties are currently unavailable. You can still post a free ($0) test.");
+        return;
+      }
+      if (!stripeAccountReady) {
+        setError(
+          payoutReadiness?.connected
+            ? "Finish setting up your Stripe account before posting a paid test."
+            : "Connect your Stripe account before posting a paid test."
+        );
         return;
       }
       if (bountyPerTesterCents < TESTING_LIMITS.minBountyCents || bountyPerTesterCents > TESTING_LIMITS.maxBountyCents) {
@@ -264,6 +303,12 @@ export function TestingCreate() {
       }
       if (poolCents < TESTING_LIMITS.minPoolCents) {
         setError("Total paid bounty pool must be at least $10.00.");
+        return;
+      }
+      if (exceedsEscrowCap && escrowCap) {
+        setError(
+          `This paid pool (${formatCents(poolCents)}) exceeds your remaining active funding cap (${formatCents(escrowCap.remainingCapCents)}).`
+        );
         return;
       }
     }
@@ -389,8 +434,6 @@ export function TestingCreate() {
       </PageFrame>
     );
   }
-
-  const paidEnabled = config?.paidEnabled === true;
 
   return (
     <PageFrame>
@@ -890,6 +933,62 @@ export function TestingCreate() {
                 </div>
               )}
 
+              {pricingMode === "paid" && paidEnabled && !stripeAccountReady && (
+                <div className="testing-banner is-warning" role="status">
+                  <strong>
+                    {payoutReadiness?.connected
+                      ? "Finish Stripe Setup to Post a Paid Test"
+                      : "Connect Stripe to Post a Paid Test"}
+                  </strong>
+                  <p>
+                    {payoutReadiness?.connected
+                      ? "Finish setting up your Stripe account before posting a paid test. You can still post a free ($0) test right now."
+                      : "You need a connected Stripe account before posting a paid test. You can still post a free ($0) test without Stripe."}
+                  </p>
+                  <div className="testing-row">
+                    <button
+                      type="button"
+                      className="button small"
+                      disabled={payoutSetupBusy}
+                      onClick={() => void handleConnectStripe()}
+                    >
+                      {payoutSetupBusy
+                        ? "Opening Stripe..."
+                        : payoutReadiness?.connected
+                          ? "Finish Stripe Setup"
+                          : "Connect Stripe Account"}
+                    </button>
+                    <Link className="button subtle small" to="/workspace/billing?tab=payouts">
+                      Billing &amp; Payouts
+                    </Link>
+                    <button
+                      type="button"
+                      className="button subtle small"
+                      onClick={() => setPricingMode("free")}
+                    >
+                      Switch to $0 Free Test
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {pricingMode === "paid" && paidEnabled && stripeAccountReady && exceedsEscrowCap && escrowCap && (
+                <div className="testing-banner is-warning" role="status">
+                  <strong>Active Paid Test Cap Reached</strong>
+                  <p>
+                    Your active funding cap is {formatCents(escrowCap.capCents)} ({formatCents(escrowCap.remainingCapCents)}{" "}
+                    remaining). {escrowCap.reason}
+                  </p>
+                  {!escrowCap.verifiedTier && (
+                    <div className="testing-row">
+                      <Link className="button small" to="/workspace/settings?verify=1">
+                        Verify Identity (Raise Cap to $500)
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {pricingMode === "paid" && !paidEnabled && (
                 <div className="testing-banner is-warning" role="status">
                   <strong>Paid Bounties Unavailable</strong>
@@ -997,7 +1096,11 @@ export function TestingCreate() {
                   className="button"
                   disabled={
                     submitting ||
-                    (pricingMode === "paid" && (!paidEnabled || poolCents < TESTING_LIMITS.minPoolCents))
+                    (pricingMode === "paid" &&
+                      (!paidEnabled ||
+                        !stripeAccountReady ||
+                        exceedsEscrowCap ||
+                        poolCents < TESTING_LIMITS.minPoolCents))
                   }
                 >
                   {submitting

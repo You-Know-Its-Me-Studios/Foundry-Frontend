@@ -266,6 +266,7 @@ describe("TestingCreate", () => {
       isProbation: false,
       probationRecoveryTarget: 3
     });
+    vi.spyOn(testingApi, "me").mockRejectedValue(new Error("unavailable"));
     vi.spyOn(testingApi, "quote").mockImplementation(async poolCents =>
       calculateLocalFundingQuote(poolCents)
     );
@@ -301,6 +302,124 @@ describe("TestingCreate", () => {
     expect(submitBtn.disabled).toBe(true);
   });
 
+  it("shows Stripe setup banner and disables submit when paidEnabled=true and Stripe is not connected, then enables submit once ready", async () => {
+    vi.spyOn(testingApi, "config").mockResolvedValue({
+      paidEnabled: true,
+      stripePublishableKey: "pk_test_123",
+      supportedCorridors: ["US"],
+      minPoolCents: 1000,
+      minBountyCents: 300,
+      maxBountyCents: 50000,
+      payoutBatchMode: false,
+      payoutBatchMinCents: 2000
+    });
+    vi.spyOn(testingApi, "listMyGlintGames").mockResolvedValue([]);
+    vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([]);
+    vi.spyOn(testingApi, "reputation").mockResolvedValue({
+      reputation: makeReputation({ tier: "unproven" }),
+      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
+      isProbation: false,
+      probationRecoveryTarget: 3
+    });
+    const meSpy = vi.spyOn(testingApi, "me").mockResolvedValue({
+      reputation: makeReputation({ tier: "unproven" }),
+      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
+      diditVerified: true,
+      payoutReadiness: {
+        ready: false,
+        connected: false,
+        stripeAccountId: null,
+        status: "not-started",
+        transfersEnabled: false,
+        country: "",
+        corridorSupported: false,
+        corridor: "unsupported"
+      },
+      escrowCap: {
+        capCents: 50000,
+        activeEscrowedCents: 0,
+        remainingCapCents: 50000,
+        verifiedTier: true,
+        reason: "Didit identity verified ($500.00 active funding cap)."
+      },
+      activeClaims: [],
+      pastClaims: [],
+      hostedRequests: [],
+      payouts: []
+    });
+    vi.spyOn(testingApi, "quote").mockResolvedValue({
+      poolCents: 5000,
+      foundryFeeCents: 0,
+      foundryFeePercent: 0,
+      domesticUs: {
+        cardCountry: "US",
+        paymentMethodKind: "card_domestic",
+        processingFeePassThroughCents: 181,
+        grossChargedCents: 5181,
+        estimatedStripeFeeCents: 181,
+        estimatedNetPoolCents: 5000
+      },
+      international: {
+        cardCountry: "INTL",
+        paymentMethodKind: "card_intl",
+        processingFeePassThroughCents: 262,
+        grossChargedCents: 5262,
+        estimatedStripeFeeCents: 262,
+        estimatedNetPoolCents: 5000
+      },
+      nonRefundableFeeNotice: "Stripe card processing fees are non-refundable."
+    });
+
+    await renderAt("/testing/new", <TestingCreate key="not-ready" />, "/testing/new");
+    const paidBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
+      b.textContent?.includes("Paid Bounty Pool")
+    )!;
+    await act(async () => paidBtn.click());
+    await flush();
+
+    expect(container.textContent).toContain("Connect Stripe to Post a Paid Test");
+    expect(container.textContent).toContain("Connect Stripe Account");
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+
+    // Once Stripe is ready, banner disappears and submit is enabled.
+    meSpy.mockResolvedValueOnce({
+      reputation: makeReputation({ tier: "unproven" }),
+      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
+      diditVerified: true,
+      payoutReadiness: {
+        ready: true,
+        connected: true,
+        stripeAccountId: "acct_ready_123",
+        status: "ready",
+        transfersEnabled: true,
+        country: "US",
+        corridorSupported: true,
+        corridor: "domestic_us"
+      },
+      escrowCap: {
+        capCents: 50000,
+        activeEscrowedCents: 0,
+        remainingCapCents: 50000,
+        verifiedTier: true,
+        reason: "Didit identity verified ($500.00 active funding cap)."
+      },
+      activeClaims: [],
+      pastClaims: [],
+      hostedRequests: [],
+      payouts: []
+    });
+
+    await renderAt("/testing/new", <TestingCreate key="ready" />, "/testing/new");
+    const paidBtn2 = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
+      b.textContent?.includes("Paid Bounty Pool")
+    )!;
+    await act(async () => paidBtn2.click());
+    await flush();
+
+    expect(container.textContent).not.toContain("Connect Stripe to Post a Paid Test");
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
+
   it("publishes a $0 Free Community test immediately when fields are valid", async () => {
     vi.spyOn(testingApi, "config").mockResolvedValue({
       paidEnabled: false,
@@ -320,13 +439,14 @@ describe("TestingCreate", () => {
       isProbation: false,
       probationRecoveryTarget: 3
     });
+    vi.spyOn(testingApi, "me").mockRejectedValue(new Error("unavailable"));
     const createSpy = vi.spyOn(testingApi, "create").mockResolvedValue({
       request: makeRequestCard({ id: "test-free-9", bountyPerTesterCents: 0, poolCents: 0 }),
       quote: null,
       escrowCap: null
     });
 
-    await renderAt("/testing/new", <TestingCreate />, "/testing/new");
+    await renderAt("/testing/new", <TestingCreate key="ready" />, "/testing/new");
 
     await act(async () => {
       setInputValue(
@@ -396,6 +516,7 @@ describe("TestingCreate", () => {
       isProbation: false,
       probationRecoveryTarget: 3
     });
+    vi.spyOn(testingApi, "me").mockRejectedValue(new Error("unavailable"));
     const createSpy = vi.spyOn(testingApi, "create").mockResolvedValue({
       request: makeRequestCard({
         id: "test-mobile-web",
@@ -408,7 +529,7 @@ describe("TestingCreate", () => {
       escrowCap: null
     });
 
-    await renderAt("/testing/new", <TestingCreate />, "/testing/new");
+    await renderAt("/testing/new", <TestingCreate key="ready" />, "/testing/new");
 
     const targetGrid = container.querySelector('[aria-label="Target platform"]')!;
     const deviceField = container.querySelector('[data-field="webDeviceTarget"]')!;
