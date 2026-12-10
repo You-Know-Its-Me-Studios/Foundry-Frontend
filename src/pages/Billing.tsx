@@ -1162,7 +1162,7 @@ function GlintPassSummary() {
       action={
         <a
           className="button subtle small"
-          href={glintUrl(status?.active ? "/account" : "/pass")}
+          href={glintUrl(status?.active ? "/account" : "/glint-pass")}
           target="_blank"
           rel="noopener noreferrer"
         >
