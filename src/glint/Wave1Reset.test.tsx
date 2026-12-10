@@ -77,6 +77,7 @@ import {
   PassIncluded,
 } from "./public-view";
 import { MeterStatusControl } from "./game/GameStageOverlays";
+import { StudioSignedOut } from "./studio/shared";
 import type { GlintGamePage, GlintHome } from "./api";
 import type { useGameSession } from "./player";
 
@@ -267,5 +268,34 @@ describe("Glint Wave 1 Reset", () => {
     expect(host.textContent).toContain("Unmetered play on free games");
     expect(host.textContent).toContain("Hosting browser builds and multiplayer relays costs money.");
     expect(host.textContent).toContain(GLINT_PASS_CREATOR_NOTE);
+  });
+
+  it("explains live desktop games on mobile empty home instead of claiming zero games exist", async () => {
+    const mobileEmptyHome: GlintHome = {
+      featured: null,
+      continuing: [],
+      trending: [],
+      newest: [],
+      genres: [],
+      rows: [],
+      desktopOnlyCount: 2,
+    };
+    await render(<GlintHomeView home={mobileEmptyHome} passBand={null} />);
+    expect(host.textContent).toContain("No mobile-playable games yet.");
+    expect(host.textContent).toContain("2 desktop browser games are live on Glint right now.");
+    expect(host.textContent).not.toContain("The arcade floor is open.");
+  });
+
+  it("renders a Studio loader while auth hydrates instead of flashing Sign In", async () => {
+    (mocks.app as { appLoading?: boolean }).appLoading = true;
+    try {
+      await render(<StudioSignedOut />);
+      expect(host.textContent).toContain("Loading Glint Studio");
+      expect(host.textContent).not.toContain("Sign In");
+    } finally {
+      (mocks.app as { appLoading?: boolean }).appLoading = false;
+    }
+    await render(<StudioSignedOut />);
+    expect(host.textContent).toContain("Sign In");
   });
 });

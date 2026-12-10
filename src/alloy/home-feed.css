@@ -90,6 +90,9 @@
 }
 @container alloy-home (max-width: 640px) {
   .alloy-home-stream {
+    flex: 1 1 0;
+    width: 100%;
+    max-width: 100%;
     gap: 12px;
   }
 }
@@ -763,14 +766,22 @@
 /* Collapsed 1-line mobile composer trigger. */
 .alloy-home-composer-collapsed {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 .alloy-app .alloy-home-composer-trigger {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 42px;
+  overflow: hidden;
   padding: 5px 6px 5px 8px;
   border: 1px solid var(--alloy-border);
   border-radius: 999px;

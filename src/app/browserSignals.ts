@@ -1,6 +1,36 @@
-import { request, applicationProfile } from "../services/api";
+import { API_BASE, applicationProfile } from "../services/api";
 import { currentApplication } from "../services/application";
 import { trackClientError, trackPageView } from "./siteActivity";
+
+const TELEMETRY_URL = `${API_BASE}/telemetry`;
+
+function sendTelemetryBeacon(payload: { browser: string; area: string; event: string }, onFail: () => void) {
+  const body = JSON.stringify(payload);
+  if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+    try {
+      if (navigator.sendBeacon(TELEMETRY_URL, new Blob([body], { type: "text/plain;charset=UTF-8" }))) {
+        return;
+      }
+    } catch {
+      /* Fall back to keepalive fetch below. */
+    }
+  }
+  if (typeof fetch !== "function") {
+    onFail();
+    return;
+  }
+  void fetch(TELEMETRY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body,
+    keepalive: true,
+    credentials: "include"
+  })
+    .then(response => {
+      if (!response.ok) onFail();
+    })
+    .catch(onFail);
+}
 export function pageArea(path = window.location.pathname) {
   if (window.location.hostname.startsWith("alloy.") || path.startsWith("/alloy")) return "alloy";
   if (path === "/") return "home";
@@ -42,7 +72,7 @@ export function reportBrowserEvent(
       sessionStorage.setItem("foundry-launch-session", browser);
     }
     // No location, search parameters, exception messages, stacks, or user content.
-    void request("/telemetry", "POST", { browser, area, event }, { keepalive: true, safeRead: true }).catch(() => {
+    sendTelemetryBeacon({ browser, area, event }, () => {
       sent.delete(key);
     });
   } catch {

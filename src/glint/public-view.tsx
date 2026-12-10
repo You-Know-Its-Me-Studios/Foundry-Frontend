@@ -505,8 +505,9 @@ const GLINT_TERMS = [
   ["With Glint Pass", "No limit on free games. Paid games are separate purchases."],
 ] as const;
 
-/** The arcade before its first game: what Glint is, how play time works, and where a game comes from. */
-function EmptyArcade({ passBand }: { passBand: ReactNode }) {
+/** The arcade before its first game (or on mobile when only desktop games are published). */
+function EmptyArcade({ passBand, desktopOnlyCount = 0 }: { passBand: ReactNode; desktopOnlyCount?: number }) {
+  const desktopGamesLive = desktopOnlyCount > 0;
   return (
     <div className="glint-page glint-home">
       <section className="glint-opening" aria-labelledby="glint-opening-title">
@@ -543,21 +544,40 @@ function EmptyArcade({ passBand }: { passBand: ReactNode }) {
               strokeWidth="1.5"
             />
           </svg>
-          <h1 id="glint-opening-title">The arcade floor is open.</h1>
+          <h1 id="glint-opening-title">
+            {desktopGamesLive ? "No mobile-playable games yet." : "The arcade floor is open."}
+          </h1>
           <p className="glint-lede">
-            Upload an HTML5 or WebGL ZIP in Glint Studio to ship the first playable build with Brotli-11 delivery, cloud saves, and
-            multiplayer rooms.
+            {desktopGamesLive
+              ? `${desktopOnlyCount} ${desktopOnlyCount === 1 ? "desktop browser game is" : "desktop browser games are"} live on Glint right now. Open glint.joinfoundry.xyz on a desktop browser to play with keyboard, mouse, or controller.`
+              : "Upload an HTML5 or WebGL ZIP in Glint Studio to ship the first playable build with Brotli-11 delivery, cloud saves, and multiplayer rooms."}
           </p>
           <div className="glint-actions">
-            <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/studio")}>
-              Open Glint Studio
-            </Link>
-            <a className="glint-button" href={foundryUrl("/testing?target=glint")}>
-              Test Unreleased Games
-            </a>
-            <Link className="glint-button" to={glintPath("/help")}>
-              How Glint works
-            </Link>
+            {desktopGamesLive ? (
+              <>
+                <a className="glint-button glint-button-accent glint-button-large" href={foundryUrl("/testing?target=glint")}>
+                  Test Unreleased Games
+                </a>
+                <Link className="glint-button" to={glintPath("/studio")}>
+                  Open Glint Studio
+                </Link>
+                <Link className="glint-button" to={glintPath("/help")}>
+                  How Glint works
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/studio")}>
+                  Open Glint Studio
+                </Link>
+                <a className="glint-button" href={foundryUrl("/testing?target=glint")}>
+                  Test Unreleased Games
+                </a>
+                <Link className="glint-button" to={glintPath("/help")}>
+                  How Glint works
+                </Link>
+              </>
+            )}
           </div>
         </div>
         <div className="glint-terms">
@@ -592,8 +612,9 @@ export function GlintHomeView({ home, passBand }: { home: GlintHomeData; passBan
     newest,
     genres,
     rows,
+    desktopOnlyCount = 0,
   } = home;
-  if (!featured && !newest.length) return <EmptyArcade passBand={passBand} />;
+  if (!featured && !newest.length) return <EmptyArcade passBand={passBand} desktopOnlyCount={desktopOnlyCount} />;
   return (
     <div className="glint-page glint-home">
       {featured && <Marquee game={featured} genres={genres} />}

@@ -98,6 +98,7 @@ export type GlintHome = {
   newest: GlintCard[];
   genres: GlintGenre[];
   rows: { genre: string; items: GlintCard[] }[];
+  desktopOnlyCount?: number;
 };
 export type GlintXRay = {
   totalFiles: number;

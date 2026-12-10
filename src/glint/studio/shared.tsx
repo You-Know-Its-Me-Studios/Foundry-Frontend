@@ -4,7 +4,7 @@ import { Check, LockSimple, Warning } from "@/components/icons";
 import { useApp } from "../../app/state";
 import { glintPath } from "../../domain/origins";
 import { authClient } from "../../services/api";
-import { GlintEmpty } from "../brand";
+import { GlintEmpty, GlintLoader } from "../brand";
 import { GlintError } from "../GlintPages";
 import { useGlintMe } from "../GlintApp";
 import { useSignIn } from "../sign-in";
@@ -135,7 +135,9 @@ export function StudioSheet({ title, lede, children }: { title: string; lede: st
 }
 
 export function StudioSignedOut() {
+  const { appLoading } = useApp();
   const signIn = useSignIn();
+  if (appLoading) return <GlintLoader label="Loading Glint Studio…" />;
   return (
     <div className="glint-page">
       <GlintEmpty

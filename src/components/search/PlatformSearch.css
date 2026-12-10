@@ -4,18 +4,20 @@
  *   edge takes the app's bar accent.
  * - The results drop down as the shared popover on the page's own theme, with a 6px inset, ruled
  *   groups and text-tab scopes.
- * - Controls are scoped under .root: app sheets style bare elements inside their own roots
- *   (`.alloy-app input`, `.alloy-app button`, `.glint-studio-site …:focus`), and the search must
- *   look the same in every app whatever order the sheets load in. */
+ * - Controls are scoped under .platform-search: app sheets style bare elements inside their own
+ *   roots (`.alloy-app input`, `.alloy-app button`, `.glint-studio-site ...:focus`), and the search
+ *   must look the same in every app whatever order the sheets load in.
+ * - Plain CSS (not a CSS module) so edge SSR renders real class names on first paint instead of
+ *   `class="undefined"`. */
 
-.root {
+.platform-search {
   position: relative;
   width: 100%;
   min-width: 0;
 }
 
 /* ---------- Field ---------- */
-.field {
+.platform-search-field {
   position: relative;
   display: flex;
   align-items: center;
@@ -24,7 +26,7 @@
   margin: 0;
 }
 
-.fieldIcon {
+.platform-search-icon {
   position: absolute;
   top: 50%;
   left: 12px;
@@ -33,7 +35,7 @@
   pointer-events: none;
 }
 
-.root .input {
+.platform-search .platform-search-input {
   width: 100%;
   min-width: 0;
   height: var(--control-40);
@@ -50,16 +52,16 @@
   transition: border-color 140ms ease, box-shadow 180ms ease, background-color 140ms ease;
 }
 
-.root .input::placeholder {
+.platform-search .platform-search-input::placeholder {
   color: var(--family-bar-placeholder);
   opacity: 1;
 }
 
-.root .input:hover {
+.platform-search .platform-search-input:hover {
   border-color: rgba(148, 163, 184, 0.36);
 }
 
-.root .input:focus {
+.platform-search .platform-search-input:focus {
   border-color: var(--family-bar-accent, var(--family-bar-ink));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
@@ -69,12 +71,12 @@
 
 /* Phones zoom into a focused field whose text is under 16px. */
 @media (max-width: 767px), (pointer: coarse) {
-  .root .input {
+  .platform-search .platform-search-input {
     font-size: var(--type-16);
   }
 }
 
-.root .clear {
+.platform-search .platform-search-clear {
   position: absolute;
   top: 50%;
   right: 4px;
@@ -93,7 +95,7 @@
   cursor: pointer;
 }
 
-.root .clear:hover {
+.platform-search .platform-search-clear:hover {
   background: var(--family-bar-hover);
   color: var(--family-bar-ink);
 }
@@ -101,7 +103,7 @@
 /* ---------- Results panel ----------
  * family.css's .family-popover gives it the popover's surface, edge, corners and shadow, and the
  * page's focus ring inside the always-dark bar. */
-.panel {
+.platform-search-panel {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
@@ -117,14 +119,14 @@
 
 /* On phones the search is a sheet under the bar (family.css), so the panel starts lower. */
 @media (max-width: 767px) {
-  .panel {
+  .platform-search-panel {
     max-height: calc(100dvh - 124px - env(safe-area-inset-bottom));
   }
 }
 
 /* Scopes are text tabs: the current one carries a 2px accent underline. They wrap rather than
  * hide any scope when the panel is narrow. */
-.scopes {
+.platform-search-scopes {
   display: flex;
   flex-wrap: wrap;
   margin: -6px -6px 6px;
@@ -132,7 +134,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.root .scope {
+.platform-search .platform-search-scope {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -150,38 +152,38 @@
   cursor: pointer;
 }
 
-.root .scope:hover {
+.platform-search .platform-search-scope:hover {
   color: var(--ink);
 }
 
-.root .scope[aria-pressed="true"] {
+.platform-search .platform-search-scope[aria-pressed="true"] {
   color: var(--ink);
   box-shadow: inset 0 -2px 0 var(--accent-text);
 }
 
-.count {
+.platform-search-count {
   color: var(--ink-3);
   font-size: var(--type-12);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.list {
+.platform-search-list {
   display: grid;
 }
 
-.group {
+.platform-search-group {
   display: grid;
   gap: 2px;
 }
 
-.group + .group {
+.platform-search-group + .platform-search-group {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--line);
 }
 
-.groupLabel {
+.platform-search-group-label {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -192,7 +194,7 @@
   text-transform: uppercase;
 }
 
-.groupMore {
+.platform-search-group-more {
   margin-left: auto;
   color: var(--ink-3);
   font-weight: 500;
@@ -202,7 +204,7 @@
 }
 
 /* ---------- Options ---------- */
-.root .option {
+.platform-search .platform-search-option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -215,25 +217,25 @@
   cursor: pointer;
 }
 
-.root .option:hover,
-.root .optionActive {
+.platform-search .platform-search-option:hover,
+.platform-search .platform-search-option-active {
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
 }
 
 /* The option the arrow keys reached. */
-.root .optionActive {
+.platform-search .platform-search-option-active {
   background: var(--accent-tint);
 }
 
-.optionCopy {
+.platform-search-option-copy {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
 
-.optionTitle {
+.platform-search-option-title {
   min-width: 0;
   overflow: hidden;
   font: 600 var(--type-14) / 1.3 var(--font-sans);
@@ -241,7 +243,7 @@
   white-space: nowrap;
 }
 
-.optionMeta {
+.platform-search-option-meta {
   min-width: 0;
   overflow: hidden;
   color: var(--ink-2);
@@ -250,32 +252,32 @@
   white-space: nowrap;
 }
 
-.optionTag {
+.platform-search-option-tag {
   color: var(--ink-2);
   font: 600 var(--type-12) / 1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.root .quick {
+.platform-search .platform-search-quick {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-.quick .optionTitle {
+.platform-search-quick .platform-search-option-title {
   font-weight: 500;
 }
 
-.quickIcon {
+.platform-search-quick-icon {
   color: var(--ink-2);
 }
 
-.quickApp {
+.platform-search-quick-app {
   color: var(--ink-3);
   font: 500 var(--type-12) / 1 var(--font-sans);
 }
 
 /* ---------- States ---------- */
-.status {
+.platform-search-status {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -286,7 +288,7 @@
   font: 400 var(--type-14) / 1.4 var(--font-sans);
 }
 
-.notice {
+.platform-search-notice {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -299,12 +301,12 @@
   font: 400 var(--type-14) / 1.4 var(--font-sans);
 }
 
-.notice p {
+.platform-search-notice p {
   flex: 1 1 100%;
   margin: 0;
 }
 
-.root .retry {
+.platform-search .platform-search-retry {
   display: inline-flex;
   align-items: center;
   height: var(--control-36);
@@ -319,17 +321,17 @@
   cursor: pointer;
 }
 
-.root .retry:hover {
+.platform-search .platform-search-retry:hover {
   background: var(--surface-2);
 }
 
 @media (forced-colors: active) {
-  .root .optionActive {
+  .platform-search .platform-search-option-active {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
-  .root .scope[aria-pressed="true"] {
+  .platform-search .platform-search-scope[aria-pressed="true"] {
     text-decoration: underline;
   }
 }

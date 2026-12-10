@@ -29,7 +29,7 @@ import { isRequestCancelled } from "../../services/connection";
 import { Link, useNavigate } from "../ApplicationNavigation";
 import { InlineLoader } from "../loading/Loaders";
 import { SEARCH_SOURCES, type SearchGroup, type SearchHit } from "./sources";
-import styles from "./PlatformSearch.module.css";
+import "./PlatformSearch.css";
 
 /** Which app's bar holds the search. Glint Studio is part of Glint and signs in with Foundry. */
 export type PlatformSearchApp = "foundry" | "alloy" | "glint" | "studio";
@@ -364,24 +364,24 @@ export function PlatformSearch({
   return (
     <div
       ref={rootRef}
-      className={`${styles.root}${className ? ` ${className}` : ""}`}
+      className={`platform-search${className ? ` ${className}` : ""}`}
       onKeyDown={handleKeyDown}
       onBlur={handleBlur}
     >
       <form
-        className={styles.field}
+        className="platform-search-field"
         role="search"
         aria-label="Search Foundry, Alloy and Glint"
         onSubmit={handleSubmit}
       >
-        <MagnifyingGlass className={styles.fieldIcon} size={16} aria-hidden="true" />
+        <MagnifyingGlass className="platform-search-icon" size={16} aria-hidden="true" />
         <label className="sr-only" htmlFor={inputId}>
           Search Foundry, Alloy and Glint
         </label>
         <input
           ref={inputRef}
           id={inputId}
-          className={styles.input}
+          className="platform-search-input"
           name="q"
           type="text"
           inputMode="search"
@@ -405,7 +405,7 @@ export function PlatformSearch({
           onKeyDown={handleInputKeyDown}
         />
         {query && (
-          <button type="button" className={styles.clear} aria-label="Clear search" onClick={clear}>
+          <button type="button" className="platform-search-clear" aria-label="Clear search" onClick={clear}>
             <X size={16} aria-hidden="true" />
           </button>
         )}
@@ -414,18 +414,18 @@ export function PlatformSearch({
       {open && (
         // Pressing inside the panel keeps focus in the field, so the list stays open.
         <div
-          className={`family-popover ${styles.panel}`}
+          className="family-popover platform-search-panel"
           onMouseDown={event => event.preventDefault()}
         >
           {trimmed && (
-            <div className={styles.scopes} role="group" aria-label="Show results from">
+            <div className="platform-search-scopes" role="group" aria-label="Show results from">
               {(["all", ...GROUPS.map(group => group.id)] as Scope[]).map(item => {
                 const count = item === "all" ? total : counts[item];
                 return (
                   <button
                     key={item}
                     type="button"
-                    className={styles.scope}
+                    className="platform-search-scope"
                     aria-pressed={scope === item}
                     onClick={() => {
                       setScope(item);
@@ -433,7 +433,7 @@ export function PlatformSearch({
                     }}
                   >
                     {item === "all" ? "All" : LABELS[item]}
-                    {count > 0 && <span className={styles.count}>{count}</span>}
+                    {count > 0 && <span className="platform-search-count">{count}</span>}
                   </button>
                 );
               })}
@@ -445,18 +445,18 @@ export function PlatformSearch({
               id={listboxId}
               role="listbox"
               aria-label={trimmed ? "Search results" : "Quick jump"}
-              className={styles.list}
+              className="platform-search-list"
             >
               {trimmed ? (
                 sections.map(section => {
                   const labelId = `${listboxId}-${section.group}`;
                   return (
-                    <div key={section.group} role="group" aria-labelledby={labelId} className={styles.group}>
-                      <div id={labelId} role="presentation" className={styles.groupLabel}>
+                    <div key={section.group} role="group" aria-labelledby={labelId} className="platform-search-group">
+                      <div id={labelId} role="presentation" className="platform-search-group-label">
                         <section.Icon size={14} aria-hidden="true" />
                         <span>{section.label}</span>
                         {section.total > section.items.length && (
-                          <span className={styles.groupMore}>
+                          <span className="platform-search-group-more">
                             {section.items.length} of {section.total}
                           </span>
                         )}
@@ -467,13 +467,13 @@ export function PlatformSearch({
                           <Link
                             key={hit.key}
                             {...optionProps(hit, index)}
-                            className={`${styles.option}${index === activeIndex ? ` ${styles.optionActive}` : ""}`}
+                            className={`platform-search-option${index === activeIndex ? " platform-search-option-active" : ""}`}
                           >
-                            <span className={styles.optionCopy}>
-                              <span className={styles.optionTitle}>{hit.title}</span>
-                              <span className={styles.optionMeta}>{hit.meta}</span>
+                            <span className="platform-search-option-copy">
+                              <span className="platform-search-option-title">{hit.title}</span>
+                              <span className="platform-search-option-meta">{hit.meta}</span>
                             </span>
-                            {hit.tag && <span className={styles.optionTag}>{hit.tag}</span>}
+                            {hit.tag && <span className="platform-search-option-tag">{hit.tag}</span>}
                           </Link>
                         );
                       })}
@@ -481,19 +481,19 @@ export function PlatformSearch({
                   );
                 })
               ) : (
-                <div role="group" aria-labelledby={`${listboxId}-quick`} className={styles.group}>
-                  <div id={`${listboxId}-quick`} role="presentation" className={styles.groupLabel}>
+                <div role="group" aria-labelledby={`${listboxId}-quick`} className="platform-search-group">
+                  <div id={`${listboxId}-quick`} role="presentation" className="platform-search-group-label">
                     <span>Quick jump</span>
                   </div>
                   {quick.map((link, index) => (
                     <Link
                       key={link.key}
                       {...optionProps(link, index)}
-                      className={`${styles.option} ${styles.quick}${index === activeIndex ? ` ${styles.optionActive}` : ""}`}
+                      className={`platform-search-option platform-search-quick${index === activeIndex ? " platform-search-option-active" : ""}`}
                     >
-                      <link.Icon className={styles.quickIcon} size={16} aria-hidden="true" />
-                      <span className={styles.optionTitle}>{link.label}</span>
-                      <span className={styles.quickApp}>{link.app}</span>
+                      <link.Icon className="platform-search-quick-icon" size={16} aria-hidden="true" />
+                      <span className="platform-search-option-title">{link.label}</span>
+                      <span className="platform-search-quick-app">{link.app}</span>
                     </Link>
                   ))}
                 </div>
@@ -504,7 +504,7 @@ export function PlatformSearch({
           {trimmed && (
             <>
               {searching && (
-                <div className={styles.status} role="status">
+                <div className="platform-search-status" role="status">
                   <InlineLoader
                     label={
                       answered && options.length
@@ -516,26 +516,26 @@ export function PlatformSearch({
                 </div>
               )}
               {failures.size > 0 && (
-                <div className={styles.notice} role="status">
+                <div className="platform-search-notice" role="status">
                   {[...failures].map(([message, groups]) => (
                     <p key={message}>
                       Couldn’t search {groups.map(group => LABELS[group]).join(", ")}: {message}
                     </p>
                   ))}
                   {retryable && (
-                    <button type="button" className={styles.retry} onClick={retry}>
+                    <button type="button" className="platform-search-retry" onClick={retry}>
                       Try again
                     </button>
                   )}
                 </div>
               )}
               {hubNotice && (
-                <p className={styles.status} role="status">
+                <p className="platform-search-status" role="status">
                   {hubNotice}
                 </p>
               )}
               {!searching && !options.length && !failures.size && !hubNotice && (
-                <p className={styles.status} role="status">
+                <p className="platform-search-status" role="status">
                   No matches for “{trimmed}”. Try another word or another scope.
                 </p>
               )}
