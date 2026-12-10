@@ -1,5 +1,7 @@
 # Foundry
 
+[![mcptry](https://mcptry.com/badge/xyz.joinfoundry/foundry)](https://mcptry.com/servers/xyz.joinfoundry/foundry)
+
 Foundry is a React, TypeScript and Vite application for finding collaborators, developing software and game projects, recruiting contributors, learning and sharing resources. Alloy is its communication and collaboration application, with direct conversations, Hubs, Rooms, Workbench and Kanban tools.
 
 This directory is the independent frontend Git repository. The sibling `Backend/` directory has its own repository. Current availability and external activation requirements are recorded in [Product Status](docs/PRODUCT-STATUS.md); implemented capabilities do not establish that every provider or deployment is currently available.
