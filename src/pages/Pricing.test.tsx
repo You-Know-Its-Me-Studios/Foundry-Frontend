@@ -36,7 +36,7 @@ const optionAData = (sale: unknown = null, extra: object = {}) => ({
       free: {
         id: "free",
         name: "Free",
-        purpose: "Start shipping real software and games with $0 collaborator seats.",
+        purpose: "Start shipping software and games with $0 collaborator seats.",
         monthly: 0,
         annual: 0,
         introductions: 15,

@@ -39,4 +39,4 @@ Foundry, Alloy, and Glint draw interface icons from `src/assets/icons/ui` (one 2
 
 ## Content rating badges
 
-`public/media/ratings/` holds the five Foundry content rating badges (`everyone`, `teen`, `mature`, `adult`, `not-rated`) at `small` (20 px tall) and `regular` (28 px tall), each at 1x and 2x in lossless WebP with PNG fallbacks. Only `src/components/RatingBadge.tsx` references these paths; the Admin console keeps copies of the small set in `Admin/public/media/ratings/`.
+Content rating badges (`everyone`, `teen`, `mature`, `adult`, `not-rated`) are rendered inline as Print Pigment Monoblock SVGs in `src/components/RatingBadge.tsx` (and mirrored in `Admin/src/components/RatingBadge.tsx`). No static raster rating files are stored under `public/media/`.

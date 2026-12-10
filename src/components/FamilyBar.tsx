@@ -127,7 +127,7 @@ export function FamilyBar({
               prefetch="intent"
               aria-current="page"
               aria-label="Foundry Home"
-              title="Foundry: Build, test, ship, and play real software and games."
+              title="Foundry: Build, test, ship, and play software and games."
             >
               {foundryName}
             </Link>
@@ -135,7 +135,7 @@ export function FamilyBar({
             <a
               className="family-app family-app-is-foundry"
               href={foundryUrl("/")}
-              title="Foundry: Build, test, ship, and play real software and games."
+              title="Foundry: Build, test, ship, and play software and games."
               suppressHydrationWarning
             >
               {foundryName}

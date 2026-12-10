@@ -36,7 +36,7 @@ Your profile shows activity that Foundry confirms from its own records.
 
 - Shipped products and courses, acquisitions, enrollments, team roles and Alloy activity appear on your profile without you adding them.
 - Public projects show a Project Pulse: how recently the team closed tasks, shipped builds or posted updates.
-- Proofline Approved takes four milestones: a verified identity, shipped work, real traction (5 unique members across your work, or an accepted team role) and a complete profile in good standing.
+- Proofline Approved takes four milestones: a verified identity, shipped work, member traction (5 unique members across your work, or an accepted team role) and a complete profile in good standing.
 - The badge appears on your Profile, Storefront, and Package X-Ray cards. It comes off if you stop meeting a milestone. Track your progress in [Workspace profile settings](/workspace/settings).
 
 To get started, [edit your profile](/workspace/settings), [start a project](/projects/new), or [open your Workspace](/workspace). See [Profiles and Proofline](/help/foundry/profiles-and-proofline) and [Security & Trust](/help/foundry/security-and-trust#proofline) for full milestone details.

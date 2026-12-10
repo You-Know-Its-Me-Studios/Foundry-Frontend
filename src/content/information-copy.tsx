@@ -13,7 +13,7 @@ export const pages: Record<string, PageCopy> = {
   about: {
     title: "About Foundry",
     intro:
-      "Most developer platforms fail the same way: they get scared of losing users, bury serious work under low-effort noise, and stack fees while doing nothing to protect craft. Foundry runs on the opposite premise: act like a professional, show real work, and get out what you put in.",
+      "Foundry puts team collaboration, playtesting, selling, and browser game hosting under one account with plain rules and transparent fees.",
     sections: [
       {
         id: "why",
@@ -21,12 +21,12 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Indie developers and small studios burn half their week gluing together chat apps that
-              bury decisions, storefronts that ship uninspected ZIPs, and $40 testing services that
-              hand back AI-generated filler.
+              Indie developers and small studios spend too much time stitching together chat apps
+              that lose decisions, storefronts without file inspection, and overpriced playtesting
+              services.
             </p>
             <p>
-              Foundry puts the four real stages of shipping under one account: Build (
+              Foundry puts four stages of shipping under one account: Build (
               <Link to="/projects">Projects</Link> + Alloy Hubs and Workbench), Test (
               <Link to="/testing">0%-fee merit-ranked human testing</Link>), Ship and Sell (
               <Link to="/marketplace">Package X-Ray Marketplace</Link> and{" "}
@@ -41,18 +41,17 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <ul>
             <li>
-              Engineers, game developers, artists, designers, and small studios with real output:
-              code, playable builds, art, audio, or shipping history.
+              Engineers, game developers, artists, designers, and small studios shipping code,
+              playable builds, art, audio, or courses.
             </li>
             <li>
-              Teams using AI coding agents responsibly over{" "}
-              <Link to="/mcp">Foundry MCP</Link> where humans still own the architecture, review
-              diffs, and ship verified work. See{" "}
+              Teams using AI coding agents over <Link to="/mcp">Foundry MCP</Link> while humans
+              own the architecture, review diffs, and ship verified work. See{" "}
               <Link to="/help/foundry/hive-coding">What Is Hive-Coding?</Link>
             </li>
             <li>
-              Testers willing to run thorough passes, capture real repro clips, and climb a public
-              merit rank into higher-paying test requests.
+              Testers willing to run thorough passes, capture repro clips, and earn a merit rank
+              for higher-paying test requests.
             </li>
             <li>
               Buyers and sellers who want{" "}
@@ -68,21 +67,19 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <ul>
             <li>
-              Idea guys fishing for free labor on a pitch deck with zero prototype, zero weekly
-              hours, and zero budget.
+              Unbacked idea pitches looking for unpaid labor with no prototype, schedule, or budget.
             </li>
             <li>
-              Drive-by testers pasting AI summaries to farm bounties. Merit ranking exists to filter
-              slop out of paid work.
+              Low-effort testers pasting generated summaries to farm bounties. Merit ranking keeps
+              unreliable testers out of paid pools.
             </li>
             <li>
-              Anyone hunting vanity badges, pay-to-win spotlights, or algorithmic clout without
-              shipping. Proofline and Tester Rank cannot be bought.
+              Anyone looking to buy badges, boosted placement, or vanity metrics. Proofline and
+              Tester Rank are earned, never sold.
             </li>
             <li>
-              Anyone expecting an infinite free bandwidth charity host. Hosting costs money;
-              transparent plans and clear transaction economics keep Foundry sustainable without
-              dark patterns.
+              Unlimited free hosting. Storage and bandwidth cost money, so paid plans and flat
+              sales fees cover infrastructure directly.
             </li>
           </ul>
         )
@@ -93,19 +90,19 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Evidence comes before promises. Project pages show real builds, milestones, and
-              written role terms. Every Marketplace release and Glint upload is statically inspected
-              by <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link>{" "}
-              before download, and creators disclose AI involvement plainly so buyers and teammates
-              can judge the work on its merits.
+              Project pages show builds, milestones, and written role terms. Every Marketplace
+              release and Glint upload is statically inspected by{" "}
+              <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link> before
+              download, and creators disclose AI involvement plainly so buyers and teammates can
+              judge the work on its merits.
             </p>
             <p>
-              Economics stay direct. Paid Marketplace, Course, and Glint sales pay out through your
-              unified Stripe Connect account, and the{" "}
-              <Link to="/testing">Tester Suite</Link> charges a 0% Foundry platform fee.{" "}
+              Paid Marketplace, Course, and Glint sales pay out through your unified Stripe Connect
+              account, and the <Link to="/testing">Tester Suite</Link> charges a 0% Foundry
+              platform fee.{" "}
               <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link> and Tester Rank
-              are earned strictly from verified identity, shipped work, and real member feedback;
-              neither can be purchased.
+              are earned from verified identity, shipped work, and member feedback; neither can be
+              purchased.
             </p>
           </>
         )
@@ -281,7 +278,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         "How Do I Earn the Proofline Badge?",
         <p>
           Proofline is awarded automatically once you meet four requirements: a verified identity,
-          shipped work, real traction (5 unique members across your work, or an accepted team role
+          shipped work, member traction (5 unique members across your work, or an accepted team role
           on a public project), and a complete profile in good standing. It cannot be bought, and it
           is removed automatically if you no longer meet those requirements. Track your progress in{" "}
           <Link to="/workspace/settings?tab=profile">Profile Settings</Link>.{" "}

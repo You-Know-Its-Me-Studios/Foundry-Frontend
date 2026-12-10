@@ -237,6 +237,7 @@ export const Funnel = createIcon("Funnel");
 export const GameController = createIcon("GameController");
 export const Gear = createIcon("Gear");
 export const GearSix = createIcon("GearSix");
+export const GitFork = createIcon("GitFork");
 export const Globe = createIcon("Globe");
 export const GraduationCap = createIcon("GraduationCap");
 export const GridFour = createIcon("GridFour");

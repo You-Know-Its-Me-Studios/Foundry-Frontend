@@ -142,7 +142,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
     setFeedLoading(true);
     setFeedError("");
     void homeApi
-      .feed({ tab: "for-you" }, undefined, controller.signal)
+      .feed({ tab: "stream" }, undefined, controller.signal)
       .then(page => {
         if (controller.signal.aborted) return;
         setPosts(page.items.slice(0, 8));
@@ -172,13 +172,13 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
   const updatePost = (updated: HomePost) =>
     setPosts(current =>
       current.map(item =>
-        item.id === updated.id
-          ? { ...item, ...updated, entryId: item.entryId, repostedBy: item.repostedBy }
-          : item
+        item.id === updated.id ? { ...item, ...updated, entryId: item.entryId } : item
       )
     );
   const removePost = (id: string) =>
     setPosts(current => current.filter(item => item.id !== id));
+  const prependFork = (forked: HomePost) =>
+    setPosts(current => [forked, ...current.slice(0, 7)]);
 
   return (
     <div className="alloy-page alloy-pane-page alloy-home-page alloy-home-newcomer">
@@ -218,6 +218,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
                     post={post}
                     onChange={updatePost}
                     onRemoved={removePost}
+                    onForked={prependFork}
                   />
                 ))}
               </div>

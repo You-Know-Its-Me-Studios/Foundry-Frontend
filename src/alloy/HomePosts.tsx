@@ -15,9 +15,7 @@ import {
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import {
-  ArrowsClockwise,
   BookmarkSimple,
-  ChartBar,
   ChatCircle,
   Check,
   Clock,
@@ -25,20 +23,19 @@ import {
   DotsThree,
   EnvelopeSimple,
   Eye,
+  GitFork,
   ImageSquare,
   LinkSimple,
   MagnifyingGlass,
   Notebook,
   Package,
   Plus,
-  Sparkle,
   Trash,
   Users,
   X,
   type Icon
 } from "@/components/icons";
 import { enumLabel } from "../domain/labels";
-import { usePostImpression } from "../app/impressions";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { LoadingIcon } from "../components/loading/Loaders";
@@ -57,6 +54,7 @@ import {
   HOME_TAGS,
   homeApi,
   tagLabel,
+  type ForkedPost,
   type FoundryEmbed,
   type HomePost,
   type HomeTag,
@@ -276,8 +274,7 @@ const OWN_CLICKS =
 /** One post or reply with its actions. Signed-out visitors see counts only. */
 /** Counts beside action icons, compact (999, 1.2K, 12K, 1.2M), so none passes four characters. */
 const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
-/** An action's count in its fixed four-character slot, empty at 0, so a count appearing or growing
- * never moves another action. The action's label gives screen readers the full count. */
+/** An action's reply count in its fixed slot, empty at 0 so layout stays steady. */
 function Count({ value }: { value: number }) {
   return (
     <span className="alloy-home-count" aria-hidden="true">
@@ -285,70 +282,59 @@ function Count({ value }: { value: number }) {
     </span>
   );
 }
-/** Unique people who saw a post, in the action row with the other counts. */
-function Impressions({ count }: { count: number }) {
-  return (
-    <span className="alloy-home-impressions" aria-label={`${count} ${count === 1 ? "impression" : "impressions"}`}>
-      <ChartBar size={16} aria-hidden="true" />
-      <Count value={count} />
-    </span>
-  );
-}
 
-/** Where each spark of a new Spark ends, from the icon's center, and its size (px). */
-const SPARKS = [
-  { x: -5, y: -30, size: 8 },
-  { x: 4, y: -38, size: 10 },
-  { x: 10, y: -24, size: 7 }
-];
-/** Three small sparks rise from the Spark icon and fade; the burst removes itself when done. */
-function SparkBurst({ onDone }: { onDone: () => void }) {
-  return (
-    <span className="alloy-home-sparks" aria-hidden="true">
-      {SPARKS.map((spark, index) => (
-        <span
-          key={index}
-          style={{ "--x": `${spark.x}px`, "--y": `${spark.y}px`, "--size": `${spark.size}px`, animationDelay: `${index * 60}ms` } as CSSProperties}
-          onAnimationEnd={index === SPARKS.length - 1 ? onDone : undefined}
-        >
-          <Sparkle size={spark.size} weight="fill" />
-        </span>
-      ))}
-    </span>
+/** The original post embedded inside a Fork, or a clean placeholder when unavailable. */
+export function ForkedPostCard({
+  forkOf,
+  interactive = true
+}: {
+  forkOf: ForkedPost;
+  interactive?: boolean;
+}) {
+  if ("unavailable" in forkOf) {
+    return (
+      <div className="alloy-home-fork-card is-unavailable">
+        <GitFork size={14} aria-hidden="true" />
+        <span>Original post is unavailable.</span>
+      </div>
+    );
+  }
+  const content = (
+    <>
+      <div className="alloy-home-fork-head">
+        <GitFork size={13} aria-hidden="true" />
+        <Avatar person={forkOf.author} small initials />
+        <strong>{forkOf.author.name}</strong>
+        {forkOf.author.handle && <span className="alloy-muted">@{forkOf.author.handle}</span>}
+        <span aria-hidden="true">·</span>
+        <time dateTime={forkOf.createdAt}>{timeAgo(forkOf.createdAt)}</time>
+        {forkOf.tag && (
+          <span className="alloy-home-fork-tag" data-tag={forkOf.tag}>
+            {tagLabel(forkOf.tag)}
+          </span>
+        )}
+      </div>
+      <div className="alloy-home-fork-body">
+        <PostBlocks
+          blocks={forkOf.blocks}
+          hide={forkOf.cardFromLink ? trailingLink(forkOf.blocks) : undefined}
+        />
+        {forkOf.link && !forkOf.resolvedEmbed && (
+          <p className="alloy-home-fork-link">{forkOf.link.title || forkOf.link.host}</p>
+        )}
+        {forkOf.resolvedEmbed && (
+          <p className="alloy-home-fork-link">{forkOf.resolvedEmbed.title}</p>
+        )}
+      </div>
+    </>
   );
-}
-const reducedMotion = () =>
-  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-/** The Repost icon: ArrowsClockwise's two arrows drawn as separate groups, so they can split apart
- * while the icon turns. At rest it is the same drawing. `turn` starts a new turn; 0 shows none. */
-function RepostIcon({ turn = 0, onTurned }: { turn?: number; onTurned?: () => void }) {
+  if (!interactive) {
+    return <div className="alloy-home-fork-card">{content}</div>;
+  }
   return (
-    <svg
-      className="alloy-home-repost-icon"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      width={16}
-      height={16}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      focusable="false"
-      aria-hidden="true"
-      onAnimationEnd={event => {
-        if (event.animationName === "alloy-home-repost-turn") onTurned?.();
-      }}
-    >
-      <g key={turn} className={turn ? "alloy-home-repost-turn" : undefined}>
-        <g className="alloy-home-repost-top">
-          <path d="M4.1 10.2a8.3 8.3 0 0 1 14.6-3.6l1.8 2.1m0-5v5h-5" />
-        </g>
-        <g className="alloy-home-repost-bottom">
-          <path d="M19.9 13.8a8.3 8.3 0 0 1-14.6 3.6l-1.8-2.1m0 5v-5h5" />
-        </g>
-      </g>
-    </svg>
+    <Link className="alloy-home-fork-card is-link" to={postPath(forkOf.id)}>
+      {content}
+    </Link>
   );
 }
 
@@ -365,6 +351,7 @@ export function PostCard({
   post,
   onChange,
   onRemoved,
+  onForked,
   focused = false,
   showThreadLink = true,
   openOnClick = true,
@@ -373,6 +360,7 @@ export function PostCard({
   post: HomePost;
   onChange: (post: HomePost) => void;
   onRemoved?: (id: string) => void;
+  onForked?: (post: HomePost) => void;
   focused?: boolean;
   showThreadLink?: boolean;
   /** A click anywhere on the post that is not a link, button or code opens its thread. */
@@ -395,7 +383,8 @@ export function PostCard({
   };
   const [menu, setMenu] = useState(false),
     [reporting, setReporting] = useState(false),
-    [removing, setRemoving] = useState(false);
+    [removing, setRemoving] = useState(false),
+    [forking, setForking] = useState(false);
   // The post's menu closes on a press anywhere outside it or on Escape.
   const menuBox = useRef<HTMLDivElement>(null);
   useDismiss(menuBox, menu, () => setMenu(false));
@@ -424,8 +413,7 @@ export function PostCard({
       {linkCopied && <span>Copied</span>}
     </button>
   );
-  // Like, Repost and Bookmark change on the tap and save in the background (homeToggle.ts). Each
-  // change starts from the post as last shown, so quick taps on different actions all count.
+  // Bookmark changes on the tap and saves in the background (homeToggle.ts).
   const current = useRef(post);
   current.current = post;
   const apply = (patch: Partial<HomePost>) => {
@@ -433,38 +421,17 @@ export function PostCard({
     current.current = next;
     onChange(next);
   };
-  // Only the member's own tap that adds a Spark plays the burst; a new tap replaces a running one,
-  // and loading, refreshes, other people's Sparks and a rolled-back Spark never play it.
-  const [burst, setBurst] = useState(0);
-  // The same for a Repost's turn. Undoing, or a rolled-back Repost, ends a running turn at once.
-  const [turn, setTurn] = useState(0);
-  const like = useOptimisticToggle(
-    post.liked,
-    on => homeApi.like(post.id, on),
-    on => apply({ liked: on, likeCount: Math.max(0, current.current.likeCount + (on ? 1 : -1)) })
-  );
-  const repost = useOptimisticToggle(
-    post.reposted,
-    on => homeApi.repost(post.id, on),
-    on => {
-      if (!on) setTurn(0);
-      apply({ reposted: on, repostCount: Math.max(0, current.current.repostCount + (on ? 1 : -1)) });
-    }
-  );
   const bookmark = useOptimisticToggle(
     post.bookmarked,
     on => homeApi.bookmark(post.id, on),
     on => apply({ bookmarked: on })
   );
-  const toggleError = like.error || repost.error || bookmark.error;
+  const toggleError = bookmark.error;
   const thread = postPath(post.rootId || post.id);
   const TagIcon = post.tag && TAG_ICONS[post.tag];
   const disciplines = (post.author.disciplines || []).slice(0, 2).map(enumLabel);
-  // Seeing the post counts its viewer once; a repost shows, and counts toward, the original.
-  const seen = usePostImpression(post.id);
   return (
     <article
-      ref={seen}
       className={`alloy-home-post${focused ? " is-focused" : ""}`}
       data-openable={openOnClick || undefined}
       aria-label={`Post by ${post.author.name}`}
@@ -477,10 +444,19 @@ export function PostCard({
           {tagLabel(post.tag)}
         </Link>
       )}
-      {post.repostedBy && (
+      {post.forkOf && (
         <p className="alloy-home-context">
-          <ArrowsClockwise size={14} aria-hidden="true" />
-          Reposted by <Link to={personPath(post.repostedBy.id)}>{post.repostedBy.name}</Link>
+          <GitFork size={14} aria-hidden="true" />
+          {"unavailable" in post.forkOf ? (
+            "Forked a post"
+          ) : (
+            <>
+              Forked from{" "}
+              <Link to={personPath(post.forkOf.author.id)}>
+                @{post.forkOf.author.handle || post.forkOf.author.name}
+              </Link>
+            </>
+          )}
         </p>
       )}
       <div className="alloy-home-post-grid">
@@ -571,6 +547,7 @@ export function PostCard({
           )}
           {post.link && <LinkCard link={post.link} />}
           {post.resolvedEmbed && <FoundryEmbedCard embed={post.resolvedEmbed} />}
+          {post.forkOf && <ForkedPostCard forkOf={post.forkOf} />}
           <footer className="alloy-home-actions">
             {signedIn ? (
               <>
@@ -588,47 +565,22 @@ export function PostCard({
                     <Count value={post.replyToId ? 0 : post.replyCount} />
                   </button>
                 ) : (
-                  <Link to={thread} aria-label={`Reply, ${post.replyCount} replies`}>
+                  <Link to={thread} aria-label={`Reply, ${post.replyCount} ${post.replyCount === 1 ? "reply" : "replies"}`}>
                     <ChatCircle size={16} />
                     <Count value={post.replyToId ? 0 : post.replyCount} />
                   </Link>
                 )}
-                <button
-                  type="button"
-                  className="alloy-home-like"
-                  aria-pressed={post.liked}
-                  aria-label={
-                    post.liked
-                      ? `Undo Spark, ${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`
-                      : `Spark, ${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`
-                  }
-                  onClick={() => {
-                    if (!post.liked && !reducedMotion()) setBurst(Date.now());
-                    like.toggle();
-                  }}
-                >
-                  <Sparkle size={16} weight={post.liked ? "fill" : "regular"} />
-                  <Count value={post.likeCount} />
-                  {burst > 0 && <SparkBurst key={burst} onDone={() => setBurst(0)} />}
-                </button>
                 {!post.replyToId && (
                   <button
                     type="button"
-                    className="alloy-home-repost"
-                    aria-pressed={post.reposted}
-                    aria-label={`${post.reposted ? "Undo Repost" : "Repost"}, ${post.repostCount} ${post.repostCount === 1 ? "repost" : "reposts"}`}
-                    // The repost color waits for the turn to land; aria-pressed changes at once.
-                    data-turning={turn ? "" : undefined}
-                    onClick={() => {
-                      setTurn(!post.reposted && !reducedMotion() ? Date.now() : 0);
-                      repost.toggle();
-                    }}
+                    className="alloy-home-fork"
+                    aria-label="Fork post with your own take"
+                    onClick={() => setForking(true)}
                   >
-                    <RepostIcon turn={turn} onTurned={() => setTurn(0)} />
-                    <Count value={post.repostCount} />
+                    <GitFork size={16} aria-hidden="true" />
+                    <span>Fork</span>
                   </button>
                 )}
-                <Impressions count={post.impressionCount} />
                 <button
                   type="button"
                   className="alloy-home-bookmark"
@@ -642,21 +594,10 @@ export function PostCard({
               </>
             ) : (
               <>
-                <Link to={thread} aria-label={`${post.replyCount} replies`}>
+                <Link to={thread} aria-label={`${post.replyCount} ${post.replyCount === 1 ? "reply" : "replies"}`}>
                   <ChatCircle size={16} />
                   <Count value={post.replyToId ? 0 : post.replyCount} />
                 </Link>
-                <span aria-label={`${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`}>
-                  <Sparkle size={16} />
-                  <Count value={post.likeCount} />
-                </span>
-                {!post.replyToId && (
-                  <span aria-label={`${post.repostCount} reposts`}>
-                    <RepostIcon />
-                    <Count value={post.repostCount} />
-                  </span>
-                )}
-                <Impressions count={post.impressionCount} />
                 {shareButton}
               </>
             )}
@@ -669,6 +610,22 @@ export function PostCard({
           items={[{ mediaId: post.image.mediaId, src: post.image.src, alt: post.image.alt }]}
           onClose={() => setViewing(false)}
         />
+      )}
+      {forking && (
+        <Modal title="Fork Post" close={() => setForking(false)}>
+          <div className="alloy-home-fork-modal">
+            <Composer
+              forkOf={post}
+              autoFocus
+              onCancel={() => setForking(false)}
+              onPosted={created => {
+                setForking(false);
+                if (onForked) onForked(created);
+                else navigate(postPath(created.id));
+              }}
+            />
+          </div>
+        </Modal>
       )}
       {reporting && <ReportDialog post={post} close={() => setReporting(false)} />}
       {removing && (
@@ -1361,9 +1318,10 @@ function TextSection({
 const MINUS = String.fromCharCode(0x2212);
 const characters = (n: number) => `${n} ${n === 1 ? "character" : "characters"}`;
 
-/** The post and reply composer: text, code blocks, one image, Foundry/Glint embeds and optional scheduling. */
+/** The post, fork, and reply composer: text, code blocks, one image, Foundry/Glint embeds and optional scheduling. */
 export function Composer({
   replyTo,
+  forkOf,
   onPosted,
   autoFocus = false,
   initialText,
@@ -1371,6 +1329,7 @@ export function Composer({
   collapsibleOnPhone = false
 }: {
   replyTo?: HomePost;
+  forkOf?: HomePost;
   onPosted: (post: HomePost) => void;
   autoFocus?: boolean;
   /** Text the composer opens with, as from a share link; the member edits it before posting. */
@@ -1392,7 +1351,7 @@ export function Composer({
   const verifiedMember = !!profileId && account?.emailVerified !== false && !me?.moderationHidden;
 
   useEffect(() => {
-    if (!verifiedMember || replyTo) {
+    if (!verifiedMember || replyTo || forkOf) {
       setCanSchedule(false);
       setQueued([]);
       return;
@@ -1413,7 +1372,7 @@ export function Composer({
       active = false;
       controller.abort();
     };
-  }, [verifiedMember, profileId, replyTo]);
+  }, [verifiedMember, profileId, replyTo, forkOf]);
 
   useEffect(() => {
     if (!scheduledNotice) return;
@@ -1470,7 +1429,7 @@ export function Composer({
   // The Post button is the meter: it fills with the characters used and names what is left near
   // and over the limit, where the text past the limit also shows in red.
   const overFrom = overLimitFrom(blocks),
-    verb = replyTo ? "Reply" : "Post",
+    verb = replyTo ? "Reply" : forkOf ? "Fork" : "Post",
     left = POST_LIMIT - count,
     fill = Math.min(count, POST_LIMIT) / POST_LIMIT,
     // Calm to 70% used, amber until 20 are left, orange from there, red only over the limit.
@@ -1535,7 +1494,7 @@ export function Composer({
   }, [link]);
 
   // Members the server would refuse never get a composer; the server still checks every post.
-  if (!profileId) return <SignInPrompt>Sign in to post, reply and like.</SignInPrompt>;
+  if (!profileId) return <SignInPrompt>Sign in to post, reply, and fork ideas.</SignInPrompt>;
   if (account && !account.emailVerified)
     return (
       <div className="alloy-home-signin">
@@ -1555,7 +1514,7 @@ export function Composer({
       </div>
     );
 
-  const collapsedPhone = collapsibleOnPhone && !replyTo && phone && !expanded;
+  const collapsedPhone = collapsibleOnPhone && !replyTo && !forkOf && phone && !expanded;
   if (collapsedPhone) {
     return (
       <div className="alloy-home-composer-collapsed">
@@ -1625,6 +1584,8 @@ export function Composer({
     void action.run(async () => {
       const ready: PostBlock[] = blocks.map(({ key: _key, ...block }) => block as PostBlock);
       const sent = publishBlocks(ready);
+      if (forkOf && !sent.length)
+        throw new Error("Add your own take, code, or follow-up when forking a post.");
       if (!sent.length && !image && !attached)
         throw new Error("Write something, add an image or attach your work.");
       if (postLength(sent) > POST_LIMIT) throw new Error(`Keep posts to ${POST_LIMIT} characters.`);
@@ -1635,6 +1596,7 @@ export function Composer({
         blocks: sent,
         ...(image ? { imageMediaId: image.id } : {}),
         ...(replyTo ? { replyToId: replyTo.id } : tag ? { tag } : {}),
+        ...(forkOf ? { forkOfId: forkOf.id } : {}),
         ...(attached ? { embed: { kind: attached.kind, id: attached.id } } : {})
       });
       resetDraft();
@@ -1649,10 +1611,10 @@ export function Composer({
       (!!linkEmbed &&
         (!attached || (attached.kind === linkEmbed.kind && attached.id === linkEmbed.id))));
   const trailing = linkCard ? trailingLink(blocks) : undefined;
-  const empty =
-    !blocks.some(block => (block.kind === "text" ? block.text.trim() : block.code.trim())) &&
-    !image &&
-    !attached;
+  const hasWrittenTake = blocks.some(block =>
+    block.kind === "text" ? block.text.trim().length > 0 : block.code.trim().length > 0
+  );
+  const empty = forkOf ? !hasWrittenTake : !hasWrittenTake && !image && !attached;
   const plainDraftText = blocks
     .filter((block): block is DraftBlock & { kind: "text" } => block.kind === "text")
     .map(block => block.text)
@@ -1677,8 +1639,14 @@ export function Composer({
           block.kind === "text" ? (
             <TextSection
               key={block.key}
-              label={replyTo ? "Reply" : "Post"}
-              placeholder={replyTo ? "Write a reply" : "Share a build update, diff, screenshot, or shipped link."}
+              label={replyTo ? "Reply" : forkOf ? "Your take" : "Post"}
+              placeholder={
+                replyTo
+                  ? "Write a reply"
+                  : forkOf
+                    ? "Add your take, code, or follow-up on this idea."
+                    : "Share a build update, diff, screenshot, or shipped link."
+              }
               value={block.text}
               rows={replyTo ? 1 : 2}
               disabled={action.pending}
@@ -1747,6 +1715,7 @@ export function Composer({
           linkEmbed && <FoundryEmbedCard embed={linkEmbed} interactive={false} />
         )}
         {preview && <LinkCard link={preview} />}
+        {forkOf && <ForkedPostCard forkOf={forkOf} interactive={false} />}
         {scheduledNotice && (
           <p className="alloy-home-schedule-status" role="status">
             {scheduledNotice}
@@ -1803,7 +1772,7 @@ export function Composer({
           </button>
           <AttachMenu onPick={setAttached} />
           {!replyTo && <TagMenu tag={tag} onPick={setTag} />}
-          {!replyTo && canSchedule && (
+          {!replyTo && !forkOf && canSchedule && (
             <ScheduleMenu
               draftText={plainDraftText}
               tag={tag}

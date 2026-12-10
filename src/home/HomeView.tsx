@@ -38,7 +38,7 @@ const sections = [
     metricKey: "projects" as const,
     title: "1. Build",
     summary:
-      "Define real roles, put terms in writing, and run your team in Alloy Hubs with Kanban, visual Workbench diffs, signed Contribution Receipts, and MCP agent scope locks.",
+      "Define roles, put terms in writing, and run your team in Alloy Hubs with Kanban, visual Workbench diffs, signed Contribution Receipts, and MCP agent scope locks.",
     to: "/projects",
     external: false,
     Icon: Users,
@@ -49,7 +49,7 @@ const sections = [
     metricKey: null,
     title: "2. Test",
     summary:
-      "Get real human pass-throughs on Glint builds, web apps, TestFlight links, or X-Ray scanned APKs and ZIPs. Fund paid bounties upfront or post a $0 open test. Merit-ranked: sharp testers rise, slop gets filtered out.",
+      "Run playtests and app checks on Glint builds, web apps, TestFlight links, or X-Ray scanned APKs and ZIPs. Fund paid bounties upfront or post a $0 open test, with merit-ranked testers.",
     to: "/testing",
     external: false,
     Icon: Flask,
@@ -60,7 +60,7 @@ const sections = [
     metricKey: "products" as const,
     title: "3. Ship & Sell",
     summary:
-      "Distribute dev tools, assets, and courses with automated Package X-Ray static inspection and direct Stripe Connect payouts. No mystery binaries, no hidden discovery tax.",
+      "Sell dev tools, assets, and courses with automated Package X-Ray static inspection and direct Stripe Connect payouts.",
     to: "/marketplace",
     external: false,
     Icon: Tag,
@@ -71,7 +71,7 @@ const sections = [
     metricKey: null,
     title: "4. Play",
     summary:
-      "Run HTML5 and WebGL games straight in the browser with Brotli-11 packaging, cloud saves, achievements, and multiplayer rooms. Built for devs who ship playable builds, not pitch decks.",
+      "Publish HTML5 and WebGL games straight to the browser with Brotli-11 packaging, cloud saves, achievements, and multiplayer rooms.",
     to: glintUrl("/"),
     external: true,
     Icon: GameController,
@@ -416,8 +416,8 @@ export function HomeView({
               </span>
               <h3>HTML5 and WebGL games that run straight in the browser.</h3>
               <p>
-                Ship playable builds with Brotli-11 packaging, cloud saves, achievements, multiplayer
-                rooms, and free Game Jams instead of static pitch decks.
+                Publish playable builds with Brotli-11 packaging, cloud saves, achievements, multiplayer
+                rooms, and free Game Jams.
               </p>
               <span className="front-family-link">
                 Play on Glint <ArrowRight size={16} aria-hidden="true" />
@@ -583,9 +583,9 @@ export function HomeView({
 
         <section className="front-closing" aria-labelledby="foundry-closing-heading">
           <div className="front-closing-band">
-            <h2 id="foundry-closing-heading">Built for people who ship.</h2>
+            <h2 id="foundry-closing-heading">Start on Foundry.</h2>
             <p>
-              Free to start. One account across Foundry, Alloy, Testing, and Glint. Bring real work.
+              Free to start. One account across Foundry, Alloy, Testing, and Glint.
             </p>
             <div className="front-actions">
               <Link className="button large" to={start}>
@@ -597,7 +597,7 @@ export function HomeView({
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <Link className="text-link" to="/about">
-                Read Our Stance <ArrowRight size={16} aria-hidden="true" />
+                About Foundry <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>

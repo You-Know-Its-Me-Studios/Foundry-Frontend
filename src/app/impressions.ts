@@ -1,12 +1,9 @@
 import { useCallback } from "react";
-import { analyticsEnabled, analyticsVisitorId, trackEvent } from "./activityClient";
-import { request } from "../services/api";
+import { analyticsEnabled, trackEvent } from "./activityClient";
 
 /**
- * Impressions: something counts as seen once at least half of it is visible for at least a second,
- * or, when it is taller than that allows, once it fills at least half the screen for a second.
- * Product cards become discovery impressions in creator analytics; Alloy Home posts count the unique
- * people who saw them. The server applies the counting rules (automation, owners, staff, authors).
+ * Product discovery impressions in creator analytics: a card counts as seen once at least half of
+ * it is visible for at least a second, or once it fills at least half the screen for a second.
  */
 const SEEN_MS = 1000;
 type Tracker = { observe: (element: Element, id: string) => () => void };
@@ -82,37 +79,3 @@ const products = visibilityTracker(productId => {
 });
 /** Ref for a Marketplace product card: a discovery impression once it has been seen. */
 export const useProductImpression = (productId: string | undefined) => useSeenRef(products, productId);
-
-// Alloy Home posts: batched every few seconds and when the page is hidden.
-const FLUSH_MS = 4000;
-const pendingPosts = new Set<string>(),
-  sentPosts = new Set<string>();
-let postTimer: ReturnType<typeof setTimeout> | undefined;
-async function flushPostImpressions() {
-  if (postTimer) clearTimeout(postTimer);
-  postTimer = undefined;
-  const postIds = [...pendingPosts].slice(0, 50);
-  if (!postIds.length) return;
-  for (const id of postIds) pendingPosts.delete(id);
-  try {
-    await request("/alloy/home/impressions", "POST", { postIds, visitorId: analyticsVisitorId() });
-  } catch {
-    // Not counted this time; another view later can count it.
-    for (const id of postIds) sentPosts.delete(id);
-  }
-  if (pendingPosts.size) postTimer = setTimeout(() => void flushPostImpressions(), FLUSH_MS);
-}
-/** Counts this viewer on a post; opening its thread counts at once. */
-export function countPostSeen(postId: string) {
-  if (!analyticsEnabled() || sentPosts.has(postId)) return;
-  sentPosts.add(postId);
-  pendingPosts.add(postId);
-  postTimer ??= setTimeout(() => void flushPostImpressions(), FLUSH_MS);
-}
-const posts = visibilityTracker(countPostSeen);
-if (typeof document !== "undefined")
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") void flushPostImpressions();
-  });
-/** Ref for an Alloy Home post: counts the viewer once they have seen it. */
-export const usePostImpression = (postId: string | undefined) => useSeenRef(posts, postId);

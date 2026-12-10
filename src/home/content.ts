@@ -1,7 +1,7 @@
 export const homeCopy = {
-  headline: "Ship real software and games. Leave the circus elsewhere.",
+  headline: "Build, test, ship, and play software and games.",
   introduction:
-    "Four real tools under one account: build with your team in Alloy, run honest human playtests at 0% platform fee, sell Package X-Ray inspected releases on Foundry, and ship instant browser builds on Glint.",
+    "One account across four tools: team Hubs in Alloy, 0%-fee playtesting, Package X-Ray Marketplace and Courses on Foundry, and browser games on Glint.",
   description:
-    "Build, test, ship, and play real software and games under one account: Foundry Projects and Alloy Hubs, 0%-fee merit-ranked Tester Suite, Package X-Ray Marketplace and Courses, and Glint browser arcade."
+    "Build, test, ship, and play software and games under one account: Foundry Projects and Alloy Hubs, 0%-fee merit-ranked Tester Suite, Package X-Ray Marketplace and Courses, and Glint browser arcade."
 };

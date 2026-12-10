@@ -26,7 +26,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "building",
     title: "Wave 2: 0%-Fee Merit-Ranked Tester Suite",
     summary:
-      "Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs for real human playtests and app checks. Fund paid bounties upfront at 0% Foundry fee or open $0 community tests, with Bayesian merit ranking, screen/voice clip capture, and 1-click export to Alloy Kanban.",
+      "Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs for human playtests and app checks. Fund paid bounties upfront at 0% Foundry fee or open $0 community tests, with Bayesian merit ranking, screen/voice clip capture, and 1-click export to Alloy Kanban.",
     area: "Testing",
     date: "2026-12-20"
   },
@@ -35,7 +35,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "building",
     title: "Wave 3: Ad-Supported Glint Free Play & In-Foundry Amity",
     summary:
-      "Lift the monthly free-play cap on Glint with YouTube-style ad-supported play while transitioning Glint Pass into Ad-Free Glint Pass (still included in Pro and Studio), and launch Josh's self-hosted in-Foundry Amity AI model with Studio Memory and operational builder prompts.",
+      "Lift the monthly free-play cap on Glint with ad-supported play while transitioning Glint Pass into Ad-Free Glint Pass (still included in Pro and Studio), and launch a dedicated in-Foundry Amity AI model with Studio Memory and operational builder prompts.",
     area: "Glint & Alloy",
     date: "2027-01-31"
   },
@@ -89,7 +89,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Alloy Pulse: Public Builder Devlogs",
     summary:
-      "Public devlog feed in Alloy for sharing build updates, code blocks with one-click copy, images, and live Foundry cards for projects, products, and courses. Filter by Shipped, Build Log, Feedback, Code, Recruiting, or No AI Drops.",
+      "Chronological devlog stream in Alloy for sharing build updates, code blocks with one-click copy, images, Fork threads with commentary, and live Foundry cards for projects, products, and courses. Zero likes, zero one-click reposts, and zero public follower scoreboards.",
     area: "Alloy",
     date: "2026-11-25"
   },
@@ -98,7 +98,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Package X-Ray & Free Earned Proofline",
     summary:
-      "Package X-Ray statically inspects every Marketplace upload and Glint build for source readability, outbound network hosts, sensitive touchpoints, and SHA-256 checksums before download. Proofline is earned from free Didit identity verification, shipped work, and real member traction.",
+      "Package X-Ray statically inspects every Marketplace upload and Glint build for source readability, outbound network hosts, sensitive touchpoints, and SHA-256 checksums before download. Proofline is earned from free Didit identity verification, shipped work, and member traction.",
     area: "Marketplace",
     date: "2026-11-25"
   },
@@ -160,7 +160,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "ideas",
     title: "Expanded Cross-Border Tester Payout Corridors",
     summary:
-      "Expand paid Tester Suite payouts beyond US-to-US with transparent Stripe corridor fee handling so international testers can receive paid bounties seamlessly.",
+      "Expand paid Tester Suite payouts beyond US-to-US with transparent Stripe corridor fee handling so international testers can receive paid bounties directly.",
     area: "Testing"
   }
 ];

@@ -831,7 +831,7 @@ export function TestingManage() {
           >
             <div className="testing-stack">
               <p className="testing-muted">
-                Rejections are strictly for objective non-delivery. If the tester delivered real Proof of Work that was merely thin or unpolished, use Approve &amp; Rate (1-2*) instead. Testers get a 48-hour appeal window; bad-faith rejections carry a Creator Wage-Theft Strike.
+                Rejections are strictly for objective non-delivery. If the tester delivered Proof of Work that was thin or unpolished, use Approve &amp; Rate (1-2*) instead. Testers get a 48-hour appeal window; bad-faith rejections carry a Creator Wage-Theft Strike.
               </p>
 
               <Field label="Objective Non-Delivery Reason" name="rejectReason" required>

@@ -1366,7 +1366,7 @@
   background: var(--success);
 }
 
-/* Reply, Spark and Repost together on the left; Bookmark and Copy Link together on the right. */
+/* Reply and Fork together on the left; Bookmark and Copy Link together on the right. */
 .alloy-home-actions {
   display: flex;
   align-items: center;
@@ -1379,7 +1379,7 @@
 .alloy-home-actions > :not(.alloy-home-bookmark) + .alloy-home-share {
   margin-left: auto;
 }
-/* Reply, Spark, Repost, Bookmark and Copy Link: 36px quiet buttons, 14px counts. */
+/* Reply, Fork, Bookmark and Copy Link: 36px quiet buttons, zero vanity counters. */
 .alloy-app .alloy-home-actions > :is(a, button, span) {
   display: inline-flex;
   align-items: center;
@@ -1394,8 +1394,7 @@
   font: 400 14px / 1 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
-/* A count's slot is always four characters wide (999, 1.2K, 12K, 1.2M), left-aligned beside its
- * icon and empty at 0, so a count appearing or growing never moves another action. */
+/* Reply count slot (navigation only, empty at 0). */
 .alloy-home-actions .alloy-home-count {
   display: inline-block;
   width: 4ch;
@@ -1406,106 +1405,71 @@
   cursor: pointer;
   transition: color 120ms ease-out;
 }
-/* Each action has its own color, shown on its icon and count on hover and while it is on, with
- * nothing drawn behind them: links and Bookmark in the accent's text colour, Spark amber and
- * Repost green. */
 .alloy-home-actions > :is(a, button) {
   --action: var(--alloy-link);
 }
-.alloy-home-actions > .alloy-home-like {
-  --action: var(--alloy-warning-border);
-  position: relative;
+.alloy-home-actions > .alloy-home-fork {
+  --action: var(--alloy-accent);
+  gap: 6px;
 }
-/* A new Spark: three small filled sparks rise from the icon's center and fade, in the Spark color.
- * They are positioned out of the flow, so the button keeps its size and nothing shifts. */
-.alloy-home-sparks {
-  position: absolute;
-  top: 50%;
-  left: 18px;
-  width: 0;
-  height: 0;
-  pointer-events: none;
+.alloy-home-fork-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--alloy-border);
+  border-left: 3px solid var(--alloy-accent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--alloy-surface) 75%, transparent);
+  color: inherit;
+  text-decoration: none;
 }
-.alloy-home-sparks > span {
-  position: absolute;
-  top: calc(var(--size) / -2);
-  left: calc(var(--size) / -2);
-  display: grid;
-  width: var(--size);
-  height: var(--size);
-  color: var(--action);
-  opacity: 0;
-  animation: alloy-home-spark 550ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+.alloy-home-fork-card.is-link:hover {
+  border-color: var(--alloy-accent);
 }
-@keyframes alloy-home-spark {
-  0% {
-    transform: translate(0, 0) scale(0.4);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--x), var(--y)) scale(1);
-    opacity: 0;
-  }
+.alloy-home-fork-card.is-unavailable {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  border-left-color: var(--alloy-border);
+  color: var(--alloy-muted);
+  font-size: 13px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .alloy-home-sparks {
-    display: none;
-  }
+.alloy-home-fork-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--alloy-muted);
 }
-.alloy-home-actions > .alloy-home-repost {
-  --action: var(--success);
+.alloy-home-fork-head strong {
+  color: var(--alloy-text);
+  font-weight: 600;
 }
-/* A new Repost: the icon turns once while its two arrows split apart and rejoin, and the icon and
- * count take the repost color only as it lands. Only transforms move, so nothing around it shifts. */
-.alloy-home-repost-icon {
-  overflow: visible;
+.alloy-home-fork-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--alloy-muted);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .alloy-app .alloy-home-actions > button.alloy-home-repost[data-turning] {
-    color: inherit;
-  }
-  .alloy-home-repost-turn {
-    transform-origin: 12px 12px;
-    animation: alloy-home-repost-turn 600ms ease-in-out;
-  }
-  .alloy-home-repost-turn > .alloy-home-repost-top {
-    animation: alloy-home-repost-up 600ms ease-in-out;
-  }
-  .alloy-home-repost-turn > .alloy-home-repost-bottom {
-    animation: alloy-home-repost-down 600ms ease-in-out;
-  }
+.alloy-home-fork-body {
+  font-size: 14px;
+  color: var(--alloy-secondary);
 }
-@keyframes alloy-home-repost-turn {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.alloy-home-fork-body .alloy-home-text {
+  font-size: 14px;
 }
-/* View-box units: the arrows part by 4 units each way, so the split scales with the icon. */
-@keyframes alloy-home-repost-up {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  45%,
-  60% {
-    transform: translateY(-4px);
-  }
+.alloy-home-fork-link {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--alloy-link);
 }
-@keyframes alloy-home-repost-down {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  45%,
-  60% {
-    transform: translateY(4px);
-  }
+.alloy-home-fork-modal {
+  min-width: min(540px, 86vw);
 }
 .alloy-app .alloy-home-actions > :is(a, button):hover {
   color: var(--action);
@@ -1658,18 +1622,8 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-.alloy-home-profile-copy > p:not(.alloy-home-counts) {
+.alloy-home-profile-copy > p {
   color: var(--alloy-secondary);
-}
-.alloy-home-counts {
-  display: flex;
-  gap: 16px;
-  color: var(--alloy-muted);
-  font-size: 14px;
-}
-.alloy-home-counts strong {
-  color: var(--alloy-text);
-  font-variant-numeric: tabular-nums;
 }
 .alloy-home-profile-actions {
   display: flex;

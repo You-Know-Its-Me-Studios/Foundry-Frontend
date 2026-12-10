@@ -147,8 +147,8 @@ export function TestingDirectory() {
       <div className="testing-root">
         <PageHead
           eyebrow="Foundry Testing · 0% Platform Fee"
-          title="Real human playtests and app checks. Zero platform cut. Zero kid gloves."
-          body="Stop paying $40 for bots and AI-scored checklists. Post your build, set your own payout per tester (or $0 for open community testing), and let a merit-ranked pool tear into it honestly."
+          title="Human playtests and app checks. 0% platform fee."
+          body="Post your build, set your payout per tester (or $0 for open community testing), and collect structured passes from merit-ranked testers. Paid bounties are funded upfront."
           actions={
             <div className="testing-row">
               <Link className="button" to="/testing/new">
@@ -386,7 +386,7 @@ export function TestingDirectory() {
             <div className="testing-subpanel">
               <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <ShieldCheck size={15} aria-hidden="true" />
-                Real Proof-of-Work &amp; X-Ray
+                Proof of Work &amp; X-Ray
               </strong>
               <p className="testing-muted">
                 Mandatory 40+ char scenario notes, server-verified Glint playtime or recorded clips/screenshots, and quarantined APK/ZIP X-Ray scans.

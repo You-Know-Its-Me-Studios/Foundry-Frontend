@@ -284,7 +284,7 @@ export function Pricing() {
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
         title="Plans & Pricing"
-        body="Three honest tiers, $0 collaborator seats, and 0% Foundry fee on Testing. Hosting costs money; transparent plans pay the servers without dark patterns."
+        body="Three plans, $0 collaborator seats, and 0% Foundry fee on Testing. Paid plans and flat sales fees cover hosting directly."
         actions={billingPeriod || undefined}
       />
       <DataState
@@ -356,7 +356,7 @@ export function Pricing() {
             <section className="passes-section" aria-labelledby="standalone-addons-heading">
               <div className="passes-section-head">
                 <h2 id="standalone-addons-heading">Standalone Storage &amp; Glint Pass</h2>
-                <p className="muted">Only two standalone options. No burst packs, no paid badges, no seat taxes.</p>
+                <p className="muted">Two standalone options: stackable storage and Glint Pass.</p>
               </div>
               <div className="commerce-pricing-grid membership-pricing-grid is-two-col">
                 <section className="commerce-plan" id="addon-storage-250">

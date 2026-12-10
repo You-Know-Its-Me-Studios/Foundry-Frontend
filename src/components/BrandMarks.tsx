@@ -69,7 +69,7 @@ export function PackageXRayBadge({
 export type ProoflineSize = "hero" | "small" | "icon";
 
 export const PROOFLINE_APPROVED_LABEL =
-  "Proofline Approved: Verified identity, shipped work, real user traction, and good standing";
+  "Proofline Approved: Verified identity, shipped work, member traction, and good standing";
 
 /** Proofline Approved custom scalloped seal with 3-node connected-dot checkmark:
  * - hero: custom seal alongside subtle "Proofline Approved" text (trust headers, X-Ray publisher)

@@ -51,12 +51,12 @@ export function robots(production = true): string {
 export function llms(): string {
   return `# Foundry
 
-> Build, test, ship, and play real software and games under one account: Foundry Projects and Alloy Hubs, 0%-fee merit-ranked Tester Suite, Package X-Ray inspected Marketplace and Courses, and Glint HTML5/WebGL browser arcade. Hive-Coding means building with AI as a team over MCP while humans own architecture, review diffs, and ship verified work.
+> Build, test, ship, and play software and games under one account: Foundry Projects and Alloy Hubs, 0%-fee merit-ranked Tester Suite, Package X-Ray inspected Marketplace and Courses, and Glint HTML5/WebGL browser arcade. Hive-Coding means building with AI as a team over MCP while humans own architecture, review diffs, and ship verified work.
 
 Public information may be indexed for search and retrieved by user-requested AI agents. Crawling member content for foundation model training or fine-tuning is not authorized without explicit creator permission. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.
 
 ## About and Help
-- [About Foundry](${CANONICAL_ORIGIN}/about.md): Founder stance, four-pillar loop, who Foundry is built for, and who should look elsewhere.
+- [About Foundry](${CANONICAL_ORIGIN}/about.md): Why Foundry exists, the four stages, who Foundry is built for, and the standards we enforce.
 - [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Pro ($19/mo or $190/yr, 5% fee, 100 GB, Glint Pass included), Studio ($39/mo or $390/yr, 3% fee, 250 GB), plus stackable +250 GB Storage ($10/mo).
 - [Foundry Testing](${CANONICAL_ORIGIN}/testing): 0%-fee merit-ranked human playtests and app checks for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
 - [Foundry Blog](${CANONICAL_ORIGIN}/blog): Engineering guides on AI coding agents, MCP workflows, local LLMs, and game asset pipelines.
@@ -518,7 +518,7 @@ const COMPARE_PAGES: Record<string, {
     summary: "Foundry Testing lets builders run $0 community tests or upfront-funded human bounties ($3 to $500 per tester) at 0% platform fee, backed by a 5-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
     points: [
       "0% Foundry platform fee on paid bounties (standard Stripe card processing passes through transparently); $0 free community tests require zero payout setup.",
-      "5-tier Bayesian merit ladder (Probation to Top-Tier) with mandatory Proof-of-Work checks and anti-slop similarity filtering.",
+      "5-tier Bayesian merit ladder (Probation to Top-Tier) with mandatory Proof-of-Work checks and duplicate-report similarity filtering.",
       "Inline claim-scoped Glint draft launches with server-verified active playtime and automatic crash capture.",
       "Package X-Ray static inspection on uploaded APK and ZIP builds plus 1-click bug export to Alloy Hub Kanban boards."
     ],

@@ -61,18 +61,16 @@ it("renders authentic Alloy chrome and Pulse feed with Proofline, Package X-Ray,
   expect(text).not.toContain("Try /amity");
   expect(text).not.toContain("\u2014");
 
-  // Working Like and Repost toggles on Pulse
-  const likeBtn = host.querySelector<HTMLButtonElement>('button[aria-label*="Like post by Nadia Cho"]')!;
-  expect(likeBtn.textContent).toContain("38");
-  await act(async () => likeBtn.click());
-  expect(likeBtn.textContent).toContain("39");
-  expect(likeBtn.getAttribute("aria-pressed")).toBe("true");
+  // Zero-vanity Pulse actions: Fork (no counter) and private Save toggle; zero Like or Repost buttons
+  expect(host.querySelector('button[aria-label*="Like post"], button[aria-label*="Repost post"]')).toBeNull();
+  const forkLink = host.querySelector<HTMLAnchorElement>('a[aria-label*="Fork post by Nadia Cho"]')!;
+  expect(forkLink.textContent?.trim()).toBe("Fork");
 
-  const repostBtn = host.querySelector<HTMLButtonElement>('button[aria-label*="Repost post by Nadia Cho"]')!;
-  expect(repostBtn.textContent).toContain("9");
-  await act(async () => repostBtn.click());
-  expect(repostBtn.textContent).toContain("10");
-  expect(repostBtn.getAttribute("aria-pressed")).toBe("true");
+  const bookmarkBtn = host.querySelector<HTMLButtonElement>('button[aria-label*="Bookmark post by Nadia Cho"]')!;
+  expect(bookmarkBtn.textContent?.trim()).toBe("Save");
+  await act(async () => bookmarkBtn.click());
+  expect(bookmarkBtn.textContent?.trim()).toBe("Saved");
+  expect(bookmarkBtn.getAttribute("aria-pressed")).toBe("true");
 
   // Filter Pulse feed to Shipped posts only
   const shippedFilter = Array.from(host.querySelectorAll<HTMLButtonElement>(".alloy-showcase-pills button")).find(

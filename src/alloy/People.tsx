@@ -66,15 +66,7 @@ function CollaboratorQuickCard({
     try {
       const result = await homeApi.follow(person.id, next);
       setFollowing(result.on);
-      setPulseProfile(current =>
-        current
-          ? {
-              ...current,
-              viewerFollows: result.on,
-              followers: Math.max(0, current.followers + (result.on ? 1 : -1))
-            }
-          : current
-      );
+      setPulseProfile(current => (current ? { ...current, viewerFollows: result.on } : current));
     } catch (cause) {
       setFollowing(!next);
       setFollowError(cause instanceof Error ? cause.message : "Could not update follow status.");
@@ -109,17 +101,6 @@ function CollaboratorQuickCard({
 
         {pulseProfile?.person.headline && (
           <p className="alloy-person-card-headline">{pulseProfile.person.headline}</p>
-        )}
-
-        {pulseProfile && (
-          <div className="alloy-person-card-stats">
-            <span>
-              <strong>{pulseProfile.followers}</strong> Followers
-            </span>
-            <span>
-              <strong>{pulseProfile.following}</strong> Following
-            </span>
-          </div>
         )}
 
         <ErrorNotice error={followError} />

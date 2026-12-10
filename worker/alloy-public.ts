@@ -70,6 +70,9 @@ export function alloyRobots(): string {
 type Env = { API_BASE_URL?: string; PAYMENT_JOB_SECRET?: string };
 type Person = { id: string; name: string; handle?: string; headline?: string };
 type Block = { kind: "text"; text: string } | { kind: "code"; code: string };
+type ForkedPost =
+  | { id: string; unavailable: true }
+  | { id: string; author: Person; blocks: Block[]; createdAt: string };
 type Post = {
   id: string;
   author: Person;
@@ -77,12 +80,10 @@ type Post = {
   tag?: string;
   createdAt: string;
   replyingTo?: Person;
-  repostedBy?: Person;
+  forkOf?: ForkedPost;
   link?: { url: string; title: string };
   resolvedEmbed?: { title: string; href: string };
   replyCount: number;
-  repostCount: number;
-  likeCount: number;
 };
 
 /** One signed-out read of the Alloy Home API: the value, "missing" for a 404, or undefined when
@@ -127,12 +128,26 @@ function readPost(value: unknown): Post | undefined {
   // An embed links to its Foundry page; a site path belongs to Foundry, not this host.
   const embedHref = isObject(value.resolvedEmbed) && isText(value.resolvedEmbed.href) ? (/^\/(?!\/)/.test(value.resolvedEmbed.href) ? FOUNDRY_ORIGIN + value.resolvedEmbed.href : /^https:\/\//i.test(value.resolvedEmbed.href) ? value.resolvedEmbed.href : undefined) : undefined;
   const embed = isObject(value.resolvedEmbed) && isText(value.resolvedEmbed.title) && embedHref ? { title: value.resolvedEmbed.title, href: embedHref } : undefined;
+  let forkOf: ForkedPost | undefined;
+  if (isObject(value.forkOf) && isId(value.forkOf.id)) {
+    if (value.forkOf.unavailable === true) {
+      forkOf = { id: value.forkOf.id, unavailable: true };
+    } else {
+      const forkAuthor = readPerson(value.forkOf.author);
+      if (forkAuthor && isText(value.forkOf.createdAt) && Array.isArray(value.forkOf.blocks)) {
+        const forkBlocks = value.forkOf.blocks.flatMap((block): Block[] =>
+          isObject(block) && block.kind === "text" && isText(block.text) ? [{ kind: "text", text: block.text }]
+            : isObject(block) && block.kind === "code" && isText(block.code) ? [{ kind: "code", code: block.code }] : []);
+        forkOf = { id: value.forkOf.id, author: forkAuthor, blocks: forkBlocks, createdAt: value.forkOf.createdAt };
+      }
+    }
+  }
   return {
     id: value.id, author, blocks, createdAt: value.createdAt,
     tag: isText(value.tag) ? value.tag : undefined,
-    replyingTo: readPerson(value.replyingTo), repostedBy: readPerson(value.repostedBy),
+    replyingTo: readPerson(value.replyingTo), forkOf,
     link, resolvedEmbed: embed,
-    replyCount: count(value.replyCount), repostCount: count(value.repostCount), likeCount: count(value.likeCount),
+    replyCount: count(value.replyCount),
   };
 }
 const readPosts = (value: unknown) => (isObject(value) && Array.isArray(value.items) ? value.items.map(readPost).filter((post): post is Post => !!post) : []);
@@ -158,15 +173,20 @@ function textBlock(text: string) {
 }
 /** A post as the app shows it (src/alloy/HomePosts.tsx PostCard), in plain HTML. */
 function postHtml(post: Post) {
+  const forkHtml = !post.forkOf
+    ? ""
+    : "unavailable" in post.forkOf
+      ? `<blockquote><p>Original post is unavailable.</p></blockquote>`
+      : `<blockquote><p>Forked from <a href="${personHref(post.forkOf.author)}">${escapeHtml(post.forkOf.author.name)}</a> · <a href="/posts/${encodeURIComponent(post.forkOf.id)}">View original</a></p>${post.forkOf.blocks.map(block => (block.kind === "text" ? textBlock(block.text) : `<pre><code>${escapeHtml(block.code)}</code></pre>`)).join("")}</blockquote>`;
   const parts = [
     post.tag && TAGS[post.tag] ? `<p>${TAGS[post.tag]}</p>` : "",
-    post.repostedBy ? `<p>Reposted by <a href="${personHref(post.repostedBy)}">${escapeHtml(post.repostedBy.name)}</a></p>` : "",
     `<header><a href="${personHref(post.author)}"><strong>${escapeHtml(post.author.name)}</strong></a>${post.author.handle ? ` @${escapeHtml(post.author.handle)}` : ""} · <a href="/posts/${encodeURIComponent(post.id)}"><time datetime="${escapeHtml(post.createdAt)}">${day(post.createdAt)}</time></a></header>`,
     post.replyingTo ? `<p>Replying to <a href="${personHref(post.replyingTo)}">@${escapeHtml(post.replyingTo.handle || post.replyingTo.name)}</a></p>` : "",
     ...post.blocks.map(block => (block.kind === "text" ? textBlock(block.text) : `<pre><code>${escapeHtml(block.code)}</code></pre>`)),
     post.link ? `<p><a href="${escapeHtml(post.link.url)}" rel="nofollow ugc">${escapeHtml(post.link.title)}</a></p>` : "",
     post.resolvedEmbed ? `<p><a href="${escapeHtml(post.resolvedEmbed.href)}">${escapeHtml(post.resolvedEmbed.title)}</a></p>` : "",
-    `<footer>${plural(post.replyCount, "reply", "replies")} · ${plural(post.repostCount, "repost", "reposts")} · ${plural(post.likeCount, "spark", "sparks")}</footer>`,
+    forkHtml,
+    `<footer>${plural(post.replyCount, "reply", "replies")}</footer>`,
   ];
   return `<article aria-label="Post by ${escapeHtml(post.author.name)}">${parts.join("")}</article>`;
 }
@@ -216,9 +236,7 @@ export async function alloyPage(request: Request, url: URL, env?: Env): Promise<
     const member = isObject(profile) ? readPerson(profile.person) : undefined;
     if (!isObject(profile) || !member) return shell(own, INDEX);
     const canonical = `${ALLOY_ORIGIN}/people/${member.id}`;
-    const count = (field: unknown) => (typeof field === "number" && field >= 0 ? field : 0);
-    const followers = count(profile.followers), following = count(profile.following);
-    const head = `<header><h1>${escapeHtml(member.name)}</h1>${member.handle ? `<p>@${escapeHtml(member.handle)}</p>` : ""}${member.headline ? `<p>${escapeHtml(member.headline)}</p>` : ""}<p>${plural(followers, "Follower", "Followers")} · ${following.toLocaleString("en-US")} Following</p></header>`;
+    const head = `<header><h1>${escapeHtml(member.name)}</h1>${member.handle ? `<p>@${escapeHtml(member.handle)}</p>` : ""}${member.headline ? `<p>${escapeHtml(member.headline)}</p>` : ""}</header>`;
     return {
       canonical, robots: INDEX,
       title: `${member.name}${member.handle ? ` (@${member.handle})` : ""} · Alloy`,
@@ -231,14 +249,14 @@ export async function alloyPage(request: Request, url: URL, env?: Env): Promise<
 }
 export const indexesAlloyPage = (robots: string) => robots === INDEX;
 
-/** For the hourly IndexNow job (worker/indexnow.ts): the posts on the first page of the public
- * Pulse feed with when they were posted. Replies and reposts are left out; a reply's page is its
- * thread's root and a repost is someone else's post. Throws when the feed can't be read. */
+/** For the hourly IndexNow job (worker/indexnow.ts): the top-level posts on the first page of the
+ * public Pulse feed with when they were posted. Replies are left out because a reply's canonical
+ * page is its thread's root. Throws when the feed can't be read. */
 export async function alloyRecentPosts(env: Env): Promise<{ loc: string; lastmod: string }[]> {
   const feed = await readPublic(new Request(ALLOY_ORIGIN + FEED_PATH), "/feed", env);
   if (!isObject(feed) || !Array.isArray(feed.items)) throw new Error("The public Pulse feed could not be read.");
   return readPosts(feed)
-    .filter(post => !post.replyingTo && !post.repostedBy)
+    .filter(post => !post.replyingTo)
     .map(post => ({ loc: `${ALLOY_ORIGIN}/posts/${post.id}`, lastmod: post.createdAt }));
 }
 

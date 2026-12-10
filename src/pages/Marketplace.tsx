@@ -226,7 +226,7 @@ export function Marketplace() {
               </Field>
             </BrowseFilterSection>
             <BrowseFilterSection
-              label="No-Slop &amp; Code Integrity"
+              label="AI Disclosure &amp; Code Integrity"
               count={
                 (params.get("aiFilter") ? 1 : 0) +
                 (params.get("xrayClean") === "1" ? 1 : 0)
@@ -304,7 +304,7 @@ export function Marketplace() {
       >
         <section
           className="panel"
-          aria-label="Package X-Ray and No-Slop verification"
+          aria-label="Package X-Ray and AI disclosure"
           style={{
             display: "flex",
             flexWrap: "wrap",

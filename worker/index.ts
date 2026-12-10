@@ -130,7 +130,7 @@ function readMetadata(
       typeof portfolio.title !== "string"
     )
       return undefined;
-    title = `${profile.name} — ${portfolio.title}`;
+    title = `${profile.name} · ${portfolio.title}`;
     description = portfolio.description || profile.bio;
     image = profile.avatar;
   }

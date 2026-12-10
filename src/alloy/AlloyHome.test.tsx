@@ -6,9 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FoundryEmbed, HomePost } from "./homeApi";
 
 const mocks = vi.hoisted(() => ({
-  like: vi.fn(),
-  repost: vi.fn(),
   bookmark: vi.fn(),
+  create: vi.fn(),
   feed: vi.fn(),
   rail: vi.fn(),
   unread: vi.fn(),
@@ -25,9 +24,8 @@ vi.mock("./homeApi", async importOriginal => {
     ...module,
     homeApi: {
       ...module.homeApi,
-      like: mocks.like,
-      repost: mocks.repost,
       bookmark: mocks.bookmark,
+      create: mocks.create,
       feed: mocks.feed,
       rail: mocks.rail,
       unread: mocks.unread,
@@ -70,9 +68,7 @@ vi.mock("../app/state", async importOriginal => ({
     mocks.app.data.session.profileId ? { id: "me", name: "Member", handle: "member" } : null
 }));
 vi.mock("../app/impressions", () => ({
-  usePostImpression: () => undefined,
-  useProductImpression: () => undefined,
-  countPostSeen: vi.fn()
+  useProductImpression: () => undefined
 }));
 vi.mock("./HomeRightRail", () => ({
   HomeRightRail: () => null,
@@ -96,11 +92,6 @@ const post = (change: Partial<HomePost> = {}): HomePost => ({
   blocks: [{ kind: "text", text: "Shipped the level editor." }],
   createdAt: new Date().toISOString(),
   replyCount: 0,
-  repostCount: 2,
-  likeCount: 4,
-  impressionCount: 10,
-  liked: false,
-  reposted: false,
   bookmarked: false,
   mine: false,
   ...change
@@ -155,77 +146,39 @@ const settle = (save: () => void) =>
     await new Promise(resolve => setTimeout(resolve, 0));
   });
 
-describe("Alloy Home post actions", () => {
-  it("sparks a post at once and keeps it when the save succeeds", async () => {
-    const save = deferred();
-    mocks.like.mockReturnValueOnce(save.promise);
-    await render(<Card initial={post()} />);
-    await tap(control("alloy-home-like"));
-    expect(control("alloy-home-like").getAttribute("aria-pressed")).toBe("true");
-    expect(control("alloy-home-like").getAttribute("aria-label")).toBe("Undo Spark, 5 sparks");
-    expect(mocks.like).toHaveBeenCalledWith("post-1", true);
-    await settle(save.resolve);
-    expect(control("alloy-home-like").getAttribute("aria-pressed")).toBe("true");
+describe("Alloy Pulse post actions (zero vanity + Fork)", () => {
+  it("omits likes, reposts, and view counts while rendering Reply, Fork, Bookmark, and Copy Link", async () => {
+    await render(<Card initial={post({ replyCount: 3 })} />);
+    expect(host.querySelector(".alloy-home-like, .alloy-home-repost, .alloy-home-impressions")).toBeNull();
+    expect(host.querySelector(".alloy-home-fork")).not.toBeNull();
+    expect(host.querySelector(".alloy-home-fork")?.textContent).toContain("Fork");
+    expect(host.querySelector('[aria-label="Reply, 3 replies"]')).not.toBeNull();
+    expect(host.querySelector(".alloy-home-bookmark")).not.toBeNull();
+    expect(host.querySelector(".alloy-home-share")).not.toBeNull();
   });
 
-  it("puts a failed Spark back and says why", async () => {
-    const save = deferred();
-    mocks.like.mockReturnValueOnce(save.promise);
-    await render(<Card initial={post()} />);
-    await tap(control("alloy-home-like"));
-    await settle(() => save.reject(new Error("Sparks are unavailable right now.")));
-    expect(control("alloy-home-like").getAttribute("aria-pressed")).toBe("false");
-    expect(control("alloy-home-like").getAttribute("aria-label")).toBe("Spark, 4 sparks");
-    expect(host.textContent).toContain("Sparks are unavailable right now.");
-  });
+  it("renders a ForkedPostCard on forked posts and an unavailable placeholder when the original was deleted", async () => {
+    await render(
+      <Card
+        initial={post({
+          forkOf: {
+            id: "orig-1",
+            author: { id: "sam", name: "Sam Dev", handle: "sam" },
+            blocks: [{ kind: "text", text: "Flat chunk buffers cut frame time in half." }],
+            tag: "build-log",
+            createdAt: new Date().toISOString()
+          }
+        })}
+      />
+    );
+    expect(host.textContent).toContain("Forked from");
+    expect(host.textContent).toContain("@sam");
+    expect(host.querySelector(".alloy-home-fork-card")?.textContent).toContain("Flat chunk buffers");
 
-  it("saves only the final state after a quick double tap", async () => {
-    const first = deferred();
-    mocks.like.mockReturnValueOnce(first.promise).mockResolvedValueOnce({ on: false });
-    await render(<Card initial={post()} />);
-    await tap(control("alloy-home-like"));
-    await tap(control("alloy-home-like"));
-    expect(control("alloy-home-like").getAttribute("aria-label")).toBe("Spark, 4 sparks");
-    await settle(first.resolve);
-    expect(mocks.like.mock.calls).toEqual([
-      ["post-1", true],
-      ["post-1", false]
-    ]);
-    expect(control("alloy-home-like").getAttribute("aria-pressed")).toBe("false");
-  });
-
-  it("reposts with its turn on the member's own tap, and undoes without one", async () => {
-    mocks.repost.mockResolvedValue({ on: true });
-    await render(<Card initial={post()} />);
-    await tap(control("alloy-home-repost"));
-    expect(control("alloy-home-repost").getAttribute("aria-pressed")).toBe("true");
-    expect(control("alloy-home-repost").getAttribute("aria-label")).toBe("Undo Repost, 3 reposts");
-    expect(control("alloy-home-repost").hasAttribute("data-turning")).toBe(true);
-    expect(mocks.repost).toHaveBeenCalledWith("post-1", true);
-    await tap(control("alloy-home-repost"));
-    expect(control("alloy-home-repost").getAttribute("aria-label")).toBe("Repost, 2 reposts");
-    expect(control("alloy-home-repost").hasAttribute("data-turning")).toBe(false);
-    expect(mocks.repost).toHaveBeenLastCalledWith("post-1", false);
-  });
-
-  it("ends the turn when a repost is rolled back, and has none with reduced motion", async () => {
-    const save = deferred();
-    mocks.repost.mockReturnValueOnce(save.promise);
-    await render(<Card initial={post()} />);
-    await tap(control("alloy-home-repost"));
-    await settle(() => save.reject(new Error("Reposting failed.")));
-    expect(control("alloy-home-repost").getAttribute("aria-pressed")).toBe("false");
-    expect(control("alloy-home-repost").hasAttribute("data-turning")).toBe(false);
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query.includes("reduce"),
-      media: query,
-      addEventListener() {},
-      removeEventListener() {}
-    }));
-    mocks.repost.mockResolvedValueOnce({ on: true });
-    await tap(control("alloy-home-repost"));
-    expect(control("alloy-home-repost").getAttribute("aria-pressed")).toBe("true");
-    expect(control("alloy-home-repost").hasAttribute("data-turning")).toBe(false);
+    await render(<Card key="unavailable" initial={post({ forkOf: { id: "orig-1", unavailable: true } })} />);
+    expect(host.querySelector(".alloy-home-fork-card.is-unavailable")?.textContent).toContain(
+      "Original post is unavailable."
+    );
   });
 
   it("bookmarks at once and returns the bookmark when saving fails", async () => {
@@ -240,12 +193,12 @@ describe("Alloy Home post actions", () => {
     expect(control("alloy-home-bookmark").getAttribute("aria-label")).toBe("Bookmark");
   });
 
-  it("shows read-only counts to visitors", async () => {
+  it("shows only reply navigation and Copy Link to signed-out visitors with zero vanity metrics", async () => {
     mocks.app.data.session.profileId = null;
-    await render(<Card initial={post({ repostCount: 1 })} />);
-    expect(host.querySelector(".alloy-home-like, .alloy-home-repost, .alloy-home-bookmark")).toBeNull();
-    expect(host.querySelector('[aria-label="4 sparks"]')).not.toBeNull();
-    expect(host.querySelector('[aria-label="1 reposts"]')).not.toBeNull();
+    await render(<Card initial={post({ replyCount: 2 })} />);
+    expect(host.querySelector(".alloy-home-fork, .alloy-home-bookmark")).toBeNull();
+    expect(host.querySelector('[aria-label="2 replies"]')).not.toBeNull();
+    expect(host.querySelector(".alloy-home-share")).not.toBeNull();
   });
 
   it("renders a compact Proofline icon beside approved authors without a text pill", async () => {
@@ -283,7 +236,7 @@ describe("Alloy Home tag filters", () => {
 
   it("reads the tag from the address and shows it as the selected filter", async () => {
     await render(<HomeFeedPage />, "/alloy?tag=shipped");
-    expect(lastFilter()).toEqual({ tab: "for-you", tag: "shipped" });
+    expect(lastFilter()).toEqual({ tab: "stream", tag: "shipped" });
     expect(pills()).toEqual([
       ["All", "false"],
       ["Shipped", "true"],
@@ -298,15 +251,15 @@ describe("Alloy Home tag filters", () => {
 
   it("switches tags from the pills, clears one tapped again, and ignores an unknown tag", async () => {
     await render(<HomeFeedPage />, "/alloy?tag=nonsense");
-    expect(lastFilter()).toEqual({ tab: "for-you" });
+    expect(lastFilter()).toEqual({ tab: "stream" });
     expect(pill("All").getAttribute("aria-pressed")).toBe("true");
     await tap(pill("Code"));
     expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("?tag=code");
-    expect(lastFilter()).toEqual({ tab: "for-you", tag: "code" });
+    expect(lastFilter()).toEqual({ tab: "stream", tag: "code" });
     expect(host.textContent).toContain("No Code posts yet.");
     await tap(pill("Code"));
     expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("");
-    expect(lastFilter()).toEqual({ tab: "for-you" });
+    expect(lastFilter()).toEqual({ tab: "stream" });
   });
 });
 
@@ -585,8 +538,6 @@ describe("Unified Master-Detail Inbox", () => {
     mocks.alloyDirectory = null;
     mocks.person.mockResolvedValue({
       person: { id: "ada", name: "Ada Builder", handle: "ada", headline: "Graphics programmer" },
-      followers: 12,
-      following: 5,
       viewerFollows: false,
       self: false
     });

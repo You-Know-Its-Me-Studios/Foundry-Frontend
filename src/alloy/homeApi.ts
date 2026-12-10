@@ -90,9 +90,22 @@ export type FoundryEmbed =
     });
 export type EmbedRef = { kind: FoundryEmbed["kind"]; id: string };
 
+export type ForkedPost =
+  | {
+      id: string;
+      author: HomePerson;
+      blocks: PostBlock[];
+      tag?: HomeTag;
+      image?: { mediaId?: string; src?: string; alt: string };
+      link?: LinkPreview;
+      resolvedEmbed?: FoundryEmbed;
+      cardFromLink?: boolean;
+      createdAt: string;
+    }
+  | { id: string; unavailable: true };
+
 export type HomePost = {
   id: string;
-  /** Profile timelines key each entry, since a post and its repost can both appear. */
   entryId?: string;
   author: HomePerson;
   blocks: PostBlock[];
@@ -107,15 +120,10 @@ export type HomePost = {
   replyToId?: string;
   rootId?: string;
   replyingTo?: HomePerson;
-  repostedBy?: HomePerson;
+  /** Original top-level post that this post forks with its own written take. */
+  forkOf?: ForkedPost;
   createdAt: string;
   replyCount: number;
-  repostCount: number;
-  likeCount: number;
-  /** Unique people who have seen the post. */
-  impressionCount: number;
-  liked: boolean;
-  reposted: boolean;
   bookmarked: boolean;
   mine: boolean;
 };
@@ -128,8 +136,6 @@ export type HomeThread = {
 };
 export type HomeProfile = {
   person: HomePerson & { headline: string };
-  followers: number;
-  following: number;
   viewerFollows: boolean;
   viewerDevlogSubscribed?: boolean;
   self: boolean;
@@ -158,7 +164,7 @@ export type SchedulePostInput = {
 };
 export type HomeActivity = {
   id: string;
-  kind: "follow" | "reply" | "repost" | "like";
+  kind: "reply" | "fork";
   actor: HomePerson;
   createdAt: string;
   unread: boolean;
@@ -169,13 +175,13 @@ export type NewPost = {
   blocks: PostBlock[];
   imageMediaId?: string;
   replyToId?: string;
+  forkOfId?: string;
   tag?: HomeTag;
   embed?: EmbedRef;
 };
-/** For You is ranked; Following is newest first. A tag or search narrows either. */
+/** Stream and Following are both strictly chronological (newest first). A tag or search narrows either. */
 export type FeedFilter = {
-  tab: "for-you" | "following";
-  sort?: "ranked" | "recent";
+  tab: "stream" | "following";
   noSlop?: boolean;
   tag?: HomeTag;
   q?: string;
@@ -220,8 +226,7 @@ const page = (after?: string) => (after ? `?${new URLSearchParams({ after })}` :
 const at = (id: string) => encodeURIComponent(id);
 function feedQuery(filter: FeedFilter, after?: string) {
   const params = new URLSearchParams();
-  if (filter.tab !== "for-you") params.set("tab", filter.tab);
-  if (filter.sort && filter.sort !== "ranked") params.set("sort", filter.sort);
+  if (filter.tab !== "stream") params.set("tab", filter.tab);
   if (filter.noSlop) params.set("noSlop", "true");
   if (filter.tag) params.set("tag", filter.tag);
   if (filter.q) params.set("q", filter.q);
@@ -253,10 +258,6 @@ export const homeApi = {
   seen: () => request(`${base}/activity/seen`, "POST"),
   create: (post: NewPost) => request<HomePost>(`${base}/posts`, "POST", post),
   remove: (id: string) => request(`${base}/posts/${at(id)}`, "DELETE"),
-  like: (id: string, on: boolean) =>
-    request<{ on: boolean }>(`${base}/posts/${at(id)}/like`, "POST", { on }),
-  repost: (id: string, on: boolean) =>
-    request<{ on: boolean }>(`${base}/posts/${at(id)}/repost`, "POST", { on }),
   bookmark: (id: string, on: boolean) =>
     request<{ on: boolean }>(`${base}/posts/${at(id)}/bookmark`, "POST", { on }),
   follow: (id: string, on: boolean) =>

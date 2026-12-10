@@ -503,7 +503,7 @@ export function WorkspaceTesting() {
                 <Empty
                   icon="project"
                   title="No hosted test requests"
-                  body="Post a $0 open community test or upfront-funded paid bounty to collect real human feedback."
+                  body="Post a $0 open community test or upfront-funded paid bounty to collect human feedback."
                   action={
                     <Link className="button" to="/testing/new">
                       Post a Test Request

@@ -48,7 +48,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     slug: "itch-io",
     navLabel: "Foundry & Glint vs itch.io",
     title: "Foundry & Glint vs itch.io for Indie Browser Games & Tools",
-    eyebrow: "Honest Platform Comparison · Games & Dev Tools",
+    eyebrow: "Platform Comparison · Games & Dev Tools",
     answerIntro:
       "itch.io is the largest established indie game catalog with flexible open revenue sharing (0% to 30%, 10% default). Foundry pairs Glint, a browser game arcade with managed multiplayer rooms, cloud saves, Brotli auto-repackaging, and zero-network sandboxing, with Package X-Ray inspected dev tools and Alloy team workspaces under one free account.",
     competitorName: "itch.io",
@@ -118,7 +118,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     slug: "gumroad",
     navLabel: "Foundry vs Gumroad",
     title: "Foundry Marketplace vs Gumroad for Indie Dev Tools & Assets",
-    eyebrow: "Honest Platform Comparison · Fees & Trust",
+    eyebrow: "Platform Comparison · Fees & Trust",
     answerIntro:
       "Gumroad charges 10% plus $0.50 per direct sale (or 30% through Gumroad Discover) and acts as Merchant of Record for global sales tax. Foundry Marketplace charges 10% flat with zero $0.50 surcharge on Free, drops to 5% on Pro ($19/mo) or 3% on Studio ($39/mo) via unified Stripe Connect payouts, and runs Package X-Ray static inspection on every release.",
     competitorName: "Gumroad",
@@ -187,7 +187,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     slug: "linktree-for-developers",
     navLabel: "Foundry vs Linktree for Devs",
     title: "Foundry Business Card & Link Hub vs Linktree for Developers",
-    eyebrow: "Honest Platform Comparison · Developer Presence",
+    eyebrow: "Platform Comparison · Developer Presence",
     answerIntro:
       "Linktree is a fast general link-in-bio page with a free tier for basic links. Foundry includes a free unified creator hub (/people/:handle) with basic Link-in-Bio links, a free 3D Business Card Studio with live QR, vCard, and 300-DPI print PDF export, and a free local PDF/Word resume builder. Pro ($19/mo) adds click analytics, a custom-domain white-label portfolio, NDA vaults, and Hire Me lead capture.",
     competitorName: "Linktree",
@@ -220,7 +220,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     ],
     chooseFoundry: [
       "You want a free 3D digital and print-ready business card with live QR and vCard before a meetup, hackathon, or conference.",
-      "You want your links, portfolio, NDA client vault, storefront, and Glint games tied to real shipped software and verified credits."
+      "You want your links, portfolio, NDA client vault, storefront, and Glint games tied to shipped software and verified credits."
     ],
     chooseAlternative: [
       "You only need a simple free link list for social bios with zero interest in business cards, portfolios, or developer workspaces.",
@@ -250,7 +250,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     slug: "dopresskit-press-kitty",
     navLabel: "Foundry vs dopresskit()",
     title: "Foundry Live Presskit vs dopresskit() & Press Kitty",
-    eyebrow: "Honest Platform Comparison · Indie Press Kits",
+    eyebrow: "Platform Comparison · Indie Press Kits",
     answerIntro:
       "dopresskit() (PHP) and static generators like Press Kitty are free, self-hosted press kit tools you deploy manually via XML/Markdown files. Foundry compiles a free Live Project Presskit automatically from your project milestones, media gallery, verified team credits, and Built With stack, plus a free GitHub repository importer.",
     competitorName: "dopresskit() / Press Kitty",
@@ -313,7 +313,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     slug: "discord-for-game-teams",
     navLabel: "Alloy vs Discord for Teams",
     title: "Alloy Hubs vs Discord for Indie Game & Software Teams",
-    eyebrow: "Honest Platform Comparison · Team Collaboration",
+    eyebrow: "Platform Comparison · Team Collaboration",
     answerIntro:
       "Discord excels at casual community servers and live voice hangouts, but build feedback, task ownership, and decisions quickly get buried in chat scrollback. Alloy (included free with Foundry) gives indie teams structured Hubs with Rooms, a Kanban board, side-by-side Workbench visual build review, file-scope locks for AI coding agents, and verifiable Contribution Receipts.",
     competitorName: "Discord",
@@ -382,7 +382,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     slug: "playtesting-platforms",
     navLabel: "Foundry Testing vs testfi.app & getplaytests.dev",
     title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
-    eyebrow: "Honest Platform Comparison · Playtesting & QA",
+    eyebrow: "Platform Comparison · Playtesting & QA",
     answerIntro:
       "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry Testing takes a 0% platform fee, supports both $0 open community tests and upfront-funded human bounties ($3 to $500 per tester), enforces merit-ranked quality tiers, and connects directly to Glint draft builds, Package X-Ray binary scans, and Alloy Kanban.",
     competitorName: "testfi.app / getplaytests.dev",
@@ -394,7 +394,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Tester quality & device enforcement",
-        foundry: "5-tier Bayesian merit ladder (Probation, Unproven, Proven, Trusted, Top-Tier) plus enforced Mobile, Desktop, or Either targeting on Web URL tests (blocking phone testers from claiming or submitting desktop-only web apps), mandatory 40+ char scenario notes, media or verified playtime proof, and anti-slop similarity checks.",
+        foundry: "5-tier Bayesian merit ladder (Probation, Unproven, Proven, Trusted, Top-Tier) plus enforced Mobile, Desktop, or Either targeting on Web URL tests (blocking phone testers from claiming or submitting desktop-only web apps), mandatory 40+ char scenario notes, media or verified playtime proof, and duplicate-report similarity checks.",
         alternative: "Generic Web links that let testers phone in desktop web apps on mobile devices, with limited transparent per-tester merit history or creator-side reliability scores."
       },
       {
@@ -419,9 +419,9 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       }
     ],
     chooseFoundry: [
-      "You want 100% of your testing budget to reach real humans at 0% platform fee, or you want $0 community testing without paying per-seat QA subscriptions.",
+      "You want 100% of your testing budget to go to human testers at 0% platform fee, or you want $0 community testing without paying per-seat QA subscriptions.",
       "You build browser games on Glint, ship APK/ZIP releases that need Package X-Ray trust checks, or triage bugs inside an Alloy Hub Kanban board.",
-      "You want bidirectional accountability where sharp testers climb into paid work and low-effort AI filler gets dropped into Probation."
+      "You want bidirectional accountability where reliable testers unlock paid work and low-effort submissions drop into Probation."
     ],
     chooseAlternative: [
       "You want a managed enterprise QA vendor or agency to recruit niche demographics, run scheduled live interviews, or handle Steam/console NDA logistics for you.",
@@ -471,7 +471,7 @@ export function ComparePage() {
       <PageFrame>
         <div className="studio-toolkit-root">
           <PageHead
-            eyebrow="Transparent Platform Comparisons"
+            eyebrow="Platform Comparisons"
             title="How Foundry Compares"
             body="Side-by-side comparisons of Foundry, Alloy, and Glint against the tools indie developers usually stitch together. Exact fees and tradeoffs."
           />
@@ -575,7 +575,7 @@ export function ComparePage() {
           </div>
         </section>
 
-        <section className="toolkit-grid-2" aria-label="Honest tradeoffs">
+        <section className="toolkit-grid-2" aria-label="Platform tradeoffs">
           <article className="toolkit-card">
             <h2 style={{ display: "inline-flex", alignItems: "center", gap: 8, margin: 0, fontSize: 19 }}>
               <ShieldCheck size={19} aria-hidden="true" />

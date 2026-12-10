@@ -467,7 +467,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     </p>
                   </BrowseFilterSection>
                   <BrowseFilterSection
-                    label="No-Slop &amp; Owner Quality"
+                    label="AI Policy &amp; Owner Quality"
                     count={
                       (params.get("aiFilter") ? 1 : 0) +
                       (params.get("responsiveOwners") === "true" ? 1 : 0) +

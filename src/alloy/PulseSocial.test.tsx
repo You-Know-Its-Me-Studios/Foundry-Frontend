@@ -58,9 +58,7 @@ vi.mock("../app/state", async importOriginal => ({
 }));
 
 vi.mock("../app/impressions", () => ({
-  usePostImpression: () => undefined,
-  useProductImpression: () => undefined,
-  countPostSeen: vi.fn()
+  useProductImpression: () => undefined
 }));
 
 vi.mock("../uploads/hooks", () => ({
@@ -83,11 +81,6 @@ const samplePost = (patch: Partial<HomePost> = {}): HomePost => ({
   blocks: [{ kind: "text", text: "Shipped playable build." }],
   createdAt: new Date().toISOString(),
   replyCount: 1,
-  repostCount: 0,
-  likeCount: 2,
-  impressionCount: 5,
-  liked: false,
-  reposted: false,
   bookmarked: false,
   mine: false,
   ...patch
@@ -341,8 +334,6 @@ describe("Scheduled Pulse posts and Devlog Digest wiring", () => {
   it("wires Devlog Digest subscribe/unsubscribe toggle on other creators' Pulse profiles", async () => {
     const creatorProfile: HomeProfile = {
       person: { id: "tomas", name: "Tomas Vega", handle: "tvega", headline: "Netcode builder" },
-      followers: 12,
-      following: 4,
       viewerFollows: false,
       viewerDevlogSubscribed: false,
       self: false
@@ -376,14 +367,84 @@ describe("Scheduled Pulse posts and Devlog Digest wiring", () => {
 });
 
 describe("Pulse feed framing, thread toolbar removal, and mobile composer collapse", () => {
-  it("consolidates desktop tags and Latest / No AI Drops into one filter bar row", async () => {
+  it("renders Stream tab (chronological) and consolidates tags + No AI Drops into one filter bar row with zero clout counters", async () => {
     await render(<HomeFeedPage />);
+    const tabs = [...host.querySelectorAll('[role="tablist"] [role="tab"]')].map(t => t.textContent);
+    expect(tabs).toEqual(["Stream", "Following", "Activity", "Bookmarks"]);
     const bar = host.querySelector(".alloy-home-filterbar");
     expect(bar).not.toBeNull();
     const tags = [...bar!.querySelectorAll('[aria-label="Filter by tag"] button')].map(b => b.textContent);
     const options = [...bar!.querySelectorAll('[aria-label="Feed view options"] button')].map(b => b.textContent);
     expect(tags).toEqual(["All", "Shipped", "Build Log", "Feedback", "Code", "Recruiting"]);
-    expect(options).toEqual(["Latest", "No AI Drops"]);
+    expect(options).toEqual(["No AI Drops"]);
+    expect(host.querySelector(".alloy-home-like, .alloy-home-repost, .alloy-home-impressions")).toBeNull();
+  });
+
+  it("opens the Fork modal from a post, blocks empty forks, and publishes a Fork with original commentary", async () => {
+    mocks.app.data.session.profileId = "viewer-fork-modal";
+    const original = samplePost({ id: "orig-42", blocks: [{ kind: "text", text: "Flat chunk buffers cut frame time in half." }] });
+    const createdFork = samplePost({
+      id: "fork-99",
+      blocks: [{ kind: "text", text: "Packing normals into 10-10-10-2 saved another 35%." }],
+      forkOf: {
+        id: original.id,
+        author: original.author,
+        blocks: original.blocks,
+        createdAt: original.createdAt
+      }
+    });
+    mocks.feed.mockResolvedValue({ items: [original] });
+    mocks.create.mockResolvedValue(createdFork);
+
+    await render(<HomeFeedPage />);
+    const forkBtn = host.querySelector<HTMLButtonElement>(".alloy-home-fork")!;
+    expect(forkBtn).not.toBeNull();
+    await click(forkBtn);
+
+    const dialog = host.querySelector(".alloy-home-fork-modal")!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.querySelector(".alloy-home-fork-card")?.textContent).toContain("Flat chunk buffers");
+
+    const submitBtn = dialog.querySelector<HTMLButtonElement>(".alloy-home-post-button")!;
+    expect(submitBtn.disabled).toBe(true);
+
+    const input = dialog.querySelector<HTMLTextAreaElement>("textarea.alloy-home-input")!;
+    await setInput(input, "Packing normals into 10-10-10-2 saved another 35%.");
+    expect(submitBtn.disabled).toBe(false);
+
+    await act(async () => {
+      dialog
+        .querySelector("form.alloy-home-composer")!
+        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        forkOfId: "orig-42",
+        blocks: [{ kind: "text", text: "Packing normals into 10-10-10-2 saved another 35%." }]
+      })
+    );
+    expect(host.querySelector(".alloy-home-fork-modal")).toBeNull();
+    expect(host.textContent).toContain("Packing normals into 10-10-10-2 saved another 35%.");
+  });
+
+  it("hides public follower and following counts on Pulse profile pages", async () => {
+    mocks.person.mockResolvedValue({
+      person: { id: "tomas", name: "Tomas Vega", handle: "tvega", headline: "Netcode builder" },
+      viewerFollows: false,
+      viewerDevlogSubscribed: false,
+      self: false
+    });
+    mocks.personPosts.mockResolvedValue({ items: [] });
+
+    await render(
+      <Routes>
+        <Route path="/alloy/people/:personId" element={<HomeProfilePage />} />
+      </Routes>,
+      "/alloy/people/tomas"
+    );
+
+    expect(host.querySelector(".alloy-home-counts")).toBeNull();
+    expect(host.textContent).not.toMatch(/\bFollowers\b/);
   });
 
   it("clears the redundant Pulse breadcrumb toolbar on Thread view", async () => {

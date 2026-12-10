@@ -1106,7 +1106,7 @@ export function TestingClaimWorkbench() {
                 >
                   <h2>File 48-Hour Appeal</h2>
                   <p className="testing-muted">
-                    If you delivered real Proof of Work and followed the required scenarios, submit an appeal. Frivolous appeals incur +2 slop strikes; bad-faith rejections force payout.
+                    If you delivered Proof of Work and followed the required scenarios, submit an appeal. Frivolous appeals incur +2 quality strikes; bad-faith rejections force payout.
                   </p>
                   <Field label="Appeal Statement (min 20 characters)" name="appealNote" required>
                     <textarea

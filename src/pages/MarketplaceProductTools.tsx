@@ -413,7 +413,7 @@ function CoCreatorSplitLedger({ productId }: { productId: string }) {
         <div>
           <strong style={{ fontSize: 14 }}>Co-Creator Revenue Splits &amp; Net Ledger</strong>
           <p className="toolkit-card-sub">
-            Track signed collaborator percentages against real settled net proceeds (after Stripe
+            Track signed collaborator percentages against settled net proceeds (after Stripe
             and platform fees) and export cent-accurate payout CSVs.
           </p>
         </div>

@@ -40,18 +40,6 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.alloy-app .alloy-person-card-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  color: var(--alloy-secondary);
-  font-size: 13px;
-}
-.alloy-app .alloy-person-card-stats strong {
-  color: var(--alloy-text);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .alloy-app .alloy-person-card-actions {
   display: flex;
   flex-wrap: wrap;

@@ -398,7 +398,7 @@ export function TestingCreate() {
         <PageHead
           eyebrow="Foundry Testing · 0% Platform Fee"
           title="Post a Test Request"
-          body="Define concrete test scenarios, pick your build target, and publish in under a minute."
+          body="Define test scenarios, pick your build target, and publish your request."
           actions={
             <Link className="button subtle" to="/testing">
               <ArrowLeft size={15} aria-hidden="true" />

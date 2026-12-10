@@ -72,6 +72,6 @@ A Hub's owner can export the whole Hub as a file. That export includes what memb
 
 - Leave a Hub from **More Hub Actions** on its Briefing. An owner transfers ownership first, from **Hub Settings > Transfer Ownership**.
 - Deleting a Pulse post removes its text, image and preview. Other people's replies stay under a placeholder.
-- If you delete your Foundry account, your messages and shared work in other people's conversations and Hubs remain under "Deleted member." Your Pulse posts become placeholders, and your sparks, reposts, bookmarks, and follows are removed. Solo Hubs you own are deleted, and Hubs with other members must be transferred or deleted before you can delete your account.
+- If you delete your Foundry account, your messages and shared work in other people's conversations and Hubs remain under "Deleted member." Your Pulse posts become placeholders, and your bookmarks and follows are removed. Solo Hubs you own are deleted, and Hubs with other members must be transferred or deleted before you can delete your account.
 
 See [Privacy and Your Data](/help/foundry/privacy-and-your-data) for how Foundry handles your account data.

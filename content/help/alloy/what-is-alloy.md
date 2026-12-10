@@ -43,7 +43,7 @@ Alloy is included on every Foundry plan, including **Free**, with $0 per collabo
 | | Free | Pro and Studio |
 | --- | --- | --- |
 | Read Pulse | Yes, even signed out | Yes |
-| Post, reply, spark, repost and follow on Pulse | Yes, with a verified email | Yes (plus scheduled Pulse posts) |
+| Post, reply, fork, bookmark and follow on Pulse | Yes, with a verified email | Yes (plus scheduled Pulse posts) |
 | Direct and group messages | Yes, in Alloy and in Foundry | Yes |
 | Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes (10 MB attachments) | Yes (10 MB attachments; Studio adds Client Review Portals) |
 | Dashboard, People and Search | Yes | Yes |

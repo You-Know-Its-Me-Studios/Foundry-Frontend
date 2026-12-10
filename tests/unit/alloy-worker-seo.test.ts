@@ -48,17 +48,19 @@ const json = (value: unknown) => new Response(JSON.stringify(value), { status: 2
 const ada = { id: "person-ada", name: "Ada <Lovelace>", handle: "ada" };
 const post = (id: string, text: string, extra: Record<string, unknown> = {}) => ({
   id, author: ada, blocks: [{ kind: "text", text }], createdAt: "2026-12-02T19:26:51.691Z",
-  replyCount: 1, repostCount: 0, likeCount: 2, impressionCount: 9, liked: false, reposted: false, bookmarked: false, mine: false, ...extra,
+  replyCount: 1, bookmarked: false, mine: false, ...extra,
 });
 const root = post("post-root", "Shipped the level editor today.\n\nIt saves to the cloud.", { tag: "shipped" });
 const reply = post("post-reply", "Looks great!", { replyingTo: ada });
+const forked = post("post-fork", "Extending the save format for multiplayer.", { forkOf: root });
 /** The signed-out Alloy Home API, as an anonymous visitor receives it. */
 const publicApi: Record<string, unknown> = {
-  "/alloy/home/feed": { items: [root, reply, post("post-shared", "A repost", { repostedBy: ada })] },
+  "/alloy/home/feed": { items: [root, reply, forked] },
   "/alloy/home/posts/post-root": { post: root, focusId: "post-root", replies: [reply] },
   "/alloy/home/posts/post-reply": { post: root, focusId: "post-reply", replies: [reply] },
+  "/alloy/home/posts/post-fork": { post: forked, focusId: "post-fork", replies: [] },
   "/alloy/home/posts/post-gone": { post: { id: "post-gone", deleted: true }, focusId: "post-gone", replies: [] },
-  "/alloy/home/people/person-ada": { person: { ...ada, headline: "Engine programmer" }, followers: 1, following: 3, viewerFollows: false, self: false },
+  "/alloy/home/people/person-ada": { person: { ...ada, headline: "Engine programmer" }, viewerFollows: false, self: false },
   "/alloy/home/people/person-ada/posts": { items: [root] },
 };
 function stubApi({ down = false } = {}) {
@@ -125,6 +127,7 @@ describe("Alloy public pages for search and AI crawlers", () => {
     expect(copy).toContain("<p>Shipped the level editor today.</p><p>It saves to the cloud.</p>");
     expect(copy).toContain('<a href="/posts/post-root">');
     expect(copy).toContain('<a href="/people/person-ada"><strong>Ada &#60;Lovelace&#62;</strong></a> @ada');
+    expect(copy).toContain('<blockquote><p>Forked from <a href="/people/person-ada">Ada &#60;Lovelace&#62;</a> · <a href="/posts/post-root">View original</a></p>');
     expect(copy).not.toContain("<Lovelace>");
     // "/" and "/home" show the same feed and name /pulse as canonical.
     expect((await open("/home")).html).toContain('<link rel="canonical" href="https://alloy.joinfoundry.xyz/pulse">');
@@ -142,7 +145,9 @@ describe("Alloy public pages for search and AI crawlers", () => {
     const copy = crawlerCopy(html);
     expect(copy).toContain("<h2>Replies</h2>");
     expect(copy).toContain('Replying to <a href="/people/person-ada">@ada</a>');
-    expect(copy).toContain("1 reply · 0 reposts · 2 sparks");
+    expect(copy).toContain("<footer>1 reply</footer>");
+    expect(copy).not.toContain("repost");
+    expect(copy).not.toContain("spark");
   });
 
   it("renders a public profile with its posts", async () => {
@@ -152,7 +157,9 @@ describe("Alloy public pages for search and AI crawlers", () => {
     expect(html).toContain('<link rel="canonical" href="https://alloy.joinfoundry.xyz/people/person-ada">');
     expect(html).toContain('<meta name="description" content="Engine programmer">');
     const copy = crawlerCopy(html);
-    expect(copy).toContain("<h1>Ada &#60;Lovelace&#62;</h1><p>@ada</p><p>Engine programmer</p><p>1 Follower · 3 Following</p>");
+    expect(copy).toContain("<header><h1>Ada &#60;Lovelace&#62;</h1><p>@ada</p><p>Engine programmer</p></header>");
+    expect(copy).not.toContain("Follower");
+    expect(copy).not.toContain("Following");
     expect(copy).toContain("Shipped the level editor today.");
   });
 
@@ -180,9 +187,12 @@ describe("Alloy public pages for search and AI crawlers", () => {
     }
   });
 
-  it("lists recent root posts from the public feed for IndexNow and fails loudly when it can't", async () => {
+  it("lists recent top-level posts (including forks) from the public feed for IndexNow and fails loudly when it can't", async () => {
     stubApi();
-    expect(await alloyRecentPosts(env)).toEqual([{ loc: "https://alloy.joinfoundry.xyz/posts/post-root", lastmod: "2026-12-02T19:26:51.691Z" }]);
+    expect(await alloyRecentPosts(env)).toEqual([
+      { loc: "https://alloy.joinfoundry.xyz/posts/post-root", lastmod: "2026-12-02T19:26:51.691Z" },
+      { loc: "https://alloy.joinfoundry.xyz/posts/post-fork", lastmod: "2026-12-02T19:26:51.691Z" },
+    ]);
     stubApi({ down: true });
     await expect(alloyRecentPosts(env)).rejects.toThrow();
   });

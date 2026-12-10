@@ -38,7 +38,7 @@ The green Proofline mark appears on a member's Profile, Storefront and Package X
 
 1. **Verified identity.** Government-ID verification through Didit.
 2. **Shipped work.** At least one listed Marketplace product, with its files cleared by Package X-Ray, or a published course.
-3. **Real traction.** 5 unique members across your work through purchases, free claims, downloads or course enrollments, or 1 accepted team role on a public project.
+3. **Member traction.** 5 unique members across your work through purchases, free claims, downloads or course enrollments, or 1 accepted team role on a public project.
 4. **Complete profile in good standing.** A profile photo and bio, and no active restriction on the account.
 
 Foundry works out Proofline from platform activity. It can't be bought, requested or edited by hand, and it's removed automatically if you stop meeting a requirement, for example after an account restriction. Track your progress in [Profile Settings](/workspace/settings?tab=profile), and read [Profiles and Proofline](/help/foundry/profiles-and-proofline) for exactly what counts toward each milestone.

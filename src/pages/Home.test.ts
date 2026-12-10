@@ -217,10 +217,10 @@ it("keeps clear 4-pillar benefit copy below 25 items and swaps to numeric counts
   await render();
   const doors = [...container.querySelectorAll(".front-today li")].map(item => item.textContent);
   expect(doors[0]).toContain("1. Build");
-  expect(doors[0]).toContain("Define real roles");
+  expect(doors[0]).toContain("Define roles");
   expect(doors[0]).not.toContain("1 project");
   expect(doors[1]).toContain("2. Test");
-  expect(doors[1]).toContain("Merit-ranked");
+  expect(doors[1]).toContain("merit-ranked");
   expect(doors[2]).toContain("3. Ship & Sell");
   expect(doors[2]).toContain("25 products");
   expect(doors[3]).toContain("4. Play");
@@ -240,8 +240,8 @@ it("renders built-in tools and live or honest Marketplace and Glint preview card
   expect(container.querySelector('.front-preview-card.is-marketplace a[href="/marketplace?pricing=free"]')).not.toBeNull();
   expect(container.querySelector('.front-preview-card.is-marketplace a[href="/try/package-xray"]')).not.toBeNull();
   expect(container.querySelector('.front-preview-card.is-glint a[href*="/jams"]')).not.toBeNull();
-  expect(container.querySelector("#foundry-closing-heading")?.textContent).toBe("Built for people who ship.");
-  expect(container.querySelector('.front-closing a[href="/about"]')?.textContent).toContain("Read Our Stance");
+  expect(container.querySelector("#foundry-closing-heading")?.textContent).toBe("Start on Foundry.");
+  expect(container.querySelector('.front-closing a[href="/about"]')?.textContent).toContain("About Foundry");
   // Never fabricate static sample product rows when the live catalog has 0 items.
   expect(container.textContent).not.toContain("Glint Cloud Save Kit");
   expect(container.querySelector(".front-preview-honest")?.textContent).toContain("SHA-256");

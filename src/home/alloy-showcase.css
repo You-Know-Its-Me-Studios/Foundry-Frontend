@@ -513,6 +513,7 @@
 }
 .alloy-showcase-action {
   cursor: pointer;
+  text-decoration: none;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 .alloy-showcase-action:hover {
@@ -523,12 +524,6 @@
   border-color: var(--accent-border);
   background: var(--accent-tint);
   color: var(--accent-text);
-  font-weight: 600;
-}
-.alloy-showcase-action.is-reposted {
-  border-color: color-mix(in srgb, var(--success) 42%, var(--line));
-  background: var(--success-bg);
-  color: var(--success);
   font-weight: 600;
 }
 

@@ -3,7 +3,7 @@ import { paths as startingGuides } from "./learning-start";
 import { listingMetadata } from "./listing-metadata";
 import { HELP_DESCRIPTION, HELP_TITLE } from "../domain/help";
 
-export const HOME_TITLE = "Foundry | Build, Test, Ship & Play Real Software and Games";
+export const HOME_TITLE = "Foundry | Build, Test, Ship & Play Software and Games";
 
 export const informationMetadata: Record<string, { title: string; description: string }> = {
   "/": {
@@ -13,7 +13,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/testing": {
     title: "Foundry Testing · 0% Platform Fee",
     description:
-      "Real human playtests and app checks at 0% platform fee. Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs to a merit-ranked tester pool."
+      "Human playtests and app checks at 0% platform fee. Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs to a merit-ranked tester pool."
   },
   "/marketplace/seller-agreement": {
     title: "Creator Payout Agreement",
@@ -38,7 +38,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/about": {
     title: "About Foundry",
     description:
-      "Act like a professional, show real work, and get out what you put in. Why Foundry exists, who it is built for, and who should look elsewhere."
+      "Why Foundry exists, how the four stages work, who Foundry is built for, and the standards we enforce."
   },
   "/help": {
     title: HELP_TITLE,

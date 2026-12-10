@@ -24,7 +24,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         >
           <FoundryWordmark decorative />
         </Link>
-        <p>Build, test, ship, and play real software and games.</p>
+        <p>Build, test, ship, and play software and games.</p>
       </div>
       <nav aria-label="Explore Foundry">
         <strong>Explore</strong>

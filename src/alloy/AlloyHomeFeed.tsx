@@ -9,11 +9,9 @@ import {
 } from "react-router-dom";
 import {
   ArrowLeft,
-  ArrowsClockwise,
   ChatCircle,
-  Heart,
+  GitFork,
   MagnifyingGlass,
-  UserPlus,
   X
 } from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -42,7 +40,6 @@ import {
 import { Composer, DevlogDigestButton, PostCard, feedPath, personPath, postPath, timeAgo } from "./HomePosts";
 import { FollowButton, HomeRightRail, HomeSearch } from "./HomeRightRail";
 import { shareDraft, shareValues } from "./homeShare";
-import { countPostSeen } from "../app/impressions";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import "./home-feed.css";
 
@@ -59,9 +56,7 @@ function rememberPost(post: HomePost) {
     shownLists.set(key, {
       ...list,
       items: (list.items as HomePost[]).map(item =>
-        item.id === post.id
-          ? { ...item, ...post, entryId: item.entryId, repostedBy: item.repostedBy }
-          : item
+        item.id === post.id ? { ...item, ...post, entryId: item.entryId } : item
       )
     });
 }
@@ -207,19 +202,17 @@ function MoreOnScroll<T extends { id: string; entryId?: string }>({ list }: { li
 function PostList({
   list,
   empty,
-  keyOf = entryKey
+  keyOf = entryKey,
+  onForked
 }: {
   list: Paged<HomePost>;
   empty: string;
   keyOf?: (post: HomePost) => string;
+  onForked?: (post: HomePost) => void;
 }) {
   const update = (post: HomePost) =>
     list.setItems(current =>
-      current.map(item =>
-        item.id === post.id
-          ? { ...item, ...post, entryId: item.entryId, repostedBy: item.repostedBy }
-          : item
-      )
+      current.map(item => (item.id === post.id ? { ...item, ...post, entryId: item.entryId } : item))
     );
   const removed = (id: string) => list.setItems(current => current.filter(item => item.id !== id));
   return (
@@ -234,7 +227,13 @@ function PostList({
       )}
       <div className="alloy-home-list">
         {list.items.map(post => (
-          <PostCard key={keyOf(post)} post={post} onChange={update} onRemoved={removed} />
+          <PostCard
+            key={keyOf(post)}
+            post={post}
+            onChange={update}
+            onRemoved={removed}
+            onForked={onForked}
+          />
         ))}
       </div>
       <MoreOnScroll list={list} />
@@ -243,23 +242,9 @@ function PostList({
 }
 
 const activityText = (item: HomeActivity) =>
-  item.kind === "follow"
-    ? "followed you"
-    : item.kind === "reply"
-      ? "replied to your post"
-      : item.kind === "repost"
-        ? "reposted your post"
-        : "liked your post";
+  item.kind === "reply" ? "replied to your post" : "forked your post";
 const ActivityIcon = ({ kind }: { kind: HomeActivity["kind"] }) =>
-  kind === "follow" ? (
-    <UserPlus size={18} />
-  ) : kind === "reply" ? (
-    <ChatCircle size={18} />
-  ) : kind === "repost" ? (
-    <ArrowsClockwise size={18} />
-  ) : (
-    <Heart size={18} />
-  );
+  kind === "reply" ? <ChatCircle size={18} /> : <GitFork size={18} />;
 
 function ActivityList({ onSeen }: { onSeen: () => void }) {
   const { data } = useApp();
@@ -282,7 +267,7 @@ function ActivityList({ onSeen }: { onSeen: () => void }) {
       {list.loading && <Loading label="Loading Activity…" />}
       {!list.loading && !list.error && !list.items.length && (
         <p className="alloy-muted alloy-home-empty">
-          New followers, replies, reposts and likes show here.
+          Replies and forks of your posts show here.
         </p>
       )}
       <ul className="alloy-home-activity">
@@ -353,7 +338,7 @@ function HomeBackBar() {
 }
 
 const VIEWS = [
-  { id: "for-you", label: "For You" },
+  { id: "stream", label: "Stream" },
   { id: "following", label: "Following" },
   { id: "activity", label: "Activity" },
   { id: "bookmarks", label: "Bookmarks" }
@@ -361,9 +346,9 @@ const VIEWS = [
 type View = (typeof VIEWS)[number]["id"];
 const MEMBER_VIEWS: string[] = ["following", "activity", "bookmarks"];
 
-/** Pulse: For You and Following with tag filters and search, plus Activity and Bookmarks for
- * signed-in members. As the share screen (`share`), its composer opens with the share link's text
- * and url; Cancel or Post returns to the feed. */
+/** Pulse: chronological Stream and Following with tag filters and search, plus Activity and Bookmarks
+ * for signed-in members. As the share screen (`share`), its composer opens with the share link's
+ * text and url; Cancel or Post returns to the stream. */
 export function HomeFeedPage({ share = false }: { share?: boolean }) {
   const { data } = useApp(),
     signedIn = !!data.session.profileId;
@@ -374,16 +359,14 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
   const shared = share ? shareDraft(shareValues(params)) : undefined;
   const leaveShare = () => navigate(feedPath(), { replace: true });
   const requested = params.get("tab") || "";
-  const view = (signedIn && MEMBER_VIEWS.includes(requested) ? requested : "for-you") as View;
-  const stream = view === "for-you" || view === "following";
+  const view = (signedIn && MEMBER_VIEWS.includes(requested) ? requested : "stream") as View;
+  const stream = view === "stream" || view === "following";
   const tagParam = params.get("tag");
   const tag: HomeTag | undefined = isHomeTag(tagParam) ? tagParam : undefined;
   const q = params.get("q")?.trim().slice(0, 100) || undefined;
-  const sortMode: "ranked" | "recent" = params.get("sort") === "recent" ? "recent" : "ranked";
   const noSlop = params.get("noSlop") === "1";
   const filter: FeedFilter = {
-    tab: view === "following" ? "following" : "for-you",
-    ...(sortMode === "recent" ? { sort: "recent" } : {}),
+    tab: view === "following" ? "following" : "stream",
     ...(noSlop ? { noSlop: true } : {}),
     ...(tag ? { tag } : {}),
     ...(q ? { q } : {})
@@ -391,7 +374,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
   const viewer = data.session.profileId || "";
   const feed = usePaged(
     (after, signal) => homeApi.feed(filter, after, signal),
-    `feed:${viewer}:${filter.tab}:${sortMode}:${noSlop ? "1" : "0"}:${tag || ""}:${q || ""}`,
+    `feed:${viewer}:${filter.tab}:${noSlop ? "1" : "0"}:${tag || ""}:${q || ""}`,
     stream
   );
   const bookmarks = usePaged(
@@ -431,7 +414,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
   };
   const open = (id: View) =>
     change(
-      id === "for-you"
+      id === "stream"
         ? { tab: undefined }
         : id === "following"
           ? { tab: id }
@@ -552,15 +535,6 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
               ))}
             </div>
             <div className="alloy-home-pills alloy-home-view-options" role="group" aria-label="Feed view options">
-              {view === "for-you" && (
-                <button
-                  type="button"
-                  aria-pressed={sortMode === "recent"}
-                  onClick={() => change({ sort: sortMode === "recent" ? undefined : "recent" })}
-                >
-                  Latest
-                </button>
-              )}
               <button
                 type="button"
                 aria-pressed={noSlop}
@@ -570,7 +544,13 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
               </button>
             </div>
           </div>
-          <PostList list={feed} empty={empty} />
+          <PostList
+            list={feed}
+            empty={empty}
+            onForked={post => {
+              if (fits(post)) feed.setItems(current => [post, ...current]);
+            }}
+          />
         </>
       )}
       {view === "activity" && <ActivityList onSeen={seen} />}
@@ -638,10 +618,6 @@ function HomeThread({ postId }: { postId: string }) {
   }, [load]);
   const focusId = thread?.focusId,
     rootId = thread?.post.id;
-  // Opening a thread counts its post as seen.
-  useEffect(() => {
-    if (rootId) countPostSeen(rootId);
-  }, [rootId]);
   useEffect(() => {
     if (focusId && focusId !== rootId)
       document.getElementById(`post-${focusId}`)?.scrollIntoView({ block: "center" });
@@ -780,8 +756,7 @@ function HomeThread({ postId }: { postId: string }) {
   );
 }
 
-/** A member's Alloy profile: follow counts, Follow, their Foundry profile, and their posts and
- * reposts. */
+/** A member's Alloy profile: private Follow toggle, their Foundry profile, and their posts and forks. */
 export function HomeProfilePage() {
   useAlloyBreadcrumbs([]);
   const { personId = "" } = useParams();
@@ -806,16 +781,9 @@ export function HomeProfilePage() {
       });
     return () => controller.abort();
   }, [personId]);
-  // The follower count moves with the Follow button.
   const followed = (on: boolean) =>
     setProfile(current =>
-      current && current.viewerFollows !== on
-        ? {
-            ...current,
-            viewerFollows: on,
-            followers: Math.max(0, current.followers + (on ? 1 : -1))
-          }
-        : current
+      current && current.viewerFollows !== on ? { ...current, viewerFollows: on } : current
     );
   const digestSubscribed = (on: boolean) =>
     setProfile(current =>
@@ -840,15 +808,6 @@ export function HomeProfilePage() {
             </h1>
             {profile.person.handle && <p className="alloy-muted">@{profile.person.handle}</p>}
             {profile.person.headline && <p>{profile.person.headline}</p>}
-            <p className="alloy-home-counts">
-              <span>
-                <strong>{profile.followers.toLocaleString()}</strong>{" "}
-                {profile.followers === 1 ? "Follower" : "Followers"}
-              </span>
-              <span>
-                <strong>{profile.following.toLocaleString()}</strong> Following
-              </span>
-            </p>
           </div>
           <div className="alloy-home-profile-actions">
             <Link

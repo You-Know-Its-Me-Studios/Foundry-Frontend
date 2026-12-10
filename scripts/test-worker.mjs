@@ -231,7 +231,7 @@ try {
     assert.match(response.body, /<h1[ >]/, path);
     assert.doesNotMatch(response.body, /<div id="root"><\/div>/, path);
     const documentTitle = new JSDOM(response.body).window.document.title;
-    if (path === "/") assert.equal(documentTitle, "Foundry | Build, Test, Ship & Play Real Software and Games");
+    if (path === "/") assert.equal(documentTitle, "Foundry | Build, Test, Ship & Play Software and Games");
     else assert.match(documentTitle, /.+ \| Foundry$/, path);
     assert.notEqual(documentTitle, "Foundry", path);
     assert.match(response.body, /rel="canonical" href="https:\/\/joinfoundry.xyz/);

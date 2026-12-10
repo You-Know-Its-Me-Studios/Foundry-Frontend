@@ -27,7 +27,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "What is Foundry's 0%-Fee Merit-Ranked Tester Suite?",
     answer:
-      "Foundry Testing (/testing) lets indie developers run honest human playtests and app checks on Glint builds, web apps, TestFlight links, or Package X-Ray inspected APKs and ZIPs with a 0% Foundry platform fee. Post a $0 community test or fund paid bounties upfront so testers never get stiffed. Bidirectional ratings and Bayesian merit ranking push thorough testers into higher-paying work and filter AI-generated slop out."
+      "Foundry Testing (/testing) lets indie developers run human playtests and app checks on Glint builds, web apps, TestFlight links, or Package X-Ray inspected APKs and ZIPs with a 0% Foundry platform fee. Post a $0 community test or fund paid bounties upfront. Bidirectional ratings and Bayesian merit ranking push thorough testers into higher-paying work and keep low-effort submissions out."
   },
   {
     question: "Where can I host HTML5/WebGL browser games with demos and multiplayer?",

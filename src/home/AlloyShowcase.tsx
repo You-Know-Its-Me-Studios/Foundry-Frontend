@@ -1,10 +1,11 @@
 import { useId, useState } from "react";
 import {
   ArrowRight,
-  ArrowsClockwise,
+  BookmarkSimple,
   ChatCircle,
   Check,
   Compass,
+  GitFork,
   Kanban,
   LockSimple,
   MagnifyingGlass,
@@ -12,7 +13,6 @@ import {
   Package,
   Play,
   Pulse,
-  Sparkle,
   Stack
 } from "@/components/icons";
 import { AlloyMark, AlloyWordmarkText } from "../alloy/AlloyBrand";
@@ -523,8 +523,7 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [view, setView] = useState<ShowcaseView>("pulse");
   const [pulseFilter, setPulseFilter] = useState<PulseFilter>("all");
-  const [liked, setLiked] = useState<Record<string, boolean>>({ p1: false, p2: false, p3: false });
-  const [reposted, setReposted] = useState<Record<string, boolean>>({ p1: false, p2: false, p3: false });
+  const [bookmarked, setBookmarked] = useState<Record<string, boolean>>({ p1: false, p2: false, p3: false });
   const [compareMode, setCompareMode] = useState<CompareMode>("wipe");
   const [wipe, setWipe] = useState(46);
   const [onionOpacity, setOnionOpacity] = useState(45);
@@ -730,27 +729,24 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                         <span className="alloy-showcase-stat" aria-label="6 replies">
                           <ChatCircle size={14} aria-hidden="true" />6
                         </span>
+                        <a
+                          className="alloy-showcase-action"
+                          href={alloyPath("/alloy/pulse")}
+                          suppressHydrationWarning
+                          aria-label="Fork post by Nadia Cho"
+                        >
+                          <GitFork size={14} aria-hidden="true" />
+                          Fork
+                        </a>
                         <button
                           type="button"
-                          className={`alloy-showcase-action${liked.p1 ? " is-active" : ""}`}
-                          aria-pressed={liked.p1}
-                          aria-label={liked.p1 ? "Unlike post by Nadia Cho" : "Like post by Nadia Cho"}
-                          onClick={() => setLiked(cur => ({ ...cur, p1: !cur.p1 }))}
+                          className={`alloy-showcase-action${bookmarked.p1 ? " is-active" : ""}`}
+                          aria-pressed={bookmarked.p1}
+                          aria-label={bookmarked.p1 ? "Remove bookmark on post by Nadia Cho" : "Bookmark post by Nadia Cho"}
+                          onClick={() => setBookmarked(cur => ({ ...cur, p1: !cur.p1 }))}
                         >
-                          <Sparkle size={14} weight={liked.p1 ? "fill" : "regular"} aria-hidden="true" />
-                          {liked.p1 ? 39 : 38}
-                        </button>
-                        <button
-                          type="button"
-                          className={`alloy-showcase-action${reposted.p1 ? " is-reposted" : ""}`}
-                          aria-pressed={reposted.p1}
-                          aria-label={
-                            reposted.p1 ? "Undo repost by Nadia Cho" : "Repost post by Nadia Cho"
-                          }
-                          onClick={() => setReposted(cur => ({ ...cur, p1: !cur.p1 }))}
-                        >
-                          <ArrowsClockwise size={14} aria-hidden="true" />
-                          {reposted.p1 ? 10 : 9}
+                          <BookmarkSimple size={14} weight={bookmarked.p1 ? "fill" : "regular"} aria-hidden="true" />
+                          {bookmarked.p1 ? "Saved" : "Save"}
                         </button>
                       </div>
                     </article>
@@ -801,27 +797,24 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                           <ChatCircle size={14} aria-hidden="true" />
                           11
                         </span>
+                        <a
+                          className="alloy-showcase-action"
+                          href={alloyPath("/alloy/pulse")}
+                          suppressHydrationWarning
+                          aria-label="Fork post by Tomas Vega"
+                        >
+                          <GitFork size={14} aria-hidden="true" />
+                          Fork
+                        </a>
                         <button
                           type="button"
-                          className={`alloy-showcase-action${liked.p2 ? " is-active" : ""}`}
-                          aria-pressed={liked.p2}
-                          aria-label={liked.p2 ? "Unlike post by Tomas Vega" : "Like post by Tomas Vega"}
-                          onClick={() => setLiked(cur => ({ ...cur, p2: !cur.p2 }))}
+                          className={`alloy-showcase-action${bookmarked.p2 ? " is-active" : ""}`}
+                          aria-pressed={bookmarked.p2}
+                          aria-label={bookmarked.p2 ? "Remove bookmark on post by Tomas Vega" : "Bookmark post by Tomas Vega"}
+                          onClick={() => setBookmarked(cur => ({ ...cur, p2: !cur.p2 }))}
                         >
-                          <Sparkle size={14} weight={liked.p2 ? "fill" : "regular"} aria-hidden="true" />
-                          {liked.p2 ? 55 : 54}
-                        </button>
-                        <button
-                          type="button"
-                          className={`alloy-showcase-action${reposted.p2 ? " is-reposted" : ""}`}
-                          aria-pressed={reposted.p2}
-                          aria-label={
-                            reposted.p2 ? "Undo repost by Tomas Vega" : "Repost post by Tomas Vega"
-                          }
-                          onClick={() => setReposted(cur => ({ ...cur, p2: !cur.p2 }))}
-                        >
-                          <ArrowsClockwise size={14} aria-hidden="true" />
-                          {reposted.p2 ? 15 : 14}
+                          <BookmarkSimple size={14} weight={bookmarked.p2 ? "fill" : "regular"} aria-hidden="true" />
+                          {bookmarked.p2 ? "Saved" : "Save"}
                         </button>
                       </div>
                     </article>
@@ -850,27 +843,24 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                         <span className="alloy-showcase-stat" aria-label="4 replies">
                           <ChatCircle size={14} aria-hidden="true" />4
                         </span>
+                        <a
+                          className="alloy-showcase-action"
+                          href={alloyPath("/alloy/pulse")}
+                          suppressHydrationWarning
+                          aria-label="Fork post by Hana Park"
+                        >
+                          <GitFork size={14} aria-hidden="true" />
+                          Fork
+                        </a>
                         <button
                           type="button"
-                          className={`alloy-showcase-action${liked.p3 ? " is-active" : ""}`}
-                          aria-pressed={liked.p3}
-                          aria-label={liked.p3 ? "Unlike post by Hana Park" : "Like post by Hana Park"}
-                          onClick={() => setLiked(cur => ({ ...cur, p3: !cur.p3 }))}
+                          className={`alloy-showcase-action${bookmarked.p3 ? " is-active" : ""}`}
+                          aria-pressed={bookmarked.p3}
+                          aria-label={bookmarked.p3 ? "Remove bookmark on post by Hana Park" : "Bookmark post by Hana Park"}
+                          onClick={() => setBookmarked(cur => ({ ...cur, p3: !cur.p3 }))}
                         >
-                          <Sparkle size={14} weight={liked.p3 ? "fill" : "regular"} aria-hidden="true" />
-                          {liked.p3 ? 22 : 21}
-                        </button>
-                        <button
-                          type="button"
-                          className={`alloy-showcase-action${reposted.p3 ? " is-reposted" : ""}`}
-                          aria-pressed={reposted.p3}
-                          aria-label={
-                            reposted.p3 ? "Undo repost by Hana Park" : "Repost post by Hana Park"
-                          }
-                          onClick={() => setReposted(cur => ({ ...cur, p3: !cur.p3 }))}
-                        >
-                          <ArrowsClockwise size={14} aria-hidden="true" />
-                          {reposted.p3 ? 4 : 3}
+                          <BookmarkSimple size={14} weight={bookmarked.p3 ? "fill" : "regular"} aria-hidden="true" />
+                          {bookmarked.p3 ? "Saved" : "Save"}
                         </button>
                         <button
                           type="button"
