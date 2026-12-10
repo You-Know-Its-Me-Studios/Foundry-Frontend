@@ -295,9 +295,7 @@ describe("TestingCreate", () => {
     expect(container.textContent).toContain("$20.91");
     expect(container.textContent).toContain("$21.24");
     expect(container.textContent).toContain("Stripe card processing fees are non-refundable");
-    expect(container.textContent).toContain(
-      "Paid Bounties Open Right After Final Stripe Payout Verification"
-    );
+    expect(container.textContent).toContain("Paid Bounties Unavailable");
 
     const submitBtn = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     expect(submitBtn.disabled).toBe(true);

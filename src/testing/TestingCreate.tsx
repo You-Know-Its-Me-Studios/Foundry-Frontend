@@ -892,9 +892,9 @@ export function TestingCreate() {
 
               {pricingMode === "paid" && !paidEnabled && (
                 <div className="testing-banner is-warning" role="status">
-                  <strong>Paid Bounties Open Right After Final Stripe Payout Verification</strong>
+                  <strong>Paid Bounties Unavailable</strong>
                   <p>
-                    Free ($0) community tests are live right now with Glint draft launches, Package X-Ray inspection, Proof-of-Work validation, merit ranking, and 1-click Alloy Kanban exports. Paid bounty funding unlocks as soon as final Stripe Connect payout verification completes.
+                    Paid bounties are currently unavailable. You can still post a free ($0) test.
                   </p>
                   <div className="testing-row">
                     <button
@@ -902,7 +902,7 @@ export function TestingCreate() {
                       className="button small"
                       onClick={() => setPricingMode("free")}
                     >
-                      Switch to $0 Free Community Test
+                      Switch to $0 Free Test
                     </button>
                   </div>
                 </div>
