@@ -639,7 +639,8 @@
   cursor: pointer;
 }
 
-.testing-task-toggle input[type="checkbox"] {
+.testing-task-toggle input[type="checkbox"],
+.testing-task-toggle input[type="radio"] {
   width: 16px;
   height: 16px;
   margin: 0;
@@ -787,6 +788,88 @@
 .testing-chapter-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* Searchable transcript box */
+.testing-transcript-box {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.testing-transcript-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-1);
+  color: var(--muted, var(--ink-2));
+}
+
+.testing-transcript-search input {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  min-width: 150px;
+  outline: none;
+}
+
+.testing-transcript-list {
+  display: grid;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.testing-transcript-cue {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.testing-transcript-cue:hover {
+  border-color: var(--accent);
+}
+
+/* Click-to-pin screenshot annotator */
+.testing-annotator-stage {
+  max-width: 100%;
+  max-height: 55vh;
+  overflow: auto;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--radius-md, 8px);
+  background: #0b0e14;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.testing-annotator-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+/* Side-by-side By Task Matrix grid */
+.testing-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
 }
 
 /* Star rating picker */

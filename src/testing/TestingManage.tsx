@@ -6,9 +6,12 @@ import {
   Check,
   Clock,
   Copy,
+  DownloadSimple,
   Kanban,
   LockSimple,
   Plus,
+  SquaresFour,
+  UserPlus,
   Warning
 } from "@/components/icons";
 import { useApp } from "../app/state";
@@ -21,6 +24,7 @@ import {
   BUG_CATEGORY_LABELS,
   BUG_SEVERITY_LABELS,
   REJECTION_REASON_LABELS,
+  TESTING_LIMITS,
   formatCents,
   formatCompletionRate,
   formatCountdown,
@@ -48,6 +52,24 @@ import "./testing.css";
 
 const REJECTION_OPTIONS = Object.keys(REJECTION_REASON_LABELS) as TestRejectionReason[];
 
+function escapeCsvCell(value: string): string {
+  const safe = value.replace(/\r?\n/g, " ");
+  if (/[",]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+  return safe;
+}
+
+function triggerClientDownload(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function TestingManage() {
   const { id = "" } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -64,6 +86,7 @@ export function TestingManage() {
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [actionBusy, setActionBusy] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"tester" | "matrix">("tester");
 
   // Free rejection modal state
   const [rejectTarget, setRejectTarget] = useState<ManagedSubmissionItem | null>(null);
@@ -154,11 +177,17 @@ export function TestingManage() {
   async function handleApproveFree(item: ManagedSubmissionItem) {
     const key = `approve:${item.id}`;
     if (actionBusy) return;
+    const rating = ratings[item.id] ?? 5;
+    const note = (notes[item.id] || "").trim();
+    if (rating <= 2 && note.length < TESTING_LIMITS.minLowRatingNoteChars) {
+      setError(
+        `1-2 star ratings require an explanation of at least ${TESTING_LIMITS.minLowRatingNoteChars} characters.`
+      );
+      return;
+    }
     setActionBusy(key);
     setError(undefined);
     try {
-      const rating = ratings[item.id] ?? 5;
-      const note = (notes[item.id] || "").trim();
       await testingApi.reviewSubmission(item.id, {
         decision: "approve",
         rating,
@@ -176,11 +205,17 @@ export function TestingManage() {
   async function handlePayAndUnlock(item: ManagedSubmissionItem) {
     const key = `pay:${item.id}`;
     if (actionBusy) return;
+    const rating = ratings[item.id] ?? 5;
+    const note = (notes[item.id] || "").trim();
+    if (rating <= 2 && note.length < TESTING_LIMITS.minLowRatingNoteChars) {
+      setError(
+        `1-2 star ratings require an explanation of at least ${TESTING_LIMITS.minLowRatingNoteChars} characters.`
+      );
+      return;
+    }
     setActionBusy(key);
     setError(undefined);
     try {
-      const rating = ratings[item.id] ?? 5;
-      const note = (notes[item.id] || "").trim();
       const res = await testingApi.paySubmission(item.id, {
         rating,
         ...(note ? { note } : {})
@@ -190,6 +225,170 @@ export function TestingManage() {
       setError(err instanceof Error ? err : "Could not launch Stripe Checkout.");
       setActionBusy(null);
     }
+  }
+
+  async function handleUpdateTesterList(
+    testerId: string,
+    testerHandle: string,
+    action: "bench" | "block" | "remove"
+  ) {
+    const key = `list:${testerId}:${action}`;
+    if (actionBusy) return;
+    setActionBusy(key);
+    setError(undefined);
+    try {
+      await testingApi.updateList({ testerId, action });
+      setData(prev => {
+        if (!prev) return prev;
+        const nextStatus = action === "remove" ? null : action === "bench" ? "bench" : "blocked";
+        return {
+          ...prev,
+          items: prev.items.map(sub =>
+            sub.testerId === testerId ? { ...sub, creatorListStatus: nextStatus } : sub
+          )
+        };
+      });
+      toast(
+        action === "bench"
+          ? `Added @${testerHandle} to your Saved Bench.`
+          : action === "block"
+            ? `Blocked @${testerHandle} from future tests.`
+            : `Removed @${testerHandle} from your list.`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not update tester list.");
+    } finally {
+      setActionBusy(null);
+    }
+  }
+
+  async function handlePromoteKnownIssue(summary: string) {
+    if (!data || actionBusy) return;
+    const key = `ki:${summary}`;
+    setActionBusy(key);
+    setError(undefined);
+    try {
+      const res = await testingApi.addKnownIssue(data.request.id, summary);
+      setData(prev =>
+        prev ? { ...prev, request: { ...prev.request, knownIssues: res.knownIssues } } : prev
+      );
+      toast("Added to Known Issues list.");
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not add known issue.");
+    } finally {
+      setActionBusy(null);
+    }
+  }
+
+  function handleExportCsv() {
+    if (!data) return;
+    const { request: req, items: subs } = data;
+    const headers = [
+      "Tester",
+      "Tier",
+      "Status",
+      "DurationSec",
+      "Device",
+      "Browser",
+      "TaskIndex",
+      "TaskTitle",
+      "Outcome",
+      "Note"
+    ];
+    const rows: string[] = [headers.join(",")];
+    for (const item of subs) {
+      for (let i = 0; i < req.scenarios.length; i++) {
+        const sc = req.scenarios[i];
+        const res = item.scenarioResults.find(r => r.scenarioId === sc.id);
+        const outcome = res?.locked
+          ? "LOCKED_UNPAID"
+          : res?.skipped
+            ? "SKIPPED"
+            : res?.verdict
+              ? res.verdict.toUpperCase()
+              : typeof res?.rating === "number"
+                ? `${res.rating}/5`
+                : typeof res?.yesNo === "boolean"
+                  ? res.yesNo
+                    ? "YES"
+                    : "NO"
+                  : "";
+        const note = res?.locked ? "[Locked until paid]" : res?.note || "";
+        rows.push(
+          [
+            `@${item.tester.handle}`,
+            item.testerReputation.tier,
+            item.claim.status,
+            String(item.previewStats?.elapsedSeconds ?? item.elapsedSeconds ?? 0),
+            item.environment?.device || "",
+            item.environment?.browser || "",
+            String(i + 1),
+            sc.title,
+            outcome,
+            note
+          ]
+            .map(escapeCsvCell)
+            .join(",")
+        );
+      }
+    }
+    const slug = req.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 48) || "test-report";
+    triggerClientDownload(`${slug}-v${req.versionLabel}.csv`, rows.join("\n"), "text/csv;charset=utf-8");
+    toast("CSV exported.");
+  }
+
+  function handleExportMarkdown() {
+    if (!data) return;
+    const { request: req, items: subs } = data;
+    const lines: string[] = [
+      `# ${req.title} (v${req.versionLabel})`,
+      "",
+      `- Submissions: ${subs.length}`,
+      `- Target: ${formatTargetBadge(req)}`,
+      ""
+    ];
+    req.scenarios.forEach((sc, idx) => {
+      lines.push(`## Task ${idx + 1}: ${sc.title}`);
+      lines.push("");
+      for (const item of subs) {
+        const res = item.scenarioResults.find(r => r.scenarioId === sc.id);
+        if (!res) continue;
+        if (res.locked) {
+          lines.push(`- **@${item.tester.handle}**: [Locked until paid]`);
+          continue;
+        }
+        const badge = res.skipped
+          ? "SKIPPED"
+          : res.verdict
+            ? res.verdict.toUpperCase()
+            : typeof res.rating === "number"
+              ? `${res.rating}/5`
+              : typeof res.yesNo === "boolean"
+                ? res.yesNo
+                  ? "YES"
+                  : "NO"
+                : "";
+        lines.push(`- **@${item.tester.handle}** (${badge}): ${res.note.replace(/\r?\n/g, " ")}`);
+      }
+      lines.push("");
+    });
+    const allUnlockedBugs = subs.flatMap(item =>
+      item.bugs
+        .filter(b => !b.locked)
+        .map(b => ({ tester: item.tester.handle, bug: b }))
+    );
+    if (allUnlockedBugs.length > 0) {
+      lines.push("## Reported Bugs & Friction");
+      lines.push("");
+      for (const entry of allUnlockedBugs) {
+        lines.push(
+          `- **[${entry.bug.severity.toUpperCase()} / ${entry.bug.category}] ${entry.bug.summary}** (@${entry.tester}): ${entry.bug.reproSteps.replace(/\r?\n/g, " ")}`
+        );
+      }
+    }
+    const slug = req.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 48) || "test-report";
+    triggerClientDownload(`${slug}-v${req.versionLabel}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+    toast("Markdown report exported.");
   }
 
   async function handleRefusePaymentConfirm() {
@@ -384,6 +583,10 @@ export function TestingManage() {
             Back to My Tests
           </Link>
           <div className="testing-row">
+            <Link className="button subtle small" to={`/testing/new?clone=${encodeURIComponent(request.id)}`}>
+              <Copy size={14} aria-hidden="true" />
+              Clone for New Version
+            </Link>
             <Link className="button subtle small" to={`/testing/${request.id}`}>
               Public Listing
               <ArrowSquareOut size={14} aria-hidden="true" />
@@ -588,9 +791,58 @@ export function TestingManage() {
           </section>
         )}
 
+        {/* Known Issues summary */}
+        {request.knownIssues && request.knownIssues.length > 0 && (
+          <section className="testing-panel" aria-labelledby="manage-known-issues-heading">
+            <h2 id="manage-known-issues-heading">
+              Known Issues Shown to Testers ({request.knownIssues.length})
+            </h2>
+            <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 4 }}>
+              {request.knownIssues.map((issue, idx) => (
+                <li key={idx} className="testing-muted">
+                  {issue}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Submissions Queue */}
         <section className="testing-stack" aria-labelledby="manage-submissions-heading">
-          <h2 id="manage-submissions-heading">Tester Submissions ({items.length})</h2>
+          <div className="testing-row-between">
+            <h2 id="manage-submissions-heading">Tester Submissions ({items.length})</h2>
+            {items.length > 0 && (
+              <div className="testing-row">
+                <div className="testing-pills" role="group" aria-label="Submissions layout">
+                  <button
+                    type="button"
+                    className="testing-pill"
+                    aria-pressed={viewMode === "tester"}
+                    onClick={() => setViewMode("tester")}
+                  >
+                    By Tester
+                  </button>
+                  <button
+                    type="button"
+                    className="testing-pill"
+                    aria-pressed={viewMode === "matrix"}
+                    onClick={() => setViewMode("matrix")}
+                  >
+                    <SquaresFour size={13} aria-hidden="true" />
+                    By Task Matrix
+                  </button>
+                </div>
+                <button type="button" className="button subtle small" onClick={handleExportCsv}>
+                  <DownloadSimple size={14} aria-hidden="true" />
+                  Export CSV
+                </button>
+                <button type="button" className="button subtle small" onClick={handleExportMarkdown}>
+                  <DownloadSimple size={14} aria-hidden="true" />
+                  Export Markdown
+                </button>
+              </div>
+            )}
+          </div>
 
           {items.length === 0 ? (
             <Empty
@@ -598,11 +850,129 @@ export function TestingManage() {
               title="No submissions yet"
               body="Once testers claim slots and submit Proof-of-Work reports, they appear here for review."
             />
+          ) : viewMode === "matrix" ? (
+            <div className="testing-stack" aria-label="Side-by-side task matrix">
+              {request.scenarios.map((scenario, scIdx) => {
+                const unlockedEntries = items
+                  .map(item => ({
+                    item,
+                    result: item.scenarioResults.find(r => r.scenarioId === scenario.id)
+                  }))
+                  .filter(entry => Boolean(entry.result));
+                const readable = unlockedEntries.filter(
+                  e => e.result && !e.result.locked && !e.result.skipped
+                );
+                const passCount = readable.filter(e => e.result?.verdict === "pass").length;
+                const failCount = readable.filter(e => e.result?.verdict === "fail").length;
+                const blockedCount = readable.filter(e => e.result?.verdict === "blocked").length;
+                const ratingVals = readable
+                  .map(e => e.result?.rating)
+                  .filter((v): v is number => typeof v === "number");
+                const avgRating = ratingVals.length
+                  ? (ratingVals.reduce((s, n) => s + n, 0) / ratingVals.length).toFixed(2)
+                  : null;
+                const yesCount = readable.filter(e => e.result?.yesNo === true).length;
+                const noCount = readable.filter(e => e.result?.yesNo === false).length;
+
+                return (
+                  <article key={scenario.id} className="testing-panel testing-stack-sm">
+                    <div className="testing-row-between">
+                      <div>
+                        <strong>
+                          Task {scIdx + 1}: {scenario.title}
+                        </strong>
+                        <p className="testing-muted">{scenario.instructions}</p>
+                      </div>
+                      <div className="testing-row">
+                        {scenario.responseType === "verdict" && readable.length > 0 && (
+                          <>
+                            <span className="testing-chip is-success testing-num">
+                              Pass {Math.round((passCount / readable.length) * 100)}% ({passCount})
+                            </span>
+                            <span className="testing-chip is-error testing-num">
+                              Fail {Math.round((failCount / readable.length) * 100)}% ({failCount})
+                            </span>
+                            <span className="testing-chip is-warning testing-num">
+                              Blocked {Math.round((blockedCount / readable.length) * 100)}% ({blockedCount})
+                            </span>
+                          </>
+                        )}
+                        {scenario.responseType === "rating" && avgRating && (
+                          <span className="testing-chip is-info testing-num">
+                            Avg {avgRating} / 5* ({ratingVals.length})
+                          </span>
+                        )}
+                        {scenario.responseType === "yes_no" && readable.length > 0 && (
+                          <>
+                            <span className="testing-chip is-success testing-num">
+                              Yes {Math.round((yesCount / readable.length) * 100)}% ({yesCount})
+                            </span>
+                            <span className="testing-chip is-error testing-num">
+                              No {Math.round((noCount / readable.length) * 100)}% ({noCount})
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="testing-matrix-grid">
+                      {unlockedEntries.map(({ item, result }) => (
+                        <div
+                          key={`${scenario.id}-${item.id}`}
+                          className={result?.locked ? "testing-locked-card" : "testing-subpanel"}
+                        >
+                          <div className="testing-row-between">
+                            <strong>@{item.tester.handle}</strong>
+                            {result?.locked ? (
+                              <span className="testing-chip">
+                                <LockSimple size={11} aria-hidden="true" />
+                                Locked
+                              </span>
+                            ) : result?.skipped ? (
+                              <span className="testing-chip">SKIPPED</span>
+                            ) : result?.verdict ? (
+                              <span
+                                className={`testing-chip ${
+                                  result.verdict === "pass"
+                                    ? "is-success"
+                                    : result.verdict === "fail"
+                                      ? "is-error"
+                                      : "is-warning"
+                                }`}
+                              >
+                                {result.verdict.toUpperCase()}
+                              </span>
+                            ) : typeof result?.rating === "number" ? (
+                              <span className="testing-chip is-info">{result.rating}/5*</span>
+                            ) : typeof result?.yesNo === "boolean" ? (
+                              <span className={`testing-chip ${result.yesNo ? "is-success" : "is-error"}`}>
+                                {result.yesNo ? "YES" : "NO"}
+                              </span>
+                            ) : null}
+                          </div>
+                          {result?.locked ? (
+                            <p className="testing-muted" style={{ fontSize: 12 }}>
+                              Pay to unlock this tester&apos;s answer.
+                            </p>
+                          ) : !result?.skipped ? (
+                            <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
+                              {result?.note}
+                            </p>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           ) : (
             items.map(item => {
               const awaitingReview = item.claim.status === "submitted";
               const chosenRating = ratings[item.id] ?? 5;
               const chosenNote = notes[item.id] ?? "";
+              const lowRatingNeedsReason =
+                chosenRating <= 2 && chosenNote.trim().length < TESTING_LIMITS.minLowRatingNoteChars;
               const stats = item.previewStats;
 
               return (
@@ -626,6 +996,35 @@ export function TestingManage() {
                     </div>
 
                     <div className="testing-row">
+                      <button
+                        type="button"
+                        className="button subtle small"
+                        disabled={Boolean(actionBusy)}
+                        onClick={() =>
+                          void handleUpdateTesterList(
+                            item.testerId,
+                            item.tester.handle,
+                            item.creatorListStatus === "bench" ? "remove" : "bench"
+                          )
+                        }
+                      >
+                        <UserPlus size={13} aria-hidden="true" />
+                        {item.creatorListStatus === "bench" ? "On Bench" : "Save to Bench"}
+                      </button>
+                      <button
+                        type="button"
+                        className="button subtle small"
+                        disabled={Boolean(actionBusy)}
+                        onClick={() =>
+                          void handleUpdateTesterList(
+                            item.testerId,
+                            item.tester.handle,
+                            item.creatorListStatus === "blocked" ? "remove" : "block"
+                          )
+                        }
+                      >
+                        {item.creatorListStatus === "blocked" ? "Blocked (Undo)" : "Block Tester"}
+                      </button>
                       {awaitingReview && item.claim.reviewDeadlineAt && (
                         <span className="testing-chip is-warning testing-num">
                           <Clock size={12} aria-hidden="true" />
@@ -874,22 +1273,43 @@ export function TestingManage() {
                                 )}
                               </div>
 
-                              {bug.alloyTaskId ? (
-                                <span className="testing-chip is-success">
-                                  <Check size={13} aria-hidden="true" />
-                                  Exported: {bug.alloyTaskId}
-                                </span>
-                              ) : canExport ? (
+                              <div className="testing-row">
                                 <button
                                   type="button"
                                   className="button subtle small"
-                                  disabled={actionBusy === exportKey}
-                                  onClick={() => void handleExportKanban(item.id, bug.id)}
+                                  disabled={
+                                    Boolean(actionBusy) ||
+                                    Boolean(
+                                      request.knownIssues?.some(
+                                        ki => ki.toLowerCase() === bug.summary.trim().toLowerCase()
+                                      )
+                                    )
+                                  }
+                                  onClick={() => void handlePromoteKnownIssue(bug.summary)}
                                 >
-                                  <Kanban size={14} aria-hidden="true" />
-                                  {actionBusy === exportKey ? "Exporting..." : "Send to Hub Board"}
+                                  {request.knownIssues?.some(
+                                    ki => ki.toLowerCase() === bug.summary.trim().toLowerCase()
+                                  )
+                                    ? "In Known Issues"
+                                    : "Add to Known Issues"}
                                 </button>
-                              ) : null}
+                                {bug.alloyTaskId ? (
+                                  <span className="testing-chip is-success">
+                                    <Check size={13} aria-hidden="true" />
+                                    Exported: {bug.alloyTaskId}
+                                  </span>
+                                ) : canExport ? (
+                                  <button
+                                    type="button"
+                                    className="button subtle small"
+                                    disabled={actionBusy === exportKey}
+                                    onClick={() => void handleExportKanban(item.id, bug.id)}
+                                  >
+                                    <Kanban size={14} aria-hidden="true" />
+                                    {actionBusy === exportKey ? "Exporting..." : "Send to Hub Board"}
+                                  </button>
+                                ) : null}
+                              </div>
                             </div>
                             <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
                               {bug.reproSteps}
@@ -923,14 +1343,25 @@ export function TestingManage() {
                           aria-label={`Review feedback for ${item.tester.name}`}
                           value={chosenNote}
                           onChange={e => setNotes(prev => ({ ...prev, [item.id]: e.target.value }))}
-                          placeholder="Optional feedback for the tester"
+                          placeholder={
+                            chosenRating <= 2
+                              ? "Required for 1-2* ratings: explain specifically what missed the brief (min 20 chars)"
+                              : "Optional feedback for the tester"
+                          }
                         />
+                        {chosenRating <= 2 && (
+                          <span
+                            className={`testing-char-meter ${lowRatingNeedsReason ? "is-short" : "is-valid"}`}
+                          >
+                            {chosenNote.trim().length} / {TESTING_LIMITS.minLowRatingNoteChars} chars required for 1-2* rating
+                          </span>
+                        )}
 
                         <div className="testing-row-between">
                           <button
                             type="button"
                             className="button small"
-                            disabled={Boolean(actionBusy)}
+                            disabled={Boolean(actionBusy) || lowRatingNeedsReason}
                             onClick={() => void handlePayAndUnlock(item)}
                           >
                             {actionBusy === `pay:${item.id}`
@@ -972,14 +1403,25 @@ export function TestingManage() {
                           aria-label={`Review feedback for ${item.tester.name}`}
                           value={chosenNote}
                           onChange={e => setNotes(prev => ({ ...prev, [item.id]: e.target.value }))}
-                          placeholder="Optional feedback for the tester"
+                          placeholder={
+                            chosenRating <= 2
+                              ? "Required for 1-2* ratings: explain specifically what missed the brief (min 20 chars)"
+                              : "Optional feedback for the tester"
+                          }
                         />
+                        {chosenRating <= 2 && (
+                          <span
+                            className={`testing-char-meter ${lowRatingNeedsReason ? "is-short" : "is-valid"}`}
+                          >
+                            {chosenNote.trim().length} / {TESTING_LIMITS.minLowRatingNoteChars} chars required for 1-2* rating
+                          </span>
+                        )}
 
                         <div className="testing-row-between">
                           <button
                             type="button"
                             className="button small"
-                            disabled={Boolean(actionBusy)}
+                            disabled={Boolean(actionBusy) || lowRatingNeedsReason}
                             onClick={() => void handleApproveFree(item)}
                           >
                             {actionBusy === `approve:${item.id}`

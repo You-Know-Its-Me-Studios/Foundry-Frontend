@@ -1,5 +1,13 @@
-import { useRef } from "react";
-import { DownloadSimple, LockSimple, Microphone, MonitorPlay, Play, Warning } from "@/components/icons";
+import { useMemo, useRef, useState } from "react";
+import {
+  DownloadSimple,
+  LockSimple,
+  MagnifyingGlass,
+  Microphone,
+  MonitorPlay,
+  Play,
+  Warning
+} from "@/components/icons";
 import {
   RECORDING_MODE_LABELS,
   testingApi,
@@ -39,6 +47,19 @@ export function SessionRecordingPlayer({
 }: SessionRecordingPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [transcriptQuery, setTranscriptQuery] = useState("");
+
+  const transcript = useMemo(() => recording.transcript || [], [recording.transcript]);
+  const filteredTranscript = useMemo(() => {
+    const q = transcriptQuery.trim().toLowerCase();
+    if (!q) return transcript;
+    return transcript.filter(cue => cue.text.toLowerCase().includes(q));
+  }, [transcript, transcriptQuery]);
+
+  const speechPct =
+    typeof recording.speechActivityRatio === "number"
+      ? Math.round(recording.speechActivityRatio * 100)
+      : null;
 
   function jumpTo(timeSec: number) {
     const el = recording.hasVideo ? videoRef.current : audioRef.current;
@@ -91,6 +112,11 @@ export function SessionRecordingPlayer({
           <span className="testing-chip testing-num">Length: {formatClock(recording.durationSec)}</span>
           <span className="testing-chip testing-num">{formatBytes(recording.sizeBytes)}</span>
           {recording.hasMicAudio && <span className="testing-chip is-success">Mic Audio Verified</span>}
+          {speechPct !== null && (
+            <span className={`testing-chip testing-num ${speechPct < 5 ? "is-warning" : "is-info"}`}>
+              Speech Activity: {speechPct}%
+            </span>
+          )}
           {recording.hasSystemAudio && <span className="testing-chip">Tab / Game Audio</span>}
           <span className="testing-chip">{formatRetentionCountdown(recording.expiresAt)}</span>
         </div>
@@ -136,6 +162,11 @@ export function SessionRecordingPlayer({
           <span className="testing-chip testing-num">{formatClock(recording.durationSec)}</span>
           <span className="testing-chip testing-num">{formatBytes(recording.sizeBytes)}</span>
           {recording.hasMicAudio && <span className="testing-chip is-success">Mic Audio</span>}
+          {speechPct !== null && (
+            <span className={`testing-chip testing-num ${speechPct < 5 ? "is-warning" : "is-info"}`}>
+              Speech: {speechPct}%
+            </span>
+          )}
           {recording.hasSystemAudio && <span className="testing-chip">Tab Audio</span>}
         </div>
         <a className="button subtle small" href={downloadUrl} rel="noopener noreferrer">
@@ -182,6 +213,45 @@ export function SessionRecordingPlayer({
               </button>
             ))}
           </div>
+        </div>
+      )}
+
+      {transcript.length > 0 && (
+        <div className="testing-stack-sm testing-transcript-box">
+          <div className="testing-row-between">
+            <span className="testing-stat-label">
+              Searchable Transcript ({filteredTranscript.length}/{transcript.length})
+            </span>
+            <label className="testing-transcript-search">
+              <MagnifyingGlass size={13} aria-hidden="true" />
+              <input
+                type="search"
+                value={transcriptQuery}
+                onChange={e => setTranscriptQuery(e.target.value)}
+                placeholder="Search spoken words..."
+                aria-label="Search recording transcript"
+              />
+            </label>
+          </div>
+          {filteredTranscript.length === 0 ? (
+            <p className="testing-muted" style={{ fontSize: 12 }}>
+              No transcript lines match &ldquo;{transcriptQuery}&rdquo;.
+            </p>
+          ) : (
+            <div className="testing-transcript-list">
+              {filteredTranscript.map((cue, idx) => (
+                <button
+                  key={`${cue.timeSec}-${idx}`}
+                  type="button"
+                  className="testing-transcript-cue"
+                  onClick={() => jumpTo(cue.timeSec)}
+                >
+                  <span className="testing-chip testing-num">{formatClock(cue.timeSec)}</span>
+                  <span>{cue.text}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

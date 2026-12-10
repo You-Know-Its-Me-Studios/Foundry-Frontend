@@ -32,7 +32,16 @@ export const TESTING_LIMITS = {
   recordingMaxBytes: 150 * 1024 * 1024,
   recordingMaxDurationSec: 1800,
   recordingRetentionDays: 30,
-  recordingMaxChapters: 60
+  recordingMaxChapters: 60,
+  maxScreenerQuestions: 3,
+  maxScreenerOptions: 6,
+  minLowRatingNoteChars: 20,
+  maxKnownIssues: 25,
+  maxSlotCredentials: 50,
+  maxTranscriptCues: 600,
+  minSpeechActivityRatio: 0.03,
+  minSpeechCheckDurationSec: 20,
+  benchEarlyAccessHours: 24
 } as const;
 
 export type TestTargetKind = "glint" | "web" | "testflight" | "apk" | "desktop_zip";
@@ -188,6 +197,50 @@ export interface TestScenario {
   evidenceType: ScenarioEvidenceType;
 }
 
+export interface TestScreenerQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  acceptedOptionIndexes: number[];
+}
+
+export interface PublicScreenerQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+}
+
+export interface TestRecordingTranscriptCue {
+  timeSec: number;
+  text: string;
+}
+
+export interface CreatorTesterListEntry {
+  id: string;
+  creatorId: string;
+  testerId: string;
+  kind: "bench" | "blocked";
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+  tester: { id: string; slug?: string; name: string; handle: string; avatar?: string | null };
+  reputation: { tier: TesterTier; qualityScore: number; completedCount: number } | null;
+}
+
+export interface CreatorTesterListsResponse {
+  bench: CreatorTesterListEntry[];
+  blocked: CreatorTesterListEntry[];
+}
+
+export interface TestingAlertPrefs {
+  profileId: string;
+  enabled: boolean;
+  targetKinds: TestTargetKind[];
+  paidOnly: boolean;
+  minBountyCents: number;
+  updatedAt: string;
+}
+
 export interface TestInviteCode {
   code: string;
   maxUses: number;
@@ -247,6 +300,13 @@ export interface PublicTestRequestCard {
   xraySummary?: TestBuildXRaySummary;
   instructions: string;
   scenarios: TestScenario[];
+  sequentialTasks?: boolean;
+  knownIssues?: string[];
+  screenerQuestions?: PublicScreenerQuestion[];
+  hasSlotCredentials?: boolean;
+  benchEarlyAccess?: boolean;
+  benchEarlyAccessUntil?: string;
+  benchEarlyAccessActive?: boolean;
   totalSlots: number;
   claimedSlots: number;
   completedSlots: number;
@@ -268,6 +328,8 @@ export interface PublicTestRequestCard {
   createdAt: string;
   updatedAt: string;
   viewerClaimId?: string | null;
+  viewerScreenerFailed?: boolean;
+  viewerWaitlisted?: boolean;
   eligibleForViewer?: boolean;
   eligibilityReason?: string | null;
 }
@@ -286,6 +348,8 @@ export interface TestClaim {
   verifiedGlintSeconds: number;
   glintSessionIds?: string[];
   sessionRecordingId?: string;
+  credentialSlotIndex?: number;
+  assignedCredential?: string;
   submissionId?: string;
   reviewDeadlineAt?: string;
   reviewedAt?: string;
@@ -399,7 +463,9 @@ export interface PublicTestRecording {
   hasVideo: boolean;
   hasMicAudio: boolean;
   hasSystemAudio: boolean;
+  speechActivityRatio?: number;
   chapters: TestRecordingChapter[];
+  transcript?: TestRecordingTranscriptCue[];
   locked: boolean;
   contentUrl?: string;
   downloadUrl?: string;
@@ -562,6 +628,8 @@ export interface TestRequestDetailResponse {
   viewerReputation: TesterReputation | null;
   payoutReadiness: TesterPayoutReadiness | null;
   inviteCodes?: TestInviteCode[];
+  creatorScreenerQuestions?: TestScreenerQuestion[];
+  creatorSlotCredentials?: string[];
 }
 
 export interface TesterReputationResponse {
@@ -592,6 +660,16 @@ export interface CreateTestRequestInput {
   targetUrl?: string;
   instructions: string;
   scenarios: CreateTestScenarioInput[];
+  sequentialTasks?: boolean;
+  screenerQuestions?: Array<{
+    id?: string;
+    prompt: string;
+    options: string[];
+    acceptedOptionIndexes: number[];
+  }>;
+  knownIssues?: string[];
+  slotCredentials?: string[];
+  benchEarlyAccess?: boolean;
   totalSlots: number;
   bountyPerTesterCents: number;
   minTesterTier: MinTesterTier;
@@ -665,6 +743,7 @@ export interface ManagedSubmissionItem extends TestSubmission {
   claim: TestClaim;
   tester: { id: string; slug?: string; name: string; handle: string; avatar?: string | null };
   testerReputation: TesterReputation;
+  creatorListStatus?: "bench" | "blocked" | null;
   crashes: TestingCrash[];
 }
 
@@ -1016,12 +1095,42 @@ export const testingApi = {
       { code }
     ),
 
-  claim: (requestId: string) =>
+  claim: (requestId: string, input: { screenerAnswers?: Record<string, number> } = {}) =>
     request<{ claim: TestClaim; request: PublicTestRequestCard }>(
       `/testing/${encodeURIComponent(requestId)}/claim`,
       "POST",
-      {}
+      input
     ),
+
+  addKnownIssue: (requestId: string, issue: string) =>
+    request<{ knownIssues: string[] }>(
+      `/testing/${encodeURIComponent(requestId)}/known-issues`,
+      "POST",
+      { issue }
+    ),
+
+  toggleWaitlist: (requestId: string, notify: boolean) =>
+    request<{ waitlisted: boolean }>(
+      `/testing/${encodeURIComponent(requestId)}/waitlist`,
+      "POST",
+      { notify }
+    ),
+
+  getLists: (signal?: AbortSignal) =>
+    request<CreatorTesterListsResponse>("/testing/me/lists", "GET", undefined, { signal }),
+
+  updateList: (input: { testerId: string; action: "bench" | "block" | "remove"; note?: string }) =>
+    request<CreatorTesterListsResponse>("/testing/me/lists", "POST", input),
+
+  getAlerts: (signal?: AbortSignal) =>
+    request<TestingAlertPrefs>("/testing/me/alerts", "GET", undefined, { signal }),
+
+  updateAlerts: (input: {
+    enabled: boolean;
+    targetKinds: TestTargetKind[];
+    paidOnly: boolean;
+    minBountyCents: number;
+  }) => request<TestingAlertPrefs>("/testing/me/alerts", "PUT", input),
 
   getClaim: (claimId: string, signal?: AbortSignal) =>
     request<ClaimWorkbenchResponse>(
@@ -1083,6 +1192,7 @@ export const testingApi = {
       hasVideo: boolean;
       hasMicAudio: boolean;
       hasSystemAudio?: boolean;
+      speechActivityRatio?: number;
       chapters: Array<{
         id?: string;
         timeSec: number;
@@ -1090,6 +1200,7 @@ export const testingApi = {
         kind: "task" | "bug" | "note";
         scenarioId?: string;
       }>;
+      transcript?: TestRecordingTranscriptCue[];
     }
   ) =>
     request<{ recording: PublicTestRecording }>(

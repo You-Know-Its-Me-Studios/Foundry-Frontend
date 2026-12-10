@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, ShieldCheck, Trash, Warning } from "@/components/icons";
+import { ArrowLeft, Eye, Plus, ShieldCheck, Trash, Warning } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
-import { ContentLoading, ErrorBox, Field, PageHead } from "../components/ui";
+import { ContentLoading, ErrorBox, Field, Modal, PageHead } from "../components/ui";
 import {
   RECORDING_REQUIREMENT_LABELS,
   SCENARIO_EVIDENCE_TYPE_LABELS,
@@ -38,6 +38,28 @@ type ScenarioDraft = {
   maxChars: string;
   evidenceType: ScenarioEvidenceType;
 };
+
+type ScreenerDraft = {
+  id: string;
+  prompt: string;
+  options: string[];
+  acceptedOptionIndexes: number[];
+};
+
+function createEmptyScreener(index: number): ScreenerDraft {
+  return {
+    id: `sq_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 5)}`,
+    prompt: "",
+    options: ["", ""],
+    acceptedOptionIndexes: [0]
+  };
+}
+
+function bumpVersionLabel(raw: string): string {
+  const match = raw.trim().match(/^(.*?)(\d+)$/);
+  if (!match) return raw.trim() ? `${raw.trim()}-next` : "0.2.0";
+  return `${match[1]}${Number(match[2]) + 1}`;
+}
 
 const TARGET_CHOICES: Array<{ id: TestTargetKind; label: string; hint: string }> = [
   { id: "glint", label: "Glint Build", hint: "Draft or published HTML5/WebGL with verified playtime" },
@@ -85,6 +107,7 @@ export function TestingCreate() {
 
   const initialHubId = params.get("hubId") || "";
   const initialGlintGameId = params.get("glintGameId") || "";
+  const cloneId = params.get("clone") || "";
 
   const [config, setConfig] = useState<TestingConfigResponse | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
@@ -92,6 +115,7 @@ export function TestingCreate() {
   const [alloyHubs, setAlloyHubs] = useState<AlloyHubOption[]>([]);
   const [creatorTier, setCreatorTier] = useState<TesterTier | null>(null);
   const [paidTestingBanned, setPaidTestingBanned] = useState(false);
+  const [clonedFromTitle, setClonedFromTitle] = useState<string | null>(null);
 
   const [targetKind, setTargetKind] = useState<TestTargetKind>(initialGlintGameId ? "glint" : "web");
   const [webDeviceTarget, setWebDeviceTarget] = useState<WebDeviceTarget>("desktop");
@@ -105,6 +129,12 @@ export function TestingCreate() {
   const [minTestMinutes, setMinTestMinutes] = useState<number>(TESTING_LIMITS.defaultMinTestMinutes);
   const [recordingRequirement, setRecordingRequirement] =
     useState<TestRecordingRequirement>("optional");
+  const [sequentialTasks, setSequentialTasks] = useState(false);
+  const [knownIssuesText, setKnownIssuesText] = useState("");
+  const [slotCredentialsText, setSlotCredentialsText] = useState("");
+  const [screenerQuestions, setScreenerQuestions] = useState<ScreenerDraft[]>([]);
+  const [benchEarlyAccess, setBenchEarlyAccess] = useState(false);
+  const [showTesterPreview, setShowTesterPreview] = useState(false);
   const [scenarios, setScenarios] = useState<ScenarioDraft[]>(() => [
     createEmptyScenario(1),
     createEmptyScenario(2)
@@ -141,18 +171,75 @@ export function TestingCreate() {
             .then(res => res.reputation.tier)
             .catch(() => null)
         : Promise.resolve(null),
-      person ? testingApi.me(controller.signal).catch(() => null) : Promise.resolve(null)
-    ]).then(([cfg, games, hubs, tier, me]) => {
+      person ? testingApi.me(controller.signal).catch(() => null) : Promise.resolve(null),
+      person && cloneId ? testingApi.get(cloneId, controller.signal).catch(() => null) : Promise.resolve(null)
+    ]).then(([cfg, games, hubs, tier, me, cloned]) => {
       if (controller.signal.aborted) return;
       setConfig(cfg);
       setGlintGames(games);
       setAlloyHubs(hubs);
       setCreatorTier(tier ?? me?.reputation?.tier ?? null);
       setPaidTestingBanned(Boolean(me?.paidTestingBanned));
+      if (cloned?.request) {
+        const src = cloned.request;
+        setClonedFromTitle(src.title);
+        setTargetKind(src.targetKind);
+        if (src.webDeviceTarget) setWebDeviceTarget(src.webDeviceTarget);
+        if (src.gameId) setGameId(src.gameId);
+        if (src.targetUrl) setTargetUrl(src.targetUrl);
+        setTitle(src.title);
+        setVersionLabel(bumpVersionLabel(src.versionLabel));
+        setInstructions(src.instructions);
+        setMinTestMinutes(src.minTestMinutes ?? 0);
+        setRecordingRequirement(src.recordingRequirement || "optional");
+        setSequentialTasks(Boolean(src.sequentialTasks));
+        setKnownIssuesText((src.knownIssues || []).join("\n"));
+        if (cloned.creatorSlotCredentials?.length) {
+          setSlotCredentialsText(cloned.creatorSlotCredentials.join("\n"));
+        }
+        if (cloned.creatorScreenerQuestions?.length) {
+          setScreenerQuestions(
+            cloned.creatorScreenerQuestions.map(q => ({
+              id: q.id,
+              prompt: q.prompt,
+              options: [...q.options],
+              acceptedOptionIndexes: [...q.acceptedOptionIndexes]
+            }))
+          );
+        }
+        setBenchEarlyAccess(Boolean(src.benchEarlyAccess));
+        if (src.scenarios.length >= TESTING_LIMITS.minScenarios) {
+          setScenarios(
+            src.scenarios.map(s => ({
+              id: s.id,
+              title: s.title,
+              instructions: s.instructions,
+              expectedOutcome: s.expectedOutcome || "",
+              required: s.required,
+              responseType: s.responseType,
+              minChars: s.minChars,
+              maxChars: s.maxChars ? String(s.maxChars) : "",
+              evidenceType: s.evidenceType
+            }))
+          );
+        }
+        setTotalSlots(src.totalSlots);
+        if (src.bountyPerTesterCents > 0) {
+          setPricingMode("paid");
+          setBountyDollars(String(Math.round(src.bountyPerTesterCents / 100)));
+        } else {
+          setPricingMode("free");
+        }
+        setMinTesterTier(src.minTesterTier);
+        setClaimTtlHours(src.claimTtlHours);
+        setMinGlintMinutes(Math.max(3, Math.round(src.minGlintSeconds / 60)));
+        setVisibility(src.visibility);
+        if (src.alloyHubId) setAlloyHubId(src.alloyHubId);
+      }
       setConfigLoading(false);
     });
     return () => controller.abort();
-  }, [person]);
+  }, [person, cloneId]);
 
   const bountyPerTesterCents = useMemo(() => {
     if (pricingMode === "free") return 0;
@@ -255,6 +342,52 @@ export function TestingCreate() {
       }
     }
 
+    const cleanedScreeners: Array<{
+      prompt: string;
+      options: string[];
+      acceptedOptionIndexes: number[];
+    }> = [];
+    for (let i = 0; i < screenerQuestions.length; i++) {
+      const q = screenerQuestions[i];
+      const prompt = q.prompt.trim();
+      const nonEmptyPairs = q.options
+        .map((opt, idx) => ({ text: opt.trim(), accepted: q.acceptedOptionIndexes.includes(idx) }))
+        .filter(item => item.text.length > 0);
+      if (!prompt && nonEmptyPairs.length === 0) continue;
+      if (prompt.length < 5) {
+        setError(`Screener Question ${i + 1}: prompt needs at least 5 characters.`);
+        return;
+      }
+      if (nonEmptyPairs.length < 2) {
+        setError(`Screener Question ${i + 1}: add at least 2 answer choices.`);
+        return;
+      }
+      const acceptedIndexes = nonEmptyPairs
+        .map((item, idx) => (item.accepted ? idx : -1))
+        .filter(idx => idx >= 0);
+      if (acceptedIndexes.length === 0) {
+        setError(`Screener Question ${i + 1}: mark at least 1 qualifying answer.`);
+        return;
+      }
+      cleanedScreeners.push({
+        prompt,
+        options: nonEmptyPairs.map(item => item.text),
+        acceptedOptionIndexes: acceptedIndexes
+      });
+    }
+
+    const knownIssues = knownIssuesText
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line.length >= 3)
+      .slice(0, TESTING_LIMITS.maxKnownIssues);
+
+    const slotCredentials = slotCredentialsText
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line.length >= 3)
+      .slice(0, TESTING_LIMITS.maxSlotCredentials);
+
     setSubmitting(true);
     try {
       const created = await testingApi.create({
@@ -266,6 +399,11 @@ export function TestingCreate() {
         ...(targetKind === "web" || targetKind === "testflight" ? { targetUrl: targetUrl.trim() } : {}),
         instructions: instructions.trim(),
         scenarios: cleanedScenarios,
+        sequentialTasks,
+        ...(cleanedScreeners.length ? { screenerQuestions: cleanedScreeners } : {}),
+        ...(knownIssues.length ? { knownIssues } : {}),
+        ...(slotCredentials.length ? { slotCredentials } : {}),
+        benchEarlyAccess,
         totalSlots,
         bountyPerTesterCents,
         minTesterTier,
@@ -329,12 +467,31 @@ export function TestingCreate() {
           title="Post a Test Request"
           body="Build strict, curated tasks with character floors, evidence rules, and minimum testing time."
           actions={
-            <Link className="button subtle" to="/testing">
-              <ArrowLeft size={15} aria-hidden="true" />
-              All Open Tests
-            </Link>
+            <div className="testing-row">
+              <button
+                type="button"
+                className="button subtle small"
+                onClick={() => setShowTesterPreview(true)}
+              >
+                <Eye size={14} aria-hidden="true" />
+                Preview as Tester
+              </button>
+              <Link className="button subtle" to="/testing">
+                <ArrowLeft size={15} aria-hidden="true" />
+                All Open Tests
+              </Link>
+            </div>
           }
         />
+
+        {clonedFromTitle && (
+          <div className="testing-banner is-info" role="status">
+            <strong>Cloned from &ldquo;{clonedFromTitle}&rdquo;</strong>
+            <p>
+              All tasks, rules, screeners, and known issues were copied below. Update the version label or target build before publishing.
+            </p>
+          </div>
+        )}
 
         {configLoading ? (
           <ContentLoading label="Loading testing configuration..." />
@@ -597,6 +754,17 @@ export function TestingCreate() {
                   </button>
                 </div>
 
+                <label className="testing-task-toggle">
+                  <input
+                    type="checkbox"
+                    checked={sequentialTasks}
+                    onChange={e => setSequentialTasks(e.target.checked)}
+                  />
+                  <span>
+                    Sequential blind-step mode (reveal tasks one by one so later prompts do not spoil first impressions)
+                  </span>
+                </label>
+
                 {scenarios.map((scenario, idx) => (
                   <div key={scenario.id} className="testing-scenario-row">
                     <span className="testing-scenario-num">{idx + 1}</span>
@@ -723,6 +891,186 @@ export function TestingCreate() {
                     >
                       <Trash size={14} aria-hidden="true" />
                     </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="testing-form-grid">
+                <Field
+                  label="Known Issues (Optional, 1 per line)"
+                  name="knownIssues"
+                  hint="Displayed above the bug form so testers do not duplicate issues you already know about."
+                >
+                  <textarea
+                    rows={3}
+                    value={knownIssuesText}
+                    onChange={e => setKnownIssuesText(e.target.value)}
+                    placeholder={"Settings modal flickers on Safari\nLeaderboard pagination resets on filter change"}
+                  />
+                </Field>
+
+                <Field
+                  label="Per-Slot Private Test Credentials (Optional, 1 per line)"
+                  name="slotCredentials"
+                  hint="Never shown publicly. Each claimed tester privately gets 1 unique line (recycled if a slot is released)."
+                >
+                  <textarea
+                    rows={3}
+                    value={slotCredentialsText}
+                    onChange={e => setSlotCredentialsText(e.target.value)}
+                    placeholder={"qa1@yourapp.dev / TempPass1!\nqa2@yourapp.dev / TempPass2!"}
+                  />
+                </Field>
+              </div>
+
+              <div className="testing-stack-sm">
+                <div className="testing-row-between">
+                  <div>
+                    <strong>
+                      Pre-Claim Screener Questions ({screenerQuestions.length} / {TESTING_LIMITS.maxScreenerQuestions})
+                    </strong>
+                    <p className="testing-muted">
+                      Optional 1-3 multiple-choice questions to verify target-audience fit before claiming. Wrong answers lock retries for that tester on this test.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    disabled={screenerQuestions.length >= TESTING_LIMITS.maxScreenerQuestions}
+                    onClick={() =>
+                      setScreenerQuestions(prev => [...prev, createEmptyScreener(prev.length + 1)])
+                    }
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    Add Screener Question
+                  </button>
+                </div>
+
+                {screenerQuestions.map((sq, qIdx) => (
+                  <div key={sq.id} className="testing-subpanel testing-stack-sm">
+                    <div className="testing-row-between">
+                      <strong>Screener Question #{qIdx + 1}</strong>
+                      <button
+                        type="button"
+                        className="button subtle small"
+                        onClick={() =>
+                          setScreenerQuestions(prev => prev.filter((_, idx) => idx !== qIdx))
+                        }
+                      >
+                        <Trash size={14} aria-hidden="true" />
+                        Remove
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      aria-label={`Screener question ${qIdx + 1} prompt`}
+                      value={sq.prompt}
+                      onChange={e =>
+                        setScreenerQuestions(prev =>
+                          prev.map((item, idx) =>
+                            idx === qIdx ? { ...item, prompt: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="e.g. Which tool do you use weekly to manage game builds?"
+                      maxLength={240}
+                    />
+                    <div className="testing-stack-sm">
+                      <span className="testing-muted" style={{ fontSize: 12 }}>
+                        Check each qualifying answer choice:
+                      </span>
+                      {sq.options.map((opt, oIdx) => {
+                        const checked = sq.acceptedOptionIndexes.includes(oIdx);
+                        return (
+                          <div key={oIdx} className="testing-row">
+                            <label className="testing-task-toggle" style={{ minHeight: "auto" }}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                aria-label={`Question ${qIdx + 1} option ${oIdx + 1} qualifies`}
+                                onChange={e =>
+                                  setScreenerQuestions(prev =>
+                                    prev.map((item, idx) => {
+                                      if (idx !== qIdx) return item;
+                                      const nextAcc = e.target.checked
+                                        ? [...new Set([...item.acceptedOptionIndexes, oIdx])]
+                                        : item.acceptedOptionIndexes.filter(n => n !== oIdx);
+                                      return { ...item, acceptedOptionIndexes: nextAcc };
+                                    })
+                                  )
+                                }
+                              />
+                              <span>Qualifies</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={opt}
+                              aria-label={`Question ${qIdx + 1} option ${oIdx + 1}`}
+                              placeholder={`Choice ${oIdx + 1}`}
+                              maxLength={140}
+                              style={{ flex: 1, minWidth: 160 }}
+                              onChange={e =>
+                                setScreenerQuestions(prev =>
+                                  prev.map((item, idx) =>
+                                    idx === qIdx
+                                      ? {
+                                          ...item,
+                                          options: item.options.map((v, k) =>
+                                            k === oIdx ? e.target.value : v
+                                          )
+                                        }
+                                      : item
+                                  )
+                                )
+                              }
+                            />
+                            {sq.options.length > 2 && (
+                              <button
+                                type="button"
+                                className="button subtle small"
+                                aria-label={`Remove option ${oIdx + 1}`}
+                                onClick={() =>
+                                  setScreenerQuestions(prev =>
+                                    prev.map((item, idx) => {
+                                      if (idx !== qIdx) return item;
+                                      const nextOptions = item.options.filter((_, k) => k !== oIdx);
+                                      const nextAcc = item.acceptedOptionIndexes
+                                        .filter(n => n !== oIdx)
+                                        .map(n => (n > oIdx ? n - 1 : n));
+                                      return {
+                                        ...item,
+                                        options: nextOptions,
+                                        acceptedOptionIndexes: nextAcc
+                                      };
+                                    })
+                                  )
+                                }
+                              >
+                                <Trash size={13} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {sq.options.length < TESTING_LIMITS.maxScreenerOptions && (
+                        <div>
+                          <button
+                            type="button"
+                            className="button subtle small"
+                            onClick={() =>
+                              setScreenerQuestions(prev =>
+                                prev.map((item, idx) =>
+                                  idx === qIdx ? { ...item, options: [...item.options, ""] } : item
+                                )
+                              )
+                            }
+                          >
+                            <Plus size={13} aria-hidden="true" />
+                            Add Choice
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -981,7 +1329,26 @@ export function TestingCreate() {
                 )}
               </div>
 
+              <label className="testing-task-toggle">
+                <input
+                  type="checkbox"
+                  checked={benchEarlyAccess}
+                  onChange={e => setBenchEarlyAccess(e.target.checked)}
+                />
+                <span>
+                  Give my Saved Bench testers 24-hour exclusive early access and instant invite notifications
+                </span>
+              </label>
+
               <div className="testing-row">
+                <button
+                  type="button"
+                  className="button subtle"
+                  onClick={() => setShowTesterPreview(true)}
+                >
+                  <Eye size={14} aria-hidden="true" />
+                  Preview as Tester
+                </button>
                 <button
                   type="submit"
                   className="button"
@@ -1005,6 +1372,111 @@ export function TestingCreate() {
               </div>
             </section>
           </form>
+        )}
+
+        {showTesterPreview && (
+          <Modal title="Preview as Tester" onClose={() => setShowTesterPreview(false)}>
+            <div className="testing-stack">
+              <div className="testing-row-between">
+                <strong>{title.trim() || "Untitled Test Request"}</strong>
+                <span className={`testing-bounty-pill ${pricingMode === "paid" ? "is-paid" : "is-free"}`}>
+                  {pricingMode === "paid"
+                    ? `${formatCents(bountyPerTesterCents, true)} / Report`
+                    : "Free ($0)"}
+                </span>
+              </div>
+              <div className="testing-row">
+                <span className="testing-chip">v{versionLabel.trim() || "0.1.0"}</span>
+                {recordingRequirement !== "optional" && (
+                  <span className="testing-chip is-info">
+                    {RECORDING_REQUIREMENT_LABELS[recordingRequirement]}
+                  </span>
+                )}
+                {sequentialTasks && <span className="testing-chip is-info">Sequential Blind-Step</span>}
+                {minTestMinutes > 0 && (
+                  <span className="testing-chip">Min {minTestMinutes}m on build</span>
+                )}
+                {benchEarlyAccess && <span className="testing-chip is-info">24h Saved Bench Window</span>}
+              </div>
+
+              <div className="testing-subpanel">
+                <strong>Brief</strong>
+                <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
+                  {instructions.trim() || "No instructions written yet."}
+                </p>
+              </div>
+
+              {knownIssuesText.trim() && (
+                <div className="testing-subpanel">
+                  <strong>Known Issues</strong>
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {knownIssuesText
+                      .split(/\r?\n/)
+                      .map(l => l.trim())
+                      .filter(Boolean)
+                      .map((issue, i) => (
+                        <li key={i} className="testing-muted">
+                          {issue}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )}
+
+              {screenerQuestions.some(q => q.prompt.trim()) && (
+                <div className="testing-subpanel testing-stack-sm">
+                  <strong>Pre-Claim Screener (Qualifying answers hidden from testers)</strong>
+                  {screenerQuestions
+                    .filter(q => q.prompt.trim())
+                    .map((q, i) => (
+                      <div key={q.id}>
+                        <div>
+                          {i + 1}. {q.prompt}
+                        </div>
+                        <div className="testing-row" style={{ marginTop: 4 }}>
+                          {q.options
+                            .filter(o => o.trim())
+                            .map((opt, oi) => (
+                              <span key={oi} className="testing-chip">
+                                {opt}
+                              </span>
+                            ))}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              <div className="testing-stack-sm">
+                <strong>
+                  Tasks ({scenarios.length}){sequentialTasks ? " · Revealed 1 step at a time" : ""}
+                </strong>
+                {scenarios.map((sc, i) => (
+                  <div key={sc.id} className="testing-subpanel">
+                    <div className="testing-row-between">
+                      <strong>
+                        {i + 1}. {sc.title.trim() || `Task ${i + 1}`}
+                      </strong>
+                      <span className="testing-chip testing-num">
+                        {sc.minChars}+ chars · {SCENARIO_RESPONSE_TYPE_LABELS[sc.responseType]}
+                      </span>
+                    </div>
+                    <p className="testing-muted">{sc.instructions.trim() || "No steps yet."}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="testing-row">
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => setShowTesterPreview(false)}
+                >
+                  Back to Editor
+                </button>
+              </div>
+            </div>
+          </Modal>
         )}
       </div>
     </PageFrame>

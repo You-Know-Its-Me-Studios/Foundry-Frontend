@@ -14,7 +14,8 @@ import {
   MonitorPlay,
   Record,
   Stop,
-  Trash
+  Trash,
+  Warning
 } from "@/components/icons";
 import {
   RECORDING_REQUIREMENT_LABELS,
@@ -24,7 +25,8 @@ import {
   type TestRecordingChapter,
   type TestRecordingMime,
   type TestRecordingMode,
-  type TestRecordingRequirement
+  type TestRecordingRequirement,
+  type TestRecordingTranscriptCue
 } from "../services/testing";
 import { putUploadPart } from "../uploads/transport";
 import { formatBytes } from "./shared";
@@ -67,6 +69,33 @@ function canCaptureDisplay(): boolean {
 function canCaptureVoice(): boolean {
   if (typeof navigator === "undefined" || typeof MediaRecorder === "undefined") return false;
   return Boolean(typeof navigator.mediaDevices?.getUserMedia === "function" && pickRecorderMime(false));
+}
+
+interface BrowserSpeechRecognitionEvent {
+  resultIndex: number;
+  results: ArrayLike<{ isFinal: boolean; 0?: { transcript?: string } }>;
+}
+
+interface BrowserSpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: BrowserSpeechRecognitionEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type BrowserSpeechRecognitionCtor = new () => BrowserSpeechRecognition;
+
+function getSpeechRecognitionCtor(): BrowserSpeechRecognitionCtor | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as {
+    SpeechRecognition?: BrowserSpeechRecognitionCtor;
+    webkitSpeechRecognition?: BrowserSpeechRecognitionCtor;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
 function formatClock(seconds: number): string {
@@ -142,6 +171,7 @@ async function putPartWithRetries(
 
 export interface SessionRecorderHandle {
   isRecording: () => boolean;
+  getElapsedSec: () => number;
   stampChapter: (
     label: string,
     kind: "task" | "bug" | "note",
@@ -155,21 +185,32 @@ export interface SessionRecorderBarProps {
   initialRecording: PublicTestRecording | null;
   onRecordingChange: (recording: PublicTestRecording | null) => void;
   onBusyChange?: (busy: boolean) => void;
+  onLiveStateChange?: (state: { recording: boolean; elapsedSec: number; silentAlert: boolean }) => void;
   disabled?: boolean;
 }
 
 export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecorderBarProps>(
   function SessionRecorderBar(
-    { claimId, requirement, initialRecording, onRecordingChange, onBusyChange, disabled = false },
+    {
+      claimId,
+      requirement,
+      initialRecording,
+      onRecordingChange,
+      onBusyChange,
+      onLiveStateChange,
+      disabled = false
+    },
     ref
   ) {
     const hasDisplay = useMemo(() => canCaptureDisplay(), []);
     const hasVoice = useMemo(() => canCaptureVoice(), []);
+    const hasSpeechRecognition = useMemo(() => Boolean(getSpeechRecognitionCtor()), []);
 
     const [mode, setMode] = useState<TestRecordingMode>(() =>
       defaultModeForRequirement(requirement, hasDisplay)
     );
     const [includeSystemAudio, setIncludeSystemAudio] = useState(true);
+    const [captureTranscript, setCaptureTranscript] = useState(() => Boolean(getSpeechRecognitionCtor()));
     const [mobileIncludesVoice, setMobileIncludesVoice] = useState(true);
     const [recording, setRecording] = useState<PublicTestRecording | null>(initialRecording);
     const [phase, setPhase] = useState<"idle" | "recording" | "finalizing" | "uploading_file">(
@@ -177,6 +218,8 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
     );
     const [elapsedSec, setElapsedSec] = useState(0);
     const [micLevel, setMicLevel] = useState(0);
+    const [silentWarning, setSilentWarning] = useState(false);
+    const [transcriptCount, setTranscriptCount] = useState(0);
     const [partsUploaded, setPartsUploaded] = useState(0);
     const [uploadedBytes, setUploadedBytes] = useState(0);
     const [fileProgressPct, setFileProgressPct] = useState(0);
@@ -189,9 +232,14 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
     const streamsRef = useRef<MediaStream[]>([]);
     const audioCtxRef = useRef<AudioContext | null>(null);
     const meterRafRef = useRef<number | null>(null);
+    const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
     const startedAtRef = useRef<number>(0);
     const activeRecordingIdRef = useRef<string | null>(null);
     const abortCtrlRef = useRef<AbortController | null>(null);
+    const speechFramesTotalRef = useRef<number>(0);
+    const speechFramesActiveRef = useRef<number>(0);
+    const lastSpeechAtRef = useRef<number>(0);
+    const transcriptRef = useRef<TestRecordingTranscriptCue[]>([]);
 
     // Buffered chunks & serialized R2 multipart upload queue.
     const pendingChunksRef = useRef<Blob[]>([]);
@@ -222,6 +270,16 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
         cancelAnimationFrame(meterRafRef.current);
         meterRafRef.current = null;
       }
+      if (recognitionRef.current) {
+        const rec = recognitionRef.current;
+        recognitionRef.current = null;
+        rec.onend = null;
+        try {
+          rec.stop();
+        } catch {
+          // ignore
+        }
+      }
       for (const stream of streamsRef.current) {
         for (const track of stream.getTracks()) track.stop();
       }
@@ -231,6 +289,7 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
         audioCtxRef.current = null;
       }
       setMicLevel(0);
+      setSilentWarning(false);
     }, []);
 
     useEffect(() => {
@@ -247,18 +306,29 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
       };
     }, [releaseHardware]);
 
-    // Tick recording clock and enforce 30-min cap.
+    // Tick recording clock, detect 20s continuous silence on mic recordings, and enforce 30-min cap.
     useEffect(() => {
-      if (phase !== "recording") return;
+      if (phase !== "recording") {
+        onLiveStateChange?.({ recording: false, elapsedSec: 0, silentAlert: false });
+        return;
+      }
       const timer = window.setInterval(() => {
-        const secs = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000));
+        const now = Date.now();
+        const secs = Math.max(0, Math.floor((now - startedAtRef.current) / 1000));
         setElapsedSec(secs);
+        const isSilent = Boolean(
+          activeMetaRef.current.hasMicAudio &&
+            secs >= TESTING_LIMITS.minSpeechCheckDurationSec &&
+            now - lastSpeechAtRef.current >= TESTING_LIMITS.minSpeechCheckDurationSec * 1000
+        );
+        setSilentWarning(isSilent);
+        onLiveStateChange?.({ recording: true, elapsedSec: secs, silentAlert: isSilent });
         if (secs >= MAX_DURATION_SEC && recorderRef.current?.state === "recording") {
           recorderRef.current.stop();
         }
       }, 500);
       return () => window.clearInterval(timer);
-    }, [phase]);
+    }, [phase, onLiveStateChange]);
 
     const stampChapter = useCallback(
       (label: string, kind: "task" | "bug" | "note", scenarioId?: string): number | undefined => {
@@ -287,6 +357,10 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
       ref,
       () => ({
         isRecording: () => phase === "recording",
+        getElapsedSec: () =>
+          phase === "recording"
+            ? Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000))
+            : 0,
         stampChapter
       }),
       [phase, stampChapter]
@@ -333,7 +407,13 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
       uploadQueueRef.current = Promise.resolve();
       uploadFailureRef.current = null;
       chaptersRef.current = [];
+      transcriptRef.current = [];
+      speechFramesTotalRef.current = 0;
+      speechFramesActiveRef.current = 0;
+      lastSpeechAtRef.current = Date.now();
       setChapters([]);
+      setTranscriptCount(0);
+      setSilentWarning(false);
       setPartsUploaded(0);
       setUploadedBytes(0);
       setElapsedSec(0);
@@ -393,6 +473,11 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
                 for (let i = 0; i < dataArr.length; i++) {
                   const v = Math.abs(dataArr[i] - 128) / 128;
                   if (v > peak) peak = v;
+                }
+                speechFramesTotalRef.current += 1;
+                if (peak > 0.025) {
+                  speechFramesActiveRef.current += 1;
+                  lastSpeechAtRef.current = Date.now();
                 }
                 setMicLevel(Math.min(100, Math.round(peak * 220)));
                 meterRafRef.current = requestAnimationFrame(tickMeter);
@@ -480,6 +565,11 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
                 throw new Error("Nothing was recorded. Try again.");
               }
 
+              const speechActivityRatio =
+                activeMetaRef.current.hasMicAudio && speechFramesTotalRef.current > 0
+                  ? Math.min(1, speechFramesActiveRef.current / speechFramesTotalRef.current)
+                  : undefined;
+
               const completed = await testingApi.completeRecording(claimId, recId, {
                 parts: uploadedPartsRef.current,
                 sizeBytes: totalBytesRef.current,
@@ -487,13 +577,15 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
                 hasVideo: activeMetaRef.current.hasVideo,
                 hasMicAudio: activeMetaRef.current.hasMicAudio,
                 hasSystemAudio: activeMetaRef.current.hasSystemAudio,
+                ...(speechActivityRatio !== undefined ? { speechActivityRatio } : {}),
                 chapters: chaptersRef.current.map(c => ({
                   id: c.id,
                   timeSec: c.timeSec,
                   label: c.label,
                   kind: c.kind,
                   ...(c.scenarioId ? { scenarioId: c.scenarioId } : {})
-                }))
+                })),
+                transcript: transcriptRef.current.slice(0, TESTING_LIMITS.maxTranscriptCues)
               });
 
               setRecording(completed.recording);
@@ -518,8 +610,51 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
 
         recorderRef.current = recorder;
         startedAtRef.current = Date.now();
+        lastSpeechAtRef.current = startedAtRef.current;
         recorder.start(1000);
         setPhase("recording");
+
+        // Start zero-cost browser-local speech-to-text transcript if mic is active and supported.
+        const SpeechCtor = captureTranscript ? getSpeechRecognitionCtor() : null;
+        if (SpeechCtor && micAudioTracks.length > 0) {
+          try {
+            const sr = new SpeechCtor();
+            sr.continuous = true;
+            sr.interimResults = false;
+            sr.lang = navigator.language || "en-US";
+            sr.onresult = event => {
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                const res = event.results[i];
+                if (!res?.isFinal) continue;
+                const text = String(res[0]?.transcript || "").trim();
+                if (!text) continue;
+                if (transcriptRef.current.length >= TESTING_LIMITS.maxTranscriptCues) break;
+                const timeSec = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000));
+                transcriptRef.current = [
+                  ...transcriptRef.current,
+                  { timeSec, text: text.slice(0, 400) }
+                ];
+                setTranscriptCount(transcriptRef.current.length);
+              }
+            };
+            sr.onerror = () => {
+              // Non-fatal: audio still records normally even if speech API disconnects.
+            };
+            sr.onend = () => {
+              if (recognitionRef.current === sr && recorderRef.current?.state === "recording") {
+                try {
+                  sr.start();
+                } catch {
+                  // ignore restart races
+                }
+              }
+            };
+            recognitionRef.current = sr;
+            sr.start();
+          } catch {
+            // Browser speech API optional; ignore if unavailable.
+          }
+        }
       } catch (err) {
         releaseHardware();
         const name = err instanceof DOMException ? err.name : "";
@@ -719,12 +854,29 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
                     ? `${partsUploaded} part${partsUploaded === 1 ? "" : "s"} saved (${formatBytes(uploadedBytes)})`
                     : "Buffering first cloud chunk..."}
                 </span>
+                {transcriptCount > 0 && (
+                  <span className="testing-chip is-info testing-num">
+                    Transcript: {transcriptCount} line{transcriptCount === 1 ? "" : "s"}
+                  </span>
+                )}
               </div>
               <button type="button" className="button small" onClick={stopLiveRecording}>
                 <Stop size={14} weight="fill" aria-hidden="true" />
                 Stop &amp; Save Recording
               </button>
             </div>
+
+            {silentWarning && (
+              <div className="testing-banner is-warning" role="alert" style={{ marginTop: 10 }}>
+                <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <Warning size={15} aria-hidden="true" />
+                  Mic Looks Silent (20+ Seconds)
+                </strong>
+                <p>
+                  No microphone speech has been detected for 20 seconds. Check your mute switch or browser mic input. Required mic recordings under 3% speech activity are blocked on submit.
+                </p>
+              </div>
+            )}
 
             <div className="testing-row" style={{ marginTop: 10 }}>
               <input
@@ -777,6 +929,20 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
 
         {phase === "idle" && recording && recording.status === "ready" && (
           <div className="testing-stack-sm">
+            {(requirement === "screen_and_mic" || requirement === "voice_only") &&
+              recording.durationSec >= TESTING_LIMITS.minSpeechCheckDurationSec &&
+              typeof recording.speechActivityRatio === "number" &&
+              recording.speechActivityRatio < TESTING_LIMITS.minSpeechActivityRatio && (
+                <div className="testing-banner is-error" role="alert">
+                  <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <Warning size={15} aria-hidden="true" />
+                    Silent Microphone Detected ({Math.round(recording.speechActivityRatio * 100)}% Speech Activity)
+                  </strong>
+                  <p>
+                    This test requires spoken narration. Your mic recorded almost no audio, so submitting is blocked until you unmute and re-record.
+                  </p>
+                </div>
+              )}
             <SessionRecordingPlayer recording={recording} compact />
             <div className="testing-row">
               <button
@@ -817,6 +983,16 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
                         onChange={e => setIncludeSystemAudio(e.target.checked)}
                       />
                       <span>Include tab / game audio</span>
+                    </label>
+                  )}
+                  {(mode === "screen_and_mic" || mode === "voice_only") && hasSpeechRecognition && (
+                    <label className="testing-task-toggle" style={{ minHeight: "auto" }}>
+                      <input
+                        type="checkbox"
+                        checked={captureTranscript}
+                        onChange={e => setCaptureTranscript(e.target.checked)}
+                      />
+                      <span>Auto-capture searchable transcript (browser local)</span>
                     </label>
                   )}
                 </div>

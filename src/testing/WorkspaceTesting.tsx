@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Check, Plus, Wallet, Warning } from "@/components/icons";
+import { ArrowRight, Check, Plus, Trash, Users, Wallet, Warning } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, Empty, ErrorBox, PageHead } from "../components/ui";
+import { profilePath } from "../domain/profile-path";
 import { isRequestCancelled } from "../services/connection";
 import { openStripeWindow } from "../services/stripe-window";
 import {
@@ -15,6 +16,7 @@ import {
   hasTesterClaimHistory,
   hasTesterRatings,
   testingApi,
+  type CreatorTesterListsResponse,
   type SubmissionPaymentStatus,
   type WorkspaceTestingClaimItem,
   type WorkspaceTestingResponse
@@ -22,7 +24,7 @@ import {
 import { RequestStatusBadge, TierBadge } from "./shared";
 import "./testing.css";
 
-type WorkspaceTab = "claims" | "hosted" | "payments";
+type WorkspaceTab = "claims" | "hosted" | "bench" | "payments";
 
 function claimDisplayTitle(item: WorkspaceTestingClaimItem): string {
   return item.requestTitle || item.request?.title || `Test Request ${item.requestId}`;
@@ -45,6 +47,8 @@ export function WorkspaceTesting() {
   const navigate = useNavigate();
 
   const [data, setData] = useState<WorkspaceTestingResponse | null>(null);
+  const [lists, setLists] = useState<CreatorTesterListsResponse>({ bench: [], blocked: [] });
+  const [listBusy, setListBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | string>();
   const [tab, setTab] = useState<WorkspaceTab>("claims");
@@ -65,6 +69,39 @@ export function WorkspaceTesting() {
       if (!signal?.aborted) setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!person) return;
+    const controller = new AbortController();
+    void testingApi
+      .getLists(controller.signal)
+      .then(res => {
+        if (!controller.signal.aborted) setLists(res);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [person]);
+
+  async function handleListMutation(testerId: string, action: "bench" | "block" | "remove") {
+    if (listBusy) return;
+    setListBusy(`${testerId}:${action}`);
+    setError(undefined);
+    try {
+      const next = await testingApi.updateList({ testerId, action });
+      setLists(next);
+      toast(
+        action === "remove"
+          ? "Tester removed from your list."
+          : action === "bench"
+            ? "Moved to Saved Bench."
+            : "Tester moved to Blocklist."
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not update tester list.");
+    } finally {
+      setListBusy(null);
+    }
+  }
 
   useEffect(() => {
     document.title = "My Tests · Foundry";
@@ -412,6 +449,15 @@ export function WorkspaceTesting() {
             <button
               type="button"
               role="tab"
+              aria-selected={tab === "bench"}
+              className="testing-tab"
+              onClick={() => setTab("bench")}
+            >
+              Bench &amp; Blocklist ({lists.bench.length + lists.blocked.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={tab === "payments"}
               className="testing-tab"
               onClick={() => setTab("payments")}
@@ -540,6 +586,88 @@ export function WorkspaceTesting() {
                   </div>
                 ))
               )}
+            </div>
+          )}
+
+          {tab === "bench" && (
+            <div className="testing-stack">
+              <div className="testing-stack-sm">
+                <h3 style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <Users size={15} aria-hidden="true" />
+                  Saved Bench ({lists.bench.length})
+                </h3>
+                <p className="testing-muted">
+                  Testers you saved from past reports. Enable 24-hour Saved Bench early access when posting a new test to invite them first.
+                </p>
+                {lists.bench.length === 0 ? (
+                  <p className="testing-muted">
+                    No saved testers yet. Use &ldquo;Save to Bench&rdquo; on any submission in your Creator Review Desk.
+                  </p>
+                ) : (
+                  lists.bench.map(entry => (
+                    <div key={entry.id} className="testing-subpanel">
+                      <div className="testing-row-between">
+                        <div className="testing-row">
+                          <Link className="text-link" to={profilePath(entry.tester)}>
+                            <strong>{entry.tester.name}</strong> (@{entry.tester.handle})
+                          </Link>
+                          {entry.reputation && <TierBadge tier={entry.reputation.tier} />}
+                        </div>
+                        <div className="testing-row">
+                          <button
+                            type="button"
+                            className="button subtle small"
+                            disabled={Boolean(listBusy)}
+                            onClick={() => void handleListMutation(entry.testerId, "block")}
+                          >
+                            Block
+                          </button>
+                          <button
+                            type="button"
+                            className="button subtle small"
+                            disabled={Boolean(listBusy)}
+                            onClick={() => void handleListMutation(entry.testerId, "remove")}
+                          >
+                            <Trash size={13} aria-hidden="true" />
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="testing-stack-sm">
+                <h3>Blocked Testers ({lists.blocked.length})</h3>
+                <p className="testing-muted">
+                  Blocked testers cannot claim slots on your future test requests.
+                </p>
+                {lists.blocked.length === 0 ? (
+                  <p className="testing-muted">No blocked testers.</p>
+                ) : (
+                  lists.blocked.map(entry => (
+                    <div key={entry.id} className="testing-subpanel">
+                      <div className="testing-row-between">
+                        <div className="testing-row">
+                          <Link className="text-link" to={profilePath(entry.tester)}>
+                            <strong>{entry.tester.name}</strong> (@{entry.tester.handle})
+                          </Link>
+                          {entry.reputation && <TierBadge tier={entry.reputation.tier} />}
+                        </div>
+                        <button
+                          type="button"
+                          className="button subtle small"
+                          disabled={Boolean(listBusy)}
+                          onClick={() => void handleListMutation(entry.testerId, "remove")}
+                        >
+                          Unblock
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           )}
 

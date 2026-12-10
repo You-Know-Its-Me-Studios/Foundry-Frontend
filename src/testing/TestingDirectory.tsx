@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, Clock, Flask, MagnifyingGlass, Plus, ShieldCheck } from "@/components/icons";
+import { ArrowRight, Bell, Check, Clock, Flask, MagnifyingGlass, Plus, ShieldCheck } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -8,12 +8,15 @@ import { ContentLoading, Empty, ErrorBox, PageHead } from "../components/ui";
 import { isRequestCancelled } from "../services/connection";
 import {
   RECORDING_REQUIREMENT_LABELS,
+  TARGET_KIND_LABELS,
   formatCents,
   formatCountdown,
   formatCreatorReliability,
   formatTargetBadge,
   testingApi,
   type PublicTestRequestCard,
+  type TestTargetKind,
+  type TestingAlertPrefs,
   type TestingDirectoryFilter,
   type TestingDirectorySort,
   type TesterTier
@@ -61,7 +64,7 @@ function resolveInitialSort(params: URLSearchParams): TestingDirectorySort {
 }
 
 export function TestingDirectory() {
-  const { publicPresentation } = useApp();
+  const { publicPresentation, toast } = useApp();
   const person = usePerson();
   const [params, setParams] = useSearchParams();
 
@@ -76,6 +79,41 @@ export function TestingDirectory() {
   const [loading, setLoading] = useState(!publicPresentation);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<Error | string>();
+
+  // Matching-test alerts state
+  const [showAlerts, setShowAlerts] = useState(false);
+  const [alertPrefs, setAlertPrefs] = useState<TestingAlertPrefs | null>(null);
+  const [savingAlerts, setSavingAlerts] = useState(false);
+
+  useEffect(() => {
+    if (!person || publicPresentation) return;
+    const controller = new AbortController();
+    void testingApi
+      .getAlerts(controller.signal)
+      .then(res => {
+        if (!controller.signal.aborted) setAlertPrefs(res);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [person, publicPresentation]);
+
+  async function saveAlertPrefs(next: TestingAlertPrefs) {
+    setSavingAlerts(true);
+    try {
+      const saved = await testingApi.updateAlerts({
+        enabled: next.enabled,
+        targetKinds: next.targetKinds,
+        paidOnly: next.paidOnly,
+        minBountyCents: next.minBountyCents
+      });
+      setAlertPrefs(saved);
+      toast(saved.enabled ? "Matching-test alerts saved." : "Matching-test alerts paused.");
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not save alert settings.");
+    } finally {
+      setSavingAlerts(false);
+    }
+  }
 
   useEffect(() => {
     document.title = "Foundry Testing · 0% Platform Fee · Foundry";
@@ -152,6 +190,17 @@ export function TestingDirectory() {
           body="Set strict tasks with character limits and proof rules, review a randomized partial preview on paid reports, and pay reliable testers directly via Stripe."
           actions={
             <div className="testing-row">
+              {person && (
+                <button
+                  type="button"
+                  className="button subtle"
+                  aria-expanded={showAlerts}
+                  onClick={() => setShowAlerts(prev => !prev)}
+                >
+                  <Bell size={15} aria-hidden="true" />
+                  {alertPrefs?.enabled ? "Alerts On" : "Test Alerts"}
+                </button>
+              )}
               <Link className="button" to="/testing/new">
                 <Plus size={16} aria-hidden="true" />
                 Post a Test Request
@@ -166,6 +215,106 @@ export function TestingDirectory() {
             </div>
           }
         />
+
+        {person && showAlerts && alertPrefs && (
+          <section className="testing-panel testing-stack-sm" aria-label="Matching-test alerts">
+            <div className="testing-row-between">
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16 }}>Matching-Test Alerts</h2>
+                <p className="testing-muted">
+                  Get an in-app notification the moment a matching public test opens.
+                </p>
+              </div>
+              <label className="testing-task-toggle" style={{ minHeight: "auto" }}>
+                <input
+                  type="checkbox"
+                  checked={alertPrefs.enabled}
+                  onChange={e =>
+                    setAlertPrefs(prev => (prev ? { ...prev, enabled: e.target.checked } : prev))
+                  }
+                />
+                <span>{alertPrefs.enabled ? "Enabled" : "Disabled"}</span>
+              </label>
+            </div>
+
+            <div className="testing-row">
+              {(Object.keys(TARGET_KIND_LABELS) as TestTargetKind[]).map(kind => {
+                const selected = alertPrefs.targetKinds.includes(kind);
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="testing-pill"
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setAlertPrefs(prev =>
+                        prev
+                          ? {
+                              ...prev,
+                              targetKinds: selected
+                                ? prev.targetKinds.filter(k => k !== kind)
+                                : [...prev.targetKinds, kind]
+                            }
+                          : prev
+                      )
+                    }
+                  >
+                    {TARGET_KIND_LABELS[kind]}
+                  </button>
+                );
+              })}
+              <span className="testing-muted" style={{ fontSize: 12 }}>
+                {alertPrefs.targetKinds.length === 0 ? "(All target types)" : ""}
+              </span>
+            </div>
+
+            <div className="testing-row-between">
+              <div className="testing-row">
+                <label className="testing-task-toggle" style={{ minHeight: "auto" }}>
+                  <input
+                    type="checkbox"
+                    checked={alertPrefs.paidOnly}
+                    onChange={e =>
+                      setAlertPrefs(prev =>
+                        prev ? { ...prev, paidOnly: e.target.checked } : prev
+                      )
+                    }
+                  />
+                  <span>Paid tests only</span>
+                </label>
+                <label className="testing-sort-wrap">
+                  <span>Min payout ($)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={500}
+                    value={Math.round(alertPrefs.minBountyCents / 100)}
+                    onChange={e =>
+                      setAlertPrefs(prev =>
+                        prev
+                          ? {
+                              ...prev,
+                              minBountyCents: Math.max(0, Math.min(500, Number(e.target.value) || 0)) * 100
+                            }
+                          : prev
+                      )
+                    }
+                    style={{ width: 72, minHeight: 32 }}
+                  />
+                </label>
+              </div>
+              <button
+                type="button"
+                className="button small"
+                disabled={savingAlerts}
+                onClick={() => void saveAlertPrefs(alertPrefs)}
+              >
+                <Check size={14} aria-hidden="true" />
+                {savingAlerts ? "Saving..." : "Save Alert Rules"}
+              </button>
+            </div>
+          </section>
+        )}
 
         {viewerTier === "probation" && (
           <div className="testing-banner is-error" role="status">
@@ -317,6 +466,15 @@ export function TestingDirectory() {
                           <span className="testing-chip is-info">
                             {RECORDING_REQUIREMENT_LABELS[card.recordingRequirement]}
                           </span>
+                        )}
+                        {card.sequentialTasks && (
+                          <span className="testing-chip">Blind-Step</span>
+                        )}
+                        {card.screenerQuestions && card.screenerQuestions.length > 0 && (
+                          <span className="testing-chip">Screener</span>
+                        )}
+                        {card.benchEarlyAccessActive && (
+                          <span className="testing-chip is-info">Saved Bench 24h</span>
                         )}
                         <span className="testing-chip">
                           <Clock size={12} aria-hidden="true" />

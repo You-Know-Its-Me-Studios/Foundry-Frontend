@@ -1159,4 +1159,335 @@ describe("SessionRecordingPlayer payment lock, chapters, and 30-day expiry", () 
     expect(container.textContent).toContain("Session Recording Expired (30-Day Retention)");
     expect(container.querySelector("video")).toBeNull();
   });
+
+  it("shows speech activity percentage and filters searchable transcript cues on unlocked recordings", async () => {
+    await act(async () => {
+      root.render(
+        <SessionRecordingPlayer
+          recording={{
+            ...baseRecording,
+            locked: false,
+            speechActivityRatio: 0.44,
+            transcript: [
+              { timeSec: 12, text: "Opening the workspace export button now." },
+              { timeSec: 48, text: "Pricing table subtotal looks completely accurate." }
+            ]
+          }}
+        />
+      );
+    });
+    await flush();
+
+    expect(container.textContent).toContain("Speech: 44%");
+    expect(container.textContent).toContain("Searchable Transcript (2/2)");
+
+    const search = container.querySelector<HTMLInputElement>(
+      'input[aria-label="Search recording transcript"]'
+    )!;
+    await act(async () => {
+      setInputValue(search, "pricing");
+    });
+    await flush();
+
+    expect(container.textContent).toContain("Searchable Transcript (1/2)");
+    expect(container.textContent).toContain("Pricing table subtotal");
+    expect(container.textContent).not.toContain("workspace export button");
+  });
+});
+
+describe("Zero-Cost Testing Suite Upgrades UI", () => {
+  it("renders pre-claim screener, known issues, mic pre-flight check, and slot waitlist on TestingDetail", async () => {
+    mockState.person = { id: "tester-9", name: "Dana Tester", handle: "dana" };
+    const claimSpy = vi.spyOn(testingApi, "claim").mockResolvedValue({
+      claim: {
+        id: "claim-scr-1",
+        requestId: "test-scr-1",
+        creatorId: "creator-1",
+        testerId: "tester-9",
+        status: "claimed",
+        bountyCents: 0,
+        claimedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+        glintPlaytimeBaselineSeconds: 0,
+        verifiedGlintSeconds: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      request: makeRequestCard({ id: "test-scr-1", bountyPerTesterCents: 0 })
+    });
+    vi.spyOn(testingApi, "get").mockResolvedValue({
+      request: makeRequestCard({
+        id: "test-scr-1",
+        bountyPerTesterCents: 0,
+        poolCents: 0,
+        minTesterTier: "open",
+        recordingRequirement: "screen_and_mic",
+        sequentialTasks: true,
+        knownIssues: ["Safari modal flicker on first open"],
+        screenerQuestions: [
+          {
+            id: "sq-1",
+            prompt: "Which engine do you build with?",
+            options: ["None", "Godot", "Unity"]
+          }
+        ]
+      }),
+      viewerClaim: null,
+      viewerReputation: makeReputation({ profileId: "tester-9" }),
+      payoutReadiness: null
+    });
+
+    await renderAt("/testing/test-scr-1", <TestingDetail />, "/testing/:id");
+
+    expect(container.textContent).toContain("Known Issues (1)");
+    expect(container.textContent).toContain("Safari modal flicker on first open");
+    expect(container.textContent).toContain("Test Mic & Browser");
+    expect(container.textContent).toContain("Pre-Claim Screener (1 Attempt)");
+
+    const claimBtn = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Answer Screener to Claim")
+    )!;
+    expect(claimBtn.disabled).toBe(true);
+
+    const godotRadio = container.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1];
+    await act(async () => {
+      godotRadio.click();
+    });
+    await flush();
+
+    const readyClaimBtn = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Claim Slot")
+    )!;
+    expect(readyClaimBtn.disabled).toBe(false);
+    await act(async () => {
+      readyClaimBtn.click();
+    });
+    await flush();
+
+    expect(claimSpy).toHaveBeenCalledWith("test-scr-1", { screenerAnswers: { "sq-1": 1 } });
+  });
+
+  it("enforces sequential blind-step reveal, displays private credentials, and restores local draft in TestingClaimWorkbench", async () => {
+    mockState.person = { id: "tester-2", name: "Alex QA", handle: "alexqa" };
+    window.localStorage.setItem(
+      "foundry:testing-draft:claim-seq-1",
+      JSON.stringify({
+        scenarioDrafts: [
+          {
+            scenarioId: "sc-1",
+            verdict: "pass",
+            rating: 4,
+            yesNo: null,
+            skipped: false,
+            note: "Restored crash-safe local draft note covering the entire movement tutorial cleanly.",
+            evidenceMediaIds: []
+          },
+          {
+            scenarioId: "sc-2",
+            verdict: "pass",
+            rating: 4,
+            yesNo: null,
+            skipped: false,
+            note: "",
+            evidenceMediaIds: []
+          }
+        ],
+        bugs: [],
+        attachedMedia: [],
+        unlockedStepIndex: 0,
+        savedAt: new Date().toISOString()
+      })
+    );
+
+    const wbPayload: ClaimWorkbenchResponse = {
+      claim: {
+        id: "claim-seq-1",
+        requestId: "test-seq-1",
+        creatorId: "creator-1",
+        testerId: "tester-2",
+        status: "claimed",
+        bountyCents: 0,
+        claimedAt: new Date(Date.now() - 600_000).toISOString(),
+        expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+        glintPlaytimeBaselineSeconds: 0,
+        verifiedGlintSeconds: 0,
+        credentialSlotIndex: 0,
+        assignedCredential: "qa-slot1@example.dev / SecretPass1!",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      request: makeRequestCard({
+        id: "test-seq-1",
+        targetKind: "web",
+        targetUrl: "https://staging.example.dev",
+        bountyPerTesterCents: 0,
+        sequentialTasks: true,
+        knownIssues: ["Audio clipping on tab switch"]
+      }),
+      submission: null,
+      sessionRecording: null,
+      crashes: [],
+      canPenaltyFreeRelease: true,
+      penaltyFreeEndsAt: new Date(Date.now() + 1_200_000).toISOString()
+    };
+    vi.spyOn(testingApi, "getClaim").mockResolvedValue(wbPayload);
+
+    await renderAt("/testing/claims/claim-seq-1", <TestingClaimWorkbench />, "/testing/claims/:claimId");
+
+    expect(container.textContent).toContain("Restored unsent local draft");
+    expect(container.textContent).toContain("qa-slot1@example.dev / SecretPass1!");
+    expect(container.textContent).toContain("Audio clipping on tab switch");
+    expect(container.textContent).toContain("Step 2 locked until previous task is complete");
+    expect(container.textContent).toContain("Pop Out Task List");
+    expect(container.textContent).toContain("Pin & Upload Screenshot");
+
+    const revealBtn = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Complete Step 1 & Reveal Step 2")
+    )!;
+    expect(revealBtn.disabled).toBe(false);
+    await act(async () => {
+      revealBtn.click();
+    });
+    await flush();
+
+    expect(container.textContent).toContain("2. First Boss Encounter");
+    expect(container.textContent).not.toContain("Step 2 locked until previous task is complete");
+    window.localStorage.removeItem("foundry:testing-draft:claim-seq-1");
+  });
+
+  it("renders By Task Matrix, CSV/Markdown export, Clone link, and mandatory 20-char low-rating gate on TestingManage", async () => {
+    const managePayload: ManageSubmissionsResponse = {
+      request: makeRequestCard({ id: "test-mat-1", bountyPerTesterCents: 0, poolCents: 0 }),
+      items: [
+        {
+          id: "sub-mat-1",
+          claimId: "claim-mat-1",
+          requestId: "test-mat-1",
+          creatorId: "creator-1",
+          testerId: "tester-3",
+          isPaid: false,
+          visibility: "public",
+          paymentStatus: "not_applicable",
+          redacted: false,
+          previewStats: {
+            totalTasks: 2,
+            answeredTasks: 2,
+            revealedTasks: 2,
+            lockedTasks: 0,
+            totalWords: 42,
+            screenshotCount: 2,
+            clipCount: 0,
+            bugCount: 1,
+            passCount: 1,
+            failCount: 1,
+            blockedCount: 0,
+            elapsedSeconds: 320
+          },
+          scenarioResults: [
+            {
+              scenarioId: "sc-1",
+              verdict: "pass",
+              note: "Movement and dodge controls responded smoothly across keyboard inputs."
+            },
+            {
+              scenarioId: "sc-2",
+              verdict: "fail",
+              note: "Arena boss hitbox clipped through the eastern pillar during phase two."
+            }
+          ],
+          bugs: [
+            {
+              id: "bug-1",
+              category: "bug",
+              severity: "high",
+              summary: "Boss clips through eastern pillar",
+              reproSteps: "1. Enter boss arena 2. Bait dash toward east pillar"
+            }
+          ],
+          mediaIds: [],
+          environment: { device: "desktop", browser: "Chrome", os: "Windows", viewport: "1440x900" },
+          glintSessionIds: [],
+          attachedCrashIds: [],
+          verifiedGlintSeconds: 0,
+          contentDigest: "digest-1",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          claim: {
+            id: "claim-mat-1",
+            requestId: "test-mat-1",
+            creatorId: "creator-1",
+            testerId: "tester-3",
+            status: "submitted",
+            bountyCents: 0,
+            claimedAt: new Date().toISOString(),
+            expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+            glintPlaytimeBaselineSeconds: 0,
+            verifiedGlintSeconds: 0,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          tester: { id: "tester-3", name: "Sam Reviewer", handle: "samrev" },
+          testerReputation: makeReputation({ profileId: "tester-3" }),
+          creatorListStatus: null,
+          crashes: []
+        }
+      ]
+    };
+
+    vi.spyOn(testingApi, "submissions").mockResolvedValue(managePayload);
+    vi.spyOn(testingApi, "get").mockResolvedValue({
+      request: managePayload.request,
+      viewerClaim: null,
+      viewerReputation: makeReputation({ profileId: "creator-1" }),
+      payoutReadiness: null
+    });
+    vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([]);
+
+    await renderAt("/testing/manage/test-mat-1", <TestingManage />, "/testing/manage/:id");
+
+    expect(container.textContent).toContain("Clone for New Version");
+    expect(container.textContent).toContain("Export CSV");
+    expect(container.textContent).toContain("Export Markdown");
+    expect(container.textContent).toContain("Save to Bench");
+    expect(container.textContent).toContain("Block Tester");
+    expect(container.textContent).toContain("Add to Known Issues");
+
+    // Pick 2 stars -> Approve button disabled until >= 20 chars typed.
+    const twoStarBtn = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="2 out of 5 stars"]'
+    )!;
+    await act(async () => {
+      twoStarBtn.click();
+    });
+    await flush();
+
+    const approveBtn = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Approve & Rate (2*)")
+    )!;
+    expect(approveBtn.disabled).toBe(true);
+    expect(container.textContent).toContain("0 / 20 chars required for 1-2* rating");
+
+    const noteArea = container.querySelector<HTMLTextAreaElement>(
+      'textarea[aria-label="Review feedback for Sam Reviewer"]'
+    )!;
+    await act(async () => {
+      setInputValue(noteArea, "Repro steps missed the phase transition details requested in the brief.");
+    });
+    await flush();
+    expect(approveBtn.disabled).toBe(false);
+
+    // Switch to By Task Matrix view.
+    const matrixBtn = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("By Task Matrix")
+    )!;
+    await act(async () => {
+      matrixBtn.click();
+    });
+    await flush();
+
+    expect(container.textContent).toContain("Task 1: Tutorial Controls");
+    expect(container.textContent).toContain("Pass 100% (1)");
+    expect(container.textContent).toContain("Fail 100% (1)");
+    expect(container.textContent).toContain("@samrev");
+  });
 });

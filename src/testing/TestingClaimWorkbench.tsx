@@ -5,11 +5,14 @@ import {
   ArrowSquareOut,
   Check,
   Clock,
+  Copy,
   Flag,
   GameController,
+  LockSimple,
   Microphone,
   MonitorPlay,
   Plus,
+  PushPin,
   Trash,
   Warning
 } from "@/components/icons";
@@ -44,6 +47,8 @@ import {
   type TestBugCategory,
   type TestBugSeverity
 } from "../services/testing";
+import { PopoutTaskChecklist } from "./PopoutTaskChecklist";
+import { ScreenshotAnnotatorModal } from "./ScreenshotAnnotatorModal";
 import { SessionRecorderBar, type SessionRecorderHandle } from "./SessionRecorderBar";
 import { SessionRecordingPlayer } from "./SessionRecordingPlayer";
 import {
@@ -85,6 +90,47 @@ const isPendingProofState = (state?: string) => state === "pending" || state ===
 const isFailedProofState = (state?: string) =>
   state === "failed" || state === "threat_detected" || state === "review_required";
 
+const DRAFT_STORAGE_PREFIX = "foundry:testing-draft:";
+
+interface SavedWorkbenchDraft {
+  scenarioDrafts: ScenarioDraftState[];
+  bugs: BugDraftState[];
+  attachedMedia: Array<{ id: string; mime: string; name: string; inspectionState?: string }>;
+  unlockedStepIndex: number;
+  savedAt: string;
+}
+
+function readLocalDraft(claimId: string): SavedWorkbenchDraft | null {
+  if (!claimId || typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(`${DRAFT_STORAGE_PREFIX}${claimId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedWorkbenchDraft>;
+    if (!Array.isArray(parsed.scenarioDrafts)) return null;
+    return {
+      scenarioDrafts: parsed.scenarioDrafts,
+      bugs: Array.isArray(parsed.bugs) ? parsed.bugs : [],
+      attachedMedia: Array.isArray(parsed.attachedMedia) ? parsed.attachedMedia : [],
+      unlockedStepIndex:
+        typeof parsed.unlockedStepIndex === "number" && parsed.unlockedStepIndex >= 0
+          ? parsed.unlockedStepIndex
+          : 0,
+      savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : ""
+    };
+  } catch {
+    return null;
+  }
+}
+
+function clearLocalDraft(claimId: string) {
+  if (!claimId || typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(`${DRAFT_STORAGE_PREFIX}${claimId}`);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function createSafeObjectUrl(file: File): string | undefined {
   try {
     return typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
@@ -117,6 +163,17 @@ export function TestingClaimWorkbench() {
   const sessionRecorderRef = useRef<SessionRecorderHandle | null>(null);
   const [sessionRecording, setSessionRecording] = useState<PublicTestRecording | null>(null);
   const [recordingBusy, setRecordingBusy] = useState(false);
+  const [liveRecState, setLiveRecState] = useState({
+    recording: false,
+    elapsedSec: 0,
+    silentAlert: false
+  });
+  const [unlockedStepIndex, setUnlockedStepIndex] = useState(0);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftSavedAt, setDraftSavedAt] = useState<string>("");
+  const draftHydratedRef = useRef(false);
+  const [annotatingFile, setAnnotatingFile] = useState<{ file: File; taskIdx?: number } | null>(null);
+  const taskCardRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const [activeRecorder, setActiveRecorder] = useState<RecordingKind | null>(null);
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [uploadingTaskIndex, setUploadingTaskIndex] = useState<number | null>(null);
@@ -149,18 +206,49 @@ export function TestingClaimWorkbench() {
         if (signal?.aborted) return;
         setData(res);
         setSessionRecording(res.sessionRecording ?? null);
-        setScenarioDrafts(prev => {
-          if (prev.length === res.request.scenarios.length) return prev;
-          return res.request.scenarios.map(sc => ({
-            scenarioId: sc.id,
-            verdict: "pass",
-            rating: 4,
-            yesNo: null,
-            skipped: false,
-            note: "",
-            evidenceMediaIds: []
-          }));
-        });
+        const saved = res.claim.status === "claimed" && !draftHydratedRef.current
+          ? readLocalDraft(claimId)
+          : null;
+        if (saved) {
+          draftHydratedRef.current = true;
+          const savedById = new Map(saved.scenarioDrafts.map(item => [item.scenarioId, item]));
+          setScenarioDrafts(
+            res.request.scenarios.map(sc => {
+              const prev = savedById.get(sc.id);
+              if (prev) return prev;
+              return {
+                scenarioId: sc.id,
+                verdict: "pass",
+                rating: 4,
+                yesNo: null,
+                skipped: false,
+                note: "",
+                evidenceMediaIds: []
+              };
+            })
+          );
+          if (saved.bugs.length > 0) setBugs(saved.bugs);
+          if (saved.attachedMedia.length > 0) setAttachedMedia(saved.attachedMedia);
+          setUnlockedStepIndex(
+            Math.min(Math.max(0, res.request.scenarios.length - 1), saved.unlockedStepIndex)
+          );
+          setDraftRestored(true);
+          setDraftSavedAt(saved.savedAt);
+        } else {
+          draftHydratedRef.current = true;
+          setScenarioDrafts(prev => {
+            if (prev.length === res.request.scenarios.length) return prev;
+            return res.request.scenarios.map(sc => ({
+              scenarioId: sc.id,
+              verdict: "pass",
+              rating: 4,
+              yesNo: null,
+              skipped: false,
+              note: "",
+              evidenceMediaIds: []
+            }));
+          });
+        }
       } catch (err) {
         if (isRequestCancelled(err) || signal?.aborted) return;
         setError(err instanceof Error ? err : "Could not load claim workbench.");
@@ -173,10 +261,41 @@ export function TestingClaimWorkbench() {
 
   useEffect(() => {
     setLoading(true);
+    draftHydratedRef.current = false;
+    setDraftRestored(false);
+    setUnlockedStepIndex(0);
     const controller = new AbortController();
     void load(controller.signal);
     return () => controller.abort();
   }, [load]);
+
+  // Crash-proof local draft auto-save (300ms debounce while claim is active).
+  useEffect(() => {
+    if (!claimId || data?.claim.status !== "claimed" || !draftHydratedRef.current) return;
+    if (scenarioDrafts.length === 0) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const savedAt = new Date().toISOString();
+        const payload: SavedWorkbenchDraft = {
+          scenarioDrafts,
+          bugs,
+          attachedMedia: attachedMedia.map(m => ({
+            id: m.id,
+            mime: m.mime,
+            name: m.name,
+            inspectionState: m.inspectionState
+          })),
+          unlockedStepIndex,
+          savedAt
+        };
+        window.localStorage.setItem(`${DRAFT_STORAGE_PREFIX}${claimId}`, JSON.stringify(payload));
+        setDraftSavedAt(savedAt);
+      } catch {
+        // Ignore quota / private-mode storage errors.
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [claimId, data?.claim.status, scenarioDrafts, bugs, attachedMedia, unlockedStepIndex]);
 
   useEffect(() => {
     document.title = data?.request
@@ -448,6 +567,7 @@ export function TestingClaimWorkbench() {
         ...(flagBrokenBuild ? { brokenReason: brokenReason.trim() } : {})
       });
       setShowBrokenModal(false);
+      clearLocalDraft(claimId);
       toast(
         res.requestPaused
           ? "Broken build flagged. Multiple independent flags paused this test request."
@@ -509,6 +629,19 @@ export function TestingClaimWorkbench() {
         setValidationError("This test requires a voice narration recording before submitting.");
         return;
       }
+    }
+
+    if (
+      (recReq === "screen_and_mic" || recReq === "voice_only") &&
+      sessionRecording &&
+      sessionRecording.durationSec >= TESTING_LIMITS.minSpeechCheckDurationSec &&
+      typeof sessionRecording.speechActivityRatio === "number" &&
+      sessionRecording.speechActivityRatio < TESTING_LIMITS.minSpeechActivityRatio
+    ) {
+      setValidationError(
+        "Your session recording appears silent (under 3% microphone speech activity). Unmute your mic and re-record before submitting."
+      );
+      return;
     }
 
     const mediaById = new Map(attachedMedia.map(m => [m.id, m]));
@@ -627,6 +760,7 @@ export function TestingClaimWorkbench() {
         environment: liveEnv,
         glintSessionIds: data.claim.glintSessionIds || []
       });
+      clearLocalDraft(claimId);
       toast(
         data.claim.bountyCents > 0
           ? "Report submitted. The creator has 72 hours to preview and pay directly via Stripe."
@@ -715,6 +849,102 @@ export function TestingClaimWorkbench() {
     "payment_refused"
   ].includes(claim.status);
 
+  const isSequential = Boolean(request.sequentialTasks);
+  const mediaByIdForSteps = new Map(attachedMedia.map(m => [m.id, m]));
+  const stepCompletionFlags = request.scenarios.map((scenario, idx) => {
+    const draft = scenarioDrafts[idx];
+    if (!draft) return false;
+    if (!scenario.required && draft.skipped) return true;
+    if (scenario.responseType === "yes_no" && draft.yesNo === null) return false;
+    const len = draft.note.trim().length;
+    const minChars = scenario.minChars || TESTING_LIMITS.minScenarioNoteChars;
+    if (len < minChars) return false;
+    if (scenario.maxChars && len > scenario.maxChars) return false;
+    if (scenario.evidenceType === "screenshot") {
+      return draft.evidenceMediaIds.some(id => mediaByIdForSteps.get(id)?.mime.startsWith("image/"));
+    }
+    if (scenario.evidenceType === "clip") {
+      return (
+        hasReadySessionRecording ||
+        draft.evidenceMediaIds.some(id => {
+          const mime = mediaByIdForSteps.get(id)?.mime || "";
+          return mime.startsWith("video/") || mime.startsWith("audio/");
+        })
+      );
+    }
+    return true;
+  });
+
+  function addTimestampedBugDraft() {
+    const bugNum = bugs.length + 1;
+    const stampedSec = sessionRecorderRef.current?.stampChapter(`Bug #${bugNum}`, "bug");
+    setBugs(prev => [
+      ...prev,
+      {
+        id: `bug_${Date.now()}_${prev.length}`,
+        category: "bug",
+        severity: "medium",
+        summary: "",
+        reproSteps: "",
+        clipTimestampSec: stampedSec !== undefined ? String(stampedSec) : ""
+      }
+    ]);
+    toast(
+      stampedSec !== undefined
+        ? `Bug #${bugNum} marked at ${formatDurationClock(stampedSec)}`
+        : `Bug #${bugNum} added to Section 4`
+    );
+  }
+
+  function handleFocusAndStampTask(idx: number) {
+    const scenario = request.scenarios[idx];
+    if (!scenario) return;
+    sessionRecorderRef.current?.stampChapter(
+      `Task ${idx + 1}: ${scenario.title}`,
+      "task",
+      scenario.id
+    );
+    const el = taskCardRefs.current[idx];
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  async function handleSaveAnnotatedScreenshot(file: File) {
+    const targetTaskIdx = annotatingFile?.taskIdx;
+    setAnnotatingFile(null);
+    setValidationError("");
+    if (targetTaskIdx !== undefined) {
+      setUploadingTaskIndex(targetTaskIdx);
+      try {
+        const uploaded = await handleUploadProofFile(file);
+        setScenarioDrafts(prev =>
+          prev.map((item, i) =>
+            i === targetTaskIdx
+              ? { ...item, evidenceMediaIds: [...new Set([...item.evidenceMediaIds, uploaded.id])] }
+              : item
+          )
+        );
+        toast("Annotated task screenshot uploaded.");
+      } catch (err) {
+        setValidationError(err instanceof Error ? err.message : "Could not upload screenshot.");
+      } finally {
+        setUploadingTaskIndex(null);
+      }
+      return;
+    }
+
+    setUploadingFiles(true);
+    try {
+      await handleUploadProofFile(file);
+      toast("Annotated screenshot uploaded.");
+    } catch (err) {
+      setValidationError(err instanceof Error ? err.message : "Could not upload screenshot.");
+    } finally {
+      setUploadingFiles(false);
+    }
+  }
+
   return (
     <PageFrame>
       <div className="testing-root">
@@ -741,6 +971,18 @@ export function TestingClaimWorkbench() {
                   <Clock size={14} aria-hidden="true" />
                   {formatCountdown(claim.expiresAt, nowMs)}
                 </span>
+                <PopoutTaskChecklist
+                  title={request.title}
+                  scenarios={request.scenarios}
+                  completedFlags={stepCompletionFlags}
+                  sequential={isSequential}
+                  unlockedStepIndex={unlockedStepIndex}
+                  isRecording={liveRecState.recording}
+                  recordingElapsedSec={liveRecState.elapsedSec}
+                  silentAlert={liveRecState.silentAlert}
+                  onSelectTask={handleFocusAndStampTask}
+                  onMarkBugMoment={addTimestampedBugDraft}
+                />
                 <button
                   type="button"
                   className="button subtle small"
@@ -764,6 +1006,20 @@ export function TestingClaimWorkbench() {
         />
 
         <ErrorBox error={error || validationError} />
+
+        {isClaimed && (draftRestored || draftSavedAt) && (
+          <div className="testing-row-between" style={{ fontSize: 12.5 }}>
+            <span className="testing-chip is-success">
+              <Check size={12} aria-hidden="true" />
+              {draftRestored ? "Restored unsent local draft" : "Draft auto-saved locally"}
+            </span>
+            {draftSavedAt && (
+              <span className="testing-muted">
+                Crash-safe backup saved at {new Date(draftSavedAt).toLocaleTimeString()}
+              </span>
+            )}
+          </div>
+        )}
 
         {isClaimed && deviceMismatch && (
           <div className="testing-banner is-error" role="alert">
@@ -910,6 +1166,33 @@ export function TestingClaimWorkbench() {
               canDownload
             />
           )}
+
+          {claim.assignedCredential && (
+            <div className="testing-subpanel" aria-label="Assigned private test credentials">
+              <div className="testing-row-between">
+                <div className="testing-stack-sm" style={{ gap: 4 }}>
+                  <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <LockSimple size={14} aria-hidden="true" />
+                    Your Assigned Private Test Credentials (Slot #{(claim.credentialSlotIndex ?? 0) + 1})
+                  </strong>
+                  <code className="testing-mono" style={{ fontSize: 13 }}>
+                    {claim.assignedCredential}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(claim.assignedCredential || "");
+                    toast("Test credentials copied.");
+                  }}
+                >
+                  <Copy size={13} aria-hidden="true" />
+                  Copy Credentials
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         {isClaimed ? (
@@ -922,6 +1205,7 @@ export function TestingClaimWorkbench() {
               initialRecording={sessionRecording}
               onRecordingChange={setSessionRecording}
               onBusyChange={setRecordingBusy}
+              onLiveStateChange={setLiveRecState}
               disabled={submitting}
             />
 
@@ -981,6 +1265,21 @@ export function TestingClaimWorkbench() {
                     style={{ display: "none" }}
                   />
                 </label>
+                <label className="button subtle small" style={{ cursor: "pointer" }}>
+                  <PushPin size={14} aria-hidden="true" />
+                  <span>Pin &amp; Upload Screenshot</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={uploadingFiles}
+                    onChange={e => {
+                      const picked = e.target.files?.[0];
+                      if (picked) setAnnotatingFile({ file: picked });
+                      e.target.value = "";
+                    }}
+                    style={{ display: "none" }}
+                  />
+                </label>
               </div>
 
               {activeRecorder && (
@@ -1013,15 +1312,41 @@ export function TestingClaimWorkbench() {
 
             {/* Curated Per-Task Responses */}
             <section className="testing-panel" aria-labelledby="workbench-scenarios-heading">
-              <h2 id="workbench-scenarios-heading">
-                3. Curated Task Results ({request.scenarios.length})
-              </h2>
-              <p className="testing-muted">
-                Complete every required task using its requested format and character floor. Do not pad responses or copy-paste task instructions.
-              </p>
+              <div className="testing-row-between">
+                <div>
+                  <h2 id="workbench-scenarios-heading">
+                    3. Curated Task Results ({request.scenarios.length})
+                  </h2>
+                  <p className="testing-muted">
+                    {isSequential
+                      ? `Sequential Blind-Step Mode: complete step ${Math.min(unlockedStepIndex + 1, request.scenarios.length)} of ${request.scenarios.length} to reveal the next task without spoilers.`
+                      : "Complete every required task using its requested format and character floor. Do not pad responses or copy-paste task instructions."}
+                  </p>
+                </div>
+                {isSequential && (
+                  <span className="testing-chip is-info testing-num">
+                    Step {Math.min(unlockedStepIndex + 1, request.scenarios.length)} /{" "}
+                    {request.scenarios.length}
+                  </span>
+                )}
+              </div>
 
               <div className="testing-stack-sm">
                 {request.scenarios.map((scenario, idx) => {
+                  const lockedStep = isSequential && idx > unlockedStepIndex;
+                  if (lockedStep) {
+                    return (
+                      <div key={scenario.id} className="testing-locked-card" aria-label={`Locked step ${idx + 1}`}>
+                        <div className="testing-row-between">
+                          <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <LockSimple size={14} aria-hidden="true" />
+                            Step {idx + 1} locked until previous task is complete
+                          </strong>
+                          <span className="testing-chip">Blind-Step Mode</span>
+                        </div>
+                      </div>
+                    );
+                  }
                   const draft = scenarioDrafts[idx] || {
                     scenarioId: scenario.id,
                     verdict: "pass" as ScenarioVerdict,
@@ -1035,12 +1360,19 @@ export function TestingClaimWorkbench() {
                   const minChars = scenario.minChars || TESTING_LIMITS.minScenarioNoteChars;
                   const isOver = Boolean(scenario.maxChars && count > scenario.maxChars);
                   const isValid = count >= minChars && !isOver;
+                  const stepComplete = stepCompletionFlags[idx];
                   const taskMedia = draft.evidenceMediaIds
                     .map(id => attachedMedia.find(m => m.id === id))
                     .filter((item): item is AttachedProof => Boolean(item));
 
                   return (
-                    <div key={scenario.id} className="testing-subpanel">
+                    <div
+                      key={scenario.id}
+                      ref={el => {
+                        taskCardRefs.current[idx] = el;
+                      }}
+                      className="testing-subpanel"
+                    >
                       <div className="testing-row-between">
                         <div className="testing-stack-sm" style={{ gap: 4 }}>
                           <div className="testing-row" style={{ gap: 6 }}>
@@ -1238,6 +1570,31 @@ export function TestingClaimWorkbench() {
                               ))}
                             </div>
                           )}
+
+                          {isSequential && idx === unlockedStepIndex && idx < request.scenarios.length - 1 && (
+                            <div className="testing-row">
+                              <button
+                                type="button"
+                                className="button small"
+                                disabled={!stepComplete}
+                                onClick={() => {
+                                  const nextIdx = idx + 1;
+                                  setUnlockedStepIndex(nextIdx);
+                                  const nextSc = request.scenarios[nextIdx];
+                                  if (nextSc) {
+                                    sessionRecorderRef.current?.stampChapter(
+                                      `Task ${nextIdx + 1}: ${nextSc.title}`,
+                                      "task",
+                                      nextSc.id
+                                    );
+                                  }
+                                }}
+                              >
+                                <Check size={14} aria-hidden="true" />
+                                Complete Step {idx + 1} &amp; Reveal Step {idx + 2}
+                              </button>
+                            </div>
+                          )}
                         </>
                       )}
                     </div>
@@ -1248,6 +1605,16 @@ export function TestingClaimWorkbench() {
 
             {/* Structured Bugs & Friction */}
             <section className="testing-panel" aria-labelledby="workbench-bugs-heading">
+              {request.knownIssues && request.knownIssues.length > 0 && (
+                <div className="testing-banner is-info" style={{ marginBottom: 10 }}>
+                  <strong>Known Issues (Do Not Re-Report)</strong>
+                  <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                    {request.knownIssues.map((issue, idx) => (
+                      <li key={idx}>{issue}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="testing-row-between">
                 <div>
                   <h2 id="workbench-bugs-heading">4. Structured Bugs &amp; Friction ({bugs.length})</h2>
@@ -1258,24 +1625,7 @@ export function TestingClaimWorkbench() {
                 <button
                   type="button"
                   className="button subtle small"
-                  onClick={() => {
-                    const bugNum = bugs.length + 1;
-                    const stampedSec = sessionRecorderRef.current?.stampChapter(
-                      `Bug #${bugNum}`,
-                      "bug"
-                    );
-                    setBugs(prev => [
-                      ...prev,
-                      {
-                        id: `bug_${Date.now()}_${prev.length}`,
-                        category: "bug",
-                        severity: "medium",
-                        summary: "",
-                        reproSteps: "",
-                        clipTimestampSec: stampedSec !== undefined ? String(stampedSec) : ""
-                      }
-                    ]);
-                  }}
+                  onClick={addTimestampedBugDraft}
                 >
                   <Plus size={14} aria-hidden="true" />
                   Add Bug / Friction
@@ -1688,6 +2038,14 @@ export function TestingClaimWorkbench() {
               </section>
             )}
           </div>
+        )}
+
+        {annotatingFile && (
+          <ScreenshotAnnotatorModal
+            file={annotatingFile.file}
+            onCancel={() => setAnnotatingFile(null)}
+            onSave={annotated => void handleSaveAnnotatedScreenshot(annotated)}
+          />
         )}
 
         {showBrokenModal && (

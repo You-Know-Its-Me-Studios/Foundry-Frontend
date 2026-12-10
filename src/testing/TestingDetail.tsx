@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Clock, Warning } from "@/components/icons";
+import { ArrowLeft, ArrowRight, Bell, Check, Clock, Microphone, Warning } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -44,6 +44,12 @@ export function TestingDetail() {
   const [claiming, setClaiming] = useState(false);
   const [payoutOpening, setPayoutOpening] = useState(false);
   const [envInfo, setEnvInfo] = useState<SubmissionEnvironment>(() => detectBrowserEnvironment());
+  const [screenerAnswers, setScreenerAnswers] = useState<Record<string, number>>({});
+  const [waitlistBusy, setWaitlistBusy] = useState(false);
+  const [preflightState, setPreflightState] = useState<
+    "idle" | "checking" | "passed" | "failed"
+  >("idle");
+  const [preflightMessage, setPreflightMessage] = useState("");
 
   useEffect(() => {
     const onResize = () => setEnvInfo(detectBrowserEnvironment());
@@ -83,16 +89,137 @@ export function TestingDetail() {
 
   async function handleClaim() {
     if (!detail || claiming) return;
+    const screeners = detail.request.screenerQuestions || [];
+    if (screeners.length > 0) {
+      const unanswered = screeners.some(q => typeof screenerAnswers[q.id] !== "number");
+      if (unanswered) {
+        setError("Answer every pre-claim screener question before claiming a slot.");
+        return;
+      }
+    }
     setClaiming(true);
     setError(undefined);
     try {
-      const res = await testingApi.claim(detail.request.id);
+      const res = await testingApi.claim(
+        detail.request.id,
+        screeners.length > 0 ? { screenerAnswers } : {}
+      );
       toast("Slot claimed. Complete the tasks before your timer expires.");
       navigate(`/testing/claims/${res.claim.id}`);
     } catch (err) {
       setError(err instanceof Error ? err : "Could not claim a slot on this test request.");
+      await load();
     } finally {
       setClaiming(false);
+    }
+  }
+
+  async function handleToggleWaitlist() {
+    if (!detail || waitlistBusy) return;
+    setWaitlistBusy(true);
+    setError(undefined);
+    try {
+      const next = !detail.request.viewerWaitlisted;
+      const res = await testingApi.toggleWaitlist(detail.request.id, next);
+      setDetail(prev =>
+        prev
+          ? { ...prev, request: { ...prev.request, viewerWaitlisted: res.waitlisted } }
+          : prev
+      );
+      toast(
+        res.waitlisted
+          ? "Alert enabled. We will notify you if a slot reopens."
+          : "Waitlist alert turned off."
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not update waitlist alert.");
+    } finally {
+      setWaitlistBusy(false);
+    }
+  }
+
+  async function runMicBrowserPreflight() {
+    if (!detail || preflightState === "checking") return;
+    const reqMode = detail.request.recordingRequirement || "optional";
+    setPreflightState("checking");
+    setPreflightMessage("Listening to your microphone for 2 seconds... say a quick sentence.");
+
+    const needsDisplay = reqMode === "screen_and_mic" || reqMode === "screen_only";
+    const needsMic = reqMode === "screen_and_mic" || reqMode === "voice_only";
+
+    if (typeof MediaRecorder === "undefined") {
+      setPreflightState("failed");
+      setPreflightMessage(
+        "This browser does not support MediaRecorder. Switch to Chrome, Edge, or Firefox (or upload a native phone recording)."
+      );
+      return;
+    }
+    if (needsDisplay && typeof navigator.mediaDevices?.getDisplayMedia !== "function") {
+      setPreflightState("passed");
+      setPreflightMessage(
+        "Screen capture is not native in this mobile browser, but you can upload a built-in phone screen recording in the workbench."
+      );
+      return;
+    }
+    if (!needsMic) {
+      setPreflightState("passed");
+      setPreflightMessage("Browser supports screen recording and MediaRecorder cleanly.");
+      return;
+    }
+
+    let stream: MediaStream | null = null;
+    let ctx: AudioContext | null = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) {
+        setPreflightState("passed");
+        setPreflightMessage("Microphone permission granted and browser is ready.");
+        return;
+      }
+      ctx = new AudioCtx();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      let maxPeak = 0;
+      await new Promise<void>(resolve => {
+        const start = Date.now();
+        const sample = () => {
+          analyser.getByteTimeDomainData(buf);
+          for (let i = 0; i < buf.length; i++) {
+            const amp = Math.abs(buf[i] - 128) / 128;
+            if (amp > maxPeak) maxPeak = amp;
+          }
+          if (Date.now() - start >= 2000) resolve();
+          else window.setTimeout(sample, 100);
+        };
+        sample();
+      });
+      if (maxPeak < 0.02) {
+        setPreflightState("failed");
+        setPreflightMessage(
+          "Mic connected, but almost no audio signal was detected. Check your hardware mute switch or OS input device."
+        );
+      } else {
+        setPreflightState("passed");
+        setPreflightMessage("Mic audio detected cleanly and browser recording APIs are ready.");
+      }
+    } catch {
+      setPreflightState("failed");
+      setPreflightMessage(
+        "Microphone access was blocked or no microphone was found. Allow mic permissions before claiming."
+      );
+    } finally {
+      if (stream) {
+        for (const t of stream.getTracks()) t.stop();
+      }
+      if (ctx) {
+        void ctx.close().catch(() => {});
+      }
     }
   }
 
@@ -144,6 +271,8 @@ export function TestingDetail() {
     person && !isCreator && isPaid && rankEligible && payoutReadiness && !payoutReadiness.ready
   );
   const deviceMismatch = getWebDeviceMismatch(request, envInfo);
+  const screeners = request.screenerQuestions || [];
+  const allScreenersAnswered = screeners.every(q => typeof screenerAnswers[q.id] === "number");
   const canClaim = Boolean(
     person &&
       !isCreator &&
@@ -151,8 +280,10 @@ export function TestingDetail() {
       request.status === "open" &&
       request.openSlots > 0 &&
       rankEligible &&
+      !request.viewerScreenerFailed &&
       !needsPayoutSetup &&
-      !deviceMismatch
+      !deviceMismatch &&
+      allScreenersAnswered
   );
 
   return (
@@ -307,6 +438,20 @@ export function TestingDetail() {
                     {RECORDING_REQUIREMENT_LABELS[request.recordingRequirement]}
                   </span>
                 )}
+                {request.sequentialTasks && (
+                  <span className="testing-chip is-info">Sequential Blind-Step Tasks</span>
+                )}
+                {screeners.length > 0 && (
+                  <span className="testing-chip">
+                    Screener ({screeners.length})
+                  </span>
+                )}
+                {request.hasSlotCredentials && (
+                  <span className="testing-chip">Private Slot Credentials Provided</span>
+                )}
+                {request.benchEarlyAccessActive && (
+                  <span className="testing-chip is-info">Saved Bench Early Access</span>
+                )}
                 {request.targetKind === "glint" && (
                   <span className="testing-chip is-info">
                     Min {Math.round(request.minGlintSeconds / 60)}m verified Glint playtime
@@ -318,12 +463,32 @@ export function TestingDetail() {
               </div>
             </section>
 
+            {request.knownIssues && request.knownIssues.length > 0 && (
+              <section className="testing-panel" aria-labelledby="detail-known-issues-heading">
+                <h2 id="detail-known-issues-heading">
+                  Known Issues ({request.knownIssues.length})
+                </h2>
+                <p className="testing-muted">
+                  Already tracked by the creator. Skip filing duplicate bug reports for these.
+                </p>
+                <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
+                  {request.knownIssues.map((issue, idx) => (
+                    <li key={idx} className="testing-muted">
+                      {issue}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <section className="testing-panel" aria-labelledby="detail-scenarios-heading">
               <h2 id="detail-scenarios-heading">
                 Curated Test Tasks ({request.scenarios.length})
               </h2>
               <p className="testing-muted">
-                Every required task enforces the creator&apos;s character floor, response format, and proof rules. Copy-pasting instructions or uploading reused screenshots is blocked automatically.
+                {request.sequentialTasks
+                  ? "Sequential Blind-Step Mode is active: you will reveal and complete tasks one step at a time inside the workbench."
+                  : "Every required task enforces the creator's character floor, response format, and proof rules. Copy-pasting instructions or uploading reused screenshots is blocked automatically."}
               </p>
               <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 12 }}>
                 {request.scenarios.map(scenario => (
@@ -419,6 +584,90 @@ export function TestingDetail() {
                 </div>
               )}
 
+              {person &&
+                !isCreator &&
+                !viewerClaim &&
+                request.recordingRequirement &&
+                request.recordingRequirement !== "optional" && (
+                  <div className="testing-subpanel testing-stack-sm">
+                    <div className="testing-row-between">
+                      <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        <Microphone size={14} aria-hidden="true" />
+                        Pre-Claim Mic &amp; Browser Check
+                      </strong>
+                      <button
+                        type="button"
+                        className="button subtle small"
+                        disabled={preflightState === "checking"}
+                        onClick={() => void runMicBrowserPreflight()}
+                      >
+                        {preflightState === "checking" ? "Checking (2s)..." : "Test Mic & Browser"}
+                      </button>
+                    </div>
+                    {preflightMessage && (
+                      <p
+                        className={
+                          preflightState === "failed"
+                            ? "testing-char-meter is-over"
+                            : preflightState === "passed"
+                              ? "testing-char-meter is-valid"
+                              : "testing-muted"
+                        }
+                        role="status"
+                      >
+                        {preflightMessage}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+              {person && !isCreator && !viewerClaim && screeners.length > 0 && (
+                <div className="testing-subpanel testing-stack-sm" aria-label="Pre-claim screener">
+                  <strong>Pre-Claim Screener (1 Attempt)</strong>
+                  {request.viewerScreenerFailed ? (
+                    <div className="testing-banner is-error" role="status">
+                      <strong>Did Not Qualify</strong>
+                      <p>
+                        Your screener answers did not match this test&apos;s criteria. Retries are locked on this request.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="testing-muted">
+                        Answer honestly. Incorrect answers lock retries on this request.
+                      </p>
+                      {screeners.map((q, qIdx) => (
+                        <fieldset
+                          key={q.id}
+                          style={{ border: 0, margin: 0, padding: 0, display: "grid", gap: 6 }}
+                        >
+                          <legend style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>
+                            {qIdx + 1}. {q.prompt}
+                          </legend>
+                          {q.options.map((opt, oIdx) => (
+                            <label
+                              key={oIdx}
+                              className="testing-task-toggle"
+                              style={{ minHeight: "auto", padding: "6px 10px" }}
+                            >
+                              <input
+                                type="radio"
+                                name={`screener-${q.id}`}
+                                checked={screenerAnswers[q.id] === oIdx}
+                                onChange={() =>
+                                  setScreenerAnswers(prev => ({ ...prev, [q.id]: oIdx }))
+                                }
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          ))}
+                        </fieldset>
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
+
               {isCreator ? (
                 <Link className="button" to={`/testing/manage/${request.id}`}>
                   Manage Request &amp; Review Desk
@@ -438,6 +687,25 @@ export function TestingDetail() {
                 >
                   Sign In to Claim Slot
                 </Link>
+              ) : request.status === "open" && request.openSlots === 0 ? (
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={waitlistBusy}
+                  onClick={() => void handleToggleWaitlist()}
+                >
+                  {request.viewerWaitlisted ? (
+                    <>
+                      <Check size={15} aria-hidden="true" />
+                      Waitlist Alert Active (Click to Remove)
+                    </>
+                  ) : (
+                    <>
+                      <Bell size={15} aria-hidden="true" />
+                      {waitlistBusy ? "Updating..." : "Notify Me If a Slot Opens"}
+                    </>
+                  )}
+                </button>
               ) : (
                 <button
                   type="button"
@@ -447,7 +715,11 @@ export function TestingDetail() {
                 >
                   {claiming
                     ? "Claiming Slot..."
-                    : isUnreliable
+                    : request.viewerScreenerFailed
+                      ? "Screener Locked"
+                      : screeners.length > 0 && !allScreenersAnswered
+                        ? "Answer Screener to Claim"
+                        : isUnreliable
                       ? "Locked (Unreliable)"
                       : isUnprovenOnPaid
                         ? "Earn Proven Rank First"
