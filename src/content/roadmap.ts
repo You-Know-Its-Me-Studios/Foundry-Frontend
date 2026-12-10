@@ -22,22 +22,31 @@ export const roadmapStageLabels: Record<RoadmapStage, string> = {
 /** Within a stage, items appear in this order: the most important first. */
 export const roadmap: RoadmapItem[] = [
   {
-    id: "wave-2-tester-suite",
-    stage: "building",
-    title: "Wave 2: 0%-Fee Merit-Ranked Tester Suite",
-    summary:
-      "Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs for human playtests and app checks. Fund paid bounties upfront at 0% Foundry fee or open $0 community tests, with Bayesian merit ranking, screen/voice clip capture, and 1-click export to Alloy Kanban.",
-    area: "Testing",
-    date: "2026-12-20"
-  },
-  {
     id: "wave-3-glint-ads-and-amity",
     stage: "building",
     title: "Wave 3: Ad-Supported Glint Free Play & In-Foundry Amity",
     summary:
-      "Lift the monthly free-play cap on Glint with ad-supported play while transitioning Glint Pass into Ad-Free Glint Pass (still included in Pro and Studio), and launch a dedicated in-Foundry Amity AI model with Studio Memory and operational builder prompts.",
+      "Lift the monthly free-play cap on Glint with ad-supported play while transitioning Glint Pass into Ad-Free Glint Pass (still included in Pro and Studio), and launch a dedicated in-Foundry Amity AI model built to help rewrite, reformat, and work inside Foundry.",
     area: "Glint & Alloy",
     date: "2027-01-31"
+  },
+  {
+    id: "wave-2-tester-suite",
+    stage: "shipped",
+    title: "Wave 2: 0%-Fee C2C Merit-Ranked Tester Suite",
+    summary:
+      "Post Glint builds, web apps (with enforced Mobile, Desktop, or Either device checks), TestFlight links, or Package X-Ray scanned APKs and ZIPs with strict dev-curated tasks, required/optional toggles, custom character floors, response formats, per-task proof, minimum time-on-test gates, prompt-echo blocking, and duplicate screenshot detection. Paid tests ($3 to $500 per report) pay Proven+ testers directly via Stripe Hosted Checkout at 0% Foundry fee with randomized ~50% partial report previews until paid, a One-Strike permanent paid-testing ban for non-paying creators, and public Unreliable merit gating.",
+    area: "Testing",
+    date: "2026-12-10"
+  },
+  {
+    id: "pulse-zero-vanity-fork",
+    stage: "shipped",
+    title: "Alloy Pulse Rethink: Zero Vanity Metrics & Forks",
+    summary:
+      "Stripped likes, one-click reposts, and public follower scoreboards out of Alloy Pulse and replaced them with Forks for building on ideas with commentary, chronological replies, and unified 3D Business Card Studio access at /business-card.",
+    area: "Alloy",
+    date: "2026-12-10"
   },
   {
     id: "wave-1-founder-reset",
@@ -150,17 +159,9 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "tester-suite-v2-ideas",
     stage: "ideas",
-    title: "Tester Suite V2: US ACH Direct Debit, Video-Timestamp Kanban Pins & QA Proofline",
+    title: "Tester Suite V2: Optional Held Escrow, APK Permission X-Ray & QA Proofline",
     summary:
-      "Lower processing fees on $50+ test pools with ACH Direct Debit (0.8% capped at $5), AndroidManifest.xml permission summaries in Package X-Ray, video-timestamp bug pins directly in Alloy Kanban, and HMAC-signed QA Proofline receipts.",
-    area: "Testing"
-  },
-  {
-    id: "global-tester-payouts",
-    stage: "ideas",
-    title: "Expanded Cross-Border Tester Payout Corridors",
-    summary:
-      "Expand paid Tester Suite payouts beyond US-to-US with transparent Stripe corridor fee handling so international testers can receive paid bounties directly.",
+      "Optional platform-held escrow for high-volume paid test runs, AndroidManifest.xml permission summaries in Package X-Ray, and HMAC-signed QA Proofline receipts for proven testers.",
     area: "Testing"
   }
 ];

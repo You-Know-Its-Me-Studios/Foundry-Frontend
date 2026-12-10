@@ -49,7 +49,7 @@ const sections = [
     metricKey: null,
     title: "2. Test",
     summary:
-      "Run playtests and app checks on Glint builds, web apps, TestFlight links, or X-Ray scanned APKs and ZIPs. Fund paid bounties upfront or post a $0 open test, with merit-ranked testers.",
+      "Run playtests and app checks on Glint builds, web apps, TestFlight links, or X-Ray scanned APKs and ZIPs. Set strict curated tasks, post $0 free tests, or pay Proven+ testers directly at 0% Foundry fee.",
     to: "/testing",
     external: false,
     Icon: Flask,
