@@ -1,40 +1,41 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Plus, ShieldCheck, Trash } from "@/components/icons";
+import { ArrowLeft, Plus, ShieldCheck, Trash, Warning } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, ErrorBox, Field, PageHead } from "../components/ui";
-import { isRequestCancelled } from "../services/connection";
-import { openStripeWindow } from "../services/stripe-window";
 import {
+  SCENARIO_EVIDENCE_TYPE_LABELS,
+  SCENARIO_RESPONSE_TYPE_LABELS,
   TESTING_LIMITS,
   WEB_DEVICE_TARGET_LABELS,
-  calculateLocalFundingQuote,
   formatCents,
   testingApi,
   type AlloyHubOption,
-  type CreatorEscrowCap,
-  type FundingQuote,
   type GlintGameOption,
   type MinTesterTier,
-  type PublicTestRequestCard,
+  type ScenarioEvidenceType,
+  type ScenarioResponseType,
   type TestTargetKind,
   type TestVisibility,
-  type TesterPayoutReadiness,
   type TesterTier,
   type TestingConfigResponse,
   type WebDeviceTarget
 } from "../services/testing";
-import {
-  PackageXRaySafetyCard,
-  loadStripeJs,
-  type StripeElementsInstance,
-  type StripeJsInstance
-} from "./shared";
 import "./testing.css";
 
-type ScenarioDraft = { id: string; title: string; instructions: string };
+type ScenarioDraft = {
+  id: string;
+  title: string;
+  instructions: string;
+  expectedOutcome: string;
+  required: boolean;
+  responseType: ScenarioResponseType;
+  minChars: number;
+  maxChars: string;
+  evidenceType: ScenarioEvidenceType;
+};
 
 const TARGET_CHOICES: Array<{ id: TestTargetKind; label: string; hint: string }> = [
   { id: "glint", label: "Glint Build", hint: "Draft or published HTML5/WebGL with verified playtime" },
@@ -47,7 +48,17 @@ const TARGET_CHOICES: Array<{ id: TestTargetKind; label: string; hint: string }>
 const WEB_DEVICE_OPTIONS: readonly WebDeviceTarget[] = ["mobile", "desktop", "either"];
 
 function createEmptyScenario(index: number): ScenarioDraft {
-  return { id: `sc_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`, title: "", instructions: "" };
+  return {
+    id: `sc_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
+    title: "",
+    instructions: "",
+    expectedOutcome: "",
+    required: true,
+    responseType: "verdict",
+    minChars: TESTING_LIMITS.defaultTaskMinChars,
+    maxChars: "",
+    evidenceType: "none"
+  };
 }
 
 function isCreatorProvenOrAbove(tier: TesterTier | null): boolean {
@@ -59,9 +70,9 @@ function allowedMinTiers(bountyCents: number, creatorTier: TesterTier | null): M
     return isCreatorProvenOrAbove(creatorTier) ? ["open", "proven"] : ["open"];
   }
   if (bountyCents < 1000) {
-    return ["open", "proven", "trusted"];
+    return ["proven", "trusted"];
   }
-  return ["open", "proven", "trusted", "top_tier"];
+  return ["proven", "trusted", "top_tier"];
 }
 
 export function TestingCreate() {
@@ -78,9 +89,7 @@ export function TestingCreate() {
   const [glintGames, setGlintGames] = useState<GlintGameOption[]>([]);
   const [alloyHubs, setAlloyHubs] = useState<AlloyHubOption[]>([]);
   const [creatorTier, setCreatorTier] = useState<TesterTier | null>(null);
-  const [payoutReadiness, setPayoutReadiness] = useState<TesterPayoutReadiness | null>(null);
-  const [escrowCap, setEscrowCap] = useState<CreatorEscrowCap | null>(null);
-  const [payoutSetupBusy, setPayoutSetupBusy] = useState(false);
+  const [paidTestingBanned, setPaidTestingBanned] = useState(false);
 
   const [targetKind, setTargetKind] = useState<TestTargetKind>(initialGlintGameId ? "glint" : "web");
   const [webDeviceTarget, setWebDeviceTarget] = useState<WebDeviceTarget>("desktop");
@@ -91,6 +100,7 @@ export function TestingCreate() {
   const [title, setTitle] = useState("");
   const [versionLabel, setVersionLabel] = useState("0.1.0");
   const [instructions, setInstructions] = useState("");
+  const [minTestMinutes, setMinTestMinutes] = useState<number>(TESTING_LIMITS.defaultMinTestMinutes);
   const [scenarios, setScenarios] = useState<ScenarioDraft[]>(() => [
     createEmptyScenario(1),
     createEmptyScenario(2)
@@ -107,19 +117,8 @@ export function TestingCreate() {
   const [initialInviteCodeCount, setInitialInviteCodeCount] = useState(5);
   const [alloyHubId, setAlloyHubId] = useState(initialHubId);
 
-  const [serverQuote, setServerQuote] = useState<FundingQuote | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<Error | string>();
-
-  // Post-create state for paid funding or X-Ray binary inspection preview
-  const [createdRequest, setCreatedRequest] = useState<PublicTestRequestCard | null>(null);
-  const [stripeLoading, setStripeLoading] = useState(false);
-  const [stripeReady, setStripeReady] = useState(false);
-  const [stripeError, setStripeError] = useState("");
-  const [fundingBusy, setFundingBusy] = useState(false);
-  const stripeRef = useRef<StripeJsInstance | null>(null);
-  const elementsRef = useRef<StripeElementsInstance | null>(null);
-  const paymentMountRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.title = "Post a Test Request · Foundry Testing";
@@ -138,19 +137,14 @@ export function TestingCreate() {
             .then(res => res.reputation.tier)
             .catch(() => null)
         : Promise.resolve(null),
-      person
-        ? testingApi
-            .me(controller.signal)
-            .catch(() => null)
-        : Promise.resolve(null)
+      person ? testingApi.me(controller.signal).catch(() => null) : Promise.resolve(null)
     ]).then(([cfg, games, hubs, tier, me]) => {
       if (controller.signal.aborted) return;
       setConfig(cfg);
       setGlintGames(games);
       setAlloyHubs(hubs);
       setCreatorTier(tier ?? me?.reputation?.tier ?? null);
-      setPayoutReadiness(me?.payoutReadiness ?? null);
-      setEscrowCap(me?.escrowCap ?? null);
+      setPaidTestingBanned(Boolean(me?.paidTestingBanned));
       setConfigLoading(false);
     });
     return () => controller.abort();
@@ -163,7 +157,7 @@ export function TestingCreate() {
     return Math.round(parsed * 100);
   }, [pricingMode, bountyDollars]);
 
-  const poolCents = bountyPerTesterCents * totalSlots;
+  const totalBudgetCents = bountyPerTesterCents * totalSlots;
   const permittedTiers = useMemo(
     () => allowedMinTiers(bountyPerTesterCents, creatorTier),
     [bountyPerTesterCents, creatorTier]
@@ -175,108 +169,10 @@ export function TestingCreate() {
     }
   }, [permittedTiers, minTesterTier]);
 
-  // Fetch exact backend funding quote whenever paid pool changes.
-  useEffect(() => {
-    if (pricingMode !== "paid" || poolCents < TESTING_LIMITS.minPoolCents) {
-      setServerQuote(null);
-      return;
-    }
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      void testingApi
-        .quote(poolCents, undefined, controller.signal)
-        .then(q => {
-          if (!controller.signal.aborted) setServerQuote(q);
-        })
-        .catch(err => {
-          if (!isRequestCancelled(err) && !controller.signal.aborted) setServerQuote(null);
-        });
-    }, 150);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [pricingMode, poolCents]);
-
-  const displayQuote = useMemo(() => {
-    if (pricingMode !== "paid" || poolCents <= 0) return null;
-    if (serverQuote && serverQuote.poolCents === poolCents) return serverQuote;
-    return calculateLocalFundingQuote(poolCents);
-  }, [pricingMode, poolCents, serverQuote]);
-
-  // Mount Stripe Payment Element only when paidEnabled=true, request is pending_funding, and publishableKey is present.
-  useEffect(() => {
-    if (
-      !createdRequest ||
-      createdRequest.status !== "pending_funding" ||
-      !config?.paidEnabled ||
-      !config.stripePublishableKey ||
-      !paymentMountRef.current
-    ) {
-      return;
-    }
-    let cancelled = false;
-    let mountedElement: { unmount: () => void; destroy?: () => void } | null = null;
-    const targetNode = paymentMountRef.current;
-    const amountCents =
-      (displayQuote?.domesticUs.grossChargedCents || createdRequest.poolCents) || 1000;
-
-    setStripeLoading(true);
-    setStripeError("");
-    void loadStripeJs(config.stripePublishableKey)
-      .then(stripe => {
-        if (cancelled) return;
-        stripeRef.current = stripe;
-        const elements = stripe.elements({
-          mode: "payment",
-          currency: "usd",
-          amount: amountCents,
-          paymentMethodCreation: "manual"
-        });
-        elementsRef.current = elements;
-        const paymentElement = elements.create("payment", { layout: "tabs" });
-        paymentElement.mount(targetNode);
-        mountedElement = paymentElement;
-        setStripeReady(true);
-      })
-      .catch(err => {
-        if (!cancelled) {
-          setStripeError(err instanceof Error ? err.message : "Could not load Stripe Payment Element.");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setStripeLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-      setStripeReady(false);
-      try {
-        mountedElement?.unmount();
-        mountedElement?.destroy?.();
-      } catch {
-        /* ignore cleanup error */
-      }
-      elementsRef.current = null;
-    };
-  }, [createdRequest, config?.paidEnabled, config?.stripePublishableKey, displayQuote?.domesticUs.grossChargedCents]);
-
   const paidEnabled = config?.paidEnabled === true;
-  const stripeAccountReady = payoutReadiness?.ready === true;
-  const exceedsEscrowCap = Boolean(escrowCap && poolCents > escrowCap.remainingCapCents);
 
-  async function handleConnectStripe() {
-    if (payoutSetupBusy) return;
-    setPayoutSetupBusy(true);
-    setError(undefined);
-    try {
-      const href = window.location.href;
-      await openStripeWindow(() => testingApi.payoutSetup({ returnUrl: href, refreshUrl: href }));
-    } catch (err) {
-      setError(err instanceof Error ? err : "Could not open Stripe onboarding.");
-    } finally {
-      setPayoutSetupBusy(false);
-    }
+  function updateScenario(index: number, patch: Partial<ScenarioDraft>) {
+    setScenarios(prev => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   }
 
   async function handleCreateSubmit(event: FormEvent) {
@@ -285,30 +181,21 @@ export function TestingCreate() {
     setError(undefined);
 
     if (pricingMode === "paid") {
-      if (!config?.paidEnabled) {
-        setError("Paid bounties are currently unavailable. You can still post a free ($0) test.");
+      if (!paidEnabled) {
+        setError("Paid tests are currently unavailable. You can still post a free ($0) test.");
         return;
       }
-      if (!stripeAccountReady) {
+      if (paidTestingBanned) {
         setError(
-          payoutReadiness?.connected
-            ? "Finish setting up your Stripe account before posting a paid test."
-            : "Connect your Stripe account before posting a paid test."
+          "Your account is permanently banned from creating paid tests under the One-Strike Rule. You can still post a Free ($0) test."
         );
         return;
       }
-      if (bountyPerTesterCents < TESTING_LIMITS.minBountyCents || bountyPerTesterCents > TESTING_LIMITS.maxBountyCents) {
-        setError("Paid bounties must be between $3.00 and $500.00 per tester.");
-        return;
-      }
-      if (poolCents < TESTING_LIMITS.minPoolCents) {
-        setError("Total paid bounty pool must be at least $10.00.");
-        return;
-      }
-      if (exceedsEscrowCap && escrowCap) {
-        setError(
-          `This paid pool (${formatCents(poolCents)}) exceeds your remaining active funding cap (${formatCents(escrowCap.remainingCapCents)}).`
-        );
+      if (
+        bountyPerTesterCents < TESTING_LIMITS.minBountyCents ||
+        bountyPerTesterCents > TESTING_LIMITS.maxBountyCents
+      ) {
+        setError("Paid tests must be between $3.00 and $500.00 per tester.");
         return;
       }
     }
@@ -319,11 +206,49 @@ export function TestingCreate() {
     }
 
     const cleanedScenarios = scenarios
-      .map(s => ({ title: s.title.trim(), instructions: s.instructions.trim() }))
+      .map(s => {
+        const minChars = Math.max(
+          TESTING_LIMITS.minTaskCharsFloor,
+          Math.min(2000, Math.round(Number(s.minChars) || TESTING_LIMITS.defaultTaskMinChars))
+        );
+        const parsedMax = s.maxChars.trim() ? Math.round(Number(s.maxChars)) : undefined;
+        return {
+          title: s.title.trim(),
+          instructions: s.instructions.trim(),
+          ...(s.expectedOutcome.trim() ? { expectedOutcome: s.expectedOutcome.trim() } : {}),
+          required: s.required,
+          responseType: s.responseType,
+          minChars,
+          ...(parsedMax !== undefined && Number.isFinite(parsedMax) ? { maxChars: parsedMax } : {}),
+          evidenceType: s.evidenceType
+        };
+      })
       .filter(s => s.title || s.instructions);
-    if (cleanedScenarios.length < TESTING_LIMITS.minScenarios || cleanedScenarios.length > TESTING_LIMITS.maxScenarios) {
-      setError("Add between 2 and 6 concrete test scenarios.");
+
+    if (
+      cleanedScenarios.length < TESTING_LIMITS.minScenarios ||
+      cleanedScenarios.length > TESTING_LIMITS.maxScenarios
+    ) {
+      setError(`Add between ${TESTING_LIMITS.minScenarios} and ${TESTING_LIMITS.maxScenarios} test tasks.`);
       return;
+    }
+
+    const requiredCount = cleanedScenarios.filter(s => s.required).length;
+    if (requiredCount < 1) {
+      setError("Mark at least one task as required.");
+      return;
+    }
+    if (pricingMode === "paid" && requiredCount < 2) {
+      setError("Paid tests need at least 2 required tasks so partial report previews mask unpaid answers.");
+      return;
+    }
+
+    for (let i = 0; i < cleanedScenarios.length; i++) {
+      const task = cleanedScenarios[i];
+      if (task.maxChars !== undefined && task.maxChars < task.minChars) {
+        setError(`Task ${i + 1}: Max characters must be greater than or equal to min characters.`);
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -341,6 +266,7 @@ export function TestingCreate() {
         bountyPerTesterCents,
         minTesterTier,
         claimTtlHours,
+        minTestMinutes,
         durationDays,
         minGlintSeconds: minGlintMinutes * 60,
         visibility,
@@ -354,56 +280,11 @@ export function TestingCreate() {
         latestRequest = uploaded.request;
       }
 
-      if (latestRequest.bountyPerTesterCents > 0 && latestRequest.status === "pending_funding") {
-        setCreatedRequest(latestRequest);
-        if (created.quote) setServerQuote(created.quote);
-      } else {
-        navigate(`/testing/manage/${latestRequest.id}`);
-      }
+      navigate(`/testing/manage/${latestRequest.id}`);
     } catch (err) {
       setError(err instanceof Error ? err : "Could not create test request.");
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function handleConfirmFunding() {
-    if (!createdRequest || !stripeRef.current || !elementsRef.current || fundingBusy) return;
-    setStripeError("");
-    setFundingBusy(true);
-    try {
-      const submitRes = await elementsRef.current.submit();
-      if (submitRes.error) {
-        setStripeError(submitRes.error.message || "Check your payment details and retry.");
-        return;
-      }
-      const tokenRes = await stripeRef.current.createConfirmationToken({
-        elements: elementsRef.current
-      });
-      if (tokenRes.error || !tokenRes.confirmationToken?.id) {
-        setStripeError(tokenRes.error?.message || "Could not verify your card country and payment details.");
-        return;
-      }
-
-      const funded = await testingApi.createFundingIntent(createdRequest.id, {
-        confirmationTokenId: tokenRes.confirmationToken.id
-      });
-      setServerQuote(funded.quote);
-
-      if (funded.requires3ds && funded.clientSecret && stripeRef.current.handleNextAction) {
-        const actionRes = await stripeRef.current.handleNextAction({
-          clientSecret: funded.clientSecret
-        });
-        if (actionRes.error) {
-          setStripeError(actionRes.error.message || "3D Secure authentication did not complete.");
-          return;
-        }
-      }
-      navigate(`/testing/manage/${createdRequest.id}`);
-    } catch (err) {
-      setStripeError(err instanceof Error ? err.message : "Funding could not be completed.");
-    } finally {
-      setFundingBusy(false);
     }
   }
 
@@ -415,7 +296,7 @@ export function TestingCreate() {
           <PageHead
             eyebrow="Foundry Testing"
             title="Post a Test Request"
-            body="Sign in with a verified Foundry account to post a $0 community test or fund a paid bounty pool."
+            body="Sign in with a verified Foundry account to post a $0 community test or a paid direct-to-tester campaign."
           />
           <section className="testing-panel">
             <div className="testing-row">
@@ -441,7 +322,7 @@ export function TestingCreate() {
         <PageHead
           eyebrow="Foundry Testing · 0% Platform Fee"
           title="Post a Test Request"
-          body="Define test scenarios, pick your build target, and publish your request."
+          body="Build strict, curated tasks with character floors, evidence rules, and minimum testing time."
           actions={
             <Link className="button subtle" to="/testing">
               <ArrowLeft size={15} aria-hidden="true" />
@@ -452,103 +333,9 @@ export function TestingCreate() {
 
         {configLoading ? (
           <ContentLoading label="Loading testing configuration..." />
-        ) : createdRequest ? (
-          <section className="testing-panel" aria-label="Fund Paid Bounty Pool">
-            <div className="testing-row-between">
-              <div>
-                <h2>Fund Bounty Pool: {createdRequest.title}</h2>
-                <p className="testing-muted">
-                  Your test request is saved as pending funding. Confirm card funding upfront to open slots immediately.
-                </p>
-              </div>
-              <Link className="button subtle small" to={`/testing/manage/${createdRequest.id}`}>
-                Open Manage Desk
-              </Link>
-            </div>
-
-            {createdRequest.xraySummary && (
-              <PackageXRaySafetyCard
-                requestId={createdRequest.id}
-                scanState={createdRequest.buildScanState}
-                xraySummary={createdRequest.xraySummary}
-              />
-            )}
-
-            {displayQuote && (
-              <div className="testing-quote-box">
-                <div className="testing-quote-line">
-                  <span>Bounty Pool ({createdRequest.totalSlots} x {formatCents(createdRequest.bountyPerTesterCents)})</span>
-                  <strong className="testing-num">{formatCents(displayQuote.poolCents)}</strong>
-                </div>
-                <div className="testing-quote-line">
-                  <span>Foundry Platform Fee</span>
-                  <strong className="testing-num">$0.00 (0%)</strong>
-                </div>
-                <div className="testing-quote-line">
-                  <span>US Card Processing Pass-Through (2.9% + $0.30)</span>
-                  <span className="testing-num">
-                    {formatCents(displayQuote.domesticUs.processingFeePassThroughCents)} (Total {formatCents(displayQuote.domesticUs.grossChargedCents)})
-                  </span>
-                </div>
-                <div className="testing-quote-line">
-                  <span>International Card Processing Pass-Through (4.4% + $0.30)</span>
-                  <span className="testing-num">
-                    {formatCents(displayQuote.international.processingFeePassThroughCents)} (Total {formatCents(displayQuote.international.grossChargedCents)})
-                  </span>
-                </div>
-                <p className="testing-muted">{displayQuote.nonRefundableFeeNotice}</p>
-              </div>
-            )}
-
-            {stripeError && <ErrorBox error={stripeError} />}
-
-            {config?.stripePublishableKey ? (
-              <div className="testing-stack-sm">
-                <div ref={paymentMountRef} className="testing-stripe-box" aria-label="Stripe Payment Element">
-                  {stripeLoading && <p className="testing-muted">Loading Stripe Payment Element...</p>}
-                </div>
-                <div className="testing-row">
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={!stripeReady || fundingBusy}
-                    onClick={() => void handleConfirmFunding()}
-                  >
-                    {fundingBusy ? "Authorizing & Funding..." : "Fund Bounty Pool & Publish"}
-                  </button>
-                  <Link className="button subtle" to={`/testing/manage/${createdRequest.id}`}>
-                    Finish Later in Manage Desk
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="testing-banner is-info" role="status">
-                <strong>Stripe checkout key is not configured on this server</strong>
-                <p>
-                  Paid funding mode is enabled, and your request is saved with exact zero-loss pass-through math above. Add STRIPE_PUBLISHABLE_KEY to complete card confirmation, or manage this request directly.
-                </p>
-                <div className="testing-row">
-                  <Link className="button small" to={`/testing/manage/${createdRequest.id}`}>
-                    Open Manage Desk
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            )}
-          </section>
         ) : (
           <form className="testing-stack" onSubmit={event => void handleCreateSubmit(event)}>
             <ErrorBox error={error} />
-
-            {(initialHubId || initialGlintGameId) && (
-              <div className="testing-banner is-info">
-                <strong>Prefilled from your workspace</strong>
-                <p>
-                  {initialHubId && `Linked Alloy Hub: ${initialHubId}. `}
-                  {initialGlintGameId && `Selected Glint Build: ${initialGlintGameId}.`}
-                </p>
-              </div>
-            )}
 
             {/* 1. Target Picker */}
             <section className="testing-panel" aria-labelledby="create-target-heading">
@@ -609,7 +396,9 @@ export function TestingCreate() {
                       min={3}
                       max={15}
                       value={minGlintMinutes}
-                      onChange={e => setMinGlintMinutes(Math.min(15, Math.max(3, Number(e.target.value) || 5)))}
+                      onChange={e =>
+                        setMinGlintMinutes(Math.min(15, Math.max(3, Number(e.target.value) || 5)))
+                      }
                     />
                   </Field>
                 </div>
@@ -668,14 +457,22 @@ export function TestingCreate() {
               {(targetKind === "apk" || targetKind === "desktop_zip") && (
                 <div className="testing-subpanel">
                   <Field
-                    label={targetKind === "apk" ? "Upload Android APK (max 100 MB)" : "Upload Desktop ZIP (max 100 MB)"}
+                    label={
+                      targetKind === "apk"
+                        ? "Upload Android APK (max 100 MB)"
+                        : "Upload Desktop ZIP (max 100 MB)"
+                    }
                     name="buildFile"
                     required
                     hint="Uploaded binaries stay quarantined until Package X-Ray static inspection passes."
                   >
                     <input
                       type="file"
-                      accept={targetKind === "apk" ? ".apk,application/vnd.android.package-archive" : ".zip,application/zip"}
+                      accept={
+                        targetKind === "apk"
+                          ? ".apk,application/vnd.android.package-archive"
+                          : ".zip,application/zip"
+                      }
                       onChange={e => setBuildFile(e.target.files?.[0] || null)}
                       required
                     />
@@ -691,16 +488,16 @@ export function TestingCreate() {
               )}
             </section>
 
-            {/* 2. Brief & Concrete Scenarios */}
+            {/* 2. Brief & Strict Curated Task Builder */}
             <section className="testing-panel" aria-labelledby="create-brief-heading">
-              <h2 id="create-brief-heading">2. Test Brief &amp; Concrete Scenarios</h2>
-              <div className="testing-form-grid">
+              <h2 id="create-brief-heading">2. Test Brief &amp; Curated Tasks</h2>
+              <div className="testing-form-grid-3">
                 <Field label="Test Title" name="title" required>
                   <input
                     type="text"
                     value={title}
                     onChange={e => setTitle(e.target.value)}
-                    placeholder="e.g. Boss Rush Demo: Controller Flow & Combat Balance"
+                    placeholder="e.g. Checkout & Editor Smoke Pass"
                     minLength={3}
                     maxLength={140}
                     required
@@ -717,6 +514,23 @@ export function TestingCreate() {
                     required
                   />
                 </Field>
+
+                <Field
+                  label="Minimum Time on Test"
+                  name="minTestMinutes"
+                  hint="Server blocks speed-run submissions before this elapsed time."
+                >
+                  <select
+                    value={minTestMinutes}
+                    onChange={e => setMinTestMinutes(Number(e.target.value))}
+                  >
+                    {TESTING_LIMITS.validMinTestMinutes.map(mins => (
+                      <option key={mins} value={mins}>
+                        {mins === 0 ? "No minimum wait (0 min)" : `${mins} minutes`}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
               </div>
 
               <Field
@@ -729,7 +543,7 @@ export function TestingCreate() {
                   rows={4}
                   value={instructions}
                   onChange={e => setInstructions(e.target.value)}
-                  placeholder="Walk through onboarding, complete the first mission, and call out anything that breaks flow or stalls performance."
+                  placeholder="Walk through onboarding, complete the core flow, and document anything broken or confusing."
                   minLength={10}
                   maxLength={6000}
                   required
@@ -739,19 +553,23 @@ export function TestingCreate() {
               <div className="testing-stack-sm">
                 <div className="testing-row-between">
                   <div>
-                    <strong>Test Scenarios ({scenarios.length} / {TESTING_LIMITS.maxScenarios})</strong>
+                    <strong>
+                      Curated Test Tasks ({scenarios.length} / {TESTING_LIMITS.maxScenarios})
+                    </strong>
                     <p className="testing-muted">
-                      Require 2 to 6 concrete checks. Testers must mark Pass/Fail/Blocked and write 40+ chars per scenario.
+                      Set exact instructions, required vs optional status, response format, character limits, and per-task proof. Padding, copy-pasting your instructions, and duplicate screenshots are rejected on submit.
                     </p>
                   </div>
                   <button
                     type="button"
                     className="button subtle small"
                     disabled={scenarios.length >= TESTING_LIMITS.maxScenarios}
-                    onClick={() => setScenarios(prev => [...prev, createEmptyScenario(prev.length + 1)])}
+                    onClick={() =>
+                      setScenarios(prev => [...prev, createEmptyScenario(prev.length + 1)])
+                    }
                   >
                     <Plus size={14} aria-hidden="true" />
-                    Add Scenario
+                    Add Task
                   </button>
                 </div>
 
@@ -759,41 +577,123 @@ export function TestingCreate() {
                   <div key={scenario.id} className="testing-scenario-row">
                     <span className="testing-scenario-num">{idx + 1}</span>
                     <div className="testing-stack-sm">
-                      <input
-                        type="text"
-                        aria-label={`Scenario ${idx + 1} title`}
-                        value={scenario.title}
-                        onChange={e =>
-                          setScenarios(prev =>
-                            prev.map((item, i) => (i === idx ? { ...item, title: e.target.value } : item))
-                          )
-                        }
-                        placeholder={`Scenario ${idx + 1} title (min 3 chars)`}
-                        minLength={3}
-                        maxLength={140}
-                        required
-                      />
+                      <div className="testing-form-grid">
+                        <input
+                          type="text"
+                          aria-label={`Task ${idx + 1} title`}
+                          value={scenario.title}
+                          onChange={e => updateScenario(idx, { title: e.target.value })}
+                          placeholder={`Task ${idx + 1} name (min 3 chars)`}
+                          minLength={3}
+                          maxLength={140}
+                          required
+                        />
+                        <label className="testing-task-toggle">
+                          <input
+                            type="checkbox"
+                            checked={scenario.required}
+                            onChange={e => updateScenario(idx, { required: e.target.checked })}
+                          />
+                          <span>{scenario.required ? "Required task" : "Optional task (tester may skip)"}</span>
+                        </label>
+                      </div>
+
                       <textarea
                         rows={2}
-                        aria-label={`Scenario ${idx + 1} instructions`}
+                        aria-label={`Task ${idx + 1} instructions`}
                         value={scenario.instructions}
-                        onChange={e =>
-                          setScenarios(prev =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, instructions: e.target.value } : item
-                            )
-                          )
-                        }
-                        placeholder="Exact steps to test and what expected behavior looks like (min 10 chars)"
+                        onChange={e => updateScenario(idx, { instructions: e.target.value })}
+                        placeholder="Exact steps for the tester to run (min 10 chars)"
                         minLength={10}
-                        maxLength={1000}
+                        maxLength={1500}
                         required
                       />
+
+                      <input
+                        type="text"
+                        aria-label={`Task ${idx + 1} expected outcome`}
+                        value={scenario.expectedOutcome}
+                        onChange={e => updateScenario(idx, { expectedOutcome: e.target.value })}
+                        placeholder="Optional: expected outcome or specific check (e.g. confirmation toast appears and state persists on reload)"
+                        maxLength={500}
+                      />
+
+                      <div className="testing-task-controls">
+                        <Field label="Response Format" name={`task-resp-${idx}`}>
+                          <select
+                            aria-label={`Task ${idx + 1} response format`}
+                            value={scenario.responseType}
+                            onChange={e =>
+                              updateScenario(idx, {
+                                responseType: e.target.value as ScenarioResponseType
+                              })
+                            }
+                          >
+                            {(Object.keys(SCENARIO_RESPONSE_TYPE_LABELS) as ScenarioResponseType[]).map(
+                              type => (
+                                <option key={type} value={type}>
+                                  {SCENARIO_RESPONSE_TYPE_LABELS[type]}
+                                </option>
+                              )
+                            )}
+                          </select>
+                        </Field>
+
+                        <Field label="Min Characters" name={`task-min-${idx}`}>
+                          <input
+                            type="number"
+                            aria-label={`Task ${idx + 1} minimum characters`}
+                            min={TESTING_LIMITS.minTaskCharsFloor}
+                            max={2000}
+                            value={scenario.minChars}
+                            onChange={e =>
+                              updateScenario(idx, {
+                                minChars: Math.max(
+                                  TESTING_LIMITS.minTaskCharsFloor,
+                                  Math.min(2000, Number(e.target.value) || TESTING_LIMITS.minTaskCharsFloor)
+                                )
+                              })
+                            }
+                          />
+                        </Field>
+
+                        <Field label="Max Chars (optional)" name={`task-max-${idx}`}>
+                          <input
+                            type="number"
+                            aria-label={`Task ${idx + 1} maximum characters`}
+                            min={scenario.minChars}
+                            max={TESTING_LIMITS.maxTaskCharsCeiling}
+                            value={scenario.maxChars}
+                            onChange={e => updateScenario(idx, { maxChars: e.target.value })}
+                            placeholder="No cap"
+                          />
+                        </Field>
+
+                        <Field label="Task Proof" name={`task-ev-${idx}`}>
+                          <select
+                            aria-label={`Task ${idx + 1} proof requirement`}
+                            value={scenario.evidenceType}
+                            onChange={e =>
+                              updateScenario(idx, {
+                                evidenceType: e.target.value as ScenarioEvidenceType
+                              })
+                            }
+                          >
+                            {(Object.keys(SCENARIO_EVIDENCE_TYPE_LABELS) as ScenarioEvidenceType[]).map(
+                              ev => (
+                                <option key={ev} value={ev}>
+                                  {SCENARIO_EVIDENCE_TYPE_LABELS[ev]}
+                                </option>
+                              )
+                            )}
+                          </select>
+                        </Field>
+                      </div>
                     </div>
                     <button
                       type="button"
                       className="button subtle small"
-                      aria-label={`Remove scenario ${idx + 1}`}
+                      aria-label={`Remove task ${idx + 1}`}
                       disabled={scenarios.length <= TESTING_LIMITS.minScenarios}
                       onClick={() => setScenarios(prev => prev.filter((_, i) => i !== idx))}
                     >
@@ -804,11 +704,11 @@ export function TestingCreate() {
               </div>
             </section>
 
-            {/* 3. Bounty, Merit Gating & Schedule */}
+            {/* 3. Compensation, Merit Gating & Schedule */}
             <section className="testing-panel" aria-labelledby="create-bounty-heading">
-              <h2 id="create-bounty-heading">3. Bounty, Merit Gating &amp; Logistics</h2>
+              <h2 id="create-bounty-heading">3. Payout, Merit Gating &amp; Logistics</h2>
 
-              <div className="testing-row" role="group" aria-label="Bounty type">
+              <div className="testing-row" role="group" aria-label="Payout type">
                 <button
                   type="button"
                   className="testing-pill"
@@ -823,7 +723,7 @@ export function TestingCreate() {
                   aria-pressed={pricingMode === "paid"}
                   onClick={() => setPricingMode("paid")}
                 >
-                  Paid Bounty Pool (0% Foundry Fee)
+                  Paid Direct-to-Tester (0% Foundry Fee)
                 </button>
               </div>
 
@@ -836,7 +736,10 @@ export function TestingCreate() {
                     value={totalSlots}
                     onChange={e =>
                       setTotalSlots(
-                        Math.min(TESTING_LIMITS.maxSlots, Math.max(TESTING_LIMITS.minSlots, Number(e.target.value) || 1))
+                        Math.min(
+                          TESTING_LIMITS.maxSlots,
+                          Math.max(TESTING_LIMITS.minSlots, Number(e.target.value) || 1)
+                        )
                       )
                     }
                     required
@@ -845,10 +748,10 @@ export function TestingCreate() {
 
                 {pricingMode === "paid" ? (
                   <Field
-                    label="Bounty Per Tester (USD, $3 to $500)"
+                    label="Pay Per Approved Report (USD, $3 to $500)"
                     name="bountyPerTester"
                     required
-                    hint="Minimum $10.00 total pool across all slots."
+                    hint="Nothing charged upfront. You pay each tester directly when you unlock their report."
                   >
                     <input
                       type="number"
@@ -862,7 +765,7 @@ export function TestingCreate() {
                   </Field>
                 ) : (
                   <div className="testing-subpanel">
-                    <span className="testing-stat-label">Bounty Per Tester</span>
+                    <span className="testing-stat-label">Payout Per Tester</span>
                     <strong className="testing-stat-value">$0.00 Free</strong>
                     <span className="testing-muted">Zero Stripe setup required.</span>
                   </div>
@@ -874,8 +777,8 @@ export function TestingCreate() {
                   hint={
                     pricingMode === "free" && !isCreatorProvenOrAbove(creatorTier)
                       ? "Free tests are Open to All unless you hold Proven+ Tester Rank yourself."
-                      : pricingMode === "paid" && bountyPerTesterCents < 1000
-                        ? "Top-Tier gating unlocks at $10+ per tester."
+                      : pricingMode === "paid"
+                        ? "Paid tests always require Proven+ reliable testers. Top-Tier unlocks at $10+."
                         : "Filter by earned merit rank."
                   }
                 >
@@ -883,132 +786,91 @@ export function TestingCreate() {
                     value={minTesterTier}
                     onChange={e => setMinTesterTier(e.target.value as MinTesterTier)}
                   >
-                    <option value="open">Open to All</option>
+                    {pricingMode === "free" && <option value="open">Open to All</option>}
                     <option value="proven" disabled={!permittedTiers.includes("proven")}>
-                      Proven+ {!permittedTiers.includes("proven") ? "(Earn Proven rank or fund a bounty)" : ""}
+                      Proven+{" "}
+                      {!permittedTiers.includes("proven")
+                        ? "(Earn Proven rank or offer a paid payout)"
+                        : ""}
                     </option>
                     <option value="trusted" disabled={!permittedTiers.includes("trusted")}>
-                      Trusted+ {!permittedTiers.includes("trusted") ? "(Paid bounty required)" : ""}
+                      Trusted+ {!permittedTiers.includes("trusted") ? "(Paid test required)" : ""}
                     </option>
                     <option value="top_tier" disabled={!permittedTiers.includes("top_tier")}>
-                      Top-Tier Only {!permittedTiers.includes("top_tier") ? "($10+ paid bounty required)" : ""}
+                      Top-Tier Only{" "}
+                      {!permittedTiers.includes("top_tier") ? "($10+ paid test required)" : ""}
                     </option>
                   </select>
                 </Field>
               </div>
 
-              {pricingMode === "paid" && displayQuote && (
-                <div className="testing-quote-box" aria-label="Paid bounty fee breakdown">
-                  <strong>Upfront Pool Breakdown (0% Foundry Fee)</strong>
+              {pricingMode === "paid" && paidTestingBanned && (
+                <div className="testing-banner is-error" role="alert">
+                  <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <Warning size={16} aria-hidden="true" />
+                    Paid Testing Permanently Disabled on Your Account
+                  </strong>
+                  <p>
+                    Your account refused or missed payment on a submitted paid test report. Under the One-Strike Rule, paid tests are permanently disabled on this account. You can still post Free ($0) tests.
+                  </p>
+                  <div className="testing-row">
+                    <button
+                      type="button"
+                      className="button small"
+                      onClick={() => setPricingMode("free")}
+                    >
+                      Switch to $0 Free Test
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {pricingMode === "paid" && !paidEnabled && !paidTestingBanned && (
+                <div className="testing-banner is-warning" role="status">
+                  <strong>Paid Tests Unavailable</strong>
+                  <p>
+                    Paid tests are currently unavailable. You can still post a free ($0) test.
+                  </p>
+                  <div className="testing-row">
+                    <button
+                      type="button"
+                      className="button small"
+                      onClick={() => setPricingMode("free")}
+                    >
+                      Switch to $0 Free Test
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {pricingMode === "paid" && paidEnabled && !paidTestingBanned && (
+                <div className="testing-quote-box" aria-label="C2C direct payout summary">
+                  <strong>Pay on Approval · True C2C (0% Foundry Fee)</strong>
                   <div className="testing-quote-line">
                     <span>
-                      Bounty Pool ({totalSlots} x {formatCents(bountyPerTesterCents)})
+                      Max Budget ({totalSlots} x {formatCents(bountyPerTesterCents)})
                     </span>
-                    <strong className="testing-num">{formatCents(displayQuote.poolCents)}</strong>
+                    <strong className="testing-num">{formatCents(totalBudgetCents)}</strong>
+                  </div>
+                  <div className="testing-quote-line">
+                    <span>Charged Upfront Today</span>
+                    <strong className="testing-num">$0.00</strong>
                   </div>
                   <div className="testing-quote-line">
                     <span>Foundry Platform Fee</span>
                     <strong className="testing-num">$0.00 (0%)</strong>
                   </div>
-                  <div className="testing-quote-line">
-                    <span>Stripe Card Processing Pass-Through (US 2.9% + $0.30)</span>
-                    <span className="testing-num">
-                      +{formatCents(displayQuote.domesticUs.processingFeePassThroughCents)} ={" "}
-                      <strong>{formatCents(displayQuote.domesticUs.grossChargedCents)}</strong>
-                    </span>
-                  </div>
-                  <div className="testing-quote-line">
-                    <span>Stripe Card Processing Pass-Through (Intl 4.4% + $0.30)</span>
-                    <span className="testing-num">
-                      +{formatCents(displayQuote.international.processingFeePassThroughCents)} ={" "}
-                      <strong>{formatCents(displayQuote.international.grossChargedCents)}</strong>
-                    </span>
-                  </div>
-                  {poolCents < TESTING_LIMITS.minPoolCents && (
-                    <p className="testing-muted" role="alert">
-                      Increase slots or per-tester bounty to reach the $10.00 minimum paid pool.
-                    </p>
-                  )}
-                  <p className="testing-muted">{displayQuote.nonRefundableFeeNotice}</p>
-                </div>
-              )}
-
-              {pricingMode === "paid" && paidEnabled && !stripeAccountReady && (
-                <div className="testing-banner is-warning" role="status">
-                  <strong>
-                    {payoutReadiness?.connected
-                      ? "Finish Stripe Setup to Post a Paid Test"
-                      : "Connect Stripe to Post a Paid Test"}
-                  </strong>
-                  <p>
-                    {payoutReadiness?.connected
-                      ? "Finish setting up your Stripe account before posting a paid test. You can still post a free ($0) test right now."
-                      : "You need a connected Stripe account before posting a paid test. You can still post a free ($0) test without Stripe."}
+                  <p className="testing-muted">
+                    When a tester submits a report, you review a randomized 50% preview first. Click Approve &amp; Pay to pay the tester directly through Stripe Hosted Checkout (no card info stored on Foundry) and unlock 100% of the report immediately.
                   </p>
-                  <div className="testing-row">
-                    <button
-                      type="button"
-                      className="button small"
-                      disabled={payoutSetupBusy}
-                      onClick={() => void handleConnectStripe()}
-                    >
-                      {payoutSetupBusy
-                        ? "Opening Stripe..."
-                        : payoutReadiness?.connected
-                          ? "Finish Stripe Setup"
-                          : "Connect Stripe Account"}
-                    </button>
-                    <Link className="button subtle small" to="/workspace/billing?tab=payouts">
-                      Billing &amp; Payouts
-                    </Link>
-                    <button
-                      type="button"
-                      className="button subtle small"
-                      onClick={() => setPricingMode("free")}
-                    >
-                      Switch to $0 Free Test
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {pricingMode === "paid" && paidEnabled && stripeAccountReady && exceedsEscrowCap && escrowCap && (
-                <div className="testing-banner is-warning" role="status">
-                  <strong>Active Paid Test Cap Reached</strong>
-                  <p>
-                    Your active funding cap is {formatCents(escrowCap.capCents)} ({formatCents(escrowCap.remainingCapCents)}{" "}
-                    remaining). {escrowCap.reason}
+                  <p className="testing-muted">
+                    <strong>One-Strike Rule:</strong> You have 72 hours to pay each submitted report. Refusing to pay or ghosting past 72 hours permanently bans your account from paid tests.
                   </p>
-                  {!escrowCap.verifiedTier && (
-                    <div className="testing-row">
-                      <Link className="button small" to="/workspace/settings?verify=1">
-                        Verify Identity (Raise Cap to $500)
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {pricingMode === "paid" && !paidEnabled && (
-                <div className="testing-banner is-warning" role="status">
-                  <strong>Paid Bounties Unavailable</strong>
-                  <p>
-                    Paid bounties are currently unavailable. You can still post a free ($0) test.
-                  </p>
-                  <div className="testing-row">
-                    <button
-                      type="button"
-                      className="button small"
-                      onClick={() => setPricingMode("free")}
-                    >
-                      Switch to $0 Free Test
-                    </button>
-                  </div>
                 </div>
               )}
 
               <div className="testing-form-grid-3">
-                <Field label="Claim TTL" name="claimTtlHours" hint="Time allowed to finish after claiming.">
+                <Field label="Claim Time Limit" name="claimTtlHours" hint="Time allowed to finish after claiming.">
                   <select
                     value={claimTtlHours}
                     onChange={e => setClaimTtlHours(Number(e.target.value) as 12 | 24 | 48 | 72)}
@@ -1028,7 +890,10 @@ export function TestingCreate() {
                     value={durationDays}
                     onChange={e =>
                       setDurationDays(
-                        Math.min(TESTING_LIMITS.maxDurationDays, Math.max(1, Number(e.target.value) || 14))
+                        Math.min(
+                          TESTING_LIMITS.maxDurationDays,
+                          Math.max(1, Number(e.target.value) || 14)
+                        )
                       )
                     }
                   />
@@ -1049,7 +914,7 @@ export function TestingCreate() {
                 <Field
                   label="Linked Alloy Hub (Optional)"
                   name="alloyHubId"
-                  hint="Enables 1-click Send to Alloy Kanban on every bug reported."
+                  hint="Optional hub link for organizing bugs reported on this test."
                 >
                   {alloyHubs.length > 0 ? (
                     <select value={alloyHubId} onChange={e => setAlloyHubId(e.target.value)}>
@@ -1084,7 +949,9 @@ export function TestingCreate() {
                       min={1}
                       max={50}
                       value={initialInviteCodeCount}
-                      onChange={e => setInitialInviteCodeCount(Math.min(50, Math.max(1, Number(e.target.value) || 5)))}
+                      onChange={e =>
+                        setInitialInviteCodeCount(Math.min(50, Math.max(1, Number(e.target.value) || 5)))
+                      }
                     />
                   </Field>
                 )}
@@ -1098,15 +965,14 @@ export function TestingCreate() {
                     submitting ||
                     (pricingMode === "paid" &&
                       (!paidEnabled ||
-                        !stripeAccountReady ||
-                        exceedsEscrowCap ||
-                        poolCents < TESTING_LIMITS.minPoolCents))
+                        paidTestingBanned ||
+                        bountyPerTesterCents < TESTING_LIMITS.minBountyCents))
                   }
                 >
                   {submitting
                     ? "Publishing..."
                     : pricingMode === "paid"
-                      ? "Create & Continue to Stripe Funding"
+                      ? `Publish Paid Test (${formatCents(bountyPerTesterCents, true)} / Tester)`
                       : "Publish $0 Free Test Request"}
                 </button>
                 <Link className="button subtle" to="/testing">

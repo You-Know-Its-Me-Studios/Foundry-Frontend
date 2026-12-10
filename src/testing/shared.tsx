@@ -48,10 +48,8 @@ export function MinTierBadge({ minTier }: { minTier: MinTesterTier }) {
 export function RequestStatusBadge({ status }: { status: TestRequestStatus }) {
   const map: Record<TestRequestStatus, { label: string; tone: string }> = {
     draft: { label: "Draft", tone: "" },
-    pending_funding: { label: "Awaiting Funding", tone: "is-warning" },
     open: { label: "Open", tone: "is-success" },
     paused_broken_build: { label: "Paused (Broken Build)", tone: "is-error" },
-    paused_dispute: { label: "Paused (Dispute)", tone: "is-error" },
     closed: { label: "Closed", tone: "" },
     expired: { label: "Expired", tone: "" },
     cancelled: { label: "Cancelled", tone: "" }
@@ -350,70 +348,4 @@ export function SubmissionMediaCard({
       )}
     </div>
   );
-}
-
-export interface StripeElementsInstance {
-  create: (
-    type: "payment",
-    options?: Record<string, unknown>
-  ) => {
-    mount: (element: HTMLElement) => void;
-    unmount: () => void;
-    destroy?: () => void;
-  };
-  submit: () => Promise<{ error?: { message?: string } }>;
-}
-
-export interface StripeJsInstance {
-  elements: (options: Record<string, unknown>) => StripeElementsInstance;
-  createConfirmationToken: (options: {
-    elements: StripeElementsInstance;
-    params?: Record<string, unknown>;
-  }) => Promise<{ confirmationToken?: { id: string }; error?: { message?: string } }>;
-  confirmPayment?: (options: {
-    clientSecret: string;
-    redirect?: "if_required";
-  }) => Promise<{ paymentIntent?: { status: string }; error?: { message?: string } }>;
-  handleNextAction?: (options: {
-    clientSecret: string;
-  }) => Promise<{ paymentIntent?: { status: string }; error?: { message?: string } }>;
-}
-
-type StripeConstructor = (publishableKey: string) => StripeJsInstance;
-
-let stripeScriptPromise: Promise<StripeConstructor> | null = null;
-
-/** Lazily loads official Stripe.js v3 only when paid test funding is active. */
-export function loadStripeJs(publishableKey: string): Promise<StripeJsInstance> {
-  if (typeof window === "undefined") {
-    return Promise.reject(new Error("Stripe.js requires a browser environment."));
-  }
-  const win = window as Window & { Stripe?: StripeConstructor };
-  if (typeof win.Stripe === "function") {
-    return Promise.resolve(win.Stripe(publishableKey));
-  }
-  stripeScriptPromise ??= new Promise<StripeConstructor>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[src="https://js.stripe.com/v3/"]');
-    if (existing && typeof win.Stripe === "function") {
-      resolve(win.Stripe);
-      return;
-    }
-    const script = existing || document.createElement("script");
-    script.src = "https://js.stripe.com/v3/";
-    script.async = true;
-    script.onload = () => {
-      if (typeof win.Stripe === "function") {
-        resolve(win.Stripe);
-      } else {
-        stripeScriptPromise = null;
-        reject(new Error("Stripe.js loaded without exposing Stripe."));
-      }
-    };
-    script.onerror = () => {
-      stripeScriptPromise = null;
-      reject(new Error("Could not load Stripe.js. Check your connection and retry."));
-    };
-    if (!existing) document.head.appendChild(script);
-  });
-  return stripeScriptPromise.then(Stripe => Stripe(publishableKey));
 }

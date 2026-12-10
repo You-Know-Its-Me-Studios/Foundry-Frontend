@@ -616,6 +616,75 @@
   color: var(--warning);
 }
 
+.testing-char-meter.is-over {
+  color: var(--error);
+}
+
+/* Curated task builder options grid */
+.testing-task-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.testing-task-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.testing-task-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Randomized partial preview locked cards */
+.testing-locked-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong, var(--line));
+  border-radius: var(--radius-md, 8px);
+  background: color-mix(in srgb, var(--surface-2) 72%, var(--surface-1));
+}
+
+.testing-redacted-bar {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  opacity: 0.7;
+}
+
+.testing-env-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+
+.testing-danger-btn {
+  border-color: color-mix(in srgb, var(--error) 45%, transparent);
+  color: var(--error);
+}
+
+.testing-danger-btn:hover:not(:disabled) {
+  background: var(--error-bg);
+  border-color: var(--error);
+}
+
 /* Star rating picker */
 .testing-stars {
   display: inline-flex;
@@ -733,7 +802,8 @@
     padding: 16px;
   }
   .testing-form-grid,
-  .testing-form-grid-3 {
+  .testing-form-grid-3,
+  .testing-task-controls {
     grid-template-columns: minmax(0, 1fr);
   }
   .testing-scenario-row {

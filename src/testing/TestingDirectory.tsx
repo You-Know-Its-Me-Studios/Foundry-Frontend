@@ -148,7 +148,7 @@ export function TestingDirectory() {
         <PageHead
           eyebrow="Foundry Testing · 0% Platform Fee"
           title="Human playtests and app checks. 0% platform fee."
-          body="Post your build, set your payout per tester (or $0 for open community testing), and collect structured passes from merit-ranked testers. Paid bounties are funded upfront."
+          body="Set strict tasks with character limits and proof rules, review a randomized partial preview on paid reports, and pay reliable testers directly via Stripe."
           actions={
             <div className="testing-row">
               <Link className="button" to="/testing/new">
@@ -168,7 +168,7 @@ export function TestingDirectory() {
 
         {viewerTier === "probation" && (
           <div className="testing-banner is-error" role="status">
-            <strong>Your Tester Rank is on Probation</strong>
+            <strong>Your Tester Rank is Marked Unreliable</strong>
             <p>
               Paid tests and gated free tests are locked until you complete 3 open Free tests rated 4* or higher by distinct established creators.{" "}
               <Link className="text-link" to="/workspace/testing">
@@ -259,7 +259,7 @@ export function TestingDirectory() {
             body={
               filter !== "all" || appliedQuery
                 ? "Clear your filters or check back as builders publish new builds."
-                : "No open test requests are active yet. Post a $0 community test or fund a paid bounty pool to launch the first pass."
+                : "No open test requests are active yet. Post a $0 community test or a direct-pay C2C test to launch the first pass."
             }
             action={
               <div className="testing-row">
@@ -294,7 +294,7 @@ export function TestingDirectory() {
                       <div className="testing-row-between">
                         <span className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}>
                           {isPaid
-                            ? `${formatCents(card.bountyPerTesterCents, true)} Funded · 0% Fee`
+                            ? `${formatCents(card.bountyPerTesterCents, true)} / Report · 0% Fee`
                             : "Free"}
                         </span>
                         <span className="testing-chip testing-num">
@@ -378,24 +378,24 @@ export function TestingDirectory() {
 
           <div className="testing-form-grid-3">
             <div className="testing-subpanel">
-              <strong>0% Foundry Fee, Upfront Pool</strong>
+              <strong>0% Fee, Pay on Approval</strong>
               <p className="testing-muted">
-                Paid pools are funded before anyone claims a slot. Only Stripe card processing passes through. Free $0 tests need zero Stripe setup.
+                Nothing charged upfront. Preview a randomized 50% sample of each paid report, then pay the tester directly via Stripe Checkout to unlock 100% of it.
               </p>
             </div>
             <div className="testing-subpanel">
               <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <ShieldCheck size={15} aria-hidden="true" />
-                Proof of Work &amp; X-Ray
+                Strict Curated Tasks &amp; Anti-Slop
               </strong>
               <p className="testing-muted">
-                Mandatory 40+ char scenario notes, server-verified Glint playtime or recorded clips/screenshots, and quarantined APK/ZIP X-Ray scans.
+                Dev-set required tasks, character floors, minimum time-on-test, per-task proof, prompt-echo blocking, duplicate screenshot checks, and Package X-Ray scans.
               </p>
             </div>
             <div className="testing-subpanel">
-              <strong>Rating Never Withholds Pay</strong>
+              <strong>Self-Regulating Both Ways</strong>
               <p className="testing-muted">
-                Approved work always pays out. Low ratings drop sloppy testers into Probation; objective rejections require strict evidence with a 48h appeal window.
+                Bad testers drop to Unreliable and lose paid access until they prove themselves on free tests. Devs who refuse to pay or ghost past 72 hours lose paid testing permanently.
               </p>
             </div>
           </div>

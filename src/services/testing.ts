@@ -1,14 +1,18 @@
 import { API_BASE, request } from "./api";
 
 export const TESTING_LIMITS = {
-  minPoolCents: 1000,
   minBountyCents: 300,
   maxBountyCents: 50000,
   minSlots: 1,
   maxSlots: 50,
   minScenarios: 2,
-  maxScenarios: 6,
+  maxScenarios: 12,
+  minTaskCharsFloor: 20,
+  defaultTaskMinChars: 60,
+  maxTaskCharsCeiling: 4000,
   minScenarioNoteChars: 40,
+  validMinTestMinutes: [0, 5, 10, 15, 20, 30] as const,
+  defaultMinTestMinutes: 5,
   minGlintSeconds: 180,
   defaultGlintSeconds: 300,
   maxGlintSeconds: 900,
@@ -17,11 +21,11 @@ export const TESTING_LIMITS = {
   validClaimTtlHours: [12, 24, 48, 72] as const,
   defaultClaimTtlHours: 24 as const,
   penaltyFreeReleaseMinutes: 30,
-  reviewAutoApproveHours: 120,
+  paidReviewDeadlineHours: 72,
+  freeReviewAutoApproveHours: 120,
   appealWindowHours: 48,
   earlyAccessHours: 2,
   earlyAccessMinBountyCents: 1500,
-  unprovenMaxPaidBountyCents: 500,
   maxBuildBytes: 100 * 1024 * 1024
 } as const;
 
@@ -32,10 +36,8 @@ export type TesterTier = "probation" | "unproven" | "proven" | "trusted" | "top_
 export type MinTesterTier = "open" | "proven" | "trusted" | "top_tier";
 export type TestRequestStatus =
   | "draft"
-  | "pending_funding"
   | "open"
   | "paused_broken_build"
-  | "paused_dispute"
   | "closed"
   | "expired"
   | "cancelled";
@@ -47,14 +49,6 @@ export type BuildScanState =
   | "threat_detected"
   | "review_required"
   | "failed";
-export type TestEscrowStatus =
-  | "pending"
-  | "funded"
-  | "settling"
-  | "settled"
-  | "disputed"
-  | "failed"
-  | "cancelled";
 export type TestClaimStatus =
   | "claimed"
   | "released"
@@ -64,7 +58,14 @@ export type TestClaimStatus =
   | "auto_approved"
   | "rejected_pending_appeal"
   | "rejected_upheld"
-  | "appeal_overturned";
+  | "appeal_overturned"
+  | "payment_refused";
+export type SubmissionPaymentStatus =
+  | "not_applicable"
+  | "awaiting_payment"
+  | "checkout_pending"
+  | "paid"
+  | "refused";
 export type TestRejectionReason =
   | "wrong_app_or_blank_media"
   | "ignored_required_scenarios"
@@ -73,13 +74,8 @@ export type TestRejectionReason =
 export type TestBugCategory = "bug" | "crash" | "ux" | "performance" | "balance" | "copy";
 export type TestBugSeverity = "low" | "medium" | "high" | "critical";
 export type ScenarioVerdict = "pass" | "fail" | "blocked";
-export type TestPayoutStatus =
-  | "pending_hold"
-  | "ready"
-  | "paid"
-  | "transfer_failed"
-  | "frozen_dispute"
-  | "cancelled";
+export type ScenarioResponseType = "verdict" | "rating" | "yes_no";
+export type ScenarioEvidenceType = "none" | "screenshot" | "clip";
 
 export type TestingDirectoryFilter =
   | "all"
@@ -93,7 +89,7 @@ export type TestingDirectoryFilter =
 export type TestingDirectorySort = "bounty" | "newest" | "ending_soon" | "open_slots";
 
 export const TESTER_TIER_LABELS: Record<TesterTier, string> = {
-  probation: "Probation",
+  probation: "Unreliable",
   unproven: "Unproven",
   proven: "Proven",
   trusted: "Trusted",
@@ -121,9 +117,21 @@ export const WEB_DEVICE_TARGET_LABELS: Record<WebDeviceTarget, string> = {
   either: "Either"
 };
 
+export const SCENARIO_RESPONSE_TYPE_LABELS: Record<ScenarioResponseType, string> = {
+  verdict: "Pass / Fail / Blocked + Notes",
+  rating: "1-5 Rating + Why",
+  yes_no: "Yes / No + Explanation"
+};
+
+export const SCENARIO_EVIDENCE_TYPE_LABELS: Record<ScenarioEvidenceType, string> = {
+  none: "No extra task file",
+  screenshot: "Screenshot required",
+  clip: "Video / Voice clip required"
+};
+
 export const REJECTION_REASON_LABELS: Record<TestRejectionReason, string> = {
   wrong_app_or_blank_media: "Wrong app, wrong device, blank recording, or unrelated proof",
-  ignored_required_scenarios: "Ignored required test scenarios",
+  ignored_required_scenarios: "Ignored required test tasks",
   obvious_ai_hallucination: "Obvious AI hallucination or fabricated steps",
   duplicate_or_copied_submission: "Duplicate or copied submission"
 };
@@ -148,6 +156,12 @@ export interface TestScenario {
   id: string;
   title: string;
   instructions: string;
+  expectedOutcome?: string;
+  required: boolean;
+  responseType: ScenarioResponseType;
+  minChars: number;
+  maxChars?: number;
+  evidenceType: ScenarioEvidenceType;
 }
 
 export interface TestInviteCode {
@@ -217,6 +231,7 @@ export interface PublicTestRequestCard {
   poolCents: number;
   minTesterTier: MinTesterTier;
   claimTtlHours: 12 | 24 | 48 | 72;
+  minTestMinutes: number;
   minGlintSeconds: number;
   visibility: TestVisibility;
   alloyHubId?: string;
@@ -230,23 +245,6 @@ export interface PublicTestRequestCard {
   viewerClaimId?: string | null;
   eligibleForViewer?: boolean;
   eligibilityReason?: string | null;
-}
-
-export interface EscrowSummary {
-  id: string;
-  status: TestEscrowStatus;
-  bountyPoolCents: number;
-  processingFeePassThroughCents: number;
-  grossChargedCents: number;
-  transferredCents: number;
-  pendingReviewCents?: number;
-  unclaimedCents?: number;
-  refundedCents: number;
-  disputedCents: number;
-  fundedAt?: string;
-  clearAfterAt?: string;
-  paymentMethodKind?: string;
-  cardCountry?: string;
 }
 
 export interface TestClaim {
@@ -275,8 +273,15 @@ export interface TestClaim {
 
 export interface ScenarioResult {
   scenarioId: string;
-  verdict: ScenarioVerdict;
+  verdict?: ScenarioVerdict;
+  rating?: number;
+  yesNo?: boolean;
+  skipped?: boolean;
   note: string;
+  evidenceMediaIds?: string[];
+  locked?: boolean;
+  charCount?: number;
+  evidenceCount?: number;
 }
 
 export interface SubmissionBug {
@@ -289,6 +294,7 @@ export interface SubmissionBug {
   alloyTaskId?: string;
   alloyHubId?: string;
   exportedAt?: string;
+  locked?: boolean;
 }
 
 export interface SubmissionEnvironment {
@@ -332,6 +338,21 @@ export interface SubmissionMediaMeta {
   name: string;
 }
 
+export interface SubmissionPreviewStats {
+  totalTasks: number;
+  answeredTasks: number;
+  revealedTasks: number;
+  lockedTasks: number;
+  totalWords: number;
+  screenshotCount: number;
+  clipCount: number;
+  bugCount: number;
+  passCount: number;
+  failCount: number;
+  blockedCount: number;
+  elapsedSeconds: number;
+}
+
 export interface TestSubmission {
   id: string;
   claimId: string;
@@ -344,11 +365,19 @@ export interface TestSubmission {
   bugs: SubmissionBug[];
   mediaIds: string[];
   media?: SubmissionMediaMeta[];
+  previewScenarioIds?: string[];
+  previewMediaIds?: string[];
+  elapsedSeconds?: number;
   environment: SubmissionEnvironment;
   glintSessionIds: string[];
   attachedCrashIds: string[];
   verifiedGlintSeconds: number;
   contentDigest: string;
+  paymentStatus?: SubmissionPaymentStatus;
+  paidAt?: string;
+  paidAmountCents?: number;
+  refusedAt?: string;
+  refusalReason?: string;
   creatorRating?: number;
   creatorRatingNote?: string;
   creatorRatedAt?: string;
@@ -360,28 +389,19 @@ export interface TestSubmission {
   updatedAt: string;
 }
 
-export interface TestPayoutItem {
+export interface DirectPaymentRecord {
   id: string;
-  escrowId: string;
+  submissionId: string;
   requestId: string;
+  requestTitle: string;
   claimId: string;
-  testerId: string;
-  destinationAccountId: string;
-  destinationCountry: string;
-  grossBountyCents: number;
-  crossBorderFeeCents: number;
   amountCents: number;
-  sourceChargeId: string;
-  corridor: "domestic_us" | "cross_border";
-  fxMayApply: boolean;
-  status: TestPayoutStatus;
-  eligibleAt: string;
-  stripeTransferId?: string;
+  paymentStatus: SubmissionPaymentStatus;
   paidAt?: string;
-  failureCode?: string;
-  failureMessage?: string;
+  refusedAt?: string;
+  refusalReason?: string;
+  stripePaymentIntentId?: string;
   createdAt: string;
-  updatedAt: string;
 }
 
 export interface TesterReputation {
@@ -415,8 +435,8 @@ export interface TesterReputation {
 export interface TierProgressRequirement {
   label: string;
   met: boolean;
-  current: number | string;
-  target: number | string;
+  current: number | string | boolean;
+  target: number | string | boolean;
 }
 
 export interface NextTierProgress {
@@ -425,68 +445,25 @@ export interface NextTierProgress {
   requirements: TierProgressRequirement[];
 }
 
-export interface CardQuoteBreakdown {
-  poolCents: number;
-  foundryFeeCents: 0;
-  processingFeePassThroughCents: number;
-  grossChargedCents: number;
-  stripeRatePercent: number;
-  stripeFixedFeeCents: number;
-  netAfterStripeCents: number;
-}
-
-export interface FundingQuote {
-  poolCents: number;
-  foundryFeeCents: 0;
-  cardCountry: string | null;
-  paymentMethodKind: "card_us" | "card_intl" | "unknown";
-  locked: CardQuoteBreakdown | null;
-  domesticUs: CardQuoteBreakdown;
-  international: CardQuoteBreakdown;
-  nonRefundableFeeNotice: string;
-}
-
-export interface TransferBreakdown {
-  grossBountyCents: number;
-  crossBorderFeeCents: number;
-  netTransferCents: number;
-  corridor: "domestic_us" | "cross_border";
-  country?: string;
-  testerCountry?: string;
-  fxMayApply: boolean;
-  disclosure: string;
-}
-
 export interface TesterPayoutReadiness {
   ready: boolean;
   connected: boolean;
   stripeAccountId: string | null;
   status: string;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
   transfersEnabled: boolean;
   country: string;
-  corridorSupported: boolean;
-  corridor: "domestic_us" | "cross_border" | "unsupported";
   reason?: string;
-  transferPreview?: TransferBreakdown;
-}
-
-export interface CreatorEscrowCap {
-  capCents: number;
-  activeEscrowedCents: number;
-  remainingCapCents: number;
-  verifiedTier: boolean;
-  reason: string;
 }
 
 export interface TestingConfigResponse {
   paidEnabled: boolean;
-  stripePublishableKey: string | null;
-  supportedCorridors: readonly string[];
-  minPoolCents: number;
   minBountyCents: number;
   maxBountyCents: number;
-  payoutBatchMode: boolean;
-  payoutBatchMinCents: number;
+  minScenarios: number;
+  maxScenarios: number;
+  paidReviewDeadlineHours: number;
 }
 
 export interface TestingCrash {
@@ -494,6 +471,7 @@ export interface TestingCrash {
   message: string;
   stack?: string;
   occurredAt: string;
+  locked?: boolean;
 }
 
 export interface ListTestRequestsParams {
@@ -513,12 +491,9 @@ export interface ListTestRequestsResponse {
 
 export interface TestRequestDetailResponse {
   request: PublicTestRequestCard;
-  escrow: EscrowSummary | null;
   viewerClaim: TestClaim | null;
   viewerReputation: TesterReputation | null;
   payoutReadiness: TesterPayoutReadiness | null;
-  transferPreview: TransferBreakdown | null;
-  quote: FundingQuote | null;
   inviteCodes?: TestInviteCode[];
 }
 
@@ -529,6 +504,18 @@ export interface TesterReputationResponse {
   probationRecoveryTarget: number;
 }
 
+export interface CreateTestScenarioInput {
+  id?: string;
+  title: string;
+  instructions: string;
+  expectedOutcome?: string;
+  required: boolean;
+  responseType: ScenarioResponseType;
+  minChars: number;
+  maxChars?: number;
+  evidenceType: ScenarioEvidenceType;
+}
+
 export interface CreateTestRequestInput {
   title: string;
   versionLabel: string;
@@ -537,11 +524,12 @@ export interface CreateTestRequestInput {
   gameId?: string;
   targetUrl?: string;
   instructions: string;
-  scenarios: Array<{ id?: string; title: string; instructions: string }>;
+  scenarios: CreateTestScenarioInput[];
   totalSlots: number;
   bountyPerTesterCents: number;
   minTesterTier: MinTesterTier;
   claimTtlHours: 12 | 24 | 48 | 72;
+  minTestMinutes: number;
   durationDays: number;
   minGlintSeconds: number;
   visibility: TestVisibility;
@@ -552,24 +540,7 @@ export interface CreateTestRequestInput {
 
 export interface CreateTestRequestResponse {
   request: PublicTestRequestCard;
-  quote: FundingQuote | null;
-  escrowCap: CreatorEscrowCap | null;
-}
-
-export interface FundingIntentInput {
-  confirmationTokenId?: string;
-  cardCountryHint?: string;
-  paymentMethodId?: string;
-}
-
-export interface FundingIntentResult {
-  escrowId: string;
-  requestId: string;
-  paymentIntentId: string;
-  clientSecret: string | null;
-  status: string;
-  requires3ds: boolean;
-  quote: FundingQuote;
+  inviteCodes?: TestInviteCode[];
 }
 
 export interface ClaimWorkbenchResponse {
@@ -579,7 +550,6 @@ export interface ClaimWorkbenchResponse {
   crashes: TestingCrash[];
   canPenaltyFreeRelease: boolean;
   penaltyFreeEndsAt: string;
-  transferPreview: TransferBreakdown | null;
 }
 
 export interface GlintClaimLaunchResponse {
@@ -595,7 +565,15 @@ export interface GlintClaimLaunchResponse {
 }
 
 export interface SubmitClaimInput {
-  scenarioResults: ScenarioResult[];
+  scenarioResults: Array<{
+    scenarioId: string;
+    verdict?: ScenarioVerdict;
+    rating?: number;
+    yesNo?: boolean;
+    skipped?: boolean;
+    note: string;
+    evidenceMediaIds?: string[];
+  }>;
   bugs?: Array<{
     id?: string;
     category: TestBugCategory;
@@ -610,6 +588,9 @@ export interface SubmitClaimInput {
 }
 
 export interface ManagedSubmissionItem extends TestSubmission {
+  paymentStatus: SubmissionPaymentStatus;
+  redacted: boolean;
+  previewStats: SubmissionPreviewStats;
   claim: TestClaim;
   tester: { id: string; slug?: string; name: string; handle: string; avatar?: string | null };
   testerReputation: TesterReputation;
@@ -618,7 +599,7 @@ export interface ManagedSubmissionItem extends TestSubmission {
 
 export interface ManageSubmissionsResponse {
   request: PublicTestRequestCard;
-  escrow: EscrowSummary | null;
+  paidTestingBanned?: boolean;
   items: ManagedSubmissionItem[];
   inviteCodes?: TestInviteCode[];
 }
@@ -646,15 +627,14 @@ export interface WorkspaceTestingClaimItem extends TestClaim {
 export interface WorkspaceTestingResponse {
   reputation: TesterReputation;
   nextTierProgress: NextTierProgress;
-  diditVerified?: boolean;
   payoutReadiness: TesterPayoutReadiness;
+  paidTestingBanned: boolean;
+  paidTestingBannedAt?: string;
+  paidTestingBanReason?: string;
   activeClaims: WorkspaceTestingClaimItem[];
   pastClaims: WorkspaceTestingClaimItem[];
-  hostedRequests: Array<
-    PublicTestRequestCard & { escrow?: EscrowSummary | null; pendingSubmissionsCount?: number }
-  >;
-  payouts: TestPayoutItem[];
-  escrowCap: CreatorEscrowCap;
+  hostedRequests: Array<PublicTestRequestCard & { pendingSubmissionsCount?: number }>;
+  directPayments: DirectPaymentRecord[];
 }
 
 export interface GlintGameOption {
@@ -682,6 +662,18 @@ export function formatDurationClock(seconds: number): string {
   const mins = Math.floor(safe / 60);
   const secs = safe % 60;
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+export function formatElapsedHuman(seconds: number | undefined): string {
+  if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return "<1m";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  if (mins >= 60) {
+    const hrs = Math.floor(mins / 60);
+    return `${hrs}h ${mins % 60}m`;
+  }
+  if (mins > 0) return `${mins}m ${secs}s`;
+  return `${secs}s`;
 }
 
 export function formatCountdown(iso: string | undefined | null, nowMs = Date.now()): string {
@@ -727,7 +719,7 @@ export function hasTesterClaimHistory(
 
 export function formatQualityScore(
   rep: Pick<TesterReputation, "weightedMass" | "qualityScore">,
-  empty = "—"
+  empty = "-"
 ): string {
   if (!hasTesterRatings(rep) || !Number.isFinite(rep.qualityScore)) return empty;
   return rep.qualityScore.toFixed(2);
@@ -735,7 +727,7 @@ export function formatQualityScore(
 
 export function formatCompletionRate(
   rep: Pick<TesterReputation, "completedCount" | "expiredCount" | "completionRate">,
-  empty = "—"
+  empty = "-"
 ): string {
   if (!hasTesterClaimHistory(rep) || !Number.isFinite(rep.completionRate)) return empty;
   return `${Math.round(Math.max(0, Math.min(1, rep.completionRate)) * 100)}%`;
@@ -753,41 +745,6 @@ export function formatCreatorReliability(creator: TestCreatorSummary): string {
     parts.push(`${Math.round(creator.avgReviewHours)}h avg`);
   }
   return parts.length ? parts.join(" · ") : "New host";
-}
-
-export function calculateLocalFundingQuote(poolCents: number): FundingQuote {
-  const safePool = Math.max(0, Math.round(poolCents));
-  const domesticGross = safePool > 0 ? Math.ceil((safePool + 30) / 0.971) : 0;
-  const domesticFee = Math.max(0, domesticGross - safePool);
-  const intlGross = safePool > 0 ? Math.ceil((safePool + 30) / 0.956) : 0;
-  const intlFee = Math.max(0, intlGross - safePool);
-  return {
-    poolCents: safePool,
-    foundryFeeCents: 0,
-    cardCountry: null,
-    paymentMethodKind: "unknown",
-    locked: null,
-    domesticUs: {
-      poolCents: safePool,
-      foundryFeeCents: 0,
-      processingFeePassThroughCents: domesticFee,
-      grossChargedCents: domesticGross,
-      stripeRatePercent: 2.9,
-      stripeFixedFeeCents: 30,
-      netAfterStripeCents: safePool
-    },
-    international: {
-      poolCents: safePool,
-      foundryFeeCents: 0,
-      processingFeePassThroughCents: intlFee,
-      grossChargedCents: intlGross,
-      stripeRatePercent: 4.4,
-      stripeFixedFeeCents: 30,
-      netAfterStripeCents: safePool
-    },
-    nonRefundableFeeNotice:
-      "Stripe card processing fees are non-refundable. Closing or expiring a test request refunds 100% of unclaimed bounty principal only."
-  };
 }
 
 const MOBILE_UA_PATTERN = /Android.*Mobile|iPhone|iPod|Windows Phone|BlackBerry|Opera Mini|IEMobile|Mobile Safari/i;
@@ -866,12 +823,6 @@ export const testingApi = {
   config: (signal?: AbortSignal) =>
     request<TestingConfigResponse>("/testing/config", "GET", undefined, { signal }),
 
-  quote: (poolCents: number, cardCountry?: string, signal?: AbortSignal) => {
-    const qs = new URLSearchParams({ poolCents: String(Math.round(poolCents)) });
-    if (cardCountry) qs.set("cardCountry", cardCountry);
-    return request<FundingQuote>(`/testing/quote?${qs.toString()}`, "GET", undefined, { signal });
-  },
-
   list: (params: ListTestRequestsParams = {}, signal?: AbortSignal) => {
     const qs = new URLSearchParams();
     if (params.filter) qs.set("filter", params.filter);
@@ -913,13 +864,6 @@ export const testingApi = {
   buildDownloadUrl: (requestId: string) =>
     `${API_BASE}/testing/${encodeURIComponent(requestId)}/build-download`,
 
-  createFundingIntent: (requestId: string, input: FundingIntentInput) =>
-    request<FundingIntentResult>(
-      `/testing/${encodeURIComponent(requestId)}/funding-intent`,
-      "POST",
-      input
-    ),
-
   generateInviteCodes: (requestId: string, input: { count?: number; maxUses?: number } = {}) =>
     request<{ added: TestInviteCode[]; inviteCodes: TestInviteCode[] }>(
       `/testing/${encodeURIComponent(requestId)}/invite-codes`,
@@ -928,10 +872,11 @@ export const testingApi = {
     ),
 
   close: (requestId: string) =>
-    request<{
-      request: PublicTestRequestCard;
-      refund: { refundedCents: number; stripeRefundId?: string; escrowStatus: TestEscrowStatus } | null;
-    }>(`/testing/${encodeURIComponent(requestId)}/close`, "POST", {}),
+    request<{ request: PublicTestRequestCard }>(
+      `/testing/${encodeURIComponent(requestId)}/close`,
+      "POST",
+      {}
+    ),
 
   resume: (requestId: string) =>
     request<{ request: PublicTestRequestCard }>(
@@ -948,12 +893,36 @@ export const testingApi = {
       { signal }
     ),
 
+  paySubmission: (submissionId: string, input: { rating: number; note?: string }) =>
+    request<{ url: string; sessionId: string; submissionId: string }>(
+      `/testing/submissions/${encodeURIComponent(submissionId)}/pay`,
+      "POST",
+      input
+    ),
+
+  confirmSubmissionPayment: (submissionId: string) =>
+    request<{ paid: boolean; status?: string; submission?: TestSubmission; claim?: TestClaim }>(
+      `/testing/submissions/${encodeURIComponent(submissionId)}/confirm-payment`,
+      "POST",
+      {}
+    ),
+
+  refuseSubmissionPayment: (
+    submissionId: string,
+    input: { confirmPermanentBan: true; note?: string }
+  ) =>
+    request<{ banned: boolean; submission: TestSubmission; claim: TestClaim }>(
+      `/testing/submissions/${encodeURIComponent(submissionId)}/refuse-payment`,
+      "POST",
+      input
+    ),
+
   reviewSubmission: (submissionId: string, input: ReviewSubmissionInput) =>
-    request<{
-      submission: TestSubmission;
-      claim: TestClaim;
-      payoutItem: TestPayoutItem | null;
-    }>(`/testing/submissions/${encodeURIComponent(submissionId)}/review`, "POST", input),
+    request<{ submission: TestSubmission; claim: TestClaim }>(
+      `/testing/submissions/${encodeURIComponent(submissionId)}/review`,
+      "POST",
+      input
+    ),
 
   exportBugToKanban: (
     submissionId: string,
@@ -977,11 +946,11 @@ export const testingApi = {
     ),
 
   claim: (requestId: string) =>
-    request<{
-      claim: TestClaim;
-      request: PublicTestRequestCard;
-      transferPreview: TransferBreakdown | null;
-    }>(`/testing/${encodeURIComponent(requestId)}/claim`, "POST", {}),
+    request<{ claim: TestClaim; request: PublicTestRequestCard }>(
+      `/testing/${encodeURIComponent(requestId)}/claim`,
+      "POST",
+      {}
+    ),
 
   getClaim: (claimId: string, signal?: AbortSignal) =>
     request<ClaimWorkbenchResponse>(

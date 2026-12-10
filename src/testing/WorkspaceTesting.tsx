@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Check, Plus, ShieldCheck, Wallet } from "@/components/icons";
+import { ArrowRight, Check, Plus, Wallet, Warning } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -15,34 +15,33 @@ import {
   hasTesterClaimHistory,
   hasTesterRatings,
   testingApi,
-  type TestPayoutStatus,
+  type SubmissionPaymentStatus,
   type WorkspaceTestingClaimItem,
   type WorkspaceTestingResponse
 } from "../services/testing";
 import { RequestStatusBadge, TierBadge } from "./shared";
 import "./testing.css";
 
-type WorkspaceTab = "claims" | "hosted" | "payouts";
+type WorkspaceTab = "claims" | "hosted" | "payments";
 
 function claimDisplayTitle(item: WorkspaceTestingClaimItem): string {
   return item.requestTitle || item.request?.title || `Test Request ${item.requestId}`;
 }
 
-function payoutStatusLabel(status: TestPayoutStatus): { label: string; tone: string } {
-  const map: Record<TestPayoutStatus, { label: string; tone: string }> = {
-    pending_hold: { label: "Pending Hold", tone: "is-warning" },
-    ready: { label: "Ready to Transfer", tone: "is-info" },
-    paid: { label: "Paid", tone: "is-success" },
-    transfer_failed: { label: "Transfer Failed", tone: "is-error" },
-    frozen_dispute: { label: "Frozen (Dispute)", tone: "is-error" },
-    cancelled: { label: "Cancelled", tone: "" }
+function directPaymentStatusLabel(status: SubmissionPaymentStatus): { label: string; tone: string } {
+  const map: Record<SubmissionPaymentStatus, { label: string; tone: string }> = {
+    not_applicable: { label: "Free", tone: "" },
+    awaiting_payment: { label: "Awaiting Creator Payment", tone: "is-warning" },
+    checkout_pending: { label: "Checkout Open", tone: "is-info" },
+    paid: { label: "Paid Directly", tone: "is-success" },
+    refused: { label: "Refused (Creator Banned)", tone: "is-error" }
   };
   return map[status] || { label: status, tone: "" };
 }
 
 export function WorkspaceTesting() {
   const person = usePerson();
-  const { account, toast } = useApp();
+  const { toast } = useApp();
   const navigate = useNavigate();
 
   const [data, setData] = useState<WorkspaceTestingResponse | null>(null);
@@ -120,7 +119,7 @@ export function WorkspaceTesting() {
           <PageHead
             eyebrow="Workspace · Testing"
             title="My Tests"
-            body="Sign in to track your Tester Rank, active claims, hosted test requests, and 0%-fee Stripe payouts."
+            body="Sign in to track your Tester Rank, active claims, hosted test requests, and direct C2C payments."
           />
           <section className="testing-panel">
             <div className="testing-row">
@@ -156,20 +155,18 @@ export function WorkspaceTesting() {
     );
   }
 
-  const { reputation, nextTierProgress, payoutReadiness, escrowCap } = data;
+  const { reputation, nextTierProgress, payoutReadiness, paidTestingBanned } = data;
   const activeClaims = data.activeClaims || [];
   const pastClaims = data.pastClaims || [];
   const hostedRequests = data.hostedRequests || [];
-  const payouts = data.payouts || [];
+  const directPayments = data.directPayments || [];
 
-  const isProbation = reputation.tier === "probation";
-  const isDiditVerified = Boolean(data.diditVerified ?? account?.identityVerified);
+  const isUnreliable = reputation.tier === "probation";
   const showPayoutSetupButton = !payoutReadiness.ready;
-  const showDiditVerifyButton = !isDiditVerified;
   const hasRatings = hasTesterRatings(reputation);
   const hasClaims = hasTesterClaimHistory(reputation);
   const metRequirements = nextTierProgress.requirements.filter(r => r.met).length;
-  const tierProgressPercent = isProbation
+  const tierProgressPercent = isUnreliable
     ? Math.min(100, Math.round((reputation.probationRecoveryCount / 3) * 100))
     : nextTierProgress.requirements.length
       ? Math.round((metRequirements / nextTierProgress.requirements.length) * 100)
@@ -181,14 +178,14 @@ export function WorkspaceTesting() {
     target: string | number | boolean;
   }): string {
     if (typeof req.target === "boolean") {
-      return req.current ? "Verified" : "Not verified";
+      return req.current ? "Complete" : "Pending";
     }
     if (/QualityScore/i.test(req.label)) {
       const targetStr = Number(req.target).toFixed(2);
-      return hasRatings ? `${Number(req.current).toFixed(2)} / ${targetStr}` : `— / ${targetStr}`;
+      return hasRatings ? `${Number(req.current).toFixed(2)} / ${targetStr}` : `- / ${targetStr}`;
     }
     if (/Completion/i.test(req.label)) {
-      return hasClaims ? `${req.current}% / ${req.target}%` : `— / ${req.target}%`;
+      return hasClaims ? `${req.current}% / ${req.target}%` : `- / ${req.target}%`;
     }
     return `${req.current} / ${req.target}`;
   }
@@ -199,7 +196,7 @@ export function WorkspaceTesting() {
         <PageHead
           eyebrow="Workspace · Testing"
           title="My Tests"
-          body="Your earned Tester Rank, active test claims, hosted build requests, and 0%-fee payout ledger."
+          body="Your earned Tester Rank, active claims, hosted build requests, and direct 0%-fee Stripe payments."
           actions={
             <div className="testing-row">
               <Link className="button" to="/testing/new">
@@ -216,7 +213,19 @@ export function WorkspaceTesting() {
 
         <ErrorBox error={error} />
 
-        {/* Rank + Payouts Top Grid */}
+        {paidTestingBanned && (
+          <div className="testing-banner is-error" role="alert">
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Warning size={16} aria-hidden="true" />
+              Paid Testing Permanently Disabled on Your Account
+            </strong>
+            <p>
+              Under the One-Strike Rule, your account is permanently banned from creating paid tests after refusing or missing payment on a submitted report. Free ($0) tests remain available.
+            </p>
+          </div>
+        )}
+
+        {/* Rank + Stripe Readiness Top Grid */}
         <div className="testing-form-grid">
           <section className="testing-panel" aria-labelledby="ws-rank-heading">
             <div className="testing-row-between">
@@ -243,12 +252,12 @@ export function WorkspaceTesting() {
               </div>
             </div>
 
-            {isProbation ? (
+            {isUnreliable ? (
               <div className="testing-banner is-error">
-                <strong>Probation Recovery Checklist ({reputation.probationRecoveryCount} / 3)</strong>
+                <strong>Unreliable Recovery Checklist ({reputation.probationRecoveryCount} / 3)</strong>
                 <p>
                   {reputation.probationReason ||
-                    "Paid tests and gated free tests are locked until you complete 3 open Free tests rated 4* or higher by distinct established creators."}
+                    "Your account is publicly marked Unreliable. Paid tests are locked until you complete 3 open Free ($0) tests rated 4* or higher by distinct established creators."}
                 </p>
                 <div className="testing-progress-track">
                   <div
@@ -265,6 +274,11 @@ export function WorkspaceTesting() {
                   </strong>
                   <span className="testing-muted testing-num">{tierProgressPercent}%</span>
                 </div>
+                {reputation.tier === "unproven" && (
+                  <p className="testing-muted">
+                    Earn Proven rank on Free ($0) tests first to unlock Paid tests.
+                  </p>
+                )}
                 <div className="testing-progress-track">
                   <div
                     className="testing-progress-fill"
@@ -292,7 +306,7 @@ export function WorkspaceTesting() {
             ) : (
               <div className="testing-banner is-success">
                 <strong>Top-Tier Achieved</strong>
-                <p>You have full access to Top-Tier bounties ($25+) and early-access windows.</p>
+                <p>You have full access to Top-Tier paid tests and early-access windows.</p>
               </div>
             )}
           </section>
@@ -301,66 +315,48 @@ export function WorkspaceTesting() {
             <div className="testing-row-between">
               <h2 id="ws-payouts-heading" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                 <Wallet size={18} aria-hidden="true" />
-                Unified Payout Readiness
+                Tester Stripe Payouts
               </h2>
               <span className={`testing-chip ${payoutReadiness.ready ? "is-success" : "is-warning"}`}>
-                {payoutReadiness.ready ? "Ready" : "Setup Required for Paid"}
+                {payoutReadiness.ready ? "Ready" : "Connect for Paid Tests"}
               </span>
             </div>
 
             <p className="testing-muted">
-              Foundry uses one unified Stripe Connect account across Testing, Marketplace, Courses, and Glint. Free ($0) tests need zero payout setup.
+              Creators pay approved reports directly into your connected Stripe account at 0% Foundry fee. Free ($0) tests need no Stripe setup, and testers never need separate identity verification.
             </p>
 
             <div className="testing-subpanel">
               <div className="testing-quote-line">
-                <span>Payout Country / Corridor</span>
+                <span>Stripe Account Status</span>
                 <strong>
-                  {payoutReadiness.country || "Not connected"} (
-                  {payoutReadiness.corridor === "domestic_us"
-                    ? "US Domestic · $0 transfer fee"
-                    : payoutReadiness.corridor === "cross_border"
-                      ? "Cross-Border · 0.25% + FX"
-                      : "Pending"}
-                  )
+                  {payoutReadiness.ready
+                    ? `Active (${payoutReadiness.country || "Connected"})`
+                    : payoutReadiness.connected
+                      ? "Onboarding incomplete"
+                      : "Not connected"}
                 </strong>
               </div>
               {payoutReadiness.reason && (
                 <p className="testing-muted">{payoutReadiness.reason}</p>
               )}
-              {(showPayoutSetupButton || showDiditVerifyButton) && (
+              {showPayoutSetupButton && (
                 <div className="testing-row">
-                  {showPayoutSetupButton && (
-                    <button
-                      type="button"
-                      className="button small"
-                      disabled={payoutOpening}
-                      onClick={() => void handleSetupPayouts()}
-                    >
-                      {payoutOpening ? "Opening Stripe..." : "Set Up Payouts"}
-                    </button>
-                  )}
-                  {showDiditVerifyButton && (
-                    <Link className="button subtle small" to="/workspace/security#identity">
-                      <ShieldCheck size={14} aria-hidden="true" />
-                      Free Didit Verification
-                    </Link>
-                  )}
+                  <button
+                    type="button"
+                    className="button small"
+                    disabled={payoutOpening}
+                    onClick={() => void handleSetupPayouts()}
+                  >
+                    {payoutOpening
+                      ? "Opening Stripe..."
+                      : payoutReadiness.connected
+                        ? "Finish Stripe Setup"
+                        : "Connect Stripe Account"}
+                  </button>
                 </div>
               )}
             </div>
-
-            {escrowCap && (
-              <div className="testing-subpanel">
-                <div className="testing-quote-line">
-                  <span>Creator Active Escrow Cap</span>
-                  <strong className="testing-num">
-                    {formatCents(escrowCap.activeEscrowedCents)} / {formatCents(escrowCap.capCents)}
-                  </strong>
-                </div>
-                <p className="testing-muted">{escrowCap.reason}</p>
-              </div>
-            )}
 
             <form
               className="testing-subpanel"
@@ -416,11 +412,11 @@ export function WorkspaceTesting() {
             <button
               type="button"
               role="tab"
-              aria-selected={tab === "payouts"}
+              aria-selected={tab === "payments"}
               className="testing-tab"
-              onClick={() => setTab("payouts")}
+              onClick={() => setTab("payments")}
             >
-              Payout Ledger ({payouts.length})
+              Direct Payments ({directPayments.length})
             </button>
           </div>
 
@@ -430,7 +426,7 @@ export function WorkspaceTesting() {
                 <Empty
                   icon="files"
                   title="No test claims yet"
-                  body="Claim an open Free or Paid test request to start earning your Tester Rank."
+                  body="Claim an open Free ($0) test to earn Proven rank and unlock Paid tests."
                   action={
                     <Link className="button" to="/testing">
                       Browse Open Tests
@@ -449,13 +445,15 @@ export function WorkspaceTesting() {
                               <strong>{claimDisplayTitle(claim)}</strong>
                               <p className="testing-muted">
                                 {claim.bountyCents > 0
-                                  ? `${formatCents(claim.bountyCents)} Bounty`
+                                  ? `${formatCents(claim.bountyCents)} Direct Pay`
                                   : "Free ($0)"}{" "}
                                 · {claim.status.replace(/_/g, " ")} ·{" "}
                                 {claim.status === "claimed"
                                   ? formatCountdown(claim.expiresAt)
                                   : claim.reviewDeadlineAt
-                                    ? `Auto-release in ${formatCountdown(claim.reviewDeadlineAt)}`
+                                    ? claim.bountyCents > 0
+                                      ? `Pay window: ${formatCountdown(claim.reviewDeadlineAt)}`
+                                      : `Auto-approve: ${formatCountdown(claim.reviewDeadlineAt)}`
                                     : ""}
                               </p>
                             </div>
@@ -503,7 +501,7 @@ export function WorkspaceTesting() {
                 <Empty
                   icon="project"
                   title="No hosted test requests"
-                  body="Post a $0 open community test or upfront-funded paid bounty to collect human feedback."
+                  body="Post a $0 open community test or pay-on-approval C2C test to collect structured feedback."
                   action={
                     <Link className="button" to="/testing/new">
                       Post a Test Request
@@ -527,7 +525,7 @@ export function WorkspaceTesting() {
                         <p className="testing-muted testing-num">
                           v{req.versionLabel} ·{" "}
                           {req.bountyPerTesterCents > 0
-                            ? `${formatCents(req.bountyPerTesterCents)} / tester`
+                            ? `${formatCents(req.bountyPerTesterCents)} / report`
                             : "Free ($0)"}{" "}
                           · {req.completedSlots}/{req.totalSlots} completed ({req.openSlots} open)
                         </p>
@@ -545,47 +543,40 @@ export function WorkspaceTesting() {
             </div>
           )}
 
-          {tab === "payouts" && (
+          {tab === "payments" && (
             <div>
-              {payouts.length === 0 ? (
+              {directPayments.length === 0 ? (
                 <Empty
                   icon="products"
-                  title="No paid test payouts yet"
-                  body="Approved paid test reports move from Pending Hold (7-day clearing window) to Paid directly into your Stripe Connect account."
+                  title="No paid test reports yet"
+                  body="Approved paid test reports pay directly into your connected Stripe account with 0% Foundry fee."
                 />
               ) : (
                 <div className="testing-table-wrap">
                   <table className="testing-table">
                     <thead>
                       <tr>
+                        <th>Test</th>
                         <th>Status</th>
-                        <th>Gross</th>
-                        <th>Corridor / Fee</th>
-                        <th>Net Payout</th>
-                        <th>Eligible / Paid</th>
-                        <th>Stripe Transfer ID</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Stripe Reference</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {payouts.map(item => {
-                        const badge = payoutStatusLabel(item.status);
+                      {directPayments.map(item => {
+                        const badge = directPaymentStatusLabel(item.paymentStatus);
                         return (
                           <tr key={item.id}>
+                            <td>
+                              <Link className="text-link" to={`/testing/claims/${item.claimId}`}>
+                                {item.requestTitle}
+                              </Link>
+                            </td>
                             <td>
                               <span className={`testing-chip ${badge.tone}`.trim()}>
                                 {badge.label}
                               </span>
-                            </td>
-                            <td className="testing-num">{formatCents(item.grossBountyCents)}</td>
-                            <td>
-                              {item.corridor === "domestic_us" ? (
-                                "US Domestic ($0 fee)"
-                              ) : (
-                                <>
-                                  {item.destinationCountry} (-{formatCents(item.crossBorderFeeCents)}
-                                  {item.fxMayApply ? " + FX" : ""})
-                                </>
-                              )}
                             </td>
                             <td className="testing-num">
                               <strong>{formatCents(item.amountCents)}</strong>
@@ -593,10 +584,12 @@ export function WorkspaceTesting() {
                             <td className="testing-num">
                               {item.paidAt
                                 ? `Paid ${new Date(item.paidAt).toLocaleDateString()}`
-                                : `Clears ${new Date(item.eligibleAt).toLocaleDateString()}`}
+                                : item.refusedAt
+                                  ? `Refused ${new Date(item.refusedAt).toLocaleDateString()}`
+                                  : new Date(item.createdAt).toLocaleDateString()}
                             </td>
                             <td className="testing-mono">
-                              {item.stripeTransferId || "Pending clearing hold"}
+                              {item.stripePaymentIntentId || "Pending approval"}
                             </td>
                           </tr>
                         );

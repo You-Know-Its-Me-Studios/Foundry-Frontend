@@ -27,6 +27,7 @@ import {
   BUG_CATEGORY_LABELS,
   BUG_SEVERITY_LABELS,
   REJECTION_REASON_LABELS,
+  SCENARIO_EVIDENCE_TYPE_LABELS,
   TESTING_LIMITS,
   detectBrowserEnvironment,
   formatCents,
@@ -52,7 +53,11 @@ import "./testing.css";
 type ScenarioDraftState = {
   scenarioId: string;
   verdict: ScenarioVerdict;
+  rating: number;
+  yesNo: boolean | null;
+  skipped: boolean;
   note: string;
+  evidenceMediaIds: string[];
 };
 
 type BugDraftState = {
@@ -108,6 +113,7 @@ export function TestingClaimWorkbench() {
   const localUrlsRef = useRef<Set<string>>(new Set());
   const [activeRecorder, setActiveRecorder] = useState<RecordingKind | null>(null);
   const [uploadingFiles, setUploadingFiles] = useState(false);
+  const [uploadingTaskIndex, setUploadingTaskIndex] = useState<number | null>(null);
   const [envInfo, setEnvInfo] = useState<SubmissionEnvironment>(() => detectBrowserEnvironment());
   const [submitting, setSubmitting] = useState(false);
   const [validationError, setValidationError] = useState("");
@@ -141,7 +147,11 @@ export function TestingClaimWorkbench() {
           return res.request.scenarios.map(sc => ({
             scenarioId: sc.id,
             verdict: "pass",
-            note: ""
+            rating: 4,
+            yesNo: null,
+            skipped: false,
+            note: "",
+            evidenceMediaIds: []
           }));
         });
       } catch (err) {
@@ -167,10 +177,23 @@ export function TestingClaimWorkbench() {
       : "Claim Workbench · Foundry Testing";
   }, [data?.request]);
 
+  // Tick every second while minimum time-on-test countdown is active, else every 15s.
+  const minRequiredSeconds = (data?.request.minTestMinutes || 0) * 60;
+  const claimedAtMs = data?.claim.claimedAt ? Date.parse(data.claim.claimedAt) : NaN;
+  const elapsedSeconds = Number.isFinite(claimedAtMs)
+    ? Math.max(0, Math.floor((nowMs - claimedAtMs) / 1000))
+    : 0;
+  const minTimeRemainingSec =
+    data?.claim.status === "claimed" && minRequiredSeconds > 0
+      ? Math.max(0, minRequiredSeconds - elapsedSeconds)
+      : 0;
+
+  const hasMinTimeCountdown = minTimeRemainingSec > 0;
   useEffect(() => {
-    const timer = window.setInterval(() => setNowMs(Date.now()), 15_000);
+    const intervalMs = hasMinTimeCountdown ? 1000 : 15_000;
+    const timer = window.setInterval(() => setNowMs(Date.now()), intervalMs);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [hasMinTimeCountdown]);
 
   useEffect(() => {
     const onResize = () => setEnvInfo(detectBrowserEnvironment());
@@ -232,7 +255,9 @@ export function TestingClaimWorkbench() {
       );
       if (!alive) return;
       const byId = new Map(
-        results.filter((entry): entry is NonNullable<typeof entry> => Boolean(entry)).map(e => [e.mediaId, e.status])
+        results
+          .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+          .map(e => [e.mediaId, e.status])
       );
       const stillPending = ids.some(id => {
         const fresh = byId.get(id);
@@ -355,6 +380,50 @@ export function TestingClaimWorkbench() {
     }
   }
 
+  async function handleTaskEvidenceUpload(taskIdx: number, files: FileList | null) {
+    if (!files || !files.length || uploadingTaskIndex !== null) return;
+    setUploadingTaskIndex(taskIdx);
+    setValidationError("");
+    try {
+      const addedIds: string[] = [];
+      for (const file of Array.from(files)) {
+        const uploaded = await handleUploadProofFile(file);
+        addedIds.push(uploaded.id);
+      }
+      setScenarioDrafts(prev =>
+        prev.map((item, i) =>
+          i === taskIdx
+            ? { ...item, evidenceMediaIds: [...new Set([...item.evidenceMediaIds, ...addedIds])] }
+            : item
+        )
+      );
+      toast("Task proof uploaded.");
+    } catch (err) {
+      setValidationError(err instanceof Error ? err.message : "Could not upload task proof.");
+    } finally {
+      setUploadingTaskIndex(null);
+    }
+  }
+
+  function removeProofMedia(mediaId: string) {
+    const target = attachedMedia.find(entry => entry.id === mediaId);
+    if (target?.localUrl) {
+      localUrlsRef.current.delete(target.localUrl);
+      try {
+        URL.revokeObjectURL(target.localUrl);
+      } catch {
+        /* ignore */
+      }
+    }
+    setAttachedMedia(prev => prev.filter(entry => entry.id !== mediaId));
+    setScenarioDrafts(prev =>
+      prev.map(item => ({
+        ...item,
+        evidenceMediaIds: item.evidenceMediaIds.filter(id => id !== mediaId)
+      }))
+    );
+  }
+
   async function handleRelease(flagBrokenBuild: boolean) {
     if (!claimId || releasing) return;
     if (flagBrokenBuild && brokenReason.trim().length < 5) {
@@ -398,13 +467,56 @@ export function TestingClaimWorkbench() {
       return;
     }
 
-    for (let i = 0; i < scenarioDrafts.length; i++) {
+    if (minTimeRemainingSec > 0) {
+      setValidationError(
+        `Spend at least ${data.request.minTestMinutes} minutes testing before submitting (${formatDurationClock(minTimeRemainingSec)} remaining).`
+      );
+      return;
+    }
+
+    const mediaById = new Map(attachedMedia.map(m => [m.id, m]));
+
+    for (let i = 0; i < data.request.scenarios.length; i++) {
+      const scenario = data.request.scenarios[i];
       const item = scenarioDrafts[i];
-      if (item.note.trim().length < TESTING_LIMITS.minScenarioNoteChars) {
+      if (!item) continue;
+      if (!scenario.required && item.skipped) continue;
+
+      if (scenario.responseType === "yes_no" && item.yesNo === null) {
+        setValidationError(`Task ${i + 1} (${scenario.title}): choose Yes or No.`);
+        return;
+      }
+
+      const len = item.note.trim().length;
+      const minChars = scenario.minChars || TESTING_LIMITS.minScenarioNoteChars;
+      if (len < minChars) {
         setValidationError(
-          `Scenario ${i + 1} needs at least ${TESTING_LIMITS.minScenarioNoteChars} characters of concrete notes (currently ${item.note.trim().length}).`
+          `Task ${i + 1} (${scenario.title}) requires at least ${minChars} characters (currently ${len}).`
         );
         return;
+      }
+      if (scenario.maxChars && len > scenario.maxChars) {
+        setValidationError(
+          `Task ${i + 1} (${scenario.title}) exceeds the ${scenario.maxChars}-character limit (currently ${len}).`
+        );
+        return;
+      }
+
+      if (scenario.evidenceType === "screenshot") {
+        const hasShot = item.evidenceMediaIds.some(id => mediaById.get(id)?.mime.startsWith("image/"));
+        if (!hasShot) {
+          setValidationError(`Task ${i + 1} (${scenario.title}) requires an attached screenshot.`);
+          return;
+        }
+      } else if (scenario.evidenceType === "clip") {
+        const hasClip = item.evidenceMediaIds.some(id => {
+          const mime = mediaById.get(id)?.mime || "";
+          return mime.startsWith("video/") || mime.startsWith("audio/");
+        });
+        if (!hasClip) {
+          setValidationError(`Task ${i + 1} (${scenario.title}) requires an attached video or voice clip.`);
+          return;
+        }
       }
     }
 
@@ -451,17 +563,35 @@ export function TestingClaimWorkbench() {
     setSubmitting(true);
     try {
       await testingApi.submitClaim(claimId, {
-        scenarioResults: scenarioDrafts.map(s => ({
-          scenarioId: s.scenarioId,
-          verdict: s.verdict,
-          note: s.note.trim()
-        })),
+        scenarioResults: data.request.scenarios.map((scenario, idx) => {
+          const draft = scenarioDrafts[idx];
+          if (!scenario.required && draft?.skipped) {
+            return {
+              scenarioId: scenario.id,
+              skipped: true,
+              note: "",
+              evidenceMediaIds: []
+            };
+          }
+          return {
+            scenarioId: scenario.id,
+            ...(scenario.responseType === "verdict" ? { verdict: draft?.verdict || "pass" } : {}),
+            ...(scenario.responseType === "rating" ? { rating: draft?.rating || 4 } : {}),
+            ...(scenario.responseType === "yes_no" ? { yesNo: Boolean(draft?.yesNo) } : {}),
+            note: (draft?.note || "").trim(),
+            evidenceMediaIds: draft?.evidenceMediaIds || []
+          };
+        }),
         bugs: parsedBugs,
         mediaIds: attachedMedia.map(m => m.id),
         environment: liveEnv,
         glintSessionIds: data.claim.glintSessionIds || []
       });
-      toast("Test report submitted. Creator has 5 days to review before auto-release.");
+      toast(
+        data.claim.bountyCents > 0
+          ? "Report submitted. The creator has 72 hours to preview and pay directly via Stripe."
+          : "Test report submitted. Creator has 5 days to review before automatic approval."
+      );
       await load();
     } catch (err) {
       setError(err instanceof Error ? err : "Submission failed validation.");
@@ -541,7 +671,8 @@ export function TestingClaimWorkbench() {
     "auto_approved",
     "rejected_pending_appeal",
     "rejected_upheld",
-    "appeal_overturned"
+    "appeal_overturned",
+    "payment_refused"
   ].includes(claim.status);
 
   return (
@@ -554,7 +685,7 @@ export function TestingClaimWorkbench() {
           </Link>
           <div className="testing-row">
             <span className={`testing-bounty-pill ${claim.bountyCents > 0 ? "is-paid" : "is-free"}`}>
-              {claim.bountyCents > 0 ? `${formatCents(claim.bountyCents)} Bounty` : "Free ($0)"}
+              {claim.bountyCents > 0 ? `${formatCents(claim.bountyCents)} Direct Pay` : "Free ($0)"}
             </span>
             <span className="testing-chip">{claim.status.replace(/_/g, " ")}</span>
           </div>
@@ -603,6 +734,21 @@ export function TestingClaimWorkbench() {
                 : "Mobile Browser Required to Submit"}
             </strong>
             <p>{deviceMismatch}</p>
+          </div>
+        )}
+
+        {isClaimed && minRequiredSeconds > 0 && (
+          <div className={`testing-banner ${minTimeRemainingSec > 0 ? "is-warning" : "is-success"}`}>
+            <div className="testing-row-between">
+              <strong className="testing-num">
+                {minTimeRemainingSec > 0
+                  ? `Minimum Testing Time: ${formatDurationClock(elapsedSeconds)} / ${formatDurationClock(minRequiredSeconds)} (${formatDurationClock(minTimeRemainingSec)} left)`
+                  : `Minimum Testing Time Met (${formatDurationClock(elapsedSeconds)} elapsed)`}
+              </strong>
+              <span className="testing-muted">
+                Submit unlocks once you spend at least {request.minTestMinutes} min on the build.
+              </span>
+            </div>
           </div>
         )}
 
@@ -728,7 +874,7 @@ export function TestingClaimWorkbench() {
 
         {isClaimed ? (
           <form className="testing-stack" onSubmit={event => void handleSubmitReport(event)}>
-            {/* Proof-of-Work Media */}
+            {/* General Proof-of-Work Media */}
             <section className="testing-panel" aria-labelledby="workbench-proof-heading">
               <div className="testing-row-between">
                 <div>
@@ -736,7 +882,7 @@ export function TestingClaimWorkbench() {
                   <p className="testing-muted">
                     {request.targetKind === "glint"
                       ? "Optional alongside verified Glint playtime, recommended for visual or audio bugs."
-                      : "Required: record at least 1 screen/voice clip OR upload at least 2 unique screenshots."}
+                      : "Required: record at least 1 screen/voice clip OR upload at least 2 unique screenshots. Reusing files from previous tests is blocked."}
                   </p>
                 </div>
                 {mediaRequirementMet && (
@@ -807,31 +953,20 @@ export function TestingClaimWorkbench() {
                       inspectionState={item.inspectionState}
                       validationError={item.validationError}
                       localUrl={item.localUrl}
-                      onRemove={() => {
-                        if (item.localUrl) {
-                          localUrlsRef.current.delete(item.localUrl);
-                          try {
-                            URL.revokeObjectURL(item.localUrl);
-                          } catch {
-                            /* ignore */
-                          }
-                        }
-                        setAttachedMedia(prev => prev.filter(entry => entry.id !== item.id));
-                      }}
+                      onRemove={() => removeProofMedia(item.id)}
                     />
                   ))}
                 </div>
               )}
             </section>
 
-            {/* Per-Scenario Verdicts */}
+            {/* Curated Per-Task Responses */}
             <section className="testing-panel" aria-labelledby="workbench-scenarios-heading">
               <h2 id="workbench-scenarios-heading">
-                3. Scenario Results ({request.scenarios.length})
+                3. Curated Task Results ({request.scenarios.length})
               </h2>
               <p className="testing-muted">
-                Mark each scenario Pass, Fail, or Blocked and write at least{" "}
-                {TESTING_LIMITS.minScenarioNoteChars} characters of direct, concrete findings.
+                Complete every required task using its requested format and character floor. Do not pad responses or copy-paste task instructions.
               </p>
 
               <div className="testing-stack-sm">
@@ -839,68 +974,214 @@ export function TestingClaimWorkbench() {
                   const draft = scenarioDrafts[idx] || {
                     scenarioId: scenario.id,
                     verdict: "pass" as ScenarioVerdict,
-                    note: ""
+                    rating: 4,
+                    yesNo: null,
+                    skipped: false,
+                    note: "",
+                    evidenceMediaIds: []
                   };
                   const count = draft.note.trim().length;
-                  const valid = count >= TESTING_LIMITS.minScenarioNoteChars;
+                  const minChars = scenario.minChars || TESTING_LIMITS.minScenarioNoteChars;
+                  const isOver = Boolean(scenario.maxChars && count > scenario.maxChars);
+                  const isValid = count >= minChars && !isOver;
+                  const taskMedia = draft.evidenceMediaIds
+                    .map(id => attachedMedia.find(m => m.id === id))
+                    .filter((item): item is AttachedProof => Boolean(item));
+
                   return (
                     <div key={scenario.id} className="testing-subpanel">
                       <div className="testing-row-between">
-                        <div>
-                          <strong>
-                            {idx + 1}. {scenario.title}
-                          </strong>
+                        <div className="testing-stack-sm" style={{ gap: 4 }}>
+                          <div className="testing-row" style={{ gap: 6 }}>
+                            <strong>
+                              {idx + 1}. {scenario.title}
+                            </strong>
+                            <span className={`testing-chip ${scenario.required ? "is-info" : ""}`}>
+                              {scenario.required ? "Required" : "Optional"}
+                            </span>
+                            {scenario.evidenceType !== "none" && (
+                              <span className="testing-chip is-warning">
+                                {SCENARIO_EVIDENCE_TYPE_LABELS[scenario.evidenceType]}
+                              </span>
+                            )}
+                          </div>
                           <p className="testing-muted">{scenario.instructions}</p>
+                          {scenario.expectedOutcome && (
+                            <p className="testing-muted">
+                              <strong>Check for:</strong> {scenario.expectedOutcome}
+                            </p>
+                          )}
                         </div>
-                        <div
-                          className="testing-outcome-group"
-                          role="group"
-                          aria-label={`Verdict for ${scenario.title}`}
-                        >
-                          {(["pass", "fail", "blocked"] as const).map(verdict => (
-                            <button
-                              key={verdict}
-                              type="button"
-                              className={`testing-outcome-btn is-${verdict}`}
-                              aria-pressed={draft.verdict === verdict}
-                              onClick={() =>
+
+                        {!scenario.required && (
+                          <label className="testing-task-toggle">
+                            <input
+                              type="checkbox"
+                              checked={draft.skipped}
+                              onChange={e =>
                                 setScenarioDrafts(prev =>
                                   prev.map((item, i) =>
-                                    i === idx ? { ...item, verdict } : item
+                                    i === idx ? { ...item, skipped: e.target.checked } : item
                                   )
                                 )
                               }
-                            >
-                              {verdict === "pass"
-                                ? "Pass"
-                                : verdict === "fail"
-                                  ? "Fail"
-                                  : "Blocked"}
-                            </button>
-                          ))}
-                        </div>
+                            />
+                            <span>Skip optional task</span>
+                          </label>
+                        )}
                       </div>
 
-                      <textarea
-                        rows={3}
-                        aria-label={`Scenario ${idx + 1} notes`}
-                        value={draft.note}
-                        onChange={e =>
-                          setScenarioDrafts(prev =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, note: e.target.value } : item
-                            )
-                          )
-                        }
-                        placeholder="Describe exact behavior observed, friction encountered, or what broke (min 40 characters)..."
-                      />
-                      <div className="testing-row-between">
-                        <span
-                          className={`testing-char-meter ${valid ? "is-valid" : "is-short"}`}
-                        >
-                          {count} / {TESTING_LIMITS.minScenarioNoteChars} min characters
-                        </span>
-                      </div>
+                      {!draft.skipped && (
+                        <>
+                          <div className="testing-row-between">
+                            {scenario.responseType === "verdict" && (
+                              <div
+                                className="testing-outcome-group"
+                                role="group"
+                                aria-label={`Verdict for ${scenario.title}`}
+                              >
+                                {(["pass", "fail", "blocked"] as const).map(verdict => (
+                                  <button
+                                    key={verdict}
+                                    type="button"
+                                    className={`testing-outcome-btn is-${verdict}`}
+                                    aria-pressed={draft.verdict === verdict}
+                                    onClick={() =>
+                                      setScenarioDrafts(prev =>
+                                        prev.map((item, i) =>
+                                          i === idx ? { ...item, verdict } : item
+                                        )
+                                      )
+                                    }
+                                  >
+                                    {verdict === "pass"
+                                      ? "Pass"
+                                      : verdict === "fail"
+                                        ? "Fail"
+                                        : "Blocked"}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            {scenario.responseType === "rating" && (
+                              <div className="testing-row">
+                                <span className="testing-muted">Rating (1-5):</span>
+                                <StarRatingInput
+                                  label={`Rating for ${scenario.title}`}
+                                  value={draft.rating}
+                                  onChange={next =>
+                                    setScenarioDrafts(prev =>
+                                      prev.map((item, i) =>
+                                        i === idx ? { ...item, rating: next } : item
+                                      )
+                                    )
+                                  }
+                                />
+                              </div>
+                            )}
+
+                            {scenario.responseType === "yes_no" && (
+                              <div
+                                className="testing-outcome-group"
+                                role="group"
+                                aria-label={`Yes or No for ${scenario.title}`}
+                              >
+                                <button
+                                  type="button"
+                                  className="testing-outcome-btn is-pass"
+                                  aria-pressed={draft.yesNo === true}
+                                  onClick={() =>
+                                    setScenarioDrafts(prev =>
+                                      prev.map((item, i) =>
+                                        i === idx ? { ...item, yesNo: true } : item
+                                      )
+                                    )
+                                  }
+                                >
+                                  Yes
+                                </button>
+                                <button
+                                  type="button"
+                                  className="testing-outcome-btn is-fail"
+                                  aria-pressed={draft.yesNo === false}
+                                  onClick={() =>
+                                    setScenarioDrafts(prev =>
+                                      prev.map((item, i) =>
+                                        i === idx ? { ...item, yesNo: false } : item
+                                      )
+                                    )
+                                  }
+                                >
+                                  No
+                                </button>
+                              </div>
+                            )}
+                          </div>
+
+                          <textarea
+                            rows={3}
+                            aria-label={`Task ${idx + 1} notes`}
+                            value={draft.note}
+                            onChange={e =>
+                              setScenarioDrafts(prev =>
+                                prev.map((item, i) =>
+                                  i === idx ? { ...item, note: e.target.value } : item
+                                )
+                              )
+                            }
+                            placeholder={`Report exact behavior observed (min ${minChars} characters${scenario.maxChars ? `, max ${scenario.maxChars}` : ""})...`}
+                          />
+
+                          <div className="testing-row-between">
+                            <span
+                              className={`testing-char-meter ${
+                                isOver ? "is-over" : isValid ? "is-valid" : "is-short"
+                              }`}
+                            >
+                              {count} / {minChars} min characters
+                              {scenario.maxChars ? ` (max ${scenario.maxChars})` : ""}
+                            </span>
+
+                            {scenario.evidenceType !== "none" && (
+                              <label className="button subtle small" style={{ cursor: "pointer" }}>
+                                <span>
+                                  {uploadingTaskIndex === idx
+                                    ? "Uploading..."
+                                    : scenario.evidenceType === "screenshot"
+                                      ? "Attach Task Screenshot"
+                                      : "Attach Task Clip"}
+                                </span>
+                                <input
+                                  type="file"
+                                  accept={
+                                    scenario.evidenceType === "screenshot"
+                                      ? "image/png,image/jpeg,image/webp,image/gif"
+                                      : "video/webm,video/mp4,audio/webm"
+                                  }
+                                  disabled={uploadingTaskIndex !== null}
+                                  onChange={e => {
+                                    void handleTaskEvidenceUpload(idx, e.target.files);
+                                    e.target.value = "";
+                                  }}
+                                  style={{ display: "none" }}
+                                />
+                              </label>
+                            )}
+                          </div>
+
+                          {taskMedia.length > 0 && (
+                            <div className="testing-row">
+                              {taskMedia.map(m => (
+                                <span key={m.id} className="testing-chip is-success">
+                                  <Check size={12} aria-hidden="true" />
+                                  {m.name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
                   );
                 })}
@@ -913,7 +1194,7 @@ export function TestingClaimWorkbench() {
                 <div>
                   <h2 id="workbench-bugs-heading">4. Structured Bugs &amp; Friction ({bugs.length})</h2>
                   <p className="testing-muted">
-                    Log concrete bugs or UX friction items. Creators can export each entry to Alloy Kanban in 1 click.
+                    Log concrete bugs or UX friction items with exact reproduction steps.
                   </p>
                 </div>
                 <button
@@ -1063,7 +1344,12 @@ export function TestingClaimWorkbench() {
                 <button
                   type="submit"
                   className="button"
-                  disabled={submitting || hasPendingProof || Boolean(deviceMismatch)}
+                  disabled={
+                    submitting ||
+                    hasPendingProof ||
+                    Boolean(deviceMismatch) ||
+                    minTimeRemainingSec > 0
+                  }
                 >
                   {submitting
                     ? "Submitting Report..."
@@ -1071,9 +1357,11 @@ export function TestingClaimWorkbench() {
                       ? request.webDeviceTarget === "desktop"
                         ? "Desktop Browser Required"
                         : "Mobile Browser Required"
-                      : hasPendingProof
-                        ? "Scanning Proof Files..."
-                        : "Submit Test Report"}
+                      : minTimeRemainingSec > 0
+                        ? `Wait ${formatDurationClock(minTimeRemainingSec)} (Min Test Time)`
+                        : hasPendingProof
+                          ? "Scanning Proof Files..."
+                          : "Submit Test Report"}
                 </button>
               </div>
             </section>
@@ -1081,6 +1369,35 @@ export function TestingClaimWorkbench() {
         ) : (
           /* Post-submission read-only & Appeal / Rate Creator view */
           <div className="testing-stack">
+            {submission?.isPaid && submission.paymentStatus === "awaiting_payment" && (
+              <section className="testing-banner is-info">
+                <strong>Awaiting Creator Payment ({formatCountdown(claim.reviewDeadlineAt, nowMs)})</strong>
+                <p>
+                  The creator sees a randomized 50% preview until they pay {formatCents(claim.bountyCents)} directly to your Stripe account. If they refuse or let the 72-hour window expire, they are permanently banned from paid testing.
+                </p>
+              </section>
+            )}
+
+            {submission?.isPaid && submission.paymentStatus === "paid" && (
+              <section className="testing-banner is-success">
+                <strong>
+                  Paid Directly ({formatCents(submission.paidAmountCents ?? claim.bountyCents)})
+                </strong>
+                <p>
+                  Your report is approved and payment went straight to your connected Stripe account at 0% Foundry fee.
+                </p>
+              </section>
+            )}
+
+            {submission?.isPaid && submission.paymentStatus === "refused" && (
+              <section className="testing-banner is-warning">
+                <strong>Creator Did Not Pay (Creator Permanently Banned)</strong>
+                <p>
+                  This creator refused or missed payment on your report and has been permanently banned from paid tests. Your reliability score and completion rate were not penalized.
+                </p>
+              </section>
+            )}
+
             {submission?.creatorRejection && (
               <section className="testing-banner is-error" role="alert">
                 <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -1106,14 +1423,14 @@ export function TestingClaimWorkbench() {
                 >
                   <h2>File 48-Hour Appeal</h2>
                   <p className="testing-muted">
-                    If you delivered Proof of Work and followed the required scenarios, submit an appeal. Frivolous appeals incur +2 quality strikes; bad-faith rejections force payout.
+                    If you delivered Proof of Work and followed the required tasks, submit an appeal. Frivolous appeals incur +2 quality strikes.
                   </p>
                   <Field label="Appeal Statement (min 20 characters)" name="appealNote" required>
                     <textarea
                       rows={4}
                       value={appealNote}
                       onChange={e => setAppealNote(e.target.value)}
-                      placeholder="Point directly to the timestamps, screenshots, or scenario notes proving completion."
+                      placeholder="Point directly to the timestamps, screenshots, or task notes proving completion."
                       minLength={20}
                       required
                     />
@@ -1142,7 +1459,9 @@ export function TestingClaimWorkbench() {
                   <h2>Submitted Report</h2>
                   {claim.status === "submitted" && claim.reviewDeadlineAt && (
                     <span className="testing-chip is-info">
-                      Auto-release in {formatCountdown(claim.reviewDeadlineAt, nowMs)}
+                      {submission.isPaid
+                        ? `Pay deadline: ${formatCountdown(claim.reviewDeadlineAt, nowMs)}`
+                        : `Auto-approve in ${formatCountdown(claim.reviewDeadlineAt, nowMs)}`}
                     </span>
                   )}
                   {submission.creatorRating !== undefined && (
@@ -1165,21 +1484,33 @@ export function TestingClaimWorkbench() {
                           <strong>
                             {idx + 1}. {scenario?.title || result.scenarioId}
                           </strong>
-                          <span
-                            className={`testing-chip ${
-                              result.verdict === "pass"
-                                ? "is-success"
-                                : result.verdict === "fail"
-                                  ? "is-error"
-                                  : "is-warning"
-                            }`}
-                          >
-                            {result.verdict.toUpperCase()}
-                          </span>
+                          {result.skipped ? (
+                            <span className="testing-chip">SKIPPED</span>
+                          ) : result.verdict ? (
+                            <span
+                              className={`testing-chip ${
+                                result.verdict === "pass"
+                                  ? "is-success"
+                                  : result.verdict === "fail"
+                                    ? "is-error"
+                                    : "is-warning"
+                              }`}
+                            >
+                              {result.verdict.toUpperCase()}
+                            </span>
+                          ) : typeof result.rating === "number" ? (
+                            <span className="testing-chip is-info">{result.rating}/5*</span>
+                          ) : typeof result.yesNo === "boolean" ? (
+                            <span className={`testing-chip ${result.yesNo ? "is-success" : "is-error"}`}>
+                              {result.yesNo ? "YES" : "NO"}
+                            </span>
+                          ) : null}
                         </div>
-                        <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
-                          {result.note}
-                        </p>
+                        {!result.skipped && (
+                          <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
+                            {result.note}
+                          </p>
+                        )}
                       </div>
                     );
                   })}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Clock, ShieldCheck, Warning } from "@/components/icons";
+import { ArrowLeft, ArrowRight, Clock, Warning } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -9,6 +9,8 @@ import { isRequestCancelled } from "../services/connection";
 import { profilePath } from "../domain/profile-path";
 import { openStripeWindow } from "../services/stripe-window";
 import {
+  SCENARIO_EVIDENCE_TYPE_LABELS,
+  SCENARIO_RESPONSE_TYPE_LABELS,
   TESTER_TIER_LABELS,
   detectBrowserEnvironment,
   formatCents,
@@ -84,7 +86,7 @@ export function TestingDetail() {
     setError(undefined);
     try {
       const res = await testingApi.claim(detail.request.id);
-      toast("Slot claimed. Complete the scenarios before your timer expires.");
+      toast("Slot claimed. Complete the tasks before your timer expires.");
       navigate(`/testing/claims/${res.claim.id}`);
     } catch (err) {
       setError(err instanceof Error ? err : "Could not claim a slot on this test request.");
@@ -103,7 +105,7 @@ export function TestingDetail() {
         testingApi.payoutSetup({ returnUrl: currentHref, refreshUrl: currentHref })
       );
     } catch (err) {
-      setError(err instanceof Error ? err : "Could not open Stripe payout onboarding.");
+      setError(err instanceof Error ? err : "Could not open Stripe onboarding.");
     } finally {
       setPayoutOpening(false);
     }
@@ -131,12 +133,14 @@ export function TestingDetail() {
     );
   }
 
-  const { request, viewerClaim, viewerReputation, payoutReadiness, transferPreview } = detail;
+  const { request, viewerClaim, viewerReputation, payoutReadiness } = detail;
   const isCreator = Boolean(person && person.id === request.creatorId);
   const isPaid = request.bountyPerTesterCents > 0;
-  const isProbation = viewerReputation?.tier === "probation";
+  const isUnreliable = viewerReputation?.tier === "probation";
+  const isUnprovenOnPaid = Boolean(isPaid && viewerReputation?.tier === "unproven");
+  const rankEligible = request.eligibleForViewer !== false && !isUnreliable && !isUnprovenOnPaid;
   const needsPayoutSetup = Boolean(
-    person && !isCreator && isPaid && payoutReadiness && !payoutReadiness.ready
+    person && !isCreator && isPaid && rankEligible && payoutReadiness && !payoutReadiness.ready
   );
   const deviceMismatch = getWebDeviceMismatch(request, envInfo);
   const canClaim = Boolean(
@@ -145,10 +149,9 @@ export function TestingDetail() {
       !viewerClaim &&
       request.status === "open" &&
       request.openSlots > 0 &&
-      request.eligibleForViewer !== false &&
+      rankEligible &&
       !needsPayoutSetup &&
-      !deviceMismatch &&
-      !(isProbation && (isPaid || request.minTesterTier !== "open"))
+      !deviceMismatch
   );
 
   return (
@@ -174,7 +177,7 @@ export function TestingDetail() {
             <div className="testing-row">
               <span className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}>
                 {isPaid
-                  ? `${formatCents(request.bountyPerTesterCents, true)} Funded · 0% Fee`
+                  ? `${formatCents(request.bountyPerTesterCents, true)} Pay on Approval · 0% Fee`
                   : "Free ($0)"}
               </span>
               <RequestStatusBadge status={request.status} />
@@ -208,19 +211,31 @@ export function TestingDetail() {
           </div>
         )}
 
-        {isProbation && !isCreator && (
+        {isUnreliable && !isCreator && (
           <div className="testing-banner is-error" role="alert">
-            <strong>Probation Lockout Active</strong>
+            <strong>Marked Unreliable: Paid Tests Locked</strong>
             <p>
-              Your Tester Rank is currently on Probation. Paid bounties and gated free tests are locked until you complete 3 open Free tests rated 4* or higher by distinct established creators.{" "}
+              Your tester account is publicly marked Unreliable. Paid tests and gated free tests are locked until you complete 3 open Free ($0) tests rated 4* or higher by distinct established creators.{" "}
               <Link className="text-link" to="/workspace/testing">
-                Check Probation recovery progress
+                Check recovery progress
               </Link>
             </p>
           </div>
         )}
 
-        {person && !isCreator && (
+        {isUnprovenOnPaid && !isCreator && (
+          <div className="testing-banner is-warning" role="status">
+            <strong>Earn Proven Rank to Unlock Paid Tests</strong>
+            <p>
+              Paid tests require Proven rank so devs only pay proven testers. Complete at least 3 Free ($0) tests with a 3.80+ QualityScore and 80%+ completion rate first.{" "}
+              <Link className="text-link" to="/testing?filter=free">
+                Browse Free ($0) Tests
+              </Link>
+            </p>
+          </div>
+        )}
+
+        {person && !isCreator && !isUnreliable && !isUnprovenOnPaid && (
           <div
             className={`testing-banner ${request.eligibleForViewer === false || deviceMismatch ? "is-warning" : "is-info"}`}
             role="status"
@@ -239,7 +254,7 @@ export function TestingDetail() {
               <div className="testing-row">
                 {viewerReputation && (
                   <span className="testing-row" style={{ gap: 6 }}>
-                    <span className="testing-muted">Your Tier:</span>
+                    <span className="testing-muted">Your Rank:</span>
                     <TierBadge tier={viewerReputation.tier} />
                   </span>
                 )}
@@ -253,7 +268,7 @@ export function TestingDetail() {
               <p>{request.eligibilityReason}</p>
             ) : request.earlyAccessActive ? (
               <p>
-                Trusted and Top-Tier early-access window is active on this high-bounty request until{" "}
+                Trusted and Top-Tier early-access window is active until{" "}
                 {formatCountdown(request.earlyAccessUntil)}.
               </p>
             ) : (
@@ -281,6 +296,11 @@ export function TestingDetail() {
                   <Clock size={12} aria-hidden="true" />
                   {request.claimTtlHours}h claim TTL
                 </span>
+                {request.minTestMinutes > 0 && (
+                  <span className="testing-chip is-info">
+                    Min {request.minTestMinutes}m time on test
+                  </span>
+                )}
                 {request.targetKind === "glint" && (
                   <span className="testing-chip is-info">
                     Min {Math.round(request.minGlintSeconds / 60)}m verified Glint playtime
@@ -294,18 +314,43 @@ export function TestingDetail() {
 
             <section className="testing-panel" aria-labelledby="detail-scenarios-heading">
               <h2 id="detail-scenarios-heading">
-                Required Test Scenarios ({request.scenarios.length})
+                Curated Test Tasks ({request.scenarios.length})
               </h2>
               <p className="testing-muted">
-                Every scenario requires a Pass, Fail, or Blocked verdict plus at least 40 characters of concrete observations.
+                Every required task enforces the creator&apos;s character floor, response format, and proof rules. Copy-pasting instructions or uploading reused screenshots is blocked automatically.
               </p>
               <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 12 }}>
                 {request.scenarios.map(scenario => (
                   <li key={scenario.id} className="testing-subpanel">
-                    <strong>{scenario.title}</strong>
+                    <div className="testing-row-between">
+                      <strong>{scenario.title}</strong>
+                      <div className="testing-row" style={{ gap: 6 }}>
+                        <span className={`testing-chip ${scenario.required ? "is-info" : ""}`}>
+                          {scenario.required ? "Required" : "Optional"}
+                        </span>
+                        <span className="testing-chip">
+                          {SCENARIO_RESPONSE_TYPE_LABELS[scenario.responseType]}
+                        </span>
+                        <span className="testing-chip testing-num">
+                          {scenario.maxChars
+                            ? `${scenario.minChars}-${scenario.maxChars} chars`
+                            : `${scenario.minChars}+ chars`}
+                        </span>
+                        {scenario.evidenceType !== "none" && (
+                          <span className="testing-chip is-warning">
+                            {SCENARIO_EVIDENCE_TYPE_LABELS[scenario.evidenceType]}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                     <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
                       {scenario.instructions}
                     </p>
+                    {scenario.expectedOutcome && (
+                      <p className="testing-muted">
+                        <strong>Check for:</strong> {scenario.expectedOutcome}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -339,46 +384,21 @@ export function TestingDetail() {
                 </div>
               </div>
 
-              {isPaid && transferPreview && (
-                <div className="testing-subpanel" aria-label="Payout corridor disclosure">
-                  <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <ShieldCheck size={15} aria-hidden="true" />
-                    Payout Corridor Breakdown ({transferPreview.country || transferPreview.testerCountry || "US"})
-                  </strong>
-                  <div className="testing-quote-line">
-                    <span>Gross Bounty</span>
-                    <strong className="testing-num">
-                      {formatCents(transferPreview.grossBountyCents)}
-                    </strong>
-                  </div>
-                  <div className="testing-quote-line">
-                    <span>Foundry Fee</span>
-                    <strong className="testing-num">$0.00 (0%)</strong>
-                  </div>
-                  {transferPreview.crossBorderFeeCents > 0 && (
-                    <div className="testing-quote-line">
-                      <span>Stripe Cross-Border Fee (0.25%)</span>
-                      <span className="testing-num">
-                        -{formatCents(transferPreview.crossBorderFeeCents)}
-                      </span>
-                    </div>
-                  )}
-                  <div className="testing-quote-total">
-                    <span>Estimated Net Transfer</span>
-                    <span className="testing-num">
-                      {formatCents(transferPreview.netTransferCents)}
-                    </span>
-                  </div>
-                  <p className="testing-muted">{transferPreview.disclosure}</p>
+              {isPaid && (
+                <div className="testing-subpanel">
+                  <strong>Direct C2C Payout (0% Foundry Fee)</strong>
+                  <p className="testing-muted">
+                    When you submit your report, the creator previews a randomized 50% sample and pays {formatCents(request.bountyPerTesterCents)} directly to your connected Stripe account to unlock the rest. Creators have 72 hours; refusing or ghosting permanently bans them from paid tests.
+                  </p>
                 </div>
               )}
 
               {needsPayoutSetup && (
                 <div className="testing-banner is-warning">
-                  <strong>Set Up Unified Payouts to Claim Paid Bounties</strong>
+                  <strong>Connect Stripe to Claim Paid Tests</strong>
                   <p>
                     {payoutReadiness?.reason ||
-                      "Connect your unified Foundry Stripe Connect account once to receive 0%-fee payouts across Testing, Marketplace, Courses, and Glint."}
+                      "Connect your Stripe account once so creators can pay you directly at 0% Foundry fee. No separate identity check is required to take tests."}
                   </p>
                   <div className="testing-row">
                     <button
@@ -387,7 +407,7 @@ export function TestingDetail() {
                       disabled={payoutOpening}
                       onClick={() => void handleSetupPayouts()}
                     >
-                      {payoutOpening ? "Opening Stripe..." : "Set Up Payouts"}
+                      {payoutOpening ? "Opening Stripe..." : "Connect Stripe Account"}
                     </button>
                   </div>
                 </div>
@@ -421,15 +441,21 @@ export function TestingDetail() {
                 >
                   {claiming
                     ? "Claiming Slot..."
-                    : deviceMismatch
-                      ? request.webDeviceTarget === "desktop"
-                        ? "Desktop Browser Required"
-                        : "Mobile Browser Required"
-                      : request.openSlots <= 0
-                        ? "All Slots Claimed"
-                        : request.status !== "open"
-                          ? "Not Open for Claims"
-                          : "Claim Slot"}
+                    : isUnreliable
+                      ? "Locked (Unreliable)"
+                      : isUnprovenOnPaid
+                        ? "Earn Proven Rank First"
+                        : needsPayoutSetup
+                          ? "Connect Stripe First"
+                          : deviceMismatch
+                            ? request.webDeviceTarget === "desktop"
+                              ? "Desktop Browser Required"
+                              : "Mobile Browser Required"
+                            : request.openSlots <= 0
+                              ? "All Slots Claimed"
+                              : request.status !== "open"
+                                ? "Not Open for Claims"
+                                : "Claim Slot"}
                 </button>
               )}
 

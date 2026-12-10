@@ -91,7 +91,7 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
     expect(link?.textContent).toContain("Foundry Tester Suite");
   });
 
-  it("renders Probation status truthfully even when completedCount is 0", async () => {
+  it("renders Unreliable status truthfully even when completedCount is 0", async () => {
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -113,12 +113,12 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
     await renderCard("p-probation");
 
     expect(host.textContent).toContain("Tester Rank");
-    expect(host.textContent).toContain("Probation");
+    expect(host.textContent).toContain("Unreliable");
     expect(host.textContent).toContain("2.26 / 5.00");
     expect(host.textContent).toContain("50%");
     expect(host.textContent).toContain("Restricted from paid bounties until 2 more open free tests");
     const badge = host.querySelector(".badge.danger");
-    expect(badge?.textContent).toBe("Probation");
+    expect(badge?.textContent).toBe("Unreliable");
   });
 
   it("renders nothing cleanly when reputation endpoint returns 404 or fails", async () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowSquareOut,
@@ -7,6 +7,7 @@ import {
   Clock,
   Copy,
   Kanban,
+  LockSimple,
   Plus,
   Warning
 } from "@/components/icons";
@@ -24,12 +25,12 @@ import {
   formatCompletionRate,
   formatCountdown,
   formatDurationClock,
+  formatElapsedHuman,
   formatQualityScore,
   formatTargetBadge,
   hasTesterClaimHistory,
   hasTesterRatings,
   testingApi,
-  type AlloyHubOption,
   type ManageSubmissionsResponse,
   type ManagedSubmissionItem,
   type TestInviteCode,
@@ -48,26 +49,32 @@ const REJECTION_OPTIONS = Object.keys(REJECTION_REASON_LABELS) as TestRejectionR
 
 export function TestingManage() {
   const { id = "" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useApp();
 
   const [data, setData] = useState<ManageSubmissionsResponse | null>(null);
   const [inviteCodes, setInviteCodes] = useState<TestInviteCode[]>([]);
-  const [alloyHubs, setAlloyHubs] = useState<AlloyHubOption[]>([]);
   const [selectedHubId, setSelectedHubId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | string>();
+  const [checkoutNotice, setCheckoutNotice] = useState("");
 
   // Per-submission approval rating/note drafts
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [actionBusy, setActionBusy] = useState<string | null>(null);
 
-  // Reject modal state
+  // Free rejection modal state
   const [rejectTarget, setRejectTarget] = useState<ManagedSubmissionItem | null>(null);
   const [rejectReason, setRejectReason] = useState<TestRejectionReason>("wrong_app_or_blank_media");
   const [rejectNote, setRejectNote] = useState("");
 
-  // Close & refund modal
+  // Paid One-Strike Refuse-to-Pay modal state
+  const [refuseTarget, setRefuseTarget] = useState<ManagedSubmissionItem | null>(null);
+  const [refuseAckChecked, setRefuseAckChecked] = useState(false);
+  const [refuseNote, setRefuseNote] = useState("");
+
+  // Close request modal
   const [showCloseModal, setShowCloseModal] = useState(false);
 
   const load = useCallback(
@@ -83,7 +90,6 @@ export function TestingManage() {
         if (signal?.aborted) return;
         setData(subs);
         setInviteCodes(subs.inviteCodes || detail?.inviteCodes || []);
-        setAlloyHubs(hubs);
         setSelectedHubId(prev => prev || subs.request.alloyHubId || hubs[0]?.id || "");
       } catch (err) {
         if (isRequestCancelled(err) || signal?.aborted) return;
@@ -94,6 +100,42 @@ export function TestingManage() {
     },
     [id]
   );
+
+  // Confirm Stripe Hosted Checkout return (?paid=<submissionId>) or handle ?cancelled=<submissionId>.
+  useEffect(() => {
+    const paidSubId = searchParams.get("paid");
+    const cancelledSubId = searchParams.get("cancelled");
+    if (!paidSubId && !cancelledSubId) return;
+
+    const cleanParams = new URLSearchParams(searchParams);
+    cleanParams.delete("paid");
+    cleanParams.delete("cancelled");
+    setSearchParams(cleanParams, { replace: true });
+
+    if (cancelledSubId) {
+      setCheckoutNotice(
+        "Stripe Checkout was cancelled. The submission stays partially masked until you complete payment within the 72-hour window."
+      );
+      return;
+    }
+    if (paidSubId) {
+      setActionBusy(`confirm:${paidSubId}`);
+      void testingApi
+        .confirmSubmissionPayment(paidSubId)
+        .then(res => {
+          if (res.paid) {
+            toast("Payment confirmed. 100% of the report is now unlocked.");
+          } else {
+            setCheckoutNotice("Payment is still processing with Stripe. Refresh shortly.");
+          }
+          return load();
+        })
+        .catch(err => {
+          setError(err instanceof Error ? err : "Could not confirm payment status.");
+        })
+        .finally(() => setActionBusy(null));
+    }
+  }, [searchParams, setSearchParams, load, toast]);
 
   useEffect(() => {
     setLoading(true);
@@ -108,7 +150,7 @@ export function TestingManage() {
       : "Manage Test Request · Foundry Testing";
   }, [data?.request]);
 
-  async function handleApprove(item: ManagedSubmissionItem) {
+  async function handleApproveFree(item: ManagedSubmissionItem) {
     const key = `approve:${item.id}`;
     if (actionBusy) return;
     setActionBusy(key);
@@ -121,14 +163,50 @@ export function TestingManage() {
         rating,
         ...(note ? { note } : {})
       });
-      toast(
-        item.isPaid
-          ? "Submission approved. Payout queued and tester merit rank updated."
-          : "Submission approved and tester merit rank updated."
-      );
+      toast("Submission approved and tester merit rank updated.");
       await load();
     } catch (err) {
       setError(err instanceof Error ? err : "Could not approve submission.");
+    } finally {
+      setActionBusy(null);
+    }
+  }
+
+  async function handlePayAndUnlock(item: ManagedSubmissionItem) {
+    const key = `pay:${item.id}`;
+    if (actionBusy) return;
+    setActionBusy(key);
+    setError(undefined);
+    try {
+      const rating = ratings[item.id] ?? 5;
+      const note = (notes[item.id] || "").trim();
+      const res = await testingApi.paySubmission(item.id, {
+        rating,
+        ...(note ? { note } : {})
+      });
+      window.location.assign(res.url);
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not launch Stripe Checkout.");
+      setActionBusy(null);
+    }
+  }
+
+  async function handleRefusePaymentConfirm() {
+    if (!refuseTarget || !refuseAckChecked || actionBusy) return;
+    setActionBusy(`refuse:${refuseTarget.id}`);
+    setError(undefined);
+    try {
+      await testingApi.refuseSubmissionPayment(refuseTarget.id, {
+        confirmPermanentBan: true,
+        ...(refuseNote.trim() ? { note: refuseNote.trim() } : {})
+      });
+      setRefuseTarget(null);
+      setRefuseAckChecked(false);
+      setRefuseNote("");
+      toast("Payment refused. Paid testing is now permanently disabled on your account.");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not record payment refusal.");
     } finally {
       setActionBusy(null);
     }
@@ -164,7 +242,7 @@ export function TestingManage() {
     if (actionBusy) return;
     const targetHub = data?.request.alloyHubId || selectedHubId;
     if (!targetHub) {
-      setError("Select an Alloy Hub to export bugs to Kanban.");
+      setError("Select an Alloy Hub to export bugs.");
       return;
     }
     setActionBusy(key);
@@ -174,7 +252,7 @@ export function TestingManage() {
         alloyHubId: targetHub,
         column: "backlog"
       });
-      toast(`Exported to Alloy Kanban (${res.task?.title || res.bug.summary}).`);
+      toast(`Exported to Alloy (${res.task?.title || res.bug.summary}).`);
       setData(prev => {
         if (!prev) return prev;
         return {
@@ -198,7 +276,7 @@ export function TestingManage() {
         };
       });
     } catch (err) {
-      setError(err instanceof Error ? err : "Could not export bug to Alloy Kanban.");
+      setError(err instanceof Error ? err : "Could not export bug.");
     } finally {
       setActionBusy(null);
     }
@@ -224,13 +302,9 @@ export function TestingManage() {
     setActionBusy("close");
     setError(undefined);
     try {
-      const res = await testingApi.close(data.request.id);
+      await testingApi.close(data.request.id);
       setShowCloseModal(false);
-      toast(
-        res.refund && res.refund.refundedCents > 0
-          ? `Request closed. Refunded ${formatCents(res.refund.refundedCents)} in unclaimed bounty principal.`
-          : "Test request closed."
-      );
+      toast("Test request closed. No new claims will be accepted.");
       await load();
     } catch (err) {
       setError(err instanceof Error ? err : "Could not close test request.");
@@ -291,21 +365,14 @@ export function TestingManage() {
     );
   }
 
-  const { request, escrow, items } = data;
+  const { request, items, paidTestingBanned } = data;
   const isPaid = request.bountyPerTesterCents > 0;
-  const canClose = ["open", "paused_broken_build", "pending_funding"].includes(request.status);
-
-  const pendingReviewCents =
-    escrow?.pendingReviewCents ??
-    items
-      .filter(i => i.claim.status === "submitted")
-      .reduce((sum, i) => sum + i.claim.bountyCents, 0);
-  const fundedCents = escrow?.bountyPoolCents ?? request.poolCents;
-  const releasedCents = escrow?.transferredCents ?? 0;
-  const refundedCents = escrow?.refundedCents ?? 0;
-  const unclaimedCents =
-    escrow?.unclaimedCents ??
-    Math.max(0, fundedCents - releasedCents - pendingReviewCents - refundedCents);
+  const canClose = ["open", "paused_broken_build", "draft"].includes(request.status);
+  const awaitingCount = items.filter(i => i.claim.status === "submitted").length;
+  const paidCount = items.filter(i => i.paymentStatus === "paid").length;
+  const totalPaidCents = items
+    .filter(i => i.paymentStatus === "paid")
+    .reduce((sum, i) => sum + (i.paidAmountCents ?? i.claim.bountyCents), 0);
 
   return (
     <PageFrame>
@@ -327,20 +394,20 @@ export function TestingManage() {
                 disabled={Boolean(actionBusy)}
                 onClick={() => setShowCloseModal(true)}
               >
-                {isPaid ? "Close & Refund Unclaimed" : "Close Request"}
+                Close Request
               </button>
             )}
           </div>
         </div>
 
         <PageHead
-          eyebrow={`Creator Review & Triage Desk · v${request.versionLabel}`}
+          eyebrow={`Creator Review Desk · v${request.versionLabel}`}
           title={request.title}
           actions={
             <div className="testing-row">
               <span className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}>
                 {isPaid
-                  ? `${formatCents(request.bountyPerTesterCents, true)} / tester · 0% Fee`
+                  ? `${formatCents(request.bountyPerTesterCents, true)} / report · 0% Fee`
                   : "Free ($0)"}
               </span>
               <RequestStatusBadge status={request.status} />
@@ -349,6 +416,25 @@ export function TestingManage() {
         />
 
         <ErrorBox error={error} />
+
+        {checkoutNotice && (
+          <div className="testing-banner is-warning" role="status">
+            <strong>Checkout Incomplete</strong>
+            <p>{checkoutNotice}</p>
+          </div>
+        )}
+
+        {paidTestingBanned && (
+          <div className="testing-banner is-error" role="alert">
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Warning size={16} aria-hidden="true" />
+              Paid Testing Permanently Disabled on Your Account
+            </strong>
+            <p>
+              Under the One-Strike Rule, your account is permanently banned from creating paid tests. Open paid requests have been closed.
+            </p>
+          </div>
+        )}
 
         {/* Broken build auto-pause banner */}
         {request.status === "paused_broken_build" && (
@@ -375,61 +461,40 @@ export function TestingManage() {
           </section>
         )}
 
-        {/* Live Escrow Ledger / Slot Bar */}
-        <section className="testing-panel" aria-label="Escrow and slot ledger">
+        {/* Slot & Payment Progress */}
+        <section className="testing-panel" aria-label="Slot and payment progress">
           <div className="testing-row-between">
-            <h2>{isPaid ? "Live Escrow Ledger" : "Slot Progress"}</h2>
+            <h2>{isPaid ? "Slot & Direct Payment Progress" : "Slot Progress"}</h2>
             <span className="testing-muted testing-num">
-              {request.completedSlots} completed · {request.claimedSlots} active · {request.openSlots}{" "}
+              {request.completedSlots} completed · {request.claimedSlots} claimed · {request.openSlots}{" "}
               open ({request.totalSlots} total)
             </span>
           </div>
 
-          {isPaid ? (
-            <div className="testing-escrow-grid">
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">Funded Pool</span>
-                <strong className="testing-stat-value">{formatCents(fundedCents)}</strong>
-              </div>
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">Released / Queued</span>
-                <strong className="testing-stat-value">{formatCents(releasedCents)}</strong>
-              </div>
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">Pending Review</span>
-                <strong className="testing-stat-value">{formatCents(pendingReviewCents)}</strong>
-              </div>
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">
-                  {refundedCents > 0 ? "Refunded / Unclaimed" : "Unclaimed"}
-                </span>
-                <strong className="testing-stat-value">
-                  {refundedCents > 0
-                    ? `${formatCents(refundedCents)} refunded`
-                    : formatCents(unclaimedCents)}
-                </strong>
-              </div>
+          <div className="testing-escrow-grid">
+            <div className="testing-stat-tile">
+              <span className="testing-stat-label">Total Slots</span>
+              <strong className="testing-stat-value">{request.totalSlots}</strong>
             </div>
-          ) : (
-            <div className="testing-escrow-grid">
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">Total Slots</span>
-                <strong className="testing-stat-value">{request.totalSlots}</strong>
-              </div>
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">Open</span>
-                <strong className="testing-stat-value">{request.openSlots}</strong>
-              </div>
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">Submitted</span>
-                <strong className="testing-stat-value">{items.length}</strong>
-              </div>
-              <div className="testing-stat-tile">
-                <span className="testing-stat-label">Completed</span>
-                <strong className="testing-stat-value">{request.completedSlots}</strong>
-              </div>
+            <div className="testing-stat-tile">
+              <span className="testing-stat-label">Open Slots</span>
+              <strong className="testing-stat-value">{request.openSlots}</strong>
             </div>
-          )}
+            <div className="testing-stat-tile">
+              <span className="testing-stat-label">
+                {isPaid ? "Awaiting Payment" : "Awaiting Review"}
+              </span>
+              <strong className="testing-stat-value">{awaitingCount}</strong>
+            </div>
+            <div className="testing-stat-tile">
+              <span className="testing-stat-label">
+                {isPaid ? `Paid (${paidCount})` : "Completed"}
+              </span>
+              <strong className="testing-stat-value">
+                {isPaid ? formatCents(totalPaidCents) : request.completedSlots}
+              </strong>
+            </div>
+          </div>
         </section>
 
         {/* Binary X-Ray card for APK/ZIP */}
@@ -522,30 +587,6 @@ export function TestingManage() {
           </section>
         )}
 
-        {/* Alloy Hub Selector if request has bugs and no pre-linked hub */}
-        {!request.alloyHubId && alloyHubs.length > 0 && (
-          <div className="testing-subpanel">
-            <div className="testing-row-between">
-              <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <Kanban size={16} aria-hidden="true" />
-                Alloy Hub Target for 1-Click Bug Export
-              </strong>
-              <select
-                aria-label="Target Alloy Hub for Kanban export"
-                value={selectedHubId}
-                onChange={e => setSelectedHubId(e.target.value)}
-                style={{ minHeight: 34 }}
-              >
-                {alloyHubs.map(hub => (
-                  <option key={hub.id} value={hub.id}>
-                    {hub.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
-
         {/* Submissions Queue */}
         <section className="testing-stack" aria-labelledby="manage-submissions-heading">
           <h2 id="manage-submissions-heading">Tester Submissions ({items.length})</h2>
@@ -554,13 +595,15 @@ export function TestingManage() {
             <Empty
               icon="files"
               title="No submissions yet"
-              body="Once testers claim slots and submit Proof-of-Work reports, they appear here for review and Kanban triage."
+              body="Once testers claim slots and submit Proof-of-Work reports, they appear here for review."
             />
           ) : (
             items.map(item => {
               const awaitingReview = item.claim.status === "submitted";
               const chosenRating = ratings[item.id] ?? 5;
               const chosenNote = notes[item.id] ?? "";
+              const stats = item.previewStats;
+
               return (
                 <article key={item.id} className="testing-panel" aria-label={`Submission by ${item.tester.name}`}>
                   <div className="testing-row-between">
@@ -585,42 +628,97 @@ export function TestingManage() {
                       {awaitingReview && item.claim.reviewDeadlineAt && (
                         <span className="testing-chip is-warning testing-num">
                           <Clock size={12} aria-hidden="true" />
-                          Auto-release in {formatCountdown(item.claim.reviewDeadlineAt)}
+                          {item.isPaid
+                            ? `Pay deadline: ${formatCountdown(item.claim.reviewDeadlineAt)}`
+                            : `Auto-approve: ${formatCountdown(item.claim.reviewDeadlineAt)}`}
                         </span>
                       )}
-                      <span
-                        className={`testing-chip ${
-                          item.claim.status === "approved" || item.claim.status === "auto_approved"
-                            ? "is-success"
-                            : item.claim.status.startsWith("rejected")
-                              ? "is-error"
-                              : "is-info"
-                        }`}
-                      >
-                        {item.claim.status.replace(/_/g, " ")}
-                      </span>
+                      {item.isPaid && (
+                        <span
+                          className={`testing-chip ${
+                            item.paymentStatus === "paid"
+                              ? "is-success"
+                              : item.paymentStatus === "refused"
+                                ? "is-error"
+                                : "is-warning"
+                          }`}
+                        >
+                          {item.paymentStatus === "paid"
+                            ? `Paid ${formatCents(item.paidAmountCents ?? item.claim.bountyCents)}`
+                            : item.paymentStatus === "refused"
+                              ? "Payment Refused"
+                              : item.paymentStatus === "checkout_pending"
+                                ? "Checkout Open"
+                                : "Partial Preview"}
+                        </span>
+                      )}
+                      {!item.isPaid && (
+                        <span
+                          className={`testing-chip ${
+                            item.claim.status === "approved" || item.claim.status === "auto_approved"
+                              ? "is-success"
+                              : item.claim.status.startsWith("rejected")
+                                ? "is-error"
+                                : "is-info"
+                          }`}
+                        >
+                          {item.claim.status.replace(/_/g, " ")}
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  {/* Verified Glint playtime, crashes & environment */}
-                  <div className="testing-row">
+                  {/* Verified Environment & Quality Scorecard Strip */}
+                  <div className="testing-env-strip" aria-label="Verified test environment and summary">
+                    <span className="testing-chip is-info testing-num">
+                      Duration: {formatElapsedHuman(stats?.elapsedSeconds ?? item.elapsedSeconds)}
+                    </span>
                     {request.targetKind === "glint" && (
                       <span className="testing-chip is-info testing-num">
-                        Verified Glint Playtime: {formatDurationClock(item.verifiedGlintSeconds)}
+                        Glint Playtime: {formatDurationClock(item.verifiedGlintSeconds)}
                       </span>
                     )}
-                    {item.environment.os && (
-                      <span className="testing-chip">{item.environment.os}</span>
+                    {item.environment?.device && (
+                      <span className="testing-chip">{item.environment.device}</span>
                     )}
-                    {item.environment.browser && (
+                    {item.environment?.viewport && (
+                      <span className="testing-chip testing-mono">{item.environment.viewport}</span>
+                    )}
+                    {item.environment?.browser && (
                       <span className="testing-chip">{item.environment.browser}</span>
                     )}
-                    {item.environment.viewport && (
-                      <span className="testing-chip testing-mono">
-                        {item.environment.viewport}
-                      </span>
+                    {item.environment?.os && (
+                      <span className="testing-chip">{item.environment.os}</span>
+                    )}
+                    {stats && (
+                      <>
+                        <span className="testing-chip testing-num">{stats.totalWords} words</span>
+                        <span className="testing-chip testing-num">
+                          {stats.screenshotCount} shot{stats.screenshotCount === 1 ? "" : "s"} ·{" "}
+                          {stats.clipCount} clip{stats.clipCount === 1 ? "" : "s"}
+                        </span>
+                        {stats.bugCount > 0 && (
+                          <span className="testing-chip is-warning testing-num">
+                            {stats.bugCount} bug{stats.bugCount === 1 ? "" : "s"}
+                          </span>
+                        )}
+                      </>
                     )}
                   </div>
+
+                  {/* Randomized Partial Preview Banner for Unpaid Paid Submissions */}
+                  {item.redacted && (
+                    <div className="testing-banner is-info" role="status">
+                      <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        <LockSimple size={15} aria-hidden="true" />
+                        Randomized Partial Preview ({stats?.revealedTasks ?? 0} of{" "}
+                        {stats?.answeredTasks ?? item.scenarioResults.length} tasks shown)
+                      </strong>
+                      <p>
+                        Preview tasks are chosen randomly per report so testers cannot predict which answers show up. Pay {formatCents(item.claim.bountyCents)} directly to @{item.tester.handle} via Stripe Checkout (0% Foundry fee) to unlock all remaining tasks, bug reproduction steps, and locked proof.
+                      </p>
+                    </div>
+                  )}
 
                   {item.crashes.length > 0 && (
                     <div className="testing-banner is-warning">
@@ -628,39 +726,74 @@ export function TestingManage() {
                       <ul style={{ margin: 0, paddingLeft: 18 }}>
                         {item.crashes.map(crash => (
                           <li key={crash.id} className="testing-mono">
-                            {crash.message}
+                            {crash.locked ? "Locked until report payment completes" : crash.message}
                           </li>
                         ))}
                       </ul>
                     </div>
                   )}
 
-                  {/* Scenario Results */}
+                  {/* Scenario Results (Revealed + Locked Cards) */}
                   <div className="testing-stack-sm">
-                    <strong>Scenario Results</strong>
+                    <strong>Task Results</strong>
                     {item.scenarioResults.map((result, idx) => {
                       const scenario = request.scenarios.find(s => s.id === result.scenarioId);
+                      if (result.locked) {
+                        return (
+                          <div
+                            key={result.scenarioId}
+                            className="testing-locked-card"
+                            aria-label={`Locked task ${idx + 1}`}
+                          >
+                            <div className="testing-row-between">
+                              <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                <LockSimple size={14} aria-hidden="true" />
+                                {idx + 1}. {scenario?.title || result.scenarioId}
+                              </strong>
+                              <span className="testing-chip testing-num">
+                                Locked · {result.charCount ?? 0} chars
+                                {result.evidenceCount ? ` · ${result.evidenceCount} proof` : ""}
+                              </span>
+                            </div>
+                            <div className="testing-redacted-bar" style={{ width: "86%" }} />
+                            <div className="testing-redacted-bar" style={{ width: "62%" }} />
+                          </div>
+                        );
+                      }
+
                       return (
                         <div key={result.scenarioId} className="testing-subpanel">
                           <div className="testing-row-between">
                             <strong>
                               {idx + 1}. {scenario?.title || result.scenarioId}
                             </strong>
-                            <span
-                              className={`testing-chip ${
-                                result.verdict === "pass"
-                                  ? "is-success"
-                                  : result.verdict === "fail"
-                                    ? "is-error"
-                                    : "is-warning"
-                              }`}
-                            >
-                              {result.verdict.toUpperCase()}
-                            </span>
+                            {result.skipped ? (
+                              <span className="testing-chip">SKIPPED (OPTIONAL)</span>
+                            ) : result.verdict ? (
+                              <span
+                                className={`testing-chip ${
+                                  result.verdict === "pass"
+                                    ? "is-success"
+                                    : result.verdict === "fail"
+                                      ? "is-error"
+                                      : "is-warning"
+                                }`}
+                              >
+                                {result.verdict.toUpperCase()}
+                              </span>
+                            ) : typeof result.rating === "number" ? (
+                              <span className="testing-chip is-info">{result.rating}/5*</span>
+                            ) : typeof result.yesNo === "boolean" ? (
+                              <span className={`testing-chip ${result.yesNo ? "is-success" : "is-error"}`}>
+                                {result.yesNo ? "YES" : "NO"}
+                              </span>
+                            ) : null}
                           </div>
-                          <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
-                            {result.note}
-                          </p>
+                          {!result.skipped && (
+                            <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
+                              {result.note}
+                            </p>
+                          )}
                         </div>
                       );
                     })}
@@ -669,7 +802,11 @@ export function TestingManage() {
                   {/* Media Proof Playback */}
                   {item.mediaIds.length > 0 && (
                     <div className="testing-stack-sm">
-                      <strong>Attached Proof ({item.mediaIds.length})</strong>
+                      <strong>
+                        {item.redacted
+                          ? `Preview Proof (${item.mediaIds.length} shown)`
+                          : `Attached Proof (${item.mediaIds.length})`}
+                      </strong>
                       <div className="testing-media-grid">
                         {item.mediaIds.map(mediaId => {
                           const meta = item.media?.find(entry => entry.id === mediaId);
@@ -686,12 +823,31 @@ export function TestingManage() {
                     </div>
                   )}
 
-                  {/* Structured Bugs with 1-Click Alloy Kanban Export */}
+                  {/* Structured Bugs */}
                   {item.bugs.length > 0 && (
                     <div className="testing-stack-sm">
                       <strong>Reported Bugs &amp; Friction ({item.bugs.length})</strong>
                       {item.bugs.map(bug => {
+                        if (bug.locked) {
+                          return (
+                            <div key={bug.id} className="testing-locked-card">
+                              <div className="testing-row-between">
+                                <div className="testing-row">
+                                  <span className="testing-chip">{BUG_CATEGORY_LABELS[bug.category]}</span>
+                                  <span className="testing-chip is-warning">
+                                    {BUG_SEVERITY_LABELS[bug.severity]}
+                                  </span>
+                                  <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                    <LockSimple size={13} aria-hidden="true" />
+                                    Bug summary &amp; reproduction steps locked until paid
+                                  </strong>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
                         const exportKey = `kanban:${item.id}:${bug.id}`;
+                        const canExport = Boolean(request.alloyHubId || selectedHubId);
                         return (
                           <div key={bug.id} className="testing-bug-card">
                             <div className="testing-row-between">
@@ -713,24 +869,19 @@ export function TestingManage() {
                               {bug.alloyTaskId ? (
                                 <span className="testing-chip is-success">
                                   <Check size={13} aria-hidden="true" />
-                                  Alloy Kanban Task: {bug.alloyTaskId}
+                                  Exported: {bug.alloyTaskId}
                                 </span>
-                              ) : (
+                              ) : canExport ? (
                                 <button
                                   type="button"
                                   className="button subtle small"
-                                  disabled={
-                                    actionBusy === exportKey ||
-                                    (!request.alloyHubId && !selectedHubId)
-                                  }
+                                  disabled={actionBusy === exportKey}
                                   onClick={() => void handleExportKanban(item.id, bug.id)}
                                 >
                                   <Kanban size={14} aria-hidden="true" />
-                                  {actionBusy === exportKey
-                                    ? "Exporting..."
-                                    : "Send to Alloy Kanban"}
+                                  {actionBusy === exportKey ? "Exporting..." : "Send to Hub Board"}
                                 </button>
-                              )}
+                              ) : null}
                             </div>
                             <p className="testing-muted" style={{ whiteSpace: "pre-wrap" }}>
                               {bug.reproSteps}
@@ -741,59 +892,120 @@ export function TestingManage() {
                     </div>
                   )}
 
-                  {/* Review Controls */}
+                  {/* Review / Payment Controls */}
                   {awaitingReview ? (
-                    <div className="testing-subpanel" aria-label={`Review submission ${item.id}`}>
-                      <div className="testing-row-between">
-                        <div>
-                          <strong>Approve &amp; Rate (1 to 5 Stars)</strong>
-                          <p className="testing-muted">
-                            Rating never withholds payment. Approving queues full bounty payout immediately; low ratings (1-2*) lower the tester&apos;s merit rank.
-                          </p>
+                    item.isPaid ? (
+                      <div className="testing-subpanel" aria-label={`Pay and unlock submission ${item.id}`}>
+                        <div className="testing-row-between">
+                          <div>
+                            <strong>Approve, Rate &amp; Pay Directly ({formatCents(item.claim.bountyCents)})</strong>
+                            <p className="testing-muted">
+                              Stripe Hosted Checkout pays @{item.tester.handle} directly at 0% Foundry fee and unlocks 100% of this report immediately. Low ratings (1-2*) drop sloppy testers to Unreliable.
+                            </p>
+                          </div>
+                          <StarRatingInput
+                            label={`Rating for ${item.tester.name}`}
+                            value={chosenRating}
+                            onChange={next => setRatings(prev => ({ ...prev, [item.id]: next }))}
+                          />
                         </div>
-                        <StarRatingInput
-                          label={`Rating for ${item.tester.name}`}
-                          value={chosenRating}
-                          onChange={next => setRatings(prev => ({ ...prev, [item.id]: next }))}
+
+                        <textarea
+                          rows={2}
+                          aria-label={`Review feedback for ${item.tester.name}`}
+                          value={chosenNote}
+                          onChange={e => setNotes(prev => ({ ...prev, [item.id]: e.target.value }))}
+                          placeholder="Optional feedback for the tester"
                         />
-                      </div>
 
-                      <textarea
-                        rows={2}
-                        aria-label={`Review feedback for ${item.tester.name}`}
-                        value={chosenNote}
-                        onChange={e => setNotes(prev => ({ ...prev, [item.id]: e.target.value }))}
-                        placeholder="Optional feedback for the tester"
-                      />
-
-                      <div className="testing-row-between">
-                        <button
-                          type="button"
-                          className="button small"
-                          disabled={Boolean(actionBusy)}
-                          onClick={() => void handleApprove(item)}
-                        >
-                          {actionBusy === `approve:${item.id}`
-                            ? "Approving..."
-                            : `Approve & Rate (${chosenRating}*)`}
-                        </button>
-                        <button
-                          type="button"
-                          className="button subtle small"
-                          disabled={Boolean(actionBusy)}
-                          onClick={() => {
-                            setRejectTarget(item);
-                            setRejectReason("wrong_app_or_blank_media");
-                            setRejectNote("");
-                          }}
-                        >
-                          Reject (Objective Non-Delivery)
-                        </button>
+                        <div className="testing-row-between">
+                          <button
+                            type="button"
+                            className="button small"
+                            disabled={Boolean(actionBusy)}
+                            onClick={() => void handlePayAndUnlock(item)}
+                          >
+                            {actionBusy === `pay:${item.id}`
+                              ? "Opening Stripe Checkout..."
+                              : `Approve & Pay ${formatCents(item.claim.bountyCents)} (${chosenRating}*)`}
+                          </button>
+                          <button
+                            type="button"
+                            className="button subtle small testing-danger-btn"
+                            disabled={Boolean(actionBusy)}
+                            onClick={() => {
+                              setRefuseTarget(item);
+                              setRefuseAckChecked(false);
+                              setRefuseNote("");
+                            }}
+                          >
+                            Refuse to Pay (Permanent Ban)
+                          </button>
+                        </div>
                       </div>
-                    </div>
+                    ) : (
+                      <div className="testing-subpanel" aria-label={`Review submission ${item.id}`}>
+                        <div className="testing-row-between">
+                          <div>
+                            <strong>Approve &amp; Rate (1 to 5 Stars)</strong>
+                            <p className="testing-muted">
+                              Rate the quality of this report. High ratings help reliable testers earn Proven rank; low ratings (1-2*) drop sloppy testers to Unreliable.
+                            </p>
+                          </div>
+                          <StarRatingInput
+                            label={`Rating for ${item.tester.name}`}
+                            value={chosenRating}
+                            onChange={next => setRatings(prev => ({ ...prev, [item.id]: next }))}
+                          />
+                        </div>
+
+                        <textarea
+                          rows={2}
+                          aria-label={`Review feedback for ${item.tester.name}`}
+                          value={chosenNote}
+                          onChange={e => setNotes(prev => ({ ...prev, [item.id]: e.target.value }))}
+                          placeholder="Optional feedback for the tester"
+                        />
+
+                        <div className="testing-row-between">
+                          <button
+                            type="button"
+                            className="button small"
+                            disabled={Boolean(actionBusy)}
+                            onClick={() => void handleApproveFree(item)}
+                          >
+                            {actionBusy === `approve:${item.id}`
+                              ? "Approving..."
+                              : `Approve & Rate (${chosenRating}*)`}
+                          </button>
+                          <button
+                            type="button"
+                            className="button subtle small"
+                            disabled={Boolean(actionBusy)}
+                            onClick={() => {
+                              setRejectTarget(item);
+                              setRejectReason("wrong_app_or_blank_media");
+                              setRejectNote("");
+                            }}
+                          >
+                            Reject (Objective Non-Delivery)
+                          </button>
+                        </div>
+                      </div>
+                    )
                   ) : (
                     <div className="testing-subpanel">
-                      {item.creatorRating !== undefined && (
+                      {item.paymentStatus === "paid" && (
+                        <strong>
+                          Paid &amp; Unlocked · Rated {item.creatorRating ?? 5}/5*
+                        </strong>
+                      )}
+                      {item.paymentStatus === "refused" && (
+                        <strong>
+                          Payment Refused · Account Permanently Banned from Paid Tests
+                        </strong>
+                      )}
+                      {!item.isPaid && item.creatorRating !== undefined && (
                         <strong>
                           Approved · Rated {item.creatorRating}/5*
                           {item.autoApproved ? " (Auto-Approved at 5-day deadline)" : ""}
@@ -823,7 +1035,67 @@ export function TestingManage() {
           )}
         </section>
 
-        {/* Strict 4-Enum Rejection Modal */}
+        {/* One-Strike Permanent Ban Warning Modal for Refuse to Pay */}
+        {refuseTarget && (
+          <Modal
+            title="Refuse to Pay: One-Strike Permanent Ban"
+            onClose={() => setRefuseTarget(null)}
+          >
+            <div className="testing-stack">
+              <div className="testing-banner is-error">
+                <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <Warning size={16} aria-hidden="true" />
+                  This action permanently bans your account from paid testing.
+                </strong>
+                <p>
+                  Refusing to pay a submitted paid report immediately and permanently removes your access to paid tests on Foundry, closes all of your open paid tests, and keeps the masked portion of this report locked forever. If the report was thin, use Approve &amp; Pay with a 1-2* rating instead to drop the tester to Unreliable.
+                </p>
+              </div>
+
+              <Field label="Optional Note" name="refuseNote">
+                <textarea
+                  rows={2}
+                  value={refuseNote}
+                  onChange={e => setRefuseNote(e.target.value)}
+                  placeholder="Optional reason for refusing payment"
+                />
+              </Field>
+
+              <label className="testing-task-toggle">
+                <input
+                  type="checkbox"
+                  checked={refuseAckChecked}
+                  onChange={e => setRefuseAckChecked(e.target.checked)}
+                />
+                <span>
+                  I understand refusing to pay permanently bans my account from paid tests.
+                </span>
+              </label>
+
+              <div className="testing-row">
+                <button
+                  type="button"
+                  className="button testing-danger-btn"
+                  disabled={!refuseAckChecked || Boolean(actionBusy)}
+                  onClick={() => void handleRefusePaymentConfirm()}
+                >
+                  {actionBusy?.startsWith("refuse:")
+                    ? "Applying Ban..."
+                    : "Confirm Refuse to Pay & Permanent Ban"}
+                </button>
+                <button
+                  type="button"
+                  className="button subtle"
+                  onClick={() => setRefuseTarget(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </Modal>
+        )}
+
+        {/* Free Test Objective Non-Delivery Rejection Modal */}
         {rejectTarget && (
           <Modal
             title="Reject Submission (Objective Non-Delivery Only)"
@@ -831,7 +1103,7 @@ export function TestingManage() {
           >
             <div className="testing-stack">
               <p className="testing-muted">
-                Rejections are strictly for objective non-delivery. If the tester delivered Proof of Work that was thin or unpolished, use Approve &amp; Rate (1-2*) instead. Testers get a 48-hour appeal window; bad-faith rejections carry a Creator Wage-Theft Strike.
+                Rejections are strictly for objective non-delivery. If the tester delivered Proof of Work that was thin or unpolished, use Approve &amp; Rate (1-2*) instead. Testers get a 48-hour appeal window.
               </p>
 
               <Field label="Objective Non-Delivery Reason" name="rejectReason" required>
@@ -882,17 +1154,12 @@ export function TestingManage() {
           </Modal>
         )}
 
-        {/* Close & Refund Confirmation Modal */}
+        {/* Close Request Confirmation Modal */}
         {showCloseModal && (
-          <Modal
-            title={isPaid ? "Close Request & Refund Unclaimed Principal" : "Close Test Request"}
-            onClose={() => setShowCloseModal(false)}
-          >
+          <Modal title="Close Test Request" onClose={() => setShowCloseModal(false)}>
             <div className="testing-stack">
               <p className="testing-muted">
-                {isPaid
-                  ? `Closing stops new claims immediately and refunds 100% of unclaimed bounty principal (${formatCents(unclaimedCents)}). Already-submitted claims remain eligible for review and payout. Original Stripe card processing fees are non-refundable.`
-                  : "Closing stops new claims immediately. Any already-submitted reports stay available for review."}
+                Closing stops new claims immediately. Any already-submitted reports stay available here for review{isPaid ? " and direct payment within their 72-hour window" : ""}.
               </p>
               <div className="testing-row">
                 <button

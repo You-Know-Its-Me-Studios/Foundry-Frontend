@@ -384,18 +384,18 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
     eyebrow: "Platform Comparison · Playtesting & QA",
     answerIntro:
-      "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry Testing takes a 0% platform fee, supports both $0 open community tests and upfront-funded human bounties ($3 to $500 per tester), enforces merit-ranked quality tiers, and connects directly to Glint draft builds, Package X-Ray binary scans, and Alloy Kanban.",
+      "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry Testing takes a 0% platform fee, runs true C2C direct payouts ($3 to $500 per report, or $0 free community tests), lets creators build strict curated tasks with character floors and time gates, masks paid reports behind a randomized 50% preview until paid, and connects directly to Glint draft builds and Package X-Ray binary scans.",
     competitorName: "testfi.app / getplaytests.dev",
     rows: [
       {
         capability: "Platform fee & pricing model",
-        foundry: "0% Foundry fee. Post $0 free community tests anytime, or fund paid bounties ($3 to $500 per tester, $10 minimum pool) upfront with only standard Stripe card processing passed through.",
+        foundry: "0% Foundry fee. Post $0 free community tests anytime, or pay Proven+ testers directly ($3 to $500 per report) via Stripe Hosted Checkout when you unlock each report. Zero upfront holding and zero card info stored on Foundry.",
         alternative: "Fixed per-session packages, recurring subscriptions, or platform markups on top of tester compensation."
       },
       {
         capability: "Tester quality & device enforcement",
-        foundry: "5-tier Bayesian merit ladder (Probation, Unproven, Proven, Trusted, Top-Tier) plus enforced Mobile, Desktop, or Either targeting on Web URL tests (blocking phone testers from claiming or submitting desktop-only web apps), mandatory 40+ char scenario notes, media or verified playtime proof, and duplicate-report similarity checks.",
-        alternative: "Generic Web links that let testers phone in desktop web apps on mobile devices, with limited transparent per-tester merit history or creator-side reliability scores."
+        foundry: "5-tier Bayesian merit ladder (Unreliable, Unproven, Proven, Trusted, Top-Tier) where paid tests require Proven+ rank, enforced Mobile/Desktop/Either targeting on Web URLs, dev-set required tasks with custom character limits, minimum test duration, prompt-echo and duplicate screenshot blocking.",
+        alternative: "Generic Web links that let testers phone in desktop web apps on mobile devices, with limited transparent per-tester merit history or creator-side accountability."
       },
       {
         capability: "Browser game & unpublished draft testing",
@@ -408,20 +408,20 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
         alternative: "Manual file sharing or TestFlight links without automated static inspection cards for testers."
       },
       {
-        capability: "Built-in capture & bug triage workflow",
-        foundry: "In-browser screen+mic (60s) and voice (180s) recorder, structured severity/repro bug entries, and 1-click export straight to an Alloy Hub Kanban board.",
-        alternative: "External Loom/OBS uploads and manual copy-paste into Jira, Linear, or Trello."
+        capability: "Built-in capture & structured reporting",
+        foundry: "In-browser screen+mic (60s) and voice (180s) recorder, per-task screenshot or clip requirements, verified viewport/device/duration headers, and structured severity/repro bug logs.",
+        alternative: "External Loom/OBS uploads and manual copy-paste into external trackers."
       },
       {
-        capability: "Payment fairness & review accountability",
-        foundry: "Upfront funded pool on paid tests. Rating (1 to 5 stars) never withholds payout on approved work; objective rejections require a strict 4-reason code with a 48-hour appeal window and 5-day auto-release countdown.",
+        capability: "Payment fairness & mutual accountability",
+        foundry: "Randomized 50% partial preview before payment so testers cannot game which answers appear and creators verify effort first. Paying via Stripe unlocks 100% immediately; refusing or ghosting past 72 hours triggers a permanent One-Strike ban from paid tests.",
         alternative: "Platform-specific moderation or upfront agency fees with variable revision and dispute terms."
       }
     ],
     chooseFoundry: [
-      "You want 100% of your testing budget to go to human testers at 0% platform fee, or you want $0 community testing without paying per-seat QA subscriptions.",
-      "You build browser games on Glint, ship APK/ZIP releases that need Package X-Ray trust checks, or triage bugs inside an Alloy Hub Kanban board.",
-      "You want bidirectional accountability where reliable testers unlock paid work and low-effort submissions drop into Probation."
+      "You want 100% of your testing budget to go straight to Proven+ human testers at 0% platform fee, or you want $0 community testing without QA subscriptions.",
+      "You want strict, curated tasks with character limits, time-on-test gates, device enforcement, and anti-slop validation that stops three-word filler.",
+      "You want self-regulating accountability where bad testers are publicly marked Unreliable and non-paying devs permanently lose paid test access."
     ],
     chooseAlternative: [
       "You want a managed enterprise QA vendor or agency to recruit niche demographics, run scheduled live interviews, or handle Steam/console NDA logistics for you.",
@@ -431,17 +431,17 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "How does Foundry Testing operate at a 0% platform fee?",
         answer:
-          "Foundry takes $0 on test bounties. On paid tests, the creator funds the bounty pool upfront and covers Stripe's standard card processing pass-through (2.9% + $0.30 US domestic, 4.4% + $0.30 international) so Foundry neither profits nor loses money on payouts. Foundry makes its revenue from optional Pro ($19/mo) and Studio ($39/mo) plans and Marketplace fees."
+          "Foundry takes $0 on test payouts. On paid tests, you pay each approved tester directly into their connected Stripe account via Stripe Hosted Checkout with a $0 Foundry fee. Foundry never holds testing funds or card details."
       },
       {
         question: "Can I run free $0 tests without setting up Stripe?",
         answer:
-          "Yes. Free ($0) community test requests and free test claims require zero Stripe setup. Builders who hold Proven or higher Tester Rank can gate free tests to Proven+ testers; otherwise free tests are open to all verified accounts."
+          "Yes. Free ($0) community test requests and free test claims require zero Stripe setup. Testers earn Proven rank on free tests before unlocking paid work."
       },
       {
-        question: "How does Foundry stop testers from submitting ChatGPT filler?",
+        question: "How does Foundry stop low-effort filler and non-paying creators?",
         answer:
-          "Every submission requires concrete Pass/Fail/Blocked results with 40+ character notes per scenario, server-verified Glint playtime (or a screen/voice clip or 2+ unique-hash screenshots on non-Glint builds), and server-side n-gram similarity checks against recycled reports. Low creator ratings drop bad testers below 2.80 into Probation, locking them out of all paid tests."
+          "Every task enforces the creator's character floor, response format, minimum test duration, per-task proof, prompt-echo blocking, and cross-test duplicate screenshot detection. Low ratings publicly mark bad testers as Unreliable and lock them out of paid tests, while paid reports stay 50% masked behind a randomized preview until paid under a strict One-Strike Rule."
       }
     ],
     primaryCta: { label: "Browse Open Tests", to: "/testing" },

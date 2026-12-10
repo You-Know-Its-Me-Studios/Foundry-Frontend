@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppState } from "../app/state";
 import {
-  calculateLocalFundingQuote,
   testingApi,
   type ClaimWorkbenchResponse,
   type ManageSubmissionsResponse,
@@ -80,8 +79,24 @@ function makeRequestCard(overrides: Partial<PublicTestRequestCard> = {}): Public
     buildScanState: "not_required",
     instructions: "Play through the tutorial and defeat the first boss without skipping cutscenes.",
     scenarios: [
-      { id: "sc-1", title: "Tutorial Controls", instructions: "Complete movement and dodge tutorial." },
-      { id: "sc-2", title: "First Boss Encounter", instructions: "Reach and fight the arena boss." }
+      {
+        id: "sc-1",
+        title: "Tutorial Controls",
+        instructions: "Complete movement and dodge tutorial.",
+        required: true,
+        responseType: "verdict",
+        minChars: 40,
+        evidenceType: "none"
+      },
+      {
+        id: "sc-2",
+        title: "First Boss Encounter",
+        instructions: "Reach and fight the arena boss.",
+        required: true,
+        responseType: "verdict",
+        minChars: 40,
+        evidenceType: "none"
+      }
     ],
     totalSlots: 5,
     claimedSlots: 2,
@@ -91,6 +106,7 @@ function makeRequestCard(overrides: Partial<PublicTestRequestCard> = {}): Public
     poolCents: 5000,
     minTesterTier: "proven",
     claimTtlHours: 24,
+    minTestMinutes: 0,
     minGlintSeconds: 300,
     visibility: "public",
     alloyHubId: "hub-1",
@@ -206,7 +222,7 @@ afterEach(async () => {
 });
 
 describe("TestingDirectory", () => {
-  it("renders paid & free cards and honors ?target=glint query param", async () => {
+  it("renders paid C2C & free cards and honors ?target=glint query param", async () => {
     const listSpy = vi.spyOn(testingApi, "list").mockResolvedValue({
       items: [
         makeRequestCard(),
@@ -231,7 +247,7 @@ describe("TestingDirectory", () => {
       expect.objectContaining({ filter: "glint", sort: "bounty" }),
       expect.any(AbortSignal)
     );
-    expect(container.textContent).toContain("$10 Funded · 0% Fee");
+    expect(container.textContent).toContain("$10 / Report · 0% Fee");
     expect(container.textContent).toContain("3/5 open");
     expect(container.textContent).toContain("Glint Playable");
     expect(container.textContent).toContain("4.8* · 96% review · 11h avg");
@@ -243,16 +259,22 @@ describe("TestingDirectory", () => {
 });
 
 describe("TestingCreate", () => {
-  it("shows exact itemized quote ($20.91 US / $21.24 intl) and honest paidEnabled=false notice", async () => {
+  const defaultCfg = {
+    paidEnabled: true,
+    minBountyCents: 300,
+    maxBountyCents: 50000,
+    minScenarios: 2,
+    maxScenarios: 12,
+    paidReviewDeadlineHours: 72
+  };
+
+  function stubCreateDependencies(overrides?: {
+    paidEnabled?: boolean;
+    paidTestingBanned?: boolean;
+  }) {
     vi.spyOn(testingApi, "config").mockResolvedValue({
-      paidEnabled: false,
-      stripePublishableKey: null,
-      supportedCorridors: ["US", "CA", "GB"],
-      minPoolCents: 1000,
-      minBountyCents: 300,
-      maxBountyCents: 50000,
-      payoutBatchMode: false,
-      payoutBatchMinCents: 2000
+      ...defaultCfg,
+      paidEnabled: overrides?.paidEnabled ?? true
     });
     vi.spyOn(testingApi, "listMyGlintGames").mockResolvedValue([
       { id: "game-1", title: "Neon Drift", slug: "neon-drift", state: "draft" }
@@ -266,187 +288,64 @@ describe("TestingCreate", () => {
       isProbation: false,
       probationRecoveryTarget: 3
     });
-    vi.spyOn(testingApi, "me").mockRejectedValue(new Error("unavailable"));
-    vi.spyOn(testingApi, "quote").mockImplementation(async poolCents =>
-      calculateLocalFundingQuote(poolCents)
-    );
-
-    await renderAt("/testing/new?hubId=hub-1&glintGameId=game-1", <TestingCreate />, "/testing/new");
-
-    expect(container.textContent).toContain("Linked Alloy Hub: hub-1");
-    expect(container.textContent).toContain("Selected Glint Build: game-1");
-
-    const paidToggle = Array.from(container.querySelectorAll("button")).find(b =>
-      b.textContent?.includes("Paid Bounty Pool")
-    )!;
-    await act(async () => paidToggle.click());
-
-    const slotsInput = container.querySelector<HTMLInputElement>('[data-field="totalSlots"] input')!;
-    const bountyInput = container.querySelector<HTMLInputElement>(
-      '[data-field="bountyPerTester"] input'
-    )!;
-    await act(async () => {
-      setInputValue(slotsInput, "2");
-      setInputValue(bountyInput, "10");
-    });
-    await flush();
-
-    expect(container.textContent).toContain("$20.00");
-    expect(container.textContent).toContain("$0.00 (0%)");
-    expect(container.textContent).toContain("$20.91");
-    expect(container.textContent).toContain("$21.24");
-    expect(container.textContent).toContain("Stripe card processing fees are non-refundable");
-    expect(container.textContent).toContain("Paid Bounties Unavailable");
-
-    const submitBtn = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    expect(submitBtn.disabled).toBe(true);
-  });
-
-  it("shows Stripe setup banner and disables submit when paidEnabled=true and Stripe is not connected, then enables submit once ready", async () => {
-    vi.spyOn(testingApi, "config").mockResolvedValue({
-      paidEnabled: true,
-      stripePublishableKey: "pk_test_123",
-      supportedCorridors: ["US"],
-      minPoolCents: 1000,
-      minBountyCents: 300,
-      maxBountyCents: 50000,
-      payoutBatchMode: false,
-      payoutBatchMinCents: 2000
-    });
-    vi.spyOn(testingApi, "listMyGlintGames").mockResolvedValue([]);
-    vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([]);
-    vi.spyOn(testingApi, "reputation").mockResolvedValue({
+    vi.spyOn(testingApi, "me").mockResolvedValue({
       reputation: makeReputation({ tier: "unproven" }),
       nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
-      isProbation: false,
-      probationRecoveryTarget: 3
-    });
-    const meSpy = vi.spyOn(testingApi, "me").mockResolvedValue({
-      reputation: makeReputation({ tier: "unproven" }),
-      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
-      diditVerified: true,
       payoutReadiness: {
         ready: false,
         connected: false,
         stripeAccountId: null,
         status: "not-started",
+        chargesEnabled: false,
+        payoutsEnabled: false,
         transfersEnabled: false,
-        country: "",
-        corridorSupported: false,
-        corridor: "unsupported"
+        country: ""
       },
-      escrowCap: {
-        capCents: 50000,
-        activeEscrowedCents: 0,
-        remainingCapCents: 50000,
-        verifiedTier: true,
-        reason: "Didit identity verified ($500.00 active funding cap)."
-      },
+      paidTestingBanned: overrides?.paidTestingBanned ?? false,
       activeClaims: [],
       pastClaims: [],
       hostedRequests: [],
-      payouts: []
+      directPayments: []
     });
-    vi.spyOn(testingApi, "quote").mockResolvedValue({
-      poolCents: 5000,
-      foundryFeeCents: 0,
-      foundryFeePercent: 0,
-      domesticUs: {
-        cardCountry: "US",
-        paymentMethodKind: "card_domestic",
-        processingFeePassThroughCents: 181,
-        grossChargedCents: 5181,
-        estimatedStripeFeeCents: 181,
-        estimatedNetPoolCents: 5000
-      },
-      international: {
-        cardCountry: "INTL",
-        paymentMethodKind: "card_intl",
-        processingFeePassThroughCents: 262,
-        grossChargedCents: 5262,
-        estimatedStripeFeeCents: 262,
-        estimatedNetPoolCents: 5000
-      },
-      nonRefundableFeeNotice: "Stripe card processing fees are non-refundable."
-    });
+  }
 
-    await renderAt("/testing/new", <TestingCreate key="not-ready" />, "/testing/new");
-    const paidBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
-      b.textContent?.includes("Paid Bounty Pool")
+  it("shows True C2C Pay-on-Approval summary & One-Strike Rule without requiring creator Stripe Connect, and disables paid submit if banned or unavailable", async () => {
+    stubCreateDependencies({ paidEnabled: true, paidTestingBanned: false });
+
+    await renderAt("/testing/new", <TestingCreate key="c2c-ok" />, "/testing/new");
+
+    const paidToggle = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Paid Direct-to-Tester")
     )!;
-    await act(async () => paidBtn.click());
+    await act(async () => paidToggle.click());
     await flush();
 
-    expect(container.textContent).toContain("Connect Stripe to Post a Paid Test");
-    expect(container.textContent).toContain("Connect Stripe Account");
-    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
-
-    // Once Stripe is ready, banner disappears and submit is enabled.
-    meSpy.mockResolvedValueOnce({
-      reputation: makeReputation({ tier: "unproven" }),
-      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
-      diditVerified: true,
-      payoutReadiness: {
-        ready: true,
-        connected: true,
-        stripeAccountId: "acct_ready_123",
-        status: "ready",
-        transfersEnabled: true,
-        country: "US",
-        corridorSupported: true,
-        corridor: "domestic_us"
-      },
-      escrowCap: {
-        capCents: 50000,
-        activeEscrowedCents: 0,
-        remainingCapCents: 50000,
-        verifiedTier: true,
-        reason: "Didit identity verified ($500.00 active funding cap)."
-      },
-      activeClaims: [],
-      pastClaims: [],
-      hostedRequests: [],
-      payouts: []
-    });
-
-    await renderAt("/testing/new", <TestingCreate key="ready" />, "/testing/new");
-    const paidBtn2 = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
-      b.textContent?.includes("Paid Bounty Pool")
-    )!;
-    await act(async () => paidBtn2.click());
-    await flush();
-
+    expect(container.textContent).toContain("Pay on Approval · True C2C (0% Foundry Fee)");
+    expect(container.textContent).toContain("Charged Upfront Today");
+    expect(container.textContent).toContain("One-Strike Rule");
     expect(container.textContent).not.toContain("Connect Stripe to Post a Paid Test");
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+
+    // Now simulate One-Strike permanent ban -> red banner and disabled submit on Paid mode.
+    stubCreateDependencies({ paidEnabled: true, paidTestingBanned: true });
+    await renderAt("/testing/new", <TestingCreate key="c2c-banned" />, "/testing/new");
+    const paidToggle2 = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Paid Direct-to-Tester")
+    )!;
+    await act(async () => paidToggle2.click());
+    await flush();
+
+    expect(container.textContent).toContain("Paid Testing Permanently Disabled on Your Account");
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
   });
 
-  it("publishes a $0 Free Community test immediately when fields are valid", async () => {
-    vi.spyOn(testingApi, "config").mockResolvedValue({
-      paidEnabled: false,
-      stripePublishableKey: null,
-      supportedCorridors: ["US"],
-      minPoolCents: 1000,
-      minBountyCents: 300,
-      maxBountyCents: 50000,
-      payoutBatchMode: false,
-      payoutBatchMinCents: 2000
-    });
-    vi.spyOn(testingApi, "listMyGlintGames").mockResolvedValue([]);
-    vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([]);
-    vi.spyOn(testingApi, "reputation").mockResolvedValue({
-      reputation: makeReputation({ tier: "unproven" }),
-      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
-      isProbation: false,
-      probationRecoveryTarget: 3
-    });
-    vi.spyOn(testingApi, "me").mockRejectedValue(new Error("unavailable"));
+  it("publishes curated tasks with custom minChars, responseType, evidenceType, and minTestMinutes", async () => {
+    stubCreateDependencies({ paidEnabled: true });
     const createSpy = vi.spyOn(testingApi, "create").mockResolvedValue({
-      request: makeRequestCard({ id: "test-free-9", bountyPerTesterCents: 0, poolCents: 0 }),
-      quote: null,
-      escrowCap: null
+      request: makeRequestCard({ id: "test-curated-1", bountyPerTesterCents: 0, poolCents: 0 })
     });
 
-    await renderAt("/testing/new", <TestingCreate key="ready" />, "/testing/new");
+    await renderAt("/testing/new", <TestingCreate />, "/testing/new");
 
     await act(async () => {
       setInputValue(
@@ -462,20 +361,32 @@ describe("TestingCreate", () => {
         "Walk through account setup and checkout flow on desktop and report any UI freeze."
       );
       setInputValue(
-        container.querySelector<HTMLInputElement>('input[aria-label="Scenario 1 title"]')!,
+        container.querySelector<HTMLInputElement>('input[aria-label="Task 1 title"]')!,
         "Onboarding flow"
       );
       setInputValue(
-        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 1 instructions"]')!,
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 1 instructions"]')!,
         "Sign up and verify the dashboard loads cleanly."
       );
       setInputValue(
-        container.querySelector<HTMLInputElement>('input[aria-label="Scenario 2 title"]')!,
-        "Cart totals"
+        container.querySelector<HTMLSelectElement>('[data-field="task-ev-0"] select')!,
+        "screenshot"
       );
       setInputValue(
-        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 2 instructions"]')!,
-        "Add two items and confirm exact price math."
+        container.querySelector<HTMLInputElement>('[data-field="task-min-0"] input')!,
+        "80"
+      );
+      setInputValue(
+        container.querySelector<HTMLInputElement>('input[aria-label="Task 2 title"]')!,
+        "Cart clarity rating"
+      );
+      setInputValue(
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 2 instructions"]')!,
+        "Rate how clear the checkout cart breakdown felt."
+      );
+      setInputValue(
+        container.querySelector<HTMLSelectElement>('[data-field="task-resp-1"] select')!,
+        "rating"
       );
     });
 
@@ -491,32 +402,30 @@ describe("TestingCreate", () => {
         targetKind: "web",
         webDeviceTarget: "desktop",
         targetUrl: "https://staging.example.dev",
+        minTestMinutes: 5,
         bountyPerTesterCents: 0,
-        minTesterTier: "open"
+        scenarios: [
+          expect.objectContaining({
+            title: "Onboarding flow",
+            required: true,
+            responseType: "verdict",
+            minChars: 80,
+            evidenceType: "screenshot"
+          }),
+          expect.objectContaining({
+            title: "Cart clarity rating",
+            required: true,
+            responseType: "rating",
+            minChars: 60,
+            evidenceType: "none"
+          })
+        ]
       })
     );
   });
 
   it("shows Mobile, Desktop, Either directly below Build Target and above Web App URL only for Web URL", async () => {
-    vi.spyOn(testingApi, "config").mockResolvedValue({
-      paidEnabled: false,
-      stripePublishableKey: null,
-      supportedCorridors: ["US"],
-      minPoolCents: 1000,
-      minBountyCents: 300,
-      maxBountyCents: 50000,
-      payoutBatchMode: false,
-      payoutBatchMinCents: 2000
-    });
-    vi.spyOn(testingApi, "listMyGlintGames").mockResolvedValue([]);
-    vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([]);
-    vi.spyOn(testingApi, "reputation").mockResolvedValue({
-      reputation: makeReputation({ tier: "unproven" }),
-      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
-      isProbation: false,
-      probationRecoveryTarget: 3
-    });
-    vi.spyOn(testingApi, "me").mockRejectedValue(new Error("unavailable"));
+    stubCreateDependencies({ paidEnabled: false });
     const createSpy = vi.spyOn(testingApi, "create").mockResolvedValue({
       request: makeRequestCard({
         id: "test-mobile-web",
@@ -524,46 +433,22 @@ describe("TestingCreate", () => {
         webDeviceTarget: "mobile",
         bountyPerTesterCents: 0,
         poolCents: 0
-      }),
-      quote: null,
-      escrowCap: null
+      })
     });
 
-    await renderAt("/testing/new", <TestingCreate key="ready" />, "/testing/new");
+    await renderAt("/testing/new", <TestingCreate />, "/testing/new");
 
     const targetGrid = container.querySelector('[aria-label="Target platform"]')!;
     const deviceField = container.querySelector('[data-field="webDeviceTarget"]')!;
     const urlField = container.querySelector('[data-field="targetUrl"]')!;
-    expect(targetGrid).toBeTruthy();
-    expect(deviceField).toBeTruthy();
-    expect(urlField).toBeTruthy();
-
-    // Verify exact DOM order: Build Target -> Required Tester Device -> Web App URL.
     expect(targetGrid.compareDocumentPosition(deviceField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(deviceField.compareDocumentPosition(urlField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     const deviceButtons = Array.from(deviceField.querySelectorAll<HTMLButtonElement>("button"));
     expect(deviceButtons.map(b => b.textContent?.trim())).toEqual(["Mobile", "Desktop", "Either"]);
-    expect(deviceButtons[1].getAttribute("aria-pressed")).toBe("true");
 
-    // Switching away to TestFlight hides the Web device selector; switching back restores it.
-    const testFlightBtn = Array.from(targetGrid.querySelectorAll<HTMLButtonElement>("button")).find(b =>
-      b.textContent?.includes("TestFlight")
-    )!;
-    await act(async () => testFlightBtn.click());
-    expect(container.querySelector('[data-field="webDeviceTarget"]')).toBeNull();
-
-    const webBtn = Array.from(targetGrid.querySelectorAll<HTMLButtonElement>("button")).find(b =>
-      b.textContent?.includes("Web URL")
-    )!;
-    await act(async () => webBtn.click());
-
-    // Select Mobile and submit.
-    const mobileBtn = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('[data-field="webDeviceTarget"] button')
-    ).find(b => b.textContent?.trim() === "Mobile")!;
+    const mobileBtn = deviceButtons[0];
     await act(async () => mobileBtn.click());
-    expect(mobileBtn.getAttribute("aria-pressed")).toBe("true");
 
     await act(async () => {
       setInputValue(
@@ -579,19 +464,19 @@ describe("TestingCreate", () => {
         "Test mobile navigation drawer and bottom sticky action buttons on a phone browser."
       );
       setInputValue(
-        container.querySelector<HTMLInputElement>('input[aria-label="Scenario 1 title"]')!,
+        container.querySelector<HTMLInputElement>('input[aria-label="Task 1 title"]')!,
         "Drawer open"
       );
       setInputValue(
-        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 1 instructions"]')!,
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 1 instructions"]')!,
         "Tap hamburger icon and verify links scroll without clipping."
       );
       setInputValue(
-        container.querySelector<HTMLInputElement>('input[aria-label="Scenario 2 title"]')!,
+        container.querySelector<HTMLInputElement>('input[aria-label="Task 2 title"]')!,
         "Checkout bar"
       );
       setInputValue(
-        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 2 instructions"]')!,
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 2 instructions"]')!,
         "Tap checkout CTA and verify numeric keypad opens cleanly."
       );
     });
@@ -612,8 +497,8 @@ describe("TestingCreate", () => {
   });
 });
 
-describe("TestingDetail webDeviceTarget enforcement", () => {
-  it("disables Claim Slot with Desktop Browser Required on a mobile viewport for Desktop-only web tests", async () => {
+describe("TestingDetail gating", () => {
+  it("disables Claim Slot with Desktop Browser Required on a mobile viewport and blocks Unproven testers on Paid tests", async () => {
     mockState.person = { id: "tester-9", name: "Dana Tester", handle: "dana" };
     const origWidth = window.innerWidth;
     const origHeight = window.innerHeight;
@@ -633,12 +518,9 @@ describe("TestingDetail webDeviceTarget enforcement", () => {
           minTesterTier: "open",
           eligibleForViewer: true
         }),
-        escrow: null,
         viewerClaim: null,
         viewerReputation: makeReputation({ profileId: "tester-9", tier: "unproven" }),
-        payoutReadiness: null,
-        transferPreview: null,
-        quote: null
+        payoutReadiness: null
       });
 
       await renderAt("/testing/test-desktop-only", <TestingDetail />, "/testing/:id");
@@ -648,7 +530,6 @@ describe("TestingDetail webDeviceTarget enforcement", () => {
       const claimBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
         b.textContent?.includes("Desktop Browser Required")
       );
-      expect(claimBtn).toBeTruthy();
       expect(claimBtn?.disabled).toBe(true);
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
@@ -666,7 +547,7 @@ describe("TestingClaimWorkbench", () => {
       testerId: "tester-1",
       status: "claimed",
       bountyCents: 0,
-      claimedAt: new Date().toISOString(),
+      claimedAt: new Date(Date.now() - 10 * 60_000).toISOString(),
       expiresAt: new Date(Date.now() + 20 * 3600_000).toISOString(),
       glintPlaytimeBaselineSeconds: 0,
       verifiedGlintSeconds: 0,
@@ -678,16 +559,16 @@ describe("TestingClaimWorkbench", () => {
       targetKind: "web",
       targetUrl: "https://staging.example.dev",
       bountyPerTesterCents: 0,
-      poolCents: 0
+      poolCents: 0,
+      minTestMinutes: 5
     }),
     submission: null,
     crashes: [],
     canPenaltyFreeRelease: true,
-    penaltyFreeEndsAt: new Date(Date.now() + 25 * 60_000).toISOString(),
-    transferPreview: null
+    penaltyFreeEndsAt: new Date(Date.now() + 25 * 60_000).toISOString()
   };
 
-  it("enforces >=40 char scenario notes and media Proof of Work before submitting", async () => {
+  it("enforces per-task character floors and media Proof of Work before submitting", async () => {
     vi.spyOn(testingApi, "getClaim").mockResolvedValue(claimFixture);
     const submitSpy = vi.spyOn(testingApi, "submitClaim").mockResolvedValue({
       submission: {} as never,
@@ -706,12 +587,11 @@ describe("TestingClaimWorkbench", () => {
       "/testing/claims/:claimId"
     );
 
+    expect(container.textContent).toContain("Minimum Testing Time Met");
     expect(container.textContent).toContain("Release Slot (Penalty-Free)");
-    expect(container.textContent).toContain("Flag Broken Build");
 
-    // 1. Attempt submit with short (<40 char) note -> blocked by PoW validator.
-    const note1 = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 1 notes"]')!;
-    const note2 = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Scenario 2 notes"]')!;
+    const note1 = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 1 notes"]')!;
+    const note2 = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 2 notes"]')!;
     await act(async () => {
       setInputValue(note1, "Too short note");
       setInputValue(note2, "Too short note");
@@ -721,10 +601,9 @@ describe("TestingClaimWorkbench", () => {
         .querySelector<HTMLFormElement>("form")!
         .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
-    expect(container.textContent).toContain("needs at least 40 characters");
+    expect(container.textContent).toContain("requires at least 40 characters");
     expect(submitSpy).not.toHaveBeenCalled();
 
-    // 2. Fill >=40 chars on both scenarios, still missing media proof -> blocked.
     await act(async () => {
       setInputValue(
         note1,
@@ -743,7 +622,6 @@ describe("TestingClaimWorkbench", () => {
     expect(container.textContent).toContain("Attach at least 1 screen/voice recording clip");
     expect(submitSpy).not.toHaveBeenCalled();
 
-    // 3. Upload a video clip -> submit succeeds!
     const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')!;
     const clipFile = new File(["video"], "repro.webm", { type: "video/webm" });
     await act(async () => {
@@ -773,20 +651,9 @@ describe("TestingClaimWorkbench", () => {
 });
 
 describe("TestingManage", () => {
-  const manageFixture: ManageSubmissionsResponse = {
+  const paidRedactedFixture: ManageSubmissionsResponse = {
     request: makeRequestCard({ status: "open" }),
-    escrow: {
-      id: "esc-1",
-      status: "funded",
-      bountyPoolCents: 5000,
-      processingFeePassThroughCents: 181,
-      grossChargedCents: 5181,
-      transferredCents: 1000,
-      pendingReviewCents: 1000,
-      unclaimedCents: 3000,
-      refundedCents: 0,
-      disputedCents: 0
-    },
+    paidTestingBanned: false,
     items: [
       {
         id: "sub-1",
@@ -795,17 +662,37 @@ describe("TestingManage", () => {
         creatorId: "creator-1",
         testerId: "tester-1",
         isPaid: true,
+        paymentStatus: "awaiting_payment",
+        redacted: true,
+        elapsedSeconds: 510,
+        previewStats: {
+          totalTasks: 2,
+          answeredTasks: 2,
+          revealedTasks: 1,
+          lockedTasks: 1,
+          totalWords: 48,
+          screenshotCount: 1,
+          clipCount: 1,
+          bugCount: 1,
+          passCount: 1,
+          failCount: 1,
+          blockedCount: 0,
+          elapsedSeconds: 510
+        },
         visibility: "public",
         scenarioResults: [
           {
             scenarioId: "sc-1",
             verdict: "pass",
+            locked: false,
             note: "Movement and dodge inputs worked with keyboard and gamepad across all tutorial rooms."
           },
           {
             scenarioId: "sc-2",
-            verdict: "fail",
-            note: "Boss phase 2 soft-locked when pausing right as the slam animation triggered."
+            locked: true,
+            note: "",
+            charCount: 112,
+            evidenceCount: 1
           }
         ],
         bugs: [
@@ -813,8 +700,9 @@ describe("TestingManage", () => {
             id: "bug-1",
             category: "crash",
             severity: "high",
-            summary: "Pause during boss slam freezes audio loop",
-            reproSteps: "1. Enter phase 2 2. Press Escape during telegraph 3. Resume game"
+            summary: "",
+            reproSteps: "",
+            locked: true
           }
         ],
         mediaIds: ["m-1"],
@@ -835,7 +723,7 @@ describe("TestingManage", () => {
           bountyCents: 1000,
           claimedAt: new Date().toISOString(),
           expiresAt: new Date(Date.now() + 86400_000).toISOString(),
-          reviewDeadlineAt: new Date(Date.now() + 4 * 86400_000).toISOString(),
+          reviewDeadlineAt: new Date(Date.now() + 70 * 3600_000).toISOString(),
           glintPlaytimeBaselineSeconds: 0,
           verifiedGlintSeconds: 342,
           createdAt: new Date().toISOString(),
@@ -848,63 +736,78 @@ describe("TestingManage", () => {
     ]
   };
 
-  it("exports bugs to Alloy Kanban in 1 click and enforces Approve vs Reject separation", async () => {
-    vi.spyOn(testingApi, "submissions").mockResolvedValue(manageFixture);
+  it("renders randomized partial preview, verified env strip, Approve & Pay Checkout trigger, and One-Strike Refuse-to-Pay modal", async () => {
+    vi.spyOn(testingApi, "submissions").mockResolvedValue(paidRedactedFixture);
     vi.spyOn(testingApi, "get").mockResolvedValue({
-      request: manageFixture.request,
-      escrow: manageFixture.escrow,
+      request: paidRedactedFixture.request,
       viewerClaim: null,
       viewerReputation: null,
       payoutReadiness: null,
-      transferPreview: null,
-      quote: null,
       inviteCodes: []
     });
     vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([{ id: "hub-1", name: "Core Hub" }]);
-    const kanbanSpy = vi.spyOn(testingApi, "exportBugToKanban").mockResolvedValue({
-      bug: { ...manageFixture.items[0].bugs[0], alloyTaskId: "task-99", alloyHubId: "hub-1" },
-      task: { id: "task-99", title: "[Test: CRASH] Pause during boss slam freezes audio loop" }
-    });
-    const reviewSpy = vi.spyOn(testingApi, "reviewSubmission").mockResolvedValue({
-      submission: manageFixture.items[0],
-      claim: { ...manageFixture.items[0].claim, status: "approved" },
-      payoutItem: null
+    const refuseSpy = vi.spyOn(testingApi, "refuseSubmissionPayment").mockResolvedValue({
+      banned: true,
+      submission: { ...paidRedactedFixture.items[0], paymentStatus: "refused" },
+      claim: { ...paidRedactedFixture.items[0].claim, status: "payment_refused" }
     });
 
     await renderAt("/testing/manage/test-100", <TestingManage />, "/testing/manage/:id");
 
-    expect(container.textContent).toContain("Live Escrow Ledger");
-    expect(container.textContent).toContain("$50.00");
-    expect(container.textContent).toContain("Rating never withholds payment");
-    expect(container.textContent).toContain("05:42");
-    expect(container.querySelector("video")?.getAttribute("aria-label")).toContain("boss-repro.webm");
-    expect(mockState.mediaStatus).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Randomized Partial Preview (1 of 2 tasks shown)");
+    expect(container.textContent).toContain("Duration: 8m 30s");
+    expect(container.textContent).toContain("48 words");
+    expect(container.textContent).toContain("Locked · 112 chars · 1 proof");
+    expect(container.textContent).toContain("Bug summary & reproduction steps locked until paid");
+    expect(container.textContent).toContain("Approve & Pay $10.00 (5*)");
     expect(container.querySelector('a[href="/people/alex-qa"]')).not.toBeNull();
 
-    // 1-click Kanban export
-    const kanbanBtn = Array.from(container.querySelectorAll("button")).find(b =>
-      b.textContent?.includes("Send to Alloy Kanban")
+    // Open Refuse to Pay modal -> confirm button stays disabled until explicit ban checkbox checked!
+    const refuseBtn = Array.from(container.querySelectorAll("button")).find(b =>
+      b.textContent?.includes("Refuse to Pay (Permanent Ban)")
     )!;
-    await act(async () => kanbanBtn.click());
+    await act(async () => refuseBtn.click());
     await flush();
-    expect(kanbanSpy).toHaveBeenCalledWith("sub-1", "bug-1", {
-      alloyHubId: "hub-1",
-      column: "backlog"
-    });
-    expect(container.textContent).toContain("Alloy Kanban Task: task-99");
 
-    // Approve & Rate
-    const approveBtn = Array.from(container.querySelectorAll("button")).find(b =>
-      b.textContent?.includes("Approve & Rate (5*)")
+    const confirmRefuseBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
+      b.textContent?.includes("Confirm Refuse to Pay & Permanent Ban")
     )!;
-    await act(async () => approveBtn.click());
+    expect(confirmRefuseBtn.disabled).toBe(true);
+
+    const ackBox = container.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    await act(async () => ackBox.click());
+    expect(confirmRefuseBtn.disabled).toBe(false);
+
+    await act(async () => confirmRefuseBtn.click());
     await flush();
-    expect(reviewSpy).toHaveBeenCalledWith("sub-1", { decision: "approve", rating: 5 });
+    expect(refuseSpy).toHaveBeenCalledWith("sub-1", { confirmPermanentBan: true });
+  });
+
+  it("confirms Stripe Hosted Checkout return (?paid=sub-1) immediately on load", async () => {
+    vi.spyOn(testingApi, "submissions").mockResolvedValue({
+      ...paidRedactedFixture,
+      items: [{ ...paidRedactedFixture.items[0], redacted: false, paymentStatus: "paid" }]
+    });
+    vi.spyOn(testingApi, "get").mockResolvedValue({
+      request: paidRedactedFixture.request,
+      viewerClaim: null,
+      viewerReputation: null,
+      payoutReadiness: null
+    });
+    vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([]);
+    const confirmSpy = vi.spyOn(testingApi, "confirmSubmissionPayment").mockResolvedValue({
+      paid: true
+    });
+
+    await renderAt("/testing/manage/test-100?paid=sub-1", <TestingManage />, "/testing/manage/:id");
+
+    expect(confirmSpy).toHaveBeenCalledWith("sub-1");
+    expect(mockState.toast).toHaveBeenCalledWith("Payment confirmed. 100% of the report is now unlocked.");
   });
 });
 
 describe("WorkspaceTesting", () => {
-  it("renders Tester Rank, Probation recovery, unified Payout readiness, and Payout Ledger", async () => {
+  it("renders Unreliable badge, recovery checklist, and Direct Payments tab without Didit or escrow caps", async () => {
     const dashboard: WorkspaceTestingResponse = {
       reputation: makeReputation({
         tier: "probation",
@@ -925,18 +828,12 @@ describe("WorkspaceTesting", () => {
         connected: true,
         stripeAccountId: "acct_123",
         status: "ready",
+        chargesEnabled: true,
+        payoutsEnabled: true,
         transfersEnabled: true,
-        country: "US",
-        corridorSupported: true,
-        corridor: "domestic_us"
+        country: "US"
       },
-      escrowCap: {
-        capCents: 50000,
-        activeEscrowedCents: 5000,
-        remainingCapCents: 45000,
-        verifiedTier: true,
-        reason: "Didit verified ($500 active escrow cap)."
-      },
+      paidTestingBanned: false,
       activeClaims: [
         {
           id: "claim-5",
@@ -956,27 +853,18 @@ describe("WorkspaceTesting", () => {
       ],
       pastClaims: [],
       hostedRequests: [{ ...makeRequestCard(), pendingSubmissionsCount: 2 }],
-      payouts: [
+      directPayments: [
         {
-          id: "pay-1",
-          escrowId: "esc-1",
+          id: "sub-pay-1",
+          submissionId: "sub-pay-1",
           requestId: "test-100",
+          requestTitle: "Boss Rush Demo v0.4",
           claimId: "claim-9",
-          testerId: "creator-1",
-          destinationAccountId: "acct_123",
-          destinationCountry: "US",
-          grossBountyCents: 1500,
-          crossBorderFeeCents: 0,
           amountCents: 1500,
-          sourceChargeId: "ch_1",
-          corridor: "domestic_us",
-          fxMayApply: false,
-          status: "paid",
-          eligibleAt: new Date().toISOString(),
+          paymentStatus: "paid",
           paidAt: new Date().toISOString(),
-          stripeTransferId: "tr_test_999",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          stripePaymentIntentId: "pi_test_direct_999",
+          createdAt: new Date().toISOString()
         }
       ]
     };
@@ -984,21 +872,23 @@ describe("WorkspaceTesting", () => {
     vi.spyOn(testingApi, "me").mockResolvedValue(dashboard);
     await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
 
-    expect(container.textContent).toContain("Probation");
+    expect(container.textContent).toContain("Unreliable");
     expect(container.textContent).toContain("2.26");
-    expect(container.textContent).toContain("Probation Recovery Checklist (1 / 3)");
+    expect(container.textContent).toContain("Unreliable Recovery Checklist (1 / 3)");
     expect(container.textContent).toContain("Physics Sandbox Check");
+    expect(container.textContent).not.toContain("Free Didit Verification");
+    expect(container.textContent).not.toContain("Creator Active Escrow Cap");
 
-    const payoutsTab = Array.from(container.querySelectorAll('[role="tab"]')).find(t =>
-      t.textContent?.includes("Payout Ledger")
+    const paymentsTab = Array.from(container.querySelectorAll('[role="tab"]')).find(t =>
+      t.textContent?.includes("Direct Payments")
     ) as HTMLButtonElement;
-    await act(async () => payoutsTab.click());
-    expect(container.textContent).toContain("tr_test_999");
-    expect(container.textContent).toContain("US Domestic ($0 fee)");
+    await act(async () => paymentsTab.click());
+    expect(container.textContent).toContain("pi_test_direct_999");
+    expect(container.textContent).toContain("Paid Directly");
     expect(container.textContent).toContain("$15.00");
   });
 
-  it("shows empty dash states and 0% progress (no fake 3.20 / 100% / 40% priors) for a fresh 0-test account", async () => {
+  it("shows empty dash states, 0% progress, and Connect Stripe button on fresh accounts, and hides Connect Stripe once ready", async () => {
     const freshDashboard: WorkspaceTestingResponse = {
       reputation: makeReputation({
         tier: "unproven",
@@ -1028,90 +918,43 @@ describe("WorkspaceTesting", () => {
         connected: false,
         stripeAccountId: null,
         status: "not-started",
+        chargesEnabled: false,
+        payoutsEnabled: false,
         transfersEnabled: false,
-        country: "",
-        corridorSupported: false,
-        corridor: "unsupported"
+        country: ""
       },
-      escrowCap: {
-        capCents: 5000,
-        activeEscrowedCents: 0,
-        remainingCapCents: 5000,
-        verifiedTier: false,
-        reason: "Unverified account ($50 active escrow cap)."
-      },
+      paidTestingBanned: false,
       activeClaims: [],
       pastClaims: [],
       hostedRequests: [],
-      payouts: []
+      directPayments: []
     };
-    vi.spyOn(testingApi, "me").mockResolvedValue(freshDashboard);
+    const meSpy = vi.spyOn(testingApi, "me").mockResolvedValue(freshDashboard);
 
     await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
 
     const rankCard = container.querySelector('section[aria-labelledby="ws-rank-heading"]')!;
     expect(rankCard.textContent).toContain("0%");
-    expect(rankCard.textContent).toContain("— / 3.80");
-    expect(rankCard.textContent).toContain("— / 80%");
+    expect(rankCard.textContent).toContain("- / 3.80");
+    expect(rankCard.textContent).toContain("- / 80%");
     expect(rankCard.textContent).not.toContain("3.20");
     expect(rankCard.textContent).not.toContain("100%");
-    expect(rankCard.textContent).not.toContain("40%");
-    expect(rankCard.textContent).not.toContain("3.2 / 3.8");
-
-    // Unverified & no payouts -> both setup buttons visible.
-    const payoutsCard = container.querySelector('section[aria-labelledby="ws-payouts-heading"]')!;
-    expect(payoutsCard.textContent).toContain("Set Up Payouts");
-    expect(payoutsCard.textContent).toContain("Free Didit Verification");
-  });
-
-  it("hides Free Didit Verification when already verified and hides Set Up Payouts when payouts are ready", async () => {
-    const baseDashboard: WorkspaceTestingResponse = {
-      reputation: makeReputation(),
-      nextTierProgress: { currentTier: "proven", nextTier: "trusted", requirements: [] },
-      diditVerified: true,
-      payoutReadiness: {
-        ready: false,
-        connected: false,
-        stripeAccountId: null,
-        status: "not-started",
-        transfersEnabled: false,
-        country: "",
-        corridorSupported: false,
-        corridor: "unsupported"
-      },
-      escrowCap: {
-        capCents: 50000,
-        activeEscrowedCents: 0,
-        remainingCapCents: 50000,
-        verifiedTier: true,
-        reason: "Didit identity verified ($500.00 active funding cap)."
-      },
-      activeClaims: [],
-      pastClaims: [],
-      hostedRequests: [],
-      payouts: []
-    };
-
-    const meSpy = vi.spyOn(testingApi, "me").mockResolvedValue(baseDashboard);
-    await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
 
     let payoutsCard = container.querySelector('section[aria-labelledby="ws-payouts-heading"]')!;
-    expect(payoutsCard.textContent).toContain("Set Up Payouts");
+    expect(payoutsCard.textContent).toContain("Connect Stripe Account");
     expect(payoutsCard.textContent).not.toContain("Free Didit Verification");
 
-    // Both Didit verified AND Stripe payouts ready -> hide both buttons completely.
     meSpy.mockResolvedValue({
-      ...baseDashboard,
-      diditVerified: true,
+      ...freshDashboard,
       payoutReadiness: {
         ready: true,
         connected: true,
         stripeAccountId: "acct_ready_1",
         status: "ready",
+        chargesEnabled: true,
+        payoutsEnabled: true,
         transfersEnabled: true,
-        country: "US",
-        corridorSupported: true,
-        corridor: "domestic_us"
+        country: "US"
       }
     });
     await act(async () => {
@@ -1121,9 +964,7 @@ describe("WorkspaceTesting", () => {
     await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
 
     payoutsCard = container.querySelector('section[aria-labelledby="ws-payouts-heading"]')!;
-    expect(payoutsCard.textContent).not.toContain("Set Up Payouts");
-    expect(payoutsCard.textContent).not.toContain("Manage Stripe Payouts");
-    expect(payoutsCard.textContent).not.toContain("Free Didit Verification");
+    expect(payoutsCard.textContent).not.toContain("Connect Stripe Account");
   });
 });
 

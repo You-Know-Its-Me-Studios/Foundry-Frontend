@@ -285,7 +285,7 @@ const TESTER_TIER_LABEL: Record<TesterTier, string> = {
   trusted: "Trusted",
   proven: "Proven",
   unproven: "Unproven",
-  probation: "Probation"
+  probation: "Unreliable"
 };
 
 const TESTER_TIER_TONE: Record<TesterTier, string> = {
@@ -370,7 +370,7 @@ export function TesterRankCard({ profileId }: { profileId: string }) {
         <p className="small muted" style={{ margin: 0 }}>
           {remainingRecovery > 0
             ? `Restricted from paid bounties until ${remainingRecovery} more open free ${remainingRecovery === 1 ? "test is" : "tests are"} rated 4★ or higher by distinct established creators.`
-            : "Probation status is being re-evaluated after recovery passes."}
+            : "Unreliable status is being re-evaluated after recovery passes."}
         </p>
       )}
       <Link className="small text-link" to="/testing">
