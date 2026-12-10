@@ -15,7 +15,8 @@ export type CompareSlug =
   | "linktree-for-developers"
   | "dopresskit-press-kitty"
   | "discord-for-game-teams"
-  | "playtesting-platforms";
+  | "playtesting-platforms"
+  | "playtestcloud-usertesting";
 
 type ComparisonRow = {
   capability: string;
@@ -442,6 +443,88 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
         question: "How does Foundry stop low-effort filler and non-paying creators?",
         answer:
           "Every task enforces the creator's character floor, response format, minimum test duration, per-task proof, prompt-echo blocking, and cross-test duplicate screenshot detection. Low ratings publicly mark bad testers as Unreliable and lock them out of paid tests, while paid reports stay 50% masked behind a randomized preview until paid under a strict One-Strike Rule."
+      }
+    ],
+    primaryCta: { label: "Browse Open Tests", to: "/testing" },
+    secondaryCta: { label: "Post a Test Request", to: "/testing/new" }
+  },
+  "playtestcloud-usertesting": {
+    slug: "playtestcloud-usertesting",
+    navLabel: "Foundry Testing vs PlaytestCloud & UserTesting",
+    title: "Foundry Testing vs PlaytestCloud & UserTesting for Indie Creators",
+    eyebrow: "Platform Comparison · Human Playtesting & UX",
+    answerIntro:
+      "PlaytestCloud and UserTesting center on managed participant panels sold through annual contracts or token plans (from custom-quoted Indie Passes and €1,025+/mo annual PlaytestCloud tiers to $12,000+/yr UserTesting contracts). Foundry Testing is a 0%-fee human testing suite inside Foundry's creator platform: post $0 community tests anytime, or pay Proven+ testers directly ($3 to $500 per report) via Stripe only when you unlock each report, with chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and Package X-Ray checks.",
+    competitorName: "PlaytestCloud / UserTesting",
+    rows: [
+      {
+        capability: "Pricing & contract commitment",
+        foundry:
+          "0% Foundry platform fee and zero upfront holding. Run $0 free community tests anytime, or pay Proven+ testers directly ($3-$500/report) via Stripe Hosted Checkout when you unlock each report. No annual contract.",
+        alternative:
+          "PlaytestCloud: 2-token free trial, custom-quoted Indie Pass, or ~€1,025-€2,825/mo billed annually (~120-240 tokens/yr). UserTesting: annual contracts typically starting at $12k-$35k+/yr plus Session Units."
+      },
+      {
+        capability: "Video, audio & proof capture",
+        foundry:
+          "Built-in browser full-session screen+mic recorder (up to 30 min / 150 MB, auto-chaptered per task, 30-day retention), silent-mic check, floating pop-out checklist, annotated screenshots (arrows, boxes, blur), plus 60s clips and 180s voice notes.",
+        alternative:
+          "PlaytestCloud: mobile/PC gameplay + think-aloud video with AI highlights and surveys. UserTesting: screen, voice, and webcam recordings with transcripts and highlight reels."
+      },
+      {
+        capability: "Targeting, screeners & private access",
+        foundry:
+          "Up to 5 custom screener questions before claiming a slot, enforced Desktop/Mobile/Either device checks on Web URLs, per-slot private build credentials or Steam/TestFlight keys, saved tester bench for direct re-invites, and block lists.",
+        alternative:
+          "Deep global panel filters (age, country, gaming habits, kids 3-15 on PlaytestCloud; enterprise B2B/consumer demographics on UserTesting) plus Bring Your Own Player / Invite Network options."
+      },
+      {
+        capability: "Game & app build safety",
+        foundry:
+          "Claim-scoped unpublished Glint HTML5/WebGL drafts with server-verified playtime and automatic crash capture, plus quarantined Android APK and Desktop ZIP uploads gated by automated Package X-Ray static inspection.",
+        alternative:
+          "PlaytestCloud: SDK-free mobile IPA/APK wrapping, Steam/PC playtests, and web prototypes. UserTesting: web URLs, prototypes (Figma/etc.), and mobile app links without static binary X-Ray reports."
+      },
+      {
+        capability: "Anti-slop quality & payment fairness",
+        foundry:
+          "5-tier Bayesian merit ladder (Unreliable to Top-Tier; paid tests require Proven+), custom per-task character floors and duration gates, prompt-echo and duplicate screenshot blocking, randomized ~50% preview before payment, and a One-Strike ban on non-paying creators.",
+        alternative:
+          "Panel QA ratings and participant replacement policies managed by the vendor; payment is deducted from prepaid token or annual Session Unit balances."
+      },
+      {
+        capability: "Creator platform & team workflow",
+        foundry:
+          "Connected to Foundry's creator platform (Free $0, Pro $19/mo, Studio $39/mo): 1-click bug export to $0/seat Alloy Hub Kanban boards, Glint publishing, Marketplace storefronts, and 50+ MCP agent tools.",
+        alternative:
+          "Standalone research/playtest platforms with integrations into Jira, Slack, Trello, or Figma depending on plan tier."
+      }
+    ],
+    chooseFoundry: [
+      "You are an indie game or software creator who wants $0 community testing or direct $3-$500 per-report payouts at a 0% platform fee without annual contracts.",
+      "You want full-session chaptered screen+mic recordings, annotated screenshots, screeners, per-slot keys, and anti-slop enforcement built in.",
+      "You want to test unpublished Glint HTML5 drafts or Package X-Ray scanned APKs/ZIPs and push bugs straight into a $0/seat Alloy Hub Kanban board."
+    ],
+    chooseAlternative: [
+      "You need an agency-scale global panel recruited by strict demographic quotas (age brackets, countries, kids 3-15, or narrow enterprise job titles) on demand.",
+      "You need live moderated interviews, multi-day longitudinal playtests, or a dedicated research success manager.",
+      "Your studio already budgets $12,000+ per year for managed research operations and wants vendor-recruited panels over merit-ranked community testers."
+    ],
+    faqs: [
+      {
+        question: "Does Foundry Testing require an annual contract or minimum spend?",
+        answer:
+          "No. Free ($0) community tests cost nothing and require zero Stripe setup. Paid tests have a 0% Foundry fee and no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report."
+      },
+      {
+        question: "Does Foundry record full playtest sessions like PlaytestCloud and UserTesting?",
+        answer:
+          "Yes. Testers can record full screen+mic sessions up to 30 minutes (150 MB) right in the browser with automatic task chapters, silent-mic detection, a floating pop-out checklist, and an in-browser screenshot annotator (arrows, boxes, highlighter, blur)."
+      },
+      {
+        question: "How does Foundry keep tester quality high without a paid agency panel?",
+        answer:
+          "Paid tests require Proven+ rank on Foundry's 5-tier Bayesian merit ladder (earned on free tests first). Every submission enforces creator-set character floors, duration gates, screener answers, prompt-echo checks, and duplicate screenshot detection, and creators inspect a randomized 50% preview before paying."
       }
     ],
     primaryCta: { label: "Browse Open Tests", to: "/testing" },

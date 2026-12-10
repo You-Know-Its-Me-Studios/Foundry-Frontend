@@ -81,6 +81,7 @@ Public information may be indexed for search and retrieved by user-requested AI 
 - [Foundry vs presskit() / press kitty](${CANONICAL_ORIGIN}/compare/dopresskit-press-kitty): Free auto-compiled live project presskits, verified credits, and Markdown fact sheets.
 - [Foundry Alloy vs Discord for Game Teams](${CANONICAL_ORIGIN}/compare/discord-for-game-teams): Hubs, Kanban boards, visual Workbench build reviews, Pinned Decisions, and MCP file-scope locks.
 - [Foundry Testing vs testfi.app & getplaytests.dev](${CANONICAL_ORIGIN}/compare/playtesting-platforms): 0% platform fee, merit-ranked human testers, inline Glint draft launches, Package X-Ray binary scans, and 1-click Alloy Kanban export.
+- [Foundry Testing vs PlaytestCloud & UserTesting](${CANONICAL_ORIGIN}/compare/playtestcloud-usertesting): 0%-fee human playtesting with $0 community tests or $3-$500 direct Stripe payouts, chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and no annual contract.
 ${llmsSections()}
 ## Public Discovery
 - [Projects](${CANONICAL_ORIGIN}/projects): Published projects and open roles.
@@ -527,6 +528,25 @@ const COMPARE_PAGES: Record<string, {
     faq: [
       { question: "Does Foundry charge a platform fee on paid playtests?", answer: "No. Foundry takes a 0% platform fee on test bounties. Creators fund the bounty pool upfront and cover only standard Stripe card processing pass-through." },
       { question: "What build types does Foundry Testing support?", answer: "Foundry Testing supports unpublished draft or published Glint HTML5/WebGL builds, web app URLs, TestFlight links, and Package X-Ray inspected Android APKs and Desktop ZIP archives." }
+    ]
+  },
+  "playtestcloud-usertesting": {
+    title: "Foundry Testing vs PlaytestCloud & UserTesting for Indie Creators",
+    description: "Compare Foundry Testing against PlaytestCloud and UserTesting: 0% platform fee, $0 community tests or $3-$500 direct C2C Stripe payouts, chaptered 30-minute screen+mic recordings, annotated screenshots, and zero annual contracts.",
+    competitor: "PlaytestCloud / UserTesting",
+    summary: "PlaytestCloud and UserTesting center on managed panels sold via annual contracts or token subscriptions. Foundry Testing gives indie creators a 0%-fee human testing suite inside Foundry's creator platform: run $0 community tests anytime or pay Proven+ testers directly ($3 to $500 per report) via Stripe only when unlocking each report.",
+    points: [
+      "0% Foundry fee and no annual contract: post $0 community tests anytime, or pay Proven+ testers directly ($3 to $500/report) via Stripe Hosted Checkout when you unlock each report.",
+      "Built-in browser full-session screen+mic recording (up to 30 minutes / 150 MB, auto-chaptered per task, 30-day retention), silent-mic checks, floating pop-out checklist, and in-browser screenshot annotator.",
+      "Up to 5 custom screener questions, enforced Desktop/Mobile/Either checks on Web URLs, per-slot private build credentials or keys, saved tester bench, and Package X-Ray static inspection on APKs and ZIPs.",
+      "5-tier Bayesian merit ladder (Unreliable to Top-Tier; paid tests require Proven+), randomized ~50% preview before payment, One-Strike ban for non-paying creators, and 1-click bug export to $0/seat Alloy Hub Kanban boards."
+    ],
+    ctaLabel: "Browse Open Tests",
+    ctaHref: "/testing",
+    faq: [
+      { question: "Does Foundry Testing require an annual contract or minimum spend?", answer: "No. Free ($0) community tests cost nothing and require zero Stripe setup. Paid tests have a 0% Foundry fee and no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report." },
+      { question: "Does Foundry record full playtest sessions like PlaytestCloud and UserTesting?", answer: "Yes. Testers can record full screen+mic sessions up to 30 minutes (150 MB) right in the browser with automatic task chapters, silent-mic detection, a floating pop-out checklist, and an in-browser screenshot annotator (arrows, boxes, highlighter, blur)." },
+      { question: "How does Foundry keep tester quality high without a paid agency panel?", answer: "Paid tests require Proven+ rank on Foundry's 5-tier Bayesian merit ladder (earned on free tests first). Every submission enforces creator-set character floors, duration gates, screener answers, prompt-echo checks, and duplicate screenshot detection, and creators inspect a randomized 50% preview before paying." }
     ]
   }
 };
