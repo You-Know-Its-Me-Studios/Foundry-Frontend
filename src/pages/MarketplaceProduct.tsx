@@ -796,7 +796,13 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         </div>
                       </section>
                     </div>
-                    <AiDisclosureSummary value={p.aiDisclosure} />
+                    <AiDisclosureSummary
+                      value={p.aiDisclosure}
+                      aiTagged={Boolean(
+                        p.contentRating?.tags?.includes("ai-generated") ||
+                          p.contentRating?.moderated?.tags?.includes("ai-generated")
+                      )}
+                    />
                     {(!!p.dependencies.length || !!p.documentationUrl || !!p.portfolioId) && (
                       <details className="commerce-product-notices">
                         <summary>Dependencies & Attribution</summary>

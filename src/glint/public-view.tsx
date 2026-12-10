@@ -1496,7 +1496,14 @@ export function GameDetailSections({ game }: { game: GlintCard }) {
         <p className="glint-about">{game.description || "The creator hasn't written about this game yet."}</p>
       </section>
 
-      <AiDisclosureSummary variant="glint" value={game.aiDisclosure} />
+      <AiDisclosureSummary
+        variant="glint"
+        value={game.aiDisclosure}
+        aiTagged={Boolean(
+          game.contentRating?.tags?.includes("ai-generated") ||
+            game.contentRating?.moderated?.tags?.includes("ai-generated")
+        )}
+      />
 
       {latestNote && (
         <section className="glint-section glint-changelog" aria-label="What's new">

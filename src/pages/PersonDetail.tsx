@@ -396,10 +396,10 @@ export function PersonDetail() {
       return;
     }
     let active = true;
-    fetch(`${API_ROOT}/public/links/${encodeURIComponent(profile.handle)}`, { credentials: "omit" })
-      .then(res => (res.ok ? (res.json() as Promise<CreatorLinkHubPayload>) : null))
+    fetch(`${API_ROOT}/public/links/${encodeURIComponent(profile.handle)}?optional=1`, { credentials: "omit" })
+      .then(res => (res.ok ? (res.json() as Promise<CreatorLinkHubPayload | { hub: null }>) : null))
       .then(payload => {
-        if (active) setHubData(payload);
+        if (active) setHubData(payload && payload.hub ? (payload as CreatorLinkHubPayload) : null);
       })
       .catch(() => {
         if (active) setHubData(null);

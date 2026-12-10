@@ -294,7 +294,9 @@ export async function request<T = void>(
   if (!options.scope && (method.toUpperCase() === "GET" || options.safeRead))
     return withReadScope(options.signal, () => request<T>(path, method, body, options));
   if (method.toUpperCase() === "GET" || options.safeRead) options.scope?.onRead?.(path);
-  const appScope = applicationRequestScope(application, options.signal);
+  const appScope = options.keepalive
+    ? { signal: options.signal, dispose: () => undefined }
+    : applicationRequestScope(application, options.signal);
   try {
     const captured = { ...options, signal: appScope.signal };
     // Requests that carry the CSRF token wait for the session. A GET sends the same cookie either
@@ -324,7 +326,7 @@ export async function request<T = void>(
       },
       captured
     );
-    if (appScope.signal.aborted || epoch !== sessions[application].epoch) throw abortSession();
+    if (appScope.signal?.aborted || epoch !== sessions[application].epoch) throw abortSession();
     if (!response.ok) {
       const error = responseError(data);
       if (response.status === 401) {

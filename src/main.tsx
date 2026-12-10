@@ -817,7 +817,9 @@ const router = createBrowserRouter([
 registerPrefetchRoutes(router.routes);
 let brandedLocation: string | undefined;
 const applyBranding = (pathname: string, search: string) => {
-  const identity = pathname + search;
+  const application = resolveApplication(pathname, search);
+  const pageTitle = onPlay(pathname) ? "Glint" : brandedTitle(foundryPageLabel(pathname, search));
+  const identity = `${application}:${pathname}:${pageTitle}`;
   if (brandedLocation === identity) return;
   const initial =
     brandedLocation === undefined &&
@@ -828,9 +830,9 @@ const applyBranding = (pathname: string, search: string) => {
       applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
     }
   ).applyApplicationBranding?.(
-    resolveApplication(pathname, search) === "alloy" ? "/alloy/messages" : pathname,
+    application === "alloy" ? "/alloy/messages" : pathname,
     document,
-    initial ? undefined : onPlay(pathname) ? "Glint" : brandedTitle(foundryPageLabel(pathname, search))
+    initial ? undefined : pageTitle
   );
 };
 applyBranding(router.state.location.pathname, router.state.location.search);

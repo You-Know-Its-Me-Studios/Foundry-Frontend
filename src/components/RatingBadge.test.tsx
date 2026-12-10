@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ContentRatingSummary, RatingBadge } from "./RatingBadge";
+import { AiDisclosureSummary } from "./AiDisclosure";
+import { searchSummary } from "./LiveControls";
 
 describe("RatingBadge square Print Pigment Monoblock cards", () => {
   it("renders strict 1:1 square SVGs for all 5 ratings at small and regular sizes without minor age or ID-verified labels on the card", () => {
@@ -35,5 +37,18 @@ describe("RatingBadge square Print Pigment Monoblock cards", () => {
     );
     expect(html).toContain('width="56" height="56"');
     expect(html).toContain("AI-generated");
+  });
+
+  it("keeps AiDisclosureSummary consistent when a listing is tagged AI-generated without component breakdown", () => {
+    const taggedHtml = renderToStaticMarkup(<AiDisclosureSummary value={null} aiTagged />);
+    expect(taggedHtml).toContain("Marked AI-generated in the content rating");
+    expect(taggedHtml).not.toContain("hasn't added an AI disclosure yet");
+    const untaggedHtml = renderToStaticMarkup(<AiDisclosureSummary value={null} />);
+    expect(untaggedHtml).toContain("hasn&#x27;t added an AI disclosure yet");
+  });
+
+  it("preserves raw user search terms without remapping them to category labels", () => {
+    expect(searchSummary("search=game")).toEqual([{ key: "search", value: "game", label: "game" }]);
+    expect(searchSummary("category=game")).toEqual([{ key: "category", value: "game", label: "Games" }]);
   });
 });

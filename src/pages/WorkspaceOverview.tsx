@@ -359,7 +359,7 @@ export function WorkspaceOverview() {
             <Link className="button" to="/projects/new" prefetch="intent">
               + New Project
             </Link>
-            <Link className="button subtle" to="/testing" prefetch="intent">
+            <Link className="button subtle" to="/testing/new" prefetch="intent">
               + New Test Request
             </Link>
           </div>

@@ -42,7 +42,7 @@ export function reportBrowserEvent(
       sessionStorage.setItem("foundry-launch-session", browser);
     }
     // No location, search parameters, exception messages, stacks, or user content.
-    void request("/telemetry", "POST", { browser, area, event }).catch(() => {
+    void request("/telemetry", "POST", { browser, area, event }, { keepalive: true, safeRead: true }).catch(() => {
       sent.delete(key);
     });
   } catch {

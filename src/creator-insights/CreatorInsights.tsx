@@ -291,7 +291,7 @@ function ChartCard({ children }: { children: ReactNode }) {
 export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElement | null }) {
   const [params, setParams] = useSearchParams();
   const membership = useMembership();
-  const membershipPending = Boolean(membership.loading && !membership.data);
+  const membershipPending = Boolean(membership.loading || (!membership.data && !membership.error));
   const isFreeBasicOnly = membership.data?.features["basic-analytics"] === false;
   const isPro = !!membership.data?.features["advanced-reporting"];
   const tabValue = params.get("tab");
@@ -481,7 +481,7 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
     );
   }
   return (
-    <MetricCardProvider>
+    <MetricCardProvider enabled={isPro}>
       <section className="creator-analytics">
         {(() => {
           const actions = (

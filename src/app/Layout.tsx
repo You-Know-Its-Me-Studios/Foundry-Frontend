@@ -204,7 +204,7 @@ function FoundryLayout() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [location.pathname, pageLabel, initializing, application]);
+  }, [location.pathname, location.search, pageLabel, initializing, application]);
   useEffect(() => {
     const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
     return cancelMetadata;

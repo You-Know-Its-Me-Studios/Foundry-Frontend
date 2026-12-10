@@ -46,11 +46,9 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
       )}
       <nav className="authentication-footer" aria-label="Account Help">
         <span>You Know Its Me Studios</span>
-        <span aria-hidden="true">·</span>
         {app === "glint" ? (
           <>
             <Link to={glintPath("/help")}>Help</Link>
-            <span aria-hidden="true">·</span>
             <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>
               {supportContactEmail}
             </a>
@@ -58,7 +56,6 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
         ) : (
           <>
             <Link to="/help">Help</Link>
-            <span aria-hidden="true">·</span>
             <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>
               {supportContactEmail}
             </a>

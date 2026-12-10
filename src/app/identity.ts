@@ -35,8 +35,8 @@ export function useIdentitySync(enabled = true) {
       startedAt = Date.now();
     const tick = async () => {
       if (cancelled || document.visibilityState === "hidden") return;
-      const pending = !current.current?.identityVerified || current.current.identityPending;
-      const reconcile = !!pending && Date.now() - startedAt < 10 * 60000;
+      const pending = Boolean(current.current?.identityPending);
+      const reconcile = pending && Date.now() - startedAt < 10 * 60000;
       await retry(reconcile);
       if (!cancelled)
         timer = setTimeout(

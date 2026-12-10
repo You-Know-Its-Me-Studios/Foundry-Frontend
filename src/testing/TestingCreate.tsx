@@ -1120,7 +1120,7 @@ export function TestingCreate() {
 
                 {pricingMode === "paid" ? (
                   <Field
-                    label="Pay Per Approved Report (USD, $3 to $500)"
+                    label="Pay Per Report (USD, $3 to $500)"
                     name="bountyPerTester"
                     required
                     hint="Nothing charged upfront. You pay each tester directly when you unlock their report."

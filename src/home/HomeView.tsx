@@ -440,7 +440,10 @@ export function HomeView({
           </section>
         )}
 
-        <section className="front-spread" aria-labelledby="foundry-discovery-title">
+        <section
+          className={`front-spread${!roles && !spotlight ? " is-sparse" : ""}`}
+          aria-labelledby="foundry-discovery-title"
+        >
           <div className="front-roles">
             <header className="front-section-head">
               <h2 id="foundry-discovery-title">Open project roles</h2>

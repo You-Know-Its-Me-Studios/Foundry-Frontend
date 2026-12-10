@@ -60,6 +60,8 @@ export function ImageLightbox({
   return createPortal(
     <dialog
       ref={dialog}
+      role="dialog"
+      aria-modal="true"
       className="image-lightbox"
       data-application={application}
       aria-labelledby={titleId}

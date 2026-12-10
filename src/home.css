@@ -273,6 +273,9 @@
   .front-today.is-across ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .front-today.is-across li:last-child a > svg {
+    display: none;
+  }
 }
 
 /* The next-steps slot is always present; when it has nothing to show it takes no row. */
@@ -652,6 +655,14 @@
   .front-spread {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
+  .front-spread.is-sparse {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .front-spread.is-sparse .front-dispatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
 }
 .front-roles,
 .front-dispatches {
@@ -828,7 +839,9 @@
 }
 .front-preview-stage.is-xray {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  min-width: 0;
   padding: 14px 16px;
   background:
     radial-gradient(65% 90% at 95% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 72%),
@@ -839,18 +852,23 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 .front-preview-status {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
   color: var(--success);
   font: 600 12px/1.2 var(--body);
 }
 .front-preview-rows {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -860,6 +878,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   border-radius: var(--radius-md);
   background: var(--surface-2);
@@ -903,7 +924,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
 }
 .front-preview-pill {
   padding: 2px 7px;
@@ -911,8 +934,14 @@
   background: var(--surface-1);
   color: var(--muted);
   font: 600 11px/1.3 var(--body);
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 .front-preview-pill.is-clean {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: var(--success-bg);
   color: var(--success);
 }

@@ -1115,7 +1115,8 @@ function GlintPassSummary() {
   const includedVia = status?.active ? status.includedVia : undefined;
   const activeAmount = status?.active && !includedVia ? status.amount : undefined;
   const offerMonthly = !status?.active ? state.data?.offer?.monthly : undefined;
-  const hasPrice = Boolean(activeAmount || offerMonthly);
+  const offerMonthlyLabel = offerMonthly ? `$${(offerMonthly / 100).toFixed(2)}/mo` : "$3.99/mo";
+  const hasPrice = Boolean(activeAmount);
   return (
     <PricingCard
       titleBadge={status?.active ? "Glint Pass" : "Glint Games"}
@@ -1124,20 +1125,16 @@ function GlintPassSummary() {
           ? "Included"
           : activeAmount
             ? `$${(activeAmount / 100).toFixed(2)}`
-            : offerMonthly
-              ? `$${(offerMonthly / 100).toFixed(2)}`
-              : status?.active
-                ? "Active"
-                : "Free"
+            : status?.active
+              ? "Active"
+              : "Free"
       }
       valueKind={hasPrice ? "amount" : "text"}
       priceSuffix={
-        !hasPrice
+        !hasPrice || !status?.active
           ? undefined
-          : status?.active
-            ? status.plan === "annual"
-              ? "/ year"
-              : "/ month"
+          : status.plan === "annual"
+            ? "/ year"
             : "/ month"
       }
       status={
@@ -1160,7 +1157,7 @@ function GlintPassSummary() {
             : status.cancelAtPeriodEnd
               ? "Auto-renewal is off. Unlimited free-game time stays active until your period ends."
               : "Unlimited free-game play time on Glint across desktop and mobile."
-          : "Includes monthly free-game time on Glint. Upgrade to Glint Pass ($3.99/mo) or any paid Foundry plan for unlimited play."
+          : `Includes monthly free-game time on Glint. Upgrade to Glint Pass (${offerMonthlyLabel}) or any paid Foundry plan for unlimited play.`
       }
       action={
         <a

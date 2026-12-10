@@ -220,7 +220,7 @@ it("keeps clear 4-pillar benefit copy below 25 items and swaps to numeric counts
   expect(doors[0]).toContain("Define roles");
   expect(doors[0]).not.toContain("1 project");
   expect(doors[1]).toContain("2. Test");
-  expect(doors[1]).toContain("merit-ranked");
+  expect(doors[1]).toContain("Proven+");
   expect(doors[2]).toContain("3. Ship & Sell");
   expect(doors[2]).toContain("25 products");
   expect(doors[3]).toContain("4. Play");

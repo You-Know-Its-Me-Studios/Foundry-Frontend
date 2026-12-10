@@ -87,6 +87,7 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("Workspace");
     expect(text).toContain("+ New Project");
     expect(text).toContain("+ New Test Request");
+    expect(host.querySelector('a[href="/testing/new"]')?.textContent).toContain("+ New Test Request");
     expect(text).toContain("Start or Import a Project");
     expect(text).toContain("Run or Take a Test");
     expect(text).toContain("Publish a Product or Course");

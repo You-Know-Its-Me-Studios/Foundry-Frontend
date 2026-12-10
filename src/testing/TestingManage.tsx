@@ -487,7 +487,8 @@ export function TestingManage() {
     setActionBusy("resume");
     setError(undefined);
     try {
-      await testingApi.resume(data.request.id);
+      const resumed = await testingApi.resume(data.request.id);
+      setData(prev => (prev ? { ...prev, request: resumed.request } : prev));
       toast("Test request resumed and open for new claims.");
       await load();
     } catch (err) {
@@ -502,7 +503,8 @@ export function TestingManage() {
     setActionBusy("close");
     setError(undefined);
     try {
-      await testingApi.close(data.request.id);
+      const closed = await testingApi.close(data.request.id);
+      setData(prev => (prev ? { ...prev, request: closed.request } : prev));
       setShowCloseModal(false);
       toast("Test request closed. No new claims will be accepted.");
       await load();

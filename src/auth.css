@@ -305,10 +305,11 @@
 .authentication-footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  align-items: center;
+  gap: 6px 14px;
   margin: -8px 0 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 13px;
 }
 .authentication-footer a {
   color: inherit;

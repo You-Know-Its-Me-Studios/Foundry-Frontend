@@ -26,6 +26,7 @@ import "../courses/foundry-learning.css";
 import "../courses/course-tests.css";
 import "../components/TeamLicense.module.css";
 import "../pages/roadmap.css";
+import "../testing/testing.css";
 import "../markdown.css";
 import "../blog.css";
 import "../help.css";

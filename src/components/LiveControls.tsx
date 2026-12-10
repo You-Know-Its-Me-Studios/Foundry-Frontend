@@ -20,14 +20,18 @@ export function searchSummary(query: string): { key: string; value: string; labe
         !["sort", "page", "workingStart", "workingEnd", "workingTimezone", "overlap"].includes(key)
     )
     .flatMap(([key, values]) =>
-      values
-        .split(",")
-        .filter(Boolean)
-        .map(value => ({
-          key,
-          value,
-          label: optionLabels.get(value) || enumLabel(value)
-        }))
+      key === "search" || key === "q"
+        ? values.trim()
+          ? [{ key, value: values, label: values }]
+          : []
+        : values
+            .split(",")
+            .filter(Boolean)
+            .map(value => ({
+              key,
+              value,
+              label: optionLabels.get(value) || enumLabel(value)
+            }))
     )
     .concat(
       new URLSearchParams(query).has("overlap")

@@ -106,7 +106,7 @@
   top: calc(100% + 6px);
   left: 0;
   z-index: 160;
-  width: max(100%, min(440px, calc(100vw - 24px)));
+  width: max(100%, min(500px, calc(100vw - 24px)));
   max-height: min(560px, calc(100dvh - var(--family-bar-height, 56px) - 24px));
   overflow-x: hidden;
   overflow-y: auto;
@@ -135,17 +135,17 @@
 .root .scope {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 40px;
   min-height: 0;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   color: var(--ink-2);
-  font: 500 var(--type-14) / 1 var(--font-sans);
+  font: 500 13.5px / 1 var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }

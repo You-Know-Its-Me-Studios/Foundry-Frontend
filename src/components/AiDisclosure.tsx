@@ -127,9 +127,11 @@ export function AiDisclosureEditor({
 
 export function AiDisclosureSummary({
   value,
+  aiTagged = false,
   variant = "foundry"
 }: {
   value?: AiAuthorshipDisclosure | null;
+  aiTagged?: boolean;
   variant?: "foundry" | "glint";
 }) {
   if (!value) {
@@ -137,7 +139,9 @@ export function AiDisclosureSummary({
       <section className={variant === "glint" ? "ai-disclosure-summary" : "commerce-product-notices"}>
         <h3>AI Authorship Disclosure</h3>
         <p className={variant === "glint" ? "ai-disclosure-muted" : "small muted"}>
-          The creator hasn't added an AI disclosure yet.
+          {aiTagged
+            ? "Marked AI-generated in the content rating. The creator hasn't added a component-level breakdown yet."
+            : "The creator hasn't added an AI disclosure yet."}
         </p>
       </section>
     );

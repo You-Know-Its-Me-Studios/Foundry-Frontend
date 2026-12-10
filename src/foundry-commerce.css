@@ -792,7 +792,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0;
+  padding: 4px 8px;
+  margin: -4px -8px;
   font: inherit;
   line-height: inherit;
   color: inherit;
@@ -801,6 +802,12 @@
   background: none;
   border: 0;
   border-radius: var(--radius-md);
+}
+.market-xray-trigger > * {
+  pointer-events: none;
+}
+#package-xray-heading {
+  scroll-margin-top: 96px;
 }
 .market-xray-trigger:hover .xray-label {
   color: var(--text);

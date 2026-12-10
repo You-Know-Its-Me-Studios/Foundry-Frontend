@@ -9,6 +9,7 @@ import {
 } from "react";
 import { usePerson } from "../app/state";
 import { tool } from "../components/MembershipTools";
+import { ServiceError } from "../domain/models";
 
 export type MetricCardStyle = "number" | "donut" | "line" | "bar";
 type Choice = MetricCardStyle | "default";
@@ -93,7 +94,11 @@ function loadPreferences(id: string, store: PreferenceStore) {
       store.loaded = true;
       publish(store, next);
     })
-    .catch(() => {
+    .catch(error => {
+      if (error instanceof ServiceError && error.code === "PERMISSION") {
+        store.loaded = true;
+        return;
+      }
       if (store.loadAttempts < 3)
         setTimeout(() => loadPreferences(id, store), store.loadAttempts * 1000);
     })
@@ -156,19 +161,25 @@ function choose(id: string, store: PreferenceStore, cardId: string, choice: Choi
   schedule(id, store, cardId, 180);
 }
 
-export function MetricCardProvider({ children }: { children: ReactNode }) {
+export function MetricCardProvider({
+  children,
+  enabled = true
+}: {
+  children: ReactNode;
+  enabled?: boolean;
+}) {
   const person = usePerson();
   const accountId = person?.id;
   const store = useMemo(() => accountStore(accountId), [accountId]);
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   useEffect(() => {
-    if (accountId) loadPreferences(accountId, store);
-  }, [accountId, store]);
+    if (enabled && accountId) loadPreferences(accountId, store);
+  }, [enabled, accountId, store]);
   const setStyle = useCallback(
     (cardId: string, style: Choice) => {
-      if (accountId) choose(accountId, store, cardId, style);
+      if (enabled && accountId) choose(accountId, store, cardId, style);
     },
-    [accountId, store]
+    [enabled, accountId, store]
   );
   const context = useMemo(
     () => ({ styles: snapshot.styles, setStyle }),

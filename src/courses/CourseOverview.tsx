@@ -76,7 +76,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
         <CoursePreviewBar courseId={courseId} returnTo={returnTo} />
       ) : (
         <nav className="learning-course-breadcrumb detail-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/learning">Courses</Link>
+          <Link to="/learning/courses">Courses</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{data?.details.title || "Course"}</span>
         </nav>

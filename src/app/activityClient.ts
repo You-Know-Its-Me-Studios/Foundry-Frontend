@@ -1,3 +1,4 @@
+import { ServiceError } from "../domain/models";
 import { request } from "../services/api";
 import { routeApplication, routePattern } from "./activityRoute";
 
@@ -258,9 +259,12 @@ export async function flushEvents(): Promise<void> {
   sending = true;
   const batch = queue.splice(0, 50);
   try {
-    await request("/analytics/events", "POST", { events: batch });
-  } catch {
-    queue = [...batch, ...queue].slice(-100);
+    await request("/analytics/events", "POST", { events: batch }, { keepalive: true, safeRead: true });
+  } catch (error) {
+    // Drop non-retryable validation or permission rejections so one bad event never loops forever.
+    const permanent =
+      error instanceof ServiceError && ["VALIDATION", "PERMISSION"].includes(error.code);
+    if (!permanent) queue = [...batch, ...queue].slice(-100);
   } finally {
     sending = false;
     if (queue.length) {

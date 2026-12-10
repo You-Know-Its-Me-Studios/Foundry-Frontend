@@ -345,11 +345,9 @@ export function MarketplaceEditor() {
   const observedEditorStage = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (observedEditorStage.current === editorStage) return;
-    trackWorkflow(
-      "marketplace-publish",
-      editorStage,
-      observedEditorStage.current === undefined ? "enter" : "step"
-    );
+    const isInitial = observedEditorStage.current === undefined;
+    const step = editorStage === "product" ? (isInitial ? "editor-open" : "details") : editorStage;
+    trackWorkflow("marketplace-publish", step, isInitial ? "enter" : "step");
     observedEditorStage.current = editorStage;
   }, [editorStage]);
   const sectionTarget = SECTION_FOR_STAGE[params.get("stage") || ""];

@@ -987,7 +987,8 @@ export const testingApi = {
 
   get: (id: string, signal?: AbortSignal) =>
     request<TestRequestDetailResponse>(`/testing/${encodeURIComponent(id)}`, "GET", undefined, {
-      signal
+      signal,
+      noStore: true
     }),
 
   reputation: (profileId: string, signal?: AbortSignal) =>
@@ -1040,7 +1041,7 @@ export const testingApi = {
       `/testing/${encodeURIComponent(requestId)}/submissions`,
       "GET",
       undefined,
-      { signal }
+      { signal, noStore: true }
     ),
 
   paySubmission: (submissionId: string, input: { rating: number; note?: string }) =>

@@ -414,7 +414,7 @@ try {
   assert.match(pricingText, /\+250 GB R2 Storage/);
   checks += 4;
   // Business cards open by unguessable link: served as the application, never indexed.
-  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/card/AbCdEfGhIjKlMnOpQrStUv"]) {
+  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/card/AbCdEfGhIjKlMnOpQrStUv", "/testing/test-demo-1", "/testing/manage/test-demo-1", "/testing/claims/claim-demo-1"]) {
     const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root">(?:<\/div>|<header class="family-bar family-bar-static")/); assert.doesNotMatch(response.body, /id="foundry-public-snapshot"/); checks++;
   }
   const protectedLesson = await get("/learning/courses/public/lessons/paid-lesson");

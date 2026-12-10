@@ -134,3 +134,15 @@ it("preserves a larger legitimately paginated direct population", () => {
     directConversations(applyNavigationConversation(direct, conversation("new")))
   ).toHaveLength(80);
 });
+
+it("updates an existing Hub room in-place without reordering sibling rooms", () => {
+  const openFloor = conversation("room-1", { kind: "room", communityId: "hub-1", subject: "open-floor" });
+  const decisions = conversation("room-2", { kind: "room", communityId: "hub-1", subject: "decisions-and-direction" });
+  const feedback = conversation("room-3", { kind: "room", communityId: "hub-1", subject: "shipped-and-feedback" });
+  const updated = applyNavigationConversation(
+    [openFloor, decisions, feedback],
+    { ...openFloor, lastMessage: "hello", updatedAt: "2026-12-10T22:00:00Z" }
+  );
+  expect(updated.map(row => row.id)).toEqual(["room-1", "room-2", "room-3"]);
+  expect(updated[0].lastMessage).toBe("hello");
+});

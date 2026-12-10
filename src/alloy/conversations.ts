@@ -32,7 +32,11 @@ export function applyNavigationConversation(
     !conversations.some(row => row.id === conversation.id)
   )
     return conversations;
-  const rows = [...conversations.filter(row => row.id !== conversation.id), conversation];
+  const existingIndex = conversations.findIndex(row => row.id === conversation.id);
+  const rows =
+    existingIndex >= 0
+      ? conversations.map((row, index) => (index === existingIndex ? conversation : row))
+      : [...conversations, conversation];
   const contextual = rows.filter(row => !isDirectConversation(row));
   const maximum = Math.max(50, conversations.filter(isDirectConversation).length);
   return [...contextual, ...directConversations(rows).slice(0, maximum)];
