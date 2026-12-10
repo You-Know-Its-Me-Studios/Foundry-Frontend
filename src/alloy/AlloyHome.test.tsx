@@ -148,13 +148,17 @@ const settle = (save: () => void) =>
 
 describe("Alloy Pulse post actions (zero vanity + Fork)", () => {
   it("omits likes, reposts, and view counts while rendering Reply, Fork, Bookmark, and Copy Link", async () => {
-    await render(<Card initial={post({ replyCount: 3 })} />);
+    await render(<Card key="zero-replies" initial={post({ replyCount: 0 })} />);
     expect(host.querySelector(".alloy-home-like, .alloy-home-repost, .alloy-home-impressions")).toBeNull();
-    expect(host.querySelector(".alloy-home-fork")).not.toBeNull();
-    expect(host.querySelector(".alloy-home-fork")?.textContent).toContain("Fork");
-    expect(host.querySelector('[aria-label="Reply, 3 replies"]')).not.toBeNull();
+    expect(host.querySelector(".alloy-home-reply")?.textContent?.trim()).toBe("Reply");
+    expect(host.querySelector(".alloy-home-reply .alloy-home-count")).toBeNull();
+    expect(host.querySelector(".alloy-home-fork")?.textContent?.trim()).toBe("Fork");
     expect(host.querySelector(".alloy-home-bookmark")).not.toBeNull();
     expect(host.querySelector(".alloy-home-share")).not.toBeNull();
+
+    await render(<Card key="with-replies" initial={post({ replyCount: 3 })} />);
+    expect(host.querySelector('[aria-label="Reply, 3 replies"]')?.textContent).toContain("Reply");
+    expect(host.querySelector(".alloy-home-reply .alloy-home-count")?.textContent).toBe("3");
   });
 
   it("renders a ForkedPostCard on forked posts and an unavailable placeholder when the original was deleted", async () => {

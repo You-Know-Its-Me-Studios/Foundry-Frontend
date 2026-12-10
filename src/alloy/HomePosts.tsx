@@ -271,14 +271,13 @@ function ReportDialog({ post, close }: { post: HomePost; close: () => void }) {
 const OWN_CLICKS =
   "a, button, input, textarea, select, label, summary, pre, code, dialog, [role='menu']";
 
-/** One post or reply with its actions. Signed-out visitors see counts only. */
-/** Counts beside action icons, compact (999, 1.2K, 12K, 1.2M), so none passes four characters. */
+/** Compact reply count shown only when a post has replies (never an empty placeholder slot). */
 const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
-/** An action's reply count in its fixed slot, empty at 0 so layout stays steady. */
-function Count({ value }: { value: number }) {
+function ReplyCount({ value }: { value: number }) {
+  if (value <= 0) return null;
   return (
     <span className="alloy-home-count" aria-hidden="true">
-      {value > 0 ? compact.format(value) : ""}
+      {compact.format(value)}
     </span>
   );
 }
@@ -405,12 +404,17 @@ export function PostCard({
   const shareButton = (
     <button
       type="button"
-      className="alloy-home-share"
+      className={`alloy-home-share${linkCopied ? " is-copied" : ""}`}
+      title={linkCopied ? "Link copied" : "Copy Link"}
       aria-label={linkCopied ? "Link copied" : "Copy Link"}
       onClick={copyLink}
     >
-      <LinkSimple size={16} />
-      {linkCopied && <span>Copied</span>}
+      {linkCopied ? <Check size={16} aria-hidden="true" /> : <LinkSimple size={16} aria-hidden="true" />}
+      {linkCopied && (
+        <span className="alloy-home-share-tip" role="status">
+          Copied
+        </span>
+      )}
     </button>
   );
   // Bookmark changes on the tap and saves in the background (homeToggle.ts).
@@ -554,6 +558,7 @@ export function PostCard({
                 {onReply ? (
                   <button
                     type="button"
+                    className="alloy-home-reply"
                     aria-label={
                       post.replyToId
                         ? "Reply"
@@ -561,13 +566,19 @@ export function PostCard({
                     }
                     onClick={() => onReply(post)}
                   >
-                    <ChatCircle size={16} />
-                    <Count value={post.replyToId ? 0 : post.replyCount} />
+                    <ChatCircle size={16} aria-hidden="true" />
+                    <span>Reply</span>
+                    <ReplyCount value={post.replyToId ? 0 : post.replyCount} />
                   </button>
                 ) : (
-                  <Link to={thread} aria-label={`Reply, ${post.replyCount} ${post.replyCount === 1 ? "reply" : "replies"}`}>
-                    <ChatCircle size={16} />
-                    <Count value={post.replyToId ? 0 : post.replyCount} />
+                  <Link
+                    to={thread}
+                    className="alloy-home-reply"
+                    aria-label={`Reply, ${post.replyCount} ${post.replyCount === 1 ? "reply" : "replies"}`}
+                  >
+                    <ChatCircle size={16} aria-hidden="true" />
+                    <span>Reply</span>
+                    <ReplyCount value={post.replyToId ? 0 : post.replyCount} />
                   </Link>
                 )}
                 {!post.replyToId && (
@@ -584,19 +595,25 @@ export function PostCard({
                 <button
                   type="button"
                   className="alloy-home-bookmark"
+                  title={post.bookmarked ? "Remove Bookmark" : "Bookmark"}
                   aria-pressed={post.bookmarked}
                   aria-label={post.bookmarked ? "Remove Bookmark" : "Bookmark"}
                   onClick={bookmark.toggle}
                 >
-                  <BookmarkSimple size={16} weight={post.bookmarked ? "fill" : "regular"} />
+                  <BookmarkSimple size={16} weight={post.bookmarked ? "fill" : "regular"} aria-hidden="true" />
                 </button>
                 {shareButton}
               </>
             ) : (
               <>
-                <Link to={thread} aria-label={`${post.replyCount} ${post.replyCount === 1 ? "reply" : "replies"}`}>
-                  <ChatCircle size={16} />
-                  <Count value={post.replyToId ? 0 : post.replyCount} />
+                <Link
+                  to={thread}
+                  className="alloy-home-reply"
+                  aria-label={`${post.replyCount} ${post.replyCount === 1 ? "reply" : "replies"}`}
+                >
+                  <ChatCircle size={16} aria-hidden="true" />
+                  <span>{post.replyCount > 0 ? "Replies" : "Reply"}</span>
+                  <ReplyCount value={post.replyToId ? 0 : post.replyCount} />
                 </Link>
                 {shareButton}
               </>

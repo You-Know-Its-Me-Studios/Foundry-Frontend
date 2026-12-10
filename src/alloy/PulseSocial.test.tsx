@@ -367,16 +367,15 @@ describe("Scheduled Pulse posts and Devlog Digest wiring", () => {
 });
 
 describe("Pulse feed framing, thread toolbar removal, and mobile composer collapse", () => {
-  it("renders Stream tab (chronological) and consolidates tags + No AI Drops into one filter bar row with zero clout counters", async () => {
+  it("renders Stream tab (chronological) and tag pills without No AI Drops or vanity clout counters", async () => {
     await render(<HomeFeedPage />);
     const tabs = [...host.querySelectorAll('[role="tablist"] [role="tab"]')].map(t => t.textContent);
     expect(tabs).toEqual(["Stream", "Following", "Activity", "Bookmarks"]);
     const bar = host.querySelector(".alloy-home-filterbar");
     expect(bar).not.toBeNull();
     const tags = [...bar!.querySelectorAll('[aria-label="Filter by tag"] button')].map(b => b.textContent);
-    const options = [...bar!.querySelectorAll('[aria-label="Feed view options"] button')].map(b => b.textContent);
     expect(tags).toEqual(["All", "Shipped", "Build Log", "Feedback", "Code", "Recruiting"]);
-    expect(options).toEqual(["No AI Drops"]);
+    expect(bar!.textContent).not.toContain("No AI Drops");
     expect(host.querySelector(".alloy-home-like, .alloy-home-repost, .alloy-home-impressions")).toBeNull();
   });
 

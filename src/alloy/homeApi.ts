@@ -182,7 +182,6 @@ export type NewPost = {
 /** Stream and Following are both strictly chronological (newest first). A tag or search narrows either. */
 export type FeedFilter = {
   tab: "stream" | "following";
-  noSlop?: boolean;
   tag?: HomeTag;
   q?: string;
 };
@@ -227,7 +226,6 @@ const at = (id: string) => encodeURIComponent(id);
 function feedQuery(filter: FeedFilter, after?: string) {
   const params = new URLSearchParams();
   if (filter.tab !== "stream") params.set("tab", filter.tab);
-  if (filter.noSlop) params.set("noSlop", "true");
   if (filter.tag) params.set("tag", filter.tag);
   if (filter.q) params.set("q", filter.q);
   if (after) params.set("after", after);
