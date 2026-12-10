@@ -88,7 +88,7 @@
 .account-page-footer:has(> .account-save-footer[data-dirty]) {
   position: sticky;
   bottom: 0;
-  z-index: 10;
+  z-index: 40;
   padding: 12px 6px 14px 0;
   background: var(--bg);
   border-top: 1px solid var(--line);
@@ -101,17 +101,27 @@
     margin-left: auto;
   }
 }
+@media (max-width: 767px) {
+  /* Keep the sticky Save bar directly above the fixed phone tab bar so Save is never covered. */
+  html[data-phone-tabs] .account-page-footer:has(> .account-save-footer[data-dirty]) {
+    bottom: calc(var(--phone-tabs-height, 56px) + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    margin-inline: calc(var(--page-frame-gutter, 20px) * -1);
+    padding: 10px var(--page-frame-gutter, 20px);
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 0.16);
+  }
+}
 @media (max-width: 760px) {
   .account-page > .page-head > div:first-child {
     flex: 0 1 auto;
     width: 100%;
   }
 }
-/* Phones: the sticky Save bar stays compact above the home indicator. */
+/* Phones without bottom tab bar: keep the sticky Save bar compact above the home indicator. */
 @media (max-width: 600px) {
-  .account-page-footer:has(> .account-save-footer[data-dirty]) {
+  html:not([data-phone-tabs]) .account-page-footer:has(> .account-save-footer[data-dirty]) {
     gap: 8px;
-    padding: 8px 12px;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding: 10px 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
 }

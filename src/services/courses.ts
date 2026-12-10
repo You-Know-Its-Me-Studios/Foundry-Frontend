@@ -114,8 +114,12 @@ export const courseServices = {
       "POST",
       { revision, updateMessage }
     ),
-  action: (id: string, revision: number, action: "unpublish" | "delete") =>
-    request(`${root}/${path(id)}/actions`, "POST", { revision, action }),
+  action: (id: string, revision: number, action: "unpublish" | "delete", deleteFiles?: boolean) =>
+    request(`${root}/${path(id)}/actions`, "POST", {
+      revision,
+      action,
+      ...(action === "delete" && deleteFiles !== undefined ? { deleteFiles } : {})
+    }),
   overview: (id: string, version?: number, preview = false) =>
     request<CourseOverview>(`${root}/${path(id)}${query(version, preview)}`),
   lesson: (id: string, lessonId: string, version?: number, preview = false) =>

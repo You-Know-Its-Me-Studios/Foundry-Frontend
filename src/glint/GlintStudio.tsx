@@ -379,6 +379,7 @@ function StudioGameWorkspace({
   const [publishError, setPublishError] = useState("");
   const [reviewOpen, setReviewOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteAssociatedFiles, setDeleteAssociatedFiles] = useState(true);
   const navigate = useNavigate();
   const editor = useStudioGameDraft(value, onSaved);
 
@@ -445,7 +446,15 @@ function StudioGameWorkspace({
               Private preview
             </button>
           )}
-          <button type="button" className="glint-button" disabled={busy} onClick={() => setConfirmDelete(true)}>
+          <button
+            type="button"
+            className="glint-button"
+            disabled={busy}
+            onClick={() => {
+              setDeleteAssociatedFiles(true);
+              setConfirmDelete(true);
+            }}
+          >
             Delete game
           </button>
         </div>
@@ -453,9 +462,38 @@ function StudioGameWorkspace({
       {confirmDelete && (
         <div className="studio-delete-confirm" role="alertdialog" aria-labelledby="studio-delete-title">
           <p id="studio-delete-title">
-            Delete {game.title} for good? Its builds, achievements and leaderboards go with it. A game players have bought or
+            Delete {game.title} for good? Its achievements and leaderboards go with it. A game players have bought or
             claimed can only be unpublished.
           </p>
+          <fieldset style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px", margin: "8px 0 12px", display: "grid", gap: 6 }}>
+            <legend style={{ fontWeight: 600, fontSize: 13, padding: "0 4px" }}>
+              Do you want to delete the associated files as well?
+            </legend>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+              <input
+                type="radio"
+                name="delete-game-files"
+                checked={deleteAssociatedFiles}
+                disabled={busy}
+                onChange={() => setDeleteAssociatedFiles(true)}
+              />
+              <span>
+                <strong>Yes:</strong> Permanently delete uploaded build files too.
+              </span>
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+              <input
+                type="radio"
+                name="delete-game-files"
+                checked={!deleteAssociatedFiles}
+                disabled={busy}
+                onChange={() => setDeleteAssociatedFiles(false)}
+              />
+              <span>
+                <strong>No:</strong> Keep uploaded build files in My Files.
+              </span>
+            </label>
+          </fieldset>
           <div className="glint-actions">
             <button
               type="button"
@@ -465,8 +503,8 @@ function StudioGameWorkspace({
                 setBusy(true);
                 setPublishError("");
                 try {
-                  await studioApi.deleteGame(game.id);
-                  toast("Game deleted.");
+                  await studioApi.deleteGame(game.id, deleteAssociatedFiles);
+                  toast(deleteAssociatedFiles ? "Game and build files deleted." : "Game deleted. Build files kept in My Files.");
                   navigate(glintPath("/studio"), { replace: true });
                 } catch (failure) {
                   setPublishError(failure instanceof Error ? failure.message : "The game couldn't be deleted. Try again.");
@@ -475,7 +513,7 @@ function StudioGameWorkspace({
                 }
               }}
             >
-              Delete game
+              {deleteAssociatedFiles ? "Delete game & files" : "Delete game (keep files)"}
             </button>
             <button type="button" className="glint-button" disabled={busy} onClick={() => setConfirmDelete(false)}>
               Cancel

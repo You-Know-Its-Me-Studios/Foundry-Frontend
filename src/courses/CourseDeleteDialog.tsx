@@ -17,6 +17,7 @@ export function CourseDeleteDialog({
   const [managed, setManaged] = useState<Awaited<ReturnType<typeof courseServices.manage>>>();
   const [error, setError] = useState<Error>(),
     [pending, setPending] = useState(false),
+    [deleteAssociatedFiles, setDeleteAssociatedFiles] = useState(true),
     [retry, setRetry] = useState(0);
   const busy = useRef(false),
     alive = useRef(true);
@@ -44,7 +45,7 @@ export function CourseDeleteDialog({
     setPending(true);
     setError(undefined);
     try {
-      await courseServices.action(courseId, managed.course.revision, "delete");
+      await courseServices.action(courseId, managed.course.revision, "delete", deleteAssociatedFiles);
       onDeleted();
     } catch (value) {
       if (alive.current)
@@ -59,8 +60,8 @@ export function CourseDeleteDialog({
   return (
     <Modal title="Delete Course" onClose={onClose} dismissible={!pending}>
       <p>
-        Permanently delete <strong>{title}</strong>, its drafts, published versions and files stored
-        for this course? Original files copied from My Files are preserved. This cannot be undone.
+        Permanently delete <strong>{title}</strong>, its drafts, and published versions? This cannot
+        be undone.
       </p>
       {!managed && !error && <InlineLoader label="Checking course deletion…" />}
       {managed && !managed.deletion.canDelete && (
@@ -68,6 +69,37 @@ export function CourseDeleteDialog({
           {managed.deletion.reason ||
             "This course can't be deleted because it has enrollment or purchase history."}
         </p>
+      )}
+      {managed?.deletion.canDelete && (
+        <fieldset className="stack-sm" style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "12px 14px", margin: "4px 0 8px" }}>
+          <legend style={{ fontWeight: 600, fontSize: 14, padding: "0 4px" }}>
+            Do you want to delete the associated files as well?
+          </legend>
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer" }}>
+            <input
+              type="radio"
+              name="delete-course-files"
+              checked={deleteAssociatedFiles}
+              disabled={pending}
+              onChange={() => setDeleteAssociatedFiles(true)}
+            />
+            <span>
+              <strong>Yes:</strong> Permanently delete files uploaded to this course.
+            </span>
+          </label>
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer" }}>
+            <input
+              type="radio"
+              name="delete-course-files"
+              checked={!deleteAssociatedFiles}
+              disabled={pending}
+              onChange={() => setDeleteAssociatedFiles(false)}
+            />
+            <span>
+              <strong>No:</strong> Keep uploaded files in My Files.
+            </span>
+          </label>
+        </fieldset>
       )}
       <ErrorBox error={error} />
       <div className="actions end">
@@ -99,7 +131,11 @@ export function CourseDeleteDialog({
           disabled={pending || !managed?.deletion.canDelete}
           onClick={() => void remove()}
         >
-          {pending ? "Deleting…" : "Permanently Delete Course"}
+          {pending
+            ? "Deleting…"
+            : deleteAssociatedFiles
+              ? "Delete Course & Files"
+              : "Delete Course (Keep Files)"}
         </button>
       </div>
     </Modal>

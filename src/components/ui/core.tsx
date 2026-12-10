@@ -309,7 +309,8 @@ export function Confirm({
   confirmLabel,
   onClose,
   onConfirm,
-  intent = "danger"
+  intent = "danger",
+  children
 }: {
   title: string;
   body: string;
@@ -317,11 +318,13 @@ export function Confirm({
   intent?: "danger" | "primary" | "neutral";
   onClose: () => void;
   onConfirm: () => Promise<unknown>;
+  children?: ReactNode;
 }) {
   const task = useTask();
   return (
     <Modal title={title} onClose={onClose} dismissible={!task.pending}>
       <p className="muted">{body}</p>
+      {children}
       <ErrorBox error={task.error} />
       <div className="actions end">
         <button type="button" className="button subtle" disabled={task.pending} onClick={onClose}>

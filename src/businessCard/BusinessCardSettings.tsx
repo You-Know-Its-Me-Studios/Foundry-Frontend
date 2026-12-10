@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
-import { DownloadSimple, FileText, Plus, ShareNetwork, Trash } from "@/components/icons";
+import { Check, CloudArrowUp, DownloadSimple, FileText, Plus, ShareNetwork, Trash } from "@/components/icons";
 import { PresenceHubBar } from "../components/PresenceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { useExpansion } from "../app/expansion";
@@ -379,6 +379,21 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
       className={`business-card-settings ${styles.editorPage}`}
       actions={
         <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={dirty || !saved.saved ? "button" : "button subtle"}
+            disabled={task.pending || (!dirty && saved.saved)}
+            onClick={() => {
+              if (!task.pending) void persist("Business card saved.");
+            }}
+          >
+            {dirty || !saved.saved ? (
+              <CloudArrowUp size={18} aria-hidden="true" />
+            ) : (
+              <Check size={18} aria-hidden="true" />
+            )}
+            {task.pending ? "Saving…" : dirty || !saved.saved ? "Save Changes" : "Saved"}
+          </button>
           <button type="button" className="button subtle" disabled={exporting !== null} onClick={() => void downloadPng()}>
             <DownloadSimple size={18} aria-hidden="true" />
             {exporting === "png" ? "Exporting PNG…" : "Download PNG"}
@@ -387,7 +402,12 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
             <FileText size={18} aria-hidden="true" />
             {exporting === "pdf" ? "Building PDF…" : "Download Print PDF"}
           </button>
-          <button type="button" className="button" disabled={task.pending} onClick={() => void share()}>
+          <button
+            type="button"
+            className={dirty || !saved.saved ? "button subtle" : "button"}
+            disabled={task.pending}
+            onClick={() => void share()}
+          >
             <ShareNetwork size={20} aria-hidden="true" />
             Share Digital Card
           </button>
@@ -443,7 +463,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
         />
       )}
 
-      <div style={{ display: "grid", gap: 22, minWidth: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 22, minWidth: 0 }}>
         <CanvasCardStudio
           ref={studioRef}
           activeTemplate={starterTemplateOf(draft.template)}
@@ -452,6 +472,14 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
           initialLayout={draft.canvasLayout}
           onSelectTemplate={(template) => update({ template })}
           onLayoutChange={handleLayoutChange}
+          saveAction={{
+            dirty,
+            saved: saved.saved,
+            pending: task.pending,
+            onSave: () => {
+              if (!task.pending) void persist("Business card saved.");
+            }
+          }}
         />
 
         <div className={styles.layout}>

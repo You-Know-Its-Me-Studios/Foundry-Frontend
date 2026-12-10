@@ -163,6 +163,7 @@ export function MarketplaceEditor() {
     [form, setForm] = useState<MarketProductInput>(blankProduct),
     [dirty, setDirty] = useState(false),
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon" | "delete">(),
+    [deleteAssociatedFiles, setDeleteAssociatedFiles] = useState(true),
     [publishingProduct, setPublishingProduct] = useState(false),
     // "publish" retries the publish after setup; "setup" only refreshes the checklist.
     [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false),
@@ -1486,12 +1487,18 @@ export function MarketplaceEditor() {
               <section className="panel">
                 <h2>Delete Product</h2>
                 <p className="muted">
-                  Permanently deletes this product, its releases, and its files. If anyone has
-                  bought or claimed it, you can't delete it; delist it instead so existing buyers
-                  keep access.
+                  Permanently deletes this product and its releases. You can choose whether to delete
+                  its uploaded files or keep them in My Files. If anyone has bought or claimed it,
+                  delist it instead so existing buyers keep access.
                 </p>
                 <div className="actions">
-                  <button className="button danger" onClick={() => setConfirm("delete")}>
+                  <button
+                    className="button danger"
+                    onClick={() => {
+                      setDeleteAssociatedFiles(true);
+                      setConfirm("delete");
+                    }}
+                  >
                     Delete Product
                   </button>
                 </div>
@@ -1534,7 +1541,7 @@ export function MarketplaceEditor() {
                       : "Automated checks must pass. Paid releases use the applicable annual allowance."
                 }`
               : confirm === "delete"
-                ? "The product, its releases and its files are removed for good. This can't be undone."
+                ? "This removes the product and its releases for good. This can't be undone."
                 : "New purchases and free claims will stop. Existing buyers keep their access, and uncharged preorders will be canceled."
           }
           confirmLabel={
@@ -1543,7 +1550,9 @@ export function MarketplaceEditor() {
               : confirm === "abandon"
                 ? "Abandon Preorder"
                 : confirm === "delete"
-                  ? "Delete Product"
+                  ? deleteAssociatedFiles
+                    ? "Delete Product & Files"
+                    : "Delete Product (Keep Files)"
                   : "Delist Product"
           }
           onClose={() => setConfirm(undefined)}
@@ -1552,8 +1561,12 @@ export function MarketplaceEditor() {
             if (confirm === "publish") setPublishingProduct(true);
             try {
               if (confirm === "delete") {
-                await market.productAction(id, "delete");
-                toast?.("Product Deleted.");
+                await market.productAction(id, "delete", { deleteFiles: deleteAssociatedFiles });
+                toast?.(
+                  deleteAssociatedFiles
+                    ? "Product and associated files deleted."
+                    : "Product deleted. Files kept in My Files."
+                );
                 setConfirm(undefined);
                 navigated = true;
                 navigate("/workspace/store", { replace: true });
@@ -1599,7 +1612,37 @@ export function MarketplaceEditor() {
               if (!navigated) await latestState.current.refresh();
             }
           }}
-        />
+        >
+          {confirm === "delete" && (
+            <fieldset className="stack-sm" style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "12px 14px", margin: "4px 0 8px" }}>
+              <legend style={{ fontWeight: 600, fontSize: 14, padding: "0 4px" }}>
+                Do you want to delete the associated files as well?
+              </legend>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer" }}>
+                <input
+                  type="radio"
+                  name="delete-product-files"
+                  checked={deleteAssociatedFiles}
+                  onChange={() => setDeleteAssociatedFiles(true)}
+                />
+                <span>
+                  <strong>Yes:</strong> Permanently delete uploaded files too.
+                </span>
+              </label>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer" }}>
+                <input
+                  type="radio"
+                  name="delete-product-files"
+                  checked={!deleteAssociatedFiles}
+                  onChange={() => setDeleteAssociatedFiles(false)}
+                />
+                <span>
+                  <strong>No:</strong> Keep uploaded files in My Files.
+                </span>
+              </label>
+            </fieldset>
+          )}
+        </Confirm>
       )}
       {sellingOpen && (
         <SellingRequirements

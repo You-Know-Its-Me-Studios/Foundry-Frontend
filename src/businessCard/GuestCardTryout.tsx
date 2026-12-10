@@ -400,7 +400,7 @@ export function GuestCardTryout() {
         }
       />
 
-      <div style={{ display: "grid", gap: 24, minWidth: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 24, minWidth: 0 }}>
         <CanvasCardStudio
           key={canvasSyncVersion}
           ref={studioRef}

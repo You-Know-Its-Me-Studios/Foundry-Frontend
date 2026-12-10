@@ -1,5 +1,6 @@
 .studio {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
   width: 100%;
@@ -17,6 +18,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .topLeft {
@@ -24,6 +27,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sideTabs {
@@ -56,6 +61,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .toolbar {
@@ -63,6 +70,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -74,6 +84,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -117,6 +130,17 @@
   border-color: var(--accent);
   background: var(--accent-tint);
   color: var(--accent-text);
+}
+
+.saveToolBtn[data-dirty="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #ffffff);
+  font-weight: 600;
+}
+
+.saveToolBtn[data-dirty="true"]:hover:not(:disabled) {
+  filter: brightness(1.06);
 }
 
 .toolDivider {
@@ -205,6 +229,7 @@
 
 .stageColumn {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }

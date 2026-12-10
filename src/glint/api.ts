@@ -490,7 +490,8 @@ export const studioApi = {
   rollback: (gameId: string, slot: "build" | "demo" = "build") =>
     request<StudioGame>(studio(`/games/${id(gameId)}/rollback`), "POST", { slot }),
   /** Permanently deletes a game nobody has bought or claimed, with its builds. */
-  deleteGame: (gameId: string) => request<{ completed: true }>(studio(`/games/${id(gameId)}`), "DELETE"),
+  deleteGame: (gameId: string, deleteFiles = true) =>
+    request<{ completed: true }>(studio(`/games/${id(gameId)}?deleteFiles=${deleteFiles ? "1" : "0"}`), "DELETE"),
   analytics: (gameId: string, days: number) => request<StudioAnalytics>(studio(`/games/${id(gameId)}/analytics?days=${days}`)),
   storage: () => request<{ usedBytes: number; limitBytes: number | null; designation: string }>(studio("/storage")),
   payouts: (refresh = false) => request<StudioPayouts>(studio(refresh ? "/payouts?refresh=1" : "/payouts")),

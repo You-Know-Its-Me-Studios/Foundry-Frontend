@@ -1155,13 +1155,28 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
 
   .account-save-footer {
-    align-items: flex-start;
-    flex-wrap: wrap;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .account-save-footer > [role="status"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .account-save-footer > .actions {
-    flex-wrap: wrap;
-    margin-left: 0;
-    width: 100%;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    gap: 8px;
+    margin-left: auto;
+    width: auto;
+  }
+  .account-save-footer > .actions > .button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
   }
   .profile-basics-fields > .form-row {
     grid-template-columns: 1fr;

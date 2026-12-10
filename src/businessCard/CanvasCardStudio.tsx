@@ -25,7 +25,9 @@ import {
   ArrowClockwise,
   ArrowCounterClockwise,
   ArrowsClockwise,
+  Check,
   Circle as CircleIcon,
+  CloudArrowUp,
   Cube,
   Eye,
   EyeSlash,
@@ -239,9 +241,15 @@ export const CanvasCardStudio = forwardRef<
     initialLayout?: CardCanvasLayout;
     onSelectTemplate: (template: StarterCardTemplate) => void;
     onLayoutChange: (layout: CardCanvasLayout) => void;
+    saveAction?: {
+      dirty: boolean;
+      saved: boolean;
+      pending: boolean;
+      onSave: () => void;
+    };
   }
 >(function CanvasCardStudio(
-  { activeTemplate, card, shareUrl, initialLayout, onSelectTemplate, onLayoutChange },
+  { activeTemplate, card, shareUrl, initialLayout, onSelectTemplate, onLayoutChange, saveAction },
   ref
 ) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -1300,6 +1308,27 @@ export const CanvasCardStudio = forwardRef<
             <ArrowsClockwise size={14} aria-hidden="true" />
             Sync Info
           </button>
+          {saveAction && (
+            <button
+              type="button"
+              className={`${styles.toolBtn} ${styles.saveToolBtn}`}
+              data-dirty={saveAction.dirty || !saveAction.saved ? "true" : "false"}
+              disabled={saveAction.pending || (!saveAction.dirty && saveAction.saved)}
+              onClick={saveAction.onSave}
+              title={saveAction.dirty || !saveAction.saved ? "Save business card changes" : "All changes saved"}
+            >
+              {saveAction.dirty || !saveAction.saved ? (
+                <CloudArrowUp size={14} aria-hidden="true" />
+              ) : (
+                <Check size={14} aria-hidden="true" />
+              )}
+              {saveAction.pending
+                ? "Saving…"
+                : saveAction.dirty || !saveAction.saved
+                  ? "Save Card"
+                  : "Saved"}
+            </button>
+          )}
         </div>
       </div>
 
