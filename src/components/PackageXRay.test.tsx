@@ -319,3 +319,71 @@ it("renders Android APK manifest, capability drift banner, and flagged supply-ch
     "Discord webhook endpoint"
   ]);
 });
+
+it("renders OpenSSF lockfile audit status, signed attestation download, public keys link, and interactive README badge embed drawer", async () => {
+  mocks.getProductXRay.mockResolvedValue({
+    ...product([
+      file({
+        filename: "shader-toolkit.zip",
+        xray: xray({
+          version: "2.0.0",
+          obfuscationSuspected: false,
+          obfuscationSignals: 0,
+          trustTier: "transparent_source",
+          supplyChain: {
+            hiddenUnicodeDetected: false,
+            bidiControlDetected: false,
+            aiPromptInjectionSuspected: false,
+            installHooks: [],
+            exfilIndicators: [],
+            deceptiveFilenames: false,
+            lockfileAudit: {
+              auditedCount: 42,
+              ecosystems: ["npm"],
+              maliciousCount: 0,
+              maliciousMatches: [],
+              feedState: "fresh"
+            }
+          }
+        })
+      })
+    ]),
+    verification: {
+      trustTier: "transparent_source",
+      attestationUrl: "https://api.joinfoundry.xyz/api/public/xray-attestations/product.json",
+      publicKeysUrl: "https://api.joinfoundry.xyz/.well-known/foundry-xray-keys.json",
+      productUrl: "https://joinfoundry.xyz/marketplace/products/product#package-xray",
+      badgeCardUrl: "https://api.joinfoundry.xyz/api/public/xray-badges/product.svg",
+      badgePillUrl: "https://api.joinfoundry.xyz/api/public/xray-badges/product.svg?style=pill",
+      markdownPill: "[![Foundry Package X-Ray](https://api.joinfoundry.xyz/api/public/xray-badges/product.svg?style=pill)](https://joinfoundry.xyz/marketplace/products/product#package-xray)",
+      markdownCard: "[![Foundry Package X-Ray](https://api.joinfoundry.xyz/api/public/xray-badges/product.svg)](https://joinfoundry.xyz/marketplace/products/product#package-xray)",
+      htmlPill: '<a href="https://joinfoundry.xyz/marketplace/products/product#package-xray"><img src="https://api.joinfoundry.xyz/api/public/xray-badges/product.svg?style=pill" alt="Foundry Package X-Ray" height="28" /></a>',
+      htmlCard: '<a href="https://joinfoundry.xyz/marketplace/products/product#package-xray"><img src="https://api.joinfoundry.xyz/api/public/xray-badges/product.svg" alt="Foundry Package X-Ray" width="440" height="124" /></a>'
+    }
+  });
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+  await render();
+  expect(host.textContent).toContain("Lockfiles audited: 42 deps · 0 malicious");
+  expect(host.textContent).toContain("Audited npm manifests locally against Foundry's OpenSSF malicious-packages index.");
+  expect(
+    host.querySelector('a[href="https://api.joinfoundry.xyz/api/public/xray-attestations/product.json"]')?.textContent
+  ).toContain("Download Signed Attestation (.json)");
+  expect(
+    host.querySelector('a[href="https://api.joinfoundry.xyz/.well-known/foundry-xray-keys.json"]')?.textContent
+  ).toBe("Public Keys (/.well-known)");
+
+  const toggleBtn = [...host.querySelectorAll("button")].find(b => b.textContent?.includes("Embed README Badge"));
+  expect(toggleBtn).toBeTruthy();
+  await act(async () => toggleBtn!.click());
+  expect(host.querySelector('img[src="https://api.joinfoundry.xyz/api/public/xray-badges/product.svg?style=pill"]')).not.toBeNull();
+
+  await act(async () => button("Copy MD")!.click());
+  expect(writeText).toHaveBeenCalledWith(
+    "[![Foundry Package X-Ray](https://api.joinfoundry.xyz/api/public/xray-badges/product.svg?style=pill)](https://joinfoundry.xyz/marketplace/products/product#package-xray)"
+  );
+
+  await act(async () => button("Full Card")!.click());
+  expect(host.querySelector('img[src="https://api.joinfoundry.xyz/api/public/xray-badges/product.svg"]')).not.toBeNull();
+});

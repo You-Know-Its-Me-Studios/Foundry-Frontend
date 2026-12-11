@@ -363,6 +363,64 @@
 .explain {
   justify-self: start;
 }
+.proofWrap {
+  display: grid;
+  gap: 10px;
+}
+.proofBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+.proofActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.proofAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.proofLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.embedDrawer {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card, 14px);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.badgePreviewWell {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: var(--radius-control, 8px);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  overflow-x: auto;
+}
+.badgePreviewImg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.snippetGroup {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control, 8px);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
 /* The release version, the checksum and outbound hosts, set in the code face. */
 .version,
 .hash,

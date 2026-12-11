@@ -588,13 +588,15 @@ export function GuestPackageXRay() {
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                     {(() => {
                       const sc = result.summary.supplyChain;
+                      const lockAudit = sc.lockfileAudit;
                       const flags = [
                         ...(sc.hiddenUnicodeDetected ? ["Hidden Unicode detected"] : []),
                         ...(sc.bidiControlDetected ? ["Trojan Source Bidi detected"] : []),
                         ...(sc.aiPromptInjectionSuspected ? ["AI prompt-injection pattern"] : []),
                         ...(sc.deceptiveFilenames ? ["Deceptive filename"] : []),
                         ...sc.installHooks,
-                        ...sc.exfilIndicators
+                        ...sc.exfilIndicators,
+                        ...(lockAudit?.maliciousMatches || []).map(match => `Malicious dependency: ${match}`)
                       ];
                       if (flags.length === 0) {
                         return (
@@ -611,18 +613,50 @@ export function GuestPackageXRay() {
                             <span className="badge" style={{ background: "var(--success-bg)", color: "var(--success)" }}>
                               0 infostealer / webhook sinks
                             </span>
+                            {lockAudit && (
+                              <span
+                                className="badge"
+                                style={
+                                  lockAudit.feedState === "unavailable"
+                                    ? { background: "var(--surface-1)", color: "var(--muted)" }
+                                    : { background: "var(--success-bg)", color: "var(--success)" }
+                                }
+                              >
+                                {lockAudit.feedState === "unavailable"
+                                  ? `Lockfiles parsed: ${lockAudit.auditedCount} deps`
+                                  : `Lockfiles audited: ${lockAudit.auditedCount} deps · 0 malicious`}
+                              </span>
+                            )}
                           </>
                         );
                       }
-                      return flags.map(flag => (
-                        <span
-                          key={flag}
-                          className="badge"
-                          style={{ background: "var(--error-bg)", color: "var(--error)", fontWeight: 600 }}
-                        >
-                          {flag}
-                        </span>
-                      ));
+                      return (
+                        <>
+                          {flags.map(flag => (
+                            <span
+                              key={flag}
+                              className="badge"
+                              style={{ background: "var(--error-bg)", color: "var(--error)", fontWeight: 600 }}
+                            >
+                              {flag}
+                            </span>
+                          ))}
+                          {lockAudit && (
+                            <span
+                              className="badge"
+                              style={
+                                lockAudit.maliciousCount > 0
+                                  ? { background: "var(--warning-bg)", color: "var(--warning)", fontWeight: 600 }
+                                  : { background: "var(--success-bg)", color: "var(--success)" }
+                              }
+                            >
+                              {lockAudit.maliciousCount > 0
+                                ? `Lockfiles audited: ${lockAudit.auditedCount} deps · ${lockAudit.maliciousCount} ${lockAudit.maliciousCount === 1 ? "match" : "matches"}`
+                                : `Lockfiles audited: ${lockAudit.auditedCount} deps · 0 malicious`}
+                            </span>
+                          )}
+                        </>
+                      );
                     })()}
                   </div>
                 </div>

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowClockwise,
+  CaretDown,
+  CaretUp,
   Check,
   Code,
   Copy,
+  DownloadSimple,
   Fingerprint,
   Gear,
   Globe,
@@ -23,6 +26,7 @@ import {
   type PackageXRay as XRay,
   type PublicFileXRay,
   type PublicReleaseXRayDiff,
+  type PublicXRayVerification,
   type XRayTrustTier
 } from "../services/trust";
 import { Link } from "./ApplicationNavigation";
@@ -258,6 +262,7 @@ function FileXRay({
   const bin = x?.binaryAnalysis;
   const apk = x?.apkAnalysis;
   const sc = x?.supplyChain;
+  const lockAudit = sc?.lockfileAudit;
   const scIssues = sc
     ? [
         ...(sc.hiddenUnicodeDetected ? [{ label: "Hidden Unicode detected", danger: true }] : []),
@@ -265,7 +270,8 @@ function FileXRay({
         ...(sc.aiPromptInjectionSuspected ? [{ label: "AI prompt-injection pattern", danger: true }] : []),
         ...(sc.deceptiveFilenames ? [{ label: "Deceptive filename", danger: true }] : []),
         ...sc.installHooks.map(hook => ({ label: hook, danger: false })),
-        ...sc.exfilIndicators.map(ind => ({ label: ind, danger: true }))
+        ...sc.exfilIndicators.map(ind => ({ label: ind, danger: true })),
+        ...(lockAudit?.maliciousMatches || []).map(match => ({ label: `Malicious dependency: ${match}`, danger: true }))
       ]
     : [];
 
@@ -389,6 +395,13 @@ function FileXRay({
                     <li className={`${styles.pill} ${styles.pillGood}`}>0 Bidi / Trojan Source</li>
                     <li className={`${styles.pill} ${styles.pillGood}`}>0 install / IDE auto-run hooks</li>
                     <li className={`${styles.pill} ${styles.pillGood}`}>0 infostealer / webhook sinks</li>
+                    {lockAudit && (
+                      <li className={lockAudit.feedState === "unavailable" ? styles.pill : `${styles.pill} ${styles.pillGood}`}>
+                        {lockAudit.feedState === "unavailable"
+                          ? `Lockfiles parsed: ${lockAudit.auditedCount} ${lockAudit.auditedCount === 1 ? "dep" : "deps"}`
+                          : `Lockfiles audited: ${lockAudit.auditedCount} ${lockAudit.auditedCount === 1 ? "dep" : "deps"} · 0 malicious`}
+                      </li>
+                    )}
                   </ul>
                 ) : (
                   <ul className={styles.chips} aria-label="Supply-chain signals">
@@ -397,7 +410,31 @@ function FileXRay({
                         {item.label}
                       </li>
                     ))}
+                    {lockAudit && (
+                      <li
+                        className={
+                          lockAudit.maliciousCount > 0
+                            ? `${styles.pill} ${styles.pillWarn}`
+                            : lockAudit.feedState === "unavailable"
+                              ? styles.pill
+                              : `${styles.pill} ${styles.pillGood}`
+                        }
+                      >
+                        {lockAudit.maliciousCount > 0
+                          ? `Lockfiles audited: ${lockAudit.auditedCount} ${lockAudit.auditedCount === 1 ? "dep" : "deps"} · ${lockAudit.maliciousCount} ${lockAudit.maliciousCount === 1 ? "match" : "matches"}`
+                          : lockAudit.feedState === "unavailable"
+                            ? `Lockfiles parsed: ${lockAudit.auditedCount} ${lockAudit.auditedCount === 1 ? "dep" : "deps"}`
+                            : `Lockfiles audited: ${lockAudit.auditedCount} ${lockAudit.auditedCount === 1 ? "dep" : "deps"} · 0 malicious`}
+                      </li>
+                    )}
                   </ul>
+                )}
+                {lockAudit && lockAudit.ecosystems.length > 0 && (
+                  <span className="small muted">
+                    {lockAudit.feedState === "unavailable"
+                      ? `Parsed ${lockAudit.ecosystems.join(", ")} manifests; OpenSSF malicious-packages snapshot is syncing.`
+                      : `Audited ${lockAudit.ecosystems.join(", ")} manifests locally against Foundry's OpenSSF malicious-packages index.`}
+                  </span>
                 )}
               </Pillar>
             )}
@@ -466,6 +503,136 @@ function FileXRay({
   );
 }
 
+function ProofAndEmbedBar({ verification }: { verification: PublicXRayVerification }) {
+  const [embedOpen, setEmbedOpen] = useState(false);
+  const [style, setStyle] = useState<"pill" | "card">("pill");
+  const [copiedKey, setCopiedKey] = useState<"md" | "html">();
+
+  useEffect(() => {
+    if (!copiedKey) return;
+    const timer = setTimeout(() => setCopiedKey(undefined), 2000);
+    return () => clearTimeout(timer);
+  }, [copiedKey]);
+
+  const markdown = style === "pill" ? verification.markdownPill : verification.markdownCard;
+  const html = style === "pill" ? verification.htmlPill : verification.htmlCard;
+  const previewUrl = style === "pill" ? verification.badgePillUrl : verification.badgeCardUrl;
+
+  const copySnippet = async (kind: "md" | "html", value: string) => {
+    try {
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(kind);
+    } catch {
+      // Clipboard unavailable.
+    }
+  };
+
+  return (
+    <div className={styles.proofWrap}>
+      <div className={styles.proofBar}>
+        <div className={styles.proofActions}>
+          <a
+            className={`button subtle small ${styles.proofAction}`}
+            href={verification.attestationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+          >
+            <DownloadSimple size={15} aria-hidden="true" />
+            Download Signed Attestation (.json)
+          </a>
+          <button
+            type="button"
+            className={`button subtle small ${styles.proofAction}`}
+            aria-expanded={embedOpen}
+            onClick={() => setEmbedOpen(open => !open)}
+          >
+            <Code size={15} aria-hidden="true" />
+            Embed README Badge
+            {embedOpen ? <CaretUp size={13} aria-hidden="true" /> : <CaretDown size={13} aria-hidden="true" />}
+          </button>
+        </div>
+        <div className={styles.proofLinks}>
+          <a
+            className="small text-link"
+            href={verification.publicKeysUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Public Keys (/.well-known)
+          </a>
+          <Link className={`small text-link ${styles.explain}`} to="/help/foundry/security-and-trust#package-xray">
+            How Package X-Ray works
+          </Link>
+        </div>
+      </div>
+      {embedOpen && (
+        <div className={styles.embedDrawer}>
+          <div className={styles.cliHead}>
+            <span className={styles.cliTitle}>Live Embeddable Package X-Ray SVG Badge</span>
+            <div className={styles.cliTabs} role="group" aria-label="Badge style">
+              <button
+                type="button"
+                className={styles.cliTab}
+                aria-pressed={style === "pill"}
+                onClick={() => setStyle("pill")}
+              >
+                Compact Pill
+              </button>
+              <button
+                type="button"
+                className={styles.cliTab}
+                aria-pressed={style === "card"}
+                onClick={() => setStyle("card")}
+              >
+                Full Card
+              </button>
+            </div>
+          </div>
+          <div className={styles.badgePreviewWell}>
+            <img
+              src={previewUrl}
+              alt="Foundry Package X-Ray badge preview"
+              className={styles.badgePreviewImg}
+            />
+          </div>
+          <div className={styles.snippetGroup}>
+            <span className={styles.cliTitle}>Markdown (GitHub README / Docs)</span>
+            <div className={styles.cliCmdRow}>
+              <code className={styles.cliCode}>{markdown}</code>
+              <button
+                type="button"
+                className="button subtle small"
+                onClick={() => void copySnippet("md", markdown)}
+              >
+                {copiedKey === "md" ? "Copied" : "Copy MD"}
+              </button>
+            </div>
+          </div>
+          <div className={styles.snippetGroup}>
+            <span className={styles.cliTitle}>HTML (Website / Storefront)</span>
+            <div className={styles.cliCmdRow}>
+              <code className={styles.cliCode}>{html}</code>
+              <button
+                type="button"
+                className="button subtle small"
+                onClick={() => void copySnippet("html", html)}
+              >
+                {copiedKey === "html" ? "Copied" : "Copy HTML"}
+              </button>
+            </div>
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>
+            Attestations are signed with Foundry&apos;s Ed25519 key and verifiable offline via{" "}
+            <code>/.well-known/foundry-xray-keys.json</code>. Badges update automatically on every new release.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Product page: an automated static summary of each file in the latest release. It shows
  * counts, flags, binary/APK capabilities, supply-chain checks and public hostnames only, never the package's code. */
 export function PackageXRay({ productId, creator }: { productId: string; creator: { name: string; href: string } }) {
@@ -519,9 +686,13 @@ export function PackageXRay({ productId, creator }: { productId: string; creator
         refresh={() => void state.refresh()}
         refreshing={state.refreshing}
       />
-      <Link className={`small text-link ${styles.explain}`} to="/help/foundry/security-and-trust#package-xray">
-        How Package X-Ray works
-      </Link>
+      {state.data.verification ? (
+        <ProofAndEmbedBar verification={state.data.verification} />
+      ) : (
+        <Link className={`small text-link ${styles.explain}`} to="/help/foundry/security-and-trust#package-xray">
+          How Package X-Ray works
+        </Link>
+      )}
     </section>
   );
 }

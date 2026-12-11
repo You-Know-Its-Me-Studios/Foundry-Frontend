@@ -118,6 +118,14 @@ export type ApkXRaySummary = {
   dangerousPermissions: string[];
 };
 
+export type LockfileAuditXRaySummary = {
+  auditedCount: number;
+  ecosystems: ("npm" | "PyPI" | "crates.io")[];
+  maliciousCount: number;
+  maliciousMatches: string[];
+  feedState: "fresh" | "stale" | "unavailable";
+};
+
 export type SupplyChainXRaySummary = {
   hiddenUnicodeDetected: boolean;
   bidiControlDetected: boolean;
@@ -125,6 +133,20 @@ export type SupplyChainXRaySummary = {
   installHooks: string[];
   exfilIndicators: string[];
   deceptiveFilenames: boolean;
+  lockfileAudit?: LockfileAuditXRaySummary;
+};
+
+export type PublicXRayVerification = {
+  trustTier: XRayTrustTier | "pending";
+  attestationUrl: string;
+  publicKeysUrl: string;
+  productUrl: string;
+  badgeCardUrl: string;
+  badgePillUrl: string;
+  markdownPill: string;
+  markdownCard: string;
+  htmlPill: string;
+  htmlCard: string;
 };
 
 export type XRayTrustTier = "transparent_source" | "signed_binary" | "unsigned_binary" | "non_code" | "flagged";
@@ -187,6 +209,7 @@ export type ProductXRay = {
   releaseDiff?: PublicReleaseXRayDiff;
   files: PublicFileXRay[];
   publisher: { verified: boolean; shippedCount: number; prooflineEarned: boolean };
+  verification?: PublicXRayVerification;
 };
 
 const segment = encodeURIComponent;
