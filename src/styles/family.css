@@ -475,6 +475,264 @@
   }
 }
 
+/* Cold marketing top bar on `/`: 56px recessed hairline bar aligned to the landing canvas,
+ * four quiet plain-English links on desktop, subtle Start Free pill, and a clean mobile sheet. */
+.family-bar.family-bar-marketing {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(9, 10, 15, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: none;
+}
+.family-bar-inner.family-bar-marketing-inner {
+  max-width: 1184px;
+  margin-inline: auto;
+  padding: 0 24px;
+  gap: 24px;
+}
+.family-bar-marketing .family-marketing-brand {
+  height: 100%;
+  padding: 0;
+}
+.family-bar-marketing .family-marketing-brand[aria-current="page"] {
+  background: none;
+}
+.family-bar-marketing .family-marketing-brand[aria-current="page"]::after {
+  display: none;
+}
+.family-marketing-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-left: 12px;
+  min-width: 0;
+}
+.family-marketing-link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  color: rgba(226, 232, 240, 0.68);
+  font: 500 14px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+.family-marketing-link:hover,
+.family-marketing-link:focus-visible {
+  color: var(--family-bar-ink);
+  text-decoration: none;
+}
+.family-marketing-actions {
+  gap: 8px;
+}
+.family-marketing-signin,
+.family-marketing-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  box-sizing: border-box;
+  font: 500 14px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+.family-marketing-signin {
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  color: rgba(226, 232, 240, 0.8);
+}
+.family-marketing-signin:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--family-bar-ink);
+  text-decoration: none;
+}
+.family-marketing-cta {
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--family-bar-ink);
+}
+.family-marketing-cta:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  text-decoration: none;
+}
+.family-marketing-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--family-bar-ink);
+  font: 500 13px/1 var(--font-sans);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.family-marketing-menu-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+}
+@media (max-width: 767px) {
+  .family-bar-inner.family-bar-marketing-inner {
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .family-marketing-nav,
+  .family-marketing-cta {
+    display: none;
+  }
+  .family-marketing-signin {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .family-marketing-menu-toggle {
+    display: inline-flex;
+  }
+}
+@media (max-width: 767px) and (pointer: coarse) {
+  .family-marketing-menu-toggle {
+    min-height: 40px;
+  }
+}
+.family-marketing-sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(320px, 88vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.38);
+}
+:root[data-theme="dark"] .family-marketing-sheet {
+  background: #10121a;
+  border-left-color: rgba(255, 255, 255, 0.08);
+}
+.family-marketing-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.family-marketing-sheet::backdrop {
+  background: var(--theme-backdrop, rgba(3, 5, 10, 0.72));
+}
+.family-marketing-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  height: 56px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.family-marketing-sheet-title {
+  margin: 0;
+  color: var(--ink);
+  font: 600 16px/1.2 var(--font-sans);
+}
+.family-marketing-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 16px max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.family-marketing-sheet-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.family-marketing-sheet-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  color: var(--ink-2);
+  font: 500 15px/1.3 var(--font-sans);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.family-marketing-sheet-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.family-marketing-sheet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.family-marketing-sheet-section h3 {
+  margin: 0;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.family-marketing-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.family-marketing-sheet-cta,
+.family-marketing-sheet-signin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font: 600 14px/1 var(--font-sans);
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.family-marketing-sheet-cta {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.family-marketing-sheet-cta:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+.family-marketing-sheet-signin {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 500;
+}
+.family-marketing-sheet-signin:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
 /* Cue 5. Menus, popovers and the phone drawer float over the page in the page's own theme:
  * elevated glass surface, a crisp hairline edge, 10px corners and the floating shadow. Inside the
  * always-dark bar they restore the page's ink and focus ring. */

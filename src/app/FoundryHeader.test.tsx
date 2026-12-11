@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
@@ -44,8 +46,8 @@ function render(pathname: string, props: Partial<Parameters<typeof FoundryHeader
 }
 const hrefs = (nodes: Iterable<Element>) => Array.from(nodes, node => node.getAttribute("href"));
 
-it("offers all three apps in the bar with plain-English tooltips before Alloy's address is resolved", () => {
-  const host = render("/", { unread: 4 });
+it("offers all three apps in the bar with plain-English tooltips on browse and app routes", () => {
+  const host = render("/projects", { unread: 4 });
   expect(
     Array.from(host.querySelectorAll(".family-apps .family-app"), link => [
       link.getAttribute("aria-label"),
@@ -65,6 +67,96 @@ it("offers all three apps in the bar with plain-English tooltips before Alloy's 
   );
   expect(host.querySelector(".family-app-unread")?.textContent).toBe("4");
   expect(host.querySelector(".family-bar .family-app-is-foundry svg.family-app-foundry-wordmark")).not.toBeNull();
+});
+
+it("routes the Foundry logo to /workspace when signed in and / when signed out", () => {
+  const visitor = render("/projects", { signedIn: false });
+  expect(visitor.querySelector(".family-app-is-foundry")?.getAttribute("href")).toBe("/");
+
+  const member = render("/projects", { signedIn: true, workspace: emptyWorkspace });
+  expect(member.querySelector(".family-app-is-foundry")?.getAttribute("href")).toBe("/workspace");
+
+  const workspaceMember = render("/workspace", { signedIn: true, workspace: activeWorkspace });
+  expect(workspaceMember.querySelector(".family-app-is-foundry")?.getAttribute("href")).toBe(
+    "/workspace"
+  );
+});
+
+it("renders a minimal cold marketing top bar and mobile slide-over sheet on signed-out /", async () => {
+  const host = render("/", { signedIn: false });
+  expect(host.querySelector("header.family-bar.family-bar-marketing")).not.toBeNull();
+  expect(host.querySelector(".family-app-is-foundry")?.getAttribute("href")).toBe("/");
+  expect(host.querySelector(".family-bar-search")).toBeNull();
+  expect(host.querySelector(".app-rail")).toBeNull();
+  expect(host.querySelector(".phone-tabs")).toBeNull();
+  expect(
+    Array.from(host.querySelectorAll(".family-marketing-nav a"), link => [
+      link.textContent?.trim(),
+      link.getAttribute("href")
+    ])
+  ).toEqual([
+    ["Games", glintApp],
+    ["Playtesting", "/testing"],
+    ["Marketplace", "/marketplace"],
+    ["Pricing", "/pricing"]
+  ]);
+  expect(host.querySelector(".family-marketing-signin")?.getAttribute("href")).toBe(
+    "/sign-in?app=foundry"
+  );
+  expect(host.querySelector(".family-marketing-cta")?.textContent?.trim()).toBe("Start Free");
+  expect(host.querySelector(".family-marketing-cta")?.getAttribute("href")).toBe(
+    "/register?app=foundry"
+  );
+
+  const sheet = host.querySelector("dialog.family-marketing-sheet")!;
+  expect(sheet).not.toBeNull();
+  expect(
+    Array.from(sheet.querySelectorAll(".family-marketing-sheet-nav a"), link => [
+      link.textContent?.trim(),
+      link.getAttribute("href")
+    ])
+  ).toEqual([
+    ["Games", glintApp],
+    ["Playtesting", "/testing"],
+    ["Marketplace", "/marketplace"],
+    ["Projects", "/projects"],
+    ["Courses", "/learning/courses"],
+    ["Team Hubs (Alloy)", localAlloy],
+    ["Pricing", "/pricing"]
+  ]);
+  expect(sheet.textContent).toContain("Appearance");
+  expect(sheet.querySelector('.family-marketing-sheet-actions a[href="/register?app=foundry"]')?.textContent?.trim()).toBe(
+    "Start Free"
+  );
+  expect(sheet.querySelector('.family-marketing-sheet-actions a[href="/sign-in?app=foundry"]')?.textContent?.trim()).toBe(
+    "Sign In"
+  );
+
+  // Interactive check: Menu button opens and Close button dismisses the sheet cleanly.
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const liveHost = document.createElement("div");
+  document.body.append(liveHost);
+  const root = createRoot(liveHost);
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={["/"]}>
+        <FoundryHeader pathname="/" signedIn={false} />
+      </MemoryRouter>
+    );
+  });
+  const toggle = liveHost.querySelector<HTMLButtonElement>(".family-marketing-menu-toggle")!;
+  const liveSheet = liveHost.querySelector<HTMLDialogElement>("dialog.family-marketing-sheet")!;
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(liveSheet.hasAttribute("open")).toBe(false);
+  await act(async () => toggle.click());
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(liveSheet.hasAttribute("open")).toBe(true);
+  const closeButton = liveSheet.querySelector<HTMLButtonElement>('button[aria-label="Close Menu"]')!;
+  await act(async () => closeButton.click());
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(liveSheet.hasAttribute("open")).toBe(false);
+  await act(async () => root.unmount());
+  liveHost.remove();
 });
 
 it("gives a visitor Explore and compact More on the rail, Sign In and Sign Up in the bar", () => {
@@ -128,16 +220,16 @@ it("auto-promotes active creator areas into Workspace and maps Profile & Links s
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe("true");
 });
 
-it("supports desktopRail=false + phoneNav=true on signed-out / and strips AccountMenu duplicates from signed-in mobile More", () => {
-  const signedOutHome = render("/", { signedIn: false, desktopRail: false, phoneNav: true });
-  expect(signedOutHome.querySelector(".app-rail")).toBeNull();
-  expect(hrefs(signedOutHome.querySelectorAll(".phone-tabs a"))).toEqual([
+it("keeps PhoneNav on browse routes and strips AccountMenu duplicates from signed-in mobile More", () => {
+  const browsePage = render("/projects", { signedIn: false });
+  expect(browsePage.querySelector(".app-rail")).not.toBeNull();
+  expect(hrefs(browsePage.querySelectorAll(".phone-tabs a"))).toEqual([
     "/projects",
     "/testing",
     "/marketplace",
     "/learning/courses"
   ]);
-  const signedOutDrawer = signedOutHome.querySelector("dialog.phone-drawer")!;
+  const signedOutDrawer = browsePage.querySelector("dialog.phone-drawer")!;
   expect(signedOutDrawer.querySelector('.family-switch-pills a[href="/alloy"]')).not.toBeNull();
   expect(signedOutDrawer.querySelector('.family-switch-pills a[href="/glint/"]')).not.toBeNull();
   expect(signedOutDrawer.textContent).toContain("Appearance");

@@ -51,60 +51,54 @@ export function FoundryFooter({
         </Link>
         <p>Build, test, ship, and play software and games.</p>
       </div>
-      <nav aria-label="Explore Foundry">
-        <strong>Explore</strong>
-        <Link to="/projects">Projects</Link>
-        <Link to="/testing">Testing</Link>
+      <nav aria-label="Platform">
+        <strong>Platform</strong>
+        <a href={glintUrl("/")}>Browser Games</a>
+        <Link to="/testing">Playtesting</Link>
         <Link to="/marketplace">Marketplace</Link>
+        <Link to="/projects">Projects</Link>
         <Link to="/learning/courses">Courses</Link>
-        <Link to="/people">People</Link>
-        <a href={`${ALLOY_ORIGIN}/pulse`}>Alloy</a>
-        <a href={glintUrl("/")}>Glint Games</a>
-        <a href={glintUrl("/jams")}>Game Jams</a>
+        <a href={`${ALLOY_ORIGIN}/pulse`}>Team Hubs</a>
       </nav>
-      <nav aria-label="About Foundry">
-        <strong>Foundry</strong>
+      <nav aria-label="Free Tools">
+        <strong>Free Tools</strong>
+        <Link to="/try/package-xray">ZIP Security Scanner</Link>
+        <Link to="/business-card">3D Business Card</Link>
+        <Link to="/try/github-import">GitHub Importer</Link>
+        <Link to="/try/resume">Resume Builder</Link>
+        <Link to="/mcp">Foundry MCP</Link>
+      </nav>
+      <nav aria-label="Company and Legal">
+        <strong>Company &amp; Legal</strong>
         <Link to="/about">About</Link>
         <Link to="/pricing">Pricing</Link>
-        <Link to="/blog">Blog</Link>
-        <Link to="/business-card">3D Business Card</Link>
-        <Link to="/try/package-xray">Package X-Ray</Link>
-        <Link to="/mcp">Foundry MCP</Link>
-        <Link to="/roadmap">Roadmap</Link>
         <Link to="/help">Help &amp; Docs</Link>
-        <a href="/feeds/marketplace.rss">RSS Feeds</a>
-      </nav>
-      <nav aria-label="Foundry Policies">
-        <strong>Legal</strong>
-        <Link to="/guidelines">Community Guidelines</Link>
         <Link to="/terms">Terms of Service</Link>
         <Link to="/privacy">Privacy Policy</Link>
-        <Link to="/biometric-data-policy">Biometric Data Policy</Link>
-        <Link to="/commercial-access-agreement">Commercial Access Agreement</Link>
-        <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
-        <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
-        <button type="button" className="foundry-footer-link" onClick={openAnalyticsSettings}>
-          Cookie & Analytics Settings
-        </button>
+        <Link to="/guidelines">Community Guidelines</Link>
       </nav>
       <div className="foundry-footer-bottom">
         <small>
-          © {new Date().getFullYear()} Foundry · A product of You Know Its Me Studios
+          © {new Date().getFullYear()} Foundry · You Know Its Me Studios
         </small>
-        <div className="foundry-footer-controls">
-          <div className="foundry-footer-social">
-            <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
-              X (@_ykims_)
-            </a>
-            {" · "}
-            <a
-              href="https://www.reddit.com/user/YouKnowItsMeStudios/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Reddit (YouKnowItsMeStudios)
-            </a>
-          </div>
+        <div className="foundry-footer-legal-links">
+          <Link to="/biometric-data-policy">Biometric Policy</Link>
+          <Link to="/commercial-access-agreement">Commercial Access</Link>
+          <Link to="/marketplace/seller-agreement">Seller Agreement</Link>
+          <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
+          <button type="button" className="foundry-footer-link" onClick={openAnalyticsSettings}>
+            Cookie Settings
+          </button>
+          <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
+            X
+          </a>
+          <a
+            href="https://www.reddit.com/user/YouKnowItsMeStudios/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Reddit
+          </a>
         </div>
       </div>
     </footer>

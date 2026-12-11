@@ -1,7 +1,7 @@
 export const homeCopy = {
-  headline: "Build, test, ship, and play software and games.",
+  headline: "Build, test, and ship indie games and software.",
   introduction:
-    "One free account for browser games (Glint), 0%-fee human playtesting, team hubs and devlogs (Alloy), and inspected tools and courses.",
+    "Host browser games, run 0%-fee human playtests, sell tools and courses, and collaborate with your team in one account. Free to start.",
   description:
-    "Build, test, ship, and play software and games under one account: Foundry Projects and team hubs in Alloy, 0%-fee human playtesting, inspected Marketplace tools and courses, and browser games on Glint."
+    "Build, test, and ship indie games and software in one account: browser game hosting, 0%-fee human playtesting, inspected marketplace tools and courses, and team hubs."
 };

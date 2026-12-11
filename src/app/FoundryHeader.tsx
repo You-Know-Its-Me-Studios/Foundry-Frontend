@@ -15,7 +15,7 @@ import {
   Tag,
   Users
 } from "@/components/icons";
-import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { ColdMarketingBar, FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
 import { PlatformSearch } from "../components/search/PlatformSearch";
 import { AppRail } from "../components/shell/AppRail";
 import { PhoneNav } from "../components/shell/PhoneNav";
@@ -322,6 +322,8 @@ function foundryMobileNav({
 export function FoundryHeader({
   pathname,
   signedIn = false,
+  home,
+  coldLanding,
   account,
   drawerAccount,
   alloy,
@@ -336,6 +338,10 @@ export function FoundryHeader({
 }: {
   pathname: string;
   signedIn?: boolean;
+  /** Where the top-left Foundry logo leads. Defaults to "/workspace" when signed in, "/" otherwise. */
+  home?: string;
+  /** Minimal cold marketing top bar without search, rail, or bottom tabs. Defaults to true on signed-out `/`. */
+  coldLanding?: boolean;
   /** The bar's member controls (HeaderAccount); a visitor gets Sign In and Sign Up. */
   account?: ReactNode;
   /** The account section of the phone drawer. */
@@ -353,21 +359,34 @@ export function FoundryHeader({
   rail?: boolean;
   /** Desktop left rail visibility (false on signed-out `/` and authentication pages). */
   desktopRail?: boolean;
-  /** Mobile bottom tab bar and More drawer visibility (true on signed-out `/`, false on auth). */
+  /** Mobile bottom tab bar and More drawer visibility (false on cold `/` and auth pages). */
   phoneNav?: boolean;
 }) {
-  const showDesktopRail = desktopRail ?? rail;
-  const showPhoneNav = phoneNav ?? rail;
+  const isColdLanding = coldLanding ?? (pathname === "/" && !signedIn);
+  const foundryHome = home ?? (signedIn ? "/workspace" : "/");
+  const showDesktopRail = desktopRail ?? (isColdLanding ? false : rail);
+  const showPhoneNav = phoneNav ?? (isColdLanding ? false : rail);
+  const signIn = authenticationPath("/sign-in", "foundry"),
+    signUp = authenticationPath("/register", "foundry");
+  if (isColdLanding) {
+    return (
+      <ColdMarketingBar
+        home={foundryHome}
+        alloyHref={alloy}
+        signIn={signIn}
+        signUp={signUp}
+        actions={account}
+      />
+    );
+  }
   const activity = resolveCreatorActivity(workspace, content);
   const desktop = foundryDesktopRail({ pathname, signedIn, activity });
   const mobile = foundryMobileNav({ pathname, signedIn, activity });
-  const signIn = authenticationPath("/sign-in", "foundry"),
-    signUp = authenticationPath("/register", "foundry");
   return (
     <>
       <FamilyBar
         app="foundry"
-        home="/"
+        home={foundryHome}
         alloyHref={alloy}
         alloyUnread={unread}
         alloyUnreadError={unreadError}

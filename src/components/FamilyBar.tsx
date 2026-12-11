@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { MagnifyingGlass, X } from "@/components/icons";
+import { List, MagnifyingGlass, X } from "@/components/icons";
 import { AlloyMark } from "../alloy/AlloyBrand";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { alloyPath, foundryUrl, glintUrl } from "../domain/origins";
@@ -8,6 +8,7 @@ import { GlintMark } from "../glint/brand";
 import { FoundryWordmark } from "./FoundryBrand";
 import { Link } from "./ApplicationNavigation";
 import { AppearanceMenu } from "./AppearanceMenu";
+import { ThemeToggle } from "./ThemeToggle";
 import type { ShellApp } from "./shell/ShellLink";
 
 /** The app a family bar belongs to. Glint Studio is Glint's maker side and keeps Glint current. */
@@ -233,6 +234,255 @@ export function FamilyBarSignedOut({ signIn, signUp }: { signIn: string; signUp?
           Sign Up
         </Link>
       )}
+    </>
+  );
+}
+
+/** Minimal calm marketing top bar for signed-out visitors on `/`: Foundry wordmark on the left,
+ * four quiet plain-English links on desktop, Sign In and a subtle Start Free pill on the right,
+ * and on phones a clean slide-over menu sheet without a fixed bottom app bar. */
+export function ColdMarketingBar({
+  home = "/",
+  alloyHref,
+  signIn,
+  signUp,
+  actions,
+  element: Element = "header",
+  className
+}: {
+  home?: string;
+  alloyHref?: string;
+  signIn: string;
+  signUp: string;
+  /** Optional authenticated or MFA controls when previewing the landing page. */
+  actions?: ReactNode;
+  element?: "header" | "div";
+  className?: string;
+}) {
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const sheetId = useId(),
+    titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null),
+    menuButton = useRef<HTMLButtonElement>(null),
+    restoreFocusRef = useRef(false);
+
+  const close = (restoreFocus = false) => {
+    restoreFocusRef.current = restoreFocus;
+    setMenuOpen(false);
+  };
+
+  useEffect(() => {
+    restoreFocusRef.current = false;
+    setMenuOpen(false);
+  }, [location.key]);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (menuOpen && !element.open) {
+      if (typeof element.showModal === "function") element.showModal();
+      else element.setAttribute("open", "");
+    }
+    if (!menuOpen && element.open) {
+      if (typeof element.close === "function") element.close();
+      else {
+        element.removeAttribute("open");
+        if (restoreFocusRef.current) {
+          restoreFocusRef.current = false;
+          menuButton.current?.focus({ preventScroll: true });
+        }
+      }
+    }
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!shouldDismissOnEscape(event, dialog.current)) return;
+      event.preventDefault();
+      close(true);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const gamesHref = glintUrl("/");
+  const resolvedAlloyHref = alloyHref || alloyPath("/alloy");
+
+  return (
+    <>
+      <Element
+        className={`family-bar family-bar-marketing${className ? ` ${className}` : ""}`}
+        data-family-app="foundry"
+      >
+        <div className="family-bar-inner family-bar-marketing-inner">
+          <Link
+            className="family-app family-app-is-foundry family-marketing-brand"
+            to={home}
+            prefetch="intent"
+            aria-current="page"
+            aria-label="Foundry Home"
+            title="Foundry: Build, test, ship, and play software and games."
+          >
+            <FoundryWordmark className="family-app-foundry-wordmark" decorative />
+          </Link>
+          <nav className="family-marketing-nav" aria-label="Primary">
+            <a className="family-marketing-link" href={gamesHref} suppressHydrationWarning>
+              Games
+            </a>
+            <Link className="family-marketing-link" to="/testing" prefetch="intent">
+              Playtesting
+            </Link>
+            <Link className="family-marketing-link" to="/marketplace" prefetch="intent">
+              Marketplace
+            </Link>
+            <Link className="family-marketing-link" to="/pricing" prefetch="intent">
+              Pricing
+            </Link>
+          </nav>
+          <div className="family-bar-actions family-marketing-actions">
+            {actions ?? (
+              <>
+                <Link className="family-marketing-signin" to={signIn}>
+                  Sign In
+                </Link>
+                <Link className="family-marketing-cta" to={signUp}>
+                  Start Free
+                </Link>
+              </>
+            )}
+            <button
+              ref={menuButton}
+              type="button"
+              className="family-marketing-menu-toggle"
+              aria-label="Menu"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-controls={sheetId}
+              onClick={() => setMenuOpen(true)}
+            >
+              <List size={18} aria-hidden="true" />
+              <span>Menu</span>
+            </button>
+          </div>
+        </div>
+      </Element>
+      <dialog
+        ref={dialog}
+        id={sheetId}
+        className="family-marketing-sheet family-popover"
+        aria-labelledby={titleId}
+        onCancel={() => {
+          restoreFocusRef.current = true;
+        }}
+        onClose={() => {
+          setMenuOpen(false);
+          if (restoreFocusRef.current) {
+            restoreFocusRef.current = false;
+            menuButton.current?.focus({ preventScroll: true });
+          }
+        }}
+        onClick={event => {
+          if (event.target === event.currentTarget) close(true);
+        }}
+      >
+        <div className="family-marketing-sheet-head">
+          <h2 id={titleId} className="family-marketing-sheet-title">
+            Menu
+          </h2>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close Menu"
+            onClick={() => close(true)}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="family-marketing-sheet-body">
+          <nav className="family-marketing-sheet-nav" aria-label="Foundry navigation">
+            <a
+              className="family-marketing-sheet-link"
+              href={gamesHref}
+              onClick={() => close(false)}
+              suppressHydrationWarning
+            >
+              Games
+            </a>
+            <Link
+              className="family-marketing-sheet-link"
+              to="/testing"
+              prefetch="intent"
+              onClick={() => close(false)}
+            >
+              Playtesting
+            </Link>
+            <Link
+              className="family-marketing-sheet-link"
+              to="/marketplace"
+              prefetch="intent"
+              onClick={() => close(false)}
+            >
+              Marketplace
+            </Link>
+            <Link
+              className="family-marketing-sheet-link"
+              to="/projects"
+              prefetch="intent"
+              onClick={() => close(false)}
+            >
+              Projects
+            </Link>
+            <Link
+              className="family-marketing-sheet-link"
+              to="/learning/courses"
+              prefetch="intent"
+              onClick={() => close(false)}
+            >
+              Courses
+            </Link>
+            <a
+              className="family-marketing-sheet-link"
+              href={resolvedAlloyHref}
+              onClick={() => close(false)}
+              suppressHydrationWarning
+            >
+              Team Hubs (Alloy)
+            </a>
+            <Link
+              className="family-marketing-sheet-link"
+              to="/pricing"
+              prefetch="intent"
+              onClick={() => close(false)}
+            >
+              Pricing
+            </Link>
+          </nav>
+          <section className="family-marketing-sheet-section" aria-label="Appearance">
+            <h3>Appearance</h3>
+            <ThemeToggle compact fullWidth />
+          </section>
+          {!actions && (
+            <div className="family-marketing-sheet-actions">
+              <Link
+                className="family-marketing-sheet-cta"
+                to={signUp}
+                onClick={() => close(false)}
+              >
+                Start Free
+              </Link>
+              <Link
+                className="family-marketing-sheet-signin"
+                to={signIn}
+                onClick={() => close(false)}
+              >
+                Sign In
+              </Link>
+            </div>
+          )}
+        </div>
+      </dialog>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { useLocation } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
@@ -88,6 +89,16 @@ function marketplaceCategoryLabel(value: MarketProduct["category"]): string {
 }
 
 export function Home() {
+  const { account, appLoading, mfaChallenge, publicPresentation } = useApp();
+  const location = useLocation();
+  const previewLanding = new URLSearchParams(location.search).get("preview") === "landing";
+  if (!appLoading && !publicPresentation && account && !mfaChallenge && !previewLanding) {
+    return <Navigate to="/workspace" replace />;
+  }
+  return <HomeLanding />;
+}
+
+function HomeLanding() {
   const { data, services, mfaChallenge } = useApp(),
     person = usePerson(),
     route = useRouteData(),

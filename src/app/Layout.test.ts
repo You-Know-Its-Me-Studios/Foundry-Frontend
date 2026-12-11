@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   person: undefined as any,
+  account: null as any,
   workspace: { areas: [] as string[], stores: [] as any[] },
   appLoading: false,
   loadError: undefined as string | undefined,
@@ -24,7 +25,7 @@ vi.mock("./state", async () => ({
     mfaChallenge: state.mfaChallenge,
     services: {},
     resources: { epoch: 0 },
-    account: null,
+    account: state.account,
     application: "foundry"
   }),
   useWorkspaceSummary: () => ({ workspace: state.workspace, workspaceLoading: false }),
@@ -72,6 +73,7 @@ const render = (route: string, content = "Route Content") =>
   );
 beforeEach(() => {
   state.person = undefined;
+  state.account = null;
   state.workspace = { areas: [], stores: [] };
   state.appLoading = false;
   state.loadError = undefined;
@@ -79,24 +81,39 @@ beforeEach(() => {
 });
 const current = (href: string) =>
   new RegExp(`<a(?=[^>]*class="app-rail-item")(?=[^>]*href="${href.replace(/\//g, "\\/")}")(?=[^>]*aria-current="(?:page|true)")[^>]*>`);
-it("keeps anonymous header controls and mobile PhoneNav available while hiding the desktop rail on logged-out home", () => {
+it("renders the minimal cold marketing bar without rail, search, or bottom tabs on signed-out /", () => {
   state.appLoading = true;
   const html = render("/", "Welcome to Foundry");
+  expect(html).toContain('class="family-bar family-bar-marketing"');
   expect(html).not.toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
-  expect(html).toContain('<nav class="phone-tabs" aria-label="Foundry tabs">');
+  expect(html).not.toContain('<nav class="phone-tabs" aria-label="Foundry tabs">');
+  expect(html).not.toContain('class="family-bar-search"');
   expect(html).not.toContain('class="connection-status"');
   expect(html).toContain('href="/sign-in?app=foundry"');
   expect(html).toContain('href="/register?app=foundry"');
+  expect(html).toContain("Start Free");
+  expect(html).toContain('class="family-marketing-menu-toggle"');
+  expect(html).toContain('class="family-marketing-sheet family-popover"');
   expect(html).not.toContain('class="family-bar-account"');
   expect(html).toContain('aria-busy="true"');
   expect(html).toContain("Welcome to Foundry");
 
-  // Signed-in members keep the desktop rail on /.
+  // Signed-in members keep app shell chrome and route the Foundry logo to /workspace.
   state.appLoading = false;
   state.person = { id: "member", name: "Member", avatar: "" };
-  expect(render("/", "Welcome to Foundry")).toContain(
-    '<nav class="app-rail foundry-rail" aria-label="Foundry">'
+  state.account = { id: "acct-1", email: "member@example.com" };
+  const signedInHome = render("/", "Welcome to Foundry");
+  expect(signedInHome).toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
+  expect(signedInHome).toMatch(
+    /<a(?=[^>]*class="family-app family-app-is-foundry")(?=[^>]*href="\/workspace")[^>]*>/
   );
+
+  // Signed-in ?preview=landing shows the calm marketing bar without rail or bottom tabs.
+  const previewHome = render("/?preview=landing", "Welcome to Foundry");
+  expect(previewHome).toContain('class="family-bar family-bar-marketing"');
+  expect(previewHome).not.toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
+  expect(previewHome).not.toContain('<nav class="phone-tabs" aria-label="Foundry tabs">');
+  expect(previewHome).toContain('class="family-bar-account"');
 });
 it("renders /links/, /portfolio/, and /card/ as standalone pages without Foundry chrome", () => {
   for (const path of ["/links/ada", "/portfolio/ada", "/card/sample-token"]) {
@@ -163,12 +180,25 @@ it("lists Explore and compact More on the rail without retired section strips or
     expect(html).toContain(`href="${path}"`);
   expect(html).toMatch(current("/projects"));
 });
-it("uses full footer on public pages, compact utility footer on /workspace/*, and leaves / footer to homepage", () => {
+it("uses trimmed 3-column footer on public pages, compact utility footer on /workspace/*, and leaves / footer to homepage", () => {
   expect(render("/")).not.toContain('class="foundry-footer"');
   const publicHtml = render("/pricing");
   expect(publicHtml).toContain('class="foundry-footer"');
+  expect(publicHtml).toContain('aria-label="Platform"');
+  expect(publicHtml).toContain('aria-label="Free Tools"');
+  expect(publicHtml).toContain('aria-label="Company and Legal"');
   expect(publicHtml).toContain('href="/commercial-access-agreement"');
+  expect(publicHtml).toContain('href="/biometric-data-policy"');
+  expect(publicHtml).toContain('href="/marketplace/seller-agreement"');
   expect(publicHtml).toContain('href="/privacy"');
+  expect(publicHtml).toContain('href="/terms"');
+  expect(publicHtml).toContain('href="/about"');
+  expect(publicHtml).toContain('href="/help"');
+  expect(publicHtml).toContain("Cookie Settings");
+  const footerStart = publicHtml.indexOf('<footer');
+  const footerHtml = publicHtml.slice(footerStart);
+  const footerHrefs = [...footerHtml.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  expect(new Set(footerHrefs).size).toBe(footerHrefs.length);
 
   state.person = { id: "member", name: "Member", avatar: "" };
   const workspaceHtml = render("/workspace");

@@ -79,68 +79,85 @@
 .foundry-footer {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 40px var(--foundry-grid-gap);
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: 36px 40px;
   max-width: var(--foundry-sheet);
-  margin: 88px auto 0;
-  padding: 44px var(--foundry-layout-gutter) 36px;
+  margin: 72px auto 0;
+  padding: 44px var(--foundry-layout-gutter) 32px;
   background: var(--bg);
-  color: var(--muted);
-  font: 14px/1.5 var(--body);
-  border-top: var(--rule-hair);
+  color: var(--ink-3);
+  font: 13px/1.5 var(--body);
+  border-top: 1px solid var(--line);
+}
+:root[data-theme="dark"] .foundry-footer {
+  border-top-color: rgba(255, 255, 255, 0.08);
 }
 .foundry-footer-marketing {
+  max-width: 1184px;
   margin-top: 0;
+  padding: 48px 24px 36px;
+  background: transparent;
 }
 .foundry-footer-intro {
-  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
 }
 .foundry-footer-wordmark {
   display: inline-flex;
   text-decoration: none;
+  opacity: 0.9;
+  transition: opacity 140ms ease;
+}
+.foundry-footer-wordmark:hover {
+  opacity: 1;
 }
 .foundry-footer-wordmark .foundry-wordmark {
-  height: 44px;
+  height: 26px;
 }
 .foundry-footer-intro p {
-  max-width: 22ch;
-  margin: 18px 0 0;
-  color: var(--text);
-  font: 600 20px/1.3 var(--display);
-  letter-spacing: -0.01em;
+  max-width: 28ch;
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 13px/1.55 var(--body);
 }
 .foundry-footer nav {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  grid-column: span 2;
   gap: 8px;
-}
-.foundry-footer-intro + nav {
-  grid-column: 7 / span 2;
+  min-width: 0;
 }
 .foundry-footer nav strong {
-  margin-bottom: 6px;
-  color: var(--muted);
-  font: 600 14px/1.5 var(--body);
+  margin-bottom: 4px;
+  color: var(--ink);
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.72;
 }
 .foundry-footer nav a,
-.foundry-footer nav .foundry-footer-link {
+.foundry-footer nav .foundry-footer-link,
+.foundry-footer-legal-links a,
+.foundry-footer-legal-links .foundry-footer-link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text);
+  color: var(--ink-2);
   font: inherit;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: color 140ms ease;
 }
 .foundry-footer nav a:hover,
-.foundry-footer nav .foundry-footer-link:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+.foundry-footer nav .foundry-footer-link:hover,
+.foundry-footer-legal-links a:hover,
+.foundry-footer-legal-links .foundry-footer-link:hover {
+  color: var(--ink);
+  text-decoration: none;
 }
 .foundry-footer-bottom {
   display: flex;
@@ -150,111 +167,78 @@
   grid-column: 1 / -1;
   gap: 12px 24px;
   padding-top: 20px;
-  border-top: var(--rule-hair);
-  font: 400 14px/1.5 var(--body);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font: 400 12px/1.5 var(--body);
 }
-.foundry-footer-controls {
+:root[data-theme="dark"] .foundry-footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+.foundry-footer-bottom small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.foundry-footer-legal-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
+  gap: 8px 18px;
 }
-.foundry-footer-theme {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.foundry-footer-theme-label {
-  color: var(--muted);
-  font: 600 12px/1 var(--body);
-}
-.foundry-footer-social a {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
-  text-underline-offset: 3px;
+.foundry-footer-legal-links a,
+.foundry-footer-legal-links .foundry-footer-link {
+  color: var(--ink-3);
+  font-size: 12px;
 }
 @media (max-width: 959px) {
   .foundry-footer {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin-top: 64px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 56px;
+    gap: 28px 24px;
+  }
+  .foundry-footer-marketing {
+    margin-top: 0;
   }
   .foundry-footer-intro {
     grid-column: 1 / -1;
-  }
-  .foundry-footer nav,
-  .foundry-footer-intro + nav {
-    grid-column: span 2;
   }
 }
 @media (max-width: 599px) {
   .foundry-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 24px;
-    padding-block: 24px max(24px, env(safe-area-inset-bottom));
-    gap: 20px 16px;
+    margin-top: 28px;
+    padding-block: 28px max(24px, env(safe-area-inset-bottom));
+    gap: 24px 16px;
   }
-  .foundry-footer-intro p {
-    margin-top: 6px;
-    font-size: 14px;
+  .foundry-footer-marketing {
+    margin-top: 0;
+    padding-inline: 16px;
   }
-  .foundry-footer nav,
-  .foundry-footer-intro + nav {
-    grid-column: span 1;
-    gap: 2px;
+  .foundry-footer nav {
+    gap: 4px;
   }
   .foundry-footer nav a,
   .foundry-footer nav .foundry-footer-link {
-    min-height: 34px;
-    font-size: 14px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
   }
   .foundry-footer nav:last-of-type {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 12px;
+    gap: 4px 16px;
     align-items: center;
   }
   .foundry-footer nav:last-of-type strong {
     grid-column: 1 / -1;
   }
-  .foundry-footer nav:last-of-type a,
-  .foundry-footer nav:last-of-type .foundry-footer-link {
-    min-height: 32px;
-    font-size: 12px;
-    line-height: 1.3;
-  }
-  .foundry-footer-wordmark .foundry-wordmark {
-    height: 32px;
-  }
   .foundry-footer-bottom {
-    padding-top: 14px;
-    gap: 8px 16px;
-    font-size: 12px;
+    padding-top: 16px;
+    gap: 10px 16px;
   }
-}
-/* Between 960px and 1439px a two-column Legal list is too narrow for its longest names
- * ("Commercial Access Agreement", "Marketplace Seller Agreement"), which wrapped. The intro gives
- * up one column and Legal takes it. */
-@media (min-width: 960px) and (max-width: 1439px) {
-  .foundry-footer-intro {
-    grid-column: span 4;
-  }
-  .foundry-footer-intro + nav {
-    grid-column: 6 / span 2;
-  }
-  .foundry-footer nav:last-of-type {
-    grid-column: span 3;
-  }
-}
-/* Under 1100px three columns are still a few pixels short for the longest name, so the lists
- * start one column earlier and Legal takes four. */
-@media (min-width: 960px) and (max-width: 1099px) {
-  .foundry-footer-intro + nav {
-    grid-column: 5 / span 2;
-  }
-  .foundry-footer nav:last-of-type {
-    grid-column: span 4;
+  .foundry-footer-legal-links {
+    gap: 4px 14px;
   }
 }
 

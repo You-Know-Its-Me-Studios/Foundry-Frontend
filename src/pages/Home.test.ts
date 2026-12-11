@@ -39,7 +39,7 @@ vi.mock("../home/HomeHero", () => ({
       "section",
       {},
       createElement("h1", {}, homeCopy.headline),
-      createElement("a", { href: start }, "Start Building")
+      createElement("a", { href: start }, "Start Building Free")
     )
 }));
 import { Home } from "./Home";
@@ -162,7 +162,7 @@ it("shows the project's own recruitment facts and omits details it does not supp
   expect(sparse).not.toHaveProperty("Commitment");
 });
 
-it("places the interactive AlloyShowcase in the unified three-app showcase below the hero and lists the spotlight and open roles below", async () => {
+it("renders the calm 4-tab PillarShowcase without aurora or AlloyShowcase clutter and lists live spotlight and open roles", async () => {
   const ids = ["first", "second", "third", "fourth", "fifth"];
   mocks.app.data.projects = ids.map(id => ({ ...project, id, name: `Project ${id}` }));
   mocks.app.data.saved = [];
@@ -177,21 +177,15 @@ it("places the interactive AlloyShowcase in the unified three-app showcase below
     compensation: { kinds: [] }
   }));
   await render();
-  expect(container.querySelector(".front-lead .alloy-showcase")).toBeNull();
-  const showcaseTabs = [
-    ...container.querySelectorAll(".front-ecosystem .alloy-showcase [role='tab']")
-  ].map(tab => tab.textContent?.trim());
-  expect(showcaseTabs).toEqual(["Pulse", "Workbench", "Board"]);
-  expect(container.querySelector(".front-family-set")?.textContent).toContain(
-    "Team Hubs & Devlogs (Alloy)"
+  expect(container.querySelector(".front-aurora")).toBeNull();
+  expect(container.querySelector(".alloy-showcase")).toBeNull();
+  const pillarTabs = [...container.querySelectorAll('.front-pillars [role="tab"]')].map(tab =>
+    tab.textContent?.trim()
   );
-  expect(container.querySelector(".front-family-set")?.textContent).toContain(
-    "Browser Games (Glint)"
-  );
-  expect(container.querySelector(".front-family-set")?.textContent).toContain(
-    "fast browser loading"
-  );
+  expect(pillarTabs).toEqual(["Browser Games", "Playtesting", "Marketplace", "Team Hubs"]);
   expect(container.textContent).not.toContain("Brotli-11");
+  expect(container.textContent).not.toContain("\u2014");
+
   const spotlight = container.querySelector(".front-spotlight-inline .project-spotlight-card");
   expect(spotlight?.querySelector("h2")?.textContent).toBe("Project first");
   const row = [...container.querySelectorAll(".front-role-index li")].map(item =>
@@ -205,13 +199,12 @@ it("places the interactive AlloyShowcase in the unified three-app showcase below
     "/projects/fifth/roles/fifth-role"
   ]);
   expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
-  // The way to every project is with the project topics.
   expect(
     container.querySelector('.front-topics a[href="/projects"]')?.textContent
   ).toContain("All Projects");
 });
 
-it("shows live project and marketplace totals on the Foundry showcase card only at 25 or more items", async () => {
+it("shows live project and marketplace totals only at 25 or more items", async () => {
   mocks.metrics.data = {
     projects: 1,
     people: 24,
@@ -220,7 +213,7 @@ it("shows live project and marketplace totals on the Foundry showcase card only 
     updatedAt: "2026-12-07T00:00:00Z"
   };
   await render();
-  expect(container.querySelector(".front-family-metric")).toBeNull();
+  expect(container.querySelector(".front-live-metrics")).toBeNull();
 
   mocks.metrics.data = {
     projects: 1,
@@ -230,28 +223,42 @@ it("shows live project and marketplace totals on the Foundry showcase card only 
     updatedAt: "2026-12-07T00:00:00Z"
   };
   await render();
-  const metricText = container.querySelector(".front-family-metric")?.textContent || "";
+  const metricText = container.querySelector(".front-live-metrics")?.textContent || "";
   expect(metricText).toContain("25 marketplace products");
   expect(metricText).not.toContain("1 project");
 });
 
-it("renders the 5-item Free instant tools strip and live or honest Marketplace highlights", async () => {
+it("renders the borderless 4-row free tools list, economics strip, calm closing CTA, and live or honest Marketplace rows", async () => {
   mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 3 };
   await render();
-  expect(container.querySelector("#front-wedges-title")?.textContent).toBe("Free instant tools");
-  expect(container.textContent).not.toContain("Try free in 60 seconds");
-  expect(container.querySelector('.front-wedges a[href="/business-card"]')).not.toBeNull();
-  expect(container.querySelector('.front-wedges a[href="/try/github-import"]')).not.toBeNull();
-  expect(container.querySelector('.front-wedges a[href="/try/package-xray"]')).not.toBeNull();
-  expect(container.querySelector('.front-wedges a[href="/try/resume"]')).not.toBeNull();
-  expect(container.querySelector('.front-wedges a[href="/mcp"]')?.textContent).toContain("Claude Code");
-  expect(container.querySelector(".front-preview-card.is-marketplace .xray-badge")).not.toBeNull();
-  expect(container.querySelector(".front-preview-card.is-glint")).toBeNull();
-  expect(container.querySelector("#foundry-closing-heading")?.textContent).toBe("Start on Foundry.");
-  expect(container.querySelector('.front-closing a[href="/about"]')?.textContent).toContain("About Foundry");
+  expect(container.querySelector("#front-wedges-title")?.textContent).toBe(
+    "Free tools, no account required"
+  );
+  expect(container.querySelectorAll(".front-tools-list li")).toHaveLength(4);
+  expect(container.querySelector('.front-tools a[href="/try/package-xray"]')).not.toBeNull();
+  expect(container.querySelector('.front-tools a[href="/business-card"]')).not.toBeNull();
+  expect(container.querySelector('.front-tools a[href="/try/github-import"]')).not.toBeNull();
+  expect(container.querySelector('.front-tools a[href="/try/resume"]')).not.toBeNull();
+  expect(container.querySelector('.front-tools-mcp a[href="/mcp"]')?.textContent).toContain(
+    "Claude Code"
+  );
+  expect(container.querySelector(".front-economics")?.textContent).toContain("$0 collaborator seats");
+  expect(container.querySelector(".front-economics")?.textContent).toContain(
+    "0% fee on playtesting"
+  );
+  expect(container.querySelector(".front-economics")?.textContent).toContain(
+    "Up to 97% creator payout"
+  );
+  expect(container.querySelector('.front-economics a[href="/pricing"]')).not.toBeNull();
+  expect(container.querySelector("#foundry-closing-heading")?.textContent).toBe(
+    "Free to start. Pay only if you grow."
+  );
+  expect(container.querySelector('.front-closing a[href="/about"]')?.textContent).toContain(
+    "About Foundry"
+  );
   // Never fabricate static sample product rows when the live catalog has 0 items.
   expect(container.textContent).not.toContain("Glint Cloud Save Kit");
-  expect(container.querySelector(".front-preview-honest")?.textContent).toContain("SHA-256");
+  expect(container.querySelector(".front-live-honest")?.textContent).toContain("SHA-256");
 
   mocks.marketplace.data = {
     items: [
@@ -287,7 +294,7 @@ it("renders the 5-item Free instant tools strip and live or honest Marketplace h
   };
   await render();
   const marketLinks = [
-    ...container.querySelectorAll('.front-preview-rows a[href^="/marketplace/products/"]')
+    ...container.querySelectorAll('.front-live-rows a[href^="/marketplace/products/"]')
   ];
   expect(marketLinks.map(a => a.getAttribute("href"))).toEqual([
     "/marketplace/products/prod-live-1",
@@ -315,12 +322,16 @@ it("routes visitors to clean registration or MFA without forcing /projects/new",
 it("keeps the homepage usable while the project request loads or fails", async () => {
   mocks.route.loading = true;
   await render();
-  expect(container.querySelector('.front-roles [role="status"]')?.textContent).toContain("Loading Open Roles");
+  expect(container.querySelector('.front-roles [role="status"]')?.textContent).toContain(
+    "Loading Open Roles"
+  );
   mocks.route.loading = false;
   mocks.route.error = new Error("Projects unavailable.");
   await render();
   expect(container.querySelector("h1")?.textContent).toBe(homeCopy.headline);
-  expect(container.querySelector('[role="alert"]')?.textContent).toContain("Projects unavailable.");
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+    "Projects unavailable."
+  );
   await act(() =>
     Array.from(container.querySelectorAll("button"))
       .find(button => button.textContent?.includes("Retry Projects"))!
@@ -344,7 +355,7 @@ it("removes failed project artwork while retaining its real destination", async 
   expect(container.querySelector('a[href="/projects/public-project"]')).not.toBeNull();
 });
 
-it("removes the duplicate inline project search form and keeps Open Roles topic links", async () => {
+it("keeps quiet browse topic links without a duplicate inline project search form", async () => {
   await render();
   expect(container.querySelector("#foundry-project-search")).toBeNull();
   const gamesTopic = container.querySelector<HTMLAnchorElement>(
@@ -385,10 +396,16 @@ it("keeps the actual server people markup identical to the initial client state"
   // The edge loads every public page before rendering (worker/discovery.ts).
   await loadAllPublicPages();
   const server = document.createElement("div");
-  server.innerHTML = renderToString(createElement(MemoryRouter, {}, createElement(HomeDocument, {
-    snapshot: { version: 1, location: "/", data: mocks.app.data, resources: [] },
-    apiBase: "https://api.joinfoundry.xyz/api"
-  })));
+  server.innerHTML = renderToString(
+    createElement(
+      MemoryRouter,
+      {},
+      createElement(HomeDocument, {
+        snapshot: { version: 1, location: "/", data: mocks.app.data, resources: [] },
+        apiBase: "https://api.joinfoundry.xyz/api"
+      })
+    )
+  );
   await render();
   // The loading artwork's clip-path ids come from useId, which differs between a
   // server render and a fresh (non-hydrating) client root; hydration reuses them.

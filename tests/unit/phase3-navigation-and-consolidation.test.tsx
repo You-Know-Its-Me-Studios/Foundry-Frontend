@@ -116,7 +116,7 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
       );
     });
     expect(host.querySelector(".foundry-footer-theme")).toBeNull();
-    expect(host.textContent).toContain("Glint Games");
+    expect(host.textContent).toContain("Browser Games");
   });
 
   describe("platform search in every app's bar", () => {

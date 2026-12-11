@@ -148,6 +148,9 @@ function FoundryLayout() {
   const isHome = location.pathname === "/";
   const signedIn = !!person && !mfaChallenge;
   const hasRailSession = (!!account || !!person) && !mfaChallenge;
+  const previewLanding =
+    isHome && new URLSearchParams(location.search).get("preview") === "landing";
+  const coldLanding = isHome && (!hasRailSession || previewLanding);
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
@@ -289,15 +292,17 @@ function FoundryLayout() {
         <FoundryHeader
           pathname={location.pathname}
           signedIn={signedIn}
+          home={hasRailSession ? "/workspace" : "/"}
+          coldLanding={coldLanding}
           alloy={alloyEntry}
           unread={alloyUnread}
           unreadError={alloyUnreadError}
-          account={<HeaderAccount />}
+          account={coldLanding && !signedIn && !mfaChallenge ? undefined : <HeaderAccount />}
           drawerAccount={<HeaderDrawerAccount />}
           notificationCount={notificationSummary?.unread}
           workspace={workspace}
-          desktopRail={!isAuthPath && !(isHome && !hasRailSession)}
-          phoneNav={!isAuthPath}
+          desktopRail={!isAuthPath && !coldLanding}
+          phoneNav={!isAuthPath && !coldLanding}
         />
       )}
       {contentArea}
