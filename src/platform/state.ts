@@ -15,10 +15,16 @@ export const PLATFORM_STATE_RETRY_MS = 2000;
 
 let current: PlatformState | null = null;
 let inflight: Promise<void> | null = null;
+let generation = 0;
 let timer: ReturnType<typeof setInterval> | null = null;
 let retry: ReturnType<typeof setTimeout> | null = null;
 let failures = 0;
+let previewBound = false;
 const listeners = new Set<(state: PlatformState | null) => void>();
+
+function onPreviewChanged() {
+  if (listeners.size) void refreshPlatformState(true);
+}
 
 /** A read cancelled by an application session change (or any failed read) before the first
  * success would otherwise leave notices and decorations unknown until the regular refresh. */
@@ -44,21 +50,23 @@ function valid(value: unknown): value is PlatformState {
 }
 
 /** Fetch once for every subscriber. Failures keep the last known state. */
-export function refreshPlatformState(): Promise<void> {
-  if (inflight) return inflight;
-  inflight = request<PlatformState>("/platform/state")
+export function refreshPlatformState(force = false): Promise<void> {
+  if (inflight && !force) return inflight;
+  const run = ++generation;
+  const pending = request<PlatformState>("/platform/state")
     .then(value => {
-      if (!valid(value)) return;
+      if (run !== generation || !valid(value)) return;
       current = value;
       failures = 0;
       for (const listener of listeners) listener(current);
     })
     .catch(() => undefined)
     .finally(() => {
-      inflight = null;
+      if (inflight === pending) inflight = null;
       scheduleRetry();
     });
-  return inflight;
+  inflight = pending;
+  return pending;
 }
 
 /** Public platform state (`GET /platform/state`), shared and refreshed every 5 minutes. */
@@ -66,6 +74,10 @@ export function usePlatformState(): PlatformState | null {
   const [state, setState] = useState<PlatformState | null>(current);
   useEffect(() => {
     listeners.add(setState);
+    if (!previewBound && typeof window !== "undefined") {
+      previewBound = true;
+      window.addEventListener("foundry:preview-changed", onPreviewChanged);
+    }
     if (!current) void refreshPlatformState();
     if (!timer) {
       timer = setInterval(() => {
@@ -74,6 +86,10 @@ export function usePlatformState(): PlatformState | null {
     }
     return () => {
       listeners.delete(setState);
+      if (!listeners.size && previewBound && typeof window !== "undefined") {
+        previewBound = false;
+        window.removeEventListener("foundry:preview-changed", onPreviewChanged);
+      }
       if (!listeners.size && timer) {
         clearInterval(timer);
         timer = null;

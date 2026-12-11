@@ -149,27 +149,37 @@ it("adds Create Your Profile CTA, empty CTA, sparse prompt, and plain 48h copy o
   expect(container.textContent).not.toContain("overdue 48h SLA");
 });
 
-it("gates Reset All on active filters, surfaces Package X-Ray badge, and links empty state to /learning/resources", async () => {
+it("gates Reset All on active filters, surfaces Package X-Ray badge, and links empty state directly to Publish a Product", async () => {
   await renderAt("/marketplace", createElement(Marketplace));
   const filterHeading = container.querySelector(".browse-filter-heading")!;
   expect(filterHeading.textContent).not.toContain("Reset All");
   expect(container.querySelector(".xray-badge")).not.toBeNull();
   expect(container.textContent).toContain("Package X-Ray Clean");
-  expect(container.querySelector('.empty a[href="/learning/resources"]')?.textContent).toBe(
-    "Explore Resources"
-  );
+  expect(container.querySelector('.empty a[href="/learning/resources"]')).toBeNull();
+  expect(
+    container.querySelector(
+      '.empty a[href="/register?app=foundry&next=%2Fworkspace%2Fmarketplace%2Fproducts%2Fnew"]'
+    )?.textContent
+  ).toBe("Publish a Product");
 
   await renderAt("/marketplace?pricing=free", createElement(Marketplace));
   expect(container.querySelector(".browse-filter-heading")?.textContent).toContain("Reset All");
 });
 
-it("hides My Learning when logged out and provides helpful empty body copy on CourseCatalog", async () => {
+it("hides My Learning when logged out, keeps Create Course visible on mobile, and replaces dead /learning/resources CTA on CourseCatalog", async () => {
   await renderAt("/learning/courses", createElement(CourseCatalog));
   expect(container.querySelector('a[href="/workspace/learning/courses"]')).toBeNull();
+  expect(container.querySelector(".browse-mobile-hide-create")).toBeNull();
   expect(container.querySelector(".empty h2")?.textContent).toBe("No courses available yet.");
   expect(container.querySelector(".empty p")?.textContent?.trim().length).toBeGreaterThan(20);
-  expect(container.querySelector('.empty a[href="/register?app=foundry"]')?.textContent).toBe(
-    "Create Free Account"
+  expect(container.querySelector('.empty a[href="/learning/resources"]')).toBeNull();
+  expect(
+    container.querySelector(
+      '.empty a[href="/register?app=foundry&next=%2Fworkspace%2Fstore%3Ftab%3Dcourses"]'
+    )?.textContent
+  ).toBe("Start a Course");
+  expect(container.querySelector('.empty a[href="/marketplace"]')?.textContent).toBe(
+    "Browse Marketplace"
   );
 
   mocks.person = { id: "me", name: "Builder" };

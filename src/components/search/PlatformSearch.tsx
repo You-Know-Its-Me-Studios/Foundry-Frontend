@@ -12,6 +12,7 @@ import {
 import { useLocation } from "react-router-dom";
 import {
   BookOpen,
+  Flask,
   Folder,
   GameController,
   MagnifyingGlass,
@@ -37,6 +38,7 @@ type Scope = "all" | SearchGroup;
 
 const GROUPS: { id: SearchGroup; label: string; Icon: Icon }[] = [
   { id: "projects", label: "Projects", Icon: Folder },
+  { id: "testing", label: "Testing", Icon: Flask },
   { id: "people", label: "People", Icon: Users },
   { id: "marketplace", label: "Marketplace", Icon: ShoppingBag },
   { id: "courses", label: "Courses", Icon: BookOpen },
@@ -78,9 +80,10 @@ const NO_RESULTS: Results = { key: "", hits: {}, pending: [], errors: {} };
 function quickLinks(): QuickLink[] {
   return [
     { key: "quick:projects", label: "Projects", app: "Foundry", Icon: Folder, to: foundryUrl("/projects") },
+    { key: "quick:testing", label: "Testing", app: "Foundry", Icon: Flask, to: foundryUrl("/testing") },
     { key: "quick:people", label: "People", app: "Foundry", Icon: Users, to: foundryUrl("/people") },
     { key: "quick:marketplace", label: "Marketplace", app: "Foundry", Icon: ShoppingBag, to: foundryUrl("/marketplace") },
-    { key: "quick:learning", label: "Learning", app: "Foundry", Icon: BookOpen, to: foundryUrl("/learning") },
+    { key: "quick:courses", label: "Courses", app: "Foundry", Icon: BookOpen, to: foundryUrl("/learning/courses") },
     { key: "quick:hubs", label: "Explore Hubs", app: "Alloy", Icon: Stack, to: alloyPath("/alloy/communities") },
     { key: "quick:games", label: "Games", app: "Glint", Icon: GameController, to: glintUrl("/") }
   ];
@@ -93,20 +96,24 @@ const failure = (error: unknown): Failure => ({
 });
 
 /**
- * The one search in every app's bar: Foundry's projects, people, Marketplace and courses, Alloy's
- * Hubs and Glint's games. Matches drop down under the field as the person types; arrow keys move
- * through them, Enter opens one and Escape closes the list. Every result opens in the same tab,
- * on its own app's host where that differs.
+ * The one search in every app's bar: Foundry's projects, testing, people, Marketplace and courses,
+ * Alloy's Hubs and Glint's games. Matches drop down under the field as the person types; arrow keys
+ * move through them, Enter opens one and Escape closes the list. Global `/` and Cmd/Ctrl+K focus
+ * the field when not inside a text input. Every result opens in the same tab, on its own app's host
+ * where that differs.
  */
 export function PlatformSearch({
   app,
   id,
-  className
+  className,
+  disableCommandK = false
 }: {
   app: PlatformSearchApp;
   /** The field's id, for a label or a shortcut elsewhere. One is made when it is left out. */
   id?: string;
   className?: string;
+  /** Yield Cmd+K / Ctrl+K when the host shell binds it to its own palette (e.g. signed-in Alloy). */
+  disableCommandK?: boolean;
 }) {
   const context = useContext(AppContext);
   const catalog = context?.services.catalog;
@@ -149,6 +156,54 @@ export function PlatformSearch({
     setOpen(false);
     setActiveKey(null);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229 ||
+        event.altKey ||
+        event.shiftKey
+      )
+        return;
+      const isSlash = event.key === "/" && !event.metaKey && !event.ctrlKey;
+      const isCmdK =
+        !disableCommandK &&
+        event.key.toLowerCase() === "k" &&
+        event.metaKey !== event.ctrlKey;
+      if (!isSlash && !isCmdK) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (
+        target?.closest(
+          'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'
+        )
+      )
+        return;
+      if (document.querySelector('dialog[open], [role="dialog"], [role="alertdialog"]')) return;
+      const input = inputRef.current;
+      if (!input || input.closest('[hidden], [inert], [aria-hidden="true"]')) return;
+      const bar = input.closest<HTMLElement>(".family-bar");
+      const compactClosed =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(max-width: 767px)").matches &&
+        bar &&
+        bar.dataset.search !== "open";
+      if (compactClosed) {
+        const toggle = bar.querySelector<HTMLButtonElement>(".family-bar-search-toggle");
+        if (!toggle) return;
+        event.preventDefault();
+        toggle.click();
+        return;
+      }
+      event.preventDefault();
+      input.focus();
+      input.select();
+      setOpen(true);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [disableCommandK]);
 
   useEffect(() => {
     if (!open) return;
@@ -404,10 +459,14 @@ export function PlatformSearch({
           }}
           onKeyDown={handleInputKeyDown}
         />
-        {query && (
+        {query ? (
           <button type="button" className="platform-search-clear" aria-label="Clear search" onClick={clear}>
             <X size={16} aria-hidden="true" />
           </button>
+        ) : (
+          <kbd className="platform-search-kbd" aria-hidden="true">
+            /
+          </kbd>
         )}
       </form>
 

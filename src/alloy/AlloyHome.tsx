@@ -184,11 +184,11 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
     <div className="alloy-page alloy-pane-page alloy-home-page alloy-home-newcomer">
       <PageTitle
         title="Studio Home"
-        description="Live devlogs on Pulse. Open a Hub when a project needs rooms, tasks, and build review."
+        description="Live devlogs from Foundry builders. Create a Hub when a project needs rooms, tasks, and build review."
       >
         <Link className="alloy-primary" to={alloyPath("/alloy/pulse")}>
           <Pulse size={16} aria-hidden="true" />
-          Open Pulse
+          Post on Pulse
         </Link>
       </PageTitle>
       <div className="alloy-home-grid">
@@ -196,9 +196,6 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
           <section className="alloy-section alloy-home-pulse-feed" aria-labelledby="alloy-home-pulse-title">
             <div className="alloy-section-title">
               <h2 id="alloy-home-pulse-title">Live on Pulse</h2>
-              <Link to={alloyPath("/alloy/pulse")}>
-                Full feed <ArrowRight size={15} aria-hidden="true" />
-              </Link>
             </div>
             <ErrorNotice error={feedError} />
             {feedLoading && <Loading label="Loading Pulse…" />}
@@ -729,63 +726,7 @@ export function HomeScreen() {
             )}
           </div>
 
-          <aside className="alloy-home-side-col" aria-label="Your Hubs and Recent Messages">
-            {communities.length > 0 && (
-              <section className="alloy-section alloy-home-hubs" aria-labelledby="alloy-home-hubs-title">
-                <div className="alloy-section-title">
-                  <h2 id="alloy-home-hubs-title">Your Project Hubs</h2>
-                  <Link to={alloyPath("/alloy/communities/new")}>
-                    <Plus size={14} aria-hidden="true" />
-                    New Hub
-                  </Link>
-                </div>
-                <ul className="alloy-home-hub-list">
-                  {communities.map(hub => {
-                    const encoded = encodeURIComponent(hub.id);
-                    return (
-                      <li className="alloy-home-hub-item" key={hub.id}>
-                        <div className="alloy-home-hub-top">
-                          <Link
-                            className="alloy-home-hub-link"
-                            to={alloyPath(`/alloy/communities/${encoded}`)}
-                          >
-                            <span className="alloy-home-room-monogram" aria-hidden="true">
-                              {hubMonogram(hub.name)}
-                            </span>
-                            <span className="alloy-home-hub-copy">
-                              <strong>{hub.name}</strong>
-                              {typeof hub.memberCount === "number" && (
-                                <small>
-                                  {hub.memberCount}{" "}
-                                  {hub.memberCount === 1 ? "member" : "members"}
-                                </small>
-                              )}
-                            </span>
-                          </Link>
-                          {!!hub.unread && (
-                            <span className="alloy-sidebar-unread" aria-label={`${hub.unread} unread`}>
-                              {hub.unread > 99 ? "99+" : hub.unread}
-                            </span>
-                          )}
-                        </div>
-                        <nav className="alloy-home-hub-links" aria-label={`${hub.name} shortcuts`}>
-                          <Link to={alloyPath(`/alloy/communities/${encoded}`)}>Briefing</Link>
-                          <span aria-hidden="true">·</span>
-                          <Link to={alloyPath(`/alloy/communities/${encoded}?view=board`)}>
-                            Board
-                          </Link>
-                          <span aria-hidden="true">·</span>
-                          <Link to={alloyPath(`/alloy/communities/${encoded}?view=work`)}>
-                            Work
-                          </Link>
-                        </nav>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            )}
-
+          <aside className="alloy-home-side-col" aria-label="Recent Messages">
             <section
               className="alloy-section alloy-home-recent"
               aria-labelledby="alloy-home-recent-title"

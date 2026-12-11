@@ -25,6 +25,7 @@ import {
   X
 } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
+import { request } from "../services/api";
 import { alloyApi, ROOM_PURPOSE_MAX_LENGTH, type Artifact, type Community } from "./api";
 import { useAction, useAlloy, useResource, humanDate } from "./state";
 import {
@@ -132,9 +133,29 @@ function CommunityAppearanceForm({
   const draft = useCommunityDraft(`${community.id}/settings/appearance`, {
     name: community.name,
     description: community.description,
-    visibility: community.visibility
+    visibility: community.visibility,
+    projectId: community.projectId || ""
   });
-  const { name, description, visibility } = draft.value;
+  const { name, description, visibility, projectId } = draft.value;
+  const [ownedProjects, setOwnedProjects] = useState<{ id: string; name: string; status: string }[]>(
+    []
+  );
+  useEffect(() => {
+    const controller = new AbortController();
+    request<{ items: { id: string; name: string; status: string }[] }>(
+      "/alloy/projects",
+      "GET",
+      undefined,
+      { signal: controller.signal }
+    )
+      .then(res => {
+        if (!controller.signal.aborted && Array.isArray(res?.items)) {
+          setOwnedProjects(res.items);
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
   const action = useAction(),
     active = useActivePage();
   const [errors, setErrors] = useState({ name: "", description: "" });
@@ -160,11 +181,14 @@ function CommunityAppearanceForm({
         visibility === "public"
       )
         throw new Error("Teams support invitations or membership requests.");
+      const nextProjectId = projectId.trim();
+      const projectChanged = nextProjectId !== (community.projectId || "");
       await alloyApi.saveCommunity(
         {
           name: name.trim(),
           description,
-          visibility
+          visibility,
+          ...(projectChanged ? { projectId: nextProjectId || null } : {})
         },
         community.id
       );
@@ -226,6 +250,34 @@ function CommunityAppearanceForm({
                   ? "Membership requests must be approved."
                   : "People can join without approval."}
             </p>
+            {(ownedProjects.length > 0 || !!projectId) && (
+              <Field
+                label="Linked Foundry Project (optional)"
+                hint="Connect a Foundry project you own so its workspace shows an Open Project Hub button."
+              >
+                <Select
+                  value={projectId}
+                  onChange={event => {
+                    draft.update(current => ({
+                      ...current,
+                      projectId: event.target.value
+                    }));
+                    setSaved(false);
+                  }}
+                >
+                  <option value="">None (standalone Hub)</option>
+                  {projectId && !ownedProjects.some(item => item.id === projectId) && (
+                    <option value={projectId}>{projectId}</option>
+                  )}
+                  {ownedProjects.map(project => (
+                    <option key={project.id} value={project.id}>
+                      {project.name}
+                      {project.status === "draft" ? " (Draft)" : ""}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
           </fieldset>
           <div className="alloy-hub-save-actions">
             <button className="alloy-primary" disabled={action.pending}>

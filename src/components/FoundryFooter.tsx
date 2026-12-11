@@ -6,10 +6,35 @@ import { useFleetingBoil } from "../app/fleetingBoil";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 import { FoundryWordmark } from "./FoundryBrand";
 
-export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
+export function FoundryFooter({
+  marketing = false,
+  compact = false
+}: {
+  marketing?: boolean;
+  compact?: boolean;
+}) {
   // A small hover Easter egg: the wordmark's ink boils only while the pointer is on it.
   const [boiling, setBoiling] = useState(false);
   useFleetingBoil(boiling);
+  if (compact) {
+    return (
+      <footer className="foundry-footer foundry-footer-compact">
+        <AnalyticsConsent />
+        <small>
+          © {new Date().getFullYear()} Foundry · You Know Its Me Studios
+        </small>
+        <nav className="foundry-footer-compact-links" aria-label="Workspace utility links">
+          <Link to="/help">Help &amp; Docs</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/privacy">Privacy</Link>
+          <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
+          <button type="button" className="foundry-footer-link" onClick={openAnalyticsSettings}>
+            Cookie Settings
+          </button>
+        </nav>
+      </footer>
+    );
+  }
   return (
     <footer className={`foundry-footer${marketing ? " foundry-footer-marketing" : ""}`}>
       <AnalyticsConsent />

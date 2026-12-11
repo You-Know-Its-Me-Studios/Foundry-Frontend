@@ -307,6 +307,13 @@ export function GuestResumeBuilder() {
   const person = usePerson();
   const previewId = useId();
   const [state, setState] = useState<GuestResumeState>(() => readInitialResume());
+  const [hasLocalDraft, setHasLocalDraft] = useState(() => {
+    try {
+      return Boolean(window.localStorage.getItem(GUEST_RESUME_DRAFT_KEY));
+    } catch {
+      return false;
+    }
+  });
   const [exporting, setExporting] = useState<ResumeFormat | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -316,12 +323,14 @@ export function GuestResumeBuilder() {
   }, []);
 
   useEffect(() => {
+    if (!hasLocalDraft && JSON.stringify(state) === JSON.stringify(EXAMPLE_RESUME)) return;
+    if (!hasLocalDraft) setHasLocalDraft(true);
     try {
       window.localStorage.setItem(GUEST_RESUME_DRAFT_KEY, JSON.stringify(state));
     } catch {
       // Storage unavailable.
     }
-  }, [state]);
+  }, [state, hasLocalDraft]);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "https://joinfoundry.xyz";
   const doc = useMemo(() => toResumeDocument(state, origin), [state, origin]);
@@ -380,7 +389,19 @@ export function GuestResumeBuilder() {
             </span>
           </span>
           <div className="toolkit-actions">
-            <button type="button" className="button subtle small" onClick={() => setState(EXAMPLE_RESUME)}>
+            <button
+              type="button"
+              className="button subtle small"
+              onClick={() => {
+                setHasLocalDraft(false);
+                try {
+                  window.localStorage.removeItem(GUEST_RESUME_DRAFT_KEY);
+                } catch {
+                  // Storage unavailable.
+                }
+                setState(EXAMPLE_RESUME);
+              }}
+            >
               Load Example
             </button>
             <button type="button" className="button subtle small" onClick={() => setState(EMPTY_RESUME)}>
@@ -858,7 +879,7 @@ export function GuestResumeBuilder() {
                 tamper-evident public Contribution Receipt you can embed straight into your PDF and Word resumes.
               </p>
               <div className="toolkit-actions">
-                <Link className="button" to={person ? "/workspace/settings" : "/register?next=/workspace/settings"}>
+                <Link className="button" to={person ? "/workspace/profile" : "/register?next=/workspace/profile"}>
                   {person ? "Open My Profile Resume" : "Create Free Account"}
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>

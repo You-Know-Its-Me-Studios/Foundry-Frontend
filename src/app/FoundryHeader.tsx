@@ -7,14 +7,13 @@ import {
   Folder,
   GearSix,
   GraduationCap,
-  Notebook,
+  IdentificationCard,
   Question,
   ShoppingBag,
   SquaresFour,
   Storefront,
   Tag,
-  Users,
-  Wallet
+  Users
 } from "@/components/icons";
 import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
 import { PlatformSearch } from "../components/search/PlatformSearch";
@@ -24,24 +23,58 @@ import { DrawerAccount } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { authenticationPath } from "../domain/application";
 import { publicDestination, workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
+import type { WorkspaceSummary } from "../services/workspace";
 import { isSettingsDestination } from "./AccountLayout";
 
 const icon = (Icon: typeof Briefcase) => <Icon size={20} />;
+
+type WorkspaceCreatorActivity = {
+  projects: boolean;
+  testing: boolean;
+  store: boolean;
+};
+
+function resolveCreatorActivity(
+  workspace?: WorkspaceSummary,
+  content = false
+): WorkspaceCreatorActivity {
+  const areas = (workspace?.areas as readonly string[] | undefined) || [];
+  return {
+    projects:
+      areas.includes("projects") ||
+      areas.includes("recruitment") ||
+      (workspace?.ownedProjectIds?.length ?? 0) > 0 ||
+      (workspace?.counts?.projects ?? 0) > 0,
+    testing: areas.includes("testing"),
+    store:
+      content ||
+      areas.includes("storefront") ||
+      areas.includes("content") ||
+      (workspace?.stores?.length ?? 0) > 0 ||
+      (workspace?.storeCount ?? 0) > 0 ||
+      (workspace?.ownedStoreCount ?? 0) > 0 ||
+      (workspace?.managedStoreCount ?? 0) > 0 ||
+      (workspace?.storeInvitationsCount ?? 0) > 0 ||
+      (workspace?.counts?.products ?? 0) > 0 ||
+      (workspace?.counts?.resources ?? 0) > 0
+  };
+}
 
 /** The rail's destination for a path: maps consolidated sub-routes cleanly to their parent rail item. */
 function currentDestination(pathname: string, signedIn: boolean) {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (signedIn) {
-    if (isSettingsDestination(path)) return "/workspace/settings";
-    if (path === "/workspace/testing" || path === "/testing/me") return "/workspace/testing";
     if (
+      path === "/workspace/profile" ||
       path === "/business-card" ||
       path === "/workspace/publishing" ||
       path === "/workspace/link-hub" ||
       path.startsWith("/workspace/portfolio/") ||
       path.startsWith("/workspace/editor/portfolios/")
     )
-      return "/workspace/publishing";
+      return "/workspace/profile";
+    if (isSettingsDestination(path)) return "/workspace/settings";
+    if (path === "/workspace/testing" || path === "/testing/me") return "/workspace/testing";
     if (
       path === "/workspace/recruitment" ||
       workspaceProjectSection(path) === "recruitment"
@@ -79,13 +112,17 @@ function currentDestination(pathname: string, signedIn: boolean) {
   return undefined;
 }
 
-/** Desktop left rail: streamlined 4-pillar Explore (5 items) + Workspace (6 items) hierarchy. */
+/** Desktop left rail: Explore (5 items) + adaptive Workspace pinning Overview, Library & Files,
+ * and Profile & Links while auto-promoting active creator areas and tucking unstarted ones under
+ * one collapsible Start Creating group. */
 function foundryDesktopRail({
   pathname,
-  signedIn
+  signedIn,
+  activity
 }: {
   pathname: string;
   signedIn: boolean;
+  activity: WorkspaceCreatorActivity;
 }) {
   const current = currentDestination(pathname, signedIn);
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -118,18 +155,35 @@ function foundryDesktopRail({
   ];
 
   if (signedIn) {
+    const creatorEntries: Array<{ active: boolean; item: ShellLinkItem }> = [
+      { active: activity.projects, item: link("/workspace/projects", "My Projects", icon(Folder)) },
+      { active: activity.testing, item: link("/workspace/testing", "My Tests", icon(Flask)) },
+      { active: activity.store, item: link("/workspace/store", "My Store", icon(Storefront)) }
+    ];
+    const activeCreatorItems = creatorEntries.filter(entry => entry.active).map(entry => entry.item);
+    const unstartedCreatorItems = creatorEntries
+      .filter(entry => !entry.active)
+      .map(entry => entry.item);
+
     groups.push({
       id: "workspace",
       label: "Workspace",
       items: [
         link("/workspace", "Overview", icon(SquaresFour)),
-        link("/workspace/projects", "My Projects", icon(Folder)),
-        link("/workspace/testing", "My Tests", icon(Flask)),
-        link("/workspace/store", "My Store", icon(Storefront)),
-        link("/workspace/publishing", "Presence", icon(Notebook)),
-        link("/workspace/library", "Library & Files", icon(Books))
+        ...activeCreatorItems,
+        link("/workspace/library", "Library & Files", icon(Books)),
+        link("/workspace/profile", "Profile & Links", icon(IdentificationCard))
       ]
     });
+
+    if (unstartedCreatorItems.length > 0) {
+      groups.push({
+        id: "start-creating",
+        label: "Start Creating",
+        collapsible: true,
+        items: unstartedCreatorItems
+      });
+    }
   } else {
     groups.push({
       id: "more",
@@ -160,13 +214,16 @@ function foundryDesktopRail({
   return { groups, footerLinks, settings };
 }
 
-/** Lean mobile companion navigation: 4 bottom tabs + a short, zero-duplicate More drawer. */
+/** Lean mobile companion navigation: 4 bottom tabs + a zero-duplicate More drawer matching
+ * the activity-aware desktop rail (AccountMenu destinations stay in the top-bar menu). */
 function foundryMobileNav({
   pathname,
-  signedIn
+  signedIn,
+  activity
 }: {
   pathname: string;
   signedIn: boolean;
+  activity: WorkspaceCreatorActivity;
 }) {
   const current = currentDestination(pathname, signedIn);
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -212,26 +269,39 @@ function foundryMobileNav({
   ];
 
   if (signedIn) {
-    groups.push(
-      {
-        id: "mobile-quick",
-        label: "Quick Access",
-        items: [
-          link("/workspace/testing", "My Tests", icon(Flask)),
-          link("/workspace/projects", "My Projects", icon(Folder)),
-          link("/workspace/publishing", "Presence", icon(Notebook)),
-          link("/workspace/library", "Library & Files", icon(Books))
-        ]
-      },
-      {
-        id: "mobile-account",
-        label: "Account",
-        items: [
-          link("/workspace/billing", "Billing & Plans", icon(Wallet)),
-          link("/workspace/settings", "Settings", icon(GearSix))
-        ]
-      }
-    );
+    const creatorEntries: Array<{ active: boolean; item: ShellLinkItem }> = [
+      { active: activity.projects, item: link("/workspace/projects", "My Projects", icon(Folder)) },
+      { active: activity.testing, item: link("/workspace/testing", "My Tests", icon(Flask)) },
+      { active: activity.store, item: link("/workspace/store", "My Store", icon(Storefront)) }
+    ];
+    const activeCreatorItems = creatorEntries.filter(entry => entry.active).map(entry => entry.item);
+    const unstartedCreatorItems = creatorEntries
+      .filter(entry => !entry.active)
+      .map(entry => entry.item);
+
+    groups.push({
+      id: "mobile-workspace",
+      label: "Workspace",
+      items: [
+        ...activeCreatorItems,
+        link("/workspace/library", "Library & Files", icon(Books)),
+        link("/workspace/profile", "Profile & Links", icon(IdentificationCard))
+      ]
+    });
+
+    if (unstartedCreatorItems.length > 0) {
+      groups.push({
+        id: "mobile-start-creating",
+        label: "Start Creating",
+        items: unstartedCreatorItems
+      });
+    }
+
+    groups.push({
+      id: "mobile-foundry",
+      label: "Foundry",
+      items: [link("/pricing", "Pricing", icon(Tag))]
+    });
   } else {
     groups.push({
       id: "mobile-more",
@@ -258,8 +328,11 @@ export function FoundryHeader({
   unread = 0,
   unreadError,
   notificationCount: _notificationCount,
-  content: _content = false,
-  rail = true
+  content = false,
+  workspace,
+  rail = true,
+  desktopRail,
+  phoneNav
 }: {
   pathname: string;
   signedIn?: boolean;
@@ -272,13 +345,22 @@ export function FoundryHeader({
   unreadError?: string;
   /** Kept for caller compatibility; notifications live in the top header bell. */
   notificationCount?: number;
-  /** Kept for caller compatibility; content tools live under My Store. */
+  /** Kept for caller compatibility; signals store/content activity when workspace is absent. */
   content?: boolean;
-  /** Sign-in pages keep the bar and leave the rail out. */
+  /** Workspace summary for activity-aware promotion of creator areas in the left rail and drawer. */
+  workspace?: WorkspaceSummary;
+  /** Shorthand default for both `desktopRail` and `phoneNav` when neither is passed explicitly. */
   rail?: boolean;
+  /** Desktop left rail visibility (false on signed-out `/` and authentication pages). */
+  desktopRail?: boolean;
+  /** Mobile bottom tab bar and More drawer visibility (true on signed-out `/`, false on auth). */
+  phoneNav?: boolean;
 }) {
-  const desktop = foundryDesktopRail({ pathname, signedIn });
-  const mobile = foundryMobileNav({ pathname, signedIn });
+  const showDesktopRail = desktopRail ?? rail;
+  const showPhoneNav = phoneNav ?? rail;
+  const activity = resolveCreatorActivity(workspace, content);
+  const desktop = foundryDesktopRail({ pathname, signedIn, activity });
+  const mobile = foundryMobileNav({ pathname, signedIn, activity });
   const signIn = authenticationPath("/sign-in", "foundry"),
     signUp = authenticationPath("/register", "foundry");
   return (
@@ -292,23 +374,23 @@ export function FoundryHeader({
         search={<PlatformSearch app="foundry" />}
         actions={account ?? <FamilyBarSignedOut signIn={signIn} signUp={signUp} />}
       />
-      {rail && (
-        <>
-          <AppRail
-            className="foundry-rail"
-            label="Foundry"
-            groups={desktop.groups}
-            footerLinks={desktop.footerLinks}
-            settings={desktop.settings}
-          />
-          <PhoneNav
-            app="foundry"
-            label="Foundry"
-            tabs={mobile.tabs}
-            groups={mobile.groups}
-            account={drawerAccount ?? <DrawerAccount app="foundry" signedIn={false} signIn={signIn} signUp={signUp} />}
-          />
-        </>
+      {showDesktopRail && (
+        <AppRail
+          className="foundry-rail"
+          label="Foundry"
+          groups={desktop.groups}
+          footerLinks={desktop.footerLinks}
+          settings={desktop.settings}
+        />
+      )}
+      {showPhoneNav && (
+        <PhoneNav
+          app="foundry"
+          label="Foundry"
+          tabs={mobile.tabs}
+          groups={mobile.groups}
+          account={drawerAccount ?? <DrawerAccount app="foundry" signedIn={false} signIn={signIn} signUp={signUp} />}
+        />
       )}
     </>
   );

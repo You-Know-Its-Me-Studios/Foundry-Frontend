@@ -79,10 +79,11 @@ beforeEach(() => {
 });
 const current = (href: string) =>
   new RegExp(`<a(?=[^>]*class="app-rail-item")(?=[^>]*href="${href.replace(/\//g, "\\/")}")(?=[^>]*aria-current="(?:page|true)")[^>]*>`);
-it("keeps anonymous header controls available while hiding the left rail on logged-out home", () => {
+it("keeps anonymous header controls and mobile PhoneNav available while hiding the desktop rail on logged-out home", () => {
   state.appLoading = true;
   const html = render("/", "Welcome to Foundry");
   expect(html).not.toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
+  expect(html).toContain('<nav class="phone-tabs" aria-label="Foundry tabs">');
   expect(html).not.toContain('class="connection-status"');
   expect(html).toContain('href="/sign-in?app=foundry"');
   expect(html).toContain('href="/register?app=foundry"');
@@ -90,7 +91,7 @@ it("keeps anonymous header controls available while hiding the left rail on logg
   expect(html).toContain('aria-busy="true"');
   expect(html).toContain("Welcome to Foundry");
 
-  // Signed-in members keep the rail on /.
+  // Signed-in members keep the desktop rail on /.
   state.appLoading = false;
   state.person = { id: "member", name: "Member", avatar: "" };
   expect(render("/", "Welcome to Foundry")).toContain(
@@ -162,12 +163,18 @@ it("lists Explore and compact More on the rail without retired section strips or
     expect(html).toContain(`href="${path}"`);
   expect(html).toMatch(current("/projects"));
 });
-it("leaves the homepage footer to the homepage and retains the shared footer elsewhere", () => {
+it("uses full footer on public pages, compact utility footer on /workspace/*, and leaves / footer to homepage", () => {
   expect(render("/")).not.toContain('class="foundry-footer"');
-  const html = render("/pricing");
-  expect(html).toContain('class="foundry-footer"');
-  expect(html).toContain('href="/commercial-access-agreement"');
-  expect(html).toContain('href="/privacy"');
+  const publicHtml = render("/pricing");
+  expect(publicHtml).toContain('class="foundry-footer"');
+  expect(publicHtml).toContain('href="/commercial-access-agreement"');
+  expect(publicHtml).toContain('href="/privacy"');
+
+  state.person = { id: "member", name: "Member", avatar: "" };
+  const workspaceHtml = render("/workspace");
+  expect(workspaceHtml).toContain('class="foundry-footer foundry-footer-compact"');
+  expect(workspaceHtml).toContain('href="/privacy"');
+  expect(workspaceHtml).not.toContain('href="/feeds/marketplace.rss"');
 });
 it("does not expose a loaded account's tools while MFA is pending", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
@@ -186,13 +193,12 @@ it("keeps first-time editors correctly located without granting unrelated manage
   const html = render("/workspace/editor/sessions/new");
   expect(html).toContain('aria-label="Workspace"');
   expect(html).toMatch(current("/workspace/library"));
-  expect(html).toContain('href="/workspace/projects"');
-  expect(html).toContain('href="/workspace/store"');
+  expect(html).toContain('aria-label="Start Creating"');
   expect(html).not.toContain('href="/workspace/storefront"');
   expect(html).not.toContain('href="/moderation"');
   expect(html.match(/aria-label="Notifications(?:, [^"]*)?"/g)).toHaveLength(1);
 });
-it("keeps workspace subsections and account pages accurately highlighted in a stable non-mutating rail", () => {
+it("keeps workspace subsections and account pages accurately highlighted in an adaptive rail", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
     areas: ["storefront"],
@@ -210,27 +216,28 @@ it("keeps workspace subsections and account pages accurately highlighted in a st
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
     expect(render(path)).toMatch(current("/workspace/projects"));
   expect(render("/workspace/testing")).toMatch(current("/workspace/testing"));
-  for (const presencePath of ["/business-card", "/workspace/link-hub"])
-    expect(render(presencePath)).toMatch(current("/workspace/publishing"));
+  for (const profilePath of ["/workspace/profile", "/business-card", "/workspace/publishing", "/workspace/link-hub"])
+    expect(render(profilePath)).toMatch(current("/workspace/profile"));
   expect(render("/workspace/files")).toMatch(current("/workspace/library"));
 });
-it("renders the lean 2-group desktop rail with pinned Pricing/Settings and a lean zero-duplicate mobile drawer", () => {
+it("renders the adaptive desktop rail with pinned Pricing/Settings and a zero-duplicate mobile drawer", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
-    areas: ["projects", "learning", "storefront", "library", "content"],
+    areas: ["projects", "testing", "learning", "storefront", "library", "content"],
     stores: []
   };
   const html = render("/workspace/projects");
   for (const group of ["Explore", "Workspace"])
     expect(html).toContain(`role="group" aria-label="${group}"`);
   expect(html).not.toContain('role="group" aria-label="Presence"');
+  expect(html).not.toContain('role="group" aria-label="Start Creating"');
   expect(html).not.toContain('href="/workspace/toolkit"');
   for (const path of [
     "/workspace",
     "/workspace/projects",
     "/workspace/testing",
     "/workspace/store",
-    "/workspace/publishing",
+    "/workspace/profile",
     "/workspace/library",
     "/pricing",
     "/workspace/settings"
@@ -240,10 +247,14 @@ it("renders the lean 2-group desktop rail with pinned Pricing/Settings and a lea
   expect(html).not.toContain('href="/workspace/analytics"');
   // Pinned footer holds Pricing and Settings cleanly.
   expect(html).toMatch(/<div class="app-rail-foot">[\s\S]*href="\/pricing"[\s\S]*href="\/workspace\/settings"/);
-  // Mobile drawer uses compact 3-app pill switcher and omits heavy desktop studio links.
+  // Mobile drawer uses compact 3-app pill switcher, includes My Store & Pricing, and removes AccountMenu duplicates.
   expect(html).toContain('class="family-switch-pills"');
   const drawerHtml = html.slice(html.indexOf('<dialog'));
   expect(drawerHtml).toContain('href="/workspace/testing"');
+  expect(drawerHtml).toContain('href="/workspace/store"');
+  expect(drawerHtml).toContain('href="/pricing"');
+  expect(drawerHtml).not.toContain('href="/workspace/billing"');
+  expect(drawerHtml).not.toContain('href="/workspace/settings"');
   expect(drawerHtml).not.toContain('href="/workspace/analytics"');
   expect(drawerHtml).not.toContain('href="/workspace/files"');
 });

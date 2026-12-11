@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
+import type { WorkspaceSummary } from "../services/workspace";
 import { FoundryHeader } from "./FoundryHeader";
 
 vi.mock("./expansion", () => ({
@@ -15,6 +16,23 @@ const glintApp = "/glint/";
 const explore = ["/projects", "/testing", "/marketplace", "/learning/courses", "/people"];
 const visitorMore = ["/pricing", "/help/foundry/how-it-works", "/help"];
 
+const emptyWorkspace: WorkspaceSummary = {
+  profileId: "p-1",
+  areas: [],
+  ownedProjectIds: [],
+  stores: [],
+  attention: [],
+  counts: { projects: 0, resources: 0, sessions: 0, feedback: 0, submissions: 0, orders: 0, products: 0 }
+};
+
+const activeWorkspace: WorkspaceSummary = {
+  ...emptyWorkspace,
+  areas: ["projects", "storefront", "testing" as WorkspaceSummary["areas"][number]],
+  ownedProjectIds: ["proj-1"],
+  stores: [{ id: "st-1", name: "Studio", owner: true, invitation: false, published: true }],
+  counts: { ...emptyWorkspace.counts, projects: 1, products: 1 }
+};
+
 function render(pathname: string, props: Partial<Parameters<typeof FoundryHeader>[0]> = {}) {
   const host = document.createElement("div");
   host.innerHTML = renderToStaticMarkup(
@@ -26,7 +44,7 @@ function render(pathname: string, props: Partial<Parameters<typeof FoundryHeader
 }
 const hrefs = (nodes: Iterable<Element>) => Array.from(nodes, node => node.getAttribute("href"));
 
-it("offers all three apps in the bar, in this tab, before Alloy's address is resolved", () => {
+it("offers all three apps in the bar with plain-English tooltips before Alloy's address is resolved", () => {
   const host = render("/", { unread: 4 });
   expect(
     Array.from(host.querySelectorAll(".family-apps .family-app"), link => [
@@ -39,6 +57,12 @@ it("offers all three apps in the bar, in this tab, before Alloy's address is res
     ["Alloy, 4 unread messages", localAlloy, null],
     ["Glint", glintApp, null]
   ]);
+  expect(host.querySelector(".family-app-is-alloy")?.getAttribute("title")).toBe(
+    "Team Hubs & Devlogs (Alloy)"
+  );
+  expect(host.querySelector(".family-app-is-glint")?.getAttribute("title")).toBe(
+    "Browser Games (Glint)"
+  );
   expect(host.querySelector(".family-app-unread")?.textContent).toBe("4");
   expect(host.querySelector(".family-bar .family-app-is-foundry svg.family-app-foundry-wordmark")).not.toBeNull();
 });
@@ -51,58 +75,106 @@ it("gives a visitor Explore and compact More on the rail, Sign In and Sign Up in
     expect(host.querySelector('[role="group"][aria-label="Workspace"]')).toBeNull();
     expect(host.querySelector('.family-bar-actions a[href="/sign-in?app=foundry"]')?.textContent).toBe("Sign In");
     expect(host.querySelector('.family-bar-actions a[href="/register?app=foundry"]')?.textContent).toBe("Sign Up");
-    // The theme control leads the bar's controls in every app.
     expect(host.querySelector(".family-bar-actions .appearance-menu button")?.getAttribute("aria-label")).toBe(
       "Appearance"
     );
   }
 });
 
-it("renders the lean 2-group member rail with Pricing and Settings pinned at the rail's foot", () => {
-  const host = render("/workspace/projects", { signedIn: true, notificationCount: 3 });
+it("keeps Day-1 Workspace rail focused and tucks unstarted creator areas into collapsible Start Creating", () => {
+  const host = render("/workspace", { signedIn: true, workspace: emptyWorkspace });
+  const workspaceGroup = host.querySelector('.app-rail [role="group"][aria-label="Workspace"]')!;
+  expect(hrefs(workspaceGroup.querySelectorAll("a"))).toEqual([
+    "/workspace",
+    "/workspace/library",
+    "/workspace/profile"
+  ]);
+  expect(workspaceGroup.querySelector('a[href="/workspace/profile"]')?.textContent).toContain("Profile & Links");
+  const startCreating = host.querySelector('.app-rail [role="group"][aria-label="Start Creating"]')!;
+  expect(startCreating).not.toBeNull();
+  expect(startCreating.querySelector("button.app-rail-group-toggle")?.getAttribute("aria-expanded")).toBe("false");
+  // When navigating directly to an unstarted creator page, Start Creating opens automatically so the current link highlights.
+  const onProjects = render("/workspace/projects", { signedIn: true, workspace: emptyWorkspace });
+  const openStart = onProjects.querySelector('.app-rail [role="group"][aria-label="Start Creating"]')!;
+  expect(openStart.querySelector("button.app-rail-group-toggle")?.getAttribute("aria-expanded")).toBe("true");
+  expect(openStart.querySelector('a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
+});
+
+it("auto-promotes active creator areas into Workspace and maps Profile & Links subpaths cleanly", () => {
+  const host = render("/workspace/projects", {
+    signedIn: true,
+    workspace: activeWorkspace,
+    notificationCount: 3
+  });
   for (const group of ["Explore", "Workspace"])
     expect(host.querySelector(`.app-rail [role="group"][aria-label="${group}"]`)).not.toBeNull();
+  expect(host.querySelector('.app-rail [role="group"][aria-label="Start Creating"]')).toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Presence"]')).toBeNull();
-  expect(host.querySelector('.app-rail [role="group"][aria-label="Creator Studio"]')).toBeNull();
-  expect(host.querySelector('.app-rail [role="group"][aria-label="Presence & Studio"]')).toBeNull();
-  expect(host.querySelector('.app-rail [role="group"][aria-label="Library & Saved"]')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/workspace/toolkit"]')).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/business-card"]')).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/workspace/analytics"]')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/workspace/testing"]')?.textContent).toContain("My Tests");
-  expect(host.querySelector('.app-rail a[href="/workspace/publishing"]')?.textContent).toContain("Presence");
-  for (const subPath of ["/business-card", "/workspace/link-hub"]) {
-    const subHost = render(subPath, { signedIn: true });
-    expect(subHost.querySelector('.app-rail a[href="/workspace/publishing"]')?.getAttribute("aria-current")).toBe("true");
+  expect(host.querySelector('.app-rail a[href="/workspace/store"]')?.textContent).toContain("My Store");
+  expect(host.querySelector('.app-rail a[href="/workspace/profile"]')?.textContent).toContain("Profile & Links");
+  for (const subPath of ["/business-card", "/workspace/publishing", "/workspace/link-hub"]) {
+    const subHost = render(subPath, { signedIn: true, workspace: activeWorkspace });
+    expect(subHost.querySelector('.app-rail a[href="/workspace/profile"]')?.getAttribute("aria-current")).toBe("true");
   }
-  expect(render("/workspace/testing", { signedIn: true }).querySelector('.app-rail a[href="/workspace/testing"]')?.getAttribute("aria-current")).toBe("page");
+  expect(
+    render("/workspace/testing", { signedIn: true, workspace: activeWorkspace })
+      .querySelector('.app-rail a[href="/workspace/testing"]')
+      ?.getAttribute("aria-current")
+  ).toBe("page");
   expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/pricing", "/workspace/settings"]);
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe("true");
 });
 
-it("gives signed-in phones Workspace in the bottom bar and a lean zero-duplicate More drawer", () => {
-  const host = render("/marketplace", { signedIn: true });
-  expect(hrefs(host.querySelectorAll(".phone-tabs a"))).toEqual(["/projects", "/testing", "/marketplace", "/workspace"]);
-  expect(host.querySelector(".phone-tabs button")?.textContent).toBe("More");
-  const drawer = host.querySelector("dialog.phone-drawer")!;
-  // Compact 3-app switcher pills (Foundry, Alloy, Glint; no Glint Studio on phone).
+it("supports desktopRail=false + phoneNav=true on signed-out / and strips AccountMenu duplicates from signed-in mobile More", () => {
+  const signedOutHome = render("/", { signedIn: false, desktopRail: false, phoneNav: true });
+  expect(signedOutHome.querySelector(".app-rail")).toBeNull();
+  expect(hrefs(signedOutHome.querySelectorAll(".phone-tabs a"))).toEqual([
+    "/projects",
+    "/testing",
+    "/marketplace",
+    "/learning/courses"
+  ]);
+  const signedOutDrawer = signedOutHome.querySelector("dialog.phone-drawer")!;
+  expect(signedOutDrawer.querySelector('.family-switch-pills a[href="/alloy"]')).not.toBeNull();
+  expect(signedOutDrawer.querySelector('.family-switch-pills a[href="/glint/"]')).not.toBeNull();
+  expect(signedOutDrawer.textContent).toContain("Appearance");
+  for (const href of ["/pricing", "/help/foundry/how-it-works", "/help"])
+    expect(signedOutDrawer.querySelector(`a[href="${href}"]`)).not.toBeNull();
+
+  const signedInHost = render("/marketplace", { signedIn: true, workspace: activeWorkspace });
+  expect(hrefs(signedInHost.querySelectorAll(".phone-tabs a"))).toEqual([
+    "/projects",
+    "/testing",
+    "/marketplace",
+    "/workspace"
+  ]);
+  expect(signedInHost.querySelector(".phone-tabs button")?.textContent).toBe("More");
+  const drawer = signedInHost.querySelector("dialog.phone-drawer")!;
   expect(drawer.querySelector('.family-switch-pills a[href="/glint/"]')).not.toBeNull();
   expect(drawer.querySelector('a[href="/glint/studio"]')).toBeNull();
-  // Essential mobile companion items are present without duplicating bottom tabs or heavy desktop tools.
-  for (const href of ["/people", "/learning/courses", "/workspace/testing", "/workspace/projects", "/workspace/publishing", "/workspace/library", "/workspace/billing", "/workspace/settings"])
+  for (const href of [
+    "/people",
+    "/learning/courses",
+    "/workspace/projects",
+    "/workspace/testing",
+    "/workspace/store",
+    "/workspace/library",
+    "/workspace/profile",
+    "/pricing"
+  ])
     expect(drawer.querySelector(`a[href="${href}"]`)).not.toBeNull();
-  for (const heavyOrDuplicate of ["/workspace/store", "/workspace/analytics", "/workspace/files", "/jams"])
-    expect(drawer.querySelector(`a[href="${heavyOrDuplicate}"]`)).toBeNull();
-  // Signed-out visitors get Courses in the 4th phone tab slot and How It Works in the More drawer.
-  const signedOut = render("/marketplace", { signedIn: false });
-  expect(hrefs(signedOut.querySelectorAll(".phone-tabs a"))).toEqual(["/projects", "/testing", "/marketplace", "/learning/courses"]);
-  expect(signedOut.querySelector('dialog.phone-drawer a[href="/help/foundry/how-it-works"]')).not.toBeNull();
+  // AccountMenu duplicates are removed from signed-in Foundry mobile More.
+  for (const duplicate of ["/workspace/billing", "/workspace/settings", "/help"])
+    expect(drawer.querySelector(`a[href="${duplicate}"]`)).toBeNull();
+  expect(drawer.textContent).not.toContain("Send Feedback");
+  expect(drawer.textContent).not.toContain("Sign Out");
 });
 
 it("leaves the rail and tabs out of sign-in pages", () => {
-  const host = render("/sign-in", { rail: false });
+  const host = render("/sign-in", { desktopRail: false, phoneNav: false });
   expect(host.querySelector(".family-bar")).not.toBeNull();
   expect(host.querySelector(".app-rail, .phone-tabs")).toBeNull();
 });

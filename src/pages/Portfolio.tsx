@@ -539,7 +539,7 @@ function PortfolioPublishing() {
       body="Choose where your portfolio link points."
       className="portfolio-publishing"
       actions={
-        <Link className="button subtle small" to="/workspace/settings?tab=portfolio">
+        <Link className="button subtle small" to="/workspace/profile?tab=portfolio">
           Manage Work Samples
         </Link>
       }
@@ -605,7 +605,7 @@ function PortfolioPublishing() {
                   Compare Plans
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link className="button subtle" to="/workspace/settings?tab=portfolio">
+                <Link className="button subtle" to="/workspace/profile?tab=portfolio">
                   Add Work Samples
                 </Link>
               </div>

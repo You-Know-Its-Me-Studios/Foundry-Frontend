@@ -181,7 +181,7 @@ export function CourseCatalog({
                 </Link>
               )}
               <button
-                className="button browse-mobile-hide-create"
+                className="button"
                 disabled={pending}
                 onClick={() => void create()}
               >
@@ -300,19 +300,27 @@ export function CourseCatalog({
                   <Empty
                     icon="learning"
                     title="No courses available yet."
-                    body="Self-paced courses with hands-on exercises and quizzes from Foundry builders will appear here. Start a draft course or explore our starter guides in Resources."
+                    body="Self-paced courses with hands-on exercises and quizzes from Foundry builders will appear here. Start a draft course or browse dev tools in the Marketplace."
                     action={
                       person ? (
-                        <button className="button" disabled={pending} onClick={() => void create()}>
-                          {pending ? "Creating…" : "+ Create Course"}
-                        </button>
+                        <div className="actions">
+                          <button className="button" disabled={pending} onClick={() => void create()}>
+                            {pending ? "Creating…" : "Start a Course"}
+                          </button>
+                          <Link className="button subtle" to="/marketplace">
+                            Browse Marketplace
+                          </Link>
+                        </div>
                       ) : (
                         <div className="actions">
-                          <Link className="button" to={authenticationPath("/register", "foundry")}>
-                            Create Free Account
+                          <Link
+                            className="button"
+                            to={authenticationPath("/register", "foundry", "/workspace/store?tab=courses")}
+                          >
+                            Start a Course
                           </Link>
-                          <Link className="button subtle" to="/learning/resources">
-                            Explore Resources
+                          <Link className="button subtle" to="/marketplace">
+                            Browse Marketplace
                           </Link>
                         </div>
                       )
@@ -381,7 +389,7 @@ export function CourseCatalog({
           variant="operational"
           title="My Courses"
           actions={
-            <Link className="text-link" to="/learning">
+            <Link className="text-link" to="/learning/courses">
               Explore Courses
             </Link>
           }
@@ -743,7 +751,7 @@ export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
           title="My Learning"
           actions={
             <>
-              <Link className="text-link" to="/learning">
+              <Link className="text-link" to="/learning/courses">
                 Explore Courses
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>

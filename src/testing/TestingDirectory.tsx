@@ -5,6 +5,7 @@ import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, Empty, ErrorBox, PageHead } from "../components/ui";
+import { authenticationPath } from "../domain/application";
 import { isRequestCancelled } from "../services/connection";
 import {
   RECORDING_REQUIREMENT_LABELS,
@@ -14,6 +15,7 @@ import {
   formatCreatorReliability,
   formatTargetBadge,
   testingApi,
+  type MinTesterTier,
   type PublicTestRequestCard,
   type TestTargetKind,
   type TestingAlertPrefs,
@@ -44,6 +46,19 @@ const SORT_OPTIONS: Array<{ id: TestingDirectorySort; label: string }> = [
 
 const VALID_FILTERS = new Set<string>(FILTER_OPTIONS.map(item => item.id));
 const VALID_SORTS = new Set<string>(SORT_OPTIONS.map(item => item.id));
+
+function minTierTooltip(minTier: MinTesterTier): string {
+  if (minTier === "proven") {
+    return "Requires Proven rank: complete 3 Free tests with a 3.80+ QualityScore and 80%+ completion.";
+  }
+  if (minTier === "trusted") {
+    return "Requires Trusted rank: strong multi-creator rating history and consistent completion.";
+  }
+  if (minTier === "top_tier") {
+    return "Requires Top-Tier rank: top-rated experienced testers with a verified track record.";
+  }
+  return "Open to all accounts, including new testers completing their first 3 Free tests.";
+}
 
 function resolveInitialFilter(params: URLSearchParams): TestingDirectoryFilter {
   const filterParam = params.get("filter");
@@ -185,36 +200,129 @@ export function TestingDirectory() {
     <PageFrame>
       <div className="testing-root">
         <PageHead
-          eyebrow="Foundry Testing · 0% Platform Fee"
-          title="Human playtests and app checks. 0% platform fee."
-          body="Set strict tasks with character limits and proof rules, review a randomized partial preview on paid reports, and pay reliable testers directly via Stripe."
+          eyebrow="Foundry Playtesting · 0% Platform Fee"
+          title="Playtest unreleased builds or test yours with real humans."
+          body="Testers earn 100% of direct Stripe payouts. Builders set clear tasks and pay only after previewing the report."
           actions={
             <div className="testing-row">
-              {person && (
-                <button
-                  type="button"
-                  className="button subtle"
-                  aria-expanded={showAlerts}
-                  onClick={() => setShowAlerts(prev => !prev)}
-                >
-                  <Bell size={15} aria-hidden="true" />
-                  {alertPrefs?.enabled ? "Alerts On" : "Test Alerts"}
-                </button>
+              {person ? (
+                <>
+                  <button
+                    type="button"
+                    className="button subtle"
+                    aria-expanded={showAlerts}
+                    onClick={() => setShowAlerts(prev => !prev)}
+                  >
+                    <Bell size={15} aria-hidden="true" />
+                    {alertPrefs?.enabled ? "Alerts On" : "Test Alerts"}
+                  </button>
+                  <Link className="button" to="/testing/new">
+                    <Plus size={16} aria-hidden="true" />
+                    Post a Build
+                  </Link>
+                  <Link className="button subtle" to="/workspace/testing">
+                    My Tests
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link className="button" to="/testing/new">
+                    <Plus size={16} aria-hidden="true" />
+                    Post a Build
+                  </Link>
+                  <Link
+                    className="button subtle"
+                    to={authenticationPath("/register", "foundry", "/workspace/testing")}
+                  >
+                    Create Account
+                  </Link>
+                  <Link
+                    className="text-link"
+                    to={authenticationPath("/sign-in", "foundry", "/workspace/testing")}
+                  >
+                    Sign In
+                  </Link>
+                </>
               )}
-              <Link className="button" to="/testing/new">
-                <Plus size={16} aria-hidden="true" />
-                Post a Test Request
-              </Link>
-              <Link
-                className="button subtle"
-                to={person ? "/workspace/testing" : "/sign-in?next=%2Fworkspace%2Ftesting"}
-              >
-                My Tests
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
             </div>
           }
         />
+
+        <section className="testing-form-grid" aria-label="Choose your testing path">
+          <div className="testing-panel">
+            <div className="testing-stack-sm">
+              <h2>Playtest &amp; Earn</h2>
+              <p className="testing-muted">
+                Test unreleased games, web apps, and desktop or mobile builds for direct Stripe
+                payouts with 0% Foundry fee.
+              </p>
+              <div className="testing-env-strip">
+                <strong>Merit Rank:</strong>
+                <span>Free (3 tests) -&gt; Proven -&gt; Paid</span>
+                <span className="testing-muted">
+                  Complete 3 Free tests (3.80+ quality, 80%+ completion) to unlock Paid bounties.
+                </span>
+              </div>
+            </div>
+            <div className="testing-row">
+              <button
+                type="button"
+                className="button subtle small"
+                onClick={() => {
+                  setFilter("free");
+                  updateUrl({ filter: "free" });
+                }}
+              >
+                Browse Free Starter Tests
+              </button>
+              {person ? (
+                <Link className="text-link" to="/workspace/testing">
+                  Track Rank &amp; Claims
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    className="text-link"
+                    to={authenticationPath("/register", "foundry", "/testing")}
+                  >
+                    Create Account
+                  </Link>
+                  <Link
+                    className="text-link"
+                    to={authenticationPath("/sign-in", "foundry", "/testing")}
+                  >
+                    Sign In
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="testing-panel">
+            <div className="testing-stack-sm">
+              <h2>Post a Build</h2>
+              <p className="testing-muted">
+                Test a Glint game, web app, TestFlight link, APK, or Desktop ZIP with automated ZIP
+                Security Scanner (Package X-Ray) checks.
+              </p>
+              <div className="testing-env-strip">
+                <strong>Pay on Approval:</strong>
+                <span>0% platform fee</span>
+                <span className="testing-muted">
+                  Preview 50% of each paid report before paying testers directly via Stripe.
+                </span>
+              </div>
+            </div>
+            <div className="testing-row">
+              <Link className="button small" to="/testing/new">
+                <Plus size={14} aria-hidden="true" />
+                Post a Test Request
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {person && showAlerts && alertPrefs && (
           <section className="testing-panel testing-stack-sm" aria-label="Matching-test alerts">
@@ -409,7 +517,7 @@ export function TestingDirectory() {
             body={
               filter !== "all" || appliedQuery
                 ? "Clear your filters or check back as builders publish new builds."
-                : "No open test requests are active yet. Post a $0 community test or a direct-pay C2C test to launch the first pass."
+                : "No open test requests are active yet. Post a $0 community test or a direct-pay test to launch the first pass."
             }
             action={
               <div className="testing-row">
@@ -461,27 +569,55 @@ export function TestingDirectory() {
 
                       <div className="testing-card-meta">
                         <span className="testing-chip">{formatTargetBadge(card)}</span>
-                        <MinTierBadge minTier={card.minTesterTier} />
+                        <span title={minTierTooltip(card.minTesterTier)}>
+                          <MinTierBadge minTier={card.minTesterTier} />
+                        </span>
                         {card.recordingRequirement && card.recordingRequirement !== "optional" && (
-                          <span className="testing-chip is-info">
+                          <span
+                            className="testing-chip is-info"
+                            title="Requires recording your screen or voice while completing the test tasks."
+                          >
                             {RECORDING_REQUIREMENT_LABELS[card.recordingRequirement]}
                           </span>
                         )}
                         {card.sequentialTasks && (
-                          <span className="testing-chip">Blind-Step</span>
+                          <span
+                            className="testing-chip"
+                            title="Blind-Step mode: tasks unlock one at a time in sequence so earlier impressions stay unbiased."
+                          >
+                            Blind-Step
+                          </span>
                         )}
                         {card.screenerQuestions && card.screenerQuestions.length > 0 && (
-                          <span className="testing-chip">Screener</span>
+                          <span
+                            className="testing-chip"
+                            title="Short qualification questions answered before claiming a slot (1 attempt)."
+                          >
+                            Screener
+                          </span>
                         )}
                         {card.benchEarlyAccessActive && (
-                          <span className="testing-chip is-info">Saved Bench 24h</span>
+                          <span
+                            className="testing-chip is-info"
+                            title="First 24 hours reserved for testers the creator previously saved to their bench."
+                          >
+                            Saved Bench 24h
+                          </span>
                         )}
-                        <span className="testing-chip">
+                        <span
+                          className="testing-chip"
+                          title={`You have ${card.claimTtlHours} hours after claiming a slot to submit your report.`}
+                        >
                           <Clock size={12} aria-hidden="true" />
                           {card.claimTtlHours}h TTL
                         </span>
                         {card.earlyAccessActive && (
-                          <span className="testing-chip is-info">Trusted+ Early Access</span>
+                          <span
+                            className="testing-chip is-info"
+                            title="Early access window reserved for Trusted and Top-Tier testers before opening wider."
+                          >
+                            Trusted+ Early Access
+                          </span>
                         )}
                         {card.viewerClaimId && (
                           <span className="testing-chip is-success">Claimed by you</span>

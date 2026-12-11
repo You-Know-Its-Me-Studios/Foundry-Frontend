@@ -1,6 +1,9 @@
 import { API_BASE } from "../services/api";
+import { isPreviewModeActive } from "../debug/bridge";
 import { applicationHeaders, applicationRequestScope } from "../services/application";
 import type { Conversation, Message, Person } from "./api";
+
+const previewPaused = () => isPreviewModeActive();
 
 export type LiveEvent = {
   seq: number;
@@ -45,7 +48,7 @@ export function connectAlloyLive(
   let watchdog: ReturnType<typeof setTimeout> | undefined;
   const healthyFor = 45000; // The server already sends a heartbeat every 15 seconds.
   function schedule() {
-    if (stopped || scope.signal.aborted || timer || controller) return;
+    if (stopped || scope.signal.aborted || timer || controller || previewPaused()) return;
     timer = setTimeout(
       () => {
         timer = undefined;
@@ -58,7 +61,7 @@ export function connectAlloyLive(
   async function open() {
     clearTimeout(timer);
     timer = undefined;
-    if (stopped || scope.signal.aborted || controller) return;
+    if (stopped || scope.signal.aborted || controller || previewPaused()) return;
     if (navigator.onLine === false) {
       schedule();
       return;
@@ -210,7 +213,8 @@ export function connectAlloyLive(
       navigator.onLine === false ||
       stopped ||
       scope.signal.aborted ||
-      foregroundQueued
+      foregroundQueued ||
+      previewPaused()
     )
       return;
     foregroundQueued = true;
@@ -227,9 +231,24 @@ export function connectAlloyLive(
       }
     });
   }
+  function onPreviewChanged() {
+    if (stopped || scope.signal.aborted) return;
+    if (previewPaused()) {
+      clearTimeout(timer);
+      timer = undefined;
+      clearTimeout(watchdog);
+      controller?.abort();
+      return;
+    }
+    if (!controller) {
+      recoverNow = true;
+      schedule();
+    }
+  }
   window.addEventListener("online", foreground);
   window.addEventListener("focus", foreground);
   document.addEventListener("visibilitychange", foreground);
+  window.addEventListener("foundry:preview-changed", onPreviewChanged);
   const disconnect = () => {
     stopped = true;
     clearTimeout(timer);
@@ -238,11 +257,13 @@ export function connectAlloyLive(
     window.removeEventListener("online", foreground);
     window.removeEventListener("focus", foreground);
     document.removeEventListener("visibilitychange", foreground);
+    window.removeEventListener("foundry:preview-changed", onPreviewChanged);
     scope.signal.removeEventListener("abort", disconnect);
     scope.dispose();
   };
   scope.signal.addEventListener("abort", disconnect, { once: true });
-  if (!scope.signal.aborted) void open();
-  else disconnect();
+  if (!scope.signal.aborted) {
+    if (!previewPaused()) void open();
+  } else disconnect();
   return disconnect;
 }

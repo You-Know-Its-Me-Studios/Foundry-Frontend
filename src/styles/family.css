@@ -104,6 +104,15 @@
   color: var(--family-bar-ink);
   text-decoration: none;
 }
+/* Visually quiet inactive apps (Glint Arcade) while preserving all 3 app links for pre-paint parity. */
+.family-bar[data-quiet-apps="true"] .family-app:not([aria-current="page"]) {
+  opacity: 0.58;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+.family-bar[data-quiet-apps="true"] .family-app:not([aria-current="page"]):hover,
+.family-bar[data-quiet-apps="true"] .family-app:not([aria-current="page"]):focus-visible {
+  opacity: 1;
+}
 /* The current app: crisp ink over a glowing 2px accent indicator with a soft upward light bloom. */
 .family-app[aria-current="page"] {
   background: radial-gradient(

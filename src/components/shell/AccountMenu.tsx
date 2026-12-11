@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import {
   CaretDown,
@@ -8,11 +8,13 @@ import {
   MegaphoneSimple,
   Question,
   SignOut,
+  SlidersHorizontal,
   type Icon
 } from "@/components/icons";
 import { shouldDismissOnEscape } from "../../app/keyboardShortcuts";
 import { foundryUrl } from "../../domain/origins";
 import { FeedbackDialog } from "../../platform/FeedbackDialog";
+import { isRealDebugCapable, subscribeDebugCapable } from "../../services/api";
 import { InlineLoader } from "../loading/Loaders";
 import { ThemeToggle } from "../ThemeToggle";
 import { Link } from "../ApplicationNavigation";
@@ -52,7 +54,7 @@ export function useAccountGroups(app: ShellApp): AccountLinkGroup[] {
     {
       label: "Account",
       links: [
-        link("/business-card", "Business Card", IdentificationCard),
+        link("/workspace/profile", "Profile & Links", IdentificationCard),
         link("/workspace/billing", "Billing & Plans", CreditCard),
         link("/workspace/settings", "Settings", Gear)
       ]
@@ -96,8 +98,9 @@ function AccountAnchor({
 }
 
 /**
- * Slim desktop account menu: Profile, Business Card, Billing & Plans, Settings, Help & Feedback,
- * app-specific links (in Alloy/Glint), and Sign Out. Zero overlap with the left rail or FamilyBar.
+ * Slim desktop account menu: Profile, Profile & Links, Billing & Plans, Settings, Help & Feedback,
+ * app-specific links (in Alloy/Glint), optional View As / Debug for real fullAccess accounts,
+ * and Sign Out. Zero overlap with the left rail or FamilyBar.
  */
 export function AccountMenu({
   app,
@@ -113,6 +116,11 @@ export function AccountMenu({
   onSignOut: () => Promise<void>;
 }) {
   const groups = useAccountGroups(app);
+  const debugCapable = useSyncExternalStore(
+    subscribeDebugCapable,
+    isRealDebugCapable,
+    () => false
+  );
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState(false);
@@ -277,6 +285,20 @@ export function AccountMenu({
               ))}
             </div>
           )}
+          {debugCapable && (
+            <div className="account-menu-group account-menu-debug" role="group" aria-label="View As and Debug">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  window.dispatchEvent(new CustomEvent("foundry:open-debug-panel"));
+                }}
+              >
+                <SlidersHorizontal size={18} aria-hidden="true" />
+                <span>View As / Debug</span>
+              </button>
+            </div>
+          )}
           <div
             className="account-menu-group account-menu-sign-out"
             role="group"
@@ -313,13 +335,15 @@ export function AccountMenu({
   );
 }
 
-/** Lean mobile drawer footer: Appearance toggle, app-specific mobile links (if any), Help, and Sign Out / Sign In.
- * Never duplicates Foundry's Workspace or Account links already rendered in PhoneNav. */
+/** Lean mobile drawer footer: app-specific mobile links (if any), Appearance toggle, optional
+ * View As / Debug trigger (real fullAccess only), and Sign In / Sign Up for visitors.
+ * Signed-in AccountMenu destinations (Billing, Settings, Help, Feedback, Sign Out) live solely in
+ * the top-bar AccountMenu so mobile More never duplicates them. */
 export function DrawerAccount({
-  app,
+  app: _app,
   signedIn,
   appLinks,
-  onSignOut,
+  onSignOut: _onSignOut,
   signIn,
   signUp
 }: {
@@ -328,14 +352,16 @@ export function DrawerAccount({
   /** Kept for caller compatibility; Messages lives in the header bar or Alloy bottom tabs. */
   messages?: { href: string; crossApp: boolean; unread?: number };
   appLinks?: AccountLinkGroup;
+  /** Kept for caller compatibility; Sign Out lives in top-bar AccountMenu. */
   onSignOut?: () => Promise<void>;
   signIn?: string;
   signUp?: string;
 }) {
-  const [signingOut, setSigningOut] = useState(false);
-  const [feedback, setFeedback] = useState(false);
-  const signingOutRef = useRef(false);
-  const helpHref = app === "foundry" ? "/help" : foundryUrl("/help");
+  const debugCapable = useSyncExternalStore(
+    subscribeDebugCapable,
+    isRealDebugCapable,
+    () => false
+  );
   return (
     <>
       {signedIn && appLinks && appLinks.links.length > 0 && (
@@ -352,67 +378,38 @@ export function DrawerAccount({
           <ThemeToggle compact fullWidth />
         </div>
       </section>
-      {signedIn ? (
-        <section className="phone-drawer-group" aria-label="Support and sign out">
-          {app === "foundry" ? (
-            <Link className="phone-drawer-link" to="/help">
-              <Question size={18} aria-hidden="true" />
-              <span className="phone-drawer-label">Help &amp; Docs</span>
-            </Link>
-          ) : (
-            <a className="phone-drawer-link" href={helpHref}>
-              <Question size={18} aria-hidden="true" />
-              <span className="phone-drawer-label">Help &amp; Docs</span>
-            </a>
-          )}
+      {debugCapable && (
+        <section className="phone-drawer-group" aria-label="View As and Debug">
           <button
             type="button"
             className="phone-drawer-link"
-            onClick={() => setFeedback(true)}
+            onClick={event => {
+              event.currentTarget.closest("dialog")?.close();
+              window.dispatchEvent(new CustomEvent("foundry:open-debug-panel"));
+            }}
           >
-            <MegaphoneSimple size={18} aria-hidden="true" />
-            <span className="phone-drawer-label">Send Feedback</span>
+            <SlidersHorizontal size={18} aria-hidden="true" />
+            <span className="phone-drawer-label">View As / Debug</span>
           </button>
-          {onSignOut && (
-            <button
-              type="button"
-              className="phone-drawer-link"
-              disabled={signingOut}
-              onClick={() => {
-                if (signingOutRef.current) return;
-                signingOutRef.current = true;
-                setSigningOut(true);
-                void onSignOut().finally(() => {
-                  signingOutRef.current = false;
-                  setSigningOut(false);
-                });
-              }}
-            >
-              <SignOut size={18} aria-hidden="true" />
-              <span className="phone-drawer-label">{signingOut ? "Signing out…" : "Sign Out"}</span>
-            </button>
-          )}
         </section>
-      ) : (
-        (signIn || signUp) && (
-          <section className="phone-drawer-group phone-drawer-entry" aria-label="Account">
-            <h3>Account</h3>
-            <div className="phone-drawer-actions">
-              {signIn && (
-                <Link className="button secondary" to={signIn}>
-                  Sign In
-                </Link>
-              )}
-              {signUp && (
-                <Link className="button" to={signUp}>
-                  Sign Up
-                </Link>
-              )}
-            </div>
-          </section>
-        )
       )}
-      {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
+      {!signedIn && (signIn || signUp) && (
+        <section className="phone-drawer-group phone-drawer-entry" aria-label="Account">
+          <h3>Account</h3>
+          <div className="phone-drawer-actions">
+            {signIn && (
+              <Link className="button secondary" to={signIn}>
+                Sign In
+              </Link>
+            )}
+            {signUp && (
+              <Link className="button" to={signUp}>
+                Sign Up
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
     </>
   );
 }

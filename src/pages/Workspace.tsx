@@ -25,11 +25,17 @@ import { ProfessionalEditor } from "../components/ProfileProfessionalEditor";
 import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
-import { Link, Navigate } from "../components/ApplicationNavigation";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, Folder, Plus, UsersThree } from "@/components/icons";
+import { PresenceHubBar } from "../components/PresenceHubBar";
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useApp, usePerson, useTask } from "../app/state";
-import type { Profile } from "../domain/models";
+import type {
+  EducationRecord,
+  ProfessionalExperience,
+  Profile,
+  ShippedWork
+} from "../domain/models";
 import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
 import { profilePath } from "../domain/profile-path";
 import { useExpansion } from "../app/expansion";
@@ -234,15 +240,289 @@ export function Following() {
   return <Navigate replace to="/workspace/saved?tab=following" />;
 }
 export { Notifications } from "./Notifications";
-export function Settings() {
+
+const GUEST_RESUME_DRAFT_KEY = "foundry:guest-resume-draft:v1";
+
+type StoredGuestResumeDraft = {
+  name?: string;
+  headline?: string;
+  email?: string;
+  website?: string;
+  github?: string;
+  summary?: string;
+  skillsCore?: string;
+  skillsTools?: string;
+  experience?: Array<{
+    role?: string;
+    organization?: string;
+    dates?: string;
+    bullets?: string;
+    url?: string;
+  }>;
+  projects?: Array<{
+    title?: string;
+    role?: string;
+    dates?: string;
+    tools?: string;
+    description?: string;
+    url?: string;
+  }>;
+  education?: Array<{
+    title?: string;
+    provider?: string;
+    dates?: string;
+  }>;
+};
+
+const RESUME_MONTHS: Record<string, string> = {
+  jan: "01",
+  feb: "02",
+  mar: "03",
+  apr: "04",
+  may: "05",
+  jun: "06",
+  jul: "07",
+  aug: "08",
+  sep: "09",
+  oct: "10",
+  nov: "11",
+  dec: "12"
+};
+
+function clearGuestResumeDraft() {
+  try {
+    window.localStorage.removeItem(GUEST_RESUME_DRAFT_KEY);
+  } catch {
+    // Storage unavailable.
+  }
+}
+
+function parseResumeSingleDate(raw: string): string {
+  const cleaned = raw.trim();
+  if (!cleaned) return "";
+  const iso = cleaned.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/);
+  if (iso) return cleaned.slice(0, 10);
+  const monthYear = cleaned.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{4})\b/i);
+  if (monthYear) {
+    const mm = RESUME_MONTHS[monthYear[1].slice(0, 3).toLowerCase()];
+    if (mm) return `${monthYear[2]}-${mm}`;
+  }
+  const yearOnly = cleaned.match(/\b((?:19|20)\d{2})\b/);
+  if (yearOnly) return yearOnly[1];
+  return cleaned.slice(0, 10);
+}
+
+function parseResumeDateRange(raw?: string): { startDate: string; endDate?: string; current: boolean } {
+  const cleaned = (raw || "").trim();
+  if (!cleaned) return { startDate: "", current: false };
+  const parts = cleaned.split(/\s*(?:\u2013|\u2014|-|\bto\b)\s*/i).filter(Boolean);
+  if (parts.length >= 2) {
+    const startDate = parseResumeSingleDate(parts[0]);
+    const tail = parts[parts.length - 1];
+    if (/^(?:present|current|now)$/i.test(tail)) {
+      return { startDate, current: true };
+    }
+    const endDate = parseResumeSingleDate(tail);
+    return { startDate, ...(endDate ? { endDate } : {}), current: false };
+  }
+  return { startDate: parseResumeSingleDate(cleaned), current: false };
+}
+
+function normalizeResumeUrl(raw?: string): string {
+  const cleaned = (raw || "").trim();
+  if (!cleaned) return "";
+  const candidate = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return parsed.href.slice(0, 2048);
+  } catch {
+    return "";
+  }
+}
+
+function splitResumeCsv(raw?: string): string[] {
+  if (!raw) return [];
+  const seen = new Set<string>();
+  return raw
+    .split(",")
+    .map(item => item.trim().slice(0, 200))
+    .filter(item => item && !seen.has(item.toLowerCase()) && seen.add(item.toLowerCase()));
+}
+
+function mergeUniqueStrings(base: string[], incoming: string[], limit = 50): string[] {
+  if (!incoming.length) return base;
+  const seen = new Set(base.map(item => item.trim().toLowerCase()));
+  const next = [...base];
+  for (const item of incoming) {
+    if (next.length >= limit) break;
+    const key = item.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    next.push(item.trim().slice(0, 200));
+  }
+  return next;
+}
+
+function isUntouchedDemoResume(parsed: StoredGuestResumeDraft): boolean {
+  const name = (parsed.name || "").trim().toLowerCase();
+  const headline = (parsed.headline || "").trim().toLowerCase();
+  const summary = (parsed.summary || "").trim().toLowerCase();
+  return (
+    name === "alex rivera" &&
+    headline === "indie game & tools engineer (typescript, godot, webgl)" &&
+    summary.startsWith("full-stack indie engineer focused on fast browser games")
+  );
+}
+
+function hydrateGuestResumeIntoProfile(base: Profile): { profile: Profile; hydrated: boolean } {
+  try {
+    const raw = window.localStorage.getItem(GUEST_RESUME_DRAFT_KEY);
+    if (!raw) return { profile: base, hydrated: false };
+    const parsed = JSON.parse(raw) as StoredGuestResumeDraft | null;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { profile: base, hydrated: false };
+    }
+    if (isUntouchedDemoResume(parsed)) {
+      return { profile: base, hydrated: false };
+    }
+    const patch: Partial<Profile> = {};
+    const guestName = typeof parsed.name === "string" ? parsed.name.trim().slice(0, 120) : "";
+    if (!base.name?.trim() && guestName) patch.name = guestName;
+
+    const guestHeadline = typeof parsed.headline === "string" ? parsed.headline.trim().slice(0, 200) : "";
+    if (!base.headline?.trim() && guestHeadline) patch.headline = guestHeadline;
+
+    const guestBio = typeof parsed.summary === "string" ? parsed.summary.trim().slice(0, 4000) : "";
+    if (!base.bio?.trim() && guestBio) patch.bio = guestBio;
+
+    const mergedSkills = mergeUniqueStrings(base.skills, splitResumeCsv(parsed.skillsCore));
+    if (mergedSkills.length > base.skills.length) patch.skills = mergedSkills;
+
+    const mergedTools = mergeUniqueStrings(base.tools, splitResumeCsv(parsed.skillsTools));
+    if (mergedTools.length > base.tools.length) patch.tools = mergedTools;
+
+    if (base.professionalExperience.length === 0 && Array.isArray(parsed.experience)) {
+      const mappedExp: ProfessionalExperience[] = parsed.experience
+        .slice(0, 20)
+        .flatMap(item => {
+          const role = typeof item?.role === "string" ? item.role.trim().slice(0, 200) : "";
+          const organization =
+            typeof item?.organization === "string" ? item.organization.trim().slice(0, 200) : "";
+          if (!role && !organization) return [];
+          const { startDate, endDate, current } = parseResumeDateRange(item?.dates);
+          const lines = (typeof item?.bullets === "string" ? item.bullets : "")
+            .split(/\r?\n/)
+            .map(line => line.trim())
+            .filter(Boolean);
+          const bullets: string[] = [];
+          const paragraphs: string[] = [];
+          for (const line of lines) {
+            if (/^(?:[-*•‣▪◦–]|\d{1,2}[.)])\s+/.test(line)) {
+              bullets.push(line.replace(/^(?:[-*•‣▪◦–]|\d{1,2}[.)])\s+/, "").trim());
+            } else {
+              paragraphs.push(line);
+            }
+          }
+          const url = normalizeResumeUrl(item?.url);
+          return [
+            {
+              id: `exp_${crypto.randomUUID().replace(/-/g, "")}`,
+              role: role || organization,
+              organization: organization || role,
+              startDate,
+              ...(endDate ? { endDate } : {}),
+              current,
+              responsibilities: paragraphs.join("\n").slice(0, 6000),
+              accomplishments: bullets.join("\n").slice(0, 6000),
+              ...(url ? { url } : {})
+            }
+          ];
+        });
+      if (mappedExp.length) patch.professionalExperience = mappedExp;
+    }
+
+    if (base.shippedWork.length === 0 && Array.isArray(parsed.projects)) {
+      const mappedShipped: ShippedWork[] = parsed.projects
+        .slice(0, 20)
+        .flatMap(item => {
+          const title = typeof item?.title === "string" ? item.title.trim().slice(0, 200) : "";
+          if (!title) return [];
+          const releasedAt = parseResumeSingleDate(typeof item?.dates === "string" ? item.dates : "");
+          const url = normalizeResumeUrl(item?.url);
+          return [
+            {
+              id: `ship_${crypto.randomUUID().replace(/-/g, "")}`,
+              title,
+              kind: "other",
+              releasedAt,
+              platforms: "",
+              url,
+              collaboration: "solo",
+              role: (typeof item?.role === "string" ? item.role.trim() : "").slice(0, 200),
+              contribution: (typeof item?.description === "string" ? item.description.trim() : "").slice(
+                0,
+                6000
+              ),
+              tools: splitResumeCsv(item?.tools)
+            }
+          ];
+        });
+      if (mappedShipped.length) patch.shippedWork = mappedShipped;
+    }
+
+    if (base.education.length === 0 && Array.isArray(parsed.education)) {
+      const mappedEdu: EducationRecord[] = parsed.education
+        .slice(0, 20)
+        .flatMap(item => {
+          const title = typeof item?.title === "string" ? item.title.trim().slice(0, 200) : "";
+          const provider = typeof item?.provider === "string" ? item.provider.trim().slice(0, 200) : "";
+          if (!title && !provider) return [];
+          const { startDate, endDate } = parseResumeDateRange(item?.dates);
+          return [
+            {
+              id: `edu_${crypto.randomUUID().replace(/-/g, "")}`,
+              kind: "education",
+              title: title || provider,
+              provider: provider || title,
+              startDate,
+              ...(endDate ? { endDate } : {})
+            }
+          ];
+        });
+      if (mappedEdu.length) patch.education = mappedEdu;
+    }
+
+    if (!Object.keys(patch).length) return { profile: base, hydrated: false };
+    return { profile: { ...base, ...patch }, hydrated: true };
+  } catch {
+    return { profile: base, hydrated: false };
+  }
+}
+
+export function ProfileSettings() {
+  const [params] = useSearchParams();
+  const requestedTab = params.get("tab");
+  if (requestedTab === "privacy" || requestedTab === "preferences") {
+    return <Navigate replace to="/workspace/settings" />;
+  }
+  return <ProfileSettingsEditor />;
+}
+
+function ProfileSettingsEditor() {
   const person = usePerson()!;
-  const { data, services } = useApp();
+  const { services } = useApp();
   const task = useTask();
   const [params, setParams] = useSearchParams();
-  const selectedTab = params.get("tab") === "preferences" ? "privacy" : params.get("tab");
-  const tab = selectedTab && ["profile", "portfolio", "experience", "availability", "privacy"].includes(selectedTab)
-    ? selectedTab : "profile";
-  const [draft, setDraft] = useState<Profile>(person);
+  const requestedTab = params.get("tab");
+  const tab =
+    requestedTab && ["profile", "portfolio", "experience", "availability"].includes(requestedTab)
+      ? requestedTab
+      : "profile";
+
+  const [initialHydration] = useState(() => hydrateGuestResumeIntoProfile(person));
+  const [guestResumeHydrated, setGuestResumeHydrated] = useState(initialHydration.hydrated);
+  const [draft, setDraft] = useState<Profile>(initialHydration.profile);
   const [photoUploading, setPhotoUploading] = useState(false);
   const [previewProfile, setPreviewProfile] = useState(false),
     [showWindow, setShowWindow] = useState(!!person.workingWindow || !!person.workingHours);
@@ -304,13 +584,12 @@ export function Settings() {
       ? "profile"
       : key.startsWith("portfolio")
         ? "portfolio"
-        : key.includes("visibility")
-          ? "privacy"
-          : tab;
+        : tab;
     setParams(
       p => {
         const next = new URLSearchParams(p);
-        next.set("tab", destination);
+        if (destination === "profile") next.delete("tab");
+        else next.set("tab", destination);
         return next;
       },
       { preventScrollReset: true }
@@ -350,63 +629,58 @@ export function Settings() {
         ...profileInput,
         ...(publication ? { onboardingComplete: true } : {})
       });
+      if (guestResumeHydrated) {
+        clearGuestResumeDraft();
+        setGuestResumeHydrated(false);
+      }
       setDraft(saved);
       setSavedSnapshot(JSON.stringify({ draft: saved }));
       setPreviewProfile(false);
       return saved;
     }, "Profile saved.");
-  const saveFooter =
-    (
-      <div className="account-save-footer" data-dirty={profileDirty || undefined}>
-        <span className="muted small" role="status">
-          {task.pending ? null : profileDirty ? (
-            "Unsaved changes"
-          ) : (
-            "All changes saved"
-          )}
-        </span>
-        <div className="actions">
-          {params.get("returnTo") && (
-            <Link className="text-link" to={safeReturnPath(params.get("returnTo"), "/workspace")}>
-              {/^\/projects\/[^/]+\/roles\/[^/?#]+/.test(params.get("returnTo") || "")
-                ? "Return to Your Application"
-                : "Return to Your Task"}
-            </Link>
-          )}
-          <Link className="text-link" to={profilePath(person)}>
-            View Profile
+  const saveFooter = (
+    <div className="account-save-footer" data-dirty={profileDirty || undefined}>
+      <span className="muted small" role="status">
+        {task.pending ? null : profileDirty ? "Unsaved changes" : "All changes saved"}
+      </span>
+      <div className="actions">
+        {params.get("returnTo") && (
+          <Link className="text-link" to={safeReturnPath(params.get("returnTo"), "/workspace")}>
+            {/^\/projects\/[^/]+\/roles\/[^/?#]+/.test(params.get("returnTo") || "")
+              ? "Return to Your Application"
+              : "Return to Your Task"}
           </Link>
-          <button
-            className="button subtle"
-            type="button"
-            disabled={task.pending || photoUploading || !profileDirty}
-            onClick={() => {
-              setDraft(JSON.parse(savedSnapshot).draft);
-              setIssues({});
-              task.clearError();
-            }}
-          >
-            Reset
-          </button>
-          <button
-            className="button"
-            type="submit"
-            form="foundry-profile-form"
-            disabled={task.pending || photoUploading || !profileDirty}
-          >
-            {publication ? (
-              "Preview & Publish Profile"
-            ) : (
-              "Save Changes"
-            )}
-          </button>
-        </div>
+        )}
+        <Link className="text-link" to={profilePath(person)}>
+          View Profile
+        </Link>
+        <button
+          className="button subtle"
+          type="button"
+          disabled={task.pending || photoUploading || !profileDirty}
+          onClick={() => {
+            setDraft(JSON.parse(savedSnapshot).draft);
+            setIssues({});
+            task.clearError();
+          }}
+        >
+          Reset
+        </button>
+        <button
+          className="button"
+          type="submit"
+          form="foundry-profile-form"
+          disabled={task.pending || photoUploading || !profileDirty}
+        >
+          {publication ? "Preview & Publish Profile" : "Save Changes"}
+        </button>
       </div>
-    );
+    </div>
+  );
   return (
     <AccountPage
-      title="Your Profile"
-      body="How you appear to other people on Foundry."
+      title="Profile & Resume"
+      body="Manage how you appear on Foundry, your work samples, experience, availability, and free resume export."
       className={`foundry-profile foundry-profile-${tab}`}
       actions={
         <div className="actions">
@@ -415,13 +689,49 @@ export function Settings() {
             label="Export Free Resume (PDF / Word)"
             buttonClassName="button subtle small"
           />
-          <Link className="button subtle small" to="/business-card">
-            Business Card
+          <Link className="button subtle small" to="/workspace/settings">
+            Privacy Settings
           </Link>
         </div>
       }
       footer={saveFooter}
     >
+      <PresenceHubBar active="profile" />
+      {guestResumeHydrated && (
+        <section
+          className="info-box"
+          role="status"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            marginBottom: 16
+          }}
+        >
+          <div>
+            <strong>Resume draft loaded</strong>
+            <p className="small" style={{ margin: "2px 0 0" }}>
+              Your local Resume Builder draft was imported into your profile. Save changes to keep
+              it, or dismiss to discard the draft.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="button subtle small"
+            onClick={() => {
+              clearGuestResumeDraft();
+              setGuestResumeHydrated(false);
+              setDraft(JSON.parse(savedSnapshot).draft);
+              setIssues({});
+              task.clearError();
+            }}
+          >
+            Dismiss Draft
+          </button>
+        </section>
+      )}
       {profileBlocker.state === "blocked" && (
         <Modal
           title="Leave Unsaved Profile Changes?"
@@ -452,7 +762,6 @@ export function Settings() {
               className="button"
               disabled={task.pending || photoUploading}
               onClick={async () => {
-                // Invalid fields, or a profile becoming public, return to the form and its preview.
                 if (
                   Object.keys(profileIssues(draft, publication)).length ||
                   (draft.visibility !== "private" && person.visibility === "private")
@@ -495,26 +804,19 @@ export function Settings() {
       <SectionNavigation
         label="Profile Sections"
         value={tab}
-        items={[
-          "profile",
-          "portfolio",
-          "experience",
-          "availability",
-          "privacy"
-        ].map(value => ({
+        items={["profile", "portfolio", "experience", "availability"].map(value => ({
           value,
           label:
             value === "portfolio"
               ? "Work Samples"
-              : value === "privacy"
-                ? "Privacy & Visibility"
-                : value.charAt(0).toUpperCase() + value.slice(1)
+              : value.charAt(0).toUpperCase() + value.slice(1)
         }))}
         onChange={value =>
           setParams(
             previous => {
               const next = new URLSearchParams(previous);
-              next.set("tab", value);
+              if (value === "profile") next.delete("tab");
+              else next.set("tab", value);
               next.delete("page");
               return next;
             },
@@ -588,7 +890,7 @@ export function Settings() {
           </>
         ) : tab === "portfolio" || tab === "experience" ? (
           <ProfessionalEditor value={draft} onChange={set} section={tab} />
-        ) : tab === "availability" ? (
+        ) : (
           <>
             <div className="form-row profile-availability-row">
               <Field label="Availability">
@@ -646,61 +948,6 @@ export function Settings() {
             />
             <OpennessEditor value={draft.openness} onChange={openness => set({ openness })} />
           </>
-        ) : (
-          <>
-            <section className="operational-section profile-quiet-panel">
-              <h2>Profile Visibility</h2>
-              <ProfileVisibility
-                value={draft.visibility}
-                onChange={visibility => set({ visibility })}
-              />
-              {publication && (
-                <p className="small">
-                  Before publishing, add a headline, a bio and a discipline or work sample. You’ll
-                  review your profile before it appears in People.
-                </p>
-              )}
-              <div className="profile-privacy-row">
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={draft.showTimezone}
-                    onChange={e => set({ showTimezone: e.target.checked })}
-                  />
-                  <span>Show Time Zone</span>
-                </label>
-                <Link className="text-link" to="/workspace/notifications/preferences">
-                  Notification Preferences
-                </Link>
-              </div>
-            </section>
-            <section className="operational-section profile-quiet-panel">
-              <h2>Blocked People</h2>
-              {person.blockedIds.length ? (
-                data.blockedPeople.map(({ id }) => (
-                  <div className="compact-row" key={id}>
-                    <span>
-                      {data.blockedPeople.find(p => p.id === id)?.name || "Blocked Profile"}
-                    </span>
-                    <button
-                      type="button"
-                      className="button subtle small"
-                      onClick={() => {
-                        void task.run(
-                          () => services.profiles.block(id, false),
-                          "Person unblocked."
-                        );
-                      }}
-                    >
-                      Unblock
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <p className="muted small">None</p>
-              )}
-            </section>
-          </>
         )}
         {!previewProfile && (
           <ErrorBox
@@ -716,6 +963,277 @@ export function Settings() {
         {Object.keys(issues).length > 0 && !task.error && (
           <p role="alert" className="field-error">
             Review the highlighted fields before continuing.
+          </p>
+        )}
+      </form>
+    </AccountPage>
+  );
+}
+
+export function Settings() {
+  const [params] = useSearchParams();
+  const requestedTab = params.get("tab");
+  if (
+    requestedTab &&
+    ["profile", "portfolio", "experience", "availability"].includes(requestedTab)
+  ) {
+    const next = new URLSearchParams(params);
+    if (requestedTab === "profile") next.delete("tab");
+    const search = next.toString();
+    return <Navigate replace to={`/workspace/profile${search ? `?${search}` : ""}`} />;
+  }
+  return <PrivacySettingsEditor />;
+}
+
+function PrivacySettingsEditor() {
+  const person = usePerson()!;
+  const { data, services } = useApp();
+  const task = useTask();
+  const navigate = useNavigate();
+
+  const [draft, setDraft] = useState<Profile>(person);
+  const [previewProfile, setPreviewProfile] = useState(false);
+  const [issues, setIssues] = useState<Record<string, string>>({});
+  const publication = needsPublicationRequirements(person, draft);
+  const set = (patch: Partial<Profile>) => {
+    const updated = { ...draft, ...patch };
+    setDraft(updated);
+    task.clearError();
+    if (Object.keys(issues).length)
+      setIssues(profileIssues(updated, needsPublicationRequirements(person, updated)));
+  };
+  const validate = () => {
+    task.clearError();
+    const fields = profileIssues(draft, publication);
+    setIssues(fields);
+    return Object.keys(fields).length === 0;
+  };
+  const [savedSnapshot, setSavedSnapshot] = useState(() =>
+    JSON.stringify({
+      visibility: person.visibility,
+      showTimezone: person.showTimezone
+    })
+  );
+  const privacyDirty =
+    JSON.stringify({
+      visibility: draft.visibility,
+      showTimezone: draft.showTimezone
+    }) !== savedSnapshot;
+  const privacyBlocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      privacyDirty && currentLocation.pathname !== nextLocation.pathname
+  );
+  useBeforeUnload(e => {
+    if (privacyDirty) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  const save = () =>
+    task.run(async () => {
+      const { notifications: _notifications, portfolioUrl: _portfolioUrl, ...profileInput } = draft;
+      const saved = await services.profiles.update({
+        ...profileInput,
+        ...(publication ? { onboardingComplete: true } : {})
+      });
+      setDraft(saved);
+      setSavedSnapshot(
+        JSON.stringify({
+          visibility: saved.visibility,
+          showTimezone: saved.showTimezone
+        })
+      );
+      setPreviewProfile(false);
+      return saved;
+    }, "Privacy settings saved.");
+  const saveFooter = (
+    <div className="account-save-footer" data-dirty={privacyDirty || undefined}>
+      <span className="muted small" role="status">
+        {task.pending ? null : privacyDirty ? "Unsaved changes" : "All changes saved"}
+      </span>
+      <div className="actions">
+        <Link className="text-link" to={profilePath(person)}>
+          View Profile
+        </Link>
+        <button
+          className="button subtle"
+          type="button"
+          disabled={task.pending || !privacyDirty}
+          onClick={() => {
+            const reset = JSON.parse(savedSnapshot) as {
+              visibility: Profile["visibility"];
+              showTimezone: boolean;
+            };
+            setDraft(current => ({ ...current, ...reset }));
+            setIssues({});
+            task.clearError();
+          }}
+        >
+          Reset
+        </button>
+        <button
+          className="button"
+          type="submit"
+          form="foundry-privacy-form"
+          disabled={task.pending || !privacyDirty}
+        >
+          {publication ? "Preview & Publish Profile" : "Save Changes"}
+        </button>
+      </div>
+    </div>
+  );
+  return (
+    <AccountPage
+      title="Privacy"
+      body="Control who can view your profile, whether your time zone is shown, and who you have blocked."
+      className="foundry-profile foundry-profile-privacy"
+      actions={
+        <Link className="button subtle small" to="/workspace/profile">
+          Edit Profile &amp; Resume
+        </Link>
+      }
+      footer={saveFooter}
+    >
+      {privacyBlocker.state === "blocked" && (
+        <Modal
+          title="Leave Unsaved Privacy Changes?"
+          onClose={() => privacyBlocker.reset()}
+          dismissible={!task.pending}
+        >
+          <p>Your changes have not been saved.</p>
+          <ErrorBox error={task.error} />
+          <div className="actions end">
+            <button
+              type="button"
+              className="button subtle"
+              disabled={task.pending}
+              onClick={() => privacyBlocker.reset()}
+            >
+              Stay
+            </button>
+            <button
+              type="button"
+              className="button subtle"
+              disabled={task.pending}
+              onClick={() => privacyBlocker.proceed()}
+            >
+              Leave Without Saving
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={task.pending}
+              onClick={async () => {
+                if (
+                  Object.keys(profileIssues(draft, publication)).length ||
+                  (draft.visibility !== "private" && person.visibility === "private")
+                ) {
+                  privacyBlocker.reset();
+                  if (validate()) setPreviewProfile(true);
+                  return;
+                }
+                if (await save()) privacyBlocker.proceed();
+              }}
+            >
+              Save &amp; Leave
+            </button>
+          </div>
+        </Modal>
+      )}
+      {previewProfile && (
+        <ProfilePreview
+          profile={draft}
+          onClose={() => setPreviewProfile(false)}
+          onPublish={
+            draft.visibility !== "private" && person.visibility === "private"
+              ? () => void save()
+              : undefined
+          }
+          pending={task.pending}
+          error={task.error}
+          onCorrect={field => {
+            setPreviewProfile(false);
+            const targetTab = field.startsWith("portfolio") ? "?tab=portfolio" : "";
+            navigate(`/workspace/profile${targetTab}`);
+          }}
+        />
+      )}
+      <form
+        id="foundry-privacy-form"
+        className="settings-form"
+        noValidate
+        onSubmit={e => {
+          e.preventDefault();
+          if (task.pending) return;
+          if (!validate()) return;
+          if (draft.visibility !== "private" && person.visibility === "private")
+            setPreviewProfile(true);
+          else void save();
+        }}
+      >
+        <section className="operational-section profile-quiet-panel">
+          <h2>Profile Visibility</h2>
+          <ProfileVisibility
+            value={draft.visibility}
+            onChange={visibility => set({ visibility })}
+          />
+          {publication && (
+            <p className="small">
+              Before publishing, add a headline, a bio, and a discipline or work sample in{" "}
+              <Link className="text-link" to="/workspace/profile">
+                Profile &amp; Resume
+              </Link>
+              . You will review your profile before it appears in People.
+            </p>
+          )}
+          <div className="profile-privacy-row">
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={draft.showTimezone}
+                onChange={e => set({ showTimezone: e.target.checked })}
+              />
+              <span>Show Time Zone</span>
+            </label>
+            <Link className="text-link" to="/workspace/notifications/preferences">
+              Notification Preferences
+            </Link>
+          </div>
+        </section>
+        <section className="operational-section profile-quiet-panel">
+          <h2>Blocked People</h2>
+          {person.blockedIds.length ? (
+            data.blockedPeople.map(({ id }) => (
+              <div className="compact-row" key={id}>
+                <span>
+                  {data.blockedPeople.find(p => p.id === id)?.name || "Blocked Profile"}
+                </span>
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() => {
+                    void task.run(
+                      () => services.profiles.block(id, false),
+                      "Person unblocked."
+                    );
+                  }}
+                >
+                  Unblock
+                </button>
+              </div>
+            ))
+          ) : (
+            <p className="muted small">None</p>
+          )}
+        </section>
+        {!previewProfile && <ErrorBox error={task.error} />}
+        {Object.keys(issues).length > 0 && !task.error && (
+          <p role="alert" className="field-error">
+            Complete your required profile details in{" "}
+            <Link className="text-link" to="/workspace/profile">
+              Profile &amp; Resume
+            </Link>{" "}
+            before making your profile public.
           </p>
         )}
       </form>

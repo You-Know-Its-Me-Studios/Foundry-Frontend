@@ -47,7 +47,6 @@ import {
 } from "../components/shell/ShellLink";
 import { PlatformSearch } from "../components/search/PlatformSearch";
 import { NotificationMenu } from "../components/NotificationMenu";
-import { FeedbackButton } from "../platform/FeedbackDialog";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { profilePath } from "../domain/profile-path";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
@@ -390,6 +389,14 @@ function Shell() {
           ? "rooms"
           : "briefing";
 
+  const isDayOneNewcomer =
+    Boolean(home) &&
+    communities.length === 0 &&
+    (home?.conversations?.length ?? 0) === 0 &&
+    (home?.requests?.length ?? 0) === 0 &&
+    (home?.invites?.length ?? 0) === 0 &&
+    (home?.conversationRequests?.length ?? 0) === 0;
+
   const hubsCurrent = mode === "hub" || mode === "explore" || mode === "create";
   const icon = (Glyph: typeof Pulse) => <Glyph size={20} />;
   const pulseLink: ShellLinkItem = {
@@ -402,7 +409,12 @@ function Shell() {
     href: alloyPath("/alloy"),
     label: "Home",
     icon: icon(SquaresFour),
-    current: mode === "alloy" && !amityRoute ? (dashboardRoute ? "page" : "true") : undefined
+    current:
+      (mode === "alloy" && !amityRoute) || (isDayOneNewcomer && mode === "pulse")
+        ? dashboardRoute || (isDayOneNewcomer && pulseIndex)
+          ? "page"
+          : "true"
+        : undefined
   };
   const inboxLink: ShellLinkItem = {
     href: alloyPath("/alloy/messages"),
@@ -418,11 +430,12 @@ function Shell() {
         : undefined
   };
 
-  // Single-rail Alloy navigation: Pulse, Home, Inbox, then active project Hubs.
+  // Single-rail Alloy navigation: on Day 1 (0 Hubs/DMs), Home already lands on unified
+  // NewcomerPulseHome without competing Home vs Pulse duplication; active users get both.
   const railGroups: ShellGroup[] = [
     {
       id: "alloy",
-      items: [pulseLink, homeLink, inboxLink]
+      items: isDayOneNewcomer ? [homeLink, inboxLink] : [pulseLink, homeLink, inboxLink]
     },
     {
       id: "hubs",
@@ -461,82 +474,86 @@ function Shell() {
     links: [{ label: "Alloy Settings", href: alloyPath("/alloy/settings"), Icon: GearSix }]
   };
 
-  const phoneTabs: PhoneTab[] = [
-    homeLink,
-    pulseLink,
-    inboxLink,
-    {
-      kind: "sheet",
-      id: "your-hubs",
-      label: "Hubs",
-      icon: icon(Stack),
-      count: hubsUnread,
-      current: hubsCurrent ? (mode === "explore" ? "page" : "true") : undefined,
-      title: "Your Hubs",
-      renderContent: close => (
-        <>
-          <section className="phone-drawer-group" aria-label="Joined Hubs">
-            <h3>Joined Hubs</h3>
-            {communities.map(hub => (
-              <Link
-                key={hub.id}
-                to={alloyPath(`/alloy/communities/${encodeURIComponent(hub.id)}`)}
-                className="phone-drawer-link"
-                aria-current={hub.id === communityId ? "page" : undefined}
-                onClick={close}
-              >
-                <span className="phone-drawer-icon" aria-hidden="true">
-                  <span className="app-rail-monogram">{hubMonogram(hub.name)}</span>
-                </span>
-                <span className="phone-drawer-label">
-                  {hub.name}
-                  <span className="alloy-phone-hubs-meta">
-                    {hub.template === "project" ? "Team Hub" : spaceTypeLabel(hub.template)}
-                    {typeof hub.memberCount === "number"
-                      ? ` · ${hub.memberCount} ${hub.memberCount === 1 ? "member" : "members"}`
-                      : ""}
-                  </span>
-                </span>
-                {!!hub.unread && (
-                  <span className="phone-drawer-count" aria-hidden="true">
-                    {countLabel(hub.unread)}
-                  </span>
-                )}
-              </Link>
-            ))}
-            {!communities.length && (
-              <p className="alloy-phone-hubs-empty">
-                You have not joined any project Hubs yet.
-              </p>
-            )}
-          </section>
-          <section className="phone-drawer-group" aria-label="Hub Actions">
-            <h3>Actions</h3>
+  const hubsSheetTab: PhoneTab = {
+    kind: "sheet",
+    id: "your-hubs",
+    label: "Hubs",
+    icon: icon(Stack),
+    count: hubsUnread,
+    current: hubsCurrent ? (mode === "explore" ? "page" : "true") : undefined,
+    title: "Your Hubs",
+    renderContent: close => (
+      <>
+        <section className="phone-drawer-group" aria-label="Joined Hubs">
+          <h3>Joined Hubs</h3>
+          {communities.map(hub => (
             <Link
-              to={alloyPath("/alloy/communities/new")}
+              key={hub.id}
+              to={alloyPath(`/alloy/communities/${encodeURIComponent(hub.id)}`)}
               className="phone-drawer-link"
+              aria-current={hub.id === communityId ? "page" : undefined}
               onClick={close}
             >
               <span className="phone-drawer-icon" aria-hidden="true">
-                <Plus size={20} />
+                <span className="app-rail-monogram">{hubMonogram(hub.name)}</span>
               </span>
-              <span className="phone-drawer-label">Create a Hub</span>
-            </Link>
-            <Link
-              to={alloyPath("/alloy/communities")}
-              className="phone-drawer-link"
-              onClick={close}
-            >
-              <span className="phone-drawer-icon" aria-hidden="true">
-                <Compass size={20} />
+              <span className="phone-drawer-label">
+                {hub.name}
+                <span className="alloy-phone-hubs-meta">
+                  {hub.template === "project" ? "Team Hub" : spaceTypeLabel(hub.template)}
+                  {typeof hub.memberCount === "number"
+                    ? ` · ${hub.memberCount} ${hub.memberCount === 1 ? "member" : "members"}`
+                    : ""}
+                </span>
               </span>
-              <span className="phone-drawer-label">Explore Hubs</span>
+              {!!hub.unread && (
+                <span className="phone-drawer-count" aria-hidden="true">
+                  {countLabel(hub.unread)}
+                </span>
+              )}
             </Link>
-          </section>
-        </>
-      )
-    }
-  ];
+          ))}
+          {!communities.length && (
+            <p className="alloy-phone-hubs-empty">
+              You have not joined any project Hubs yet.
+            </p>
+          )}
+        </section>
+        <section className="phone-drawer-group" aria-label="Hub Actions">
+          <h3>Actions</h3>
+          <Link
+            to={alloyPath("/alloy/communities/new")}
+            className="phone-drawer-link"
+            onClick={close}
+          >
+            <span className="phone-drawer-icon" aria-hidden="true">
+              <Plus size={20} />
+            </span>
+            <span className="phone-drawer-label">Create a Hub</span>
+          </Link>
+          <Link
+            to={alloyPath("/alloy/communities")}
+            className="phone-drawer-link"
+            onClick={close}
+          >
+            <span className="phone-drawer-icon" aria-hidden="true">
+              <Compass size={20} />
+            </span>
+            <span className="phone-drawer-label">Explore Hubs</span>
+          </Link>
+        </section>
+      </>
+    )
+  };
+  const exploreHubsTab: ShellLinkItem = {
+    href: alloyPath("/alloy/communities"),
+    label: "Explore",
+    icon: icon(Compass),
+    current: mode === "explore" ? "page" : undefined
+  };
+  const phoneTabs: PhoneTab[] = isDayOneNewcomer
+    ? [homeLink, inboxLink, hubsSheetTab, exploreHubsTab]
+    : [homeLink, pulseLink, inboxLink, hubsSheetTab];
 
   const routePending = !settings.appearanceReady ? !settings.error : contextPending;
   const [entryScreen] = useState(() => screenFor(location.pathname));
@@ -619,11 +636,10 @@ function Shell() {
           app="alloy"
           home={alloyPath("/alloy")}
           className="alloy-bar"
-          search={<PlatformSearch app="alloy" />}
+          search={<PlatformSearch app="alloy" disableCommandK />}
           actions={
             <>
               <AmityHeaderButton surface="alloy" desktopVisible />
-              <FeedbackButton />
               <NotificationMenu app="alloy" />
               <AccountMenu
                 app="alloy"

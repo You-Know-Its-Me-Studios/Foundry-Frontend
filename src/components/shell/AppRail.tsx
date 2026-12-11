@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
-import { CaretLeft, CaretRight } from "@/components/icons";
+import { useEffect, useId, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import { CaretDown, CaretLeft, CaretRight, Plus } from "@/components/icons";
 import {
   countLabel,
   ShellLink,
@@ -22,6 +22,8 @@ export function AppRail({
   actions,
   groups,
   footerLinks,
+  footerLabel,
+  footerQuiet = false,
   settings,
   head,
   className,
@@ -32,8 +34,12 @@ export function AppRail({
   /** Entries that act in place, above the groups, such as Alloy's Jump to…. */
   actions?: ShellAction[];
   groups: ShellGroup[];
-  /** Optional utility links pinned above settings in the rail foot (e.g., Pricing). */
+  /** Optional utility links pinned above settings in the rail foot (e.g., Pricing or For Creators). */
   footerLinks?: ShellLinkItem[];
+  /** Optional quiet heading above `footerLinks` (e.g., "For Creators" on Glint Arcade). */
+  footerLabel?: string;
+  /** Renders `footerLinks` with quieter visual weight for secondary creator/utility links. */
+  footerQuiet?: boolean;
   /** The rail's foot: the app's settings, above the collapse button. */
   settings?: ShellLinkItem;
   /** A line above the groups, such as Glint Studio's publisher. */
@@ -44,6 +50,8 @@ export function AppRail({
 }) {
   const persistedCollapsed = useRailCollapsed();
   const [transientExpanded, setTransientExpanded] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const railId = useId();
   useEffect(() => {
     if (!forceCollapsed) setTransientExpanded(false);
   }, [forceCollapsed]);
@@ -128,24 +136,81 @@ export function AppRail({
         {!!actions?.length && <div className="app-rail-group">{actions.map(action)}</div>}
         {groups
           .filter(group => group.items.length)
-          .map(group => (
-            <div
-              key={group.id}
-              className="app-rail-group"
-              role="group"
-              aria-label={group.label || undefined}
-            >
-              {group.label && (
-                <p className="app-rail-group-label" aria-hidden="true">
-                  {group.label}
-                </p>
-              )}
-              {group.items.map(item)}
-            </div>
-          ))}
+          .map(group => {
+            if (group.collapsible) {
+              const hasCurrent = group.items.some(entry => Boolean(entry.current));
+              const isOpen = openGroups[group.id] ?? (Boolean(group.defaultOpen) || hasCurrent);
+              const panelId = `${railId}-group-${group.id}`;
+              const groupLabel = group.label || "More";
+              return (
+                <div
+                  key={group.id}
+                  className="app-rail-group app-rail-group-collapsible"
+                  role="group"
+                  aria-label={groupLabel}
+                >
+                  <button
+                    type="button"
+                    className="app-rail-group-toggle"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onPointerEnter={event => show(event, groupLabel)}
+                    onPointerLeave={hide}
+                    onFocus={event => show(event, groupLabel)}
+                    onBlur={hide}
+                    onClick={() => {
+                      hide();
+                      setOpenGroups(previous => ({ ...previous, [group.id]: !isOpen }));
+                    }}
+                  >
+                    <span className="app-rail-group-toggle-strip-icon" aria-hidden="true">
+                      <Plus size={18} />
+                    </span>
+                    <span className="app-rail-group-toggle-label">{groupLabel}</span>
+                    <span className="app-rail-group-caret" aria-hidden="true">
+                      {isOpen ? <CaretDown size={14} weight="bold" /> : <CaretRight size={14} weight="bold" />}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div id={panelId} className="app-rail-group-items">
+                      {group.items.map(item)}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+            return (
+              <div
+                key={group.id}
+                className="app-rail-group"
+                role="group"
+                aria-label={group.label || undefined}
+              >
+                {group.label && (
+                  <p className="app-rail-group-label" aria-hidden="true">
+                    {group.label}
+                  </p>
+                )}
+                {group.items.map(item)}
+              </div>
+            );
+          })}
       </div>
       <div className="app-rail-foot">
-        {footerLinks?.map(item)}
+        {!!footerLinks?.length && (
+          <div
+            className={`app-rail-foot-group${footerQuiet ? " app-rail-foot-quiet" : ""}`}
+            role="group"
+            aria-label={footerLabel || undefined}
+          >
+            {footerLabel && (
+              <p className="app-rail-group-label app-rail-foot-label" aria-hidden="true">
+                {footerLabel}
+              </p>
+            )}
+            {footerLinks.map(item)}
+          </div>
+        )}
         {settings && item(settings)}
         <button
           type="button"

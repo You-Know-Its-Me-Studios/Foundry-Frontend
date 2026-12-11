@@ -162,7 +162,7 @@ it("shows the project's own recruitment facts and omits details it does not supp
   expect(sparse).not.toHaveProperty("Commitment");
 });
 
-it("elevates the interactive AlloyShowcase in the hero and lists the spotlight and open roles below", async () => {
+it("places the interactive AlloyShowcase in the unified three-app showcase below the hero and lists the spotlight and open roles below", async () => {
   const ids = ["first", "second", "third", "fourth", "fifth"];
   mocks.app.data.projects = ids.map(id => ({ ...project, id, name: `Project ${id}` }));
   mocks.app.data.saved = [];
@@ -177,16 +177,21 @@ it("elevates the interactive AlloyShowcase in the hero and lists the spotlight a
     compensation: { kinds: [] }
   }));
   await render();
-  const heroTabs = [...container.querySelectorAll(".front-lead .alloy-showcase [role='tab']")].map(
-    tab => tab.textContent?.trim()
+  expect(container.querySelector(".front-lead .alloy-showcase")).toBeNull();
+  const showcaseTabs = [
+    ...container.querySelectorAll(".front-ecosystem .alloy-showcase [role='tab']")
+  ].map(tab => tab.textContent?.trim());
+  expect(showcaseTabs).toEqual(["Pulse", "Workbench", "Board"]);
+  expect(container.querySelector(".front-family-set")?.textContent).toContain(
+    "Team Hubs & Devlogs (Alloy)"
   );
-  expect(heroTabs).toEqual(["Pulse", "Workbench", "Board"]);
-  expect(container.querySelector(".front-lead-showcase")?.textContent).not.toContain(
-    "Interactive preview"
+  expect(container.querySelector(".front-family-set")?.textContent).toContain(
+    "Browser Games (Glint)"
   );
-  expect(container.querySelector(".front-lead-showcase")?.textContent).not.toContain(
-    "Zero sign-in"
+  expect(container.querySelector(".front-family-set")?.textContent).toContain(
+    "fast browser loading"
   );
+  expect(container.textContent).not.toContain("Brotli-11");
   const spotlight = container.querySelector(".front-spotlight-inline .project-spotlight-card");
   expect(spotlight?.querySelector("h2")?.textContent).toBe("Project first");
   const row = [...container.querySelectorAll(".front-role-index li")].map(item =>
@@ -206,7 +211,17 @@ it("elevates the interactive AlloyShowcase in the hero and lists the spotlight a
   ).toContain("All Projects");
 });
 
-it("keeps clear 4-pillar benefit copy below 25 items and swaps to numeric counts at 25 or more", async () => {
+it("shows live project and marketplace totals on the Foundry showcase card only at 25 or more items", async () => {
+  mocks.metrics.data = {
+    projects: 1,
+    people: 24,
+    products: 24,
+    learning: 140,
+    updatedAt: "2026-12-07T00:00:00Z"
+  };
+  await render();
+  expect(container.querySelector(".front-family-metric")).toBeNull();
+
   mocks.metrics.data = {
     projects: 1,
     people: 24,
@@ -215,31 +230,23 @@ it("keeps clear 4-pillar benefit copy below 25 items and swaps to numeric counts
     updatedAt: "2026-12-07T00:00:00Z"
   };
   await render();
-  const doors = [...container.querySelectorAll(".front-today li")].map(item => item.textContent);
-  expect(doors[0]).toContain("1. Build");
-  expect(doors[0]).toContain("Define roles");
-  expect(doors[0]).not.toContain("1 project");
-  expect(doors[1]).toContain("2. Test");
-  expect(doors[1]).toContain("Proven+");
-  expect(doors[2]).toContain("3. Ship & Sell");
-  expect(doors[2]).toContain("25 products");
-  expect(doors[3]).toContain("4. Play");
-  expect(doors[3]).toContain("Brotli-11");
+  const metricText = container.querySelector(".front-family-metric")?.textContent || "";
+  expect(metricText).toContain("25 marketplace products");
+  expect(metricText).not.toContain("1 project");
 });
 
-it("renders built-in tools and live or honest Marketplace and Glint preview cards", async () => {
+it("renders the 5-item Free instant tools strip and live or honest Marketplace highlights", async () => {
   mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 3 };
   await render();
-  expect(container.querySelector("#front-wedges-title")?.textContent).toBe("Built-in tools");
+  expect(container.querySelector("#front-wedges-title")?.textContent).toBe("Free instant tools");
   expect(container.textContent).not.toContain("Try free in 60 seconds");
   expect(container.querySelector('.front-wedges a[href="/business-card"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/try/github-import"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/try/package-xray"]')).not.toBeNull();
+  expect(container.querySelector('.front-wedges a[href="/try/resume"]')).not.toBeNull();
   expect(container.querySelector('.front-wedges a[href="/mcp"]')?.textContent).toContain("Claude Code");
   expect(container.querySelector(".front-preview-card.is-marketplace .xray-badge")).not.toBeNull();
-  expect(container.querySelector('.front-preview-card.is-marketplace a[href="/marketplace?pricing=free"]')).not.toBeNull();
-  expect(container.querySelector('.front-preview-card.is-marketplace a[href="/try/package-xray"]')).not.toBeNull();
-  expect(container.querySelector('.front-preview-card.is-glint a[href*="/jams"]')).not.toBeNull();
+  expect(container.querySelector(".front-preview-card.is-glint")).toBeNull();
   expect(container.querySelector("#foundry-closing-heading")?.textContent).toBe("Start on Foundry.");
   expect(container.querySelector('.front-closing a[href="/about"]')?.textContent).toContain("About Foundry");
   // Never fabricate static sample product rows when the live catalog has 0 items.
@@ -337,24 +344,17 @@ it("removes failed project artwork while retaining its real destination", async 
   expect(container.querySelector('a[href="/projects/public-project"]')).not.toBeNull();
 });
 
-it("keeps project search and its encoded query", async () => {
+it("removes the duplicate inline project search form and keeps Open Roles topic links", async () => {
   await render();
-  const field = container.querySelector<HTMLInputElement>("#foundry-project-search")!;
-  await act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
-      field,
-      "shader & tools"
-    );
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  await act(() => {
-    container
-      .querySelector("form")!
-      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  });
-  expect(container.querySelector("[data-location]")?.textContent).toBe(
-    "/projects?search=shader+%26+tools"
+  expect(container.querySelector("#foundry-project-search")).toBeNull();
+  const gamesTopic = container.querySelector<HTMLAnchorElement>(
+    '.front-topics a[href="/projects?search=Games"]'
   );
+  expect(gamesTopic?.textContent).toBe("Games");
+  await act(() => {
+    gamesTopic!.click();
+  });
+  expect(container.querySelector("[data-location]")?.textContent).toBe("/projects?search=Games");
 });
 
 it("does not confuse spotlight owner data with the homepage people request", async () => {

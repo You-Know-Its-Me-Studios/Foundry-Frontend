@@ -1,14 +1,16 @@
 import { alloyPath } from "../domain/origins";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
 import { usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
+import { request } from "../services/api";
 import { alloyApi, type Home } from "./api";
 
 type CommunityTemplate = NonNullable<Home["templates"]>[number];
+type OwnedProjectOption = { id: string; name: string; status: string };
 import { useAction, useAlloy } from "./state";
-import { ErrorNotice, Field, Loading, PageTitle } from "./ui";
+import { ErrorNotice, Field, Loading, PageTitle, Select } from "./ui";
 import "./hubs.css";
 import {
   useActivePage,
@@ -69,10 +71,25 @@ function resolveTemplateForAccess(templates: CommunityTemplate[], access: HubAcc
 
 export function CommunitySetup() {
   const person = usePerson()!;
-  return <SpaceCreation key={person.id} />;
+  const [searchParams] = useSearchParams();
+  const initialProjectId = (searchParams.get("projectId") || "").trim();
+  const initialName = (searchParams.get("name") || "").trim().slice(0, communityNameLimit);
+  return (
+    <SpaceCreation
+      key={`${person.id}:${initialProjectId}`}
+      initialProjectId={initialProjectId}
+      initialName={initialName}
+    />
+  );
 }
 
-function SpaceCreation() {
+function SpaceCreation({
+  initialProjectId,
+  initialName
+}: {
+  initialProjectId: string;
+  initialName: string;
+}) {
   const { home, loading, error: homeError, refresh } = useAlloy();
   const location = useLocation();
   const pathnameRef = useRef(location.pathname);
@@ -82,16 +99,45 @@ function SpaceCreation() {
   const active = useActivePage();
   const [openingHub, setOpeningHub] = useState(false);
   const openingRef = useRef(false);
-  const draft = useCommunityDraft("new", {
-    name: "",
-    access: "private" as HubAccess,
-    clientId: crypto.randomUUID(),
-    createdId: "",
-    submissionStarted: 0
-  });
+  const [ownedProjects, setOwnedProjects] = useState<OwnedProjectOption[]>([]);
+  const draft = useCommunityDraft(
+    initialProjectId ? `new:project:${initialProjectId}` : "new",
+    {
+      name: initialName,
+      access: "private" as HubAccess,
+      projectId: initialProjectId,
+      clientId: crypto.randomUUID(),
+      createdId: "",
+      submissionStarted: 0
+    }
+  );
   const name = draft.value.name || "";
   const access: HubAccess = draft.value.access === "open" ? "open" : "private";
+  const projectId = draft.value.projectId || "";
   const { createdId, submissionStarted } = draft.value;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request<{ items: OwnedProjectOption[] }>("/alloy/projects", "GET", undefined, {
+      signal: controller.signal
+    })
+      .then(res => {
+        if (!controller.signal.aborted && Array.isArray(res?.items)) {
+          setOwnedProjects(res.items);
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  const prefilledName = useRef(false);
+  useEffect(() => {
+    if (prefilledName.current || !initialName || createdId || submissionStarted) return;
+    prefilledName.current = true;
+    if (!draft.value.name.trim()) {
+      draft.update(current => (current.name.trim() ? current : { ...current, name: initialName }));
+    }
+  }, [initialName, createdId, submissionStarted, draft]);
 
   const templates = home?.templates || [];
   const templatesReady = !!home?.templates;
@@ -114,6 +160,11 @@ function SpaceCreation() {
 
   function updateAccess(next: HubAccess) {
     draft.update(current => ({ ...current, access: next }));
+    action.clearError();
+  }
+
+  function updateProjectId(next: string) {
+    draft.update(current => ({ ...current, projectId: next }));
     action.clearError();
   }
 
@@ -143,7 +194,8 @@ function SpaceCreation() {
               joiningPolicy: resolved.joiningPolicy,
               listingVisibility: resolved.listingVisibility,
               template: resolved.templateId,
-              accent: "#B5472E"
+              accent: "#B5472E",
+              ...(submitted.projectId.trim() ? { projectId: submitted.projectId.trim() } : {})
             });
       } catch (error) {
         if (active.current && error instanceof ServiceError && error.code === "VALIDATION")
@@ -226,6 +278,30 @@ function SpaceCreation() {
                 <p id="space-name-error" className="alloy-error-text" role="alert">
                   {nameError}
                 </p>
+              )}
+              {(ownedProjects.length > 0 || !!projectId) && (
+                <Field
+                  label="Linked Foundry Project (optional)"
+                  hint="Connect a Foundry project you own so its team page links directly to this Hub."
+                >
+                  <Select
+                    value={projectId}
+                    onChange={event => updateProjectId(event.target.value)}
+                  >
+                    <option value="">None (standalone Hub)</option>
+                    {projectId && !ownedProjects.some(item => item.id === projectId) && (
+                      <option value={projectId}>
+                        {initialName ? `${initialName} (${projectId})` : projectId}
+                      </option>
+                    )}
+                    {ownedProjects.map(project => (
+                      <option key={project.id} value={project.id}>
+                        {project.name}
+                        {project.status === "draft" ? " (Draft)" : ""}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
               )}
             </fieldset>
 

@@ -14,76 +14,122 @@ import { useNotificationRead } from "../components/useNotificationRead";
 import { notificationAge } from "../components/NotificationMenu";
 import { ErrorBox, PageHead } from "../components/ui";
 import { SectionLoader } from "../components/loading/Loaders";
-import { openAmityWidget, useAmityAvailability } from "../amity/amityWidgetStore";
 import "./foundry-workspace.css";
 
 const NEEDS_ACTION_LIMIT = 5;
 
-/** Compact 1-row 4-door quick-start strip shown only while the member has no active work. */
+type ActivityFlags = {
+  projects: boolean;
+  testing: boolean;
+  store: boolean;
+  library: boolean;
+  learning: boolean;
+  recruitment: boolean;
+  publishing: boolean;
+  hasAny: boolean;
+};
+
+function detectWorkspaceActivity(workspace?: WorkspaceSummary): ActivityFlags {
+  if (!workspace) {
+    return {
+      projects: false,
+      testing: false,
+      store: false,
+      library: false,
+      learning: false,
+      recruitment: false,
+      publishing: false,
+      hasAny: false
+    };
+  }
+  const areas = workspace.areas as readonly string[];
+  const testingCount = (workspace.counts as { testing?: number }).testing ?? 0;
+  const projects =
+    workspace.counts.projects > 0 ||
+    workspace.ownedProjectIds.length > 0 ||
+    areas.includes("projects");
+  const testing = testingCount > 0 || areas.includes("testing");
+  const store =
+    (workspace.counts.products ?? 0) > 0 ||
+    workspace.stores.length > 0 ||
+    areas.includes("storefront") ||
+    areas.includes("content");
+  const library = workspace.counts.orders > 0 || areas.includes("library");
+  const learning =
+    workspace.counts.sessions > 0 ||
+    workspace.counts.submissions > 0 ||
+    areas.includes("learning");
+  const recruitment =
+    areas.includes("recruitment") ||
+    workspace.attention.some(item => item.href.startsWith("/workspace/recruitment"));
+  const publishing = areas.includes("publishing");
+
+  return {
+    projects,
+    testing,
+    store,
+    library,
+    learning,
+    recruitment,
+    publishing,
+    hasAny: projects || testing || store || library || learning || recruitment || publishing
+  };
+}
+
+/** Balanced 4-goal starter launcher shown only on Day 1 while the member has no active work. */
 function QuickStartStrip() {
   const doors: Array<{
     key: string;
     title: string;
     body: string;
-    to?: string;
-    href?: string;
+    to: string;
   }> = [
     {
       key: "project",
-      to: "/projects/new",
-      title: "Start or Import a Project",
-      body: "Create a project, import from GitHub, or open collaborator roles."
+      to: "/projects",
+      title: "Build or Join a Project",
+      body: "Browse open team roles with written terms, or start a new project from scratch or GitHub."
     },
     {
       key: "testing",
       to: "/testing",
-      title: "Run or Take a Test",
-      body: "Post a build for 0%-fee human testing or take open tests."
+      title: "Test Builds & Earn or Post a Test",
+      body: "Playtest unreleased games and apps for 0%-fee payouts, or post your build for feedback."
     },
     {
       key: "store",
       to: "/workspace/store",
-      title: "Publish a Product or Course",
-      body: "List tools, assets, or courses with Package X-Ray inspection."
+      title: "Sell Tools or Ship a Game",
+      body: "Publish tools, assets, or courses with ZIP Security Scanner, or ship a browser game on Glint."
     },
     {
-      key: "glint",
-      href: glintUrl("/studio"),
-      title: "Upload a Glint Build",
-      body: "Ship an HTML5 or WebGL ZIP with Brotli-11 browser delivery."
+      key: "browse-profile",
+      to: "/marketplace",
+      title: "Browse Tools & Build Profile",
+      body: "Download inspected dev tools and assets, or set up your Profile & Links hub."
     }
   ];
   return (
     <section className="workspace-quick-start" aria-labelledby="workspace-quick-start-title">
       <h2 id="workspace-quick-start-title" className="workspace-quick-start-label">
-        Nothing active yet. Pick a starting point:
+        Pick a starting point
       </h2>
       <div className="workspace-quick-start-grid">
-        {doors.map(door =>
-          door.href ? (
-            <a className="workspace-quick-start-door" href={door.href} key={door.key}>
-              <span className="workspace-quick-start-title">
-                {door.title}
-                <ArrowRight size={15} aria-hidden="true" />
-              </span>
-              <span className="workspace-overview-meta">{door.body}</span>
-            </a>
-          ) : (
-            <Link className="workspace-quick-start-door" to={door.to!} key={door.key}>
-              <span className="workspace-quick-start-title">
-                {door.title}
-                <ArrowRight size={15} aria-hidden="true" />
-              </span>
-              <span className="workspace-overview-meta">{door.body}</span>
-            </Link>
-          )
-        )}
+        {doors.map(door => (
+          <Link className="workspace-quick-start-door" to={door.to} key={door.key}>
+            <span className="workspace-quick-start-title">
+              {door.title}
+              <ArrowRight size={15} aria-hidden="true" />
+            </span>
+            <span className="workspace-overview-meta">{door.body}</span>
+          </Link>
+        ))}
       </div>
     </section>
   );
 }
 
-/** Unread notifications and pending actions, newest first. */
+/** Unread notifications and pending actions, newest first. Suppressed cleanly when empty. */
 function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
   const read = useNotificationRead();
   const state = useExpansion("notifications:overview:unread", () =>
@@ -93,6 +139,10 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
   const recruitmentAttention = (workspace?.attention || []).filter(item =>
     item.href.startsWith("/workspace/recruitment")
   );
+  const hasContent = items.length > 0 || recruitmentAttention.length > 0;
+  if (!hasContent && !state.error && !read.error) {
+    return null;
+  }
   const now = Date.now();
   return (
     <section className="workspace-overview-section" aria-labelledby="overview-needs-action">
@@ -105,7 +155,6 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
           </Link>
         )}
       </header>
-      {state.loading && !state.data && <SectionLoader label="Loading notifications…" />}
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
       <ErrorBox error={read.error} retry={() => void read.retry()} />
       {recruitmentAttention.length > 0 && (
@@ -126,7 +175,7 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
           ))}
         </div>
       )}
-      {items.length ? (
+      {items.length > 0 && (
         <div className="workspace-overview-rows">
           {items.map(notice => {
             const external = alloyDestination(notice.href);
@@ -178,15 +227,7 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
             );
           })}
         </div>
-      ) : state.data && !state.error && recruitmentAttention.length === 0 ? (
-        <div className="workspace-overview-row workspace-overview-clear">
-          <p className="workspace-overview-meta">Nothing waiting on you right now.</p>
-          <Link className="text-link" to="/workspace/notifications">
-            Notifications
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-      ) : null}
+      )}
     </section>
   );
 }
@@ -219,61 +260,165 @@ function OverviewStat({
   );
 }
 
-function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
+function ActiveWork({
+  workspace,
+  activity
+}: {
+  workspace: WorkspaceSummary;
+  activity: ActivityFlags;
+}) {
   const projects = workspace.counts.projects;
   const store =
     workspace.stores.find(entry => entry.owner) || workspace.stores.find(entry => !entry.invitation);
+
+  const startNewDoors: Array<{ key: string; title: string; body: string; to: string }> = [];
+  if (!activity.projects) {
+    startNewDoors.push({
+      key: "project",
+      title: "Start a Project",
+      body: "Create a project page, import from GitHub, or open collaborator roles.",
+      to: "/projects/new"
+    });
+  }
+  if (!activity.testing) {
+    startNewDoors.push({
+      key: "testing",
+      title: "Playtest or Post a Build",
+      body: "Earn 0%-fee direct payouts or collect structured feedback on your build.",
+      to: "/testing"
+    });
+  }
+  if (!activity.store) {
+    startNewDoors.push({
+      key: "store",
+      title: "Open My Store",
+      body: "Sell tools, assets, or courses checked by ZIP Security Scanner.",
+      to: "/workspace/store"
+    });
+  }
+  if (!activity.publishing) {
+    startNewDoors.push({
+      key: "profile",
+      title: "Set Up Profile & Links",
+      body: "Publish your portfolio, 3D business card, resume, and Link-in-Bio.",
+      to: "/workspace/profile"
+    });
+  }
+  if (!activity.library && startNewDoors.length < 4) {
+    startNewDoors.push({
+      key: "library",
+      title: "Browse Marketplace",
+      body: "Download inspected dev tools, asset packs, and templates.",
+      to: "/marketplace"
+    });
+  }
+
   return (
-    <section className="workspace-overview-section" aria-labelledby="overview-active-work">
-      <header className="workspace-overview-section-head">
-        <h2 id="overview-active-work">Active Work</h2>
-      </header>
-      <div className="workspace-overview-stats">
-        <OverviewStat
-          label="Projects"
-          figure={projects}
-          line={
-            projects
-              ? `${projects === 1 ? "Project" : "Projects"} you own or joined`
-              : "No projects yet"
-          }
-          to={projects ? "/workspace/projects" : "/projects/new"}
-          action={projects ? "Open Projects" : "New Project"}
-        />
-        <OverviewStat
-          label="Tests"
-          line="Active claims, hosted test requests, and tester rank."
-          to="/workspace/testing"
-          action="Open My Tests"
-        />
-        <OverviewStat
-          label="Store"
-          line={
-            store
-              ? `${store.name} · ${store.published ? "Public" : "Draft"}`
-              : workspace.counts.products
-                ? "Products and courses in your catalog."
-                : "Products, courses, and payouts"
-          }
-          to="/workspace/store"
-          action="Open My Store"
-        />
-        <OverviewStat
-          label="Presence"
-          line="Profile hub, portfolio, 3D card, and Link-in-Bio."
-          to="/workspace/publishing"
-          action="Manage Presence"
-        />
-      </div>
-    </section>
+    <>
+      <section className="workspace-overview-section" aria-labelledby="overview-active-work">
+        <header className="workspace-overview-section-head">
+          <h2 id="overview-active-work">Active Work</h2>
+        </header>
+        <div className="workspace-overview-stats">
+          {activity.projects && (
+            <OverviewStat
+              label="Projects"
+              figure={projects}
+              line={
+                projects
+                  ? `${projects === 1 ? "Project" : "Projects"} you own or joined`
+                  : "Projects in your workspace"
+              }
+              to="/workspace/projects"
+              action="Open Projects"
+            />
+          )}
+          {activity.testing && (
+            <OverviewStat
+              label="Tests"
+              line="Active claims, hosted test requests, and tester rank."
+              to="/workspace/testing"
+              action="Open My Tests"
+            />
+          )}
+          {activity.store && (
+            <OverviewStat
+              label="Store"
+              line={
+                store
+                  ? `${store.name} · ${store.published ? "Public" : "Draft"}`
+                  : workspace.counts.products
+                    ? "Products and courses in your catalog."
+                    : "Products, courses, and payouts."
+              }
+              to="/workspace/store"
+              action="Open My Store"
+            />
+          )}
+          {activity.library && (
+            <OverviewStat
+              label="Library & Files"
+              figure={workspace.counts.orders > 0 ? workspace.counts.orders : undefined}
+              line="Purchased products, downloads, and saved items."
+              to="/workspace/library"
+              action="Open Library"
+            />
+          )}
+          {activity.learning && (
+            <OverviewStat
+              label="Courses & Learning"
+              line="Enrolled courses, sessions, and saved lessons."
+              to="/workspace/learning"
+              action="Open Learning"
+            />
+          )}
+          {activity.recruitment && (
+            <OverviewStat
+              label="Recruiting"
+              line="Applications, invitations, and role offers."
+              to="/workspace/recruitment"
+              action="Open Recruiting"
+            />
+          )}
+          {activity.publishing && (
+            <OverviewStat
+              label="Profile & Links"
+              line="Profile, resume, portfolio, 3D card, and Link-in-Bio."
+              to="/workspace/profile"
+              action="Manage Profile & Links"
+            />
+          )}
+        </div>
+      </section>
+
+      {startNewDoors.length > 0 && (
+        <section className="workspace-quick-start" aria-labelledby="overview-start-new">
+          <h2 id="overview-start-new" className="workspace-quick-start-label">
+            + Start Something New
+          </h2>
+          <div className="workspace-quick-start-grid">
+            {startNewDoors.slice(0, 4).map(door => (
+              <Link className="workspace-quick-start-door" to={door.to} key={door.key}>
+                <span className="workspace-quick-start-title">
+                  {door.title}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </span>
+                <span className="workspace-overview-meta">{door.body}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
-function WorkspaceAreas() {
+function WorkspaceAreas({ activity }: { activity: ActivityFlags }) {
   const { workspace, workspaceLoading } = useWorkspaceSummary();
   const summary = useExpansion("workspace-navigation", () => workspaceServices.summary());
-  if (workspace) return <ActiveWork workspace={workspace} />;
-  if (summary.error) return <ErrorBox error={summary.error} retry={() => void summary.refresh()} />;
+  if (workspace) return <ActiveWork workspace={workspace} activity={activity} />;
+  if (summary.error)
+    return <ErrorBox error={summary.error} retry={() => void summary.refresh()} />;
   return workspaceLoading || summary.loading ? (
     <SectionLoader label="Loading your Workspace…" />
   ) : null;
@@ -282,7 +427,6 @@ function WorkspaceAreas() {
 function StudioApps() {
   const unread = useAlloyUnread(),
     unreadError = useAlloyUnreadError();
-  const amity = useAmityAvailability("foundry");
   const unreadLabel =
     unread > 0 && !unreadError ? `${unread} unread ${unread === 1 ? "message" : "messages"}` : "";
   return (
@@ -293,21 +437,12 @@ function StudioApps() {
       <header className="workspace-overview-section-head">
         <h2 id="overview-continue">Open Alloy / Glint Studio</h2>
         <div className="actions">
+          <Link className="text-link small" to="/workspace/profile">
+            Profile &amp; Links
+          </Link>
           <Link className="text-link small" to="/workspace/agents">
             Coding Agents (MCP)
           </Link>
-          <Link className="text-link small" to="/workspace/settings">
-            Resume Export
-          </Link>
-          {amity.enabled && (
-            <button
-              type="button"
-              className="text-link small"
-              onClick={() => openAmityWidget()}
-            >
-              Amity AI
-            </button>
-          )}
         </div>
       </header>
       <div className="workspace-overview-apps">
@@ -335,34 +470,28 @@ function StudioApps() {
   );
 }
 
-/** Workspace overview: new accounts get one compact 4-door quick-start row that disappears
- * automatically as soon as they have active work; returning builders go straight to Needs Action,
- * Active Work, and Alloy / Glint Studio. */
+/** Adaptive Workspace Overview: Day-1 accounts get a balanced 4-goal starter launcher without
+ * empty noise; active members see only their active areas plus a compact + Start Something New row. */
 export function WorkspaceOverview() {
   const { workspace } = useWorkspaceSummary();
-  const hasActiveWork = Boolean(
-    workspace &&
-      (workspace.counts.projects > 0 ||
-        workspace.ownedProjectIds.length > 0 ||
-        (workspace.counts.products ?? 0) > 0 ||
-        workspace.stores.length > 0 ||
-        workspace.areas.includes("learning"))
-  );
-  const isNewcomer = Boolean(workspace && !hasActiveWork);
+  const activity = detectWorkspaceActivity(workspace);
+  const isNewcomer = Boolean(workspace && !activity.hasAny);
   return (
     <div className="workspace-overview">
       <PageHead
         variant="operational"
         title="Workspace"
         actions={
-          <div className="actions">
-            <Link className="button" to="/projects/new" prefetch="intent">
-              + New Project
-            </Link>
-            <Link className="button subtle" to="/testing/new" prefetch="intent">
-              + New Test Request
-            </Link>
-          </div>
+          workspace && !isNewcomer ? (
+            <div className="actions">
+              <Link className="button" to="/projects/new" prefetch="intent">
+                + New Project
+              </Link>
+              <Link className="button subtle" to="/testing/new" prefetch="intent">
+                + New Test Request
+              </Link>
+            </div>
+          ) : undefined
         }
       />
       {isNewcomer ? (
@@ -373,7 +502,7 @@ export function WorkspaceOverview() {
       ) : (
         <>
           <NeedsAction workspace={workspace} />
-          <WorkspaceAreas />
+          <WorkspaceAreas activity={activity} />
         </>
       )}
       <StudioApps />

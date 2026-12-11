@@ -519,46 +519,52 @@ export function PersonDetail() {
           ) : (
             <>
               {actor?.id === profile.id ? (
-                <Link className="button" to="/workspace/settings">
+                <Link className="button" to="/workspace/profile">
                   Edit Profile
                 </Link>
+              ) : !actor ? (
+                <>
+                  <Link
+                    className="button"
+                    to={`/sign-in?next=${encodeURIComponent(location.pathname)}`}
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    className="button subtle"
+                    to={`/register?next=${encodeURIComponent(location.pathname)}`}
+                  >
+                    Create Account
+                  </Link>
+                </>
               ) : (
-                <button
-                  className="button"
-                  disabled={profile.availability === "unavailable"}
-                  onClick={() => {
-                    if (!actor) {
-                      navigate(`/register?next=${encodeURIComponent(location.pathname)}`);
-                      return;
-                    }
-                    setInvite(true);
-                  }}
-                >
-                  Invite to Project <ArrowRight size={17} />
-                </button>
-              )}
-
-              {actor?.id !== profile.id && !blocked && (
-                <button
-                  type="button"
-                  className="button subtle"
-                  onClick={() => {
-                    if (!actor) {
-                      navigate(`/register?next=${encodeURIComponent(location.pathname)}`);
-                      return;
-                    }
-                    openMessages({
-                      person: {
-                        id: profile.id,
-                        name: profile.name,
-                        avatar: profile.avatar,
-                        avatarMediaId: profile.avatarMediaId
-                      }
-                    });
-                  }}
-                >
-                  Message
-                </button>
+                <>
+                  <button
+                    className="button"
+                    disabled={profile.availability === "unavailable"}
+                    onClick={() => setInvite(true)}
+                  >
+                    Invite to Project <ArrowRight size={17} />
+                  </button>
+                  {!blocked && (
+                    <button
+                      type="button"
+                      className="button subtle"
+                      onClick={() => {
+                        openMessages({
+                          person: {
+                            id: profile.id,
+                            name: profile.name,
+                            avatar: profile.avatar,
+                            avatarMediaId: profile.avatarMediaId
+                          }
+                        });
+                      }}
+                    >
+                      Message
+                    </button>
+                  )}
+                </>
               )}
               <Link
                 className="button subtle"

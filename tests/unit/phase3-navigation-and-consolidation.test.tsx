@@ -166,8 +166,13 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
         total: 1
       });
       mocks.glintGenres.mockResolvedValue({ items: [{ value: "card", label: "Card & Board" }] });
-      mocks.hubSearch.mockResolvedValue({
-        items: [{ id: "h1", name: "Volt Crew", description: "Engine builders", joined: true, path: "/alloy/communities/h1" }]
+      mocks.hubSearch.mockImplementation(async (path: string) => {
+        if (path.startsWith("/alloy/search/hubs")) {
+          return {
+            items: [{ id: "h1", name: "Volt Crew", description: "Engine builders", joined: true, path: "/alloy/communities/h1" }]
+          };
+        }
+        return { items: [] };
       });
     });
 
@@ -244,7 +249,9 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
     it("searches Hubs only for a verified member, and asks a visitor to sign in", async () => {
       await render();
       await type("volt");
-      expect(mocks.hubSearch).not.toHaveBeenCalled();
+      expect(
+        mocks.hubSearch.mock.calls.some(([path]) => String(path).startsWith("/alloy/search/hubs"))
+      ).toBe(false);
       const hubs = Array.from(host.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")).find(button =>
         button.textContent?.startsWith("Hubs")
       )!;
@@ -269,7 +276,8 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
       });
       for (const [text, href] of [
         ["Projects", "/projects"],
-        ["Learning", "/learning"],
+        ["Testing", "/testing"],
+        ["Courses", "/learning/courses"],
         ["Explore Hubs", "/alloy/communities"],
         ["Games", "/glint/"]
       ])

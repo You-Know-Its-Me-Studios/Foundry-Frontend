@@ -543,16 +543,6 @@ function GlintLibraryContent({
     <div className="glint-page glint-library">
       <header className="glint-page-head">
         <h1>Library</h1>
-        <div className="glint-page-head-actions">
-          <a className="glint-button glint-button-small" href={foundryUrl("/testing?target=glint")}>
-            Test Unreleased Games
-          </a>
-          {account && (
-            <a className="glint-head-link" href={foundryUrl("/workspace/testing")}>
-              My Tests
-            </a>
-          )}
-        </div>
       </header>
       <div className="glint-library-layout">
         <div className="glint-library-main">

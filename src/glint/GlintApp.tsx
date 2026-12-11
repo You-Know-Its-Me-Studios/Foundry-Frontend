@@ -17,7 +17,6 @@ import {
   Books,
   Clock,
   Code,
-  Compass,
   CreditCard,
   Cube,
   Flask,
@@ -25,7 +24,6 @@ import {
   GearSix,
   Smiley,
   Star,
-  Tag,
   Trophy,
   UserCircle,
   UsersThree
@@ -39,7 +37,6 @@ import { PhoneNav } from "../components/shell/PhoneNav";
 import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { PlatformSearch } from "../components/search/PlatformSearch";
-import { FeedbackButton } from "../platform/FeedbackDialog";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
 import { foundryUrl, glintPath } from "../domain/origins";
@@ -180,7 +177,7 @@ export function useGenres() {
   return genres;
 }
 
-/** The right of the family bar after the theme control: Amity, Feedback,
+/** The right of the family bar after the theme control: Amity (Glint Studio only),
  * Notifications and the account, or Sign In and Sign Up. */
 function GlintBarActions({ studio = false }: { studio?: boolean }) {
   const { me, kidsBeta, reload } = useGlintMe(),
@@ -199,8 +196,7 @@ function GlintBarActions({ studio = false }: { studio?: boolean }) {
     );
   return (
     <>
-      <AmityHeaderButton surface={studio ? "glint-studio" : "glint"} />
-      <FeedbackButton />
+      {studio && <AmityHeaderButton surface="glint-studio" />}
       <NotificationMenu
         app={studio ? "studio" : "glint"}
         footer={
@@ -271,7 +267,7 @@ function GlintDrawerAccount({ studio = false }: { studio?: boolean }) {
     <DrawerAccount
       app={studio ? "studio" : "glint"}
       signedIn={signedIn}
-      appLinks={studio ? studioLinks() : mobileGlintLinks}
+      appLinks={studio ? undefined : mobileGlintLinks}
       onSignOut={async () => {
         await authClient.logout();
         reload();
@@ -304,23 +300,23 @@ function FreePlayLeft() {
 
 const glyph = (Icon: typeof GameController) => <Icon size={20} />;
 
-/** Glint's navigation, on the rail and on phones: the arcade's destinations, its genres and the
- * way to publish, with the Glint account as its settings. */
+/** Lean Glint Arcade navigation: 5 player items on desktop, quiet bottom For Creators rail
+ * footer, Settings hidden when signed out, and zero duplicate Genres links. */
 function useArcadeNavigation() {
-  const genres = useGenres();
+  const { me } = useGlintMe();
+  const signedIn = Boolean(me?.signedIn && me.profile);
   const location = useLocation();
   const path = location.pathname.replace(/^\/glint(?=\/|$)/, "") || "/";
-  const genre = /^\/genres\/([^/]+)/.exec(path)?.[1];
-  const games = path === "/" || /^\/(?:search|games|creators)(?:\/|$)/.test(path);
+  const games = path === "/" || /^\/(?:search|genres|games|creators)(?:\/|$)/.test(path);
   const at = (match: boolean, exact: boolean) => (match ? (exact ? ("page" as const) : ("true" as const)) : undefined);
   const destinations: ShellLinkItem[] = [
     { href: glintPath("/"), label: "Games", icon: glyph(GameController), current: at(games, path === "/") },
     { href: glintPath("/rooms"), label: "Rooms", icon: glyph(UsersThree), current: at(/^\/rooms(?:\/|$)/.test(path), path === "/rooms") },
-    { href: glintPath("/jams"), label: "Game Jams", icon: glyph(Star), current: at(/^\/jams(?:\/|$)/.test(path), path === "/jams") },
+    { href: glintPath("/jams"), label: "Jams", icon: glyph(Star), current: at(/^\/jams(?:\/|$)/.test(path), path === "/jams") },
     { href: glintPath("/library"), label: "Library", icon: glyph(Books), current: at(/^\/library(?:\/|$)/.test(path), path === "/library") },
     { href: glintPath("/glint-pass"), label: "Glint Pass", icon: glyph(CreditCard), current: at(path === "/glint-pass", true) }
   ];
-  // Lean 4-tab phone bar; Game Jams lives inside More so phone tabs never crowd.
+  // Lean 4-tab phone bar; Jams and quiet For Creators links live inside More.
   const phoneTabs: ShellLinkItem[] = [
     destinations[0],
     destinations[1],
@@ -331,8 +327,13 @@ function useArcadeNavigation() {
     {
       id: "glint-more",
       label: "Explore Glint",
+      items: [destinations[2]]
+    },
+    {
+      id: "glint-creators",
+      label: "For Creators",
       items: [
-        destinations[2],
+        { href: glintPath("/studio"), label: "Creator Studio", icon: glyph(ArrowUp) },
         {
           href: foundryUrl("/testing?target=glint"),
           label: "Test Unreleased Games",
@@ -340,76 +341,27 @@ function useArcadeNavigation() {
           crossApp: true
         }
       ]
-    },
-    ...(genres?.length
-      ? [
-          {
-            id: "genres",
-            label: "Genres",
-            items: genres.slice(0, 8).map(item => ({
-              href: glintPath(`/genres/${item.value}`),
-              label: item.label,
-              icon: glyph(Tag),
-              current: genre === item.value ? ("page" as const) : undefined
-            }))
-          }
-        ]
-      : [])
-  ];
-  const railGenres = (() => {
-    const all = genres || [];
-    const top = all.slice(0, 8);
-    if (genre && !top.some(item => item.value === genre)) {
-      const currentGenre = all.find(item => item.value === genre);
-      if (currentGenre) return [...top.slice(0, 7), currentGenre];
-    }
-    return top;
-  })();
-  const groups: ShellGroup[] = [
-    { id: "glint", items: destinations },
-    {
-      id: "genres",
-      label: "Genres",
-      items: [
-        ...railGenres.map(item => ({
-          href: glintPath(`/genres/${item.value}`),
-          label: item.label,
-          icon: glyph(Tag),
-          current: genre === item.value ? ("page" as const) : undefined
-        })),
-        ...((genres?.length || 0) > railGenres.length
-          ? [
-              {
-                href: glintPath("/search"),
-                label: "All genres",
-                icon: glyph(Compass),
-                current: at(path === "/search", true)
-              }
-            ]
-          : [])
-      ]
-    },
-    {
-      id: "make",
-      label: "Make",
-      items: [
-        {
-          href: foundryUrl("/testing?target=glint"),
-          label: "Test Unreleased Games",
-          icon: glyph(Flask),
-          crossApp: true
-        },
-        { href: glintPath("/studio"), label: "Publish a game", icon: glyph(ArrowUp) }
-      ]
     }
   ];
-  const settings: ShellLinkItem = {
-    href: glintPath("/account"),
-    label: "Settings",
-    icon: glyph(GearSix),
-    current: at(/^\/account(?:\/|$)/.test(path), true)
-  };
-  return { groups, settings, tabs: phoneTabs, phoneGroups };
+  const groups: ShellGroup[] = [{ id: "glint", items: destinations }];
+  const footerLinks: ShellLinkItem[] = [
+    { href: glintPath("/studio"), label: "Publish a game", icon: glyph(ArrowUp) },
+    {
+      href: foundryUrl("/testing?target=glint"),
+      label: "Test Unreleased Games",
+      icon: glyph(Flask),
+      crossApp: true
+    }
+  ];
+  const settings: ShellLinkItem | undefined = signedIn
+    ? {
+        href: glintPath("/account"),
+        label: "Settings",
+        icon: glyph(GearSix),
+        current: at(/^\/account(?:\/|$)/.test(path), true)
+      }
+    : undefined;
+  return { groups, footerLinks, settings, tabs: phoneTabs, phoneGroups };
 }
 
 /** Glint Studio's 4 focused destinations: Releases (with per-game Manuals & Playtesters),
@@ -497,12 +449,18 @@ function StudioShell({ children }: { children: ReactNode }) {
         label="Glint Studio"
         tabs={destinations}
         groups={[
-          { id: "studio", label: "Glint Studio", items: destinations },
-          { id: "settings", label: "Settings", items: [settings] }
+          {
+            id: "studio-more",
+            label: "Glint",
+            items: [
+              { href: glintPath("/"), label: "Switch to Arcade", icon: glyph(GameController) },
+              settings
+            ]
+          }
         ]}
         account={<GlintDrawerAccount studio />}
       />
-      <AmityWidgetHost surface="glint-studio" />
+      {profile && <AmityWidgetHost surface="glint-studio" />}
     </div>
   );
 }
@@ -712,12 +670,22 @@ function ArcadeShell({ children }: { children: ReactNode }) {
       <FamilyBar
         app="glint"
         home={glintPath("/")}
+        quietApps
         search={<PlatformSearch app="glint" />}
         status={<FreePlayLeft />}
         actions={<GlintBarActions />}
       />
       <div className="glint-arcade-body">
-        {!signIn && <AppRail label="Glint" groups={navigation.groups} settings={navigation.settings} />}
+        {!signIn && (
+          <AppRail
+            label="Glint"
+            groups={navigation.groups}
+            footerLinks={navigation.footerLinks}
+            footerLabel="For Creators"
+            footerQuiet
+            settings={navigation.settings}
+          />
+        )}
         <div className="glint-arcade-column">
           <main className="glint-main" id="main">
             {children}
@@ -734,7 +702,6 @@ function ArcadeShell({ children }: { children: ReactNode }) {
           account={<GlintDrawerAccount />}
         />
       )}
-      {!signIn && <AmityWidgetHost surface="glint" />}
     </div>
   );
 }

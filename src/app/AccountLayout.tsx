@@ -4,10 +4,10 @@ import { Link } from "../components/ApplicationNavigation";
 import { PageHead } from "../components/ui/core";
 import "./account-layout.css";
 
-/** Core Settings destinations rendered in the permanent in-page Settings bar (never mutating the left rail). */
+/** Core Account Administration destinations rendered in the permanent in-page Settings bar (never mutating the left rail). */
 export const settingsDestinations = [
-  ["/workspace/settings", "Profile & Privacy"],
   ["/workspace/account", "Account & Sign-In"],
+  ["/workspace/settings", "Privacy"],
   ["/workspace/security", "Security"],
   ["/workspace/billing", "Billing & Plans"],
   ["/workspace/notifications/preferences", "Notifications"],
@@ -15,10 +15,11 @@ export const settingsDestinations = [
   ["/workspace/agreements", "Agreements"]
 ] as const;
 
-/** All account/presence destinations sharing the AccountLayout frame. */
+/** All account and Profile & Links destinations sharing the AccountLayout frame. */
 export const accountDestinations = [
   ...settingsDestinations,
-  ["/workspace/publishing", "Portfolio Publishing"],
+  ["/workspace/profile", "Profile & Resume"],
+  ["/workspace/publishing", "Portfolio"],
   ["/business-card", "Business Card"],
   ["/workspace/link-hub", "Link-in-Bio"]
 ] as const;

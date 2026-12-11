@@ -17,6 +17,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode
 } from "react";
 import { ServiceError, type ViewData } from "../domain/models";
@@ -29,10 +30,23 @@ import {
   type NotificationSummary
 } from "../services/data";
 import { authClient, type AuthSession } from "../services/api";
+import {
+  getClientPreviewOverrides,
+  isPreviewModeActive,
+  isRealDebugCapable,
+  resetCachedSession,
+  subscribeClientPreviewOverrides,
+  subscribeDebugCapable,
+  type ClientPreviewOverrides
+} from "../debug/bridge";
+import { refreshPlatformState } from "../platform/state";
 import { newestIdentity } from "../domain/identity";
 import { type WorkspaceSummary } from "../services/workspace";
 import type { FoundryServices } from "../services/contracts";
 import { connectionRecovery, isRequestCancelled, withReadScope } from "../services/connection";
+
+const EMPTY_CLIENT_PREVIEW: Readonly<ClientPreviewOverrides> = Object.freeze({});
+
 export interface AppState {
   application: Application;
   resources: PageResourceCache;
@@ -45,6 +59,8 @@ export interface AppState {
   mfaChallenge?: AuthSession["mfaChallenge"];
   /** Sign-up shows the Turnstile check when this is set. */
   turnstileSiteKey?: string | null;
+  realDebugCapable?: boolean;
+  previewActive?: boolean;
   refreshAccount: (reconcile?: boolean) => Promise<void>;
   services: FoundryServices;
   refresh: () => Promise<void>;
@@ -238,12 +254,14 @@ export function AppProvider({
                 account: null,
                 csrfToken: ""
               };
+              const bypassIdentityLatch =
+                session.previewActive === true || isPreviewModeActive();
               install({
                 data: sameAccount ? { ...next, notifications: previous!.data.notifications } : next,
                 session: {
                   ...session,
                   account:
-                    session.account && sameAccount
+                    session.account && sameAccount && !bypassIdentityLatch
                       ? newestIdentity(previous!.session.account, session.account)
                       : session.account
                 }
@@ -295,11 +313,16 @@ export function AppProvider({
           dispatchAccountEvent("foundry-account-changed", application);
           return;
         }
+        const bypassIdentityLatch = next.previewActive === true || isPreviewModeActive();
         install({
           ...current,
           session: {
             ...next,
-            account: next.account ? newestIdentity(current.session.account, next.account) : null
+            account: next.account
+              ? bypassIdentityLatch
+                ? next.account
+                : newestIdentity(current.session.account, next.account)
+              : null
           }
         });
       } finally {
@@ -506,6 +529,26 @@ export function AppProvider({
     };
     window.addEventListener("foundry-session-expired", accountChanged);
     window.addEventListener("foundry-account-changed", accountChanged);
+    const previewChanged = () => {
+      resetCachedSession(application);
+      cancelApplicationRequests(application);
+      resources.clear();
+      sessionScope.current++;
+      accountSequence.current++;
+      notificationSequence.current++;
+      activeRun.current?.controller.abort();
+      activeRun.current = undefined;
+      auxiliaryRequests.forEach(controller => controller.abort());
+      auxiliaryRequests.clear();
+      install(undefined);
+      setNotificationSummary(undefined);
+      setNotificationSummaryError(undefined);
+      summaryRun.current = undefined;
+      reportError();
+      void refreshPlatformState(true);
+      void requestRefresh(true);
+    };
+    window.addEventListener("foundry:preview-changed", previewChanged);
     resources.onDenied = (entry, error) => {
       if ("code" in error && ["AUTH", "UNAUTHENTICATED"].includes(String(error.code)))
         dispatchAccountEvent("foundry-session-expired", application);
@@ -590,6 +633,7 @@ export function AppProvider({
       document.removeEventListener("visibilitychange", focus);
       window.removeEventListener("foundry-session-expired", accountChanged);
       window.removeEventListener("foundry-account-changed", accountChanged);
+      window.removeEventListener("foundry:preview-changed", previewChanged);
     };
   }, [
     application,
@@ -613,12 +657,36 @@ export function AppProvider({
     },
     [toast]
   );
+  const realDebugCapable = useSyncExternalStore(
+    subscribeDebugCapable,
+    isRealDebugCapable,
+    () => false
+  );
+  const clientPreview = useSyncExternalStore(
+    subscribeClientPreviewOverrides,
+    getClientPreviewOverrides,
+    () => EMPTY_CLIENT_PREVIEW
+  );
+  const previewActive =
+    Boolean(bootstrap?.session.previewActive) ||
+    isPreviewModeActive() ||
+    (realDebugCapable && Object.keys(clientPreview).length > 0);
   const publicPresentation =
     initialPresentation.current &&
     presentation?.location === window.location.pathname + window.location.search;
   // Every routed consumer reads this context; recreate it only when application state changes.
-  const value = useMemo<AppState>(
-    () => ({
+  const value = useMemo<AppState>(() => {
+    const previewMfaChallenge =
+      realDebugCapable && clientPreview.mfaPending
+        ? {
+            expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+            next:
+              typeof window !== "undefined"
+                ? window.location.pathname + window.location.search
+                : "/workspace"
+          }
+        : undefined;
+    return {
       application,
       resources,
       providers: bootstrap?.session.providers || [],
@@ -626,30 +694,34 @@ export function AppProvider({
       appLoading: !bootstrap,
       publicPresentation,
       loadError: error,
-      mfaChallenge: bootstrap?.session.mfaChallenge,
+      mfaChallenge: previewMfaChallenge ?? bootstrap?.session.mfaChallenge,
       turnstileSiteKey: bootstrap?.session.turnstileSiteKey || null,
       account: bootstrap?.session.account || null,
+      realDebugCapable,
+      previewActive,
       refreshAccount,
       services,
       refresh,
       refreshNotifications,
       act,
       toast
-    }),
-    [
-      application,
-      resources,
-      bootstrap,
-      publicPresentation,
-      presentation,
-      error,
-      refreshAccount,
-      refresh,
-      refreshNotifications,
-      act,
-      toast
-    ]
-  );
+    };
+  }, [
+    application,
+    resources,
+    bootstrap,
+    publicPresentation,
+    presentation,
+    error,
+    realDebugCapable,
+    previewActive,
+    clientPreview.mfaPending,
+    refreshAccount,
+    refresh,
+    refreshNotifications,
+    act,
+    toast
+  ]);
   const summary = useMemo<NotificationSummaryState>(
     () => ({ notificationSummary, notificationSummaryError, refreshNotificationSummary }),
     [notificationSummary, notificationSummaryError, refreshNotificationSummary]

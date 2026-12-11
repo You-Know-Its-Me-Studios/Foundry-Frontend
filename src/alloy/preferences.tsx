@@ -6,9 +6,15 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode
 } from "react";
 import { useApp } from "../app/state";
+import {
+  getClientPreviewOverrides,
+  subscribeClientPreviewOverrides,
+  type ClientPreviewOverrides
+} from "../debug/bridge";
 import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
 import {
   enableNotificationSound,
@@ -98,10 +104,17 @@ type AppearanceSync = {
   sequence: number;
   saving: boolean;
 };
+const EMPTY_CLIENT_PREVIEW: Readonly<ClientPreviewOverrides> = Object.freeze({});
+
 export function AlloyPreferencesProvider({ children }: { children: ReactNode }) {
   const { data } = useApp(),
     profileId = data.session.profileId;
   const { bootstrap, bootstrapLoading, bootstrapError, refresh } = useAlloy();
+  const clientPreview = useSyncExternalStore(
+    subscribeClientPreviewOverrides,
+    getClientPreviewOverrides,
+    () => EMPTY_CLIENT_PREVIEW
+  );
   const cachedAppearance = useMemo(
     () => (profileId ? readAppearance(profileId) : undefined),
     [profileId]
@@ -182,23 +195,52 @@ export function AlloyPreferencesProvider({ children }: { children: ReactNode }) 
       : saved?.profileId === profileId
         ? saved.preferences
         : undefined;
-  const persisted = serverPreferences || {
-    ...DEFAULT_PREFERENCES,
-    appearance: cachedAppearance || DEFAULT_PREFERENCES.appearance
-  };
+  const persisted = useMemo(
+    () =>
+      serverPreferences || {
+        ...DEFAULT_PREFERENCES,
+        appearance: cachedAppearance || DEFAULT_PREFERENCES.appearance
+      },
+    [serverPreferences, cachedAppearance]
+  );
   const saving = !!pending && pending.profileId === profileId;
-  const confirmed =
-    pending && pending.profileId === profileId ? applyPatch(persisted, pending.patch) : persisted;
+  const confirmed = useMemo(
+    () =>
+      pending && pending.profileId === profileId ? applyPatch(persisted, pending.patch) : persisted,
+    [pending, profileId, persisted]
+  );
   const draft = appearanceDraft?.profileId === profileId ? appearanceDraft.appearance : undefined;
-  const preferences = draft
-    ? { ...confirmed, appearance: { ...confirmed.appearance, ...draft } }
-    : confirmed;
+  const preferences = useMemo(
+    () => (draft ? { ...confirmed, appearance: { ...confirmed.appearance, ...draft } } : confirmed),
+    [confirmed, draft]
+  );
   const { textSize, density } = preferences.appearance;
   const known = !!serverPreferences;
   useEffect(() => {
     if (profileId && known) cacheAppearance(profileId, { textSize, density });
   }, [profileId, known, textSize, density]);
-  const appearance = useMemo(() => ({ textSize, density }), [textSize, density]);
+  const effectiveTextSize =
+    clientPreview.alloyTextSize && clientPreview.alloyTextSize !== "real"
+      ? clientPreview.alloyTextSize
+      : textSize;
+  const effectiveDensity =
+    clientPreview.alloyDensity && clientPreview.alloyDensity !== "real"
+      ? clientPreview.alloyDensity
+      : density;
+  const appearance = useMemo(
+    () => ({ textSize: effectiveTextSize, density: effectiveDensity }),
+    [effectiveTextSize, effectiveDensity]
+  );
+  const effectivePreferences = useMemo(
+    () =>
+      effectiveTextSize === textSize && effectiveDensity === density
+        ? preferences
+        : {
+            ...preferences,
+            appearance: { textSize: effectiveTextSize, density: effectiveDensity }
+          },
+    [preferences, textSize, density, effectiveTextSize, effectiveDensity]
+  );
   async function update(patch: PreferencePatch) {
     if (
       !profileId ||
@@ -292,7 +334,7 @@ export function AlloyPreferencesProvider({ children }: { children: ReactNode }) 
     <AlloyAppearanceContext.Provider value={appearance}>
       <Context.Provider
         value={{
-          preferences,
+          preferences: effectivePreferences,
           ready: !!serverPreferences,
           appearanceReady: !!serverPreferences || !!cachedAppearance,
           loading: !serverPreferences && bootstrapLoading,

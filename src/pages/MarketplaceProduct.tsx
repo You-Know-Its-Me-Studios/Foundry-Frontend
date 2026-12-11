@@ -112,6 +112,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     [failedPreview, setFailedPreview] = useState(false),
     [previewAttempt, setPreviewAttempt] = useState(0);
   const [quote, setQuote] = useState<MarketQuote>();
+  const [authPrompt, setAuthPrompt] = useState<string | null>(null);
   const initializedProduct = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (p && initializedProduct.current !== p.id) {
@@ -199,12 +200,11 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
       ),
     { enabled: tab === "deliverables" && !!p?.bundleProductIds.length }
   );
-  const registerForAction = () =>
-    navigate(
-      authenticationPath("/register", "foundry", location.pathname + location.search + location.hash)
-    );
-  const signedAction = (operation: () => Promise<unknown>) =>
-    person ? void task.run(operation) : registerForAction();
+  const returnTo = location.pathname + location.search + location.hash;
+  const signInHref = authenticationPath("/sign-in", "foundry", returnTo);
+  const registerHref = authenticationPath("/register", "foundry", returnTo);
+  const signedAction = (operation: () => Promise<unknown>, actionLabel = "continue") =>
+    person ? void task.run(operation) : setAuthPrompt(actionLabel);
   const chooseTab = (value: string) => {
     const next = new URLSearchParams(params);
     next.set("tab", value);
@@ -348,13 +348,13 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     signedAction(async () => {
                       await market.wishlist(id, !d.wishlisted);
                       await state.refresh();
-                    })
+                    }, "save this product to your wishlist")
                   }
                 >
                   <BookmarkSimple size={18} weight={d.wishlisted ? "fill" : "regular"} />
                   {d.wishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
                 </button>
-                {/* Signed-out visitors go to registration and return here; a creator cannot follow their own store. */}
+                {/* Signed-out visitors see both Sign In and Create Account with returnTo preserved; a creator cannot follow their own store. */}
                 {person?.id !== d.store.ownerId && (
                   <button
                     type="button"
@@ -365,7 +365,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       signedAction(async () => {
                         await market.follow(d.store.id, !d.following);
                         await state.refresh();
-                      })
+                      }, "follow this creator")
                     }
                   >
                     {d.following ? <Check size={18} /> : <Plus size={18} />}
@@ -378,6 +378,19 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 </Link>
               </div>
             </header>
+            {!person && authPrompt && (
+              <div className="info-box" role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px" }}>
+                <span>Sign in or create a free account to {authPrompt}.</span>
+                <div className="actions">
+                  <Link className="button small" to={registerHref}>
+                    Create Account
+                  </Link>
+                  <Link className="button subtle small" to={signInHref}>
+                    Sign In
+                  </Link>
+                </div>
+              </div>
+            )}
             {preview && (
               <p className="info-box">
                 Product Preview · {marketLabel(p.state)}{" "}
@@ -420,7 +433,20 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 )}
                 {ageGated && <IdentityGate rating={p.contentRating!} action="buy" />}
                 {!ageGated && !person && !preview && d.freeDownload && (
-                  <MarketFreeDownload detail={d} licenseId={licenseId} />
+                  <div className="commerce-purchase-actions">
+                    <MarketFreeDownload detail={d} licenseId={licenseId} />
+                    <div className="market-purchase-secondary">
+                      <span className="small muted">Save to Library for future updates:</span>
+                      <div className="actions">
+                        <Link className="text-link small" to={registerHref}>
+                          Create Account
+                        </Link>
+                        <Link className="text-link small" to={signInHref}>
+                          Sign In
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
                 )}
                 {!ageGated && !preview && d.demoDownload && <MarketDemoDownload detail={d} />}
                 {option?.team && p.pricing === "fixed" && p.releaseState !== "preorder" && !preview && (
@@ -496,65 +522,85 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     );
                   })()
                 )}
-                {/* A free product already in the library needs no second claim. */}
-                {!(free && d.acquired) && !(d.completeCollectionPreview?.allOwned && teamProject === null) && !ageGated && (
-                  <div className="commerce-purchase-actions">
-                    {!free && (
-                      <button
-                        className="button"
-                        disabled={unavailable || teamProject !== null}
-                        onClick={() =>
-                          signedAction(async () => {
-                            await market.addCart(selectedLine());
-                            navigate("/marketplace/cart");
-                          })
-                        }
-                      >
-                        {p.releaseState === "preorder" ? "Add Preorder to Cart" : "Add to Cart"}
-                      </button>
-                    )}
-                    <button
-                      className={free ? "button" : "button subtle"}
-                      disabled={unavailable || teamProject === ""}
-                      onClick={() =>
-                        signedAction(async () => {
-                          const next = await market.quote({
-                            storefrontId: d.store.id,
-                            kind: p.releaseState === "preorder" ? "preorder" : "purchase",
-                            lines: [
-                              {
-                                ...selectedLine(),
-                                ...(teamProject ? { team: { projectId: teamProject } } : {})
+                {/* A free product already in the library or using guest free download needs no second primary claim box. */}
+                {!(free && d.acquired) &&
+                  !(!person && !preview && d.freeDownload) &&
+                  !(d.completeCollectionPreview?.allOwned && teamProject === null) &&
+                  !ageGated && (
+                    <div className="commerce-purchase-actions">
+                      {!person && !preview ? (
+                        <>
+                          <Link className="button" to={registerHref}>
+                            {p.releaseState === "preorder"
+                              ? "Create Account to Preorder"
+                              : free
+                                ? "Create Account to Save to Library"
+                                : "Create Account to Buy"}
+                          </Link>
+                          <Link className="button subtle" to={signInHref}>
+                            Sign In
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          {!free && (
+                            <button
+                              className="button"
+                              disabled={unavailable || teamProject !== null}
+                              onClick={() =>
+                                signedAction(async () => {
+                                  await market.addCart(selectedLine());
+                                  navigate("/marketplace/cart");
+                                })
                               }
-                            ]
-                          });
-                          if (free && p.releaseState !== "preorder" && next.total === 0) {
-                            await market.checkout({
-                              quoteId: next.id,
-                              requestId: crypto.randomUUID(),
-                              accepted: true,
-                              immediateDelivery: false,
-                              withdrawalAcknowledged: false,
-                              preorderConsent: ""
-                            });
-                            setSaved(true);
-                            await state.refresh();
-                            return;
-                          }
-                          setQuote(next);
-                        })
-                      }
-                    >
-                      {p.releaseState === "preorder"
-                        ? "Review Preorder"
-                        : free
-                          ? task.pending
-                            ? "Adding to Library…"
-                            : "Add to Library"
-                          : "Buy Now"}
-                    </button>
-                  </div>
-                )}
+                            >
+                              {p.releaseState === "preorder" ? "Add Preorder to Cart" : "Add to Cart"}
+                            </button>
+                          )}
+                          <button
+                            className={free ? "button" : "button subtle"}
+                            disabled={unavailable || teamProject === ""}
+                            onClick={() =>
+                              signedAction(async () => {
+                                const next = await market.quote({
+                                  storefrontId: d.store.id,
+                                  kind: p.releaseState === "preorder" ? "preorder" : "purchase",
+                                  lines: [
+                                    {
+                                      ...selectedLine(),
+                                      ...(teamProject ? { team: { projectId: teamProject } } : {})
+                                    }
+                                  ]
+                                });
+                                if (free && p.releaseState !== "preorder" && next.total === 0) {
+                                  await market.checkout({
+                                    quoteId: next.id,
+                                    requestId: crypto.randomUUID(),
+                                    accepted: true,
+                                    immediateDelivery: false,
+                                    withdrawalAcknowledged: false,
+                                    preorderConsent: ""
+                                  });
+                                  setSaved(true);
+                                  await state.refresh();
+                                  return;
+                                }
+                                setQuote(next);
+                              })
+                            }
+                          >
+                            {p.releaseState === "preorder"
+                              ? "Review Preorder"
+                              : free
+                                ? task.pending
+                                  ? "Saving to Library…"
+                                  : "Save to Library"
+                                : "Buy Now"}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 <div className="commerce-purchase-facts">
                   <dl className="commerce-purchase-metadata detail-specs">
                     <div>
@@ -656,25 +702,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </Link>
                   )}
                 </div>
-                {!person && !preview && (
-                  <div
-                    style={{
-                      marginTop: 14,
-                      paddingTop: 14,
-                      borderTop: "1px solid var(--line)",
-                      fontSize: 13.5,
-                      display: "grid",
-                      gap: 4
-                    }}
-                  >
-                    <span className="muted">
-                      Sell your tools, assets &amp; games on Foundry and keep up to 97%.
-                    </span>
-                    <Link className="text-link" to="/marketplace/sell">
-                      Start Selling <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-                  </div>
-                )}
               </aside>
               <div className="commerce-product-main detail-main">
                 <div className="commerce-product-gallery detail-media">

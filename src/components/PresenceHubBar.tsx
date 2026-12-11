@@ -1,15 +1,21 @@
 import { useState } from "react";
-import { Check, Copy, IdentificationCard, LinkSimple, Notebook } from "@/components/icons";
+import { Check, Copy, IdentificationCard, LinkSimple, Notebook, UserCircle } from "@/components/icons";
 import { SurfaceHubBar } from "./SurfaceHubBar";
 
-export type PresenceSection = "portfolio" | "card" | "links";
+export type PresenceSection = "profile" | "portfolio" | "card" | "links";
 
 export function PresenceHubBar({ active }: { active: PresenceSection }) {
   return (
     <SurfaceHubBar
-      label="Presence"
-      ariaLabel="Presence views"
+      label="Profile & Links"
+      ariaLabel="Profile and Links views"
       items={[
+        {
+          label: "Profile & Resume",
+          to: "/workspace/profile",
+          active: active === "profile",
+          Icon: UserCircle
+        },
         {
           label: "Portfolio",
           to: "/workspace/publishing",

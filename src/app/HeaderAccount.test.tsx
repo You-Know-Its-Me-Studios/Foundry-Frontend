@@ -63,7 +63,7 @@ afterEach(async () => {
 it("opens from the avatar without navigating and exposes slim non-duplicative account destinations", async () => {
   await render();
   expect(host.querySelector(".family-bar-messages")).toBeNull();
-  expect(host.querySelector('button.family-bar-feedback[aria-label="Send Feedback"]')).not.toBeNull();
+  expect(host.querySelector('button.family-bar-feedback[aria-label="Send Feedback"]')).toBeNull();
   expect(host.querySelector(".account-menu a")).toBeNull();
   // The portrait, then one decorative caret: no generic account icon.
   expect(Array.from(avatar().children, child => child.getAttribute("class") || child.tagName)).toEqual([
@@ -93,7 +93,7 @@ it("opens from the avatar without navigating and exposes slim non-duplicative ac
     )
   ).toEqual([
     ["Avery Studio@averyView Profile", "/people/member"],
-    ["Business Card", "/business-card"],
+    ["Profile & Links", "/workspace/profile"],
     ["Billing & Plans", "/workspace/billing"],
     ["Settings", "/workspace/settings"],
     ["Help & Docs", "/help"]
@@ -105,7 +105,7 @@ it("opens from the avatar without navigating and exposes slim non-duplicative ac
 
 it.each([
   "/people/member",
-  "/business-card",
+  "/workspace/profile",
   "/workspace/billing",
   "/workspace/settings",
   "/help"

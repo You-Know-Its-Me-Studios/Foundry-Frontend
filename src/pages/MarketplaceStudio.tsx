@@ -199,16 +199,18 @@ export function MarketplaceStudio() {
       await market.publishStore(selected.id);
       await state.refresh();
     }, "Storefront Published");
-  if (
-    state.data &&
-    !state.data.stores.length &&
-    !state.data.selectedStore &&
-    params.get("create") !== "true" &&
-    tab !== "courses" &&
-    tab !== "resources"
-  )
-    return <StartSelling />;
   const managing = !!selected && selected.permission !== "visitor";
+  const visibleTabs = managing
+    ? TABS
+    : TABS.filter(([key]) => key === "products" || key === "courses" || key === "resources");
+  const activeTab: StudioTab = visibleTabs.some(([key]) => key === tab) ? tab : "products";
+  const showStartSelling = Boolean(
+    state.data &&
+      !state.data.stores.length &&
+      !state.data.selectedStore &&
+      !creating &&
+      activeTab === "products"
+  );
   return (
     <div className="commerce-studio-page">
       <PageHead
@@ -216,11 +218,11 @@ export function MarketplaceStudio() {
         title={
           !state.data
             ? "My Store"
-            : selected?.permission === "visitor"
+            : selected?.permission === "visitor" && activeTab === "products"
               ? "Storefront Invitations"
-              : selected || tab === "courses" || tab === "resources"
-                ? "My Store"
-                : "Create a Storefront"
+              : creating && activeTab === "products"
+                ? "Create a Storefront"
+                : "My Store"
         }
         actions={
           <>
@@ -240,7 +242,7 @@ export function MarketplaceStudio() {
                 Start Your Own Storefront
               </Link>
             )}
-            {managing && owner && tab === "settings" && (
+            {managing && owner && activeTab === "settings" && (
               <div className="store-settings-actions">
                 <span className="small muted">
                   {selected.visibility === "private" ? "Draft Storefront" : "Live Storefront"}
@@ -332,7 +334,21 @@ export function MarketplaceStudio() {
                 label="Storefront Choices"
               />
             )}
-            {!selected && tab !== "courses" && tab !== "resources" && (
+            <nav ref={storeTabsRef} className="tab-bar" aria-label="My Store">
+              {visibleTabs.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={activeTab === key ? "active" : ""}
+                  aria-current={activeTab === key ? "page" : undefined}
+                  onClick={() => open(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            {showStartSelling && <StartSelling />}
+            {!selected && creating && activeTab === "products" && (
               <StorefrontForm
                 canCreate={!state.data.storeSummary?.owned}
                 onSaved={async id => {
@@ -346,30 +362,12 @@ export function MarketplaceStudio() {
                 }}
               />
             )}
-            {(managing || tab === "courses" || tab === "resources") && (
-              <nav ref={storeTabsRef} className="tab-bar" aria-label="My Store">
-                {(managing
-                  ? TABS
-                  : TABS.filter(([key]) => key === "products" || key === "courses" || key === "resources")
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={tab === key ? "active" : ""}
-                    aria-current={tab === key ? "page" : undefined}
-                    onClick={() => open(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
-            )}
-            {managing && tab === "products" && <StoreProducts store={selected} />}
-            {tab === "courses" && <CourseCatalog mine embedded />}
-            {tab === "resources" && <CreatorResourcesSection />}
-            {managing && tab === "orders" && <StoreTransactions store={selected} />}
-            {managing && tab === "promotions" && <StoreDiscounts store={selected} />}
-            {managing && tab === "settings" && (
+            {managing && activeTab === "products" && <StoreProducts store={selected} />}
+            {activeTab === "courses" && <CourseCatalog mine embedded />}
+            {activeTab === "resources" && <CreatorResourcesSection />}
+            {managing && activeTab === "orders" && <StoreTransactions store={selected} />}
+            {managing && activeTab === "promotions" && <StoreDiscounts store={selected} />}
+            {managing && activeTab === "settings" && (
               <div className="store-settings">
                 <nav className="commerce-filter-pills" aria-label="Store Settings">
                   {sections.map(([key, label]) => (

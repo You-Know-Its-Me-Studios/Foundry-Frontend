@@ -262,7 +262,7 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
     expect(document.body.textContent).toContain("Glint Kids (Parents)");
   }, 15000);
 
-  it("collapses Studio sidebar to 4 items (Releases, Game Jams, Sales & Payouts, SDK Docs) and adds Test Unreleased Games to Arcade rail", async () => {
+  it("keeps Studio rail lean, strips duplicated Studio mobile More tabs, and renders lean 5-item Arcade rail with quiet For Creators footer", async () => {
     mocks.me.mockResolvedValue({
       signedIn: true,
       profile: { id: "p-1", name: "Studio", handle: "studio" },
@@ -295,6 +295,14 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
       expect(studioLabels).not.toContain("Game Manuals");
       expect(studioLabels).not.toContain("Playtests");
       expect(studioLabels).not.toContain("Orders");
+
+      // Studio mobile More strips the 4 duplicated bottom tabs and keeps Switch to Arcade, Settings, Appearance.
+      const studioDrawer = host.querySelector("dialog.phone-drawer");
+      expect(studioDrawer?.textContent).toContain("Switch to Arcade");
+      expect(studioDrawer?.textContent).toContain("Settings");
+      expect(studioDrawer?.textContent).toContain("Appearance");
+      expect(studioDrawer?.textContent).not.toContain("Sales & Payouts");
+      expect(studioDrawer?.textContent).not.toContain("SDK Docs");
     });
 
     await act(async () => {
@@ -312,18 +320,49 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
     });
 
     await waitForUi(() => {
+      expect(host.querySelector(".family-bar")?.getAttribute("data-quiet-apps")).toBe("true");
       const arcadeRail = host.querySelector(".app-rail");
-      const testGamesLink = [...(arcadeRail?.querySelectorAll<HTMLAnchorElement>("a") || [])].find(a =>
+      const primaryLabels = [...(arcadeRail?.querySelectorAll(".app-rail-scroll .app-rail-label") || [])].map(el =>
+        el.textContent?.trim(),
+      );
+      expect(primaryLabels).toEqual(["Games", "Rooms", "Jams", "Library", "Glint Pass"]);
+      expect(arcadeRail?.querySelector('[aria-label="Genres"]')).toBeNull();
+
+      const creatorsFoot = arcadeRail?.querySelector('.app-rail-foot [aria-label="For Creators"]');
+      expect(creatorsFoot?.textContent).toContain("Publish a game");
+      const testGamesLink = [...(creatorsFoot?.querySelectorAll<HTMLAnchorElement>("a") || [])].find(a =>
         a.textContent?.includes("Test Unreleased Games"),
       );
       expect(testGamesLink).toBeDefined();
       expect(testGamesLink?.getAttribute("href")).toContain("/testing?target=glint");
 
-      const arcadeMainLink = [...(host.querySelectorAll<HTMLAnchorElement>("main a") || [])].find(a =>
-        a.textContent?.includes("Test Unreleased Games"),
+      const arcadeDrawer = host.querySelector("dialog.phone-drawer");
+      expect(arcadeDrawer?.textContent).toContain("Creator Studio");
+      expect(arcadeDrawer?.querySelector('[aria-label="Genres"]')).toBeNull();
+    });
+
+    // Signed-out Arcade hides Settings from the rail foot.
+    await act(async () => root.unmount());
+    root = createRoot(host);
+    mocks.me.mockResolvedValue({ signedIn: false });
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { key: "arcade-signed-out", initialEntries: ["/glint/"] },
+          createElement(
+            Routes,
+            {},
+            createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
+          ),
+        ),
       );
-      expect(arcadeMainLink).toBeDefined();
-      expect(arcadeMainLink?.getAttribute("href")).toContain("/testing?target=glint");
+    });
+    await waitForUi(() => {
+      const signedOutFoot = host.querySelector(".app-rail-foot");
+      expect(signedOutFoot?.querySelector('a[href="/glint/account"]')).toBeNull();
+      expect(signedOutFoot?.textContent).toContain("Publish a game");
+      expect(host.querySelector("main")?.textContent).not.toContain("Loading");
     });
   }, 15000);
 
@@ -399,10 +438,14 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
     await waitForUi(() => {
       const tabs = [...host.querySelectorAll('[role="tab"]')].map(el => el.textContent?.trim());
       expect(tabs).toEqual(["All", "Owned", "Recently Played", "Wishlist"]);
-      const testLink = [...host.querySelectorAll<HTMLAnchorElement>("a")].find(a =>
-        a.textContent?.includes("Test Unreleased Games"),
-      );
-      expect(testLink?.getAttribute("href")).toContain("/testing?target=glint");
+      // Library header no longer crowds casual players with Test Unreleased Games / My Tests buttons.
+      const libraryHead = host.querySelector("main .glint-page-head");
+      expect(libraryHead?.textContent).not.toContain("Test Unreleased Games");
+      expect(libraryHead?.textContent).not.toContain("My Tests");
+      const railFooterTestLink = [
+        ...(host.querySelectorAll<HTMLAnchorElement>(".app-rail-foot a") || []),
+      ].find(a => a.textContent?.includes("Test Unreleased Games"));
+      expect(railFooterTestLink?.getAttribute("href")).toContain("/testing?target=glint");
     });
   }, 15000);
 });

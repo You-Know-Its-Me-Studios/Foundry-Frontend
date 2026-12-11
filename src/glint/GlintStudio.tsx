@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, Clock, X } from "@/components/icons";
+import { ArrowLeft, ArrowUpRight, Check, Clock, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { ServiceError } from "../domain/models";
-import { alloyPath, foundryUrl, glintPath } from "../domain/origins";
+import { alloyPath, canonicalDestination, foundryUrl, glintPath } from "../domain/origins";
+import "../components/NextStepBar.css";
 import { GlintLoader } from "./brand";
 import { dollars, sizeLabel, studioApi, type GlintGame, type StudioGame } from "./api";
 import { GlintError, useGlintResource } from "./GlintPages";
@@ -378,6 +379,7 @@ function StudioGameWorkspace({
   const [busy, setBusy] = useState(false);
   const [publishError, setPublishError] = useState("");
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [justPublished, setJustPublished] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteAssociatedFiles, setDeleteAssociatedFiles] = useState(true);
   const navigate = useNavigate();
@@ -396,12 +398,13 @@ function StudioGameWorkspace({
   const pending = working(value.uploads.pendingBuild) || working(value.uploads.pendingDemo);
   const previewHref = glintPath(`/games/${game.slug}?preview=1&studio=${encodeURIComponent(game.id)}&build=${game.revision}`);
 
-  const act = async (work: () => Promise<StudioGame>, done: string) => {
+  const act = async (work: () => Promise<StudioGame>, done: string, onSuccess?: () => void) => {
     setBusy(true);
     setPublishError("");
     try {
       onSaved(await work());
       setReviewOpen(false);
+      onSuccess?.();
       toast(done);
     } catch (failure) {
       setPublishError(failure instanceof Error ? failure.message : "That didn't work. Try again.");
@@ -459,6 +462,52 @@ function StudioGameWorkspace({
           </button>
         </div>
       </header>
+      {justPublished && game.state === "published" && (
+        <section className="next-step-bar" role="status" aria-label="Game published next steps">
+          <div className="next-step-bar-head">
+            <div className="next-step-bar-copy">
+              <span className="next-step-bar-eyebrow">Published on Glint</span>
+              <h2 className="next-step-bar-title">{game.title} is live</h2>
+              <p className="next-step-bar-body">
+                Players can launch it now at /games/{game.slug}. Share your launch, invite testers,
+                or spin up a Team Hub in Alloy.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="next-step-bar-dismiss"
+              aria-label="Dismiss next steps"
+              onClick={() => setJustPublished(false)}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="next-step-bar-actions">
+            <Link className="glint-button glint-button-accent" to={glintPath(`/games/${game.slug}`)}>
+              Open Game Page
+            </Link>
+            <a
+              className="glint-button"
+              href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
+            >
+              Request Playtesters
+            </a>
+            <a className="glint-button" href={canonicalDestination("/alloy/pulse")}>
+              Share on Pulse
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a
+              className="glint-button"
+              href={canonicalDestination(
+                `/alloy/communities/new?name=${encodeURIComponent(game.title)}`
+              )}
+            >
+              Link Team Hub
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      )}
       {confirmDelete && (
         <div className="studio-delete-confirm" role="alertdialog" aria-labelledby="studio-delete-title">
           <p id="studio-delete-title">
@@ -726,7 +775,11 @@ function StudioGameWorkspace({
               type="button"
               className="glint-button glint-button-large"
               disabled={busy}
-              onClick={() => void act(() => studioApi.unpublish(game.id), "Unpublished.")}
+              onClick={() =>
+                void act(() => studioApi.unpublish(game.id), "Unpublished.", () =>
+                  setJustPublished(false)
+                )
+              }
             >
               Unpublish
             </button>
@@ -748,7 +801,12 @@ function StudioGameWorkspace({
           game={game}
           ratingDue={value.ratingDue.length > 0}
           busy={busy}
-          onConfirm={() => void act(() => studioApi.publish(game.id), "Published on Glint.")}
+          onConfirm={() =>
+            void act(() => studioApi.publish(game.id), "Published on Glint.", () => {
+              setJustPublished(true);
+              window.scrollTo?.({ top: 0, behavior: "smooth" });
+            })
+          }
           onOpenRating={() => {
             setReviewOpen(false);
             selectTab("listing");

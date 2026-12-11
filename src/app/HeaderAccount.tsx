@@ -3,7 +3,6 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { FamilyBarSignedOut } from "../components/FamilyBar";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { AccountMenu, DrawerAccount } from "../components/shell/AccountMenu";
-import { FeedbackButton } from "../platform/FeedbackDialog";
 import { AmityHeaderButton } from "../amity/AmityWidget";
 import { authenticationPath } from "../domain/application";
 import type { Profile } from "../domain/models";
@@ -11,7 +10,7 @@ import { authClient } from "../services/api";
 import { useApp, usePerson } from "./state";
 import { profilePath } from "../domain/profile-path";
 
-/** The right of Foundry's family bar after the theme control: Amity, Feedback, Notifications and
+/** The right of Foundry's family bar after the theme control: Amity, Notifications and
  * the account, or Sign In and Sign Up while the session resolves and for visitors. */
 export function HeaderAccount() {
   const person = usePerson();
@@ -52,7 +51,6 @@ function MemberControls({ person }: { person: Profile }) {
   return (
     <>
       {application === "foundry" && <AmityHeaderButton surface="foundry" />}
-      <FeedbackButton />
       <NotificationMenu app="foundry" />
       <AccountMenu
         app="foundry"

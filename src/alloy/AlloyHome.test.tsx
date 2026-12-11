@@ -496,12 +496,8 @@ describe("Adaptive Studio Home", () => {
     expect(work.textContent).toContain("Accepted");
     expect(work.textContent).toContain("4 notes");
 
-    // Your Project Hubs shows memberCount and Briefing/Board/Work micro-links.
-    const hubs = host.querySelector(".alloy-home-hubs")!;
-    expect(hubs.textContent).toContain("Orbit Studio");
-    expect(hubs.textContent).toContain("5 members");
-    expect(hubs.querySelector('a[href="/alloy/communities/hub-1?view=board"]')).not.toBeNull();
-    expect(hubs.querySelector('a[href="/alloy/communities/hub-1?view=work"]')).not.toBeNull();
+    // Joined Hubs live in the left rail and are not duplicated in the right column.
+    expect(host.querySelector(".alloy-home-hubs")).toBeNull();
   });
 
   it("collapses Needs Attention to a slim caught-up bar when an active member has 0 attention items", async () => {

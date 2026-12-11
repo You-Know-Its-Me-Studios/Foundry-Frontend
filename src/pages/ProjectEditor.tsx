@@ -5,6 +5,7 @@ import { ListingImageManager } from "../components/ListingImages";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import "./foundry-creator.css";
+import "../components/NextStepBar.css";
 import { readData } from "../services/data";
 import { skillOptions, toolOptions } from "../domain/profile-options";
 import { DisciplineSelect } from "../components/CollaborationFields";
@@ -17,7 +18,8 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, Check, Clock, LinkSimple, Plus, Trash } from "@/components/icons";
+import { alloyPath } from "../domain/origins";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Clock, LinkSimple, Plus, Trash, X } from "@/components/icons";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Evidence, Project, ProjectInput, RoleInput, Role as ProjectRole } from "../domain/models";
@@ -541,6 +543,11 @@ function Editor() {
     { label: "Category", complete: input.categories.length > 0 || !!input.legacyCategory }
   ];
   const [publishing, setPublishing] = useState(false);
+  const [publishedNotice, setPublishedNotice] = useState<{
+    id: string;
+    name: string;
+    recruiting: boolean;
+  } | null>(null);
   const save = async (publish = false) => {
     const submittedRevision = inputRevision.current;
     if (publish && missing.length)
@@ -610,9 +617,22 @@ function Editor() {
         await services.projects.publish(p.id);
         await refresh();
         if (!alive.current) return p;
-        allowLeave.current = true;
-        navigatingAway = true;
-        navigate(safeReturnPath(params.get("returnTo"), `/projects/${p.id}`));
+        const returnTo = params.get("returnTo");
+        if (returnTo) {
+          allowLeave.current = true;
+          navigatingAway = true;
+          navigate(safeReturnPath(returnTo, `/projects/${p.id}`));
+        } else {
+          setPublishedNotice({ id: p.id, name: p.name, recruiting });
+          if (!savedId) {
+            allowLeave.current = true;
+            navigate(`/projects/${p.id}/edit`, { replace: true });
+            setTimeout(() => {
+              allowLeave.current = false;
+            }, 0);
+          }
+          window.scrollTo?.({ top: 0, behavior: "smooth" });
+        }
       } else if (!savedId) {
         allowLeave.current = true;
         navigate(
@@ -762,6 +782,58 @@ function Editor() {
           </>
         }
       />
+      {publishedNotice && (
+        <section className="next-step-bar" role="status" aria-label="Project published next steps">
+          <div className="next-step-bar-head">
+            <div className="next-step-bar-copy">
+              <span className="next-step-bar-eyebrow">Published</span>
+              <h2 className="next-step-bar-title">
+                {publishedNotice.recruiting
+                  ? "Your project is live and recruiting"
+                  : "Your project showcase is live"}
+              </h2>
+              <p className="next-step-bar-body">
+                Launch a linked Team Hub in Alloy for team rooms, Kanban, and Workbench, or share on
+                Pulse.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="next-step-bar-dismiss"
+              aria-label="Dismiss next steps"
+              onClick={() => setPublishedNotice(null)}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="next-step-bar-actions">
+            <Link
+              className="button small"
+              to={alloyPath(
+                `/alloy/communities/new?projectId=${encodeURIComponent(publishedNotice.id)}&name=${encodeURIComponent(publishedNotice.name)}`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Launch Team Hub
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+            <Link
+              className="button subtle small"
+              to={alloyPath("/alloy/pulse")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Share on Pulse
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+            <Link className="button subtle small" to={`/projects/${publishedNotice.id}`}>
+              View Project Page
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
       {task.error instanceof ServiceError && task.error.code === "CONFLICT" && (
         <section className="info-box">
           <p>

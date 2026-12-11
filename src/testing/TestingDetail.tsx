@@ -5,6 +5,7 @@ import { useApp, usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, ErrorBox, PageHead } from "../components/ui";
+import { authenticationPath } from "../domain/application";
 import { isRequestCancelled } from "../services/connection";
 import { profilePath } from "../domain/profile-path";
 import { openStripeWindow } from "../services/stripe-window";
@@ -20,6 +21,7 @@ import {
   formatTargetBadge,
   getWebDeviceMismatch,
   testingApi,
+  type MinTesterTier,
   type SubmissionEnvironment,
   type TestRequestDetailResponse
 } from "../services/testing";
@@ -30,6 +32,19 @@ import {
   TierBadge
 } from "./shared";
 import "./testing.css";
+
+function minTierTooltip(minTier: MinTesterTier): string {
+  if (minTier === "proven") {
+    return "Requires Proven rank: complete 3 Free tests with a 3.80+ QualityScore and 80%+ completion.";
+  }
+  if (minTier === "trusted") {
+    return "Requires Trusted rank: strong multi-creator rating history and consistent completion.";
+  }
+  if (minTier === "top_tier") {
+    return "Requires Top-Tier rank: top-rated experienced testers with a verified track record.";
+  }
+  return "Open to all accounts, including new testers completing their first 3 Free tests.";
+}
 
 export function TestingDetail() {
   const { id = "" } = useParams();
@@ -357,7 +372,7 @@ export function TestingDetail() {
 
         {isUnprovenOnPaid && !isCreator && (
           <div className="testing-banner is-warning" role="status">
-            <strong>Earn Proven Rank to Unlock Paid Tests</strong>
+            <strong>Earn Proven Rank to Unlock Paid Tests (Free (3 tests) -&gt; Proven -&gt; Paid)</strong>
             <p>
               Paid tests require Proven rank so devs only pay proven testers. Complete at least 3 Free ($0) tests with a 3.80+ QualityScore and 80%+ completion rate first.{" "}
               <Link className="text-link" to="/testing?filter=free">
@@ -423,8 +438,13 @@ export function TestingDetail() {
 
               <div className="testing-row">
                 <span className="testing-chip">{formatTargetBadge(request)}</span>
-                <MinTierBadge minTier={request.minTesterTier} />
-                <span className="testing-chip">
+                <span title={minTierTooltip(request.minTesterTier)}>
+                  <MinTierBadge minTier={request.minTesterTier} />
+                </span>
+                <span
+                  className="testing-chip"
+                  title={`You have ${request.claimTtlHours} hours after claiming a slot to submit your report.`}
+                >
                   <Clock size={12} aria-hidden="true" />
                   {request.claimTtlHours}h claim TTL
                 </span>
@@ -434,15 +454,26 @@ export function TestingDetail() {
                   </span>
                 )}
                 {request.recordingRequirement && request.recordingRequirement !== "optional" && (
-                  <span className="testing-chip is-info">
+                  <span
+                    className="testing-chip is-info"
+                    title="Requires recording your screen or voice while completing the test tasks."
+                  >
                     {RECORDING_REQUIREMENT_LABELS[request.recordingRequirement]}
                   </span>
                 )}
                 {request.sequentialTasks && (
-                  <span className="testing-chip is-info">Sequential Blind-Step Tasks</span>
+                  <span
+                    className="testing-chip is-info"
+                    title="Blind-Step mode: tasks unlock one at a time in sequence so earlier impressions stay unbiased."
+                  >
+                    Sequential Blind-Step Tasks
+                  </span>
                 )}
                 {screeners.length > 0 && (
-                  <span className="testing-chip">
+                  <span
+                    className="testing-chip"
+                    title="Short qualification questions answered before claiming a slot (1 attempt)."
+                  >
                     Screener ({screeners.length})
                   </span>
                 )}
@@ -450,15 +481,27 @@ export function TestingDetail() {
                   <span className="testing-chip">Private Slot Credentials Provided</span>
                 )}
                 {request.benchEarlyAccessActive && (
-                  <span className="testing-chip is-info">Saved Bench Early Access</span>
+                  <span
+                    className="testing-chip is-info"
+                    title="First 24 hours reserved for testers the creator previously saved to their bench."
+                  >
+                    Saved Bench Early Access
+                  </span>
                 )}
                 {request.targetKind === "glint" && (
                   <span className="testing-chip is-info">
                     Min {Math.round(request.minGlintSeconds / 60)}m verified Glint playtime
                   </span>
                 )}
-                <span className="testing-chip">
-                  {request.visibility === "invite_only" ? "Invite-Only Vault" : "Public Listing"}
+                <span
+                  className="testing-chip"
+                  title={
+                    request.visibility === "invite_only"
+                      ? "Only testers with an invite code or allowlisted email can access this test."
+                      : "Listed publicly in the Foundry playtesting directory."
+                  }
+                >
+                  {request.visibility === "invite_only" ? "Invite-Only Test" : "Public Listing"}
                 </span>
               </div>
             </section>
@@ -557,7 +600,7 @@ export function TestingDetail() {
 
               {isPaid && (
                 <div className="testing-subpanel">
-                  <strong>Direct C2C Payout (0% Foundry Fee)</strong>
+                  <strong>Direct Creator-to-Tester Payout (0% Foundry Fee)</strong>
                   <p className="testing-muted">
                     When you submit your report, the creator previews a randomized 50% sample and pays {formatCents(request.bountyPerTesterCents)} directly to your connected Stripe account to unlock the rest. Creators have 72 hours; refusing or ghosting permanently bans them from paid tests.
                   </p>
@@ -681,12 +724,28 @@ export function TestingDetail() {
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               ) : !person ? (
-                <Link
-                  className="button"
-                  to={`/sign-in?next=${encodeURIComponent(location.pathname)}`}
-                >
-                  Sign In to Claim Slot
-                </Link>
+                <div className="testing-row">
+                  <Link
+                    className="button"
+                    to={authenticationPath(
+                      "/register",
+                      "foundry",
+                      location.pathname + location.search
+                    )}
+                  >
+                    Create Account to Claim
+                  </Link>
+                  <Link
+                    className="button subtle"
+                    to={authenticationPath(
+                      "/sign-in",
+                      "foundry",
+                      location.pathname + location.search
+                    )}
+                  >
+                    Sign In
+                  </Link>
+                </div>
               ) : request.status === "open" && request.openSlots === 0 ? (
                 <button
                   type="button"

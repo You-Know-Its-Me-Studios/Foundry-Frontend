@@ -8,6 +8,7 @@ import "../styles/family.css";
 import "./theme.css";
 import "./shell-frame.css";
 import { AppProvider, useApp, usePerson } from "../app/state";
+import { isRealDebugCapable, subscribeDebugCapable } from "../services/api";
 import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
 import { PageLoader } from "../components/loading/Loaders";
 import { authenticationPath } from "../domain/application";
@@ -38,6 +39,21 @@ const MfaChallenge = lazyPage(() =>
 const IdentityComplete = lazyPage(() =>
   import("../pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
 );
+const DebugPanelHost = React.lazy(() => import("../debug/DebugPanelHost"));
+
+function DebugPanelMount() {
+  const capable = React.useSyncExternalStore(
+    subscribeDebugCapable,
+    isRealDebugCapable,
+    () => false
+  );
+  if (!capable) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <DebugPanelHost />
+    </React.Suspense>
+  );
+}
 
 function SignUpRedirect() {
   const location = useLocation();
@@ -98,6 +114,7 @@ function AlloyRoot() {
           <UploadManagerHost />
         </>
       )}
+      <DebugPanelMount />
     </AppProvider>
   );
 }

@@ -56,8 +56,8 @@ function featureIncludedInPlan(plan: MembershipBenefits, feature: { id: string; 
 
 const planAllowance = (plan: MembershipBenefits) => [
   `${plan.productCommissionBps / 100}% sales fee (zero per-sale surcharge)`,
-  "0% Foundry fee on Tester Suite",
-  `${storageLabel(plan.storageBytes)} shared R2 storage`,
+  "0% Foundry fee on human playtesting",
+  `${storageLabel(plan.storageBytes)} shared cloud storage`,
   `${plan.introductions} project applications per month (2x rollover)`,
   "$0 per collaborator seat in Projects and Alloy Hubs"
 ];
@@ -66,29 +66,29 @@ const PLAN_HIGHLIGHTS: Record<string, { heading: string; items: string[] }> = {
   free: {
     heading: "Included free",
     items: [
-      "Unified profile, free Didit Proofline, 3D Business Card, and Resume Builder",
-      "Package X-Ray static inspection, GitHub Import, basic Link-in-Bio, and Live Presskit",
-      "Full Alloy workspace (Pulse, Hubs, Kanban, Workbench) and 50+ free MCP tools",
-      "0%-fee Tester Suite, Private Vaults, free Glint Game Jams, and inline basic stats",
-      "B2B Invoices, Security Audit CSV, Contractor Grants, and Split Ledger"
+      "Public profile, free ID verification badge, 3D Business Card, and Resume Builder",
+      "Automated ZIP security scans, GitHub project import, Link-in-Bio, and shareable press kit",
+      "Team hubs with chat rooms, Kanban boards, visual file reviews, and 50+ AI coding tools (MCP)",
+      "0%-fee playtesting, private test invites, free browser Game Jams, and basic store stats",
+      "Client invoices, security audit exports, time-limited contractor access, and revenue split tracking"
     ]
   },
   pro: {
     heading: "Everything in Free, plus",
     items: [
-      "Glint Pass included (unmetered free browser play on Glint)",
-      "Custom-domain white-label Portfolio, NDA Vault, Hire Me Leads, and Link-in-Bio analytics",
-      "Storefront bundles, discounts, interactive 3D/audio/sprite previews, and License Key API",
-      "Signed outbound webhooks, 366-day CSV analytics, Glint Telemetry, Scheduled Pulse Posts, and Matching Alerts"
+      "Unlimited free browser game play on Glint (Glint Pass included)",
+      "Custom-domain portfolio, signed NDA tracking, client inquiry leads, and Link-in-Bio analytics",
+      "Storefront bundles, discount codes, interactive 3D/audio/sprite previews, and license key checks",
+      "Webhook alerts, full-year exportable store analytics, game analytics, scheduled posts, and test alerts"
     ]
   },
   studio: {
     heading: "Everything in Pro, plus",
     items: [
-      "Team Radar (timezone overlap and bus-factor coverage)",
-      "Provenance / Built With license clearance and signed Studio Credit Rolls",
-      "Client & Publisher Review Portals wired to Alloy Hub tasks and Workbench",
-      "Lowest 3% Marketplace, Course, and Glint platform fee"
+      "Team timezone overlap and single-person coverage risk tracking",
+      "Asset license clearance for releases and signed team credit rolls",
+      "Private client and publisher review pages linked to team tasks and file reviews",
+      "Lowest 3% platform fee on Marketplace products, courses, and Glint games"
     ]
   }
 };

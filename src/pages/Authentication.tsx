@@ -556,7 +556,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       <p className="authentication-intro">
         {register
           ? glint
-            ? "One account for Glint, Foundry, Alloy, and Testing. 18+ only."
+            ? "Create your free Glint account to save progress, buy games, and join rooms. (Also works on Foundry.)"
             : "One account for Foundry, Alloy, Testing, and Glint. 18+ only."
           : glint
             ? "Sign in to keep playing."

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Star, Trash } from "@/components/icons";
 import { AccountPage } from "../app/AccountLayout";
-import { useApp, useTask } from "../app/state";
+import { useApp, usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import {
   UpgradeLink,
@@ -95,6 +95,7 @@ function toLinkHubPayload(hub: LinkHubPayload): LinkHubPayload {
 
 export function PresenceLinkHub() {
   const { toast } = useApp();
+  const person = usePerson();
   const task = useTask();
   const membership = useMembership();
   const features = membership.data?.features || {};
@@ -127,6 +128,8 @@ export function PresenceLinkHub() {
     links: []
   });
   const [savedHub, setSavedHub] = useState(false);
+  const [hubLoaded, setHubLoaded] = useState(false);
+  const defaultedFromProfile = useRef(false);
   const [newLinkLabel, setNewLinkLabel] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
   const [newLinkSubtitle, setNewLinkSubtitle] = useState("");
@@ -159,8 +162,24 @@ export function PresenceLinkHub() {
           setSavedHub(Boolean(r.hub.updatedAt));
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => setHubLoaded(true));
   }, []);
+
+  useEffect(() => {
+    if (!hubLoaded || defaultedFromProfile.current) return;
+    const profileHeadline = (person?.headline || ctx.profile?.headline || "").trim().slice(0, 120);
+    const profileBio = (person?.bio || "").trim().slice(0, 400);
+    if (!person && !ctx.profile) return;
+    defaultedFromProfile.current = true;
+    if (!profileHeadline && !profileBio) return;
+    setLinkHub(current => {
+      const nextHeadline = current.headline.trim() ? current.headline : profileHeadline;
+      const nextBio = current.bio.trim() ? current.bio : profileBio;
+      if (nextHeadline === current.headline && nextBio === current.bio) return current;
+      return { ...current, headline: nextHeadline, bio: nextBio };
+    });
+  }, [hubLoaded, person, ctx.profile]);
 
   useEffect(() => {
     if (membership.loading || !canViewAnalytics) return;

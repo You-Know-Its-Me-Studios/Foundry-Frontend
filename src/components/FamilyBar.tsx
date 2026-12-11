@@ -34,6 +34,7 @@ export function FamilyBar({
   alloyHref,
   alloyUnread = 0,
   alloyUnreadError,
+  quietApps = false,
   element: Element = "header",
   className
 }: {
@@ -57,6 +58,8 @@ export function FamilyBar({
   /** Unread Alloy messages, shown on the Alloy name outside Alloy itself. */
   alloyUnread?: number;
   alloyUnreadError?: string;
+  /** Visually quiet inactive app links (used on Glint Arcade while preserving pre-paint parity). */
+  quietApps?: boolean;
   element?: "header" | "div";
   className?: string;
 }) {
@@ -116,6 +119,7 @@ export function FamilyBar({
     <Element
       className={`family-bar${className ? ` ${className}` : ""}`}
       data-family-app={app}
+      data-quiet-apps={quietApps ? "true" : undefined}
       data-search={searching ? "open" : undefined}
     >
       <div className="family-bar-inner">
@@ -147,7 +151,7 @@ export function FamilyBar({
               to={home}
               aria-current="page"
               aria-label={alloyLabel}
-              title="Alloy: Team Hubs, Kanban boards, Workbench & Pulse"
+              title="Team Hubs & Devlogs (Alloy)"
             >
               {alloyName}
             </Link>
@@ -156,7 +160,7 @@ export function FamilyBar({
               className="family-app family-app-is-alloy"
               href={alloyHref || alloyPath("/alloy")}
               aria-label={alloyLabel}
-              title={alloyUnreadError || "Alloy: Team Hubs, Kanban boards, Workbench & Pulse"}
+              title={alloyUnreadError || "Team Hubs & Devlogs (Alloy)"}
               suppressHydrationWarning
             >
               {alloyName}
@@ -168,7 +172,7 @@ export function FamilyBar({
               to={home}
               aria-current="page"
               aria-label={app === "studio" ? "Glint Studio" : "Glint"}
-              title="Glint: HTML5 & WebGL browser arcade, Jams & Studio"
+              title="Browser Games (Glint)"
             >
               {glintName}
             </Link>
@@ -177,7 +181,7 @@ export function FamilyBar({
               className="family-app family-app-is-glint"
               href={glintUrl("/")}
               aria-label="Glint"
-              title="Glint: HTML5 & WebGL browser arcade, Jams & Studio"
+              title="Browser Games (Glint)"
               suppressHydrationWarning
             >
               {glintName}

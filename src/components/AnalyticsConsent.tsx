@@ -1,7 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { publicIndexCandidate } from "../domain/public-routes";
+import {
+  getClientPreviewOverrides,
+  subscribeClientPreviewOverrides,
+  type ClientPreviewOverrides
+} from "../debug/bridge";
 import { Link } from "./ApplicationNavigation";
+
+const EMPTY_CLIENT_PREVIEW: Readonly<ClientPreviewOverrides> = Object.freeze({});
+const readClientPreview = () => getClientPreviewOverrides();
+const subscribeClientPreview = (listener: () => void) =>
+  subscribeClientPreviewOverrides(listener);
 
 type Choice = "granted" | "denied";
 declare global {
@@ -46,7 +56,17 @@ export function AnalyticsConsent() {
   const [undecided, setUndecided] = useState(false);
   const [requested, setRequested] = useState(false);
   const [eligibleVisit, setEligibleVisit] = useState(() => hasSeenLandingVisit());
+  const [previewDismissed, setPreviewDismissed] = useState(false);
   const initialPathRef = useRef<string | null>(null);
+  const clientPreview = useSyncExternalStore(
+    subscribeClientPreview,
+    readClientPreview,
+    () => EMPTY_CLIENT_PREVIEW
+  );
+
+  useEffect(() => {
+    setPreviewDismissed(false);
+  }, [clientPreview.analyticsConsent]);
 
   useEffect(() => {
     setUndecided(!!window.foundryAnalytics?.available && !window.foundryAnalytics.choice());
@@ -72,8 +92,14 @@ export function AnalyticsConsent() {
     }
   }, [pathname]);
 
-  if (!requested && !(undecided && eligibleVisit && publicIndexCandidate(pathname))) return null;
+  const previewUndecided = clientPreview.analyticsConsent === "undecided" && !previewDismissed;
+  if (!requested && !previewUndecided && !(undecided && eligibleVisit && publicIndexCandidate(pathname)))
+    return null;
   const decide = (value: Choice) => {
+    if (previewUndecided) {
+      setPreviewDismissed(true);
+      return;
+    }
     window.foundryAnalytics?.setChoice(value);
     setUndecided(false);
     setRequested(false);

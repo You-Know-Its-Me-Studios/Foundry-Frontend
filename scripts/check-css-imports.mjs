@@ -234,7 +234,8 @@ const FORBIDDEN_INITIAL = [
   "glint/kids/ParentControlCenter.tsx",
   "glint/kids/KidsPlayer.tsx",
   "glint/GlintStudio.tsx",
-  "glint/GlintGame.tsx"
+  "glint/GlintGame.tsx",
+  "debug/DebugPanelHost.tsx"
 ];
 const isolationViolations = [];
 for (const rootEntry of rootEntries) {

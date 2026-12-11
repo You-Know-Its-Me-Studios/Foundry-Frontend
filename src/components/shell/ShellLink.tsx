@@ -27,7 +27,15 @@ export type ShellLinkItem = {
   prefetch?: boolean;
 };
 
-export type ShellGroup = { id: string; label?: string; items: ShellLinkItem[] };
+export type ShellGroup = {
+  id: string;
+  label?: string;
+  items: ShellLinkItem[];
+  /** Collapses the group behind a one-click disclosure header (e.g. Day-1 "Start Creating"). */
+  collapsible?: boolean;
+  /** Initial expanded state when `collapsible` is true; also opens automatically if a child is current. */
+  defaultOpen?: boolean;
+};
 
 /** A rail entry that acts in place instead of opening a page, such as Alloy's Jump to…, which
  * opens its command palette. It leads the rail and, on phones, the More drawer's destinations. */

@@ -29,12 +29,16 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   ChatCircle,
   CheckCircle,
   PencilSimple,
   Plus
 } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
+import { useExpansion } from "../app/expansion";
+import { alloyPath } from "../domain/origins";
+import { request } from "../services/api";
 import type { CollaborationTerms, Milestone, ProgressUpdate } from "../domain/models";
 import {
   Avatar,
@@ -85,9 +89,19 @@ function ProjectManagement() {
   const p = data.projects.find(p => p.id === projectId);
   const [confirm, setConfirm] = useState<"pause" | "archive" | "delete">();
   const navigate = useNavigate();
+  const owner = Boolean(p && p.ownerId === person.id);
+  const member = Boolean(
+    p && data.memberships.some(m => m.projectId === p.id && m.profileId === person.id)
+  );
+  const projectHub = useExpansion(
+    `project-hub:${p?.id || ""}`,
+    () =>
+      request<{ hub: { id: string; name: string } | null }>(
+        `/alloy/projects/${encodeURIComponent(p!.id)}/hub`
+      ),
+    { enabled: Boolean(p?.id && (owner || member)) }
+  );
   if (!p) return <Unavailable label="Project Workspace" />;
-  const owner = p.ownerId === person.id;
-  const member = data.memberships.some(m => m.projectId === p.id && m.profileId === person.id);
   if (!owner && !member)
     return (
       <div className="container narrow section">
@@ -132,6 +146,19 @@ function ProjectManagement() {
                     : enumLabel(p.recruitment)}
               </Badge>
               <ProjectHubLink projectId={p.id} />
+              {owner && !projectHub.loading && projectHub.data !== undefined && !projectHub.data.hub && (
+                <Link
+                  className="button subtle small"
+                  to={alloyPath(
+                    `/alloy/communities/new?projectId=${encodeURIComponent(p.id)}&name=${encodeURIComponent(p.name)}`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Launch Team Hub
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
+              )}
               {owner && p.status === "published" && (
                 <Link
                   className="button subtle small"

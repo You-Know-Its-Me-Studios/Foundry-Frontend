@@ -1,11 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
+import {
+  getClientPreviewOverrides,
+  subscribeClientPreviewOverrides,
+  type ClientPreviewOverrides
+} from "../debug/bridge";
 import { DateLabel } from "./ui/core";
 import { ErrorBox } from "./ui/errors";
 import { ConsentBox, ConsentStatement } from "./ConsentText";
+
+const EMPTY_CLIENT_PREVIEW: Readonly<ClientPreviewOverrides> = Object.freeze({});
+const readClientPreview = () => getClientPreviewOverrides();
+const subscribeClientPreview = (listener: () => void) =>
+  subscribeClientPreviewOverrides(listener);
 
 /** The statements the server records, word for word, when a member agrees to a revision. */
 const revisionConsent = (kind: string) =>
@@ -26,8 +36,72 @@ type Notice = {
 };
 export function PolicyNotices() {
   const { data } = useApp();
+  const clientPreview = useSyncExternalStore(
+    subscribeClientPreview,
+    readClientPreview,
+    () => EMPTY_CLIENT_PREVIEW
+  );
+  if (clientPreview.policyNotice === "none") return null;
+  if (clientPreview.policyNotice === "material" || clientPreview.policyNotice === "express") {
+    return <PreviewPolicyNotice kind={clientPreview.policyNotice} />;
+  }
   if (!data.session.profileId) return null;
   return <MemberNotices key={data.session.profileId} />;
+}
+function PreviewPolicyNotice({ kind }: { kind: "material" | "express" }) {
+  const effectiveAt = useMemo(() => new Date().toISOString(), []);
+  const notifyReadOnly = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("foundry:preview-blocked", {
+          detail: {
+            message:
+              "Blocked in Preview Mode (read-only). Reset to Real Account to make changes."
+          }
+        })
+      );
+    }
+  };
+  const title = kind === "express" ? "Terms of Service" : "Privacy Policy";
+  const policyKind = kind === "express" ? "terms" : "privacy";
+  const url = kind === "express" ? "/terms" : "/privacy";
+  return (
+    <aside className="container policy-notices form-stack" aria-label="Policy Updates">
+      <section className="info-box form-stack">
+        <strong>{title} Updated · Version Preview</strong>
+        <p>
+          Effective for your account from <DateLabel value={effectiveAt} />.
+          {kind === "express" &&
+            " You need to accept this update separately before it applies to your account."}
+        </p>
+        {kind === "express" && (
+          <>
+            <ConsentBox>
+              <p>
+                <ConsentStatement
+                  text={revisionConsent(policyKind)}
+                  links={[{ phrase: "Terms of Service", to: url, external: true }]}
+                />
+              </p>
+            </ConsentBox>
+            <button type="button" className="button" onClick={notifyReadOnly}>
+              Agree and Continue
+            </button>
+          </>
+        )}
+        <div className="actions">
+          <a className="text-link" href={url} target="_blank" rel="noopener noreferrer">
+            Read the Changes
+          </a>
+          {kind !== "express" && (
+            <button type="button" className="text-link" onClick={notifyReadOnly}>
+              Dismiss Notice
+            </button>
+          )}
+        </div>
+      </section>
+    </aside>
+  );
 }
 function MemberNotices() {
   const task = useTask(),

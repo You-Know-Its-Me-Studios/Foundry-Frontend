@@ -25,6 +25,7 @@ import { zipStored } from "../member-tools/resume/zip";
 import { API_BASE } from "../services/api";
 import type { ApkXRaySummary, BinaryXRaySummary, SupplyChainXRaySummary, XRayTrustTier } from "../services/trust";
 import "../styles/toolkit-primitives.css";
+import "../components/NextStepBar.css";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 
@@ -180,7 +181,7 @@ export function GuestPackageXRay() {
   const [copiedSha, setCopiedSha] = useState(false);
 
   useEffect(() => {
-    document.title = "Package X-Ray ZIP Security Scanner · Foundry";
+    document.title = "ZIP Security Scanner (Package X-Ray) · Foundry";
   }, []);
 
   const inspectFile = async (file: File) => {
@@ -272,7 +273,7 @@ export function GuestPackageXRay() {
       <div className="studio-toolkit-root">
         <PageHead
           eyebrow="Static Security Scanner"
-          title="Package X-Ray"
+          title="ZIP Security Scanner (Package X-Ray)"
           body="In-memory static inspection for .zip archives: source readability, outbound hosts, system touchpoints, and SHA-256. No code is executed or stored."
           actions={
             <div className="toolkit-actions">
@@ -280,8 +281,15 @@ export function GuestPackageXRay() {
                 Browse X-Ray Clean Marketplace
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link className="button" to={person ? "/marketplace/sell" : "/register?next=/marketplace/sell"}>
-                Publish a Tool
+              <Link
+                className="button"
+                to={
+                  person
+                    ? "/workspace/marketplace/products/new"
+                    : "/register?next=%2Fworkspace%2Fmarketplace%2Fproducts%2Fnew"
+                }
+              >
+                List on Marketplace
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -762,6 +770,40 @@ export function GuestPackageXRay() {
               )}
             </div>
 
+            <div className="next-step-bar" role="region" aria-label="Next steps after scan">
+              <div className="next-step-bar-head">
+                <div className="next-step-bar-copy">
+                  <span className="next-step-bar-eyebrow">Next steps</span>
+                  <h3 className="next-step-bar-title">
+                    {result.clean
+                      ? "Static checks passed. Ready to ship or test?"
+                      : "Review flagged signals, then choose your next step"}
+                  </h3>
+                  <p className="next-step-bar-body">
+                    Publish directly to Foundry Marketplace with a verified X-Ray report, or invite
+                    human testers to try your build.
+                  </p>
+                </div>
+              </div>
+              <div className="next-step-bar-actions">
+                <Link
+                  className="button small"
+                  to={
+                    person
+                      ? "/workspace/marketplace/products/new"
+                      : "/register?next=%2Fworkspace%2Fmarketplace%2Fproducts%2Fnew"
+                  }
+                >
+                  List on Marketplace
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link className="button subtle small" to="/testing/new">
+                  Request Testers
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
             <div className="toolkit-card">
               <div className="toolkit-card-head">
                 <div>
@@ -843,8 +885,15 @@ export function GuestPackageXRay() {
               Browse X-Ray Clean Tools
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link className="button subtle" to={person ? "/marketplace/sell" : "/register?next=/marketplace/sell"}>
-              Publish a Tool
+            <Link
+              className="button subtle"
+              to={
+                person
+                  ? "/workspace/marketplace/products/new"
+                  : "/register?next=%2Fworkspace%2Fmarketplace%2Fproducts%2Fnew"
+              }
+            >
+              List on Marketplace
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link className="button subtle" to="/mcp">

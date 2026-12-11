@@ -82,7 +82,7 @@ describe("AmityWidget", () => {
     expect(document.querySelector('button[aria-label="Open Amity AI"]')).toBeNull();
   });
 
-  it("marks Foundry AmityHeaderButton mobile-only alongside the floating launcher, while keeping Alloy navbar button always visible without a floating launcher", async () => {
+  it("renders AmityHeaderButton visibly across viewports with zero floating corner launcher", async () => {
     state.account = {
       id: "acc-vis",
       profileId: "p-vis",
@@ -112,9 +112,9 @@ describe("AmityWidget", () => {
           MemoryRouter,
           null,
           createElement(AmityHeaderButton, { surface: "foundry" }),
-          createElement(AmityHeaderButton, { surface: "alloy", desktopVisible: true }),
+          createElement(AmityHeaderButton, { surface: "alloy" }),
           createElement(AmityWidgetHost, { surface: "foundry" }),
-          createElement(AmityWidgetHost, { surface: "alloy", hideLauncher: true })
+          createElement(AmityWidgetHost, { surface: "alloy" })
         )
       );
     });
@@ -125,16 +125,11 @@ describe("AmityWidget", () => {
     const alloyBtn = document.querySelector<HTMLButtonElement>(
       'button.family-bar-amity[data-surface="alloy"]'
     );
-    const foundryLauncher = document.querySelector<HTMLButtonElement>(
-      '.amity-floating-launcher[data-surface="foundry"]'
-    );
-    const alloyLauncher = document.querySelector<HTMLButtonElement>(
-      '.amity-floating-launcher[data-surface="alloy"]'
-    );
-    expect(foundryBtn?.classList.contains("amity-mobile-header-btn")).toBe(true);
+    expect(foundryBtn).toBeTruthy();
+    expect(alloyBtn).toBeTruthy();
+    expect(foundryBtn?.classList.contains("amity-mobile-header-btn")).toBe(false);
     expect(alloyBtn?.classList.contains("amity-mobile-header-btn")).toBe(false);
-    expect(foundryLauncher).toBeTruthy();
-    expect(alloyLauncher).toBeNull();
+    expect(document.querySelector(".amity-floating-launcher")).toBeNull();
   });
 
   it("hides launchers and renders clean unavailable state when Amity is disabled on the server", async () => {

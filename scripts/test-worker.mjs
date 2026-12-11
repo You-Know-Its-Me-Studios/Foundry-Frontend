@@ -292,8 +292,10 @@ try {
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
   assert.ok(homeDocument.querySelector('.front-lead .front-lead-copy h1'));
   assert.equal(homeDocument.querySelectorAll('.foundry-vortex,canvas').length,0);
-  assert.ok(homeDocument.querySelector('.front-actions a[href="/register?app=foundry"]'));
-  assert.ok(homeDocument.querySelector(".front-lead-showcase .alloy-showcase"));
+  assert.ok(homeDocument.querySelector('.front-intent-account a[href="/register?app=foundry"]'));
+  assert.equal(homeDocument.querySelectorAll(".front-lead .front-doorway-card").length, 4);
+  assert.equal(homeDocument.querySelector(".front-lead .alloy-showcase"), null);
+  assert.ok(homeDocument.querySelector(".foundry-home-page .alloy-showcase"));
   assert.ok(homeDocument.querySelector('.foundry-footer a[href="/privacy"]'));
   assert.ok(homeDocument.querySelector('head link[rel="stylesheet"][href^="/assets/"]'));
   assert.equal(homeDocument.querySelector("main.prose-page"), null);

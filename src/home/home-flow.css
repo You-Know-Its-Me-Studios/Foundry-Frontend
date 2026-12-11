@@ -1,0 +1,380 @@
+/* Intent-first homepage layout, 4 goal doorways, unified 3-app showcase,
+ * compact free instant tools strip, and clean single-target highlight cards. */
+
+.front-lead.is-intent-first {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  padding: 12px 0 4px;
+}
+
+.front-intent-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.front-intent-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.front-intent-copy {
+  display: flex;
+  flex: 1 1 480px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.front-lead-copy.front-intent-hero h1 {
+  max-width: 24ch;
+}
+
+.front-intent-copy .front-standfirst {
+  max-width: 64ch;
+  font-size: 18px;
+}
+
+.front-intent-account {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Four goal-first doorway cards above the fold */
+.front-doorways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .front-doorways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .front-doorways {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.front-doorway-card {
+  --door-accent: var(--accent-text);
+  --door-solid: var(--accent);
+  --door-glow: var(--glow);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
+}
+
+.front-doorway-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(78% 60% at 8% 0%, var(--door-glow) 0%, transparent 72%);
+  opacity: 0.24;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.front-doorway-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.front-doorway-card:hover,
+.front-doorway-card:focus-within {
+  border-color: color-mix(in srgb, var(--door-solid) 52%, var(--line));
+  background: var(--surface-glass-hover);
+  box-shadow: var(--specular-top), var(--shadow-card), 0 10px 28px -14px var(--door-glow);
+}
+
+.front-doorway-card:hover::before,
+.front-doorway-card:focus-within::before {
+  opacity: 0.45;
+}
+
+.front-doorway-card.is-games {
+  --door-accent: var(--app-glint-accent-text);
+  --door-solid: var(--app-glint-accent);
+  --door-glow: var(--app-glint-glow);
+}
+
+.front-doorway-card.is-team {
+  --door-accent: var(--app-alloy-accent-text);
+  --door-solid: var(--app-alloy-accent);
+  --door-glow: var(--app-alloy-glow);
+}
+
+.front-doorway-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.front-doorway-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--door-solid) 38%, var(--line));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--door-solid) 12%, var(--surface-2));
+  color: var(--door-accent);
+}
+
+.front-doorway-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.front-doorway-body {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.front-doorway-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+
+.front-doorway-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--door-accent);
+  font: 600 14px/1.3 var(--body);
+  text-decoration: none;
+}
+
+.front-doorway-primary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.front-doorway-primary > svg {
+  transition: transform var(--motion-editorial) var(--ease-editorial);
+}
+
+.front-doorway-primary:hover > svg {
+  transform: translateX(3px);
+}
+
+.front-doorway-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--control-boundary, var(--line));
+  text-underline-offset: 4px;
+}
+
+.front-doorway-secondary:hover {
+  color: var(--ink);
+  text-decoration-color: var(--door-accent);
+}
+
+/* Unified 3-app showcase holding AlloyShowcase below the fold */
+.front-ecosystem {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.front-ecosystem > .front-section-head {
+  margin-bottom: 0;
+}
+
+.front-ecosystem-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.front-ecosystem-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.front-ecosystem-preview-label {
+  margin: 0;
+  color: var(--muted);
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.foundry-home-page .front-ecosystem-preview .alloy-showcase-frame {
+  border-color: color-mix(in srgb, var(--accent-border) 70%, var(--line));
+  box-shadow: var(--specular-top), var(--shadow-card), 0 0 42px -18px var(--glow);
+}
+
+.front-family-metric {
+  margin-top: 2px;
+  color: var(--muted);
+  font: 600 13px/1.35 var(--body);
+}
+
+/* Compact 5-item Free Instant Tools strip */
+.front-instant-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .front-instant-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1020px) {
+  .front-instant-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.front-instant-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface-glass);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.front-instant-card:hover {
+  border-color: var(--accent-border-strong);
+  background: var(--surface-glass-hover);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.front-instant-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.front-instant-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+  color: var(--accent-text);
+}
+
+.front-instant-card h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.front-instant-card p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.front-instant-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--accent-text);
+  font: 600 13px/1.3 var(--body);
+}
+
+.front-instant-cta > svg {
+  transition: transform var(--motion-editorial) var(--ease-editorial);
+}
+
+.front-instant-card:hover .front-instant-cta > svg {
+  transform: translateX(3px);
+}
+
+/* Keep People highlight cards focused on 1 primary click target (View profile). */
+.foundry-home-page .front-people-set .browse-card-actions > button {
+  display: none;
+}
+
+.front-spread.is-sparse .front-dispatches.is-single-dispatch {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 719px) {
+  .front-intent-hero {
+    gap: 18px;
+  }
+
+  .front-intent-copy .front-standfirst {
+    font-size: 16px;
+  }
+
+  .front-doorway-card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .front-doorway-primary > svg,
+  .front-instant-card,
+  .front-instant-cta > svg {
+    transition: none;
+    transform: none;
+  }
+}

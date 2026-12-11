@@ -33,7 +33,27 @@ import {
   withReadScope,
   type RequestOptions
 } from "./connection";
+import {
+  getClientPreviewOverrides,
+  getPreviewHeaders,
+  isRealDebugCapable,
+  registerSessionResetter,
+  setClientPreviewOverrides,
+  setRealDebugCapable
+} from "../debug/bridge";
 export { API_ROOT } from "./connection";
+export {
+  getClientPreviewOverrides,
+  isPreviewModeActive,
+  isRealDebugCapable,
+  setClientPreviewOverrides,
+  setPreviewHeaderProvider,
+  subscribeClientPreviewOverrides,
+  subscribeDebugCapable,
+  type ClientPreviewOverrides,
+  type PreviewHeaderProvider,
+  type PreviewHeaderValue
+} from "../debug/bridge";
 
 export const API_BASE = API_ROOT;
 
@@ -61,6 +81,7 @@ export type Account = AccountIdentity & {
   hasPassword: boolean;
   providers: string[];
   emailNotifications: boolean;
+  fullAccess?: boolean;
 };
 export type AuthSession = {
   application: Application;
@@ -71,7 +92,18 @@ export type AuthSession = {
   mfaChallenge?: { expiresAt: string; next: string };
   /** Present when sign-up requires the Turnstile human check. */
   turnstileSiteKey?: string | null;
+  debugCapable?: boolean;
+  previewActive?: boolean;
 };
+
+function dispatchPreviewBlocked(message: string | undefined, path: string, method: string) {
+  if (typeof window === "undefined") return;
+  const text =
+    message || "Blocked in Preview Mode (read-only). Reset to Real Account to make changes.";
+  window.dispatchEvent(
+    new CustomEvent("foundry:preview-blocked", { detail: { message: text, path, method } })
+  );
+}
 export type MfaStatus = {
   enabled: boolean;
   configured: boolean;
@@ -144,7 +176,16 @@ function clearSession(application = currentApplication()) {
   state.initialization?.controller.abort(abortSession());
   state.initialization = undefined;
 }
+/** Resets cached session flight state without clearing real debug capability. */
+export function clearSessionState(application = currentApplication()) {
+  clearSession(application);
+}
+registerSessionResetter(clearSession);
 subscribeSessionControl((applications, profileId, reason) => {
+  if (reason === "logout") {
+    setRealDebugCapable(false);
+    setClientPreviewOverrides(null);
+  }
   applications.forEach(application => clearAccountRefundIntents(application, profileId));
   const affected = applications.filter(
     application => !profileId || sessions[application].profileId === profileId
@@ -208,7 +249,10 @@ async function session(signal?: AbortSignal, supplied?: RequestOptions): Promise
           {
             credentials: "include",
             cache: "no-store",
-            headers: applicationHeaders(application)
+            headers: {
+              ...applicationHeaders(application),
+              ...getPreviewHeaders()
+            }
           },
           { ...options, signal: appScope.signal }
         );
@@ -218,6 +262,8 @@ async function session(signal?: AbortSignal, supplied?: RequestOptions): Promise
             `${application === "alloy" ? "Alloy" : "Foundry"} could not open your session. Please retry.`
           );
         if (epoch !== state.epoch || appScope.signal.aborted) throw abortSession();
+        if (data.debugCapable === true) setRealDebugCapable(true);
+        else if (!data.previewActive) setRealDebugCapable(false);
         if (state.profileId !== undefined && state.profileId !== data.profileId) {
           state.epoch++;
           clearMediaReferences(application);
@@ -315,6 +361,7 @@ export async function request<T = void>(
         ...(options.keepalive ? { keepalive: true } : {}),
         headers: {
           ...applicationHeaders(application),
+          ...getPreviewHeaders(),
           ...(body instanceof FormData || body === undefined
             ? {}
             : { "Content-Type": "application/json" }),
@@ -332,6 +379,9 @@ export async function request<T = void>(
       if (response.status === 401) {
         clearSession(application);
         dispatchAccountEvent("foundry-session-expired", application);
+      }
+      if (response.status === 409 && error?.code === "PREVIEW_MODE_READ_ONLY") {
+        dispatchPreviewBlocked(error.message, path, method);
       }
       const uncertain = method !== "GET" && [408, 502, 503, 504].includes(response.status);
       const usageLimit =
@@ -379,6 +429,23 @@ export async function request<T = void>(
         })
       );
       await Promise.all(reads);
+    }
+    const clientPreview = getClientPreviewOverrides();
+    if (
+      isRealDebugCapable() &&
+      method.toUpperCase() === "GET" &&
+      /^\/glint\/me(?:\?|$)/.test(path) &&
+      clientPreview.kidsSession &&
+      clientPreview.kidsSession !== "real" &&
+      data &&
+      typeof data === "object" &&
+      !Array.isArray(data)
+    ) {
+      return {
+        ...(data as Record<string, unknown>),
+        kidsSession:
+          clientPreview.kidsSession === "null" ? null : clientPreview.kidsSession
+      } as T;
     }
     return data as T;
   } finally {
@@ -495,6 +562,9 @@ export async function uploadBody<T>(
       xhr.open("POST", `${API_BASE}${path}`);
       xhr.withCredentials = true;
       xhr.setRequestHeader("X-Foundry-App", application);
+      for (const [name, value] of Object.entries(getPreviewHeaders())) {
+        xhr.setRequestHeader(name, value);
+      }
       xhr.setRequestHeader("X-CSRF-Token", sessions[application].csrfToken!);
       xhr.setRequestHeader("X-Upload-Id", clientId);
       xhr.upload.onprogress = event => {
@@ -535,6 +605,9 @@ export async function uploadBody<T>(
           if (xhr.status === 401) {
             clearSession(application);
             dispatchAccountEvent("foundry-session-expired", application);
+          }
+          if (xhr.status === 409 && String(error?.code) === "PREVIEW_MODE_READ_ONLY") {
+            dispatchPreviewBlocked(error?.message, path, "POST");
           }
           const usageLimit =
             error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
@@ -668,6 +741,8 @@ export const authClient = {
   async logout() {
     const application = currentApplication();
     await request("/auth/logout", "POST", undefined, { application });
+    setRealDebugCapable(false);
+    setClientPreviewOverrides(null);
     clearPendingSave();
     broadcastLogout(["foundry", "alloy"]);
   },

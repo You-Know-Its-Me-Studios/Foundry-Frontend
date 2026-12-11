@@ -297,7 +297,7 @@ function Payouts({ returning = false }: { returning?: boolean }) {
             <div className="glint-actions">
               <a
                 className="glint-button glint-button-accent"
-                href={`${FOUNDRY_ORIGIN}/security#identity`}
+                href={`${FOUNDRY_ORIGIN}/workspace/security#identity`}
                 target="_blank"
                 rel="noopener noreferrer"
               >

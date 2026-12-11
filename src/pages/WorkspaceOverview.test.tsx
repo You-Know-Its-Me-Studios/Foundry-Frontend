@@ -80,24 +80,27 @@ const render = (node: ReactNode) =>
   act(async () => root.render(<MemoryRouter>{node}</MemoryRouter>));
 
 describe("WorkspaceOverview", () => {
-  it("shows the 4-door quick-start strip for newcomers with zero active work and no goal-picker coddling", async () => {
+  it("shows the balanced 4-goal starter launcher on Day 1, hides duplicate header actions, suppresses empty Needs Action, and omits inline Amity AI", async () => {
     mocks.workspace = baseSummary();
     await render(<WorkspaceOverview />);
     const text = host.textContent || "";
     expect(text).toContain("Workspace");
-    expect(text).toContain("+ New Project");
-    expect(text).toContain("+ New Test Request");
-    expect(host.querySelector('a[href="/testing/new"]')?.textContent).toContain("+ New Test Request");
-    expect(text).toContain("Start or Import a Project");
-    expect(text).toContain("Run or Take a Test");
-    expect(text).toContain("Publish a Product or Course");
-    expect(text).toContain("Upload a Glint Build");
+    expect(text).toContain("Pick a starting point");
+    expect(text).toContain("Build or Join a Project");
+    expect(text).toContain("Test Builds & Earn or Post a Test");
+    expect(text).toContain("Sell Tools or Ship a Game");
+    expect(text).toContain("Browse Tools & Build Profile");
+    expect(text).not.toContain("+ New Project");
+    expect(text).not.toContain("+ New Test Request");
+    expect(text).not.toContain("Needs Action");
+    expect(text).not.toContain("Nothing waiting on you");
+    expect(text).not.toContain("Amity AI");
     expect(text).not.toContain("Choose Goals");
     expect(text).not.toContain("Customize Goals");
-    expect(text).not.toContain("Next Steps");
+    expect(text).toContain("Profile & Links");
   });
 
-  it("hides the quick-start strip automatically once the member has active work", async () => {
+  it("shows only active area cards and + Start Something New launcher once the member has active work", async () => {
     mocks.workspace = baseSummary({
       counts: {
         ...baseSummary().counts,
@@ -109,14 +112,43 @@ describe("WorkspaceOverview", () => {
     });
     await render(<WorkspaceOverview />);
     const text = host.textContent || "";
-    expect(text).not.toContain("Nothing active yet");
-    expect(text).not.toContain("Start or Import a Project");
-    expect(text).toContain("Needs Action");
+    expect(text).not.toContain("Pick a starting point");
+    expect(text).toContain("+ New Project");
+    expect(text).toContain("+ New Test Request");
+    expect(text).not.toContain("Needs Action");
     expect(text).toContain("Active Work");
     expect(text).toContain("Projects");
-    expect(text).toContain("Tests");
     expect(text).toContain("Store");
-    expect(text).toContain("Presence");
+    expect(text).not.toContain("Presence");
+    expect(text).toContain("+ Start Something New");
+    expect(text).toContain("Playtest or Post a Build");
+    expect(text).toContain("Set Up Profile & Links");
     expect(text).toContain("Open Alloy / Glint Studio");
+  });
+
+  it("recognizes active playtesters, buyers, and pending recruiting items without trapping them in Day 1", async () => {
+    mocks.workspace = baseSummary({
+      areas: ["testing" as WorkspaceSummary["areas"][number]],
+      counts: {
+        ...baseSummary().counts,
+        orders: 1
+      },
+      attention: [
+        {
+          label: "Applicants to My Projects",
+          count: 2,
+          href: "/workspace/recruitment?tab=incoming"
+        }
+      ]
+    });
+    await render(<WorkspaceOverview />);
+    const text = host.textContent || "";
+    expect(text).not.toContain("Pick a starting point");
+    expect(text).toContain("Needs Action");
+    expect(text).toContain("Applicants to My Projects: 2");
+    expect(text).toContain("Active Work");
+    expect(text).toContain("Tests");
+    expect(text).toContain("Library & Files");
+    expect(text).toContain("Recruiting");
   });
 });

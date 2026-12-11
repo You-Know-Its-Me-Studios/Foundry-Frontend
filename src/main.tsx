@@ -37,6 +37,7 @@ import { AppProvider, useApp } from "./app/state";
 import { readPublicSnapshot } from "./app/publicSnapshot";
 import type { PublicSnapshot } from "./app/publicSnapshot";
 import { API_ROOT } from "./services/connection";
+import { isRealDebugCapable, subscribeDebugCapable } from "./services/api";
 import { HELP_MOVES } from "./domain/help";
 import { installHeaderSwitchState } from "./app/headerSwitch";
 import { installKeyboardFocus } from "./app/keyboardFocus";
@@ -353,9 +354,23 @@ function ExistingEditorRoute() {
 const WorkspaceOverview = lazyPage(() =>
   import("./pages/WorkspaceOverview").then(module => ({ default: module.WorkspaceOverview }))
 );
-const WelcomeOnboarding = lazyPage(() =>
-  import("./pages/WelcomeOnboarding").then(module => ({ default: module.WelcomeOnboarding }))
+const ProfileSettings = lazyPage(() =>
+  import("./pages/Workspace").then(module => ({ default: module.ProfileSettings }))
 );
+const DebugPanelHost = React.lazy(() => import("./debug/DebugPanelHost"));
+function DebugPanelMount() {
+  const capable = React.useSyncExternalStore(
+    subscribeDebugCapable,
+    isRealDebugCapable,
+    () => false
+  );
+  if (!capable) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <DebugPanelHost />
+    </React.Suspense>
+  );
+}
 const WorkspaceProjects = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.WorkspaceProjects }))
 );
@@ -536,6 +551,7 @@ function ApplicationRoot() {
           <UploadManagerHost />
         </>
       )}
+      <DebugPanelMount />
     </AppProvider>
   );
 }
@@ -680,7 +696,7 @@ const routes: RouteObject[] = [
           { path: "verify-email", element: <EmailVerification /> },
           { path: "forgot-password", element: <PasswordRecovery /> },
           { path: "reset-password", element: <PasswordRecovery reset /> },
-          { path: "welcome", element: <WelcomeOnboarding /> },
+          { path: "welcome", element: <Navigate replace to="/workspace" /> },
           {
             path: "workspace",
             element: <WorkspaceLayout />,
@@ -714,6 +730,7 @@ const routes: RouteObject[] = [
               {
                 element: <AccountLayout />,
                 children: [
+                  { path: "profile", element: <ProfileSettings /> },
                   { path: "settings", element: <Settings /> },
                   { path: "business-card", element: <Navigate replace to="/business-card" /> },
                   { path: "account", element: <AccountSettings /> },

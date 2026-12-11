@@ -5,7 +5,7 @@ import { request } from "../../services/api";
 import type { FoundryServices } from "../../services/contracts";
 
 /** What the platform search finds, in the order its scopes are listed. */
-export type SearchGroup = "projects" | "people" | "marketplace" | "courses" | "hubs" | "games";
+export type SearchGroup = "projects" | "testing" | "people" | "marketplace" | "courses" | "hubs" | "games";
 export type SearchHit = {
   key: string;
   group: SearchGroup;
@@ -73,6 +73,34 @@ export const SEARCH_SOURCES: Record<
       tag: project.stage ? enumLabel(project.stage) : "Project",
       to: foundryUrl(`/projects/${encodeURIComponent(project.id)}`)
     }));
+  },
+  async testing(query) {
+    const { testingApi, TARGET_KIND_LABELS } = await import("../../services/testing");
+    const page = await testingApi.list({ q: query, limit: GROUP_LIMIT });
+    return (page.items || []).slice(0, GROUP_LIMIT).map(item => {
+      const bounty =
+        item.bountyPerTesterCents > 0
+          ? `$${(item.bountyPerTesterCents / 100).toFixed(item.bountyPerTesterCents % 100 === 0 ? 0 : 2)}`
+          : "Free";
+      const slots =
+        item.openSlots > 0
+          ? `${item.openSlots} ${item.openSlots === 1 ? "slot" : "slots"} open`
+          : "Full";
+      return {
+        key: `testing:${item.id}`,
+        group: "testing",
+        title: item.title,
+        meta: [
+          TARGET_KIND_LABELS[item.targetKind] || item.targetKind,
+          slots,
+          item.creator?.name ? `by ${item.creator.name}` : ""
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        tag: bounty,
+        to: foundryUrl(`/testing/${encodeURIComponent(item.id)}`)
+      };
+    });
   },
   async people(query, { catalog }) {
     const page = await requireCatalog(catalog).people({

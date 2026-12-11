@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowSquareOut,
   Check,
   Clock,
@@ -14,7 +15,8 @@ import {
   Plus,
   PushPin,
   Trash,
-  Warning
+  Warning,
+  X
 } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -57,6 +59,7 @@ import {
   SubmissionMediaCard
 } from "./shared";
 import "./testing.css";
+import "../components/NextStepBar.css";
 
 type ScenarioDraftState = {
   scenarioId: string;
@@ -179,6 +182,8 @@ export function TestingClaimWorkbench() {
   const [uploadingTaskIndex, setUploadingTaskIndex] = useState<number | null>(null);
   const [envInfo, setEnvInfo] = useState<SubmissionEnvironment>(() => detectBrowserEnvironment());
   const [submitting, setSubmitting] = useState(false);
+  const [justSubmitted, setJustSubmitted] = useState(false);
+  const [nextStepsDismissed, setNextStepsDismissed] = useState(false);
   const [validationError, setValidationError] = useState("");
 
   // Release / Flag Broken Build modal
@@ -263,6 +268,8 @@ export function TestingClaimWorkbench() {
     setLoading(true);
     draftHydratedRef.current = false;
     setDraftRestored(false);
+    setJustSubmitted(false);
+    setNextStepsDismissed(false);
     setUnlockedStepIndex(0);
     const controller = new AbortController();
     void load(controller.signal);
@@ -761,6 +768,8 @@ export function TestingClaimWorkbench() {
         glintSessionIds: data.claim.glintSessionIds || []
       });
       clearLocalDraft(claimId);
+      setJustSubmitted(true);
+      setNextStepsDismissed(false);
       toast(
         data.claim.bountyCents > 0
           ? "Report submitted. The creator has 72 hours to preview and pay directly via Stripe."
@@ -1782,6 +1791,47 @@ export function TestingClaimWorkbench() {
         ) : (
           /* Post-submission read-only & Appeal / Rate Creator view */
           <div className="testing-stack">
+            {(justSubmitted || claim.status === "submitted") && !nextStepsDismissed && (
+              <section
+                className="next-step-bar"
+                role="status"
+                aria-label="Next steps after submitting test report"
+              >
+                <div className="next-step-bar-head">
+                  <div className="next-step-bar-copy">
+                    <span className="next-step-bar-eyebrow">Report submitted</span>
+                    <h2 className="next-step-bar-title">
+                      {claim.bountyCents > 0
+                        ? "Your paid test report is with the creator"
+                        : "Your test report is in review"}
+                    </h2>
+                    <p className="next-step-bar-body">
+                      {claim.bountyCents > 0
+                        ? "Claim another open test while the creator reviews and sends your payout."
+                        : "Pick up another open test to build your rank, or track your review status."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="next-step-bar-dismiss"
+                    aria-label="Dismiss next steps"
+                    onClick={() => setNextStepsDismissed(true)}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="next-step-bar-actions">
+                  <Link className="button small" to="/testing">
+                    Browse More Open Tests
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                  <Link className="button subtle small" to="/workspace/testing">
+                    Track Rank &amp; Payouts
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </div>
+              </section>
+            )}
             {submission?.isPaid && submission.paymentStatus === "awaiting_payment" && (
               <section className="testing-banner is-info">
                 <strong>Awaiting Creator Payment ({formatCountdown(claim.reviewDeadlineAt, nowMs)})</strong>

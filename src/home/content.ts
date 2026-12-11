@@ -1,7 +1,7 @@
 export const homeCopy = {
   headline: "Build, test, ship, and play software and games.",
   introduction:
-    "One account across four tools: team Hubs in Alloy, 0%-fee playtesting, Package X-Ray Marketplace and Courses on Foundry, and browser games on Glint.",
+    "One free account for browser games (Glint), 0%-fee human playtesting, team hubs and devlogs (Alloy), and inspected tools and courses.",
   description:
-    "Build, test, ship, and play software and games under one account: Foundry Projects and Alloy Hubs, 0%-fee merit-ranked Tester Suite, Package X-Ray Marketplace and Courses, and Glint browser arcade."
+    "Build, test, ship, and play software and games under one account: Foundry Projects and team hubs in Alloy, 0%-fee human playtesting, inspected Marketplace tools and courses, and browser games on Glint."
 };

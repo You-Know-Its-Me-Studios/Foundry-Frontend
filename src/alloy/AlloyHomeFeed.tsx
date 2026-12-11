@@ -24,6 +24,7 @@ import { alloyPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { Avatar, ErrorNotice, Loading } from "./ui";
 import { FamilyBar } from "../components/FamilyBar";
+import { PlatformSearch } from "../components/search/PlatformSearch";
 import { errorText, useAction } from "./state";
 import {
   HOME_TAGS,
@@ -877,6 +878,7 @@ export function AlloyPublicHome({
         app="alloy"
         home={alloyPath("/alloy")}
         className="alloy-public-head"
+        search={<PlatformSearch app="alloy" />}
         actions={
           verifyRequired ? (
             <Link

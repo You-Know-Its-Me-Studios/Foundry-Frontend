@@ -37,6 +37,7 @@ import {
   type MarketCategory
 } from "../domain/marketplace";
 import { marketSearchFilters, marketSearchResource } from "../app/pageResources";
+import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
 const category = (value: MarketCategory, label: string): QuickFilter => ({
@@ -424,8 +425,19 @@ export function Marketplace() {
                       Reset Filters
                     </button>
                   ) : (
-                    <Link className="button subtle" to="/learning/resources">
-                      Explore Resources
+                    <Link
+                      className="button"
+                      to={
+                        person
+                          ? "/workspace/marketplace/products/new"
+                          : authenticationPath(
+                              "/register",
+                              "foundry",
+                              "/workspace/marketplace/products/new"
+                            )
+                      }
+                    >
+                      Publish a Product
                     </Link>
                   )
                 }
@@ -440,7 +452,7 @@ export function Marketplace() {
               />
             ))}
         </DataState>
-        {state.data && !state.data.items.length && creatorPrompt}
+        {state.data && !state.data.items.length && params.size > 0 && creatorPrompt}
         {state.data && (
           <PageNavigation
             page={state.data.page}

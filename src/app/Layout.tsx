@@ -62,6 +62,7 @@ function pendingTitle(path: string) {
       {
         files: "My Files",
         notifications: "Notifications",
+        profile: "Profile & Links",
         storefront: "Storefront",
         store: "My Store",
         projects: "Projects",
@@ -270,9 +271,10 @@ function FoundryLayout() {
           </Suspense>
         </PageLoadingScope>
       </main>
-      {!isHome && !standalonePage && <FoundryFooter />}
+      {!isHome && !standalonePage && <FoundryFooter compact={workspaceRoute} />}
     </div>
   );
+  const isAuthPath = isAuthenticationPath(location.pathname);
   return (
     <>
       <a className="skip-link" href="#main">
@@ -280,7 +282,9 @@ function FoundryLayout() {
       </a>
       <MaintenanceNotice />
       {application === "foundry" && <MessagesHost />}
-      {application === "foundry" && !standalonePage && <AmityWidgetHost surface="foundry" />}
+      {application === "foundry" && signedIn && !standalonePage && !isAuthPath && (
+        <AmityWidgetHost surface="foundry" />
+      )}
       {!standalonePage && (
         <FoundryHeader
           pathname={location.pathname}
@@ -291,8 +295,9 @@ function FoundryLayout() {
           account={<HeaderAccount />}
           drawerAccount={<HeaderDrawerAccount />}
           notificationCount={notificationSummary?.unread}
-          content={!!workspace?.areas.includes("content")}
-          rail={!isAuthenticationPath(location.pathname) && !(isHome && !hasRailSession)}
+          workspace={workspace}
+          desktopRail={!isAuthPath && !(isHome && !hasRailSession)}
+          phoneNav={!isAuthPath}
         />
       )}
       {contentArea}

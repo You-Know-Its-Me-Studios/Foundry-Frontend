@@ -6,6 +6,7 @@ import "../styles/tokens.css";
 import "../styles/family.css";
 import "./brand.css";
 import { AppProvider } from "../app/state";
+import { isRealDebugCapable, subscribeDebugCapable } from "../services/api";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "../uploads/UploadManager";
 import { GlintLoader } from "./brand";
@@ -20,6 +21,21 @@ const GlintApp = lazyPage(() => import("./GlintApp").then(module => ({ default: 
 const IdentityComplete = lazyPage(() =>
   import("../pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
 );
+const DebugPanelHost = React.lazy(() => import("../debug/DebugPanelHost"));
+
+function DebugPanelMount() {
+  const capable = React.useSyncExternalStore(
+    subscribeDebugCapable,
+    isRealDebugCapable,
+    () => false
+  );
+  if (!capable) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <DebugPanelHost />
+    </React.Suspense>
+  );
+}
 
 function GlintRoot() {
   return (
@@ -29,6 +45,7 @@ function GlintRoot() {
       <Outlet />
       <UsageLimitNotice />
       <UploadManagerHost />
+      <DebugPanelMount />
     </AppProvider>
   );
 }

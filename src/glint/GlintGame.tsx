@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowsIn,
@@ -14,7 +14,7 @@ import {
 import { useApp } from "../app/state";
 import { RatingBadge } from "../components/RatingBadge";
 import { authenticationPath } from "../domain/application";
-import { foundryUrl, glintPath } from "../domain/origins";
+import { glintPath } from "../domain/origins";
 import { glintApi, glintSdkApi, type GlintGamePage as GamePageData } from "./api";
 import { GlintLoader } from "./brand";
 import { MuteIcon, SessionEnded, useGameSession } from "./player";
@@ -442,19 +442,6 @@ export function GlintGamePage() {
       </div>
 
       <MoreFromCreator data={data} />
-
-      <section className="glint-band" aria-label="Publish on Glint Studio">
-        <div className="glint-band-copy">
-          <h2>Publish your browser game free on Glint Studio</h2>
-          <p>
-            Ship HTML5, WebGL, Godot, Unity, or Phaser games with cloud saves, leaderboards, multiplayer rooms, and{" "}
-            <a href={foundryUrl("/")}>Foundry</a> creator tools.
-          </p>
-        </div>
-        <Link className="glint-button" to={glintPath("/studio")}>
-          Open Glint Studio
-        </Link>
-      </section>
 
       {lightboxIndex !== null && (
         <ScreenshotLightbox

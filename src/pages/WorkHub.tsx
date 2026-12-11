@@ -30,7 +30,7 @@ const titles: Partial<Record<CommunityKind, string>> = {
 const actions: Partial<Record<CommunityKind, string>> = {
   resources: "Create Resource",
   sessions: "Host a Session",
-  submissions: "Find a Practice Brief",
+  submissions: "Browse Marketplace",
   contributions: "Record a Contribution",
   references: "Write an Owner Reference",
   engagements: "Propose Paid Work",
@@ -317,7 +317,7 @@ function LegacyWorkHub({
       : !["rolePlans", "wrapUps"].includes(kind) || ownsProject);
   const create =
     kind === "submissions"
-      ? "/learning/resources?kind=example"
+      ? "/marketplace"
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
     <>

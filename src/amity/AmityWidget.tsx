@@ -25,14 +25,14 @@ function AmityAvatarMark() {
   );
 }
 
-/** Amity AI trigger in the shared family bar. Opens the in-browser floating widget across every
- * app. On apps with a bottom-right floating launcher (Foundry and Glint), this stays mobile-only;
- * pass `desktopVisible` (Alloy) to keep it in the navbar on desktop too. */
+/** Amity AI trigger in the shared family bar across Foundry (signed-in), Alloy, and Glint Studio.
+ * Opens the in-browser Amity dialog without a persistent floating corner bubble. */
 export function AmityHeaderButton({
   surface,
-  desktopVisible = false
+  desktopVisible: _desktopVisible = true
 }: {
   surface: AmityWidgetSurface;
+  /** Kept for caller compatibility; the top-bar header button is always visible across viewports. */
   desktopVisible?: boolean;
 }) {
   const open = useAmityWidgetOpen();
@@ -41,13 +41,10 @@ export function AmityHeaderButton({
   return (
     <button
       type="button"
-      className={
-        desktopVisible
-          ? "family-bar-icon family-bar-amity"
-          : "family-bar-icon family-bar-amity amity-mobile-header-btn"
-      }
+      className="family-bar-icon family-bar-amity"
       data-surface={surface}
       aria-label={open ? "Close Amity AI" : "Open Amity AI"}
+      title="Amity AI"
       aria-expanded={open}
       aria-controls="amity-widget-dialog"
       onClick={toggleAmityWidget}
@@ -57,13 +54,14 @@ export function AmityHeaderButton({
   );
 }
 
-/** Mounted once per host shell (Foundry, Alloy, Glint Arcade, or Glint Studio). Renders the
- * floating launcher (unless `hideLauncher` is set) and lazily mounts the in-browser dialog. */
+/** Mounted once per authorized host shell (Foundry signed-in, Alloy, and Glint Studio). Lazily
+ * mounts the in-browser dialog when toggled from `AmityHeaderButton`. */
 export function AmityWidgetHost({
   surface,
-  hideLauncher = false
+  hideLauncher: _hideLauncher = true
 }: {
   surface: AmityWidgetSurface;
+  /** Kept for caller compatibility; the floating corner launcher has been replaced by the top-bar button. */
   hideLauncher?: boolean;
 }) {
   const open = useAmityWidgetOpen();
@@ -74,29 +72,11 @@ export function AmityWidgetHost({
     if (!allowed && open) closeAmityWidget();
   }, [allowed, open]);
 
-  if (!allowed) return null;
+  if (!allowed || !open) return null;
 
   return (
-    <>
-      {!open && !hideLauncher && (
-        <button
-          type="button"
-          className="amity-floating-launcher"
-          data-surface={surface}
-          aria-label="Open Amity AI"
-          aria-expanded={false}
-          aria-controls="amity-widget-dialog"
-          onClick={toggleAmityWidget}
-        >
-          <AmityAvatarMark />
-          <span>Amity AI</span>
-        </button>
-      )}
-      {open && (
-        <Suspense fallback={null}>
-          <AmityWidgetDialog surface={surface} />
-        </Suspense>
-      )}
-    </>
+    <Suspense fallback={null}>
+      <AmityWidgetDialog surface={surface} />
+    </Suspense>
   );
 }

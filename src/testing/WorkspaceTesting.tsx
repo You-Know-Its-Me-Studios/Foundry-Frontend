@@ -4,6 +4,7 @@ import { useApp, usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, Empty, ErrorBox, PageHead } from "../components/ui";
+import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
 import { isRequestCancelled } from "../services/connection";
 import { openStripeWindow } from "../services/stripe-window";
@@ -156,14 +157,23 @@ export function WorkspaceTesting() {
           <PageHead
             eyebrow="Workspace · Testing"
             title="My Tests"
-            body="Sign in to track your Tester Rank, active claims, hosted test requests, and direct C2C payments."
+            body="Sign in or create an account to track your Tester Rank, active claims, hosted test requests, and direct Stripe payouts."
           />
           <section className="testing-panel">
             <div className="testing-row">
-              <Link className="button" to="/sign-in?next=%2Fworkspace%2Ftesting">
+              <Link
+                className="button"
+                to={authenticationPath("/register", "foundry", "/workspace/testing")}
+              >
+                Create Account
+              </Link>
+              <Link
+                className="button subtle"
+                to={authenticationPath("/sign-in", "foundry", "/workspace/testing")}
+              >
                 Sign In
               </Link>
-              <Link className="button subtle" to="/testing">
+              <Link className="text-link" to="/testing">
                 Browse Open Tests
               </Link>
             </div>
@@ -236,13 +246,13 @@ export function WorkspaceTesting() {
           body="Your earned Tester Rank, active claims, hosted build requests, and direct 0%-fee Stripe payments."
           actions={
             <div className="testing-row">
-              <Link className="button" to="/testing/new">
-                <Plus size={15} aria-hidden="true" />
-                Post a Test Request
-              </Link>
-              <Link className="button subtle" to="/testing">
+              <Link className={hostedRequests.length > 0 ? "button subtle" : "button"} to="/testing">
                 Browse Open Tests
                 <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <Link className={hostedRequests.length > 0 ? "button" : "button subtle"} to="/testing/new">
+                <Plus size={15} aria-hidden="true" />
+                Post a Build
               </Link>
             </div>
           }
@@ -270,12 +280,23 @@ export function WorkspaceTesting() {
               <TierBadge tier={reputation.tier} />
             </div>
 
+            <div className="testing-env-strip">
+              <strong>Merit Rank path:</strong>
+              <span>Free (3 tests) -&gt; Proven -&gt; Paid -&gt; Trusted -&gt; Top-Tier</span>
+            </div>
+
             <div className="testing-escrow-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
-              <div className="testing-stat-tile">
+              <div
+                className="testing-stat-tile"
+                title="Weighted average rating from creators across your completed test reports (1 to 5 scale)."
+              >
                 <span className="testing-stat-label">QualityScore</span>
                 <strong className="testing-stat-value">{formatQualityScore(reputation)}</strong>
               </div>
-              <div className="testing-stat-tile">
+              <div
+                className="testing-stat-tile"
+                title="Percentage of claimed slots you submitted before the deadline (excludes penalty-free 30m releases)."
+              >
                 <span className="testing-stat-label">Completion Rate</span>
                 <strong className="testing-stat-value">{formatCompletionRate(reputation)}</strong>
               </div>
@@ -547,7 +568,7 @@ export function WorkspaceTesting() {
                 <Empty
                   icon="project"
                   title="No hosted test requests"
-                  body="Post a $0 open community test or pay-on-approval C2C test to collect structured feedback."
+                  body="Post a $0 open community test or pay-on-approval direct test to collect structured feedback."
                   action={
                     <Link className="button" to="/testing/new">
                       Post a Test Request

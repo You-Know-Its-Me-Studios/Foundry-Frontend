@@ -100,6 +100,26 @@
   color: var(--family-bar-ink);
 }
 
+.platform-search-kbd {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: none;
+  padding: 2px 6px;
+  border: 1px solid var(--family-bar-field-edge);
+  border-radius: var(--radius-sm);
+  color: var(--family-bar-muted);
+  font: 500 12px / 1.2 var(--font-mono);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .platform-search-kbd {
+    display: inline-block;
+  }
+}
+
 /* ---------- Results panel ----------
  * family.css's .family-popover gives it the popover's surface, edge, corners and shadow, and the
  * page's focus ring inside the always-dark bar. */

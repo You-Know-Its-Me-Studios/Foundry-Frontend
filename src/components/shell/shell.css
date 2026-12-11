@@ -79,6 +79,60 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+.app-rail-group-collapsible {
+  gap: 2px;
+}
+.app-rail-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.app-rail-group-toggle:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.app-rail-group-toggle-strip-icon {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-3);
+}
+.app-rail-group-toggle-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-rail-group-caret {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--ink-3);
+}
+.app-rail-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .app-rail-item {
   position: relative;
   display: flex;
@@ -196,6 +250,29 @@
   padding: 8px;
   border-top: 1px solid var(--line);
 }
+.app-rail-foot-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.app-rail-foot-label {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.app-rail-foot-quiet .app-rail-item {
+  min-height: 34px;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+}
+.app-rail-foot-quiet .app-rail-item:hover {
+  color: var(--ink);
+}
+.app-rail-foot-quiet .app-rail-icon > :is(svg, img) {
+  width: 17px;
+  height: 17px;
+}
 .app-rail-collapse {
   color: var(--ink-2);
 }
@@ -250,6 +327,23 @@
   }
   .app-rail-group-label {
     display: none;
+  }
+  .app-rail-group-toggle {
+    justify-content: center;
+    min-height: 40px;
+    padding: 0;
+  }
+  .app-rail-group-toggle-strip-icon {
+    display: inline-grid;
+  }
+  .app-rail-group-toggle-label,
+  .app-rail-group-caret {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .app-rail-item {
     justify-content: center;
@@ -650,6 +744,10 @@ button.phone-drawer-link {
 .account-menu-panel .family-switch-copy small {
   color: var(--ink-2);
   font-size: 12px;
+}
+.account-menu-debug > button {
+  color: var(--ink-2);
+  font-size: 13px;
 }
 .account-menu-sign-out > button,
 .account-menu-sign-out > button > svg {
