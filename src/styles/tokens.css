@@ -488,6 +488,9 @@ small,
   max-width: 100%;
   min-width: 0;
 }
+.actions > .field {
+  margin-bottom: 0;
+}
 .form-stack {
   display: grid;
   gap: var(--foundry-section-gap, var(--space-6));

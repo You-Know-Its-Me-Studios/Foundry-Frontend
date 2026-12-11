@@ -311,7 +311,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <ContentRatingSummary value={p.contentRating} />
                   {/* As on the product's card: a preorder has no files to inspect yet. */}
                   {p.releaseState !== "preorder" && (
-                    <PackageXRayBadge size="large" iconSize={18} />
+                    <PackageXRayBadge size="large" iconSize={32} />
                   )}
                 </div>
                 <div className="commerce-product-title-row detail-title-row">

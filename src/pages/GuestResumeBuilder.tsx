@@ -782,27 +782,25 @@ export function GuestResumeBuilder() {
                         />
                       </Field>
                     </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 12 }}>
-                      <div style={{ flex: "1 1 180px" }}>
-                        <Field label="Dates">
-                          <input
-                            type="text"
-                            value={item.dates}
-                            placeholder="2019 – 2023"
-                            onChange={event =>
-                              setState(prev => ({
-                                ...prev,
-                                education: prev.education.map((row, i) =>
-                                  i === idx ? { ...row, dates: event.target.value } : row
-                                )
-                              }))
-                            }
-                          />
-                        </Field>
-                      </div>
+                    <div className="toolkit-inline-form">
+                      <Field label="Dates">
+                        <input
+                          type="text"
+                          value={item.dates}
+                          placeholder="2019 – 2023"
+                          onChange={event =>
+                            setState(prev => ({
+                              ...prev,
+                              education: prev.education.map((row, i) =>
+                                i === idx ? { ...row, dates: event.target.value } : row
+                              )
+                            }))
+                          }
+                        />
+                      </Field>
                       <button
                         type="button"
-                        className="button subtle small"
+                        className="button subtle"
                         onClick={() =>
                           setState(prev => ({
                             ...prev,

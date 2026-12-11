@@ -221,7 +221,7 @@ export function MarketCard({
           ) : null}
           {/* A preorder has no files yet; anything else downloads through Package X-Ray inspection. */}
           {product.releaseState !== "preorder" && (
-            <PackageXRayBadge size="small" />
+            <PackageXRayBadge size="small" iconSize={32} />
           )}
         </div>
       </BrowseCardMain>

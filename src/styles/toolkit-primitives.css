@@ -115,6 +115,31 @@
   gap: 12px;
 }
 
+.toolkit-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.toolkit-inline-form > .field {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.toolkit-inline-form > .button {
+  flex: 0 0 auto;
+  min-height: var(--control-40);
+  white-space: nowrap;
+}
+
+.toolkit-card > .field,
+.toolkit-grid-2 > .field,
+.toolkit-doc-preview > .field {
+  margin-bottom: 0;
+}
+
 .toolkit-actions {
   display: flex;
   flex-wrap: wrap;

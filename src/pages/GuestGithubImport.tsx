@@ -236,20 +236,18 @@ export function GuestGithubImport() {
           </div>
 
           <form className="form-stack" onSubmit={handleSubmit}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
-              <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-                <Field label="Repository URL">
-                  <input
-                    type="url"
-                    required
-                    maxLength={2048}
-                    placeholder="https://github.com/owner/repository"
-                    value={url}
-                    disabled={loading}
-                    onChange={event => setUrl(event.target.value)}
-                  />
-                </Field>
-              </div>
+            <div className="toolkit-inline-form">
+              <Field label="Repository URL">
+                <input
+                  type="url"
+                  required
+                  maxLength={2048}
+                  placeholder="https://github.com/owner/repository"
+                  value={url}
+                  disabled={loading}
+                  onChange={event => setUrl(event.target.value)}
+                />
+              </Field>
               <button type="submit" className="button" disabled={loading}>
                 <Code size={16} aria-hidden="true" />
                 {loading ? "Reading Repository…" : "Generate Preview"}
