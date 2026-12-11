@@ -8,9 +8,160 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 12px;
+  gap: 8px 12px;
+}
+.headerLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.headerMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tierPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--radius-small, 6px);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+}
+.tierGood {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: color-mix(in srgb, var(--success) 38%, transparent);
+}
+.tierWarn {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning) 38%, transparent);
+}
+.tierDanger {
+  color: var(--error);
+  background: var(--error-bg);
+  border-color: color-mix(in srgb, var(--error) 42%, transparent);
+}
+.engineChip {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text, var(--text));
+  background: color-mix(in srgb, var(--accent, #5266f7) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #5266f7) 35%, transparent);
+  border-radius: var(--radius-small, 6px);
+}
+.diffBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  border-radius: var(--radius-control, 10px);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+}
+.diffClean {
+  background: var(--success-bg);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+}
+.diffClean strong {
+  color: var(--success);
+}
+.diffDrift {
+  background: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+}
+.diffDrift strong {
+  color: var(--warning);
+}
+.pillGood {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
+}
+.pillWarn {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning) 38%, transparent);
+}
+.pillDanger {
+  color: var(--error);
+  background: var(--error-bg);
+  border-color: color-mix(in srgb, var(--error) 42%, transparent);
+}
+.cliBox {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control, 8px);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.cliHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.cliTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cliTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cliTab {
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.cliTab[aria-pressed="true"] {
+  color: var(--accent-text, var(--text));
+  background: color-mix(in srgb, var(--accent, #5266f7) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #5266f7) 45%, transparent);
+}
+.cliCmdRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.cliCode {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 .header h3 {
   display: inline-flex;

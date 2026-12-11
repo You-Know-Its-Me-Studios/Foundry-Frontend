@@ -90,10 +90,63 @@ export type ProfileProof = {
   proofline: { earned: boolean };
 };
 
+export type BinaryXRaySummary = {
+  inspectedCount: number;
+  formats: ("pe" | "macho" | "elf")[];
+  signedCount: number;
+  unsignedCount: number;
+  packedCount: number;
+  maxEntropy: number;
+  signers: string[];
+  suspiciousApis: string[];
+  processInjectionSuspected: boolean;
+  keyloggingSuspected: boolean;
+  stringsScanned: boolean;
+};
+
+export type ApkXRaySummary = {
+  packageName?: string;
+  versionName?: string;
+  minSdk?: number;
+  targetSdk?: number;
+  signed: boolean;
+  signerSubject?: string;
+  signerSha256?: string;
+  debuggable: boolean;
+  cleartextTraffic: boolean;
+  permissionCount: number;
+  dangerousPermissions: string[];
+};
+
+export type SupplyChainXRaySummary = {
+  hiddenUnicodeDetected: boolean;
+  bidiControlDetected: boolean;
+  aiPromptInjectionSuspected: boolean;
+  installHooks: string[];
+  exfilIndicators: string[];
+  deceptiveFilenames: boolean;
+};
+
+export type XRayTrustTier = "transparent_source" | "signed_binary" | "unsigned_binary" | "non_code" | "flagged";
+
+export type PublicReleaseXRayDiff = {
+  previousVersion: string | null;
+  hasChanges: boolean;
+  addedHosts: string[];
+  addedTouchpoints: string[];
+  addedInstallHooks: string[];
+  addedExfilIndicators: string[];
+  addedDangerousApkPermissions: string[];
+  addedBinaryCount: number;
+  addedUnsignedBinaryCount: number;
+  signerChanged: boolean;
+  newlyFlagged: boolean;
+};
+
 /** Package X-Ray: an automated static summary of a package file. Counts, flags, public hostnames
  * and extensions only; it never describes or exposes the package's code. */
 export type PackageXRay = {
-  version: "1.0.0";
+  version: "1.0.0" | "2.0.0";
   totalFiles: number;
   readableSourceFiles: number;
   binaryFiles: number;
@@ -113,6 +166,10 @@ export type PackageXRay = {
     registryOrSystemConfig: boolean;
     credentialOrEnvPaths: boolean;
   };
+  trustTier?: XRayTrustTier;
+  binaryAnalysis?: BinaryXRaySummary;
+  apkAnalysis?: ApkXRaySummary;
+  supplyChain?: SupplyChainXRaySummary;
   analyzedAt: string;
 };
 export type PublicFileXRay = {
@@ -127,6 +184,7 @@ export type PublicFileXRay = {
 export type ProductXRay = {
   productId: string;
   releaseVersion: string | null;
+  releaseDiff?: PublicReleaseXRayDiff;
   files: PublicFileXRay[];
   publisher: { verified: boolean; shippedCount: number; prooflineEarned: boolean };
 };

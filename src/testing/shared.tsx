@@ -72,6 +72,14 @@ export function ScanStateBadge({ state }: { state: BuildScanState }) {
   return <span className={`testing-chip ${info.tone}`.trim()}>{info.label}</span>;
 }
 
+const TRUST_TIER_CHIP: Record<string, { label: string; tone: string }> = {
+  transparent_source: { label: "Transparent Source", tone: "is-ok" },
+  signed_binary: { label: "Signed Binary", tone: "is-ok" },
+  unsigned_binary: { label: "Unsigned Binary", tone: "is-warning" },
+  non_code: { label: "Media & Assets", tone: "" },
+  flagged: { label: "Flagged Signals", tone: "is-danger" }
+};
+
 export function PackageXRaySafetyCard({
   requestId,
   scanState,
@@ -88,6 +96,20 @@ export function PackageXRaySafetyCard({
   const activeTouchpoints = Object.entries(xray?.touchpoints || {})
     .filter(([, value]) => Boolean(value))
     .map(([key]) => key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " "));
+  const tier = xray?.trustTier ? TRUST_TIER_CHIP[xray.trustTier] : undefined;
+  const apk = xray?.apkAnalysis;
+  const bin = xray?.binaryAnalysis;
+  const sc = xray?.supplyChain;
+  const scAlerts = sc
+    ? [
+        ...(sc.hiddenUnicodeDetected ? ["Hidden Unicode"] : []),
+        ...(sc.bidiControlDetected ? ["Trojan Source Bidi"] : []),
+        ...(sc.aiPromptInjectionSuspected ? ["AI Prompt Injection"] : []),
+        ...(sc.deceptiveFilenames ? ["Deceptive Filename"] : []),
+        ...sc.installHooks,
+        ...sc.exfilIndicators
+      ]
+    : [];
 
   return (
     <section className="testing-xray-card" aria-label="Package X-Ray Safety Card">
@@ -96,6 +118,7 @@ export function PackageXRaySafetyCard({
           <ShieldCheck size={18} aria-hidden="true" />
           <strong>Package X-Ray Safety Card</strong>
           <ScanStateBadge state={scanState} />
+          {tier && <span className={`testing-chip ${tier.tone}`.trim()}>{tier.label}</span>}
         </div>
         {canDownload && scanState === "passed" && (
           <a
@@ -141,6 +164,100 @@ export function PackageXRaySafetyCard({
               </>
             )}
           </div>
+
+          {apk && (
+            <div className="testing-xray-meta">
+              <div>
+                <div className="testing-stat-label">Android Package</div>
+                <div className="testing-mono">
+                  {apk.packageName || "Android APK"}
+                  {apk.versionName ? ` (v${apk.versionName})` : ""}
+                </div>
+                <div className="testing-muted">
+                  SDK {apk.minSdk ?? "?"}-{apk.targetSdk ?? "?"} · {apk.debuggable ? "Debuggable" : "Release build"}
+                </div>
+              </div>
+              <div>
+                <div className="testing-stat-label">APK Signing Certificate</div>
+                <div>
+                  <span className={`testing-chip ${apk.signed ? "is-ok" : "is-warning"}`}>
+                    {apk.signed ? `Signed${apk.signerSubject ? `: ${apk.signerSubject}` : ""}` : "Unsigned APK"}
+                  </span>
+                </div>
+                {apk.signerSha256 && (
+                  <div className="testing-mono testing-muted">Cert: {apk.signerSha256.slice(0, 16)}…</div>
+                )}
+              </div>
+              <div>
+                <div className="testing-stat-label">
+                  Android Permissions ({apk.permissionCount} total · {apk.dangerousPermissions.length} sensitive)
+                </div>
+                {apk.dangerousPermissions.length ? (
+                  <div className="testing-host-list">
+                    {apk.dangerousPermissions.map(perm => (
+                      <span key={perm} className="testing-chip is-warning">
+                        {perm}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="testing-chip is-ok">0 sensitive permissions</span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {bin && (
+            <div>
+              <div className="testing-stat-label">Binary &amp; Code Signing</div>
+              <div className="testing-host-list">
+                {bin.signedCount > 0 && (
+                  <span className="testing-chip is-ok">
+                    {bin.signers.length ? `Signed: ${bin.signers.join(", ")}` : `Code-Signed (${bin.signedCount})`}
+                  </span>
+                )}
+                {bin.unsignedCount > 0 && (
+                  <span className="testing-chip is-warning">
+                    Unsigned {bin.unsignedCount === 1 ? "binary" : `binaries (${bin.unsignedCount})`}
+                  </span>
+                )}
+                {bin.formats.map(fmt => (
+                  <span key={fmt} className="testing-chip testing-mono">
+                    {fmt.toUpperCase()}
+                  </span>
+                ))}
+                {bin.inspectedCount > 0 && (
+                  <span className={`testing-chip ${bin.packedCount > 0 ? "is-danger" : ""}`.trim()}>
+                    {bin.packedCount > 0
+                      ? `Packed (entropy ${bin.maxEntropy.toFixed(2)})`
+                      : `Entropy ${bin.maxEntropy.toFixed(2)} (normal)`}
+                  </span>
+                )}
+                {bin.stringsScanned && <span className="testing-chip">Binary strings scanned</span>}
+              </div>
+            </div>
+          )}
+
+          {sc && (
+            <div>
+              <div className="testing-stat-label">AI &amp; Supply-Chain Shield</div>
+              {scAlerts.length === 0 ? (
+                <div className="testing-host-list">
+                  <span className="testing-chip is-ok">0 hidden Unicode</span>
+                  <span className="testing-chip is-ok">0 install hooks</span>
+                  <span className="testing-chip is-ok">0 exfil sinks</span>
+                </div>
+              ) : (
+                <div className="testing-host-list">
+                  {scAlerts.map(item => (
+                    <span key={item} className="testing-chip is-danger">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {xraySummary.sha256 && (
             <div>

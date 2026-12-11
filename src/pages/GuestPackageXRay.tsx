@@ -23,6 +23,7 @@ import { PageFrame } from "../components/PageFrame";
 import { ErrorBox, PageHead } from "../components/ui";
 import { zipStored } from "../member-tools/resume/zip";
 import { API_BASE } from "../services/api";
+import type { ApkXRaySummary, BinaryXRaySummary, SupplyChainXRaySummary, XRayTrustTier } from "../services/trust";
 import "../styles/toolkit-primitives.css";
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -49,6 +50,10 @@ type XRaySummary = {
   outboundHostsTruncated: boolean;
   textTruncated: boolean;
   touchpoints: Touchpoints;
+  trustTier?: XRayTrustTier;
+  binaryAnalysis?: BinaryXRaySummary;
+  apkAnalysis?: ApkXRaySummary;
+  supplyChain?: SupplyChainXRaySummary;
   analyzedAt: string;
 };
 
@@ -570,6 +575,91 @@ export function GuestPackageXRay() {
                   </ul>
                 </div>
               </div>
+
+              {result.summary.supplyChain && (
+                <div className="toolkit-divider">
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <ShieldCheck size={18} aria-hidden="true" />
+                    <strong>AI &amp; Supply-Chain Shield</strong>
+                    {result.summary.binaryAnalysis?.stringsScanned && (
+                      <span className="small muted">· Binary strings scanned</span>
+                    )}
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {(() => {
+                      const sc = result.summary.supplyChain;
+                      const flags = [
+                        ...(sc.hiddenUnicodeDetected ? ["Hidden Unicode detected"] : []),
+                        ...(sc.bidiControlDetected ? ["Trojan Source Bidi detected"] : []),
+                        ...(sc.aiPromptInjectionSuspected ? ["AI prompt-injection pattern"] : []),
+                        ...(sc.deceptiveFilenames ? ["Deceptive filename"] : []),
+                        ...sc.installHooks,
+                        ...sc.exfilIndicators
+                      ];
+                      if (flags.length === 0) {
+                        return (
+                          <>
+                            <span className="badge" style={{ background: "var(--success-bg)", color: "var(--success)" }}>
+                              0 hidden Unicode
+                            </span>
+                            <span className="badge" style={{ background: "var(--success-bg)", color: "var(--success)" }}>
+                              0 Bidi / Trojan Source
+                            </span>
+                            <span className="badge" style={{ background: "var(--success-bg)", color: "var(--success)" }}>
+                              0 install / IDE hooks
+                            </span>
+                            <span className="badge" style={{ background: "var(--success-bg)", color: "var(--success)" }}>
+                              0 infostealer / webhook sinks
+                            </span>
+                          </>
+                        );
+                      }
+                      return flags.map(flag => (
+                        <span
+                          key={flag}
+                          className="badge"
+                          style={{ background: "var(--error-bg)", color: "var(--error)", fontWeight: 600 }}
+                        >
+                          {flag}
+                        </span>
+                      ));
+                    })()}
+                  </div>
+                </div>
+              )}
+
+              {result.summary.apkAnalysis && (
+                <div className="toolkit-divider">
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                    <strong>Android APK Manifest</strong>
+                    <span className="small muted">
+                      {result.summary.apkAnalysis.packageName || "Android APK"}
+                      {result.summary.apkAnalysis.versionName ? ` (v${result.summary.apkAnalysis.versionName})` : ""}
+                      {" · "}
+                      {result.summary.apkAnalysis.signed
+                        ? `Signed${result.summary.apkAnalysis.signerSubject ? `: ${result.summary.apkAnalysis.signerSubject}` : ""}`
+                        : "Unsigned APK"}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {result.summary.apkAnalysis.dangerousPermissions.length === 0 ? (
+                      <span className="badge" style={{ background: "var(--success-bg)", color: "var(--success)" }}>
+                        0 sensitive permissions ({result.summary.apkAnalysis.permissionCount} total)
+                      </span>
+                    ) : (
+                      result.summary.apkAnalysis.dangerousPermissions.map(perm => (
+                        <span
+                          key={perm}
+                          className="badge"
+                          style={{ background: "var(--warning-bg)", color: "var(--warning)", fontWeight: 600 }}
+                        >
+                          {perm}
+                        </span>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="toolkit-divider">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

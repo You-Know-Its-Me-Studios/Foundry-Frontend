@@ -1,4 +1,5 @@
 import { API_BASE, request } from "./api";
+import type { ApkXRaySummary, BinaryXRaySummary, SupplyChainXRaySummary, XRayTrustTier } from "./trust";
 
 export const TESTING_LIMITS = {
   minBountyCents: 300,
@@ -259,6 +260,11 @@ export interface PackageXRayView {
   outboundHosts?: string[];
   outboundHostCount?: number;
   touchpoints?: Record<string, boolean>;
+  version?: "1.0.0" | "2.0.0";
+  trustTier?: XRayTrustTier;
+  binaryAnalysis?: BinaryXRaySummary;
+  apkAnalysis?: ApkXRaySummary;
+  supplyChain?: SupplyChainXRaySummary;
 }
 
 export interface TestBuildXRaySummary {

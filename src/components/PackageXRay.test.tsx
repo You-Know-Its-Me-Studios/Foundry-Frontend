@@ -196,3 +196,126 @@ it("shows nothing for a product without a summary, and a retryable error otherwi
   await render();
   expect(host.querySelector('[role="alert"]')?.textContent).toBe("Package X-Ray could not load.");
 });
+
+it("renders v2 trust tier, binary code signing, supply-chain shield, release diff, and local CLI verify commands", async () => {
+  mocks.getProductXRay.mockResolvedValue({
+    ...product([
+      file({
+        filename: "pixel-forge-win64.zip",
+        xray: xray({
+          version: "2.0.0",
+          obfuscationSuspected: false,
+          obfuscationSignals: 0,
+          trustTier: "signed_binary",
+          binaryAnalysis: {
+            inspectedCount: 1,
+            formats: ["pe"],
+            signedCount: 1,
+            unsignedCount: 0,
+            packedCount: 0,
+            maxEntropy: 5.42,
+            signers: ["PixelForge Studio LLC"],
+            suspiciousApis: [],
+            processInjectionSuspected: false,
+            keyloggingSuspected: false,
+            stringsScanned: true
+          },
+          supplyChain: {
+            hiddenUnicodeDetected: false,
+            bidiControlDetected: false,
+            aiPromptInjectionSuspected: false,
+            installHooks: [],
+            exfilIndicators: [],
+            deceptiveFilenames: false
+          }
+        })
+      })
+    ]),
+    releaseDiff: {
+      previousVersion: "1.1.0",
+      hasChanges: false,
+      addedHosts: [],
+      addedTouchpoints: [],
+      addedInstallHooks: [],
+      addedExfilIndicators: [],
+      addedDangerousApkPermissions: [],
+      addedBinaryCount: 0,
+      addedUnsignedBinaryCount: 0,
+      signerChanged: false,
+      newlyFlagged: false
+    }
+  });
+  await render();
+  expect(host.textContent).toContain("X-Ray Inspected: Signed Binary");
+  expect(host.textContent).toContain("X-Ray v2");
+  expect(host.textContent).toContain("Release Diff vs v1.1.0:");
+  expect(host.textContent).toContain("Code-Signed: PixelForge Studio LLC");
+  expect(host.textContent).toContain("Max entropy 5.42 (normal)");
+  expect(host.textContent).toContain("0 hidden Unicode");
+  expect(host.textContent).toContain("(Get-FileHash .\\pixel-forge-win64.zip -Algorithm SHA256).Hash");
+  await act(async () => button("macOS")!.click());
+  expect(host.textContent).toContain("shasum -a 256 ./pixel-forge-win64.zip");
+  await act(async () => button("Linux")!.click());
+  expect(host.textContent).toContain("sha256sum ./pixel-forge-win64.zip");
+});
+
+it("renders Android APK manifest, capability drift banner, and flagged supply-chain signals", async () => {
+  mocks.getProductXRay.mockResolvedValue({
+    ...product([
+      file({
+        filename: "dungeon.apk",
+        xray: xray({
+          version: "2.0.0",
+          trustTier: "flagged",
+          apkAnalysis: {
+            packageName: "com.indie.dungeon",
+            versionName: "1.4.0",
+            minSdk: 24,
+            targetSdk: 34,
+            signed: true,
+            signerSubject: "Indie Dungeon Works",
+            signerSha256: "8a4f2c19".repeat(8),
+            debuggable: false,
+            cleartextTraffic: false,
+            permissionCount: 3,
+            dangerousPermissions: ["RECORD_AUDIO"]
+          },
+          supplyChain: {
+            hiddenUnicodeDetected: true,
+            bidiControlDetected: false,
+            aiPromptInjectionSuspected: false,
+            installHooks: ["npm:postinstall"],
+            exfilIndicators: ["Discord webhook endpoint"],
+            deceptiveFilenames: false
+          }
+        })
+      })
+    ]),
+    releaseDiff: {
+      previousVersion: "1.3.0",
+      hasChanges: true,
+      addedHosts: ["webhook.site"],
+      addedTouchpoints: ["credentialOrEnvPaths"],
+      addedInstallHooks: ["npm:postinstall"],
+      addedExfilIndicators: ["Discord webhook endpoint"],
+      addedDangerousApkPermissions: ["RECORD_AUDIO"],
+      addedBinaryCount: 1,
+      addedUnsignedBinaryCount: 1,
+      signerChanged: true,
+      newlyFlagged: true
+    }
+  });
+  await render();
+  expect(host.textContent).toContain("Flagged Signals");
+  expect(host.textContent).toContain("Capability Drift vs v1.3.0:");
+  expect(host.textContent).toContain("webhook.site");
+  expect(host.textContent).toContain("code-signing certificate changed");
+  expect(host.textContent).toContain("com.indie.dungeon (v1.4.0)");
+  expect(host.textContent).toContain("Signed APK: Indie Dungeon Works");
+  expect(host.textContent).toContain("RECORD_AUDIO");
+  expect(items("Supply-chain signals")).toEqual([
+    "Hidden Unicode detected",
+    "npm:postinstall",
+    "Discord webhook endpoint"
+  ]);
+});
