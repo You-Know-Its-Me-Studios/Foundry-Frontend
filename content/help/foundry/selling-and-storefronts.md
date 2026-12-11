@@ -27,7 +27,7 @@ From your storefront's Products tab, start a new product. The editor has three p
 
 1. **Product & Files**: Title, Category, Release State (Finished, Early Access with a usable build, or Preorder), a one-line Summary, a cover and screenshots with alt text, and your first package.
 2. **Pricing & Licensing**: Free, Fixed Price or Pay What You Want. Each license option uses a Foundry license suited to the category, or the exact upstream license your product ships under. Paid products also need an update entitlement, one of Foundry's refund policies and a Product Tax Classification.
-3. **Details & Rights**: a Description of at least 120 characters, what buyers receive (at least one included item with a name and a description), Compatibility & Requirements, Platforms, optional details such as documentation and dependencies, the [rating questions](/help/foundry/content-ratings#rate-your-product), and Rights Confirmed.
+3. **Details & Rights**: a Description of at least 120 characters, what buyers receive (at least one included item with a name and a description), Compatibility & Requirements, Platforms, optional details such as documentation and dependencies, the [rating questions](/help/foundry/content-ratings#rate-your-game) (for Small Games), and Rights Confirmed.
 
 Complete any remaining required fields shown in the footer, check the listing with **Preview**, and select **Publish Free Product** or **Publish Paid Product**.
 

@@ -1,10 +1,10 @@
 ---
 title: "Content Ratings"
-description: "What Foundry's Everyone, Teen, Mature and Adult ratings mean on Marketplace products, how sellers rate a listing, and what an Adult (18+) rating requires from buyers."
+description: "What Foundry's Everyone, Teen, Mature and Adult ratings mean on games, how creators rate a game, and what an Adult (18+) rating requires from players."
 keywords: [rating, age rating, mature, adult, teen, everyone, content tags, rating questions, wrong rating, age verification, not rated]
 ---
 
-Every Marketplace product has a Foundry content rating based on the seller's answers to a short questionnaire. It isn't an ESRB or IARC rating. Glint games use the same ratings; see [Content Ratings and Identity on Glint](/help/glint/content-ratings-and-identity).
+Every game on Foundry (Glint games and Marketplace Small Games) has a Foundry content rating based on the creator's answers to a short questionnaire. Non-game Marketplace listings (tools, templates, coding assistant tools, workflows, assets, plugins, code components, and audio) do not use content ratings. Foundry ratings are not ESRB or IARC ratings. See also [Content Ratings and Identity on Glint](/help/glint/content-ratings-and-identity).
 
 ## The Ratings
 
@@ -21,9 +21,9 @@ A rating can also carry content tags: Violence, Blood and gore, Sexual content, 
 
 Hover over or tap a rating badge to see what the rating means and which content tags it has.
 
-## Rate Your Product
+## Rate Your Game
 
-Sellers never choose a rating. In the product editor, save your draft, then find Rate your product (Rate your game for Small Games) under Details & Rights. Answer each question, and Foundry assigns the highest rating triggered by your answers along with every matching content tag (for example, Teen with Violence and Language). Choose Apply Rating to save it. You can't edit the result, but you can choose Retake questions at any time.
+Creators never choose a rating. In the game editor (or product editor for Small Games), save your draft, then find Rate your game under Details & Rights. Answer each question, and Foundry assigns the highest rating triggered by your answers along with every matching content tag (for example, Teen with Violence and Language). Choose Apply Rating to save it. You can't edit the result, but you can choose Retake questions at any time.
 
 | Question | Answers that raise the rating |
 | --- | --- |
@@ -38,14 +38,14 @@ Sellers never choose a rating. In the product editor, save your draft, then find
 
 Three yes-or-no questions add a tag without changing the rating: whether people can talk to or interact with each other, whether anything inside it can be bought with real money, and whether AI generated any part of it. The AI question is how a listing discloses AI involvement.
 
-A rating is required before you publish a product and before you publish changes to a listed one. If Foundry updates the questions, you answer them again.
+A rating is required before you publish a game and before you publish changes to a listed game. If Foundry updates the questions, you answer them again.
 
 > [!WARNING]
 > Answer truthfully and completely. Inaccurate answers break the Terms of Service and the [Marketplace Seller Agreement](/marketplace/seller-agreement), and Foundry may change the rating, restrict or remove the product, or act on your account.
 
 ## New Releases
 
-When you publish a new release of a rated product, you're asked whether the content changed in a way that affects the rating. If you answer Yes, retake the rating questions and apply the new rating before you publish.
+When you publish a new release of a rated game, you're asked whether the content changed in a way that affects the rating. If you answer Yes, retake the rating questions and apply the new rating before you publish.
 
 ## Report a Wrong Rating
 

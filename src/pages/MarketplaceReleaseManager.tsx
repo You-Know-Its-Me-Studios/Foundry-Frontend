@@ -17,6 +17,7 @@ import {
 import {
   CODING_AGENTS,
   CODING_ASSISTANT_CATEGORY,
+  isGameMarketCategory,
   WINDOWS_VERSIONS,
   type CodingAgent,
   type MarketProduct,
@@ -108,8 +109,9 @@ export function ReleaseManager({
     item => item.state === "published" && !item.replacedByReleaseId
   );
   const editableDraft = !selected || selected.state === "draft";
-  // A new release of a rated product asks whether the content changed in a way that affects the rating.
-  const asksRating = !!product.contentRating?.answeredAt && hasLiveRelease;
+  // A new release of a rated game asks whether the content changed in a way that affects the rating.
+  const asksRating =
+    isGameMarketCategory(product.category) && !!product.contentRating?.answeredAt && hasLiveRelease;
   const [ratingChange, setRatingChange] = useState<"" | "yes" | "no">("");
   const [discardRelease, setDiscardRelease] = useState<{
     next?: MarketRelease;

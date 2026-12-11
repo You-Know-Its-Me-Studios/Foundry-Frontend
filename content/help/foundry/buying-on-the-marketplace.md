@@ -14,7 +14,7 @@ The Marketplace delivers downloads only. Browser games are on Glint; see [Glint 
 
 ## Check a Product Before You Buy
 
-A product page shows its buyer star rating, [content rating](/help/foundry/content-ratings), and four detail tabs:
+A product page shows its buyer star rating, [content rating](/help/foundry/content-ratings) (for Small Games), and four detail tabs:
 
 - **Overview**: what you receive, compatibility and platforms, and any dependencies and attribution the seller lists.
 - **Deliverables**: the items included in your download, the latest release, platforms, update coverage and the [Package X-Ray](/help/foundry/package-xray) summary of each release file. When the seller turns it on, you can also read a package's file list and README before you buy.

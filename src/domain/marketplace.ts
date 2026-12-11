@@ -18,6 +18,10 @@ export const MARKET_CATEGORIES = [
   { value: "coding-assistant-tools", label: "Coding Assistant Tools" }
 ] as const;
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number]["value"];
+/** Playable games sold on Marketplace; the only Marketplace category that carries a content rating. */
+export const GAME_MARKET_CATEGORY: MarketCategory = "small-games";
+export const isGameMarketCategory = (category?: string | null): boolean =>
+  category === GAME_MARKET_CATEGORY;
 /** Hooks, skills, agents, MCP configs and similar tools for AI coding assistants. */
 export const CODING_ASSISTANT_CATEGORY = "coding-assistant-tools";
 export const CODING_AGENTS = [

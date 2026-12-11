@@ -10,7 +10,7 @@ import {
 } from "@/components/icons";
 import { Deliverables } from "./Deliverables";
 import { useProductImpression } from "../app/impressions";
-import type { MarketProduct, MarketQuote } from "../domain/marketplace";
+import { isGameMarketCategory, type MarketProduct, type MarketQuote } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { useApp, usePerson, useTask } from "../app/state";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "./PurchaseConfirmation";
@@ -216,7 +216,7 @@ export function MarketCard({
           <span className="badge">{marketLabel(product.releaseState)}</span>
           {product.rating?.count ? (
             <MarketRatingSummary rating={product.rating} />
-          ) : product.contentRating?.rating ? (
+          ) : isGameMarketCategory(product.category) && product.contentRating?.rating ? (
             <RatingBadge rating={product.contentRating.rating} tags={product.contentRating.tags} size="small" />
           ) : null}
           {/* A preorder has no files yet; anything else downloads through Package X-Ray inspection. */}

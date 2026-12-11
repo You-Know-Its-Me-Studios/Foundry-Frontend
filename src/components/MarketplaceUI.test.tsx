@@ -80,3 +80,21 @@ it("shows the average rating, review count and Coding Assistant Tools badges on 
   expect(host.querySelector('[aria-label$="out of 5 stars"]')).toBeNull();
   expect(host.querySelector('[aria-label="Works With"]')).toBeNull();
 });
+
+it("renders content rating badges only on game products and hides them on non-game listings", async () => {
+  const nonGame = {
+    ...product,
+    category: "tools-utilities",
+    contentRating: { rating: "everyone", tags: [] }
+  } as MarketProduct;
+  await act(() => root.render(createElement(MemoryRouter, {}, createElement(MarketCard, { product: nonGame }))));
+  expect(host.querySelector(".rating-badge")).toBeNull();
+
+  const game = {
+    ...product,
+    category: "small-games",
+    contentRating: { rating: "everyone", tags: [] }
+  } as MarketProduct;
+  await act(() => root.render(createElement(MemoryRouter, {}, createElement(MarketCard, { product: game }))));
+  expect(host.querySelector(".rating-badge")).not.toBeNull();
+});

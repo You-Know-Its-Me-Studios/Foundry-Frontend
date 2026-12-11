@@ -34,6 +34,7 @@ import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import {
   CODING_AGENTS,
   CODING_ASSISTANT_CATEGORY,
+  isGameMarketCategory,
   MARKET_CATEGORIES,
   WINDOWS_VERSIONS,
   type CodingAgent,
@@ -482,10 +483,14 @@ export function MarketplaceEditor() {
         ]
       : []),
     { label: "Rights confirmed", complete: !!form.rightsConfirmed },
-    {
-      label: form.category === "small-games" ? "Rate your game" : "Rate your product",
-      complete: !!state.data?.product.contentRating?.answeredAt
-    },
+    ...(isGameMarketCategory(form.category)
+      ? [
+          {
+            label: "Rate your game",
+            complete: !!state.data?.product.contentRating?.answeredAt
+          }
+        ]
+      : []),
     { label: "A deliverable package", complete: packageReady },
     ...(form.releaseState === "preorder"
       ? [{ label: "A release date", complete: !!form.releaseDate }]
@@ -1310,18 +1315,19 @@ export function MarketplaceEditor() {
                   </fieldset>
                   </div>
                 </details>
-                {id !== "new" && state.data?.product ? (
-                  <RatingQuestions
-                    title={form.category === "small-games" ? "Rate your game" : "Rate your product"}
-                    value={state.data.product.contentRating}
-                    onApply={async input => {
-                      await contentRatingApi.rateProduct(state.data!.product.id, input);
-                      await state.refresh();
-                    }}
-                  />
-                ) : (
-                  <p className="small muted">Save the draft, then rate it here. A rating is required before publishing.</p>
-                )}
+                {isGameMarketCategory(form.category) &&
+                  (id !== "new" && state.data?.product ? (
+                    <RatingQuestions
+                      title="Rate your game"
+                      value={state.data.product.contentRating}
+                      onApply={async input => {
+                        await contentRatingApi.rateProduct(state.data!.product.id, input);
+                        await state.refresh();
+                      }}
+                    />
+                  ) : (
+                    <p className="small muted">Save the draft, then rate your game here. A content rating is required before publishing games.</p>
+                  ))}
                 <label className="checkbox-label market-consent">
                   <input
                     type="checkbox"

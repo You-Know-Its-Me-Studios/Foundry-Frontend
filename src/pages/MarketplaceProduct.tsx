@@ -44,6 +44,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { authenticationPath } from "../domain/application";
 import {
   CODING_ASSISTANT_CATEGORY,
+  isGameMarketCategory,
   type MarketLicense,
   type MarketProduct,
   type MarketQuote
@@ -247,7 +248,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   };
   const free = p?.pricing === "free";
   // Adult (18+): getting, buying and downloading need a verified adult identity (not for the store's own preview).
-  const ageGated = !!p && isRestrictedRating(p.contentRating) && !account?.identityVerified && !preview && (d?.store.permission ?? "visitor") === "visitor";
+  const isGameProduct = !!p && isGameMarketCategory(p.category);
+  const ageGated = isGameProduct && isRestrictedRating(p.contentRating) && !account?.identityVerified && !preview && (d?.store.permission ?? "visitor") === "visitor";
   const requiresPayment =
     !free &&
     (p?.pricing === "pay-what-you-want" ? Number(amount) > 0 : (option?.price || 0) > 0);
@@ -308,7 +310,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   {p.demo && <Badge>Sample</Badge>}
                   <span className="badge">{marketLabel(p.category)}</span>
                   <span className="badge">{marketLabel(p.releaseState)}</span>
-                  <ContentRatingSummary value={p.contentRating} />
+                  {isGameProduct && <ContentRatingSummary value={p.contentRating} />}
                   {/* As on the product's card: a preorder has no files to inspect yet. */}
                   {p.releaseState !== "preorder" && (
                     <PackageXRayBadge size="large" iconSize={32} />
@@ -799,8 +801,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     <AiDisclosureSummary
                       value={p.aiDisclosure}
                       aiTagged={Boolean(
-                        p.contentRating?.tags?.includes("ai-generated") ||
-                          p.contentRating?.moderated?.tags?.includes("ai-generated")
+                        isGameProduct &&
+                          (p.contentRating?.tags?.includes("ai-generated") ||
+                            p.contentRating?.moderated?.tags?.includes("ai-generated"))
                       )}
                     />
                     {(!!p.dependencies.length || !!p.documentationUrl || !!p.portfolioId) && (
