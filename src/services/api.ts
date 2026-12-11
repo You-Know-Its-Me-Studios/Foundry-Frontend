@@ -95,15 +95,6 @@ export type AuthSession = {
   debugCapable?: boolean;
   previewActive?: boolean;
 };
-
-function dispatchPreviewBlocked(message: string | undefined, path: string, method: string) {
-  if (typeof window === "undefined") return;
-  const text =
-    message || "Blocked in Preview Mode (read-only). Reset to Real Account to make changes.";
-  window.dispatchEvent(
-    new CustomEvent("foundry:preview-blocked", { detail: { message: text, path, method } })
-  );
-}
 export type MfaStatus = {
   enabled: boolean;
   configured: boolean;
@@ -380,9 +371,6 @@ export async function request<T = void>(
         clearSession(application);
         dispatchAccountEvent("foundry-session-expired", application);
       }
-      if (response.status === 409 && error?.code === "PREVIEW_MODE_READ_ONLY") {
-        dispatchPreviewBlocked(error.message, path, method);
-      }
       const uncertain = method !== "GET" && [408, 502, 503, 504].includes(response.status);
       const usageLimit =
         error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
@@ -605,9 +593,6 @@ export async function uploadBody<T>(
           if (xhr.status === 401) {
             clearSession(application);
             dispatchAccountEvent("foundry-session-expired", application);
-          }
-          if (xhr.status === 409 && String(error?.code) === "PREVIEW_MODE_READ_ONLY") {
-            dispatchPreviewBlocked(error?.message, path, "POST");
           }
           const usageLimit =
             error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;

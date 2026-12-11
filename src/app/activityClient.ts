@@ -1,5 +1,5 @@
 import { ServiceError } from "../domain/models";
-import { request } from "../services/api";
+import { isPreviewModeActive, request } from "../services/api";
 import { routeApplication, routePattern } from "./activityRoute";
 
 export type WorkflowId =
@@ -205,7 +205,7 @@ function schedule() {
 }
 
 export function trackEvent(name: EventName, detail: Pick<Event, "workflow" | "props"> = {}) {
-  if (!enabled()) return;
+  if (!enabled() || isPreviewModeActive()) return;
   const { visitorId, sessionId } = identity();
   const application = routeApplication(location.pathname, location.hostname);
   const event: Event = {
@@ -256,14 +256,19 @@ export function trackWorkflow(id: WorkflowId, step: string, outcome: Outcome = "
 
 export async function flushEvents(): Promise<void> {
   if (sending || !queue.length || !enabled()) return;
+  if (isPreviewModeActive()) {
+    queue = [];
+    return;
+  }
   sending = true;
   const batch = queue.splice(0, 50);
   try {
     await request("/analytics/events", "POST", { events: batch }, { keepalive: true, safeRead: true });
   } catch (error) {
-    // Drop non-retryable validation or permission rejections so one bad event never loops forever.
+    // Drop non-retryable validation, permission, or preview rejections so one bad event never loops forever.
     const permanent =
-      error instanceof ServiceError && ["VALIDATION", "PERMISSION"].includes(error.code);
+      error instanceof ServiceError &&
+      ["VALIDATION", "PERMISSION", "PREVIEW_MODE_READ_ONLY"].includes(error.code);
     if (!permanent) queue = [...batch, ...queue].slice(-100);
   } finally {
     sending = false;

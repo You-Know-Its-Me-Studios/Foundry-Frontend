@@ -1,4 +1,4 @@
-import { API_BASE } from "../services/api";
+import { API_BASE, isPreviewModeActive } from "../services/api";
 import { detectGlintDeviceClass } from "./surface";
 
 export type GlintTelemetryCrash = {
@@ -78,6 +78,7 @@ export function sendGlintTelemetryBeacon(
   },
   options: { beacon?: boolean } = {},
 ): boolean {
+  if (isPreviewModeActive()) return false;
   const gameId = input.gameId.trim().slice(0, 160);
   const sessionId = input.sessionId.trim().slice(0, 100);
   if (!gameId || sessionId.length < 4) return false;

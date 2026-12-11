@@ -1,4 +1,4 @@
-import { API_BASE, applicationProfile } from "../services/api";
+import { API_BASE, applicationProfile, isPreviewModeActive } from "../services/api";
 import { currentApplication } from "../services/application";
 import { trackClientError, trackPageView } from "./siteActivity";
 
@@ -49,6 +49,7 @@ const sent = new Set<string>();
 export function reportBrowserEvent(
   event: "view" | "page-error" | "script-error" | "unhandled-rejection"
 ) {
+  if (isPreviewModeActive()) return;
   if (event === "view") trackPageView();
   else
     trackClientError(

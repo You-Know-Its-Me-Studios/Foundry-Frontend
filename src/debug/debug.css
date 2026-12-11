@@ -25,38 +25,6 @@ html[data-debug-reduced-motion="reduce"] *::after {
   font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
 }
 
-.dbg-blocked-toast {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #450a0a;
-  color: #fecaca;
-  border: 1px solid #f87171;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
-  font-size: 13px;
-  line-height: 1.35;
-  max-width: 520px;
-}
-
-.dbg-blocked-toast-close {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: #fecaca;
-  cursor: pointer;
-  padding: 2px 4px;
-  font-size: 14px;
-  line-height: 1;
-  border-radius: 4px;
-}
-
-.dbg-blocked-toast-close:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
-
 .dbg-bar {
   pointer-events: auto;
   display: flex;

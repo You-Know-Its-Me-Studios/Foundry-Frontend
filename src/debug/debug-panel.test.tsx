@@ -292,18 +292,10 @@ describe("Zero-Leakage Capability Gate & API Wire Headers", () => {
       clientMode: "mobile"
     }));
 
-    const blockedEvents: string[] = [];
-    const onBlocked = (event: Event) => {
-      blockedEvents.push((event as CustomEvent<{ message?: string }>).detail?.message || "");
-    };
-    window.addEventListener("foundry:preview-blocked", onBlocked);
-
     await authClient.session();
     await expect(request("/profiles/me", "PATCH", { headline: "Should fail" })).rejects.toMatchObject({
       code: "PREVIEW_MODE_READ_ONLY"
     });
-
-    window.removeEventListener("foundry:preview-blocked", onBlocked);
 
     const mutationCall = fetcher.mock.calls.find(
       ([url, init]) => String(url).endsWith("/profiles/me") && init?.method === "PATCH"
@@ -313,14 +305,11 @@ describe("Zero-Leakage Capability Gate & API Wire Headers", () => {
       "X-Foundry-Screen": "mobile",
       "X-Foundry-Client": "mobile"
     });
-    expect(blockedEvents).toEqual([
-      "Blocked in Preview Mode (read-only). Reset to Real Account to make changes."
-    ]);
   });
 });
 
-describe("DebugPanelHost UI, Active Preview Bar, Reset & Read-Only Toast", () => {
-  it("opens via custom event and Ctrl+Shift+D, shows PreviewBar, handles 409 toast, syncs, and resets", async () => {
+describe("DebugPanelHost UI, Active Preview Bar & Reset", () => {
+  it("opens via custom event and Ctrl+Shift+D, shows PreviewBar without spam toast, syncs, and resets", async () => {
     const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
       const path = new URL(url).pathname.replace(/^\/api/, "");
       if (path === "/auth/session") return jsonResponse(sessionBody({ debugCapable: true }));
@@ -391,14 +380,13 @@ describe("DebugPanelHost UI, Active Preview Bar, Reset & Read-Only Toast", () =>
       }
     });
 
-    // Triggering a mutation hits 409 and renders inline read-only toast in PreviewBar.
+    // Triggering a mutation rejects with 409 without popping a toast over the page.
     await act(async () => {
       await expect(request("/projects", "POST", { title: "Blocked" })).rejects.toMatchObject({
         code: "PREVIEW_MODE_READ_ONLY"
       });
     });
-    const toast = container.querySelector('[role="status"]');
-    expect(toast?.textContent).toContain("Blocked in Preview Mode (read-only)");
+    expect(container.querySelector('[role="status"]')).toBeNull();
 
     // Close drawer via Ctrl+Shift+D.
     await act(async () => {
