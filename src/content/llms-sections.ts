@@ -77,7 +77,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "What is Package X-Ray and can I scan a ZIP file for free?",
     answer:
-      "Package X-Ray is Foundry's automated static security scanner for developer tools, coding-agent skills, MCP servers, game asset packs, and uploaded test builds. Every release is checked for obfuscation, outbound network hosts, shell or credential touchpoints, file tree contents, and SHA-256 checksums. Scan any ZIP free without signing in at joinfoundry.xyz/try/package-xray."
+      "Package X-Ray v2 is Foundry's 100% self-hosted static security inspection engine for developer tools, coding-agent skills, MCP servers, game asset packs, Android APKs, and uploaded test builds. It runs PE/Mach-O/ELF binary forensics (entropy, packer detection, Authenticode/Apple signing, IAT APIs, binary strings), APK manifest and permission parsing, AI and supply-chain checks (invisible Unicode Tags, Trojan Source Bidi, prompt-injection patterns, npm/IDE/Git install hooks, infostealer/webhook sinks), local OpenSSF malicious-packages lockfile auditing, native malware byte signatures, release-to-release anti-rug-pull diffing, Ed25519-signed attestations (/.well-known/foundry-xray-keys.json), and live embeddable README SVG badges. Scan any ZIP free without signing in at joinfoundry.xyz/try/package-xray."
   },
   {
     question: "How do Foundry Marketplace fees compare to Gumroad and itch.io?",

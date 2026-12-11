@@ -134,6 +134,7 @@ export type SupplyChainXRaySummary = {
   exfilIndicators: string[];
   deceptiveFilenames: boolean;
   lockfileAudit?: LockfileAuditXRaySummary;
+  signatureMatches?: string[];
 };
 
 export type PublicXRayVerification = {

@@ -1,46 +1,65 @@
 ---
 title: "Package X-Ray"
-description: "What Foundry checks in every Marketplace release file, what the Package X-Ray summary tells buyers, and how sellers fix files that don't pass inspection."
-keywords: [xray, x-ray, file inspection, malware, scan, checksum, sha-256, review required, threat detected, readme preview, whats inside]
+description: "What Foundry checks in every Marketplace release file, how Package X-Ray v2 inspects binaries, APKs, AI skills, and lockfiles, and how to verify downloads offline with Ed25519 attestations."
+keywords: [xray, x-ray, file inspection, malware, scan, checksum, sha-256, ed25519, attestation, badge, apk, lockfile, openssf, review required, threat detected, readme preview, whats inside]
 ---
 
-Package X-Ray is Foundry's automated inspection of every Marketplace release file, and the summary of each file that buyers see on the product page. Nothing in a package is ever run.
+Package X-Ray is Foundry's 100% self-hosted static security inspection engine for every Marketplace release file, Testing build, and public upload on [Package X-Ray](/try/package-xray). Nothing in a package is ever executed, and no uploaded files ever leave Foundry's servers.
 
 ## What Gets Checked
 
-A release file stays private until its inspection passes. Inspection reads files as data:
+A Marketplace release file stays private until inspection passes. Inspection reads every file purely as data within fixed bounds:
 
-- A file's contents must match its filename format and declared type, and text source files must be valid UTF-8. Images are fully decoded.
-- Each file's SHA-256 hash is compared with known-threat data.
-- ZIP archives are opened within fixed limits: up to four levels of nested ZIPs, up to 10,000 entries, and a limit on expanded size. Archives with path traversal, duplicate entries, links, or encrypted or damaged entries don't pass.
-- Some content needs a person to review it before the file can be used: encoded execution, remote-shell commands, active content in SVG, Office or PDF files, encrypted PDFs, archive formats that can't be opened, and executables carrying extra embedded data. A review result means the file needs a closer look. It doesn't mean the file contains malware.
-
-JavaScript, HTML, CSS and JSON files are allowed.
+- **Archive and Format Hardening**: Supports `.zip`, `.apk`, `.tar`, `.tar.gz`, and `.tgz` archives (up to four nested levels, 10,000 entries, and strict ratio/size limits). Rejects path traversal, duplicate or ambiguous paths, symlinks, encrypted entries, polyglot image/PDF payloads, RTLO spoofing, and double-extension spoofing (`readme.pdf.exe`). Images are fully decoded; PDFs are structurally parsed for active scripts and launch actions.
+- **Deep Binary Forensics (PE, Mach-O, ELF)**: Computes per-section Shannon entropy, detects known packers (UPX, VMProtect, Themida), maps Import Address Table (IAT) APIs (process injection, credential access, keylogging, shell, persistence, network), extracts Windows Authenticode and macOS `LC_CODE_SIGNATURE` signing status, and scans bounded ASCII and UTF-16LE binary strings for embedded URLs and exfiltration endpoints.
+- **Android APK Manifest and Signing Inspection**: Parses binary `AndroidManifest.xml` directly to surface package metadata, SDK targets, debuggable flags, cleartext traffic, sensitive permissions (`READ_SMS`, `BIND_ACCESSIBILITY_SERVICE`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`, and similar), and APK v1/v2/v3 signing certificate SHA-256 fingerprints.
+- **AI and Supply-Chain Shield**: Scans all text and markdown files (including `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, and MCP manifests) for invisible Unicode Tag smuggling (`U+E0000`-`U+E007F`), Trojan Source bidirectional overrides, AI prompt-injection patterns, npm/Python/IDE/Git install hooks (`postinstall`, `.vscode/tasks.json` `folderOpen`, `.git/hooks/*`), and commodity infostealer or webhook exfiltration sinks.
+- **Self-Hosted OpenSSF Lockfile Audit**: Parses `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `requirements.txt`, `Cargo.lock`, and `package.json` locally against Foundry's MongoDB snapshot of active OpenSSF `MAL-*` malicious-package advisories (`npm`, `PyPI`, `crates.io`).
+- **Known-Threat Hashes and Byte Signatures**: Checks every file's SHA-256 and SHA-1 hashes against ESET `malware-ioc` indicators plus Foundry's native byte-signature rules (EICAR test signature, reverse shells, Defender/AMSI tampering, cryptocurrency clippers, Stratum miners, C2 stagers, and multi-target stealer bundles).
+- **Release-to-Release Anti-Rug-Pull Guard**: Compares every new Marketplace release against the product's previous published release. Sudden high-risk jumps (such as a readable-source release introducing unsigned compiled binaries, a code-signing certificate change or removal, newly flagged signals, or simultaneous new install hooks and credential access) escalate automatically to human review. Unexpected standalone executables inside pure Audio or Game Assets listings also require review.
 
 > [!NOTE]
-> Package X-Ray is a static summary and doesn't certify a file the way antivirus software does. Its threat data is a limited research set, so a file with no match could still be unsafe. Review a package before you run it, and report anything suspicious from its listing.
+> Package X-Ray is an automated static inspection and transparency system, not an absolute guarantee that arbitrary compiled binaries are safe. Always review a package's Trust Tier, Code-Signing status, and Capability Diff before running it, and report anything suspicious from its listing.
+
+## Package X-Ray Trust Tiers
+
+Every inspected file receives an evidence-based Trust Tier derived solely from static signals:
+
+- **X-Ray Verified: Transparent Source**: 100% readable source code, zero compiled binaries, zero obfuscation, zero hidden Unicode, and zero flagged security signals.
+- **X-Ray Inspected: Signed Binary**: Compiled executable or Android APK with a valid Authenticode, Apple, or APK developer code signature, normal entropy, and zero flagged signals.
+- **X-Ray Inspected: Unsigned Binary**: Passed static, entropy, import, string, and signature checks, but is unsigned (buyers should expect Windows SmartScreen or macOS Gatekeeper prompts).
+- **X-Ray Inspected: Media & Assets**: Non-code media, textures, audio, fonts, or documents.
+- **Flagged Signals**: Contains obfuscation, packed sections, suspicious binary APIs, hidden Unicode, exfiltration indicators, signature matches, or malicious dependencies.
 
 ## What Buyers See
 
-On a product page, open the **Deliverables** tab, or choose **Package X-Ray inspected** in the purchase panel. When a release has several files, pick one to see its card:
+On any product page, open the **Deliverables** tab or click the **Package X-Ray** badge in the purchase panel:
 
 | Section | What it shows |
 | --- | --- |
-| Source Readability | Readable source, mixed source and binaries, compiled binaries only, or media and non-code assets, with file counts by extension. It notes when obfuscated or heavily minified code was found. |
-| Network Footprint | The public hostnames named in http, https and wss URLs in the package. |
-| System Touchpoints | Whether the code refers to shell execution, filesystem writes, system or registry configuration, or environment and credential paths. |
-| Cryptographic Integrity | The file's SHA-256 checksum. Choose **Copy SHA-256** to check your download against it. |
-| Publisher Trust | Whether the creator is a Verified Creator and has [Proofline](/help/foundry/security-and-trust#proofline), and how many products they've shipped on Foundry. |
+| Release Diff Banner | Compares the latest release against the prior published version, highlighting newly added outbound hosts, binaries, install hooks, touchpoints, APK permissions, or signing-certificate changes. |
+| Source Readability | Readable source, mixed source and binaries, compiled binaries only, or media and non-code assets, with file counts by extension and obfuscation notice. |
+| Binary & Code Signing | Executable format (PE, Mach-O, ELF), Authenticode / Apple signer identity or unsigned warning, max section entropy, binary-string scan status, and flagged binary APIs. |
+| Android APK Manifest | Package ID, version, min/target SDK, release vs debuggable build, signing cert SHA-256, and sensitive permissions. |
+| AI & Supply-Chain Shield | Hidden Unicode, Bidi/Trojan Source, AI prompt-injection checks, install/IDE hooks, infostealer/webhook sinks, byte-signature checks, and OpenSSF lockfile audit counts. |
+| Network Footprint | Public hostnames extracted across source files and compiled binary strings. |
+| System Touchpoints | Shell execution, filesystem writes, system or registry config, and environment or credential paths. |
+| Cryptographic Integrity | File SHA-256 checksum plus 1-click PowerShell (`Get-FileHash`), macOS (`shasum -a 256`), and Linux (`sha256sum`) verification commands. |
+| Publisher Trust | Verified Creator identity, [Proofline](/help/foundry/security-and-trust#proofline) status, and shipped Foundry product count. |
 
-The card reports counts, categories and hostnames only. It never shows the seller's code, file contents, or the names and paths inside the package.
+The card reports counts, flags, certificates, and public hostnames only. It never exposes a seller's source code, file contents, or internal paths unless the seller explicitly enables **Files & README Preview**.
 
-Text is read up to the first 512 KB of each file and 20 MB per inspection. When some text went unread, the card says Partial scan, and the network, touchpoint and obfuscation results cover only the text that was read. For a file published before Package X-Ray existed, the card may say its summary is generating; refresh in a moment.
+## Ed25519 Signed Attestations & Live README Badges
+
+Every listed Marketplace product's Package X-Ray can be verified offline and embedded anywhere:
+
+- **Download Signed Attestation (`.json`)**: Downloads a canonical JSON summary of the latest release's SHA-256 checksums, Trust Tier, and X-Ray signals signed with Foundry's persistent Ed25519 signing key (`/api/public/xray-attestations/:id.json`).
+- **Public Verification Keys**: Verify any downloaded attestation offline against Foundry's published Ed25519 JWK set at `https://api.joinfoundry.xyz/.well-known/foundry-xray-keys.json`.
+- **Embed README Badge**: Open **Embed README Badge** on any product's X-Ray footer to copy a live self-contained SVG badge (Compact Pill or Full Card) in Markdown or HTML. Badges update automatically on every new release and work on both light and dark GitHub READMEs.
 
 ## Files and README Preview
 
-For a ZIP package, the seller can choose to show its contents before purchase. Buyers then see the package's file count, unpacked size and file types, and can choose **Inspect Files & README** to read its README and the full file list. The preview comes from the latest published release, and no other file contents are shown.
-
-After you get a product, **Explore Contents** in [Your Library](/workspace/library) lets you browse a ZIP package file by file before downloading it.
+For a ZIP package, the seller can choose to show its contents before purchase. Buyers then see the package's file count, unpacked size and file types, and can choose **Inspect Files & README** to read its README and the full file list. After you get a product, **Explore Contents** in [Your Library](/workspace/library) lets you browse a ZIP package file by file before downloading it.
 
 ## Inspection Results for Sellers
 
@@ -49,18 +68,10 @@ Each file in your release shows its inspection status:
 | Status | What to do |
 | --- | --- |
 | Awaiting Inspection or Inspecting File | Nothing yet. The upload is saved and private while the checks run. |
-| Inspection Passed | The file can be published. This isn't a guarantee that it's safe. |
+| Inspection Passed | The file can be published. This is a static inspection result, not a guarantee of safety. |
 | Inspection Failed | The checks couldn't finish. Your upload is saved. Choose **Retry Inspection** on the release or in [My Files](/workspace/files). |
 | File Rejected | The contents don't match the file's format. Upload a corrected file. |
-| Review Required | Contact Foundry support with the file name. Retrying doesn't clear it, and Foundry may ask you for corrected content. |
-| Threat Detected | The file matches known-threat data and can't be used or downloaded. Retrying doesn't clear it. |
-
-There's no way to bypass a review or threat result. Choose **Remove from Draft** on the blocked file and upload a corrected one.
-
-## Reading Your Summary
-
-Your Package X-Ray appears on your product page once the release is published. Hostnames, system touchpoints and the obfuscation note describe your package; they aren't failures and don't block publishing. If one appears that you don't expect, check the files you packaged, remove anything that shouldn't ship, and publish a new release. Each new release file gets its own summary.
-
-To show a ZIP package's file list and README before purchase, check **Show files & README in Package X-Ray before download** on the file after it passes inspection. Foundry shows up to 64 KB from a README in the archive root or its single top-level folder.
+| Review Required | Flagged for human review (for example, packed binary, unexpected executable in an asset category, Gatekeeper bypass, or a high-risk release capability jump). Contact Foundry support with the file name or upload a corrected build. |
+| Threat Detected | Matches known-threat hashes, OpenSSF malicious packages, or high-confidence malware signatures and can't be published or downloaded. Remove the file from the draft and upload a clean build. |
 
 See [Selling and Storefronts](/help/foundry/selling-and-storefronts#upload-releases) for the rest of the release steps.

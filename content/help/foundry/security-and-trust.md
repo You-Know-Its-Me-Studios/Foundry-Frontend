@@ -14,23 +14,25 @@ Approved downloads are served from isolated Cloudflare R2 delivery origins using
 
 ## Package X-Ray {#package-xray}
 
-Package X-Ray inspects every Marketplace release file before anyone can download it. It never runs the files. Archives are opened within fixed size and file-count limits, and binaries and PDFs are read only as data.
+Package X-Ray v2 inspects every Marketplace release file before anyone can download it, running 100% on Foundry's own servers with zero files sent to third-party scanning vendors. It never runs uploaded files. Archives (`.zip`, `.apk`, `.tar`, `.tar.gz`, `.tgz`) are opened within fixed size and file-count limits, and executables and PDFs are read strictly as data.
 
 Each file's Package X-Ray card shows buyers:
 
-- **Source Readability**: whether it holds readable source or compiled binaries, broken down by file extension, and whether obfuscated or heavily minified code was found.
-- **Network Footprint**: public hostnames referenced in the package.
-- **System Touchpoints**: the kinds of system access its code refers to, such as shell execution, filesystem writes, system or registry configuration, and environment or credential paths.
-- **Cryptographic Integrity**: the file's SHA-256 checksum for download verification.
+- **Trust Tier & Release Diff**: an evidence-based classification (`Transparent Source`, `Signed Binary`, `Unsigned Binary`, `Media & Assets`, or `Flagged Signals`) plus a capability diff against the previous published release. Sudden high-risk capability jumps (such as signing-certificate swaps or readable-source releases introducing unsigned binaries) escalate automatically to human review.
+- **Source Readability**: readable source vs compiled binaries by extension, plus obfuscation detection.
+- **Binary & Code Signing**: PE, Mach-O, and ELF section entropy, packer detection, Windows Authenticode or macOS signature identity, suspicious IAT API checks, and binary-string scanning.
+- **Android APK Manifest**: package ID, SDK targets, signing certificate fingerprint, and sensitive Android permissions.
+- **AI & Supply-Chain Shield**: invisible Unicode Tag smuggling, Trojan Source Bidi overrides, AI skill prompt-injection checks, npm/IDE/Git install hooks, infostealer/webhook sinks, native malware byte signatures, and local OpenSSF `malicious-packages` lockfile auditing.
+- **Network Footprint & System Touchpoints**: public hostnames and shell, filesystem, registry, or credential touchpoints extracted across source files and compiled binary strings.
+- **Cryptographic Integrity & Offline Proof**: SHA-256 checksum, 1-click PowerShell/macOS/Linux verify commands, downloadable Ed25519-signed attestation JSON (verifiable via `/.well-known/foundry-xray-keys.json`), and live embeddable README SVG badges.
 - **Publisher Trust**: whether the seller has earned Proofline or verified their identity, and how many products they have shipped on Foundry.
-- A **Files & README** preview of the package, when the seller turns it on.
 
-Package X-Ray never shows a seller's source code, file contents, names or secrets. It reports counts, categories and hostnames only. When text files are too large to read in full, the card says it is a partial scan.
+Package X-Ray never shows a seller's source code, file contents, or internal paths unless the seller opts into **Files & README Preview**. When text files are too large to read in full, the card clearly marks a partial scan.
 
 > [!WARNING]
-> Package X-Ray is an automated static summary, not a guarantee that a file is safe. Review a package before you run it, and report anything suspicious from its listing.
+> Package X-Ray is an automated static inspection and cryptographic transparency system, not a guarantee that an arbitrary binary is safe. Review a package's Trust Tier, code-signing status, and capability diff before running it, and report anything suspicious from its listing.
 
-[Package X-Ray](/help/foundry/package-xray) explains how to read each part of the card.
+[Package X-Ray](/help/foundry/package-xray) explains every check and verification tool in detail.
 
 ## Proofline
 

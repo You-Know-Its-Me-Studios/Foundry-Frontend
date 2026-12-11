@@ -596,6 +596,7 @@ export function GuestPackageXRay() {
                         ...(sc.deceptiveFilenames ? ["Deceptive filename"] : []),
                         ...sc.installHooks,
                         ...sc.exfilIndicators,
+                        ...(sc.signatureMatches || []),
                         ...(lockAudit?.maliciousMatches || []).map(match => `Malicious dependency: ${match}`)
                       ];
                       if (flags.length === 0) {

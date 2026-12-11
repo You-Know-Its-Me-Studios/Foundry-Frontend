@@ -271,6 +271,7 @@ function FileXRay({
         ...(sc.deceptiveFilenames ? [{ label: "Deceptive filename", danger: true }] : []),
         ...sc.installHooks.map(hook => ({ label: hook, danger: false })),
         ...sc.exfilIndicators.map(ind => ({ label: ind, danger: true })),
+        ...(sc.signatureMatches || []).map(sig => ({ label: sig, danger: true })),
         ...(lockAudit?.maliciousMatches || []).map(match => ({ label: `Malicious dependency: ${match}`, danger: true }))
       ]
     : [];
