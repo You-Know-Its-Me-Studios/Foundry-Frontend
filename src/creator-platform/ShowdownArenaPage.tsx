@@ -499,9 +499,9 @@ export function ShowdownArenaDetailPage() {
                       onClick={() => setAudioSlot("commentary")}
                     >
                       {audioSlot === "commentary"
-                        ? "🔊 Hearing arena commentary"
+                        ? "Hearing arena commentary"
                         : focusedBuilder
-                          ? `🔊 Hearing 0${focusedBuilder.slot} · ${focusedBuilder.name}`
+                          ? `Hearing 0${focusedBuilder.slot} · ${focusedBuilder.name}`
                           : "Arena commentary"}
                     </button>
                   </div>

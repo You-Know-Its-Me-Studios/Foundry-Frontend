@@ -789,7 +789,7 @@ export function EpisodicSeriesDetailPage() {
                 </div>
                 <div className="cp-spoiler-banner">
                   <span>
-                    🛡 <strong>Spoiler shield:</strong>{" "}
+                    <strong>Spoiler shield:</strong>{" "}
                     {detail.spoilerShield.active
                       ? `through Episode ${detail.spoilerShield.throughEpisode} (${detail.spoilerShield.hiddenCount} hidden)`
                       : "Showing all episodes"}

@@ -266,7 +266,7 @@ export function StyleKitDirectoryPage() {
                 </div>
                 <div className="cp-row-between" style={{ paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
                   <strong>From {formatMoneyCents(kit.startingPriceCents)}</strong>
-                  <span style={{ color: "#c2410c", fontWeight: 700, fontSize: 13 }}>Inspect kit &rarr;</span>
+                  <span style={{ color: "var(--cp-accent)", fontWeight: 700, fontSize: 13 }}>Inspect kit &rarr;</span>
                 </div>
               </Link>
             ))}
@@ -328,8 +328,8 @@ export function StyleKitDetailPage() {
                 {/* Showcase Gallery */}
                 <div className="cp-stack">
                   <div>
-                    <div className="cp-kicker" style={{ color: "#c2410c", marginBottom: 4 }}>
-                      ■ {kit.category.toUpperCase()}
+                    <div className="cp-kicker" style={{ color: "var(--cp-accent)", marginBottom: 4 }}>
+                      {kit.category.toUpperCase()}
                     </div>
                     <h1 className="cp-display cp-display-xl" style={{ textTransform: "none", fontSize: "clamp(46px, 6vw, 72px)" }}>
                       {kit.title}

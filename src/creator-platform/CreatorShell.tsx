@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
+import { setThemePreference, useTheme } from "../app/theme";
 import { Link } from "../components/ApplicationNavigation";
 import { PageNotFound } from "../components/PageNotFound";
 import { ContentLoading } from "../components/ui";
@@ -77,6 +78,7 @@ export function CreatorShell({
 }) {
   const { data } = useApp();
   const me = usePerson();
+  const theme = useTheme();
   const location = useLocation();
   const [status, setStatus] = useState<CreatorPlatformStatus | null>(null);
   const [checking, setChecking] = useState(true);
@@ -162,6 +164,14 @@ export function CreatorShell({
 
           <div className="cp-topbar-actions">
             {rightSlot}
+            <button
+              type="button"
+              className="cp-btn cp-btn-ghost cp-btn-sm"
+              onClick={() => setThemePreference(theme.value === 1 ? "light" : "dark")}
+              aria-label={`Switch to ${theme.value === 1 ? "light" : "dark"} theme`}
+            >
+              {theme.value === 1 ? "Light" : "Dark"}
+            </button>
             <Link to="/workspace" className="cp-btn cp-btn-ghost cp-btn-sm">
               Workspace
             </Link>

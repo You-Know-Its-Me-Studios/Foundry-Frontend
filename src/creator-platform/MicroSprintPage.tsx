@@ -213,7 +213,7 @@ export function MicroSprintDirectoryPage() {
                 </div>
                 <div className="cp-row-between" style={{ paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
                   <span style={{ fontSize: 13, fontWeight: 600 }}>{s.creator.name}</span>
-                  <span style={{ color: "#c2410c", fontWeight: 700, fontSize: 13 }}>View sprint &rarr;</span>
+                  <span style={{ color: "var(--cp-accent)", fontWeight: 700, fontSize: 13 }}>View sprint &rarr;</span>
                 </div>
               </Link>
             ))}
@@ -683,7 +683,7 @@ export function MicroSprintDetailPage() {
                     </div>
                     {!detail.isBacker && !detail.isCreator && (
                       <p className="cp-subtle" style={{ fontSize: 12, margin: "10px 0 0" }}>
-                        🔒 Voting is reserved for backers of this sprint.
+                        Voting is reserved for backers of this sprint.
                       </p>
                     )}
                   </section>
@@ -723,7 +723,7 @@ export function MicroSprintDetailPage() {
 
                 <section className="cp-card" style={{ borderStyle: "dashed" }}>
                   <h3 className="cp-display cp-display-md" style={{ marginBottom: 6 }}>
-                    {detail.deliverableUnlocked ? "🔓 The finished build" : "🔒 The finished build"}
+                    {detail.deliverableUnlocked ? "The finished build (unlocked)" : "The finished build (locked)"}
                   </h3>
                   <p className="cp-muted" style={{ fontSize: 13.5, margin: "0 0 12px" }}>
                     {sprint.deliverableSummary}

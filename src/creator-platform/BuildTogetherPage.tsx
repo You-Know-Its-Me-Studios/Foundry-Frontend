@@ -486,7 +486,7 @@ export function BuildTogetherDetailPage() {
                     </div>
                   )}
 
-                  <div className="cp-row-between" style={{ padding: "11px 16px", background: "#14141b", borderTop: "1px solid var(--cp-border)" }}>
+                  <div className="cp-row-between" style={{ padding: "11px 16px", background: "var(--cp-surface)", borderTop: "1px solid var(--cp-border)" }}>
                     <span className="cp-muted" style={{ fontSize: 12.5 }}>
                       {room.controlsHint}
                     </span>
