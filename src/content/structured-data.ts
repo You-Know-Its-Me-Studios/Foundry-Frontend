@@ -15,7 +15,7 @@ const publisher = {
   sameAs: [
     "https://x.com/_ykims_",
     "https://www.reddit.com/user/YouKnowItsMeStudios/",
-    "https://www.npmjs.com/package/@joinfoundry/glint-sdk"
+    "https://www.npmjs.com/package/@foundry-ykims/foundry"
   ]
 };
 

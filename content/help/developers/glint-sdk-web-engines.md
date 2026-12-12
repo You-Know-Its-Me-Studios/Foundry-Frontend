@@ -9,35 +9,35 @@ The SDK works with any engine that runs in a browser. This page shows the same i
 ## Start a Project
 
 ```bash tab="Canvas"
-glint init vanilla-ts my-game
-glint preview my-game
+npx @foundry-ykims/foundry glint init vanilla-ts my-game
+npx @foundry-ykims/foundry glint preview my-game
 ```
 
 ```bash tab="Phaser"
-glint init phaser my-game
+npx @foundry-ykims/foundry glint init phaser my-game
 cd my-game
 npm install
 npm run build
-npx glint preview dist
+npx @foundry-ykims/foundry glint preview dist
 ```
 
 ```bash tab="Three.js"
-glint init threejs my-game
+npx @foundry-ykims/foundry glint init threejs my-game
 cd my-game
 npm install
 npm run build
-npx glint preview dist
+npx @foundry-ykims/foundry glint preview dist
 ```
 
 ```bash tab="KAPLAY"
-glint init kaplay my-game
+npx @foundry-ykims/foundry glint init kaplay my-game
 cd my-game
 npm install
 npm run build
-npx glint preview dist
+npx @foundry-ykims/foundry glint preview dist
 ```
 
-The Canvas starter has no build step: its folder is the build. The Phaser, Three.js and KAPLAY starters use Vite and depend on `@joinfoundry/glint-sdk`, Phaser 3, Three.js or KAPLAY from npm. Their `npm run build` script runs `vite build` and copies `glint.json` into `dist`.
+The Canvas starter has no build step: its folder is the build. The Phaser, Three.js and KAPLAY starters use Vite and depend on `@foundry-ykims/foundry` (imported via `@foundry-ykims/foundry/glint`), Phaser 3, Three.js or KAPLAY from npm. Their `npm run build` script runs `vite build` and copies `glint.json` into `dist`.
 
 > [!NOTE]
 > The build script copies the manifest with `cp`. On Windows, where npm runs scripts with `cmd.exe`, that step fails; copy `glint.json` into `dist` yourself after `vite build`.
@@ -209,7 +209,7 @@ void boot();
 ```ts tab="Phaser"
 // src/main.ts
 import Phaser from "phaser";
-import { Glint } from "@joinfoundry/glint-sdk";
+import { Glint } from "@foundry-ykims/foundry/glint";
 
 async function start() {
   const sdk = await Glint.init();
@@ -266,7 +266,7 @@ void start();
 ```ts tab="Three.js"
 // src/main.ts
 import * as THREE from "three";
-import { Glint } from "@joinfoundry/glint-sdk";
+import { Glint } from "@foundry-ykims/foundry/glint";
 
 async function start() {
   const sdk = await Glint.init();
@@ -334,7 +334,7 @@ void start();
 ```ts tab="KAPLAY"
 // src/main.ts
 import kaplay from "kaplay";
-import { Glint } from "@joinfoundry/glint-sdk";
+import { Glint } from "@foundry-ykims/foundry/glint";
 
 async function start() {
   const sdk = await Glint.init();
@@ -386,8 +386,8 @@ Pass your loader's real progress to `sdk.lifecycle.loadingProgress()`. In Phaser
 For online play, start from the `multiplayer-ts` starter, a Canvas arena with Quick Join, Create Room and Invite buttons, 8-byte binary position updates about 15 times a second, invite links and host migration:
 
 ```bash
-glint init multiplayer-ts my-arena
-glint preview my-arena --players 2
+npx @foundry-ykims/foundry glint init multiplayer-ts my-arena
+npx @foundry-ykims/foundry glint preview my-arena --players 2
 ```
 
 The same room code works in any engine. See [Multiplayer Rooms](/help/developers/glint-sdk-api#multiplayer-rooms) for the API and [Multi-Player Room Lab](/help/developers/glint-sdk-cli#multi-player-room-lab) for testing.
@@ -399,22 +399,22 @@ PixiJS, Babylon.js, WebAssembly builds and other engines follow the Canvas patte
 ## Build, Check and Zip
 
 ```bash tab="Canvas"
-glint validate my-game
+npx @foundry-ykims/foundry glint validate my-game
 ```
 
 ```bash tab="Phaser"
 npm run build
-npx glint validate dist
+npx @foundry-ykims/foundry glint validate dist
 ```
 
 ```bash tab="Three.js"
 npm run build
-npx glint validate dist
+npx @foundry-ykims/foundry glint validate dist
 ```
 
 ```bash tab="KAPLAY"
 npm run build
-npx glint validate dist
+npx @foundry-ykims/foundry glint validate dist
 ```
 
 Then zip the contents of the folder you validated, so `index.html` and `glint.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).

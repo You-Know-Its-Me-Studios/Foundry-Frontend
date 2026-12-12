@@ -82,11 +82,11 @@ and every tabbed block on the page with the same label switches with it:
 
 ````markdown
 ```bash tab="npm"
-npm install @joinfoundry/glint-sdk
+npm install @foundry-ykims/foundry
 ```
 
 ```bash tab="pnpm"
-pnpm add @joinfoundry/glint-sdk
+pnpm add @foundry-ykims/foundry
 ```
 ````
 

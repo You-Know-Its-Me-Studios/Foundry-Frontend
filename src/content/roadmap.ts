@@ -62,7 +62,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Glint Browser Arcade & Studio",
     summary:
-      "HTML5 and WebGL browser game hosting with Brotli-11 packaging, free and paid releases, multiplayer rooms with chat and voice, cloud saves, achievements, leaderboards, free Game Jams, and the @joinfoundry/glint-sdk CLI.",
+      "HTML5 and WebGL browser game hosting with Brotli-11 packaging, free and paid releases, multiplayer rooms with chat and voice, cloud saves, achievements, leaderboards, free Game Jams, and the @foundry-ykims/foundry SDK and glint CLI.",
     area: "Glint",
     date: "2026-11-29"
   },

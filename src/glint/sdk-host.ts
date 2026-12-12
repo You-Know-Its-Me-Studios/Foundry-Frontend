@@ -110,7 +110,7 @@ function detectSystemHints(muted: boolean) {
 }
 
 /**
- * Host-side MessageChannel bridge for `@joinfoundry/glint-sdk` running inside the sandboxed game iframe.
+ * Host-side MessageChannel bridge for `@foundry-ykims/foundry/glint` running inside the sandboxed game iframe.
  * Handles lifecycle, mute, saves, achievements, leaderboards, and the authenticated WebSocket
  * connection for online multiplayer rooms (with zero-copy ArrayBuffer forwarding, room text chat,
  * and Cloudflare Realtime voice peer sync).

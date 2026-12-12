@@ -4,17 +4,17 @@ description: "Every member of the Glint SDK: Glint.init(), lifecycle, meter, dem
 keywords: [Glint.init, sdk.lifecycle, ready, onPause, onResume, loadingProgress, sdk.saves, sdk.achievements, sdk.leaderboards, sdk.multiplayer, createRoom, joinRoom, quickJoin, onHostChange, Uint8Array, typescript, signatures]
 ---
 
-This is the reference for the browser SDK in `@joinfoundry/glint-sdk`, protocol version 1. Signatures are copied from the TypeScript declarations that ship with the package (`dist/index.d.ts`). If anything here differs, the declarations are correct.
+This is the reference for the Glint browser SDK in `@foundry-ykims/foundry` (`@foundry-ykims/foundry/glint`), protocol version 1. Signatures are copied from the TypeScript declarations that ship with the package (`dist/index.d.ts`). If anything here differs, the declarations are correct.
 
 ## Load the SDK
 
 The SDK has no runtime dependencies and is under 7 KB with Brotli. Use whichever fits your build.
 
 ```ts tab="npm"
-// npm install @joinfoundry/glint-sdk
-import { Glint } from "@joinfoundry/glint-sdk";
-// Also available: import Glint from "@joinfoundry/glint-sdk";
-// and: import { init } from "@joinfoundry/glint-sdk";
+// npm install @foundry-ykims/foundry@latest
+import { Glint } from "@foundry-ykims/foundry/glint";
+// Also available: import Glint from "@foundry-ykims/foundry/glint";
+// and: import { init } from "@foundry-ykims/foundry/glint";
 
 const sdk = await Glint.init();
 ```
@@ -27,7 +27,7 @@ const sdk = await Glint.init();
 </script>
 ```
 
-`glint init` copies `glint.js` into every starter. It's also in the package at `dist/glint.js` (importable as `@joinfoundry/glint-sdk/browser`), and you can download it from `https://glint.joinfoundry.xyz/sdk/glint.js`. Ship the file inside your build: games can't load scripts from other hosts.
+`npx @foundry-ykims/foundry glint init` copies `glint.js` into every starter. It's also in the package at `dist/glint.js` (importable as `@foundry-ykims/foundry/glint/browser` or `@foundry-ykims/foundry/browser`), and you can download it from `https://glint.joinfoundry.xyz/sdk/glint.js`. Ship the file inside your build: games can't load scripts from other hosts.
 
 All types (`GlintSdk`, `MultiplayerRoom`, `SaveSlotMeta` and the rest) are exported from the package for TypeScript.
 

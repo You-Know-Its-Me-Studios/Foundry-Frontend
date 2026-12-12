@@ -111,7 +111,7 @@ const MEMBER_TOOL_AREAS = [
     title: "Glint Game Studio & Publishing",
     Icon: GameController,
     summary:
-      "List drafts, configure achievements and leaderboards, and update game metadata with glint_list_my_games, glint_create_game, glint_update_game, glint_upsert_achievement, and glint_upsert_leaderboard alongside the @joinfoundry/glint-sdk CLI."
+      "List drafts, configure achievements and leaderboards, and update game metadata with glint_list_my_games, glint_create_game, glint_update_game, glint_upsert_achievement, and glint_upsert_leaderboard alongside the @foundry-ykims/foundry CLI (run npx @foundry-ykims/foundry for interactive guided setup: Spacebar to pick modules, Enter to install locally or globally)."
   },
   {
     title: "Marketplace Storefront & Releases",

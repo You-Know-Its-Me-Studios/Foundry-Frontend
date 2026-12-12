@@ -4,37 +4,47 @@ description: "Every glint command: init, preview with the Local Emulator and Mul
 keywords: [glint, cli, init, preview, validate, upload, local emulator, room lab, performance score, loads fast, error codes, GL001, GL101, json report]
 ---
 
-The `glint` command ships in the `@joinfoundry/glint-sdk` package. It scaffolds starters, runs your build in a Local Emulator with Glint's sandbox, and checks a build against Glint's rules before you upload it.
+The `foundry` and `glint` commands ship in the unified modular `@foundry-ykims/foundry` package. Run `npx @foundry-ykims/foundry` for interactive guided setup (Spacebar to pick modules, Enter to install locally or globally), or use the `glint` CLI to scaffold starters, run your build in a Local Emulator with Glint's sandbox, check builds against Glint's rules, and publish to Glint Studio.
 
 ## Install and Update the CLI
 
-The CLI needs Node.js 20 or later. Update to the latest `@joinfoundry/glint-sdk` release before you start a build or upload one:
+The CLI needs Node.js 20 or later. Start with the interactive guided setup in any folder (use Spacebar to pick modules and Enter to install locally or globally):
+
+```bash
+npx @foundry-ykims/foundry
+```
+
+Or install or update `@foundry-ykims/foundry` globally (this installs both the `foundry` and `glint` CLIs). Update to the latest release before you start a build or upload one:
 
 ```bash
 # Check latest published version on npm
-npm view @joinfoundry/glint-sdk version
+npm view @foundry-ykims/foundry version
 
-# Install or update globally
-npm install --global @joinfoundry/glint-sdk@latest
+# Install or update globally (installs both `foundry` and `glint` CLIs)
+npm install --global @foundry-ykims/foundry@latest
 glint help
 ```
 
-Without a global install, this runs the latest release from any folder and skips any stale `npx` cache:
+Without a global install, run any Glint command directly from any folder (or add `--yes --prefer-online @foundry-ykims/foundry@latest` to bypass a stale `npx` cache):
 
 ```bash
-npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint <command>
+npx @foundry-ykims/foundry glint <command>
+npx --yes --prefer-online @foundry-ykims/foundry@latest glint <command>
 ```
 
-In a project that has `@joinfoundry/glint-sdk` as a dependency, update it with `npm install @joinfoundry/glint-sdk@latest`, after which `npx glint <command>` runs that local copy. Because `@joinfoundry/glint-sdk` is scoped, bare `npx glint` fails in folders where the package isn't installed.
+In a project that has `@foundry-ykims/foundry` as a dependency, install or update it locally with `npm install @foundry-ykims/foundry@latest`, after which `npx glint <command>` or `npx foundry glint <command>` runs that local copy.
 
 ```text
-glint init [template] [dir]
-glint preview [dir] [--port <port>] [--players <n>] [--advanced]
-glint validate [dir|zip] [--json]
-glint games [--token <fdy_...>] [--api <url>] [--json]
-glint publish [dir|zip] [--inspect | --interactive | --create | --game <id|slug>] [options]
-glint upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed true|false] [--no-wait] [--json]
+npx @foundry-ykims/foundry
+npx @foundry-ykims/foundry glint init [template] [dir]
+npx @foundry-ykims/foundry glint preview [dir] [--port <port>] [--players <n>] [--advanced]
+npx @foundry-ykims/foundry glint validate [dir|zip] [--json]
+npx @foundry-ykims/foundry glint games [--token <fdy_...>] [--api <url>] [--json]
+npx @foundry-ykims/foundry glint publish [dir|zip] [--inspect | --interactive | --create | --game <id|slug>] [options]
+npx @foundry-ykims/foundry glint upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed true|false] [--no-wait] [--json]
 ```
+
+When installed globally, you can run `glint <command>` or `foundry glint <command>` directly.
 
 Flags take a value after a space or an equals sign: `--port 5000` or `--port=5000`.
 
@@ -180,7 +190,7 @@ Codes from GL001 to GL014 are mostly errors; codes from GL101 to GL104 are alway
 | GL010 | Error | A file has an unsupported extension, or none. | Remove source and tool files such as `.ts`, `.psd` or `.blend` from the build output. See [Supported File Types](/help/developers/glint-sdk-platform-rules#supported-file-types). |
 | GL011 | Warning | OS archive junk was found: `.DS_Store`, `__MACOSX`, `Thumbs.db` or `._` files. | Delete them before zipping. Glint ignores them, but they waste upload size. |
 | GL012 | Error when `SharedArrayBuffer` or `Atomics.wait` is used without `"capabilities": { "threads": true }`; warning when `threads` is `true` but nothing uses them | The build's thread use and its manifest don't match. | Use a single-threaded export (recommended), or set `capabilities.threads` to `true` only if the game needs threads. |
-| GL013 | Error when `multiplayer.online.enabled` is `true`; otherwise warning | No SDK integration was found: no `Glint.init`, `@joinfoundry/glint-sdk` or SDK handshake in any scanned file. | Load `./glint.js` or import `@joinfoundry/glint-sdk`, call `Glint.init()` and call `sdk.lifecycle.ready()`. |
+| GL013 | Error when `multiplayer.online.enabled` is `true`; otherwise warning | No SDK integration was found: no `Glint.init`, `@foundry-ykims/foundry` or SDK handshake in any scanned file. | Load `./glint.js` or import `@foundry-ykims/foundry/glint`, call `Glint.init()` and call `sdk.lifecycle.ready()`. |
 | GL014 | Warning | Online multiplayer is enabled, but no `room.onHostChange` handler was found. | Register `room.onHostChange((newHostId, isSelfHost) => ...)` so matches survive a host leaving. See [Host Migration](/help/developers/glint-sdk-api#host-migration). |
 | GL101 | Warning | A `.wav` file (or `.bmp` image) is larger than 256 KB. | Convert audio to OGG or MP3, and images to WebP. |
 | GL102 | Warning | A file reads `window.devicePixelRatio` without `Math.min(` or `maxDpr` anywhere in the same file. | Clamp the pixel ratio to `Math.min(2, sdk.system.getHints().maxDpr)`. |

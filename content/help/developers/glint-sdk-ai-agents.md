@@ -34,7 +34,7 @@ codex mcp add glint --url https://api.joinfoundry.xyz/mcp/public
 }
 ```
 
-Claude and ChatGPT add it as a custom connector. Setup for every client is in [Connect an AI Client](/help/developers/mcp-clients).
+Claude and ChatGPT add it as a custom connector. Setup for every client is in [Connect an AI Client](/help/developers/mcp-clients). You can also run `npx @foundry-ykims/foundry` (Spacebar to pick modules, Enter to install locally or globally) to set up the Glint SDK and Foundry MCP together.
 
 ## The Glint SDK Tools
 
@@ -75,7 +75,7 @@ It lists the public and authenticated MCP tools, the core platform rules, and th
 The SDK package includes `SKILL.md`, a skill file written for coding agents. After you install the SDK it's in your project at:
 
 ```text
-node_modules/@joinfoundry/glint-sdk/SKILL.md
+node_modules/@foundry-ykims/foundry/SKILL.md
 ```
 
 Copy it to wherever your coding agent reads skills or project instructions, or tell the agent to read it at the start of a task. It covers platform rules, lifecycle, pause and mute handling, saves, multiplayer, local validation, and the **"Upload this to Glint"** publishing flow.
@@ -88,7 +88,7 @@ Once you create a Foundry personal token with **Marketplace write** (`marketplac
 
 Following `SKILL.md`, your agent will:
 
-1. Check that you are using the latest `@joinfoundry/glint-sdk` (via `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint ...`, or by updating with `npm install @joinfoundry/glint-sdk@latest`).
+1. Check that you are using the latest `@foundry-ykims/foundry` (via `npx @foundry-ykims/foundry glint ...`, `npx --yes --prefer-online @foundry-ykims/foundry@latest glint ...`, or by updating with `npm install @foundry-ykims/foundry@latest`).
 2. Run `glint publish --inspect --json` to read `glint.json`, locate your build folder, check existing Glint Studio games, and scan for cover and screenshot images (including checking Glint's `16:10`, minimum `640x400` cover requirement).
 3. Ask for any missing details: whether this is a new game or an update, title, semver version, short description, 1 to 3 genres, controls, orientation, free or paid pricing, and whether to use project images for the cover and screenshots or upload them manually on the site.
 4. Update `glint.json`, run `glint validate --json` (fixing any blocking `GL001`-`GL014` errors), and run `glint publish ... --json` to create or update the game, upload media and the build ZIP, and wait for Package X-Ray and Brotli inspection.
@@ -96,7 +96,7 @@ Following `SKILL.md`, your agent will:
 
 ## Recommended Workflow
 
-1. Make sure you're on the latest `@joinfoundry/glint-sdk` (`npm view @joinfoundry/glint-sdk version`, `npm install @joinfoundry/glint-sdk@latest`, or use `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint ...`).
+1. Make sure you're on the latest `@foundry-ykims/foundry` (`npm view @foundry-ykims/foundry version`, `npm install @foundry-ykims/foundry@latest`, `npm install --global @foundry-ykims/foundry@latest`, or use `npx @foundry-ykims/foundry glint ...`).
 2. Have the agent read the rules and API signatures first: `glint_sdk_rules(section="all")` (or targeted sections `limits`, `sandbox`, `cli`, `publishing`) and `glint_sdk_api(topic="all")`.
 3. Scaffold with the CLI for your engine and build the smallest playable version. The commands are in the [Glint SDK Quickstart](/help/developers/glint-sdk).
 4. Run the build in the local emulator, then run `glint validate --json` and fix every error. The codes and fixes are in [CLI and Local Emulator](/help/developers/glint-sdk-cli).

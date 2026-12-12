@@ -128,6 +128,12 @@ const TestingClaimWorkbench = lazyPage(() =>
 const TestingManage = lazyPage(() =>
   import("./testing/TestingManage").then(module => ({ default: module.TestingManage }))
 );
+const PlaytestReportPage = lazyPage(() =>
+  import("./playtests/PlaytestReportPage").then(module => ({ default: module.PlaytestReportPage }))
+);
+const PlaytestComparePage = lazyPage(() =>
+  import("./playtests/PlaytestComparePage").then(module => ({ default: module.PlaytestComparePage }))
+);
 const CreatorHubPage = lazyPage(() =>
   import("./creator-platform/CreatorHubPage").then(module => ({ default: module.CreatorHubPage }))
 );
@@ -656,6 +662,8 @@ const routes: RouteObject[] = [
             )
           },
           { path: "testing/:id", element: <TestingDetail /> },
+          { path: "playtest/compare/:idA/:idB", element: <PlaytestComparePage /> },
+          { path: "playtest/:id", element: <PlaytestReportPage /> },
           { path: "people", element: <Discovery people /> },
           { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
           { path: "oauth/consent/:uid", element: <OAuthConsent /> },

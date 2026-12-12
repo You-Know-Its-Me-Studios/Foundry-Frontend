@@ -32,7 +32,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "Where can I host HTML5/WebGL browser games with demos and multiplayer?",
     answer:
-      "Glint (glint.joinfoundry.xyz) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or plain Canvas with automatic Brotli-11 packaging. Paid games include a 15-minute demo, and free games run on monthly free playtime (with Glint Pass for unmetered play). The @joinfoundry/glint-sdk package provides cloud saves, achievements, leaderboards, and multiplayer rooms with chat and voice."
+      "Glint (glint.joinfoundry.xyz) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or plain Canvas with automatic Brotli-11 packaging. Paid games include a 15-minute demo, and free games run on monthly free playtime (with Glint Pass for unmetered play). The @foundry-ykims/foundry package (@foundry-ykims/foundry/glint) provides cloud saves, achievements, leaderboards, and multiplayer rooms with chat and voice."
   },
   {
     question: "How do I sell game assets and dev tools without buyers worrying about malware?",
@@ -47,7 +47,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How do I publish a Godot, Unity, or Phaser game to the web?",
     answer:
-      "Install @joinfoundry/glint-sdk, add the SDK or start from a starter template, and export a web build (Godot 4.3+ single-threaded Web preset, Unity WebGL uncompressed, or bundled Phaser/Three.js). Validate the ZIP with the glint CLI, then upload and publish from Glint Studio."
+      "Run npx @foundry-ykims/foundry for interactive guided setup (or install @foundry-ykims/foundry), import from @foundry-ykims/foundry/glint or start from a starter template, and export a web build (Godot 4.3+ single-threaded Web preset, Unity WebGL uncompressed, or bundled Phaser/Three.js). Validate the ZIP with npx @foundry-ykims/foundry glint validate, then upload and publish with npx @foundry-ykims/foundry glint publish or Glint Studio."
   },
   {
     question: "What is Glint Pass?",

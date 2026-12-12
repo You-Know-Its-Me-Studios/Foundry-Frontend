@@ -247,13 +247,14 @@ Connect to Foundry's public MCP endpoint (no sign-in required) to pull complete 
 - Public tools: glint_sdk_rules (sections: all, limits, sandbox, manifest, multiplayer, cli, publishing), glint_sdk_api (topic: all, overview, lifecycle, meter, demo, system, player, saves, achievements, leaderboards, multiplayer, input), glint_sdk_engine_guide, glint_sdk_diagnose
 - Authenticated Studio tools (https://api.joinfoundry.xyz/mcp, marketplace:read / marketplace:write): glint_list_my_games, glint_studio_game_config, glint_create_game, glint_update_game, glint_upsert_achievement, glint_upsert_leaderboard
 
-## Always Use the Latest @joinfoundry/glint-sdk Package First
-Before scaffolding, validating, or publishing, verify you have the newest @joinfoundry/glint-sdk release (Node.js 20+):
-- Check latest version: npm view @joinfoundry/glint-sdk version
-- Always-latest one-off CLI (works in any folder and bypasses stale npx caches): npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint <command>
-- Update project dependency: npm install @joinfoundry/glint-sdk@latest
-- Update global install: npm install -g @joinfoundry/glint-sdk@latest
-- Note: @joinfoundry/glint-sdk is a scoped package; bare "npx glint ..." only works inside a project that already installed @joinfoundry/glint-sdk.
+## Always Use the Latest @foundry-ykims/foundry Package First
+The Glint SDK and CLI ship in the unified modular @foundry-ykims/foundry npm package (Node.js 20+):
+- Interactive guided setup (Spacebar to pick modules, Enter to install locally or globally): npx @foundry-ykims/foundry
+- Modular JS/TS import: import { Glint } from "@foundry-ykims/foundry/glint";
+- Check latest version: npm view @foundry-ykims/foundry version
+- Run Glint CLI directly from any folder: npx @foundry-ykims/foundry glint <command> (or npx --yes --prefer-online @foundry-ykims/foundry@latest glint <command> to bypass stale npx caches)
+- Install/update project dependency: npm install @foundry-ykims/foundry@latest
+- Install/update global CLI (installs both foundry and glint CLIs): npm install --global @foundry-ykims/foundry@latest
 
 ## Core Constraints
 1. Bundle everything locally with relative paths (./assets/...). Zero external URLs, CDN scripts, Google Fonts, raw WebSockets, or WebRTC.
@@ -269,13 +270,14 @@ Before scaffolding, validating, or publishing, verify you have the newest @joinf
 11. Where It Plays (Desktop Only / Desktop and Mobile / Mobile Only): Desktop Only games are strictly hidden and blocked on mobile web and the mobile app. If your game supports mobile screens and touch controls, set inputs.mobileOptimized: true (or --mobile-optimized true / Desktop and Mobile under Where It Plays in Glint Studio) so it appears on desktop, mobile web, and the mobile app with the Optimized for Mobile badge.
 
 ## CLI Workflow (Build, Validate, and Agent-Assisted Publish)
-- Scaffold: npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]
-- Local Emulator & Multi-Player Room Lab: npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint preview [dir] [--players 2]
-- Certify build before upload: npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint validate [dir|zip] --json
-- Inspect project & candidate cover images before asking the developer: npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish [dir] --inspect --json
-- List Studio games: npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint games --json
-- Create/update a game, upload 16:10 (>= 640x400) cover & screenshots (or --skip-cover), and push a build: npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish [dir] --create --title "..." --version "1.0.0" --description "..." --genres "..." --cover ./cover.png --json
-- Upload a build to an existing game: npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint upload [dir|zip] --game <id-or-slug> [--notes "..."] [--content-changed false]
+- Interactive guided setup (Spacebar to pick modules, Enter to install locally or globally): npx @foundry-ykims/foundry
+- Scaffold: npx @foundry-ykims/foundry glint init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]
+- Local Emulator & Multi-Player Room Lab: npx @foundry-ykims/foundry glint preview [dir] [--players 2]
+- Certify build before upload: npx @foundry-ykims/foundry glint validate [dir|zip] --json
+- Inspect project & candidate cover images before asking the developer: npx @foundry-ykims/foundry glint publish [dir] --inspect --json
+- List Studio games: npx @foundry-ykims/foundry glint games --json
+- Create/update a game, upload 16:10 (>= 640x400) cover & screenshots (or --skip-cover), and push a build: npx @foundry-ykims/foundry glint publish [dir] --create --title "..." --version "1.0.0" --description "..." --genres "..." --cover ./cover.png --json
+- Upload a build to an existing game: npx @foundry-ykims/foundry glint upload [dir|zip] --game <id-or-slug> [--notes "..."] [--content-changed false]
 - Create a personal token (marketplace:write): https://joinfoundry.xyz/workspace/agents
 - Draft & waiting-to-publish games live in Glint Studio at https://glint.joinfoundry.xyz/studio (direct game page: https://glint.joinfoundry.xyz/studio/games/<gameId>). Content rating, rights confirmation, paid seller setup, and final Publish are completed in Glint Studio.
 `;

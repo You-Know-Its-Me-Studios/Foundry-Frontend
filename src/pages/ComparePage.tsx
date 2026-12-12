@@ -66,7 +66,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Browser game SDK & multiplayer",
-        foundry: "Built-in @joinfoundry/glint-sdk: managed multiplayer room relay, built-in chat/voice sidebar, cloud saves, leaderboards, achievements, and automated Brotli-11 repackaging.",
+        foundry: "Built-in @foundry-ykims/foundry (@foundry-ykims/foundry/glint): managed multiplayer room relay, built-in chat/voice sidebar, cloud saves, leaderboards, achievements, and automated Brotli-11 repackaging.",
         alternative: "Static HTML5 ZIP iframe hosting; creators bring their own servers for multiplayer, cloud saves, and leaderboards."
       },
       {
@@ -81,7 +81,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Coding agent & CLI workflow",
-        foundry: "Remote MCP server (/mcp/public + 50+ free member tools) plus `glint validate` and `glint publish` CLI.",
+        foundry: "Remote MCP server (/mcp/public + 50+ free member tools) plus `npx @foundry-ykims/foundry` guided setup and `glint validate` / `glint publish` CLI.",
         alternative: "Butler CLI for fast binary delta uploads."
       }
     ],

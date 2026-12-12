@@ -609,7 +609,7 @@ export type GlintLeaderboardDef = {
   updatedAt?: string;
 };
 
-/** Runtime APIs called by the Glint host MessageChannel bridge on behalf of `@joinfoundry/glint-sdk`. */
+/** Runtime APIs called by the Glint host MessageChannel bridge on behalf of `@foundry-ykims/foundry/glint`. */
 export const glintSdkApi = {
   boot: (slug: string) => request<GlintSdkBoot>(`/glint/games/${id(slug)}/sdk/boot`),
   listSaves: (slug: string) => request<{ slots: GlintSaveMeta[] }>(`/glint/games/${id(slug)}/sdk/saves`),

@@ -438,7 +438,7 @@ const COMPARE_PAGES: Record<string, {
     ctaLabel: "Explore Glint Browser Games",
     ctaHref: "https://glint.joinfoundry.xyz/",
     faq: [
-      { question: "Can I publish Godot, Unity WebGL, and Phaser games on Glint?", answer: "Yes. Export a self-contained HTML5/WebGL ZIP from Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or vanilla TypeScript using @joinfoundry/glint-sdk and publish free in Glint Studio." },
+      { question: "Can I publish Godot, Unity WebGL, and Phaser games on Glint?", answer: "Yes. Export a self-contained HTML5/WebGL ZIP from Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or vanilla TypeScript using @foundry-ykims/foundry (@foundry-ykims/foundry/glint) and publish free in Glint Studio." },
       { question: "How do fees compare between Foundry and itch.io?", answer: "Foundry charges a flat 10% fee on Free (5% Pro, 3% Studio) with unified Stripe Connect payouts, Package X-Ray inspection, License Key APIs (Pro+), free Glint Game Jams, and Alloy team Hubs. itch.io lets sellers pick open revenue share without bundled multiplayer SDK hosting or automated security X-Ray reports." }
     ]
   },
