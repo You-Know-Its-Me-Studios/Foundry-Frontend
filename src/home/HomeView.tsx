@@ -483,7 +483,7 @@ export function HomeView({
                   </div>
                 </header>
 
-                <ul className="front-glint-grid" aria-label="Browser games on Glint Arcade">
+                <ul className="front-glint-strip" aria-label="Browser games on Glint Arcade">
                   {glintState.items.slice(0, 4).map(game => (
                     <li key={game.id}>
                       <Link

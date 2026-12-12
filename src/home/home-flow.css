@@ -1068,6 +1068,13 @@
   list-style: none;
 }
 
+@media (min-width: 1020px) {
+  .front-rooms-band.is-single .front-glint-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
 .foundry-home-page a.front-glint-card {
   display: flex;
   flex-direction: column;
