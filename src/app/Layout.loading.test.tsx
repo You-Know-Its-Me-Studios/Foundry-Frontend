@@ -77,7 +77,7 @@ async function mount(path: string, editor?: ComponentType) {
 const frame = () => container.querySelector(".workspace-frame");
 const header = () => container.querySelector("header.family-bar");
 const workspaceNavigation = () =>
-  container.querySelector('.app-rail [role="group"][aria-label="Workspace"]');
+  container.querySelector('.app-rail [role="group"][aria-label="Your Studio"]');
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

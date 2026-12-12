@@ -87,13 +87,20 @@ export function PasskeySettings({
 
   if (!state)
     return (
-      <section className="panel form-stack security-passkeys" aria-labelledby="passkeys-heading">
-        <h2 id="passkeys-heading">Passkeys</h2>
-        <p role="alert">Your passkeys could not be loaded.</p>
-        <div className="actions">
-          <button type="button" className="button subtle small" disabled={busy} onClick={() => void run(reload)}>
-            Retry Loading
-          </button>
+      <section className="settings-band security-passkeys-band" aria-labelledby="passkeys-heading">
+        <div className="settings-band-meta">
+          <h2 id="passkeys-heading">Passkeys</h2>
+          <p className="settings-band-desc">
+            Sign in with your fingerprint, face, or device PIN instead of your password.
+          </p>
+        </div>
+        <div className="settings-band-body panel form-stack security-passkeys settings-card">
+          <p role="alert">Your passkeys could not be loaded.</p>
+          <div className="actions">
+            <button type="button" className="button subtle small" disabled={busy} onClick={() => void run(reload)}>
+              Retry Loading
+            </button>
+          </div>
         </div>
       </section>
     );
@@ -185,304 +192,331 @@ export function PasskeySettings({
     });
 
   return (
-    <section className="panel form-stack security-passkeys" aria-labelledby="passkeys-heading">
-      <h2 id="passkeys-heading">Passkeys</h2>
-      <p className="muted">
-        Sign in with your fingerprint, face or device PIN instead of your password.
-      </p>
-      {state.passkeys.length ? (
-        <div className="security-action-list passkey-list">
-          {state.passkeys.map(passkey => (
-            <section key={passkey.id}>
-              {renaming?.id === passkey.id ? (
-                <form
-                  className="form-stack"
-                  onSubmit={event => {
-                    event.preventDefault();
-                    void act(async () => {
-                      const updated = await authClient.passkeys.rename(
-                        passkey.id,
-                        renaming.name.trim()
-                      );
-                      onState(current => ({
-                        ...current,
-                        passkeys: current.passkeys.map(item =>
-                          item.id === updated.id ? updated : item
-                        )
-                      }));
-                      setRenaming(undefined);
-                      setMessage("Passkey renamed.");
-                    });
-                  }}
-                >
-                  <Field label="Passkey Name" required>
-                    <input
-                      value={renaming.name}
-                      maxLength={NAME_LENGTH}
-                      autoComplete="off"
-                      autoFocus
-                      required
-                      onChange={event => setRenaming({ id: passkey.id, name: event.target.value })}
-                    />
-                  </Field>
-                  <div className="actions">
-                    <button className="button small" disabled={busy || !renaming.name.trim()}>
-                      Save Name
-                    </button>
-                    <button
-                      type="button"
-                      className="button subtle small"
-                      disabled={busy}
-                      onClick={() => setRenaming(undefined)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <div>
-                    <h3>{passkey.name}</h3>
-                    <p>
-                      Added {day(passkey.createdAt)} ·{" "}
-                      {passkey.lastUsedAt ? `Last used ${day(passkey.lastUsedAt)}` : "Not used yet"}
-                    </p>
-                  </div>
-                  <div className="actions">
-                    <button
-                      type="button"
-                      className="button subtle small"
-                      disabled={busy || !idle}
-                      onClick={() => {
-                        setError(undefined);
-                        setMessage("");
-                        setRenaming({ id: passkey.id, name: passkey.name });
-                      }}
-                    >
-                      Rename
-                    </button>
-                    <button
-                      type="button"
-                      className="button subtle small"
-                      disabled={busy || !idle}
-                      onClick={() =>
-                        void begin({ action: "remove", id: passkey.id }, () => setRemoving(passkey))
-                      }
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </>
-              )}
-            </section>
-          ))}
+    <section className="settings-band security-passkeys-band" aria-labelledby="passkeys-heading">
+      <div className="settings-band-meta">
+        <div className="settings-band-head">
+          <h2 id="passkeys-heading">Passkeys</h2>
+          <span className="settings-meta-count">
+            {state.passkeys.length} / {state.limit}
+          </span>
         </div>
-      ) : (
-        <p className="muted">No passkeys yet.</p>
-      )}
-      <ErrorBox error={error} />
-      {message && <p role="status">{message}</p>}
-      {confirming && pending && (
-        <section className="security-reauth form-stack" aria-labelledby="passkey-confirm-heading">
-          <h3 id="passkey-confirm-heading">Confirm Your Sign-In</h3>
-          <p>
-            {pending.action === "add"
-              ? "Confirm it’s you before adding a passkey."
-              : "Confirm it’s you before removing this passkey."}
-          </p>
-          {status.emailConfirmation && emailDialog && (
-            <VerificationDialog
-              title="Confirm Your Sign-In"
-              description="Enter the 6-digit code sent to your account email."
-              verifyLabel="Confirm Code"
-              busy={busy || undefined}
-              error={error}
-              onCancel={() => setEmailDialog(false)}
-              onVerify={code => {
-                const confirmation = status.emailConfirmation!;
-                return act(async () => {
-                  await authClient.mfa.confirmEmail(confirmation.confirmationId, code);
-                  settleConfirmation();
-                  await reload();
-                });
-              }}
-            />
-          )}
-          {account?.hasPassword && (
-            <form
-              id="passkey-password-confirmation"
-              className="form-stack"
-              onSubmit={event => {
-                event.preventDefault();
-                void act(async () => {
-                  await authClient.reauthenticate(password);
-                  settleConfirmation();
-                  await reload();
-                });
-              }}
-            >
-              <Field label="Current Password" required>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  maxLength={128}
-                  onChange={event => setPassword(event.target.value)}
-                  required
-                />
-              </Field>
-            </form>
-          )}
-          <div className="actions">
-            {status.emailConfirmation && (
-              <button
-                type="button"
-                className="button"
-                disabled={busy}
-                onClick={() => setEmailDialog(true)}
-              >
-                Enter Email Code
-              </button>
+        <p className="settings-band-desc">
+          Sign in with your fingerprint, face, or device PIN instead of your password.
+        </p>
+      </div>
+      <div className="settings-band-body panel form-stack security-passkeys settings-card">
+        {state.passkeys.length ? (
+          <div className="settings-table-wrap">
+            <table className="settings-table passkey-table" aria-label="Registered passkeys">
+              <thead>
+                <tr>
+                  <th scope="col">Passkey</th>
+                  <th scope="col">Added</th>
+                  <th scope="col">Last Used</th>
+                  <th scope="col" className="is-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.passkeys.map(passkey => (
+                  <tr key={passkey.id}>
+                    {renaming?.id === passkey.id ? (
+                      <td colSpan={4}>
+                        <form
+                          className="form-stack passkey-rename-form"
+                          onSubmit={event => {
+                            event.preventDefault();
+                            void act(async () => {
+                              const updated = await authClient.passkeys.rename(
+                                passkey.id,
+                                renaming.name.trim()
+                              );
+                              onState(current => ({
+                                ...current,
+                                passkeys: current.passkeys.map(item =>
+                                  item.id === updated.id ? updated : item
+                                )
+                              }));
+                              setRenaming(undefined);
+                              setMessage("Passkey renamed.");
+                            });
+                          }}
+                        >
+                          <Field label="Passkey Name" required>
+                            <input
+                              value={renaming.name}
+                              maxLength={NAME_LENGTH}
+                              autoComplete="off"
+                              autoFocus
+                              required
+                              onChange={event => setRenaming({ id: passkey.id, name: event.target.value })}
+                            />
+                          </Field>
+                          <div className="actions">
+                            <button className="button small" disabled={busy || !renaming.name.trim()}>
+                              Save Name
+                            </button>
+                            <button
+                              type="button"
+                              className="button subtle small"
+                              disabled={busy}
+                              onClick={() => setRenaming(undefined)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+                      </td>
+                    ) : (
+                      <>
+                        <td data-label="Passkey">
+                          <strong className="passkey-name">{passkey.name}</strong>
+                        </td>
+                        <td data-label="Added" className="settings-tabular muted">
+                          {day(passkey.createdAt)}
+                        </td>
+                        <td data-label="Last Used" className="settings-tabular muted">
+                          {passkey.lastUsedAt ? day(passkey.lastUsedAt) : "Not used yet"}
+                        </td>
+                        <td data-label="Actions" className="is-actions">
+                          <div className="actions">
+                            <button
+                              type="button"
+                              className="button subtle small"
+                              disabled={busy || !idle}
+                              onClick={() => {
+                                setError(undefined);
+                                setMessage("");
+                                setRenaming({ id: passkey.id, name: passkey.name });
+                              }}
+                            >
+                              Rename
+                            </button>
+                            <button
+                              type="button"
+                              className="button subtle small"
+                              disabled={busy || !idle}
+                              onClick={() =>
+                                void begin({ action: "remove", id: passkey.id }, () => setRemoving(passkey))
+                              }
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="muted small">No passkeys registered on this account yet.</p>
+        )}
+        <ErrorBox error={error} />
+        {message && <p role="status">{message}</p>}
+        {confirming && pending && (
+          <section className="security-reauth form-stack" aria-labelledby="passkey-confirm-heading">
+            <h3 id="passkey-confirm-heading">Confirm Your Sign-In</h3>
+            <p>
+              {pending.action === "add"
+                ? "Confirm it’s you before adding a passkey."
+                : "Confirm it’s you before removing this passkey."}
+            </p>
+            {status.emailConfirmation && emailDialog && (
+              <VerificationDialog
+                title="Confirm Your Sign-In"
+                description="Enter the 6-digit code sent to your account email."
+                verifyLabel="Confirm Code"
+                busy={busy || undefined}
+                error={error}
+                onCancel={() => setEmailDialog(false)}
+                onVerify={code => {
+                  const confirmation = status.emailConfirmation!;
+                  return act(async () => {
+                    await authClient.mfa.confirmEmail(confirmation.confirmationId, code);
+                    settleConfirmation();
+                    await reload();
+                  });
+                }}
+              />
             )}
             {account?.hasPassword && (
-              <button form="passkey-password-confirmation" className="button" disabled={busy}>
-                Confirm Password
-              </button>
+              <form
+                id="passkey-password-confirmation"
+                className="form-stack"
+                onSubmit={event => {
+                  event.preventDefault();
+                  void act(async () => {
+                    await authClient.reauthenticate(password);
+                    settleConfirmation();
+                    await reload();
+                  });
+                }}
+              >
+                <Field label="Current Password" required>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    maxLength={128}
+                    onChange={event => setPassword(event.target.value)}
+                    required
+                  />
+                </Field>
+              </form>
             )}
-            {!account?.hasPassword &&
-              (["google", "github"] as const)
-                .filter(
-                  provider => account?.providers.includes(provider) && providers.includes(provider)
-                )
-                .map(provider => (
-                  <a
-                    className="button subtle"
-                    key={provider}
-                    href={authClient.reauthenticationURL(provider, "/workspace/security")}
-                  >
-                    Confirm with {provider === "google" ? "Google" : "GitHub"}
-                  </a>
-                ))}
-            <button
-              type="button"
-              className="button subtle"
-              disabled={busy}
-              onClick={() => void cancel()}
-            >
-              Cancel
-            </button>
-          </div>
-        </section>
-      )}
-      {naming && (
-        <form
-          className="security-change form-stack"
-          onSubmit={event => {
-            event.preventDefault();
-            if (status.enabled && !preparedOptions()) {
-              setError(undefined);
-              setMessage("");
-              setFactorPrompt(true);
-            } else void create();
-          }}
-        >
-          <Field
-            label="Passkey Name"
-            hint="A name helps you tell your passkeys apart, like “Work laptop”."
-            required
+            <div className="actions">
+              {status.emailConfirmation && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  onClick={() => setEmailDialog(true)}
+                >
+                  Enter Email Code
+                </button>
+              )}
+              {account?.hasPassword && (
+                <button form="passkey-password-confirmation" className="button" disabled={busy}>
+                  Confirm Password
+                </button>
+              )}
+              {!account?.hasPassword &&
+                (["google", "github"] as const)
+                  .filter(
+                    provider => account?.providers.includes(provider) && providers.includes(provider)
+                  )
+                  .map(provider => (
+                    <a
+                      className="button subtle"
+                      key={provider}
+                      href={authClient.reauthenticationURL(provider, "/workspace/security")}
+                    >
+                      Confirm with {provider === "google" ? "Google" : "GitHub"}
+                    </a>
+                  ))}
+              <button
+                type="button"
+                className="button subtle"
+                disabled={busy}
+                onClick={() => void cancel()}
+              >
+                Cancel
+              </button>
+            </div>
+          </section>
+        )}
+        {naming && (
+          <form
+            className="security-change form-stack"
+            onSubmit={event => {
+              event.preventDefault();
+              if (status.enabled && !preparedOptions()) {
+                setError(undefined);
+                setMessage("");
+                setFactorPrompt(true);
+              } else void create();
+            }}
           >
-            <input
-              value={name}
-              maxLength={NAME_LENGTH}
-              autoComplete="off"
-              autoFocus
+            <Field
+              label="Passkey Name"
+              hint="A name helps you tell your passkeys apart, like “Work laptop”."
               required
-              onChange={event => setName(event.target.value)}
-            />
-          </Field>
-          <div className="actions">
-            <button className="button" disabled={busy || !name.trim() || !supported}>
-              Create Passkey
-            </button>
-            <button
-              type="button"
-              className="button subtle"
-              disabled={busy}
-              onClick={() => void cancel()}
             >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-      {!supported ? (
-        <p>This browser does not support passkeys.</p>
-      ) : full ? (
-        <p>
-          You have {state.limit} passkeys, the most an account can hold. Remove one to add another.
-        </p>
-      ) : (
-        !confirming &&
-        !naming && (
-          <div className="actions">
-            <button
-              type="button"
-              className="button subtle small"
-              disabled={busy || !idle}
-              onClick={() => void begin({ action: "add" }, () => setAdding(true))}
-            >
-              Add a Passkey
-            </button>
-          </div>
-        )
-      )}
-      {naming && factorPrompt && (
-        <VerificationDialog
-          title="Create Passkey"
-          description="Enter a code from your authenticator app to add this passkey."
-          kind="authenticator"
-          recovery
-          verifyLabel="Create Passkey"
-          busy={busy || undefined}
-          error={error}
-          onCancel={() => setFactorPrompt(false)}
-          onVerify={code => create(code)}
-        />
-      )}
-      {removal && (
-        <Confirm
-          title="Remove This Passkey?"
-          body={`You won’t be able to sign in with “${removal.name}” anymore. Delete it from your device or password manager too.`}
-          confirmLabel="Remove Passkey"
-          onConfirm={async () => {
-            await authClient.passkeys.remove(removal.id);
-            removed.current = true;
-          }}
-          onClose={() => {
-            const done = removed.current;
-            removed.current = false;
-            if (!done) {
-              // A removal that waited on a confirmation is dropped with it; a failed one may have
-              // left the list out of date.
-              if (state.pending) void cancel();
-              else {
-                setRemoving(undefined);
-                void run(reload);
+              <input
+                value={name}
+                maxLength={NAME_LENGTH}
+                autoComplete="off"
+                autoFocus
+                required
+                onChange={event => setName(event.target.value)}
+              />
+            </Field>
+            <div className="actions">
+              <button className="button" disabled={busy || !name.trim() || !supported}>
+                Create Passkey
+              </button>
+              <button
+                type="button"
+                className="button subtle"
+                disabled={busy}
+                onClick={() => void cancel()}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+        {!supported ? (
+          <p className="small muted">This browser does not support passkeys.</p>
+        ) : full ? (
+          <p className="small muted">
+            You have {state.limit} passkeys, the most an account can hold. Remove one to add another.
+          </p>
+        ) : (
+          !confirming &&
+          !naming && (
+            <div className="actions">
+              <button
+                type="button"
+                className="button subtle small"
+                disabled={busy || !idle}
+                onClick={() => void begin({ action: "add" }, () => setAdding(true))}
+              >
+                Add a Passkey
+              </button>
+            </div>
+          )
+        )}
+        {naming && factorPrompt && (
+          <VerificationDialog
+            title="Create Passkey"
+            description="Enter a code from your authenticator app to add this passkey."
+            kind="authenticator"
+            recovery
+            verifyLabel="Create Passkey"
+            busy={busy || undefined}
+            error={error}
+            onCancel={() => setFactorPrompt(false)}
+            onVerify={code => create(code)}
+          />
+        )}
+        {removal && (
+          <Confirm
+            title="Remove This Passkey?"
+            body={`You won’t be able to sign in with “${removal.name}” anymore. Delete it from your device or password manager too.`}
+            confirmLabel="Remove Passkey"
+            onConfirm={async () => {
+              await authClient.passkeys.remove(removal.id);
+              removed.current = true;
+            }}
+            onClose={() => {
+              const done = removed.current;
+              removed.current = false;
+              if (!done) {
+                // A removal that waited on a confirmation is dropped with it; a failed one may have
+                // left the list out of date.
+                if (state.pending) void cancel();
+                else {
+                  setRemoving(undefined);
+                  void run(reload);
+                }
+                return;
               }
-              return;
-            }
-            setRemoving(undefined);
-            onState(current => ({
-              ...current,
-              passkeys: current.passkeys.filter(passkey => passkey.id !== removal.id),
-              pending: undefined
-            }));
-            settleConfirmation();
-            setError(undefined);
-            setMessage("Passkey removed.");
-          }}
-        />
-      )}
+              setRemoving(undefined);
+              onState(current => ({
+                ...current,
+                passkeys: current.passkeys.filter(passkey => passkey.id !== removal.id),
+                pending: undefined
+              }));
+              settleConfirmation();
+              setError(undefined);
+              setMessage("Passkey removed.");
+            }}
+          />
+        )}
+      </div>
     </section>
   );
 }

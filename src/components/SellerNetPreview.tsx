@@ -23,7 +23,11 @@ export function sellerNet(price: number, terms: SellerFeeTerms) {
  * rate of its own. `storeFeeBps` is the fee a page already holds for the store being edited; without
  * it the signed-in member's fee on their own sales is used. Undefined until loaded, or when off. */
 export function useSellerFeeTerms(enabled: boolean, storeFeeBps?: number): SellerFeeTerms | undefined {
-  const data = useExpansion("pricing", () => expansionServices.commerce.pricing(), { enabled }).data;
+  const data = useExpansion(
+    "pricing",
+    () => (expansionServices.commerce?.pricing ? expansionServices.commerce.pricing() : Promise.resolve(undefined)),
+    { enabled: enabled && Boolean(expansionServices.commerce?.pricing) }
+  ).data;
   const feeBps = storeFeeBps ?? data?.membership?.platformFeeBps;
   if (!enabled || !data?.pricing || feeBps === undefined) return undefined;
   return {
@@ -31,6 +35,76 @@ export function useSellerFeeTerms(enabled: boolean, storeFeeBps?: number): Selle
     processingBps: data.pricing.processingBps,
     processingFixed: data.pricing.processingFixed
   };
+}
+
+/** Public baseline fee terms from `/commerce/pricing` (uses the member's fee if signed in, or the
+ * standard free-tier seller commission configured by the server). Undefined until loaded. */
+export function usePublicMarketSplitTerms(enabled: boolean): (SellerFeeTerms & { tierLabel: string }) | undefined {
+  const data = useExpansion(
+    "pricing",
+    () => (expansionServices.commerce?.pricing ? expansionServices.commerce.pricing() : Promise.resolve(undefined)),
+    { enabled: enabled && Boolean(expansionServices.commerce?.pricing) }
+  ).data;
+  if (!enabled || !data?.pricing) return undefined;
+  const memberFee = data.membership?.platformFeeBps;
+  const standardFee = data.pricing.memberships?.free?.productCommissionBps;
+  const feeBps = memberFee ?? standardFee;
+  if (feeBps === undefined) return undefined;
+  return {
+    feeBps,
+    processingBps: data.pricing.processingBps,
+    processingFixed: data.pricing.processingFixed,
+    tierLabel: memberFee !== undefined && data.membership?.name ? `${data.membership.name} rate` : "Standard rate"
+  };
+}
+
+/** Shared horizontal stacked bar visualizing creator net payout vs Foundry fee vs estimated card processing. */
+export function PayoutSplitBar({
+  price,
+  terms,
+  creatorLabel = "Creator",
+  compact = false
+}: {
+  price: number;
+  terms: SellerFeeTerms;
+  creatorLabel?: string;
+  compact?: boolean;
+}) {
+  if (!Number.isFinite(price) || price <= 0) return null;
+  const { fee, processing, keeps } = sellerNet(price, terms);
+  const safeKeeps = Math.max(0, keeps);
+  const total = Math.max(1, safeKeeps + Math.max(0, fee) + Math.max(0, processing));
+  const keepsPct = Math.round((safeKeeps / total) * 100);
+  const feePct = Math.round((Math.max(0, fee) / total) * 100);
+  const processingPct = Math.max(0, 100 - keepsPct - feePct);
+
+  return (
+    <div className={`${styles.splitWrap}${compact ? ` ${styles.splitCompact}` : ""}`}>
+      <div
+        className={styles.splitBar}
+        role="img"
+        aria-label={`${creatorLabel} keeps ${money(keeps)} (${keepsPct}%), Foundry fee ${money(fee)} (${terms.feeBps / 100}%), estimated card processing ${money(processing)}`}
+      >
+        {keepsPct > 0 && <span className={styles.segCreator} style={{ width: `${keepsPct}%` }} />}
+        {feePct > 0 && <span className={styles.segFoundry} style={{ width: `${feePct}%` }} />}
+        {processingPct > 0 && <span className={styles.segProcessing} style={{ width: `${processingPct}%` }} />}
+      </div>
+      <div className={styles.splitLegend}>
+        <span>
+          <i className={`${styles.dot} ${styles.dotCreator}`} aria-hidden="true" />
+          {creatorLabel}: <strong>{money(keeps)}</strong> ({keepsPct}%)
+        </span>
+        <span>
+          <i className={`${styles.dot} ${styles.dotFoundry}`} aria-hidden="true" />
+          Foundry ({terms.feeBps / 100}%): <strong>{money(fee)}</strong>
+        </span>
+        <span>
+          <i className={`${styles.dot} ${styles.dotProcessing}`} aria-hidden="true" />
+          Est. Stripe: <strong>{money(processing)}</strong>
+        </span>
+      </div>
+    </div>
+  );
 }
 
 /** What the seller keeps from one sale at the price being entered. Shows nothing for a free item
@@ -48,6 +122,7 @@ export function SellerNetPreview({
   const { fee, processing, keeps } = sellerNet(price, terms);
   return (
     <div className={styles.net} role="group" aria-label={`What you keep from one sale: ${priceLabel}`}>
+      <PayoutSplitBar price={price} terms={terms} creatorLabel="You keep" />
       <dl>
         <div>
           <dt>{priceLabel}</dt>

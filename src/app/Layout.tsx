@@ -4,6 +4,7 @@ import { PageFrame } from "../components/PageFrame";
 import { isAuthenticationPath } from "../domain/application";
 import { isPublicPortfolioPath } from "../domain/site-hosts";
 import { FamilyBar } from "../components/FamilyBar";
+import { ShellRailProvider } from "../components/shell/railState";
 import { FoundryHeader } from "./FoundryHeader";
 import { followPageFragment } from "./fragmentScroll";
 import { HeaderAccount, HeaderDrawerAccount } from "./HeaderAccount";
@@ -36,9 +37,11 @@ import { isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
 export function Layout() {
   return (
-    <RouteDataProvider>
-      <FoundryLayout />
-    </RouteDataProvider>
+    <ShellRailProvider>
+      <RouteDataProvider>
+        <FoundryLayout />
+      </RouteDataProvider>
+    </ShellRailProvider>
   );
 }
 function protectedEntry(path: string) {

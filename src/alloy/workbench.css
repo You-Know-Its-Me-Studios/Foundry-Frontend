@@ -335,11 +335,13 @@
 .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item > p {
   padding-left: 0;
 }
-/* A blocker sits on the error tint. */
+/* A blocker sits on the vermilion signal tint with a crisp left rail. */
 .alloy-app .alloy-briefing-section.problems .alloy-briefing-item {
   padding: 8px 12px;
+  border: 1px solid var(--alloy-blocker-border);
+  border-left: 3px solid var(--alloy-blocker);
   border-radius: var(--radius-md);
-  background: var(--error-bg);
+  background: var(--alloy-blocker-bg);
 }
 
 /* Workbench: a fluid app view inside the page gutters. The 32px page head, then search and the
@@ -598,19 +600,19 @@
   text-transform: uppercase;
 }
 .alloy-app .alloy-work-card-kind-visual[data-kind="build"] {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--alloy-accent) 16%, var(--alloy-raised)), var(--alloy-raised));
-  color: var(--alloy-text);
+  background: var(--alloy-raised);
+  color: var(--alloy-link);
 }
 .alloy-app .alloy-work-card-kind-visual[data-kind="model"] {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--info) 16%, var(--alloy-raised)), var(--alloy-raised));
+  background: var(--alloy-raised);
   color: var(--info);
 }
 .alloy-app .alloy-work-card-kind-visual[data-kind="code"] {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--success) 14%, var(--alloy-raised)), var(--alloy-raised));
+  background: var(--alloy-raised);
   color: var(--alloy-success);
 }
 .alloy-app .alloy-work-card-kind-visual[data-kind="audio"] {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--warning) 14%, var(--alloy-raised)), var(--alloy-raised));
+  background: var(--alloy-raised);
   color: var(--warning);
 }
 .alloy-app .alloy-work-card-iteration {
@@ -623,8 +625,7 @@
   padding: 0 7px;
   border: 1px solid var(--alloy-border-hover);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--alloy-bg) 84%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--alloy-surface);
   color: var(--alloy-text);
   font: 600 11px/1 var(--font-mono);
 }
@@ -1112,11 +1113,12 @@
   color: var(--alloy-secondary);
 }
 .alloy-app .alloy-worktable-bar-actions > .alloy-inspector-toggle[aria-pressed="true"] {
-  border-color: var(--alloy-accent);
+  border-color: var(--accent-border-strong, var(--alloy-accent));
   background: var(--alloy-selected);
+  color: var(--alloy-text);
 }
 .alloy-app .alloy-worktable-accept {
-  border-color: var(--alloy-accent);
+  border-color: var(--alloy-border-hover);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-worktable-accepted {
@@ -1156,7 +1158,7 @@
 .alloy-app .alloy-contribution-main > :is(.alloy-iteration-notice, .alloy-error) {
   margin: 10px 16px 0;
 }
-/* The stage: full artwork space with floating bottom-center translucent canvas controls. */
+/* The stage: full artwork space with floating bottom-center crisp studio canvas controls. */
 .alloy-app .alloy-viewer {
   position: relative;
   display: flex;
@@ -1173,7 +1175,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 6px 12px;
-  border: 1px solid var(--alloy-accent);
+  border: 1px solid var(--accent-border-strong, var(--alloy-accent));
   border-radius: var(--radius-md);
   background: var(--alloy-selected);
   color: var(--alloy-text);
@@ -1191,8 +1193,7 @@
   padding: 4px 8px;
   border: 1px solid var(--alloy-border-hover);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--alloy-surface) 88%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--alloy-surface);
   box-shadow: var(--alloy-shadow);
 }
 .alloy-app .alloy-canvas-pill-btn {
@@ -1377,9 +1378,12 @@
   flex: 0 0 auto;
   height: 40px;
   min-height: 40px;
+  margin-bottom: -1px;
   padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
-  box-shadow: inset 0 -2px 0 transparent;
+  box-shadow: none;
   color: var(--alloy-secondary);
   font: 600 12px/1 var(--font-sans);
   letter-spacing: -0.01em;
@@ -1391,7 +1395,8 @@
 }
 .alloy-app .alloy-inspector .alloy-inspector-tabs > button[aria-selected="true"] {
   background: transparent;
-  box-shadow: inset 0 -2px 0 var(--alloy-accent);
+  border-bottom-color: var(--alloy-accent);
+  box-shadow: none;
   color: var(--alloy-text);
 }
 .alloy-app .alloy-inspector > section {
@@ -1619,11 +1624,11 @@
   background: var(--alloy-surface);
 }
 .alloy-app .alloy-text-preview pre {
-  padding: 12px 10px 20px;
+  padding: 8px 10px 16px 0;
   margin: 0;
   min-height: 312px;
   overflow: auto;
-  font: var(--alloy-body-size) / 1.6 var(--font-mono);
+  font: var(--alloy-body-size) / 1.55 var(--font-mono);
 }
 /* The chosen line: the selection tint. */
 .alloy-app .alloy-text-preview pre > div {
@@ -1634,16 +1639,20 @@
   background: var(--alloy-selected);
 }
 .alloy-app .alloy-text-preview pre > div > button {
-  width: 46px;
-  flex: 0 0 46px;
+  width: 48px;
+  flex: 0 0 48px;
   min-height: 0;
+  margin-right: 10px;
   padding: 0 8px;
   border: 0;
+  border-right: 1px solid var(--alloy-border);
   border-radius: 0;
-  background: transparent;
+  background: var(--alloy-raised);
   color: var(--alloy-secondary);
   font: inherit;
   font-size: var(--alloy-meta-size);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 .alloy-app .alloy-text-preview pre code {
   white-space: pre-wrap;
@@ -1688,8 +1697,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-raised);
 }
 .alloy-app .alloy-comparison-heading h3 {
   margin: 0;
@@ -1911,8 +1921,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  min-height: 44px;
+  min-height: 38px;
   margin: 0;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--alloy-border-hover);
 }
 .alloy-app .alloy-board-column h2 {
@@ -1923,7 +1934,7 @@
   min-width: 0;
   margin: 0;
   color: var(--alloy-text);
-  font: 600 20px/1.2 var(--font-condensed);
+  font: 600 18px/1.2 var(--font-condensed);
   white-space: nowrap;
 }
 .alloy-app .alloy-board-column h2 > .alloy-count {
@@ -2027,29 +2038,26 @@
   background: color-mix(in srgb, var(--alloy-border) 12%, transparent);
 }
 /* A task card, a discrete object: the title, its labels, then priority, scope, dates and people.
- * 10px corners, a line edge, no shadow, surface-2 under the pointer. */
+ * 8px corners, crisp 1px hairline, no shadow, sharp border contrast on hover. */
 .alloy-app .alloy-task-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
-  padding: 12px;
+  padding: 10px 12px;
   overflow-wrap: anywhere;
   border: 1px solid var(--alloy-border);
   border-radius: var(--radius-lg);
   background: var(--alloy-surface);
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 .alloy-app .alloy-task-card:hover {
   border-color: var(--alloy-border-hover);
-  background: var(--alloy-hover);
-}
-/* On the hovered card's surface-2, its tags and portraits step down to surface-3. */
-.alloy-app .alloy-task-card:hover :is(.alloy-task-labels > span:not(.alloy-task-blocked), .alloy-task-assignees > span) {
-  background: var(--surface-3);
+  background: var(--alloy-surface);
 }
 .alloy-app .alloy-task-card.is-selected {
-  border-color: var(--alloy-accent);
+  border-color: var(--accent-border-strong, var(--alloy-accent));
   background: var(--alloy-selected);
 }
 .alloy-app .alloy-task-card.is-grabbed {
@@ -2128,10 +2136,11 @@
   white-space: nowrap;
 }
 .alloy-app .alloy-task-labels > .alloy-task-blocked {
-  color: var(--error);
-  background: var(--error-bg);
+  border: 1px solid var(--alloy-blocker-border);
+  color: var(--alloy-blocker-text);
+  background: var(--alloy-blocker-bg);
 }
-/* Priority dots: Low muted, Medium info, High warning, Urgent error. */
+/* Priority dots: Low muted, Medium info, High warning, Urgent vermilion blocker signal. */
 .alloy-app .alloy-task-priority > span {
   width: 8px;
   height: 8px;
@@ -2145,7 +2154,7 @@
   background: var(--warning);
 }
 .alloy-app .alloy-task-priority.priority-urgent > span {
-  background: var(--error);
+  background: var(--alloy-blocker);
 }
 .alloy-app .alloy-task-card footer {
   display: flex;
@@ -2301,11 +2310,13 @@
   align-items: center;
   gap: 6px;
   min-height: 40px;
+  margin-bottom: -1px;
   padding: 0 8px;
   border: 0;
+  border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
-  box-shadow: inset 0 -2px 0 transparent;
+  box-shadow: none;
   color: var(--alloy-secondary);
   font: 600 13px/1 var(--font-sans);
   white-space: nowrap;
@@ -2315,7 +2326,8 @@
   color: var(--alloy-text);
 }
 .alloy-app .alloy-task-drawer-tabs > button[aria-selected="true"] {
-  box-shadow: inset 0 -2px 0 var(--alloy-accent);
+  border-bottom-color: var(--alloy-accent);
+  box-shadow: none;
   color: var(--alloy-text);
 }
 .alloy-app .alloy-task-drawer-tabs .alloy-count.is-warning {
@@ -3282,7 +3294,7 @@
     position: fixed;
     inset: 0;
     z-index: 54;
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--theme-backdrop, rgba(0, 0, 0, 0.55));
   }
   .alloy-app .alloy-inspector-sheet-handle {
     display: block;
@@ -3301,8 +3313,8 @@
     max-height: 70dvh;
     border-left: 0;
     border-top: 1px solid var(--alloy-border-hover);
-    border-radius: 16px 16px 0 0;
-    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--alloy-shadow);
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
   .alloy-app .alloy-observation-list {

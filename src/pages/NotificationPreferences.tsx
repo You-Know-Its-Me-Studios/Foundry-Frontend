@@ -87,11 +87,13 @@ function PreferenceSwitch({
   checked,
   label,
   disabled,
+  matrix = false,
   onChange
 }: {
   checked: boolean;
   label: string;
   disabled?: boolean;
+  matrix?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
@@ -100,11 +102,11 @@ function PreferenceSwitch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      className="notification-switch"
+      className={matrix ? "notification-switch notification-matrix-check" : "notification-switch"}
       disabled={disabled}
       onClick={() => onChange(!checked)}
     >
-      <span />
+      <span>{matrix && checked ? <Check size={12} weight="bold" aria-hidden="true" /> : null}</span>
     </button>
   );
 }
@@ -235,111 +237,137 @@ export function PreferencesForm({
           }
         }}
       >
-        <div className="notification-preferences-summary">
-          <div>
-            <strong>
-              {enabled} of {events.length * 2} optional notifications enabled
-            </strong>
-          </div>
-          <div className="notification-email-control">
-            <EnvelopeSimple size={18} aria-hidden="true" />
-            <span>Optional email</span>
-            <PreferenceSwitch
-              checked={value.emailEnabled}
-              label="Enable optional email notifications"
-              disabled={pending}
-              onChange={checked => edit("emailEnabled", checked)}
-            />
-          </div>
-        </div>
-        <div className="notification-preference-groups">
-          {groups.map(group => (
-            <table
-              className="notification-preferences-table"
-              key={group.name}
-              aria-label={`${group.name} notification preferences`}
-            >
-              <thead>
-                <tr className="notification-preference-group">
-                  <th scope="col">
-                    <strong>{group.name}</strong>
-                    <div className="notification-mobile-group-actions">
-                      {[true, false].map(checked => (
-                        <button
-                          key={String(checked)}
-                          type="button"
-                          className="notification-group-action"
-                          aria-label={`${checked ? "Enable" : "Disable"} all ${group.name.toLowerCase()} notifications`}
-                          disabled={pending}
-                          onClick={() => setGroup(group, checked)}
-                        >
-                          {checked ? "All" : "None"}
-                        </button>
-                      ))}
-                    </div>
-                  </th>
-                  {(["app", "email"] as const).map(channel => (
-                    <th scope="col" key={channel}>
-                      <span className="notification-group-channel">
-                        {channel === "app" ? "In-app" : "Email"}
-                      </span>
-                      <div className="notification-group-actions">
-                        {[true, false].map(checked => (
-                          <button
-                            key={String(checked)}
-                            type="button"
-                            className="notification-group-action"
-                            aria-label={`${checked ? "Enable" : "Disable"} all ${group.name.toLowerCase()} ${channel === "app" ? "in-app" : "email"} notifications`}
-                            disabled={pending || (channel === "email" && !value.emailEnabled)}
-                            onClick={() => {
-                              setValue(current => {
-                                const next = { ...current };
-                                group.events.forEach(event => {
-                                  next[event[channel]] = checked;
-                                });
-                                return next;
-                              });
-                              setConfirmed(false);
-                            }}
-                          >
-                            {checked ? "All" : "None"}
-                          </button>
+        <div className="settings-stack">
+          <section className="settings-band" aria-labelledby="notifications-delivery-heading">
+            <div className="settings-band-meta">
+              <h2 id="notifications-delivery-heading">Delivery Channels</h2>
+              <p className="settings-band-desc">
+                Pause all optional email digests in one click. Required security and billing emails
+                stay on.
+              </p>
+            </div>
+            <div className="settings-band-body">
+              <div className="notification-preferences-summary settings-card">
+                <div>
+                  <strong className="settings-tabular">
+                    {enabled} of {events.length * 2} optional notifications enabled
+                  </strong>
+                </div>
+                <div className="notification-email-control">
+                  <EnvelopeSimple size={18} aria-hidden="true" />
+                  <span>Optional email</span>
+                  <PreferenceSwitch
+                    checked={value.emailEnabled}
+                    label="Enable optional email notifications"
+                    disabled={pending}
+                    onChange={checked => edit("emailEnabled", checked)}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="settings-band" aria-labelledby="notifications-matrix-heading">
+            <div className="settings-band-meta">
+              <h2 id="notifications-matrix-heading">Activity Matrix</h2>
+              <p className="settings-band-desc">
+                Choose which Foundry, Alloy, and Marketplace events deliver in-app or by email.
+              </p>
+            </div>
+            <div className="settings-band-body settings-card">
+              <div className="notification-preference-groups">
+                {groups.map(group => (
+                  <table
+                    className="notification-preferences-table"
+                    key={group.name}
+                    aria-label={`${group.name} notification preferences`}
+                  >
+                    <thead>
+                      <tr className="notification-preference-group">
+                        <th scope="col">
+                          <strong>{group.name}</strong>
+                          <div className="notification-mobile-group-actions">
+                            {[true, false].map(checked => (
+                              <button
+                                key={String(checked)}
+                                type="button"
+                                className="notification-group-action"
+                                aria-label={`${checked ? "Enable" : "Disable"} all ${group.name.toLowerCase()} notifications`}
+                                disabled={pending}
+                                onClick={() => setGroup(group, checked)}
+                              >
+                                {checked ? "All" : "None"}
+                              </button>
+                            ))}
+                          </div>
+                        </th>
+                        {(["app", "email"] as const).map(channel => (
+                          <th scope="col" key={channel}>
+                            <span className="notification-group-channel">
+                              {channel === "app" ? "In-app" : "Email"}
+                            </span>
+                            <div className="notification-group-actions">
+                              {[true, false].map(checked => (
+                                <button
+                                  key={String(checked)}
+                                  type="button"
+                                  className="notification-group-action"
+                                  aria-label={`${checked ? "Enable" : "Disable"} all ${group.name.toLowerCase()} ${channel === "app" ? "in-app" : "email"} notifications`}
+                                  disabled={pending || (channel === "email" && !value.emailEnabled)}
+                                  onClick={() => {
+                                    setValue(current => {
+                                      const next = { ...current };
+                                      group.events.forEach(event => {
+                                        next[event[channel]] = checked;
+                                      });
+                                      return next;
+                                    });
+                                    setConfirmed(false);
+                                  }}
+                                >
+                                  {checked ? "All" : "None"}
+                                </button>
+                              ))}
+                            </div>
+                          </th>
                         ))}
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {group.events.map(event => (
-                  <tr key={event.app}>
-                    <th scope="row">
-                      <span>{event.name}</span>
-                      <p>{event.description}</p>
-                    </th>
-                    <td>
-                      <span className="notification-channel-label">In-app</span>
-                      <PreferenceSwitch
-                        checked={value[event.app]}
-                        label={`${event.name}: in-app`}
-                        disabled={pending}
-                        onChange={checked => edit(event.app, checked)}
-                      />
-                    </td>
-                    <td>
-                      <span className="notification-channel-label">Email</span>
-                      <PreferenceSwitch
-                        checked={value[event.email]}
-                        label={`${event.name}: email`}
-                        disabled={pending || !value.emailEnabled}
-                        onChange={checked => edit(event.email, checked)}
-                      />
-                    </td>
-                  </tr>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.events.map(event => (
+                        <tr key={event.app}>
+                          <th scope="row">
+                            <span>{event.name}</span>
+                            <p>{event.description}</p>
+                          </th>
+                          <td>
+                            <span className="notification-channel-label">In-app</span>
+                            <PreferenceSwitch
+                              matrix
+                              checked={value[event.app]}
+                              label={`${event.name}: in-app`}
+                              disabled={pending}
+                              onChange={checked => edit(event.app, checked)}
+                            />
+                          </td>
+                          <td>
+                            <span className="notification-channel-label">Email</span>
+                            <PreferenceSwitch
+                              matrix
+                              checked={value[event.email]}
+                              label={`${event.name}: email`}
+                              disabled={pending || !value.emailEnabled}
+                              onChange={checked => edit(event.email, checked)}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 ))}
-              </tbody>
-            </table>
-          ))}
+              </div>
+            </div>
+          </section>
         </div>
         {error && (
           <div className="notification-save-error">

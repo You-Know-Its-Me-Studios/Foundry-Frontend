@@ -466,6 +466,25 @@ describe("Security Controls", () => {
     await render();
     expect(container.querySelector("h1")?.textContent).toBe("Security");
   });
+  it("renders registered passkeys in the compact settings table with Rename and Remove actions", async () => {
+    mocks.passkeys.mockResolvedValue({
+      limit: 10,
+      passkeys: [
+        {
+          id: "pk-1",
+          name: "Studio Laptop",
+          createdAt: "2026-11-01T00:00:00Z",
+          lastUsedAt: "2026-12-01T00:00:00Z"
+        }
+      ]
+    });
+    await render();
+    expect(container.querySelector(".passkey-table")).not.toBeNull();
+    expect(container.textContent).toContain("Studio Laptop");
+    expect(container.textContent).toContain("1 / 10");
+    expect(button("Rename")).toBeTruthy();
+    expect(button("Remove")).toBeTruthy();
+  });
 });
 
 describe("Pending Sign-In", () => {

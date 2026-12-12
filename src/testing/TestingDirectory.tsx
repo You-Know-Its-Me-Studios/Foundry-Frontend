@@ -249,6 +249,24 @@ export function TestingDirectory() {
           }
         />
 
+        <section className="testing-proof-strip" aria-label="0% merit-ranked testing guarantees">
+          <div className="testing-proof-cell">
+            <span className="testing-proof-code">0% FEE</span>
+            <strong>Direct Stripe Payouts</strong>
+            <span>Testers keep 100% of every bounty. Builders pay only after previewing the report.</span>
+          </div>
+          <div className="testing-proof-cell">
+            <span className="testing-proof-code">MERIT RANK</span>
+            <strong>Free (3 tests) -&gt; Proven -&gt; Paid</strong>
+            <span>Earn 3.80+ quality and 80%+ completion on free passes to unlock paid bounties.</span>
+          </div>
+          <div className="testing-proof-cell">
+            <span className="testing-proof-code">X-RAY SCANNED</span>
+            <strong>Anti-Slop &amp; Binary Safety</strong>
+            <span>Required task proof, screen recordings, and Package X-Ray on uploaded ZIP/APK builds.</span>
+          </div>
+        </section>
+
         <section className="testing-form-grid" aria-label="Choose your testing path">
           <div className="testing-panel">
             <div className="testing-stack-sm">
@@ -546,6 +564,9 @@ export function TestingDirectory() {
             <div className="testing-grid" aria-label="Open test requests">
               {items.map(card => {
                 const isPaid = card.bountyPerTesterCents > 0;
+                const filledSlots = Math.max(0, card.totalSlots - card.openSlots);
+                const fillPercent =
+                  card.totalSlots > 0 ? Math.min(100, Math.round((filledSlots / card.totalSlots) * 100)) : 0;
                 return (
                   <Link key={card.id} to={`/testing/${card.id}`} className="testing-card">
                     <div className="testing-stack-sm">
@@ -560,12 +581,21 @@ export function TestingDirectory() {
                         </span>
                       </div>
 
-                      <div>
+                      <div className="testing-card-head">
                         <h2 className="testing-card-title">{card.title}</h2>
                         <span className="testing-card-version">v{card.versionLabel}</span>
                       </div>
 
                       <p className="testing-card-summary">{card.instructions}</p>
+
+                      <div className="testing-slot-meter" aria-hidden="true">
+                        <div className="testing-progress-track">
+                          <div
+                            className={`testing-progress-fill${card.openSlots === 0 ? " is-complete" : ""}`}
+                            style={{ width: `${fillPercent}%` }}
+                          />
+                        </div>
+                      </div>
 
                       <div className="testing-card-meta">
                         <span className="testing-chip">{formatTargetBadge(card)}</span>

@@ -14,11 +14,15 @@ import { MARKET_CATEGORIES, type MarketProduct } from "../domain/marketplace";
 import type { Project, Role } from "../domain/models";
 import {
   HomeView,
+  type HomeLiveState,
   type HomeMarketplaceState,
-  type HomePeopleState
+  type HomePeopleState,
+  type HomeTestingState
 } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
 import { marketplaceServices } from "../services/marketplace";
+import { formatCents, formatTargetBadge, testingApi } from "../services/testing";
+import { listCreatorStreams } from "../creator-platform/api";
 
 import { SectionLoader } from "../components/loading/Loaders";
 
@@ -88,6 +92,13 @@ function marketplaceCategoryLabel(value: MarketProduct["category"]): string {
   return MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
 }
 
+function minTierLabel(tier: string): string {
+  if (tier === "proven") return "Proven+";
+  if (tier === "trusted") return "Trusted+";
+  if (tier === "top_tier") return "Top-Tier";
+  return "Open Rank";
+}
+
 export function Home() {
   const { account, appLoading, mfaChallenge, publicPresentation } = useApp();
   const location = useLocation();
@@ -99,7 +110,7 @@ export function Home() {
 }
 
 function HomeLanding() {
-  const { data, services, mfaChallenge } = useApp(),
+  const { data, services, mfaChallenge, publicPresentation } = useApp(),
     person = usePerson(),
     route = useRouteData(),
     navigate = useNavigate();
@@ -113,14 +124,22 @@ function HomeLanding() {
     ...blockedIds,
     ...(data.session.profileId ? [data.session.profileId] : [])
   ];
-  // One bounded public-directory read, independent of the spotlight's owners.
-  // Public profiles (including your own if set to Public) appear here.
+  // Bounded public-directory reads for Discover sections (strictly backed by live APIs).
   const people = useExpansion("catalog:true:home", () =>
     services.catalog.people({ page: 1, pageSize: 3, publicOnly: true })
   );
   const market = useExpansion("marketplace:home:preview", () =>
-    marketplaceServices.search({ page: 1, pageSize: 3, sort: "recent" })
+    marketplaceServices.search({ page: 1, pageSize: 6, sort: "recent" })
   );
+  const streams = useExpansion("home:creator:streams", () => listCreatorStreams(), {
+    enabled: !publicPresentation
+  });
+  const openTests = useExpansion(
+    "home:testing:open",
+    () => testingApi.list({ filter: "all", sort: "bounty", limit: 4 }),
+    { enabled: !publicPresentation }
+  );
+
   const liveMarketItems = (market.data?.items || []).filter(
     item => item.state === "published" && !item.demo
   );
@@ -129,14 +148,70 @@ function HomeLanding() {
     : liveMarketItems.length
       ? {
           status: "populated",
-          items: liveMarketItems.slice(0, 3).map(item => ({
+          items: liveMarketItems.slice(0, 6).map(item => ({
             id: item.id,
             title: item.title,
+            summary: item.summary,
             priceLabel: formatMarketplacePrice(item),
-            categoryLabel: marketplaceCategoryLabel(item.category)
+            categoryLabel: marketplaceCategoryLabel(item.category),
+            isFree: item.pricing === "free",
+            hasXRay: item.releaseState !== "preorder"
           }))
         }
       : { status: "empty" };
+
+  const liveStreamItems = streams.data?.items || [];
+  const liveState: HomeLiveState = publicPresentation
+    ? { status: "empty" }
+    : streams.error
+      ? { status: "empty" }
+      : !streams.data
+        ? { status: "loading" }
+        : liveStreamItems.length
+          ? {
+              status: "populated",
+              items: liveStreamItems.slice(0, 3).map(stream => ({
+                id: stream.id,
+                slug: stream.slug,
+                title: stream.title,
+                projectTitle: stream.projectTitle,
+                status: stream.status,
+                hostName: stream.host?.name || stream.host?.handle || "Creator",
+                engine: stream.engine,
+                shippedCount: stream.shippedCount,
+                queuedPitchCount: stream.queuedPitchCount
+              }))
+            }
+          : { status: "empty" };
+
+  const testingItems = openTests.data?.items || [];
+  const testingState: HomeTestingState = publicPresentation
+    ? { status: "empty" }
+    : openTests.error
+      ? { status: "empty" }
+      : !openTests.data
+        ? { status: "loading" }
+        : testingItems.length
+          ? {
+              status: "populated",
+              items: testingItems.slice(0, 4).map(card => ({
+                id: card.id,
+                title: card.title,
+                versionLabel: card.versionLabel,
+                targetLabel: formatTargetBadge(card),
+                bountyLabel:
+                  card.bountyPerTesterCents > 0
+                    ? `${formatCents(card.bountyPerTesterCents, true)} / Report · 0% Fee`
+                    : "Free Community",
+                isPaid: card.bountyPerTesterCents > 0,
+                openSlots: card.openSlots,
+                totalSlots: card.totalSlots,
+                minTierLabel: minTierLabel(card.minTesterTier),
+                creatorName: card.creator.name
+              }))
+            }
+          : { status: "empty" };
+
   const publicPeople =
     people.data?.items.filter(
       profile => profile.visibility === "public" && !blockedIds.includes(profile.id)
@@ -157,10 +232,9 @@ function HomeLanding() {
             )
           }
         : { status: "empty" };
+
   const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts);
-  // The first recruiting project sits beside the lead as its plate.
   const lead = featured[0]?.project;
-  // Every recruiting role of the featured projects, up to six rows.
   const openRoles = featured
     .flatMap(({ project }) =>
       data.roles
@@ -176,6 +250,7 @@ function HomeLanding() {
     person && !mfaChallenge
       ? data.projects.find(project => project.ownerId === person.id && project.status === "draft") || null
       : null;
+
   return (
     <HomeView
       start={start}
@@ -183,6 +258,8 @@ function HomeLanding() {
       spotlight={lead ? <ProjectCard project={lead} variant="spotlight" /> : undefined}
       peopleState={peopleState}
       marketplaceState={marketplaceState}
+      liveState={liveState}
+      testingState={testingState}
       query={query}
       onQueryChange={event => setQuery(event.target.value)}
       onSearch={event => {

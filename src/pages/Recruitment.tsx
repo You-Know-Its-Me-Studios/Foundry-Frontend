@@ -3,6 +3,7 @@ import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { PageNavigation } from "../components/PageNavigation";
 import "./foundry-workspace.css";
+import "../home.css";
 import { openAlloyConversation } from "../alloy/navigation";
 import { InterestList } from "../components/Interest";
 
@@ -86,6 +87,39 @@ export function Recruitment() {
         (direction === "outgoing" ? o.senderId === person.id : o.recipientId === person.id))
   );
   const items = tab === "invitations" ? invitations : tab === "offers" ? offers : applications;
+  const [selectedId, setSelectedId] = useState<string>("");
+  const selectedItem = items.find(item => item.id === selectedId) || items[0];
+  const selectedMeta = selectedItem
+    ? (() => {
+        const applicant = "applicantId" in selectedItem;
+        const invitation = "message" in selectedItem && !applicant;
+        const senderId = applicant
+          ? selectedItem.applicantId
+          : (selectedItem as Invitation | Offer).senderId;
+        const recipientId = applicant
+          ? data.projects.find(proj => proj.id === selectedItem.projectId)?.ownerId
+          : (selectedItem as Invitation | Offer).recipientId;
+        const other = data.profiles.find(
+          profile => profile.id === (senderId === person.id ? recipientId : senderId)
+        );
+        const role = data.roles.find(r => r.id === selectedItem.roleId);
+        const proj = data.projects.find(p => p.id === selectedItem.projectId);
+        const path = applicant ? "applications" : invitation ? "invitations" : "offers";
+        const createdAt =
+          "createdAt" in selectedItem
+            ? selectedItem.createdAt
+            : selectedItem.revisions[0]?.createdAt;
+        const latestNote = applicant
+          ? (selectedItem as Application).message
+          : invitation
+            ? (selectedItem as Invitation).message
+            : (selectedItem as Offer).revisions[(selectedItem as Offer).revisions.length - 1]?.note ||
+              (selectedItem as Offer).changeRequest ||
+              "";
+        const availability = applicant ? (selectedItem as Application).availability : "";
+        return { other, role, proj, path, createdAt, latestNote, availability, isIncoming: senderId !== person.id };
+      })()
+    : null;
   return (
     <div className="recruitment-page">
       <PageHead
@@ -162,69 +196,152 @@ export function Recruitment() {
       {tab === "interest" ? (
         <InterestList projectId={project || undefined} direction={direction} />
       ) : items.length ? (
-        <div className="recruitment-table-wrap">
-          <table className="recruitment-table">
-            <thead>
-              <tr>
-                <th>{tab === "applications" ? "Applicant & Role" : "Person & Role"}</th>
-                <th>Project</th>
-                <th>Submitted</th>
-                <th>Status</th>
-                <th>
-                  <span className="sr-only">Review</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map(item => {
-                const applicant = "applicantId" in item;
-                const invitation = "message" in item && !applicant;
-                const senderId = applicant
-                  ? item.applicantId
-                  : (item as Invitation | Offer).senderId;
-                const recipientId = applicant
-                  ? data.projects.find(project => project.id === item.projectId)?.ownerId
-                  : (item as Invitation | Offer).recipientId;
-                const other = data.profiles.find(
-                  profile => profile.id === (senderId === person.id ? recipientId : senderId)
-                );
-                const role = data.roles.find(role => role.id === item.roleId);
-                const path = applicant ? "applications" : invitation ? "invitations" : "offers";
-                return (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="recruitment-person">
-                        <Avatar person={other} />
-                        <div>
-                          <strong>{role?.title || "Unavailable Role"}</strong>
-                          <span>{other?.name || "Private Profile"}</span>
+        <div className="recruitment-master-detail">
+          <div className="recruitment-table-wrap">
+            <table className="recruitment-table">
+              <thead>
+                <tr>
+                  <th>{tab === "applications" ? "Applicant & Role" : "Person & Role"}</th>
+                  <th>Project</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map(item => {
+                  const applicant = "applicantId" in item;
+                  const invitation = "message" in item && !applicant;
+                  const senderId = applicant
+                    ? item.applicantId
+                    : (item as Invitation | Offer).senderId;
+                  const recipientId = applicant
+                    ? data.projects.find(project => project.id === item.projectId)?.ownerId
+                    : (item as Invitation | Offer).recipientId;
+                  const other = data.profiles.find(
+                    profile => profile.id === (senderId === person.id ? recipientId : senderId)
+                  );
+                  const role = data.roles.find(role => role.id === item.roleId);
+                  const path = applicant ? "applications" : invitation ? "invitations" : "offers";
+                  const isSelected = selectedItem?.id === item.id;
+                  return (
+                    <tr
+                      key={item.id}
+                      className={isSelected ? "is-selected" : undefined}
+                      onClick={() => setSelectedId(item.id)}
+                    >
+                      <td>
+                        <div className="recruitment-person">
+                          <Avatar person={other} />
+                          <div>
+                            <strong>{role?.title || "Unavailable Role"}</strong>
+                            <span>{other?.name || "Private Profile"}</span>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td data-label="Project">
-                      {data.projects.find(project => project.id === item.projectId)?.name ||
-                        "Unavailable Project"}
-                    </td>
-                    <td data-label="Submitted">
-                      <DateLabel
-                        value={"createdAt" in item ? item.createdAt : item.revisions[0]?.createdAt}
-                      />
-                    </td>
-                    <td data-label="Status">
-                      <Badge tone={recruitmentStatusTone(item.status)}>
-                        {enumLabel(item.status)}
-                      </Badge>
-                    </td>
-                    <td>
-                      <Link className="text-link" to={`/workspace/${path}/${item.id}`}>
-                        Review
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td data-label="Project">
+                        {data.projects.find(project => project.id === item.projectId)?.name ||
+                          "Unavailable Project"}
+                      </td>
+                      <td data-label="Submitted">
+                        <DateLabel
+                          value={"createdAt" in item ? item.createdAt : item.revisions[0]?.createdAt}
+                        />
+                      </td>
+                      <td data-label="Status">
+                        <Badge tone={recruitmentStatusTone(item.status)}>
+                          {enumLabel(item.status)}
+                        </Badge>
+                      </td>
+                      <td>
+                        <div className="recruitment-row-actions">
+                          <button
+                            type="button"
+                            className={`button subtle small project-preview-trigger${isSelected ? " is-selected" : ""}`}
+                            aria-pressed={isSelected}
+                            onClick={event => {
+                              event.stopPropagation();
+                              setSelectedId(item.id);
+                            }}
+                          >
+                            Preview
+                          </button>
+                          <Link className="text-link" to={`/workspace/${path}/${item.id}`}>
+                            Review
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {selectedItem && selectedMeta && (
+            <aside className="project-preview-pane recruitment-preview-pane" aria-label="Selected recruitment record">
+              <div className="project-preview-head">
+                <Badge tone={recruitmentStatusTone(selectedItem.status)}>
+                  {enumLabel(selectedItem.status)}
+                </Badge>
+                <span className="project-preview-chip">
+                  {selectedMeta.isIncoming ? "Incoming" : "Outgoing"}
+                </span>
+              </div>
+
+              <div className="recruitment-preview-person">
+                <Avatar person={selectedMeta.other} />
+                <div>
+                  <h2>{selectedMeta.role?.title || "Unavailable Role"}</h2>
+                  <p className="project-preview-owner">
+                    {selectedMeta.other?.name || "Private Profile"}
+                  </p>
+                </div>
+              </div>
+
+              <dl className="project-preview-specs">
+                <div>
+                  <dt>Project</dt>
+                  <dd>{selectedMeta.proj?.name || "Unavailable Project"}</dd>
+                </div>
+                {selectedMeta.createdAt && (
+                  <div>
+                    <dt>Submitted</dt>
+                    <dd>
+                      <DateLabel value={selectedMeta.createdAt} />
+                    </dd>
+                  </div>
+                )}
+                {selectedMeta.availability && (
+                  <div>
+                    <dt>Availability</dt>
+                    <dd>{selectedMeta.availability}</dd>
+                  </div>
+                )}
+              </dl>
+
+              {selectedMeta.latestNote && (
+                <div className="project-preview-section">
+                  <h3>Message / Notes</h3>
+                  <p className="recruitment-preview-note">{selectedMeta.latestNote}</p>
+                </div>
+              )}
+
+              <div className="project-preview-actions">
+                <Link className="button" to={`/workspace/${selectedMeta.path}/${selectedItem.id}`}>
+                  Open Full Review
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                {selectedMeta.proj && (
+                  <Link className="button subtle" to={`/projects/${selectedMeta.proj.id}`}>
+                    View Project
+                  </Link>
+                )}
+              </div>
+            </aside>
+          )}
         </div>
       ) : (
         <Empty

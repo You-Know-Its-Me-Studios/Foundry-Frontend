@@ -1,16 +1,21 @@
-/* The seller's price breakdown: plain rows under a price field, with no panel behind them. It
- * uses the shared muted and line tokens, which Foundry and Glint each set for their own theme. */
+/* Seller payout breakdown and shared PayoutSplitBar: crisp 1px studio hairlines,
+ * industrial signal yellow creator share, full light and dark parity via tokens.css. */
 .net {
   display: grid;
-  gap: 4px;
-  max-width: 420px;
-  font-size: 14px;
+  gap: 8px;
+  max-width: 440px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13.5px;
   line-height: 1.5;
 }
 .net dl {
   display: grid;
   gap: 4px;
-  margin: 0 0 4px;
+  margin: 0;
 }
 .net dl > div {
   display: flex;
@@ -23,7 +28,13 @@
   margin: 0;
   font-weight: inherit;
 }
+.net dt {
+  color: var(--ink-2);
+}
 .net dd {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -33,8 +44,75 @@
   border-top: 1px solid var(--line);
   font-weight: 600;
 }
+.net dl > .total dt {
+  color: var(--ink);
+}
 .net p {
   margin: 0;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.splitWrap {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.splitCompact {
+  gap: 6px;
+}
+.splitBar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.segCreator {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.segFoundry {
+  display: block;
+  height: 100%;
+  background: var(--ink-2);
+}
+.segProcessing {
+  display: block;
+  height: 100%;
+  background: var(--line-strong);
+}
+.splitLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.splitLegend strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.dotCreator {
+  background: var(--accent);
+  border: 1px solid var(--line-strong);
+}
+.dotFoundry {
+  background: var(--ink-2);
+}
+.dotProcessing {
+  background: var(--line-strong);
 }

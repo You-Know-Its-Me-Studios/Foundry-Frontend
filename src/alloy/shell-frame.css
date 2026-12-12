@@ -10,7 +10,7 @@ html[data-alloy-layout] body {
 }
 
 .alloy-app.alloy-layout {
-  --alloy-bar-height: calc(var(--family-bar-height, 56px) + 1px);
+  --alloy-bar-height: calc(var(--family-bar-height, 52px) + 1px);
   --alloy-header-height: 0px;
   --alloy-inspector-width: 336px;
   position: relative;

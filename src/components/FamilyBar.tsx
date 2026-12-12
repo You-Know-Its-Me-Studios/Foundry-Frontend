@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { List, MagnifyingGlass, X } from "@/components/icons";
+import { List, MagnifyingGlass, SidebarSimple, X } from "@/components/icons";
 import { AlloyMark } from "../alloy/AlloyBrand";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { alloyPath, foundryUrl, glintUrl } from "../domain/origins";
@@ -9,6 +9,7 @@ import { FoundryWordmark } from "./FoundryBrand";
 import { Link } from "./ApplicationNavigation";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import { useShellRail } from "./shell/railState";
 import type { ShellApp } from "./shell/ShellLink";
 
 /** The app a family bar belongs to. Glint Studio is Glint's maker side and keeps Glint current. */
@@ -36,6 +37,8 @@ export function FamilyBar({
   alloyUnread = 0,
   alloyUnreadError,
   quietApps = false,
+  railToggle = false,
+  sectionLabel,
   element: Element = "header",
   className
 }: {
@@ -61,10 +64,15 @@ export function FamilyBar({
   alloyUnreadError?: string;
   /** Visually quiet inactive app links (used on Glint Arcade while preserving pre-paint parity). */
   quietApps?: boolean;
+  /** Show the collapsible siderail / mobile slide-over drawer toggle button on the left. */
+  railToggle?: boolean;
+  /** Clean current section breadcrumb label shown beside the app switcher on wide viewports. */
+  sectionLabel?: string;
   element?: "header" | "div";
   className?: string;
 }) {
   const location = useLocation();
+  const rail = useShellRail();
   const [searching, setSearching] = useState(false);
   const searchId = useId();
   const sheet = useRef<HTMLDivElement>(null),
@@ -116,6 +124,26 @@ export function FamilyBar({
       {app === "studio" && <span className="family-app-sub">Studio</span>}
     </>
   );
+  const railToggleLabel = rail.theater
+    ? "Show Sidebar (Exit Theater Mode)"
+    : rail.collapsed
+      ? "Expand Sidebar"
+      : "Collapse Sidebar";
+  const handleRailToggle = () => {
+    const isPhone =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(max-width: 767px)").matches;
+    if (isPhone) {
+      rail.toggleMobileOpen();
+      return;
+    }
+    if (rail.theater) {
+      rail.setTheater(false);
+      return;
+    }
+    rail.toggleCollapsed();
+  };
   return (
     <Element
       className={`family-bar${className ? ` ${className}` : ""}`}
@@ -124,6 +152,19 @@ export function FamilyBar({
       data-search={searching ? "open" : undefined}
     >
       <div className="family-bar-inner">
+        {railToggle && (
+          <button
+            type="button"
+            className="family-bar-icon family-bar-rail-toggle"
+            data-theater={rail.theater ? "true" : undefined}
+            aria-label={railToggleLabel}
+            aria-expanded={!rail.collapsed && !rail.theater}
+            title={railToggleLabel}
+            onClick={handleRailToggle}
+          >
+            <SidebarSimple size={19} aria-hidden="true" />
+          </button>
+        )}
         <nav className="family-apps" aria-label="Apps">
           {app === "foundry" ? (
             <Link
@@ -189,6 +230,14 @@ export function FamilyBar({
             </a>
           )}
         </nav>
+        {sectionLabel && (
+          <div className="family-bar-breadcrumb" aria-label="Current section">
+            <span className="family-bar-breadcrumb-sep" aria-hidden="true">
+              /
+            </span>
+            <span className="family-bar-breadcrumb-current">{sectionLabel}</span>
+          </div>
+        )}
         {search ? (
           <div className="family-bar-search" id={searchId} ref={sheet}>
             {search}

@@ -2,9 +2,77 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { AppContext } from "../app/state";
 import type { MarketProduct } from "../domain/marketplace";
+
+vi.mock("../app/expansion", () => ({
+  useExpansion: (key: string) => {
+    if (key === "product-xray:product") {
+      return {
+        data: {
+          productId: "product",
+          releaseVersion: "1.4.0",
+          publisher: { verified: true, shippedCount: 2, prooflineEarned: true },
+          files: [
+            {
+              fileId: "f-1",
+              filename: "useful-tool.zip",
+              size: 4096,
+              sha256: "b".repeat(64),
+              inspectionState: "passed",
+              xray: {
+                version: "2.0.0",
+                totalFiles: 8,
+                readableSourceFiles: 8,
+                binaryFiles: 0,
+                otherFiles: 0,
+                extensions: { ts: 8 },
+                sourceReadability: "all_readable",
+                obfuscationSuspected: false,
+                obfuscationSignals: 0,
+                outboundHosts: [],
+                outboundHostCount: 0,
+                outboundHostsTruncated: false,
+                textTruncated: false,
+                touchpoints: {
+                  shellExec: false,
+                  filesystemWrite: false,
+                  registryOrSystemConfig: false,
+                  credentialOrEnvPaths: false
+                },
+                trustTier: "transparent_source",
+                analyzedAt: "2026-12-10T00:00:00Z"
+              }
+            }
+          ]
+        },
+        loading: false,
+        refreshing: false,
+        refresh: vi.fn()
+      };
+    }
+    if (key === "pricing") {
+      return {
+        data: {
+          membership: { platformFeeBps: 500, name: "Builder" },
+          pricing: {
+            processingBps: 290,
+            processingFixed: 30,
+            memberships: { free: { productCommissionBps: 1000 } }
+          }
+        },
+        loading: false,
+        refreshing: false,
+        refresh: vi.fn()
+      };
+    }
+    return { data: undefined, loading: false, refreshing: false, refresh: vi.fn() };
+  },
+  expansionServices: { commerce: { pricing: vi.fn() } }
+}));
 import { MarketCard, productPrice } from "./MarketplaceUI";
+import { MarketplaceDirectory } from "./MarketplaceDirectory";
 
 let host: HTMLDivElement, root: Root;
 const product = {
@@ -97,4 +165,57 @@ it("renders content rating badges only on game products and hides them on non-ga
   } as MarketProduct;
   await act(() => root.render(createElement(MemoryRouter, {}, createElement(MarketCard, { product: game }))));
   expect(host.querySelector(".rating-badge")).not.toBeNull();
+});
+
+it("renders MarketplaceDirectory master-detail inspector and switches selected listing on Inspect click", async () => {
+  const second = {
+    ...product,
+    id: "product-2",
+    title: "Sprite Atlas Packer",
+    summary: "Deterministic CLI atlas generator.",
+    pricing: "free",
+    licenses: [{ id: "free", kind: "code-commercial", price: 0, minimum: 0 }]
+  } as MarketProduct;
+
+  await act(() =>
+    root.render(
+      createElement(
+        AppContext.Provider,
+        {
+          value: {
+            application: "foundry",
+            data: { session: { profileId: null }, profiles: [], blockedPeople: [] },
+            services: {},
+            act: async (fn: () => Promise<unknown>) => fn()
+          } as never
+        },
+        createElement(
+          MemoryRouter,
+          {},
+          createElement(MarketplaceDirectory, {
+            products: [product, second],
+            creators: [],
+            wishlistedIds: [],
+            onSaved: async () => undefined
+          })
+        )
+      )
+    )
+  );
+
+  const inspector = host.querySelector('aside[aria-label="Listing quick inspector"]')!;
+  expect(inspector).not.toBeNull();
+  expect(inspector.textContent).toContain("A useful tool");
+  expect(inspector.textContent).toContain("Transparent Source");
+  expect(inspector.textContent).toContain("0 detected");
+  expect(inspector.textContent).toContain("Creator Payout Split");
+  expect(inspector.textContent).toContain("Foundry (5%)");
+  expect(inspector.querySelector('a[href="/marketplace/products/product"]')).not.toBeNull();
+
+  const inspectSecond = host.querySelector<HTMLButtonElement>('button[aria-label="Inspect Sprite Atlas Packer"]')!;
+  expect(inspectSecond).not.toBeNull();
+  await act(() => inspectSecond.click());
+  expect(inspector.textContent).toContain("Sprite Atlas Packer");
+  expect(inspector.textContent).toContain("Free download");
+  expect(inspector.querySelector('a[href="/marketplace/products/product-2"]')).not.toBeNull();
 });

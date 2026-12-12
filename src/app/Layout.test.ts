@@ -150,7 +150,7 @@ it("leaves the MFA route to its authentication view without exposing normal acco
   expect(html).not.toContain("app-rail");
   expect(html).not.toContain('class="account-menu-panel');
   expect(html).not.toContain('class="family-bar-account"');
-  expect(html).not.toContain('aria-label="Workspace"');
+  expect(html).not.toContain('aria-label="Your Studio"');
 });
 it("provides one rail and one phone tab bar for public destinations", () => {
   const html = render("/pricing");
@@ -158,7 +158,7 @@ it("provides one rail and one phone tab bar for public destinations", () => {
   expect(html.match(/<nav class="phone-tabs" aria-label="Foundry tabs">/g)).toHaveLength(1);
   expect(html).toContain('aria-haspopup="dialog"');
   expect(html).toMatch(current("/pricing"));
-  expect(html).not.toContain('aria-label="Workspace"');
+  expect(html).not.toContain('aria-label="Your Studio"');
 });
 const alloyLink =
   /<a(?=[^>]*class="family-app family-app-is-alloy")(?=[^>]*href="https:\/\/alloy\.joinfoundry\.xyz")(?=[^>]*aria-label="Alloy")(?![^>]*target=)[^>]*>/;
@@ -171,12 +171,12 @@ it("shows the Alloy link in the family bar for all accounts and visitors, and re
   expect(html).toContain('<nav class="family-apps" aria-label="Apps">');
   expect(html).not.toContain('href="/workspace/messages"');
 });
-it("lists Explore and compact More on the rail without retired section strips or Workspace rail", () => {
+it("lists Foundry, Alloy, Glint, and compact More on the rail without retired section strips or signed-in studio rail", () => {
   const html = render("/projects");
   expect(html).toContain('class="family-bar"');
   for (const retired of ["site-header", "site-navigation", "site-section", "workspace-sidebar", "workspace-shell"])
     expect(html).not.toContain(retired);
-  for (const path of ["/projects", "/testing", "/marketplace", "/learning/courses", "/people", "/help/foundry/how-it-works", "/pricing", "/help"])
+  for (const path of ["/", "/projects", "/testing", "/marketplace", "/live", "/learning/courses", "/people", "/help/foundry/how-it-works", "/pricing", "/help"])
     expect(html).toContain(`href="${path}"`);
   expect(html).toMatch(current("/projects"));
 });
@@ -215,13 +215,13 @@ it("does not expose a loaded account's tools while MFA is pending", () => {
   const html = render("/workspace/settings");
   expect(html).toContain("Complete Sign-In");
   expect(html).not.toContain('class="family-bar-account"');
-  expect(html).not.toContain('aria-label="Workspace"');
+  expect(html).not.toContain('aria-label="Your Studio"');
   expect(html).not.toContain('aria-label="Notifications');
 });
 it("keeps first-time editors correctly located without granting unrelated management areas", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/editor/sessions/new");
-  expect(html).toContain('aria-label="Workspace"');
+  expect(html).toContain('aria-label="Your Studio"');
   expect(html).toMatch(current("/workspace/library"));
   expect(html).toContain('aria-label="Start Creating"');
   expect(html).not.toContain('href="/workspace/storefront"');
@@ -257,7 +257,7 @@ it("renders the adaptive desktop rail with pinned Pricing/Settings and a zero-du
     stores: []
   };
   const html = render("/workspace/projects");
-  for (const group of ["Explore", "Workspace"])
+  for (const group of ["Foundry", "Alloy", "Glint", "Your Studio"])
     expect(html).toContain(`role="group" aria-label="${group}"`);
   expect(html).not.toContain('role="group" aria-label="Presence"');
   expect(html).not.toContain('role="group" aria-label="Start Creating"');

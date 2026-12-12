@@ -15,6 +15,7 @@ import { ArrowLeft, BookmarkSimple, File, FileText, GameController, GraduationCa
 import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { LearningActivity } from "../courses/LearningActivity";
 import "./foundry-creator.css";
+import "./foundry-workspace.css";
 const titles: Partial<Record<CommunityKind, string>> = {
   resources: "Your Resources",
   sessions: "Sessions & Challenges",
@@ -320,7 +321,7 @@ function LegacyWorkHub({
       ? "/marketplace"
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
-    <>
+    <div className="workhub-page">
       <PageHead
         variant="operational"
         title={
@@ -475,6 +476,6 @@ function LegacyWorkHub({
           <PageNavigation {...state.data} pending={state.loading} onPage={selectPage} />
         )}
       </DataState>
-    </>
+    </div>
   );
 }

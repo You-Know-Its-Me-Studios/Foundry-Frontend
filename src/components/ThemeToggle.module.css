@@ -13,8 +13,8 @@
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--ground) 72%, var(--surface-1));
-  font: 600 14px/1.2 var(--font-sans);
+  background: var(--surface-2);
+  font: 600 13px/1.2 var(--font-sans);
 }
 
 .fullWidth {
@@ -60,15 +60,15 @@
 }
 
 .segment:hover:not(:has(input:checked)):not(:has(input:disabled)) {
-  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  background: var(--surface-3);
   color: var(--ink);
 }
 
 .segment:has(input:checked) {
-  border-color: var(--accent-border);
-  background: var(--surface-2);
+  border-color: var(--line-strong);
+  background: var(--surface-1);
   color: var(--ink);
-  box-shadow: var(--specular-top), 0 0 14px -6px var(--glow);
+  box-shadow: none;
 }
 
 /* The radio itself is invisible, so its segment carries the family's two-band keyboard ring. */

@@ -551,8 +551,8 @@ function SecuritySettings({
   const passkeyConfirmation = !!passkeys?.pending && !authenticatorChange;
 
   const controls = (
-      <div className="security-settings security-columns">
-        <div className="security-primary">
+      <div className={`security-settings security-columns${embedded ? " is-embedded" : ""}`}>
+        <div className="security-primary settings-stack">
           {params.get("reauth") === "failed" && !status?.recentPrimaryAuthentication && (
             <ErrorBox error="We could not confirm your sign-in. Try again with an account already connected to Foundry." />
           )}
@@ -573,386 +573,401 @@ function SecuritySettings({
             )
           ) : (
             <>
-              <section className="panel form-stack security-mfa">
-                <div className="security-card-head">
-                  <h2>Multi-Factor Authentication</h2>
-                  <span className="security-state" data-enabled={status.enabled} role="status">
-                    {status.enabled && <Check size={14} weight="bold" />}
-                    {status.enabled ? "Enabled" : "Not Enabled"}
-                  </span>
+              <section className="settings-band security-mfa-band" aria-labelledby="security-mfa-heading">
+                <div className="settings-band-meta">
+                  <div className="settings-band-head">
+                    <h2 id="security-mfa-heading">Multi-Factor Authentication</h2>
+                    <span className="security-state" data-enabled={status.enabled} role="status">
+                      {status.enabled && <Check size={14} weight="bold" />}
+                      {status.enabled ? "Enabled" : "Not Enabled"}
+                    </span>
+                  </div>
+                  <p className="settings-band-desc">
+                    {status.enabled
+                      ? "An authenticator code protects your sign-in."
+                      : "Add an authenticator app to protect your sign-in."}
+                  </p>
                 </div>
-                <p className="muted">
-                  {status.enabled
-                    ? "An authenticator code protects your sign-in."
-                    : "Add an authenticator app to protect your sign-in."}
-                </p>
-                {status.enabled && (
-                  <p className="security-recovery-count">
-                    {status.recoveryRemaining} Recovery Codes Remaining
-                    {status.enrolledAt
-                      ? ` · Enabled ${new Date(status.enrolledAt).toLocaleDateString()}`
-                      : ""}
-                  </p>
-                )}
-                {status.adminRequired && <p>MFA is required for administrative access.</p>}
-                {!status.configured ? (
-                  <p role="alert">
-                    Security settings are temporarily unavailable. Please try again later.
-                  </p>
-                ) : (
-                  !enrollment &&
-                  !recoveryCodes && (
-                    <>
-                      {!status.recentPrimaryAuthentication &&
-                        !passkeyConfirmation &&
-                        (status.setupPending ||
-                          action ||
-                          status.emailConfirmation ||
-                          emailConfirmationStarted) && (
-                          <section
-                            className="security-reauth form-stack"
-                            aria-labelledby="confirm-signin-heading"
-                          >
-                            <h3 id="confirm-signin-heading">Confirm Your Sign-In</h3>
-                            {!status.enabled && (
-                              <p>
-                                Confirm it’s you before adding an authenticator to your account.
-                              </p>
-                            )}
-                            {status.emailConfirmation && emailDialog && (
-                              <VerificationDialog
-                                title="Confirm Your Sign-In"
-                                description="Enter the 6-digit code sent to your account email."
-                                verifyLabel="Confirm Code"
-                                busy={busy || undefined}
-                                error={error}
-                                onCancel={() => setEmailDialog(false)}
-                                onVerify={code => {
-                                  const confirmation = status.emailConfirmation!;
-                                  return run(async () => {
-                                    await authClient.mfa.confirmEmail(confirmation.confirmationId, code);
-                                    setEmailConfirmationStarted(false);
-                                    setStatus(current =>
-                                      current
-                                        ? {
-                                            ...current,
-                                            emailConfirmation: undefined,
-                                            recentPrimaryAuthentication: true
-                                          }
-                                        : current
-                                    );
-                                    if (!status.enabled && status.setupPending)
-                                      await startEnrollment();
-                                    else await refreshSecurity();
-                                  });
-                                }}
-                              />
-                            )}
-                            {account?.hasPassword && (
-                              <form
-                                id="mfa-password-confirmation"
-                                className="form-stack"
-                                onSubmit={e => {
-                                  e.preventDefault();
-                                  void run(async () => {
-                                    await authClient.reauthenticate(password);
-                                    setPassword("");
-                                    if (!status.enabled && status.setupPending)
-                                      await startEnrollment();
-                                    else await refreshSecurity();
-                                  });
-                                }}
-                              >
-                                {params.get("reauth") === "password" && (
-                                  <p>Confirm your current Foundry password to continue.</p>
-                                )}
-                                <Field label="Current Password" required>
-                                  <input
-                                    type="password"
-                                    autoComplete="current-password"
-                                    value={password}
-                                    maxLength={128}
-                                    onChange={e => setPassword(e.target.value)}
-                                    required
-                                  />
-                                </Field>
-                              </form>
-                            )}
-                            <div className="actions">
-                              {status.emailConfirmation && (
-                                <button
-                                  type="button"
-                                  className="button"
-                                  disabled={busy}
-                                  onClick={() => setEmailDialog(true)}
-                                >
-                                  Enter Email Code
-                                </button>
+                <div className="settings-band-body panel form-stack security-mfa settings-card">
+                  {status.enabled && (
+                    <p className="security-recovery-count">
+                      {status.recoveryRemaining} Recovery Codes Remaining
+                      {status.enrolledAt
+                        ? ` · Enabled ${new Date(status.enrolledAt).toLocaleDateString()}`
+                        : ""}
+                    </p>
+                  )}
+                  {status.adminRequired && <p>MFA is required for administrative access.</p>}
+                  {!status.configured ? (
+                    <p role="alert">
+                      Security settings are temporarily unavailable. Please try again later.
+                    </p>
+                  ) : (
+                    !enrollment &&
+                    !recoveryCodes && (
+                      <>
+                        {!status.recentPrimaryAuthentication &&
+                          !passkeyConfirmation &&
+                          (status.setupPending ||
+                            action ||
+                            status.emailConfirmation ||
+                            emailConfirmationStarted) && (
+                            <section
+                              className="security-reauth form-stack"
+                              aria-labelledby="confirm-signin-heading"
+                            >
+                              <h3 id="confirm-signin-heading">Confirm Your Sign-In</h3>
+                              {!status.enabled && (
+                                <p>
+                                  Confirm it’s you before adding an authenticator to your account.
+                                </p>
+                              )}
+                              {status.emailConfirmation && emailDialog && (
+                                <VerificationDialog
+                                  title="Confirm Your Sign-In"
+                                  description="Enter the 6-digit code sent to your account email."
+                                  verifyLabel="Confirm Code"
+                                  busy={busy || undefined}
+                                  error={error}
+                                  onCancel={() => setEmailDialog(false)}
+                                  onVerify={code => {
+                                    const confirmation = status.emailConfirmation!;
+                                    return run(async () => {
+                                      await authClient.mfa.confirmEmail(confirmation.confirmationId, code);
+                                      setEmailConfirmationStarted(false);
+                                      setStatus(current =>
+                                        current
+                                          ? {
+                                              ...current,
+                                              emailConfirmation: undefined,
+                                              recentPrimaryAuthentication: true
+                                            }
+                                          : current
+                                      );
+                                      if (!status.enabled && status.setupPending)
+                                        await startEnrollment();
+                                      else await refreshSecurity();
+                                    });
+                                  }}
+                                />
                               )}
                               {account?.hasPassword && (
-                                <button
-                                  form="mfa-password-confirmation"
-                                  className="button"
-                                  disabled={busy}
+                                <form
+                                  id="mfa-password-confirmation"
+                                  className="form-stack"
+                                  onSubmit={e => {
+                                    e.preventDefault();
+                                    void run(async () => {
+                                      await authClient.reauthenticate(password);
+                                      setPassword("");
+                                      if (!status.enabled && status.setupPending)
+                                        await startEnrollment();
+                                      else await refreshSecurity();
+                                    });
+                                  }}
                                 >
-                                  {"Confirm Password"}
-                                </button>
+                                  {params.get("reauth") === "password" && (
+                                    <p>Confirm your current Foundry password to continue.</p>
+                                  )}
+                                  <Field label="Current Password" required>
+                                    <input
+                                      type="password"
+                                      autoComplete="current-password"
+                                      value={password}
+                                      maxLength={128}
+                                      onChange={e => setPassword(e.target.value)}
+                                      required
+                                    />
+                                  </Field>
+                                </form>
                               )}
-                              {!account?.hasPassword &&
-                                (["google", "github"] as const)
-                                  .filter(
-                                    provider =>
-                                      account?.providers.includes(provider) &&
-                                      providers.includes(provider)
-                                  )
-                                  .map(provider => (
-                                    <a
-                                      className="button subtle"
-                                      key={provider}
-                                      href={authClient.reauthenticationURL(
-                                        provider,
-                                        reauthReturnPath
-                                      )}
-                                    >
-                                      Confirm with {provider === "google" ? "Google" : "GitHub"}
-                                    </a>
-                                  ))}
-                              {((!status.enabled && status.setupPending) ||
-                                (status.enabled && !action && emailConfirmationStarted)) && (
-                                <button
-                                  type="button"
-                                  className="button subtle"
-                                  disabled={busy}
-                                  onClick={() => void run(cancelSetup)}
-                                >
-                                  {status.enabled ? "Cancel Confirmation" : "Cancel Setup"}
-                                </button>
-                              )}
-                            </div>
-                          </section>
-                        )}
-                      {!status.enabled && !status.setupPending && (
-                        <div className="actions">
-                          <button
-                            className="button"
-                            disabled={busy}
-                            onClick={() => void run(startEnrollment)}
-                          >
-                            {"Set Up Authenticator App"}
-                          </button>
-                        </div>
-                      )}
-                      {!status.enabled &&
-                        status.setupPending &&
-                        status.recentPrimaryAuthentication && (
+                              <div className="actions">
+                                {status.emailConfirmation && (
+                                  <button
+                                    type="button"
+                                    className="button"
+                                    disabled={busy}
+                                    onClick={() => setEmailDialog(true)}
+                                  >
+                                    Enter Email Code
+                                  </button>
+                                )}
+                                {account?.hasPassword && (
+                                  <button
+                                    form="mfa-password-confirmation"
+                                    className="button"
+                                    disabled={busy}
+                                  >
+                                    {"Confirm Password"}
+                                  </button>
+                                )}
+                                {!account?.hasPassword &&
+                                  (["google", "github"] as const)
+                                    .filter(
+                                      provider =>
+                                        account?.providers.includes(provider) &&
+                                        providers.includes(provider)
+                                    )
+                                    .map(provider => (
+                                      <a
+                                        className="button subtle"
+                                        key={provider}
+                                        href={authClient.reauthenticationURL(
+                                          provider,
+                                          reauthReturnPath
+                                        )}
+                                      >
+                                        Confirm with {provider === "google" ? "Google" : "GitHub"}
+                                      </a>
+                                    ))}
+                                {((!status.enabled && status.setupPending) ||
+                                  (status.enabled && !action && emailConfirmationStarted)) && (
+                                  <button
+                                    type="button"
+                                    className="button subtle"
+                                    disabled={busy}
+                                    onClick={() => void run(cancelSetup)}
+                                  >
+                                    {status.enabled ? "Cancel Confirmation" : "Cancel Setup"}
+                                  </button>
+                                )}
+                              </div>
+                            </section>
+                          )}
+                        {!status.enabled && !status.setupPending && (
                           <div className="actions">
                             <button
                               className="button"
                               disabled={busy}
                               onClick={() => void run(startEnrollment)}
                             >
-                              {"Retry Setup"}
-                            </button>
-                            <button
-                              type="button"
-                              className="button subtle"
-                              disabled={busy}
-                              onClick={() => void run(cancelSetup)}
-                            >
-                              Cancel Setup
+                              {"Set Up Authenticator App"}
                             </button>
                           </div>
                         )}
-                      {status.enabled && !action && (
-                        <div className="security-action-list">
-                          <section>
-                            <div>
-                              <h3>Replace Authenticator</h3>
-                              <p>
-                                Set up a different authenticator app. You'll need to confirm your
-                                sign-in and current authenticator first.
-                              </p>
+                        {!status.enabled &&
+                          status.setupPending &&
+                          status.recentPrimaryAuthentication && (
+                            <div className="actions">
+                              <button
+                                className="button"
+                                disabled={busy}
+                                onClick={() => void run(startEnrollment)}
+                              >
+                                {"Retry Setup"}
+                              </button>
+                              <button
+                                type="button"
+                                className="button subtle"
+                                disabled={busy}
+                                onClick={() => void run(cancelSetup)}
+                              >
+                                Cancel Setup
+                              </button>
                             </div>
-                            <button
-                              type="button"
-                              className="button subtle small"
-                              disabled={busy}
-                              onClick={() => {
-                                setAction("replace");
-                              }}
-                            >
-                              Replace Authenticator
-                            </button>
-                          </section>
-                          <section>
-                            <div>
-                              <h3>Recovery Codes</h3>
-                              <p>
-                                Generate a new set if your saved codes are missing or have been
-                                used. Existing codes will be replaced.
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              className="button subtle small"
-                              disabled={busy}
-                              onClick={() => {
-                                setAction("recovery");
-                              }}
-                            >
-                              Regenerate Recovery Codes
-                            </button>
-                          </section>
-                          {!status.adminRequired && (
+                          )}
+                        {status.enabled && !action && (
+                          <div className="security-action-list">
                             <section>
                               <div>
-                                <h3>Disable Two-Step Verification</h3>
+                                <h3>Replace Authenticator</h3>
                                 <p>
-                                  Remove the authenticator requirement after confirming it’s you.
+                                  Set up a different authenticator app. You'll need to confirm your
+                                  sign-in and current authenticator first.
                                 </p>
                               </div>
                               <button
                                 type="button"
-                                className="button danger small"
+                                className="button subtle small"
                                 disabled={busy}
                                 onClick={() => {
-                                  setAction("disable");
+                                  setAction("replace");
                                 }}
                               >
-                                Disable MFA
+                                Replace Authenticator
                               </button>
                             </section>
-                          )}
-                        </div>
-                      )}
-                      {action && !status.recentPrimaryAuthentication && (
-                        <section className="security-change form-stack">
-                          <h3>{actionTitle[action]}</h3>
-                          <p>Confirm your sign-in above to continue.</p>
-                          <div className="actions">
-                            <button
-                              type="button"
-                              className="button subtle"
-                              disabled={busy}
-                              onClick={() => void run(cancelAction)}
-                            >
-                              Cancel
-                            </button>
+                            <section>
+                              <div>
+                                <h3>Recovery Codes</h3>
+                                <p>
+                                  Generate a new set if your saved codes are missing or have been
+                                  used. Existing codes will be replaced.
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                className="button subtle small"
+                                disabled={busy}
+                                onClick={() => {
+                                  setAction("recovery");
+                                }}
+                              >
+                                Regenerate Recovery Codes
+                              </button>
+                            </section>
+                            {!status.adminRequired && (
+                              <section>
+                                <div>
+                                  <h3>Disable Two-Step Verification</h3>
+                                  <p>
+                                    Remove the authenticator requirement after confirming it’s you.
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  className="button danger small"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setAction("disable");
+                                  }}
+                                >
+                                  Disable MFA
+                                </button>
+                              </section>
+                            )}
                           </div>
-                        </section>
-                      )}
-                      {action && status.recentPrimaryAuthentication && (
-                        <VerificationDialog
-                          title={actionTitle[action]}
-                          description={
-                            action === "recovery"
-                              ? "Your previous recovery codes will stop working. Enter a code from your authenticator app."
-                              : action === "disable"
-                                ? "Your account will no longer require an authenticator code at sign-in. Enter a code from your authenticator app."
-                                : "Enter a code from your current authenticator app."
-                          }
-                          kind="authenticator"
-                          recovery
-                          verifyLabel={
-                            action === "replace"
-                              ? "Set Up Replacement"
-                              : action === "recovery"
-                                ? "Generate New Codes"
-                                : "Disable MFA"
-                          }
-                          busy={busy || undefined}
-                          error={error}
-                          onCancel={() => void run(cancelAction)}
-                          onVerify={factor =>
-                            run(async () => {
-                              if (action === "replace") {
-                                const result = await authClient.mfa.enrollment(factor);
-                                if ("confirmationRequired" in result)
-                                  throw new Error(
-                                    "Confirm your sign-in again before replacing your authenticator."
-                                  );
-                                setError(undefined);
-                                setEnrollment(result);
-                              } else if (action === "recovery") {
-                                const result = await authClient.mfa.recoveryCodes(factor);
-                                setRecoveryCodes(result.recoveryCodes);
-                                setStatus(current =>
-                                  current
-                                    ? {
-                                        ...current,
-                                        recoveryRemaining: result.recoveryCodes.length
-                                      }
-                                    : current
-                                );
-                                setMessage("Your previous recovery codes no longer work.");
-                              } else {
-                                await authClient.mfa.disable(factor);
-                                setStatus(current =>
-                                  current
-                                    ? {
-                                        ...current,
-                                        enabled: false,
-                                        enrolledAt: undefined,
-                                        recoveryRemaining: 0
-                                      }
-                                    : current
-                                );
-                                setMessage("MFA is disabled.");
-                              }
-                              setAction(undefined);
-                              await refreshSecurity();
-                            })
-                          }
-                        />
-                      )}
-                    </>
-                  )
-                )}
-              </section>
-              {enrollment && (
-                <EnrollmentSetup
-                  key={enrollment.enrollmentId}
-                  enrollment={enrollment}
-                  busy={busy}
-                  error={error}
-                  onCancel={() => void run(cancelSetup)}
-                  onConfirm={code =>
-                    void run(async () => {
-                      const result = await authClient.mfa.confirm(enrollment.enrollmentId, code);
-                      setRecoveryCodes(result.recoveryCodes);
-                      setStatus(current =>
-                        current
-                          ? {
-                              ...current,
-                              enabled: true,
-                              setupPending: false,
-                              recoveryRemaining: result.recoveryCodes.length
+                        )}
+                        {action && !status.recentPrimaryAuthentication && (
+                          <section className="security-change form-stack">
+                            <h3>{actionTitle[action]}</h3>
+                            <p>Confirm your sign-in above to continue.</p>
+                            <div className="actions">
+                              <button
+                                type="button"
+                                className="button subtle"
+                                disabled={busy}
+                                onClick={() => void run(cancelAction)}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </section>
+                        )}
+                        {action && status.recentPrimaryAuthentication && (
+                          <VerificationDialog
+                            title={actionTitle[action]}
+                            description={
+                              action === "recovery"
+                                ? "Your previous recovery codes will stop working. Enter a code from your authenticator app."
+                                : action === "disable"
+                                  ? "Your account will no longer require an authenticator code at sign-in. Enter a code from your authenticator app."
+                                  : "Enter a code from your current authenticator app."
                             }
-                          : current
-                      );
-                      setEnrollment(undefined);
-                      setMessage("Your authenticator is enabled.");
-                      await refreshSecurity();
-                    })
-                  }
-                />
+                            kind="authenticator"
+                            recovery
+                            verifyLabel={
+                              action === "replace"
+                                ? "Set Up Replacement"
+                                : action === "recovery"
+                                  ? "Generate New Codes"
+                                  : "Disable MFA"
+                            }
+                            busy={busy || undefined}
+                            error={error}
+                            onCancel={() => void run(cancelAction)}
+                            onVerify={factor =>
+                              run(async () => {
+                                if (action === "replace") {
+                                  const result = await authClient.mfa.enrollment(factor);
+                                  if ("confirmationRequired" in result)
+                                    throw new Error(
+                                      "Confirm your sign-in again before replacing your authenticator."
+                                    );
+                                  setError(undefined);
+                                  setEnrollment(result);
+                                } else if (action === "recovery") {
+                                  const result = await authClient.mfa.recoveryCodes(factor);
+                                  setRecoveryCodes(result.recoveryCodes);
+                                  setStatus(current =>
+                                    current
+                                      ? {
+                                          ...current,
+                                          recoveryRemaining: result.recoveryCodes.length
+                                        }
+                                      : current
+                                  );
+                                  setMessage("Your previous recovery codes no longer work.");
+                                } else {
+                                  await authClient.mfa.disable(factor);
+                                  setStatus(current =>
+                                    current
+                                      ? {
+                                          ...current,
+                                          enabled: false,
+                                          enrolledAt: undefined,
+                                          recoveryRemaining: 0
+                                        }
+                                      : current
+                                  );
+                                  setMessage("MFA is disabled.");
+                                }
+                                setAction(undefined);
+                                await refreshSecurity();
+                              })
+                            }
+                          />
+                        )}
+                      </>
+                    )
+                  )}
+                  {enrollment && (
+                    <EnrollmentSetup
+                      key={enrollment.enrollmentId}
+                      enrollment={enrollment}
+                      busy={busy}
+                      error={error}
+                      onCancel={() => void run(cancelSetup)}
+                      onConfirm={code =>
+                        void run(async () => {
+                          const result = await authClient.mfa.confirm(enrollment.enrollmentId, code);
+                          setRecoveryCodes(result.recoveryCodes);
+                          setStatus(current =>
+                            current
+                              ? {
+                                  ...current,
+                                  enabled: true,
+                                  setupPending: false,
+                                  recoveryRemaining: result.recoveryCodes.length
+                                }
+                              : current
+                          );
+                          setEnrollment(undefined);
+                          setMessage("Your authenticator is enabled.");
+                          await refreshSecurity();
+                        })
+                      }
+                    />
+                  )}
+                </div>
+              </section>
+              <PasskeySettings
+                state={passkeys}
+                onState={update => setPasskeys(current => (current ? update(current) : current))}
+                status={status}
+                blocked={authenticatorChange}
+                busy={busy}
+                run={run}
+                reload={load}
+                onConfirmationSettled={() => {
+                  setEmailConfirmationStarted(false);
+                  setEmailDialog(true);
+                }}
+              />
+              {!embedded && (
+                <div className="settings-band settings-band--delegated">
+                  <div className="settings-band-meta">
+                    <p className="settings-band-title">Identity Verification</p>
+                    <p className="settings-band-desc">
+                      One-time government ID check required for paid listings, payouts, and signed
+                      agreements.
+                    </p>
+                  </div>
+                  <div className="settings-band-body">
+                    <AccountIdentity />
+                  </div>
+                </div>
               )}
-              <div className="security-side">
-                <PasskeySettings
-                  state={passkeys}
-                  onState={update => setPasskeys(current => (current ? update(current) : current))}
-                  status={status}
-                  blocked={authenticatorChange}
-                  busy={busy}
-                  run={run}
-                  reload={load}
-                  onConfirmationSettled={() => {
-                    setEmailConfirmationStarted(false);
-                    setEmailDialog(true);
-                  }}
-                />
-                {!embedded && <AccountIdentity />}
-              </div>
               <p className="small security-help-links">
                 {!embedded && (
                   <Link className="text-link small" to="/workspace/agents?section=activity">

@@ -64,7 +64,6 @@
 
   /* Names only Foundry's sheets read */
   --panel-alt: var(--surface-2);
-  --live-signal: var(--accent);
   --error-border: var(--error);
   --warning-border: var(--warning);
 
@@ -277,8 +276,9 @@ a {
 }
 
 /* ---------- Buttons ---------- */
-/* The platform button (styles/tokens.css): 40px by default, 36px small, 44px large, 6px corners
- * (4px when small), 14px/600 Plex Sans and 16px either side, with subtle top sheen and glow. */
+/* The platform button (styles/tokens.css): 40px by default, 36px small, 44px large, 6px corners,
+ * 14px/600 Plex Sans and 16px either side. Flat Signal Yellow primary with black ink; crisp 1px
+ * hairline secondary with zero glow or glass shimmer. */
 .button,
 button.button,
 a.button {
@@ -288,89 +288,78 @@ a.button {
   gap: 8px;
   min-height: var(--control-40);
   padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--foundry-accent) 84%, #ffffff);
+  border: 1px solid var(--foundry-accent);
   border-radius: var(--radius-button);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--foundry-accent) 88%, #ffffff) 0%,
-    var(--foundry-accent) 100%
-  );
+  background: var(--foundry-accent);
   color: var(--foundry-ink);
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  box-shadow: var(--specular-btn), 0 0 18px -5px var(--glow), 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
   cursor: pointer;
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    box-shadow 180ms ease,
-    transform 140ms ease,
     color 140ms ease;
 }
 .button:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--foundry-accent-hover) 82%, #ffffff);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--foundry-accent-hover) 88%, #ffffff) 0%,
-    var(--foundry-accent-hover) 100%
-  );
+  border-color: var(--foundry-accent-hover);
+  background: var(--foundry-accent-hover);
   color: var(--foundry-ink);
-  box-shadow: var(--specular-btn), var(--shadow-glow);
-  transform: translateY(-1px);
+  box-shadow: none;
 }
 .button:active:not(:disabled) {
   border-color: var(--foundry-accent-pressed);
   background: var(--foundry-accent-pressed);
-  box-shadow: var(--specular-btn);
-  transform: translateY(0);
+  color: var(--foundry-ink);
+  box-shadow: none;
 }
-/* A secondary action sits on elevated glass inside a crisp border and glows gently on hover. */
+/* A secondary action sits on surface-1 inside a crisp 1px border. */
 .button.subtle,
 .button.secondary,
 button.button.subtle,
 a.button.subtle {
   border-color: var(--line-strong);
-  background: var(--surface-glass);
+  background: var(--surface-1);
   color: var(--foundry-text);
-  box-shadow: var(--specular-top), var(--shadow-card);
+  box-shadow: none;
   text-decoration: none;
 }
 .button.subtle:hover:not(:disabled),
 .button.secondary:hover:not(:disabled) {
-  border-color: var(--accent-border);
-  background: var(--surface-glass-hover);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
   color: var(--foundry-text);
-  box-shadow: var(--specular-top), var(--shadow-glow-soft);
-  transform: translateY(-1px);
+  box-shadow: none;
 }
 .button.subtle:active:not(:disabled) {
   background: var(--surface-3);
-  transform: translateY(0);
 }
 .button.selected {
   border-color: var(--accent);
   background: var(--accent-tint);
   color: var(--foundry-text);
-  box-shadow: 0 0 16px -6px var(--glow);
+  box-shadow: none;
 }
 .button.large {
   min-height: var(--control-44);
 }
 .button.small {
   min-height: var(--control-36);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 .button.danger {
   border-color: var(--error);
   background: var(--surface-1);
   color: var(--error);
+  box-shadow: none;
 }
 .button.danger:hover:not(:disabled) {
   background: var(--error);
-  color: var(--foundry-bg);
+  color: var(--on-error, #ffffff);
+  box-shadow: none;
 }
 .button:disabled,
 button:disabled,
@@ -426,7 +415,7 @@ button:disabled:not(.button):not(.icon-button):not(.glint-button):not(.kids-btn)
   min-height: var(--control-40);
   padding: 9px 12px;
   border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--foundry-panel);
   color: var(--text);
   font-family: var(--body);
@@ -485,7 +474,7 @@ input[type="radio"] {
   min-height: var(--control-40);
   padding: 0 12px;
   border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--foundry-panel);
   box-shadow: none;
   transition: border-color 120ms ease;
@@ -542,24 +531,24 @@ input[type="radio"] {
 :where(.app-content[data-application="foundry"] .page-frame) .panel {
   padding-inline: 0;
 }
-/* One discrete thing among others (a metric, a product, a draft) sits on elevated glass. */
+/* One discrete thing among others (a metric, a product, a draft) sits on crisp paper/graphite. */
 .card,
 .workspace-card,
 .metric-card,
 .commerce-card {
   border: 1px solid var(--foundry-line);
   border-radius: var(--radius-card);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
-  transition: border-color 160ms ease, box-shadow 180ms ease;
+  background: var(--surface-1);
+  box-shadow: none;
+  transition: border-color 140ms ease;
 }
 .card:hover,
 .workspace-card:hover,
 .metric-card:hover,
 .commerce-card:hover {
-  border-color: var(--accent-border);
+  border-color: var(--line-strong);
 }
-/* An inset beside or within the page's main column: frosted elevated panel. */
+/* An inset beside or within the page's main column: crisp 1px bordered panel. */
 .sidebar-box,
 .commerce-purchase-panel,
 .commerce-plan,
@@ -571,8 +560,8 @@ input[type="radio"] {
 .creator-analytics-card {
   border: 1px solid var(--foundry-line);
   border-radius: var(--radius-panel);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
+  background: var(--surface-1);
+  box-shadow: none;
 }
 .evidence-card {
   border: 0;
@@ -632,6 +621,10 @@ img {
 .badge.danger {
   background: var(--error-bg);
   color: var(--error);
+}
+.badge.live {
+  background: var(--live-signal);
+  color: var(--live-signal-ink, #ffffff);
 }
 .tags > span:not(.badge),
 .chips > span {
@@ -903,7 +896,7 @@ table {
 }
 th {
   padding: 10px 14px 10px 0;
-  border-bottom: 2px solid var(--foundry-line);
+  border-bottom: 1px solid var(--line-strong);
   color: var(--muted);
   font: 700 14px/1.4 var(--body);
   text-align: left;
@@ -1053,4 +1046,38 @@ td {
 :is(.authentication-form-content, .foundry-authentication-content)
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   background: var(--foundry-panel);
+}
+
+/* ---------- Unified Concept 7 Brand Wordmark & Search Focus ---------- */
+/* Overrides legacy indigo brand mark colors so the Foundry mark carries Signal Yellow + crisp ink
+ * across light and dark themes everywhere (top bar, footer, auth, marketing). */
+:root:not([data-theme="dark"]) :is(.foundry-brand-mark, .foundry-wordmark),
+[data-theme="light"] :is(.foundry-brand-mark, .foundry-wordmark) {
+  --foundry-wing-1: #fcc800;
+  --foundry-wing-2: #e5b500;
+  --foundry-wing-3: #cca000;
+  --foundry-stem-1: #141418;
+  --foundry-stem-2: #141418;
+  --foundry-word-ink: #141418;
+}
+:root[data-theme="dark"] :is(.foundry-brand-mark, .foundry-wordmark),
+[data-theme="dark"] :is(.foundry-brand-mark, .foundry-wordmark) {
+  --foundry-wing-1: #fcc800;
+  --foundry-wing-2: #fcc800;
+  --foundry-wing-3: #e5b500;
+  --foundry-stem-1: #ece8e0;
+  --foundry-stem-2: #b2b6bc;
+  --foundry-word-ink: #ece8e0;
+}
+/* Keep platform search focus crisp without legacy indigo glow halos. */
+.family-bar .platform-search .platform-search-input {
+  height: var(--control-36);
+  box-shadow: none;
+}
+.family-bar .platform-search .platform-search-input:hover {
+  border-color: var(--line-strong);
+}
+.family-bar .platform-search .platform-search-input:focus {
+  border-color: var(--ink);
+  box-shadow: none;
 }

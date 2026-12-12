@@ -1,30 +1,36 @@
-/* The shell every app shares under the family bar (styles/family.css):
- * - the app rail: 248px from 1024px wide, or the 64px strip of icons when the member collapses it
- *   (:root[data-rail="collapsed"], kept by railState.ts); tablets always get the strip,
- * - on phones (under 768px) the bottom tab bar and the More drawer in its place,
+/* The shell every app shares under the slim 52px top utility bar (styles/family.css):
+ * - the app rail: 240px from 1024px wide, or the 60px strip of icons when collapsed
+ *   (:root[data-rail="collapsed"], kept by railState.ts); tablets always get the 60px strip;
+ *   Theater Mode (:root[data-rail-theater="true"]) hides the rail completely for full-bleed views;
+ * - on phones (under 768px) a responsive left slide-over rail drawer plus bottom tabs,
  * - the account menu.
  * Each app only places the rail in its own layout. */
 
 :root {
-  --app-rail-width: 248px;
+  --app-rail-width: 240px;
   --phone-tabs-height: 56px;
 }
 :root[data-rail="collapsed"] {
-  --app-rail-width: 64px;
+  --app-rail-width: 60px;
 }
 @media (min-width: 768px) {
   .app-rail[data-rail-transient="collapsed"] {
-    --app-rail-width: 64px;
+    --app-rail-width: 60px;
   }
 }
 @media (max-width: 1023px) {
   :root {
-    --app-rail-width: 64px;
+    --app-rail-width: 60px;
   }
+}
+:root[data-rail-theater="true"],
+:root[data-rail-theater="true"][data-rail="collapsed"] {
+  --app-rail-width: 0px;
 }
 @media (max-width: 767px) {
   :root,
-  :root[data-rail="collapsed"] {
+  :root[data-rail="collapsed"],
+  :root[data-rail-theater="true"] {
     --app-rail-width: 0px;
   }
 }
@@ -32,20 +38,24 @@
 /* ---------- The app rail ---------- */
 .app-rail {
   position: sticky;
-  top: var(--site-header-height, 57px);
+  top: var(--site-header-height, 53px);
   z-index: 30;
   display: flex;
   flex-direction: column;
   flex: none;
   align-self: flex-start;
   width: var(--app-rail-width);
-  height: calc(100dvh - var(--site-header-height, 57px));
+  height: calc(100dvh - var(--site-header-height, 53px));
   box-sizing: border-box;
   border-right: 1px solid var(--line);
   background: var(--surface-1);
   color: var(--ink);
   font-family: var(--font-sans);
   container: app-rail / inline-size;
+}
+:root[data-rail-theater="true"] .app-rail,
+.app-rail[data-rail-theater="true"] {
+  display: none;
 }
 .app-rail-head {
   flex: none;
@@ -66,14 +76,14 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 16px;
+  padding-top: 14px;
 }
 .app-rail-group-label {
   margin: 0 0 4px;
-  padding: 0 12px;
+  padding: 0 10px;
   overflow: hidden;
-  color: var(--ink-2);
-  font: 600 12px/1.4 var(--font-sans);
+  color: var(--ink-3);
+  font: 600 11px/1.4 var(--font-sans);
   letter-spacing: 0.08em;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -137,37 +147,43 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 40px;
+  min-height: 36px;
   box-sizing: border-box;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink-2);
-  font: 500 14px/1.2 var(--font-sans);
+  font: 500 13.5px/1.2 var(--font-sans);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 160ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 .app-rail-item:hover {
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
 }
-/* The current item: luminous accent-tinted glass with a subtle lit edge and glowing icon. */
+/* The current item: crisp industrial recessed pill with a 2px Signal Yellow left marker. */
 .app-rail-item[aria-current] {
-  border-color: var(--accent-border);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 18%, var(--surface-1)) 0%,
-    color-mix(in srgb, var(--accent) 8%, var(--surface-1)) 100%
-  );
-  box-shadow: var(--specular-top), 0 0 18px -8px var(--glow);
+  border-color: var(--line);
+  background: var(--surface-2);
+  box-shadow: none;
   color: var(--ink);
   font-weight: 600;
+}
+.app-rail-item[aria-current]::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: -1px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
 }
 .app-rail-icon {
   position: relative;
@@ -177,18 +193,18 @@
   width: 20px;
   height: 20px;
   color: var(--ink-3);
-  transition: color 140ms ease, filter 160ms ease;
+  transition: color 140ms ease;
 }
 .app-rail-item:hover .app-rail-icon {
   color: var(--ink);
 }
 .app-rail-item[aria-current] .app-rail-icon {
   color: var(--accent-text);
-  filter: drop-shadow(0 0 8px var(--glow));
+  filter: none;
 }
 .app-rail-icon > :is(svg, img) {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 .app-rail-icon > img {
   border-radius: var(--radius-pill);
@@ -222,9 +238,42 @@
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
-  font: 600 12px/20px var(--font-sans);
+  font: 700 11px/20px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+.app-rail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 700 10px/1 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.app-rail-badge[data-tone="live"] {
+  border-color: color-mix(in srgb, var(--live-signal) 32%, transparent);
+  background: var(--live-signal-bg);
+  color: var(--live-signal-text);
+}
+.app-rail-badge[data-tone="accent"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.app-rail-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live-signal);
+  flex: none;
 }
 /* The keys for a rail action (Ctrl K), shown only where a keyboard is likely: a fine pointer that
  * can hover. */
@@ -371,6 +420,24 @@
     overflow: hidden;
     color: transparent;
   }
+  .app-rail-badge {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: var(--live-signal);
+  }
+  .app-rail-badge-dot,
+  .app-rail-badge-text {
+    display: none;
+  }
+  .app-rail-item[aria-current]::before {
+    left: -1px;
+  }
 }
 .app-rail-tooltip {
   position: fixed;
@@ -383,6 +450,98 @@
   white-space: nowrap;
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+/* ---------- Responsive mobile slide-over rail drawer ---------- */
+.app-rail-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 80;
+  width: min(280px, 86vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+}
+.app-rail-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.app-rail-drawer::backdrop {
+  background: var(--theme-backdrop);
+}
+.app-rail-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  height: var(--family-bar-height, 52px);
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.app-rail-drawer-title {
+  margin: 0;
+  color: var(--ink);
+  font: 600 15px/1.2 var(--font-sans);
+}
+.app-rail-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 8px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app-rail-drawer-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: none;
+  padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Reusable Theater Mode toggle button ---------- */
+.shell-theater-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 13px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.shell-theater-toggle.is-compact {
+  width: 34px;
+  padding: 0;
+}
+.shell-theater-toggle:hover {
+  background: var(--surface-2);
+}
+.shell-theater-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.shell-theater-toggle[aria-pressed="true"]:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
 
 /* ---------- Phones: the tab bar and the More drawer ---------- */
@@ -710,7 +869,7 @@ button.phone-drawer-link {
   font-size: 14px;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }

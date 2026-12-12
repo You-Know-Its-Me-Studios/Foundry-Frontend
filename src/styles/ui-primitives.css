@@ -19,42 +19,45 @@
 }
 .ui-button-default {
   background: var(--action-primary, var(--accent));
-  color: var(--action-primary-ink, var(--ink));
+  border-color: var(--action-primary, var(--accent));
+  color: var(--action-primary-ink, var(--on-accent, #141418));
 }
 .ui-button-default:hover {
-  filter: brightness(0.9);
+  background: var(--action-primary-hover, var(--accent-hover));
+  border-color: var(--action-primary-hover, var(--accent-hover));
 }
 .ui-button-destructive {
-  background: var(--error-border);
-  /* --action-primary-ink stays legible on accent and error fills. */
-  color: var(--action-primary-ink, var(--ink));
+  background: var(--error-border, var(--error));
+  border-color: var(--error-border, var(--error));
+  color: var(--on-error, #ffffff);
 }
 .ui-button-destructive:hover {
-  filter: brightness(0.9);
+  filter: brightness(0.92);
 }
 .ui-button-outline {
-  border-color: var(--border-subtle, var(--line));
-  background: var(--surface-elevated, var(--panel));
-  color: var(--ink-primary, var(--text));
+  border-color: var(--border-control, var(--line-strong));
+  background: var(--surface-elevated, var(--surface-1));
+  color: var(--ink-primary, var(--ink));
 }
 .ui-button-outline:hover,
 .ui-button-ghost:hover {
-  background: var(--surface-panel, var(--panel2));
+  background: var(--surface-panel, var(--surface-2));
 }
 .ui-button-secondary {
-  background: var(--surface-panel, var(--panel2));
-  color: var(--ink-primary, var(--text));
+  border-color: var(--border-subtle, var(--line));
+  background: var(--surface-panel, var(--surface-2));
+  color: var(--ink-primary, var(--ink));
 }
 .ui-button-secondary:hover {
-  filter: brightness(0.9);
+  background: var(--surface-3, var(--surface-2));
 }
 .ui-button-ghost {
   background: transparent;
-  color: var(--ink-primary, var(--text));
+  color: var(--ink-primary, var(--ink));
 }
 .ui-button-link {
   background: transparent;
-  color: var(--action-primary, var(--accent));
+  color: var(--accent-text, var(--ink));
   text-underline-offset: 4px;
 }
 .ui-button-link:hover {
@@ -66,27 +69,27 @@
   max-width: 100%;
   align-items: center;
   border: 1px solid transparent;
-  border-radius: var(--radius-small, 6px);
+  border-radius: var(--radius-sm, 4px);
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
 }
 .ui-badge-default {
   background: var(--action-primary, var(--accent));
-  color: var(--action-primary-ink, var(--ink));
+  color: var(--action-primary-ink, var(--on-accent, #141418));
 }
 .ui-badge-secondary {
-  background: var(--surface-panel, var(--panel2));
-  color: var(--ink-primary, var(--text));
+  background: var(--surface-panel, var(--surface-2));
+  color: var(--ink-primary, var(--ink));
 }
 .ui-badge-destructive {
-  background: var(--error-border);
-  color: var(--ink-primary, var(--text));
+  background: var(--error-bg, var(--error));
+  color: var(--error, var(--ink));
 }
 .ui-badge-outline {
   border-color: var(--border-subtle, var(--line));
-  color: var(--ink-primary, var(--text));
+  color: var(--ink-primary, var(--ink));
 }
 
 .bento-pricing {
@@ -103,9 +106,9 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border-subtle, var(--line));
-  border-radius: var(--radius-card, 12px);
-  background: var(--surface-elevated, var(--panel));
-  color: var(--ink-primary, var(--text));
+  border-radius: var(--radius-card, 8px);
+  background: var(--surface-elevated, var(--surface-1));
+  color: var(--ink-primary, var(--ink));
 }
 .bento-pricing-card :is(p, h2, h3, ul) {
   margin-block: 0;

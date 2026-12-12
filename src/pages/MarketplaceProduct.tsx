@@ -62,6 +62,7 @@ import {
 } from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { PackageXRay, useProductXRay } from "../components/PackageXRay";
+import { PayoutSplitBar, usePublicMarketSplitTerms } from "../components/SellerNetPreview";
 import { LightboxImage } from "../components/ImageLightbox";
 import { PackageXRayBadge } from "../components/BrandMarks";
 import { InteractiveAssetPreview } from "../components/InteractiveAssetPreview";
@@ -247,6 +248,13 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     setFailedPreview(false);
   };
   const free = p?.pricing === "free";
+  const effectivePriceCents =
+    free || !p
+      ? 0
+      : p.pricing === "pay-what-you-want"
+        ? Math.max(0, Math.round(Number(amount || 0) * 100))
+        : (teamProject !== null && option?.team?.price) || option?.price || 0;
+  const splitTerms = usePublicMarketSplitTerms(!free && effectivePriceCents > 0);
   // Adult (18+): getting, buying and downloading need a verified adult identity (not for the store's own preview).
   const isGameProduct = !!p && isGameMarketCategory(p.category);
   const ageGated = isGameProduct && isRestrictedRating(p.contentRating) && !account?.identityVerified && !preview && (d?.store.permission ?? "visitor") === "visitor";
@@ -601,6 +609,22 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       )}
                     </div>
                   )}
+                {!free && splitTerms && effectivePriceCents > 0 && (
+                  <div className="commerce-purchase-split">
+                    <div className="commerce-purchase-split-head">
+                      <span>Creator Payout Split</span>
+                      <Link className="text-link small" to="/pricing">
+                        Fee schedule
+                      </Link>
+                    </div>
+                    <PayoutSplitBar
+                      price={effectivePriceCents}
+                      terms={splitTerms}
+                      creatorLabel="Creator"
+                      compact
+                    />
+                  </div>
+                )}
                 <div className="commerce-purchase-facts">
                   <dl className="commerce-purchase-metadata detail-specs">
                     <div>

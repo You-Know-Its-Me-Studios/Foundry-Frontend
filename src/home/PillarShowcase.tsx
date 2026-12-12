@@ -123,17 +123,12 @@ function GamesPreview({ uid }: { uid: string }) {
         >
           <defs>
             <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#121625" />
-              <stop offset="100%" stopColor="#0c0f19" />
+              <stop offset="0%" stopColor="#1c1c24" />
+              <stop offset="100%" stopColor="#141818" />
             </linearGradient>
-            <radialGradient id={`${uid}-light`} cx="50%" cy="44%" r="48%">
-              <stop offset="0%" stopColor="#6378ff" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#0c0f19" stopOpacity="0" />
-            </radialGradient>
           </defs>
           <rect width="560" height="236" fill={`url(#${uid}-sky)`} />
-          <rect width="560" height="236" fill={`url(#${uid}-light)`} />
-          <g stroke="rgba(255,255,255,0.05)" strokeWidth="1">
+          <g stroke="rgba(236,232,224,0.06)" strokeWidth="1">
             {[48, 96, 144, 192].map(y => (
               <line key={`h-${y}`} x1="0" y1={y} x2="560" y2={y} />
             ))}
@@ -143,11 +138,11 @@ function GamesPreview({ uid }: { uid: string }) {
           </g>
           <path
             d="M0 176 L92 138 L168 156 L264 114 L362 148 L454 122 L560 162 L560 236 L0 236 Z"
-            fill="#151927"
+            fill="#242830"
           />
           <path
             d="M0 198 L136 168 L244 184 L372 152 L488 178 L560 168 L560 236 L0 236 Z"
-            fill="#1b2033"
+            fill="#2d323c"
           />
           <rect
             x="24"
@@ -155,7 +150,7 @@ function GamesPreview({ uid }: { uid: string }) {
             width="124"
             height="8"
             rx="4"
-            fill="rgba(255,255,255,0.09)"
+            fill="rgba(236,232,224,0.12)"
           />
           <rect
             x="24"
@@ -163,8 +158,7 @@ function GamesPreview({ uid }: { uid: string }) {
             width="86"
             height="8"
             rx="4"
-            fill="#5266f7"
-            fillOpacity="0.72"
+            fill="#fcc800"
           />
           <rect
             x="456"
@@ -172,7 +166,7 @@ function GamesPreview({ uid }: { uid: string }) {
             width="80"
             height="8"
             rx="4"
-            fill="rgba(255,255,255,0.08)"
+            fill="rgba(236,232,224,0.10)"
           />
         </svg>
         <div className="pillar-games-play" aria-hidden="true">

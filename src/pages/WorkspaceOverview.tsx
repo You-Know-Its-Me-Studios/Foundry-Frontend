@@ -1,10 +1,32 @@
-import { type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight } from "@/components/icons";
-import { useExpansion } from "../app/expansion";
-import { useWorkspaceSummary } from "../app/state";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  File as FileIcon,
+  Flask,
+  Folder,
+  GameController,
+  Plus,
+  ShoppingBag,
+  Storefront,
+  UsersThree
+} from "@/components/icons";
+import { expansionServices, useExpansion } from "../app/expansion";
+import { AppContext, useWorkspaceSummary, type AppState } from "../app/state";
 import { notificationServices } from "../services/data";
 import { workspaceServices, type WorkspaceSummary } from "../services/workspace";
+import {
+  TESTER_TIER_LABELS,
+  testingApi,
+  type AlloyHubOption,
+  type WorkspaceTestingResponse
+} from "../services/testing";
+import { fileApi, type FilePage, type FileRow } from "../files/api";
+import { sizeLabel, studioApi, type GlintGame } from "../glint/api";
+import { tool } from "../components/MembershipTools";
+import { enumLabel } from "../domain/labels";
+import type { Project } from "../domain/models";
 import { alloyDestination } from "../alloy/navigation";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { AlloyMark } from "../alloy/AlloyBrand";
@@ -12,11 +34,38 @@ import { GlintMark } from "../glint/brand";
 import { alloyPath, glintUrl } from "../domain/origins";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { notificationAge } from "../components/NotificationMenu";
-import { ErrorBox, PageHead } from "../components/ui";
+import { Badge, DateLabel, ErrorBox, PageHead } from "../components/ui";
 import { SectionLoader } from "../components/loading/Loaders";
 import "./foundry-workspace.css";
 
 const NEEDS_ACTION_LIMIT = 5;
+const FALLBACK_APP_CONTEXT = createContext<AppState | null>(null);
+
+type BasicSummaryPayload = {
+  totals: {
+    profileViews: number;
+    projectViews: number;
+    productViews: number;
+    courseViews: number;
+    storefrontViews: number;
+    totalViews: number;
+    downloads: number;
+    enrollments: number;
+    followers: number;
+    publishedProjects: number;
+    publishedProducts: number;
+    publishedCourses: number;
+  };
+};
+
+type PricingSummaryPayload = {
+  membership?: {
+    tier: string;
+    name?: string;
+    premium: boolean;
+    platformFeeBps: number;
+  } | null;
+};
 
 type ActivityFlags = {
   projects: boolean;
@@ -28,6 +77,59 @@ type ActivityFlags = {
   publishing: boolean;
   hasAny: boolean;
 };
+
+function isBasicSummary(value: unknown): value is BasicSummaryPayload {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      "totals" in value &&
+      (value as BasicSummaryPayload).totals &&
+      typeof (value as BasicSummaryPayload).totals.totalViews === "number"
+  );
+}
+
+function isTestingSummary(value: unknown): value is WorkspaceTestingResponse {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      Array.isArray((value as WorkspaceTestingResponse).hostedRequests) &&
+      Array.isArray((value as WorkspaceTestingResponse).activeClaims)
+  );
+}
+
+function isFilePage(value: unknown): value is FilePage {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      Array.isArray((value as FilePage).items) &&
+      typeof (value as FilePage).total === "number"
+  );
+}
+
+function isGlintGamesPayload(value: unknown): value is { items: GlintGame[] } {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      Array.isArray((value as { items?: unknown }).items) &&
+      ((value as { items: unknown[] }).items.length === 0 ||
+        typeof ((value as { items: Record<string, unknown>[] }).items[0]?.slug) === "string")
+  );
+}
+
+function isAlloyHubList(value: unknown): value is AlloyHubOption[] {
+  return (
+    Array.isArray(value) &&
+    (value.length === 0 || (typeof value[0]?.id === "string" && typeof value[0]?.name === "string"))
+  );
+}
+
+function isPricingSummary(value: unknown): value is PricingSummaryPayload {
+  return Boolean(value && typeof value === "object" && "pricing" in value);
+}
+
+function normalizeName(value?: string) {
+  return (value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
 
 function detectWorkspaceActivity(workspace?: WorkspaceSummary): ActivityFlags {
   if (!workspace) {
@@ -74,6 +176,43 @@ function detectWorkspaceActivity(workspace?: WorkspaceSummary): ActivityFlags {
     publishing,
     hasAny: projects || testing || store || library || learning || recruitment || publishing
   };
+}
+
+function pulseLabel(tier?: NonNullable<Project["pulse"]>["activityTier"]) {
+  switch (tier) {
+    case "active_today":
+      return "Active today";
+    case "active_this_week":
+      return "Active this week";
+    case "active_this_month":
+      return "Active this month";
+    case "quiet":
+      return "Quiet";
+    default:
+      return null;
+  }
+}
+
+function fileScanStatus(row: FileRow): { label: string; tone?: "active" | "warning" | "error" } {
+  const state = (row.inspectionState || row.scanState || row.state || "").toLowerCase();
+  if (!state || row.kind === "folder") return { label: row.kind === "folder" ? "Folder" : "Ready" };
+  if (state === "passed" || state === "clean" || state === "ready" || state === "published") {
+    return { label: "Clean", tone: "active" };
+  }
+  if (state === "pending" || state === "inspecting" || state === "uploading") {
+    return { label: "Scanning", tone: "warning" };
+  }
+  if (state === "failed" || state === "threat_detected" || state === "quarantined" || state === "blocked") {
+    return { label: "Action needed", tone: "error" };
+  }
+  return { label: state.replace(/[_-]+/g, " ") };
+}
+
+function fileSourceLabel(source: FileRow["source"]) {
+  if (source === "market") return "Store";
+  if (source === "course") return "Course";
+  if (source === "folder") return "Folder";
+  return "Media";
 }
 
 /** Balanced 4-goal starter launcher shown only on Day 1 while the member has no active work. */
@@ -145,13 +284,16 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
   }
   const now = Date.now();
   return (
-    <section className="workspace-overview-section" aria-labelledby="overview-needs-action">
+    <section className="workspace-overview-section ws-bento-card ws-needs-action" aria-labelledby="overview-needs-action">
       <header className="workspace-overview-section-head">
-        <h2 id="overview-needs-action">Needs Action</h2>
+        <div className="ws-card-title-group">
+          <span className="ws-signal-dot" aria-hidden="true" />
+          <h2 id="overview-needs-action">Needs Action</h2>
+        </div>
         {!!state.data && state.data.unread > items.length && (
-          <Link className="text-link" to="/workspace/notifications?filter=unread">
+          <Link className="text-link small" to="/workspace/notifications?filter=unread">
             All {state.data.unread} Unread
-            <ArrowRight size={16} aria-hidden="true" />
+            <ArrowRight size={15} aria-hidden="true" />
           </Link>
         )}
       </header>
@@ -232,31 +374,104 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
   );
 }
 
-function OverviewStat({
+function KpiCard({
   label,
   figure,
-  line,
+  badge,
+  meta,
   to,
   action
 }: {
   label: string;
-  figure?: number;
-  line: ReactNode;
+  figure: ReactNode;
+  badge?: ReactNode;
+  meta: ReactNode;
   to: string;
   action: string;
 }) {
   return (
-    <div className="workspace-overview-stat">
-      <p className="eyebrow">{label}</p>
-      {figure !== undefined && <p className="workspace-overview-figure">{figure}</p>}
-      <p className="workspace-overview-meta">{line}</p>
-      <div className="workspace-overview-stat-action">
-        <Link className="text-link" to={to} prefetch="intent">
+    <article className="ws-kpi-card">
+      <div className="ws-kpi-head">
+        <span className="eyebrow">{label}</span>
+        {badge}
+      </div>
+      <p className="ws-kpi-figure">{figure}</p>
+      <p className="workspace-overview-meta">{meta}</p>
+      <div className="ws-kpi-foot">
+        <Link className="text-link small" to={to} prefetch="intent">
           {action}
-          <ArrowRight size={16} aria-hidden="true" />
+          <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
-    </div>
+    </article>
+  );
+}
+
+function StudioApps({
+  compact = false,
+  hubCount,
+  glintCount
+}: {
+  compact?: boolean;
+  hubCount?: number;
+  glintCount?: number;
+}) {
+  const unread = useAlloyUnread(),
+    unreadError = useAlloyUnreadError();
+  const unreadLabel =
+    unread > 0 && !unreadError ? `${unread} unread ${unread === 1 ? "message" : "messages"}` : "";
+  return (
+    <section
+      className={`workspace-overview-section workspace-overview-continue ws-bento-card${compact ? " is-compact" : ""}`}
+      aria-labelledby="overview-continue"
+    >
+      <header className="workspace-overview-section-head">
+        <h2 id="overview-continue">Open Alloy / Glint Studio</h2>
+        <div className="actions">
+          <Link className="text-link small" to="/workspace/profile">
+            Profile &amp; Links
+          </Link>
+          <Link className="text-link small" to="/workspace/agents">
+            Coding Agents (MCP)
+          </Link>
+        </div>
+      </header>
+      <div className="workspace-overview-apps">
+        <a
+          className="workspace-overview-app is-alloy"
+          href={alloyPath("/alloy")}
+          aria-label={unreadLabel ? `Alloy, ${unreadLabel}` : "Alloy"}
+        >
+          <AlloyMark />
+          <span className="workspace-overview-app-copy">
+            <span className="workspace-overview-app-name">Alloy</span>
+            <span className="workspace-overview-app-sub">
+              {hubCount !== undefined && hubCount > 0
+                ? `${hubCount} ${hubCount === 1 ? "hub" : "hubs"} · Chat, Kanban & Workbench`
+                : "Team hubs, Kanban boards & file reviews"}
+            </span>
+          </span>
+          {unreadLabel && (
+            <span className="ws-live-pill" aria-hidden="true">
+              {unreadLabel}
+            </span>
+          )}
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+        <a className="workspace-overview-app is-glint" href={glintUrl("/studio")}>
+          <GlintMark />
+          <span className="workspace-overview-app-copy">
+            <span className="workspace-overview-app-name">Glint Studio</span>
+            <span className="workspace-overview-app-sub">
+              {glintCount !== undefined && glintCount > 0
+                ? `${glintCount} ${glintCount === 1 ? "game" : "games"} · Browser builds & Jams`
+                : "Browser arcade builds, Jams & SDK"}
+            </span>
+          </span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -267,9 +482,73 @@ function ActiveWork({
   workspace: WorkspaceSummary;
   activity: ActivityFlags;
 }) {
-  const projects = workspace.counts.projects;
+  const app = useContext(AppContext ?? FALLBACK_APP_CONTEXT);
+  const profileId = app?.data.session.profileId || workspace.profileId;
+
+  const basicSummaryState = useExpansion("workspace-overview:basic-summary", () =>
+    tool<BasicSummaryPayload>("/basic-summary")
+  );
+  const testingState = useExpansion("workspace-overview:testing", () => testingApi.me());
+  const filesState = useExpansion("workspace-overview:files", () =>
+    fileApi.list({ page: 1, pageSize: 5 })
+  );
+  const glintState = useExpansion("workspace-overview:glint-games", () =>
+    studioApi.games().catch(() => ({ items: [] as GlintGame[] }))
+  );
+  const alloyHubsState = useExpansion("workspace-overview:alloy-hubs", () =>
+    testingApi.listMyAlloyHubs()
+  );
+  const pricingState = useExpansion("workspace-overview:pricing", () =>
+    expansionServices?.commerce?.pricing ? expansionServices.commerce.pricing() : Promise.resolve(null)
+  );
+
+  const basicSummary = isBasicSummary(basicSummaryState.data) ? basicSummaryState.data : undefined;
+  const testing = isTestingSummary(testingState.data) ? testingState.data : undefined;
+  const files = isFilePage(filesState.data) ? filesState.data : undefined;
+  const glintGames = isGlintGamesPayload(glintState.data) ? glintState.data.items : [];
+  const alloyHubs = isAlloyHubList(alloyHubsState.data) ? alloyHubsState.data : [];
+  const pricing = isPricingSummary(pricingState.data) ? pricingState.data : undefined;
+
+  const joinedProjectIds = new Set(
+    (app?.data.memberships || [])
+      .filter(member => member.profileId === profileId)
+      .map(member => member.projectId)
+  );
+  const myProjects = (app?.data.projects || [])
+    .filter(project => project.ownerId === profileId || joinedProjectIds.has(project.id))
+    .slice()
+    .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
+
+  const projectCount = Math.max(workspace.counts.projects, myProjects.length);
+  const ownedCount = workspace.ownedProjectIds.length;
   const store =
     workspace.stores.find(entry => entry.owner) || workspace.stores.find(entry => !entry.invitation);
+
+  const hostedTests = testing?.hostedRequests || [];
+  const activeClaims = testing?.activeClaims || [];
+  const pendingTestReviews = hostedTests.reduce(
+    (sum, req) => sum + (req.pendingSubmissionsCount || 0),
+    0
+  );
+  const summaryTestCount = (workspace.counts as { testing?: number }).testing ?? 0;
+  const totalTestsFigure = testing
+    ? hostedTests.length + activeClaims.length
+    : summaryTestCount;
+
+  const platformFeeBps = pricing?.membership?.platformFeeBps;
+  const platformFeePct =
+    typeof platformFeeBps === "number" ? Math.round((platformFeeBps / 100) * 10) / 10 : undefined;
+  const creatorKeepPct =
+    platformFeePct !== undefined ? Math.round((100 - platformFeePct) * 10) / 10 : undefined;
+
+  const publishedProductsCount =
+    basicSummary?.totals.publishedProducts ?? workspace.counts.products ?? 0;
+
+  const totalViews = basicSummary?.totals.totalViews;
+  const liveGamesCount = glintGames.filter(game => game.state === "published").length;
+
+  const alloyHubByName = new Map(alloyHubs.map(hub => [normalizeName(hub.name), hub]));
+  const glintGameByName = new Map(glintGames.map(game => [normalizeName(game.title), game]));
 
   const startNewDoors: Array<{ key: string; title: string; body: string; to: string }> = [];
   if (!activity.projects) {
@@ -313,83 +592,495 @@ function ActiveWork({
     });
   }
 
+  const secondaryAreas: Array<{
+    key: string;
+    label: string;
+    detail: string;
+    to: string;
+    action: string;
+  }> = [];
+  if (activity.recruitment) {
+    const recruitingAttentionCount = workspace.attention
+      .filter(item => item.href.startsWith("/workspace/recruitment"))
+      .reduce((sum, item) => sum + item.count, 0);
+    secondaryAreas.push({
+      key: "recruitment",
+      label: "Recruiting",
+      detail:
+        recruitingAttentionCount > 0
+          ? `${recruitingAttentionCount} item${recruitingAttentionCount === 1 ? "" : "s"} waiting for review.`
+          : "Applications, invitations, and role offers.",
+      to: "/workspace/recruitment",
+      action: "Open Recruiting"
+    });
+  }
+  if (activity.learning) {
+    secondaryAreas.push({
+      key: "learning",
+      label: "Courses & Learning",
+      detail: `${workspace.counts.sessions} sessions · ${workspace.counts.submissions} submissions`,
+      to: "/workspace/learning",
+      action: "Open Learning"
+    });
+  }
+  if (activity.publishing) {
+    secondaryAreas.push({
+      key: "publishing",
+      label: "Profile & Links",
+      detail: "Profile, resume, portfolio, 3D card, and Link-in-Bio.",
+      to: "/workspace/profile",
+      action: "Manage Profile & Links"
+    });
+  }
+
   return (
-    <>
+    <div className="ws-bento">
       <section className="workspace-overview-section" aria-labelledby="overview-active-work">
         <header className="workspace-overview-section-head">
           <h2 id="overview-active-work">Active Work</h2>
+          <Link className="text-link small" to="/workspace/analytics">
+            Trends &amp; Analytics
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </header>
-        <div className="workspace-overview-stats">
-          {activity.projects && (
-            <OverviewStat
-              label="Projects"
-              figure={projects}
-              line={
-                projects
-                  ? `${projects === 1 ? "Project" : "Projects"} you own or joined`
-                  : "Projects in your workspace"
-              }
-              to="/workspace/projects"
-              action="Open Projects"
-            />
-          )}
-          {activity.testing && (
-            <OverviewStat
-              label="Tests"
-              line="Active claims, hosted test requests, and tester rank."
-              to="/workspace/testing"
-              action="Open My Tests"
-            />
-          )}
-          {activity.store && (
-            <OverviewStat
-              label="Store"
-              line={
-                store
-                  ? `${store.name} · ${store.published ? "Public" : "Draft"}`
-                  : workspace.counts.products
-                    ? "Products and courses in your catalog."
-                    : "Products, courses, and payouts."
-              }
-              to="/workspace/store"
-              action="Open My Store"
-            />
-          )}
-          {activity.library && (
-            <OverviewStat
-              label="Library & Files"
-              figure={workspace.counts.orders > 0 ? workspace.counts.orders : undefined}
-              line="Purchased products, downloads, and saved items."
-              to="/workspace/library"
-              action="Open Library"
-            />
-          )}
-          {activity.learning && (
-            <OverviewStat
-              label="Courses & Learning"
-              line="Enrolled courses, sessions, and saved lessons."
-              to="/workspace/learning"
-              action="Open Learning"
-            />
-          )}
-          {activity.recruitment && (
-            <OverviewStat
-              label="Recruiting"
-              line="Applications, invitations, and role offers."
-              to="/workspace/recruitment"
-              action="Open Recruiting"
-            />
-          )}
-          {activity.publishing && (
-            <OverviewStat
-              label="Profile & Links"
-              line="Profile, resume, portfolio, 3D card, and Link-in-Bio."
-              to="/workspace/profile"
-              action="Manage Profile & Links"
-            />
-          )}
+
+        <div className="ws-kpi-strip" role="region" aria-label="Workspace key metrics">
+          <KpiCard
+            label="Projects"
+            figure={projectCount.toLocaleString()}
+            meta={
+              projectCount > 0
+                ? `${ownedCount} owned${projectCount > ownedCount ? ` · ${projectCount - ownedCount} joined` : ""}`
+                : "Start or join a studio project"
+            }
+            to="/workspace/projects"
+            action="Open Projects"
+          />
+          <KpiCard
+            label="Tests"
+            figure={totalTestsFigure.toLocaleString()}
+            badge={<Badge tone="active">0% fee</Badge>}
+            meta={
+              testing
+                ? `${hostedTests.length} hosted · ${activeClaims.length} active${pendingTestReviews > 0 ? ` · ${pendingTestReviews} to review` : ""}`
+                : "0%-fee direct payouts & feedback"
+            }
+            to="/workspace/testing"
+            action="Open My Tests"
+          />
+          <KpiCard
+            label="Store"
+            figure={publishedProductsCount.toLocaleString()}
+            badge={
+              creatorKeepPct !== undefined && platformFeePct !== undefined ? (
+                <Badge>{creatorKeepPct}/{platformFeePct} split</Badge>
+              ) : store ? (
+                <Badge tone={store.published ? "active" : undefined}>
+                  {store.published ? "Public" : "Draft"}
+                </Badge>
+              ) : undefined
+            }
+            meta={
+              store
+                ? `${store.name} · ${store.published ? "Public" : "Draft"}`
+                : "Marketplace products, courses & payouts"
+            }
+            to="/workspace/store"
+            action="Open My Store"
+          />
+          <KpiCard
+            label={totalViews !== undefined ? "Views & Plays" : glintGames.length > 0 ? "Glint Builds" : "Library & Orders"}
+            figure={
+              totalViews !== undefined
+                ? totalViews.toLocaleString()
+                : glintGames.length > 0
+                  ? glintGames.length.toLocaleString()
+                  : workspace.counts.orders.toLocaleString()
+            }
+            badge={
+              liveGamesCount > 0 ? (
+                <span className="ws-live-badge">{liveGamesCount} Live</span>
+              ) : undefined
+            }
+            meta={
+              totalViews !== undefined
+                ? `${basicSummary!.totals.downloads.toLocaleString()} downloads · ${glintGames.length} Glint ${glintGames.length === 1 ? "build" : "builds"}`
+                : glintGames.length > 0
+                  ? `${liveGamesCount} published on Glint Arcade`
+                  : "Purchased products, downloads & files"
+            }
+            to={totalViews !== undefined ? "/workspace/analytics" : "/workspace/library"}
+            action={totalViews !== undefined ? "Open Analytics" : "Open Library"}
+          />
         </div>
       </section>
+
+      {(activity.projects || myProjects.length > 0) && (
+        <section className="ws-bento-card" aria-labelledby="ws-projects-heading">
+          <header className="ws-bento-card-head">
+            <div className="ws-card-title-group">
+              <Folder size={16} aria-hidden="true" />
+              <h2 id="ws-projects-heading">Projects</h2>
+              <span className="ws-count-pill">{projectCount}</span>
+            </div>
+            <div className="actions">
+              <Link className="button subtle small" to="/projects/new">
+                <Plus size={14} aria-hidden="true" />
+                New Project
+              </Link>
+              <Link className="text-link small" to="/workspace/projects">
+                All Projects
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </header>
+
+          {myProjects.length > 0 ? (
+            <div className="ws-table-wrap">
+              <table className="ws-studio-table" aria-label="Workspace projects">
+                <thead>
+                  <tr>
+                    <th scope="col">Project</th>
+                    <th scope="col">Stage</th>
+                    <th scope="col">Alloy Hub</th>
+                    <th scope="col">Glint Build</th>
+                    <th scope="col" className="is-num">Tests</th>
+                    <th scope="col" className="is-num">Updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {myProjects.slice(0, 6).map(project => {
+                    const projectKey = normalizeName(project.name);
+                    const matchedHub = alloyHubByName.get(projectKey);
+                    const matchedGame = glintGameByName.get(projectKey);
+                    const linkedTests = hostedTests.filter(
+                      req =>
+                        (matchedHub && req.alloyHubId === matchedHub.id) ||
+                        (matchedGame && req.gameId === matchedGame.id) ||
+                        (projectKey.length > 0 && normalizeName(req.title).includes(projectKey))
+                    ).length;
+                    const pulse = pulseLabel(project.pulse?.activityTier);
+                    const href =
+                      project.status === "draft"
+                        ? `/projects/${project.id}/edit`
+                        : `/manage/${project.id}`;
+                    return (
+                      <tr key={project.id}>
+                        <td data-label="Project">
+                          <div className="ws-table-primary">
+                            <Link className="ws-row-link" to={href}>
+                              {project.name || "Untitled Project"}
+                            </Link>
+                            <span className="ws-row-sub">
+                              {project.ownerId === profileId ? "Owner" : "Member"}
+                              {project.openRoleCount ? ` · ${project.openRoleCount} open roles` : ""}
+                            </span>
+                          </div>
+                        </td>
+                        <td data-label="Stage">
+                          <Badge
+                            tone={
+                              project.status === "draft"
+                                ? "warning"
+                                : project.status === "published"
+                                  ? "active"
+                                  : undefined
+                            }
+                          >
+                            {project.status === "draft"
+                              ? "Draft"
+                              : project.status === "archived"
+                                ? "Archived"
+                                : enumLabel(project.stage)}
+                          </Badge>
+                        </td>
+                        <td data-label="Alloy Hub">
+                          {matchedHub ? (
+                            <a
+                              className="ws-inline-status-link"
+                              href={alloyPath(`/alloy/communities/${matchedHub.id}`)}
+                            >
+                              <span>{pulse || "Open Hub"}</span>
+                              <ArrowUpRight size={13} aria-hidden="true" />
+                            </a>
+                          ) : pulse ? (
+                            <span className="ws-muted-cell">{pulse}</span>
+                          ) : (
+                            <Link className="ws-quiet-cell-link" to={href}>
+                              Configure
+                            </Link>
+                          )}
+                        </td>
+                        <td data-label="Glint Build">
+                          {matchedGame ? (
+                            <a className="ws-inline-status-link" href={glintUrl("/studio")}>
+                              <Badge tone={matchedGame.state === "published" ? "active" : undefined}>
+                                {matchedGame.state === "published"
+                                  ? "Published"
+                                  : matchedGame.build
+                                    ? "Build ready"
+                                    : "Draft"}
+                              </Badge>
+                            </a>
+                          ) : (
+                            <span className="ws-muted-cell">—</span>
+                          )}
+                        </td>
+                        <td data-label="Tests" className="is-num">
+                          <Link className="ws-num-link" to="/workspace/testing">
+                            {linkedTests}
+                          </Link>
+                        </td>
+                        <td data-label="Updated" className="is-num">
+                          <DateLabel value={project.updatedAt} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="ws-compact-empty">
+              <p className="workspace-overview-meta">
+                {projectCount} {projectCount === 1 ? "project" : "projects"} you own or joined.
+              </p>
+              <Link className="button subtle small" to="/workspace/projects">
+                Open Projects
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="ws-bento-pair">
+        <section className="ws-bento-card" aria-labelledby="ws-store-heading">
+          <header className="ws-bento-card-head">
+            <div className="ws-card-title-group">
+              <Storefront size={16} aria-hidden="true" />
+              <h2 id="ws-store-heading">Store &amp; Payout Split</h2>
+            </div>
+            <Link className="text-link small" to="/workspace/store">
+              Open My Store
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </header>
+
+          <div className="ws-card-metrics">
+            <div className="ws-mini-metric">
+              <span className="eyebrow">Storefront</span>
+              <strong>{store ? store.name : "Not opened"}</strong>
+              <span className="workspace-overview-meta">
+                {store ? (store.published ? "Public catalog" : "Draft store") : "Zero upfront fees"}
+              </span>
+            </div>
+            <div className="ws-mini-metric">
+              <span className="eyebrow">Listings</span>
+              <strong className="ws-tabular">{publishedProductsCount.toLocaleString()}</strong>
+              <span className="workspace-overview-meta">
+                {basicSummary
+                  ? `${basicSummary.totals.storefrontViews.toLocaleString()} store views`
+                  : "Products, assets & courses"}
+              </span>
+            </div>
+          </div>
+
+          {creatorKeepPct !== undefined && platformFeePct !== undefined ? (
+            <div className="ws-payout-split" aria-label="Creator payout split">
+              <div className="ws-payout-split-head">
+                <span>
+                  Creator keeps <strong>{creatorKeepPct}%</strong>
+                </span>
+                <span className="workspace-overview-meta">
+                  Foundry fee {platformFeePct}% · {pricing?.membership?.name || "Current plan"}
+                </span>
+              </div>
+              <div className="ws-payout-bar" role="presentation">
+                <div className="ws-payout-bar-fill" style={{ width: `${creatorKeepPct}%` }} />
+              </div>
+            </div>
+          ) : (
+            <p className="workspace-overview-meta">
+              Direct Stripe payouts with zero per-sale surcharge. Check your active plan fee tier in
+              Billing.
+            </p>
+          )}
+
+          <div className="ws-card-actions">
+            <Link className="button subtle small" to="/workspace/store">
+              Manage Listings
+            </Link>
+            <Link className="text-link small" to="/workspace/billing?tab=creator">
+              Creator Payouts
+            </Link>
+          </div>
+        </section>
+
+        <section className="ws-bento-card" aria-labelledby="ws-tests-heading">
+          <header className="ws-bento-card-head">
+            <div className="ws-card-title-group">
+              <Flask size={16} aria-hidden="true" />
+              <h2 id="ws-tests-heading">Tests</h2>
+              <Badge tone="active">0% Foundry Fee</Badge>
+            </div>
+            <Link className="text-link small" to="/workspace/testing">
+              Open My Tests
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </header>
+
+          <div className="ws-card-metrics ws-card-metrics--3">
+            <div className="ws-mini-metric">
+              <span className="eyebrow">Hosted</span>
+              <strong className="ws-tabular">{hostedTests.length.toLocaleString()}</strong>
+              <span className="workspace-overview-meta">Build requests</span>
+            </div>
+            <div className="ws-mini-metric">
+              <span className="eyebrow">Active Claims</span>
+              <strong className="ws-tabular">{activeClaims.length.toLocaleString()}</strong>
+              <span className="workspace-overview-meta">
+                {testing?.reputation
+                  ? TESTER_TIER_LABELS[testing.reputation.tier]
+                  : "Tester claims"}
+              </span>
+            </div>
+            <div className="ws-mini-metric">
+              <span className="eyebrow">To Review</span>
+              <strong className={`ws-tabular${pendingTestReviews > 0 ? " ws-signal-text" : ""}`}>
+                {pendingTestReviews.toLocaleString()}
+              </strong>
+              <span className="workspace-overview-meta">Submissions</span>
+            </div>
+          </div>
+
+          <p className="workspace-overview-meta">
+            Human playtesting with structured bug export to Alloy Kanban and 0% Foundry fee on direct
+            Stripe payouts.
+          </p>
+
+          <div className="ws-card-actions">
+            <Link className="button subtle small" to="/testing/new">
+              + Post a Build
+            </Link>
+            <Link className="text-link small" to="/testing">
+              Browse Open Tests
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      <div className="ws-bento-pair ws-bento-pair--wide-left">
+        <section className="ws-bento-card" aria-labelledby="ws-library-files-heading">
+          <header className="ws-bento-card-head">
+            <div className="ws-card-title-group">
+              <ShoppingBag size={16} aria-hidden="true" />
+              <h2 id="ws-library-files-heading">Library &amp; Files</h2>
+              <span className="ws-count-pill">
+                {files ? `${files.total} files` : `${workspace.counts.orders} orders`}
+              </span>
+            </div>
+            <div className="actions">
+              <Link className="text-link small" to="/workspace/library">
+                Open Library
+              </Link>
+              <Link className="text-link small" to="/workspace/files">
+                My Files
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </header>
+
+          {files && files.items.length > 0 ? (
+            <div className="ws-table-wrap">
+              <table className="ws-studio-table" aria-label="Recent studio files">
+                <thead>
+                  <tr>
+                    <th scope="col">File</th>
+                    <th scope="col">Area</th>
+                    <th scope="col">Scan</th>
+                    <th scope="col" className="is-num">Size</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {files.items.slice(0, 5).map(file => {
+                    const scan = fileScanStatus(file);
+                    return (
+                      <tr key={file.key || `${file.source}:${file.id}`}>
+                        <td data-label="File">
+                          <Link className="ws-row-link ws-file-cell" to="/workspace/files">
+                            <FileIcon size={14} aria-hidden="true" />
+                            <span>{file.name}</span>
+                          </Link>
+                        </td>
+                        <td data-label="Area">
+                          <span className="ws-muted-cell">{fileSourceLabel(file.source)}</span>
+                        </td>
+                        <td data-label="Scan">
+                          <Badge tone={scan.tone}>{scan.label}</Badge>
+                        </td>
+                        <td data-label="Size" className="is-num">
+                          <span className="ws-muted-cell">
+                            {typeof file.size === "number" && file.size > 0
+                              ? sizeLabel(file.size)
+                              : "—"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="ws-compact-empty">
+              <p className="workspace-overview-meta">
+                {workspace.counts.orders > 0
+                  ? `${workspace.counts.orders.toLocaleString()} purchased ${workspace.counts.orders === 1 ? "item" : "items"} in your Library. Upload or organize builds and packages in My Files.`
+                  : "Purchased products, inspected downloads, and uploaded studio files appear here."}
+              </p>
+              <div className="actions">
+                <Link className="button subtle small" to="/workspace/files">
+                  Upload or Manage Files
+                </Link>
+                <Link className="text-link small" to="/workspace/library">
+                  Open Library
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <StudioApps compact hubCount={alloyHubs.length} glintCount={glintGames.length} />
+      </div>
+
+      {secondaryAreas.length > 0 && (
+        <section className="ws-secondary-areas" aria-label="Additional active workspace areas">
+          {secondaryAreas.map(area => (
+            <article className="ws-secondary-tile" key={area.key}>
+              <div className="ws-secondary-tile-copy">
+                <span className="ws-secondary-icon" aria-hidden="true">
+                  {area.key === "recruitment" ? (
+                    <UsersThree size={16} />
+                  ) : area.key === "learning" ? (
+                    <GameController size={16} />
+                  ) : (
+                    <Folder size={16} />
+                  )}
+                </span>
+                <div>
+                  <h3>{area.label}</h3>
+                  <p className="workspace-overview-meta">{area.detail}</p>
+                </div>
+              </div>
+              <Link className="text-link small" to={area.to}>
+                {area.action}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </article>
+          ))}
+        </section>
+      )}
 
       {startNewDoors.length > 0 && (
         <section className="workspace-quick-start" aria-labelledby="overview-start-new">
@@ -409,7 +1100,7 @@ function ActiveWork({
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }
 
@@ -424,54 +1115,8 @@ function WorkspaceAreas({ activity }: { activity: ActivityFlags }) {
   ) : null;
 }
 
-function StudioApps() {
-  const unread = useAlloyUnread(),
-    unreadError = useAlloyUnreadError();
-  const unreadLabel =
-    unread > 0 && !unreadError ? `${unread} unread ${unread === 1 ? "message" : "messages"}` : "";
-  return (
-    <section
-      className="workspace-overview-section workspace-overview-continue"
-      aria-labelledby="overview-continue"
-    >
-      <header className="workspace-overview-section-head">
-        <h2 id="overview-continue">Open Alloy / Glint Studio</h2>
-        <div className="actions">
-          <Link className="text-link small" to="/workspace/profile">
-            Profile &amp; Links
-          </Link>
-          <Link className="text-link small" to="/workspace/agents">
-            Coding Agents (MCP)
-          </Link>
-        </div>
-      </header>
-      <div className="workspace-overview-apps">
-        <a
-          className="workspace-overview-app is-alloy"
-          href={alloyPath("/alloy")}
-          aria-label={unreadLabel ? `Alloy, ${unreadLabel}` : "Alloy"}
-        >
-          <AlloyMark />
-          <span className="workspace-overview-app-name">Alloy</span>
-          {unreadLabel && (
-            <span className="workspace-overview-app-meta" aria-hidden="true">
-              {unreadLabel}
-            </span>
-          )}
-          <ArrowRight size={16} aria-hidden="true" />
-        </a>
-        <a className="workspace-overview-app is-glint" href={glintUrl("/studio")}>
-          <GlintMark />
-          <span className="workspace-overview-app-name">Glint Studio</span>
-          <ArrowRight size={16} aria-hidden="true" />
-        </a>
-      </div>
-    </section>
-  );
-}
-
 /** Adaptive Workspace Overview: Day-1 accounts get a balanced 4-goal starter launcher without
- * empty noise; active members see only their active areas plus a compact + Start Something New row. */
+ * empty noise; active members see a single-screen Concept 6 studio bento backed by real APIs. */
 export function WorkspaceOverview() {
   const { workspace } = useWorkspaceSummary();
   const activity = detectWorkspaceActivity(workspace);
@@ -498,6 +1143,7 @@ export function WorkspaceOverview() {
         <>
           <QuickStartStrip />
           <NeedsAction workspace={workspace} />
+          <StudioApps />
         </>
       ) : (
         <>
@@ -505,7 +1151,6 @@ export function WorkspaceOverview() {
           <WorkspaceAreas activity={activity} />
         </>
       )}
-      <StudioApps />
     </div>
   );
 }

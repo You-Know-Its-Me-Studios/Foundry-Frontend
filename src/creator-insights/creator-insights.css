@@ -14,8 +14,8 @@
   gap: 4px;
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg, 12px);
-  background: var(--surface-1, var(--panel));
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
 }
 .creator-analytics-basic-card > span {
   font-size: 13px;
@@ -71,9 +71,9 @@
   inset: 9px 0 auto;
   width: 40px;
   height: 22px;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
-  background: var(--panel2);
+  background: var(--surface-2);
 }
 .creator-own-visits-switch > span {
   position: absolute;
@@ -82,17 +82,15 @@
   top: 12px;
   left: 3px;
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--ink-2);
   transition: transform 120ms ease;
-}
-html[data-theme="dark"] .creator-own-visits-switch > span {
-  background: var(--text);
 }
 .creator-own-visits-switch[aria-checked="true"]::before {
   background: var(--accent);
   border-color: var(--accent);
 }
 .creator-own-visits-switch[aria-checked="true"] > span {
+  background: var(--on-accent);
   transform: translateX(18px);
 }
 .creator-own-visits-switch:disabled {
@@ -210,10 +208,10 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   grid-template-rows: 31px minmax(0, 1fr) auto;
   align-content: start;
   gap: 6px;
-  padding: 20px;
-  background: var(--panel);
+  padding: 18px 20px;
+  background: var(--surface-1);
   border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-lg, 8px);
   box-shadow: none;
 }
 .creator-metric:has(.creator-metric-options) {
@@ -285,10 +283,10 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   display: grid;
   gap: 2px;
   padding: 6px;
-  border: 2px solid var(--foundry-text);
-  border-radius: var(--popover-radius, 14px);
-  background: var(--foundry-floating, var(--panel));
-  box-shadow: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
 }
 .creator-metric-options button {
   display: flex;
@@ -311,12 +309,12 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 .creator-metric-options svg {
   width: 17px;
   height: 17px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .creator-metric-reset-icon {
   width: 17px;
   text-align: center;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 1.2rem;
 }
 .creator-metric-options button:last-child {
@@ -428,10 +426,10 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   display: grid;
   gap: 16px;
   min-width: 0;
-  padding: 24px;
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
 }
 .creator-analytics-card h3 {
   margin: 0;
@@ -545,7 +543,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 }
 .creator-analytics-content-list a:hover strong {
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-text);
 }
 .creator-analytics-content-list a small {
   grid-column: 1;

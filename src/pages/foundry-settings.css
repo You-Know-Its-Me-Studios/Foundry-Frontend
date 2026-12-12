@@ -1,108 +1,361 @@
-/* Settings pages (profile, account, security, billing and the rest of the account list).
- * Rules are scoped under each page root class. */
+/* Settings pages (profile, account, security, billing, notifications, developers & AI).
+ * Shared Concept 6 + Concept 9 2-column section layout: left ~28% concise title + 1-line summary,
+ * right ~72% structured hairline cards and compact studio tables. */
 
-/* ---------- Settings sections ----------
- * A settings page is a set of ruled sections that pair up on wide screens: each hangs from a 1px
- * rule with its 20px condensed title, then 16px between everything in it. Nothing is boxed. */
-.foundry-account-settings .account-form-section {
-  flex: 1 1 360px;
+/* ---------- Shared 2-Column Unified Settings Layout ---------- */
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   min-width: 0;
+}
+.settings-band {
+  display: grid;
+  grid-template-columns: minmax(210px, 28%) minmax(0, 72%);
+  gap: 16px 32px;
+  align-items: start;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.settings-band:first-child {
+  padding-top: 8px;
+  border-top: 0;
+}
+.settings-band-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.settings-band-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.settings-band-meta :is(h2, h3, .settings-band-title) {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.settings-band-title.is-danger {
+  color: var(--error);
+}
+.settings-band-desc {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.settings-band-desc code {
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.settings-band-meta > .actions {
+  margin-top: 6px;
+}
+.settings-meta-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 600 12px/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.settings-band-body {
+  min-width: 0;
+}
+.settings-tabular {
+  font-variant-numeric: tabular-nums;
+}
+/* Override page-frame's flat .panel reset for structured right-column settings cards. */
+.account-page .settings-card,
+.settings-band-body.settings-card,
+.account-page .settings-band--delegated > .settings-band-body > :is(.account-form-section, section.panel) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 16px;
   margin: 0;
-  padding: 24px 0 0;
-  border: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+}
+.account-page .settings-band--danger > .settings-band-body > .account-form-section.danger-zone {
+  border-color: color-mix(in srgb, var(--error) 42%, var(--line));
+}
+.account-page .settings-band--delegated > .settings-band-body > :is(.account-form-section, section.panel) > * {
+  margin: 0;
+}
+.account-page .settings-band--delegated > .settings-band-body > :is(.account-form-section, section.panel) > h2,
+.account-page .settings-band--delegated > .settings-band-body > :is(.account-form-section, section.panel) > .section-heading > h2 {
+  margin: 0;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.account-page .settings-band--danger > .settings-band-body > .danger-zone > h2 {
+  color: var(--error);
+}
+.settings-card > * {
+  margin: 0;
+}
+.settings-card > .actions {
+  margin: 0;
+}
+.settings-rows {
+  display: flex;
+  flex-direction: column;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
 }
-.foundry-account-settings .account-form-section > * {
+.settings-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.settings-row:last-child {
+  padding-bottom: 0;
+}
+.settings-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.settings-row-main > :is(p, strong) {
   margin: 0;
 }
-.foundry-account-settings .account-form-section h2 {
+.settings-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px 16px;
+}
+.settings-field-grid > .field {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
 }
-.foundry-account-settings .account-form-section h3 {
+/* Compact Studio Tables inside Settings Cards */
+.settings-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.settings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.settings-table thead th {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 600 11.5px/1.3 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+.settings-table thead th.is-num,
+.settings-table tbody td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.settings-table thead th.is-actions,
+.settings-table tbody td.is-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.settings-table tbody td.is-actions .actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+.settings-table tbody td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  vertical-align: middle;
+}
+.settings-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.settings-table tbody tr:hover td {
+  background: var(--surface-2);
+}
+.settings-table tbody td code {
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.billing-fee-surface {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.billing-fee-table tbody tr.billing-fee-highlight td {
+  background: var(--accent-tint);
+}
+.billing-fee-table tbody tr.billing-fee-highlight td:first-child {
+  border-left: 3px solid var(--accent);
+}
+.billing-fee-table tbody tr.billing-fee-highlight:hover td {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-1));
+}
+.billing-addon-title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .settings-band {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 20px 0;
+  }
+}
+@media (max-width: 720px) {
+  .account-page .settings-card,
+  .settings-band-body.settings-card,
+  .account-page .settings-band--delegated > .settings-band-body > :is(.account-form-section, section.panel) {
+    padding: 16px;
+  }
+  .settings-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .settings-table,
+  .settings-table tbody,
+  .settings-table tr,
+  .settings-table td {
+    display: block;
+    width: 100%;
+  }
+  .settings-table tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .settings-table tr:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .settings-table tbody td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+  .settings-table tbody td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    flex: none;
+  }
+  .settings-table tbody td[colspan] {
+    display: block;
+    text-align: left;
+  }
+  .settings-table tbody td.is-actions .actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Account & Sign-In ---------- */
+.foundry-account-settings .account-form-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.2;
 }
-.foundry-account-settings .account-form-section > p.muted {
-  font-size: 14px;
-  line-height: 1.5;
-}
-/* Buttons size to their label instead of stretching across the card. */
 .foundry-account-settings .account-form-section > :is(.button, a.button) {
   align-self: flex-start;
 }
 .foundry-account-settings .account-form-section > .actions:empty {
   display: none;
 }
-.foundry-account-settings .account-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-}
-/* Rows inside a card: a hairline above each, 14px above and below. */
 .foundry-account-settings .account-provider-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 20px;
+  gap: 12px 16px;
   min-height: 0;
-  padding: 14px 0;
+  padding: 12px 0;
   border: 0;
   border-top: 1px solid var(--line);
 }
+.foundry-account-settings .account-provider-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
 .foundry-account-settings .account-provider-row:last-child {
-  border-bottom: 0;
+  padding-bottom: 0;
 }
 .foundry-account-settings .account-provider-row > strong {
   flex: 1 1 auto;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
-
-/* ---------- Account & Sign-In ---------- */
 .foundry-account-settings .account-settings-columns {
   display: block;
   max-width: none;
 }
 .foundry-account-settings .account-settings-primary {
   display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 20px;
-}
-/* Messages, the device list, the export and the help line take the whole row. */
-.foundry-account-settings .account-settings-primary > :is(.error-box, .signed-in-devices, .account-help-line) {
-  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 0;
 }
 .foundry-account-settings .account-verification,
 .foundry-account-settings .account-provider-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .foundry-account-settings .account-email {
   display: block;
-  color: var(--text);
-  font-size: 16px;
+  color: var(--ink);
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .foundry-account-settings .account-provider-group {
@@ -115,6 +368,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
   max-width: none;
 }
 .foundry-account-settings .account-current-password > :is(.field, .small) {
@@ -124,7 +379,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 16px;
+  gap: 14px;
 }
 .foundry-account-settings .account-password-form > .field {
   flex: none;
@@ -134,86 +389,62 @@
   align-self: flex-start;
   margin: 0;
 }
-.foundry-account-settings .danger-zone {
-  border-color: var(--error);
+.foundry-account-settings .signed-in-devices .device-list {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.foundry-account-settings .signed-in-devices .device-row {
+  padding: 12px 0;
+}
+.foundry-account-settings .signed-in-devices .device-row:first-child {
+  border-top: 0;
+}
+.foundry-account-settings .signed-in-devices .device-row h3 {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.foundry-account-settings .signed-in-devices .device-current {
+  padding: 1px 8px;
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 12px;
 }
 .foundry-account-settings .account-help-line {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13.5px;
 }
 .foundry-account-settings .account-help-line .text-link {
   display: inline;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 .foundry-account-settings .account-support-link {
-  text-decoration-color: var(--control-boundary);
+  text-decoration-color: var(--line-strong);
 }
 
 /* ---------- Security ----------
- * Multi-Factor Authentication on the left; Passkeys and Identity Verification stacked on the
- * right. Messages, setup, new recovery codes and the help links take the whole row. */
+ * 2-column sections on Foundry (/workspace/security): MFA, Passkeys table, Identity Verification. */
 .foundry-security .security-columns {
   display: block;
   max-width: none;
 }
 .foundry-security .security-primary {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 20px;
-}
-.foundry-security .security-primary > * {
-  flex: 1 1 100%;
-  min-width: 0;
-  margin: 0;
-}
-.foundry-security .security-primary > .security-mfa {
-  flex: 1 1 440px;
-}
-.foundry-security .security-primary > .security-side {
-  flex: 1 1 360px;
-  display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-.foundry-security .security-primary > :is(.security-enrollment, .security-recovery) {
-  max-width: 760px;
-}
-/* The theme flattens every .panel in a page frame; these are the page's ruled sections. */
-.account-page.foundry-security .security-primary :is(.security-mfa, .security-side > .panel, .security-enrollment, .security-recovery) {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 16px;
-  padding: 24px 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-}
-.account-page.foundry-security .security-primary :is(.security-mfa, .security-side > .panel, .security-enrollment, .security-recovery) > * {
-  margin: 0;
+  gap: 0;
 }
 .foundry-security #identity {
-  scroll-margin-top: calc(var(--site-header-height, 57px) + 16px);
-}
-.foundry-security .security-primary h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-.foundry-security .security-primary :is(.security-mfa, .security-passkeys, .security-enrollment, .security-recovery) > p:is(.muted, .security-recovery-count) {
-  font-size: 14px;
-  line-height: 1.5;
+  scroll-margin-top: calc(var(--site-header-height, 52px) + 16px);
 }
 .foundry-security .security-primary > .security-help-links {
-  margin: 0;
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
-/* Each action is a row: what it does on the left, its 36px button on the right. */
+/* Each MFA action is a crisp hairline row: label + description left, button right. */
 .foundry-security .security-action-list {
   display: block;
   margin: 0;
@@ -223,11 +454,18 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 20px;
-  padding: 16px 0;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
 }
+.foundry-security .security-action-list > section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.foundry-security .security-action-list > section:last-child {
+  padding-bottom: 0;
+}
 .foundry-security .security-action-list > section > div {
-  flex: 1 1 300px;
+  flex: 1 1 280px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -238,26 +476,28 @@
 }
 .foundry-security .security-action-list h3 {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 16px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.3;
   letter-spacing: 0;
 }
 .foundry-security .security-action-list p {
   max-width: none;
   margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 .foundry-security .security-action-list .button.danger:not(:disabled) {
-  border-color: var(--text);
+  border-color: var(--error);
   background: var(--error);
-  color: var(--bg);
+  color: var(--on-error, #ffffff);
 }
 .foundry-security .security-action-list .button.danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--error) 82%, var(--text));
+  background: color-mix(in srgb, var(--error) 84%, var(--ink));
+  border-color: color-mix(in srgb, var(--error) 84%, var(--ink));
+  color: var(--on-error, #ffffff);
 }
 
 /* ---------- Builder Presence views ----------
@@ -1088,84 +1328,86 @@ body:has(.page-frame.foundry-public-portfolio) {
 }
 
 /* ---------- Notification Preferences ----------
- * The optional-email switch on a tan inset, then one matrix per group: what the notification is
- * on the left, an In-app and an Email column of switches on the right. */
+ * 2-column delivery channels and compact checkbox-style matrix for In-app and Email channels. */
 .account-page.notification-preferences .notification-preferences-panel {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 .account-page.notification-preferences .notification-preferences-summary {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 24px;
+  gap: 12px 20px;
   min-height: 0;
   margin: 0;
-  padding: 24px;
-  border: 0;
-  border-radius: var(--radius-card);
-  background: var(--panel2);
 }
 .account-page.notification-preferences .notification-preferences-summary strong {
-  color: var(--muted);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
 }
 .account-page.notification-preferences .notification-email-control {
   gap: 10px;
-  color: var(--text);
-  font-size: 16px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
 }
 .account-page.notification-preferences .notification-preference-groups {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  max-width: 900px;
+  gap: 24px;
+  max-width: none;
 }
 .account-page.notification-preferences .notification-preferences-table thead th:first-child strong {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 .account-page.notification-preferences .notification-group-channel {
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--ink-2);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .account-page.notification-preferences .notification-preferences-table tbody th > span {
-  color: var(--text);
-  font-size: 16px;
+  color: var(--ink);
+  font-size: 14.5px;
   font-weight: 600;
 }
 .account-page.notification-preferences .notification-preferences-table tbody th > p {
   margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
 }
 .account-page.notification-preferences .notification-group-actions {
-  gap: 8px;
+  gap: 6px;
 }
 .account-page.notification-preferences .notification-group-action {
-  padding: 0 10px;
-  border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text);
-  font: 600 14px/1.2 var(--font-sans);
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 12px/1.2 var(--font-sans);
   cursor: pointer;
 }
+.account-page.notification-preferences .notification-group-action:hover:not(:disabled) {
+  border-color: var(--ink);
+}
 .account-page.notification-preferences .notification-switch::before {
-  border-color: var(--control-boundary);
-  background: var(--panel);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
 }
 .account-page.notification-preferences .notification-switch > span {
-  background: var(--muted);
+  background: var(--ink-2);
 }
 .account-page.notification-preferences .notification-switch[aria-checked="true"]::before {
   border-color: var(--accent);
@@ -1174,13 +1416,46 @@ body:has(.page-frame.foundry-public-portfolio) {
 .account-page.notification-preferences .notification-switch[aria-checked="true"] > span {
   background: var(--on-accent);
 }
+/* Compact industrial checkbox-switch visual inside the notification matrix table. */
+.account-page.notification-preferences .notification-switch.notification-matrix-check {
+  justify-content: center;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+}
+.account-page.notification-preferences .notification-switch.notification-matrix-check::before {
+  content: none;
+}
+.account-page.notification-preferences .notification-switch.notification-matrix-check > span {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--surface-1);
+  color: var(--on-accent);
+  transform: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.account-page.notification-preferences .notification-switch.notification-matrix-check[aria-checked="true"] > span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: none;
+}
+.account-page.notification-preferences .notification-switch.notification-matrix-check:hover:not(:disabled) > span {
+  border-color: var(--ink);
+}
 @media (min-width: 761px) {
   .account-page.notification-preferences .notification-preferences-table th:not(:first-child),
   .account-page.notification-preferences .notification-preferences-table td {
-    width: 128px;
+    width: 112px;
   }
   .account-page.notification-preferences .notification-preferences-table thead th {
-    padding: 0 0 8px;
+    padding: 0 0 10px;
     vertical-align: bottom;
   }
   .account-page.notification-preferences .notification-preferences-table tbody tr {
@@ -1188,15 +1463,15 @@ body:has(.page-frame.foundry-public-portfolio) {
     border-bottom: 0;
   }
   .account-page.notification-preferences .notification-preferences-table tbody :is(th, td) {
-    height: 64px;
+    height: 56px;
     padding: 8px 0;
     vertical-align: middle;
   }
   .account-page.notification-preferences .notification-group-action {
-    min-height: 28px;
+    min-height: 26px;
   }
 }
-/* Phones keep the stacked rows from foundry-workspace.css, on the nine type sizes. */
+/* Phones keep the stacked rows from foundry-workspace.css, on the studio type scale. */
 @media (max-width: 760px) {
   .account-page.notification-preferences .notification-preferences-summary {
     padding: 16px;
@@ -1208,23 +1483,29 @@ body:has(.page-frame.foundry-public-portfolio) {
     font-size: 24px;
   }
   .account-page.notification-preferences .notification-preferences-table tbody th > span {
-    font-size: 16px;
+    font-size: 15px;
   }
   .account-page.notification-preferences .notification-preferences-table tbody th > p {
-    font-size: 14px;
+    font-size: 13.5px;
   }
   .account-page.notification-preferences :is(.notification-channel-label, .notification-group-action) {
-    font-size: 14px;
+    font-size: 13px;
+  }
+  .account-page.notification-preferences .notification-switch.notification-matrix-check {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 }
 
 /* ---------- Billing & Usage ----------
- * Plan, application allowance, Glint and Amity AI cards in one wrapping row; each history tab
- * is an open table under the tab bar. Overrides foundry-commerce.css under the page root. */
+ * 2-column settings bands: Membership & Usage cards, transparent "What Foundry charges" fee table,
+ * Storage Add-Ons, and tabular history views. */
 .account-page.commerce-billing-page > .account-page-content {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 .account-page.commerce-billing-page > .account-page-content > * {
   margin-block: 0;
@@ -1236,46 +1517,41 @@ body:has(.page-frame.foundry-public-portfolio) {
   margin: 0;
 }
 .account-page.commerce-billing-page .billing-summary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: stretch;
-  gap: 20px;
+  gap: 14px;
   margin: 0;
 }
 .account-page.commerce-billing-page .billing-summary > .bento-pricing-card {
-  flex: 1 1 300px;
-  gap: 16px;
-  padding: 24px 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-}
-.account-page.commerce-billing-page .billing-summary > .billing-plan-card {
-  flex-basis: 380px;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
 }
 .account-page.commerce-billing-page .bento-pricing-header {
   align-items: center;
-  gap: 12px 16px;
+  gap: 10px 14px;
   padding: 0;
 }
 .account-page.commerce-billing-page .bento-pricing-label {
   flex: 1 1 auto;
-  color: var(--text);
-  font: 600 20px/1.15 var(--font-display);
+  color: var(--ink);
+  font: 600 18px/1.15 var(--font-display);
   letter-spacing: -0.01em;
 }
 .account-page.commerce-billing-page .billing-plan-card .bento-pricing-label {
-  font-size: 24px;
+  font-size: 20px;
 }
-/* The card's state is a pill: tan by default, green while the plan is in good standing. */
+/* Status badge: warm neutral by default, green while the plan is in good standing. */
 .account-page.commerce-billing-page .bento-pricing-header > .ui-badge {
-  padding: 3px 12px;
+  padding: 2px 10px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--panel2);
-  color: var(--text);
-  font: 600 14px/1.5 var(--font-sans);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 12.5px/1.5 var(--font-sans);
   white-space: nowrap;
 }
 .account-page.commerce-billing-page .billing-plan-good .bento-pricing-header > .ui-badge {
@@ -1287,23 +1563,23 @@ body:has(.page-frame.foundry-public-portfolio) {
   background: none;
 }
 .account-page.commerce-billing-page :is(.bento-pricing-body, .bento-pricing-content) {
-  gap: 16px;
+  gap: 12px;
   padding: 0;
 }
 .account-page.commerce-billing-page .bento-price-value {
-  font: 600 24px/1.2 var(--font-display);
+  font: 700 24px/1.15 var(--font-display);
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 .account-page.commerce-billing-page .bento-pricing-content > p:not(.info-box) {
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--ink-2);
+  font-size: 13.5px;
   line-height: 1.5;
 }
 .account-page.commerce-billing-page .bento-pricing-content > .actions {
-  gap: 8px 16px;
+  gap: 8px 14px;
 }
-/* Figures in a card: a hairline above each row, the label left and the value right. */
+/* Figures in a card: a hairline above each row, label left and value right. */
 .account-page.commerce-billing-page .bento-pricing-card :is(.compact-definition, .billing-meta) {
   display: flex;
   flex-direction: column;
@@ -1315,70 +1591,67 @@ body:has(.page-frame.foundry-public-portfolio) {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
   border-bottom: 0;
 }
 .account-page.commerce-billing-page .bento-pricing-card :is(.compact-definition, .billing-meta) dt {
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
 }
 .account-page.commerce-billing-page .bento-pricing-card :is(.compact-definition, .billing-meta) dd {
   margin: 0;
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 600;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .account-page.commerce-billing-page .billing-amity-packs h3 {
-  font: 600 16px/1.2 var(--font-display);
+  font: 600 15px/1.2 var(--font-display);
 }
 .account-page.commerce-billing-page .billing-quiet-link {
-  text-decoration-color: var(--control-boundary);
+  text-decoration-color: var(--line-strong);
 }
-/* Purchase history: an open table, its column labels in quiet 14px type. */
+/* Purchase history: crisp hairline table. */
 .account-page.commerce-billing-page .order-list {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+  overflow: hidden;
 }
 .account-page.commerce-billing-page .commerce-order-labels {
-  min-height: 40px;
-  padding: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 14px;
+  min-height: 38px;
+  padding: 0 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 .account-page.commerce-billing-page .order-row {
-  min-height: 56px;
-  padding: 12px 0;
+  min-height: 54px;
+  padding: 12px 16px;
 }
 .account-page.commerce-billing-page .billing-section > article.panel {
   display: grid;
   justify-items: start;
   gap: 8px;
-  margin: 0;
-  padding-block: 16px;
-  border-top: 1px solid var(--line);
-}
-.account-page.commerce-billing-page #creator-payments {
-  gap: 16px;
-  padding: 24px 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-}
-.account-page.commerce-billing-page #creator-payments > * {
-  margin: 0;
+  margin: 0 0 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
 }
 .account-page.commerce-billing-page .commerce-billing-help {
-  margin: 0;
+  margin: 8px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .account-page.commerce-billing-page .commerce-billing-help a {
-  font-size: 14px;
+  font-size: 13.5px;
 }
 .account-page.commerce-billing-page .commerce-billing-help .billing-quiet-link {
-  text-decoration-color: var(--control-boundary);
+  text-decoration-color: var(--line-strong);
 }

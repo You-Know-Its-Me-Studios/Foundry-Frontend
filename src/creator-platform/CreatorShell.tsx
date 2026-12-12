@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { useApp, usePerson } from "../app/state";
-import { setThemePreference, useTheme } from "../app/theme";
+import { AmityWidgetHost } from "../amity/AmityWidget";
+import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
+import { FoundryHeader } from "../app/FoundryHeader";
+import { HeaderAccount, HeaderDrawerAccount } from "../app/HeaderAccount";
+import { useApp, usePerson, useWorkspaceSummary } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
+import { TheaterModeButton, useShellRail } from "../components/shell";
+import { alloyPath } from "../domain/origins";
 import "./creator-platform.css";
 
 export type CreatorSurfaceKey =
@@ -16,14 +21,14 @@ export type CreatorSurfaceKey =
 
 export type CreatorRegister = "theater" | "editorial" | "series";
 
-const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string }[] = [
-  { key: "hub", label: "Discover", to: "/creator" },
-  { key: "live", label: "Live", to: "/live" },
+const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string; live?: boolean }[] = [
+  { key: "hub", label: "Overview", to: "/creator" },
+  { key: "live", label: "Creator Streams", to: "/live", live: true },
   { key: "showdowns", label: "Showdowns", to: "/showdowns" },
   { key: "build-together", label: "Build Together", to: "/build-together" },
-  { key: "series", label: "Series", to: "/series" },
-  { key: "sprints", label: "Sprints", to: "/sprints" },
-  { key: "kits", label: "Kits", to: "/kits" },
+  { key: "series", label: "Weekly Episodes", to: "/series" },
+  { key: "sprints", label: "Micro-Sprints", to: "/sprints" },
+  { key: "kits", label: "Style Kits", to: "/kits" },
 ];
 
 export function formatMoneyCents(cents: number): string {
@@ -72,76 +77,72 @@ export function CreatorShell({
   rightSlot?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const { data } = useApp();
+  const { account, mfaChallenge, application } = useApp();
   const me = usePerson();
-  const theme = useTheme();
+  const { workspace } = useWorkspaceSummary();
+  const alloyUnread = useAlloyUnread();
+  const alloyUnreadError = useAlloyUnreadError();
   const location = useLocation();
+  const { theater } = useShellRail();
 
-  const profileHandle = me?.handle;
-  const initials = (me?.name || profileHandle || "ME")
-    .split(/\s+/)
-    .map((part: string) => part[0] || "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const signedIn = Boolean(me) && !mfaChallenge;
+  const hasRailSession = (Boolean(account) || Boolean(me)) && !mfaChallenge;
 
   return (
-    <div
-      className={`cp-shell cp-register-${register}`}
-      style={accentColor ? ({ "--cp-series-accent": accentColor } as React.CSSProperties) : undefined}
-    >
-      <header className="cp-topbar">
-        <div className="cp-topbar-inner">
-          <div className="cp-brand-group">
-            <Link to={data.session.profileId ? "/workspace" : "/"} className="cp-brand">
-              <span className="cp-brand-mark" aria-hidden="true">
-                F
-              </span>
-              <span className="cp-brand-name">FOUNDRY</span>
-            </Link>
-            <nav className="cp-nav" aria-label="Foundry Creator Platform">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.key}
-                  to={item.to}
-                  className={`cp-nav-link ${surface === item.key ? "is-active" : ""}`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      {application === "foundry" && signedIn && <AmityWidgetHost surface="foundry" />}
+      <FoundryHeader
+        pathname={location.pathname}
+        signedIn={signedIn}
+        home={hasRailSession ? "/workspace" : "/"}
+        coldLanding={false}
+        alloy={alloyPath("/alloy")}
+        unread={alloyUnread}
+        unreadError={alloyUnreadError}
+        account={<HeaderAccount />}
+        drawerAccount={<HeaderDrawerAccount />}
+        workspace={workspace}
+        desktopRail={true}
+        phoneNav={true}
+      />
+
+      <div className="app-content cp-app-content" data-application="foundry">
+        <div
+          className={`cp-shell cp-register-${register}`}
+          data-theater={theater ? "true" : undefined}
+          style={accentColor ? ({ "--cp-series-accent": accentColor } as React.CSSProperties) : undefined}
+        >
+          <div className="cp-subnav" role="region" aria-label="Live & Play formats">
+            <div className="cp-subnav-inner">
+              <nav className="cp-subnav-tabs" aria-label="Live & Play format tabs">
+                {NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    className={`cp-subnav-tab ${surface === item.key ? "is-active" : ""}`}
+                    aria-current={surface === item.key ? "page" : undefined}
+                  >
+                    {item.live && <span className="cp-live-dot" aria-hidden="true" />}
+                    <span>{item.label}</span>
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="cp-subnav-actions">
+                {rightSlot}
+                <TheaterModeButton className="cp-theater-btn" />
+              </div>
+            </div>
           </div>
 
-          <div className="cp-topbar-actions">
-            {rightSlot}
-            <button
-              type="button"
-              className="cp-btn cp-btn-ghost cp-btn-sm"
-              onClick={() => setThemePreference(theme.value === 1 ? "light" : "dark")}
-              aria-label={`Switch to ${theme.value === 1 ? "light" : "dark"} theme`}
-            >
-              {theme.value === 1 ? "Light" : "Dark"}
-            </button>
-            <Link to="/workspace" className="cp-btn cp-btn-ghost cp-btn-sm">
-              Workspace
-            </Link>
-            {data.session.profileId ? (
-              <Link to="/workspace/settings" className="cp-avatar-pill" title={profileHandle ? `@${profileHandle}` : "Account"}>
-                {initials}
-              </Link>
-            ) : (
-              <Link
-                to={`/sign-in?next=${encodeURIComponent(`${location.pathname}${location.search}`)}`}
-                className="cp-btn cp-btn-primary cp-btn-sm"
-              >
-                Sign in
-              </Link>
-            )}
-          </div>
+          <main id="main" className="cp-main">
+            {children}
+          </main>
         </div>
-      </header>
-
-      <main className="cp-main">{children}</main>
-    </div>
+      </div>
+    </>
   );
 }

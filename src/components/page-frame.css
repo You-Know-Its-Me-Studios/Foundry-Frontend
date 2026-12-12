@@ -133,7 +133,7 @@
 .field select,
 .field textarea {
   border-color: var(--control-boundary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 .error-box-inline {
   padding: 12px 16px;

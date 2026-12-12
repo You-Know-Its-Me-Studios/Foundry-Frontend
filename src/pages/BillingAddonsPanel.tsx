@@ -43,62 +43,46 @@ export function BillingAddonsPanel() {
   const activeAddons = data.activeAddons;
 
   return (
-    <section className="panel" aria-labelledby="billing-addons-heading" style={{ marginTop: 24 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 12,
-          marginBottom: 12
-        }}
-      >
-        <div>
-          <h2 id="billing-addons-heading" style={{ margin: 0 }}>
-            Storage Add-Ons
-          </h2>
-          <p className="muted" style={{ margin: "4px 0 0" }}>
-            Stackable +250 GB Cloudflare R2 storage packs ($10/mo or $100/yr). Collaborator seats
-            are $0 across every plan.
-          </p>
-        </div>
-        <Link className="button subtle small" to="/pricing#storage-addon">
-          Add +250 GB Storage
-        </Link>
-      </div>
-
-      <ErrorBox error={task.error} />
-
-      {activeAddons.length === 0 ? (
-        <p className="muted">
-          No extra storage packs active. Free includes 5 GB, Pro includes 100 GB, and Studio
-          includes 250 GB. Stack +250 GB packs anytime on Pricing.
+    <section className="settings-band billing-addons-band" aria-labelledby="billing-addons-heading">
+      <div className="settings-band-meta">
+        <h2 id="billing-addons-heading">Storage Add-Ons</h2>
+        <p className="settings-band-desc">
+          Stackable +250 GB Cloudflare R2 storage packs ($10/mo or $100/yr). Collaborator seats are
+          $0 across every plan.
         </p>
-      ) : (
-        <div style={{ marginTop: 12 }}>
-          <div style={{ display: "grid", gap: 10 }}>
+      </div>
+      <div className="settings-band-body settings-card">
+        <div className="settings-row">
+          <div className="settings-row-main">
+            <strong>Active Storage Packs</strong>
+            <p className="small muted">
+              {activeAddons.length === 0
+                ? "No extra storage packs active. Free includes 5 GB, Pro includes 100 GB, and Studio includes 250 GB."
+                : `${activeAddons.length} active storage ${activeAddons.length === 1 ? "pack" : "packs"} on your account.`}
+            </p>
+          </div>
+          <Link className="button subtle small" to="/pricing#storage-addon">
+            Add +250 GB Storage
+          </Link>
+        </div>
+
+        <ErrorBox error={task.error} />
+
+        {activeAddons.length > 0 && (
+          <div className="settings-rows">
             {activeAddons.map(addon => (
-              <div
-                key={addon.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: 10,
-                  padding: "12px 14px",
-                  border: "1px solid var(--line)",
-                  borderRadius: 10
-                }}
-              >
-                <div>
-                  <strong>{ADDON_NAMES[addon.addonId] || addon.addonId}</strong>{" "}
-                  <Badge>{addon.cancelAtPeriodEnd ? "Ending at period close" : addon.status}</Badge>
-                  <div className="muted" style={{ fontSize: 13 }}>
+              <div key={addon.id} className="settings-row">
+                <div className="settings-row-main">
+                  <div className="billing-addon-title">
+                    <strong>{ADDON_NAMES[addon.addonId] || addon.addonId}</strong>
+                    <Badge tone={addon.cancelAtPeriodEnd ? "warning" : "active"}>
+                      {addon.cancelAtPeriodEnd ? "Ending at period close" : addon.status}
+                    </Badge>
+                  </div>
+                  <p className="small muted">
                     {addon.plan === "annual" ? "Annual" : "Monthly"} · Paid through{" "}
                     <DateLabel value={addon.paidThrough} />
-                  </div>
+                  </p>
                 </div>
                 {!addon.cancelAtPeriodEnd && addon.status === "active" && (
                   <button
@@ -119,8 +103,8 @@ export function BillingAddonsPanel() {
               </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

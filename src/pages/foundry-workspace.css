@@ -606,7 +606,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   text-decoration-color: var(--control-boundary);
 }
 .text-link.quiet-link:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-text);
 }
 /* Recruitment: tabs, filters above the list, then one ruled row per record. */
 .recruitment-page {
@@ -1307,12 +1307,12 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   justify-content: center;
   gap: 10px;
   min-height: var(--control-44);
-  padding: 0 20px;
-  border: 2px solid var(--foundry-text);
-  border-radius: var(--radius-button);
-  background: transparent;
-  color: var(--foundry-text);
-  font: 600 16px/1.2 var(--display);
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
   list-style: none;
   cursor: pointer;
 }
@@ -1839,7 +1839,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .commerce-library-page .commerce-library-summary h2 a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-text);
 }
 .commerce-library-page .commerce-library-summary p,
 .commerce-library-page .commerce-library-content p {
@@ -1999,7 +1999,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .compare-page .comparison-column > h2 a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-text);
 }
 .compare-page .comparison-column > .badge {
   align-self: flex-start;
@@ -2091,7 +2091,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   font-size: 16px;
 }
 .collaboration-history-list .text-link[aria-current="true"] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .collaboration-history-list time {
   color: var(--muted);
@@ -2136,15 +2136,14 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   }
 }
 
-/* Workspace Overview: ruled sections, a ruled strip of figures, and the other apps as ruled rows
- * on the same palette as the rest of the page. */
+/* Workspace Overview: Concept 6 high-signal studio bento on Concept 7 warm industrial tokens. */
 .workspace-overview {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 .workspace-overview > .page-head {
-  gap: 20px 32px;
+  gap: 16px 24px;
   margin: 0;
 }
 .workspace-overview > .page-head > div:first-child {
@@ -2154,42 +2153,464 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .workspace-overview-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 .workspace-overview-continue {
   gap: 12px;
 }
 .workspace-overview-section-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 8px 20px;
 }
 .workspace-overview-section-head h2 {
   margin: 0;
 }
 .workspace-overview .workspace-overview-meta {
   margin: 0;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--ink-2);
+  font-size: 13.5px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.45;
 }
+.ws-bento {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ws-tabular {
+  font-variant-numeric: tabular-nums;
+}
+.ws-signal-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--live-signal);
+}
+.ws-signal-text {
+  color: var(--live-signal-text, var(--live-signal));
+}
+.ws-live-badge,
+.ws-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--live-signal) 38%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--live-signal-bg, rgba(252, 88, 16, 0.12));
+  color: var(--live-signal-text, var(--live-signal));
+  font: 600 12px/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.ws-live-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--live-signal);
+}
+.ws-count-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 600 12px/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+/* Top 4-metric KPI strip: crisp hairline studio cards, tabular numerals. */
+.ws-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.ws-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+  transition: border-color var(--motion-fast, 120ms) ease;
+}
+.ws-kpi-card:hover {
+  border-color: var(--line-strong);
+}
+.ws-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ws-kpi-head > .eyebrow {
+  margin: 0;
+  color: var(--ink-2);
+}
+.ws-kpi-figure {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font: 700 30px/1.08 var(--font-display);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.ws-kpi-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.ws-kpi-foot .text-link {
+  font-size: 13px;
+}
+/* Studio Bento Card */
+.ws-bento-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+}
+.ws-bento-card.ws-needs-action {
+  border-color: color-mix(in srgb, var(--live-signal) 36%, var(--line));
+}
+.ws-bento-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.ws-bento-card-head h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.ws-card-title-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink);
+}
+.ws-card-title-group > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+.ws-bento-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.ws-bento-pair--wide-left {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+/* Compact Studio Tables inside Bento Cards */
+.ws-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-inline: -2px;
+}
+.ws-studio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.ws-studio-table thead th {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 600 11.5px/1.3 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+.ws-studio-table thead th.is-num,
+.ws-studio-table tbody td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ws-studio-table tbody td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  vertical-align: middle;
+}
+.ws-studio-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ws-studio-table tbody tr:hover td {
+  background: var(--surface-2);
+}
+.ws-table-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ws-row-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ws-row-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+.ws-file-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 280px;
+}
+.ws-file-cell > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-file-cell > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+.ws-row-sub {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.ws-muted-cell {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.ws-inline-status-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.ws-inline-status-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+}
+.ws-quiet-cell-link {
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.ws-quiet-cell-link:hover {
+  color: var(--ink);
+  text-decoration-color: var(--accent-text);
+}
+.ws-num-link {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.ws-num-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+/* Store + Payout Split & Tests Mini Metrics */
+.ws-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ws-card-metrics--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ws-mini-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-2);
+}
+.ws-mini-metric > .eyebrow {
+  margin: 0;
+  font-size: 11px;
+}
+.ws-mini-metric > strong {
+  color: var(--ink);
+  font: 700 20px/1.15 var(--font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-payout-split {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ws-payout-split-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.ws-payout-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.ws-payout-bar-fill {
+  height: 100%;
+  background: var(--accent);
+}
+.ws-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.ws-compact-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-2);
+}
+/* Secondary Active Areas Row */
+.ws-secondary-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.ws-secondary-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+}
+.ws-secondary-tile-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.ws-secondary-tile-copy h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.ws-secondary-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+/* Inline stats bar & banners on WorkspaceProjects / ProfileSettings */
+.ws-inline-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+}
+.ws-inline-stats-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13.5px;
+}
+.ws-inline-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+}
+.ws-inline-banner p {
+  margin: 2px 0 0;
+}
+.workspace-project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.workhub-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.workhub-page > .page-head {
+  margin: 0;
+}
+/* Needs Action Rows */
 .workspace-overview-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  padding: 14px 0;
+  gap: 10px 16px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
 }
 .workspace-overview-dot {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: var(--live-signal);
 }
 .workspace-overview-row-copy {
   display: flex;
@@ -2199,65 +2620,22 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   min-width: 0;
 }
 .workspace-overview-row-copy > strong {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .workspace-overview-clear > .workspace-overview-meta {
   flex: 1 1 320px;
 }
-/* The figures read across one ruled strip, each under its label, divided by rules. */
-.workspace-overview-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.workspace-overview-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  padding: 16px 24px 16px 0;
-}
-.workspace-overview-stat + .workspace-overview-stat {
-  padding-left: 24px;
-  border-left: 1px solid var(--line);
-}
-.workspace-overview-stat > .eyebrow {
-  margin: 0;
-}
-.workspace-overview-figure {
-  margin: 0;
-  font: 600 32px/1 var(--display);
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 599px) {
-  .workspace-overview-stats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workspace-overview-stat + .workspace-overview-stat {
-    padding-left: 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-}
-.workspace-overview-stat-action {
-  margin-top: auto;
-}
-.workspace-overview :is(.workspace-overview-stat-action, .workspace-overview-section-head) .text-link {
-  font-size: 14px;
-}
 /* Empty-workspace 4-door quick-start row: compact hairline grid, disappears once work exists. */
 .workspace-quick-start {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 .workspace-quick-start-label {
   margin: 0;
-  font: 600 15px/1.35 var(--body);
+  font: 600 14px/1.35 var(--body);
   color: var(--ink);
 }
 .workspace-quick-start-grid {
@@ -2271,8 +2649,8 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   gap: 6px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg, 10px);
-  background: var(--surface-glass, var(--panel));
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
   color: var(--ink);
   text-decoration: none;
   transition: border-color 140ms ease, background-color 140ms ease;
@@ -2291,55 +2669,57 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   font: 600 14px/1.3 var(--body);
   color: var(--ink);
 }
-@media (max-width: 960px) {
-  .workspace-quick-start-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 599px) {
-  .workspace-quick-start-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* Alloy and Glint Studio as ruled rows: the app's mark and name, what is waiting there, and the
- * way in. They open in this tab, like every link between the apps. */
+/* Alloy and Glint Studio quick jump panels */
 .workspace-overview-apps {
   display: grid;
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
 }
 .workspace-overview-app {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 56px;
-  padding: 0 8px;
-  border-top: 1px solid var(--line);
+  min-height: 58px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 .workspace-overview-app:hover {
-  background: var(--surface-2);
+  border-color: var(--line-strong);
+  background: var(--surface-3, var(--surface-2));
   color: var(--ink);
 }
 .workspace-overview-app .alloy-brand-mark {
   width: 25px;
   height: 16px;
+  flex: none;
 }
 .workspace-overview-app .glint-mark {
   width: 20px;
   height: 20px;
+  flex: none;
+}
+.workspace-overview-app-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 .workspace-overview-app-name {
-  font: 600 14px/1.2 var(--body);
-  letter-spacing: 0.08em;
+  font: 600 13.5px/1.2 var(--body);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--ink);
 }
-.workspace-overview-app-meta {
-  min-width: 0;
-  margin-left: auto;
+.workspace-overview-app-sub {
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 12.5px;
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2350,11 +2730,9 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   color: var(--ink-2);
   transition: transform var(--motion-editorial) var(--ease-editorial);
 }
-.workspace-overview-app-meta + svg:last-child {
-  margin-left: 0;
-}
 .workspace-overview-app:hover > svg:last-child {
-  transform: translateX(3px);
+  color: var(--ink);
+  transform: translate(2px, -2px);
 }
 /* The marks are drawn for dark grounds; on paper they take the light-ground colourways their own
  * apps use (alloy/brand.css, glint/brand.css). */
@@ -2380,27 +2758,98 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   --glint-pink: #bf3b12;
   --glint-core: #201c15;
 }
-@media (prefers-reduced-motion: reduce) {
-  .workspace-overview-app > svg:last-child {
-    transition: none;
+@media (max-width: 1080px) {
+  .ws-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ws-bento-pair,
+  .ws-bento-pair--wide-left {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Phones: the unread dot keeps its own column; the copy takes the line and Review sits under it. */
+@media (max-width: 960px) {
+  .workspace-quick-start-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 719px) {
+  .ws-bento-card {
+    padding: 16px;
+  }
+  .ws-studio-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .ws-studio-table,
+  .ws-studio-table tbody,
+  .ws-studio-table tr,
+  .ws-studio-table td {
+    display: block;
+    width: 100%;
+  }
+  .ws-studio-table tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ws-studio-table tr:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .ws-studio-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+  .ws-studio-table tbody td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+  }
+  .ws-studio-table tbody td.is-num {
+    text-align: right;
+  }
+  .ws-table-primary {
+    align-items: flex-end;
+    text-align: right;
+  }
   .workspace-overview-row {
     position: relative;
     gap: 8px 12px;
-    padding: 12px 0 12px 22px;
+    padding: 12px 0 12px 18px;
   }
   .workspace-overview-row.workspace-overview-clear {
     padding-left: 0;
   }
   .workspace-overview-dot {
     position: absolute;
-    top: 19px;
+    top: 18px;
     left: 0;
   }
   .workspace-overview-row-copy {
     flex-basis: 100%;
+  }
+}
+@media (max-width: 599px) {
+  .ws-kpi-strip,
+  .ws-card-metrics,
+  .ws-card-metrics--3,
+  .workspace-quick-start-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-overview-app > svg:last-child {
+    transition: none;
   }
 }

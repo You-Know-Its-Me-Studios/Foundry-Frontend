@@ -35,7 +35,7 @@ export function EpisodicSeriesDirectoryPage() {
     genre: "Mystery",
     releaseSchedule: "Fridays, 6:00 PM",
     typicalLengthMinutes: "30",
-    accentColor: "#f5c542",
+    accentColor: "#fcc800",
   });
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function EpisodicSeriesDirectoryPage() {
       register="series"
       rightSlot={
         data.session.profileId ? (
-          <button type="button" className="cp-btn cp-btn-amber cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
             {showCreate ? "Close" : "Start a series"}
           </button>
         ) : null
@@ -81,14 +81,14 @@ export function EpisodicSeriesDirectoryPage() {
         <div className="cp-header-row">
           <div>
             <div className="cp-kicker">WEEKLY EPISODIC GAMES</div>
-            <h1 className="cp-display cp-display-xl">Playable Series</h1>
-            <p className="cp-muted" style={{ margin: "8px 0 0", maxWidth: 660 }}>
-              Games dropped like weekly television: 30-minute episodes that carry your saves forward, end on cliffhangers,
-              and unlock spoiler-shielded theory boards as you play.
+            <h1 className="cp-display cp-display-xl">Weekly Episodes</h1>
+            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
+              Playable episodes on a weekly schedule with carried saves, drop countdowns, cliffhanger polls, and
+              progress-gated Spoiler Shield theory boards.
             </p>
           </div>
           {data.session.profileId && (
-            <button type="button" className="cp-btn cp-btn-amber" onClick={() => setShowCreate((v) => !v)}>
+            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
               {showCreate ? "Cancel" : "Launch a weekly series"}
             </button>
           )}
@@ -97,7 +97,7 @@ export function EpisodicSeriesDirectoryPage() {
         {error && <div className="cp-error">{error}</div>}
 
         {showCreate && (
-          <form className="cp-card cp-card-accent" style={{ marginBottom: 24 }} onSubmit={handleCreate}>
+          <form className="cp-card cp-card-accent" style={{ marginBottom: 20 }} onSubmit={handleCreate}>
             <h2 className="cp-display cp-display-md" style={{ marginBottom: 12 }}>
               Create an Episodic Game Series
             </h2>
@@ -181,7 +181,7 @@ export function EpisodicSeriesDirectoryPage() {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
             </div>
-            <button type="submit" className="cp-btn cp-btn-amber">
+            <button type="submit" className="cp-btn cp-btn-primary">
               Create series
             </button>
           </form>
@@ -192,7 +192,7 @@ export function EpisodicSeriesDirectoryPage() {
         ) : items.length === 0 ? (
           <div className="cp-card">
             <h2 className="cp-display cp-display-md">No episodic series airing yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6 }}>
+            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
               Start a weekly playable series with episodes, cliffhanger polls, and a progress-gated Spoiler Shield.
             </p>
           </div>
@@ -202,7 +202,7 @@ export function EpisodicSeriesDirectoryPage() {
               <Link key={s.id} to={`/series/${encodeURIComponent(s.slug)}`} className="cp-card cp-pillar-card">
                 <div className="cp-stack-sm">
                   <div className="cp-row-between">
-                    <span className="cp-pill cp-pill-amber">{s.genre}</span>
+                    <span className="cp-pill cp-pill-accent">{s.genre}</span>
                     <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
                       {s.airedEpisodeCount} of {s.totalEpisodeCount} aired
                     </span>
@@ -210,8 +210,8 @@ export function EpisodicSeriesDirectoryPage() {
                   <h2 className="cp-display cp-display-md" style={{ textTransform: "uppercase" }}>
                     {s.title}
                   </h2>
-                  <p style={{ margin: 0, fontWeight: 600, fontSize: 14 }}>{s.tagline}</p>
-                  <p className="cp-muted" style={{ margin: 0, fontSize: 13 }}>
+                  <p style={{ margin: 0, fontWeight: 600, fontSize: 13.5 }}>{s.tagline}</p>
+                  <p className="cp-muted" style={{ margin: 0, fontSize: 12.5 }}>
                     Drops {s.releaseSchedule} · ~{s.typicalLengthMinutes} min
                   </p>
                 </div>
@@ -219,7 +219,7 @@ export function EpisodicSeriesDirectoryPage() {
                   <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
                     {s.followerCount.toLocaleString("en-US")} followers
                   </span>
-                  <span style={{ color: "var(--cp-amber)", fontWeight: 700, fontSize: 13 }}>Open series &rarr;</span>
+                  <span className="cp-link-accent">Open series &rarr;</span>
                 </div>
               </Link>
             ))}
@@ -414,7 +414,10 @@ export function EpisodicSeriesDetailPage() {
   const series = detail?.series;
   const seasonEpisodes = (detail?.episodes ?? []).filter((e) => e.seasonNumber === selectedSeason);
   const airedCount = (detail?.episodes ?? []).filter((e) => e.status === "aired").length;
+  const completedCount = detail?.viewerProgress.completedEpisodeIds.length ?? 0;
+  const completionPct = airedCount > 0 ? Math.min(100, Math.round((completedCount / airedCount) * 100)) : 0;
   const nextCountdown = formatCountdownParts(detail?.nextEpisode?.airsAt ?? null, nowMs);
+  const shieldEnabled = Boolean(detail?.spoilerShield.active);
 
   return (
     <CreatorShell
@@ -425,7 +428,7 @@ export function EpisodicSeriesDetailPage() {
         detail?.isCreator ? (
           <button
             type="button"
-            className="cp-btn cp-btn-amber cp-btn-sm"
+            className="cp-btn cp-btn-primary cp-btn-sm"
             onClick={() => setShowCreatorDrawer((v) => !v)}
           >
             Creator studio
@@ -439,51 +442,54 @@ export function EpisodicSeriesDetailPage() {
           <p className="cp-muted">Loading series…</p>
         ) : (
           <>
-            {/* Atmospheric Series Hero */}
+            {/* Series Header Panel (strict light/dark parity) */}
             <section className="cp-series-hero">
               <div className="cp-grid-2">
                 <div className="cp-stack">
                   <div className="cp-row">
-                    <Link to="/series" className="cp-kicker" style={{ textDecoration: "none" }}>
+                    <Link to="/series" className="cp-back-link">
                       &larr; All Series
                     </Link>
-                    <span className="cp-kicker">
-                      WEEKLY SERIES · {series.genre.toUpperCase()} · SEASON 1 AIRING
-                    </span>
+                    <span className="cp-pill cp-pill-accent">{series.genre}</span>
+                    <span className="cp-kicker">WEEKLY EPISODIC</span>
                   </div>
-                  <h1 className="cp-display cp-display-xl" style={{ fontSize: "clamp(44px, 6.5vw, 76px)" }}>
+                  <h1 className="cp-display cp-display-xl" style={{ textTransform: "uppercase" }}>
                     {series.title}
                   </h1>
-                  <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{series.tagline}</h2>
-                  <p className="cp-muted" style={{ margin: 0, maxWidth: 620, lineHeight: 1.6 }}>
+                  <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{series.tagline}</p>
+                  <p className="cp-muted" style={{ margin: 0, maxWidth: 640, lineHeight: 1.55, fontSize: 13.5 }}>
                     {series.description}
                   </p>
 
-                  <div className="cp-row" style={{ gap: 24, paddingTop: 6 }}>
-                    <div>
-                      <div className="cp-kicker">DROPS</div>
-                      <strong>{series.releaseSchedule}</strong>
+                  <div className="cp-stat-strip" style={{ marginBottom: 0 }}>
+                    <div className="cp-stat-cell">
+                      <span className="cp-stat-label">Drops</span>
+                      <strong style={{ fontSize: 13 }}>{series.releaseSchedule}</strong>
                     </div>
-                    <div>
-                      <div className="cp-kicker">LENGTH</div>
-                      <strong>About {series.typicalLengthMinutes} min each</strong>
-                    </div>
-                    <div>
-                      <div className="cp-kicker">SEASON 1</div>
-                      <strong>
-                        {airedCount} of {detail.episodes.length} aired
+                    <div className="cp-stat-cell">
+                      <span className="cp-stat-label">Length</span>
+                      <strong className="cp-mono" style={{ fontSize: 13 }}>
+                        ~{series.typicalLengthMinutes} min
                       </strong>
                     </div>
-                    <div>
-                      <div className="cp-kicker">SAVES</div>
-                      <strong>{series.savesCarryOver ? "Choices carry over" : "Standalone chapters"}</strong>
+                    <div className="cp-stat-cell">
+                      <span className="cp-stat-label">Aired</span>
+                      <strong className="cp-mono" style={{ fontSize: 13 }}>
+                        {airedCount} / {detail.episodes.length}
+                      </strong>
+                    </div>
+                    <div className="cp-stat-cell">
+                      <span className="cp-stat-label">Saves</span>
+                      <strong style={{ fontSize: 13 }}>
+                        {series.savesCarryOver ? "Carry over" : "Standalone"}
+                      </strong>
                     </div>
                   </div>
 
-                  <div className="cp-row" style={{ paddingTop: 6 }}>
+                  <div className="cp-row">
                     <button
                       type="button"
-                      className={`cp-btn ${detail.viewerFollowing ? "" : "cp-btn-amber"}`}
+                      className={`cp-btn ${detail.viewerFollowing ? "" : "cp-btn-primary"}`}
                       onClick={handleFollow}
                       disabled={!data.session.profileId}
                     >
@@ -494,22 +500,20 @@ export function EpisodicSeriesDetailPage() {
                         {showRecap ? "Hide recap" : "Your recap"}
                       </button>
                     )}
-                    <span className="cp-muted" style={{ fontSize: 13 }}>
-                      <strong>{detail.creator.name}</strong> · {series.creatorStudioLabel}
+                    <span className="cp-muted" style={{ fontSize: 12.5 }}>
+                      <strong>{detail.creator.name}</strong> · {series.creatorStudioLabel} ·{" "}
+                      <span className="cp-mono">{series.followerCount.toLocaleString("en-US")}</span> followers
                     </span>
-                  </div>
-                  <div className="cp-subtle" style={{ fontSize: 12.5 }}>
-                    {series.followerCount.toLocaleString("en-US")} players following this series.
                   </div>
                 </div>
 
                 {/* Next Episode Countdown Card */}
-                <aside className="cp-card">
+                <aside className="cp-card-recessed">
                   <div className="cp-kicker">NEXT EPISODE DROP</div>
                   {detail.nextEpisode ? (
                     <>
                       <h3 className="cp-display cp-display-md" style={{ marginTop: 6 }}>
-                        Episode {detail.nextEpisode.episodeNumber}: {detail.nextEpisode.title}
+                        Ep {detail.nextEpisode.episodeNumber}: {detail.nextEpisode.title}
                       </h3>
                       <div className="cp-countdown-boxes" aria-label="Countdown to next episode">
                         <div className="cp-countdown-cell">
@@ -530,13 +534,13 @@ export function EpisodicSeriesDetailPage() {
                         </div>
                       </div>
                       {detail.nextEpisode.cliffhangerTeaser && (
-                        <p className="cp-muted" style={{ fontSize: 13, margin: "8px 0 0" }}>
+                        <p className="cp-muted" style={{ fontSize: 12.5, margin: "8px 0 0" }}>
                           {detail.nextEpisode.cliffhangerTeaser}
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="cp-muted" style={{ fontSize: 13.5, marginTop: 8 }}>
+                    <p className="cp-muted" style={{ fontSize: 13, marginTop: 8, marginBottom: 0 }}>
                       All announced episodes have aired. Follow the series to hear when the next episode or season is
                       scheduled.
                     </p>
@@ -546,13 +550,13 @@ export function EpisodicSeriesDetailPage() {
             </section>
 
             {showRecap && detail.recapItems.length > 0 && (
-              <section className="cp-card cp-card-accent" style={{ marginBottom: 20 }}>
+              <section className="cp-card cp-card-accent" style={{ marginBottom: 18 }}>
                 <h2 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
                   Previously on {series.title}
                 </h2>
                 <div className="cp-stack-sm">
                   {detail.recapItems.map((item) => (
-                    <div key={item.episodeNumber}>
+                    <div key={item.episodeNumber} style={{ fontSize: 13 }}>
                       <strong>
                         Episode {item.episodeNumber} ({item.title}):
                       </strong>{" "}
@@ -564,7 +568,7 @@ export function EpisodicSeriesDetailPage() {
             )}
 
             {detail.isCreator && showCreatorDrawer && (
-              <div className="cp-grid-2" style={{ marginBottom: 24 }}>
+              <div className="cp-grid-2" style={{ marginBottom: 20 }}>
                 <form className="cp-card cp-card-accent" onSubmit={handleAddEpisode}>
                   <h2 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
                     Add Episode
@@ -647,7 +651,7 @@ export function EpisodicSeriesDetailPage() {
                       Withhold episode title until the previous episode airs
                     </label>
                   </div>
-                  <button type="submit" className="cp-btn cp-btn-amber">
+                  <button type="submit" className="cp-btn cp-btn-primary">
                     Save episode
                   </button>
                 </form>
@@ -703,104 +707,125 @@ export function EpisodicSeriesDetailPage() {
               </div>
             )}
 
-            {/* Seasons & Episodes */}
-            <section style={{ marginBottom: 32 }}>
-              <div className="cp-row-between" style={{ marginBottom: 12 }}>
-                <div className="cp-row" style={{ gap: 16 }}>
-                  {series.seasons.map((season) => (
-                    <button
-                      key={season.number}
-                      type="button"
-                      className={`cp-btn ${selectedSeason === season.number ? "cp-btn-amber" : "cp-btn-ghost"}`}
-                      onClick={() => setSelectedSeason(season.number)}
-                    >
-                      SEASON {season.number} · {season.status.toUpperCase()}
-                    </button>
-                  ))}
+            {/* Structured Episode Tracker */}
+            <section className="cp-card cp-card-flush" style={{ marginBottom: 24 }}>
+              <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--cp-border)", background: "var(--cp-surface-2)" }}>
+                <div className="cp-row-between">
+                  <div className="cp-row" style={{ gap: 8 }}>
+                    <span className="cp-kicker">EPISODE TRACKER</span>
+                    {series.seasons.map((season) => (
+                      <button
+                        key={season.number}
+                        type="button"
+                        className={`cp-btn cp-btn-sm ${selectedSeason === season.number ? "cp-btn-primary" : "cp-btn-ghost"}`}
+                        onClick={() => setSelectedSeason(season.number)}
+                      >
+                        Season {season.number} · {season.status}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
+                    Progress: {completedCount}/{airedCount} aired ({completionPct}%) · Through Ep{" "}
+                    {detail.viewerProgress.highestCompletedEpisodeNumber}
+                  </span>
                 </div>
-                <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
-                  Your progress: Episode {detail.viewerProgress.highestCompletedEpisodeNumber}
-                </span>
+                <div className="cp-progress-track" style={{ margin: "10px 0 0" }}>
+                  <div className="cp-progress-fill" style={{ width: `${completionPct}%` }} />
+                </div>
               </div>
 
-              <div className="cp-card" style={{ padding: 0 }}>
-                {seasonEpisodes.length === 0 ? (
-                  <div style={{ padding: 20 }} className="cp-muted">
-                    No episodes added to this season yet.
-                  </div>
-                ) : (
-                  seasonEpisodes.map((ep) => (
-                    <div key={ep.id} className="cp-episode-row">
-                      <div className="cp-episode-num">{String(ep.episodeNumber).padStart(2, "0")}</div>
-                      <div>
-                        <div className="cp-row" style={{ gap: 8 }}>
-                          <strong style={{ fontSize: 16 }}>{ep.title}</strong>
-                          {ep.status === "scheduled" && <span className="cp-pill">UPCOMING</span>}
-                          {ep.completed && <span className="cp-pill cp-pill-success">Completed</span>}
-                        </div>
-                        <p className="cp-muted" style={{ margin: "4px 0 6px", fontSize: 13.5 }}>
-                          {ep.synopsis}
-                        </p>
-                        <div className="cp-kicker">
-                          EPISODE {ep.episodeNumber} · {new Date(ep.airsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} ·{" "}
-                          {ep.durationMinutes} MIN
-                        </div>
+              {seasonEpisodes.length === 0 ? (
+                <div style={{ padding: 18 }} className="cp-muted">
+                  No episodes added to this season yet.
+                </div>
+              ) : (
+                seasonEpisodes.map((ep) => (
+                  <div key={ep.id} className="cp-episode-row">
+                    <div className="cp-episode-num">E{String(ep.episodeNumber).padStart(2, "0")}</div>
+                    <div>
+                      <div className="cp-row" style={{ gap: 8 }}>
+                        <strong style={{ fontSize: 15 }}>{ep.title}</strong>
+                        {ep.status === "scheduled" && <span className="cp-pill">UPCOMING</span>}
+                        {ep.completed && <span className="cp-pill cp-pill-success">Completed</span>}
                       </div>
-                      <div className="cp-row">
-                        {ep.status === "aired" && ep.playUrl && (
-                          <a href={ep.playUrl} target="_blank" rel="noreferrer" className="cp-btn cp-btn-amber cp-btn-sm">
-                            ▶ Play
-                          </a>
-                        )}
-                        {ep.status === "aired" && data.session.profileId && (
-                          <button
-                            type="button"
-                            className="cp-btn cp-btn-sm"
-                            onClick={() => handleToggleEpisodePlayed(ep.id, Boolean(ep.completed))}
-                          >
-                            {ep.completed ? "Completed ✓" : "Mark played"}
-                          </button>
-                        )}
-                        {ep.status === "scheduled" && detail.isCreator && (
-                          <button
-                            type="button"
-                            className="cp-btn cp-btn-amber cp-btn-sm"
-                            onClick={() => handleAirEpisode(ep.id)}
-                          >
-                            Air episode now
-                          </button>
-                        )}
+                      <p className="cp-muted" style={{ margin: "4px 0 5px", fontSize: 13 }}>
+                        {ep.synopsis}
+                      </p>
+                      <div className="cp-kicker">
+                        EPISODE {ep.episodeNumber} ·{" "}
+                        {new Date(ep.airsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} ·{" "}
+                        {ep.durationMinutes} MIN
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
+                    <div className="cp-row">
+                      {ep.status === "aired" && ep.playUrl && (
+                        <a
+                          href={ep.playUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="cp-btn cp-btn-primary cp-btn-sm"
+                        >
+                          ▶ Play
+                        </a>
+                      )}
+                      {ep.status === "aired" && data.session.profileId && (
+                        <button
+                          type="button"
+                          className="cp-btn cp-btn-sm"
+                          onClick={() => handleToggleEpisodePlayed(ep.id, Boolean(ep.completed))}
+                        >
+                          {ep.completed ? "Completed ✓" : "Mark played"}
+                        </button>
+                      )}
+                      {ep.status === "scheduled" && detail.isCreator && (
+                        <button
+                          type="button"
+                          className="cp-btn cp-btn-primary cp-btn-sm"
+                          onClick={() => handleAirEpisode(ep.id)}
+                        >
+                          Air episode now
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
             </section>
 
-            {/* Community: Spoiler Shield + Cliffhanger Poll + Theory Board */}
+            {/* Community: Spoiler Shield Switch + Cliffhanger Poll + Theory Board */}
             <section>
               <div className="cp-header-row">
                 <div>
                   <div className="cp-kicker">COMMUNITY · BETWEEN EPISODES</div>
                   <h2 className="cp-display cp-display-lg">Theory Board</h2>
-                  <p className="cp-muted" style={{ margin: "4px 0 0" }}>
-                    The wait is half the game. Compare notes, float a theory, and see whether it holds up next week.
+                  <p className="cp-muted" style={{ margin: "4px 0 0", fontSize: 13.5 }}>
+                    Compare notes, submit theories tagged by episode, and track creator verdicts as new episodes drop.
                   </p>
                 </div>
+
+                {/* Accessible Spoiler Shield Switch */}
                 <div className="cp-spoiler-banner">
-                  <span>
-                    <strong>Spoiler shield:</strong>{" "}
-                    {detail.spoilerShield.active
-                      ? `through Episode ${detail.spoilerShield.throughEpisode} (${detail.spoilerShield.hiddenCount} hidden)`
-                      : "Showing all episodes"}
-                  </span>
-                  {!detail.isCreator && detail.spoilerShield.hiddenCount > 0 && (
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 13 }}>Spoiler Shield</div>
+                    <div className="cp-muted cp-mono" style={{ fontSize: 11.5 }}>
+                      {shieldEnabled
+                        ? `Shielding past Ep ${detail.spoilerShield.throughEpisode} (${detail.spoilerShield.hiddenCount} hidden)`
+                        : "Showing all episodes"}
+                    </div>
+                  </div>
+                  {!detail.isCreator && (
                     <button
                       type="button"
-                      className="cp-btn cp-btn-sm cp-btn-ghost"
+                      role="switch"
+                      aria-checked={shieldEnabled}
+                      aria-label="Toggle Spoiler Shield"
+                      className="cp-switch"
                       onClick={() => setRevealSpoilers((v) => !v)}
                     >
-                      {revealSpoilers ? "Re-enable shield" : "Reveal spoilers"}
+                      <span className="cp-switch-track">
+                        <span className="cp-switch-thumb" />
+                      </span>
+                      <span>{shieldEnabled ? "On" : "Off"}</span>
                     </button>
                   )}
                 </div>
@@ -814,7 +839,7 @@ export function EpisodicSeriesDetailPage() {
                       <button
                         key={tab}
                         type="button"
-                        className={`cp-btn cp-btn-sm ${verdictFilter === tab ? "cp-btn-amber" : "cp-btn-ghost"}`}
+                        className={`cp-btn cp-btn-sm ${verdictFilter === tab ? "cp-btn-primary" : "cp-btn-ghost"}`}
                         onClick={() => setVerdictFilter(tab)}
                       >
                         {tab === "all"
@@ -830,10 +855,10 @@ export function EpisodicSeriesDetailPage() {
 
                   {detail.theories.length === 0 ? (
                     <div className="cp-card">
-                      <p className="cp-muted" style={{ margin: 0 }}>
+                      <p className="cp-muted" style={{ margin: 0, fontSize: 13.5 }}>
                         {detail.spoilerShield.hiddenCount > 0
-                          ? `Mark episodes as played above to unlock ${detail.spoilerShield.hiddenCount} spoiler-shielded theories.`
-                          : "No theories floated yet. Start the discussion on the right."}
+                          ? `Mark episodes as played above or toggle Spoiler Shield to view ${detail.spoilerShield.hiddenCount} hidden theories.`
+                          : "No theories submitted yet. Post the first one on the right."}
                       </p>
                     </div>
                   ) : (
@@ -858,7 +883,7 @@ export function EpisodicSeriesDetailPage() {
                                       ? "cp-pill-success"
                                       : t.verdict === "sunk"
                                         ? "cp-pill-danger"
-                                        : "cp-pill-amber"
+                                        : "cp-pill-accent"
                                   }`}
                                 >
                                   {t.verdict === "confirmed"
@@ -890,13 +915,13 @@ export function EpisodicSeriesDetailPage() {
                                 </div>
                               )}
                             </div>
-                            <h3 style={{ margin: 0, fontSize: 17 }}>{t.title}</h3>
+                            <h3 style={{ margin: 0, fontSize: 16 }}>{t.title}</h3>
                             <p className="cp-muted" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55 }}>
                               {t.body}
                             </p>
                             {t.creatorReply && (
                               <div className="cp-creator-reply">
-                                <span className="cp-pill cp-pill-amber" style={{ marginRight: 8 }}>
+                                <span className="cp-pill cp-pill-accent" style={{ marginRight: 8 }}>
                                   {detail.creator.name} · CREATOR
                                 </span>
                                 {t.creatorReply}
@@ -916,8 +941,8 @@ export function EpisodicSeriesDetailPage() {
                 <div className="cp-stack">
                   {detail.activePoll && (
                     <section className="cp-card cp-card-accent">
-                      <div className="cp-kicker">EPISODE {detail.activePoll.episodeNumber} LEFT US WITH</div>
-                      <h3 className="cp-display cp-display-md" style={{ marginTop: 6 }}>
+                      <div className="cp-kicker">EPISODE {detail.activePoll.episodeNumber} CLIFFHANGER</div>
+                      <h3 className="cp-display cp-display-md" style={{ marginTop: 4 }}>
                         {detail.activePoll.prompt}
                       </h3>
                       <p className="cp-muted" style={{ fontSize: 13, margin: "6px 0 12px" }}>
@@ -947,8 +972,8 @@ export function EpisodicSeriesDetailPage() {
                           );
                         })}
                       </div>
-                      <div className="cp-subtle" style={{ fontSize: 12, marginTop: 10 }}>
-                        {detail.activePoll.totalVotes.toLocaleString("en-US")} votes so far
+                      <div className="cp-subtle cp-mono" style={{ fontSize: 11.5, marginTop: 10 }}>
+                        {detail.activePoll.totalVotes.toLocaleString("en-US")} votes
                       </div>
                     </section>
                   )}
@@ -956,7 +981,7 @@ export function EpisodicSeriesDetailPage() {
                   {data.session.profileId && (
                     <form className="cp-card" onSubmit={handlePostTheory}>
                       <h3 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
-                        Float a theory
+                        Submit a theory
                       </h3>
                       <div className="cp-field">
                         <label className="cp-label">Headline</label>
@@ -991,7 +1016,7 @@ export function EpisodicSeriesDetailPage() {
                             onChange={(e) => setTheoryForm({ ...theoryForm, spoilerThroughEpisode: e.target.value })}
                           />
                         </label>
-                        <button type="submit" className="cp-btn cp-btn-amber cp-btn-sm">
+                        <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
                           Post theory
                         </button>
                       </div>

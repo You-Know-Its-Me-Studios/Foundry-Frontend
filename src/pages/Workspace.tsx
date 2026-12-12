@@ -36,7 +36,7 @@ import type {
   Profile,
   ShippedWork
 } from "../domain/models";
-import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
+import { Badge, DateLabel, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
 import { profilePath } from "../domain/profile-path";
 import { useExpansion } from "../app/expansion";
 import { tool } from "../components/MembershipTools";
@@ -87,25 +87,16 @@ export function WorkspaceProjects() {
         />
         {totals && (
           <section
-            className="panel"
+            className="ws-inline-stats-bar"
             aria-label="Project basic stats"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "8px 20px",
-              padding: "10px 16px",
-              marginBottom: 14
-            }}
           >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", fontSize: 13.5 }}>
+            <div className="ws-inline-stats-values">
               <span>
-                <strong>{totals.projectViews.toLocaleString()}</strong>{" "}
+                <strong className="ws-tabular">{totals.projectViews.toLocaleString()}</strong>{" "}
                 <span className="muted">Project views</span>
               </span>
               <span>
-                <strong>{totals.publishedProjects.toLocaleString()}</strong>{" "}
+                <strong className="ws-tabular">{totals.publishedProjects.toLocaleString()}</strong>{" "}
                 <span className="muted">Published projects</span>
               </span>
             </div>
@@ -153,7 +144,8 @@ export function WorkspaceProjects() {
                   <h2>{p.name || "Untitled Project"}</h2>
                   <div className="actions">
                     <Badge>{p.ownerId === person.id ? "Owned" : "Joined"}</Badge>
-                    <Badge tone={p.status === "draft" ? "warning" : undefined}>
+                    {p.status === "published" && <Badge>{enumLabel(p.stage)}</Badge>}
+                    <Badge tone={p.status === "draft" ? "warning" : p.status === "published" ? "active" : undefined}>
                       {p.status === "draft"
                         ? "Draft"
                         : p.status === "archived"
@@ -168,6 +160,16 @@ export function WorkspaceProjects() {
                       "Add a pitch and overview to get this draft ready for recruiting."}
                   </p>
                 )}
+                <div className="workspace-project-meta">
+                  {!!p.openRoleCount && (
+                    <span>
+                      {p.openRoleCount} open {p.openRoleCount === 1 ? "role" : "roles"}
+                    </span>
+                  )}
+                  <span>
+                    Updated <DateLabel value={p.updatedAt} />
+                  </span>
+                </div>
                 <TagsSummary stack={p.stack} />
                 <div className="actions">
                   <Link
@@ -698,21 +700,10 @@ function ProfileSettingsEditor() {
     >
       <PresenceHubBar active="profile" />
       {guestResumeHydrated && (
-        <section
-          className="info-box"
-          role="status"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            marginBottom: 16
-          }}
-        >
+        <section className="info-box ws-inline-banner" role="status">
           <div>
             <strong>Resume draft loaded</strong>
-            <p className="small" style={{ margin: "2px 0 0" }}>
+            <p className="small">
               Your local Resume Builder draft was imported into your profile. Save changes to keep
               it, or dismiss to discard the draft.
             </p>
@@ -1160,7 +1151,7 @@ function PrivacySettingsEditor() {
       )}
       <form
         id="foundry-privacy-form"
-        className="settings-form"
+        className="settings-form settings-stack"
         noValidate
         onSubmit={e => {
           e.preventDefault();
@@ -1171,60 +1162,76 @@ function PrivacySettingsEditor() {
           else void save();
         }}
       >
-        <section className="operational-section profile-quiet-panel">
-          <h2>Profile Visibility</h2>
-          <ProfileVisibility
-            value={draft.visibility}
-            onChange={visibility => set({ visibility })}
-          />
-          {publication && (
-            <p className="small">
-              Before publishing, add a headline, a bio, and a discipline or work sample in{" "}
-              <Link className="text-link" to="/workspace/profile">
-                Profile &amp; Resume
-              </Link>
-              . You will review your profile before it appears in People.
+        <section className="settings-band" aria-labelledby="privacy-visibility-heading">
+          <div className="settings-band-meta">
+            <h2 id="privacy-visibility-heading">Profile Visibility</h2>
+            <p className="settings-band-desc">
+              Choose who can discover your profile and whether your local time zone is visible.
             </p>
-          )}
-          <div className="profile-privacy-row">
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={draft.showTimezone}
-                onChange={e => set({ showTimezone: e.target.checked })}
-              />
-              <span>Show Time Zone</span>
-            </label>
-            <Link className="text-link" to="/workspace/notifications/preferences">
-              Notification Preferences
-            </Link>
+          </div>
+          <div className="settings-band-body settings-card operational-section">
+            <ProfileVisibility
+              value={draft.visibility}
+              onChange={visibility => set({ visibility })}
+            />
+            {publication && (
+              <p className="small muted">
+                Before publishing, add a headline, a bio, and a discipline or work sample in{" "}
+                <Link className="text-link" to="/workspace/profile">
+                  Profile &amp; Resume
+                </Link>
+                . You will review your profile before it appears in People.
+              </p>
+            )}
+            <div className="profile-privacy-row">
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={draft.showTimezone}
+                  onChange={e => set({ showTimezone: e.target.checked })}
+                />
+                <span>Show Time Zone</span>
+              </label>
+              <Link className="text-link small" to="/workspace/notifications/preferences">
+                Notification Preferences
+              </Link>
+            </div>
           </div>
         </section>
-        <section className="operational-section profile-quiet-panel">
-          <h2>Blocked People</h2>
-          {person.blockedIds.length ? (
-            data.blockedPeople.map(({ id }) => (
-              <div className="compact-row" key={id}>
-                <span>
-                  {data.blockedPeople.find(p => p.id === id)?.name || "Blocked Profile"}
-                </span>
-                <button
-                  type="button"
-                  className="button subtle small"
-                  onClick={() => {
-                    void task.run(
-                      () => services.profiles.block(id, false),
-                      "Person unblocked."
-                    );
-                  }}
-                >
-                  Unblock
-                </button>
+        <section className="settings-band" aria-labelledby="privacy-blocked-heading">
+          <div className="settings-band-meta">
+            <h2 id="privacy-blocked-heading">Blocked People</h2>
+            <p className="settings-band-desc">
+              Blocked accounts cannot message you or invite you to projects.
+            </p>
+          </div>
+          <div className="settings-band-body settings-card operational-section">
+            {person.blockedIds.length ? (
+              <div className="settings-rows">
+                {data.blockedPeople.map(({ id }) => (
+                  <div className="settings-row" key={id}>
+                    <strong>
+                      {data.blockedPeople.find(p => p.id === id)?.name || "Blocked Profile"}
+                    </strong>
+                    <button
+                      type="button"
+                      className="button subtle small"
+                      onClick={() => {
+                        void task.run(
+                          () => services.profiles.block(id, false),
+                          "Person unblocked."
+                        );
+                      }}
+                    >
+                      Unblock
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))
-          ) : (
-            <p className="muted small">None</p>
-          )}
+            ) : (
+              <p className="muted small">No blocked accounts.</p>
+            )}
+          </div>
         </section>
         {!previewProfile && <ErrorBox error={task.error} />}
         {Object.keys(issues).length > 0 && !task.error && (

@@ -28,7 +28,8 @@ export function BuildTogetherDirectoryPage() {
   const [form, setForm] = useState({
     slug: "",
     title: "Build Together",
-    description: "One crowd-built game, no streamer. Claim a turn, Amity AI rebuilds it live, and everyone plays what is there.",
+    description:
+      "One crowd-built game, no streamer. Claim a turn, Amity rebuilds it live, and everyone plays the current revision.",
     turnDurationSeconds: "30",
     promptCostCredits: "1",
     controlsHint: "Use arrow keys or click inside the game to play.",
@@ -83,15 +84,15 @@ export function BuildTogetherDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">GLINT SDK · FUTURE AMITY MODEL</div>
+            <div className="cp-kicker">GLINT SDK · AMITY BUILD LOOP</div>
             <h1 className="cp-display cp-display-xl">Build Together</h1>
-            <p className="cp-muted" style={{ margin: "8px 0 0", maxWidth: 660 }}>
-              No streamer. Players take turns prompting changes to a shared live game inside Foundry using Amity credit
-              packs, then play the updated build immediately until the next prompt mutates it.
+            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
+              Players take timed turns prompting changes to a shared Glint build using Amity credits, then play each
+              updated revision directly in the sandboxed viewport.
             </p>
           </div>
           {modelMeta && (
-            <span className={`cp-pill ${modelMeta.ready ? "cp-pill-success" : "cp-pill-amber"}`}>
+            <span className={`cp-pill ${modelMeta.ready ? "cp-pill-success" : "cp-pill-accent"}`}>
               {modelMeta.ready ? `Model live: ${modelMeta.name}` : `Model slot: ${modelMeta.name}`}
             </span>
           )}
@@ -100,8 +101,8 @@ export function BuildTogetherDirectoryPage() {
         {error && <div className="cp-error">{error}</div>}
 
         {showCreate && (
-          <form className="cp-card cp-card-accent" style={{ marginBottom: 24 }} onSubmit={handleCreate}>
-            <h2 className="cp-display cp-display-md" style={{ marginBottom: 14 }}>
+          <form className="cp-card cp-card-accent" style={{ marginBottom: 20 }} onSubmit={handleCreate}>
+            <h2 className="cp-display cp-display-md" style={{ marginBottom: 12 }}>
               Create a Build Together Room
             </h2>
             <div className="cp-form-grid">
@@ -175,14 +176,18 @@ export function BuildTogetherDirectoryPage() {
         ) : rooms.length === 0 ? (
           <div className="cp-card">
             <h2 className="cp-display cp-display-md">No Build Together rooms yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6 }}>
-              Create a room to test the live Glint SDK sandbox stage, timed turn queue, and immutable build history.
+            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
+              Create a room to run the live Glint SDK sandbox stage, timed turn queue, and immutable build log.
             </p>
           </div>
         ) : (
           <div className="cp-grid-cards">
             {rooms.map((room) => (
-              <Link key={room.id} to={`/build-together/${encodeURIComponent(room.slug)}`} className="cp-card cp-pillar-card">
+              <Link
+                key={room.id}
+                to={`/build-together/${encodeURIComponent(room.slug)}`}
+                className="cp-card cp-pillar-card"
+              >
                 <div className="cp-stack-sm">
                   <div className="cp-row-between">
                     <span className="cp-pill cp-pill-live">
@@ -194,7 +199,7 @@ export function BuildTogetherDirectoryPage() {
                     </span>
                   </div>
                   <h2 className="cp-display cp-display-md">{room.title}</h2>
-                  <p className="cp-muted" style={{ margin: 0, fontSize: 13.5 }}>
+                  <p className="cp-muted" style={{ margin: 0, fontSize: 13 }}>
                     {room.description}
                   </p>
                 </div>
@@ -202,7 +207,7 @@ export function BuildTogetherDirectoryPage() {
                   <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
                     {room.activeTurn ? `Turn: @${room.activeTurn.handle}` : "Turn open"}
                   </span>
-                  <span style={{ color: "var(--cp-accent)", fontWeight: 700, fontSize: 13 }}>Play & prompt &rarr;</span>
+                  <span className="cp-link-accent">Play &amp; prompt &rarr;</span>
                 </div>
               </Link>
             ))}
@@ -303,11 +308,11 @@ export function BuildTogetherDetailPage() {
   }
 
   const room = detail?.room;
-  const activeTurn =
-    room?.activeTurn && Date.parse(room.activeTurn.expiresAt) > nowMs ? room.activeTurn : null;
+  const activeTurn = room?.activeTurn && Date.parse(room.activeTurn.expiresAt) > nowMs ? room.activeTurn : null;
   const isViewerTurn = Boolean(activeTurn && activeTurn.profileId === data.session.profileId);
   const turnCountdown = formatCountdownParts(activeTurn?.expiresAt ?? null, nowMs);
   const shownBuild = selectedSnapshot ?? detail?.liveBuild ?? null;
+  const hasPlayableFrame = Boolean(shownBuild?.htmlDocument || shownBuild?.glintBuildUrl);
 
   return (
     <CreatorShell
@@ -331,19 +336,19 @@ export function BuildTogetherDetailPage() {
           <>
             <div className="cp-header-row">
               <div>
-                <Link to="/build-together" className="cp-kicker" style={{ textDecoration: "none" }}>
+                <Link to="/build-together" className="cp-back-link">
                   &larr; All Build Together Rooms
                 </Link>
                 <h1 className="cp-display cp-display-xl" style={{ marginTop: 4 }}>
                   {room.title}
                 </h1>
-                <p className="cp-muted" style={{ margin: "6px 0 0" }}>
+                <p className="cp-muted" style={{ margin: "4px 0 0", fontSize: 13.5 }}>
                   {room.description}
                 </p>
               </div>
               <div className="cp-row">
-                <span className={`cp-pill ${detail.modelReady ? "cp-pill-success" : "cp-pill-amber"}`}>
-                  {detail.modelReady ? detail.modelName : `${detail.modelName}`}
+                <span className={`cp-pill ${detail.modelReady ? "cp-pill-success" : "cp-pill-accent"}`}>
+                  {detail.modelName}
                 </span>
                 {detail.isOwner && (
                   <button
@@ -357,8 +362,52 @@ export function BuildTogetherDetailPage() {
               </div>
             </div>
 
+            {/* Build Progress Pipeline Strip */}
+            <div className="cp-pipeline-strip" role="region" aria-label="Build progress pipeline">
+              <div className={`cp-pipeline-step ${activeTurn ? "is-done" : "is-active"}`}>
+                <span className="cp-kicker">01 · TURN QUEUE</span>
+                <strong style={{ fontSize: 13 }}>
+                  {activeTurn ? `@${activeTurn.handle} (${turnCountdown.mmss})` : "Turn open"}
+                </strong>
+                <span className="cp-subtle cp-mono" style={{ fontSize: 11 }}>
+                  {room.turnDurationSeconds}s timer
+                </span>
+              </div>
+              <div className={`cp-pipeline-step ${isViewerTurn ? "is-active" : activeTurn ? "is-active" : ""}`}>
+                <span className="cp-kicker">02 · PROMPT INPUT</span>
+                <strong style={{ fontSize: 13 }}>
+                  {isViewerTurn ? "Your turn active" : activeTurn ? "Authoring prompt" : "Awaiting prompt"}
+                </strong>
+                <span className="cp-subtle cp-mono" style={{ fontSize: 11 }}>
+                  {room.promptCostCredits} credit · max 140 chars
+                </span>
+              </div>
+              <div className={`cp-pipeline-step ${room.status === "building" ? "is-active" : detail.modelReady ? "is-done" : ""}`}>
+                <span className="cp-kicker">03 · GLINT BUILD</span>
+                <strong style={{ fontSize: 13 }}>
+                  {room.status === "building"
+                    ? "Compiling revision"
+                    : detail.modelReady
+                      ? "Pipeline ready"
+                      : "Model slot pending"}
+                </strong>
+                <span className="cp-subtle cp-mono" style={{ fontSize: 11 }}>
+                  {detail.modelName}
+                </span>
+              </div>
+              <div className={`cp-pipeline-step ${hasPlayableFrame ? "is-done" : ""}`}>
+                <span className="cp-kicker">04 · LIVE PLAYABLE</span>
+                <strong className="cp-mono" style={{ fontSize: 13 }}>
+                  BUILD {String(shownBuild?.buildNumber ?? room.currentBuildNumber).padStart(4, "0")}
+                </strong>
+                <span className="cp-subtle cp-mono" style={{ fontSize: 11 }}>
+                  {selectedSnapshot ? "Viewing snapshot" : hasPlayableFrame ? "Sandboxed iframe live" : "Awaiting B0001"}
+                </span>
+              </div>
+            </div>
+
             {detail.isOwner && showPublishDrawer && (
-              <form className="cp-card cp-card-accent" style={{ marginBottom: 18 }} onSubmit={handlePublishRevision}>
+              <form className="cp-card cp-card-accent" style={{ marginBottom: 16 }} onSubmit={handlePublishRevision}>
                 <h2 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
                   Publish Sandboxed Glint SDK Build Snapshot
                 </h2>
@@ -410,11 +459,11 @@ export function BuildTogetherDetailPage() {
               <div className="cp-stack">
                 <section className="cp-game-stage">
                   <div className="cp-game-stage-bar">
-                    <div className="cp-row" style={{ gap: 16 }}>
+                    <div className="cp-row" style={{ gap: 14 }}>
                       <div>
                         <div className="cp-row" style={{ gap: 6 }}>
-                          <span className="cp-pill cp-pill-live">
-                            <span className="cp-live-dot" aria-hidden="true" />
+                          <span className={`cp-pill ${selectedSnapshot ? "cp-pill-accent" : "cp-pill-live"}`}>
+                            {!selectedSnapshot && <span className="cp-live-dot" aria-hidden="true" />}
                             {selectedSnapshot ? "SNAPSHOT" : "LIVE"}
                           </span>
                           <span className="cp-kicker">BUILD</span>
@@ -424,12 +473,10 @@ export function BuildTogetherDetailPage() {
                         </div>
                       </div>
                       <div>
-                        <div className="cp-muted" style={{ fontSize: 12 }}>
-                          {shownBuild
-                            ? `Prompt by @${shownBuild.authorHandle}`
-                            : "No playable snapshot published yet"}
+                        <div className="cp-muted cp-mono" style={{ fontSize: 11.5 }}>
+                          {shownBuild ? `Prompt by @${shownBuild.authorHandle}` : "No playable snapshot published yet"}
                         </div>
-                        <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
+                        <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
                           {shownBuild ? `“${shownBuild.prompt}”` : "Waiting for Build 0001"}
                         </div>
                       </div>
@@ -438,7 +485,7 @@ export function BuildTogetherDetailPage() {
                       {selectedSnapshot && (
                         <button
                           type="button"
-                          className="cp-btn cp-btn-sm cp-btn-amber"
+                          className="cp-btn cp-btn-sm cp-btn-primary"
                           onClick={() => {
                             setSelectedSnapshot(null);
                             setFrameKey((k) => k + 1);
@@ -476,17 +523,24 @@ export function BuildTogetherDetailPage() {
                     />
                   ) : (
                     <div className="cp-video-placeholder" style={{ height: 420 }}>
-                      <span className="cp-pill cp-pill-amber">GLINT SDK SANDBOX READY</span>
+                      <span className="cp-pill cp-pill-accent">GLINT SDK SANDBOX READY</span>
                       <h2 className="cp-display cp-display-md">Waiting for the first playable build</h2>
-                      <p className="cp-muted" style={{ maxWidth: 460, margin: 0, fontSize: 13.5 }}>
+                      <p className="cp-muted" style={{ maxWidth: 460, margin: 0, fontSize: 13 }}>
                         {detail.modelReady
                           ? "Claim the active turn on the right and submit a prompt to forge Build 0001."
-                          : "The future Amity game-builder model will generate playable Glint SDK builds directly into this sandbox. Room owners can also publish a test snapshot above."}
+                          : "The Amity game-builder model will generate playable Glint SDK builds into this sandbox. Room owners can publish a test snapshot above."}
                       </p>
                     </div>
                   )}
 
-                  <div className="cp-row-between" style={{ padding: "11px 16px", background: "var(--cp-surface)", borderTop: "1px solid var(--cp-border)" }}>
+                  <div
+                    className="cp-row-between"
+                    style={{
+                      padding: "10px 14px",
+                      background: "var(--cp-surface)",
+                      borderTop: "1px solid var(--cp-border)",
+                    }}
+                  >
                     <span className="cp-muted" style={{ fontSize: 12.5 }}>
                       {room.controlsHint}
                     </span>
@@ -497,16 +551,17 @@ export function BuildTogetherDetailPage() {
                 </section>
               </div>
 
-              {/* Right Rail: YOUR TURN + Credit Packs */}
+              {/* Right Rail: Live Prompt Turn Rail + Credit Packs */}
               <div className="cp-stack">
                 <section className={`cp-card ${isViewerTurn ? "cp-card-accent" : ""}`}>
                   <div className="cp-row-between" style={{ marginBottom: 10 }}>
                     <span className={`cp-pill ${isViewerTurn ? "cp-pill-live" : ""}`}>
+                      {isViewerTurn && <span className="cp-live-dot" aria-hidden="true" />}
                       {isViewerTurn ? "YOUR TURN" : activeTurn ? `TURN: @${activeTurn.handle}` : "TURN OPEN"}
                     </span>
                     {activeTurn && (
                       <div style={{ textAlign: "right" }}>
-                        <div className="cp-mono" style={{ fontSize: 20, fontWeight: 800 }}>
+                        <div className="cp-mono" style={{ fontSize: 19, fontWeight: 800 }}>
                           {turnCountdown.mmss}
                         </div>
                         <div className="cp-subtle" style={{ fontSize: 11 }}>
@@ -517,7 +572,7 @@ export function BuildTogetherDetailPage() {
                   </div>
 
                   <h2 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
-                    {isViewerTurn ? "You were picked. Change the game." : "Step up for the next prompt."}
+                    {isViewerTurn ? "You hold the turn. Change the build." : "Claim the next prompt turn."}
                   </h2>
 
                   {!data.session.profileId ? (
@@ -528,8 +583,8 @@ export function BuildTogetherDetailPage() {
                     <div className="cp-stack-sm">
                       <p className="cp-muted" style={{ margin: 0, fontSize: 13 }}>
                         {activeTurn
-                          ? `@${activeTurn.handle} is writing the next prompt. Once their clock runs out or submits, the turn opens.`
-                          : "Nobody holds the prompt clock right now. Claim the turn to change the game."}
+                          ? `@${activeTurn.handle} is writing the next prompt. Once their timer expires or submits, the turn opens.`
+                          : "Nobody holds the prompt clock right now. Claim the turn to submit the next mutation."}
                       </p>
                       <button
                         type="button"
@@ -544,7 +599,7 @@ export function BuildTogetherDetailPage() {
                     <form onSubmit={handleSubmitPrompt}>
                       <div className="cp-row-between" style={{ marginBottom: 5 }}>
                         <label className="cp-label" style={{ margin: 0 }}>
-                          Your prompt: one change, in plain words
+                          Your prompt: one concrete change
                         </label>
                         <span className="cp-mono cp-subtle" style={{ fontSize: 11 }}>
                           {promptText.length}/140
@@ -561,7 +616,7 @@ export function BuildTogetherDetailPage() {
                       {room.starterIdeas.length > 0 && (
                         <div style={{ margin: "10px 0 12px" }}>
                           <div className="cp-subtle" style={{ fontSize: 11.5, marginBottom: 6 }}>
-                            Or start from an idea
+                            Starter prompts
                           </div>
                           <div className="cp-chip-row">
                             {room.starterIdeas.map((idea) => (
@@ -578,7 +633,11 @@ export function BuildTogetherDetailPage() {
                         </div>
                       )}
 
-                      <button type="submit" className="cp-btn cp-btn-primary" style={{ width: "100%", justifyContent: "space-between" }}>
+                      <button
+                        type="submit"
+                        className="cp-btn cp-btn-primary"
+                        style={{ width: "100%", justifyContent: "space-between" }}
+                      >
                         <span>Submit prompt</span>
                         <span className="cp-mono">
                           {detail.modelReady ? `${room.promptCostCredits} credit` : "0 credits (model pending)"}
@@ -586,12 +645,27 @@ export function BuildTogetherDetailPage() {
                       </button>
                     </form>
                   )}
+
+                  {!isViewerTurn && room.starterIdeas.length > 0 && (
+                    <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
+                      <div className="cp-kicker" style={{ marginBottom: 6 }}>
+                        SUGGESTED MUTATIONS
+                      </div>
+                      <div className="cp-chip-row">
+                        {room.starterIdeas.map((idea) => (
+                          <span key={idea} className="cp-tag">
+                            {idea}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </section>
 
                 <section className="cp-card">
                   <div className="cp-row-between" style={{ marginBottom: 10 }}>
-                    <strong style={{ fontSize: 14 }}>Need more prompts?</strong>
-                    <span className="cp-mono" style={{ fontSize: 12, color: "var(--cp-accent)" }}>
+                    <strong style={{ fontSize: 13.5 }}>Amity Credit Packs</strong>
+                    <span className="cp-mono" style={{ fontSize: 12, color: "var(--cp-accent-text)", fontWeight: 700 }}>
                       {detail.viewerCredits
                         ? detail.viewerCredits.complimentary
                           ? "Complimentary"
@@ -602,72 +676,90 @@ export function BuildTogetherDetailPage() {
                   <div className="cp-pack-grid">
                     {detail.creditPacks.map((pack) => (
                       <Link key={pack.id} to={pack.checkoutHref} className="cp-pack-card">
-                        <strong style={{ color: "var(--cp-accent)", fontSize: 15 }}>+{pack.credits}</strong>
+                        <strong style={{ color: "var(--cp-accent-text)", fontSize: 15 }}>+{pack.credits}</strong>
                         <span style={{ fontSize: 12 }}>{formatMoneyCents(pack.amountCents)}</span>
                       </Link>
                     ))}
                   </div>
                   <p className="cp-subtle" style={{ fontSize: 12, margin: "10px 0 0" }}>
-                    Credits draw from your Amity wallet. Small one-time packs, no subscription required.
+                    One-time credit packs draw from your Amity wallet. No subscription required.
                   </p>
                 </section>
               </div>
             </div>
 
-            {/* Bottom Build History */}
-            <section className="cp-card" style={{ marginTop: 20 }}>
-              <div className="cp-row-between" style={{ marginBottom: 12 }}>
+            {/* Structured Round-by-Round Build Log Table */}
+            <section className="cp-card" style={{ marginTop: 18 }}>
+              <div className="cp-card-head">
                 <div>
-                  <h2 className="cp-display cp-display-md">How this game got here</h2>
-                  <p className="cp-muted" style={{ margin: "3px 0 0", fontSize: 13 }}>
-                    Newest prompts first. Click any playable snapshot to inspect how the game looked at that build.
-                  </p>
+                  <div className="cp-kicker">ROUND-BY-ROUND HISTORY</div>
+                  <h2 className="cp-display cp-display-md">Build Log</h2>
                 </div>
+                <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
+                  {detail.builds.length} revisions · newest first
+                </span>
               </div>
 
               {detail.builds.length === 0 ? (
-                <p className="cp-subtle" style={{ fontSize: 13 }}>
-                  No prompts recorded yet.
+                <p className="cp-subtle" style={{ fontSize: 13, margin: 0 }}>
+                  No build rounds recorded yet.
                 </p>
               ) : (
-                <table className="cp-table">
-                  <thead>
-                    <tr>
-                      <th>Build</th>
-                      <th>Prompted by</th>
-                      <th>Prompt</th>
-                      <th>Result</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {detail.builds.map((b) => (
-                      <tr key={b.id}>
-                        <td className="cp-mono">
-                          BUILD {String(b.buildNumber).padStart(4, "0")}{" "}
-                          {b.state === "live" && <span className="cp-pill cp-pill-live">LIVE</span>}
-                          {b.state === "queued_awaiting_model" && <span className="cp-pill cp-pill-amber">QUEUED</span>}
-                        </td>
-                        <td className="cp-mono cp-muted">@{b.authorHandle}</td>
-                        <td>
-                          <strong>{b.prompt}</strong>
-                        </td>
-                        <td className="cp-muted">{b.summary}</td>
-                        <td style={{ textAlign: "right" }}>
-                          {b.hasPlayableSnapshot && (
-                            <button
-                              type="button"
-                              className="cp-btn cp-btn-sm cp-btn-ghost"
-                              onClick={() => handleInspectBuild(b.buildNumber)}
-                            >
-                              Play snapshot
-                            </button>
-                          )}
-                        </td>
+                <div className="cp-table-wrap">
+                  <table className="cp-table">
+                    <thead>
+                      <tr>
+                        <th>Round</th>
+                        <th>State</th>
+                        <th>Prompted By</th>
+                        <th>Prompt</th>
+                        <th>Result Summary</th>
+                        <th>Credits</th>
+                        <th></th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {detail.builds.map((b) => (
+                        <tr key={b.id}>
+                          <td className="cp-mono" style={{ fontWeight: 700 }}>
+                            B{String(b.buildNumber).padStart(4, "0")}
+                          </td>
+                          <td>
+                            {b.state === "live" ? (
+                              <span className="cp-pill cp-pill-live">
+                                <span className="cp-live-dot" aria-hidden="true" />
+                                LIVE
+                              </span>
+                            ) : b.state === "queued_awaiting_model" ? (
+                              <span className="cp-pill cp-pill-accent">QUEUED</span>
+                            ) : b.state === "failed" ? (
+                              <span className="cp-pill cp-pill-danger">FAILED</span>
+                            ) : (
+                              <span className="cp-pill">ARCHIVED</span>
+                            )}
+                          </td>
+                          <td className="cp-mono cp-muted">@{b.authorHandle}</td>
+                          <td>
+                            <strong>{b.prompt}</strong>
+                          </td>
+                          <td className="cp-muted">{b.summary}</td>
+                          <td className="cp-mono">{b.creditsCharged}</td>
+                          <td style={{ textAlign: "right" }}>
+                            {b.hasPlayableSnapshot && (
+                              <button
+                                type="button"
+                                className="cp-btn cp-btn-sm cp-btn-ghost"
+                                onClick={() => handleInspectBuild(b.buildNumber)}
+                              >
+                                Play snapshot
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </section>
           </>

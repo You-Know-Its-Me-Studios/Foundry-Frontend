@@ -9,6 +9,7 @@ import type { Profile } from "../domain/models";
 import { profilePath } from "../domain/profile-path";
 import { openMessages } from "../messaging/Messages";
 import "./browse/browse.css";
+import "../home.css";
 
 /** Discipline pills a card shows before it counts the rest ("+3"). */
 const DISCIPLINE_PILLS = 2;

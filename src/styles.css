@@ -38,7 +38,7 @@ html[data-alloy-layout] {
   --section-space: 32px;
   --amber: var(--warning);
   --danger: var(--error);
-  --site-header-height: 57px;
+  --site-header-height: calc(var(--family-bar-height, 52px) + 1px);
   color-scheme: light;
   --foundry-label-size: 14px;
   --foundry-help-size: 14px;
@@ -155,7 +155,7 @@ button:disabled {
   opacity: 0.48;
 }
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 img {
@@ -269,8 +269,8 @@ select {
   font-weight: 600;
 }
 :where(.app-content, .site-header, [data-application="foundry"]) select option:checked {
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
-  color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 :where(.app-content, .site-header, [data-application="foundry"]) select option:disabled {
   color: var(--muted);
@@ -322,7 +322,7 @@ select {
     color: var(--text);
   }
   :where(.app-content, .site-header, [data-application="foundry"]) select option::checkmark {
-    color: var(--accent);
+    color: var(--accent-text);
   }
   @media (max-width: 760px), (pointer: coarse) {
     :where(.app-content, .site-header, [data-application="foundry"]) select option {
@@ -418,7 +418,7 @@ h4 a {
   color: inherit;
 }
 a:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 .container {
   width: calc(100% - var(--page-gutter) * 2);
@@ -443,7 +443,7 @@ small,
   color: var(--muted);
 }
 .accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .preserve-lines {
   white-space: pre-wrap;
@@ -476,7 +476,7 @@ small,
   letter-spacing: normal;
 }
 .required {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .mt {
   margin-top: var(--foundry-section-gap, 28px);
@@ -551,7 +551,8 @@ small,
 }
 .button.selected {
   border-color: var(--accent);
-  color: var(--accent-hover);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 .button.large {
   min-height: var(--control-large-height);
@@ -581,13 +582,13 @@ small,
   border: 0;
   padding: 3px 0;
   line-height: 1.5;
-  color: var(--accent);
+  color: var(--accent-text);
   max-width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .text-link:hover {
-  color: var(--accent-hover);
+  color: var(--ink);
 }
 .text-link.small {
   font-size: 14px;
@@ -637,7 +638,7 @@ small,
   margin-bottom: var(--space-6);
 }
 .back-link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .page-head {
   display: flex;
@@ -1096,7 +1097,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   height: 0;
 }
 .anchor-nav a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .detail-section {
   padding: 36px 0;
@@ -1170,7 +1171,7 @@ html[data-input-mode="keyboard"] .search-input:focus-within {
   font-size: 14px;
 }
 .role-card .role-pay {
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 16px 0 7px;
   font-size: 14px;
   font-weight: 500;
@@ -1314,7 +1315,7 @@ label:has(> input[type="radio"]) {
   -webkit-user-select: none;
 }
 summary:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /* An open disclosure spaces its summary from the content below. Menus whose list floats over the page
  * are left out, so their trigger never moves when they open. :where() keeps the original specificity. */
@@ -1572,8 +1573,8 @@ fieldset > p {
   line-height: 1.5;
 }
 .choice-chip.selected {
-  background: var(--panel);
-  color: var(--accent-hover);
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 .choice-chip input {
   width: 13px;
@@ -1737,7 +1738,7 @@ dialog > .actions {
   color: var(--muted);
 }
 .information-contents a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .policy-version {
   margin: 24px 0 0;
@@ -2003,12 +2004,12 @@ dialog > .actions {
   line-height: 1.35;
 }
 .saved-search-link {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .saved-search-link:hover {
-  color: var(--accent-hover);
+  color: var(--ink);
 }
 .saved-search-actions {
   display: flex;
@@ -3368,7 +3369,7 @@ dialog > .actions {
   place-items: center;
   min-width: 28px;
   min-height: 28px;
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 .multi-select {
   margin: 0 0 25px;
@@ -3430,7 +3431,7 @@ dialog > .actions {
   font-weight: 500;
 }
 .openness-item > div > svg {
-  color: var(--accent);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 .openness-item p {
@@ -3975,7 +3976,7 @@ dialog > .actions {
 }
 .learning-card-foot strong {
   margin-left: auto;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 500;
 }
 .learning-card-foot svg {

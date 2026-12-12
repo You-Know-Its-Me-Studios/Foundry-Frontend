@@ -1,16 +1,15 @@
-/* Alloy Luminous Glass brand mark and wordmark: interlocking cyan-teal and frosted-platinum
- * hexagonal bond paired with geometric ALLOY lettering. Defaults to the Obsidian Midnight dark
- * palette (used in the always-dark FamilyBar and dark surfaces), shifting to rich deep teal and
- * slate-obsidian chrome on Cool Porcelain light surfaces. */
+/* Alloy brand mark and wordmark: interlocking hexagonal bond paired with geometric ALLOY
+ * lettering, harmonized with the unified studio palette (Warm Bone light / Matte Charcoal dark)
+ * while preserving Alloy's distinct teal room identity from styles/tokens.css. */
 
 .alloy-brand-mark,
 .alloy-brand-wordmark,
 .alloy-brand-wordmark-text {
-  --alloy-accent-1: #5eead4;
-  --alloy-accent-2: #2dd4bf;
-  --alloy-accent-3: #22d3ee;
-  --alloy-steel-1: #f3f6fc;
-  --alloy-steel-2: #8b9ebc;
+  --alloy-accent-1: #0d8278;
+  --alloy-accent-2: #0d8278;
+  --alloy-accent-3: #0b6e66;
+  --alloy-steel-1: #4e5258;
+  --alloy-steel-2: #141418;
   display: block;
   flex: none;
   width: auto;
@@ -26,23 +25,23 @@
   height: 18px;
 }
 
-/* Light Cool Porcelain surfaces use deeper teal and machined obsidian-slate for strong contrast.
- * The always-dark FamilyBar keeps the luminous dark palette via :not(.family-app-mark). */
-:root:not([data-theme="dark"]) :is(.alloy-brand-mark, .alloy-brand-wordmark):not(.family-app-mark) {
-  --alloy-accent-1: #14b8a6;
-  --alloy-accent-2: #0d9488;
-  --alloy-accent-3: #0284c7;
-  --alloy-steel-1: #64748b;
-  --alloy-steel-2: #1e293b;
-}
-
-/* Explicit dark preview islands restore dark tokens. */
-:root:not([data-theme="dark"]) [data-theme="dark"] :is(.alloy-brand-mark, .alloy-brand-wordmark) {
+/* Dark Matte Charcoal surfaces (root dark theme or explicit dark preview islands). */
+:root[data-theme="dark"] :is(.alloy-brand-mark, .alloy-brand-wordmark),
+[data-theme="dark"] :is(.alloy-brand-mark, .alloy-brand-wordmark) {
   --alloy-accent-1: #5eead4;
   --alloy-accent-2: #2dd4bf;
-  --alloy-accent-3: #22d3ee;
-  --alloy-steel-1: #f3f6fc;
-  --alloy-steel-2: #8b9ebc;
+  --alloy-accent-3: #14b8a6;
+  --alloy-steel-1: #ece8e0;
+  --alloy-steel-2: #b2b6bc;
+}
+
+/* Explicit light preview islands nested inside dark mode restore light tokens. */
+[data-theme="light"] :is(.alloy-brand-mark, .alloy-brand-wordmark) {
+  --alloy-accent-1: #0d8278;
+  --alloy-accent-2: #0d8278;
+  --alloy-accent-3: #0b6e66;
+  --alloy-steel-1: #4e5258;
+  --alloy-steel-2: #141418;
 }
 
 .alloy-accent-stop-1 {

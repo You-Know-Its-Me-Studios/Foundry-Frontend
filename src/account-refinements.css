@@ -13,9 +13,9 @@
   height: 18px;
   min-height: 0;
   margin: 2px 0;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: var(--panel);
+  background: var(--surface-1);
   vertical-align: middle;
   cursor: pointer;
 }
@@ -154,7 +154,7 @@
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-panel);
+  background: var(--surface-1);
 }
 .app-content[data-application="foundry"] .multi-select-group {
   min-width: 0;

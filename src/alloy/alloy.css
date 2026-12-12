@@ -197,9 +197,9 @@
   flex-shrink: 0;
   vertical-align: middle;
 }
-/* Buttons (spec 5): 6px corners, 14px/600 Plex Sans, 16px either side, an 8px gap and a 16px icon
- * beside the label. Primary carries Alloy's luminous cyan-teal sheen and soft glow; secondary sits
- * on elevated glass inside a crisp line; danger is the error colour in text and edge. */
+/* Buttons: 6px corners, 14px/600 Plex Sans, 16px either side, an 8px gap and a 16px icon beside
+ * the label. Primary uses the flat industrial signal accent with black ink; secondary sits cleanly
+ * on surface-1 inside a 1px hairline; danger uses the error colour in text and edge. */
 .alloy-app .alloy-primary,
 .alloy-app .alloy-secondary,
 .alloy-app .alloy-danger {
@@ -216,8 +216,6 @@
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    box-shadow 180ms ease,
-    transform 140ms ease,
     color 140ms ease;
 }
 .alloy-app :is(.alloy-primary, .alloy-secondary, .alloy-danger) > svg {
@@ -225,43 +223,34 @@
   height: 16px;
 }
 .alloy-app .alloy-primary {
-  border: 1px solid color-mix(in srgb, var(--alloy-primary) 82%, #ffffff);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--alloy-primary) 86%, #ffffff) 0%,
-    var(--alloy-primary) 100%
-  );
+  border: 1px solid var(--alloy-primary);
+  background: var(--alloy-primary);
   color: var(--alloy-primary-ink);
-  box-shadow: var(--specular-btn), 0 0 18px -4px var(--glow), 0 2px 8px rgba(0, 0, 0, 0.22);
+  box-shadow: none;
 }
 .alloy-app .alloy-primary:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--alloy-primary-hover) 80%, #ffffff);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--alloy-primary-hover) 86%, #ffffff) 0%,
-    var(--alloy-primary-hover) 100%
-  );
+  border-color: var(--alloy-primary-hover);
+  background: var(--alloy-primary-hover);
   color: var(--alloy-primary-ink);
-  box-shadow: var(--specular-btn), var(--shadow-glow);
-  transform: translateY(-1px);
+  box-shadow: none;
 }
 .alloy-app .alloy-primary:active:not(:disabled) {
   border-color: var(--alloy-primary-pressed);
   background: var(--alloy-primary-pressed);
-  box-shadow: var(--specular-btn);
-  transform: translateY(0);
+  color: var(--alloy-primary-ink);
+  box-shadow: none;
 }
 .alloy-app .alloy-secondary {
   color: var(--alloy-text);
   border: 1px solid var(--alloy-border-hover);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
+  background: var(--alloy-surface);
+  box-shadow: none;
   filter: none;
 }
 .alloy-app .alloy-secondary:hover:not(:disabled) {
-  border-color: var(--accent-border);
-  background: var(--surface-glass-hover);
-  box-shadow: var(--specular-top), var(--shadow-glow-soft);
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-hover);
+  box-shadow: none;
   color: var(--alloy-text);
 }
 .alloy-app .alloy-danger {
@@ -344,7 +333,7 @@
   color: var(--alloy-muted);
   overflow-wrap: anywhere;
 }
-/* Unread counts are count badges: the copper pill. */
+/* Unread counts are count badges: the signal accent pill under black ink. */
 .alloy-app :is(.alloy-sidebar-unread, .alloy-hub-unread) {
   display: inline-flex;
   align-items: center;
@@ -1665,8 +1654,9 @@
   white-space: normal;
 }
 .alloy-app .alloy-status[data-status="blocked"] {
-  background: var(--error-bg);
-  color: var(--error);
+  border: 1px solid var(--alloy-blocker-border);
+  background: var(--alloy-blocker-bg);
+  color: var(--alloy-blocker-text);
 }
 .alloy-app
   .alloy-status:is(

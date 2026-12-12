@@ -1,8 +1,8 @@
 /* Glint on the platform tokens (styles/tokens.css). The arcade ([data-surface="glint"]), Glint
- * Studio ([data-surface="glint-studio"]) and Glint Kids ([data-surface="kids"]) share the one
- * palette and follow the one Light, Dark or System choice; [data-surface] picks the accent: lime
- * for the arcade, emerald for Studio, teal for Kids. Glint's older --glint-* names map onto the
- * tokens here. The cut corner survives only on the arcade's primary action, as its signature. */
+ * Studio ([data-surface="glint-studio"]) and Glint Kids ([data-surface="kids"]) share the unified
+ * warm industrial palette (Warm Bone light / Matte Charcoal dark) and signal yellow primary actions
+ * while keeping Glint's room badge identity (--surface-accent). Glint's older --glint-* names map
+ * onto the tokens here. The cut corner survives only on the arcade's primary action, as its signature. */
 
 /* Mapped at the Glint root and again on each Glint scope (the arcade and Studio shells, the
  * player, Kids), so a scope that sets its own theme resolves these names on its own ground. */
@@ -23,6 +23,11 @@
   --glint-lime-hover: var(--accent-hover);
   --glint-lime-pressed: var(--accent-pressed);
   --glint-on-lime: var(--on-accent);
+  --glint-surface-accent: var(--surface-accent);
+  --glint-surface-accent-text: var(--surface-accent-text);
+  --glint-live: var(--live-signal);
+  --glint-live-text: var(--live-signal-text);
+  --glint-live-bg: var(--live-signal-bg);
   /* The hot pink is retired; what it marked takes the accent's text colour. */
   --glint-pink: var(--accent-text);
   --glint-red: var(--error);
@@ -115,12 +120,12 @@
 
 .glint-mark,
 .glint-wordmark {
-  --glint-star-1: #dcff57;
-  --glint-star-2: #c8ff2e;
-  --glint-star-3: #34d399;
-  --glint-core: #ffffff;
-  --glint-core-opacity: 0.92;
-  --glint-letters: #f3f6fc;
+  --glint-star-1: #65a30d;
+  --glint-star-2: #4d7c0f;
+  --glint-star-3: #15803d;
+  --glint-core: #f8f8f4;
+  --glint-core-opacity: 0.94;
+  --glint-letters: var(--glint-title, #141418);
   display: block;
   flex: none;
   width: auto;
@@ -149,24 +154,25 @@
   fill: var(--glint-letters);
 }
 
-/* On a light Cool Porcelain surface (Foundry home card, light Glint/Studio), the mark shifts to
- * vibrant leaf-lime-to-emerald with crisp midnight letters. The always-dark FamilyBar keeps the
- * luminous dark palette via :not(.family-app-mark). */
-:root:not([data-theme="dark"]) :is(.glint-mark, .glint-wordmark):not(.family-app-mark) {
+/* Dark Matte Charcoal surfaces (root dark theme or explicit dark preview islands). */
+:root[data-theme="dark"] :is(.glint-mark, .glint-wordmark),
+[data-theme="dark"] :is(.glint-mark, .glint-wordmark) {
+  --glint-star-1: #bef264;
+  --glint-star-2: #a3e635;
+  --glint-star-3: #34d399;
+  --glint-core: #f8f8f4;
+  --glint-core-opacity: 0.92;
+  --glint-letters: #ece8e0;
+}
+
+/* Explicit light preview islands nested inside dark mode restore Warm Bone light tokens. */
+[data-theme="light"] :is(.glint-mark, .glint-wordmark) {
   --glint-star-1: #65a30d;
   --glint-star-2: #4d7c0f;
-  --glint-star-3: #059669;
-  --glint-core: #f8fafc;
+  --glint-star-3: #15803d;
+  --glint-core: #f8f8f4;
   --glint-core-opacity: 0.94;
-  --glint-letters: var(--glint-title, #0c1222);
-}
-:root:not([data-theme="dark"]) [data-theme="dark"] :is(.glint-mark, .glint-wordmark) {
-  --glint-star-1: #dcff57;
-  --glint-star-2: #c8ff2e;
-  --glint-star-3: #34d399;
-  --glint-core: #ffffff;
-  --glint-core-opacity: 0.92;
-  --glint-letters: #f3f6fc;
+  --glint-letters: var(--glint-title, #141418);
 }
 
 .glint-signal {

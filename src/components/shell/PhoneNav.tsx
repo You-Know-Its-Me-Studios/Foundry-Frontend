@@ -198,8 +198,19 @@ export function PhoneNav({
                     </span>
                     <span className="phone-drawer-label">
                       {item.label}
+                      {item.badge && <span className="sr-only">, {item.badge.label}</span>}
                       {!!item.count && <span className="sr-only">, {item.count} unread</span>}
                     </span>
+                    {item.badge && (
+                      <span
+                        className="app-rail-badge"
+                        data-tone={item.badge.tone || "neutral"}
+                        aria-hidden="true"
+                      >
+                        {item.badge.tone === "live" && <span className="app-rail-badge-dot" />}
+                        <span className="app-rail-badge-text">{item.badge.label}</span>
+                      </span>
+                    )}
                     {!!item.count && (
                       <span className="phone-drawer-count" aria-hidden="true">
                         {countLabel(item.count)}

@@ -67,7 +67,7 @@ export function ShowdownDirectoryPage() {
             gamePitch: "Competing on tonight's theme.",
             engine: form.b1Engine,
             aiStack: form.b1Ai ? [form.b1Ai] : [],
-            accentColor: "#ff5a1f",
+            accentColor: "#fcc800",
           },
           {
             slot: 2,
@@ -77,7 +77,7 @@ export function ShowdownDirectoryPage() {
             gamePitch: "Competing on tonight's theme.",
             engine: form.b2Engine,
             aiStack: form.b2Ai ? [form.b2Ai] : [],
-            accentColor: "#38bdf8",
+            accentColor: "#fc5810",
           },
         ],
         twists: [
@@ -121,11 +121,11 @@ export function ShowdownDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">IRON CHEF MULTI-VIEW ARENA</div>
+            <div className="cp-kicker">MULTI-VIEW BUILD ARENA</div>
             <h1 className="cp-display cp-display-xl">Live Build Showdowns</h1>
-            <p className="cp-muted" style={{ margin: "8px 0 0", maxWidth: 660 }}>
-              Watch competing creators race against the clock in one window, click any station to switch audio, drop
-              crowd-voted curveball twists mid-match, and cast your sealed final vote at Tools Down.
+            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
+              Competing builders race against the clock in one multi-view grid. Switch station audio, vote on curveball
+              twists mid-match, and cast sealed final votes at Tools Down.
             </p>
           </div>
           {data.session.profileId && (
@@ -138,7 +138,7 @@ export function ShowdownDirectoryPage() {
         {error && <div className="cp-error">{error}</div>}
 
         {showCreate && (
-          <form className="cp-card cp-card-accent" style={{ marginBottom: 24 }} onSubmit={handleCreate}>
+          <form className="cp-card cp-card-accent" style={{ marginBottom: 20 }} onSubmit={handleCreate}>
             <h2 className="cp-display cp-display-md" style={{ marginBottom: 12 }}>
               Start a Live Build Showdown
             </h2>
@@ -231,8 +231,8 @@ export function ShowdownDirectoryPage() {
         ) : items.length === 0 ? (
           <div className="cp-card">
             <h2 className="cp-display cp-display-md">No showdowns live yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6 }}>
-              Launch an arena to test multi-view switching, audio focus, curveball twist voting, and sealed final voting.
+            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
+              Launch an arena to run multi-view switching, audio focus, curveball twist voting, and sealed final voting.
             </p>
           </div>
         ) : (
@@ -241,7 +241,7 @@ export function ShowdownDirectoryPage() {
               <Link key={sd.id} to={`/showdowns/${encodeURIComponent(sd.slug)}`} className="cp-card cp-pillar-card">
                 <div className="cp-stack-sm">
                   <div className="cp-row-between">
-                    <span className={`cp-pill ${sd.status === "live" ? "cp-pill-live" : "cp-pill-amber"}`}>
+                    <span className={`cp-pill ${sd.status === "live" ? "cp-pill-live" : "cp-pill-accent"}`}>
                       {sd.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}
                       {sd.status === "voting" ? "BUILDS LOCKED · VOTING" : sd.status}
                     </span>
@@ -252,7 +252,7 @@ export function ShowdownDirectoryPage() {
                   <h2 className="cp-display cp-display-md" style={{ textTransform: "uppercase" }}>
                     {sd.theme}
                   </h2>
-                  <p className="cp-muted" style={{ margin: 0, fontSize: 13.5 }}>
+                  <p className="cp-muted" style={{ margin: 0, fontSize: 13 }}>
                     {sd.subtitle}
                   </p>
                 </div>
@@ -260,7 +260,7 @@ export function ShowdownDirectoryPage() {
                   <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
                     {sd.durationMinutes} min · {sd.twists.length} twists
                   </span>
-                  <span style={{ color: "var(--cp-accent)", fontWeight: 700, fontSize: 13 }}>Enter arena &rarr;</span>
+                  <span className="cp-link-accent">Enter arena &rarr;</span>
                 </div>
               </Link>
             ))}
@@ -279,6 +279,7 @@ export function ShowdownArenaDetailPage() {
   const [layout, setLayout] = useState<"focus" | "all">("focus");
   const [audioSlot, setAudioSlot] = useState<number | "commentary">(1);
   const [chatBody, setChatBody] = useState("");
+  const [twistPitch, setTwistPitch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -353,11 +354,24 @@ export function ShowdownArenaDetailPage() {
     }
   }
 
+  async function handlePitchTwist(e: React.FormEvent) {
+    e.preventDefault();
+    if (!twistPitch.trim()) return;
+    setError(null);
+    try {
+      await postShowdownMessage(slug, `[Twist pitch] ${twistPitch.trim()}`);
+      setTwistPitch("");
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not submit twist pitch.");
+    }
+  }
+
   const sd = detail?.showdown;
-  const focusedBuilder =
-    sd?.builders.find((b) => b.slot === audioSlot) ?? sd?.builders[0] ?? null;
+  const focusedBuilder = sd?.builders.find((b) => b.slot === audioSlot) ?? sd?.builders[0] ?? null;
   const sideBuilders = sd?.builders.filter((b) => b.slot !== focusedBuilder?.slot) ?? [];
   const activeTwist = sd?.twists.find((t) => t.status === "voting") ?? null;
+  const lockedTwists = sd?.twists.filter((t) => t.status === "locked") ?? [];
   const clockTarget = sd?.status === "live" ? sd.endsAt : sd?.status === "voting" ? sd.votingEndsAt : null;
   const clock = formatCountdownParts(clockTarget, nowMs);
 
@@ -369,14 +383,14 @@ export function ShowdownArenaDetailPage() {
           <p className="cp-muted">Loading arena…</p>
         ) : (
           <>
-            {/* Top Showdown Hero + Mega Clock */}
+            {/* Top Showdown Header + Clock */}
             <div className="cp-header-row">
               <div>
                 <div className="cp-row" style={{ marginBottom: 6 }}>
-                  <Link to="/showdowns" className="cp-kicker" style={{ textDecoration: "none" }}>
+                  <Link to="/showdowns" className="cp-back-link">
                     &larr; Showdowns / No. {sd.number}
                   </Link>
-                  <span className={`cp-pill ${sd.status === "live" ? "cp-pill-live" : "cp-pill-amber"}`}>
+                  <span className={`cp-pill ${sd.status === "live" ? "cp-pill-live" : "cp-pill-accent"}`}>
                     {sd.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}
                     {sd.status === "voting"
                       ? "BUILDS LOCKED"
@@ -385,13 +399,15 @@ export function ShowdownArenaDetailPage() {
                         : `LIVE · ${sd.builders.length} BUILDERS, ${sd.durationMinutes} MIN`}
                   </span>
                 </div>
-                <div className="cp-kicker">TONIGHT&apos;S THEME</div>
-                <h1 className="cp-display cp-display-xl">{sd.theme}</h1>
-                <p className="cp-muted" style={{ margin: "6px 0 0" }}>
+                <div className="cp-kicker">MATCH THEME</div>
+                <h1 className="cp-display cp-display-xl" style={{ textTransform: "uppercase" }}>
+                  {sd.theme}
+                </h1>
+                <p className="cp-muted" style={{ margin: "4px 0 0", fontSize: 13.5 }}>
                   {sd.subtitle}
                 </p>
               </div>
-              <div style={{ textAlign: "right" }}>
+              <div className="cp-card" style={{ padding: "12px 16px", minWidth: 200, textAlign: "right" }}>
                 <div className="cp-kicker">
                   {sd.status === "live"
                     ? "ON THE CLOCK"
@@ -404,7 +420,7 @@ export function ShowdownArenaDetailPage() {
                   {sd.status === "live"
                     ? "Tools down at 00:00. Then you vote."
                     : sd.status === "voting"
-                      ? "Builds are locked. Cast your sealed vote."
+                      ? "Builds locked. Cast your sealed vote."
                       : sd.winnerSlot
                         ? `Winner: Station 0${sd.winnerSlot}`
                         : "Final results posted."}
@@ -420,7 +436,7 @@ export function ShowdownArenaDetailPage() {
                     {sd.status === "live" && activeTwist && (
                       <button
                         type="button"
-                        className="cp-btn cp-btn-sm cp-btn-amber"
+                        className="cp-btn cp-btn-sm cp-btn-primary"
                         onClick={() => handleControl("lock-twist", activeTwist.id)}
                       >
                         Lock Twist {activeTwist.order}
@@ -473,7 +489,7 @@ export function ShowdownArenaDetailPage() {
             )}
 
             <div className="cp-grid-2">
-              {/* Left Arena: Multi-View Switcher + Streams + Twist Strip + Focused Builder Card */}
+              {/* Left Arena: Multi-View Switcher + Streams + Twist Strip + The Brief */}
               <div className="cp-stack">
                 <div className="cp-row-between">
                   <div className="cp-row">
@@ -495,7 +511,7 @@ export function ShowdownArenaDetailPage() {
                   <div className="cp-row">
                     <button
                       type="button"
-                      className={`cp-btn cp-btn-sm ${audioSlot === "commentary" ? "cp-btn-amber" : "cp-btn-ghost"}`}
+                      className={`cp-btn cp-btn-sm ${audioSlot === "commentary" ? "cp-btn-primary" : "cp-btn-ghost"}`}
                       onClick={() => setAudioSlot("commentary")}
                     >
                       {audioSlot === "commentary"
@@ -513,12 +529,8 @@ export function ShowdownArenaDetailPage() {
                       className={`cp-station ${audioSlot === focusedBuilder.slot ? "is-active" : ""}`}
                       onClick={() => setAudioSlot(focusedBuilder.slot)}
                     >
-                      <div
-                        className="cp-station-video"
-                        style={{
-                          background: `radial-gradient(circle at 25% 25%, ${focusedBuilder.accentColor}30, transparent 55%), #0c1018`,
-                        }}
-                      >
+                      <span className="cp-station-accent-bar" aria-hidden="true" />
+                      <div className="cp-station-video">
                         {focusedBuilder.streamEmbedUrl ? (
                           <iframe
                             src={focusedBuilder.streamEmbedUrl}
@@ -533,10 +545,13 @@ export function ShowdownArenaDetailPage() {
                                 <span>{focusedBuilder.name}</span>
                                 <span className="cp-muted">@{focusedBuilder.handle}</span>
                               </span>
-                              <span className="cp-pill cp-pill-live">LIVE</span>
+                              <span className="cp-pill cp-pill-live">
+                                <span className="cp-live-dot" aria-hidden="true" />
+                                LIVE
+                              </span>
                             </div>
-                            <div style={{ textAlign: "center", padding: "32px 16px" }}>
-                              <div className="cp-display cp-display-md">{focusedBuilder.gameTitle}</div>
+                            <div style={{ textAlign: "center", padding: "24px 16px" }}>
+                              <div className="cp-display cp-display-lg">{focusedBuilder.gameTitle}</div>
                               <p className="cp-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
                                 {focusedBuilder.gamePitch}
                               </p>
@@ -563,19 +578,14 @@ export function ShowdownArenaDetailPage() {
                           style={{ padding: 0, textAlign: "left" }}
                           onClick={() => setAudioSlot(b.slot)}
                         >
-                          <div
-                            className="cp-station-video"
-                            style={{
-                              aspectRatio: "16 / 10",
-                              background: `radial-gradient(circle at 30% 25%, ${b.accentColor}30, transparent 60%), #0e131e`,
-                            }}
-                          >
+                          <span className="cp-station-accent-bar" aria-hidden="true" />
+                          <div className="cp-station-video" style={{ aspectRatio: "16 / 10" }}>
                             <span className="cp-station-label">
                               <span className="cp-station-slot">0{b.slot}</span>
                               <span>{b.name}</span>
                             </span>
                             <div>
-                              <div style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>{b.gameTitle}</div>
+                              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--cp-ink)" }}>{b.gameTitle}</div>
                               <div className="cp-mono cp-muted" style={{ fontSize: 11 }}>
                                 {b.engine} · Click for audio
                               </div>
@@ -598,12 +608,8 @@ export function ShowdownArenaDetailPage() {
                           setLayout("focus");
                         }}
                       >
-                        <div
-                          className="cp-station-video"
-                          style={{
-                            background: `radial-gradient(circle at 25% 25%, ${b.accentColor}30, transparent 60%), #0e131e`,
-                          }}
-                        >
+                        <span className="cp-station-accent-bar" aria-hidden="true" />
+                        <div className="cp-station-video">
                           {b.streamEmbedUrl ? (
                             <iframe
                               src={b.streamEmbedUrl}
@@ -617,12 +623,10 @@ export function ShowdownArenaDetailPage() {
                                   <span className="cp-station-slot">0{b.slot}</span>
                                   <span>{b.name}</span>
                                 </span>
-                                {sd.winnerSlot === b.slot && <span className="cp-pill cp-pill-amber">WINNER</span>}
+                                {sd.winnerSlot === b.slot && <span className="cp-pill cp-pill-accent">WINNER</span>}
                               </div>
                               <div>
-                                <div className="cp-display cp-display-md" style={{ color: "#fff" }}>
-                                  {b.gameTitle}
-                                </div>
+                                <div className="cp-display cp-display-md">{b.gameTitle}</div>
                                 <div className="cp-mono cp-muted" style={{ fontSize: 11.5, marginTop: 4 }}>
                                   {b.engine} · Click to focus &amp; hear audio
                                 </div>
@@ -647,61 +651,159 @@ export function ShowdownArenaDetailPage() {
                         }`}
                       >
                         <div className="cp-kicker">
-                          {t.minuteMark}:00 · {t.status === "locked" ? "DONE" : t.status === "voting" ? "VOTING NOW" : "LATER"}
+                          {t.minuteMark}:00 · {t.status === "locked" ? "LOCKED" : t.status === "voting" ? "VOTING" : "SCHEDULED"}
                         </div>
-                        <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
-                          Twist {t.order} · {winnerOpt ? winnerOpt.title : t.status === "voting" ? "Crowd is voting" : "Sealed until it lands"}
+                        <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>
+                          Twist {t.order}: {winnerOpt ? winnerOpt.title : t.status === "voting" ? "Crowd voting" : "Sealed"}
                         </div>
                       </div>
                     );
                   })}
-                  <div className={`cp-twist-step ${sd.status === "voting" ? "is-voting" : sd.status === "completed" ? "is-done" : ""}`}>
-                    <div className="cp-kicker">00:00 · {sd.status === "voting" ? "NOW" : sd.status === "completed" ? "DONE" : "LATER"}</div>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>Tools down · Final vote</div>
+                  <div
+                    className={`cp-twist-step ${sd.status === "voting" ? "is-voting" : sd.status === "completed" ? "is-done" : ""}`}
+                  >
+                    <div className="cp-kicker">
+                      00:00 · {sd.status === "voting" ? "OPEN" : sd.status === "completed" ? "DONE" : "FINAL"}
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>Tools down · Final vote</div>
                   </div>
                 </div>
 
-                {/* Focused Builder Metadata Card */}
-                {focusedBuilder && (
+                {/* Live Audience Standings / Vote Bars Card */}
+                {(sd.status === "voting" || sd.status === "completed") && (
                   <section className="cp-card">
-                    <div className="cp-row-between">
-                      <div className="cp-row" style={{ gap: 14 }}>
-                        <span className="cp-display" style={{ fontSize: 38, color: "#ff5a1f" }}>
-                          0{focusedBuilder.slot}
-                        </span>
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: 16 }}>{focusedBuilder.name}</div>
-                          <div className="cp-mono cp-muted" style={{ fontSize: 12 }}>
-                            @{focusedBuilder.handle}
+                    <div className="cp-card-head">
+                      <div>
+                        <div className="cp-kicker">AUDIENCE TALLY</div>
+                        <h2 className="cp-display cp-display-md">Live Audience Vote Bars</h2>
+                      </div>
+                      <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
+                        {detail.finalVote.total.toLocaleString("en-US")} ballots ·{" "}
+                        {detail.finalVote.sealed ? "Sealed until reveal" : "Unsealed"}
+                      </span>
+                    </div>
+                    <div className="cp-stack-sm">
+                      {sd.builders.map((b) => {
+                        const count = detail.finalVote.counts?.[b.slot] ?? 0;
+                        const pct =
+                          !detail.finalVote.sealed && detail.finalVote.total > 0
+                            ? Math.round((count / detail.finalVote.total) * 100)
+                            : 0;
+                        return (
+                          <div key={b.slot} className="cp-vote-bar">
+                            <div className="cp-row-between" style={{ fontSize: 12.5 }}>
+                              <span>
+                                <strong className="cp-mono" style={{ color: "var(--cp-accent-text)", marginRight: 6 }}>
+                                  0{b.slot}
+                                </strong>
+                                <strong>{b.name}</strong> <span className="cp-muted">· {b.gameTitle}</span>
+                              </span>
+                              <span className="cp-mono" style={{ fontWeight: 700 }}>
+                                {!detail.finalVote.sealed ? `${pct}% (${count})` : detail.finalVote.viewerChoice === b.slot ? "Your vote" : "Sealed"}
+                              </span>
+                            </div>
+                            <div className="cp-vote-bar-track">
+                              <div
+                                className={`cp-vote-bar-fill ${sd.winnerSlot === b.slot ? "is-live" : ""}`}
+                                style={{ width: `${!detail.finalVote.sealed ? pct : 0}%` }}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                      <div>
-                        <div className="cp-kicker">BUILDING</div>
-                        <strong>{focusedBuilder.gameTitle}</strong>
-                        <div className="cp-muted" style={{ fontSize: 12.5 }}>
-                          {focusedBuilder.gamePitch}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="cp-kicker" style={{ marginBottom: 4 }}>
-                          ENGINE AND AI STACK
-                        </div>
-                        <div className="cp-row">
-                          <span className="cp-tag">{focusedBuilder.engine}</span>
-                          {focusedBuilder.aiStack.map((tool) => (
-                            <span key={tool} className="cp-tag">
-                              {tool}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
+                        );
+                      })}
                     </div>
                   </section>
                 )}
+
+                {/* Concept 6 Structured "The Brief" Key/Value Spec Table */}
+                <section className="cp-card cp-card-flush">
+                  <div className="cp-row-between" style={{ padding: "12px 16px", borderBottom: "1px solid var(--cp-border)" }}>
+                    <div>
+                      <div className="cp-kicker">MATCH SPECIFICATION</div>
+                      <h2 className="cp-display cp-display-md">The Brief</h2>
+                    </div>
+                    {focusedBuilder && (
+                      <span className="cp-tag">
+                        Focus: 0{focusedBuilder.slot} · {focusedBuilder.name}
+                      </span>
+                    )}
+                  </div>
+                  <table className="cp-spec-table">
+                    <tbody>
+                      <tr>
+                        <th>Theme</th>
+                        <td>
+                          <strong>{sd.theme}</strong> · {sd.subtitle}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>Match Clock</th>
+                        <td className="cp-mono">
+                          {sd.durationMinutes} min build · {sd.votingDurationSeconds}s sealed final vote
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>Active Twists</th>
+                        <td>
+                          {lockedTwists.length > 0
+                            ? lockedTwists
+                                .map((t) => {
+                                  const w = t.options.find((o) => o.id === t.winningOptionId);
+                                  return `T${t.order} (${t.minuteMark}m): ${w ? w.title : t.title}`;
+                                })
+                                .join(" · ")
+                            : sd.twists.length > 0
+                              ? `${sd.twists.length} scheduled curveballs`
+                              : "Standard match (no twists)"}
+                        </td>
+                      </tr>
+                      {focusedBuilder && (
+                        <tr>
+                          <th>Focused Station</th>
+                          <td>
+                            <strong>
+                              0{focusedBuilder.slot} {focusedBuilder.name}
+                            </strong>{" "}
+                            (@{focusedBuilder.handle}) · {focusedBuilder.gameTitle}: {focusedBuilder.gamePitch}
+                          </td>
+                        </tr>
+                      )}
+                      {focusedBuilder && (
+                        <tr>
+                          <th>Focused Stack</th>
+                          <td>
+                            <div className="cp-row" style={{ gap: 6 }}>
+                              <span className="cp-tag">{focusedBuilder.engine}</span>
+                              {focusedBuilder.aiStack.map((tool) => (
+                                <span key={tool} className="cp-tag">
+                                  {tool}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      <tr>
+                        <th>All Stations</th>
+                        <td>
+                          <div className="cp-stack-sm" style={{ gap: 4 }}>
+                            {sd.builders.map((b) => (
+                              <div key={b.slot} style={{ fontSize: 12.5 }}>
+                                <span className="cp-mono" style={{ fontWeight: 700, marginRight: 6 }}>
+                                  0{b.slot}
+                                </span>
+                                <strong>{b.name}</strong> ({b.engine}) · <span className="cp-muted">{b.gameTitle}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </section>
               </div>
 
-              {/* Right Rail: Curveball Vote / Sealed Final Vote + Arena Chat */}
+              {/* Right Rail: Pitch a Twist / Curveball Vote / Sealed Final Vote + Arena Chat */}
               <div className="cp-stack">
                 {sd.status === "live" && activeTwist ? (
                   <section className="cp-card cp-card-accent">
@@ -710,9 +812,12 @@ export function ShowdownArenaDetailPage() {
                         <div className="cp-kicker">
                           TWIST {activeTwist.order} OF {sd.twists.length}
                         </div>
-                        <h2 className="cp-display cp-display-md">PICK THE CURVEBALL</h2>
+                        <h2 className="cp-display cp-display-md">Pitch a Twist · Vote Live</h2>
                       </div>
-                      <span className="cp-pill cp-pill-live">OPEN</span>
+                      <span className="cp-pill cp-pill-live">
+                        <span className="cp-live-dot" aria-hidden="true" />
+                        OPEN
+                      </span>
                     </div>
                     <p className="cp-muted" style={{ fontSize: 12.5, margin: "0 0 12px" }}>
                       Winner hits all {sd.builders.length} builders when the host locks this round.
@@ -734,27 +839,31 @@ export function ShowdownArenaDetailPage() {
                             <span className="cp-poll-fill" style={{ width: `${pct}%` }} />
                             <div className="cp-poll-option-body">
                               <div>
-                                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{opt.title}</div>
+                                <div style={{ fontWeight: 700, fontSize: 13 }}>{opt.title}</div>
                                 <div className="cp-muted" style={{ fontSize: 12 }}>
                                   {opt.description}
                                 </div>
                               </div>
-                              <strong className="cp-mono">{pct}%</strong>
+                              <div style={{ textAlign: "right" }}>
+                                <strong className="cp-mono">{pct}%</strong>
+                                <div className="cp-mono cp-subtle" style={{ fontSize: 11 }}>
+                                  {count}
+                                </div>
+                              </div>
                             </div>
                           </button>
                         );
                       })}
                     </div>
-                    <div className="cp-subtle" style={{ fontSize: 12, marginTop: 10 }}>
-                      {(detail.twistTallies[activeTwist.id]?.total ?? 0).toLocaleString("en-US")} votes so far, one per
-                      viewer
+                    <div className="cp-subtle cp-mono" style={{ fontSize: 11.5, marginTop: 10 }}>
+                      {(detail.twistTallies[activeTwist.id]?.total ?? 0).toLocaleString("en-US")} votes · one per viewer
                     </div>
                   </section>
                 ) : sd.status === "voting" || sd.status === "completed" ? (
                   <section className="cp-card cp-card-accent">
                     <div className="cp-kicker">FINAL VOTE</div>
                     <h2 className="cp-display cp-display-md" style={{ marginTop: 3 }}>
-                      WHO SHIPPED THE BEST GAME?
+                      Who shipped the best game?
                     </h2>
                     <p className="cp-muted" style={{ fontSize: 12.5, margin: "6px 0 12px" }}>
                       {detail.finalVote.sealed
@@ -780,7 +889,7 @@ export function ShowdownArenaDetailPage() {
                             {!detail.finalVote.sealed && <span className="cp-poll-fill" style={{ width: `${pct}%` }} />}
                             <div className="cp-poll-option-body">
                               <div className="cp-row">
-                                <span className="cp-mono" style={{ color: "#ff5a1f", fontWeight: 800 }}>
+                                <span className="cp-mono" style={{ color: "var(--cp-accent-text)", fontWeight: 800 }}>
                                   0{b.slot}
                                 </span>
                                 <div>
@@ -791,11 +900,7 @@ export function ShowdownArenaDetailPage() {
                                 </div>
                               </div>
                               <span className="cp-mono" style={{ fontWeight: 700 }}>
-                                {!detail.finalVote.sealed
-                                  ? `${pct}%`
-                                  : selected
-                                    ? "● Voted"
-                                    : "○"}
+                                {!detail.finalVote.sealed ? `${pct}%` : selected ? "● Voted" : "○"}
                               </span>
                             </div>
                           </button>
@@ -805,37 +910,66 @@ export function ShowdownArenaDetailPage() {
                   </section>
                 ) : (
                   <section className="cp-card">
-                    <div className="cp-kicker">ARENA CURVEBALLS</div>
-                    <p className="cp-muted" style={{ fontSize: 13, margin: "8px 0 0" }}>
-                      No curveball poll is open right now. Watch the twist strip for the next drop.
+                    <div className="cp-kicker">CURVEBALL RAIL</div>
+                    <h2 className="cp-display cp-display-md" style={{ marginTop: 3 }}>
+                      Pitch a Twist
+                    </h2>
+                    <p className="cp-muted" style={{ fontSize: 12.5, margin: "6px 0 10px" }}>
+                      No curveball ballot is open right now. Suggest a twist for the host to drop on the next mark.
                     </p>
+                    {data.session.profileId ? (
+                      <form onSubmit={handlePitchTwist} className="cp-row">
+                        <input
+                          className="cp-input"
+                          style={{ flex: 1 }}
+                          maxLength={180}
+                          placeholder="e.g. Reverse gravity for 10 minutes"
+                          value={twistPitch}
+                          onChange={(e) => setTwistPitch(e.target.value)}
+                        />
+                        <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
+                          Pitch
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="cp-subtle" style={{ fontSize: 12 }}>
+                        Sign in to pitch a twist or vote when a ballot opens.
+                      </div>
+                    )}
                   </section>
                 )}
 
                 <section className="cp-card">
                   <div className="cp-row-between" style={{ marginBottom: 10 }}>
-                    <h2 className="cp-display cp-display-md">ARENA CHAT</h2>
+                    <h2 className="cp-display cp-display-md">Arena Chat</h2>
                     <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
-                      Slow mode
+                      {detail.messages.length} msgs
                     </span>
                   </div>
                   <div className="cp-chat-feed">
-                    {detail.messages.map((m) => (
-                      <div key={m.id} className="cp-chat-line">
-                        {m.role === "system" ? (
-                          <div className="cp-notice" style={{ margin: "4px 0", padding: "7px 10px", fontSize: 12 }}>
-                            {m.body}
-                          </div>
-                        ) : (
-                          <>
-                            <strong style={{ color: m.role === "host" ? "#ff5a1f" : "var(--cp-ink)" }}>
-                              @{m.authorHandle}
-                            </strong>{" "}
-                            <span className="cp-muted">{m.body}</span>
-                          </>
-                        )}
-                      </div>
-                    ))}
+                    {detail.messages.length === 0 ? (
+                      <p className="cp-subtle" style={{ fontSize: 12.5, margin: 0 }}>
+                        No arena messages yet.
+                      </p>
+                    ) : (
+                      detail.messages.map((m) => (
+                        <div key={m.id} className="cp-chat-line">
+                          {m.role === "system" ? (
+                            <div className="cp-notice" style={{ margin: "4px 0", padding: "7px 10px", fontSize: 12 }}>
+                              {m.body}
+                            </div>
+                          ) : (
+                            <>
+                              <strong style={{ color: m.role === "host" ? "var(--cp-accent-text)" : "var(--cp-ink)" }}>
+                                @{m.authorHandle}
+                              </strong>{" "}
+                              {m.role === "host" && <span className="cp-pill cp-pill-accent">HOST</span>}{" "}
+                              <span className="cp-muted">{m.body}</span>
+                            </>
+                          )}
+                        </div>
+                      ))
+                    )}
                   </div>
                   {data.session.profileId && (
                     <form onSubmit={handleChat} className="cp-row" style={{ marginTop: 12 }}>

@@ -1,19 +1,67 @@
-/* AI Agents: each section is a settings card (24px inside, 18px corner, the lighter panel stock).
- * The theme flattens every .panel inside a page frame, so the card rule names the section. */
+/* AI Agents & Developers: 2-column settings bands with structured hairline cards and tables. */
 .account-page.agent-settings > .account-page-content {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 .account-page.agent-settings > .account-page-content > section.panel {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin: 0;
-  padding: 24px;
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+}
+.agent-killswitch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-2);
+}
+.agent-killswitch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.agent-killswitch-copy > p {
+  margin: 0;
+}
+.agent-panic-alert {
+  padding: 12px 14px;
+  border: 1px solid var(--live-signal);
+  border-radius: var(--radius-md, 6px);
+  background: var(--live-signal-bg, rgba(252, 88, 16, 0.12));
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.agent-panic-alert strong {
+  color: var(--live-signal-text, var(--live-signal));
+}
+.agent-subform {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.agent-deliveries-panel {
+  width: 100%;
+  margin-top: 10px;
+}
+.agent-row-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.agent-subheading {
+  font-size: 14px;
 }
 .agent-settings .panel > * {
   margin-block: 0;
@@ -51,18 +99,19 @@
   font: 600 14px / 1.4 var(--body);
 }
 
-/* Commands and the server URL sit on a dark plate with a light copy button, like a terminal. */
+/* Commands and the server URL sit on a crisp dark terminal surface with 1px hairline border. */
 .agent-snippet {
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--text);
-  color: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md, 6px);
+  background: #141818;
+  color: #ece8e0;
 }
 :root[data-theme="dark"] .agent-snippet {
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--ground);
+  color: var(--ink);
 }
 .agent-snippet-inline {
   display: flex;
@@ -251,9 +300,10 @@
 .agent-area {
   display: grid;
   gap: 6px;
-  padding: 12px 16px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md, 6px);
+  background: var(--surface-2);
 }
 .agent-area label {
   display: flex;

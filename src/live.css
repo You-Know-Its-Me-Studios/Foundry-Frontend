@@ -37,9 +37,17 @@ html:root .live-active-filters button {
   align-items: center;
   gap: 8px;
   border: 1px solid var(--line);
-  padding: 7px 10px;
-  background: var(--bg);
-  font-size: 14px;
+  border-radius: var(--radius-md, 6px);
+  padding: 6px 10px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+html:root .live-active-filters button:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
 }
 
 html:root .live-context-summary {
@@ -79,6 +87,9 @@ html:root .resource-section {
   margin-block: 1.2rem;
   padding: 1rem;
   border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-1);
+  color: var(--ink);
 }
 .identity-disclosure p {
   margin-block: 0.7rem;

@@ -32,9 +32,116 @@
   color: var(--ink);
   font-weight: 600;
 }
-/* Product cards (MarketCard) in the catalogue and store grids: a panel with the cover across its
-   top. Rooted on those pages' grids so the shared list-row card in browse.css keeps its look
-   everywhere else. The grid counts its own width, so it holds three across beside a filter column. */
+/* Concept 6 Marketplace shell stack, compact filter bar, master-detail split, and quick inspector. */
+.market-shell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.market-integrity-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-1);
+}
+.market-integrity-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+.market-integrity-copy p {
+  margin: 0;
+  max-width: 56ch;
+}
+.market-integrity-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.market-toggle-chip.selected,
+.market-toggle-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #141418);
+}
+.market-inline-filter-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-40);
+  margin: 0;
+}
+.market-inline-filter-head .button.selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #141418);
+}
+.market-filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.market-inline-filter-head .button.selected .market-filter-count {
+  background: rgba(20, 20, 24, 0.14);
+  color: var(--on-accent, #141418);
+}
+.market-filters-drawer {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-1);
+}
+.market-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px 24px;
+  align-items: start;
+}
+.market-filters-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.market-filter-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13.5px;
+}
+.market-master-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  min-width: 0;
+}
+@media (min-width: 1080px) {
+  .market-master-detail {
+    grid-template-columns: minmax(0, 1fr) 336px;
+  }
+}
+
+/* Product cards (MarketCard) in the catalogue and store grids: crisp 3-column Concept 6 grid
+   inside the master pane with 8px studio corners and 1px hairline borders. */
 .market-results {
   container: market-results / inline-size;
   min-width: 0;
@@ -42,114 +149,129 @@
 .market-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 14px;
   margin: 0;
   padding: 0;
 }
-@container market-results (min-width: 560px) {
+@container market-results (min-width: 480px) {
   .market-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@container market-results (min-width: 900px) {
+@container market-results (min-width: 720px) {
   .market-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* The platform card: a 16:9 cover, a 16px title, 14px facts in ink-2, a 1px line and 10px corners,
- * no shadow, and surface-2 under the pointer. */
 :is(.commerce-marketplace-page, .storefront-page) .market-grid > .market-card {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 0;
   min-width: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface-1);
-  transition: background-color 120ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-grid > .market-card:hover {
+  border-color: var(--line-strong);
   background: var(--surface-2);
+}
+:is(.commerce-marketplace-page, .storefront-page)
+  .market-grid
+  > .market-card:has(.market-inspect-btn[aria-pressed="true"]) {
+  border-color: var(--accent);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media-frame {
   position: relative;
   display: block;
+  width: 100%;
 }
-/* The card keeps its overflow visible for the rating badge's tip, so the cover rounds itself. Product
- * art sits in the catalogue's one 16:9 frame (R10). */
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media {
+  width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 0;
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  border-radius: 7px 7px 0 0;
   background: var(--surface-2);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media-caption {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 10px;
+  left: 10px;
   z-index: 3;
   pointer-events: none;
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-media-flag {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 2px 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
+  min-height: 22px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   background: var(--surface-1);
   color: var(--ink);
-  font: 600 12px/1.4 var(--font-sans);
+  font: 600 11.5px/1.3 var(--font-mono);
   letter-spacing: 0;
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-main {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px 18px 0;
+  gap: 7px;
+  padding: 14px 14px 0;
 }
 .market-card-category {
+  display: inline-flex;
+  align-self: flex-start;
   margin: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
   color: var(--ink-2);
-  font: 600 12px/1.4 var(--font-sans);
-  letter-spacing: 0.08em;
+  font: 600 11px/1.35 var(--font-mono);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-/* The public pages' theme sizes every h2 for a reading page; a card names one product, at 16px. */
+/* The public pages' theme sizes every h2 for a reading page; a card names one product, at 15.5px. */
 .app-content[data-application="foundry"] :is(.commerce-marketplace-page, .storefront-page) {
   & .market-card .browse-card-title h2 {
-    font: 600 16px/1.3 var(--font-sans);
+    font: 600 15.5px/1.3 var(--font-sans);
     letter-spacing: 0;
   }
   & .market-grid > .browse-creator-prompt h2 {
     margin: 0;
-    font: 600 24px/1.15 var(--font-display);
+    font: 600 22px/1.15 var(--font-display);
     letter-spacing: -0.01em;
   }
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-secondary {
-  color: var(--foundry-muted);
-  font: 400 14px/1.5 var(--font-sans);
+  color: var(--ink-2);
+  font: 400 13px/1.4 var(--font-sans);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-description {
   max-width: none;
-  color: var(--foundry-muted);
-  font-size: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
   line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .market-card-platforms {
   margin: 0;
-  color: var(--foundry-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 .market-card-labels {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 .market-card-labels > .badge {
   white-space: nowrap;
@@ -159,25 +281,282 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 14px 18px 18px;
-  padding: 12px 0 0;
+  gap: 8px 10px;
+  margin: 12px 14px 14px;
+  padding: 10px 0 0;
   border: 0;
-  border-top: 1px solid var(--foundry-line);
+  border-top: 1px solid var(--line);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-price {
-  font: 600 20px/1 var(--font-display);
+  font: 700 18px/1 var(--font-mono);
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-actions {
-  flex-wrap: nowrap;
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
   margin-left: auto;
+  flex: 1 1 auto;
 }
 :is(.commerce-marketplace-page, .storefront-page) .market-card .browse-card-actions .button {
-  min-height: var(--control-40);
-  padding: 0 14px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
   white-space: nowrap;
+}
+.market-inspect-btn[aria-pressed="true"],
+.market-inspect-btn.is-selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #141418);
+}
+.market-card-split-note {
+  flex: 1 0 100%;
+  text-align: right;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------- Pinned Right-Hand Quick Inspector ---------- */
+.market-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-1);
+  min-width: 0;
+}
+@media (min-width: 1080px) {
+  .market-inspector {
+    position: sticky;
+    top: calc(var(--site-header-height, 53px) + 16px);
+    max-height: calc(100dvh - var(--site-header-height, 53px) - 32px);
+    overflow-y: auto;
+  }
+}
+.market-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.market-inspector-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.market-inspector-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.market-inspector-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.market-inspector-title-block h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.market-inspector-title-block h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.market-inspector-title-block h2 a:hover {
+  color: var(--accent-text);
+}
+.market-inspector-byline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.market-inspector-byline a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.market-inspector-byline a:hover {
+  color: var(--accent-text);
+}
+.market-inspector-price {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.market-inspector-summary {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.market-inspector-platforms {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+.market-inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.market-inspector-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.market-inspector-sec-head h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.market-inspector-mini-link {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.market-inspector-mini-link:hover {
+  text-decoration: underline;
+}
+.market-inspector-mono {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.market-inspector-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.market-inspector-xray-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.market-inspector-tier {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.market-inspector-tier.is-good {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 35%, transparent);
+}
+.market-inspector-tier.is-warn {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+}
+.market-inspector-tier.is-danger {
+  background: var(--error-bg);
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+}
+.market-inspector-specs {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  font-size: 12.5px;
+}
+.market-inspector-specs > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+.market-inspector-specs > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.market-inspector-specs dt {
+  color: var(--ink-3);
+  flex: none;
+}
+.market-inspector-specs dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.market-inspector-specs dd.is-clean {
+  color: var(--success);
+  font-weight: 600;
+}
+.market-inspector-specs dd.is-warn {
+  color: var(--warning);
+  font-weight: 600;
+}
+.market-inspector-free-split {
+  display: grid;
+  gap: 6px;
+}
+.market-inspector-free-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  border: 1px solid var(--line-strong);
+}
+.market-inspector-actions {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+.market-inspector-actions > .button {
+  width: 100%;
+  justify-content: center;
+}
+.market-inspector-actions > .text-link {
+  justify-self: center;
+  font-size: 13px;
 }
 /* Few results: the invitation to sell fills the rest of the last row of cards, a ruled block
  * rather than a dashed box. */
@@ -406,7 +785,8 @@
   aspect-ratio: 16 / 9;
   padding: 12px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--surface-2);
 }
 .commerce-product-preview > img,
@@ -626,7 +1006,7 @@
  * desktop. */
 @media (min-width: 1001px) {
   .market-product-layout > .market-purchase.commerce-purchase-panel {
-    max-height: calc(100dvh - var(--family-bar-height, 56px) - 48px);
+    max-height: calc(100dvh - var(--family-bar-height, 52px) - 48px);
     overflow-y: auto;
   }
 }
@@ -702,6 +1082,25 @@
 .market-product-page .commerce-purchase-actions .button {
   min-height: var(--control-44);
   padding: 0 20px;
+}
+.commerce-purchase-split {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.commerce-purchase-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 /* Release, delivery and date as a ruled spec sheet (.detail-specs), then the license and refund
  * terms as two text disclosures on one line. */
@@ -1056,7 +1455,7 @@
 }
 .storefront-page .market-card .browse-card-actions .button:hover {
   background: transparent;
-  color: var(--foundry-accent);
+  color: var(--accent-text);
 }
 /* ---------- Cart ----------
  * One card per seller (its products, then the discount code and checkout), beside a tan note on

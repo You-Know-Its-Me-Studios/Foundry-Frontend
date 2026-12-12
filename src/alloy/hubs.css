@@ -483,9 +483,10 @@
   flex: 0 0 38px;
   width: 38px;
   height: 38px;
+  border: 1px solid var(--alloy-border);
   border-radius: var(--radius-md);
   background: var(--alloy-raised);
-  color: var(--alloy-accent);
+  color: var(--alloy-link);
 }
 .alloy-app .alloy-space-type-card-head > div {
   display: flex;
@@ -1454,7 +1455,7 @@
   gap: 8px;
   min-width: 0;
 }
-/* The Hub's artwork, or its initials on a copper tile like a Hub in the rail. */
+/* The Hub's artwork, or its initials on a signal accent tile like a Hub in the rail. */
 .alloy-app .alloy-hub-invite-artwork {
   display: grid;
   flex: none;
@@ -1767,18 +1768,20 @@
   gap: 8px;
   max-width: 240px;
   min-width: 0;
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 8px 0 4px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--alloy-text);
   font: 600 16px/1.2 var(--font-condensed);
   text-align: left;
   cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 .alloy-app .alloy-hub-header-switcher:hover,
 .alloy-app .alloy-hub-header-switcher[aria-expanded="true"] {
+  border-color: var(--alloy-border);
   background: var(--alloy-hover);
 }
 .alloy-app .alloy-hub-header-monogram {
@@ -1827,16 +1830,19 @@
   justify-content: center;
   gap: 6px;
   min-height: 0;
+  margin-bottom: -1px;
   padding: 0 12px;
   border: 0;
+  border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
-  box-shadow: inset 0 -2px 0 transparent;
+  box-shadow: none;
   color: var(--alloy-secondary);
   font: 600 14px/1 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 .alloy-app .alloy-hub-header-tab:hover {
   background: transparent;
@@ -1845,12 +1851,13 @@
 .alloy-app .alloy-hub-header-tab.is-active,
 .alloy-app .alloy-hub-header-tab[aria-current="page"] {
   background: transparent;
-  box-shadow: inset 0 -2px 0 var(--alloy-accent);
+  border-bottom-color: var(--alloy-accent);
+  box-shadow: none;
   color: var(--alloy-text);
 }
 .alloy-app .alloy-hub-header-tab.is-active > svg,
 .alloy-app .alloy-hub-header-tab[aria-current="page"] > svg {
-  color: var(--alloy-accent);
+  color: var(--alloy-link);
 }
 .alloy-app .alloy-hub-tab-short,
 .alloy-app .alloy-hub-header-ctx-short {
@@ -1895,9 +1902,9 @@
   border-color: var(--alloy-text);
 }
 .alloy-app .alloy-hub-header-locks.has-conflict {
-  border-color: var(--alloy-warning-border);
-  background: var(--alloy-warning-bg);
-  color: var(--alloy-warning);
+  border-color: var(--alloy-blocker-border);
+  background: var(--alloy-blocker-bg);
+  color: var(--alloy-blocker-text);
 }
 .alloy-app .alloy-hub-header-ctx,
 .alloy-app .alloy-hub-header-test {

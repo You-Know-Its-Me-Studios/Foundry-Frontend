@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppContext } from "../app/state";
 import { makeSeed } from "../../tests/fixtures/domain-data";
 import { PersonCard, ProjectCard, ProjectMedia } from "../components/ui";
+import { ProjectsDirectory } from "../components/ProjectsDirectory";
 import { ProfessionalSections } from "../components/ProfileFeatures";
 import type { Profile, Project } from "../domain/models";
 import { DISCIPLINE_OPTIONS } from "../domain/collaboration";
@@ -217,5 +218,38 @@ describe("bounded truthful discovery evidence", () => {
       headings.indexOf("Professional Experience")
     );
     expect(headings.filter(title => title === "Selected Work")).toHaveLength(1);
+  });
+  it("switches the pinned project preview pane when selecting another project in ProjectsDirectory", async () => {
+    const alpha = project({
+      id: "proj-alpha",
+      name: "Alpha Engine",
+      tagline: "Deterministic ECS runtime",
+      openRoleCount: 2,
+      openRoleTitles: ["Rust Programmer", "Audio Designer"],
+      stack: ["Rust", "WebGPU"]
+    });
+    const beta = project({
+      id: "proj-beta",
+      name: "Beta Studio",
+      tagline: "Tilemap pipeline for browser games",
+      recruitment: "closed",
+      openRoleCount: 0,
+      openRoleTitles: [],
+      stack: ["TypeScript"]
+    });
+
+    await render(<ProjectsDirectory projects={[alpha, beta]} />);
+    const pane = host.querySelector('aside[aria-label="Project preview"]')!;
+    expect(pane).not.toBeNull();
+    expect(pane.textContent).toContain("Alpha Engine");
+    expect(pane.textContent).toContain("Rust Programmer");
+    expect(pane.querySelector('a[href="/projects/proj-alpha"]')).not.toBeNull();
+
+    const previewBeta = host.querySelector<HTMLButtonElement>('button[aria-label="Preview Beta Studio"]')!;
+    expect(previewBeta).not.toBeNull();
+    await act(async () => previewBeta.click());
+    expect(pane.textContent).toContain("Beta Studio");
+    expect(pane.textContent).toContain("Tilemap pipeline for browser games");
+    expect(pane.querySelector('a[href="/projects/proj-beta"]')).not.toBeNull();
   });
 });

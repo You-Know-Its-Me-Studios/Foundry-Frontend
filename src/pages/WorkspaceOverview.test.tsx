@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, type ReactNode } from "react";
+import { act, createContext, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,14 +7,25 @@ import type { WorkspaceSummary } from "../services/workspace";
 
 const mocks = vi.hoisted(() => ({
   workspace: undefined as WorkspaceSummary | undefined,
-  unread: 0
+  unread: 0,
+  expansions: {} as Record<string, unknown>,
+  appContext: null as ReturnType<typeof createContext<any>> | null
 }));
 
-vi.mock("../app/state", () => ({
-  useWorkspaceSummary: () => ({ workspace: mocks.workspace, workspaceLoading: false })
-}));
+vi.mock("../app/state", async () => {
+  const { createContext: makeContext } = await import("react");
+  mocks.appContext = makeContext<any>(null);
+  return {
+    AppContext: mocks.appContext,
+    useWorkspaceSummary: () => ({ workspace: mocks.workspace, workspaceLoading: false })
+  };
+});
 vi.mock("../app/expansion", () => ({
+  expansionServices: { commerce: { pricing: vi.fn() } },
   useExpansion: (key: string) => {
+    if (key in mocks.expansions) {
+      return { data: mocks.expansions[key], loading: false, error: undefined, refresh: vi.fn() };
+    }
     if (key.startsWith("notifications:")) {
       return { data: { items: [] }, loading: false, error: undefined, refresh: vi.fn() };
     }
@@ -66,6 +77,7 @@ beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   mocks.workspace = undefined;
   mocks.unread = 0;
+  mocks.expansions = {};
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -150,5 +162,131 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("Tests");
     expect(text).toContain("Library & Files");
     expect(text).toContain("Recruiting");
+  });
+
+  it("renders the Concept 6 bento overview with real KPI metrics, projects table, payout split, 0%-fee tests, and files table", async () => {
+    mocks.workspace = baseSummary({
+      areas: ["projects", "storefront", "library"],
+      counts: {
+        ...baseSummary().counts,
+        projects: 1,
+        products: 3,
+        orders: 2
+      },
+      ownedProjectIds: ["proj-1"],
+      stores: [{ id: "store-1", name: "Forge Works", owner: true, published: true, invitation: false }]
+    });
+    mocks.unread = 3;
+    mocks.expansions = {
+      "workspace-overview:basic-summary": {
+        totals: {
+          profileViews: 10,
+          projectViews: 120,
+          productViews: 45,
+          courseViews: 0,
+          storefrontViews: 85,
+          totalViews: 260,
+          downloads: 18,
+          enrollments: 0,
+          followers: 12,
+          publishedProjects: 1,
+          publishedProducts: 3,
+          publishedCourses: 0
+        }
+      },
+      "workspace-overview:testing": {
+        reputation: { tier: "trusted" },
+        activeClaims: [{ claim: { id: "c-1" } }],
+        pastClaims: [],
+        hostedRequests: [
+          {
+            id: "tr-1",
+            title: "Starlight Runner Alpha",
+            alloyHubId: "hub-1",
+            gameId: "g-1",
+            pendingSubmissionsCount: 2
+          }
+        ],
+        directPayments: []
+      },
+      "workspace-overview:files": {
+        total: 4,
+        page: 1,
+        pageSize: 5,
+        folder: null,
+        breadcrumbs: [],
+        items: [
+          {
+            key: "market:f-1",
+            id: "f-1",
+            source: "market",
+            kind: "file",
+            name: "dungeon-kit-v2.zip",
+            size: 12_500_000,
+            inspectionState: "passed",
+            modifiedAt: "2026-12-01T00:00:00Z",
+            createdAt: "2026-12-01T00:00:00Z",
+            folderId: null,
+            revision: 1
+          }
+        ]
+      },
+      "workspace-overview:glint-games": {
+        items: [
+          {
+            id: "g-1",
+            title: "Starlight Runner",
+            slug: "starlight-runner",
+            state: "published",
+            build: { size: 4_000_000, fileCount: 12, bytes: 4_000_000, updatedAt: "2026-12-01T00:00:00Z" }
+          }
+        ]
+      },
+      "workspace-overview:alloy-hubs": [{ id: "hub-1", name: "Starlight Runner" }],
+      "workspace-overview:pricing": {
+        pricing: {},
+        membership: { tier: "pro", name: "Pro", premium: true, platformFeeBps: 500 }
+      }
+    };
+    const Provider = mocks.appContext!.Provider;
+    await render(
+      <Provider
+        value={{
+          data: {
+            session: { profileId: "person-1" },
+            memberships: [],
+            projects: [
+              {
+                id: "proj-1",
+                ownerId: "person-1",
+                name: "Starlight Runner",
+                stage: "prototype",
+                status: "published",
+                recruitment: "open",
+                openRoleCount: 2,
+                updatedAt: "2026-12-10T12:00:00Z",
+                pulse: { activityTier: "active_today", lastActiveAt: "2026-12-10T12:00:00Z", tasksClosedLast7d: 4, latestBuildAt: null }
+              }
+            ]
+          }
+        }}
+      >
+        <WorkspaceOverview />
+      </Provider>
+    );
+    const text = host.textContent || "";
+    expect(text).toContain("Starlight Runner");
+    expect(text).toContain("Active today");
+    expect(text).toContain("Published");
+    expect(text).toContain("Forge Works");
+    expect(text).toContain("95%");
+    expect(text).toContain("Foundry fee 5%");
+    expect(text).toContain("0% Foundry Fee");
+    expect(text).toContain("Trusted");
+    expect(text).toContain("dungeon-kit-v2.zip");
+    expect(text).toContain("Clean");
+    expect(text).toContain("3 unread messages");
+    expect(host.querySelectorAll(".ws-kpi-card")).toHaveLength(4);
+    expect(host.querySelector(".ws-studio-table")).not.toBeNull();
   });
 });

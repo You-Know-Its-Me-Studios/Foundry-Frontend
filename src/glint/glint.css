@@ -1,11 +1,11 @@
-/* Glint on the platform system (styles/tokens.css): the same palette, type, components and ruled
- * structure as Foundry and Alloy. brand.css maps Glint's older names onto the tokens; this sheet
- * uses the tokens themselves. The arcade's accent is lime and Studio's is emerald.
- *   - Lime is a fill under dark text: primary buttons, the Play button, chosen chips, the sale
- *     badge and count badges. Every link, indicator line, selected edge and accent-coloured word
- *     uses --accent-text, which holds contrast on both grounds.
- *   - Cards are kept for games (art in fixed 16:9 tiles and a 920 by 430 header); everything else
- *     is type on the page ground, divided by 1px rules.
+/* Glint on the platform system (styles/tokens.css): the same warm industrial palette, type,
+ * crisp 1px hairlines and ruled structure as Foundry and Alloy. brand.css maps Glint's older names
+ * onto the tokens; this sheet uses the tokens themselves.
+ *   - Signal accent is a fill under black ink (--on-accent): primary buttons, the Play button,
+ *     chosen chips, the sale badge and count badges. Every link, indicator line, selected edge and
+ *     accent-coloured word uses --accent-text, which holds contrast on both grounds.
+ *   - Cards are kept for games (art in fixed 16:9 tiles and a 920 by 430 header) with crisp 1px
+ *     hairlines and 8px corners; everything else is type on the page ground, divided by 1px rules.
  * Order in this file:
  *   1. Shared structure: type, links, buttons, fields, tabs, chips, badges, notes and sections.
  *   2. The arcade (.glint-arcade-site): its frame, the featured game, shelves, walls and every
@@ -14,7 +14,7 @@
  *   4. Glint Studio (.glint-studio-site): the release log and every Studio sheet. */
 
 .glint-site {
-  --glint-bar-height: 57px;
+  --glint-bar-height: calc(var(--family-bar-height, 52px) + 1px);
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -117,8 +117,8 @@
  * ========================================================================= */
 
 /* ---------- Buttons ---------- */
-/* Secondary by default: elevated glass inside a crisp border. 40px (36 small, 44 large), 6px
- * corners, 14px/600 Plex Sans, 16px either side, and an 8px gap beside a 16px icon. */
+/* Secondary by default: crisp surface-1 inside a 1px hairline border. 40px (36 small, 44 large),
+ * 6px corners, 14px/600 Plex Sans, 16px either side, and an 8px gap beside a 16px icon. */
 .glint-button {
   display: inline-flex;
   align-items: center;
@@ -128,8 +128,8 @@
   padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
+  background: var(--surface-1);
+  box-shadow: none;
   color: var(--ink);
   font: 600 14px/1.2 var(--font-sans);
   text-decoration: none;
@@ -138,8 +138,6 @@
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    box-shadow 180ms ease,
-    transform 140ms ease,
     color 140ms ease;
 }
 .glint-button > svg {
@@ -148,44 +146,35 @@
   height: 16px;
 }
 .glint-button:hover:not(:disabled, [aria-disabled="true"]) {
-  border-color: var(--accent-border);
-  background: var(--surface-glass-hover);
-  box-shadow: var(--specular-top), var(--shadow-glow-soft);
-  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: none;
 }
 /* A toggle that is on (Following, On your wishlist): the accent's tint inside its text colour. */
 .glint-button:is(.is-active, [aria-pressed="true"]) {
   border-color: var(--accent-text);
   background: var(--accent-tint);
-  box-shadow: 0 0 16px -6px var(--glow);
+  box-shadow: none;
   color: var(--ink);
 }
-/* Primary: luminous electric accent fill with specular top sheen and soft outer glow. */
+/* Primary: flat industrial signal accent with black ink. */
 .glint-button-accent {
-  border-color: color-mix(in srgb, var(--accent) 82%, #ffffff);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent) 86%, #ffffff) 0%,
-    var(--accent) 100%
-  );
-  box-shadow: var(--specular-btn), 0 0 20px -4px var(--glow), 0 3px 10px rgba(0, 0, 0, 0.24);
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: none;
   color: var(--on-accent);
 }
 .glint-button-accent:hover:not(:disabled, [aria-disabled="true"]) {
-  border-color: color-mix(in srgb, var(--accent-hover) 80%, #ffffff);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent-hover) 86%, #ffffff) 0%,
-    var(--accent-hover) 100%
-  );
-  box-shadow: var(--specular-btn), var(--shadow-glow);
-  transform: translateY(-1px);
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  box-shadow: none;
+  color: var(--on-accent);
 }
 .glint-button-accent:active:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--accent-pressed);
   background: var(--accent-pressed);
-  box-shadow: var(--specular-btn);
-  transform: translateY(0);
+  box-shadow: none;
+  color: var(--on-accent);
 }
 .glint-button-danger {
   border-color: var(--error);
@@ -209,8 +198,8 @@
   cursor: not-allowed;
 }
 
-/* Glint's signature: the Play button is a lime plate with one 10px cut corner. The plate is a layer
- * behind the label, so the cut never clips the focus ring. */
+/* Glint's signature: the Play button is a flat signal plate with one 10px cut corner. The plate is
+ * a layer behind the label, so the cut never clips the focus ring. */
 .glint-button-play {
   position: relative;
   z-index: 0;
@@ -220,7 +209,6 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  filter: drop-shadow(0 0 14px var(--glow));
   color: var(--on-accent);
   font-size: 16px;
 }
@@ -233,18 +221,15 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent) 88%, #ffffff) 0%,
-    var(--accent) 100%
-  );
+  background: var(--accent);
   clip-path: var(--glint-cut-action);
+  transition: background-color 140ms ease;
 }
 .glint-button-play:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
-  filter: drop-shadow(0 0 22px var(--glow));
+  color: var(--on-accent);
 }
 .glint-button-play:hover:not(:disabled, [aria-disabled="true"])::after {
   background: var(--accent-hover);
@@ -593,12 +578,22 @@
   background: var(--error-bg);
   color: var(--error);
 }
+.glint-live-badge {
+  border: 1px solid color-mix(in srgb, var(--live-signal) 34%, var(--line));
+  background: var(--live-signal-bg);
+  color: var(--live-signal-text);
+}
 .glint-live-dot {
   flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--success);
+  background: var(--live-signal);
+}
+.glint-live-badge.is-waiting {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .glint-live-badge.is-waiting .glint-live-dot {
   background: var(--accent-text);
@@ -690,31 +685,32 @@
 }
 
 /* ---------- Family bar ---------- */
-/* Free play left this month, ahead of the bar's controls, in frosted obsidian glass. */
+/* Free play left this month, ahead of the bar's controls, as a crisp 1px hairline meter chip. */
 .glint-arcade-site a.glint-ticket-stub {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 32px;
   padding: 0 11px;
-  border: 1px solid color-mix(in srgb, var(--app-glint-bar-accent) 34%, var(--family-bar-field-edge));
+  border: 1px solid var(--family-bar-field-edge, var(--line-strong));
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-glint-bar-accent) 10%, var(--family-bar-field-bg));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  color: var(--family-bar-ink);
+  background: var(--family-bar-field-bg, var(--surface-2));
+  box-shadow: none;
+  color: var(--family-bar-ink, var(--ink));
   font: 600 13px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 160ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 .glint-arcade-site a.glint-ticket-stub > svg {
-  color: var(--app-glint-bar-accent);
+  color: var(--app-glint-bar-accent, var(--accent));
 }
 .glint-arcade-site a.glint-ticket-stub:hover {
-  border-color: var(--app-glint-bar-accent);
-  background: color-mix(in srgb, var(--app-glint-bar-accent) 16%, var(--family-bar-field-bg));
-  box-shadow: 0 0 16px -4px rgba(200, 255, 46, 0.45);
-  color: var(--family-bar-ink);
+  border-color: var(--app-glint-bar-accent, var(--accent));
+  background: color-mix(in srgb, var(--app-glint-bar-accent, var(--accent)) 12%, var(--family-bar-field-bg, var(--surface-2)));
+  box-shadow: none;
+  color: var(--family-bar-ink, var(--ink));
 }
 .glint-arcade-site a.glint-ticket-stub.is-low {
   border-color: var(--family-bar-warning);
@@ -728,7 +724,7 @@
   min-width: 0;
 }
 .glint-arcade-site .app-rail {
-  max-height: calc(100dvh - var(--site-header-height, 57px));
+  max-height: calc(100dvh - var(--site-header-height, var(--glint-bar-height, 53px)));
   overflow: hidden;
 }
 .glint-arcade-site .app-rail-scroll {
@@ -738,8 +734,9 @@
 .glint-arcade-site .app-rail-foot {
   position: relative;
   z-index: 2;
+  border-top: 1px solid var(--line);
   background: var(--surface-1);
-  box-shadow: 0 -12px 16px -12px color-mix(in srgb, var(--ground) 90%, transparent);
+  box-shadow: none;
 }
 @media (min-width: 768px) and (pointer: fine) {
   .glint-arcade-site .app-rail-item {
@@ -839,22 +836,23 @@
 }
 
 /* ---------- The featured game ---------- */
-/* One luminous glass card: cover at 920 by 430 header ratio, then copy beside Play button. */
+/* One crisp studio showcase card: cover at 920 by 430 header ratio, then copy beside Play button. */
 .glint-marquee {
   display: grid;
   grid-template-areas: "art" "plate" "play";
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-xl);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
 }
 .glint-arcade-site a.glint-marquee-art {
   display: block;
   grid-area: art;
   aspect-ratio: 920 / 430;
   overflow: hidden;
+  border-bottom: 1px solid var(--line);
   background: var(--surface-2);
   text-decoration: none;
 }
@@ -870,7 +868,7 @@
   align-items: flex-start;
   grid-area: plate;
   min-width: 0;
-  padding: 20px 24px 24px;
+  padding: 18px 22px 20px;
 }
 .glint-marquee-plate .glint-eyebrow {
   margin-bottom: 6px;
@@ -946,12 +944,12 @@
   padding-right: 16px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
   color: var(--ink-2);
   text-decoration: none;
-  transition: border-color 160ms ease, box-shadow 180ms ease, transform 150ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 .glint-continue-art {
   display: block;
@@ -985,11 +983,10 @@
   white-space: nowrap;
 }
 .glint-arcade-site a.glint-continue-item:is(:hover, :focus-visible) {
-  border-color: var(--accent-border);
-  background: var(--surface-glass-hover);
-  box-shadow: var(--specular-top), var(--shadow-glow-soft);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: none;
   color: var(--ink);
-  transform: translateY(-1px);
 }
 
 /* ---------- The chart: a ranked table ---------- */
@@ -1161,23 +1158,22 @@
   }
 }
 
-/* A game card: elevated glass card with luminous lime border hover and gentle lift. */
+/* A game card: crisp studio card with 1px hairline border and 8px corners. */
 .glint-tile {
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
-  transition: border-color 160ms ease, box-shadow 180ms ease, transform 160ms ease, background-color 140ms ease;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 .glint-tile:hover {
-  border-color: var(--accent-border);
-  background: var(--surface-glass-hover);
-  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
-  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  background: var(--surface-1);
+  box-shadow: none;
 }
 .glint-arcade-site a.glint-tile-cover {
   position: relative;
@@ -1185,6 +1181,7 @@
   flex: none;
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-bottom: 1px solid var(--line);
   background: var(--surface-2);
   text-decoration: none;
 }
@@ -1228,9 +1225,9 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
-  padding: 12px 12px 16px 16px;
+  padding: 12px 12px 14px 14px;
 }
 .glint-tile-head {
   display: flex;
@@ -1314,7 +1311,7 @@
 }
 
 /* ---------- Glint Pass band ---------- */
-/* An elevated glass-bento callout band with a luminous electric-lime corner aura. */
+/* A crisp recessed callout band framed by a 1px hairline border. */
 .glint-band {
   position: relative;
   display: flex;
@@ -1322,15 +1319,12 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px 40px;
-  padding: 26px 28px;
+  padding: 20px 24px;
   overflow: hidden;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(56% 120% at 96% 50%, var(--glow) 0%, transparent 70%),
-    radial-gradient(40% 100% at 8% 0%, var(--glow-2) 0%, transparent 72%),
-    var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow: none;
 }
 .glint-band-copy {
   display: grid;
@@ -1344,28 +1338,25 @@
 }
 
 /* ---------- The arcade before its first game ---------- */
-/* Luminous electric-lime hero stage above three glass-bento play-time tier cards. */
+/* Crisp studio header card above three structured play-time tier cards. */
 .glint-opening {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 28px;
 }
 .glint-opening-copy {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  padding: 36px 32px;
+  gap: 12px;
+  padding: 28px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(62% 110% at 92% 0%, var(--glow) 0%, transparent 70%),
-    radial-gradient(48% 90% at 12% 100%, var(--glow-2) 0%, transparent 72%),
-    var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card), var(--shadow-glow-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
 }
 .glint-opening-ribbon {
   position: absolute;
@@ -1374,10 +1365,10 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.25;
 }
 :root:not([data-theme="dark"]) .glint-opening-ribbon {
-  opacity: 0.42;
+  opacity: 0.18;
 }
 .glint-opening-copy > :not(.glint-opening-ribbon) {
   position: relative;
@@ -1385,17 +1376,14 @@
 }
 @media (max-width: 719px) {
   .glint-opening-copy {
-    padding: 24px 20px;
+    padding: 20px;
   }
   .glint-band {
-    padding: 20px;
+    padding: 18px 20px;
   }
 }
 .glint-arcade-site .glint-opening-copy h1 {
-  background: var(--heading-sheen);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
   font-size: clamp(32px, 4.2vw, 44px);
   font-weight: 700;
   line-height: 1.08;
@@ -1415,22 +1403,20 @@
   align-content: start;
   gap: 6px;
   min-width: 0;
-  padding: 20px 22px;
+  padding: 18px 20px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
-  transition: border-color 160ms ease, box-shadow 180ms ease;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+  transition: border-color 140ms ease;
 }
 .glint-terms-list > div:hover {
-  border-color: var(--accent-border);
+  border-color: var(--line-strong);
 }
 .glint-terms-list > div:last-child {
-  border-color: var(--accent-border);
-  background:
-    radial-gradient(80% 75% at 100% 0%, var(--glow) 0%, transparent 72%),
-    var(--surface-glass);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
 }
 .glint-terms-list dt {
   color: var(--ink);
@@ -1696,12 +1682,13 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
+  background: var(--surface-2);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
-  color: var(--ink-soft);
+  color: var(--ink-2);
 }
 .glint-creator .glint-button {
   min-height: var(--control-36);
@@ -4554,8 +4541,9 @@
   color: var(--success);
 }
 .studio-status-badge.is-blocked {
-  background: var(--error-bg);
-  color: var(--error);
+  border: 1px solid color-mix(in srgb, var(--live-signal) 34%, var(--line));
+  background: var(--live-signal-bg);
+  color: var(--live-signal-text);
 }
 .studio-status-badge.is-checking {
   background: var(--warning-bg);
@@ -5023,7 +5011,8 @@
   display: grid;
   gap: 16px;
   margin-bottom: 24px;
-  padding: 20px 24px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface-2);
 }

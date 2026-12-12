@@ -1,7 +1,7 @@
-/* Alloy on the platform tokens (styles/tokens.css): Alloy's variable names mapped onto the one
- * palette and shape scale, then Alloy's bench metrics (14px text, 32px controls for a fine pointer,
- * 44px under a coarse one) and the shared primitives at that scale. Every colour comes from the
- * tokens; [data-surface="alloy"] picks Alloy's copper accent. */
+/* Alloy on the platform tokens (styles/tokens.css): Alloy's variable names mapped onto the
+ * unified studio palette and shape scale, then Alloy's bench metrics (14px text, 32px controls for
+ * a fine pointer, 44px under a coarse one) and shared primitives at that scale. Every colour comes
+ * from tokens.css so Foundry, Alloy, and Glint feel like one studio product. */
 
 /* Colours are mapped where the theme is set: the Alloy root, and any Alloy island that sets its
  * own data-theme. Alloy's shell, panes and dialogs inherit the resolved colours. */
@@ -27,6 +27,8 @@
   --alloy-accent-ink: var(--on-accent);
   --alloy-accent-soft: var(--accent-tint);
   --alloy-accent-soft-ink: var(--accent-text);
+  --alloy-surface-accent: var(--surface-accent);
+  --alloy-surface-accent-text: var(--surface-accent-text);
   --alloy-primary: var(--accent);
   --alloy-primary-hover: var(--accent-hover);
   --alloy-primary-pressed: var(--accent-pressed);
@@ -40,6 +42,11 @@
   --alloy-warning-border: var(--warning);
   --alloy-error-text: var(--error);
   --alloy-danger: var(--error);
+  --alloy-live-signal: var(--live-signal);
+  --alloy-blocker: var(--live-signal);
+  --alloy-blocker-text: var(--live-signal-text);
+  --alloy-blocker-bg: var(--live-signal-bg);
+  --alloy-blocker-border: color-mix(in srgb, var(--live-signal) 34%, var(--line));
   --alloy-info: var(--info);
   --alloy-meter-calm: var(--line-strong);
   --alloy-meter-warn: var(--warning);
@@ -232,15 +239,19 @@
   padding: 4px 12px;
   border-width: 1px;
   font-weight: 600;
+  box-shadow: none;
 }
 :is(.alloy-app, .app-dialog[data-application="alloy"]) .button.subtle {
   border-color: var(--alloy-border-hover);
+  background: var(--alloy-surface);
   color: var(--alloy-text);
+  box-shadow: none;
 }
 :is(.alloy-app, .app-dialog[data-application="alloy"]) .button.subtle:hover:not(:disabled) {
   border-color: var(--alloy-border-hover);
   background: var(--alloy-hover);
   color: var(--alloy-text);
+  box-shadow: none;
 }
 :is(.alloy-app, .app-dialog[data-application="alloy"]) .text-link {
   color: var(--alloy-link);

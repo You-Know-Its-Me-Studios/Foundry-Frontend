@@ -3,6 +3,7 @@ import {
   Books,
   Briefcase,
   Compass,
+  Cube,
   FilmSlate,
   Flask,
   Folder,
@@ -11,10 +12,12 @@ import {
   GraduationCap,
   IdentificationCard,
   Play,
+  Pulse,
   Question,
   ShoppingBag,
   Sparkle,
   SquaresFour,
+  Stack,
   Storefront,
   Tag,
   Trophy,
@@ -27,11 +30,16 @@ import { PhoneNav } from "../components/shell/PhoneNav";
 import { DrawerAccount } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { authenticationPath } from "../domain/application";
-import { publicDestination, workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
+import { alloyPath, glintUrl } from "../domain/origins";
+import {
+  publicDestination,
+  workspaceContext,
+  workspaceProjectSection
+} from "../domain/workspace-navigation";
 import type { WorkspaceSummary } from "../services/workspace";
 import { isSettingsDestination } from "./AccountLayout";
 
-const icon = (Icon: typeof Briefcase) => <Icon size={20} />;
+const icon = (Icon: typeof Briefcase) => <Icon size={18} />;
 
 type WorkspaceCreatorActivity = {
   projects: boolean;
@@ -108,6 +116,9 @@ function currentDestination(pathname: string, signedIn: boolean) {
     if (/^\/workspace\//.test(path)) return path;
   }
   if (path === "/") return "/";
+  if (/^\/(?:creator|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
+    return "/live";
+  }
   const section = publicDestination(path);
   if (section) return section;
   if (path === "/pricing") return "/pricing";
@@ -117,17 +128,58 @@ function currentDestination(pathname: string, signedIn: boolean) {
   return undefined;
 }
 
-/** Desktop left rail: Explore (5 items) + adaptive Workspace pinning Overview, Library & Files,
- * and Profile & Links while auto-promoting active creator areas and tucking unstarted ones under
- * one collapsible Start Creating group. */
+const SECTION_LABELS: Record<string, string> = {
+  "/": "Discover",
+  "/projects": "Projects & Recruiting",
+  "/testing": "Testing Suite",
+  "/marketplace": "Marketplace",
+  "/live": "Live & Play",
+  "/people": "People",
+  "/learning/courses": "Courses",
+  "/workspace": "Workspace",
+  "/workspace/projects": "My Projects",
+  "/workspace/testing": "My Tests",
+  "/workspace/store": "My Store",
+  "/workspace/library": "Library & Files",
+  "/workspace/profile": "Profile & Links",
+  "/workspace/settings": "Settings",
+  "/pricing": "Pricing",
+  "/blog": "Blog",
+  "/roadmap": "Roadmap",
+  "/help": "Help & Docs",
+  "/help/foundry/how-it-works": "How It Works"
+};
+
+function sectionLabelFor(pathname: string, signedIn: boolean): string | undefined {
+  const destination = currentDestination(pathname, signedIn);
+  if (destination && SECTION_LABELS[destination]) return SECTION_LABELS[destination];
+  return undefined;
+}
+
+function alloySubHref(base: string, subPath: string): string {
+  const cleanBase = base.replace(/\/+$/, "");
+  return `${cleanBase}${subPath}`;
+}
+
+/** Desktop left siderail organized cleanly into 4 studio groups:
+ * 1. Foundry (Discover, Projects & Recruiting, Testing Suite, Marketplace, Live & Play, People, Courses)
+ * 2. Alloy (Team Hubs, Pulse, Explore Hubs)
+ * 3. Glint (Glint Arcade, Game Jams, Glint Studio)
+ * 4. Your Studio (signed-in Workspace + Settings pinned in the foot; or More for visitors). */
 function foundryDesktopRail({
   pathname,
   signedIn,
-  activity
+  activity,
+  alloyBase,
+  unread,
+  unreadError
 }: {
   pathname: string;
   signedIn: boolean;
   activity: WorkspaceCreatorActivity;
+  alloyBase: string;
+  unread: number;
+  unreadError?: string;
 }) {
   const current = currentDestination(pathname, signedIn);
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -147,26 +199,67 @@ function foundryDesktopRail({
 
   const groups: ShellGroup[] = [
     {
-      id: "explore",
-      label: "Explore",
+      id: "foundry",
+      label: "Foundry",
       items: [
-        link("/projects", "Projects", icon(Briefcase)),
-        link("/testing", "Testing", icon(Flask)),
+        link("/", "Discover", icon(Compass)),
+        link("/projects", "Projects & Recruiting", icon(Briefcase)),
+        link("/testing", "Testing Suite", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
-        link("/learning/courses", "Courses", icon(GraduationCap)),
-        link("/people", "People", icon(Users))
+        link("/live", "Live & Play", icon(Play), {
+          badge: { label: "LIVE", tone: "live" }
+        }),
+        link("/people", "People", icon(Users)),
+        link("/learning/courses", "Courses", icon(GraduationCap))
       ]
     },
     {
-      id: "live",
-      label: "Live & Play",
+      id: "alloy",
+      label: "Alloy",
       items: [
-        link("/live", "Live Streams", icon(Play)),
-        link("/showdowns", "Showdowns", icon(Trophy)),
-        link("/build-together", "Build Together", icon(GameController)),
-        link("/series", "Series", icon(FilmSlate)),
-        link("/sprints", "Micro-Sprints", icon(Sparkle)),
-        link("/kits", "Style Kits", icon(SquaresFour))
+        {
+          href: alloyBase,
+          label: "Team Hubs",
+          icon: icon(Stack),
+          crossApp: true,
+          count: unread > 0 && !unreadError ? unread : undefined
+        },
+        {
+          href: alloySubHref(alloyBase, "/pulse"),
+          label: "Pulse",
+          icon: icon(Pulse),
+          crossApp: true
+        },
+        {
+          href: alloySubHref(alloyBase, "/communities"),
+          label: "Explore Hubs",
+          icon: icon(Compass),
+          crossApp: true
+        }
+      ]
+    },
+    {
+      id: "glint",
+      label: "Glint",
+      items: [
+        {
+          href: glintUrl("/"),
+          label: "Glint Arcade",
+          icon: icon(GameController),
+          crossApp: true
+        },
+        {
+          href: glintUrl("/jams"),
+          label: "Game Jams",
+          icon: icon(Trophy),
+          crossApp: true
+        },
+        {
+          href: glintUrl("/studio"),
+          label: "Glint Studio",
+          icon: icon(Cube),
+          crossApp: true
+        }
       ]
     }
   ];
@@ -183,10 +276,10 @@ function foundryDesktopRail({
       .map(entry => entry.item);
 
     groups.push({
-      id: "workspace",
-      label: "Workspace",
+      id: "studio",
+      label: "Your Studio",
       items: [
-        link("/workspace", "Overview", icon(SquaresFour)),
+        link("/workspace", "Workspace", icon(SquaresFour)),
         ...activeCreatorItems,
         link("/workspace/library", "Library & Files", icon(Books)),
         link("/workspace/profile", "Profile & Links", icon(IdentificationCard))
@@ -277,8 +370,9 @@ function foundryMobileNav({
   const groups: ShellGroup[] = [
     {
       id: "mobile-browse",
-      label: "Browse",
+      label: "Foundry",
       items: [
+        link("/", "Discover", icon(Compass)),
         link("/people", "People", icon(Users)),
         ...(signedIn ? [link("/learning/courses", "Courses", icon(GraduationCap))] : [])
       ]
@@ -287,7 +381,7 @@ function foundryMobileNav({
       id: "mobile-live",
       label: "Live & Play",
       items: [
-        link("/live", "Live Streams", icon(Play)),
+        link("/live", "Live Streams", icon(Play), { badge: { label: "LIVE", tone: "live" } }),
         link("/showdowns", "Showdowns", icon(Trophy)),
         link("/build-together", "Build Together", icon(GameController)),
         link("/series", "Series", icon(FilmSlate)),
@@ -309,8 +403,8 @@ function foundryMobileNav({
       .map(entry => entry.item);
 
     groups.push({
-      id: "mobile-workspace",
-      label: "Workspace",
+      id: "mobile-studio",
+      label: "Your Studio",
       items: [
         ...activeCreatorItems,
         link("/workspace/library", "Library & Files", icon(Books)),
@@ -328,13 +422,13 @@ function foundryMobileNav({
 
     groups.push({
       id: "mobile-foundry",
-      label: "Foundry",
+      label: "More",
       items: [link("/pricing", "Pricing", icon(Tag))]
     });
   } else {
     groups.push({
       id: "mobile-more",
-      label: "Foundry",
+      label: "More",
       items: [
         link("/pricing", "Pricing", icon(Tag)),
         link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
@@ -346,8 +440,9 @@ function foundryMobileNav({
   return { tabs, groups };
 }
 
-/** Foundry's shell around every page but the standalone ones: the family bar, the desktop rail
- * and, on phones, a lean bottom tab bar and More drawer. */
+/** Foundry's shell around every page but the standalone ones: the slim 52px top utility bar,
+ * the collapsible 4-group left siderail (with Theater Mode & mobile slide-over drawer), and
+ * the lean phone bottom tabs. */
 export function FoundryHeader({
   pathname,
   signedIn = false,
@@ -408,9 +503,18 @@ export function FoundryHeader({
       />
     );
   }
+  const resolvedAlloyBase = alloy || alloyPath("/alloy");
   const activity = resolveCreatorActivity(workspace, content);
-  const desktop = foundryDesktopRail({ pathname, signedIn, activity });
+  const desktop = foundryDesktopRail({
+    pathname,
+    signedIn,
+    activity,
+    alloyBase: resolvedAlloyBase,
+    unread,
+    unreadError
+  });
   const mobile = foundryMobileNav({ pathname, signedIn, activity });
+  const sectionLabel = sectionLabelFor(pathname, signedIn);
   return (
     <>
       <FamilyBar
@@ -419,6 +523,8 @@ export function FoundryHeader({
         alloyHref={alloy}
         alloyUnread={unread}
         alloyUnreadError={unreadError}
+        railToggle={showDesktopRail || showPhoneNav}
+        sectionLabel={sectionLabel}
         search={<PlatformSearch app="foundry" />}
         actions={account ?? <FamilyBarSignedOut signIn={signIn} signUp={signUp} />}
       />
@@ -429,6 +535,7 @@ export function FoundryHeader({
           groups={desktop.groups}
           footerLinks={desktop.footerLinks}
           settings={desktop.settings}
+          mobileDrawer={showPhoneNav}
         />
       )}
       {showPhoneNav && (
@@ -437,7 +544,11 @@ export function FoundryHeader({
           label="Foundry"
           tabs={mobile.tabs}
           groups={mobile.groups}
-          account={drawerAccount ?? <DrawerAccount app="foundry" signedIn={false} signIn={signIn} signUp={signUp} />}
+          account={
+            drawerAccount ?? (
+              <DrawerAccount app="foundry" signedIn={false} signIn={signIn} signUp={signUp} />
+            )
+          }
         />
       )}
     </>

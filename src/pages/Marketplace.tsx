@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "../app/siteActivity";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { MagnifyingGlass, ShoppingCart, X } from "@/components/icons";
+import { MagnifyingGlass, ShoppingCart, SlidersHorizontal, X } from "@/components/icons";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useWorkspaceSummary } from "../app/state";
@@ -16,9 +16,7 @@ import {
 import {
   BrowseCreatorPrompt,
   BrowseHeader,
-  BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle,
   FEW_RESULTS
 } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
@@ -96,7 +94,9 @@ export function Marketplace() {
     setParams(next, { replace: true, preventScrollReset: true });
   };
   // Active filters, as on Projects and People: search, sort and paging are not filters.
-  const filterCount = [...params.keys()].filter(key => !["q", "sort", "page"].includes(key) && params.get(key)).length;
+  const filterCount = [...params.keys()].filter(
+    key => !["q", "sort", "page"].includes(key) && params.get(key)
+  ).length;
   const filters = marketSearchFilters(params);
   const search = marketSearchResource(params, person?.id);
   const state = useExpansion(search.key, search.load, search.options);
@@ -131,11 +131,12 @@ export function Marketplace() {
     else next.delete("page");
     setParams(next);
   };
+
   return (
     <PageFrame className="browse-page commerce-marketplace-page">
       <BrowseHeader
         title="Marketplace"
-        body="Package X-Ray inspected dev tools, MCPs, games, and assets."
+        body="Package X-Ray inspected dev tools, MCPs, games, and assets. Click Inspect on any listing for live X-Ray and creator payout split."
         actions={
           <>
             <Link
@@ -156,175 +157,22 @@ export function Marketplace() {
           </>
         }
       />
-      <BrowseLayout
-        open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
-        filters={
-          <>
-            <div className="browse-filter-heading">
-              <h2>Filters {filterCount > 0 && <span>{filterCount}</span>}</h2>
-              {filterCount > 0 && (
-                <button
-                  className="text-link small"
-                  onClick={() => setParams({}, { preventScrollReset: true })}
-                >
-                  Reset All
-                </button>
-              )}
-            </div>
-            <MultiSelect
-              label="Categories"
-              searchable
-              options={MARKET_CATEGORIES.map(c => ({ ...c }))}
-              value={get("categories")}
-              onChange={v => set("categories", v)}
-            />
-            <MultiSelect
-              label="Price"
-              options={["free", "fixed", "pay-what-you-want"].map(value => ({
-                value,
-                label: marketLabel(value)
-              }))}
-              value={get("pricing")}
-              onChange={v => set("pricing", v)}
-            />
-            <MultiSelect
-              label="Release State"
-              options={["finished", "early-access", "preorder"].map(value => ({
-                value,
-                label: marketLabel(value)
-              }))}
-              value={get("releases")}
-              onChange={v => set("releases", v)}
-            />
-            <BrowseFilterSection
-              label="Platform / Compatibility"
-              count={params.get("platforms") ? 1 : 0}
-              open={!!params.get("platforms")}
-            >
-              <Field label="Platform / Compatibility" labelHidden>
-                <input
-                  value={params.get("platforms") || ""}
-                  placeholder="Windows, macOS, Browser"
-                  onChange={e => set("platforms", e.target.value)}
-                />
-              </Field>
-            </BrowseFilterSection>
-            <BrowseFilterSection
-              label="Minimum Rating"
-              count={params.get("rating") ? 1 : 0}
-              open={!!params.get("rating")}
-            >
-              <Field label="Minimum Rating" labelHidden>
-                <select value={params.get("rating") || ""} onChange={e => set("rating", e.target.value)}>
-                  <option value="">Any Rating</option>
-                  {[5, 4, 3, 2, 1].map(stars => (
-                    <option key={stars} value={stars}>
-                      {stars === 5 ? "5 Stars" : `${stars} Stars & Up`}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </BrowseFilterSection>
-            <BrowseFilterSection
-              label="AI Disclosure &amp; Code Integrity"
-              count={
-                (params.get("aiFilter") ? 1 : 0) +
-                (params.get("xrayClean") === "1" ? 1 : 0)
-              }
-              open
-            >
-              <Field label="AI Authorship (Creator-declared)">
-                <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
-                  <option value="">All Listings</option>
-                  <option value="no-ai">Human-Made Only (No AI)</option>
-                  <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
-                  <option value="ai-disclosed">AI Disclosure Verified</option>
-                  <option value="includes-ai">Includes AI Involvement</option>
-                </select>
-              </Field>
-              <label className="check-row" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
-                <input
-                  type="checkbox"
-                  checked={params.get("xrayClean") === "1"}
-                  onChange={e => set("xrayClean", e.target.checked ? "1" : "")}
-                />
-                <span>
-                  Package X-Ray Clean (0 outbound hosts, 0 obfuscation)
-                </span>
-              </label>
-            </BrowseFilterSection>
-            {codingFilters && (
-              <BrowseFilterSection
-                label="Coding Assistant Tools"
-                count={get("agents").length + get("windows").length}
-              >
-                <MultiSelect
-                  label="Coding Agent"
-                  options={CODING_AGENTS.map(agent => ({ ...agent }))}
-                  value={get("agents")}
-                  onChange={v => set("agents", v)}
-                />
-                <MultiSelect
-                  label="Windows"
-                  sort={false}
-                  options={WINDOWS_VERSIONS.map(version => ({ ...version }))}
-                  value={get("windows")}
-                  onChange={v => set("windows", v)}
-                />
-              </BrowseFilterSection>
-            )}
-            <BrowseFilterSection
-              label="Price Range"
-              count={[params.get("min"), params.get("max")].filter(Boolean).length}
-              open={false}
-            >
-              <div className="form-grid">
-                <Field label="Minimum Price (USD)">
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={params.get("min") || ""}
-                    onChange={e => set("min", e.target.value)}
-                  />
-                </Field>
-                <Field label="Maximum Price (USD)">
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={params.get("max") || ""}
-                    onChange={e => set("max", e.target.value)}
-                  />
-                </Field>
-              </div>
-            </BrowseFilterSection>
-          </>
-        }
-      >
+
+      <div className="market-shell-stack">
         <section
-          className="panel"
+          className="market-integrity-strip"
           aria-label="Package X-Ray and AI disclosure"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "12px 20px",
-            padding: "14px 18px"
-          }}
         >
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 14px", minWidth: 0 }}>
+          <div className="market-integrity-copy">
             <PackageXRayBadge size="large" />
-            <p className="small muted" style={{ margin: 0, maxWidth: "56ch" }}>
-              Every download is statically scanned for outbound hosts, obfuscation, and AI disclosure.
+            <p className="small muted">
+              Every archive is statically scanned for outbound hosts, obfuscation, and AI disclosure.
             </p>
           </div>
-          <div className="actions" style={{ gap: 8 }}>
+          <div className="market-integrity-toggles">
             <button
               type="button"
-              className={`button subtle small${params.get("xrayClean") === "1" ? " selected" : ""}`}
+              className={`button subtle small market-toggle-chip${params.get("xrayClean") === "1" ? " selected" : ""}`}
               aria-pressed={params.get("xrayClean") === "1"}
               onClick={() => set("xrayClean", params.get("xrayClean") === "1" ? "" : "1")}
             >
@@ -332,7 +180,7 @@ export function Marketplace() {
             </button>
             <button
               type="button"
-              className={`button subtle small${params.get("aiFilter") === "no-ai" ? " selected" : ""}`}
+              className={`button subtle small market-toggle-chip${params.get("aiFilter") === "no-ai" ? " selected" : ""}`}
               aria-pressed={params.get("aiFilter") === "no-ai"}
               onClick={() => set("aiFilter", params.get("aiFilter") === "no-ai" ? "" : "no-ai")}
             >
@@ -340,11 +188,13 @@ export function Marketplace() {
             </button>
           </div>
         </section>
+
         <BrowseQuickFilters
           label="Quick Categories"
           keys={["categories", "pricing"]}
           options={QUICK_FILTERS}
         />
+
         <BrowseToolbar>
           <label className="browse-search">
             <MagnifyingGlass size={21} aria-hidden="true" />
@@ -365,11 +215,28 @@ export function Marketplace() {
               </button>
             )}
           </label>
-          <BrowseFilterToggle
-            open={filtersOpen}
-            onClick={() => setFiltersOpen(true)}
-            count={activeCount}
-          />{" "}
+
+          <div className="browse-filter-heading market-inline-filter-head">
+            <button
+              type="button"
+              className={`button subtle small${filtersOpen || activeCount > 0 ? " selected" : ""}`}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(open => !open)}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              Filters {filterCount > 0 && <span className="market-filter-count">{filterCount}</span>}
+            </button>
+            {filterCount > 0 && (
+              <button
+                type="button"
+                className="text-link small"
+                onClick={() => setParams({}, { preventScrollReset: true })}
+              >
+                Reset All
+              </button>
+            )}
+          </div>
+
           <label className="browse-sort">
             <span>Sort By</span>
             <select value={filters.sort} onChange={e => set("sort", e.target.value)}>
@@ -385,6 +252,142 @@ export function Marketplace() {
             </p>
           )}
         </BrowseToolbar>
+
+        {filtersOpen && (
+          <section className="market-filters-drawer" aria-label="Marketplace filters">
+            <div className="market-filters-grid">
+              <MultiSelect
+                label="Categories"
+                searchable
+                options={MARKET_CATEGORIES.map(c => ({ ...c }))}
+                value={get("categories")}
+                onChange={v => set("categories", v)}
+              />
+              <MultiSelect
+                label="Price"
+                options={["free", "fixed", "pay-what-you-want"].map(value => ({
+                  value,
+                  label: marketLabel(value)
+                }))}
+                value={get("pricing")}
+                onChange={v => set("pricing", v)}
+              />
+              <MultiSelect
+                label="Release State"
+                options={["finished", "early-access", "preorder"].map(value => ({
+                  value,
+                  label: marketLabel(value)
+                }))}
+                value={get("releases")}
+                onChange={v => set("releases", v)}
+              />
+              <div className="market-filters-col">
+                <BrowseFilterSection
+                  label="Platform / Compatibility"
+                  count={params.get("platforms") ? 1 : 0}
+                  open
+                >
+                  <Field label="Platform / Compatibility" labelHidden>
+                    <input
+                      value={params.get("platforms") || ""}
+                      placeholder="Windows, macOS, Browser"
+                      onChange={e => set("platforms", e.target.value)}
+                    />
+                  </Field>
+                </BrowseFilterSection>
+                <BrowseFilterSection
+                  label="Minimum Rating"
+                  count={params.get("rating") ? 1 : 0}
+                  open
+                >
+                  <Field label="Minimum Rating" labelHidden>
+                    <select value={params.get("rating") || ""} onChange={e => set("rating", e.target.value)}>
+                      <option value="">Any Rating</option>
+                      {[5, 4, 3, 2, 1].map(stars => (
+                        <option key={stars} value={stars}>
+                          {stars === 5 ? "5 Stars" : `${stars} Stars & Up`}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </BrowseFilterSection>
+                <BrowseFilterSection
+                  label="AI Disclosure & Code Integrity"
+                  count={
+                    (params.get("aiFilter") ? 1 : 0) + (params.get("xrayClean") === "1" ? 1 : 0)
+                  }
+                  open
+                >
+                  <Field label="AI Authorship (Creator-declared)">
+                    <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
+                      <option value="">All Listings</option>
+                      <option value="no-ai">Human-Made Only (No AI)</option>
+                      <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
+                      <option value="ai-disclosed">AI Disclosure Verified</option>
+                      <option value="includes-ai">Includes AI Involvement</option>
+                    </select>
+                  </Field>
+                  <label className="check-row market-filter-check">
+                    <input
+                      type="checkbox"
+                      checked={params.get("xrayClean") === "1"}
+                      onChange={e => set("xrayClean", e.target.checked ? "1" : "")}
+                    />
+                    <span>Package X-Ray Clean (0 outbound hosts, 0 obfuscation)</span>
+                  </label>
+                </BrowseFilterSection>
+                <BrowseFilterSection
+                  label="Price Range"
+                  count={[params.get("min"), params.get("max")].filter(Boolean).length}
+                  open={Boolean(params.get("min") || params.get("max"))}
+                >
+                  <div className="form-grid">
+                    <Field label="Minimum Price (USD)">
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={params.get("min") || ""}
+                        onChange={e => set("min", e.target.value)}
+                      />
+                    </Field>
+                    <Field label="Maximum Price (USD)">
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={params.get("max") || ""}
+                        onChange={e => set("max", e.target.value)}
+                      />
+                    </Field>
+                  </div>
+                </BrowseFilterSection>
+                {codingFilters && (
+                  <BrowseFilterSection
+                    label="Coding Assistant Tools"
+                    count={get("agents").length + get("windows").length}
+                    open
+                  >
+                    <MultiSelect
+                      label="Coding Agent"
+                      options={CODING_AGENTS.map(agent => ({ ...agent }))}
+                      value={get("agents")}
+                      onChange={v => set("agents", v)}
+                    />
+                    <MultiSelect
+                      label="Windows"
+                      sort={false}
+                      options={WINDOWS_VERSIONS.map(version => ({ ...version }))}
+                      value={get("windows")}
+                      onChange={v => set("windows", v)}
+                    />
+                  </BrowseFilterSection>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
         <ActiveFilters
           parameterLabels={{
             q: "Search",
@@ -400,6 +403,7 @@ export function Marketplace() {
             aiFilter: "AI Policy"
           }}
         />
+
         <DataState
           loading={state.loading}
           hasData={state.data !== undefined}
@@ -463,7 +467,7 @@ export function Marketplace() {
             label="Marketplace Pages"
           />
         )}
-      </BrowseLayout>
+      </div>
     </PageFrame>
   );
 }

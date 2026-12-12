@@ -2,10 +2,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { CreatorShell, useClockTick } from "./CreatorShell";
+import { CreatorShell, formatMoneyCents, useClockTick } from "./CreatorShell";
 import {
+  backCreatorSprint,
   createCreatorStream,
+  getCreatorSprint,
   getCreatorStream,
+  listCreatorSprints,
   listCreatorStreams,
   postStreamMessage,
   setStreamActivePitch,
@@ -14,6 +17,7 @@ import {
   subscribeCreatorEvents,
   toggleStreamPitchVote,
   updateCreatorStream,
+  type CreatorSprintDetail,
   type CreatorStreamDetail,
   type CreatorStreamSummary,
 } from "./api";
@@ -89,7 +93,7 @@ export function CreatorStreamDirectoryPage() {
       register="theater"
       rightSlot={
         data.session.profileId ? (
-          <button type="button" className="cp-btn cp-btn-amber cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
             {showCreate ? "Close form" : "Go live"}
           </button>
         ) : null
@@ -99,14 +103,14 @@ export function CreatorStreamDirectoryPage() {
         <div className="cp-header-row">
           <div>
             <div className="cp-kicker">CREATOR LIVE STREAMS</div>
-            <h1 className="cp-display cp-display-xl">Vicariously Code With Me</h1>
-            <p className="cp-muted" style={{ margin: "8px 0 0", maxWidth: 640 }}>
-              Creators build whatever they want on whatever engine and AI tools they choose while viewers pitch ideas
-              into a live upvote queue.
+            <h1 className="cp-display cp-display-xl">Live Build Sessions</h1>
+            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 640, fontSize: 14 }}>
+              Creators build live on their own engine and AI stack while viewers submit and upvote prompt ideas into the
+              session queue and checkpoint changelog.
             </p>
           </div>
           {data.session.profileId && (
-            <button type="button" className="cp-btn cp-btn-amber" onClick={() => setShowCreate((v) => !v)}>
+            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
               {showCreate ? "Cancel" : "Start a build stream"}
             </button>
           )}
@@ -115,8 +119,8 @@ export function CreatorStreamDirectoryPage() {
         {error && <div className="cp-error">{error}</div>}
 
         {showCreate && (
-          <form className="cp-card cp-card-accent" style={{ marginBottom: 24 }} onSubmit={handleCreate}>
-            <h2 className="cp-display cp-display-md" style={{ marginBottom: 14 }}>
+          <form className="cp-card cp-card-accent" style={{ marginBottom: 20 }} onSubmit={handleCreate}>
+            <h2 className="cp-display cp-display-md" style={{ marginBottom: 12 }}>
               Launch a Creator Stream
             </h2>
             <div className="cp-form-grid">
@@ -209,7 +213,7 @@ export function CreatorStreamDirectoryPage() {
               />
             </div>
             <div className="cp-row">
-              <button type="submit" className="cp-btn cp-btn-amber" disabled={submitting}>
+              <button type="submit" className="cp-btn cp-btn-primary" disabled={submitting}>
                 {submitting ? "Launching…" : "Go live now"}
               </button>
             </div>
@@ -221,8 +225,8 @@ export function CreatorStreamDirectoryPage() {
         ) : streams.length === 0 ? (
           <div className="cp-card">
             <h2 className="cp-display cp-display-md">No creator streams yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6 }}>
-              Start the first live build-day session to open the prompt suggestion queue and built-today timeline.
+            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
+              Start a live build-day session to open the prompt queue and checkpoint changelog.
             </p>
           </div>
         ) : (
@@ -240,7 +244,7 @@ export function CreatorStreamDirectoryPage() {
                     </span>
                   </div>
                   <h2 className="cp-display cp-display-md">{s.projectTitle}</h2>
-                  <p className="cp-muted" style={{ margin: 0, fontSize: 13.5 }}>
+                  <p className="cp-muted" style={{ margin: 0, fontSize: 13 }}>
                     {s.description}
                   </p>
                   <div className="cp-row">
@@ -250,8 +254,10 @@ export function CreatorStreamDirectoryPage() {
                   </div>
                 </div>
                 <div className="cp-row-between" style={{ paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>@{s.host.handle}</span>
-                  <span style={{ color: "var(--cp-amber)", fontWeight: 700, fontSize: 13 }}>Watch & pitch &rarr;</span>
+                  <span className="cp-mono" style={{ fontSize: 12.5, fontWeight: 600 }}>
+                    @{s.host.handle}
+                  </span>
+                  <span className="cp-link-accent">Watch &amp; pitch &rarr;</span>
                 </div>
               </Link>
             ))}
@@ -267,6 +273,10 @@ export function CreatorStreamDetailPage() {
   const { data } = useApp();
   const nowMs = useClockTick(1000);
   const [detail, setDetail] = useState<CreatorStreamDetail | null>(null);
+  const [linkedSprint, setLinkedSprint] = useState<CreatorSprintDetail | null>(null);
+  const [sprintTier, setSprintTier] = useState<number>(0);
+  const [sprintNotice, setSprintNotice] = useState<string | null>(null);
+  const [railTab, setRailTab] = useState<"pitches" | "chat">("pitches");
   const [sort, setSort] = useState<"top" | "new">("top");
   const [pitchesOnlyChat, setPitchesOnlyChat] = useState(false);
   const [pitchInput, setPitchInput] = useState("");
@@ -286,9 +296,36 @@ export function CreatorStreamDetailPage() {
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load stream."));
   }, [slug, sort]);
 
+  const loadLinkedSprint = useCallback(() => {
+    if (!slug || typeof listCreatorSprints !== "function" || typeof getCreatorSprint !== "function") return;
+    listCreatorSprints()
+      .then((res) => {
+        const match = res.items.find((sp) => sp.streamSlug === slug);
+        if (!match) {
+          setLinkedSprint(null);
+          return null;
+        }
+        return getCreatorSprint(match.slug);
+      })
+      .then((sprintDetail) => {
+        if (!sprintDetail) return;
+        setLinkedSprint(sprintDetail);
+        setSprintTier((prev) =>
+          sprintDetail.sprint.pledgeTiersCents.includes(prev) ? prev : (sprintDetail.sprint.pledgeTiersCents[0] ?? 0),
+        );
+      })
+      .catch(() => {
+        // Linked sprint lookup is optional; ignore if unavailable.
+      });
+  }, [slug]);
+
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    loadLinkedSprint();
+  }, [loadLinkedSprint]);
 
   useEffect(() => {
     if (!slug) return;
@@ -379,9 +416,23 @@ export function CreatorStreamDetailPage() {
     }
   }
 
+  async function handleBackLinkedSprint() {
+    if (!linkedSprint) return;
+    setError(null);
+    setSprintNotice(null);
+    try {
+      await backCreatorSprint(linkedSprint.sprint.slug, sprintTier);
+      setSprintNotice("Backed sprint. Daily backer votes are now unlocked.");
+      loadLinkedSprint();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not back linked sprint.");
+    }
+  }
+
   const stream = detail?.stream;
   const visibleMessages = (detail?.messages ?? []).filter((m) => (!pitchesOnlyChat ? true : m.kind === "pitch"));
   const pitchVoteMap = new Map((detail?.pitches ?? []).map((p) => [p.id, p]));
+  const totalBuildMinutes = (detail?.shipped ?? []).reduce((sum, item) => sum + item.buildMinutes, 0);
 
   return (
     <CreatorShell
@@ -391,7 +442,7 @@ export function CreatorStreamDetailPage() {
         detail?.isHost ? (
           <button
             type="button"
-            className="cp-btn cp-btn-amber cp-btn-sm"
+            className="cp-btn cp-btn-primary cp-btn-sm"
             onClick={() => setShowHostControls((v) => !v)}
           >
             Host controls
@@ -408,7 +459,7 @@ export function CreatorStreamDetailPage() {
             <div className="cp-header-row">
               <div>
                 <div className="cp-row" style={{ marginBottom: 6 }}>
-                  <Link to="/live" className="cp-kicker" style={{ textDecoration: "none" }}>
+                  <Link to="/live" className="cp-back-link">
                     &larr; All Streams
                   </Link>
                   <span className={`cp-pill ${stream.status === "live" ? "cp-pill-live" : ""}`}>
@@ -416,11 +467,11 @@ export function CreatorStreamDetailPage() {
                     {stream.status}
                   </span>
                   <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
-                    {formatElapsed(stream.startedAt, nowMs)} of a {stream.dayDurationHours}-hour day
+                    {formatElapsed(stream.startedAt, nowMs)} / {stream.dayDurationHours}h session
                   </span>
                 </div>
                 <h1 className="cp-display cp-display-xl">{stream.title}</h1>
-                <p className="cp-muted" style={{ margin: "6px 0 0" }}>
+                <p className="cp-muted" style={{ margin: "4px 0 0", fontSize: 13.5 }}>
                   Building <strong>{stream.projectTitle}</strong>: {stream.description}
                 </p>
               </div>
@@ -440,7 +491,7 @@ export function CreatorStreamDetailPage() {
             </div>
 
             {detail.isHost && showHostControls && (
-              <div className="cp-card cp-card-accent" style={{ marginBottom: 18 }}>
+              <div className="cp-card cp-card-accent" style={{ marginBottom: 16 }}>
                 <div className="cp-row-between" style={{ marginBottom: 12 }}>
                   <h2 className="cp-display cp-display-md">Host Controls</h2>
                   <button type="button" className="cp-btn cp-btn-sm" onClick={handleToggleStatus}>
@@ -458,22 +509,20 @@ export function CreatorStreamDetailPage() {
                     />
                   </div>
                   <div className="cp-field" style={{ display: "flex", alignItems: "flex-end" }}>
-                    <button type="submit" className="cp-btn cp-btn-amber">
+                    <button type="submit" className="cp-btn cp-btn-primary">
                       Save embed URL
                     </button>
                   </div>
                 </form>
                 <form className="cp-form-grid" style={{ marginTop: 8 }} onSubmit={handleShip}>
                   <div className="cp-field">
-                    <label className="cp-label">Log shipped feature into Built Today</label>
+                    <label className="cp-label">Log shipped checkpoint into changelog</label>
                     <input
                       className="cp-input"
                       value={shipSummary}
                       onChange={(e) => setShipSummary(e.target.value)}
                       placeholder={
-                        detail.activePitch
-                          ? `Default: ${detail.activePitch.body}`
-                          : "Describe what you just shipped"
+                        detail.activePitch ? `Default: ${detail.activePitch.body}` : "Describe what you just shipped"
                       }
                     />
                   </div>
@@ -496,7 +545,7 @@ export function CreatorStreamDetailPage() {
             )}
 
             <div className="cp-grid-2">
-              {/* Left Stage: Video + NOW BUILDING + BUILT TODAY */}
+              {/* Left Stage: Video + NOW BUILDING + Session Checkpoints & Changelog */}
               <div className="cp-stack">
                 <div className="cp-video-frame">
                   {stream.streamEmbedUrl ? (
@@ -513,19 +562,19 @@ export function CreatorStreamDetailPage() {
                         BYO Video Feed Slot
                       </span>
                       <h2 className="cp-display cp-display-md">{stream.projectTitle}</h2>
-                      <p className="cp-muted" style={{ maxWidth: 460, margin: 0, fontSize: 13.5 }}>
-                        No external stream embed URL is attached yet. The host can connect a Twitch, YouTube, Kick, or
-                        Cloudflare Stream embed from Host Controls while running the live prompt queue and chat right here.
+                      <p className="cp-muted" style={{ maxWidth: 460, margin: 0, fontSize: 13 }}>
+                        No external stream embed URL is attached yet. Connect a Twitch, YouTube, Kick, or Cloudflare
+                        Stream embed in Host Controls while running the live prompt queue and checkpoint log here.
                       </p>
                     </div>
                   )}
                 </div>
 
-                {/* Bold Amber NOW BUILDING Banner */}
+                {/* Signal Yellow NOW BUILDING Banner */}
                 <section className="cp-now-building" aria-live="polite">
                   <div>
-                    <div className="cp-kicker" style={{ color: "#3d300c" }}>
-                      ● NOW BUILDING · BUILD {detail.shipped.length + 1}
+                    <div className="cp-now-building-kicker">
+                      ● NOW BUILDING · CHECKPOINT {detail.shipped.length + 1}
                     </div>
                     <h2 className="cp-now-building-title">
                       {detail.activePitch
@@ -535,32 +584,33 @@ export function CreatorStreamDetailPage() {
                   </div>
                   {detail.activePitch && (
                     <div style={{ textAlign: "right" }}>
-                      <div className="cp-kicker" style={{ color: "#3d300c" }}>
-                        PITCHED BY
-                      </div>
-                      <div style={{ fontWeight: 800, fontSize: 15 }}>@{detail.activePitch.authorHandle}</div>
-                      <div className="cp-mono" style={{ fontSize: 12, opacity: 0.8 }}>
+                      <div className="cp-now-building-kicker">PITCHED BY</div>
+                      <div style={{ fontWeight: 800, fontSize: 14 }}>@{detail.activePitch.authorHandle}</div>
+                      <div className="cp-mono" style={{ fontSize: 12, opacity: 0.85 }}>
                         {detail.activePitch.voteCount} votes
                       </div>
                     </div>
                   )}
                 </section>
 
-                {/* BUILT TODAY Timeline + Table */}
+                {/* Structured Session Checkpoints & Build Changelog Panel */}
                 <section className="cp-card">
-                  <div className="cp-row-between">
-                    <h2 className="cp-display cp-display-md">BUILT TODAY</h2>
-                    <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
-                      {detail.shipped.length} shipped · {formatElapsed(stream.startedAt, nowMs)} into a{" "}
-                      {stream.dayDurationHours}-hour day
-                    </span>
+                  <div className="cp-card-head">
+                    <div>
+                      <div className="cp-kicker">SESSION CHECKPOINTS &amp; CHANGELOG</div>
+                      <h2 className="cp-display cp-display-md">Built Today</h2>
+                    </div>
+                    <div className="cp-row">
+                      <span className="cp-tag">{detail.shipped.length} checkpoints</span>
+                      <span className="cp-tag">{totalBuildMinutes} min logged</span>
+                    </div>
                   </div>
 
                   {(detail.shipped.length > 0 || detail.activePitch) && (
-                    <div className="cp-timeline-bar" aria-label="Build timeline blocks">
+                    <div className="cp-timeline-bar" aria-label="Build checkpoint blocks">
                       {[...detail.shipped].reverse().map((item) => (
                         <div key={item.id} className="cp-timeline-seg" title={item.summary}>
-                          {item.sequence}
+                          #{item.sequence}
                         </div>
                       ))}
                       {detail.activePitch && (
@@ -572,218 +622,351 @@ export function CreatorStreamDetailPage() {
                   )}
 
                   {detail.shipped.length === 0 ? (
-                    <p className="cp-muted" style={{ margin: "12px 0 0", fontSize: 13.5 }}>
-                      Nothing shipped yet today. Once the host marks a feature built, it logs here with credit to who
-                      pitched it and how long it took.
+                    <p className="cp-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
+                      No session checkpoints logged yet. When the host ships a pitch, it records here with pitch
+                      attribution, vote count, and build duration.
                     </p>
                   ) : (
-                    <table className="cp-table">
-                      <thead>
-                        <tr>
-                          <th>No.</th>
-                          <th>What got built</th>
-                          <th>Pitched by</th>
-                          <th>Votes</th>
-                          <th>Build time</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {detail.shipped.map((item) => (
-                          <tr key={item.id}>
-                            <td className="cp-mono">{item.sequence}</td>
-                            <td>
-                              <strong>{item.summary}</strong>
-                            </td>
-                            <td className="cp-mono cp-muted">@{item.pitchedByHandle}</td>
-                            <td className="cp-mono">{item.votes ?? "n/a"}</td>
-                            <td className="cp-mono">{item.buildMinutes} min</td>
+                    <div className="cp-table-wrap">
+                      <table className="cp-table">
+                        <thead>
+                          <tr>
+                            <th>Checkpoint</th>
+                            <th>Change / Shipped Feature</th>
+                            <th>Pitched By</th>
+                            <th>Votes</th>
+                            <th>Duration</th>
+                            <th>Time</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {detail.shipped.map((item) => (
+                            <tr key={item.id}>
+                              <td className="cp-mono">
+                                <span className="cp-diff-badge">+CP-{String(item.sequence).padStart(2, "0")}</span>
+                              </td>
+                              <td>
+                                <strong>{item.summary}</strong>
+                              </td>
+                              <td className="cp-mono cp-muted">@{item.pitchedByHandle}</td>
+                              <td className="cp-mono">{item.votes ?? "n/a"}</td>
+                              <td className="cp-mono">{item.buildMinutes} min</td>
+                              <td className="cp-mono cp-subtle">
+                                {new Date(item.shippedAt).toLocaleTimeString("en-US", {
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                })}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </section>
               </div>
 
-              {/* Right Rail: Prompt Queue + Live Chat */}
+              {/* Right Rail: Tabbed Pitch Board / Live Chat + Inline Linked Micro-Sprint Pledge Card */}
               <div className="cp-stack">
                 <section className="cp-card">
-                  <div className="cp-row-between" style={{ marginBottom: 12 }}>
-                    <div>
-                      <h2 className="cp-display cp-display-md">PROMPT QUEUE</h2>
-                      <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
-                        {detail.pitches.length} pitches
-                      </span>
-                    </div>
-                    <div className="cp-row">
-                      <button
-                        type="button"
-                        className={`cp-btn cp-btn-sm ${sort === "top" ? "cp-btn-amber" : "cp-btn-ghost"}`}
-                        onClick={() => setSort("top")}
-                      >
-                        Top
-                      </button>
-                      <button
-                        type="button"
-                        className={`cp-btn cp-btn-sm ${sort === "new" ? "cp-btn-amber" : "cp-btn-ghost"}`}
-                        onClick={() => setSort("new")}
-                      >
-                        New
-                      </button>
-                    </div>
-                  </div>
-
-                  {data.session.profileId ? (
-                    <form onSubmit={handleSubmitPitch} style={{ marginBottom: 14 }}>
-                      <label className="cp-label">Pitch a prompt for {detail.host.name} to build</label>
-                      <textarea
-                        className="cp-textarea"
-                        style={{ minHeight: 62 }}
-                        maxLength={200}
-                        placeholder="A ghost ship that only appears while the beam is on it"
-                        value={pitchInput}
-                        onChange={(e) => setPitchInput(e.target.value)}
-                      />
-                      <div className="cp-row-between" style={{ marginTop: 8 }}>
-                        <span className="cp-subtle" style={{ fontSize: 12 }}>
-                          Top vote gets built next
-                        </span>
-                        <button type="submit" className="cp-btn cp-btn-amber cp-btn-sm">
-                          PITCH IT
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <p className="cp-muted" style={{ fontSize: 13 }}>
-                      Sign in to pitch ideas and upvote the queue.
-                    </p>
-                  )}
-
-                  <div className="cp-stack-sm">
-                    {detail.pitches.length === 0 ? (
-                      <p className="cp-subtle" style={{ fontSize: 13 }}>
-                        No queued pitches yet. Drop the first idea above or use <code>/pitch</code> in chat.
-                      </p>
-                    ) : (
-                      detail.pitches.map((pitch, idx) => (
-                        <div key={pitch.id} className="cp-pitch-row">
-                          <button
-                            type="button"
-                            className={`cp-vote-btn ${pitch.viewerVoted ? "is-voted" : ""}`}
-                            onClick={() => handleVote(pitch.id)}
-                            disabled={!data.session.profileId}
-                            aria-label={`Upvote pitch (${pitch.voteCount} votes)`}
-                          >
-                            <span>&uarr;</span>
-                            <span>{pitch.voteCount}</span>
-                          </button>
-                          <div className="cp-stack-sm" style={{ gap: 4 }}>
-                            <div style={{ fontSize: 13.5, fontWeight: 600 }}>{pitch.body}</div>
-                            <div className="cp-row-between">
-                              <div className="cp-row" style={{ gap: 6 }}>
-                                {idx === 0 && <span className="cp-pill cp-pill-amber">NEXT UP</span>}
-                                <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
-                                  @{pitch.authorHandle}
-                                </span>
-                              </div>
-                              {detail.isHost && (
-                                <button
-                                  type="button"
-                                  className="cp-btn cp-btn-sm cp-btn-ghost"
-                                  onClick={() => handleActivatePitch(pitch.id)}
-                                >
-                                  Build now
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </section>
-
-                <section className="cp-card">
-                  <div className="cp-row-between" style={{ marginBottom: 10 }}>
-                    <h2 className="cp-display cp-display-md">CHAT</h2>
+                  <div className="cp-tabs" role="tablist" aria-label="Stream interaction panel">
                     <button
                       type="button"
-                      className={`cp-btn cp-btn-sm ${pitchesOnlyChat ? "cp-btn-amber" : "cp-btn-ghost"}`}
-                      onClick={() => setPitchesOnlyChat((v) => !v)}
+                      role="tab"
+                      aria-selected={railTab === "pitches"}
+                      className={`cp-tab ${railTab === "pitches" ? "is-active" : ""}`}
+                      onClick={() => setRailTab("pitches")}
                     >
-                      Pitches only
+                      <span>Pitch Board</span>
+                      <span className="cp-mono cp-subtle">({detail.pitches.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={railTab === "chat"}
+                      className={`cp-tab ${railTab === "chat" ? "is-active" : ""}`}
+                      onClick={() => setRailTab("chat")}
+                    >
+                      <span>Live Chat</span>
+                      <span className="cp-mono cp-subtle">({detail.messages.length})</span>
                     </button>
                   </div>
 
-                  {stream.pinnedNotice && (
-                    <div className="cp-notice" style={{ fontSize: 12.5 }}>
-                      <div className="cp-kicker" style={{ marginBottom: 3 }}>
-                        PINNED BY HOST
+                  {railTab === "pitches" ? (
+                    <div>
+                      <div className="cp-row-between" style={{ marginBottom: 10 }}>
+                        <span className="cp-kicker">UPVOTE QUEUE</span>
+                        <div className="cp-row" style={{ gap: 4 }}>
+                          <button
+                            type="button"
+                            className={`cp-btn cp-btn-sm ${sort === "top" ? "cp-btn-primary" : "cp-btn-ghost"}`}
+                            onClick={() => setSort("top")}
+                          >
+                            Top
+                          </button>
+                          <button
+                            type="button"
+                            className={`cp-btn cp-btn-sm ${sort === "new" ? "cp-btn-primary" : "cp-btn-ghost"}`}
+                            onClick={() => setSort("new")}
+                          >
+                            New
+                          </button>
+                        </div>
                       </div>
-                      {stream.pinnedNotice}
-                    </div>
-                  )}
 
-                  <div className="cp-chat-feed">
-                    {visibleMessages.map((msg) =>
-                      msg.kind === "pitch" ? (
-                        <div key={msg.id} className="cp-chat-pitch-card">
-                          <div className="cp-row-between">
-                            <span className="cp-pill cp-pill-amber">PITCH</span>
-                            <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
-                              @{msg.authorHandle}
+                      {data.session.profileId ? (
+                        <form onSubmit={handleSubmitPitch} style={{ marginBottom: 14 }}>
+                          <label className="cp-label">Pitch a prompt for {detail.host.name} to build</label>
+                          <textarea
+                            className="cp-textarea"
+                            style={{ minHeight: 58 }}
+                            maxLength={200}
+                            placeholder="A ghost ship that only appears while the beam is on it"
+                            value={pitchInput}
+                            onChange={(e) => setPitchInput(e.target.value)}
+                          />
+                          <div className="cp-row-between" style={{ marginTop: 8 }}>
+                            <span className="cp-subtle" style={{ fontSize: 11.5 }}>
+                              Top vote gets built next
                             </span>
+                            <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
+                              Pitch it
+                            </button>
                           </div>
-                          <div style={{ marginTop: 6, fontSize: 13.5, fontWeight: 600 }}>{msg.body}</div>
-                          {msg.pitchId && pitchVoteMap.has(msg.pitchId) && (
-                            <div style={{ marginTop: 6 }}>
+                        </form>
+                      ) : (
+                        <p className="cp-muted" style={{ fontSize: 13 }}>
+                          Sign in to pitch ideas and upvote the queue.
+                        </p>
+                      )}
+
+                      <div className="cp-stack-sm">
+                        {detail.pitches.length === 0 ? (
+                          <p className="cp-subtle" style={{ fontSize: 13, margin: 0 }}>
+                            No queued pitches yet. Drop the first idea above or use <code>/pitch</code> in chat.
+                          </p>
+                        ) : (
+                          detail.pitches.map((pitch, idx) => (
+                            <div key={pitch.id} className="cp-pitch-row">
                               <button
                                 type="button"
-                                className="cp-btn cp-btn-sm cp-btn-ghost"
-                                onClick={() => handleVote(msg.pitchId!)}
+                                className={`cp-vote-btn ${pitch.viewerVoted ? "is-voted" : ""}`}
+                                onClick={() => handleVote(pitch.id)}
                                 disabled={!data.session.profileId}
+                                aria-label={`Upvote pitch (${pitch.voteCount} votes)`}
                               >
-                                &uarr; {pitchVoteMap.get(msg.pitchId)!.voteCount} votes
+                                <span>&uarr;</span>
+                                <span>{pitch.voteCount}</span>
                               </button>
+                              <div className="cp-stack-sm" style={{ gap: 4 }}>
+                                <div style={{ fontSize: 13, fontWeight: 600 }}>{pitch.body}</div>
+                                <div className="cp-row-between">
+                                  <div className="cp-row" style={{ gap: 6 }}>
+                                    {idx === 0 && <span className="cp-pill cp-pill-accent">NEXT UP</span>}
+                                    <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
+                                      @{pitch.authorHandle}
+                                    </span>
+                                  </div>
+                                  {detail.isHost && (
+                                    <button
+                                      type="button"
+                                      className="cp-btn cp-btn-sm cp-btn-ghost"
+                                      onClick={() => handleActivatePitch(pitch.id)}
+                                    >
+                                      Build now
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
                             </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div key={msg.id} className="cp-chat-line">
-                          {msg.role === "system" ? (
-                            <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
-                              {msg.body}
-                            </span>
-                          ) : (
-                            <>
-                              <strong style={{ color: msg.role === "host" ? "var(--cp-amber)" : "var(--cp-ink)" }}>
-                                @{msg.authorHandle}
-                              </strong>{" "}
-                              {msg.role === "host" && <span className="cp-pill cp-pill-amber">HOST</span>}{" "}
-                              <span className="cp-muted">{msg.body}</span>
-                            </>
-                          )}
-                        </div>
-                      ),
-                    )}
-                  </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="cp-row-between" style={{ marginBottom: 10 }}>
+                        <span className="cp-kicker">STREAM FEED</span>
+                        <button
+                          type="button"
+                          className={`cp-btn cp-btn-sm ${pitchesOnlyChat ? "cp-btn-primary" : "cp-btn-ghost"}`}
+                          onClick={() => setPitchesOnlyChat((v) => !v)}
+                        >
+                          Pitches only
+                        </button>
+                      </div>
 
-                  {data.session.profileId && (
-                    <form onSubmit={handleSendChat} className="cp-row" style={{ marginTop: 12 }}>
-                      <input
-                        className="cp-input"
-                        style={{ flex: 1 }}
-                        maxLength={400}
-                        placeholder="Say something, or /pitch an idea"
-                        value={chatInput}
-                        onChange={(e) => setChatInput(e.target.value)}
-                      />
-                      <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
-                        Send
-                      </button>
-                    </form>
+                      {stream.pinnedNotice && (
+                        <div className="cp-notice" style={{ fontSize: 12.5 }}>
+                          <div className="cp-kicker" style={{ marginBottom: 3 }}>
+                            PINNED BY HOST
+                          </div>
+                          {stream.pinnedNotice}
+                        </div>
+                      )}
+
+                      <div className="cp-chat-feed">
+                        {visibleMessages.length === 0 ? (
+                          <p className="cp-subtle" style={{ fontSize: 12.5, margin: 0 }}>
+                            No chat messages yet.
+                          </p>
+                        ) : (
+                          visibleMessages.map((msg) =>
+                            msg.kind === "pitch" ? (
+                              <div key={msg.id} className="cp-chat-pitch-card">
+                                <div className="cp-row-between">
+                                  <span className="cp-pill cp-pill-accent">PITCH</span>
+                                  <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
+                                    @{msg.authorHandle}
+                                  </span>
+                                </div>
+                                <div style={{ marginTop: 6, fontSize: 13, fontWeight: 600 }}>{msg.body}</div>
+                                {msg.pitchId && pitchVoteMap.has(msg.pitchId) && (
+                                  <div style={{ marginTop: 6 }}>
+                                    <button
+                                      type="button"
+                                      className="cp-btn cp-btn-sm cp-btn-ghost"
+                                      onClick={() => handleVote(msg.pitchId!)}
+                                      disabled={!data.session.profileId}
+                                    >
+                                      &uarr; {pitchVoteMap.get(msg.pitchId)!.voteCount} votes
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div key={msg.id} className="cp-chat-line">
+                                {msg.role === "system" ? (
+                                  <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
+                                    {msg.body}
+                                  </span>
+                                ) : (
+                                  <>
+                                    <strong
+                                      style={{
+                                        color: msg.role === "host" ? "var(--cp-accent-text)" : "var(--cp-ink)",
+                                      }}
+                                    >
+                                      @{msg.authorHandle}
+                                    </strong>{" "}
+                                    {msg.role === "host" && <span className="cp-pill cp-pill-accent">HOST</span>}{" "}
+                                    <span className="cp-muted">{msg.body}</span>
+                                  </>
+                                )}
+                              </div>
+                            ),
+                          )
+                        )}
+                      </div>
+
+                      {data.session.profileId && (
+                        <form onSubmit={handleSendChat} className="cp-row" style={{ marginTop: 12 }}>
+                          <input
+                            className="cp-input"
+                            style={{ flex: 1 }}
+                            maxLength={400}
+                            placeholder="Say something, or /pitch an idea"
+                            value={chatInput}
+                            onChange={(e) => setChatInput(e.target.value)}
+                          />
+                          <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
+                            Send
+                          </button>
+                        </form>
+                      )}
+                    </div>
                   )}
                 </section>
+
+                {/* Inline Micro-Sprint Pledge Card (rendered strictly when a real Micro-Sprint links this stream) */}
+                {linkedSprint && (
+                  <aside className="cp-inline-sprint" aria-label="Linked Micro-Sprint pledge card">
+                    <div className="cp-row-between" style={{ marginBottom: 6 }}>
+                      <span className="cp-kicker">LINKED MICRO-SPRINT</span>
+                      <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
+                        Day {linkedSprint.currentDay} of {linkedSprint.sprint.durationDays}
+                      </span>
+                    </div>
+                    <h3 className="cp-display cp-display-md">{linkedSprint.sprint.title}</h3>
+                    <p className="cp-muted" style={{ fontSize: 12.5, margin: "4px 0 10px" }}>
+                      {linkedSprint.sprint.tagline}
+                    </p>
+
+                    {linkedSprint.sprint.goalCents > 0 && (
+                      <>
+                        <div className="cp-row-between" style={{ fontSize: 12.5 }}>
+                          <strong>{formatMoneyCents(linkedSprint.sprint.raisedCents)}</strong>
+                          <span className="cp-mono" style={{ color: "var(--cp-accent-text)", fontWeight: 700 }}>
+                            {Math.min(
+                              100,
+                              Math.round((linkedSprint.sprint.raisedCents / linkedSprint.sprint.goalCents) * 100),
+                            )}
+                            % of {formatMoneyCents(linkedSprint.sprint.goalCents)}
+                          </span>
+                        </div>
+                        <div className="cp-progress-track">
+                          <div
+                            className="cp-progress-fill"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.round((linkedSprint.sprint.raisedCents / linkedSprint.sprint.goalCents) * 100),
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    <div className="cp-mono cp-subtle" style={{ fontSize: 11.5, marginBottom: 10 }}>
+                      {linkedSprint.sprint.backerCount.toLocaleString("en-US")} backers
+                    </div>
+
+                    {sprintNotice && (
+                      <div className="cp-notice" style={{ fontSize: 12, padding: "7px 10px" }}>
+                        {sprintNotice}
+                      </div>
+                    )}
+
+                    {linkedSprint.isBacker ? (
+                      <div className="cp-pill cp-pill-success" style={{ width: "100%", justifyContent: "center", padding: "7px 10px" }}>
+                        ✓ Backed · Daily votes unlocked
+                      </div>
+                    ) : (
+                      <div className="cp-stack-sm">
+                        <div className="cp-row" style={{ gap: 6 }}>
+                          {linkedSprint.sprint.pledgeTiersCents.map((tier) => (
+                            <button
+                              key={tier}
+                              type="button"
+                              className={`cp-btn cp-btn-sm ${sprintTier === tier ? "cp-btn-primary" : ""}`}
+                              onClick={() => setSprintTier(tier)}
+                            >
+                              {tier === 0 ? "$0 RSVP" : formatMoneyCents(tier)}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          className="cp-btn cp-btn-primary cp-btn-sm"
+                          style={{ width: "100%" }}
+                          disabled={!data.session.profileId}
+                          onClick={handleBackLinkedSprint}
+                        >
+                          {sprintTier === 0
+                            ? "Join sprint RSVP"
+                            : `Back sprint for ${formatMoneyCents(sprintTier)}`}
+                        </button>
+                      </div>
+                    )}
+
+                    <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--cp-border)" }}>
+                      <Link to={`/sprints/${encodeURIComponent(linkedSprint.sprint.slug)}`} className="cp-link-accent">
+                        Open full sprint page &rarr;
+                      </Link>
+                    </div>
+                  </aside>
+                )}
               </div>
             </div>
           </>

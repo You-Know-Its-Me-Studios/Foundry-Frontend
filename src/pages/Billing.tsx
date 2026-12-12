@@ -168,204 +168,217 @@ export function Billing() {
       />
       {a && (
         <TabPanel id="billing" value="plan" active={tab === "plan"}>
-          <div className="billing-summary">
-            <PricingCard
-              className={
-                a.entitlements.fullAccess || !sub || sub.status === "active"
-                  ? "billing-plan-card billing-plan-good"
-                  : "billing-plan-card"
-              }
-              titleBadge={
-                a.entitlements.fullAccess
-                  ? "Full Access"
-                  : a.entitlements.plus
-                    ? sub?.fundedTerms?.membership?.benefits.name || "Legacy Foundry Plus"
-                    : "Free"
-              }
-              status={
-                a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"
-              }
-            >
-              {a.entitlements.fullAccess && (
-                <p>Your Foundry features are included. No membership purchase is needed.</p>
-              )}
-              {sub ? (
-                <>
-                  <p>
+          <div className="settings-stack">
+            <section className="settings-band billing-membership-band" aria-labelledby="billing-membership-heading">
+              <div className="settings-band-meta">
+                <h2 id="billing-membership-heading">Membership &amp; Usage</h2>
+                <p className="settings-band-desc">
+                  Your active Foundry plan, project applications, Glint Pass, and Amity AI credits.
+                </p>
+              </div>
+              <div className="settings-band-body">
+                <div className="billing-summary">
+                  <PricingCard
+                    className={
+                      a.entitlements.fullAccess || !sub || sub.status === "active"
+                        ? "billing-plan-card billing-plan-good"
+                        : "billing-plan-card"
+                    }
+                    titleBadge={
+                      a.entitlements.fullAccess
+                        ? "Full Access"
+                        : a.entitlements.plus
+                          ? sub?.fundedTerms?.membership?.benefits.name || "Legacy Foundry Plus"
+                          : "Free"
+                    }
+                    status={
+                      a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"
+                    }
+                  >
                     {a.entitlements.fullAccess && (
-                      <>Existing Foundry membership · {label(sub.status)} · </>
+                      <p>Your Foundry features are included. No membership purchase is needed.</p>
                     )}
-                    {label(sub.plan)}
-                    {sub.fundedTerms?.renewalPrice !== undefined &&
-                      ` · ${dollars(sub.fundedTerms.renewalPrice)} / ${sub.plan === "annual" ? "year" : "month"} before tax`}
-                    {" · "}
-                    {periodLabel} <DateLabel value={fundedThrough || sub.paidThrough} />
-                  </p>
-                  {(() => {
-                    const lockedCents = sub.unitAmount ?? sub.fundedTerms?.renewalPrice;
-                    if (lockedCents === undefined || sub.status === "cancelled") return null;
-                    const tierId = sub.fundedTerms?.membership?.benefits.id;
-                    const catalogTier = tierId && a.pricing.memberships ? (a.pricing.memberships as Record<string, { monthly: number; annual: number }>)[tierId] : undefined;
-                    const currentCatalogCents = catalogTier ? (sub.plan === "annual" ? catalogTier.annual : catalogTier.monthly) : undefined;
-                    const isGrandfatheredLower = currentCatalogCents !== undefined && lockedCents < currentCatalogCents;
-                    return (
-                      <p>
-                        <Badge tone="active">
-                          {isGrandfatheredLower
-                            ? `Grandfathered Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`
-                            : `Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`}
-                        </Badge>{" "}
-                        <span className="small muted">
-                          {isGrandfatheredLower
-                            ? `Protected below the current ${dollars(currentCatalogCents!)}/${sub.plan === "annual" ? "yr" : "mo"} catalog rate.`
-                            : "Your active subscription rate is locked against unaccepted increases, and we send a friendly check-in if your account goes 60 days without activity."}
-                        </span>
-                      </p>
-                    );
-                  })()}
-                  <p>{renewalExplanation}</p>
-                  {sub.fundedTerms && (
-                    <p>
-                      {sub.fundedTerms.introductionsPerMonth} included project applications per subscription
-                      month{" "}
-                      {fundedPeriodCurrent
-                        ? "during this funded period"
-                        : "in the recorded funded period"}
-                      .
-                    </p>
-                  )}
-                  {sub.fundedTerms?.membership && (
-                    <p>
-                      {sub.fundedTerms.membership.benefits.amityCredits.toLocaleString()} Amity AI
-                      credits per subscription month ·{" "}
-                      {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage ·{" "}
-                      Unlimited paid &amp; free products within storage. Unused monthly project bids
-                      roll over up to 2x your monthly allowance; Amity credits reset monthly.
-                    </p>
-                  )}
-                  {sub.pendingTerms && (
-                    <div className="info-box">
-                      <p>
-                        <strong>
-                          {sub.pendingTerms.transitionState === "prepared"
-                            ? "Next renewal scheduled"
-                            : "Upcoming plan change"}
-                        </strong>
-                        : {sub.pendingTerms.introductionsPerMonth} included project applications per
-                        subscription month
-                        {sub.pendingTerms.renewalPrice !== undefined && (
-                          <>, {dollars(sub.pendingTerms.renewalPrice)} before tax</>
+                    {sub ? (
+                      <>
+                        <p>
+                          {a.entitlements.fullAccess && (
+                            <>Existing Foundry membership · {label(sub.status)} · </>
+                          )}
+                          {label(sub.plan)}
+                          {sub.fundedTerms?.renewalPrice !== undefined &&
+                            ` · ${dollars(sub.fundedTerms.renewalPrice)} / ${sub.plan === "annual" ? "year" : "month"} before tax`}
+                          {" · "}
+                          {periodLabel} <DateLabel value={fundedThrough || sub.paidThrough} />
+                        </p>
+                        {(() => {
+                          const lockedCents = sub.unitAmount ?? sub.fundedTerms?.renewalPrice;
+                          if (lockedCents === undefined || sub.status === "cancelled") return null;
+                          const tierId = sub.fundedTerms?.membership?.benefits.id;
+                          const catalogTier = tierId && a.pricing.memberships ? (a.pricing.memberships as Record<string, { monthly: number; annual: number }>)[tierId] : undefined;
+                          const currentCatalogCents = catalogTier ? (sub.plan === "annual" ? catalogTier.annual : catalogTier.monthly) : undefined;
+                          const isGrandfatheredLower = currentCatalogCents !== undefined && lockedCents < currentCatalogCents;
+                          return (
+                            <p>
+                              <Badge tone="active">
+                                {isGrandfatheredLower
+                                  ? `Grandfathered Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`
+                                  : `Locked Rate · ${dollars(lockedCents)}/${sub.plan === "annual" ? "yr" : "mo"}`}
+                              </Badge>{" "}
+                              <span className="small muted">
+                                {isGrandfatheredLower
+                                  ? `Protected below the current ${dollars(currentCatalogCents!)}/${sub.plan === "annual" ? "yr" : "mo"} catalog rate.`
+                                  : "Your active subscription rate is locked against unaccepted increases, and we send a friendly check-in if your account goes 60 days without activity."}
+                              </span>
+                            </p>
+                          );
+                        })()}
+                        <p>{renewalExplanation}</p>
+                        {sub.fundedTerms && (
+                          <p>
+                            {sub.fundedTerms.introductionsPerMonth} included project applications per subscription
+                            month{" "}
+                            {fundedPeriodCurrent
+                              ? "during this funded period"
+                              : "in the recorded funded period"}
+                            .
+                          </p>
                         )}
-                        , taking effect on your next renewal after{" "}
-                        <DateLabel value={sub.pendingTerms.effectiveAfter} />. Your current billing
-                        period won't change.
-                      </p>
-                      <p>
-                        {sub.pendingTerms.transitionState === "prepared"
-                          ? "Your updated renewal settings are saved and will apply once your next payment goes through."
-                          : sub.pendingTerms.transitionState === "awaiting-acceptance"
-                            ? "You need to accept the new terms before they take effect."
-                            : sub.pendingTerms.transitionState === "needs-review"
-                              ? "These updated terms need review before they take effect."
-                              : "These terms apply to a future renewal, which hasn't been confirmed yet."}
-                        {sub.cancelAtPeriodEnd || sub.status === "cancelled"
-                          ? " Your current cancellation remains in effect."
-                          : ""}
-                      </p>
-                    </div>
-                  )}
-                  <div className="actions">
-                    <Link className="button subtle small" to="/pricing">
-                      Compare Memberships
-                    </Link>
-                    <button
-                      className="text-link small billing-quiet-link"
-                      disabled={task.pending}
-                      onClick={() =>
-                        void task.run(async () => {
-                          const r = await expansionServices.commerce.portal();
-                          window.location.assign(r.url);
-                        })
-                      }
-                    >
-                      Manage Payment Method & Invoices
-                      <ArrowUpRight size={16} />
-                    </button>
-                    {!sub.cancelAtPeriodEnd && (
-                      <button className="text-link small" onClick={() => setCancel(true)}>
-                        Cancel Membership
-                      </button>
+                        {sub.fundedTerms?.membership && (
+                          <p>
+                            {sub.fundedTerms.membership.benefits.amityCredits.toLocaleString()} Amity AI
+                            credits per subscription month ·{" "}
+                            {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage ·{" "}
+                            Unlimited paid &amp; free products within storage. Unused monthly project bids
+                            roll over up to 2x your monthly allowance; Amity credits reset monthly.
+                          </p>
+                        )}
+                        {sub.pendingTerms && (
+                          <div className="info-box">
+                            <p>
+                              <strong>
+                                {sub.pendingTerms.transitionState === "prepared"
+                                  ? "Next renewal scheduled"
+                                  : "Upcoming plan change"}
+                              </strong>
+                              : {sub.pendingTerms.introductionsPerMonth} included project applications per
+                              subscription month
+                              {sub.pendingTerms.renewalPrice !== undefined && (
+                                <>, {dollars(sub.pendingTerms.renewalPrice)} before tax</>
+                              )}
+                              , taking effect on your next renewal after{" "}
+                              <DateLabel value={sub.pendingTerms.effectiveAfter} />. Your current billing
+                              period won't change.
+                            </p>
+                            <p>
+                              {sub.pendingTerms.transitionState === "prepared"
+                                ? "Your updated renewal settings are saved and will apply once your next payment goes through."
+                                : sub.pendingTerms.transitionState === "awaiting-acceptance"
+                                  ? "You need to accept the new terms before they take effect."
+                                  : sub.pendingTerms.transitionState === "needs-review"
+                                    ? "These updated terms need review before they take effect."
+                                    : "These terms apply to a future renewal, which hasn't been confirmed yet."}
+                              {sub.cancelAtPeriodEnd || sub.status === "cancelled"
+                                ? " Your current cancellation remains in effect."
+                                : ""}
+                            </p>
+                          </div>
+                        )}
+                        <div className="actions">
+                          <Link className="button subtle small" to="/pricing">
+                            Compare Memberships
+                          </Link>
+                          <button
+                            className="text-link small billing-quiet-link"
+                            disabled={task.pending}
+                            onClick={() =>
+                              void task.run(async () => {
+                                const r = await expansionServices.commerce.portal();
+                                window.location.assign(r.url);
+                              })
+                            }
+                          >
+                            Manage Payment Method & Invoices
+                            <ArrowUpRight size={16} />
+                          </button>
+                          {!sub.cancelAtPeriodEnd && (
+                            <button className="text-link small" onClick={() => setCancel(true)}>
+                              Cancel Membership
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    ) : !a.entitlements.fullAccess ? (
+                      <div className="actions">
+                        <Link className="button subtle small" to="/pricing">
+                          Compare Memberships
+                        </Link>
+                      </div>
+                    ) : null}
+                  </PricingCard>
+                  <PricingCard
+                    titleBadge="Application Allowance"
+                    valueKind={a.entitlements.introductionsUnlimited ? "text" : "amount"}
+                    priceLabel={
+                      a.entitlements.introductionsUnlimited
+                        ? "Included"
+                        : a.entitlements.introductions.toLocaleString()
+                    }
+                    priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}
+                  >
+                    {a.entitlements.introductionsUnlimited && (
+                      <p>Your existing full access includes project applications.</p>
                     )}
-                  </div>
-                </>
-              ) : !a.entitlements.fullAccess ? (
-                <div className="actions">
-                  <Link className="button subtle small" to="/pricing">
-                    Compare Memberships
-                  </Link>
-                </div>
-              ) : null}
-            </PricingCard>
-            <PricingCard
-              titleBadge="Application Allowance"
-              valueKind={a.entitlements.introductionsUnlimited ? "text" : "amount"}
-              priceLabel={
-                a.entitlements.introductionsUnlimited
-                  ? "Included"
-                  : a.entitlements.introductions.toLocaleString()
-              }
-              priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}
-            >
-              {a.entitlements.introductionsUnlimited && (
-                <p>Your existing full access includes project applications.</p>
-              )}
-              <dl className="compact-definition">
-                <div>
-                  <dt>
-                    {a.entitlements.introductionsUnlimited
-                      ? "Monthly allowance"
-                      : "Included"}
-                  </dt>
-                  <dd>{a.entitlements.included}</dd>
-                </div>
-                {Boolean((a.entitlements as { packBids?: number }).packBids) && (
-                  <div>
-                    <dt>Purchased Bid Packs</dt>
-                    <dd>{(a.entitlements as { packBids?: number }).packBids} (never expire)</dd>
-                  </div>
-                )}
-                {!a.entitlements.introductionsUnlimited && (
-                  <div>
-                    <dt>
-                      {a.entitlements.plus
-                        ? anotherFundedAllowance
-                          ? "Next monthly refresh"
-                          : fundedThrough
-                            ? "Billing period ends"
-                            : "Next paid refresh"
-                        : "Next free refresh"}
-                    </dt>
-                    <dd>
-                      {a.entitlements.plus && !anotherFundedAllowance && !fundedThrough ? (
-                        "Not Established"
-                      ) : (
-                        <DateLabel
-                          value={
-                            a.entitlements.plus && !anotherFundedAllowance && fundedThrough
-                              ? fundedThrough
-                              : a.entitlements.resetAt
-                          }
-                        />
+                    <dl className="compact-definition">
+                      <div>
+                        <dt>
+                          {a.entitlements.introductionsUnlimited
+                            ? "Monthly allowance"
+                            : "Included"}
+                        </dt>
+                        <dd>{a.entitlements.included}</dd>
+                      </div>
+                      {Boolean((a.entitlements as { packBids?: number }).packBids) && (
+                        <div>
+                          <dt>Purchased Bid Packs</dt>
+                          <dd>{(a.entitlements as { packBids?: number }).packBids} (never expire)</dd>
+                        </div>
                       )}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </PricingCard>
-            <GlintPassSummary />
-            <AmityCredits />
+                      {!a.entitlements.introductionsUnlimited && (
+                        <div>
+                          <dt>
+                            {a.entitlements.plus
+                              ? anotherFundedAllowance
+                                ? "Next monthly refresh"
+                                : fundedThrough
+                                  ? "Billing period ends"
+                                  : "Next paid refresh"
+                              : "Next free refresh"}
+                          </dt>
+                          <dd>
+                            {a.entitlements.plus && !anotherFundedAllowance && !fundedThrough ? (
+                              "Not Established"
+                            ) : (
+                              <DateLabel
+                                value={
+                                  a.entitlements.plus && !anotherFundedAllowance && fundedThrough
+                                    ? fundedThrough
+                                    : a.entitlements.resetAt
+                                }
+                              />
+                            )}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </PricingCard>
+                  <GlintPassSummary />
+                  <AmityCredits />
+                </div>
+              </div>
+            </section>
+            <FoundryChargesTable pricing={a.pricing} />
+            <BillingAddonsPanel />
           </div>
-          <BillingAddonsPanel />
         </TabPanel>
       )}
       <DataState
@@ -826,69 +839,76 @@ function CreatorPayments({
   }, [scope, seller.status]);
   const ready = seller.status === "ready" && seller.chargesEnabled && seller.payoutsEnabled;
   return (
-    <section id="creator-payments" className="billing-section panel form-stack">
-      <div className="section-heading">
-        <h2>Unified Creator Payouts</h2>
-        <Badge>
-          {ready
-            ? "Ready"
-            : seller.status === "not-started"
-              ? "Not Set Up"
-              : seller.setupState === "pending-verification"
-                ? "Pending Verification"
-                : seller.setupState === "information-required"
-                  ? "Information Required"
-                  : "Setup Incomplete"}
-        </Badge>
-      </div>
-      <p>
-        One Stripe Connect account and one Creator Payout Agreement cover paid listings across
-        Marketplace, Courses, Glint games, and Testing. Free listings need no payout setup.
-      </p>
-      <p>{DIRECT_PAYMENTS_NOTE}</p>
-      {!ready && (
-        <p className="small muted">
-          Stripe must enable charges and payouts on your account before you can accept payments. You
-          can still publish free items in the meantime.
+    <section id="creator-payments" className="billing-section settings-band" aria-labelledby="creator-payouts-heading">
+      <div className="settings-band-meta">
+        <div className="settings-band-head">
+          <h2 id="creator-payouts-heading">Unified Creator Payouts</h2>
+          <Badge tone={ready ? "active" : undefined}>
+            {ready
+              ? "Ready"
+              : seller.status === "not-started"
+                ? "Not Set Up"
+                : seller.setupState === "pending-verification"
+                  ? "Pending Verification"
+                  : seller.setupState === "information-required"
+                    ? "Information Required"
+                    : "Setup Incomplete"}
+          </Badge>
+        </div>
+        <p className="settings-band-desc">
+          One Stripe Connect account covers Marketplace, Courses, Glint games, and 0%-fee Testing payouts.
         </p>
-      )}
-      <div className="actions">
-        <button
-          className="button"
-          disabled={task.pending || opening.pending}
-          onClick={() =>
-            void opening.run(async () => {
-              const requestedScope = currentScope.current;
-              await openStripeWindow(
-                () => expansionServices.commerce.seller(ready ? "dashboard" : "onboard"),
-                () => requestedScope === currentScope.current
-              );
-              void refresh();
-            })
-          }
-        >
-          {ready ? (
-            "Manage Creator Payouts"
-          ) : seller.status === "not-started" ? (
-            "Connect Stripe Payouts"
-          ) : (
-            "Continue Setup"
-          )}
-        </button>
-        <button
-          className="button subtle"
-          disabled={task.pending || opening.pending}
-          onClick={() =>
-            void task.run(async () => {
-              await expansionServices.commerce.seller("refresh");
-              await refresh();
-            })
-          }
-        >
-          Refresh Payment Status
-        </button>
       </div>
-      <ErrorBox error={task.error || opening.error} />
+      <div className="settings-band-body settings-card form-stack">
+        <p>
+          One Stripe Connect account and one Creator Payout Agreement cover paid listings across
+          Marketplace, Courses, Glint games, and Testing. Free listings need no payout setup.
+        </p>
+        <p className="muted small">{DIRECT_PAYMENTS_NOTE}</p>
+        {!ready && (
+          <p className="small muted">
+            Stripe must enable charges and payouts on your account before you can accept payments. You
+            can still publish free items in the meantime.
+          </p>
+        )}
+        <div className="actions">
+          <button
+            className="button"
+            disabled={task.pending || opening.pending}
+            onClick={() =>
+              void opening.run(async () => {
+                const requestedScope = currentScope.current;
+                await openStripeWindow(
+                  () => expansionServices.commerce.seller(ready ? "dashboard" : "onboard"),
+                  () => requestedScope === currentScope.current
+                );
+                void refresh();
+              })
+            }
+          >
+            {ready ? (
+              "Manage Creator Payouts"
+            ) : seller.status === "not-started" ? (
+              "Connect Stripe Payouts"
+            ) : (
+              "Continue Setup"
+            )}
+          </button>
+          <button
+            className="button subtle"
+            disabled={task.pending || opening.pending}
+            onClick={() =>
+              void task.run(async () => {
+                await expansionServices.commerce.seller("refresh");
+                await refresh();
+              })
+            }
+          >
+            Refresh Payment Status
+          </button>
+        </div>
+        <ErrorBox error={task.error || opening.error} />
+      </div>
     </section>
   );
 }
@@ -1298,89 +1318,200 @@ function B2BInvoiceSettings() {
   if (!loaded) return null;
 
   return (
-    <section className="panel form-stack" aria-labelledby="b2b-invoice-heading">
-      <div>
-        <h3 id="b2b-invoice-heading">Business &amp; Tax Invoice Details (Free for All Accounts)</h3>
-        <p className="small muted">
-          Add your studio or company name, VAT/GST/Tax ID, billing address, and PO number so every
-          Foundry, Marketplace, Course, and Glint tax invoice downloads ready for accounting.
+    <section className="settings-band billing-b2b-band" aria-labelledby="b2b-invoice-heading">
+      <div className="settings-band-meta">
+        <h3 id="b2b-invoice-heading">Business &amp; Tax Invoice Details</h3>
+        <p className="settings-band-desc">
+          Free for all accounts. Included on Foundry, Marketplace, Course, and Glint tax invoices.
         </p>
       </div>
-      <div className="form-grid">
-        <Field label="Company / Legal Studio Name">
-          <input
-            value={companyName}
-            maxLength={160}
-            placeholder="Your Studio LLC"
-            onChange={e => setCompanyName(e.target.value)}
-          />
-        </Field>
-        <Field label="VAT / GST / Tax ID">
-          <input
-            value={taxId}
-            maxLength={80}
-            placeholder="EU123456789 / EIN"
-            onChange={e => setTaxId(e.target.value)}
-          />
-        </Field>
-        <Field label="Default Purchase Order (PO #)">
-          <input
-            value={defaultPoNumber}
-            maxLength={80}
-            placeholder="PO-2026-041"
-            onChange={e => setDefaultPoNumber(e.target.value)}
-          />
-        </Field>
-        <Field label="Accounting Email (optional)">
-          <input
-            type="email"
-            value={billingEmail}
-            maxLength={160}
-            placeholder="ap@yourstudio.com"
-            onChange={e => setBillingEmail(e.target.value)}
-          />
-        </Field>
+      <div className="settings-band-body settings-card form-stack">
+        <div className="form-grid">
+          <Field label="Company / Legal Studio Name">
+            <input
+              value={companyName}
+              maxLength={160}
+              placeholder="Your Studio LLC"
+              onChange={e => setCompanyName(e.target.value)}
+            />
+          </Field>
+          <Field label="VAT / GST / Tax ID">
+            <input
+              value={taxId}
+              maxLength={80}
+              placeholder="EU123456789 / EIN"
+              onChange={e => setTaxId(e.target.value)}
+            />
+          </Field>
+          <Field label="Default Purchase Order (PO #)">
+            <input
+              value={defaultPoNumber}
+              maxLength={80}
+              placeholder="PO-2026-041"
+              onChange={e => setDefaultPoNumber(e.target.value)}
+            />
+          </Field>
+          <Field label="Accounting Email (optional)">
+            <input
+              type="email"
+              value={billingEmail}
+              maxLength={160}
+              placeholder="ap@yourstudio.com"
+              onChange={e => setBillingEmail(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="form-grid">
+          <Field label="Billing Street Address">
+            <textarea
+              rows={2}
+              value={billingAddress}
+              maxLength={500}
+              placeholder="100 Indie Way, Suite 200, Austin, TX 78701"
+              onChange={e => setBillingAddress(e.target.value)}
+            />
+          </Field>
+          <Field label="Country / Region">
+            <input
+              value={billingCountry}
+              maxLength={80}
+              placeholder="United States"
+              onChange={e => setBillingCountry(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="actions">
+          <button
+            type="button"
+            className="button subtle small"
+            disabled={task.pending}
+            onClick={() =>
+              void task.run(async () => {
+                await request("/member-tools/billing-profile", "PUT", {
+                  companyName,
+                  taxId,
+                  billingAddress,
+                  billingCountry,
+                  defaultPoNumber,
+                  billingEmail
+                });
+                toast?.("Business tax invoice details saved.");
+              })
+            }
+          >
+            Save Invoice Details
+          </button>
+        </div>
       </div>
-      <div className="form-grid">
-        <Field label="Billing Street Address">
-          <textarea
-            rows={2}
-            value={billingAddress}
-            maxLength={500}
-            placeholder="100 Indie Way, Suite 200, Austin, TX 78701"
-            onChange={e => setBillingAddress(e.target.value)}
-          />
-        </Field>
-        <Field label="Country / Region">
-          <input
-            value={billingCountry}
-            maxLength={80}
-            placeholder="United States"
-            onChange={e => setBillingCountry(e.target.value)}
-          />
-        </Field>
+    </section>
+  );
+}
+
+function FoundryChargesTable({
+  pricing
+}: {
+  pricing?: {
+    memberships?: Partial<
+      Record<
+        "free" | "pro" | "studio" | "plus",
+        { productCommissionBps?: number; storageBytes?: number }
+      >
+    >;
+  };
+}) {
+  const freeTier = pricing?.memberships?.free;
+  const proTier = pricing?.memberships?.pro || pricing?.memberships?.plus;
+  const studioTier = pricing?.memberships?.studio;
+  const formatPct = (bps: number | undefined, fallback: string) =>
+    typeof bps === "number" ? `${bps / 100}%` : fallback;
+  const formatStorage = (bytes: number | undefined, fallback: string) => {
+    if (typeof bytes !== "number" || bytes <= 0) return fallback;
+    const gb = Math.round(bytes / 1e9);
+    return gb >= 1000 ? `${(gb / 1000).toFixed(gb % 1000 === 0 ? 0 : 1)} TB` : `${gb} GB`;
+  };
+  return (
+    <section className="settings-band billing-charges-band" aria-labelledby="billing-charges-heading">
+      <div className="settings-band-meta">
+        <h2 id="billing-charges-heading">What Foundry charges</h2>
+        <p className="settings-band-desc">
+          Transparent platform fees across every room with zero per-sale surcharges.
+        </p>
       </div>
-      <div className="actions">
-        <button
-          type="button"
-          className="button subtle small"
-          disabled={task.pending}
-          onClick={() =>
-            void task.run(async () => {
-              await request("/member-tools/billing-profile", "PUT", {
-                companyName,
-                taxId,
-                billingAddress,
-                billingCountry,
-                defaultPoNumber,
-                billingEmail
-              });
-              toast?.("Business tax invoice details saved.");
-            })
-          }
-        >
-          Save Invoice Details
-        </button>
+      <div className="settings-band-body settings-card">
+        <div className="settings-table-wrap">
+          <table className="settings-table billing-fee-table" aria-label="Foundry platform fee schedule">
+            <thead>
+              <tr>
+                <th scope="col">Surface</th>
+                <th scope="col" className="is-num">Free</th>
+                <th scope="col" className="is-num">Pro</th>
+                <th scope="col" className="is-num">Studio</th>
+                <th scope="col">Terms</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="billing-fee-highlight">
+                <td data-label="Surface">
+                  <div className="billing-fee-surface">
+                    <strong>Testing Suite</strong>
+                    <Badge tone="active">0% fee</Badge>
+                  </div>
+                </td>
+                <td data-label="Free" className="is-num settings-tabular"><strong>0%</strong></td>
+                <td data-label="Pro" className="is-num settings-tabular"><strong>0%</strong></td>
+                <td data-label="Studio" className="is-num settings-tabular"><strong>0%</strong></td>
+                <td data-label="Terms" className="muted">
+                  Direct Stripe payouts to human playtesters; zero Foundry cut
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Surface">
+                  <strong>Marketplace, Courses &amp; Glint Sales</strong>
+                </td>
+                <td data-label="Free" className="is-num settings-tabular">
+                  {formatPct(freeTier?.productCommissionBps, "10%")}
+                </td>
+                <td data-label="Pro" className="is-num settings-tabular">
+                  {formatPct(proTier?.productCommissionBps, "5%")}
+                </td>
+                <td data-label="Studio" className="is-num settings-tabular">
+                  {formatPct(studioTier?.productCommissionBps, "3%")}
+                </td>
+                <td data-label="Terms" className="muted">
+                  No per-sale surcharge; Stripe card processing is separate
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Surface">
+                  <strong>Collaborator Seats</strong>
+                </td>
+                <td data-label="Free" className="is-num settings-tabular">$0</td>
+                <td data-label="Pro" className="is-num settings-tabular">$0</td>
+                <td data-label="Studio" className="is-num settings-tabular">$0</td>
+                <td data-label="Terms" className="muted">
+                  Unlimited collaborators in Projects and Alloy Hubs
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Surface">
+                  <strong>Shared Cloud Storage</strong>
+                </td>
+                <td data-label="Free" className="is-num settings-tabular">
+                  {formatStorage(freeTier?.storageBytes, "5 GB")}
+                </td>
+                <td data-label="Pro" className="is-num settings-tabular">
+                  {formatStorage(proTier?.storageBytes, "100 GB")}
+                </td>
+                <td data-label="Studio" className="is-num settings-tabular">
+                  {formatStorage(studioTier?.storageBytes, "250 GB")}
+                </td>
+                <td data-label="Terms" className="muted">
+                  Stackable +250 GB R2 packs available anytime
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

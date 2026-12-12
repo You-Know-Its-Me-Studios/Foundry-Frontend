@@ -79,7 +79,7 @@ export function MicroSprintDirectoryPage() {
       register="editorial"
       rightSlot={
         data.session.profileId ? (
-          <button type="button" className="cp-btn cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
             {showCreate ? "Close" : "Start a sprint"}
           </button>
         ) : null
@@ -89,10 +89,10 @@ export function MicroSprintDirectoryPage() {
         <div className="cp-header-row">
           <div>
             <div className="cp-kicker">AUDIENCE-BACKED MICRO-SPRINTS</div>
-            <h1 className="cp-display cp-display-xl">Short Sprints, Fast Drops</h1>
-            <p className="cp-muted" style={{ margin: "8px 0 0", maxWidth: 660 }}>
-              7 to 14 day sprints built in the open. Back a creator, vote on direction each day, and unlock the finished
-              build when the countdown ends.
+            <h1 className="cp-display cp-display-xl">Micro-Sprints</h1>
+            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
+              7 to 14 day sprints built in the open. Back a creator, vote on daily build direction, track milestones,
+              and unlock the finished build when the sprint ends.
             </p>
           </div>
           {data.session.profileId && (
@@ -105,7 +105,7 @@ export function MicroSprintDirectoryPage() {
         {error && <div className="cp-error">{error}</div>}
 
         {showCreate && (
-          <form className="cp-card cp-card-accent" style={{ marginBottom: 24 }} onSubmit={handleCreate}>
+          <form className="cp-card cp-card-accent" style={{ marginBottom: 20 }} onSubmit={handleCreate}>
             <h2 className="cp-display cp-display-md" style={{ marginBottom: 12 }}>
               Start a Micro-Sprint
             </h2>
@@ -191,32 +191,48 @@ export function MicroSprintDirectoryPage() {
         ) : items.length === 0 ? (
           <div className="cp-card">
             <h2 className="cp-display cp-display-md">No micro-sprints running yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6 }}>
-              Start a 7 or 14 day sprint to test daily logs, backer polls, milestones, and timed unlocks.
+            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
+              Start a 7 or 14 day sprint to run daily build logs, backer polls, milestones, and timed build unlocks.
             </p>
           </div>
         ) : (
           <div className="cp-grid-cards">
-            {items.map((s) => (
-              <Link key={s.id} to={`/sprints/${encodeURIComponent(s.slug)}`} className="cp-card cp-pillar-card">
-                <div className="cp-stack-sm">
-                  <div className="cp-row-between">
-                    <span className="cp-pill">{s.category}</span>
-                    <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
-                      {s.durationDays}-day sprint · {s.backerCount} backers
-                    </span>
+            {items.map((s) => {
+              const pct = s.goalCents > 0 ? Math.min(100, Math.round((s.raisedCents / s.goalCents) * 100)) : 100;
+              return (
+                <Link key={s.id} to={`/sprints/${encodeURIComponent(s.slug)}`} className="cp-card cp-pillar-card">
+                  <div className="cp-stack-sm">
+                    <div className="cp-row-between">
+                      <span className="cp-pill">{s.category}</span>
+                      <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
+                        {s.durationDays}d · {s.backerCount} backers
+                      </span>
+                    </div>
+                    <h2 className="cp-display cp-display-md">{s.title}</h2>
+                    <p className="cp-muted" style={{ margin: 0, fontSize: 13 }}>
+                      {s.tagline}
+                    </p>
+                    {s.goalCents > 0 && (
+                      <div>
+                        <div className="cp-row-between cp-mono" style={{ fontSize: 11.5 }}>
+                          <span>
+                            {formatMoneyCents(s.raisedCents)} / {formatMoneyCents(s.goalCents)}
+                          </span>
+                          <span style={{ color: "var(--cp-accent-text)", fontWeight: 700 }}>{pct}%</span>
+                        </div>
+                        <div className="cp-progress-track" style={{ margin: "5px 0 0" }}>
+                          <div className="cp-progress-fill" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <h2 className="cp-display cp-display-md">{s.title}</h2>
-                  <p className="cp-muted" style={{ margin: 0, fontSize: 13.5 }}>
-                    {s.tagline}
-                  </p>
-                </div>
-                <div className="cp-row-between" style={{ paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{s.creator.name}</span>
-                  <span style={{ color: "var(--cp-accent)", fontWeight: 700, fontSize: 13 }}>View sprint &rarr;</span>
-                </div>
-              </Link>
-            ))}
+                  <div className="cp-row-between" style={{ paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 600 }}>{s.creator.name}</span>
+                    <span className="cp-link-accent">View sprint &rarr;</span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>
@@ -331,7 +347,7 @@ export function MicroSprintDetailPage() {
       await updateSprintState(slug, {
         milestoneId,
         milestoneStatus: nextStatus,
-        completedDay: nextStatus === "done" ? detail?.currentDay ?? 1 : null,
+        completedDay: nextStatus === "done" ? (detail?.currentDay ?? 1) : null,
       });
       load();
     } catch (err: unknown) {
@@ -355,6 +371,7 @@ export function MicroSprintDetailPage() {
   const countdown = formatCountdownParts(sprint?.unlocksAt ?? null, nowMs);
   const fundedPct =
     sprint && sprint.goalCents > 0 ? Math.min(100, Math.round((sprint.raisedCents / sprint.goalCents) * 100)) : 100;
+  const milestonesDone = sprint ? sprint.milestones.filter((m) => m.status === "done").length : 0;
 
   return (
     <CreatorShell
@@ -362,7 +379,7 @@ export function MicroSprintDetailPage() {
       register="editorial"
       rightSlot={
         detail?.isCreator ? (
-          <button type="button" className="cp-btn cp-btn-sm" onClick={() => setShowStudio((v) => !v)}>
+          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowStudio((v) => !v)}>
             Creator controls
           </button>
         ) : null
@@ -375,19 +392,17 @@ export function MicroSprintDetailPage() {
           <p className="cp-muted">Loading micro-sprint…</p>
         ) : (
           <>
-            <div className="cp-grid-2" style={{ marginBottom: 24 }}>
+            <div className="cp-grid-2" style={{ marginBottom: 20 }}>
               <div className="cp-stack">
                 <div className="cp-row">
-                  <Link to="/sprints" className="cp-kicker" style={{ textDecoration: "none" }}>
+                  <Link to="/sprints" className="cp-back-link">
                     &larr; All Sprints
                   </Link>
                   <span className="cp-pill">{sprint.category}</span>
-                  <span className="cp-pill">{sprint.durationDays}-day micro-sprint</span>
+                  <span className="cp-pill cp-pill-accent">{sprint.durationDays}-day sprint</span>
                 </div>
-                <h1 className="cp-display cp-display-xl" style={{ textTransform: "none", fontSize: "clamp(42px, 5.8vw, 66px)" }}>
-                  {sprint.title}
-                </h1>
-                <p className="cp-muted" style={{ fontSize: 16, margin: 0, maxWidth: 620, lineHeight: 1.55 }}>
+                <h1 className="cp-display cp-display-xl">{sprint.title}</h1>
+                <p className="cp-muted" style={{ fontSize: 15, margin: 0, maxWidth: 640, lineHeight: 1.55 }}>
                   {sprint.tagline}
                 </p>
                 <div className="cp-row">
@@ -395,14 +410,41 @@ export function MicroSprintDetailPage() {
                   {sprint.studioName && <span className="cp-muted">· {sprint.studioName}</span>}
                   {sprint.streamSlug && (
                     <Link to={`/live/${encodeURIComponent(sprint.streamSlug)}`} className="cp-btn cp-btn-sm">
-                      ▶ Watch the build stream
+                      <span className="cp-live-dot" aria-hidden="true" />
+                      Watch build stream
                     </Link>
                   )}
                 </div>
+
+                {/* Package X-Ray Summary Strip */}
+                <div className="cp-stat-strip" style={{ marginBottom: 0 }}>
+                  <div className="cp-stat-cell">
+                    <span className="cp-stat-label">Day</span>
+                    <span className="cp-stat-value">
+                      {detail.currentDay}/{sprint.durationDays}
+                    </span>
+                  </div>
+                  <div className="cp-stat-cell">
+                    <span className="cp-stat-label">Backers</span>
+                    <span className="cp-stat-value">{sprint.backerCount.toLocaleString("en-US")}</span>
+                  </div>
+                  <div className="cp-stat-cell">
+                    <span className="cp-stat-label">Milestones</span>
+                    <span className="cp-stat-value">
+                      {milestonesDone}/{sprint.milestones.length}
+                    </span>
+                  </div>
+                  <div className="cp-stat-cell">
+                    <span className="cp-stat-label">Deliverable</span>
+                    <strong className="cp-mono" style={{ fontSize: 13 }}>
+                      {detail.deliverableUnlocked ? "Unlocked" : "Timed unlock"}
+                    </strong>
+                  </div>
+                </div>
               </div>
 
-              {/* High-Contrast Pledge & Countdown Card */}
-              <aside className="cp-card cp-card-dark-ink">
+              {/* Light/Dark Compliant Pledge, Countdown & Transparent Funding Breakdown Card */}
+              <aside className="cp-card cp-card-accent">
                 <div className="cp-kicker">
                   {sprint.status === "unlocked" ? "BUILD UNLOCKED" : "BUILD UNLOCKS IN"}
                 </div>
@@ -429,12 +471,16 @@ export function MicroSprintDetailPage() {
                   <>
                     <div className="cp-row-between">
                       <div>
-                        <strong style={{ fontSize: 20 }}>{formatMoneyCents(sprint.raisedCents)}</strong>{" "}
-                        <span className="cp-muted" style={{ fontSize: 13 }}>
+                        <strong className="cp-mono" style={{ fontSize: 19 }}>
+                          {formatMoneyCents(sprint.raisedCents)}
+                        </strong>{" "}
+                        <span className="cp-muted" style={{ fontSize: 12.5 }}>
                           of {formatMoneyCents(sprint.goalCents)}
                         </span>
                       </div>
-                      <span style={{ color: "#f5c542", fontWeight: 700, fontSize: 13 }}>{fundedPct}% funded</span>
+                      <span className="cp-mono" style={{ color: "var(--cp-accent-text)", fontWeight: 700, fontSize: 13 }}>
+                        {fundedPct}% funded
+                      </span>
                     </div>
                     <div className="cp-progress-track">
                       <div className="cp-progress-fill" style={{ width: `${fundedPct}%` }} />
@@ -442,12 +488,30 @@ export function MicroSprintDetailPage() {
                   </>
                 )}
 
-                <div className="cp-muted" style={{ fontSize: 12.5, marginBottom: 12 }}>
-                  {sprint.backerCount.toLocaleString("en-US")} backers so far
+                <div className="cp-fee-rows" style={{ marginBottom: 12 }}>
+                  <div className="cp-fee-row">
+                    <span className="cp-muted">Backers</span>
+                    <strong className="cp-mono">{sprint.backerCount.toLocaleString("en-US")}</strong>
+                  </div>
+                  <div className="cp-fee-row">
+                    <span className="cp-muted">Unlock window</span>
+                    <span className="cp-mono">
+                      {new Date(sprint.unlocksAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </span>
+                  </div>
+                  <div className="cp-fee-row">
+                    <span className="cp-muted">Selected tier</span>
+                    <strong className="cp-mono">
+                      {selectedTier === 0 ? "$0 RSVP (0% fee)" : formatMoneyCents(selectedTier)}
+                    </strong>
+                  </div>
                 </div>
 
                 {detail.isBacker ? (
-                  <div className="cp-pill cp-pill-success" style={{ width: "100%", justifyContent: "center", padding: "10px 12px" }}>
+                  <div className="cp-pill cp-pill-success" style={{ width: "100%", justifyContent: "center", padding: "9px 12px" }}>
                     ✓ Backed · Daily voting unlocked
                   </div>
                 ) : (
@@ -460,7 +524,7 @@ export function MicroSprintDetailPage() {
                         <button
                           key={tier}
                           type="button"
-                          className={`cp-btn cp-btn-sm ${selectedTier === tier ? "cp-btn-amber" : ""}`}
+                          className={`cp-btn cp-btn-sm ${selectedTier === tier ? "cp-btn-primary" : ""}`}
                           onClick={() => setSelectedTier(tier)}
                         >
                           {tier === 0 ? "$0 RSVP" : formatMoneyCents(tier)}
@@ -469,7 +533,7 @@ export function MicroSprintDetailPage() {
                     </div>
                     <button
                       type="button"
-                      className="cp-btn cp-btn-amber"
+                      className="cp-btn cp-btn-primary"
                       style={{ width: "100%" }}
                       disabled={!data.session.profileId}
                       onClick={handleBack}
@@ -480,7 +544,7 @@ export function MicroSprintDetailPage() {
                     </button>
                     {selectedTier > 0 && !detail.paidCheckoutAvailable && (
                       <p className="cp-muted" style={{ fontSize: 11.5, margin: "8px 0 0" }}>
-                        Paid Stripe Connect checkout is not enabled for Sprints yet; select $0 RSVP to test backer
+                        Paid Stripe Connect checkout is not enabled for Sprints yet; select $0 RSVP to unlock backer
                         voting now.
                       </p>
                     )}
@@ -495,18 +559,24 @@ export function MicroSprintDetailPage() {
                 <h2 className="cp-display cp-display-md">
                   Day {detail.currentDay} of {sprint.durationDays}
                 </h2>
-                <span className="cp-muted" style={{ fontSize: 13 }}>
-                  Unlocks {new Date(sprint.unlocksAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                <span className="cp-muted cp-mono" style={{ fontSize: 12 }}>
+                  Unlocks{" "}
+                  {new Date(sprint.unlocksAt).toLocaleString("en-US", {
+                    weekday: "short",
+                    month: "short",
+                    day: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
                 </span>
               </div>
               <div className="cp-day-strip">
                 {Array.from({ length: sprint.durationDays }, (_, idx) => {
                   const day = idx + 1;
-                  const state =
-                    day < detail.currentDay ? "is-done" : day === detail.currentDay ? "is-today" : "";
+                  const state = day < detail.currentDay ? "is-done" : day === detail.currentDay ? "is-today" : "";
                   return (
                     <div key={day} className={`cp-day-tile ${state}`}>
-                      <strong className="cp-mono" style={{ fontSize: 18 }}>
+                      <strong className="cp-mono" style={{ fontSize: 17 }}>
                         {day}
                       </strong>
                       <div style={{ fontSize: 11.5, opacity: 0.85 }}>
@@ -519,7 +589,7 @@ export function MicroSprintDetailPage() {
             </section>
 
             {detail.isCreator && showStudio && (
-              <div className="cp-grid-2" style={{ marginBottom: 24 }}>
+              <div className="cp-grid-2" style={{ marginBottom: 20 }}>
                 <form className="cp-card cp-card-accent" onSubmit={handlePostLog}>
                   <h3 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
                     Post Daily Build Log
@@ -598,7 +668,7 @@ export function MicroSprintDetailPage() {
                       onChange={(e) => setVoteForm({ ...voteForm, optionsText: e.target.value })}
                     />
                   </div>
-                  <button type="submit" className="cp-btn cp-btn-amber">
+                  <button type="submit" className="cp-btn cp-btn-primary">
                     Open backer vote
                   </button>
                 </form>
@@ -608,10 +678,10 @@ export function MicroSprintDetailPage() {
             <div className="cp-grid-2">
               {/* Daily Logs */}
               <div className="cp-stack">
-                <h2 className="cp-display cp-display-md">Daily log</h2>
+                <h2 className="cp-display cp-display-md">Daily build logs</h2>
                 {detail.logs.length === 0 ? (
                   <div className="cp-card">
-                    <p className="cp-muted" style={{ margin: 0 }}>
+                    <p className="cp-muted" style={{ margin: 0, fontSize: 13.5 }}>
                       No daily logs published yet. Check back as the creator builds in the open.
                     </p>
                   </div>
@@ -621,11 +691,16 @@ export function MicroSprintDetailPage() {
                       <div className="cp-row" style={{ marginBottom: 6 }}>
                         <span className="cp-pill">Day {log.dayNumber}</span>
                         <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
-                          {new Date(log.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                          {new Date(log.createdAt).toLocaleString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })}
                         </span>
                       </div>
-                      <h3 style={{ margin: "0 0 6px", fontSize: 19 }}>{log.title}</h3>
-                      <p className="cp-muted" style={{ margin: 0, lineHeight: 1.55 }}>
+                      <h3 style={{ margin: "0 0 6px", fontSize: 17 }}>{log.title}</h3>
+                      <p className="cp-muted" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55 }}>
                         {log.body}
                       </p>
                       {log.milestoneLabel && (
@@ -638,18 +713,18 @@ export function MicroSprintDetailPage() {
                 )}
               </div>
 
-              {/* Right Rail: Today's Vote + Milestones + Finished Build */}
+              {/* Right Rail: Today's Vote + Package X-Ray Milestones + Finished Build */}
               <div className="cp-stack">
                 {detail.activeVote && (
-                  <section className="cp-card">
+                  <section className="cp-card cp-card-accent">
                     <div className="cp-row-between" style={{ marginBottom: 6 }}>
-                      <h3 className="cp-display cp-display-md">Today&apos;s vote</h3>
+                      <h3 className="cp-display cp-display-md">Today&apos;s backer vote</h3>
                       <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
                         Day {detail.activeVote.dayNumber}
                       </span>
                     </div>
-                    <strong style={{ fontSize: 15 }}>{detail.activeVote.question}</strong>
-                    <p className="cp-muted" style={{ fontSize: 13, margin: "4px 0 12px" }}>
+                    <strong style={{ fontSize: 14.5 }}>{detail.activeVote.question}</strong>
+                    <p className="cp-muted" style={{ fontSize: 12.5, margin: "4px 0 12px" }}>
                       {detail.activeVote.subtitle}
                     </p>
                     <div className="cp-stack-sm">
@@ -670,7 +745,7 @@ export function MicroSprintDetailPage() {
                             <span className="cp-poll-fill" style={{ width: `${pct}%` }} />
                             <div className="cp-poll-option-body">
                               <div>
-                                <div style={{ fontWeight: 700 }}>{opt.title}</div>
+                                <div style={{ fontWeight: 700, fontSize: 13 }}>{opt.title}</div>
                                 <div className="cp-muted" style={{ fontSize: 12 }}>
                                   {opt.description}
                                 </div>
@@ -689,43 +764,68 @@ export function MicroSprintDetailPage() {
                   </section>
                 )}
 
-                <section className="cp-card">
-                  <h3 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
-                    Milestones
-                  </h3>
-                  <div className="cp-stack-sm">
-                    {sprint.milestones.map((m) => (
-                      <div key={m.id} className="cp-row-between" style={{ padding: "6px 0", borderBottom: "1px solid var(--cp-border)" }}>
-                        <span style={{ fontSize: 13.5, fontWeight: m.status === "done" ? 600 : 400 }}>
-                          {m.status === "done" ? "✓ " : m.status === "in_progress" ? "● " : "○ "}
-                          {m.title}
-                        </span>
-                        <div className="cp-row">
-                          <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
-                            {m.status === "done"
-                              ? `Done day ${m.completedDay ?? m.targetDay}`
-                              : `Day ${m.targetDay}`}
-                          </span>
-                          {detail.isCreator && (
-                            <button
-                              type="button"
-                              className="cp-btn cp-btn-sm cp-btn-ghost"
-                              onClick={() => handleToggleMilestone(m.id, m.status)}
-                            >
-                              Toggle
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                {/* Package X-Ray: Sprint Milestones & Deliverable Spec */}
+                <section className="cp-card cp-card-flush">
+                  <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--cp-border)", background: "var(--cp-surface-2)" }}>
+                    <div className="cp-kicker">PACKAGE X-RAY · DELIVERABLE CHECKLIST</div>
+                    <h3 className="cp-display cp-display-md" style={{ marginTop: 2 }}>
+                      Milestones ({milestonesDone}/{sprint.milestones.length})
+                    </h3>
+                  </div>
+                  <div className="cp-table-wrap">
+                    <table className="cp-table">
+                      <thead>
+                        <tr>
+                          <th>Milestone</th>
+                          <th>Day</th>
+                          <th>Status</th>
+                          {detail.isCreator && <th></th>}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sprint.milestones.map((m) => (
+                          <tr key={m.id}>
+                            <td style={{ fontWeight: m.status === "done" ? 600 : 400 }}>{m.title}</td>
+                            <td className="cp-mono">
+                              {m.status === "done" ? `D${m.completedDay ?? m.targetDay}` : `D${m.targetDay}`}
+                            </td>
+                            <td>
+                              <span
+                                className={`cp-pill ${
+                                  m.status === "done"
+                                    ? "cp-pill-success"
+                                    : m.status === "in_progress"
+                                      ? "cp-pill-accent"
+                                      : ""
+                                }`}
+                              >
+                                {m.status === "done" ? "Done" : m.status === "in_progress" ? "Active" : "Planned"}
+                              </span>
+                            </td>
+                            {detail.isCreator && (
+                              <td style={{ textAlign: "right" }}>
+                                <button
+                                  type="button"
+                                  className="cp-btn cp-btn-sm cp-btn-ghost"
+                                  onClick={() => handleToggleMilestone(m.id, m.status)}
+                                >
+                                  Toggle
+                                </button>
+                              </td>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </section>
 
-                <section className="cp-card" style={{ borderStyle: "dashed" }}>
-                  <h3 className="cp-display cp-display-md" style={{ marginBottom: 6 }}>
-                    {detail.deliverableUnlocked ? "The finished build (unlocked)" : "The finished build (locked)"}
+                <section className="cp-card">
+                  <div className="cp-kicker">DELIVERABLE</div>
+                  <h3 className="cp-display cp-display-md" style={{ margin: "4px 0 6px" }}>
+                    {detail.deliverableUnlocked ? "Finished build (unlocked)" : "Finished build (locked)"}
                   </h3>
-                  <p className="cp-muted" style={{ fontSize: 13.5, margin: "0 0 12px" }}>
+                  <p className="cp-muted" style={{ fontSize: 13, margin: "0 0 12px" }}>
                     {sprint.deliverableSummary}
                   </p>
                   {detail.deliverableUnlocked && sprint.deliverableUrl ? (

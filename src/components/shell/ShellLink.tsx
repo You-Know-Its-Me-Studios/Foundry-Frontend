@@ -21,6 +21,11 @@ export type ShellLinkItem = {
   current?: boolean | "page" | "true";
   /** Unread or waiting items, shown as a count beside the label. */
   count?: number;
+  /** Optional status badge beside the label (e.g. vermilion LIVE pill for Live & Play). */
+  badge?: {
+    label: string;
+    tone?: "live" | "accent" | "neutral";
+  };
   /** Another app's page (or this app on another host): an ordinary link, in this tab. */
   crossApp?: boolean;
   /** Load the page's code and data once the person clearly means to open it. */

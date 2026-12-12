@@ -3,7 +3,14 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import {
+  RAIL_THEATER_EVENT,
+  setMobileRailOpen,
+  setRailCollapsed,
+  setRailTheater
+} from "../components/shell/railState";
+import { TheaterModeButton } from "../components/shell/TheaterModeButton";
 import type { WorkspaceSummary } from "../services/workspace";
 import { FoundryHeader } from "./FoundryHeader";
 
@@ -11,12 +18,27 @@ vi.mock("./expansion", () => ({
   useExpansion: () => ({ data: undefined, loading: false, refresh: async () => {} })
 }));
 
+afterEach(() => {
+  setRailTheater(false);
+  setMobileRailOpen(false);
+  setRailCollapsed(false);
+});
+
 const alloyApp = "https://alloy.joinfoundry.xyz";
 // Where Foundry's own address for Alloy and Glint lead on this (local) host.
 const localAlloy = "/alloy";
 const glintApp = "/glint/";
-const explore = ["/projects", "/testing", "/marketplace", "/learning/courses", "/people"];
-const liveAndPlay = ["/live", "/showdowns", "/build-together", "/series", "/sprints", "/kits"];
+const foundryCore = [
+  "/",
+  "/projects",
+  "/testing",
+  "/marketplace",
+  "/live",
+  "/people",
+  "/learning/courses"
+];
+const alloyLinks = (base: string) => [base, `${base}/pulse`, `${base}/communities`];
+const glintLinks = ["/glint/", "/glint/jams", "/glint/studio"];
 const visitorMore = ["/pricing", "/help/foundry/how-it-works", "/help"];
 
 const emptyWorkspace: WorkspaceSummary = {
@@ -160,33 +182,41 @@ it("renders a minimal cold marketing top bar and mobile slide-over sheet on sign
   liveHost.remove();
 });
 
-it("gives a visitor Explore, Live & Play, and compact More on the rail, Sign In and Sign Up in the bar", () => {
-  for (const pathname of [...explore, ...visitorMore]) {
+it("gives a visitor organized Foundry, Alloy, Glint, and More groups on the rail with LIVE pill and breadcrumb", () => {
+  for (const pathname of ["/projects", "/testing", "/marketplace", "/live", "/people", "/learning/courses", ...visitorMore]) {
     const host = render(pathname, { alloy: alloyApp });
     expect(hrefs(host.querySelectorAll(".app-rail .app-rail-scroll a"))).toEqual([
-      ...explore,
-      ...liveAndPlay,
+      ...foundryCore,
+      ...alloyLinks(alloyApp),
+      ...glintLinks,
       ...visitorMore
     ]);
     expect(host.querySelector(`.app-rail a[href="${pathname}"]`)?.getAttribute("aria-current")).toBe("page");
-    expect(host.querySelector('[role="group"][aria-label="Workspace"]')).toBeNull();
+    expect(host.querySelector('[role="group"][aria-label="Your Studio"]')).toBeNull();
+    expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent).toBe("LIVE");
+    expect(host.querySelector(".family-bar-rail-toggle")).not.toBeNull();
+    expect(host.querySelector(".family-bar-breadcrumb-current")?.textContent).toBeTruthy();
     expect(host.querySelector('.family-bar-actions a[href="/sign-in?app=foundry"]')?.textContent).toBe("Sign In");
     expect(host.querySelector('.family-bar-actions a[href="/register?app=foundry"]')?.textContent).toBe("Sign Up");
     expect(host.querySelector(".family-bar-actions .appearance-menu button")?.getAttribute("aria-label")).toBe(
       "Appearance"
     );
   }
+  // Sub-surfaces of Live & Play highlight Live & Play in the rail and set the breadcrumb.
+  const showdownHost = render("/showdowns/mech-duel", { alloy: alloyApp });
+  expect(showdownHost.querySelector('.app-rail a[href="/live"]')?.getAttribute("aria-current")).toBe("true");
+  expect(showdownHost.querySelector(".family-bar-breadcrumb-current")?.textContent).toBe("Live & Play");
 });
 
-it("keeps Day-1 Workspace rail focused and tucks unstarted creator areas into collapsible Start Creating", () => {
+it("keeps Day-1 Your Studio rail focused and tucks unstarted creator areas into collapsible Start Creating", () => {
   const host = render("/workspace", { signedIn: true, workspace: emptyWorkspace });
-  const workspaceGroup = host.querySelector('.app-rail [role="group"][aria-label="Workspace"]')!;
-  expect(hrefs(workspaceGroup.querySelectorAll("a"))).toEqual([
+  const studioGroup = host.querySelector('.app-rail [role="group"][aria-label="Your Studio"]')!;
+  expect(hrefs(studioGroup.querySelectorAll("a"))).toEqual([
     "/workspace",
     "/workspace/library",
     "/workspace/profile"
   ]);
-  expect(workspaceGroup.querySelector('a[href="/workspace/profile"]')?.textContent).toContain("Profile & Links");
+  expect(studioGroup.querySelector('a[href="/workspace/profile"]')?.textContent).toContain("Profile & Links");
   const startCreating = host.querySelector('.app-rail [role="group"][aria-label="Start Creating"]')!;
   expect(startCreating).not.toBeNull();
   expect(startCreating.querySelector("button.app-rail-group-toggle")?.getAttribute("aria-expanded")).toBe("false");
@@ -197,13 +227,13 @@ it("keeps Day-1 Workspace rail focused and tucks unstarted creator areas into co
   expect(openStart.querySelector('a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe("page");
 });
 
-it("auto-promotes active creator areas into Workspace and maps Profile & Links subpaths cleanly", () => {
+it("auto-promotes active creator areas into Your Studio and maps Profile & Links subpaths cleanly", () => {
   const host = render("/workspace/projects", {
     signedIn: true,
     workspace: activeWorkspace,
     notificationCount: 3
   });
-  for (const group of ["Explore", "Workspace"])
+  for (const group of ["Foundry", "Alloy", "Glint", "Your Studio"])
     expect(host.querySelector(`.app-rail [role="group"][aria-label="${group}"]`)).not.toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Start Creating"]')).toBeNull();
   expect(host.querySelector('.app-rail [role="group"][aria-label="Presence"]')).toBeNull();
@@ -273,5 +303,59 @@ it("keeps PhoneNav on browse routes and strips AccountMenu duplicates from signe
 it("leaves the rail and tabs out of sign-in pages", () => {
   const host = render("/sign-in", { desktopRail: false, phoneNav: false });
   expect(host.querySelector(".family-bar")).not.toBeNull();
+  expect(host.querySelector(".family-bar-rail-toggle")).toBeNull();
   expect(host.querySelector(".app-rail, .phone-tabs")).toBeNull();
+});
+
+it("supports TheaterModeButton, custom theater events, top bar rail restore, and mobile slide-over drawer", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const liveHost = document.createElement("div");
+  document.body.append(liveHost);
+  const root = createRoot(liveHost);
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={["/live"]}>
+        <FoundryHeader pathname="/live" signedIn={true} workspace={activeWorkspace} />
+        <TheaterModeButton />
+      </MemoryRouter>
+    );
+  });
+
+  const theaterBtn = liveHost.querySelector<HTMLButtonElement>(".shell-theater-toggle")!;
+  const topToggle = liveHost.querySelector<HTMLButtonElement>(".family-bar-rail-toggle")!;
+  expect(theaterBtn.getAttribute("aria-pressed")).toBe("false");
+  expect(document.documentElement.hasAttribute("data-rail-theater")).toBe(false);
+
+  // Clicking TheaterModeButton hides the rail cleanly via data-rail-theater without mutating localStorage.
+  await act(async () => theaterBtn.click());
+  expect(theaterBtn.getAttribute("aria-pressed")).toBe("true");
+  expect(document.documentElement.getAttribute("data-rail-theater")).toBe("true");
+  expect(topToggle.getAttribute("data-theater")).toBe("true");
+  expect(liveHost.querySelector(".app-rail")?.getAttribute("data-rail-theater")).toBe("true");
+
+  // Top bar rail toggle exits theater mode in one click.
+  await act(async () => topToggle.click());
+  expect(document.documentElement.hasAttribute("data-rail-theater")).toBe(false);
+  expect(theaterBtn.getAttribute("aria-pressed")).toBe("false");
+
+  // Custom event triggers theater mode from any decoupled surface.
+  await act(async () => {
+    window.dispatchEvent(new CustomEvent(RAIL_THEATER_EVENT, { detail: { active: true } }));
+  });
+  expect(document.documentElement.getAttribute("data-rail-theater")).toBe("true");
+  await act(async () => setRailTheater(false));
+
+  // Mobile slide-over drawer opens and closes cleanly.
+  expect(liveHost.querySelector("dialog.app-rail-drawer")).toBeNull();
+  await act(async () => setMobileRailOpen(true));
+  const drawer = liveHost.querySelector<HTMLDialogElement>("dialog.app-rail-drawer")!;
+  expect(drawer).not.toBeNull();
+  expect(drawer.hasAttribute("open")).toBe(true);
+  expect(drawer.querySelector('a[href="/live"]')).not.toBeNull();
+  const closeDrawer = drawer.querySelector<HTMLButtonElement>('button[aria-label="Close Navigation"]')!;
+  await act(async () => closeDrawer.click());
+  expect(liveHost.querySelector("dialog.app-rail-drawer")).toBeNull();
+
+  await act(async () => root.unmount());
+  liveHost.remove();
 });

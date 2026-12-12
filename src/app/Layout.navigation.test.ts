@@ -10,6 +10,7 @@ import type { ViewData } from "../domain/models";
 
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
 import { Layout } from "./Layout";
+import { setRailCollapsed, setRailTheater } from "../components/shell/railState";
 
 let root: Root, container: HTMLDivElement, app: AppState, workspace: WorkspaceSummary;
 beforeEach(() => {
@@ -90,6 +91,8 @@ beforeEach(() => {
   root = createRoot(container);
 });
 afterEach(async () => {
+  setRailTheater(false);
+  setRailCollapsed(false);
   await act(async () => root.unmount());
   container.remove();
   app.resources.clear();
@@ -139,6 +142,13 @@ it("collapses the rail to its strip of icons and remembers the choice on <html>"
   await click(toggle);
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
   expect(document.documentElement.hasAttribute("data-rail")).toBe(false);
+
+  // Top bar toggle also collapses/expands and exits theater mode cleanly.
+  const topToggle = button(".family-bar-rail-toggle");
+  await act(async () => setRailTheater(true));
+  expect(document.documentElement.getAttribute("data-rail-theater")).toBe("true");
+  await click(topToggle);
+  expect(document.documentElement.hasAttribute("data-rail-theater")).toBe(false);
 });
 
 it("retains a first-time editor's contextual activity without exposing unrelated management areas", async () => {

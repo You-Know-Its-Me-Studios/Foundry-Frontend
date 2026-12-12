@@ -193,10 +193,10 @@
   gap: 2px;
   flex: none;
   margin: 0 12px 10px;
-  padding: 3px;
+  padding: 2px;
   border: 1px solid var(--alloy-border);
   border-radius: var(--radius-md);
-  background: var(--alloy-bg);
+  background: var(--alloy-raised);
 }
 .alloy-app .alloy-inbox-segment {
   display: inline-flex;
@@ -204,8 +204,8 @@
   justify-content: center;
   gap: 5px;
   min-width: 0;
-  min-height: 32px;
-  padding: 4px 6px;
+  min-height: 30px;
+  padding: 3px 6px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -221,8 +221,8 @@
 }
 .alloy-app .alloy-inbox-segment[aria-current="page"],
 .alloy-app .alloy-inbox-segment[aria-selected="true"] {
-  border-color: var(--accent-border);
-  background: color-mix(in srgb, var(--accent) 16%, var(--alloy-surface));
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-surface);
   color: var(--alloy-text);
 }
 .alloy-app .alloy-inbox-segment-badge {
@@ -323,11 +323,7 @@
 .alloy-app .alloy-inbox-row[aria-current="page"],
 .alloy-app .alloy-inbox-row[aria-selected="true"] {
   border-color: var(--accent-border);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 16%, var(--alloy-surface)) 0%,
-    color-mix(in srgb, var(--accent) 7%, var(--alloy-surface)) 100%
-  );
+  background: var(--alloy-selected);
 }
 .alloy-app .alloy-inbox-row-copy {
   display: flex;
@@ -417,11 +413,11 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px;
+  padding: 20px 22px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--radius-xl);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
+  border-radius: var(--radius-lg);
+  background: var(--alloy-surface);
+  box-shadow: none;
 }
 .alloy-app .alloy-inbox-detail-card h2 {
   margin: 0;
@@ -512,11 +508,11 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 22px 24px;
+  padding: 18px 20px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--radius-xl);
-  background: var(--surface-glass);
-  box-shadow: var(--specular-top), var(--shadow-card);
+  border-radius: var(--radius-lg);
+  background: var(--alloy-surface);
+  box-shadow: none;
 }
 .alloy-app .alloy-agents-hero-head {
   display: flex;
@@ -548,10 +544,10 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--accent-border);
+  border: 1px solid var(--alloy-border);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
-  color: var(--accent-text);
+  background: var(--alloy-raised);
+  color: var(--alloy-link);
 }
 .alloy-app .alloy-agents-pillar h3 {
   margin: 0;
@@ -658,11 +654,13 @@
   flex: none;
   gap: 8px;
   min-height: 40px;
+  margin-bottom: -1px;
   padding: 0 2px;
   border: 0;
+  border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
-  box-shadow: inset 0 -2px 0 transparent;
+  box-shadow: none;
   color: var(--alloy-secondary);
   font: 600 14px/1 var(--font-sans);
   text-decoration: none;
@@ -679,7 +677,8 @@
   :is(.alloy-tabs, .alloy-settings-nav, .alloy-hub-settings-nav, .alloy-room-sidebar-tabs, .alloy-inspector-tabs)
   > :is(a, button):is(.active, [aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
   background: transparent;
-  box-shadow: inset 0 -2px 0 var(--alloy-accent);
+  border-bottom-color: var(--alloy-accent);
+  box-shadow: none;
   color: var(--alloy-text);
 }
 .alloy-app .alloy-tabs {
@@ -696,6 +695,9 @@
 .alloy-app .alloy-room-sidebar-tabs {
   flex: 1;
   border-bottom: 0;
+}
+.alloy-app .alloy-room-sidebar-tabs > button {
+  margin-bottom: 0;
 }
 
 .alloy-app .alloy-toggle input[type="checkbox"] {
