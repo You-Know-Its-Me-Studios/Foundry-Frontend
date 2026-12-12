@@ -113,7 +113,7 @@
   display: grid;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 6px);
+  border-radius: 4px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-4);
 }
@@ -234,25 +234,25 @@ article.market-order > .text-link {
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
-  height: 6px;
+  height: 5px;
   border: 0;
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 2px;
   background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
   overflow: hidden;
 }
 .market-page progress::-webkit-progress-bar,
 .market-form progress::-webkit-progress-bar {
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 2px;
   background: var(--surface-3, color-mix(in srgb, var(--line) 85%, transparent));
 }
 .market-page progress::-webkit-progress-value,
 .market-form progress::-webkit-progress-value {
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 2px;
   background: var(--accent);
 }
 .market-page progress::-moz-progress-bar,
 .market-form progress::-moz-progress-bar {
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 2px;
   background: var(--accent);
 }
 .market-page h1,
@@ -370,21 +370,23 @@ article.market-order > .text-link {
 .storefront-glint-tile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
   height: 100%;
-  padding: 24px;
+  padding: 0;
   border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-card);
+  border-radius: 4px;
   background: var(--foundry-panel);
   color: var(--foundry-text);
   text-decoration: none;
+  overflow: hidden;
 }
 .storefront-glint-cover {
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-art-card);
+  border-bottom: 1px solid var(--foundry-line);
+  border-radius: 0;
   background: var(--foundry-nav);
   color: var(--foundry-muted);
   font: 600 24px/1 var(--font-display);
@@ -395,11 +397,13 @@ article.market-order > .text-link {
   object-fit: cover;
 }
 .storefront-glint-title {
-  font: 600 20px/1.2 var(--font-display);
+  padding: 12px 14px 4px;
+  font: 600 17px/1.25 var(--font-display);
 }
 .storefront-glint-tile > .muted {
-  font-size: 14px;
-  line-height: 1.5;
+  padding: 0 14px 12px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 @media (hover: hover) {
   .storefront-glint-tile:hover .storefront-glint-title {
@@ -422,9 +426,9 @@ article.market-order > .text-link {
 .identity-gate {
   display: grid;
   gap: 8px;
-  padding: 16px;
+  padding: 14px 16px;
   border: 1px solid var(--foundry-line);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   background: var(--foundry-panel-raised);
 }
 .identity-gate h3,
@@ -433,4 +437,389 @@ article.market-order > .text-link {
 }
 .identity-gate .button {
   justify-self: start;
+}
+
+/* ==========================================================================
+ * Architectural Hairline Overhaul (Concept 10 / 7 / 9 / 6)
+ * Scoped with higher specificity so rules cleanly override older rounded
+ * rules in foundry-commerce.css, home.css, and foundry-details.css.
+ * ========================================================================== */
+
+/* ---------- Marketplace Header & Slim Hairline Toolbar ---------- */
+.commerce-marketplace-page .market-compact-header {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.commerce-marketplace-page .market-page-eyebrow {
+  margin: 0 0 2px;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.commerce-marketplace-page .market-slim-toolbar {
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-1);
+}
+.commerce-marketplace-page .market-cat-tab,
+.commerce-marketplace-page .market-cat-link {
+  min-height: 27px;
+  padding: 0 9px;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 12px;
+}
+.commerce-marketplace-page .market-cat-tab:hover,
+.commerce-marketplace-page .market-cat-link:hover {
+  background: var(--surface-2);
+}
+.commerce-marketplace-page .market-cat-tab.is-active,
+.commerce-marketplace-page .market-cat-tab[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent, #141418);
+}
+.commerce-marketplace-page .market-search-input,
+.commerce-marketplace-page .market-toggle-pill,
+.commerce-marketplace-page .market-sort-select select,
+.commerce-marketplace-page .market-filters-drawer {
+  border-radius: 4px;
+}
+
+/* ---------- Marketplace Directory Studio Cards (Full-Bleed Hairline) ---------- */
+.market-master-detail .market-studio-card {
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.market-master-detail .market-studio-card:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-1);
+}
+.market-master-detail .market-studio-card.is-selected {
+  border-color: var(--accent);
+}
+.market-master-detail .market-studio-card .market-studio-media {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.market-master-detail .market-studio-card .market-studio-body {
+  gap: 4px;
+  padding: 10px 12px 9px;
+}
+.market-master-detail .market-studio-card .market-studio-tags {
+  gap: 8px;
+  margin-bottom: 1px;
+}
+.market-master-detail .market-studio-card .market-card-category {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font: 600 10px/1.3 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.market-master-detail .market-studio-card .market-card-xray-pill {
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--success);
+  font: 700 10px/1.3 var(--font-mono);
+  letter-spacing: 0.05em;
+}
+.market-master-detail .market-studio-card .market-studio-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.market-studio-summary {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.market-master-detail .market-studio-card .market-studio-meta {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.market-master-detail .market-studio-card .market-studio-foot {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.market-master-detail .market-studio-card .market-studio-price {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.market-master-detail .market-studio-card .market-split-tag {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.market-master-detail .market-grid > .browse-creator-prompt {
+  border-radius: 4px;
+}
+
+/* ---------- Marketplace Quick Inspector (Concept 10 & 7 Hairline Ledger) ---------- */
+.market-master-detail .market-inspector {
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.market-master-detail .market-inspector-head {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.market-inspector-eyebrow {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.market-master-detail .market-inspector-title-block {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.market-master-detail .market-inspector-section {
+  gap: 8px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.market-master-detail .market-inspector-tier {
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.market-master-detail .market-inspector-specs {
+  gap: 0;
+}
+.market-master-detail .market-inspector-specs > div {
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+.market-master-detail .market-inspector-specs > div:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+.market-master-detail .market-inspector-specs dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.market-master-detail .market-inspector-specs dd {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.market-master-detail .market-inspector-buy-row {
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+.market-master-detail .market-inspector-cta {
+  border-radius: 4px;
+}
+.market-master-detail .market-inspector-foot {
+  padding: 9px 14px;
+  background: var(--surface-1);
+}
+
+/* ---------- Storefront & Saved MarketCard Hairline Polish ---------- */
+.market-card-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.storefront-page .market-grid > .market-card,
+.browse-card.market-card {
+  border-radius: 4px;
+}
+.storefront-page .market-card .browse-media {
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.storefront-page .market-card .market-card-category,
+.browse-card.market-card .market-card-category {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font: 600 10.5px/1.3 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- Marketplace Product Detail Page Hairline Polish ---------- */
+.market-product-page .commerce-purchase-panel,
+.market-product-page .commerce-product-preview,
+.market-product-page .commerce-purchase-split,
+.market-product-page .market-pricing-card,
+.market-product-page .commerce-preview-thumbnails > button {
+  border-radius: 4px;
+}
+.market-product-page .commerce-purchase-split {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+}
+.market-product-page .commerce-purchase-split-head {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.market-product-page .commerce-product-heading {
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- Projects & Recruiting Master-Detail Hairline Polish ---------- */
+.project-master-detail .project-table-card {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-1);
+}
+.project-master-detail .projects-studio-table thead th {
+  padding: 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+}
+.project-master-detail .project-row-thumb {
+  border-radius: 4px;
+}
+.project-master-detail .project-role-badge,
+.project-master-detail .project-stage-badge,
+.project-master-detail .project-proof-icon,
+.project-master-detail .project-row-sample {
+  border-radius: 3px;
+}
+.project-master-detail .project-preview-pane {
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.project-master-detail .project-preview-head {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.project-preview-eyebrow {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.project-master-detail .project-preview-media {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.project-master-detail .project-preview-identity {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.project-master-detail .project-preview-section {
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.project-master-detail .project-preview-actions {
+  padding: 11px 14px;
+  background: var(--surface-2);
+}
+.project-master-detail .project-preview-actions .button {
+  border-radius: 4px;
+}
+.project-master-detail .project-embedded-testing,
+.project-master-detail .project-ladder-step {
+  border-radius: 4px;
+}
+
+/* ---------- Project Detail Architectural Hairline Polish ---------- */
+.foundry-page.project-detail-page .sidebar-box,
+.foundry-page.project-detail-page .evidence-card,
+.foundry-page.project-detail-page .next-block,
+.foundry-page.project-detail-page .project-cover,
+.foundry-page.project-detail-page .project-cover .listing-carousel-stage {
+  border-radius: 4px;
+}
+.foundry-page.project-detail-page .sidebar-box {
+  padding: 16px 18px;
+}
+.foundry-page.project-detail-page .evidence-card,
+.foundry-page.project-detail-page .next-block {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+}
+.foundry-page.project-detail-page .detail-section .eyebrow,
+.foundry-page.project-detail-page .next-block .eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.foundry-page.project-detail-page .project-metadata > dl > dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.foundry-page.project-detail-page .project-metadata > dl > dd {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }

@@ -9,7 +9,7 @@ import { HomeHeroView } from "./HomeHeroView";
 import { HomeView } from "./HomeView";
 import { homeCopy } from "./content";
 
-it("renders authentic Foundry hero copy, jump links, and consistent SSR/client markup", async () => {
+it("renders concise editorial Discover hero copy and consistent SSR/client markup", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const start = "/register?app=foundry";
   const initial = renderToStaticMarkup(
@@ -22,16 +22,20 @@ it("renders authentic Foundry hero copy, jump links, and consistent SSR/client m
     await act(async () =>
       root.render(createElement(MemoryRouter, {}, createElement(HomeHero, { start })))
     );
-    expect(host.querySelector("h1")?.textContent).toBe(
-      "Build, test, and ship indie games and software."
-    );
+    expect(host.querySelector("h1")?.textContent).toBe("Indie games and tools, built in the open.");
     expect(host.querySelector("h1")?.textContent).toBe(homeCopy.headline);
     expect(host.textContent).toContain(homeCopy.introduction);
     expect(host.querySelector("a.button")?.getAttribute("href")).toBe(start);
-    expect(host.querySelector("a.button")?.textContent?.trim()).toContain("Start Building Free");
+    expect(host.querySelector("a.button")?.textContent?.trim()).toContain("Create Account");
     expect(host.querySelector(".front-hero-secondary")?.getAttribute("href")).toBe("/glint");
+    expect(host.querySelector(".front-hero-secondary")?.textContent?.trim()).toContain(
+      "Glint Arcade"
+    );
+    expect(host.querySelector(".front-hero-jumps")).toBeNull();
+    expect(host.textContent).not.toContain("Build, test, and ship");
+    expect(host.textContent).not.toContain("Free to start");
+    expect(host.textContent).not.toContain("Jump straight in");
     expect(host.textContent).not.toContain("Watch it get built");
-    expect(host.textContent).not.toContain("SHOW ME");
     expect(host.textContent).not.toContain("Iron Chef");
     expect(host.textContent).not.toContain("\u2014");
 
@@ -67,14 +71,14 @@ it("offers resuming a project draft as the primary hero action when provided", a
     );
     const primary = host.querySelector("a.button");
     expect(primary?.getAttribute("href")).toBe("/projects/draft-1/edit");
-    expect(primary?.textContent).toContain("Resume project draft: Starlight");
+    expect(primary?.textContent).toContain("Resume draft: Starlight");
   } finally {
     await act(async () => root.unmount());
     host.remove();
   }
 });
 
-it("hides inactive Live & Play, Projects, Testing, Glint, and Alloy sections when empty instead of rendering fake placeholders", async () => {
+it("hides inactive Live & Play, Projects, Testing, Glint, Alloy Pulse, and People sections when empty", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement("div"),
     root = createRoot(host);
@@ -101,21 +105,23 @@ it("hides inactive Live & Play, Projects, Testing, Glint, and Alloy sections whe
     const text = host.textContent || "";
     expect(host.querySelector(".front-hero-stage")).toBeNull();
     expect(host.querySelector(".front-live-card")).toBeNull();
-    expect(host.querySelector(".front-proof-strip")).toBeNull();
     expect(host.querySelector(".front-dual-band")).toBeNull();
-    expect(host.querySelector(".front-rooms-band")).toBeNull();
+    expect(host.querySelector(".front-glint-band")).toBeNull();
+    expect(host.querySelector(".front-pulse-band")).toBeNull();
+    expect(host.querySelector(".front-people")).toBeNull();
+    expect(host.querySelector(".front-room-panel")).toBeNull();
+    expect(host.querySelectorAll(".front-rooms-strip .front-room-col")).toHaveLength(3);
     expect(text).not.toContain("Iron Chef");
     expect(text).not.toContain("Watch it get built");
-    expect(text).not.toContain("One account, three rooms");
-    expect(text).not.toContain("Splits shown up front");
-    expect(text).not.toContain("From Alloy Hubs");
+    expect(text).not.toContain("Free tools, no account required");
+    expect(text).not.toContain("\u2014");
   } finally {
     await act(async () => root.unmount());
     host.remove();
   }
 });
 
-it("renders real Marketplace and Glint public presentation images with valid snapped image widths", async () => {
+it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid snapped cover widths", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement("div"),
     root = createRoot(host);
@@ -135,7 +141,7 @@ it("renders real Marketplace and Glint public presentation images with valid sna
                   id: "prod-1",
                   title: "UI Pack",
                   priceLabel: "Free",
-                  categoryLabel: "Templates & Starter Projects",
+                  categoryLabel: "Templates",
                   categoryCode: "TMPL",
                   isFree: true,
                   hasXRay: true,
@@ -160,6 +166,15 @@ it("renders real Marketplace and Glint public presentation images with valid sna
                       ]
                     }
                   }
+                },
+                {
+                  id: "prod-2",
+                  title: "Pixel Shader Set",
+                  priceLabel: "$12.00",
+                  categoryLabel: "Tools",
+                  categoryCode: "TOOL",
+                  isFree: false,
+                  hasXRay: true
                 }
               ]
             },
@@ -236,14 +251,27 @@ it("renders real Marketplace and Glint public presentation images with valid sna
     expect(marketImg?.getAttribute("src")).toBe(
       "/presentation-images/media-prod-1/0123456789abcdef0123456789abcdef/512.webp"
     );
+    const marketCards = [...host.querySelectorAll(".front-market-card")];
+    expect(marketCards).toHaveLength(2);
+    expect(marketCards[0].textContent).toContain("X-Ray");
+    expect(marketCards[0].textContent).toContain("Free");
+    expect(marketCards[0].textContent).toContain("Open");
+    expect(marketCards[0].textContent).not.toContain("$0 platform fee");
+    expect(marketCards[1].textContent).toContain("$12.00");
+    expect(marketCards[1].textContent).toContain("Up to 97% to creator");
+
+    const glintBand = host.querySelector(".front-glint-band");
+    expect(glintBand?.getAttribute("data-surface")).toBe("glint");
+    expect(host.querySelector(".front-room-panel")).toBeNull();
     const glintImg = host.querySelector(".front-glint-thumb img");
     expect(glintImg?.getAttribute("src")).toBe(
       "/presentation-images/media-game-1/abcdef0123456789abcdef0123456789/512.webp"
     );
+    expect(host.querySelector(".front-glint-play")?.textContent).toContain("Play");
+
     expect(host.textContent).not.toContain("Image unavailable");
     expect(host.textContent).toContain("v0.4.0");
     expect(host.textContent).not.toContain("vv0.4.0");
-    // Only the 1 real live session renders — zero fake filler cards.
     expect(host.querySelectorAll(".front-live-card")).toHaveLength(1);
   } finally {
     await act(async () => root.unmount());

@@ -28,70 +28,77 @@ const PILLARS: {
   description: string;
   to: string;
   action: string;
+  unit: string;
   isLiveFormat?: boolean;
 }[] = [
   {
     key: "streams",
-    code: "01 · LIVE",
-    label: "Creator Streams",
+    code: "01",
+    label: "Live streams",
     title: "Creator Live Streams",
     description:
-      "Live build sessions on any engine and AI stack. Viewers pitch ideas into an upvoted prompt queue and track shipped checkpoints.",
+      "Live build sessions on any engine. Viewers upvote feature pitches and follow shipped checkpoints.",
     to: "/live",
-    action: "Open Live Streams",
+    action: "Open streams",
+    unit: "streams",
     isLiveFormat: true,
   },
   {
     key: "showdowns",
-    code: "02 · ARENA",
+    code: "02",
     label: "Showdowns",
     title: "Live Build Showdowns",
     description:
-      "Multi-view timed build races on one theme. Switch camera focus and station audio, vote on curveball twists, and cast sealed final votes.",
+      "Timed multi-view build races on one theme. Switch camera feeds, vote on twists, and cast sealed final votes.",
     to: "/showdowns",
-    action: "Open Showdowns",
+    action: "Open showdowns",
+    unit: "showdowns",
     isLiveFormat: true,
   },
   {
     key: "buildTogether",
-    code: "03 · GLINT + AMITY",
+    code: "03",
     label: "Build Together",
     title: "Build Together",
     description:
-      "Shared playable Glint build inside Foundry. Claim timed turns to prompt the next revision, play the live build, and inspect past snapshots.",
+      "Shared browser game built one prompt at a time. Claim a turn, play the new revision, and inspect past builds.",
     to: "/build-together",
     action: "Open Build Together",
+    unit: "rooms",
     isLiveFormat: true,
   },
   {
     key: "series",
-    code: "04 · WEEKLY",
-    label: "Weekly Episodes",
+    code: "04",
+    label: "Weekly episodes",
     title: "Episodic Games",
     description:
-      "Weekly playable episodes with carried saves, drop countdowns, cliffhanger polls, progress-gated Spoiler Shield, and Theory Boards.",
+      "Weekly playable episodes with carried saves, drop countdowns, cliffhanger polls, and progress-gated Spoiler Shield.",
     to: "/series",
-    action: "Open Episodic Series",
+    action: "Open series",
+    unit: "series",
   },
   {
     key: "sprints",
-    code: "05 · SPRINTS",
+    code: "05",
     label: "Micro-Sprints",
-    title: "Audience-Backed Micro-Sprints",
+    title: "Micro-Sprints",
     description:
-      "7 to 14 day open sprints with daily build logs, backer feature votes, milestone tracking, and automatic build unlocks.",
+      "7 to 14 day sprints with daily build logs, backer votes, milestone tracking, and finished builds delivered on ship day.",
     to: "/sprints",
-    action: "Open Micro-Sprints",
+    action: "Open sprints",
+    unit: "sprints",
   },
   {
     key: "kits",
-    code: "06 · PIPELINES",
+    code: "06",
     label: "Style Kits",
-    title: "Creator Pipelines & Style Kits",
+    title: "Style Kits & Pipelines",
     description:
-      "Verified creator-owned art pipelines, shader rigs, and workflow kits with Package X-Ray inspection, plain licensing, and transparent payout splits.",
+      "Creator-owned shaders, rigs, and art pipelines with Package X-Ray inspection, plain licensing, and listed payout splits.",
     to: "/kits",
-    action: "Open Style Kits",
+    action: "Open style kits",
+    unit: "kits",
   },
 ];
 
@@ -160,6 +167,11 @@ export function CreatorHubPage() {
   const liveStreams = feed.streams.filter((s) => s.status === "live");
   const activeShowdowns = feed.showdowns.filter((sd) => sd.status === "live" || sd.status === "voting");
   const openRooms = feed.buildTogether.filter((r) => r.status === "open" || r.status === "building");
+  const liveCountByPillar: Partial<Record<PillarKey, number>> = {
+    streams: liveStreams.length,
+    showdowns: activeShowdowns.length,
+    buildTogether: openRooms.length,
+  };
 
   const activeNowItems: { key: string; format: string; title: string; meta: string; to: string; live: boolean }[] = [
     ...activeShowdowns.slice(0, 2).map((sd) => ({
@@ -253,39 +265,41 @@ export function CreatorHubPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-row" style={{ marginBottom: 6 }}>
-              <span className="cp-pill cp-pill-live">
-                <span className="cp-live-dot" aria-hidden="true" />
-                Live &amp; Play
-              </span>
-              <span className="cp-kicker">6 STUDIO FORMATS</span>
+            <div className="cp-row" style={{ marginBottom: 4 }}>
+              <span className="cp-kicker">LIVE &amp; PLAY</span>
+              {activeNowItems.length > 0 && (
+                <span className="cp-pill cp-pill-live">
+                  <span className="cp-live-dot" aria-hidden="true" />
+                  {activeNowItems.length} LIVE
+                </span>
+              )}
             </div>
-            <h1 className="cp-display cp-display-xl">Foundry Creator Platform</h1>
-            <p className="cp-muted" style={{ maxWidth: 720, margin: "6px 0 0", fontSize: 14 }}>
-              Live build streams, head-to-head showdowns, shared Glint sandboxes, weekly episodic games, short
-              audience-backed sprints, and creator-owned style kits.
+            <h1 className="cp-display cp-display-xl">Live &amp; Play</h1>
+            <p className="cp-muted" style={{ maxWidth: 680, margin: "4px 0 0", fontSize: 13.5 }}>
+              Showdowns, build streams, crowd-built browser games, weekly episodes, and sprints backed by players.
             </p>
           </div>
           <div className="cp-row">
             <Link to="/live" className="cp-btn cp-btn-primary cp-btn-sm">
-              Watch Streams
+              Start a stream
             </Link>
             <Link to="/showdowns" className="cp-btn cp-btn-sm">
-              Enter Showdowns
+              Host a showdown
             </Link>
           </div>
         </div>
 
         {error && <div className="cp-error">{error}</div>}
 
-        {/* Concept 6 KPI Strip */}
+        {/* KPI Strip */}
         <div className="cp-stat-strip" role="region" aria-label="Live & Play format counts">
           {PILLARS.map((pillar) => {
             const count = overview?.counts[pillar.key] ?? 0;
+            const liveForPillar = liveCountByPillar[pillar.key] ?? 0;
             return (
               <Link key={pillar.key} to={pillar.to} className="cp-stat-cell">
                 <span className="cp-stat-label">
-                  {pillar.isLiveFormat && count > 0 && <span className="cp-live-dot" aria-hidden="true" />}
+                  {liveForPillar > 0 && <span className="cp-live-dot" aria-hidden="true" />}
                   {pillar.label}
                 </span>
                 <span className="cp-stat-value">{count}</span>
@@ -294,16 +308,16 @@ export function CreatorHubPage() {
           })}
         </div>
 
-        {/* Active Live Right Now Strip (shown strictly when real live items exist) */}
-        {activeNowItems.length > 0 && (
-          <section className="cp-card" style={{ marginBottom: 18 }}>
+        {/* Active Live Sessions Strip (strictly when real live items exist; honest 1-line empty bar otherwise) */}
+        {activeNowItems.length > 0 ? (
+          <section className="cp-card" style={{ marginBottom: 14 }}>
             <div className="cp-card-head">
               <div className="cp-row">
                 <span className="cp-pill cp-pill-live">
                   <span className="cp-live-dot" aria-hidden="true" />
                   LIVE NOW
                 </span>
-                <h2 className="cp-display cp-display-md">Active Sessions</h2>
+                <h2 className="cp-display cp-display-md">On Air</h2>
               </div>
               <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
                 {activeNowItems.length} active
@@ -329,27 +343,43 @@ export function CreatorHubPage() {
               ))}
             </div>
           </section>
+        ) : (
+          <div className="cp-empty-row" style={{ marginBottom: 14 }}>
+            <span className="cp-muted" style={{ fontSize: 13 }}>
+              No live streams or showdowns on air right now.
+            </span>
+            <Link to="/live" className="cp-btn cp-btn-sm">
+              Start a build stream
+            </Link>
+          </div>
         )}
 
-        {/* Dense 6-Format Overview Grid */}
+        {/* 6-Format Directory Grid */}
         <div className="cp-grid-cards">
           {PILLARS.map((pillar) => {
             const count = overview?.counts[pillar.key] ?? 0;
+            const liveForPillar = liveCountByPillar[pillar.key] ?? 0;
             const previews = renderPreviews(pillar.key);
             return (
               <section key={pillar.key} className="cp-card cp-pillar-card">
                 <div className="cp-stack-sm">
                   <div className="cp-row-between">
-                    <span className="cp-kicker">{pillar.code}</span>
-                    <span className={`cp-pill ${pillar.isLiveFormat && count > 0 ? "cp-pill-live" : ""}`}>
-                      {pillar.isLiveFormat && count > 0 && <span className="cp-live-dot" aria-hidden="true" />}
-                      {count} {pillar.isLiveFormat ? "live" : "active"}
-                    </span>
+                    <span className="cp-kicker">{pillar.code} · {pillar.label}</span>
+                    {liveForPillar > 0 ? (
+                      <span className="cp-pill cp-pill-live">
+                        <span className="cp-live-dot" aria-hidden="true" />
+                        {liveForPillar} live
+                      </span>
+                    ) : (
+                      <span className="cp-pill">
+                        {count} {pillar.unit}
+                      </span>
+                    )}
                   </div>
                   <Link to={pillar.to} style={{ textDecoration: "none", color: "inherit" }}>
                     <h2 className="cp-display cp-display-md">{pillar.title}</h2>
                   </Link>
-                  <p className="cp-muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>
+                  <p className="cp-muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>
                     {pillar.description}
                   </p>
                   {previews && <div className="cp-hub-preview-list">{previews}</div>}
@@ -358,9 +388,6 @@ export function CreatorHubPage() {
                   <Link to={pillar.to} className="cp-link-accent">
                     {pillar.action} &rarr;
                   </Link>
-                  <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
-                    {pillar.to}
-                  </span>
                 </div>
               </section>
             );

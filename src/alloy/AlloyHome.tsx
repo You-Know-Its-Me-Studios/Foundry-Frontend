@@ -184,7 +184,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
     <div className="alloy-page alloy-pane-page alloy-home-page alloy-home-newcomer">
       <PageTitle
         title="Studio Home"
-        description="Live devlogs from Foundry builders. Create a Hub when a project needs rooms, tasks, and build review."
+        description="Devlogs from Foundry builders. Create a Hub when your team needs rooms, boards, and file review."
       >
         <Link className="alloy-primary" to={alloyPath("/alloy/pulse")}>
           <Pulse size={16} aria-hidden="true" />
@@ -257,7 +257,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
               <h2 id="alloy-home-project-cta-title">Working on an active project?</h2>
             </div>
             <p className="alloy-muted">
-              Spin up a dedicated Hub with Rooms, a Kanban Board, and a visual Workbench for your team.
+              Start a Hub with rooms, a Kanban board, and Workbench file diffs for your team.
             </p>
             <Link className="alloy-secondary" to={alloyPath("/alloy/communities/new")}>
               <Plus size={15} aria-hidden="true" />
@@ -662,7 +662,7 @@ export function HomeScreen() {
                   </div>
                 ) : (
                   <p className="alloy-muted">
-                    Workbench contributions shared across your Hubs will appear here.
+                    No Workbench files in your Hubs yet.
                   </p>
                 )}
               </section>
@@ -704,7 +704,7 @@ export function HomeScreen() {
                               <span className="alloy-home-room-hub">{hubName}</span>
                             </span>
                             <span className="alloy-home-room-preview">
-                              {preview || "Open room to view recent activity."}
+                              {preview || "No messages yet."}
                             </span>
                           </span>
                           <span className="alloy-home-room-meta">
@@ -720,7 +720,7 @@ export function HomeScreen() {
                     })}
                   </div>
                 ) : (
-                  <p className="alloy-muted">Rooms in your active Hubs will appear here.</p>
+                  <p className="alloy-muted">No Hub rooms yet.</p>
                 )}
               </section>
             )}

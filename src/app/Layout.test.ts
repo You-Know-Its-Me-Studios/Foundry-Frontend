@@ -201,13 +201,16 @@ it("provides one rail and one phone tab bar with all four studio groups on publi
   expect(shellHtml).not.toMatch(/alloy\.joinfoundry\.xyz|glint\.joinfoundry\.xyz/);
 });
 
-it("uses trimmed 3-column footer on public pages, compact utility footer on /workspace/*, and leaves / footer to Discover", () => {
+it("uses compact 4-column hairline footer on public pages, compact utility footer on /workspace/*, and leaves / footer to Discover", () => {
   expect(render("/")).not.toContain('class="foundry-footer"');
   const publicHtml = render("/pricing");
+  expect(publicHtml).not.toContain("app-rail-badge");
   expect(publicHtml).toContain('class="foundry-footer"');
-  expect(publicHtml).toContain('aria-label="Platform"');
-  expect(publicHtml).toContain('aria-label="Free Tools"');
-  expect(publicHtml).toContain('aria-label="Company and Legal"');
+  expect(publicHtml).toContain('aria-label="Foundry"');
+  expect(publicHtml).toContain('aria-label="Alloy"');
+  expect(publicHtml).toContain('aria-label="Glint"');
+  expect(publicHtml).toContain('aria-label="Legal"');
+  expect(publicHtml).not.toContain("Build, test, ship");
   expect(publicHtml).toContain('href="/commercial-access-agreement"');
   expect(publicHtml).toContain('href="/biometric-data-policy"');
   expect(publicHtml).toContain('href="/marketplace/seller-agreement"');
@@ -218,6 +221,7 @@ it("uses trimmed 3-column footer on public pages, compact utility footer on /wor
   expect(publicHtml).toContain("Cookie Settings");
   const footerStart = publicHtml.indexOf("<footer");
   const footerHtml = publicHtml.slice(footerStart);
+  expect(footerHtml).not.toMatch(/alloy\.joinfoundry\.xyz|glint\.joinfoundry\.xyz/);
   const footerHrefs = [...footerHtml.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   expect(new Set(footerHrefs).size).toBe(footerHrefs.length);
 

@@ -197,7 +197,13 @@ export function MarketCard({
         priority={priority}
       />
       <BrowseCardMain>
-        <p className="market-card-category">{marketLabel(product.category)}</p>
+        <div className="market-card-eyebrow-row">
+          <p className="market-card-category">{marketLabel(product.category)}</p>
+          {/* A preorder has no files yet; anything else downloads through Package X-Ray inspection. */}
+          {product.releaseState !== "preorder" && (
+            <PackageXRayBadge size="small" iconSize={14} />
+          )}
+        </div>
         <BrowseCardTitle to={href} title={product.title} stretch={false} />
         {creator && (
           <p className="browse-card-secondary">
@@ -219,10 +225,6 @@ export function MarketCard({
           ) : isGameMarketCategory(product.category) && product.contentRating?.rating ? (
             <RatingBadge rating={product.contentRating.rating} tags={product.contentRating.tags} size="small" />
           ) : null}
-          {/* A preorder has no files yet; anything else downloads through Package X-Ray inspection. */}
-          {product.releaseState !== "preorder" && (
-            <PackageXRayBadge size="small" iconSize={32} />
-          )}
         </div>
       </BrowseCardMain>
       <BrowseCardAside>
@@ -303,7 +305,7 @@ export function MarketCapability({
   if (error)
     return (
       <div className="info-box" role="alert">
-        <p>{subject} couldn't be checked right now. Try again to continue.</p>
+        <p>{subject} could not be checked right now. Try again.</p>
         {retry && (
           <button className="button subtle" type="button" onClick={retry}>
             Check Again
@@ -313,17 +315,17 @@ export function MarketCapability({
     );
   if (available === undefined)
     return (
-      <p role="status">Checking {kind === "payment" ? "payment" : "file delivery"} availability…</p>
+      <p role="status">Checking {kind === "payment" ? "payment" : "file delivery"} availability...</p>
     );
   const paymentReason =
     reason === "Paid Marketplace checkout is not available yet."
       ? reason
-      : "Paid checkout is currently unavailable. Please try again later.";
+      : "Paid checkout is temporarily unavailable. Try again later.";
   return (
     <p className="info-box">
       {kind === "payment"
         ? paymentReason
-        : "Downloads are unavailable right now. Your purchase is still in your library, so try opening it again later."}
+        : "Downloads are temporarily unavailable. Your item remains in your library."}
     </p>
   );
 }
@@ -436,16 +438,15 @@ export function MarketCheckout({
       </dl>
       {(quote.kind === "purchase" || quote.kind === "preorder") && quote.productAmount > 0 && (
         <p>
-          Foundry takes a {quote.commissionRate / 100}% fee from the seller's sale to cover
-          platform operations, hosting, and file delivery. Payment processing fees and taxes are
-          separate.
+          Foundry takes a {quote.commissionRate / 100}% seller fee on this sale. Payment processing
+          fees and taxes are separate.
         </p>
       )}
 
       {preorder && (
         <p>
-          No charge today. Your saved payment method is charged when the release becomes available.
-          You can cancel before release.
+          No charge today. Your saved payment method is charged on release. You can cancel anytime
+          before release.
         </p>
       )}
       {preorder && (

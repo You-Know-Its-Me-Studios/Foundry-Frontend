@@ -84,11 +84,10 @@ export function BuildTogetherDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">GLINT SDK · AMITY BUILD LOOP</div>
+            <div className="cp-kicker">GLINT + AMITY</div>
             <h1 className="cp-display cp-display-xl">Build Together</h1>
-            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
-              Players take timed turns prompting changes to a shared Glint build using Amity credits, then play each
-              updated revision directly in the sandboxed viewport.
+            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
+              Take timed turns prompting changes to a shared browser game, then play each build in the sandbox.
             </p>
           </div>
           {modelMeta && (
@@ -174,15 +173,25 @@ export function BuildTogetherDirectoryPage() {
         {loading ? (
           <p className="cp-muted">Loading rooms…</p>
         ) : rooms.length === 0 ? (
-          <div className="cp-card">
-            <h2 className="cp-display cp-display-md">No Build Together rooms yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
-              Create a room to run the live Glint SDK sandbox stage, timed turn queue, and immutable build log.
-            </p>
+          <div className="cp-empty-row">
+            <span className="cp-muted" style={{ fontSize: 13 }}>
+              No Build Together rooms are open right now.
+            </span>
+            {data.session.profileId ? (
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
+                New room
+              </button>
+            ) : (
+              <Link to="/sign-in" className="cp-btn cp-btn-sm">
+                Sign in to create a room
+              </Link>
+            )}
           </div>
         ) : (
           <div className="cp-grid-cards">
-            {rooms.map((room) => (
+            {rooms.map((room) => {
+              const roomLive = (room.status === "open" || room.status === "building") && room.currentBuildNumber > 0;
+              return (
               <Link
                 key={room.id}
                 to={`/build-together/${encodeURIComponent(room.slug)}`}
@@ -190,8 +199,8 @@ export function BuildTogetherDirectoryPage() {
               >
                 <div className="cp-stack-sm">
                   <div className="cp-row-between">
-                    <span className="cp-pill cp-pill-live">
-                      <span className="cp-live-dot" aria-hidden="true" />
+                    <span className={`cp-pill ${roomLive ? "cp-pill-live" : ""}`}>
+                      {roomLive && <span className="cp-live-dot" aria-hidden="true" />}
                       BUILD {String(room.currentBuildNumber).padStart(4, "0")}
                     </span>
                     <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
@@ -210,7 +219,8 @@ export function BuildTogetherDirectoryPage() {
                   <span className="cp-link-accent">Play &amp; prompt &rarr;</span>
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -462,9 +472,13 @@ export function BuildTogetherDetailPage() {
                     <div className="cp-row" style={{ gap: 14 }}>
                       <div>
                         <div className="cp-row" style={{ gap: 6 }}>
-                          <span className={`cp-pill ${selectedSnapshot ? "cp-pill-accent" : "cp-pill-live"}`}>
-                            {!selectedSnapshot && <span className="cp-live-dot" aria-hidden="true" />}
-                            {selectedSnapshot ? "SNAPSHOT" : "LIVE"}
+                          <span
+                            className={`cp-pill ${
+                              selectedSnapshot ? "cp-pill-accent" : hasPlayableFrame ? "cp-pill-live" : ""
+                            }`}
+                          >
+                            {!selectedSnapshot && hasPlayableFrame && <span className="cp-live-dot" aria-hidden="true" />}
+                            {selectedSnapshot ? "SNAPSHOT" : hasPlayableFrame ? "LIVE" : "PENDING"}
                           </span>
                           <span className="cp-kicker">BUILD</span>
                         </div>
@@ -527,8 +541,8 @@ export function BuildTogetherDetailPage() {
                       <h2 className="cp-display cp-display-md">Waiting for the first playable build</h2>
                       <p className="cp-muted" style={{ maxWidth: 460, margin: 0, fontSize: 13 }}>
                         {detail.modelReady
-                          ? "Claim the active turn on the right and submit a prompt to forge Build 0001."
-                          : "The Amity game-builder model will generate playable Glint SDK builds into this sandbox. Room owners can publish a test snapshot above."}
+                          ? "Claim the open turn on the right and submit a prompt to generate Build 0001."
+                          : "Amity generates playable Glint SDK builds into this sandbox. Room owners can publish a test snapshot above."}
                       </p>
                     </div>
                   )}
@@ -583,8 +597,8 @@ export function BuildTogetherDetailPage() {
                     <div className="cp-stack-sm">
                       <p className="cp-muted" style={{ margin: 0, fontSize: 13 }}>
                         {activeTurn
-                          ? `@${activeTurn.handle} is writing the next prompt. Once their timer expires or submits, the turn opens.`
-                          : "Nobody holds the prompt clock right now. Claim the turn to submit the next mutation."}
+                          ? `@${activeTurn.handle} is writing a prompt. The next turn opens when they submit or the timer ends.`
+                          : "Turn is open. Claim it to submit the next change."}
                       </p>
                       <button
                         type="button"
@@ -649,7 +663,7 @@ export function BuildTogetherDetailPage() {
                   {!isViewerTurn && room.starterIdeas.length > 0 && (
                     <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
                       <div className="cp-kicker" style={{ marginBottom: 6 }}>
-                        SUGGESTED MUTATIONS
+                        STARTER PROMPTS
                       </div>
                       <div className="cp-chip-row">
                         {room.starterIdeas.map((idea) => (

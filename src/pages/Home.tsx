@@ -44,7 +44,18 @@ function formatMarketplacePrice(product: MarketProduct): string {
 }
 
 function marketplaceCategoryLabel(value: MarketProduct["category"]): string {
-  return MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
+  const shortLabels: Record<string, string> = {
+    "small-games": "Games",
+    "tools-utilities": "Tools",
+    "game-assets": "Assets",
+    "plugins-extensions": "Plugins",
+    "templates-starters": "Templates",
+    "code-components": "Code",
+    "ai-workflows": "Workflows",
+    audio: "Audio",
+    "coding-assistant-tools": "MCP"
+  };
+  return shortLabels[value] || MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
 }
 
 function marketplaceCategoryCode(value: MarketProduct["category"]): string {
@@ -316,7 +327,7 @@ function HomeLanding() {
             status: "populated",
             items: rawPulsePosts.slice(0, 3).map(post => ({
               id: post.id,
-              authorName: post.author?.name || "Foundry Builder",
+              authorName: post.author?.name || "Foundry member",
               authorHandle: post.author?.handle || "",
               tagLabel: post.tag ? PULSE_TAG_LABELS[post.tag] || enumLabel(post.tag) : undefined,
               excerpt: pulseExcerpt(post.blocks)

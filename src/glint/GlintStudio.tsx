@@ -200,7 +200,8 @@ export function StudioHome() {
         <div className="studio-head-copy">
           <h1>Releases</h1>
           <p className="glint-muted">
-            Upload an HTML5 or WebGL ZIP, run Package X-Ray and Brotli-11 optimization, preview live, and ship.
+            Upload an HTML5 or WebGL ZIP. Builds run through Package X-Ray and Brotli-11 compression before preview and
+            release.
           </p>
         </div>
         <form className="studio-new-entry" onSubmit={create}>
@@ -250,9 +251,8 @@ export function StudioHome() {
         </section>
       ) : (
         <p className="studio-blank">
-          No games yet. Name one above to start a draft, push a build with{" "}
-          <code className="glint-mono">glint publish</code>, or promote a build straight from{" "}
-          <a href={alloyPath("/alloy")}>Alloy Workbench</a>.
+          No games yet. Enter a title above, push with <code className="glint-mono">glint publish</code>, or promote a
+          build from <a href={alloyPath("/alloy")}>Alloy Workbench</a>.
         </p>
       )}
     </div>
@@ -469,8 +469,7 @@ function StudioGameWorkspace({
               <span className="next-step-bar-eyebrow">Published on Glint</span>
               <h2 className="next-step-bar-title">{game.title} is live</h2>
               <p className="next-step-bar-body">
-                Players can launch it now at /games/{game.slug}. Share your launch, invite testers,
-                or spin up a Team Hub in Alloy.
+                Live at /games/{game.slug}. Invite playtesters, post on Pulse, or link an Alloy Team Hub.
               </p>
             </div>
             <button
@@ -511,12 +510,12 @@ function StudioGameWorkspace({
       {confirmDelete && (
         <div className="studio-delete-confirm" role="alertdialog" aria-labelledby="studio-delete-title">
           <p id="studio-delete-title">
-            Delete {game.title} for good? Its achievements and leaderboards go with it. A game players have bought or
+            Permanently delete {game.title}? Achievements and leaderboards will be removed. Games players have bought or
             claimed can only be unpublished.
           </p>
-          <fieldset style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px", margin: "8px 0 12px", display: "grid", gap: 6 }}>
+          <fieldset style={{ border: "1px solid var(--line)", borderRadius: 6, padding: "10px 12px", margin: "8px 0 12px", display: "grid", gap: 6 }}>
             <legend style={{ fontWeight: 600, fontSize: 13, padding: "0 4px" }}>
-              Do you want to delete the associated files as well?
+              Delete uploaded build files too?
             </legend>
             <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
               <input
@@ -623,7 +622,7 @@ function StudioGameWorkspace({
               </p>
             </>
           ) : (
-            <p className="glint-muted">Not published yet. Check your build and game details before publishing.</p>
+            <p className="glint-muted">Not published yet. Upload a build and save game details before publishing.</p>
           )}
         </div>
 
@@ -660,7 +659,7 @@ function StudioGameWorkspace({
                 <strong>Build {game.revision}</strong> · {sizeLabel(game.build.size)} · updated{" "}
                 {new Date(game.build.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
               </p>
-              <p className="glint-muted">Preview mode doesn't use free hours, allow purchases, or count toward analytics.</p>
+              <p className="glint-muted">Preview mode does not use free hours, allow purchases, or record analytics.</p>
             </>
           ) : (
             <p className="glint-muted">No draft build uploaded yet. Upload a ZIP file in Build &amp; X-Ray below.</p>
@@ -728,8 +727,8 @@ function StudioGameWorkspace({
             )}
             <Section title="Human Playtesting" id="playtest">
               <p className="glint-muted">
-                Send your draft or published build to Foundry&apos;s 0%-fee merit-ranked Tester Suite for human playtests,
-                verified playtime, and auto-attached crash logs.
+                Send a draft or live build to Foundry Testing for 0%-fee human playtests with verified playtime and crash
+                logs.
               </p>
               <div className="glint-actions">
                 <a

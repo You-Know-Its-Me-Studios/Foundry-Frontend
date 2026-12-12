@@ -268,7 +268,7 @@ function ActivityList({ onSeen }: { onSeen: () => void }) {
       {list.loading && <Loading label="Loading Activity…" />}
       {!list.loading && !list.error && !list.items.length && (
         <p className="alloy-muted alloy-home-empty">
-          Replies and forks of your posts show here.
+          No replies or forks yet.
         </p>
       )}
       <ul className="alloy-home-activity">
@@ -430,7 +430,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
     : tag
       ? `No ${tagLabel(tag)} posts yet.`
       : view === "following"
-        ? "Posts from people you follow show here."
+        ? "No posts from people you follow yet."
         : "No devlogs yet. Post what you shipped today.";
   return (
     <HomeShell
@@ -545,7 +545,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
       )}
       {view === "activity" && <ActivityList onSeen={seen} />}
       {view === "bookmarks" && (
-        <PostList list={bookmarks} empty="Posts you bookmark show here. Only you can see them." />
+        <PostList list={bookmarks} empty="No bookmarked posts. Bookmarks are private." />
       )}
     </HomeShell>
   );

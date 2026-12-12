@@ -2140,11 +2140,13 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .workspace-overview {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 .workspace-overview > .page-head {
-  gap: 16px 24px;
+  gap: 12px 20px;
   margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 .workspace-overview > .page-head > div:first-child {
   flex: 1 1 28rem;
@@ -2178,7 +2180,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-bento {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 .ws-tabular {
   font-variant-numeric: tabular-nums;
@@ -2218,29 +2220,29 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-count-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 1px 8px;
+  min-height: 20px;
+  padding: 1px 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--ink-2);
-  font: 600 12px/1.2 var(--font-sans);
+  font: 600 11px/1.2 var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 /* Top 4-metric KPI strip: crisp, slim studio cards with tabular numerals and direct click-through. */
 .ws-kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 .ws-kpi-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg, 8px);
+  border-radius: var(--radius-md, 6px);
   background: var(--surface-1);
   color: var(--ink);
   text-decoration: none;
@@ -2263,8 +2265,9 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-kpi-head > .eyebrow {
   margin: 0;
   color: var(--ink-2);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
 }
 .ws-kpi-head-right {
   display: inline-flex;
@@ -2283,7 +2286,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-kpi-figure {
   margin: 2px 0 0;
   color: var(--ink);
-  font: 700 28px/1.05 var(--font-display);
+  font: 700 26px/1.05 var(--font-display);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -2299,18 +2302,18 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-middle-band {
   display: grid;
   grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
-  gap: 14px;
+  gap: 12px;
   align-items: stretch;
 }
 /* Studio Bento Card */
 .ws-bento-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg, 8px);
+  border-radius: var(--radius-md, 6px);
   background: var(--surface-1);
 }
 .ws-bento-card.ws-needs-action {
@@ -2322,10 +2325,12 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
 }
 .ws-bento-card-head h2 {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 15.5px;
   line-height: 1.2;
 }
 .ws-card-title-group {
@@ -2353,7 +2358,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-bento-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
   align-items: stretch;
 }
 .ws-bento-pair--wide-left {
@@ -2428,16 +2433,16 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-studio-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 .ws-studio-table thead th {
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--ink-2);
-  font: 600 11.5px/1.3 var(--font-sans);
-  letter-spacing: 0.06em;
+  font: 600 10.5px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: left;
   white-space: nowrap;
@@ -2448,7 +2453,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   font-variant-numeric: tabular-nums;
 }
 .ws-studio-table tbody td {
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--line);
   color: var(--ink);
   vertical-align: middle;
@@ -2547,16 +2552,18 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .ws-mini-metric {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md, 6px);
+  border-radius: var(--radius-sm, 4px);
   background: var(--surface-2);
 }
 .ws-mini-metric > .eyebrow {
   margin: 0;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
 }
 .ws-mini-metric > strong {
   color: var(--ink);
@@ -2580,8 +2587,8 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .ws-payout-bar {
   width: 100%;
-  height: 6px;
-  border-radius: var(--radius-sm);
+  height: 5px;
+  border-radius: 2px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   overflow: hidden;
@@ -2604,27 +2611,27 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 10px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md, 6px);
+  border-radius: var(--radius-sm, 4px);
   background: var(--surface-2);
 }
 /* Secondary Active Areas Row */
 .ws-secondary-areas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 .ws-secondary-tile {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 14px 16px;
+  gap: 10px 14px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg, 8px);
+  border-radius: var(--radius-md, 6px);
   background: var(--surface-1);
 }
 .ws-secondary-tile-copy {
@@ -2746,10 +2753,10 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .workspace-quick-start-door {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
+  gap: 5px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg, 8px);
+  border-radius: var(--radius-md, 6px);
   background: var(--surface-1);
   color: var(--ink);
   text-decoration: none;
@@ -2779,10 +2786,10 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 58px;
-  padding: 10px 14px;
+  min-height: 54px;
+  padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md, 6px);
+  border-radius: var(--radius-sm, 4px);
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;

@@ -1,3 +1,4 @@
+import { listCreatorStreams, listShowdowns } from "../creator-platform/api";
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
@@ -28,6 +29,7 @@ import { PolicyNotices } from "../components/PolicyNotices";
 import { ContentLoading, ErrorBox, RequireSession } from "../components/ui";
 import { layoutFamily } from "../domain/layout-family";
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
+import { useExpansion } from "./expansion";
 import { useApp, useNotificationSummary, usePerson, useWorkspaceSummary } from "./state";
 
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
@@ -177,6 +179,38 @@ function FoundryLayout() {
     isGlintFullscreen ||
     isGlintKidsLocked;
 
+  const isAuthPath = isAuthenticationPath(location.pathname);
+
+  const liveSummary = useExpansion(
+    "shell:live-count",
+    async () => {
+      try {
+        const [streamsResult, showdownsResult] = await Promise.allSettled([
+          listCreatorStreams(),
+          listShowdowns()
+        ]);
+        const liveStreams =
+          streamsResult.status === "fulfilled"
+            ? (streamsResult.value.items || []).filter(item => item.status === "live").length
+            : 0;
+        const liveShowdowns =
+          showdownsResult.status === "fulfilled"
+            ? (showdownsResult.value.items || []).filter(
+                item => item.status === "live" || item.status === "voting"
+              ).length
+            : 0;
+        return liveStreams + liveShowdowns;
+      } catch {
+        return 0;
+      }
+    },
+    {
+      enabled: !publicPresentation && !standalonePage && !isAuthPath,
+      maxAge: 60_000
+    }
+  );
+  const liveCount = typeof liveSummary.data === "number" ? liveSummary.data : 0;
+
   const isHome = location.pathname === "/";
   const signedIn = !!person && !mfaChallenge;
   const publicSample =
@@ -262,7 +296,7 @@ function FoundryLayout() {
   }, [location.key, location.hash]);
 
   // Alloy's sign-in pages, where Foundry serves Alloy under /alloy: Alloy's bar, no rail.
-  if (application === "alloy" && isAuthenticationPath(location.pathname))
+  if (application === "alloy" && isAuthPath)
     return (
       <>
         <FamilyBar app="alloy" home={alloyPath("/alloy")} actions={<HeaderAccount />} />
@@ -271,8 +305,6 @@ function FoundryLayout() {
         </main>
       </>
     );
-
-  const isAuthPath = isAuthenticationPath(location.pathname);
 
   const contentArea = (
     <div
@@ -350,6 +382,7 @@ function FoundryLayout() {
           alloy={alloyEntry}
           unread={alloyUnread}
           unreadError={alloyUnreadError}
+          liveCount={liveCount}
           account={<HeaderAccount />}
           drawerAccount={<HeaderDrawerAccount />}
           notificationCount={notificationSummary?.unread}

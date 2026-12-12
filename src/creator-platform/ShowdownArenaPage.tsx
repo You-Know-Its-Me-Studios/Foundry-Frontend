@@ -121,16 +121,16 @@ export function ShowdownDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">MULTI-VIEW BUILD ARENA</div>
+            <div className="cp-kicker">MULTI-VIEW BUILD RACES</div>
             <h1 className="cp-display cp-display-xl">Live Build Showdowns</h1>
-            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
-              Competing builders race against the clock in one multi-view grid. Switch station audio, vote on curveball
-              twists mid-match, and cast sealed final votes at Tools Down.
+            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
+              Timed build races on one theme. Switch station feeds, vote on curveballs, and cast sealed final votes at
+              tools down.
             </p>
           </div>
           {data.session.profileId && (
-            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancel" : "Launch an arena"}
+            <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+              {showCreate ? "Cancel" : "Host a showdown"}
             </button>
           )}
         </div>
@@ -229,11 +229,19 @@ export function ShowdownDirectoryPage() {
         {loading ? (
           <p className="cp-muted">Loading showdowns…</p>
         ) : items.length === 0 ? (
-          <div className="cp-card">
-            <h2 className="cp-display cp-display-md">No showdowns live yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
-              Launch an arena to run multi-view switching, audio focus, curveball twist voting, and sealed final voting.
-            </p>
+          <div className="cp-empty-row">
+            <span className="cp-muted" style={{ fontSize: 13 }}>
+              No showdowns scheduled or live right now.
+            </span>
+            {data.session.profileId ? (
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
+                Host a showdown
+              </button>
+            ) : (
+              <Link to="/sign-in" className="cp-btn cp-btn-sm">
+                Sign in to host
+              </Link>
+            )}
           </div>
         ) : (
           <div className="cp-grid-cards">
@@ -390,13 +398,19 @@ export function ShowdownArenaDetailPage() {
                   <Link to="/showdowns" className="cp-back-link">
                     &larr; Showdowns / No. {sd.number}
                   </Link>
-                  <span className={`cp-pill ${sd.status === "live" ? "cp-pill-live" : "cp-pill-accent"}`}>
+                  <span
+                    className={`cp-pill ${
+                      sd.status === "live" ? "cp-pill-live" : sd.status === "scheduled" ? "" : "cp-pill-accent"
+                    }`}
+                  >
                     {sd.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}
-                    {sd.status === "voting"
-                      ? "BUILDS LOCKED"
-                      : sd.status === "completed"
-                        ? "FINAL TALLY UNSEALED"
-                        : `LIVE · ${sd.builders.length} BUILDERS, ${sd.durationMinutes} MIN`}
+                    {sd.status === "live"
+                      ? `LIVE · ${sd.builders.length} BUILDERS, ${sd.durationMinutes} MIN`
+                      : sd.status === "voting"
+                        ? "BUILDS LOCKED"
+                        : sd.status === "completed"
+                          ? "FINAL TALLY UNSEALED"
+                          : `SCHEDULED · ${sd.builders.length} BUILDERS, ${sd.durationMinutes} MIN`}
                   </span>
                 </div>
                 <div className="cp-kicker">MATCH THEME</div>
@@ -413,17 +427,27 @@ export function ShowdownArenaDetailPage() {
                     ? "ON THE CLOCK"
                     : sd.status === "voting"
                       ? "TOOLS DOWN · FINAL VOTE"
-                      : "MATCH COMPLETE"}
+                      : sd.status === "scheduled"
+                        ? "SCHEDULED"
+                        : "MATCH COMPLETE"}
                 </div>
-                <div className="cp-mega-clock">{sd.status === "completed" ? "00:00" : clock.mmss}</div>
+                <div className="cp-mega-clock">
+                  {sd.status === "completed"
+                    ? "00:00"
+                    : sd.status === "scheduled"
+                      ? `${String(sd.durationMinutes).padStart(2, "0")}:00`
+                      : clock.mmss}
+                </div>
                 <div className="cp-muted" style={{ fontSize: 12 }}>
                   {sd.status === "live"
-                    ? "Tools down at 00:00. Then you vote."
+                    ? "Tools down at 00:00. Voting opens after."
                     : sd.status === "voting"
                       ? "Builds locked. Cast your sealed vote."
-                      : sd.winnerSlot
-                        ? `Winner: Station 0${sd.winnerSlot}`
-                        : "Final results posted."}
+                      : sd.status === "scheduled"
+                        ? "Waiting for match start."
+                        : sd.winnerSlot
+                          ? `Winner: Station 0${sd.winnerSlot}`
+                          : "Final results posted."}
                 </div>
               </div>
             </div>
@@ -545,10 +569,20 @@ export function ShowdownArenaDetailPage() {
                                 <span>{focusedBuilder.name}</span>
                                 <span className="cp-muted">@{focusedBuilder.handle}</span>
                               </span>
-                              <span className="cp-pill cp-pill-live">
-                                <span className="cp-live-dot" aria-hidden="true" />
-                                LIVE
-                              </span>
+                              {sd.status === "live" ? (
+                                <span className="cp-pill cp-pill-live">
+                                  <span className="cp-live-dot" aria-hidden="true" />
+                                  LIVE
+                                </span>
+                              ) : (
+                                <span className="cp-pill">
+                                  {sd.status === "voting"
+                                    ? "LOCKED"
+                                    : sd.status === "scheduled"
+                                      ? "SCHEDULED"
+                                      : "ENDED"}
+                                </span>
+                              )}
                             </div>
                             <div style={{ textAlign: "center", padding: "24px 16px" }}>
                               <div className="cp-display cp-display-lg">{focusedBuilder.gameTitle}</div>
@@ -915,7 +949,7 @@ export function ShowdownArenaDetailPage() {
                       Pitch a Twist
                     </h2>
                     <p className="cp-muted" style={{ fontSize: 12.5, margin: "6px 0 10px" }}>
-                      No curveball ballot is open right now. Suggest a twist for the host to drop on the next mark.
+                      No twist vote is open. Suggest a curveball for the next mark.
                     </p>
                     {data.session.profileId ? (
                       <form onSubmit={handlePitchTwist} className="cp-row">

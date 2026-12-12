@@ -2,14 +2,7 @@ import type { ChangeEventHandler, FormEventHandler, ReactNode } from "react";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import {
-  ArrowRight,
-  Check,
-  Flask,
-  GameController,
-  Pulse,
-  ShieldCheck
-} from "@/components/icons";
+import { ArrowRight, Check, Play } from "@/components/icons";
 import type { MediaAttachment } from "../domain/models";
 import { SectionLoader } from "../components/loading/Loaders";
 import { HomeHeroView } from "./HomeHeroView";
@@ -22,25 +15,69 @@ export { HomeHeroView };
 /** Only display live catalog totals once a category reaches 25 items. */
 export const PUBLIC_METRIC_THRESHOLD = 25;
 
+const marketQuickLinks = [
+  { label: "All", to: "/marketplace" },
+  { label: "Tools", to: "/marketplace?categories=tools-utilities" },
+  { label: "Assets", to: "/marketplace?categories=game-assets" },
+  { label: "Templates", to: "/marketplace?categories=templates-starters" },
+  { label: "Plugins", to: "/marketplace?categories=plugins-extensions" },
+  { label: "Courses", to: "/learning/courses" }
+] as const;
+
+const roomStripItems = [
+  {
+    index: "01",
+    surface: "foundry" as const,
+    name: "Foundry",
+    summary: "Public projects, X-Ray inspected downloads, and 0%-fee playtesting.",
+    links: [
+      { label: "Marketplace", to: "/marketplace" },
+      { label: "Projects", to: "/projects" },
+      { label: "Testing", to: "/testing" },
+      { label: "Workspace", to: "/workspace" }
+    ]
+  },
+  {
+    index: "02",
+    surface: "alloy" as const,
+    name: "Alloy",
+    summary: "Team hubs with chat rooms, Kanban boards, visual diffs, and Pulse devlogs.",
+    links: [
+      { label: "Hubs", to: "/alloy" },
+      { label: "Pulse", to: "/alloy/pulse" }
+    ]
+  },
+  {
+    index: "03",
+    surface: "glint" as const,
+    name: "Glint",
+    summary: "Instant HTML5 and WebGL browser games, game jams, and creator studio.",
+    links: [
+      { label: "Arcade", to: "/glint" },
+      { label: "Studio", to: "/glint/studio" }
+    ]
+  }
+] as const;
+
 const instantTools = [
   {
-    title: "ZIP Security Scanner (Package X-Ray)",
-    summary: "Check any .zip for source readability, outbound hosts, and SHA-256.",
+    title: "Package X-Ray",
+    summary: "Inspect any .zip for readable source, outbound hosts, and SHA-256.",
     to: "/try/package-xray"
   },
   {
-    title: "3D Business Card Studio",
-    summary: "Design a 3D card and export a live QR link, contact file, and print PDF.",
+    title: "3D Business Card",
+    summary: "Export a live QR card, contact file, and print-ready PDF.",
     to: "/business-card"
   },
   {
-    title: "GitHub Repo Importer",
-    summary: "Turn a public repo into a project page with starter roles and a live badge.",
+    title: "GitHub Importer",
+    summary: "Create a Foundry project page and open roles from a public repo.",
     to: "/try/github-import"
   },
   {
-    title: "Developer Resume Builder",
-    summary: "Build and export a clean developer or game-dev resume in minutes.",
+    title: "Resume Builder",
+    summary: "Format and export a developer or game-dev resume as PDF.",
     to: "/try/resume"
   }
 ] as const;
@@ -179,8 +216,8 @@ function shortMonogram(title: string): string {
   return title.trim().slice(0, 2).toUpperCase() || "FD";
 }
 
-/** Honest Discover view inside Foundry's unified siderail:
- * Only renders live sections that actually have real data (no fake placeholders for inactive formats). */
+/** Editorial hairline Discover view inside Foundry's unified siderail.
+ * Inactive features stay hidden when their live API returns empty. */
 export function HomeView({
   start,
   hero,
@@ -232,6 +269,7 @@ export function HomeView({
       : "";
 
   const liveSessions = liveState.status === "populated" ? liveState.items : [];
+  const hasActiveBroadcast = liveSessions.some(item => item.status === "live");
   const activeLiveSession = liveSessions.find(item => item.status === "live") || liveSessions[0];
 
   const hasProjectsContent = Boolean(
@@ -251,7 +289,7 @@ export function HomeView({
           {activeLiveSession && (
             <aside className="front-hero-stage" aria-label="Active live session">
               <Link
-                className="front-stage-card front-stage-card-real"
+                className="front-stage-card"
                 to={
                   activeLiveSession.to ||
                   `/live/${encodeURIComponent(activeLiveSession.slug)}`
@@ -272,21 +310,21 @@ export function HomeView({
                           : "STREAM"}
                     </span>
                   )}
-                  <span className="front-stage-chip is-muted">{activeLiveSession.engine}</span>
+                  <span className="front-mono-label">{activeLiveSession.engine}</span>
                 </div>
                 <strong className="front-stage-title">{activeLiveSession.title}</strong>
                 <span className="front-stage-sub">
-                  {activeLiveSession.projectTitle} · Hosted by {activeLiveSession.hostName}
+                  {activeLiveSession.projectTitle} · {activeLiveSession.hostName}
                 </span>
                 <div className="front-stage-real-foot">
                   <span className="front-table-mono">
                     {activeLiveSession.kind === "showdown"
-                      ? "Live Build Showdown"
+                      ? "Build Showdown"
                       : `${activeLiveSession.shippedCount} shipped · ${activeLiveSession.queuedPitchCount} pitched`}
                   </span>
                   <span className="front-stage-cta">
                     {activeLiveSession.status === "live" ? "Watch" : "Open"}
-                    <ArrowRight size={13} aria-hidden="true" />
+                    <ArrowRight size={12} aria-hidden="true" />
                   </span>
                 </div>
               </Link>
@@ -298,7 +336,7 @@ export function HomeView({
           <section className="front-band" aria-labelledby="front-live-play-heading">
             <header className="front-band-head">
               <div className="front-band-title-wrap">
-                <span className="front-live-dot" aria-hidden="true" />
+                {hasActiveBroadcast && <span className="front-live-dot" aria-hidden="true" />}
                 <h2 id="front-live-play-heading">Live &amp; Play</h2>
               </div>
               <div className="front-band-links">
@@ -319,17 +357,17 @@ export function HomeView({
                 <Link
                   key={stream.id}
                   to={stream.to || `/live/${encodeURIComponent(stream.slug)}`}
-                  className="front-live-card front-live-card-compact"
+                  className="front-live-card"
                 >
                   <div className="front-live-card-body">
-                    <div className="front-studio-card-top">
+                    <div className="front-card-eyebrow">
                       {stream.status === "live" ? (
                         <span className="front-live-badge">
                           <span className="front-live-dot" aria-hidden="true" />
                           LIVE
                         </span>
                       ) : (
-                        <span className="front-mono-chip">
+                        <span className="front-mono-label">
                           {stream.kind === "showdown"
                             ? "Showdown"
                             : stream.status === "scheduled"
@@ -337,7 +375,7 @@ export function HomeView({
                               : "Stream"}
                         </span>
                       )}
-                      {stream.engine && <span className="front-mono-chip">{stream.engine}</span>}
+                      {stream.engine && <span className="front-mono-label">{stream.engine}</span>}
                     </div>
                     <h3>{stream.title}</h3>
                     <p className="front-live-card-sub">
@@ -349,7 +387,7 @@ export function HomeView({
                           ? "Build Showdown"
                           : `${stream.shippedCount} shipped · ${stream.queuedPitchCount} pitched`}
                       </span>
-                      <ArrowRight size={13} aria-hidden="true" />
+                      <ArrowRight size={12} aria-hidden="true" />
                     </div>
                   </div>
                 </Link>
@@ -358,23 +396,27 @@ export function HomeView({
           </section>
         )}
 
-        <section className="front-band" aria-labelledby="front-market-heading">
+        <section className="front-band front-market-band" aria-labelledby="front-market-heading">
           <header className="front-band-head">
             <div className="front-band-title-wrap">
               <h2 id="front-market-heading">Marketplace</h2>
-              <span className="front-band-sub">
-                Tools, assets, templates, and indie releases inspected with Package X-Ray.
-              </span>
+              <nav className="front-cat-links" aria-label="Marketplace categories">
+                {marketQuickLinks.map(link => (
+                  <Link key={link.to} to={link.to} className="front-cat-link">
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
               {!hasProjectsContent && foundryCountNote && (
                 <span className="front-live-metrics">{foundryCountNote}</span>
               )}
             </div>
             <div className="front-band-links">
               <Link className="front-quiet-link" to="/marketplace/sell">
-                Start Selling
+                Sell
               </Link>
               <Link className="front-quiet-link" to="/marketplace">
-                All Listings <ArrowRight size={13} aria-hidden="true" />
+                All listings <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           </header>
@@ -402,7 +444,7 @@ export function HomeView({
                           retryable={false}
                           fallback={
                             <div className="front-market-cover-art" aria-hidden="true">
-                              <span className="front-stage-chip">
+                              <span className="front-cover-code">
                                 {item.categoryCode || item.categoryLabel}
                               </span>
                               <span className="front-card-monogram">
@@ -413,7 +455,7 @@ export function HomeView({
                         />
                       ) : (
                         <div className="front-market-cover-art" aria-hidden="true">
-                          <span className="front-stage-chip">
+                          <span className="front-cover-code">
                             {item.categoryCode || item.categoryLabel}
                           </span>
                           <span className="front-card-monogram">{shortMonogram(item.title)}</span>
@@ -421,24 +463,25 @@ export function HomeView({
                       )}
                     </div>
                     <div className="front-market-card-body">
-                      <div className="front-studio-card-top">
-                        <span className="front-mono-chip">{item.categoryLabel}</span>
+                      <div className="front-card-eyebrow">
+                        <span className="front-market-cat">{item.categoryLabel}</span>
                         {item.hasXRay !== false && (
-                          <span className="front-xray-chip">
-                            <ShieldCheck size={12} aria-hidden="true" />
+                          <span className="front-xray-inline">
+                            <Check size={11} weight="bold" aria-hidden="true" />
                             X-Ray
                           </span>
                         )}
                       </div>
                       <strong className="front-market-card-title">{item.title}</strong>
-                      <span className="front-split-caption">
-                        {item.isFree ? "Free · $0 platform fee" : "Up to 97% creator payout"}
-                      </span>
                       <div className="front-market-card-foot">
                         <span className="front-market-card-price">{item.priceLabel}</span>
-                        <span className="front-market-view-link">
-                          View <ArrowRight size={12} aria-hidden="true" />
-                        </span>
+                        {item.isFree ? (
+                          <span className="front-market-action">
+                            Open <ArrowRight size={12} aria-hidden="true" />
+                          </span>
+                        ) : (
+                          <span className="front-market-meta">Up to 97% to creator</span>
+                        )}
                       </div>
                     </div>
                   </Link>
@@ -448,123 +491,78 @@ export function HomeView({
           ) : (
             <div className="front-market-honest-bar">
               <p className="front-live-honest">
-                Every uploaded ZIP is statically scanned by Package X-Ray for source readability,
-                outbound hosts, and SHA-256 before download.
+                Every uploaded ZIP is scanned by Package X-Ray for readable source, outbound hosts,
+                and SHA-256 before download.
               </p>
               <Link className="front-quiet-link" to="/try/package-xray">
-                Try Package X-Ray Scanner <ArrowRight size={13} aria-hidden="true" />
+                Open Package X-Ray <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           )}
         </section>
 
-        {(hasGlintContent || hasPulseContent) && (
+        {hasGlintContent && (
           <section
-            className={`front-rooms-band${hasGlintContent && hasPulseContent ? "" : " is-single"}`}
-            aria-label="Glint Arcade and Alloy Pulse"
+            className="front-band front-glint-band"
+            data-surface="glint"
+            aria-labelledby="front-glint-heading"
           >
-            {hasGlintContent && (
-              <div className="front-room-panel" aria-labelledby="front-glint-heading">
-                <header className="front-col-head">
-                  <div className="front-col-title-group">
-                    <h2 id="front-glint-heading" className="front-col-title-icon">
-                      <GameController size={16} aria-hidden="true" />
-                      Glint Arcade
-                    </h2>
-                    <span className="front-mono-chip">HTML5 &amp; WebGL</span>
-                  </div>
-                  <div className="front-band-links">
-                    <Link className="front-quiet-link" to="/glint/studio">
-                      Studio
-                    </Link>
-                    <Link className="front-quiet-link" to="/glint">
-                      Open Arcade <ArrowRight size={13} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </header>
+            <header className="front-band-head">
+              <div className="front-band-title-wrap">
+                <span className="front-surface-mark" aria-hidden="true" />
+                <h2 id="front-glint-heading">Glint Arcade</h2>
+                <span className="front-mono-label">HTML5 / WebGL</span>
+              </div>
+              <div className="front-band-links">
+                <Link className="front-quiet-link" to="/glint/studio">
+                  Studio
+                </Link>
+                <Link className="front-quiet-link" to="/glint">
+                  All games <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+            </header>
 
-                <ul className="front-glint-strip" aria-label="Browser games on Glint Arcade">
-                  {glintState.items.slice(0, 4).map(game => (
-                    <li key={game.id}>
-                      <Link
-                        className="front-glint-card"
-                        to={`/glint/games/${encodeURIComponent(game.slug)}`}
-                      >
-                        <div className="front-glint-thumb">
-                          {game.coverMediaId || game.coverMedia ? (
-                            <ResponsiveMedia
-                              mediaId={game.coverMediaId || game.coverMedia?.id}
-                              media={game.coverMedia}
-                              alt={game.title}
-                              imageWidth={512}
-                              sizes="(max-width: 720px) 50vw, 240px"
-                              retryable={false}
-                              fallback={
-                                <span className="front-card-monogram">
-                                  {shortMonogram(game.title)}
-                                </span>
-                              }
-                            />
-                          ) : (
+            <ul className="front-glint-grid" aria-label="Browser games on Glint Arcade">
+              {glintState.items.slice(0, 4).map(game => (
+                <li key={game.id}>
+                  <Link
+                    className="front-glint-card"
+                    to={`/glint/games/${encodeURIComponent(game.slug)}`}
+                  >
+                    <div className="front-glint-thumb">
+                      {game.coverMediaId || game.coverMedia ? (
+                        <ResponsiveMedia
+                          mediaId={game.coverMediaId || game.coverMedia?.id}
+                          media={game.coverMedia}
+                          alt={game.title}
+                          imageWidth={512}
+                          sizes="(max-width: 720px) 50vw, 25vw"
+                          retryable={false}
+                          fallback={
                             <span className="front-card-monogram">{shortMonogram(game.title)}</span>
-                          )}
-                        </div>
-                        <div className="front-glint-copy">
-                          <strong>{game.title}</strong>
-                          <span>
-                            {game.genreLabel} · {game.priceLabel}
-                          </span>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {hasPulseContent && (
-              <div className="front-room-panel" aria-labelledby="front-alloy-heading">
-                <header className="front-col-head">
-                  <div className="front-col-title-group">
-                    <h2 id="front-alloy-heading" className="front-col-title-icon">
-                      <Pulse size={16} aria-hidden="true" />
-                      Alloy Pulse
-                    </h2>
-                    <span className="front-mono-chip">$0 / seat</span>
-                  </div>
-                  <div className="front-band-links">
-                    <Link className="front-quiet-link" to="/alloy">
-                      Hubs
-                    </Link>
-                    <Link className="front-quiet-link" to="/alloy/pulse">
-                      Open Pulse <ArrowRight size={13} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </header>
-
-                <ul className="front-pulse-strip" aria-label="Latest Alloy Pulse devlogs">
-                  {pulseState.items.slice(0, 3).map(post => (
-                    <li key={post.id}>
-                      <Link
-                        className="front-pulse-row"
-                        to={`/alloy/posts/${encodeURIComponent(post.id)}`}
-                      >
-                        <div className="front-pulse-head">
-                          <strong>{post.authorName}</strong>
-                          {post.authorHandle && (
-                            <span className="front-mono-inline">@{post.authorHandle}</span>
-                          )}
-                          {post.tagLabel && (
-                            <span className="front-mono-chip">{post.tagLabel}</span>
-                          )}
-                        </div>
-                        <p className="front-pulse-excerpt">{post.excerpt}</p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                          }
+                        />
+                      ) : (
+                        <span className="front-card-monogram">{shortMonogram(game.title)}</span>
+                      )}
+                    </div>
+                    <div className="front-glint-body">
+                      <strong className="front-glint-title">{game.title}</strong>
+                      <div className="front-glint-foot">
+                        <span className="front-glint-meta">
+                          {game.genreLabel} · {game.priceLabel}
+                        </span>
+                        <span className="front-glint-play">
+                          <Play size={10} weight="fill" aria-hidden="true" />
+                          Play
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
@@ -574,16 +572,16 @@ export function HomeView({
             aria-label="Projects and Testing Suite"
           >
             {hasProjectsContent && (
-              <div className="front-dual-panel">
-                <header className="front-col-head">
-                  <div className="front-col-title-group">
+              <div className="front-dual-col">
+                <header className="front-band-head">
+                  <div className="front-band-title-wrap">
                     <h2 id="foundry-discovery-title">Projects &amp; Recruiting</h2>
                     {foundryCountNote && (
                       <span className="front-live-metrics">{foundryCountNote}</span>
                     )}
                   </div>
                   <Link className="front-quiet-link" to="/projects">
-                    All Projects <ArrowRight size={13} aria-hidden="true" />
+                    All projects <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 </header>
 
@@ -670,17 +668,14 @@ export function HomeView({
             )}
 
             {hasTestingContent && (
-              <div className="front-dual-panel">
-                <header className="front-col-head">
-                  <div className="front-col-title-group">
-                    <h2 id="front-testing-title" className="front-col-title-icon">
-                      <Flask size={16} aria-hidden="true" />
-                      Testing Suite
-                    </h2>
-                    <span className="front-zero-fee-chip">0% fee</span>
+              <div className="front-dual-col">
+                <header className="front-band-head">
+                  <div className="front-band-title-wrap">
+                    <h2 id="front-testing-title">Testing Suite</h2>
+                    <span className="front-zero-fee-inline">0% fee</span>
                   </div>
                   <Link className="front-quiet-link" to="/testing">
-                    All Open Runs <ArrowRight size={13} aria-hidden="true" />
+                    All runs <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 </header>
 
@@ -746,102 +741,129 @@ export function HomeView({
           </section>
         )}
 
-        <section className="front-utility-band" aria-label="Free tools and people on Foundry">
-          <div className="front-split">
-            <div className="front-tools">
-              <header className="front-col-head">
-                <h2 id="front-wedges-title">Free tools, no account required</h2>
-              </header>
-              <ul className="front-tools-list" aria-labelledby="front-wedges-title">
-                {instantTools.map(({ title, summary, to }) => (
-                  <li key={to}>
-                    <Link className="front-tool-row" to={to}>
-                      <span className="front-tool-copy">
-                        <span className="front-tool-title">{title}</span>
-                        <span className="front-tool-summary">{summary}</span>
-                      </span>
-                      <ArrowRight className="front-tool-arrow" size={15} aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="front-tools-mcp">
-                <Link to="/mcp">
-                  Using Claude Code, Codex, or Cursor? Connect via MCP{" "}
-                  <ArrowRight size={13} aria-hidden="true" />
+        {hasPulseContent && (
+          <section
+            className="front-band front-pulse-band"
+            data-surface="alloy"
+            aria-labelledby="front-alloy-heading"
+          >
+            <header className="front-band-head">
+              <div className="front-band-title-wrap">
+                <span className="front-surface-mark" aria-hidden="true" />
+                <h2 id="front-alloy-heading">Alloy Pulse</h2>
+                <span className="front-mono-label">$0 / seat</span>
+              </div>
+              <div className="front-band-links">
+                <Link className="front-quiet-link" to="/alloy">
+                  Hubs
                 </Link>
-              </p>
-            </div>
+                <Link className="front-quiet-link" to="/alloy/pulse">
+                  All posts <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+            </header>
 
-            <div className="front-live">
-              {peopleState.status !== "empty" && (
-                <div className="front-people" aria-labelledby="home-people">
-                  <header className="front-col-head">
-                    <h2 id="home-people">People on Foundry</h2>
-                    <Link className="front-quiet-link" to="/people">
-                      Explore People <ArrowRight size={13} aria-hidden="true" />
-                    </Link>
-                  </header>
-                  <div className="front-people-set">
-                    <HomePeople state={peopleState} />
-                  </div>
-                </div>
-              )}
+            <ul className="front-pulse-grid" aria-label="Latest Alloy Pulse devlogs">
+              {pulseState.items.slice(0, 3).map(post => (
+                <li key={post.id}>
+                  <Link
+                    className="front-pulse-card"
+                    to={`/alloy/posts/${encodeURIComponent(post.id)}`}
+                  >
+                    <div className="front-pulse-head">
+                      <strong>{post.authorName}</strong>
+                      {post.authorHandle && (
+                        <span className="front-mono-inline">@{post.authorHandle}</span>
+                      )}
+                      {post.tagLabel && (
+                        <span className="front-mono-label front-pulse-tag">{post.tagLabel}</span>
+                      )}
+                    </div>
+                    <p className="front-pulse-excerpt">{post.excerpt}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-              <nav className="front-topics" aria-label="Browse Foundry">
-                <Link to="/projects">All Projects</Link>
-                <span className="front-hero-sep" aria-hidden="true">
-                  ·
-                </span>
-                <Link to="/people">People</Link>
-                <span className="front-hero-sep" aria-hidden="true">
-                  ·
-                </span>
-                <Link to="/marketplace">Marketplace</Link>
-                <span className="front-hero-sep" aria-hidden="true">
-                  ·
-                </span>
-                <Link to="/testing">Testing Suite</Link>
-                <span className="front-hero-sep" aria-hidden="true">
-                  ·
-                </span>
-                <Link to="/projects?search=Games">Games</Link>
-                <span className="front-hero-sep" aria-hidden="true">
-                  ·
-                </span>
-                <Link to="/glint">Glint Arcade</Link>
-                <span className="front-hero-sep" aria-hidden="true">
-                  ·
-                </span>
-                <Link to="/alloy/pulse">Alloy Pulse</Link>
+        <section className="front-rooms-strip" aria-label="Foundry, Alloy, and Glint">
+          {roomStripItems.map(room => (
+            <div key={room.surface} className="front-room-col" data-surface={room.surface}>
+              <div className="front-room-head">
+                <span className="front-room-index">{room.index}</span>
+                <h2>{room.name}</h2>
+              </div>
+              <p className="front-room-summary">{room.summary}</p>
+              <nav className="front-room-links" aria-label={`${room.name} links`}>
+                {room.links.map(link => (
+                  <Link key={link.to} to={link.to}>
+                    {link.label}
+                  </Link>
+                ))}
               </nav>
             </div>
-          </div>
-
-          <div className="front-economics" aria-label="Foundry economics">
-            <div className="front-economics-facts">
-              <span>
-                <Check size={13} aria-hidden="true" /> $0 collaborator seats
-              </span>
-              <span className="front-hero-sep" aria-hidden="true">
-                ·
-              </span>
-              <span>0% fee on playtesting</span>
-              <span className="front-hero-sep" aria-hidden="true">
-                ·
-              </span>
-              <span>Up to 97% creator payout</span>
-            </div>
-            <div className="front-economics-links">
-              <Link className="front-quiet-link" to="/pricing">
-                See full pricing <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-              <Link className="front-quiet-link" to="/about">
-                About Foundry
-              </Link>
-            </div>
-          </div>
+          ))}
         </section>
+
+        <section className="front-band front-tools-band" aria-labelledby="front-wedges-title">
+          <header className="front-band-head">
+            <h2 id="front-wedges-title">Free Tools</h2>
+            <Link className="front-quiet-link front-tools-mcp" to="/mcp">
+              MCP for Claude Code, Codex &amp; Cursor <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </header>
+
+          <ul className="front-tools-grid" aria-labelledby="front-wedges-title">
+            {instantTools.map(({ title, summary, to }) => (
+              <li key={to}>
+                <Link className="front-tool-cell" to={to}>
+                  <span className="front-tool-copy">
+                    <span className="front-tool-title">{title}</span>
+                    <span className="front-tool-summary">{summary}</span>
+                  </span>
+                  <ArrowRight className="front-tool-arrow" size={14} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {peopleState.status !== "empty" && (
+          <section className="front-band front-people" aria-labelledby="home-people">
+            <header className="front-band-head">
+              <h2 id="home-people">People on Foundry</h2>
+              <Link className="front-quiet-link" to="/people">
+                All people <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            </header>
+            <div className="front-people-set">
+              <HomePeople state={peopleState} />
+            </div>
+          </section>
+        )}
+
+        <div className="front-economics" aria-label="Platform fees">
+          <div className="front-economics-facts">
+            <span>$0 collaborator seats</span>
+            <span className="front-sep" aria-hidden="true">
+              ·
+            </span>
+            <span>0% fee on playtesting</span>
+            <span className="front-sep" aria-hidden="true">
+              ·
+            </span>
+            <span>Up to 97% creator payout</span>
+          </div>
+          <div className="front-economics-links">
+            <Link className="front-quiet-link" to="/pricing">
+              Pricing <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+            <Link className="front-quiet-link" to="/about">
+              About
+            </Link>
+          </div>
+        </div>
       </div>
 
       <FoundryFooter compact />

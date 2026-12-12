@@ -1,7 +1,7 @@
 export const homeCopy = {
-  headline: "Build, test, and ship indie games and software.",
+  headline: "Indie games and tools, built in the open.",
   introduction:
-    "Host browser games, run 0%-fee human playtests, sell tools and courses, and collaborate with your team in one account. Free to start.",
+    "Foundry puts browser games, X-Ray inspected downloads, 0%-fee playtesting, and team hubs in one account.",
   description:
-    "Build, test, and ship indie games and software in one account: browser game hosting, 0%-fee human playtesting, inspected marketplace tools and courses, and team hubs."
+    "Foundry puts browser games, X-Ray inspected downloads, 0%-fee playtesting, and team hubs in one account."
 };

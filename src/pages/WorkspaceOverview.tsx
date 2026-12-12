@@ -226,25 +226,25 @@ function QuickStartStrip() {
       key: "project",
       to: "/projects",
       title: "Build or Join a Project",
-      body: "Browse open team roles with written terms, or start a new project from scratch or GitHub."
+      body: "Browse open roles with written terms, or start a project from scratch or GitHub."
     },
     {
       key: "testing",
       to: "/testing",
       title: "Test Builds & Earn or Post a Test",
-      body: "Playtest unreleased games and apps for 0%-fee payouts, or post your build for feedback."
+      body: "Playtest builds for 0%-fee direct payouts, or post your build for reports."
     },
     {
       key: "store",
       to: "/workspace/store",
       title: "Sell Tools or Ship a Game",
-      body: "Publish tools, assets, or courses with ZIP Security Scanner, or ship a browser game on Glint."
+      body: "Sell tools, assets, or courses with Package X-Ray, or ship a browser game on Glint."
     },
     {
       key: "browse-profile",
       to: "/marketplace",
       title: "Browse Tools & Build Profile",
-      body: "Download inspected dev tools and assets, or set up your Profile & Links hub."
+      body: "Download inspected tools and assets, or set up your profile and links."
     }
   ];
   return (
@@ -448,7 +448,7 @@ function AlloyHubSnapshotCard({ hubs }: { hubs: AlloyHubOption[] }) {
       ) : (
         <div className="ws-compact-empty ws-compact-empty--stacked">
           <p className="workspace-overview-meta">
-            Team rooms, Kanban boards, Workbench diffs, and Pulse devlogs in one hub.
+            Rooms, Kanban boards, Workbench diffs, and Pulse devlogs.
           </p>
           <div className="actions">
             <Link className="button subtle small" to="/alloy" prefetch="intent">
@@ -485,7 +485,7 @@ function GlintStudioCard({ games }: { games: GlintGame[] }) {
           <GlintMark />
           <h2 id="ws-glint-heading">Glint Studio</h2>
           {liveCount > 0 ? (
-            <span className="ws-live-badge">{liveCount} Live</span>
+            <Badge tone="active">{liveCount} published</Badge>
           ) : games.length > 0 ? (
             <span className="ws-count-pill">
               {games.length} {games.length === 1 ? "game" : "games"}
@@ -518,7 +518,7 @@ function GlintStudioCard({ games }: { games: GlintGame[] }) {
       ) : (
         <div className="ws-compact-empty ws-compact-empty--stacked">
           <p className="workspace-overview-meta">
-            Ship HTML5 browser builds, join Game Jams, and distribute with the Glint SDK.
+            Upload HTML5 builds, join game jams, and ship with the Glint SDK.
           </p>
           <div className="actions">
             <Link className="button subtle small" to="/glint/studio" prefetch="intent">
@@ -711,7 +711,7 @@ function ActiveWork({
     startNewDoors.push({
       key: "store",
       title: "Open My Store",
-      body: "Sell tools, assets, or courses checked by ZIP Security Scanner.",
+      body: "Sell tools, assets, or courses checked by Package X-Ray.",
       to: "/workspace/store"
     });
   }
@@ -839,7 +839,7 @@ function ActiveWork({
             }
             badge={
               liveGamesCount > 0 ? (
-                <span className="ws-live-badge">{liveGamesCount} Live</span>
+                <Badge tone="active">{liveGamesCount} published</Badge>
               ) : undefined
             }
             meta={
@@ -1058,8 +1058,7 @@ function ActiveWork({
             </div>
           ) : (
             <p className="workspace-overview-meta">
-              Direct Stripe payouts with zero per-sale surcharge. Check your active plan fee tier in
-              Billing.
+              Direct Stripe payouts. Active fee tier is listed in Billing.
             </p>
           )}
 
@@ -1111,8 +1110,7 @@ function ActiveWork({
           </div>
 
           <p className="workspace-overview-meta">
-            Human playtesting with structured bug export to Alloy Kanban and 0% Foundry fee on direct
-            Stripe payouts.
+            Human playtests with bug export to Alloy Kanban and 0% Foundry fee on payouts.
           </p>
 
           <div className="ws-card-actions">

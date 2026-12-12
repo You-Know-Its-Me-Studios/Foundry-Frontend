@@ -62,8 +62,8 @@ function MarketplaceCreatorPrompt() {
   const ownsStore = !!workspace?.ownedStoreCount;
   return (
     <BrowseCreatorPrompt
-      title="Sell your own tools and assets"
-      body="Listing is free. Package X-Ray inspects every download, and paid sales pay out through Stripe."
+      title="List your tools or assets"
+      body="Free to list. Package X-Ray inspects uploaded files, and paid sales pay out through Stripe."
       action={
         <Link
           className="button subtle small"
@@ -165,8 +165,12 @@ export function Marketplace() {
     <PageFrame className="browse-page commerce-marketplace-page">
       <header className="market-compact-header">
         <div className="market-header-copy">
+          <p className="market-page-eyebrow">Foundry / Marketplace</p>
           <h1>Marketplace</h1>
-          <p>Tools, game assets, templates, and indie releases inspected with Package X-Ray.</p>
+          <p>
+            Tools, assets, templates, and indie releases. Every package is X-Rayed before download,
+            and every listing prints its payout split.
+          </p>
         </div>
         <div className="market-header-actions">
           <Link
@@ -353,20 +357,20 @@ export function Marketplace() {
                   </Field>
                 </BrowseFilterSection>
                 <BrowseFilterSection
-                  label="AI Disclosure & Code Integrity"
+                  label="AI Disclosure & X-Ray"
                   count={(params.get("aiFilter") ? 1 : 0) + (xrayOnly ? 1 : 0)}
                   open
                 >
-                  <Field label="AI Authorship (Creator-declared)">
+                  <Field label="AI disclosure">
                     <select
                       value={params.get("aiFilter") || ""}
                       onChange={e => set("aiFilter", e.target.value)}
                     >
                       <option value="">All Listings</option>
-                      <option value="no-ai">Human-Made Only (No AI)</option>
-                      <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
-                      <option value="ai-disclosed">AI Disclosure Verified</option>
-                      <option value="includes-ai">Includes AI Involvement</option>
+                      <option value="no-ai">No AI Used</option>
+                      <option value="no-shipped-generated">No Shipped AI Assets</option>
+                      <option value="ai-disclosed">AI Disclosure Listed</option>
+                      <option value="includes-ai">Includes AI</option>
                     </select>
                   </Field>
                   <label className="check-row market-filter-check">
@@ -375,7 +379,7 @@ export function Marketplace() {
                       checked={xrayOnly}
                       onChange={e => set("xrayClean", e.target.checked ? "1" : "")}
                     />
-                    <span>Package X-Ray Clean (0 outbound hosts, 0 obfuscation)</span>
+                    <span>X-Ray clear (0 outbound hosts, no obfuscation)</span>
                   </label>
                 </BrowseFilterSection>
                 <BrowseFilterSection
@@ -456,11 +460,11 @@ export function Marketplace() {
           {state.data &&
             (!state.data.items.length ? (
               <Empty
-                title={params.size ? "No Matching Products" : "No Products Published Yet"}
+                title={params.size ? "No matching listings" : "No listings published yet"}
                 body={
                   params.size
-                    ? "Try fewer filters or another search."
-                    : "Published games, tools and assets will appear here."
+                    ? "Remove a filter or try a broader search."
+                    : "Published games, tools, and assets appear here."
                 }
                 action={
                   params.size ? (

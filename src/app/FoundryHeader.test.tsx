@@ -76,7 +76,7 @@ it("renders the unified collapsible left siderail and slim breadcrumb top bar on
   );
 });
 
-it("organizes all 4 studio groups with single-domain in-app routes, LIVE badge, unread count, and zero external subdomain jumps", () => {
+it("organizes all 4 studio groups with single-domain in-app routes, unread count, zero fake LIVE badge when liveCount is 0, and zero external subdomain jumps", () => {
   const host = render("/projects", { signedIn: false, unread: 4 });
 
   for (const [group, surface] of [
@@ -112,14 +112,35 @@ it("organizes all 4 studio groups with single-domain in-app routes, LIVE badge, 
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBe(
     "page"
   );
-  expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent).toBe(
-    "LIVE"
-  );
+  expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge')).toBeNull();
+  expect(host.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/alloy"] .app-rail-count')?.textContent).toBe("4");
   expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/pricing"]);
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe(
     "true"
   );
+});
+
+it("renders the Live & Play vermilion badge only when liveCount > 0 across desktop rail and mobile drawer", () => {
+  const zeroHost = render("/", { signedIn: false, liveCount: 0 });
+  expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge')).toBeNull();
+  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge')).toBeNull();
+
+  const oneHost = render("/", { signedIn: false, liveCount: 1 });
+  expect(
+    oneHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+  ).toBe("LIVE");
+  expect(
+    oneHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+  ).toBe("LIVE");
+
+  const multiHost = render("/", { signedIn: false, liveCount: 2 });
+  expect(
+    multiHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+  ).toBe("2 LIVE");
+  expect(
+    multiHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+  ).toBe("2 LIVE");
 });
 
 it("shows studio subline, Workspace, and Settings under Your Studio when signed in and maps subroutes cleanly", () => {

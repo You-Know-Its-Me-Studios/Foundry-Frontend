@@ -80,16 +80,16 @@ export function EpisodicSeriesDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">WEEKLY EPISODIC GAMES</div>
+            <div className="cp-kicker">WEEKLY EPISODES</div>
             <h1 className="cp-display cp-display-xl">Weekly Episodes</h1>
-            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
-              Playable episodes on a weekly schedule with carried saves, drop countdowns, cliffhanger polls, and
-              progress-gated Spoiler Shield theory boards.
+            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
+              Playable episodes released weekly with carried saves, drop timers, cliffhanger polls, and Spoiler Shield
+              theory boards.
             </p>
           </div>
           {data.session.profileId && (
-            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancel" : "Launch a weekly series"}
+            <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+              {showCreate ? "Cancel" : "Start a series"}
             </button>
           )}
         </div>
@@ -190,11 +190,19 @@ export function EpisodicSeriesDirectoryPage() {
         {loading ? (
           <p className="cp-muted">Loading episodic series…</p>
         ) : items.length === 0 ? (
-          <div className="cp-card">
-            <h2 className="cp-display cp-display-md">No episodic series airing yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
-              Start a weekly playable series with episodes, cliffhanger polls, and a progress-gated Spoiler Shield.
-            </p>
+          <div className="cp-empty-row">
+            <span className="cp-muted" style={{ fontSize: 13 }}>
+              No weekly series published yet.
+            </span>
+            {data.session.profileId ? (
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
+                Start a series
+              </button>
+            ) : (
+              <Link to="/sign-in" className="cp-btn cp-btn-sm">
+                Sign in to start a series
+              </Link>
+            )}
           </div>
         ) : (
           <div className="cp-grid-cards">
@@ -541,8 +549,7 @@ export function EpisodicSeriesDetailPage() {
                     </>
                   ) : (
                     <p className="cp-muted" style={{ fontSize: 13, marginTop: 8, marginBottom: 0 }}>
-                      All announced episodes have aired. Follow the series to hear when the next episode or season is
-                      scheduled.
+                      All announced episodes have aired. Follow to get notified when the next episode is scheduled.
                     </p>
                   )}
                 </aside>
@@ -798,8 +805,8 @@ export function EpisodicSeriesDetailPage() {
                 <div>
                   <div className="cp-kicker">COMMUNITY · BETWEEN EPISODES</div>
                   <h2 className="cp-display cp-display-lg">Theory Board</h2>
-                  <p className="cp-muted" style={{ margin: "4px 0 0", fontSize: 13.5 }}>
-                    Compare notes, submit theories tagged by episode, and track creator verdicts as new episodes drop.
+                  <p className="cp-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                    Discuss clues tagged by episode. Creator verdicts update as new episodes air.
                   </p>
                 </div>
 

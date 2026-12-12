@@ -24,6 +24,7 @@ export function FoundryFooter({
           © {new Date().getFullYear()} Foundry · You Know Its Me Studios
         </small>
         <nav className="foundry-footer-compact-links" aria-label="Workspace utility links">
+          <Link to="/pricing">Pricing</Link>
           <Link to="/help">Help &amp; Docs</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
@@ -49,33 +50,38 @@ export function FoundryFooter({
         >
           <FoundryWordmark decorative />
         </Link>
-        <p>Build, test, ship, and play software and games.</p>
       </div>
-      <nav aria-label="Platform">
-        <strong>Platform</strong>
-        <Link to={glintUrl("/")}>Browser Games</Link>
-        <Link to="/testing">Playtesting</Link>
-        <Link to="/marketplace">Marketplace</Link>
+      <nav aria-label="Foundry">
+        <strong>Foundry</strong>
         <Link to="/projects">Projects</Link>
-        <Link to="/learning/courses">Courses</Link>
-        <Link to={alloyPath("/pulse")}>Team Hubs</Link>
-      </nav>
-      <nav aria-label="Free Tools">
-        <strong>Free Tools</strong>
-        <Link to="/try/package-xray">ZIP Security Scanner</Link>
-        <Link to="/business-card">3D Business Card</Link>
-        <Link to="/try/github-import">GitHub Importer</Link>
-        <Link to="/try/resume">Resume Builder</Link>
+        <Link to="/testing">Testing Suite</Link>
+        <Link to="/marketplace">Marketplace</Link>
+        <Link to="/live">Live &amp; Play</Link>
+        <Link to="/pricing">Pricing</Link>
         <Link to="/mcp">Foundry MCP</Link>
       </nav>
-      <nav aria-label="Company and Legal">
-        <strong>Company &amp; Legal</strong>
+      <nav aria-label="Alloy">
+        <strong>Alloy</strong>
+        <Link to={alloyPath("/")}>Hubs</Link>
+        <Link to={alloyPath("/pulse")}>Pulse</Link>
+        <Link to={alloyPath("/communities")}>Explore Hubs</Link>
+        <Link to={alloyPath("/messages")}>Messages</Link>
+      </nav>
+      <nav aria-label="Glint">
+        <strong>Glint</strong>
+        <Link to={glintUrl("/")}>Arcade</Link>
+        <Link to={glintUrl("/jams")}>Game Jams</Link>
+        <Link to={glintUrl("/rooms")}>Rooms</Link>
+        <Link to={glintUrl("/studio")}>Studio &amp; SDK</Link>
+        <Link to={glintUrl("/glint-pass")}>Glint Pass</Link>
+      </nav>
+      <nav aria-label="Legal">
+        <strong>Legal</strong>
         <Link to="/about">About</Link>
-        <Link to="/pricing">Pricing</Link>
         <Link to="/help">Help &amp; Docs</Link>
-        <Link to="/terms">Terms of Service</Link>
-        <Link to="/privacy">Privacy Policy</Link>
-        <Link to="/guidelines">Community Guidelines</Link>
+        <Link to="/terms">Terms</Link>
+        <Link to="/privacy">Privacy</Link>
+        <Link to="/guidelines">Guidelines</Link>
       </nav>
       <div className="foundry-footer-bottom">
         <small>

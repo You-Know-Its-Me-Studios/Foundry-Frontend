@@ -256,6 +256,23 @@ describe("TestingDirectory", () => {
     expect(
       container.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.textContent
     ).toBe("Glint Builds");
+
+    const tableHeaders = Array.from(
+      container.querySelectorAll("table.testing-directory-table thead th"),
+      node => node.textContent
+    );
+    expect(tableHeaders).toEqual(["Build", "Target & Rules", "Rank", "Bounty", "Slots", "Closes"]);
+
+    const preview = container.querySelector('section[aria-label="Selected test preview"]')!;
+    expect(preview).not.toBeNull();
+    expect(preview.textContent).toContain("Boss Rush Demo v0.4");
+
+    const inspectSecond = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Inspect Shader Editor Web Check"]'
+    )!;
+    expect(inspectSecond).not.toBeNull();
+    await act(async () => inspectSecond.click());
+    expect(preview.textContent).toContain("Shader Editor Web Check");
   });
 });
 

@@ -313,8 +313,8 @@ function RoomBoard({ game, genres }: { game: GlintCard; genres?: GlintGenre[] })
         ) : (
           <p className="glint-muted">
             {rooms.error
-              ? "This game's rooms couldn't load. Open the game to join or start one."
-              : "No public room has a seat open right now. Open the game to start one."}
+              ? "Could not load rooms for this game. Open the game to join or start one."
+              : "No public rooms open right now. Open the game to start one."}
           </p>
         )}
       </div>
@@ -346,7 +346,7 @@ export function GlintRooms() {
       <header className="glint-page-head">
         <h1>Rooms</h1>
         <p className="glint-lede">
-          Public rooms with a seat open right now. Join one, or open a game and start a room of your own.
+          Open multiplayer rooms you can join now, or start a room from any online game.
         </p>
       </header>
 
@@ -362,8 +362,8 @@ export function GlintRooms() {
           <GlintEmpty title="No open rooms right now">
             <p>
               {games.length
-                ? "Nobody is waiting for players at the moment. Pick an online game below and start a room."
-                : "No online multiplayer games have been published yet."}
+                ? "No open rooms at the moment. Pick an online game below to start one."
+                : "No online multiplayer games published yet."}
             </p>
           </GlintEmpty>
         )}
@@ -604,8 +604,8 @@ function GlintLibraryContent({
             >
               <p>
                 {account
-                  ? "Games you play, buy or wishlist show up here."
-                  : "Sign in to keep the games you buy and wishlist."}
+                  ? "Games you play, buy, or wishlist appear here."
+                  : "Sign in to keep games you buy and wishlist."}
               </p>
             </GlintEmpty>
           )}
@@ -640,7 +640,7 @@ export function GlintNotifications() {
             </button>
           }
         >
-          <p>Sign in to hear when creators you follow release games and when games you own are updated.</p>
+          <p>Sign in to see new releases from creators you follow and updates to games you own.</p>
         </GlintEmpty>
       </div>
     );
@@ -683,7 +683,7 @@ export function GlintNotifications() {
         </ul>
       ) : (
         <GlintEmpty title="All quiet">
-          <p>No notifications yet. Follow creators to hear about their new games.</p>
+          <p>No notifications yet. Follow creators to see their new releases.</p>
         </GlintEmpty>
       )}
     </div>
@@ -771,7 +771,7 @@ export function GlintHelp() {
           ))}
           <section id="make-games" className="glint-help-topic">
             <h2>Make games for Glint</h2>
-            <p>Publish your browser game with Glint Studio. The Help Center covers everything from uploading your first build to payouts.</p>
+            <p>Publish browser games in Glint Studio. Read the docs for builds, SDK setup, and payouts.</p>
             <ul>
               <li><Link to={foundryUrl("/help/glint/create-a-game")}>Create a game in Glint Studio</Link></li>
               <li><Link to={foundryUrl("/help/glint/upload-a-build")}>Upload a build</Link></li>
@@ -856,11 +856,11 @@ export function GlintPassPage() {
         {status.active ? (
           <section className="glint-pass-ticket" role="status">
             <p className="glint-eyebrow">{status.includedVia ? "Included with Foundry" : "Active"}</p>
-            <h2>{status.includedVia ? "Glint Pass is included free with your plan" : "You have Glint Pass"}</h2>
+            <h2>{status.includedVia ? "Glint Pass is included with your plan" : "Glint Pass is active"}</h2>
             <p>
               {status.includedVia
-                ? `Every free game is unlimited for you at no extra charge (${status.includedVia}).`
-                : "Every free game is unlimited for you."}
+                ? `Unlimited time on free games (${status.includedVia}).`
+                : "Unlimited time on free games."}
             </p>
             {status.includedVia && !status.standaloneActive ? (
               <a className="glint-button" href={foundryUrl("/workspace/billing")}>

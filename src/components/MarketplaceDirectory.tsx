@@ -174,7 +174,7 @@ function MarketplaceStudioCard({
           </span>
           {product.releaseState !== "preorder" && (
             <span className="market-card-xray-pill" aria-label="Package X-Ray inspected">
-              <ShieldCheck size={11} aria-hidden="true" />
+              <Check size={11} aria-hidden="true" />
               X-RAY
             </span>
           )}
@@ -183,6 +183,8 @@ function MarketplaceStudioCard({
         <h2 className="market-studio-title">
           <BrowseLink to={href}>{product.title}</BrowseLink>
         </h2>
+
+        {product.summary && <p className="market-studio-summary">{product.summary}</p>}
 
         <p className="market-studio-meta">
           {metaParts.length > 0 ? metaParts.join(" · ") : marketLabel(product.releaseState)}
@@ -227,18 +229,15 @@ function MarketplaceQuickInspector({
         ? "is-warn"
         : undefined;
 
+  const versionTag = formatVersionTag(xray.data?.releaseVersion || product.latestVersion);
+  const headEyebrow = [marketLabel(product.category), marketLabel(product.releaseState), versionTag]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <aside className="market-inspector" aria-label="Listing quick inspector">
       <div className="market-inspector-head">
-        <div className="market-inspector-tags">
-          <span className="market-inspector-chip">{marketLabel(product.category)}</span>
-          <span className="market-inspector-chip">{marketLabel(product.releaseState)}</span>
-          {(xray.data?.releaseVersion || product.latestVersion) && (
-            <span className="market-inspector-chip">
-              {formatVersionTag(xray.data?.releaseVersion || product.latestVersion)}
-            </span>
-          )}
-        </div>
+        <span className="market-inspector-eyebrow">{headEyebrow}</span>
         <MarketWishlistButton product={product} saved={saved} onSaved={onSaved} />
       </div>
 
@@ -252,7 +251,7 @@ function MarketplaceQuickInspector({
               by <Link to={profilePath(creator)}>{creator.name}</Link>
             </span>
           ) : (
-            <span>Foundry Creator</span>
+            <span>Creator</span>
           )}
           {product.rating?.count ? <MarketRatingSummary rating={product.rating} /> : null}
         </div>
@@ -262,17 +261,9 @@ function MarketplaceQuickInspector({
         )}
       </div>
 
-      <div className="market-inspector-buy-row">
-        <strong className="market-inspector-price">{productPrice(product)}</strong>
-        <Link className="button small market-inspector-cta" to={href}>
-          {product.pricing === "free" ? "Get Free" : "Buy / Open"}
-          <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      </div>
-
       <section className="market-inspector-section" aria-label="Package X-Ray summary">
         <div className="market-inspector-sec-head">
-          <PackageXRayBadge size="small" iconSize={16} />
+          <PackageXRayBadge size="small" iconSize={14} />
           <Link className="market-inspector-mini-link" to={`${href}?tab=deliverables`}>
             Full report
           </Link>
@@ -280,10 +271,10 @@ function MarketplaceQuickInspector({
 
         {isPreorder ? (
           <p className="market-inspector-note">
-            Preorder listing: Package X-Ray inspects release archives automatically once files ship.
+            Preorder listing. Package X-Ray inspects archives once files ship.
           </p>
         ) : xray.loading && !xray.data ? (
-          <p className="market-inspector-note">Checking Package X-Ray summary…</p>
+          <p className="market-inspector-note">Checking Package X-Ray report...</p>
         ) : primaryFile && fileScan ? (
           <div className="market-inspector-xray-body">
             {tier && (
@@ -306,15 +297,13 @@ function MarketplaceQuickInspector({
                 </dd>
               </div>
               <div>
-                <dt>Readability</dt>
+                <dt>Source</dt>
                 <dd>{READABILITY_LABELS[fileScan.sourceReadability]}</dd>
               </div>
               {scriptInfo && (
                 <div>
                   <dt>Scripts</dt>
-                  <dd className={scriptToneClass}>
-                    {scriptInfo.text}
-                  </dd>
+                  <dd className={scriptToneClass}>{scriptInfo.text}</dd>
                 </div>
               )}
               <div>
@@ -328,15 +317,15 @@ function MarketplaceQuickInspector({
               {primaryFile.sha256 && (
                 <div>
                   <dt>SHA-256</dt>
-                  <dd className="market-inspector-mono">{primaryFile.sha256.slice(0, 16)}…</dd>
+                  <dd className="market-inspector-mono">{primaryFile.sha256.slice(0, 16)}...</dd>
                 </div>
               )}
             </dl>
           </div>
         ) : (
           <p className="market-inspector-note">
-            Every release archive is statically scanned for readability, scripts, outbound hosts,
-            and SHA-256. Open the full listing for complete inspection details.
+            Release archives are scanned for source readability, scripts, outbound hosts, and
+            SHA-256.
           </p>
         )}
       </section>
@@ -350,30 +339,41 @@ function MarketplaceQuickInspector({
         </div>
 
         {product.pricing === "free" ? (
-          <div className="market-inspector-free-split">
-            <div className="market-inspector-free-bar" aria-hidden="true" />
-            <p className="market-inspector-note">
-              <strong>Free download</strong> · $0 platform fee, scanned via Package X-Ray.
-            </p>
-          </div>
+          <dl className="market-inspector-specs">
+            <div>
+              <dt>Price</dt>
+              <dd className="market-inspector-mono">$0.00</dd>
+            </div>
+            <div>
+              <dt>Split</dt>
+              <dd>No sale, no split</dd>
+            </div>
+          </dl>
         ) : splitTerms && lowestCents > 0 ? (
           <>
             <PayoutSplitBar price={lowestCents} terms={splitTerms} creatorLabel="Creator" compact />
             <p className="market-inspector-note">
-              Shown at {splitTerms.tierLabel}. Creator plans keep up to 97% before Stripe card fees.
+              {splitTerms.tierLabel}. Creator plans keep up to 97% before Stripe card fees.
             </p>
           </>
         ) : (
           <p className="market-inspector-note">
-            Creators keep up to 97% of paid sales before Stripe card fees. Exact splits are shown
-            itemized before checkout.
+            Creators keep up to 97% before Stripe card fees. Itemized split is shown at checkout.
           </p>
         )}
       </section>
 
+      <div className="market-inspector-buy-row">
+        <strong className="market-inspector-price">{productPrice(product)}</strong>
+        <Link className="button small market-inspector-cta" to={href}>
+          {product.pricing === "free" ? "Get Free" : "Open Listing"}
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
+
       <div className="market-inspector-foot">
-        <Link className="text-link small" to={href}>
-          Open full listing page <ArrowRight size={13} aria-hidden="true" />
+        <Link className="text-link small" to={`${href}?tab=deliverables`}>
+          Read full X-Ray report <ArrowRight size={13} aria-hidden="true" />
         </Link>
       </div>
     </aside>

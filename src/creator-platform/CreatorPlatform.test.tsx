@@ -114,13 +114,16 @@ describe("Creator Platform frontend surfaces", () => {
     });
 
     expect(container.textContent).not.toContain("CREATOR_PLATFORM_ENABLED");
-    expect(container.textContent).toContain("Foundry Creator Platform");
+    expect(container.textContent).toContain("Live & Play");
     expect(container.textContent).toContain("Creator Live Streams");
     expect(container.textContent).toContain("Live Build Showdowns");
     expect(container.textContent).toContain("Build Together");
     expect(container.textContent).toContain("Episodic Games");
-    expect(container.textContent).toContain("Audience-Backed Micro-Sprints");
-    expect(container.textContent).toContain("Creator Pipelines & Style Kits");
+    expect(container.textContent).toContain("Micro-Sprints");
+    expect(container.textContent).toContain("Style Kits & Pipelines");
+    expect(container.querySelector(".cp-pill-live")).toBeNull();
+    expect(container.querySelector(".cp-live-dot")).toBeNull();
+    expect(container.textContent).toContain("No live streams or showdowns on air right now.");
 
     expect(container.querySelector('[data-testid="foundry-rail"]')).toBeTruthy();
 
@@ -136,6 +139,45 @@ describe("Creator Platform frontend surfaces", () => {
     expect(document.documentElement.getAttribute("data-rail-theater")).toBe("true");
     expect(container.querySelector('.cp-shell[data-theater="true"]')).toBeTruthy();
     expect(container.textContent).toContain("Exit theater");
+  });
+
+  it("shows LIVE badges on the Live & Play hub only when real live streams exist", async () => {
+    apiMocks.getCreatorPlatformOverview.mockResolvedValue({
+      counts: { streams: 1, buildTogether: 0, showdowns: 0, series: 0, sprints: 0, kits: 0 },
+    });
+    apiMocks.listCreatorStreams.mockResolvedValue({
+      items: [
+        {
+          id: "st_live",
+          slug: "shader-pass",
+          title: "Writing the tide shader",
+          projectTitle: "Tidewater",
+          description: "Live shader work.",
+          engine: "Godot 4",
+          aiTool: "",
+          artTool: "",
+          status: "live",
+          shippedCount: 2,
+          queuedPitchCount: 4,
+          host: { id: "p_owner", handle: "kei", name: "Kei Amano" },
+        },
+      ],
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/creator"] },
+          createElement(Routes, null, createElement(Route, { path: "/creator", element: createElement(CreatorHubPage) })),
+        ),
+      );
+    });
+
+    expect(container.querySelector(".cp-pill-live")).toBeTruthy();
+    expect(container.textContent).toContain("1 LIVE");
+    expect(container.textContent).toContain("Tidewater");
+    expect(container.textContent).not.toContain("No live streams or showdowns on air right now.");
   });
 
   it("switches multi-view layout, active audio station, and renders The Brief spec table", async () => {
@@ -220,6 +262,70 @@ describe("Creator Platform frontend surfaces", () => {
     });
 
     expect(container.textContent).toContain("Hearing 02 · Dev Reyes");
+  });
+
+  it("renders scheduled showdowns with SCHEDULED status and zero LIVE badges", async () => {
+    apiMocks.getShowdown.mockResolvedValue({
+      showdown: {
+        id: "sd_sched",
+        slug: "showdown-13",
+        number: 13,
+        hostId: "p_owner",
+        theme: "ONE BUTTON",
+        subtitle: "Ninety minutes. Single-key controls.",
+        durationMinutes: 90,
+        votingDurationSeconds: 150,
+        status: "scheduled",
+        startedAt: null,
+        endsAt: null,
+        votingEndsAt: null,
+        commentaryEmbedUrl: null,
+        builders: [
+          {
+            slot: 1,
+            profileId: null,
+            name: "Mira Okafor",
+            handle: "waxwing",
+            gameTitle: "Tap Run",
+            gamePitch: "One-key runner",
+            engine: "Godot 4",
+            aiStack: [],
+            streamEmbedUrl: null,
+            accentColor: "#fcc800",
+          },
+        ],
+        twists: [],
+        winnerSlot: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      isHost: false,
+      twistTallies: {},
+      finalVote: { sealed: true, total: 0, counts: null, viewerChoice: null },
+      messages: [],
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/showdowns/showdown-13"] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: "/showdowns/:slug", element: createElement(ShowdownArenaDetailPage) }),
+          ),
+        ),
+      );
+    });
+
+    expect(container.querySelector(".cp-pill-live")).toBeNull();
+    expect(container.querySelector(".cp-live-dot")).toBeNull();
+    expect(container.textContent).toContain("SCHEDULED · 1 BUILDERS, 90 MIN");
+    expect(container.textContent).toContain("Waiting for match start.");
+    expect(container.textContent).not.toContain("LIVE ·");
+    expect(container.textContent).not.toContain("MATCH COMPLETE");
+    expect(container.textContent).not.toContain("ENDED");
   });
 
   it("renders Creator Stream tabbed Pitch/Chat board, Checkpoints changelog, and linked Micro-Sprint card", async () => {

@@ -314,17 +314,14 @@ function ProjectPreviewPane({ project }: { project: Project }) {
     </div>
   );
 
+  const eyebrow = [...categories.slice(0, 2).map(enumLabel), enumLabel(project.stage)]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <aside className="project-preview-pane" aria-label="Project preview">
       <div className="project-preview-head">
-        <div className="project-preview-tags">
-          {categories.slice(0, 2).map(category => (
-            <span key={category} className="project-preview-chip">
-              {enumLabel(category)}
-            </span>
-          ))}
-          <span className="project-preview-chip">{enumLabel(project.stage)}</span>
-        </div>
+        <span className="project-preview-eyebrow">{eyebrow}</span>
         <SaveButton kind="project" targetId={project.id} compact />
       </div>
 
@@ -369,14 +366,14 @@ function ProjectPreviewPane({ project }: { project: Project }) {
           <li>
             <span className="project-exists-label">
               <Pulse size={13} aria-hidden="true" />
-              Alloy Hub &amp; Pulse
+              Alloy Pulse
             </span>
             <span className="project-exists-value">
               {pulseText ? (
                 <ProjectPulsePill pulse={project.pulse} />
               ) : (
                 <Link className="project-preview-mini-link" to="/alloy/pulse">
-                  Explore Pulse
+                  Pulse feed
                 </Link>
               )}
             </span>
@@ -388,7 +385,7 @@ function ProjectPreviewPane({ project }: { project: Project }) {
                 Glint Arcade
               </span>
               <Link className="project-preview-mini-link" to="/glint">
-                Playable builds
+                Arcade
               </Link>
             </li>
           )}
@@ -398,7 +395,7 @@ function ProjectPreviewPane({ project }: { project: Project }) {
               Live Streams
             </span>
             <Link className="project-preview-mini-link" to="/live">
-              Watch build rooms
+              Live rooms
             </Link>
           </li>
           {aiSummary && (
@@ -468,7 +465,7 @@ function ProjectPreviewPane({ project }: { project: Project }) {
               ))}
             </ul>
           ) : (
-            <p className="project-preview-empty">No open roles listed right now.</p>
+            <p className="project-preview-empty">No open roles listed.</p>
           )}
           {!openRoles.length && compensation.length > 0 && (
             <p className="project-preview-terms">Terms: {compensation.join(" · ")}</p>

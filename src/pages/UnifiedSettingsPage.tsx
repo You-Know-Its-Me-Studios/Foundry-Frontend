@@ -58,49 +58,49 @@ const SECTIONS: readonly SectionDef[] = [
     id: "profile",
     label: "Profile",
     shortLabel: "Profile",
-    summary: "Display name, handle, studio bio, and public presence shortcuts.",
+    summary: "Display name, handle, bio, and public profile links.",
     Icon: UserCircle
   },
   {
     id: "account",
     label: "Account & sign-in",
     shortLabel: "Account",
-    summary: "Email address, connected OAuth accounts, password, appearance, devices, and data export.",
+    summary: "Email, sign-in providers, password, theme, sessions, and data export.",
     Icon: IdentificationCard
   },
   {
     id: "security",
     label: "Security",
     shortLabel: "Security",
-    summary: "Authenticator MFA, recovery codes, passkeys, and government ID verification.",
+    summary: "Two-step verification, recovery codes, passkeys, and ID verification.",
     Icon: ShieldCheck
   },
   {
     id: "billing",
     label: "Billing & plans",
     shortLabel: "Billing",
-    summary: "Plan status, Glint Pass, Amity credits, transparent Foundry fees, storage add-ons, and tax details.",
+    summary: "Plan status, Glint Pass, Amity credits, Foundry fees, storage, and tax details.",
     Icon: CreditCard
   },
   {
     id: "notifications",
     label: "Notifications",
     shortLabel: "Notifications",
-    summary: "Optional email delivery toggle and per-event In-app / Email matrix.",
+    summary: "In-app and email alerts across Foundry, Alloy, and Glint.",
     Icon: Bell
   },
   {
     id: "agents",
     label: "AI agents & MCP",
     shortLabel: "AI & MCP",
-    summary: "MCP server endpoint, connected apps, personal tokens, kill-switch, webhooks, Amity memory, and audit log.",
+    summary: "MCP server endpoint, connected apps, tokens, webhooks, and access log.",
     Icon: Terminal
   },
   {
     id: "privacy",
     label: "Privacy & agreements",
     shortLabel: "Privacy",
-    summary: "Profile visibility, blocked accounts, and accepted or signed agreements.",
+    summary: "Profile visibility, blocked accounts, and signed agreements.",
     Icon: LockSimple
   }
 ];
@@ -194,7 +194,7 @@ function ProfileQuickSection() {
           <div className="settings-band-meta">
             <h3 id="settings-profile-basics-heading">Studio Identity</h3>
             <p className="settings-band-desc">
-              How your name, handle, and studio summary appear across Foundry, Alloy, and Glint.
+              Shown on your projects, devlogs, and tests across Foundry, Alloy, and Glint.
             </p>
           </div>
           <div className="settings-band-body settings-card">
@@ -328,7 +328,7 @@ function ProfileQuickSection() {
           <div className="settings-band-meta">
             <h3 id="settings-profile-presence-heading">Presence &amp; Links</h3>
             <p className="settings-band-desc">
-              Jump directly to your full resume, portfolio, 3D business card, or Link-in-Bio editor.
+              Open your full resume, portfolio, 3D card, or link page editor.
             </p>
           </div>
           <div className="settings-band-body settings-card">
@@ -336,28 +336,28 @@ function ProfileQuickSection() {
               <Link className="unified-presence-tile" to="/workspace/profile">
                 <span>
                   <strong>Profile &amp; Resume</strong>
-                  <small>Skills, experience, work samples &amp; availability</small>
+                  <small>Skills, experience, work samples, and availability</small>
                 </span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link className="unified-presence-tile" to="/workspace/publishing">
                 <span>
                   <strong>Portfolio</strong>
-                  <small>Curated projects &amp; custom domain publishing</small>
+                  <small>Selected projects and custom domain publishing</small>
                 </span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link className="unified-presence-tile" to="/business-card">
                 <span>
                   <strong>3D Business Card</strong>
-                  <small>Interactive studio card &amp; shareable token</small>
+                  <small>Shareable studio card and public token</small>
                 </span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link className="unified-presence-tile" to="/workspace/link-hub">
                 <span>
                   <strong>Link-in-Bio</strong>
-                  <small>Unified Foundry, Alloy &amp; Glint link page</small>
+                  <small>Public links for Foundry, Alloy, and Glint</small>
                 </span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
@@ -434,7 +434,7 @@ function EmbeddedAgreementsBand() {
           <div className="settings-band-meta">
             <h3 id="settings-agreements-heading">Agreements</h3>
             <p className="settings-band-desc">
-              Review and download your accepted platform terms, seller terms, and signed agreements.
+              Accepted platform terms, seller terms, and signed agreements.
             </p>
           </div>
           <div className="settings-band-body settings-card">
@@ -716,8 +716,7 @@ export function UnifiedSettingsPage({ initialSection }: UnifiedSettingsPageProps
         <div>
           <h1 id="unified-settings-title">Settings</h1>
           <p className="unified-settings-subtitle">
-            Manage your Foundry, Alloy, and Glint profile, sign-in, security, billing, notifications,
-            AI agents, and privacy in one place.
+            One account for Foundry, Alloy, and Glint. Changes here apply everywhere.
           </p>
         </div>
         <div className="actions">

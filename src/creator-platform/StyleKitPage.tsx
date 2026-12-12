@@ -171,16 +171,16 @@ export function StyleKitDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">CREATOR PIPELINES &amp; STYLE KITS</div>
+            <div className="cp-kicker">STYLE KITS &amp; PIPELINES</div>
             <h1 className="cp-display cp-display-xl">Style Kits &amp; Pipelines</h1>
-            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
-              Verified creator-owned art pipelines, shader rigs, world bibles, and workflow kits with Package X-Ray
-              inspection, plain-English licensing, and transparent creator payout splits.
+            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
+              Creator-owned art pipelines, shader rigs, and workflow kits. Every listing includes Package X-Ray
+              inspection, plain licensing, and payout splits.
             </p>
           </div>
           {data.session.profileId && (
-            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancel" : "Publish a pipeline kit"}
+            <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+              {showCreate ? "Cancel" : "Sell a kit"}
             </button>
           )}
         </div>
@@ -272,12 +272,19 @@ export function StyleKitDirectoryPage() {
         {loading ? (
           <p className="cp-muted">Loading style kits…</p>
         ) : items.length === 0 ? (
-          <div className="cp-card">
-            <h2 className="cp-display cp-display-md">No pipeline kits published yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
-              Publish a kit to show multi-engine previews, Package X-Ray inspection, live fee splits, and plain-English
-              licensing.
-            </p>
+          <div className="cp-empty-row">
+            <span className="cp-muted" style={{ fontSize: 13 }}>
+              No style kits published yet.
+            </span>
+            {data.session.profileId ? (
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
+                Sell a kit
+              </button>
+            ) : (
+              <Link to="/sign-in" className="cp-btn cp-btn-sm">
+                Sign in to sell a kit
+              </Link>
+            )}
           </div>
         ) : (
           <div className="cp-grid-cards">

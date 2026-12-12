@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, Bell, Check, Clock, Flask, MagnifyingGlass, Plus, ShieldCheck } from "@/components/icons";
+import { ArrowRight, Bell, Check, Clock, Eye, MagnifyingGlass, Plus } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -89,6 +89,7 @@ export function TestingDirectory() {
   const [appliedQuery, setAppliedQuery] = useState(() => params.get("q") || "");
 
   const [items, setItems] = useState<PublicTestRequestCard[]>([]);
+  const [selectedId, setSelectedId] = useState<string>("");
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [viewerTier, setViewerTier] = useState<TesterTier | null>(null);
   const [loading, setLoading] = useState(!publicPresentation);
@@ -131,7 +132,7 @@ export function TestingDirectory() {
   }
 
   useEffect(() => {
-    document.title = "Foundry Testing · 0% Platform Fee · Foundry";
+    document.title = "Testing Suite · 0% Fee · Foundry";
   }, []);
 
   useEffect(() => {
@@ -196,18 +197,21 @@ export function TestingDirectory() {
     return () => controller.abort();
   }, [loadDirectory, publicPresentation]);
 
+  const selected = items.find(item => item.id === selectedId) || items[0] || null;
+
   return (
     <PageFrame>
       <div className="testing-root">
         <header className="testing-compact-header">
           <div className="testing-header-copy">
+            <p className="testing-page-eyebrow">Foundry / Testing Suite</p>
             <div className="testing-header-title-row">
               <h1>Testing Suite</h1>
-              <span className="testing-zero-fee-badge">0% Platform Fee</span>
+              <span className="testing-zero-fee-badge">0% Fee</span>
             </div>
             <p>
-              Testers keep 100% of direct Stripe payouts. Builders set required tasks and pay only
-              after previewing the report.
+              Post a build and get structured bug reports. Testers rank on report quality and keep
+              100% of direct Stripe payouts.
             </p>
           </div>
           <div className="testing-row">
@@ -253,47 +257,6 @@ export function TestingDirectory() {
             )}
           </div>
         </header>
-
-        <section className="testing-proof-strip" aria-label="0% merit-ranked testing guarantees">
-          <div className="testing-proof-cell">
-            <span className="testing-proof-code">0% FEE · PAY ON APPROVAL</span>
-            <strong>Direct Stripe Payouts</strong>
-            <span>Preview 50% of each paid report before paying testers directly via Stripe.</span>
-            <Link className="testing-proof-action" to="/testing/new">
-              Post a Test Request <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="testing-proof-cell">
-            <span className="testing-proof-code">MERIT RANK LADDER</span>
-            <strong>Free (3 tests) -&gt; Proven -&gt; Paid</strong>
-            <span>Earn 3.80+ quality and 80%+ completion on free passes to unlock paid bounties.</span>
-            <div className="testing-proof-inline-actions">
-              <button
-                type="button"
-                className="testing-proof-action"
-                onClick={() => {
-                  setFilter("free");
-                  updateUrl({ filter: "free" });
-                }}
-              >
-                Browse Free Starter Tests
-              </button>
-              {person && (
-                <Link className="testing-proof-action" to="/workspace/testing">
-                  Track Rank
-                </Link>
-              )}
-            </div>
-          </div>
-          <div className="testing-proof-cell">
-            <span className="testing-proof-code">X-RAY SCANNED · ANTI-SLOP</span>
-            <strong>Verified Task Proof &amp; Binary Safety</strong>
-            <span>Required step-by-step tasks, screen recordings, and Package X-Ray on ZIP/APK builds.</span>
-            <Link className="testing-proof-action" to="/compare/playtesting-platforms">
-              Compare platforms <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
 
         {person && showAlerts && alertPrefs && (
           <section className="testing-panel testing-stack-sm" aria-label="Matching-test alerts">
@@ -479,212 +442,340 @@ export function TestingDirectory() {
 
         <ErrorBox error={error} retry={() => void loadDirectory()} />
 
-        {loading ? (
-          <ContentLoading label="Loading open test requests..." />
-        ) : items.length === 0 ? (
-          <Empty
-            icon="search"
-            title="No matching open test requests"
-            body={
-              filter !== "all" || appliedQuery
-                ? "Clear your filters or check back as builders publish new builds."
-                : "No open test requests are active yet. Post a $0 community test or a direct-pay test to launch the first pass."
-            }
-            action={
-              <div className="testing-row">
-                {(filter !== "all" || appliedQuery) && (
-                  <button
-                    type="button"
-                    className="button subtle"
-                    onClick={() => {
-                      setFilter("all");
-                      setQueryInput("");
-                      setAppliedQuery("");
-                      updateUrl({ filter: "all", q: "" });
-                    }}
-                  >
-                    Reset Filters
-                  </button>
+        <div className="testing-master-detail">
+          <div className="testing-master-pane">
+            {loading ? (
+              <ContentLoading label="Loading open test requests..." />
+            ) : items.length === 0 ? (
+              <Empty
+                icon="search"
+                title="No matching test requests"
+                body={
+                  filter !== "all" || appliedQuery
+                    ? "Clear your filters or check back when builders post new builds."
+                    : "No open test requests right now. Post a free community test or a direct-pay build."
+                }
+                action={
+                  <div className="testing-row">
+                    {(filter !== "all" || appliedQuery) && (
+                      <button
+                        type="button"
+                        className="button subtle"
+                        onClick={() => {
+                          setFilter("all");
+                          setQueryInput("");
+                          setAppliedQuery("");
+                          updateUrl({ filter: "all", q: "" });
+                        }}
+                      >
+                        Reset Filters
+                      </button>
+                    )}
+                    <Link className="button" to="/testing/new">
+                      Post a Test Request
+                    </Link>
+                  </div>
+                }
+              />
+            ) : (
+              <>
+                <div className="testing-table-card">
+                  <table className="testing-directory-table" aria-label="Open test requests">
+                    <colgroup>
+                      <col className="testing-col-w-build" />
+                      <col className="testing-col-w-target" />
+                      <col className="testing-col-w-rank" />
+                      <col className="testing-col-w-bounty" />
+                      <col className="testing-col-w-slots" />
+                      <col className="testing-col-w-closes" />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th>Build</th>
+                        <th>Target &amp; Rules</th>
+                        <th>Rank</th>
+                        <th>Bounty</th>
+                        <th>Slots</th>
+                        <th>Closes</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map(card => {
+                        const isPaid = card.bountyPerTesterCents > 0;
+                        const isSelected = selected?.id === card.id;
+                        const filledSlots = Math.max(0, card.totalSlots - card.openSlots);
+                        const fillPercent =
+                          card.totalSlots > 0
+                            ? Math.min(100, Math.round((filledSlots / card.totalSlots) * 100))
+                            : 0;
+                        return (
+                          <tr
+                            key={card.id}
+                            className={`testing-directory-row${isSelected ? " is-selected" : ""}`}
+                            onClick={event => {
+                              const target = event.target as HTMLElement | null;
+                              if (target?.closest("a, button")) return;
+                              setSelectedId(card.id);
+                            }}
+                          >
+                            <td className="testing-col-build" data-label="Build">
+                              <div className="testing-row-build-head">
+                                <Link className="testing-row-title" to={`/testing/${card.id}`}>
+                                  {card.title}
+                                </Link>
+                                <span className="testing-card-version">
+                                  v{card.versionLabel.replace(/^v+/i, "")}
+                                </span>
+                              </div>
+                              <p className="testing-row-summary">{card.instructions}</p>
+                              <p className="testing-row-byline">
+                                <strong>{card.creator.name}</strong> ·{" "}
+                                {formatCreatorReliability(card.creator)}
+                              </p>
+                            </td>
+
+                            <td className="testing-col-target" data-label="Target">
+                              <div className="testing-card-meta">
+                                <span className="testing-chip">{formatTargetBadge(card)}</span>
+                                <span
+                                  className="testing-chip"
+                                  title={`You have ${card.claimTtlHours} hours after claiming a slot to submit your report.`}
+                                >
+                                  <Clock size={11} aria-hidden="true" />
+                                  {card.claimTtlHours}h TTL
+                                </span>
+                                {card.recordingRequirement &&
+                                  card.recordingRequirement !== "optional" && (
+                                    <span
+                                      className="testing-chip is-info"
+                                      title="Requires recording your screen or voice while completing the test tasks."
+                                    >
+                                      {RECORDING_REQUIREMENT_LABELS[card.recordingRequirement]}
+                                    </span>
+                                  )}
+                                {card.sequentialTasks && (
+                                  <span
+                                    className="testing-chip"
+                                    title="Blind-Step mode: tasks appear one at a time in sequence so earlier impressions stay unbiased."
+                                  >
+                                    Blind-Step
+                                  </span>
+                                )}
+                                {card.screenerQuestions && card.screenerQuestions.length > 0 && (
+                                  <span
+                                    className="testing-chip"
+                                    title="Short qualification questions answered before claiming a slot (1 attempt)."
+                                  >
+                                    Screener
+                                  </span>
+                                )}
+                                {card.benchEarlyAccessActive && (
+                                  <span
+                                    className="testing-chip is-info"
+                                    title="First 24 hours reserved for testers the creator previously saved to their bench."
+                                  >
+                                    Saved Bench 24h
+                                  </span>
+                                )}
+                                {card.earlyAccessActive && (
+                                  <span
+                                    className="testing-chip is-info"
+                                    title="Early access window reserved for Trusted and Top-Tier testers before opening wider."
+                                  >
+                                    Trusted+ Early Access
+                                  </span>
+                                )}
+                                {card.viewerClaimId && (
+                                  <span className="testing-chip is-success">Claimed by you</span>
+                                )}
+                              </div>
+                            </td>
+
+                            <td className="testing-col-rank" data-label="Rank">
+                              <span title={minTierTooltip(card.minTesterTier)}>
+                                <MinTierBadge minTier={card.minTesterTier} />
+                              </span>
+                            </td>
+
+                            <td className="testing-col-bounty" data-label="Bounty">
+                              <span
+                                className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}
+                              >
+                                {isPaid
+                                  ? `${formatCents(card.bountyPerTesterCents, true)} / Report · 0% Fee`
+                                  : "Free"}
+                              </span>
+                            </td>
+
+                            <td className="testing-col-slots" data-label="Slots">
+                              <div className="testing-slots-cell">
+                                <span className="testing-slots-readout testing-num">
+                                  {card.openSlots}/{card.totalSlots} open
+                                </span>
+                                <div className="testing-slot-meter" aria-hidden="true">
+                                  <div className="testing-progress-track">
+                                    <div
+                                      className={`testing-progress-fill${card.openSlots === 0 ? " is-complete" : ""}`}
+                                      style={{ width: `${fillPercent}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="testing-col-closes" data-label="Closes">
+                              <div className="testing-closes-cell">
+                                <span className="testing-mono testing-num">
+                                  {formatCountdown(card.expiresAt)}
+                                </span>
+                                <button
+                                  type="button"
+                                  className={`testing-row-inspect-btn${isSelected ? " is-selected" : ""}`}
+                                  aria-current={isSelected ? "true" : undefined}
+                                  aria-label={`Inspect ${card.title}`}
+                                  title={isSelected ? "Inspecting build" : `Inspect ${card.title}`}
+                                  onClick={() => setSelectedId(card.id)}
+                                >
+                                  <Eye size={13} aria-hidden="true" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {nextCursor && (
+                  <div className="testing-row" style={{ justifyContent: "center" }}>
+                    <button
+                      type="button"
+                      className="button subtle"
+                      disabled={loadingMore}
+                      onClick={() => void loadDirectory(undefined, nextCursor)}
+                    >
+                      {loadingMore ? "Loading more..." : "Load More Test Requests"}
+                    </button>
+                  </div>
                 )}
-                <Link className="button" to="/testing/new">
-                  Post a Test Request
-                </Link>
-              </div>
-            }
-          />
-        ) : (
-          <>
-            <div className="testing-grid" aria-label="Open test requests">
-              {items.map(card => {
-                const isPaid = card.bountyPerTesterCents > 0;
-                const filledSlots = Math.max(0, card.totalSlots - card.openSlots);
-                const fillPercent =
-                  card.totalSlots > 0 ? Math.min(100, Math.round((filledSlots / card.totalSlots) * 100)) : 0;
-                return (
-                  <Link key={card.id} to={`/testing/${card.id}`} className="testing-card">
-                    <div className="testing-stack-sm">
-                      <div className="testing-row-between">
-                        <span className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}>
-                          {isPaid
-                            ? `${formatCents(card.bountyPerTesterCents, true)} / Report · 0% Fee`
-                            : "Free"}
-                        </span>
-                        <span className="testing-chip testing-num">
-                          {card.openSlots}/{card.totalSlots} open
-                        </span>
-                      </div>
+              </>
+            )}
+          </div>
 
-                      <div className="testing-card-head">
-                        <h2 className="testing-card-title">{card.title}</h2>
-                        <span className="testing-card-version">
-                          v{card.versionLabel.replace(/^v+/i, "")}
-                        </span>
-                      </div>
+          <aside className="testing-rail" aria-label="Selected test and suite terms">
+            {selected && (
+              <section className="testing-inspector" aria-label="Selected test preview">
+                <div className="testing-inspector-head">
+                  <span className="testing-inspector-eyebrow">
+                    v{selected.versionLabel.replace(/^v+/i, "")} · {formatTargetBadge(selected)}
+                  </span>
+                  <span
+                    className={`testing-bounty-pill ${selected.bountyPerTesterCents > 0 ? "is-paid" : "is-free"}`}
+                  >
+                    {selected.bountyPerTesterCents > 0
+                      ? formatCents(selected.bountyPerTesterCents, true)
+                      : "Free"}
+                  </span>
+                </div>
 
-                      <p className="testing-card-summary">{card.instructions}</p>
+                <div className="testing-inspector-body">
+                  <h2>
+                    <Link to={`/testing/${selected.id}`}>{selected.title}</Link>
+                  </h2>
+                  <p className="testing-inspector-byline">
+                    {selected.creator.name} · {formatCreatorReliability(selected.creator)}
+                  </p>
+                  <p className="testing-inspector-summary">{selected.instructions}</p>
+                </div>
 
-                      <div className="testing-slot-meter" aria-hidden="true">
-                        <div className="testing-progress-track">
-                          <div
-                            className={`testing-progress-fill${card.openSlots === 0 ? " is-complete" : ""}`}
-                            style={{ width: `${fillPercent}%` }}
-                          />
-                        </div>
-                      </div>
+                <dl className="testing-ledger-list">
+                  <div>
+                    <dt>Slots</dt>
+                    <dd className="testing-num">
+                      {selected.openSlots}/{selected.totalSlots} open
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Min rank</dt>
+                    <dd>
+                      <MinTierBadge minTier={selected.minTesterTier} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Claim window</dt>
+                    <dd className="testing-num">{selected.claimTtlHours}h TTL</dd>
+                  </div>
+                  <div>
+                    <dt>Closes</dt>
+                    <dd className="testing-num">{formatCountdown(selected.expiresAt)}</dd>
+                  </div>
+                </dl>
 
-                      <div className="testing-card-meta">
-                        <span className="testing-chip">{formatTargetBadge(card)}</span>
-                        <span title={minTierTooltip(card.minTesterTier)}>
-                          <MinTierBadge minTier={card.minTesterTier} />
-                        </span>
-                        {card.recordingRequirement && card.recordingRequirement !== "optional" && (
-                          <span
-                            className="testing-chip is-info"
-                            title="Requires recording your screen or voice while completing the test tasks."
-                          >
-                            {RECORDING_REQUIREMENT_LABELS[card.recordingRequirement]}
-                          </span>
-                        )}
-                        {card.sequentialTasks && (
-                          <span
-                            className="testing-chip"
-                            title="Blind-Step mode: tasks unlock one at a time in sequence so earlier impressions stay unbiased."
-                          >
-                            Blind-Step
-                          </span>
-                        )}
-                        {card.screenerQuestions && card.screenerQuestions.length > 0 && (
-                          <span
-                            className="testing-chip"
-                            title="Short qualification questions answered before claiming a slot (1 attempt)."
-                          >
-                            Screener
-                          </span>
-                        )}
-                        {card.benchEarlyAccessActive && (
-                          <span
-                            className="testing-chip is-info"
-                            title="First 24 hours reserved for testers the creator previously saved to their bench."
-                          >
-                            Saved Bench 24h
-                          </span>
-                        )}
-                        <span
-                          className="testing-chip"
-                          title={`You have ${card.claimTtlHours} hours after claiming a slot to submit your report.`}
-                        >
-                          <Clock size={12} aria-hidden="true" />
-                          {card.claimTtlHours}h TTL
-                        </span>
-                        {card.earlyAccessActive && (
-                          <span
-                            className="testing-chip is-info"
-                            title="Early access window reserved for Trusted and Top-Tier testers before opening wider."
-                          >
-                            Trusted+ Early Access
-                          </span>
-                        )}
-                        {card.viewerClaimId && (
-                          <span className="testing-chip is-success">Claimed by you</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="testing-card-footer">
-                      <span>
-                        <strong>{card.creator.name}</strong> · {formatCreatorReliability(card.creator)}
-                      </span>
-                      <span className="testing-num">{formatCountdown(card.expiresAt)}</span>
-                    </div>
+                <div className="testing-inspector-foot">
+                  <Link className="button small" to={`/testing/${selected.id}`}>
+                    Open Test Request
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
-                );
-              })}
-            </div>
+                </div>
+              </section>
+            )}
 
-            {nextCursor && (
-              <div className="testing-row" style={{ justifyContent: "center" }}>
+            <section className="testing-ledger" aria-labelledby="testing-terms-heading">
+              <div className="testing-ledger-head">
+                <h2 id="testing-terms-heading">What Foundry Takes</h2>
+                <span className="testing-zero-fee-badge">0%</span>
+              </div>
+
+              <dl className="testing-ledger-list">
+                <div>
+                  <dt>Platform fee</dt>
+                  <dd className="testing-num is-good">0%</dd>
+                </div>
+                <div>
+                  <dt>Paid access</dt>
+                  <dd>3 Free -&gt; Proven</dd>
+                </div>
+                <div>
+                  <dt>Report preview</dt>
+                  <dd>50% sample first</dd>
+                </div>
+                <div>
+                  <dt>Binary builds</dt>
+                  <dd>Package X-Ray scanned</dd>
+                </div>
+                <div>
+                  <dt>Review deadline</dt>
+                  <dd className="testing-num">72h creator window</dd>
+                </div>
+                {viewerTier && (
+                  <div>
+                    <dt>Your rank</dt>
+                    <dd>
+                      <TierBadge tier={viewerTier} />
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="testing-ledger-actions">
                 <button
                   type="button"
-                  className="button subtle"
-                  disabled={loadingMore}
-                  onClick={() => void loadDirectory(undefined, nextCursor)}
+                  className="testing-proof-action"
+                  onClick={() => {
+                    setFilter("free");
+                    updateUrl({ filter: "free" });
+                  }}
                 >
-                  {loadingMore ? "Loading more..." : "Load More Test Requests"}
+                  Free starter tests
                 </button>
+                <Link className="testing-proof-action" to="/compare/playtesting-platforms">
+                  Compare platforms <ArrowRight size={12} aria-hidden="true" />
+                </Link>
               </div>
-            )}
-          </>
-        )}
-
-        <section className="testing-panel" aria-labelledby="testing-ground-rules-heading">
-          <div className="testing-row-between">
-            <div>
-              <h2 id="testing-ground-rules-heading" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <Flask size={18} aria-hidden="true" />
-                How Foundry Testing Works
-              </h2>
-              <p className="testing-muted">
-                0% platform cut, Package X-Ray safety checks on uploaded binaries, and earned merit tiers.
-              </p>
-            </div>
-            <div className="testing-row">
-              {viewerTier && (
-                <span className="testing-row" style={{ gap: 6 }}>
-                  <span className="testing-muted">Your Rank:</span>
-                  <TierBadge tier={viewerTier} />
-                </span>
-              )}
-              <Link className="text-link" to="/compare/playtesting-platforms">
-                Compare vs testfi.app &amp; getplaytests.dev
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="testing-form-grid-3">
-            <div className="testing-subpanel">
-              <strong>0% Fee, Pay on Approval</strong>
-              <p className="testing-muted">
-                Nothing charged upfront. Preview a randomized 50% sample of each paid report, then pay the tester directly via Stripe Checkout to unlock 100% of it.
-              </p>
-            </div>
-            <div className="testing-subpanel">
-              <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <ShieldCheck size={15} aria-hidden="true" />
-                Strict Curated Tasks &amp; Anti-Slop
-              </strong>
-              <p className="testing-muted">
-                Dev-set required tasks, character floors, minimum time-on-test, per-task proof, prompt-echo blocking, duplicate screenshot checks, and Package X-Ray scans.
-              </p>
-            </div>
-            <div className="testing-subpanel">
-              <strong>Self-Regulating Both Ways</strong>
-              <p className="testing-muted">
-                Bad testers drop to Unreliable and lose paid access until they prove themselves on free tests. Devs who refuse to pay or ghost past 72 hours lose paid testing permanently.
-              </p>
-            </div>
-          </div>
-        </section>
+            </section>
+          </aside>
+        </div>
       </div>
     </PageFrame>
   );

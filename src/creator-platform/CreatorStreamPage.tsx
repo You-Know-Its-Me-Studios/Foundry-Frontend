@@ -102,16 +102,15 @@ export function CreatorStreamDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">CREATOR LIVE STREAMS</div>
+            <div className="cp-kicker">LIVE STREAMS</div>
             <h1 className="cp-display cp-display-xl">Live Build Sessions</h1>
-            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 640, fontSize: 14 }}>
-              Creators build live on their own engine and AI stack while viewers submit and upvote prompt ideas into the
-              session queue and checkpoint changelog.
+            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 620, fontSize: 13.5 }}>
+              Watch devs build in any engine. Pitch ideas into the queue and follow shipped checkpoints.
             </p>
           </div>
           {data.session.profileId && (
-            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancel" : "Start a build stream"}
+            <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+              {showCreate ? "Cancel" : "Start a stream"}
             </button>
           )}
         </div>
@@ -223,11 +222,19 @@ export function CreatorStreamDirectoryPage() {
         {loading ? (
           <p className="cp-muted">Loading creator streams…</p>
         ) : streams.length === 0 ? (
-          <div className="cp-card">
-            <h2 className="cp-display cp-display-md">No creator streams yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
-              Start a live build-day session to open the prompt queue and checkpoint changelog.
-            </p>
+          <div className="cp-empty-row">
+            <span className="cp-muted" style={{ fontSize: 13 }}>
+              No build streams are running right now.
+            </span>
+            {data.session.profileId ? (
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
+                Start a stream
+              </button>
+            ) : (
+              <Link to="/sign-in" className="cp-btn cp-btn-sm">
+                Sign in to stream
+              </Link>
+            )}
           </div>
         ) : (
           <div className="cp-grid-cards">
@@ -422,7 +429,7 @@ export function CreatorStreamDetailPage() {
     setSprintNotice(null);
     try {
       await backCreatorSprint(linkedSprint.sprint.slug, sprintTier);
-      setSprintNotice("Backed sprint. Daily backer votes are now unlocked.");
+      setSprintNotice("Backed. Daily backer votes are now open.");
       loadLinkedSprint();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not back linked sprint.");
@@ -557,14 +564,13 @@ export function CreatorStreamDetailPage() {
                     />
                   ) : (
                     <div className="cp-video-placeholder">
-                      <span className="cp-pill cp-pill-live">
-                        <span className="cp-live-dot" aria-hidden="true" />
-                        BYO Video Feed Slot
+                      <span className="cp-pill">
+                        {stream.status === "live" ? "No video embed attached" : "Stream offline"}
                       </span>
                       <h2 className="cp-display cp-display-md">{stream.projectTitle}</h2>
-                      <p className="cp-muted" style={{ maxWidth: 460, margin: 0, fontSize: 13 }}>
-                        No external stream embed URL is attached yet. Connect a Twitch, YouTube, Kick, or Cloudflare
-                        Stream embed in Host Controls while running the live prompt queue and checkpoint log here.
+                      <p className="cp-muted" style={{ maxWidth: 440, margin: 0, fontSize: 13 }}>
+                        Add a Twitch, YouTube, Kick, or Cloudflare Stream embed URL in Host Controls. The prompt queue
+                        and checkpoint log run here without video.
                       </p>
                     </div>
                   )}
@@ -623,8 +629,7 @@ export function CreatorStreamDetailPage() {
 
                   {detail.shipped.length === 0 ? (
                     <p className="cp-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
-                      No session checkpoints logged yet. When the host ships a pitch, it records here with pitch
-                      attribution, vote count, and build duration.
+                      No checkpoints logged yet. Shipped pitches appear here with votes and build time.
                     </p>
                   ) : (
                     <div className="cp-table-wrap">
@@ -743,7 +748,7 @@ export function CreatorStreamDetailPage() {
                       <div className="cp-stack-sm">
                         {detail.pitches.length === 0 ? (
                           <p className="cp-subtle" style={{ fontSize: 13, margin: 0 }}>
-                            No queued pitches yet. Drop the first idea above or use <code>/pitch</code> in chat.
+                            No pitches queued yet. Submit one above or post <code>/pitch</code> in chat.
                           </p>
                         ) : (
                           detail.pitches.map((pitch, idx) => (
@@ -930,7 +935,7 @@ export function CreatorStreamDetailPage() {
 
                     {linkedSprint.isBacker ? (
                       <div className="cp-pill cp-pill-success" style={{ width: "100%", justifyContent: "center", padding: "7px 10px" }}>
-                        ✓ Backed · Daily votes unlocked
+                        ✓ Backed · Daily votes open
                       </div>
                     ) : (
                       <div className="cp-stack-sm">

@@ -372,9 +372,10 @@ export function TestingDetail() {
 
         {isUnprovenOnPaid && !isCreator && (
           <div className="testing-banner is-warning" role="status">
-            <strong>Earn Proven Rank to Unlock Paid Tests (Free (3 tests) -&gt; Proven -&gt; Paid)</strong>
+            <strong>Proven Rank Required for Paid Tests (3 Free tests -&gt; Proven -&gt; Paid)</strong>
             <p>
-              Paid tests require Proven rank so devs only pay proven testers. Complete at least 3 Free ($0) tests with a 3.80+ QualityScore and 80%+ completion rate first.{" "}
+              Paid tests require Proven rank. Complete at least 3 Free ($0) tests with a 3.80+
+              QualityScore and 80%+ completion rate first.{" "}
               <Link className="text-link" to="/testing?filter=free">
                 Browse Free ($0) Tests
               </Link>
@@ -464,7 +465,7 @@ export function TestingDetail() {
                 {request.sequentialTasks && (
                   <span
                     className="testing-chip is-info"
-                    title="Blind-Step mode: tasks unlock one at a time in sequence so earlier impressions stay unbiased."
+                    title="Blind-Step mode: tasks appear one at a time in sequence so earlier impressions stay unbiased."
                   >
                     Sequential Blind-Step Tasks
                   </span>
@@ -526,12 +527,12 @@ export function TestingDetail() {
 
             <section className="testing-panel" aria-labelledby="detail-scenarios-heading">
               <h2 id="detail-scenarios-heading">
-                Curated Test Tasks ({request.scenarios.length})
+                Test Tasks ({request.scenarios.length})
               </h2>
               <p className="testing-muted">
                 {request.sequentialTasks
-                  ? "Sequential Blind-Step Mode is active: you will reveal and complete tasks one step at a time inside the workbench."
-                  : "Every required task enforces the creator's character floor, response format, and proof rules. Copy-pasting instructions or uploading reused screenshots is blocked automatically."}
+                  ? "Blind-Step mode is active: tasks appear one step at a time inside the workbench."
+                  : "Required tasks check minimum length, response format, and proof rules. Copied instructions and reused screenshots are blocked."}
               </p>
               <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 12 }}>
                 {request.scenarios.map(scenario => (
@@ -600,9 +601,12 @@ export function TestingDetail() {
 
               {isPaid && (
                 <div className="testing-subpanel">
-                  <strong>Direct Creator-to-Tester Payout (0% Foundry Fee)</strong>
+                  <strong>Direct Payout (0% Foundry Fee)</strong>
                   <p className="testing-muted">
-                    When you submit your report, the creator previews a randomized 50% sample and pays {formatCents(request.bountyPerTesterCents)} directly to your connected Stripe account to unlock the rest. Creators have 72 hours; refusing or ghosting permanently bans them from paid tests.
+                    After you submit, the creator previews a randomized 50% sample and pays{" "}
+                    {formatCents(request.bountyPerTesterCents)} directly to your Stripe account to
+                    reveal the full report. Creators have 72 hours; refusing payment or missing the
+                    deadline bans them from paid tests.
                   </p>
                 </div>
               )}
@@ -612,7 +616,7 @@ export function TestingDetail() {
                   <strong>Connect Stripe to Claim Paid Tests</strong>
                   <p>
                     {payoutReadiness?.reason ||
-                      "Connect your Stripe account once so creators can pay you directly at 0% Foundry fee. No separate identity check is required to take tests."}
+                      "Connect your Stripe account once so creators can pay you directly at 0% Foundry fee."}
                   </p>
                   <div className="testing-row">
                     <button
@@ -671,13 +675,14 @@ export function TestingDetail() {
                     <div className="testing-banner is-error" role="status">
                       <strong>Did Not Qualify</strong>
                       <p>
-                        Your screener answers did not match this test&apos;s criteria. Retries are locked on this request.
+                        Your screener answers did not match this test&apos;s criteria. Retries are
+                        closed on this request.
                       </p>
                     </div>
                   ) : (
                     <>
                       <p className="testing-muted">
-                        Answer honestly. Incorrect answers lock retries on this request.
+                        One attempt only. Wrong answers close retries on this request.
                       </p>
                       {screeners.map((q, qIdx) => (
                         <fieldset

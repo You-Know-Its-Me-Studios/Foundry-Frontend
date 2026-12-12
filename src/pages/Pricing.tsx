@@ -64,31 +64,31 @@ const planAllowance = (plan: MembershipBenefits) => [
 
 const PLAN_HIGHLIGHTS: Record<string, { heading: string; items: string[] }> = {
   free: {
-    heading: "Included free",
+    heading: "Included",
     items: [
-      "Public profile, free ID verification badge, 3D Business Card, and Resume Builder",
-      "Automated ZIP security scans, GitHub project import, Link-in-Bio, and shareable press kit",
-      "Team hubs with chat rooms, Kanban boards, visual file reviews, and 50+ AI coding tools (MCP)",
-      "0%-fee playtesting, private test invites, free browser Game Jams, and basic store stats",
-      "Client invoices, security audit exports, time-limited contractor access, and revenue split tracking"
+      "Public profile, ID verification badge, 3D business card, and resume builder",
+      "Package X-Ray ZIP scans, GitHub project import, link hub, and press kit",
+      "Alloy team hubs with rooms, Kanban boards, file reviews, and Foundry MCP",
+      "0%-fee playtesting, private test invites, browser Game Jams, and basic store stats",
+      "Client invoices, security audit exports, timed contractor access, and split tracking"
     ]
   },
   pro: {
-    heading: "Everything in Free, plus",
+    heading: "Added in Pro",
     items: [
-      "Unlimited free browser game play on Glint (Glint Pass included)",
-      "Custom-domain portfolio, signed NDA tracking, client inquiry leads, and Link-in-Bio analytics",
-      "Storefront bundles, discount codes, interactive 3D/audio/sprite previews, and license key checks",
-      "Webhook alerts, full-year exportable store analytics, game analytics, scheduled posts, and test alerts"
+      "Unmetered play on free Glint browser games (Glint Pass included)",
+      "Custom-domain portfolio, signed NDA tracking, inquiry leads, and link analytics",
+      "Storefront bundles, discount codes, 3D/audio/sprite previews, and License Key API",
+      "Webhooks, 12-month exportable store and game analytics, scheduled posts, and test alerts"
     ]
   },
   studio: {
-    heading: "Everything in Pro, plus",
+    heading: "Added in Studio",
     items: [
-      "Team timezone overlap and single-person coverage risk tracking",
-      "Asset license clearance for releases and signed team credit rolls",
-      "Private client and publisher review pages linked to team tasks and file reviews",
-      "Lowest 3% platform fee on Marketplace products, courses, and Glint games"
+      "Team timezone overlap and single-person coverage tracking",
+      "Asset license clearance checks for releases and signed team credit rolls",
+      "Private client and publisher review pages linked to hub tasks and file reviews",
+      "3% platform fee on Marketplace products, courses, and Glint games"
     ]
   }
 };
@@ -114,9 +114,9 @@ function SellerFeeCalculator({ plans, annual }: { plans: MembershipBenefits[]; a
     <section className="commerce-fee-calculator" aria-labelledby="fee-calculator-heading">
       <div className="commerce-fee-calculator-head">
         <div>
-          <h2 id="fee-calculator-heading">See when lower sales fees pay for your plan</h2>
+          <h2 id="fee-calculator-heading">Fee break-even calculator</h2>
           <p className="muted">
-            Estimate monthly paid sales across Marketplace products, courses, and Glint games. Stripe card processing fees are separate.
+            Monthly paid sales across Marketplace products, courses, and Glint games. Stripe card processing fees are separate.
           </p>
         </div>
         {(proBreakEven !== null || studioBreakEven !== null) && (
@@ -240,7 +240,7 @@ export function Pricing() {
     if (plan.id === "free") {
       return (
         <Link className="button subtle" to={person ? "/workspace" : "/register?app=foundry"}>
-          {person ? "Open Workspace" : "Start Building Free"} <ArrowRight size={17} aria-hidden="true" />
+          {person ? "Open Workspace" : "Create Account"} <ArrowRight size={17} aria-hidden="true" />
         </Link>
       );
     }
@@ -275,7 +275,7 @@ export function Pricing() {
         </button>
       </div>
       <p className="muted">
-        {annual ? "Billed yearly (two months free). Cancel anytime before renewal." : "Pay monthly. Cancel anytime before your next renewal."}
+        {annual ? "Billed yearly (2 months free). Cancel before renewal." : "Billed monthly. Cancel before renewal."}
       </p>
     </div>
   );
@@ -283,8 +283,8 @@ export function Pricing() {
   return (
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
-        title="Plans & Pricing"
-        body="Three plans, $0 collaborator seats, and 0% Foundry fee on Testing. Paid plans and flat sales fees cover hosting directly."
+        title="Pricing"
+        body="$0 per collaborator seat. 0% Foundry fee on Testing Suite. Paid plans and flat sales fees cover hosting directly."
         actions={billingPeriod || undefined}
       />
       <DataState
@@ -336,7 +336,7 @@ export function Pricing() {
                           <p className="commerce-plan-renewal">Billed {dollars(regular)}/year (save 2 months)</p>
                         </>
                       ) : (
-                        <div className="commerce-plan-price">{dollars(plan.id === "free" ? 0 : regular)}<small>{plan.id === "free" ? "forever" : "/ month"}</small></div>
+                        <div className="commerce-plan-price">{dollars(plan.id === "free" ? 0 : regular)}<small>/ month</small></div>
                       )}
                     </div>
                     {plan.purpose && <p className="commerce-plan-purpose">{plan.purpose}</p>}
@@ -355,8 +355,8 @@ export function Pricing() {
 
             <section className="passes-section" aria-labelledby="standalone-addons-heading">
               <div className="passes-section-head">
-                <h2 id="standalone-addons-heading">Standalone Storage &amp; Glint Pass</h2>
-                <p className="muted">Two standalone options: stackable storage and Glint Pass.</p>
+                <h2 id="standalone-addons-heading">Storage &amp; Glint Pass</h2>
+                <p className="muted">Available separately from membership plans.</p>
               </div>
               <div className="commerce-pricing-grid membership-pricing-grid is-two-col">
                 <section className="commerce-plan" id="addon-storage-250">
@@ -369,7 +369,7 @@ export function Pricing() {
                     <small>{annual ? "/ year" : "/ month"}</small>
                   </div>
                   <p className="commerce-plan-purpose">
-                    {storageAddon?.summary || "Add 250 GB of shared Cloudflare R2 storage across Marketplace releases, Glint builds, courses, and Alloy files. Stack multiple blocks as needed."}
+                    {storageAddon?.summary || "250 GB of shared Cloudflare R2 storage for Marketplace releases, Glint builds, courses, and Alloy files. Stack multiple blocks."}
                   </p>
                   <PurchaseButton kind={annual ? "addon-annual" : "addon-monthly"} targetId="addon-storage-250" title="Add +250 GB Storage" className="button subtle" />
                 </section>
@@ -385,11 +385,11 @@ export function Pricing() {
                     <small>{annual ? "/ year" : "/ month"}</small>
                   </div>
                   <p className="commerce-plan-purpose">
-                    Unmetered browser play on every free Glint game. Sold standalone on Glint or auto-included (and auto-cancelled if standalone) on Pro and Studio.
+                    Unmetered browser play on free Glint games. Included in Pro and Studio; a standalone Glint Pass cancels automatically when you upgrade.
                   </p>
-                  <a className="button subtle" href={glintUrl("/glint-pass")}>
-                    {glintPassInfo?.status?.active ? "Open Glint Pass" : "View Glint Pass on Glint"} <ArrowRight size={16} aria-hidden="true" />
-                  </a>
+                  <Link className="button subtle" to={glintUrl("/glint-pass")}>
+                    {glintPassInfo?.status?.active ? "Open Glint Pass" : "View Glint Pass"} <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
                 </section>
               </div>
             </section>
@@ -400,7 +400,7 @@ export function Pricing() {
             {featureMatrix.length > 0 && (
               <section className={`commerce-comparison${compareOpen ? " is-open is-mobile-open" : ""}`} aria-labelledby="compare-memberships-heading">
                 <div className="commerce-comparison-head">
-                  <h2 id="compare-memberships-heading">Full Feature Matrix</h2>
+                  <h2 id="compare-memberships-heading">Feature comparison</h2>
                   <button
                     type="button"
                     className="button subtle small commerce-compare-toggle"
@@ -408,7 +408,7 @@ export function Pricing() {
                     aria-controls="pricing-feature-comparison"
                     onClick={() => setCompareOpen(value => !value)}
                   >
-                    {compareOpen ? "Hide feature comparison" : "Compare all features"}
+                    {compareOpen ? "Hide comparison" : "Compare all features"}
                   </button>
                 </div>
                 {compareOpen && (
@@ -416,7 +416,7 @@ export function Pricing() {
                     <table className="commerce-compare-table">
                       <thead>
                         <tr>
-                          <th scope="col">Capability</th>
+                          <th scope="col">Feature</th>
                           {tierList.map(plan => (
                             <th scope="col" key={plan.id}>{plan.name}</th>
                           ))}

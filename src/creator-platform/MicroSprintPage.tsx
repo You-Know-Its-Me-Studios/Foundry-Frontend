@@ -31,7 +31,7 @@ export function MicroSprintDirectoryPage() {
     studioName: "",
     durationDays: "7",
     goalDollars: "4000",
-    deliverableSummary: "Playable prototype unlocked for every backer when the countdown hits zero.",
+    deliverableSummary: "Playable prototype released to backers when the sprint ends.",
   });
 
   useEffect(() => {
@@ -88,16 +88,16 @@ export function MicroSprintDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">AUDIENCE-BACKED MICRO-SPRINTS</div>
+            <div className="cp-kicker">MICRO-SPRINTS</div>
             <h1 className="cp-display cp-display-xl">Micro-Sprints</h1>
-            <p className="cp-muted" style={{ margin: "6px 0 0", maxWidth: 660, fontSize: 14 }}>
+            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
               7 to 14 day sprints built in the open. Back a creator, vote on daily build direction, track milestones,
-              and unlock the finished build when the sprint ends.
+              and get the finished build on ship day.
             </p>
           </div>
           {data.session.profileId && (
-            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancel" : "Pitch a micro-sprint"}
+            <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+              {showCreate ? "Cancel" : "Start a sprint"}
             </button>
           )}
         </div>
@@ -189,11 +189,19 @@ export function MicroSprintDirectoryPage() {
         {loading ? (
           <p className="cp-muted">Loading sprints…</p>
         ) : items.length === 0 ? (
-          <div className="cp-card">
-            <h2 className="cp-display cp-display-md">No micro-sprints running yet</h2>
-            <p className="cp-muted" style={{ marginTop: 6, fontSize: 13.5 }}>
-              Start a 7 or 14 day sprint to run daily build logs, backer polls, milestones, and timed build unlocks.
-            </p>
+          <div className="cp-empty-row">
+            <span className="cp-muted" style={{ fontSize: 13 }}>
+              No micro-sprints running right now.
+            </span>
+            {data.session.profileId ? (
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
+                Start a sprint
+              </button>
+            ) : (
+              <Link to="/sign-in" className="cp-btn cp-btn-sm">
+                Sign in to start a sprint
+              </Link>
+            )}
           </div>
         ) : (
           <div className="cp-grid-cards">
@@ -280,7 +288,7 @@ export function MicroSprintDetailPage() {
     setNotice(null);
     try {
       await backCreatorSprint(slug, selectedTier);
-      setNotice("You are backed in. Daily backer votes are now unlocked for this sprint.");
+      setNotice("Backed. Daily backer votes are now open for this sprint.");
       load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not back sprint.");
@@ -363,7 +371,7 @@ export function MicroSprintDetailPage() {
       await updateSprintState(slug, { status: "unlocked", deliverableUrl: url.trim() });
       load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not unlock sprint build.");
+      setError(err instanceof Error ? err.message : "Could not release sprint build.");
     }
   }
 
@@ -410,8 +418,7 @@ export function MicroSprintDetailPage() {
                   {sprint.studioName && <span className="cp-muted">· {sprint.studioName}</span>}
                   {sprint.streamSlug && (
                     <Link to={`/live/${encodeURIComponent(sprint.streamSlug)}`} className="cp-btn cp-btn-sm">
-                      <span className="cp-live-dot" aria-hidden="true" />
-                      Watch build stream
+                      Open build stream
                     </Link>
                   )}
                 </div>
@@ -437,7 +444,7 @@ export function MicroSprintDetailPage() {
                   <div className="cp-stat-cell">
                     <span className="cp-stat-label">Deliverable</span>
                     <strong className="cp-mono" style={{ fontSize: 13 }}>
-                      {detail.deliverableUnlocked ? "Unlocked" : "Timed unlock"}
+                      {detail.deliverableUnlocked ? "Released" : "Ships at end"}
                     </strong>
                   </div>
                 </div>
@@ -446,7 +453,7 @@ export function MicroSprintDetailPage() {
               {/* Light/Dark Compliant Pledge, Countdown & Transparent Funding Breakdown Card */}
               <aside className="cp-card cp-card-accent">
                 <div className="cp-kicker">
-                  {sprint.status === "unlocked" ? "BUILD UNLOCKED" : "BUILD UNLOCKS IN"}
+                  {sprint.status === "unlocked" ? "BUILD RELEASED" : "SHIPS IN"}
                 </div>
                 <div className="cp-countdown-boxes">
                   <div className="cp-countdown-cell">
@@ -494,7 +501,7 @@ export function MicroSprintDetailPage() {
                     <strong className="cp-mono">{sprint.backerCount.toLocaleString("en-US")}</strong>
                   </div>
                   <div className="cp-fee-row">
-                    <span className="cp-muted">Unlock window</span>
+                    <span className="cp-muted">Release date</span>
                     <span className="cp-mono">
                       {new Date(sprint.unlocksAt).toLocaleDateString("en-US", {
                         month: "short",
@@ -512,7 +519,7 @@ export function MicroSprintDetailPage() {
 
                 {detail.isBacker ? (
                   <div className="cp-pill cp-pill-success" style={{ width: "100%", justifyContent: "center", padding: "9px 12px" }}>
-                    ✓ Backed · Daily voting unlocked
+                    ✓ Backed · Daily voting open
                   </div>
                 ) : (
                   <>
@@ -544,7 +551,7 @@ export function MicroSprintDetailPage() {
                     </button>
                     {selectedTier > 0 && !detail.paidCheckoutAvailable && (
                       <p className="cp-muted" style={{ fontSize: 11.5, margin: "8px 0 0" }}>
-                        Paid Stripe Connect checkout is not enabled for Sprints yet; select $0 RSVP to unlock backer
+                        Paid Stripe Connect checkout is not enabled for Sprints yet. Choose $0 RSVP to join backer
                         voting now.
                       </p>
                     )}
@@ -560,7 +567,7 @@ export function MicroSprintDetailPage() {
                   Day {detail.currentDay} of {sprint.durationDays}
                 </h2>
                 <span className="cp-muted cp-mono" style={{ fontSize: 12 }}>
-                  Unlocks{" "}
+                  Ships{" "}
                   {new Date(sprint.unlocksAt).toLocaleString("en-US", {
                     weekday: "short",
                     month: "short",
@@ -580,7 +587,7 @@ export function MicroSprintDetailPage() {
                         {day}
                       </strong>
                       <div style={{ fontSize: 11.5, opacity: 0.85 }}>
-                        {day === detail.currentDay ? "Today" : day === sprint.durationDays ? "Unlock" : `Day ${day}`}
+                        {day === detail.currentDay ? "Today" : day === sprint.durationDays ? "Ship" : `Day ${day}`}
                       </div>
                     </div>
                   );
@@ -640,7 +647,7 @@ export function MicroSprintDetailPage() {
                       Publish daily log
                     </button>
                     <button type="button" className="cp-btn" onClick={handleUnlockBuild}>
-                      Unlock finished build
+                      Release finished build
                     </button>
                   </div>
                 </form>
@@ -823,7 +830,7 @@ export function MicroSprintDetailPage() {
                 <section className="cp-card">
                   <div className="cp-kicker">DELIVERABLE</div>
                   <h3 className="cp-display cp-display-md" style={{ margin: "4px 0 6px" }}>
-                    {detail.deliverableUnlocked ? "Finished build (unlocked)" : "Finished build (locked)"}
+                    {detail.deliverableUnlocked ? "Finished build (available)" : "Finished build (in progress)"}
                   </h3>
                   <p className="cp-muted" style={{ fontSize: 13, margin: "0 0 12px" }}>
                     {sprint.deliverableSummary}
@@ -835,11 +842,11 @@ export function MicroSprintDetailPage() {
                       rel="noreferrer"
                       className="cp-btn cp-btn-primary"
                     >
-                      Open unlocked build &rarr;
+                      Open finished build &rarr;
                     </a>
                   ) : (
                     <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
-                      Unlocks automatically for backers when the creator releases the sprint build.
+                      Released to backers when the creator publishes the sprint build.
                     </span>
                   )}
                 </section>

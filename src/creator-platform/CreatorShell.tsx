@@ -21,12 +21,12 @@ export type CreatorSurfaceKey =
 
 export type CreatorRegister = "theater" | "editorial" | "series";
 
-const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string; live?: boolean }[] = [
+const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string }[] = [
   { key: "hub", label: "Overview", to: "/creator" },
-  { key: "live", label: "Creator Streams", to: "/live", live: true },
+  { key: "live", label: "Live streams", to: "/live" },
   { key: "showdowns", label: "Showdowns", to: "/showdowns" },
   { key: "build-together", label: "Build Together", to: "/build-together" },
-  { key: "series", label: "Weekly Episodes", to: "/series" },
+  { key: "series", label: "Weekly episodes", to: "/series" },
   { key: "sprints", label: "Micro-Sprints", to: "/sprints" },
   { key: "kits", label: "Style Kits", to: "/kits" },
 ];
@@ -125,7 +125,6 @@ export function CreatorShell({
                     className={`cp-subnav-tab ${surface === item.key ? "is-active" : ""}`}
                     aria-current={surface === item.key ? "page" : undefined}
                   >
-                    {item.live && <span className="cp-live-dot" aria-hidden="true" />}
                     <span>{item.label}</span>
                   </Link>
                 ))}

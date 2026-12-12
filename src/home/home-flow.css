@@ -1,19 +1,22 @@
-/* Unified Discover layout: honest hero, live sessions (only when active),
- * Marketplace with real cover media, Glint Arcade, Alloy Pulse, Projects/Testing, and Free Tools. */
+/* Discover architectural hairline layout: unboxed sections, 1px rules, 4px studio corners,
+ * IBM Plex Condensed headings, IBM Plex Mono metadata, and per-surface room accents. */
 
-/* ---------- Band 1: Hero ---------- */
+/* ---------- Editorial Hero Band ---------- */
 .front-lead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--home-hairline);
 }
 
 @media (min-width: 960px) {
   .front-lead {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
     gap: 28px;
   }
+
   .front-lead.is-single {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -27,77 +30,78 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   text-align: left;
 }
 
+@media (min-width: 960px) {
+  .front-lead.is-single .front-lead-copy.front-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px 32px;
+  }
+}
+
+.front-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.front-hero-kicker {
+  margin: 0;
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .front-lead-copy.front-hero h1 {
-  max-width: 24ch;
+  max-width: 28ch;
   margin: 0;
   color: var(--home-ink);
   font-family: var(--display);
-  font-size: clamp(28px, 3.4vw, 42px);
+  font-size: clamp(26px, 3vw, 36px);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .front-standfirst {
-  max-width: 60ch;
+  max-width: 64ch;
   margin: 0;
   color: var(--home-ink-2);
   font-size: 14.5px;
-  line-height: 1.5;
+  line-height: 1.48;
   text-wrap: pretty;
-}
-
-.front-hero-jumps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--home-ink-3);
-}
-
-.front-hero-jumps-label {
-  color: var(--home-ink-3);
-}
-
-.front-hero-jumps a {
-  color: var(--home-ink-2);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.front-hero-jumps a:hover {
-  color: var(--home-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .front-hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-top: 4px;
+  gap: 8px 10px;
+  flex: none;
 }
 
 .foundry-home-page a.button.front-hero-primary {
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--accent);
   color: var(--on-accent, #141418);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
   box-shadow: none;
+  white-space: nowrap;
 }
 
 .foundry-home-page a.button.front-hero-primary:hover {
@@ -113,12 +117,13 @@
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--home-panel);
   color: var(--home-ink);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
@@ -127,23 +132,7 @@
   background: var(--home-surface);
 }
 
-.foundry-home-page a.front-hero-tertiary {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 0 4px;
-  color: var(--accent-text);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.foundry-home-page a.front-hero-tertiary:hover {
-  color: var(--home-ink);
-}
-
-/* Right column: shown ONLY when a real active live stream or showdown exists */
+/* Right hero column: rendered ONLY when a real active live stream or showdown exists */
 .front-hero-stage {
   min-width: 0;
 }
@@ -151,18 +140,19 @@
 .foundry-home-page a.front-stage-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  gap: 8px;
+  padding: 14px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--home-panel);
   color: var(--home-ink);
   text-decoration: none;
-  transition: border-color 140ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .foundry-home-page a.front-stage-card:hover {
   border-color: var(--accent);
+  background: var(--home-surface);
 }
 
 .front-stage-real-head {
@@ -170,46 +160,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.front-stage-real-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--home-hairline);
-}
-
-.front-live-card-compact .front-live-card-body {
-  padding: 14px;
-}
-
-.front-stage-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 7px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 4px;
-  background: var(--home-surface);
-  color: var(--home-ink);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.front-stage-chip.is-muted {
-  color: var(--home-ink-2);
-}
-
-.front-market-cover-art .front-stage-chip {
-  border-color: rgba(236, 232, 224, 0.22);
-  background: rgba(20, 24, 24, 0.9);
-  color: #ece8e0;
 }
 
 .front-stage-title {
@@ -222,8 +172,17 @@
 
 .front-stage-sub {
   color: var(--home-ink-2);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.4;
+}
+
+.front-stage-real-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--home-hairline);
 }
 
 .front-stage-cta {
@@ -231,8 +190,8 @@
   align-items: center;
   gap: 5px;
   flex: none;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 4px 9px;
+  border-radius: 4px;
   background: var(--accent);
   color: var(--on-accent, #141418);
   font-size: 12px;
@@ -240,19 +199,19 @@
   white-space: nowrap;
 }
 
-/* Vermilion LIVE badge strictly for live broadcast states */
+/* ---------- Shared Hairline Badges, Mono Labels & Section Bars ---------- */
 .front-live-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
   background: var(--live-signal, #fc5810);
   color: var(--live-signal-ink, #ffffff);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -270,27 +229,38 @@
   background: #ffffff;
 }
 
-.front-mono-chip {
+.front-stage-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
+  padding: 1px 6px;
   border: 1px solid var(--home-hairline);
   border-radius: 4px;
   background: var(--home-surface);
-  color: var(--home-ink-2);
+  color: var(--home-ink);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.front-mono-label {
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .front-mono-inline {
+  color: var(--home-ink-3);
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 500;
-  color: var(--home-ink-3);
 }
 
 .front-sample-chip {
@@ -307,152 +277,46 @@
   text-transform: uppercase;
 }
 
-.front-zero-fee-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border: 1px solid color-mix(in srgb, var(--success) 34%, transparent);
-  border-radius: 4px;
-  background: var(--success-bg);
+.front-zero-fee-inline {
   color: var(--success);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* ---------- Band 2: Compact 4-Column Proof Strip ---------- */
-.front-proof-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border: 1px solid var(--home-hairline);
-  border-radius: 8px;
-  background: var(--home-panel);
-  overflow: hidden;
+.front-surface-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--bar-accent, var(--accent));
+  flex: none;
 }
 
-@media (min-width: 640px) {
-  .front-proof-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1020px) {
-  .front-proof-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.front-proof-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--home-hairline);
-  min-width: 0;
-}
-
-.front-proof-cell:last-child {
-  border-bottom: 0;
-}
-
-@media (min-width: 640px) {
-  .front-proof-cell {
-    border-right: 1px solid var(--home-hairline);
-  }
-  .front-proof-cell:nth-child(2n) {
-    border-right: 0;
-  }
-  .front-proof-cell:nth-last-child(-n + 2) {
-    border-bottom: 0;
-  }
-}
-
-@media (min-width: 1020px) {
-  .front-proof-cell {
-    border-bottom: 0;
-    border-right: 1px solid var(--home-hairline);
-  }
-  .front-proof-cell:nth-child(2n) {
-    border-right: 1px solid var(--home-hairline);
-  }
-  .front-proof-cell:last-child {
-    border-right: 0;
-  }
-}
-
-.front-proof-head {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-}
-
-.front-proof-code {
+.front-live-metrics {
+  color: var(--home-ink-3);
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--accent-text);
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
-.front-proof-title {
-  color: var(--home-ink);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.front-proof-detail {
-  margin: 0;
-  color: var(--home-ink-2);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.front-active-topic-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 8px 12px;
-  border: 1px solid var(--accent-border);
-  border-radius: 6px;
-  background: var(--accent-tint);
-  color: var(--home-ink);
-  font-size: 13px;
-}
-
-.front-quiet-btn {
-  border: 0;
-  padding: 2px 6px;
-  background: transparent;
-  color: var(--accent-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.front-quiet-btn:hover {
-  color: var(--home-ink);
-  text-decoration: underline;
-}
-
-/* ---------- Scannable Horizontal Studio Bands ---------- */
 .front-band {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .front-band-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding-bottom: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--home-hairline);
   border-bottom: 1px solid var(--home-hairline);
 }
 
@@ -460,20 +324,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px 10px;
+  gap: 8px 14px;
   min-width: 0;
 }
 
-.front-band-title-wrap h2 {
+.front-band-head h2 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
   line-height: 1.2;
-}
-
-.front-band-sub {
-  color: var(--home-ink-2);
-  font-size: 13px;
+  letter-spacing: -0.01em;
 }
 
 .front-band-links {
@@ -483,20 +343,63 @@
   gap: 6px 14px;
 }
 
-/* ---------- Band 3: Live & Play 4-Column Row ---------- */
+.foundry-home-page a.front-quiet-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.foundry-home-page a.front-quiet-link:hover {
+  color: var(--home-ink);
+}
+
+/* Inline Marketplace category bar links */
+.front-cat-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.foundry-home-page a.front-cat-link {
+  color: var(--home-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+
+.foundry-home-page a.front-cat-link:first-child {
+  color: var(--home-ink);
+  font-weight: 600;
+}
+
+.foundry-home-page a.front-cat-link:hover {
+  color: var(--home-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Live & Play Band (only when populated) ---------- */
 .front-card-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 600px) {
   .front-card-row-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 960px) {
   .front-card-row-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -506,11 +409,10 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--home-hairline);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--home-panel);
   color: var(--home-ink);
   text-decoration: none;
-  overflow: hidden;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
@@ -519,56 +421,12 @@
   background: var(--home-surface);
 }
 
-.front-card-media {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  background: #141818;
-  border-bottom: 1px solid var(--home-hairline);
-  overflow: hidden;
-}
-
-.front-card-media-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(236, 232, 224, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 232, 224, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.front-card-media-top {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 10px 0;
-}
-
-.front-card-media-center {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.front-card-monogram {
-  color: rgba(236, 232, 224, 0.22);
-  font-family: var(--font-mono);
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
 .front-live-card-body {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   flex: 1 1 auto;
-  padding: 10px 12px;
+  padding: 12px;
 }
 
 .front-live-card-body h3 {
@@ -587,10 +445,6 @@
   color: var(--home-ink-2);
   font-size: 12px;
   line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   flex: 1 1 auto;
 }
 
@@ -599,7 +453,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding-top: 7px;
+  padding-top: 8px;
   border-top: 1px solid var(--home-hairline);
   color: var(--home-ink-3);
   font-family: var(--font-mono);
@@ -607,63 +461,346 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Band 4: Side-by-Side Projects (60%) + Testing Suite (40%) ---------- */
+/* ---------- Marketplace 4-Column Architectural Cards ---------- */
+.front-market-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .front-market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .front-market-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.foundry-home-page a.front-market-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--home-hairline);
+  border-radius: 4px;
+  background: var(--home-panel);
+  color: var(--home-ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-market-card:hover {
+  border-color: var(--home-hairline-hover);
+  background: var(--home-surface);
+}
+
+.front-market-cover {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #141818;
+  border-bottom: 1px solid var(--home-hairline);
+  overflow: hidden;
+}
+
+.front-market-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.front-market-cover-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  background: #141818;
+  background-image:
+    linear-gradient(to right, rgba(236, 232, 224, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 232, 224, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.front-cover-code {
+  align-self: flex-start;
+  color: rgba(236, 232, 224, 0.64);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.front-card-monogram {
+  align-self: flex-end;
+  color: rgba(236, 232, 224, 0.24);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.front-market-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 auto;
+  padding: 10px 12px 11px;
+}
+
+.front-card-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.front-market-cat {
+  min-width: 0;
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-xray-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  color: var(--success);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.front-market-card-title {
+  color: var(--home-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.front-market-card-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--home-hairline);
+}
+
+.front-market-card-price {
+  color: var(--home-ink);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.front-market-meta {
+  color: var(--home-ink-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-market-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.front-market-honest-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--home-hairline);
+  border-radius: 4px;
+  background: var(--home-panel);
+}
+
+.front-live-honest {
+  margin: 0;
+  color: var(--home-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- Unboxed Glint Arcade Band (data-surface="glint") ---------- */
+.front-glint-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .front-glint-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .front-glint-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.foundry-home-page a.front-glint-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--home-hairline);
+  border-radius: 4px;
+  background: var(--home-panel);
+  color: var(--home-ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-glint-card:hover {
+  border-color: var(--accent);
+  background: var(--home-surface);
+}
+
+.front-glint-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #141818;
+  border-bottom: 1px solid var(--home-hairline);
+  overflow: hidden;
+}
+
+.front-glint-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.front-glint-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  padding: 10px 12px;
+}
+
+.front-glint-title {
+  color: var(--home-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-glint-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.front-glint-meta {
+  min-width: 0;
+  color: var(--home-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-glint-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent, #141418);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+
+.foundry-home-page a.front-glint-card:hover .front-glint-play {
+  background: var(--accent-hover);
+}
+
+/* ---------- Unboxed Projects & Testing Tables (only when populated) ---------- */
 .front-dual-band {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 24px;
   align-items: start;
 }
 
 @media (min-width: 1020px) {
   .front-dual-band {
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 28px;
   }
+
   .front-dual-band.is-single {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.front-dual-panel {
+.front-dual-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 8px;
-  background: var(--home-panel);
   min-width: 0;
 }
 
-.front-col-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--home-hairline);
-}
-
-.front-col-title-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.front-roles {
   min-width: 0;
-}
-
-.front-col-head h2 {
-  margin: 0;
-  font-size: 16.5px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.front-col-title-icon {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
 }
 
 .front-table-scroll {
@@ -707,8 +844,8 @@
   vertical-align: middle;
 }
 
-.front-compact-table tbody tr:last-child td {
-  border-bottom: 0;
+.front-compact-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--home-surface) 45%, transparent);
 }
 
 .front-table-project {
@@ -738,7 +875,7 @@
 .front-table-project-sub {
   color: var(--home-ink-2);
   font-size: 11.5px;
-  max-width: 28ch;
+  max-width: 30ch;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -757,7 +894,7 @@
   padding: 2px 6px;
   border: 1px solid var(--home-hairline);
   border-radius: 4px;
-  background: var(--home-surface);
+  background: var(--home-panel);
   color: var(--home-ink);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -798,7 +935,7 @@
   padding: 2px 7px;
   border: 1px solid var(--home-hairline);
   border-radius: 4px;
-  background: var(--home-surface);
+  background: var(--home-panel);
   color: var(--home-ink);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -823,8 +960,8 @@
 .front-seats-track {
   display: block;
   width: 100%;
-  height: 4px;
-  border-radius: 999px;
+  height: 3px;
+  border-radius: 2px;
   background: var(--surface-3);
   overflow: hidden;
 }
@@ -832,329 +969,42 @@
 .front-seats-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
   background: var(--accent);
 }
 
-.front-empty-inline,
-.front-testing-honest {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.front-merit-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.front-merit-steps span {
-  padding: 3px 8px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 4px;
-  background: var(--home-surface);
-  color: var(--home-ink-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.front-testing-cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-/* ---------- Band 5: Marketplace 4-Column Studio Row ---------- */
-.front-market-grid {
+/* ---------- Unboxed Alloy Pulse Band (data-surface="alloy", only when populated) ---------- */
+.front-pulse-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 640px) {
-  .front-market-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 860px) {
+  .front-pulse-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1080px) {
-  .front-market-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.foundry-home-page a.front-market-card {
+.foundry-home-page a.front-pulse-card {
   display: flex;
   flex-direction: column;
+  gap: 6px;
   height: 100%;
+  padding: 12px 14px;
   border: 1px solid var(--home-hairline);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--home-panel);
   color: var(--home-ink);
   text-decoration: none;
-  overflow: hidden;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
-.foundry-home-page a.front-market-card:hover {
-  border-color: var(--home-hairline-hover);
-  background: var(--home-surface);
-}
-
-.front-market-cover {
-  aspect-ratio: 16 / 10;
-  width: 100%;
-  background: #141818;
-  border-bottom: 1px solid var(--home-hairline);
-  overflow: hidden;
-}
-
-.front-market-cover img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.front-market-cover-art {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-  padding: 10px;
-  background: #141818;
-  background-image:
-    linear-gradient(to right, rgba(236, 232, 224, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 232, 224, 0.05) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.front-market-cover-art .front-stage-chip {
-  align-self: flex-start;
-}
-
-.front-market-cover-art .front-card-monogram {
-  align-self: flex-end;
-  font-size: 24px;
-}
-
-.front-market-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1 1 auto;
-  padding: 10px 12px;
-}
-
-.front-studio-card-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.front-xray-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--success-bg);
-  color: var(--success);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.front-market-card-title {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--home-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.front-split-caption {
-  color: var(--home-ink-2);
-  font-size: 11.5px;
-  line-height: 1.35;
-  flex: 1 1 auto;
-}
-
-.front-market-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--home-hairline);
-}
-
-.front-market-card-price {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--home-ink);
-}
-
-.front-market-view-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent-text);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.front-market-honest-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 18px;
-  padding: 12px 14px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 8px;
-  background: var(--home-panel);
-}
-
-/* ---------- Band 6: Glint Arcade + Alloy Pulse ---------- */
-.front-rooms-band {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-@media (min-width: 1020px) {
-  .front-rooms-band {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .front-rooms-band.is-single {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.front-room-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 8px;
-  background: var(--home-panel);
-  min-width: 0;
-}
-
-.front-glint-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 1020px) {
-  .front-rooms-band.is-single .front-glint-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-}
-
-.foundry-home-page a.front-glint-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--home-hairline);
-  border-radius: 6px;
-  background: var(--home-surface);
-  color: var(--home-ink);
-  text-decoration: none;
-  overflow: hidden;
-  transition: border-color 120ms ease;
-}
-
-.foundry-home-page a.front-glint-card:hover {
+.foundry-home-page a.front-pulse-card:hover {
   border-color: var(--accent);
-}
-
-.front-glint-thumb {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 10;
-  background: #141818;
-  border-bottom: 1px solid var(--home-hairline);
-  overflow: hidden;
-}
-
-.front-glint-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.front-glint-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-}
-
-.front-glint-copy strong {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.front-glint-copy span {
-  color: var(--home-ink-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.front-pulse-strip {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.front-pulse-strip > li {
-  border-bottom: 1px solid var(--home-hairline);
-}
-
-.front-pulse-strip > li:last-child {
-  border-bottom: 0;
-}
-
-.foundry-home-page a.front-pulse-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 9px 0;
-  color: var(--home-ink);
-  text-decoration: none;
-}
-
-.foundry-home-page a.front-pulse-row:hover strong {
-  color: var(--accent-text);
+  background: var(--home-surface);
 }
 
 .front-pulse-head {
@@ -1163,6 +1013,11 @@
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
+}
+
+.front-pulse-tag {
+  margin-left: auto;
+  color: var(--accent-text);
 }
 
 .front-pulse-excerpt {
@@ -1176,108 +1031,150 @@
   overflow: hidden;
 }
 
-.front-room-links-grid {
+/* ---------- Three-Room Architectural Strip (Foundry / Alloy / Glint) ---------- */
+.front-rooms-strip {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--home-hairline);
+  border-radius: 4px;
+  background: var(--home-panel);
+  overflow: hidden;
+}
+
+@media (min-width: 860px) {
+  .front-rooms-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.front-room-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-top: 2px solid var(--bar-accent, var(--accent));
+  border-bottom: 1px solid var(--home-hairline);
+  min-width: 0;
+}
+
+.front-room-col:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 860px) {
+  .front-room-col {
+    border-bottom: 0;
+    border-right: 1px solid var(--home-hairline);
+  }
+
+  .front-room-col:last-child {
+    border-right: 0;
+  }
+}
+
+.front-room-head {
+  display: flex;
+  align-items: baseline;
   gap: 8px;
 }
 
+.front-room-index {
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.front-room-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.front-room-summary {
+  margin: 0;
+  color: var(--home-ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+  flex: 1 1 auto;
+}
+
+.front-room-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--home-hairline);
+}
+
+.foundry-home-page .front-room-links a {
+  color: var(--home-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.foundry-home-page .front-room-links a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Free Tools 2x2 Hairline Ledger ---------- */
+.front-tools-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--home-hairline);
+  border-radius: 4px;
+  background: var(--home-panel);
+  overflow: hidden;
+}
+
 @media (min-width: 640px) {
-  .front-room-links-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .front-room-links-grid.is-two {
+  .front-tools-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.foundry-home-page a.front-room-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 6px;
-  background: var(--home-surface);
-  color: var(--home-ink);
-  text-decoration: none;
-  transition: border-color 120ms ease;
+.front-tools-grid > li {
+  border-bottom: 1px solid var(--home-hairline);
+  min-width: 0;
 }
 
-.foundry-home-page a.front-room-tile:hover {
-  border-color: var(--accent);
+.front-tools-grid > li:last-child {
+  border-bottom: 0;
 }
 
-.front-room-tile strong {
-  font-size: 13px;
-  font-weight: 600;
-}
+@media (min-width: 640px) {
+  .front-tools-grid > li:nth-child(odd) {
+    border-right: 1px solid var(--home-hairline);
+  }
 
-.front-room-tile span {
-  color: var(--home-ink-2);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-/* ---------- Band 7: Compact Free Tools + People + Economics ---------- */
-.front-utility-band {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.front-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-@media (min-width: 900px) {
-  .front-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 28px;
+  .front-tools-grid > li:nth-last-child(-n + 2) {
+    border-bottom: 0;
   }
 }
 
-.front-tools,
-.front-live {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 8px;
-  background: var(--home-panel);
-}
-
-.front-live-metrics {
-  color: var(--home-ink-3);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-.front-tools-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.front-tools-list > li {
-  border-bottom: 1px solid var(--home-hairline);
-}
-
-.foundry-home-page a.front-tool-row {
+.foundry-home-page a.front-tool-cell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
+  gap: 14px;
+  height: 100%;
+  padding: 12px 14px;
   color: var(--home-ink);
   text-decoration: none;
-  transition: color 120ms ease;
+  transition: background-color 120ms ease;
+}
+
+.foundry-home-page a.front-tool-cell:hover {
+  background: var(--home-surface);
 }
 
 .front-tool-copy {
@@ -1303,66 +1200,23 @@
 .front-tool-arrow {
   flex: none;
   color: var(--home-ink-3);
+  transition: color 120ms ease;
 }
 
-.foundry-home-page a.front-tool-row:hover .front-tool-title {
+.foundry-home-page a.front-tool-cell:hover .front-tool-title,
+.foundry-home-page a.front-tool-cell:hover .front-tool-arrow {
   color: var(--accent-text);
 }
 
-.front-tools-mcp {
-  margin: 10px 0 0;
-  font-size: 12.5px;
-}
-
-.foundry-home-page .front-tools-mcp a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--accent-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.foundry-home-page .front-tools-mcp a:hover {
-  color: var(--home-ink);
-}
-
-.front-roles {
-  min-width: 0;
-}
-
-.foundry-home-page a.front-quiet-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.foundry-home-page a.front-quiet-link:hover {
-  color: var(--home-ink);
-}
-
-.front-live-honest {
-  margin: 0;
-  color: var(--home-ink-2);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
+/* ---------- Flat Hairline Economics Strip ---------- */
 .front-economics {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 20px;
-  padding: 12px 16px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 8px;
-  background: var(--home-panel);
+  gap: 8px 20px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--home-hairline);
 }
 
 .front-economics-facts {
@@ -1370,15 +1224,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  color: var(--home-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.front-economics-facts span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  color: var(--home-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
 }
 
 .front-economics-links {
@@ -1388,7 +1237,7 @@
   gap: 14px;
 }
 
-.front-hero-sep {
+.front-sep {
   color: var(--home-ink-3);
   opacity: 0.55;
   user-select: none;
@@ -1396,11 +1245,7 @@
 
 @media (max-width: 719px) {
   .front-lead-copy.front-hero h1 {
-    font-size: clamp(28px, 7.8vw, 36px);
-  }
-
-  .front-glint-strip {
-    grid-template-columns: minmax(0, 1fr);
+    font-size: clamp(24px, 7.2vw, 32px);
   }
 }
 

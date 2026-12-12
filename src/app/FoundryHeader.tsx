@@ -222,32 +222,43 @@ export function breadcrumbsForPath(
     return [{ label: "Foundry", href: "/" }, { label: "Sign in" }];
   }
   if (/^\/register(?:\/|$)/.test(path)) {
-    return [{ label: "Foundry", href: "/" }, { label: "Start free" }];
+    return [{ label: "Foundry", href: "/" }, { label: "Create account" }];
   }
   return [{ label: "Foundry", href: "/" }, { label: "Discover" }];
 }
 
 /** Concept 9 unified 4-group collapsible left siderail:
  * 1. FOUNDRY (Discover, Projects & Recruiting, Testing Suite, Marketplace, Live & Play, Creators)
- * 2. ALLOY (Hubs, Pulse, Explore Hubs — ALL in-app React Router Links!)
- * 3. GLINT (Arcade, Game Jams, Rooms, Studio & SDK — ALL in-app React Router Links!)
+ * 2. ALLOY (Hubs, Pulse, Explore Hubs; all in-app React Router Links)
+ * 3. GLINT (Arcade, Game Jams, Rooms, Studio & SDK; all in-app React Router Links)
  * 4. YOUR STUDIO (Workspace & Settings when signed in; subtle Sign in link when signed out)
  * Footer: Pricing + Collapse toggle. All 4 groups fit cleanly in 900px height without clipping. */
+function liveStatusBadge(liveCount: number): ShellLinkItem["badge"] {
+  if (liveCount <= 0) return undefined;
+  return {
+    label: liveCount === 1 ? "LIVE" : `${liveCount} LIVE`,
+    tone: "live"
+  };
+}
+
 function unifiedDesktopRail({
   pathname,
   signedIn,
   signIn,
   unread,
-  unreadError
+  unreadError,
+  liveCount
 }: {
   pathname: string;
   signedIn: boolean;
   signIn: string;
   unread: number;
   unreadError?: string;
+  liveCount: number;
 }) {
   const current = currentDestination(pathname, signedIn);
   const path = pathname.replace(/\/+$/, "") || "/";
+  const liveBadge = liveStatusBadge(liveCount);
   const link = (
     href: string,
     label: string,
@@ -272,9 +283,7 @@ function unifiedDesktopRail({
         link("/projects", "Projects & Recruiting", icon(Briefcase)),
         link("/testing", "Testing Suite", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
-        link("/live", "Live & Play", icon(Play), {
-          badge: { label: "LIVE", tone: "live" }
-        }),
+        link("/live", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users))
       ]
     },
@@ -333,13 +342,16 @@ function unifiedDesktopRail({
 /** Compact mobile bottom navigation (< 960px) + zero-duplicate More drawer across the unified app. */
 function unifiedMobileNav({
   pathname,
-  signedIn
+  signedIn,
+  liveCount
 }: {
   pathname: string;
   signedIn: boolean;
+  liveCount: number;
 }) {
   const current = currentDestination(pathname, signedIn);
   const path = pathname.replace(/\/+$/, "") || "/";
+  const liveBadge = liveStatusBadge(liveCount);
   const link = (
     href: string,
     label: string,
@@ -378,7 +390,7 @@ function unifiedMobileNav({
       surface: "foundry",
       items: [
         ...(signedIn ? [link("/testing", "Testing Suite", icon(Flask))] : []),
-        link("/live", "Live & Play", icon(Play), { badge: { label: "LIVE", tone: "live" } }),
+        link("/live", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users)),
         link("/learning/courses", "Courses", icon(GraduationCap))
       ]
@@ -433,6 +445,7 @@ export function FoundryHeader({
   alloy: _alloy,
   unread = 0,
   unreadError,
+  liveCount = 0,
   notificationCount: _notificationCount,
   content: _content = false,
   workspace: _workspace,
@@ -456,6 +469,8 @@ export function FoundryHeader({
   alloy?: string;
   unread?: number;
   unreadError?: string;
+  /** Number of active live streams/showdowns. Renders no badge when 0. */
+  liveCount?: number;
   /** Kept for caller compatibility; notifications live in the top header bell. */
   notificationCount?: number;
   /** Kept for caller compatibility. */
@@ -480,9 +495,10 @@ export function FoundryHeader({
     signedIn,
     signIn,
     unread,
-    unreadError
+    unreadError,
+    liveCount
   });
-  const mobile = unifiedMobileNav({ pathname, signedIn });
+  const mobile = unifiedMobileNav({ pathname, signedIn, liveCount });
   const breadcrumbs = breadcrumbsForPath(pathname, signedIn);
 
   const brandHead = (

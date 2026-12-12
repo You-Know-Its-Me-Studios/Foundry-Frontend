@@ -135,7 +135,7 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
                     </Link>
                   )}
                   <Link className="text-link" to="/help" target="_blank" rel="noopener noreferrer">
-                    Help Center
+                    Help &amp; Docs
                   </Link>
                 </div>
                 <SectionList
@@ -170,10 +170,10 @@ export function LiveInformation({ page }: { page: string }) {
       {page === "about" && (
         <div className="actions information-actions">
           <Link className="button" to="/projects">
-            Explore Projects
+            Browse Projects
           </Link>
           <Link className="button subtle" to="/people">
-            Find Collaborators
+            Browse Creators
           </Link>
         </div>
       )}

@@ -1,6 +1,6 @@
 /* Foundry Discover / Home canvas: unified Concept 7 warm industrial palette
  * (warm bone light / matte charcoal-slate dark via tokens.css), crisp 1px hairlines,
- * 6-8px studio corners, zero aurora glows or hardcoded dark-only overrides. */
+ * sharp 4px studio corners, zero aurora glows or hardcoded dark-only overrides. */
 
 .foundry-home-page {
   --home-canvas: var(--ground);
@@ -33,7 +33,7 @@
   width: 100%;
   max-width: 1280px;
   margin-inline: auto;
-  padding: 16px 16px 40px;
+  padding: 18px 16px 36px;
 }
 
 .front-sheet > * {
@@ -43,7 +43,7 @@
 @media (min-width: 960px) {
   .front-sheet {
     gap: 28px;
-    padding: 20px 24px 48px;
+    padding: 22px 28px 44px;
   }
 }
 
@@ -366,76 +366,10 @@
   color: var(--home-ink);
 }
 
-/* Quiet plain-text browse links beneath live activity. */
-.front-topics {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  padding-top: 16px;
-}
-
-.foundry-home-page .front-topics a {
-  color: var(--home-ink-2);
-  font-size: 13.5px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 140ms ease;
-}
-
-.foundry-home-page .front-topics a:hover {
-  color: var(--home-ink);
-}
-
-/* ---------- Closing CTA ---------- */
-.front-closing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 56px 0 8px;
-  border-top: 1px solid var(--home-hairline);
-  text-align: center;
-}
-
-.front-closing h2 {
-  max-width: 22ch;
-  margin: 0;
-  font-size: clamp(28px, 3.6vw, 40px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.front-closing-copy {
-  max-width: 48ch;
-  margin: 0;
-  color: var(--home-ink-2);
-  font-size: 15.5px;
-  line-height: 1.6;
-}
-
-.front-closing-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 14px 24px;
-  margin-top: 8px;
-}
-
 @media (max-width: 719px) {
   .front-sheet {
-    gap: 44px;
-    padding: 20px 16px 56px;
-  }
-
-  .front-closing {
-    padding-top: 40px;
-  }
-
-  .front-closing-copy {
-    font-size: 14.5px;
+    gap: 22px;
+    padding: 16px 16px 36px;
   }
 }
 

@@ -139,8 +139,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           </div>
           {p.status === "draft" && (
             <div className="info-box">
-              This is your private draft preview.{" "}
-              <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to complete the
+              Private draft preview.{" "}
+              <Link to={`/projects/${p.id}/edit`}>Return to editor</Link> to complete the
               publication checklist.
             </div>
           )}
@@ -175,8 +175,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           <div className="project-content">
             {selectedSection === "overview" && (
               <section id="overview" className="detail-section">
-                <p className="eyebrow">The Project</p>
-                <h2>What We’re Making</h2>
+                <p className="eyebrow">Project</p>
+                <h2>Overview</h2>
                 <p className="body-large">{p.overview}</p>
                 <div className="next-block">
                   <span className="eyebrow">Next Milestone</span>
@@ -231,8 +231,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   </div>
                 ) : (
                   <Empty
-                    title="No Work Shared Yet"
-                    body="The owner has not shared any work from this project yet."
+                    title="No work samples"
+                    body="No builds, prototypes, or files attached yet."
                   />
                 )}
               </section>
@@ -279,8 +279,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   ))
                 ) : (
                   <Empty
-                    title="No Roles Listed Yet"
-                    body="No open roles yet. Check back later for openings."
+                    title="No open roles"
+                    body="No open roles on this project right now."
                   />
                 )}
                 <DataPagination collection="roles" selectCollection />
@@ -314,8 +314,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   />
                 ) : (
                   <Empty
-                    title="No Public Updates Yet"
-                    body="Published progress notes will appear here when the owner shares them."
+                    title="No updates yet"
+                    body="Progress notes appear here once published."
                   />
                 )}
                 <DataPagination collection="updates" selectCollection />
@@ -461,7 +461,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                 </div>
               ))
             ) : (
-              <p className="small muted">The owner has not added a milestone yet.</p>
+              <p className="small muted">No milestones listed.</p>
             )}
             {person?.id === p.ownerId && <ProjectBadgeButton projectId={p.id} />}
           </details>
@@ -471,11 +471,11 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
       {!person && !appLoading && (
         <div className="container">
           <BrowseCreatorPrompt
-            title="Building a game or app? Launch your project & recruit collaborators free"
-            body="Import a GitHub repository in one click, post open roles, share live milestones, and collaborate with your team in Alloy."
+            title="List your project"
+            body="Post open roles with terms upfront, link a repository, and coordinate with your team in Alloy."
             action={
               <Link className="button" to="/register">
-                Create Free Account <ArrowRight size={17} aria-hidden="true" />
+                Create account <ArrowRight size={17} aria-hidden="true" />
               </Link>
             }
           />

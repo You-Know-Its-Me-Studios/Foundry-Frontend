@@ -321,7 +321,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   {isGameProduct && <ContentRatingSummary value={p.contentRating} />}
                   {/* As on the product's card: a preorder has no files to inspect yet. */}
                   {p.releaseState !== "preorder" && (
-                    <PackageXRayBadge size="large" iconSize={32} />
+                    <PackageXRayBadge size="small" iconSize={16} />
                   )}
                 </div>
                 <div className="commerce-product-title-row detail-title-row">
@@ -388,7 +388,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
             </header>
             {!person && authPrompt && (
               <div className="info-box" role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px" }}>
-                <span>Sign in or create a free account to {authPrompt}.</span>
+                <span>Sign in or create an account to {authPrompt}.</span>
                 <div className="actions">
                   <Link className="button small" to={registerHref}>
                     Create Account
@@ -444,7 +444,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <div className="commerce-purchase-actions">
                     <MarketFreeDownload detail={d} licenseId={licenseId} />
                     <div className="market-purchase-secondary">
-                      <span className="small muted">Save to Library for future updates:</span>
+                      <span className="small muted">Save to Library for updates:</span>
                       <div className="actions">
                         <Link className="text-link small" to={registerHref}>
                           Create Account
@@ -471,7 +471,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     hint={
                       option?.minimum
                         ? `Minimum price: ${money(option.minimum)}.`
-                        : "Choose the amount you want to pay, including zero."
+                        : "Enter any amount, including $0."
                     }
                     required
                   >
@@ -524,8 +524,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     }
                     return (
                       <p className="small muted">
-                        Complete-the-Collection enabled: any bundle products you already own are
-                        automatically deducted at checkout.
+                        Bundle credit active: items already in your library are deducted at
+                        checkout.
                       </p>
                     );
                   })()
@@ -612,9 +612,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 {!free && splitTerms && effectivePriceCents > 0 && (
                   <div className="commerce-purchase-split">
                     <div className="commerce-purchase-split-head">
-                      <span>Creator Payout Split</span>
+                      <span>Payout Split</span>
                       <Link className="text-link small" to="/pricing">
-                        Fee schedule
+                        Fee table
                       </Link>
                     </div>
                     <PayoutSplitBar
@@ -642,7 +642,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         <FileText size={16} aria-hidden="true" />
                         Delivery
                       </dt>
-                      <dd>Digital Product</dd>
+                      <dd>Digital download</dd>
                     </div>
                     <div>
                       <dt>Updated</dt>
@@ -711,14 +711,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <li>
                     <ShieldCheck size={18} aria-hidden="true" />
                     <Link className="text-link" to="/help/foundry/security-and-trust" target="_blank" rel="noopener noreferrer">
-                      How Foundry protects downloads &amp; payments
+                      Download &amp; payment security
                     </Link>
                   </li>
                 </ul>
                 <div className="market-purchase-secondary">
                   {/* One way in: the support page's Request Type covers rights reports too. */}
                   <Link className="text-link" to={`/workspace/marketplace-support?product=${id}`}>
-                    Product Support / Report a Problem
+                    Support or report an issue
                   </Link>
                   {person?.id === p.ownerId && (
                     <Link className="text-link" to={`/workspace/marketplace/products/${id}`}>
@@ -735,8 +735,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     {!media ? (
                       <Empty
                         icon="products"
-                        title="No Preview Available"
-                        body="The creator hasn't added preview images or videos yet."
+                        title="No preview media"
+                        body="No screenshots or videos uploaded for this listing."
                       />
                     ) : media.kind === "image" ? (
                       failedPreview ? (
@@ -1005,7 +1005,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         </details>
                       ))
                     ) : (
-                      <p>No full release is available yet.</p>
+                      <p>No full release published yet.</p>
                     )}
                     {d.pages?.releases && (
                       <PageNavigation

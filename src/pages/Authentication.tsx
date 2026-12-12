@@ -24,14 +24,14 @@ import { foundryUrl } from "../domain/origins";
 import { passkeysSupported } from "../services/webauthn";
 import { readFirstTouchAttribution } from "../app/activityClient";
 const providerErrors: Record<string, string> = {
-  "oauth-state": "Your sign-in request expired. Please try again.",
+  "oauth-state": "Your sign-in request expired. Try again.",
   "oauth-cancelled": "Sign-in was canceled.",
-  "oauth-failed": "Provider sign-in could not be completed. Please try again.",
+  "oauth-failed": "Provider sign-in failed. Try again.",
   "verified-email-required": "Your provider must share a verified email address.",
   "account-link-required":
-    "Sign in to your existing account, then link this provider in Account Settings.",
+    "Sign in to your existing account, then link this provider in Settings.",
   "registration-closed":
-    "New registrations are currently paused. Please try again later."
+    "New registrations are paused. Try again later."
 };
 const OAUTH_ADULT_CONFIRMED_KEY = "foundry:oauth-adult-confirmed";
 const OAUTH_ADULT_TTL_MS = 30 * 60_000;
@@ -484,7 +484,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       <AuthenticationFrame>
         <h1>Confirming Your Email</h1>
         <p>
-          <InlineLoader status label="Creating your Foundry account..." />
+          <InlineLoader status label="Creating your account..." />
         </p>
       </AuthenticationFrame>
     );
@@ -498,9 +498,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
           showTitle={false}
           description={
             <>
-              Enter the 6-digit code we sent to <strong>{pendingSignUp.email}</strong> (or tap the
-              link in that email). Your account is created once the code is confirmed. Check your
-              spam or junk folder if you don't see it within a minute.
+              Enter the 6-digit code sent to <strong>{pendingSignUp.email}</strong>, or open the
+              link in that email. Check spam if it does not arrive within a minute.
             </>
           }
           verifyLabel="Create Account"
@@ -556,11 +555,9 @@ export function Authentication({ register = false }: { register?: boolean }) {
       <p className="authentication-intro">
         {register
           ? glint
-            ? "Create your free Glint account to save progress, buy games, and join rooms. (Also works on Foundry.)"
-            : "One account for Foundry, Alloy, Testing, and Glint. 18+ only."
-          : glint
-            ? "Sign in to keep playing."
-            : `Sign in to continue to ${appName}.`}
+            ? "Save progress, buy games, and join multiplayer rooms. Works on Foundry and Alloy."
+            : "One account for Foundry, Alloy, and Glint. 18+ only."
+          : "One account signs in to Foundry, Alloy, and Glint."}
       </p>
       <ErrorBox error={providerError || autoVerifyError} />
       {params.get("error") && (
@@ -741,7 +738,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
         </>
       )}
       <p className="authentication-alternative authentication-switch">
-        {register ? "Already have an account?" : "New here?"}{" "}
+        {register ? "Already have an account?" : "No account yet?"}{" "}
         <Link
           to={authenticationPath(
             register ? "/sign-in" : "/register",

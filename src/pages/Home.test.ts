@@ -158,7 +158,8 @@ it("renders the unified Discover bands without legacy Four tools or aurora clutt
   expect(container.querySelector(".alloy-showcase")).toBeNull();
   expect(container.querySelector(".front-pillars")).toBeNull();
   expect(container.textContent).not.toContain("Four tools. One account. Zero bloat.");
-  expect(container.textContent).toContain("Build, test, and ship indie games and software.");
+  expect(container.textContent).toContain("Indie games and tools, built in the open.");
+  expect(container.textContent).not.toContain("Build, test, and ship");
   expect(container.textContent).not.toContain("Watch it get built");
   expect(container.textContent).not.toContain("Iron Chef");
   expect(container.textContent).not.toContain("\u2014");
@@ -173,8 +174,16 @@ it("renders the unified Discover bands without legacy Four tools or aurora clutt
     "/projects/fourth/roles/fourth-role",
     "/projects/fifth/roles/fifth-role"
   ]);
-  expect(container.querySelector('.front-topics a[href="/projects"]')?.textContent).toContain(
-    "All Projects"
+  expect(
+    container.querySelector('.front-rooms-strip [data-surface="foundry"] a[href="/projects"]')
+      ?.textContent
+  ).toBe("Projects");
+  expect(
+    container.querySelector('.front-cat-links a[href="/marketplace?categories=tools-utilities"]')
+      ?.textContent
+  ).toBe("Tools");
+  expect(container.querySelector('.front-cat-links a[href="/learning/courses"]')?.textContent).toBe(
+    "Courses"
   );
 });
 
@@ -211,20 +220,22 @@ it("shows live project and marketplace totals only at 25 or more items", async (
   expect(metricText).not.toContain("1 project");
 });
 
-it("renders the 4-row free tools list, economics strip, single-domain Glint/Alloy links, and honest vs live Marketplace cards", async () => {
+it("renders the 2x2 Free Tools ledger, Three-Room strip, flat economics bar, and clean Marketplace cards", async () => {
   mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 8 };
   await render();
-  expect(container.querySelector("#front-wedges-title")?.textContent).toBe(
-    "Free tools, no account required"
-  );
-  expect(container.querySelectorAll(".front-tools-list li")).toHaveLength(4);
-  expect(container.querySelector('.front-tools a[href="/try/package-xray"]')).not.toBeNull();
-  expect(container.querySelector('.front-tools a[href="/business-card"]')).not.toBeNull();
-  expect(container.querySelector('.front-tools a[href="/try/github-import"]')).not.toBeNull();
-  expect(container.querySelector('.front-tools a[href="/try/resume"]')).not.toBeNull();
-  expect(container.querySelector('.front-tools-mcp a[href="/mcp"]')?.textContent).toContain(
+  expect(container.querySelector("#front-wedges-title")?.textContent).toBe("Free Tools");
+  expect(container.querySelectorAll(".front-tools-grid li")).toHaveLength(4);
+  expect(container.querySelector('.front-tools-grid a[href="/try/package-xray"]')).not.toBeNull();
+  expect(container.querySelector('.front-tools-grid a[href="/business-card"]')).not.toBeNull();
+  expect(container.querySelector('.front-tools-grid a[href="/try/github-import"]')).not.toBeNull();
+  expect(container.querySelector('.front-tools-grid a[href="/try/resume"]')).not.toBeNull();
+  expect(container.querySelector('a.front-tools-mcp[href="/mcp"]')?.textContent).toContain(
     "Claude Code"
   );
+  expect(container.querySelectorAll(".front-rooms-strip .front-room-col")).toHaveLength(3);
+  expect(container.querySelector('.front-rooms-strip [data-surface="foundry"]')).not.toBeNull();
+  expect(container.querySelector('.front-rooms-strip [data-surface="alloy"]')).not.toBeNull();
+  expect(container.querySelector('.front-rooms-strip [data-surface="glint"]')).not.toBeNull();
   expect(container.querySelector(".front-economics")?.textContent).toContain("$0 collaborator seats");
   expect(container.querySelector(".front-economics")?.textContent).toContain(
     "0% fee on playtesting"
@@ -285,8 +296,12 @@ it("renders the 4-row free tools list, economics strip, single-domain Glint/Allo
     "/marketplace/products/prod-live-2"
   ]);
   expect(marketLinks[0].textContent).toContain("Real Pixel Shader Kit");
+  expect(marketLinks[0].textContent).toContain("Assets");
   expect(marketLinks[0].textContent).toContain("Free");
+  expect(marketLinks[0].textContent).toContain("Open");
+  expect(marketLinks[0].textContent).not.toContain("$0 platform fee");
   expect(marketLinks[1].textContent).toContain("$12.00");
+  expect(marketLinks[1].textContent).toContain("Up to 97% to creator");
   expect(container.textContent).not.toContain("Demo Fake Item");
 });
 
@@ -329,17 +344,17 @@ it("keeps Discover usable while the project request loads or fails", async () =>
   expect(container.querySelector('a[href="/projects/public-project"]')).not.toBeNull();
 });
 
-it("keeps quiet browse topic links without a duplicate inline project search form", async () => {
+it("navigates via the Three-Room strip without a duplicate inline project search form", async () => {
   await render();
   expect(container.querySelector("#foundry-project-search")).toBeNull();
-  const gamesTopic = container.querySelector<HTMLAnchorElement>(
-    '.front-topics a[href="/projects?search=Games"]'
+  const glintLink = container.querySelector<HTMLAnchorElement>(
+    '.front-rooms-strip [data-surface="glint"] a[href="/glint"]'
   );
-  expect(gamesTopic?.textContent).toBe("Games");
+  expect(glintLink?.textContent).toBe("Arcade");
   await act(() => {
-    gamesTopic!.click();
+    glintLink!.click();
   });
-  expect(container.querySelector("[data-location]")?.textContent).toBe("/projects?search=Games");
+  expect(container.querySelector("[data-location]")?.textContent).toBe("/glint");
 });
 
 it("does not confuse profile state with the homepage people request", async () => {
