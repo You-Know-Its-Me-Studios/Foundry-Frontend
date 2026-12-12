@@ -1,109 +1,91 @@
-import { useId, type CSSProperties } from "react";
+/**
+ * FoundryLoadingIcon - Module shuffle
+ * Three studio modules shuffle counter-clockwise through a 2x2 rack, one slide at a time.
+ */
+import type * as React from "react";
 import "./loaders.css";
 
-export interface FoundryLoadingIconProps {
-  /** Rendered width/height; px when a number. Default 64. */
+export type FoundryLoadingIconTone = "light" | "dark" | "auto";
+
+export interface FoundryLoadingIconProps
+  extends Omit<React.SVGProps<SVGSVGElement>, "children" | "ref"> {
+  /** Rendered width and height; px when a number. Tuned for 16, 24, 40, 48 and 56. Default 48. */
   size?: number | string;
-  /** Accessible label. Default "Loading". */
+  /** Optional colour override. Omit to follow the active [data-theme] on the page. */
+  tone?: FoundryLoadingIconTone;
+  /** Accessible name when the icon stands alone. Default "Loading". */
   label?: string;
-  className?: string;
-  style?: CSSProperties;
+  /** Hide from assistive tech when a visible status label sits beside the icon. */
+  decorative?: boolean;
+  /** Force the reduced-motion pose: modules seated, the yellow one breathing. */
+  still?: boolean;
 }
 
-/** Compact section and narrow-viewport loader: twin chasing luminous comet arcs around a pulsing core. */
-export default function FoundryLoadingIcon({
-  size = 64,
+const SLOTS: ReadonlyArray<readonly [number, number]> = [
+  [3, 3],
+  [27, 3],
+  [27, 27],
+  [3, 27]
+];
+
+function isCompactSize(size: number | string): boolean {
+  if (typeof size === "number") return size <= 24;
+  const parsed = Number.parseFloat(size);
+  return Number.isFinite(parsed) && parsed <= 24;
+}
+
+export function FoundryLoadingIcon({
+  size = 48,
+  tone,
   label = "Loading",
+  decorative = false,
+  still = false,
   className,
-  style
+  ...rest
 }: FoundryLoadingIconProps) {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const arc1Id = `fli-${uid}-arc1`;
-  const arc2Id = `fli-${uid}-arc2`;
-  const coreId = `fli-${uid}-core`;
-  const glowId = `fli-${uid}-glow`;
+  const classes = [
+    "foundry-loading-icon",
+    tone && `foundry-loading-icon--${tone}`,
+    isCompactSize(size) && "foundry-loading-icon--compact",
+    still && "foundry-loading-icon--still",
+    className
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const a11y = decorative
+    ? { "aria-hidden": true as const }
+    : { role: "img" as const, "aria-label": label };
 
   return (
     <svg
-      viewBox="0 0 80 80"
+      className={classes}
       width={size}
       height={size}
-      role="img"
-      aria-label={label}
-      className={className ? `foundry-comet-svg ${className}` : "foundry-comet-svg"}
-      style={{ display: "inline-block", overflow: "visible", background: "transparent", ...style }}
+      viewBox="0 0 48 48"
       xmlns="http://www.w3.org/2000/svg"
+      {...a11y}
+      {...rest}
     >
-      <defs>
-        <linearGradient id={arc1Id} gradientUnits="userSpaceOnUse" x1="40" y1="13" x2="67" y2="40">
-          <stop offset="0%" className="foundry-loader-stop-1" stopOpacity="0" />
-          <stop offset="100%" className="foundry-loader-stop-1" />
-        </linearGradient>
-        <linearGradient id={arc2Id} gradientUnits="userSpaceOnUse" x1="40" y1="67" x2="13" y2="40">
-          <stop offset="0%" className="foundry-loader-stop-2" stopOpacity="0" />
-          <stop offset="100%" className="foundry-loader-stop-2" />
-        </linearGradient>
-        <linearGradient id={coreId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" className="foundry-loader-stop-1" />
-          <stop offset="100%" className="foundry-loader-stop-2" />
-        </linearGradient>
-        <filter id={glowId} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3.2" />
-        </filter>
-      </defs>
-
-      <circle
-        className="foundry-ribbon-track"
-        cx="40"
-        cy="40"
-        r="27"
-        fill="none"
-        strokeWidth="1.5"
-      />
-      <g className="foundry-comet-orbit">
-        <path
-          className="foundry-comet-glow"
-          d="M40 13 A 27 27 0 0 1 67 40"
-          fill="none"
-          stroke={`url(#${arc1Id})`}
-          strokeWidth="6.5"
-          strokeLinecap="round"
-          filter={`url(#${glowId})`}
-        />
-        <path
-          className="foundry-comet-glow"
-          d="M40 67 A 27 27 0 0 1 13 40"
-          fill="none"
-          stroke={`url(#${arc2Id})`}
-          strokeWidth="6.5"
-          strokeLinecap="round"
-          filter={`url(#${glowId})`}
-        />
-        <path
-          d="M40 13 A 27 27 0 0 1 67 40"
-          fill="none"
-          stroke={`url(#${arc1Id})`}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M40 67 A 27 27 0 0 1 13 40"
-          fill="none"
-          stroke={`url(#${arc2Id})`}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <circle className="foundry-comet-lead-1" cx="67" cy="40" r="3.1" />
-        <circle className="foundry-comet-lead-2" cx="13" cy="40" r="3.1" />
+      {SLOTS.map(([x, y]) => (
+        <rect key={`${x}-${y}`} className="fli-socket" x={x} y={y} width={18} height={18} />
+      ))}
+      {/* Each module is drawn in the top-left slot. Its transform attribute holds the
+          reduced-motion seated pose; the CSS animation takes over while it runs. */}
+      <g className="fli-tile fli-tile--frame" transform="translate(24 24)">
+        <rect className="fli-frame" x={3} y={3} width={18} height={18} />
+        <circle className="fli-jack fli-jack--frame" cx={12} cy={12} r={3.5} />
       </g>
-      <circle
-        className="foundry-comet-core-halo"
-        cx="40"
-        cy="40"
-        r="10.5"
-        filter={`url(#${glowId})`}
-      />
-      <circle className="foundry-comet-core" cx="40" cy="40" r="5.5" fill={`url(#${coreId})`} />
+      <g className="fli-tile fli-tile--solid" transform="translate(24 0)">
+        <rect className="fli-solid" x={3} y={3} width={18} height={18} />
+        <circle className="fli-jack fli-jack--solid" cx={12} cy={12} r={3.5} />
+      </g>
+      <g className="fli-tile fli-tile--accent">
+        <rect className="fli-accent" x={3} y={3} width={18} height={18} />
+        <circle className="fli-jack fli-jack--accent" cx={12} cy={12} r={3.5} />
+      </g>
     </svg>
   );
 }
+
+export default FoundryLoadingIcon;

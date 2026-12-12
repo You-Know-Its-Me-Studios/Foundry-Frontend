@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode
 } from "react";
 import FoundryLoadingHorizontal from "./FoundryLoadingHorizontal";
@@ -103,8 +102,8 @@ export function PageLoadingScope({
       {covering && (
         <Wide
           label={pending.current[0] || label}
-          width="min(420px, 90%)"
-          narrowSize={76}
+          width="min(340px, 90%)"
+          narrowSize={48}
           className="foundry-loader foundry-loader-page"
         />
       )}
@@ -143,14 +142,14 @@ function Wide({
   className
 }: Required<Omit<WideProps, "className">> & { className: string }) {
   // Both variants are rendered; a container query shows exactly one, so the
-  // horizontal ribbon stays well-proportioned on narrow containers.
+  // horizontal Block Sequencer stays well-proportioned on narrow containers.
   return (
     <div className={className} role="status" aria-busy="true">
       <span className="foundry-loader-wide" aria-hidden="true">
-        <FoundryLoadingHorizontal width={width} style={{ width }} label={label} />
+        <FoundryLoadingHorizontal width={width} label={label} decorative />
       </span>
       <span className="foundry-loader-narrow" aria-hidden="true">
-        <FoundryLoadingIcon size={narrowSize} label={label} />
+        <FoundryLoadingIcon size={narrowSize} label={label} decorative />
       </span>
       <span className="foundry-loader-label">{label}</span>
     </div>
@@ -160,8 +159,8 @@ function Wide({
 /** A whole page or route is loading. */
 export function PageLoader({
   label,
-  width = "min(420px, 90%)",
-  narrowSize = 76,
+  width = "min(340px, 90%)",
+  narrowSize = 48,
   className = ""
 }: WideProps) {
   const covered = useCoveredByPageScope(label, true);
@@ -178,10 +177,10 @@ export function PageLoader({
 }
 
 /** A panel, card, modal body or other major section is loading. The horizontal
- * ribbon is reserved for whole pages; sections that load after the page is shown
- * (often several at once) use the compact comet icon. `width` is accepted for older
+ * Block Sequencer is reserved for whole pages; sections that load after the page is shown
+ * (often several at once) use the compact Module Shuffle icon. `width` is accepted for older
  * call sites and ignored. */
-export function SectionLoader({ label, narrowSize = 64, className = "" }: WideProps) {
+export function SectionLoader({ label, narrowSize = 48, className = "" }: WideProps) {
   if (useCoveredByPageScope(label)) return null;
   return (
     <div
@@ -190,7 +189,7 @@ export function SectionLoader({ label, narrowSize = 64, className = "" }: WidePr
       aria-busy="true"
     >
       <span className="foundry-loader-icon" aria-hidden="true">
-        <FoundryLoadingIcon size={narrowSize} label={label} />
+        <FoundryLoadingIcon size={narrowSize} label={label} decorative />
       </span>
       <span className="foundry-loader-label">{label}</span>
     </div>
@@ -200,7 +199,7 @@ export function SectionLoader({ label, narrowSize = 64, className = "" }: WidePr
 /** A small block (sidebar group, list, small card) that is too narrow for the horizontal loader. */
 export function BlockLoader({
   label,
-  size = 56,
+  size = 40,
   className = ""
 }: {
   label: string;
@@ -212,22 +211,16 @@ export function BlockLoader({
     <div className={`foundry-loader-block ${className}`.trim()} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
       <span aria-hidden="true">
-        <FoundryLoadingIcon size={size} label={label} />
+        <FoundryLoadingIcon size={size} label={label} decorative />
       </span>
     </div>
   );
 }
 
-/** A minimal spinner for buttons, inline text and other small spots that already provide
+/** Compact Module Shuffle icon for buttons, inline text and small spots that already provide
  * their own text or status region. Hidden from assistive technology. */
 export function LoadingIcon({ size = 20, className = "" }: { size?: number; className?: string }) {
-  return (
-    <span
-      className={`foundry-spinner ${className}`.trim()}
-      style={{ "--spinner-size": `${size}px` } as CSSProperties}
-      aria-hidden="true"
-    />
-  );
+  return <FoundryLoadingIcon size={size} decorative className={className} />;
 }
 
 /** Full-screen translucent overlay shown while publishing/redirecting so the page never feels frozen. */
@@ -243,7 +236,7 @@ export function PublishingOverlay({
     <div className="foundry-publishing-overlay" role="status" aria-live="polite" aria-busy="true">
       <div className="foundry-publishing-card">
         <span className="foundry-loader-icon" aria-hidden="true">
-          <FoundryLoadingIcon size={64} label={label} />
+          <FoundryLoadingIcon size={48} label={label} decorative />
         </span>
         <span className="foundry-publishing-label">{label}</span>
       </div>

@@ -1,111 +1,107 @@
-import { useId, type CSSProperties } from "react";
+/**
+ * FoundryLoadingHorizontal - Block Sequencer
+ *
+ * Indeterminate loader for full-page route transitions and studio screen loads.
+ * Sixteen recessed pads in four bars of four with a Signal Yellow playhead and
+ * vermilion downbeat lamp. Pure CSS motion lives in loaders.css.
+ */
+import type * as React from "react";
 import "./loaders.css";
 
-export interface FoundryLoadingHorizontalProps {
-  /** Displayed width; px when a number. Default 380. */
+export type FoundryLoaderTheme = "light" | "dark" | "auto";
+
+export interface FoundryLoadingHorizontalProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "role"> {
+  /** Status copy under the loader, e.g. "Loading Your Profile...". */
+  label?: React.ReactNode;
+  /** Maximum width in px (number) or CSS length string. Design range 240-360, holds to 220. Default 320. */
   width?: number | string;
-  /** Accessible description. Default "Loading". */
-  label?: string;
-  className?: string;
-  style?: CSSProperties;
+  /** Pin a theme. Omit to inherit from the nearest [data-theme] ancestor. */
+  theme?: FoundryLoaderTheme;
+  /** Force the reduced-motion fallback. Also applies automatically under prefers-reduced-motion. */
+  reducedMotion?: boolean;
+  /** Tempo multiplier for the whole loop: 1 = 1.6s with 75ms steps; 1.25 is 25% slower. */
+  tempo?: number;
+  /** Hide label and status role when wrapped by an outer status container (e.g. PageLoader). */
+  decorative?: boolean;
 }
 
-/** Wide full-page aurora Light Ribbon loader. Accent stops follow the active surface and theme. */
-export default function FoundryLoadingHorizontal({
-  width = 380,
-  label = "Loading",
+type LoaderStyle = React.CSSProperties & {
+  "--fl-width"?: string;
+  "--fl-tempo"?: number;
+};
+
+const PADS = Array.from({ length: 16 }, (_, i) => i);
+
+export function FoundryLoadingHorizontal({
+  label = "Loading...",
+  width,
+  theme,
+  reducedMotion = false,
+  tempo,
+  decorative = false,
   className,
-  style
+  style,
+  ...rest
 }: FoundryLoadingHorizontalProps) {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const gradId = `flh-${uid}-grad`;
-  const trailGradId = `flh-${uid}-trail`;
-  const glowId = `flh-${uid}-glow`;
+  const vars: LoaderStyle = { ...style };
+  if (width !== undefined) {
+    vars["--fl-width"] = typeof width === "number" ? `${width}px` : width;
+  }
+  if (tempo !== undefined) vars["--fl-tempo"] = tempo;
+
+  const a11y = decorative
+    ? { "aria-hidden": true as const }
+    : { role: "status" as const, "aria-live": "polite" as const };
 
   return (
-    <svg
-      viewBox="0 0 360 110"
-      width={width}
-      role="img"
-      aria-label={label}
-      className={className ? `foundry-ribbon-svg ${className}` : "foundry-ribbon-svg"}
-      style={{
-        display: "block",
-        height: "auto",
-        maxWidth: "100%",
-        overflow: "visible",
-        background: "transparent",
-        ...style
-      }}
-      xmlns="http://www.w3.org/2000/svg"
+    <div
+      {...rest}
+      {...a11y}
+      className={className ? `foundry-sequencer ${className}` : "foundry-sequencer"}
+      data-theme={theme}
+      data-motion={reducedMotion ? "reduced" : undefined}
+      style={vars}
     >
-      <defs>
-        <linearGradient
-          id={gradId}
-          gradientUnits="userSpaceOnUse"
-          x1="12"
-          y1="55"
-          x2="348"
-          y2="55"
-        >
-          <stop offset="0%" className="foundry-loader-stop-1" stopOpacity="0" />
-          <stop offset="28%" className="foundry-loader-stop-1" />
-          <stop offset="68%" className="foundry-loader-stop-2" />
-          <stop offset="100%" className="foundry-loader-stop-3" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient
-          id={trailGradId}
-          gradientUnits="userSpaceOnUse"
-          x1="12"
-          y1="62"
-          x2="348"
-          y2="62"
-        >
-          <stop offset="0%" className="foundry-loader-stop-2" stopOpacity="0" />
-          <stop offset="35%" className="foundry-loader-stop-2" stopOpacity="0.82" />
-          <stop offset="72%" className="foundry-loader-stop-3" stopOpacity="0.72" />
-          <stop offset="100%" className="foundry-loader-stop-3" stopOpacity="0" />
-        </linearGradient>
-        <filter id={glowId} x="-15%" y="-80%" width="130%" height="260%">
-          <feGaussianBlur stdDeviation="6" />
-        </filter>
-      </defs>
-
-      <path
-        className="foundry-ribbon-track"
-        d="M12 64 C 84 26, 146 92, 214 48 C 266 15, 308 66, 348 44"
-        fill="none"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        className="foundry-ribbon-glow"
-        d="M12 64 C 84 26, 146 92, 214 48 C 266 15, 308 66, 348 44"
-        pathLength={320}
-        fill="none"
-        stroke={`url(#${gradId})`}
-        strokeWidth="10"
-        strokeLinecap="round"
-        filter={`url(#${glowId})`}
-      />
-      <path
-        className="foundry-ribbon-beam"
-        d="M12 64 C 84 26, 146 92, 214 48 C 266 15, 308 66, 348 44"
-        pathLength={320}
-        fill="none"
-        stroke={`url(#${gradId})`}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path
-        className="foundry-ribbon-trail"
-        d="M12 72 C 92 42, 154 98, 226 56 C 276 26, 314 72, 348 54"
-        pathLength={320}
-        fill="none"
-        stroke={`url(#${trailGradId})`}
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
+      <div className="foundry-sequencer__track" aria-hidden="true">
+        <span className="foundry-sequencer__lamp" />
+        <span className="foundry-sequencer__rule" />
+        <span className="foundry-sequencer__pads">
+          {PADS.map(i => (
+            <span key={i} className="foundry-sequencer__pad" />
+          ))}
+        </span>
+      </div>
+      {!decorative && label !== null && label !== false && (
+        <span className="foundry-sequencer__label">{label}</span>
+      )}
+    </div>
   );
 }
+
+export interface FoundryLoadingScreenProps extends FoundryLoadingHorizontalProps {
+  /** Cover the viewport (position: fixed) instead of filling the page flow. */
+  overlay?: boolean;
+}
+
+/** Full-canvas wrapper: centres the loader on the theme's canvas colour. */
+export function FoundryLoadingScreen({
+  overlay = false,
+  theme,
+  ...loaderProps
+}: FoundryLoadingScreenProps) {
+  return (
+    <div
+      className={
+        overlay
+          ? "foundry-sequencer-screen foundry-sequencer-screen--overlay"
+          : "foundry-sequencer-screen"
+      }
+      data-theme={theme}
+    >
+      <FoundryLoadingHorizontal {...loaderProps} />
+    </div>
+  );
+}
+
+export default FoundryLoadingHorizontal;

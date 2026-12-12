@@ -1,88 +1,395 @@
-/* Foundry loading states. No box background or shadow: page loaders render an aurora
- * Light Ribbon on the surrounding surface, section loaders sit in a hairline frame with
- * twin luminous comet arcs, and inline spots use a minimal spinner. */
+/* Foundry loading states:
+ *   - FoundryLoadingHorizontal (Block Sequencer): 16 recessed pads in four bars of four with
+ *     a Signal Yellow playhead and vermilion downbeat lamp for full-page route transitions.
+ *   - FoundryLoadingIcon (Module Shuffle): three studio modules shuffling through a 2x2 rack
+ *     for sections, cards, modals, overlays, and compact inline/button states.
+ * Pure SVG + CSS; zero glow filters, zero blurred halos, full light/dark parity. */
 
-/* Surface-aware luminous stops for Light Ribbon and Comet loaders. */
+/* ---------- Tokens ---------- */
+:root {
+  --fl-signal: var(--accent, #fcc800);
+  --fl-key: var(--on-accent, #141418);
+  --fl-tally: var(--live-signal, #fc5810);
+}
+
 :root,
 [data-theme="light"] {
-  --loader-foundry-1: #4648e6;
-  --loader-foundry-2: #0284c7;
-  --loader-foundry-3: #7c3aed;
+  --fl-canvas: var(--ground, #f0f0ec);
+  --fl-recessed: var(--surface-2, #e8e4d8);
+  --fl-ink-2: var(--ink-2, #4e5258);
+  --fl-hairline: rgba(20, 20, 24, 0.22);
+  --fl-lamp-off: rgba(20, 20, 24, 0.16);
+  --fl-trail-1: #f2d66c;
+  --fl-trail-1-edge: rgba(20, 20, 24, 0.5);
+  --fl-trail-2: #ecdea8;
+  --fl-trail-2-edge: rgba(20, 20, 24, 0.3);
 
-  --loader-alloy-1: #0d8278;
-  --loader-alloy-2: #0284c7;
-  --loader-alloy-3: #14b8a6;
-
-  --loader-glint-1: #4d7c0f;
-  --loader-glint-2: #059669;
-  --loader-glint-3: #65a30d;
-
-  --loader-studio-1: #057a55;
-  --loader-studio-2: #0d9488;
-  --loader-studio-3: #10b981;
-
-  --loader-kids-1: #0f766e;
-  --loader-kids-2: #0284c7;
-  --loader-kids-3: #14b8a6;
-
-  --loader-track: rgba(15, 23, 42, 0.12);
-  --loader-glow-opacity: 0.44;
-  --loader-halo-opacity: 0.2;
+  --fli-accent: var(--accent, #fcc800);
+  --fli-accent-edge: var(--ink, #141418);
+  --fli-ink: var(--ink-2, #4e5258);
+  --fli-socket: rgba(20, 20, 24, 0.3);
+  --fli-jack: var(--on-accent, #141418);
+  --fli-surface: var(--surface-1, #f8f8f4);
 }
 
 [data-theme="dark"] {
-  --loader-foundry-1: #6c80ff;
-  --loader-foundry-2: #38bdf8;
-  --loader-foundry-3: #a78bfa;
+  --fl-canvas: var(--ground, #141818);
+  --fl-recessed: var(--surface-2, #242830);
+  --fl-ink-2: var(--ink-3, #889098);
+  --fl-hairline: rgba(236, 232, 224, 0.18);
+  --fl-lamp-off: rgba(236, 232, 224, 0.16);
+  --fl-trail-1: #907818;
+  --fl-trail-1-edge: #907818;
+  --fl-trail-2: #544b25;
+  --fl-trail-2-edge: #544b25;
 
-  --loader-alloy-1: #2dd4bf;
-  --loader-alloy-2: #38bdf8;
-  --loader-alloy-3: #5eead4;
-
-  --loader-glint-1: #c8ff2e;
-  --loader-glint-2: #34d399;
-  --loader-glint-3: #dcff57;
-
-  --loader-studio-1: #34d399;
-  --loader-studio-2: #2dd4bf;
-  --loader-studio-3: #6ee7b7;
-
-  --loader-kids-1: #2dd4bf;
-  --loader-kids-2: #38bdf8;
-  --loader-kids-3: #5eead4;
-
-  --loader-track: rgba(148, 163, 184, 0.18);
-  --loader-glow-opacity: 0.88;
-  --loader-halo-opacity: 0.36;
+  --fli-accent: var(--accent, #fcc800);
+  --fli-accent-edge: var(--accent, #fcc800);
+  --fli-ink: var(--ink-3, #889098);
+  --fli-socket: rgba(236, 232, 224, 0.28);
+  --fli-jack: var(--on-accent, #141418);
+  --fli-surface: var(--surface-1, #1c1c24);
 }
 
-:root,
-[data-surface="foundry"] {
-  --loader-a1: var(--loader-foundry-1);
-  --loader-a2: var(--loader-foundry-2);
-  --loader-a3: var(--loader-foundry-3);
-}
-[data-surface="alloy"] {
-  --loader-a1: var(--loader-alloy-1);
-  --loader-a2: var(--loader-alloy-2);
-  --loader-a3: var(--loader-alloy-3);
-}
-[data-surface="glint"] {
-  --loader-a1: var(--loader-glint-1);
-  --loader-a2: var(--loader-glint-2);
-  --loader-a3: var(--loader-glint-3);
-}
-[data-surface="glint-studio"] {
-  --loader-a1: var(--loader-studio-1);
-  --loader-a2: var(--loader-studio-2);
-  --loader-a3: var(--loader-studio-3);
-}
-[data-surface="kids"] {
-  --loader-a1: var(--loader-kids-1);
-  --loader-a2: var(--loader-kids-2);
-  --loader-a3: var(--loader-kids-3);
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    --fl-canvas: #141818;
+    --fl-recessed: #242830;
+    --fl-ink-2: #889098;
+    --fl-hairline: rgba(236, 232, 224, 0.18);
+    --fl-lamp-off: rgba(236, 232, 224, 0.16);
+    --fl-trail-1: #907818;
+    --fl-trail-1-edge: #907818;
+    --fl-trail-2: #544b25;
+    --fl-trail-2-edge: #544b25;
+  }
+
+  .foundry-loading-icon--auto {
+    --fli-accent: #fcc800;
+    --fli-accent-edge: #fcc800;
+    --fli-ink: #889098;
+    --fli-socket: rgba(236, 232, 224, 0.28);
+    --fli-jack: #141418;
+    --fli-surface: #1c1c24;
+  }
 }
 
+/* ---------- FoundryLoadingIcon (Module Shuffle) ---------- */
+.foundry-loading-icon {
+  --fli-loop: 3.6s; /* 12 slides x 300ms (180ms slide + 120ms dwell) */
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.foundry-loading-icon--light {
+  --fli-accent: #fcc800;
+  --fli-accent-edge: #141418;
+  --fli-ink: #4e5258;
+  --fli-socket: rgba(20, 20, 24, 0.3);
+  --fli-jack: #141418;
+  --fli-surface: #f8f8f4;
+}
+
+.foundry-loading-icon--dark {
+  --fli-accent: #fcc800;
+  --fli-accent-edge: #fcc800;
+  --fli-ink: #889098;
+  --fli-socket: rgba(236, 232, 224, 0.28);
+  --fli-jack: #141418;
+  --fli-surface: #1c1c24;
+}
+
+.foundry-loading-icon * {
+  vector-effect: non-scaling-stroke;
+}
+.foundry-loading-icon .fli-socket {
+  fill: none;
+  stroke: var(--fli-socket);
+  stroke-width: 1;
+}
+.foundry-loading-icon .fli-accent {
+  fill: var(--fli-accent);
+  stroke: var(--fli-accent-edge);
+  stroke-width: 1;
+}
+.foundry-loading-icon .fli-solid {
+  fill: var(--fli-ink);
+}
+.foundry-loading-icon .fli-frame {
+  fill: none;
+  stroke: var(--fli-ink);
+  stroke-width: 1;
+}
+.foundry-loading-icon .fli-jack {
+  fill: none;
+  stroke-width: 1;
+}
+.foundry-loading-icon .fli-jack--accent {
+  stroke: var(--fli-jack);
+}
+.foundry-loading-icon .fli-jack--solid {
+  stroke: var(--fli-surface);
+}
+.foundry-loading-icon .fli-jack--frame {
+  stroke: var(--fli-ink);
+}
+
+/* 16-24px inline & button sizes: drop jack rings so modules read as crisp solid blocks */
+.foundry-loading-icon--compact .fli-jack {
+  display: none;
+}
+
+.foundry-loading-icon .fli-tile {
+  animation: fli-shuffle var(--fli-loop) cubic-bezier(0.7, 0, 0.3, 1) infinite;
+}
+.foundry-loading-icon .fli-tile--solid {
+  animation-delay: calc(var(--fli-loop) * -2 / 3);
+}
+.foundry-loading-icon .fli-tile--frame {
+  animation-delay: calc(var(--fli-loop) * -1 / 3);
+}
+
+@keyframes fli-shuffle {
+  0% {
+    transform: translate(24px, 0);
+  }
+  5% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(0, 24px);
+  }
+  50% {
+    transform: translate(0, 24px);
+  }
+  55% {
+    transform: translate(24px, 24px);
+  }
+  75% {
+    transform: translate(24px, 24px);
+  }
+  80% {
+    transform: translate(24px, 0);
+  }
+  100% {
+    transform: translate(24px, 0);
+  }
+}
+
+@keyframes fli-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.foundry-loading-icon--still .fli-tile {
+  animation: none;
+}
+.foundry-loading-icon--still .fli-tile--accent {
+  animation: fli-breathe 2.4s ease-in-out infinite;
+}
+
+/* ---------- FoundryLoadingHorizontal (Block Sequencer) ---------- */
+.foundry-sequencer {
+  --fl-step: calc(75ms * var(--fl-tempo, 1));
+  --fl-loop: calc(1600ms * var(--fl-tempo, 1));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: min(100%, var(--fl-width, 320px));
+}
+
+.foundry-sequencer__track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 14px;
+}
+
+.foundry-sequencer__lamp {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background-color: var(--fl-lamp-off);
+  animation: foundry-sequencer-lamp var(--fl-loop) steps(1, end) infinite;
+}
+
+.foundry-sequencer__rule {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  background-color: var(--fl-hairline);
+}
+
+.foundry-sequencer__pads {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 3px;
+}
+
+.foundry-sequencer__pad {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 14px;
+  border: 1px solid var(--fl-hairline);
+  border-radius: 1px;
+  background-color: var(--fl-recessed);
+  animation: foundry-sequencer-pad var(--fl-loop) steps(1, end) infinite;
+}
+
+/* Bars of four: pads 5, 9 and 13 open a 6px bar gap (3px gap + 3px margin). */
+.foundry-sequencer__pad:nth-child(4n + 1):not(:first-child) {
+  margin-left: 3px;
+}
+
+.foundry-sequencer__pad:nth-child(2) {
+  animation-delay: calc(var(--fl-step) * 1);
+}
+.foundry-sequencer__pad:nth-child(3) {
+  animation-delay: calc(var(--fl-step) * 2);
+}
+.foundry-sequencer__pad:nth-child(4) {
+  animation-delay: calc(var(--fl-step) * 3);
+}
+.foundry-sequencer__pad:nth-child(5) {
+  animation-delay: calc(var(--fl-step) * 4);
+}
+.foundry-sequencer__pad:nth-child(6) {
+  animation-delay: calc(var(--fl-step) * 5);
+}
+.foundry-sequencer__pad:nth-child(7) {
+  animation-delay: calc(var(--fl-step) * 6);
+}
+.foundry-sequencer__pad:nth-child(8) {
+  animation-delay: calc(var(--fl-step) * 7);
+}
+.foundry-sequencer__pad:nth-child(9) {
+  animation-delay: calc(var(--fl-step) * 8);
+}
+.foundry-sequencer__pad:nth-child(10) {
+  animation-delay: calc(var(--fl-step) * 9);
+}
+.foundry-sequencer__pad:nth-child(11) {
+  animation-delay: calc(var(--fl-step) * 10);
+}
+.foundry-sequencer__pad:nth-child(12) {
+  animation-delay: calc(var(--fl-step) * 11);
+}
+.foundry-sequencer__pad:nth-child(13) {
+  animation-delay: calc(var(--fl-step) * 12);
+}
+.foundry-sequencer__pad:nth-child(14) {
+  animation-delay: calc(var(--fl-step) * 13);
+}
+.foundry-sequencer__pad:nth-child(15) {
+  animation-delay: calc(var(--fl-step) * 14);
+}
+.foundry-sequencer__pad:nth-child(16) {
+  animation-delay: calc(var(--fl-step) * 15);
+}
+
+.foundry-sequencer__label {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--font-sans, "IBM Plex Sans", system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.005em;
+  color: var(--fl-ink-2);
+  text-align: center;
+  text-wrap: balance;
+}
+
+@keyframes foundry-sequencer-pad {
+  0% {
+    background-color: var(--fl-signal);
+    border-color: var(--fl-key);
+  }
+  4.6875% {
+    background-color: var(--fl-trail-1);
+    border-color: var(--fl-trail-1-edge);
+  }
+  9.375% {
+    background-color: var(--fl-trail-2);
+    border-color: var(--fl-trail-2-edge);
+  }
+  14.0625%,
+  100% {
+    background-color: var(--fl-recessed);
+    border-color: var(--fl-hairline);
+  }
+}
+
+@keyframes foundry-sequencer-lamp {
+  0% {
+    background-color: var(--fl-tally);
+  }
+  9.375%,
+  100% {
+    background-color: var(--fl-lamp-off);
+  }
+}
+
+@keyframes foundry-sequencer-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.foundry-sequencer[data-motion="reduced"] .foundry-sequencer__lamp,
+.foundry-sequencer[data-motion="reduced"] .foundry-sequencer__pad {
+  animation: none;
+}
+.foundry-sequencer[data-motion="reduced"] .foundry-sequencer__pad:nth-child(7) {
+  background-color: var(--fl-trail-2);
+  border-color: var(--fl-trail-2-edge);
+}
+.foundry-sequencer[data-motion="reduced"] .foundry-sequencer__pad:nth-child(8) {
+  background-color: var(--fl-trail-1);
+  border-color: var(--fl-trail-1-edge);
+}
+.foundry-sequencer[data-motion="reduced"] .foundry-sequencer__pad:nth-child(9) {
+  background-color: var(--fl-signal);
+  border-color: var(--fl-key);
+  animation: foundry-sequencer-breathe 2.4s ease-in-out infinite;
+}
+
+.foundry-sequencer-screen {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  background-color: var(--fl-canvas);
+}
+
+.foundry-sequencer-screen--overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fl-screen-z, 1000);
+}
+
+/* ---------- Layout Scopes & Container Wrappers ---------- */
 .foundry-loader {
   container-type: inline-size;
   display: block;
@@ -97,92 +404,13 @@
   display: none;
   justify-content: center;
 }
-/* Below this the horizontal ribbon drops under ~300px; switch to the compact comet icon. */
-@container (max-width: 339px) {
+/* Below 260px the 16-pad sequencer gets too tight; switch to the compact Module Shuffle icon. */
+@container (max-width: 259px) {
   .foundry-loader-wide {
     display: none;
   }
   .foundry-loader-narrow {
     display: flex;
-  }
-}
-
-/* Light Ribbon & Comet SVG tokens and animations */
-.foundry-ribbon-svg,
-.foundry-comet-svg {
-  flex: none;
-}
-.foundry-loader-stop-1 {
-  stop-color: var(--loader-a1);
-}
-.foundry-loader-stop-2 {
-  stop-color: var(--loader-a2);
-}
-.foundry-loader-stop-3 {
-  stop-color: var(--loader-a3);
-}
-.foundry-ribbon-track {
-  stroke: var(--loader-track);
-}
-.foundry-ribbon-glow {
-  stroke-dasharray: 88 232;
-  opacity: var(--loader-glow-opacity);
-  animation: foundry-ribbon-flow 1.7s linear infinite;
-}
-.foundry-ribbon-beam {
-  stroke-dasharray: 88 232;
-  animation: foundry-ribbon-flow 1.7s linear infinite;
-}
-.foundry-ribbon-trail {
-  stroke-dasharray: 64 256;
-  opacity: 0.78;
-  animation: foundry-ribbon-flow 2.1s linear -0.7s infinite;
-}
-.foundry-comet-orbit {
-  transform-box: view-box;
-  transform-origin: 40px 40px;
-  animation: foundry-spin 1.5s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
-}
-.foundry-comet-glow {
-  opacity: calc(var(--loader-glow-opacity) * 0.65);
-}
-.foundry-comet-lead-1 {
-  fill: var(--loader-a1);
-}
-.foundry-comet-lead-2 {
-  fill: var(--loader-a2);
-}
-.foundry-comet-core-halo {
-  fill: var(--loader-a1);
-  opacity: var(--loader-halo-opacity);
-  transform-box: view-box;
-  transform-origin: 40px 40px;
-  animation: foundry-comet-pulse 2s ease-in-out infinite;
-}
-.foundry-comet-core {
-  transform-box: view-box;
-  transform-origin: 40px 40px;
-  animation: foundry-comet-pulse 2s ease-in-out infinite;
-}
-
-@keyframes foundry-ribbon-flow {
-  0% {
-    stroke-dashoffset: 320;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes foundry-comet-pulse {
-  0%,
-  100% {
-    transform: scale(0.9);
-    opacity: 0.78;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 1;
   }
 }
 
@@ -221,12 +449,14 @@ html[data-page-loading] .foundry-footer {
 .foundry-loader-section {
   padding: 24px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card, var(--radius-lg));
+  border-radius: var(--radius-card, var(--radius-lg, 8px));
+  background: var(--surface-1);
 }
 .foundry-loader-label {
   display: block;
-  margin-top: 12px;
+  margin-top: 16px;
   color: var(--ink-2);
+  font-family: var(--font-sans, "IBM Plex Sans", system-ui, sans-serif);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
@@ -250,68 +480,14 @@ html[data-page-loading] .foundry-footer {
 }
 .foundry-loader-overlay > .foundry-loader-section {
   padding: 0;
+  border: none;
+  background: transparent;
 }
 .foundry-loader-inline {
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
   vertical-align: middle;
-}
-.foundry-spinner {
-  display: inline-block;
-  flex: none;
-  box-sizing: border-box;
-  width: var(--spinner-size, 20px);
-  height: var(--spinner-size, 20px);
-  border: max(2px, calc(var(--spinner-size, 20px) / 12)) solid
-    color-mix(in srgb, currentColor 22%, transparent);
-  border-top-color: currentColor;
-  border-radius: 50%;
-  animation: foundry-spin 0.8s linear infinite;
-}
-@keyframes foundry-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .foundry-ribbon-glow,
-  .foundry-ribbon-beam,
-  .foundry-ribbon-trail {
-    animation: none;
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
-  }
-  .foundry-comet-orbit {
-    animation: foundry-spin 6s linear infinite;
-  }
-  .foundry-comet-core,
-  .foundry-comet-core-halo {
-    animation: none;
-  }
-  .foundry-spinner {
-    animation-duration: 2.4s;
-  }
-}
-@media (forced-colors: active) {
-  .foundry-loader-stop-1,
-  .foundry-loader-stop-2,
-  .foundry-loader-stop-3 {
-    stop-color: Highlight;
-  }
-  .foundry-ribbon-track {
-    stroke: CanvasText;
-  }
-  .foundry-ribbon-glow,
-  .foundry-comet-glow,
-  .foundry-comet-core-halo {
-    opacity: 0;
-  }
-  .foundry-comet-lead-1,
-  .foundry-comet-lead-2,
-  .foundry-comet-core {
-    fill: Highlight;
-  }
 }
 .foundry-loader-icon {
   display: flex;
@@ -324,23 +500,67 @@ html[data-page-loading] .foundry-footer {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--ground, #141818) 82%, transparent);
 }
 .foundry-publishing-card {
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: min(260px, 100%);
   padding: 28px 32px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card, 12px);
-  background: var(--panel);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card, 8px);
+  background: var(--surface-1);
 }
 .foundry-publishing-label {
-  color: var(--text);
+  color: var(--ink);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .foundry-loading-icon .fli-tile {
+    animation: none;
+  }
+  .foundry-loading-icon .fli-tile--accent {
+    animation: fli-breathe 2.4s ease-in-out infinite;
+  }
+  .foundry-sequencer__lamp,
+  .foundry-sequencer__pad {
+    animation: none;
+  }
+  .foundry-sequencer__pad:nth-child(7) {
+    background-color: var(--fl-trail-2);
+    border-color: var(--fl-trail-2-edge);
+  }
+  .foundry-sequencer__pad:nth-child(8) {
+    background-color: var(--fl-trail-1);
+    border-color: var(--fl-trail-1-edge);
+  }
+  .foundry-sequencer__pad:nth-child(9) {
+    background-color: var(--fl-signal);
+    border-color: var(--fl-key);
+    animation: foundry-sequencer-breathe 2.4s ease-in-out infinite;
+  }
+}
+
+/* ---------- Forced Colors (Windows High Contrast) ---------- */
+@media (forced-colors: active) {
+  .foundry-sequencer__track {
+    forced-color-adjust: none;
+  }
+  .foundry-loading-icon .fli-socket,
+  .foundry-loading-icon .fli-frame,
+  .foundry-loading-icon .fli-jack--frame {
+    stroke: CanvasText;
+  }
+  .foundry-loading-icon .fli-solid {
+    fill: CanvasText;
+  }
+  .foundry-loading-icon .fli-accent {
+    fill: Highlight;
+    stroke: CanvasText;
+  }
 }

@@ -91,25 +91,31 @@ it("holds the page through dependent reads and retains content on refresh", asyn
   expect(container.querySelector("[data-covered]")).toBeNull();
 });
 
-it("renders the Light Ribbon and Comet SVGs with unique gradient and filter IDs", async () => {
+it("renders the Block Sequencer and Module Shuffle loaders without legacy glow filters", async () => {
   await act(async () =>
     root.render(
       <>
         <PageLoader label="Opening Alloy…" />
         <SectionLoader label="Loading activity…" />
         <BlockLoader label="Loading sidebar…" />
+        <InlineLoader label="Saving…" size={16} />
       </>
     )
   );
-  expect(container.querySelectorAll("svg.foundry-ribbon-svg")).toHaveLength(1);
-  // PageLoader includes a narrow fallback comet SVG plus SectionLoader and BlockLoader.
-  expect(container.querySelectorAll("svg.foundry-comet-svg")).toHaveLength(3);
-  const defsIds = Array.from(
-    container.querySelectorAll("svg defs [id]"),
-    el => el.getAttribute("id")
-  );
-  expect(defsIds.length).toBeGreaterThanOrEqual(12);
-  expect(new Set(defsIds).size).toBe(defsIds.length);
-  // Legacy line-boil SVG filter is no longer attached by loaders.
+  // PageLoader mounts the 16-pad Block Sequencer track (decorative inside Wide's status region).
+  expect(container.querySelectorAll(".foundry-sequencer")).toHaveLength(1);
+  expect(container.querySelectorAll(".foundry-sequencer__pad")).toHaveLength(16);
+  expect(container.querySelectorAll(".foundry-sequencer__lamp")).toHaveLength(1);
+
+  // Narrow fallback inside PageLoader + SectionLoader + BlockLoader + compact InlineLoader.
+  const icons = container.querySelectorAll("svg.foundry-loading-icon");
+  expect(icons).toHaveLength(4);
+  expect(container.querySelectorAll("svg.foundry-loading-icon--compact")).toHaveLength(1);
+
+  // Old aurora Light Ribbon, cyan Comet, circular CSS spinner, and blur filters are completely gone.
+  expect(container.querySelector(".foundry-ribbon-svg")).toBeNull();
+  expect(container.querySelector(".foundry-comet-svg")).toBeNull();
+  expect(container.querySelector(".foundry-spinner")).toBeNull();
+  expect(container.querySelector("feGaussianBlur")).toBeNull();
   expect(document.getElementById("fleeting-boil-lg")).toBeNull();
 });
