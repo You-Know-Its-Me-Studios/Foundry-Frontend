@@ -248,7 +248,8 @@ describe("TestingDirectory", () => {
       expect.objectContaining({ filter: "glint", sort: "bounty" }),
       expect.any(AbortSignal)
     );
-    expect(container.textContent).toContain("$10 / Report · 0% Fee");
+    expect(container.textContent).toContain("$10 / report");
+    expect(container.textContent).not.toContain("0% Fee");
     expect(container.textContent).toContain("3/5 open");
     expect(container.textContent).toContain("Glint Playable");
     expect(container.textContent).toContain("4.8* · 96% review · 11h avg");

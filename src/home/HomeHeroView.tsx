@@ -3,7 +3,7 @@ import { ArrowRight, Play } from "@/components/icons";
 import { homeCopy } from "./content";
 import "./home-flow.css";
 
-/** Compact editorial header for Discover: direct headline, one-sentence summary, and primary actions. */
+/** Compact Discover header: direct heading and primary actions, no pitch paragraph. */
 export function HomeHeroView({
   start,
   resumeDraft
@@ -17,9 +17,7 @@ export function HomeHeroView({
   return (
     <section className="front-lead-copy front-hero" aria-labelledby="foundry-hero-title">
       <div className="front-hero-text">
-        <p className="front-hero-kicker">Foundry / Discover</p>
         <h1 id="foundry-hero-title">{homeCopy.headline}</h1>
-        <p className="front-standfirst">{homeCopy.introduction}</p>
       </div>
 
       <div className="front-hero-actions">

@@ -146,7 +146,7 @@ export function FamilyOwnershipLine({
 }) {
   return (
     <div className="family-ownership-line">
-      <span>One account across Foundry, Alloy, Testing, and Glint · You Know Its Me Studios</span>
+      <span>Foundry · You Know Its Me Studios</span>
       <a href={manageHref} onClick={onNavigate}>
         Manage account
       </a>

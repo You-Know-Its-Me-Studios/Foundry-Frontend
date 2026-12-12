@@ -715,9 +715,6 @@ export function UnifiedSettingsPage({ initialSection }: UnifiedSettingsPageProps
       <header className="unified-settings-header">
         <div>
           <h1 id="unified-settings-title">Settings</h1>
-          <p className="unified-settings-subtitle">
-            One account for Foundry, Alloy, and Glint. Changes here apply everywhere.
-          </p>
         </div>
         <div className="actions">
           <Link className="button subtle small" to="/pricing">

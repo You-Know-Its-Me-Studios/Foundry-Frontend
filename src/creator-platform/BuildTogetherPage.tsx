@@ -84,11 +84,7 @@ export function BuildTogetherDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">GLINT + AMITY</div>
             <h1 className="cp-display cp-display-xl">Build Together</h1>
-            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
-              Take timed turns prompting changes to a shared browser game, then play each build in the sandbox.
-            </p>
           </div>
           {modelMeta && (
             <span className={`cp-pill ${modelMeta.ready ? "cp-pill-success" : "cp-pill-accent"}`}>

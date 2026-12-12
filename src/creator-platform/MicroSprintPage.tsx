@@ -88,12 +88,7 @@ export function MicroSprintDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">MICRO-SPRINTS</div>
             <h1 className="cp-display cp-display-xl">Micro-Sprints</h1>
-            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
-              7 to 14 day sprints built in the open. Back a creator, vote on daily build direction, track milestones,
-              and get the finished build on ship day.
-            </p>
           </div>
           {data.session.profileId && (
             <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
@@ -175,7 +170,7 @@ export function MicroSprintDirectoryPage() {
               <textarea
                 className="cp-textarea"
                 required
-                placeholder="A one-button diving roguelike built in the open in 7 days."
+                placeholder="A one-button diving roguelike shipped in 7 days."
                 value={form.tagline}
                 onChange={(e) => setForm({ ...form, tagline: e.target.value })}
               />
@@ -512,7 +507,7 @@ export function MicroSprintDetailPage() {
                   <div className="cp-fee-row">
                     <span className="cp-muted">Selected tier</span>
                     <strong className="cp-mono">
-                      {selectedTier === 0 ? "$0 RSVP (0% fee)" : formatMoneyCents(selectedTier)}
+                      {selectedTier === 0 ? "Free RSVP" : formatMoneyCents(selectedTier)}
                     </strong>
                   </div>
                 </div>

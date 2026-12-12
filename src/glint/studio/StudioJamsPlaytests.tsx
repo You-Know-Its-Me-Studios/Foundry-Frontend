@@ -86,10 +86,6 @@ export function StudioJamsPage() {
       <header className="studio-head">
         <div className="studio-head-copy">
           <h1>Game Jams</h1>
-          <p className="glint-muted">
-            Host branded browser game jams on Glint with instant playable galleries, voting, and
-            participant profile badges.
-          </p>
         </div>
         <Link className="glint-button" to={glintPath("/jams")}>
           Browse Public Jams

@@ -22,9 +22,10 @@ it("renders concise editorial Discover hero copy and consistent SSR/client marku
     await act(async () =>
       root.render(createElement(MemoryRouter, {}, createElement(HomeHero, { start })))
     );
-    expect(host.querySelector("h1")?.textContent).toBe("Indie games and tools, built in the open.");
+    expect(host.querySelector("h1")?.textContent).toBe("Games, tools, and dev projects.");
     expect(host.querySelector("h1")?.textContent).toBe(homeCopy.headline);
-    expect(host.textContent).toContain(homeCopy.introduction);
+    expect(host.querySelector(".front-hero-kicker")).toBeNull();
+    expect(host.querySelector(".front-standfirst")).toBeNull();
     expect(host.querySelector("a.button")?.getAttribute("href")).toBe(start);
     expect(host.querySelector("a.button")?.textContent?.trim()).toContain("Create Account");
     expect(host.querySelector(".front-hero-secondary")?.getAttribute("href")).toBe("/glint");
@@ -32,6 +33,8 @@ it("renders concise editorial Discover hero copy and consistent SSR/client marku
       "Glint Arcade"
     );
     expect(host.querySelector(".front-hero-jumps")).toBeNull();
+    expect(host.textContent).not.toContain("built in the open");
+    expect(host.textContent).not.toContain("0%-fee");
     expect(host.textContent).not.toContain("Build, test, and ship");
     expect(host.textContent).not.toContain("Free to start");
     expect(host.textContent).not.toContain("Jump straight in");
@@ -255,10 +258,11 @@ it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid 
     expect(marketCards).toHaveLength(2);
     expect(marketCards[0].textContent).toContain("X-Ray");
     expect(marketCards[0].textContent).toContain("Free");
-    expect(marketCards[0].textContent).toContain("Open");
+    expect(marketCards[0].textContent).toContain("View");
     expect(marketCards[0].textContent).not.toContain("$0 platform fee");
     expect(marketCards[1].textContent).toContain("$12.00");
-    expect(marketCards[1].textContent).toContain("Up to 97% to creator");
+    expect(marketCards[1].textContent).toContain("View");
+    expect(marketCards[1].textContent).not.toContain("Up to 97% to creator");
 
     const glintBand = host.querySelector(".front-glint-band");
     expect(glintBand?.getAttribute("data-surface")).toBe("glint");

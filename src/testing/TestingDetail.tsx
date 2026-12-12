@@ -324,8 +324,8 @@ export function TestingDetail() {
             <div className="testing-row">
               <span className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}>
                 {isPaid
-                  ? `${formatCents(request.bountyPerTesterCents, true)} Pay on Approval · 0% Fee`
-                  : "Free ($0)"}
+                  ? `${formatCents(request.bountyPerTesterCents, true)} / report`
+                  : "Free"}
               </span>
               <RequestStatusBadge status={request.status} />
             </div>

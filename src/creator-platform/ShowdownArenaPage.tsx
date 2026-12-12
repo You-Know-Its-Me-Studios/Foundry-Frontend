@@ -121,12 +121,7 @@ export function ShowdownDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">MULTI-VIEW BUILD RACES</div>
-            <h1 className="cp-display cp-display-xl">Live Build Showdowns</h1>
-            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
-              Timed build races on one theme. Switch station feeds, vote on curveballs, and cast sealed final votes at
-              tools down.
-            </p>
+            <h1 className="cp-display cp-display-xl">Showdowns</h1>
           </div>
           {data.session.profileId && (
             <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>

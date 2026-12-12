@@ -158,7 +158,9 @@ it("renders the unified Discover bands without legacy Four tools or aurora clutt
   expect(container.querySelector(".alloy-showcase")).toBeNull();
   expect(container.querySelector(".front-pillars")).toBeNull();
   expect(container.textContent).not.toContain("Four tools. One account. Zero bloat.");
-  expect(container.textContent).toContain("Indie games and tools, built in the open.");
+  expect(container.textContent).toContain("Games, tools, and dev projects.");
+  expect(container.textContent).not.toContain("built in the open");
+  expect(container.textContent).not.toContain("0%-fee");
   expect(container.textContent).not.toContain("Build, test, and ship");
   expect(container.textContent).not.toContain("Watch it get built");
   expect(container.textContent).not.toContain("Iron Chef");
@@ -236,15 +238,7 @@ it("renders the 2x2 Free Tools ledger, Three-Room strip, flat economics bar, and
   expect(container.querySelector('.front-rooms-strip [data-surface="foundry"]')).not.toBeNull();
   expect(container.querySelector('.front-rooms-strip [data-surface="alloy"]')).not.toBeNull();
   expect(container.querySelector('.front-rooms-strip [data-surface="glint"]')).not.toBeNull();
-  expect(container.querySelector(".front-economics")?.textContent).toContain("$0 collaborator seats");
-  expect(container.querySelector(".front-economics")?.textContent).toContain(
-    "0% fee on playtesting"
-  );
-  expect(container.querySelector(".front-economics")?.textContent).toContain(
-    "Up to 97% creator payout"
-  );
-  expect(container.querySelector('.front-economics a[href="/pricing"]')).not.toBeNull();
-  expect(container.querySelector('.front-economics a[href="/about"]')).not.toBeNull();
+  expect(container.querySelector(".front-economics")).toBeNull();
   expect(container.querySelector('a[href="/glint"]')).not.toBeNull();
   expect(container.querySelector('a[href="/alloy/pulse"]')).not.toBeNull();
   const allHrefs = [...container.querySelectorAll("a")].map(a => a.getAttribute("href") || "");
@@ -253,7 +247,7 @@ it("renders the 2x2 Free Tools ledger, Three-Room strip, flat economics bar, and
   ).toBe(false);
 
   expect(container.textContent).not.toContain("Glint Cloud Save Kit");
-  expect(container.querySelector(".front-live-honest")?.textContent).toContain("SHA-256");
+  expect(container.querySelector(".front-live-honest")?.textContent).toContain("No listings published yet.");
 
   mocks.marketplace.data = {
     items: [
@@ -298,10 +292,11 @@ it("renders the 2x2 Free Tools ledger, Three-Room strip, flat economics bar, and
   expect(marketLinks[0].textContent).toContain("Real Pixel Shader Kit");
   expect(marketLinks[0].textContent).toContain("Assets");
   expect(marketLinks[0].textContent).toContain("Free");
-  expect(marketLinks[0].textContent).toContain("Open");
+  expect(marketLinks[0].textContent).toContain("View");
   expect(marketLinks[0].textContent).not.toContain("$0 platform fee");
   expect(marketLinks[1].textContent).toContain("$12.00");
-  expect(marketLinks[1].textContent).toContain("Up to 97% to creator");
+  expect(marketLinks[1].textContent).toContain("View");
+  expect(marketLinks[1].textContent).not.toContain("Up to 97% to creator");
   expect(container.textContent).not.toContain("Demo Fake Item");
 });
 

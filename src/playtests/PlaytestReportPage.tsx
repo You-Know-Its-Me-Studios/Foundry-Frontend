@@ -571,9 +571,9 @@ export function PlaytestReportPage() {
         <section className="toolkit-card">
           <div className="toolkit-card-head">
             <div>
-              <h2>Compare Across Builds & Graduate to Human Testing</h2>
+              <h2>Compare Builds &amp; Human Testing</h2>
               <p className="toolkit-card-sub">
-                Compare this run against another saved Player 0 build, or push a clean build to Foundry's 0%-fee human Tester Suite.
+                Compare against another saved build or post this build for human testing.
               </p>
             </div>
           </div>
@@ -604,7 +604,7 @@ export function PlaytestReportPage() {
               </>
             )}
             <Link className="btn primary" to="/testing/new">
-              Ready for real players? Post to Foundry Tester Suite (0% fee)
+              Post to Testing Suite
             </Link>
           </div>
         </section>

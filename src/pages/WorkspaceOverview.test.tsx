@@ -98,10 +98,10 @@ describe("WorkspaceOverview", () => {
     const text = host.textContent || "";
     expect(text).toContain("Workspace");
     expect(text).toContain("Pick a starting point");
-    expect(text).toContain("Build or Join a Project");
-    expect(text).toContain("Test Builds & Earn or Post a Test");
-    expect(text).toContain("Sell Tools or Ship a Game");
-    expect(text).toContain("Browse Tools & Build Profile");
+    expect(text).toContain("Projects");
+    expect(text).toContain("Testing");
+    expect(text).toContain("Store & Games");
+    expect(text).toContain("Marketplace & Profile");
     expect(text).not.toContain("+ New Project");
     expect(text).not.toContain("+ New Test Request");
     expect(text).not.toContain("Needs Action");
@@ -284,7 +284,7 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("Forge Works");
     expect(text).toContain("95%");
     expect(text).toContain("Foundry fee 5%");
-    expect(text).toContain("0% Foundry Fee");
+    expect(text).not.toContain("0% Foundry Fee");
     expect(text).toContain("Trusted");
     expect(text).toContain("dungeon-kit-v2.zip");
     expect(text).toContain("Clean");

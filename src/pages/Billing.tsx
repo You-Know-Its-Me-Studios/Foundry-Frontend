@@ -904,7 +904,7 @@ function CreatorPayments({
           </Badge>
         </div>
         <p className="settings-band-desc">
-          One Stripe Connect account covers Marketplace, Courses, Glint games, and 0%-fee Testing payouts.
+          Payouts for Marketplace, Courses, Glint, and Testing run through Stripe Connect.
         </p>
       </div>
       <div className="settings-band-body settings-card form-stack">

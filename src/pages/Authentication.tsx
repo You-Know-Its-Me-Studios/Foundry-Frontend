@@ -552,13 +552,11 @@ export function Authentication({ register = false }: { register?: boolean }) {
         </p>
       )}
       <h1>{register ? `Create your ${appName} account` : `Sign In to ${appName}`}</h1>
-      <p className="authentication-intro">
-        {register
-          ? glint
-            ? "Save progress, buy games, and join multiplayer rooms. Works on Foundry and Alloy."
-            : "One account for Foundry, Alloy, and Glint. 18+ only."
-          : "One account signs in to Foundry, Alloy, and Glint."}
-      </p>
+      {register && (
+        <p className="authentication-intro">
+          {glint ? "Save progress, buy games, and join rooms." : "18+ only."}
+        </p>
+      )}
       <ErrorBox error={providerError || autoVerifyError} />
       {params.get("error") && (
         <p role="alert" className="error-box">

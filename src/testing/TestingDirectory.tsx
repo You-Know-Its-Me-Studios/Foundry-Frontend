@@ -132,7 +132,7 @@ export function TestingDirectory() {
   }
 
   useEffect(() => {
-    document.title = "Testing Suite · 0% Fee · Foundry";
+    document.title = "Testing Suite · Foundry";
   }, []);
 
   useEffect(() => {
@@ -204,15 +204,7 @@ export function TestingDirectory() {
       <div className="testing-root">
         <header className="testing-compact-header">
           <div className="testing-header-copy">
-            <p className="testing-page-eyebrow">Foundry / Testing Suite</p>
-            <div className="testing-header-title-row">
-              <h1>Testing Suite</h1>
-              <span className="testing-zero-fee-badge">0% Fee</span>
-            </div>
-            <p>
-              Post a build and get structured bug reports. Testers rank on report quality and keep
-              100% of direct Stripe payouts.
-            </p>
+            <h1>Testing Suite</h1>
           </div>
           <div className="testing-row">
             {person ? (
@@ -602,7 +594,7 @@ export function TestingDirectory() {
                                 className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}
                               >
                                 {isPaid
-                                  ? `${formatCents(card.bountyPerTesterCents, true)} / Report · 0% Fee`
+                                  ? `${formatCents(card.bountyPerTesterCents, true)} / report`
                                   : "Free"}
                               </span>
                             </td>
@@ -721,59 +713,18 @@ export function TestingDirectory() {
               </section>
             )}
 
-            <section className="testing-ledger" aria-labelledby="testing-terms-heading">
-              <div className="testing-ledger-head">
-                <h2 id="testing-terms-heading">What Foundry Takes</h2>
-                <span className="testing-zero-fee-badge">0%</span>
-              </div>
-
-              <dl className="testing-ledger-list">
-                <div>
-                  <dt>Platform fee</dt>
-                  <dd className="testing-num is-good">0%</dd>
-                </div>
-                <div>
-                  <dt>Paid access</dt>
-                  <dd>3 Free -&gt; Proven</dd>
-                </div>
-                <div>
-                  <dt>Report preview</dt>
-                  <dd>50% sample first</dd>
-                </div>
-                <div>
-                  <dt>Binary builds</dt>
-                  <dd>Package X-Ray scanned</dd>
-                </div>
-                <div>
-                  <dt>Review deadline</dt>
-                  <dd className="testing-num">72h creator window</dd>
-                </div>
-                {viewerTier && (
+            {viewerTier && (
+              <section className="testing-ledger" aria-label="Your tester rank">
+                <dl className="testing-ledger-list">
                   <div>
                     <dt>Your rank</dt>
                     <dd>
                       <TierBadge tier={viewerTier} />
                     </dd>
                   </div>
-                )}
-              </dl>
-
-              <div className="testing-ledger-actions">
-                <button
-                  type="button"
-                  className="testing-proof-action"
-                  onClick={() => {
-                    setFilter("free");
-                    updateUrl({ filter: "free" });
-                  }}
-                >
-                  Free starter tests
-                </button>
-                <Link className="testing-proof-action" to="/compare/playtesting-platforms">
-                  Compare platforms <ArrowRight size={12} aria-hidden="true" />
-                </Link>
-              </div>
-            </section>
+                </dl>
+              </section>
+            )}
           </aside>
         </div>
       </div>

@@ -184,7 +184,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
     <div className="alloy-page alloy-pane-page alloy-home-page alloy-home-newcomer">
       <PageTitle
         title="Studio Home"
-        description="Devlogs from Foundry builders. Create a Hub when your team needs rooms, boards, and file review."
+        description="Devlogs from Foundry builders."
       >
         <Link className="alloy-primary" to={alloyPath("/alloy/pulse")}>
           <Pulse size={16} aria-hidden="true" />

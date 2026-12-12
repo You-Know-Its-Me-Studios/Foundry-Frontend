@@ -225,26 +225,26 @@ function QuickStartStrip() {
     {
       key: "project",
       to: "/projects",
-      title: "Build or Join a Project",
-      body: "Browse open roles with written terms, or start a project from scratch or GitHub."
+      title: "Projects",
+      body: "Browse open roles or start a project."
     },
     {
       key: "testing",
       to: "/testing",
-      title: "Test Builds & Earn or Post a Test",
-      body: "Playtest builds for 0%-fee direct payouts, or post your build for reports."
+      title: "Testing",
+      body: "Test builds or collect playtest reports."
     },
     {
       key: "store",
       to: "/workspace/store",
-      title: "Sell Tools or Ship a Game",
-      body: "Sell tools, assets, or courses with Package X-Ray, or ship a browser game on Glint."
+      title: "Store & Games",
+      body: "Sell tools, assets, or courses, or publish on Glint."
     },
     {
       key: "browse-profile",
       to: "/marketplace",
-      title: "Browse Tools & Build Profile",
-      body: "Download inspected tools and assets, or set up your profile and links."
+      title: "Marketplace & Profile",
+      body: "Browse downloads or update your profile."
     }
   ];
   return (
@@ -703,7 +703,7 @@ function ActiveWork({
     startNewDoors.push({
       key: "testing",
       title: "Playtest or Post a Build",
-      body: "Earn 0%-fee direct payouts or collect structured feedback on your build.",
+      body: "Test builds or collect playtest reports.",
       to: "/testing"
     });
   }
@@ -711,7 +711,7 @@ function ActiveWork({
     startNewDoors.push({
       key: "store",
       title: "Open My Store",
-      body: "Sell tools, assets, or courses checked by Package X-Ray.",
+      body: "Sell tools, assets, or courses.",
       to: "/workspace/store"
     });
   }
@@ -719,7 +719,7 @@ function ActiveWork({
     startNewDoors.push({
       key: "profile",
       title: "Set Up Profile & Links",
-      body: "Publish your portfolio, 3D business card, resume, and Link-in-Bio.",
+      body: "Portfolio, 3D card, resume, and links.",
       to: "/workspace/profile"
     });
   }
@@ -727,7 +727,7 @@ function ActiveWork({
     startNewDoors.push({
       key: "library",
       title: "Browse Marketplace",
-      body: "Download inspected dev tools, asset packs, and templates.",
+      body: "Dev tools, asset packs, and templates.",
       to: "/marketplace"
     });
   }
@@ -799,11 +799,10 @@ function ActiveWork({
           <KpiCard
             label="Tests"
             figure={totalTestsFigure.toLocaleString()}
-            badge={<Badge tone="active">0% fee</Badge>}
             meta={
               testing
                 ? `${hostedTests.length} hosted · ${activeClaims.length} active${pendingTestReviews > 0 ? ` · ${pendingTestReviews} to review` : ""}`
-                : "0%-fee direct payouts & feedback"
+                : "Claims and posted builds"
             }
             to="/workspace/testing"
             action="Open My Tests"
@@ -1015,7 +1014,7 @@ function ActiveWork({
           <header className="ws-bento-card-head">
             <div className="ws-card-title-group">
               <Storefront size={16} aria-hidden="true" />
-              <h2 id="ws-store-heading">Store &amp; Payout Split</h2>
+              <h2 id="ws-store-heading">Store</h2>
             </div>
             <Link className="text-link small" to="/workspace/store">
               Open My Store
@@ -1077,7 +1076,6 @@ function ActiveWork({
             <div className="ws-card-title-group">
               <Flask size={16} aria-hidden="true" />
               <h2 id="ws-tests-heading">Tests</h2>
-              <Badge tone="active">0% Foundry Fee</Badge>
             </div>
             <Link className="text-link small" to="/workspace/testing">
               Open My Tests
@@ -1110,7 +1108,7 @@ function ActiveWork({
           </div>
 
           <p className="workspace-overview-meta">
-            Human playtests with bug export to Alloy Kanban and 0% Foundry fee on payouts.
+            Post builds for playtests or review submitted reports.
           </p>
 
           <div className="ws-card-actions">

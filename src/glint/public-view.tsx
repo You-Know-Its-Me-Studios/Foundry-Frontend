@@ -634,7 +634,7 @@ export function GlintHomeView({ home, passBand }: { home: GlintHomeData; passBan
         <div className="glint-band-copy">
           <h2>Test unreleased Glint builds</h2>
           <p>
-            Play draft browser builds before launch, file structured bug reports with verified playtime, and earn 0%-fee bounties or merit rank on Foundry.
+            Play draft builds before launch and submit bug reports on Foundry.
           </p>
         </div>
         <a className="glint-button" href={foundryUrl("/testing?target=glint")}>
@@ -889,8 +889,7 @@ export function PassHeader() {
     <header className="glint-pass-head">
       <h1>Glint Pass</h1>
       <p className="glint-lede">
-        Unmetered browser play on every free game. Hosting browser builds and multiplayer relays costs money; Glint Pass covers the
-        servers and is included with paid Foundry plans. Paid games are bought once directly from their creators.
+        Unlimited browser play on free games. Included with Pro and Studio plans.
       </p>
     </header>
   );

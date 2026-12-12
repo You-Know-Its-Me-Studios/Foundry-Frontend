@@ -63,7 +63,7 @@ function MarketplaceCreatorPrompt() {
   return (
     <BrowseCreatorPrompt
       title="List your tools or assets"
-      body="Free to list. Package X-Ray inspects uploaded files, and paid sales pay out through Stripe."
+      body="Publish a game, tool, or asset."
       action={
         <Link
           className="button subtle small"
@@ -165,12 +165,7 @@ export function Marketplace() {
     <PageFrame className="browse-page commerce-marketplace-page">
       <header className="market-compact-header">
         <div className="market-header-copy">
-          <p className="market-page-eyebrow">Foundry / Marketplace</p>
           <h1>Marketplace</h1>
-          <p>
-            Tools, assets, templates, and indie releases. Every package is X-Rayed before download,
-            and every listing prints its payout split.
-          </p>
         </div>
         <div className="market-header-actions">
           <Link

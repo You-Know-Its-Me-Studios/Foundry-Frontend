@@ -90,15 +90,14 @@ function projectHasPlayableBuild(project: Project): boolean {
   );
 }
 
-/** Compact 0% Merit-Ranked Testing Suite summary panel cleanly nested below the Projects table. */
+/** Compact Testing Suite summary panel nested below the Projects table. */
 function EmbeddedTestingSuitePanel({ items }: { items: PublicTestRequestCard[] }) {
   return (
     <section className="project-embedded-testing" aria-labelledby="projects-testing-suite-heading">
       <header className="project-embedded-head">
         <div className="project-embedded-title">
           <Flask size={15} aria-hidden="true" />
-          <h2 id="projects-testing-suite-heading">0% Merit-Ranked Testing Suite</h2>
-          <span className="project-zero-fee-pill">0% fee</span>
+          <h2 id="projects-testing-suite-heading">Testing Suite</h2>
         </div>
         <div className="project-embedded-links">
           <Link className="text-link small" to="/testing/new">
@@ -159,8 +158,8 @@ function EmbeddedTestingSuitePanel({ items }: { items: PublicTestRequestCard[] }
           </div>
           <div className="project-ladder-step">
             <span className="project-ladder-code">TIER 02</span>
-            <strong>Proven Rank Unlocked</strong>
-            <span>Claim paid bounties with direct Stripe payout and 0% Foundry fee.</span>
+            <strong>Proven Rank</strong>
+            <span>Claim paid playtests with direct Stripe payouts.</span>
           </div>
           <div className="project-ladder-step">
             <span className="project-ladder-code">TIER 03</span>
@@ -678,12 +677,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
           <header className="project-compact-header">
             <div className="project-header-copy">
               <h1>Projects &amp; Recruiting</h1>
-              <p>Open projects, recruiting roles, and 0%-fee playtesting.</p>
             </div>
             <div className="project-header-actions">
               <Link className="button subtle small" to="/testing">
                 <Flask size={14} aria-hidden="true" />
-                0% Testing Suite
+                Testing Suite
               </Link>
               <Link className="button small" to="/projects/new">
                 + Post a project

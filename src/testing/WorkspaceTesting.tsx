@@ -243,7 +243,7 @@ export function WorkspaceTesting() {
         <PageHead
           eyebrow="Workspace · Testing"
           title="My Tests"
-          body="Your earned Tester Rank, active claims, hosted build requests, and direct 0%-fee Stripe payments."
+          body="Tester rank, active claims, and posted builds."
           actions={
             <div className="testing-row">
               <Link className={hostedRequests.length > 0 ? "button subtle" : "button"} to="/testing">

@@ -463,9 +463,9 @@ export function TestingCreate() {
     <PageFrame>
       <div className="testing-root">
         <PageHead
-          eyebrow="Foundry Testing · 0% Platform Fee"
+          eyebrow="Testing Suite"
           title="Post a Test Request"
-          body="Build strict, curated tasks with character floors, evidence rules, and minimum testing time."
+          body="Set tasks, target platform, and payout."
           actions={
             <div className="testing-row">
               <button

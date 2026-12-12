@@ -345,7 +345,7 @@ export function HubHeader({
             className="alloy-secondary alloy-hub-header-test"
             to={foundryUrl(`/testing/new?hubId=${encodedId}`)}
             aria-label="Send Build to Testers"
-            data-tooltip="Post a build from this Hub to the 0%-fee Tester Suite"
+            data-tooltip="Post a build to Testing Suite"
           >
             <Flask size={15} aria-hidden="true" />
             <span className="alloy-hub-header-ctx-full">Send Build to Testers</span>

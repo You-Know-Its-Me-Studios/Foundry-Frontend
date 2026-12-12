@@ -727,8 +727,7 @@ function StudioGameWorkspace({
             )}
             <Section title="Human Playtesting" id="playtest">
               <p className="glint-muted">
-                Send a draft or live build to Foundry Testing for 0%-fee human playtests with verified playtime and crash
-                logs.
+                Send a draft or live build to Testing Suite for playtest reports.
               </p>
               <div className="glint-actions">
                 <a

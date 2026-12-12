@@ -102,11 +102,7 @@ export function CreatorStreamDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">LIVE STREAMS</div>
-            <h1 className="cp-display cp-display-xl">Live Build Sessions</h1>
-            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 620, fontSize: 13.5 }}>
-              Watch devs build in any engine. Pitch ideas into the queue and follow shipped checkpoints.
-            </p>
+            <h1 className="cp-display cp-display-xl">Live Streams</h1>
           </div>
           {data.session.profileId && (
             <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>

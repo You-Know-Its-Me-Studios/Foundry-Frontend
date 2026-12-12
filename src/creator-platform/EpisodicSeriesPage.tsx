@@ -80,12 +80,7 @@ export function EpisodicSeriesDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">WEEKLY EPISODES</div>
             <h1 className="cp-display cp-display-xl">Weekly Episodes</h1>
-            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
-              Playable episodes released weekly with carried saves, drop timers, cliffhanger polls, and Spoiler Shield
-              theory boards.
-            </p>
           </div>
           {data.session.profileId && (
             <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>

@@ -345,9 +345,6 @@ export function GlintRooms() {
     <div className="glint-page glint-rooms">
       <header className="glint-page-head">
         <h1>Rooms</h1>
-        <p className="glint-lede">
-          Open multiplayer rooms you can join now, or start a room from any online game.
-        </p>
       </header>
 
       <section className="glint-rooms-live" aria-label="Open rooms">

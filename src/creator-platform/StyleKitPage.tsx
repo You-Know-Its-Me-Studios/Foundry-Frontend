@@ -171,12 +171,7 @@ export function StyleKitDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-kicker">STYLE KITS &amp; PIPELINES</div>
             <h1 className="cp-display cp-display-xl">Style Kits &amp; Pipelines</h1>
-            <p className="cp-muted" style={{ margin: "4px 0 0", maxWidth: 640, fontSize: 13.5 }}>
-              Creator-owned art pipelines, shader rigs, and workflow kits. Every listing includes Package X-Ray
-              inspection, plain licensing, and payout splits.
-            </p>
           </div>
           {data.session.profileId && (
             <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>

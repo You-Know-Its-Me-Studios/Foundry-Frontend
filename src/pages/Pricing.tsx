@@ -284,7 +284,7 @@ export function Pricing() {
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
         title="Pricing"
-        body="$0 per collaborator seat. 0% Foundry fee on Testing Suite. Paid plans and flat sales fees cover hosting directly."
+        body="Plans and fees."
         actions={billingPeriod || undefined}
       />
       <DataState

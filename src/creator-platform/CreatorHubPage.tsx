@@ -275,9 +275,6 @@ export function CreatorHubPage() {
               )}
             </div>
             <h1 className="cp-display cp-display-xl">Live &amp; Play</h1>
-            <p className="cp-muted" style={{ maxWidth: 680, margin: "4px 0 0", fontSize: 13.5 }}>
-              Showdowns, build streams, crowd-built browser games, weekly episodes, and sprints backed by players.
-            </p>
           </div>
           <div className="cp-row">
             <Link to="/live" className="cp-btn cp-btn-primary cp-btn-sm">

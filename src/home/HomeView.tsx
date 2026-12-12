@@ -29,7 +29,7 @@ const roomStripItems = [
     index: "01",
     surface: "foundry" as const,
     name: "Foundry",
-    summary: "Public projects, X-Ray inspected downloads, and 0%-fee playtesting.",
+    summary: "Projects, marketplace, and testing.",
     links: [
       { label: "Marketplace", to: "/marketplace" },
       { label: "Projects", to: "/projects" },
@@ -41,7 +41,7 @@ const roomStripItems = [
     index: "02",
     surface: "alloy" as const,
     name: "Alloy",
-    summary: "Team hubs with chat rooms, Kanban boards, visual diffs, and Pulse devlogs.",
+    summary: "Team chat, boards, and devlogs.",
     links: [
       { label: "Hubs", to: "/alloy" },
       { label: "Pulse", to: "/alloy/pulse" }
@@ -51,7 +51,7 @@ const roomStripItems = [
     index: "03",
     surface: "glint" as const,
     name: "Glint",
-    summary: "Instant HTML5 and WebGL browser games, game jams, and creator studio.",
+    summary: "Browser games, jams, and SDK.",
     links: [
       { label: "Arcade", to: "/glint" },
       { label: "Studio", to: "/glint/studio" }
@@ -62,22 +62,22 @@ const roomStripItems = [
 const instantTools = [
   {
     title: "Package X-Ray",
-    summary: "Inspect any .zip for readable source, outbound hosts, and SHA-256.",
+    summary: "Inspect a .zip archive.",
     to: "/try/package-xray"
   },
   {
     title: "3D Business Card",
-    summary: "Export a live QR card, contact file, and print-ready PDF.",
+    summary: "QR card and printable PDF.",
     to: "/business-card"
   },
   {
     title: "GitHub Importer",
-    summary: "Create a Foundry project page and open roles from a public repo.",
+    summary: "Import a public repo.",
     to: "/try/github-import"
   },
   {
     title: "Resume Builder",
-    summary: "Format and export a developer or game-dev resume as PDF.",
+    summary: "Export a developer resume.",
     to: "/try/resume"
   }
 ] as const;
@@ -424,7 +424,7 @@ export function HomeView({
           {marketplaceState.status === "populated" ? (
             <ul
               className="front-market-grid front-live-rows"
-              aria-label="Latest inspected Marketplace listings"
+              aria-label="Latest Marketplace listings"
             >
               {marketplaceState.items.slice(0, 4).map(item => (
                 <li key={item.id}>
@@ -475,13 +475,9 @@ export function HomeView({
                       <strong className="front-market-card-title">{item.title}</strong>
                       <div className="front-market-card-foot">
                         <span className="front-market-card-price">{item.priceLabel}</span>
-                        {item.isFree ? (
-                          <span className="front-market-action">
-                            Open <ArrowRight size={12} aria-hidden="true" />
-                          </span>
-                        ) : (
-                          <span className="front-market-meta">Up to 97% to creator</span>
-                        )}
+                        <span className="front-market-action">
+                          View <ArrowRight size={12} aria-hidden="true" />
+                        </span>
                       </div>
                     </div>
                   </Link>
@@ -490,12 +486,9 @@ export function HomeView({
             </ul>
           ) : (
             <div className="front-market-honest-bar">
-              <p className="front-live-honest">
-                Every uploaded ZIP is scanned by Package X-Ray for readable source, outbound hosts,
-                and SHA-256 before download.
-              </p>
-              <Link className="front-quiet-link" to="/try/package-xray">
-                Open Package X-Ray <ArrowRight size={13} aria-hidden="true" />
+              <p className="front-live-honest">No listings published yet.</p>
+              <Link className="front-quiet-link" to="/marketplace/sell">
+                Sell <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -672,7 +665,6 @@ export function HomeView({
                 <header className="front-band-head">
                   <div className="front-band-title-wrap">
                     <h2 id="front-testing-title">Testing Suite</h2>
-                    <span className="front-zero-fee-inline">0% fee</span>
                   </div>
                   <Link className="front-quiet-link" to="/testing">
                     All runs <ArrowRight size={13} aria-hidden="true" />
@@ -751,7 +743,6 @@ export function HomeView({
               <div className="front-band-title-wrap">
                 <span className="front-surface-mark" aria-hidden="true" />
                 <h2 id="front-alloy-heading">Alloy Pulse</h2>
-                <span className="front-mono-label">$0 / seat</span>
               </div>
               <div className="front-band-links">
                 <Link className="front-quiet-link" to="/alloy">
@@ -842,28 +833,6 @@ export function HomeView({
             </div>
           </section>
         )}
-
-        <div className="front-economics" aria-label="Platform fees">
-          <div className="front-economics-facts">
-            <span>$0 collaborator seats</span>
-            <span className="front-sep" aria-hidden="true">
-              ·
-            </span>
-            <span>0% fee on playtesting</span>
-            <span className="front-sep" aria-hidden="true">
-              ·
-            </span>
-            <span>Up to 97% creator payout</span>
-          </div>
-          <div className="front-economics-links">
-            <Link className="front-quiet-link" to="/pricing">
-              Pricing <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-            <Link className="front-quiet-link" to="/about">
-              About
-            </Link>
-          </div>
-        </div>
       </div>
 
       <FoundryFooter compact />
