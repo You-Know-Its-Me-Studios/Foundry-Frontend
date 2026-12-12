@@ -211,6 +211,9 @@ describe("AmityWidget", () => {
     await flush();
     expect(document.body.textContent).toContain("Verify your email to use Amity AI");
     expect(document.body.querySelector('a[href="/glint/verify-email"]')).toBeTruthy();
+    const compareLink = document.body.querySelector('a[href="/pricing"]');
+    expect(compareLink).toBeTruthy();
+    expect(compareLink?.getAttribute("target")).toBeNull();
     expect(state.request).not.toHaveBeenCalled();
   });
 
@@ -316,6 +319,9 @@ describe("AmityWidget", () => {
     await flush();
 
     expect(document.body.textContent).toContain("25 credits");
+    const creditsLink = document.body.querySelector('a.amity-widget-credits-link');
+    expect(creditsLink?.getAttribute("href")).toBe("/alloy/amity/usage");
+    expect(creditsLink?.getAttribute("target")).toBeNull();
     expect(document.body.textContent).toContain("Update VoltBreach description");
     expect(document.body.querySelector('a[href*="/messages/"]')).toBeNull();
     expect(document.body.textContent).not.toContain("Your conversation stays synced with Alloy.");
@@ -497,5 +503,75 @@ describe("AmityWidget", () => {
     });
     await flush();
     expect(document.body.querySelector("#amity-widget-dialog")).toBeNull();
+  });
+
+  it("keeps cross-surface Amity answer links in-app on the unified domain", async () => {
+    state.account = {
+      id: "acc-links",
+      profileId: "p-links",
+      email: "builder@example.test",
+      emailVerified: true
+    };
+    state.request.mockImplementation(async (path: string) => {
+      if (path.startsWith("/amity/conversation/messages")) {
+        return {
+          conversation: {
+            id: "alloy-amity-plinks",
+            kind: "dm",
+            service: "amity",
+            subject: "Amity AI",
+            participantIds: ["p-links"],
+            readAt: {}
+          },
+          messages: [
+            {
+              id: "m-links",
+              conversationId: "alloy-amity-plinks",
+              senderId: "amity-ai",
+              body: "Check [Hub](https://alloy.joinfoundry.xyz/hubs/h1), [Orbital](https://glint.joinfoundry.xyz/games/orbital-hopper), and [Play](/glint/games/drift-run).",
+              createdAt: "2026-11-30T10:00:00Z",
+              amityRequestId: "req-links"
+            }
+          ],
+          nextBefore: null,
+          requests: []
+        };
+      }
+      if (path === "/amity/usage") {
+        return {
+          eligible: true,
+          upgradeHref: "/pricing",
+          allowedModes: ["fast"],
+          enabled: true,
+          fullAccess: false,
+          balanceMicroUsd: 250000,
+          balanceCredits: 25,
+          includedCredits: 25,
+          reservedCredits: 0,
+          reversalDebtCredits: 0
+        };
+      }
+      return {};
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(MemoryRouter, null, createElement(AmityWidgetDialog, { surface: "glint" }))
+      );
+    });
+    await flush();
+
+    const creditsLink = document.body.querySelector("a.amity-widget-credits-link");
+    expect(creditsLink?.getAttribute("href")).toBe("/alloy/amity/usage");
+    expect(creditsLink?.getAttribute("target")).toBeNull();
+
+    const hubLink = document.body.querySelector('a[href="/alloy/hubs/h1"]');
+    const orbitalLink = document.body.querySelector('a[href="/glint/games/orbital-hopper"]');
+    const driftLink = document.body.querySelector('a[href="/glint/games/drift-run"]');
+    expect(hubLink?.getAttribute("target")).toBeNull();
+    expect(orbitalLink?.getAttribute("target")).toBeNull();
+    expect(driftLink?.getAttribute("target")).toBeNull();
+    expect(document.body.querySelector('a[href*="alloy.joinfoundry.xyz"]')).toBeNull();
+    expect(document.body.querySelector('a[href*="glint.joinfoundry.xyz"]')).toBeNull();
   });
 });

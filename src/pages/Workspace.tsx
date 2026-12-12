@@ -961,10 +961,11 @@ function ProfileSettingsEditor() {
   );
 }
 
-export function Settings() {
+export function Settings({ embedded = false }: { embedded?: boolean }) {
   const [params] = useSearchParams();
   const requestedTab = params.get("tab");
   if (
+    !embedded &&
     requestedTab &&
     ["profile", "portfolio", "experience", "availability"].includes(requestedTab)
   ) {
@@ -973,10 +974,10 @@ export function Settings() {
     const search = next.toString();
     return <Navigate replace to={`/workspace/profile${search ? `?${search}` : ""}`} />;
   }
-  return <PrivacySettingsEditor />;
+  return <PrivacySettingsEditor embedded={embedded} />;
 }
 
-function PrivacySettingsEditor() {
+function PrivacySettingsEditor({ embedded = false }: { embedded?: boolean }) {
   const person = usePerson()!;
   const { data, services } = useApp();
   const task = useTask();
@@ -1073,18 +1074,8 @@ function PrivacySettingsEditor() {
       </div>
     </div>
   );
-  return (
-    <AccountPage
-      title="Privacy"
-      body="Control who can view your profile, whether your time zone is shown, and who you have blocked."
-      className="foundry-profile foundry-profile-privacy"
-      actions={
-        <Link className="button subtle small" to="/workspace/profile">
-          Edit Profile &amp; Resume
-        </Link>
-      }
-      footer={saveFooter}
-    >
+  const body = (
+    <>
       {privacyBlocker.state === "blocked" && (
         <Modal
           title="Leave Unsaved Privacy Changes?"
@@ -1192,10 +1183,17 @@ function PrivacySettingsEditor() {
                 />
                 <span>Show Time Zone</span>
               </label>
-              <Link className="text-link small" to="/workspace/notifications/preferences">
-                Notification Preferences
-              </Link>
+              {embedded ? (
+                <a className="text-link small" href="#notifications">
+                  Notification Preferences
+                </a>
+              ) : (
+                <Link className="text-link small" to="/workspace/notifications/preferences">
+                  Notification Preferences
+                </Link>
+              )}
             </div>
+            {embedded && <div className="unified-inline-save-bar">{saveFooter}</div>}
           </div>
         </section>
         <section className="settings-band" aria-labelledby="privacy-blocked-heading">
@@ -1244,6 +1242,28 @@ function PrivacySettingsEditor() {
           </p>
         )}
       </form>
+    </>
+  );
+  if (embedded) {
+    return (
+      <div className="unified-settings-subpage foundry-profile foundry-profile-privacy">
+        {body}
+      </div>
+    );
+  }
+  return (
+    <AccountPage
+      title="Privacy"
+      body="Control who can view your profile, whether your time zone is shown, and who you have blocked."
+      className="foundry-profile foundry-profile-privacy"
+      actions={
+        <Link className="button subtle small" to="/workspace/profile">
+          Edit Profile &amp; Resume
+        </Link>
+      }
+      footer={saveFooter}
+    >
+      {body}
     </AccountPage>
   );
 }

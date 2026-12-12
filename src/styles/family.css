@@ -1,15 +1,17 @@
-/* What every Foundry interface shares, and nothing else:
- * 0. the slim 52px top utility bar: rail toggle, apps & section breadcrumb on the left, search in
- *    the middle, then theme control, Amity, Messages, Notifications and account on the right,
+/* Shared top bar and floating layer across Foundry, Alloy, and Glint:
+ * 0. the slim 48px unified breadcrumb top bar: sidebar toggle + crisp route breadcrumb on the left,
+ *    compact PlatformSearch in the center, then Sun/Moon theme menu, Amity, Notifications and
+ *    account menu (or Sign in + Signal Yellow Start free) on the right,
  * 1. the account portrait,
- * 2. the Switch product list inside Account,
+ * 2. the compact mobile product switcher,
  * 3. the two-band keyboard focus ring,
  * 4. the account ownership line,
- * 5. the floating layer every bar control opens (menus, popovers, the phone drawer).
+ * 5. the floating layer every bar control opens (menus, popovers, drawers).
  * Theme-aware across light (warm bone/paper) and dark (matte charcoal/graphite) with crisp 1px
  * hairlines and zero glass/aurora gimmicks. */
 
 :root {
+  --family-bar-height: 48px;
   --focus-inner: #f8f8f4;
   --focus-outer: #141418;
   --focus-ring: var(--focus-outer);
@@ -23,10 +25,7 @@
   --theme-backdrop: rgba(8, 10, 12, 0.72);
 }
 
-/* Cue 3. A white band against the control and a black band outside it (reversed on dark grounds),
- * so the ring reads on paper, on panes and over game art alike. It marks keyboard navigation only:
- * browsers treat a click into a text field as focus-visible, so a click or tap (data-input-mode,
- * app/keyboardFocus.ts) hides it. The :where() keeps the gate from adding specificity. */
+/* Cue 3. Two-band keyboard focus ring readable across light, dark, and media surfaces. */
 :where(:root:not([data-input-mode="pointer"]))
   :where(a, button, input, select, textarea, summary, [tabindex], [contenteditable="true"]):focus-visible {
   outline: 2px solid var(--focus-outer);
@@ -35,8 +34,7 @@
   transition: none;
 }
 
-/* Cue 0. The slim 52px top utility bar: crisp flat theme surface over a 1px hairline, full width,
- * 14px in from each side (12px on phones). */
+/* Cue 0. Slim 48px breadcrumb top bar beside the unified left siderail. */
 .family-bar {
   --family-bar-bg: var(--surface-1);
   --family-bar-bg-solid: var(--surface-1);
@@ -50,7 +48,7 @@
   --family-bar-accent: var(--bar-accent, var(--accent));
   --family-bar-on-accent: var(--on-accent);
   --family-bar-warning: var(--warning);
-  --family-bar-pad: 14px;
+  --family-bar-pad: 16px;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -63,188 +61,163 @@
   box-shadow: none;
   color: var(--family-bar-ink);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.4;
 }
-:root:not([data-theme="dark"]) .family-bar .family-app-foundry-wordmark {
-  --foundry-wing-1: #fcc800;
-  --foundry-wing-2: #e5b500;
-  --foundry-wing-3: #cca000;
-  --foundry-stem-1: #141418;
-  --foundry-stem-2: #141418;
-  --foundry-word-ink: #141418;
-}
-:root:not([data-theme="dark"]) .family-bar .alloy-brand-mark.family-app-mark {
-  --alloy-accent-1: #0d8278;
-  --alloy-accent-2: #0d8278;
-  --alloy-accent-3: #0b6e66;
-  --alloy-steel-1: #4e5258;
-  --alloy-steel-2: #141418;
-}
-:root:not([data-theme="dark"]) .family-bar .glint-mark.family-app-mark {
-  --glint-star-1: #4d7c0f;
-  --glint-star-2: #3f6212;
-  --glint-star-3: #15803d;
-  --glint-core: #f8f8f4;
-  --glint-letters: #141418;
-}
-:root[data-theme="dark"] .family-bar .family-app-foundry-wordmark {
-  --foundry-wing-1: #fcc800;
-  --foundry-wing-2: #fcc800;
-  --foundry-wing-3: #e5b500;
-  --foundry-stem-1: #ece8e0;
-  --foundry-stem-2: #b2b6bc;
-  --foundry-word-ink: #ece8e0;
+.family-bar[data-has-rail="true"] {
+  margin-inline-start: var(--app-rail-width, 0px);
+  width: calc(100% - var(--app-rail-width, 0px));
+  transition:
+    margin-inline-start 160ms var(--ease-editorial),
+    width 160ms var(--ease-editorial);
 }
 .family-bar-inner {
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  height: var(--family-bar-height, 52px);
+  height: var(--family-bar-height, 48px);
   box-sizing: border-box;
   padding: 0 var(--family-bar-pad);
+}
+.family-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .family-bar-rail-toggle {
   flex: none;
   margin-left: -4px;
 }
+.family-bar-rail-icon-mobile {
+  display: none;
+}
 .family-bar-rail-toggle[data-theater="true"] {
-  border: 1px solid var(--accent-border);
+  border-color: var(--accent-border);
   background: var(--accent-tint);
   color: var(--ink);
 }
+
+/* Compact Foundry brand mark shown in the top bar only when the left rail is absent,
+ * in Theater Mode, or on mobile (< 960px). */
+.family-bar-brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--family-bar-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.family-bar-brand.is-visible {
+  display: inline-flex;
+}
+.family-bar-brand:hover {
+  color: var(--family-bar-ink);
+  text-decoration: none;
+}
+.family-bar-brand-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--accent);
+}
+.family-bar-brand-mark.foundry-brand-mark {
+  --foundry-wing-1: #141418;
+  --foundry-wing-2: #141418;
+  --foundry-wing-3: #141418;
+  --foundry-stem-1: #141418;
+  --foundry-stem-2: #141418;
+  width: 14px;
+  height: 14px;
+}
+.family-bar-brand-word {
+  font: 700 14.5px/1 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--family-bar-ink);
+}
+
+/* Crisp route breadcrumb (e.g. Foundry / Discover, Alloy / Hubs, Glint / Arcade). */
 .family-bar-breadcrumb {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
+  overflow: hidden;
   color: var(--family-bar-muted);
-  font: 500 13px/1 var(--font-sans);
+  font: 500 13px/1.2 var(--font-sans);
   white-space: nowrap;
 }
+.family-bar-breadcrumb-link,
+.family-bar-breadcrumb-root {
+  overflow: hidden;
+  max-width: 160px;
+  color: var(--family-bar-muted);
+  text-decoration: none;
+  text-overflow: ellipsis;
+}
+.family-bar-breadcrumb-link:hover {
+  color: var(--family-bar-ink);
+  text-decoration: none;
+}
 .family-bar-breadcrumb-sep {
+  flex: none;
   color: var(--ink-3);
+  font-weight: 400;
 }
 .family-bar-breadcrumb-current {
   overflow: hidden;
-  max-width: 180px;
+  max-width: 240px;
   color: var(--family-bar-ink);
   font-weight: 600;
   text-overflow: ellipsis;
 }
-@media (max-width: 959px) {
-  .family-bar-breadcrumb {
-    display: none;
-  }
-}
-.family-apps {
-  display: flex;
-  align-items: stretch;
-  align-self: stretch;
-  flex: none;
-  min-width: 0;
-  /* The first app's name, not its padding, starts cleanly on the left edge when no rail toggle precedes it. */
-  margin-left: -10px;
-}
-.family-bar-rail-toggle + .family-apps {
-  margin-left: 0;
-}
-.family-app {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 10px;
-  color: var(--family-bar-muted);
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.family-app:hover {
-  color: var(--family-bar-ink);
-  text-decoration: none;
-}
-/* Visually quiet inactive apps (Glint Arcade) while preserving all 3 app links for pre-paint parity. */
-.family-bar[data-quiet-apps="true"] .family-app:not([aria-current="page"]) {
-  opacity: 0.62;
-  transition: opacity 140ms ease, color 140ms ease;
-}
-.family-bar[data-quiet-apps="true"] .family-app:not([aria-current="page"]):hover,
-.family-bar[data-quiet-apps="true"] .family-app:not([aria-current="page"]):focus-visible {
-  opacity: 1;
-}
-/* The current app: crisp ink over a clean 2px flat accent bar, zero bloom or glow. */
-.family-app[aria-current="page"] {
-  background: transparent;
-  color: var(--family-bar-ink);
-}
-.family-app[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  right: 8px;
-  bottom: 0;
-  left: 8px;
-  height: 2px;
-  border-radius: 0;
-  background: var(--family-bar-accent, var(--accent));
-  box-shadow: none;
-}
-.family-app-foundry-wordmark {
-  display: block;
-  width: auto;
-  max-width: none;
-  height: 20px;
-  transform: translateY(-0.5px);
-}
-.family-app-word {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-transform: none;
-}
-.family-app-sub {
-  margin-left: 2px;
-  padding-left: 8px;
-  border-left: 1px solid var(--family-bar-field-edge);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.family-app .alloy-brand-mark.family-app-mark {
-  width: 22px;
-  height: 15px;
-}
-.family-app .glint-mark.family-app-mark {
-  width: 18px;
-  height: 18px;
-}
-.family-app-unread {
-  display: inline-grid;
-  place-items: center;
-  min-width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: 700 11px/16px var(--font-sans);
-  font-variant-numeric: tabular-nums;
-}
 
-/* The middle: the app's search, at most 560px, centred in the room the sides leave. */
+/* Center/Right global search field sized sleekly for the 48px top bar. */
 .family-bar-search {
   position: relative;
-  flex: 1 1 280px;
-  max-width: 560px;
+  flex: 1 1 220px;
+  max-width: 420px;
   min-width: 0;
   margin: 0 auto;
   color: var(--family-bar-muted);
 }
+.family-bar .platform-search .platform-search-icon {
+  left: 10px;
+}
+.family-bar .platform-search .platform-search-input {
+  height: 32px;
+  padding: 0 36px 0 32px;
+  border: 1px solid var(--family-bar-field-edge);
+  border-radius: var(--radius-md);
+  background: var(--family-bar-field-bg);
+  box-shadow: none;
+  color: var(--family-bar-ink);
+  font: 400 13px/1.2 var(--font-sans);
+}
+.family-bar .platform-search .platform-search-input:hover {
+  border-color: var(--line-strong);
+}
+.family-bar .platform-search .platform-search-input:focus {
+  border-color: var(--accent-border-strong);
+  box-shadow: 0 0 0 2px var(--accent-tint);
+}
+.family-bar .platform-search .platform-search-clear {
+  right: 3px;
+  width: 26px;
+  height: 26px;
+}
+.family-bar .platform-search .platform-search-kbd {
+  right: 8px;
+  padding: 1px 5px;
+  font-size: 11px;
+}
+
 .family-bar-spacer {
   flex: 1 1 0;
 }
@@ -261,13 +234,11 @@
   align-items: center;
   margin-right: 4px;
 }
-/* Phones only: from 768px the search field itself is in the bar. Paired with .family-bar-icon so
- * the icon button's own display rule (later in this file) can't show it on desktop. */
 .family-bar-icon.family-bar-search-toggle {
   display: none;
 }
 
-/* A search field in the bar: 36px, 6px corners, recessed ground field with a 1px hairline. */
+/* Standalone input field fallback inside the bar. */
 .family-bar-field {
   position: relative;
   display: block;
@@ -278,7 +249,7 @@
 .family-bar-field-icon {
   position: absolute;
   top: 50%;
-  left: 12px;
+  left: 10px;
   display: flex;
   color: var(--family-bar-placeholder);
   transform: translateY(-50%);
@@ -286,24 +257,24 @@
 }
 .family-bar-field :is(input, .family-bar-field-button) {
   width: 100%;
-  height: 36px;
+  height: 32px;
   min-height: 0;
   box-sizing: border-box;
-  padding: 0 14px 0 36px;
+  padding: 0 12px 0 32px;
   border: 1px solid var(--family-bar-field-edge);
   border-radius: var(--radius-md);
   background: var(--family-bar-field-bg);
   color: var(--family-bar-ink);
-  font: 400 14px/1.2 var(--font-sans);
+  font: 400 13px/1.2 var(--font-sans);
   text-align: left;
 }
 .family-bar-field :is(input, .family-bar-field-button)::placeholder {
   color: var(--family-bar-placeholder);
   opacity: 1;
 }
-/* Phones zoom into a focused field whose text is under 16px. */
 @media (max-width: 767px), (pointer: coarse) {
-  .family-bar-field input {
+  .family-bar-field input,
+  .family-bar .platform-search .platform-search-input {
     font-size: 16px;
   }
 }
@@ -314,33 +285,33 @@
   cursor: pointer;
 }
 .family-bar-field:has(kbd) :is(input, .family-bar-field-button) {
-  padding-right: 56px;
+  padding-right: 52px;
 }
 .family-bar-field kbd {
   position: absolute;
   top: 50%;
-  right: 10px;
-  padding: 2px 6px;
+  right: 8px;
+  padding: 1px 5px;
   border: 1px solid var(--family-bar-field-edge);
   border-radius: var(--radius-sm);
   color: var(--family-bar-muted);
-  font: 400 12px/1.2 var(--font-mono);
+  font: 400 11px/1.2 var(--font-mono);
   transform: translateY(-50%);
   pointer-events: none;
 }
 
-/* Signed out: Sign In as text, then Sign Up in flat Signal Yellow with black ink, 34px tall. */
+/* Signed out: clean Sign in + flat Signal Yellow Start free with black ink, 30px tall. */
 .family-bar-signin,
 .family-bar-signup {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
+  height: 30px;
   box-sizing: border-box;
-  padding: 0 14px;
+  padding: 0 11px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font: 600 13px/1 var(--font-sans);
+  font: 600 12.5px/1 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -352,36 +323,39 @@
 .family-bar-signin:hover {
   background: var(--family-bar-hover);
   color: var(--family-bar-ink);
+  text-decoration: none;
 }
 .family-bar-signup {
-  padding: 0 14px;
   border-color: var(--accent);
   background: var(--accent);
   box-shadow: none;
   color: var(--on-accent);
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 .family-bar-signup:hover {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
   box-shadow: none;
   color: var(--on-accent);
+  text-decoration: none;
 }
 .family-bar-signin + .family-bar-signup {
   margin-left: 4px;
 }
 
-/* Icon controls: 36px on desktop (44px under a coarse pointer), quiet until hovered. */
+/* Icon controls: 32px sleek desktop controls (40px under a coarse pointer). */
 .family-bar-icon {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
-  min-height: 36px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -389,10 +363,11 @@
   color: var(--family-bar-ink);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 .family-bar-icon > svg {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
 }
 .family-bar-icon:hover,
 .family-bar-icon:is([aria-expanded="true"], [aria-current="page"]) {
@@ -404,33 +379,34 @@
   cursor: default;
 }
 .family-bar-icon .amity-launcher-avatar {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 .family-bar-count {
   position: absolute;
-  top: 2px;
+  top: 1px;
   right: 0;
-  min-width: 16px;
-  height: 16px;
+  min-width: 15px;
+  height: 15px;
   box-sizing: border-box;
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
-  font: 700 11px/16px var(--font-sans);
+  font: 700 10px/15px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-/* The account: a round 28px portrait and a caret. */
+
+/* Account trigger: compact 26px round portrait + caret. */
 .family-bar-account {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   flex: none;
-  height: 36px;
+  height: 32px;
   margin-left: 2px;
-  padding: 0 6px 0 4px;
+  padding: 0 5px 0 3px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
@@ -443,12 +419,12 @@
   background: var(--family-bar-hover);
 }
 .family-bar .family-account-portrait {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--ground);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -457,18 +433,36 @@
 }
 @media (pointer: coarse) {
   .family-bar-icon {
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
   }
   .family-bar-account {
-    height: 44px;
+    height: 40px;
   }
 }
 
-/* Phones: the current app's name, then search, Amity, Notifications and the account. The other
- * apps, the theme and Messages are in the More drawer; search opens as a sheet under the bar. */
+/* Tablet & mobile (< 960px): desktop rail collapses off-canvas, so top bar spans 100%,
+ * switches toggle to menu icon, and displays the compact Foundry brand tile. */
+@media (max-width: 959px) {
+  .family-bar[data-has-rail="true"] {
+    margin-inline-start: 0;
+    width: 100%;
+  }
+  .family-bar-rail-icon-desktop {
+    display: none;
+  }
+  .family-bar-rail-icon-mobile {
+    display: block;
+  }
+  .family-bar-brand {
+    display: inline-flex;
+  }
+}
+
+/* Phones (<= 767px): compact top bar with drawer button, brand tile, current section,
+ * search sheet toggle, and account controls. */
 @media (max-width: 767px) {
   .family-bar {
     --family-bar-pad: 12px;
@@ -476,22 +470,27 @@
   .family-bar-inner {
     gap: 8px;
   }
-  .family-apps {
-    margin-left: -8px;
+  .family-bar-left {
+    gap: 6px;
   }
-  .family-app {
-    padding-inline: 8px;
+  .family-bar-breadcrumb-link,
+  .family-bar-breadcrumb-root,
+  .family-bar-breadcrumb-sep {
+    display: none;
   }
-  .family-app:not([aria-current="page"]),
+  .family-bar-breadcrumb-current {
+    max-width: 140px;
+    font-size: 13px;
+  }
   .family-bar-status,
   .family-bar-actions > .appearance-menu {
     display: none;
   }
   .family-bar-signin,
   .family-bar-signup {
-    height: 34px;
-    padding: 0 10px;
-    font-size: 13px;
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
   }
   .family-bar-signin + .family-bar-signup {
     margin-left: 2px;
@@ -523,260 +522,7 @@
   }
 }
 
-/* Cold marketing top bar on `/`: 52px flat theme-aware hairline bar aligned to the landing
- * canvas, four quiet plain-English links on desktop, Signal Yellow Start Free CTA, and a clean
- * mobile slide-over sheet. */
-.family-bar.family-bar-marketing {
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-1);
-  box-shadow: none;
-}
-.family-bar-inner.family-bar-marketing-inner {
-  max-width: 1184px;
-  margin-inline: auto;
-  padding: 0 24px;
-  gap: 24px;
-}
-.family-bar-marketing .family-marketing-brand {
-  height: 100%;
-  padding: 0;
-}
-.family-bar-marketing .family-marketing-brand[aria-current="page"] {
-  background: none;
-}
-.family-bar-marketing .family-marketing-brand[aria-current="page"]::after {
-  display: none;
-}
-.family-marketing-nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-left: 12px;
-  min-width: 0;
-}
-.family-marketing-link {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  color: var(--ink-2);
-  font: 500 14px/1 var(--font-sans);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 140ms ease;
-}
-.family-marketing-link:hover,
-.family-marketing-link:focus-visible {
-  color: var(--ink);
-  text-decoration: none;
-}
-.family-marketing-actions {
-  gap: 8px;
-}
-.family-marketing-signin,
-.family-marketing-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  box-sizing: border-box;
-  font: 600 13px/1 var(--font-sans);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
-}
-.family-marketing-signin {
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-  color: var(--ink);
-  font-weight: 500;
-}
-.family-marketing-signin:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-  text-decoration: none;
-}
-.family-marketing-cta {
-  padding: 0 14px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.family-marketing-cta:hover {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
-  color: var(--on-accent);
-  text-decoration: none;
-}
-.family-marketing-menu-toggle {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-  color: var(--ink);
-  font: 500 13px/1 var(--font-sans);
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-.family-marketing-menu-toggle:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
-}
-@media (max-width: 767px) {
-  .family-bar-inner.family-bar-marketing-inner {
-    padding: 0 16px;
-    gap: 12px;
-  }
-  .family-marketing-nav,
-  .family-marketing-cta {
-    display: none;
-  }
-  .family-marketing-signin {
-    padding: 0 10px;
-    font-size: 13px;
-  }
-  .family-marketing-menu-toggle {
-    display: inline-flex;
-  }
-}
-@media (max-width: 767px) and (pointer: coarse) {
-  .family-marketing-menu-toggle {
-    min-height: 40px;
-  }
-}
-.family-marketing-sheet {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(320px, 88vw);
-  max-width: none;
-  height: 100dvh;
-  max-height: 100dvh;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--surface-1);
-  box-shadow: var(--shadow-float);
-}
-.family-marketing-sheet[open] {
-  display: flex;
-  flex-direction: column;
-}
-.family-marketing-sheet::backdrop {
-  background: var(--theme-backdrop);
-}
-.family-marketing-sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex: none;
-  height: var(--family-bar-height, 52px);
-  padding: 0 12px 0 20px;
-  border-bottom: 1px solid var(--line);
-}
-.family-marketing-sheet-title {
-  margin: 0;
-  color: var(--ink);
-  font: 600 16px/1.2 var(--font-sans);
-}
-.family-marketing-sheet-body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 16px 16px max(24px, env(safe-area-inset-bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.family-marketing-sheet-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.family-marketing-sheet-link {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-  color: var(--ink-2);
-  font: 500 15px/1.3 var(--font-sans);
-  text-decoration: none;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-.family-marketing-sheet-link:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-  text-decoration: none;
-}
-.family-marketing-sheet-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.family-marketing-sheet-section h3 {
-  margin: 0;
-  color: var(--ink-2);
-  font: 600 12px/1.4 var(--font-sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.family-marketing-sheet-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.family-marketing-sheet-cta,
-.family-marketing-sheet-signin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: var(--radius-md);
-  font: 600 14px/1 var(--font-sans);
-  text-decoration: none;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-.family-marketing-sheet-cta {
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.family-marketing-sheet-cta:hover {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
-  color: var(--on-accent);
-  text-decoration: none;
-}
-.family-marketing-sheet-signin {
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  font-weight: 500;
-}
-.family-marketing-sheet-signin:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-/* Cue 5. Menus, popovers and drawers float over the page in the page's own theme:
- * crisp flat surface-1, a 1px hairline border, 8px corners and clean floating elevation. */
+/* Cue 5. Menus, popovers and drawers float over the page in the page's own theme. */
 .family-popover {
   box-sizing: border-box;
   border: 1px solid var(--line-strong);
@@ -814,7 +560,7 @@
   object-fit: cover;
 }
 
-/* Cue 2. The host menu supplies type and color; this fixes the order and structure. */
+/* Cue 2. Compact product switcher used inside mobile drawers. */
 .family-switch-group {
   display: grid;
   min-width: 0;
@@ -858,13 +604,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 10px;
   border: 1px solid var(--line, currentColor);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-md, 6px);
   background: var(--surface-2, transparent);
   color: var(--ink-2, inherit);
-  font: 600 14px/1 var(--font-sans, inherit);
+  font: 600 13px/1 var(--font-sans, inherit);
   text-decoration: none;
 }
 .family-switch-pill:hover {

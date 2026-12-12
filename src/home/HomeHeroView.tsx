@@ -1,73 +1,88 @@
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight } from "@/components/icons";
-import { glintUrl } from "../domain/origins";
+import { ArrowRight, Play } from "@/components/icons";
 import { homeCopy } from "./content";
 import "./home-flow.css";
 
-/** Single-focus calm hero: 1 H1, 1 honest subheadline, 1 primary accent CTA + 1 quiet secondary action,
- * and 1 borderless plain-text jump line underneath. Zero cards or icon boxes above the fold. */
+export type DiscoverTopic = "everything" | "making" | "watching" | "testing" | "hiring";
+
+export const DISCOVER_TOPICS: readonly { id: DiscoverTopic; label: string }[] = [
+  { id: "everything", label: "Everything" },
+  { id: "making", label: "Making" },
+  { id: "watching", label: "Watching & playing" },
+  { id: "testing", label: "Testing" },
+  { id: "hiring", label: "Hiring" }
+];
+
+/** Concept 9 + Concept 6 editorial Discover hero column:
+ * crisp headline, 2-line studio subtitle, interactive SHOW ME topic filter pills,
+ * and compact primary/secondary actions without marketing bloat. */
 export function HomeHeroView({
   start,
-  resumeDraft
+  resumeDraft,
+  activeTopic = "everything",
+  onSelectTopic
 }: {
   start: string;
   resumeDraft?: { id: string; name: string } | null;
+  activeTopic?: DiscoverTopic;
+  onSelectTopic?: (topic: DiscoverTopic) => void;
 }) {
   const signedOut = start.startsWith("/register");
   const mfaPending = start.startsWith("/sign-in/mfa");
-  const playUrl = glintUrl("/");
 
   return (
     <section className="front-lead-copy front-hero" aria-labelledby="foundry-hero-title">
+      <p className="front-hero-kicker">DISCOVER · FOUNDRY · ALLOY · GLINT</p>
       <h1 id="foundry-hero-title">{homeCopy.headline}</h1>
       <p className="front-standfirst">{homeCopy.introduction}</p>
+
+      <div className="front-topic-bar" role="group" aria-label="Show me">
+        <span className="front-topic-label">SHOW ME</span>
+        <div className="front-topic-pills">
+          {DISCOVER_TOPICS.map(topic => {
+            const active = activeTopic === topic.id;
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                className={`front-topic-pill${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => onSelectTopic?.(topic.id)}
+              >
+                {topic.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="front-hero-actions">
         {resumeDraft ? (
           <Link
-            className="button large front-hero-primary"
+            className="button front-hero-primary"
             to={`/projects/${encodeURIComponent(resumeDraft.id)}/edit`}
           >
             Resume project draft: {resumeDraft.name || "Untitled"}{" "}
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={15} aria-hidden="true" />
           </Link>
         ) : (
-          <Link className="button large front-hero-primary" to={start}>
+          <Link className="button front-hero-primary" to={start}>
             {signedOut
-              ? "Start Building Free"
+              ? "Start Free"
               : mfaPending
                 ? "Complete Sign-In"
                 : "Open Workspace"}{" "}
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={15} aria-hidden="true" />
           </Link>
         )}
-        <a className="front-hero-secondary" href={playUrl} suppressHydrationWarning>
-          Play Browser Games <ArrowRight size={15} aria-hidden="true" />
-        </a>
+        <Link className="front-hero-secondary" to="/glint">
+          <Play size={14} weight="fill" aria-hidden="true" />
+          Play Glint Arcade
+        </Link>
+        <Link className="front-hero-tertiary" to="/live">
+          Live &amp; Play <ArrowRight size={14} aria-hidden="true" />
+        </Link>
       </div>
-
-      <nav className="front-hero-jumps" aria-label="Jump straight in">
-        <span className="front-hero-jumps-label">Jump straight in:</span>
-        <a href={playUrl} suppressHydrationWarning>
-          Play Games
-        </a>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/testing">Playtest &amp; Earn</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/marketplace">Marketplace</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/projects">Projects</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/try/package-xray">ZIP Scanner</Link>
-      </nav>
     </section>
   );
 }

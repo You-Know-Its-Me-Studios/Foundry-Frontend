@@ -87,6 +87,30 @@ html[data-alloy-layout] body {
   min-width: 0;
 }
 
+/* Embedded inside Foundry's unified <Layout> (collapsible left siderail + slim 48px top bar):
+ * drops duplicate FamilyBar/AppRail tracks and fills the remaining viewport cleanly. */
+.alloy-app.alloy-layout.alloy-embedded {
+  --alloy-bar-height: var(--site-header-height, 48px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "subbar"
+    "content";
+  height: calc(var(--alloy-viewport-height, 100dvh) - var(--site-header-height, 48px));
+}
+.alloy-app.alloy-layout.alloy-embedded[data-hub-header="true"] {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "content";
+}
+.alloy-app.alloy-embedded > .alloy-embedded-bar {
+  grid-area: subbar;
+}
+.alloy-app.alloy-pending.alloy-embedded,
+.alloy-app.alloy-gate.alloy-embedded,
+.alloy-app.alloy-public-home.alloy-embedded {
+  min-height: calc(100dvh - var(--site-header-height, 48px));
+}
+
 @media (max-width: 767px) {
   /* The frame ends at the tab bar (components/shell/shell.css). */
   .alloy-app.alloy-layout {
@@ -97,6 +121,16 @@ html[data-alloy-layout] body {
       "bar"
       "content";
     height: calc(var(--alloy-viewport-height, 100dvh) - var(--phone-tabs-height) - env(safe-area-inset-bottom));
+  }
+  .alloy-app.alloy-layout.alloy-embedded {
+    grid-template-areas:
+      "subbar"
+      "content";
+    height: calc(var(--alloy-viewport-height, 100dvh) - var(--site-header-height, 48px) - var(--phone-tabs-height, 56px) - env(safe-area-inset-bottom));
+  }
+  .alloy-app.alloy-layout.alloy-embedded[data-hub-header="true"] {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "content";
   }
   .alloy-app.alloy-layout[data-hub-header="true"] {
     --alloy-header-height: 80px;

@@ -279,7 +279,7 @@ describe("Phase 3: Navigation, Search, and Mental Model Consolidation", () => {
         ["Testing", "/testing"],
         ["Courses", "/learning/courses"],
         ["Explore Hubs", "/alloy/communities"],
-        ["Games", "/glint/"]
+        ["Games", "/glint"]
       ])
         expect(
           Array.from(host.querySelectorAll('[role="option"]')).some(

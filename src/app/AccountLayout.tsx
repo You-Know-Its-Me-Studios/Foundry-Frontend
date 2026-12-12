@@ -1,17 +1,17 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { Link } from "../components/ApplicationNavigation";
+import type { ReactNode } from "react";
+import { Outlet } from "react-router-dom";
 import { PageHead } from "../components/ui/core";
 import "./account-layout.css";
 
-/** Core Account Administration destinations rendered in the permanent in-page Settings bar (never mutating the left rail). */
+/** Core Account Administration destinations consolidated inside UnifiedSettingsPage. */
 export const settingsDestinations = [
   ["/workspace/account", "Account & Sign-In"],
-  ["/workspace/settings", "Privacy"],
+  ["/workspace/settings", "Settings"],
+  ["/workspace/privacy", "Privacy & Agreements"],
   ["/workspace/security", "Security"],
   ["/workspace/billing", "Billing & Plans"],
   ["/workspace/notifications/preferences", "Notifications"],
-  ["/workspace/agents", "Developers & AI"],
+  ["/workspace/agents", "AI Agents & MCP"],
   ["/workspace/agreements", "Agreements"]
 ] as const;
 
@@ -36,32 +36,11 @@ export function isAccountDestination(pathname: string) {
   return accountDestinations.some(([path]) => path === normalizedPath(pathname));
 }
 
+/** Clean account frame without any horizontal tab bar; UnifiedSettingsPage owns its sticky
+ * inner left anchor rail for single-scroll section navigation. */
 export function AccountLayout() {
-  const { pathname } = useLocation();
-  const current = normalizedPath(pathname);
-  const showSettingsNav = isSettingsDestination(current);
-  const navRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const active = navRef.current?.querySelector<HTMLElement>(".account-settings-tab.is-active");
-    active?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
-  }, [current]);
   return (
     <div className="account-workspace">
-      {showSettingsNav && (
-        <nav ref={navRef} className="account-settings-nav" aria-label="Account settings">
-          {settingsDestinations.map(([to, label]) => (
-            <Link
-              key={to}
-              to={to}
-              prefetch="intent"
-              className={`account-settings-tab${current === to ? " is-active" : ""}`}
-              aria-current={current === to ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      )}
       <Outlet />
     </div>
   );

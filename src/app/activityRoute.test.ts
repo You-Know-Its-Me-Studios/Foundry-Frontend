@@ -36,7 +36,11 @@ describe("activityRoute taxonomy and host isolation", () => {
     expect(routePattern("/creators/josh", "glint.joinfoundry.xyz")).toBe("/glint/creators/:handle");
     expect(routePattern("/jams/arcade-1", "glint.joinfoundry.xyz")).toBe("/glint/jams/:slug");
 
-    // Local/preview /glint prefix also resolves cleanly.
+    // Unified single-domain /glint and /alloy paths on joinfoundry.xyz and local/preview resolve cleanly.
+    expect(routeApplication("/glint", "joinfoundry.xyz")).toBe("glint");
+    expect(routeApplication("/alloy/pulse", "joinfoundry.xyz")).toBe("alloy");
+    expect(routePattern("/glint/games/star-runner", "joinfoundry.xyz")).toBe("/glint/games/:slug");
+    expect(routePattern("/glint/rooms", "joinfoundry.xyz")).toBe("/glint/rooms");
     expect(routePattern("/glint/games/star-runner", "localhost")).toBe("/glint/games/:slug");
   });
 });

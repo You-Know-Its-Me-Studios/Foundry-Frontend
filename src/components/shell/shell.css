@@ -1,33 +1,27 @@
-/* The shell every app shares under the slim 52px top utility bar (styles/family.css):
- * - the app rail: 240px from 1024px wide, or the 60px strip of icons when collapsed
- *   (:root[data-rail="collapsed"], kept by railState.ts); tablets always get the 60px strip;
- *   Theater Mode (:root[data-rail-theater="true"]) hides the rail completely for full-bleed views;
- * - on phones (under 768px) a responsive left slide-over rail drawer plus bottom tabs,
- * - the account menu.
- * Each app only places the rail in its own layout. */
+/* Concept 9 unified collapsible left siderail & mobile companion navigation:
+ * - Desktop (>= 960px): 232px expanded, 56px icon-only collapsed (:root[data-rail="collapsed"]),
+ *   0px full hide in Theater Mode (:root[data-rail-theater="true"]).
+ * - Mobile (< 960px): off-canvas left slide-over drawer + compact bottom PhoneNav.
+ * - Tight studio vertical spacing (29px rows, 13px medium text, 15px icons, 10px uppercase headers)
+ *   so all 4 groups (FOUNDRY, ALLOY, GLINT, YOUR STUDIO) fit cleanly inside 900px height without clipping. */
 
 :root {
-  --app-rail-width: 240px;
-  --phone-tabs-height: 56px;
+  --app-rail-width: 232px;
+  --phone-tabs-height: 54px;
 }
 :root[data-rail="collapsed"] {
-  --app-rail-width: 60px;
+  --app-rail-width: 56px;
 }
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .app-rail[data-rail-transient="collapsed"] {
-    --app-rail-width: 60px;
-  }
-}
-@media (max-width: 1023px) {
-  :root {
-    --app-rail-width: 60px;
+    --app-rail-width: 56px;
   }
 }
 :root[data-rail-theater="true"],
 :root[data-rail-theater="true"][data-rail="collapsed"] {
   --app-rail-width: 0px;
 }
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   :root,
   :root[data-rail="collapsed"],
   :root[data-rail-theater="true"] {
@@ -35,55 +29,120 @@
   }
 }
 
-/* ---------- The app rail ---------- */
+/* ---------- Collapsible Left Siderail ---------- */
 .app-rail {
   position: sticky;
-  top: var(--site-header-height, 53px);
+  top: var(--site-header-height, 49px);
   z-index: 30;
   display: flex;
   flex-direction: column;
   flex: none;
   align-self: flex-start;
   width: var(--app-rail-width);
-  height: calc(100dvh - var(--site-header-height, 53px));
+  height: calc(100dvh - var(--site-header-height, 49px));
   box-sizing: border-box;
   border-right: 1px solid var(--line);
   background: var(--surface-1);
   color: var(--ink);
   font-family: var(--font-sans);
+  transition: width 160ms var(--ease-editorial);
   container: app-rail / inline-size;
 }
 :root[data-rail-theater="true"] .app-rail,
 .app-rail[data-rail-theater="true"] {
   display: none;
 }
+
+/* Top of rail: Foundry studio brand lockup aligned flush with the 48px top bar + 1px border. */
 .app-rail-head {
+  display: flex;
+  align-items: center;
   flex: none;
-  padding: 16px 20px 4px;
+  height: calc(var(--family-bar-height, 48px) + 1px);
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
 }
+.app-rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 2px;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+}
+.app-rail-brand:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+.app-rail-brand-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--accent);
+}
+.app-rail-brand-mark.foundry-brand-mark {
+  --foundry-wing-1: #141418;
+  --foundry-wing-2: #141418;
+  --foundry-wing-3: #141418;
+  --foundry-stem-1: #141418;
+  --foundry-stem-2: #141418;
+  width: 14px;
+  height: 14px;
+}
+.app-rail-brand-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.app-rail-brand-name {
+  overflow: hidden;
+  color: var(--ink);
+  font: 700 14.5px/1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-rail-brand-sub {
+  overflow: hidden;
+  color: var(--ink-3);
+  font: 500 11px/1.15 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .app-rail-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 8px 16px;
+  padding: 6px 8px 8px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
-  scrollbar-gutter: stable;
 }
 .app-rail-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 14px;
+  padding-top: 12px;
+}
+.app-rail-group:first-child {
+  padding-top: 4px;
 }
 .app-rail-group-label {
   margin: 0 0 4px;
-  padding: 0 10px;
+  padding: 0 9px;
   overflow: hidden;
   color: var(--ink-3);
-  font: 600 11px/1.4 var(--font-sans);
+  font: 600 10px/1.4 var(--font-sans);
   letter-spacing: 0.08em;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -98,20 +157,20 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 32px;
+  min-height: 28px;
   box-sizing: border-box;
   margin: 0;
-  padding: 4px 12px;
+  padding: 4px 9px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--ink-2);
-  font: 600 12px/1.4 var(--font-sans);
+  color: var(--ink-3);
+  font: 600 10px/1.4 var(--font-sans);
   letter-spacing: 0.08em;
   text-align: left;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .app-rail-group-toggle:hover {
   background: var(--surface-2);
@@ -121,8 +180,8 @@
   display: none;
   place-items: center;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   color: var(--ink-3);
 }
 .app-rail-group-toggle-label {
@@ -143,33 +202,41 @@
   flex-direction: column;
   gap: 2px;
 }
+
+/* Tight studio rail rows: 29px height, 13px medium text, 15px icons. */
 .app-rail-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
-  min-height: 36px;
+  min-height: 29px;
+  height: 29px;
   box-sizing: border-box;
-  padding: 0 10px;
+  padding: 0 9px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink-2);
-  font: 500 13.5px/1.2 var(--font-sans);
+  font: 500 13px/1.2 var(--font-sans);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
 }
 .app-rail-item:hover {
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
 }
-/* The current item: crisp industrial recessed pill with a 2px Signal Yellow left marker. */
+
+/* Concept 9 + Concept 7 active state: crisp surface-2 pill with 1px line-strong border
+ * and sharp 3px #FCC800 Signal Yellow left bar. Zero inset shadows, zero full-yellow blocks. */
 .app-rail-item[aria-current] {
-  border-color: var(--line);
+  border-color: var(--line-strong);
   background: var(--surface-2);
   box-shadow: none;
   color: var(--ink);
@@ -178,8 +245,8 @@
 .app-rail-item[aria-current]::before {
   content: "";
   position: absolute;
-  top: 7px;
-  bottom: 7px;
+  top: 4px;
+  bottom: 4px;
   left: -1px;
   width: 3px;
   border-radius: 0 2px 2px 0;
@@ -190,36 +257,37 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   color: var(--ink-3);
-  transition: color 140ms ease;
+  transition: color 120ms ease;
 }
 .app-rail-item:hover .app-rail-icon {
   color: var(--ink);
 }
 .app-rail-item[aria-current] .app-rail-icon {
-  color: var(--accent-text);
+  color: var(--ink);
   filter: none;
 }
 .app-rail-icon > :is(svg, img) {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
 }
 .app-rail-icon > img {
   border-radius: var(--radius-pill);
   object-fit: cover;
 }
-/* A monogram in place of an icon, such as an Alloy Hub's initials. */
+
+/* Monogram fallback (e.g. an Alloy Hub's initials). */
 .app-rail-monogram {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font: 700 12px/1 var(--font-sans);
+  font: 700 10.5px/1 var(--font-sans);
   letter-spacing: -0.02em;
 }
 .app-rail-label {
@@ -231,14 +299,14 @@
 }
 .app-rail-count {
   flex: none;
-  min-width: 20px;
-  height: 20px;
+  min-width: 17px;
+  height: 17px;
   box-sizing: border-box;
-  padding: 0 6px;
+  padding: 0 5px;
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
-  font: 700 11px/20px var(--font-sans);
+  font: 700 10.5px/17px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -247,19 +315,19 @@
   align-items: center;
   gap: 4px;
   flex: none;
-  height: 18px;
+  height: 16px;
   box-sizing: border-box;
-  padding: 0 6px;
+  padding: 0 5px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--ink-2);
-  font: 700 10px/1 var(--font-sans);
-  letter-spacing: 0.06em;
+  font: 700 9.5px/1 var(--font-sans);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .app-rail-badge[data-tone="live"] {
-  border-color: color-mix(in srgb, var(--live-signal) 32%, transparent);
+  border-color: color-mix(in srgb, var(--live-signal) 34%, transparent);
   background: var(--live-signal-bg);
   color: var(--live-signal-text);
 }
@@ -269,34 +337,34 @@
   color: var(--on-accent);
 }
 .app-rail-badge-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--live-signal);
   flex: none;
 }
-/* The keys for a rail action (Ctrl K), shown only where a keyboard is likely: a fine pointer that
- * can hover. */
 .app-rail-kbd {
   display: none;
   flex: none;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  color: var(--ink-2);
-  font: 400 12px/1.2 var(--font-mono);
+  color: var(--ink-3);
+  font: 400 11px/1.2 var(--font-mono);
 }
 @media (hover: hover) and (pointer: fine) {
   .app-rail-kbd {
     display: inline-block;
   }
 }
+
+/* Rail footer: Pricing + Collapse toggle pinned cleanly to the bottom. */
 .app-rail-foot {
   display: flex;
   flex-direction: column;
   flex: none;
   gap: 2px;
-  padding: 8px;
+  padding: 6px 8px;
   border-top: 1px solid var(--line);
 }
 .app-rail-foot-group {
@@ -306,72 +374,80 @@
 }
 .app-rail-foot-label {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 10px;
   color: var(--ink-3);
 }
 .app-rail-foot-quiet .app-rail-item {
-  min-height: 34px;
+  min-height: 28px;
+  height: 28px;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 .app-rail-foot-quiet .app-rail-item:hover {
   color: var(--ink);
 }
-.app-rail-foot-quiet .app-rail-icon > :is(svg, img) {
-  width: 17px;
-  height: 17px;
-}
 .app-rail-collapse {
-  color: var(--ink-2);
+  color: var(--ink-3);
 }
-/* Tablets always show the strip, so there is nothing to collapse. */
-@media (max-width: 1023px) {
-  .app-rail-collapse {
-    display: none;
-  }
+.app-rail-collapse:hover {
+  color: var(--ink);
 }
-@media (max-width: 767px) {
+
+@media (max-width: 959px) {
   .app-rail {
     display: none;
   }
 }
-@media (max-height: 860px) and (min-width: 768px) {
-  .app-rail-head {
-    padding: 12px 20px 2px;
-  }
+@media (max-height: 760px) and (min-width: 960px) {
   .app-rail-scroll {
-    padding: 0 8px 10px;
+    padding: 4px 8px 6px;
   }
   .app-rail-group {
     gap: 1px;
-    padding-top: 10px;
+    padding-top: 8px;
   }
   .app-rail-group-label {
     margin: 0 0 2px;
-    font-size: 11px;
   }
   .app-rail-item {
-    min-height: 34px;
+    min-height: 27px;
+    height: 27px;
   }
   .app-rail-foot {
-    padding: 6px 8px;
-  }
-}
-@media (pointer: coarse) {
-  .app-rail-item {
-    min-height: 44px;
+    padding: 4px 8px;
   }
 }
 
-/* The strip: icons alone, centred; group labels give way to a rule and counts to a dot. Names
- * stay readable to assistive technology and show as tooltips. */
+/* Collapsed 56px icon strip: brand emblem centered in header, icons centered below,
+ * hairline dividers between groups, and crisp floating tooltips on hover/focus. */
 @container app-rail (width < 120px) {
   .app-rail-head {
-    display: none;
+    justify-content: center;
+    padding: 0;
+  }
+  .app-rail-brand {
+    width: auto;
+    justify-content: center;
+    padding: 4px;
+  }
+  .app-rail-brand-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app-rail-scroll {
+    padding: 6px 6px 8px;
+  }
+  .app-rail-group {
+    padding-top: 6px;
   }
   .app-rail-group + .app-rail-group {
-    margin-top: 12px;
+    margin-top: 6px;
+    padding-top: 8px;
     border-top: 1px solid var(--line);
   }
   .app-rail-group-label {
@@ -379,7 +455,7 @@
   }
   .app-rail-group-toggle {
     justify-content: center;
-    min-height: 40px;
+    min-height: 30px;
     padding: 0;
   }
   .app-rail-group-toggle-strip-icon {
@@ -396,6 +472,8 @@
   }
   .app-rail-item {
     justify-content: center;
+    min-height: 30px;
+    height: 30px;
     padding: 0;
   }
   .app-rail-label {
@@ -411,21 +489,21 @@
   }
   .app-rail-count {
     position: absolute;
-    top: 6px;
-    right: 8px;
+    top: 4px;
+    right: 6px;
     min-width: 0;
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     padding: 0;
     overflow: hidden;
     color: transparent;
   }
   .app-rail-badge {
     position: absolute;
-    top: 6px;
-    right: 8px;
-    width: 7px;
-    height: 7px;
+    top: 4px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
     min-width: 0;
     padding: 0;
     border: 0;
@@ -438,7 +516,11 @@
   .app-rail-item[aria-current]::before {
     left: -1px;
   }
+  .app-rail-foot {
+    padding: 6px;
+  }
 }
+
 .app-rail-tooltip {
   position: fixed;
   z-index: 70;
@@ -452,12 +534,12 @@
   pointer-events: none;
 }
 
-/* ---------- Responsive mobile slide-over rail drawer ---------- */
+/* ---------- Mobile (< 960px) slide-over rail drawer ---------- */
 .app-rail-drawer {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 80;
-  width: min(280px, 86vw);
+  width: min(272px, 86vw);
   max-width: none;
   height: 100dvh;
   max-height: 100dvh;
@@ -483,13 +565,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex: none;
-  height: var(--family-bar-height, 52px);
-  padding: 0 8px 0 16px;
+  height: calc(var(--family-bar-height, 48px) + 1px);
+  box-sizing: border-box;
+  padding: 0 8px 0 14px;
   border-bottom: 1px solid var(--line);
 }
 .app-rail-drawer-title {
+  min-width: 0;
+  flex: 1 1 auto;
   margin: 0;
   color: var(--ink);
   font: 600 15px/1.2 var(--font-sans);
@@ -497,16 +582,22 @@
 .app-rail-drawer-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 4px 8px 16px;
+  padding: 6px 10px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.app-rail-drawer .app-rail-item {
+  min-height: 38px;
+  height: auto;
+  padding: 6px 10px;
+  font-size: 14px;
 }
 .app-rail-drawer-foot {
   display: flex;
   flex-direction: column;
   gap: 2px;
   flex: none;
-  padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+  padding: 8px 10px max(12px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
 }
 
@@ -516,19 +607,22 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
+  height: 32px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: var(--surface-1);
   color: var(--ink);
-  font: 600 13px/1 var(--font-sans);
+  font: 600 12.5px/1 var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
 }
 .shell-theater-toggle.is-compact {
-  width: 34px;
+  width: 32px;
   padding: 0;
 }
 .shell-theater-toggle:hover {
@@ -544,11 +638,11 @@
   background: var(--accent-hover);
 }
 
-/* ---------- Phones: the tab bar and the More drawer ---------- */
+/* ---------- Compact Mobile Bottom Tabs & More Drawer (< 960px) ---------- */
 .phone-tabs {
   display: none;
 }
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .phone-tabs {
     position: fixed;
     right: 0;
@@ -564,13 +658,10 @@
     background: var(--surface-1);
     color: var(--ink-2);
   }
-  /* The page keeps its last lines clear of the tab bar. */
   html[data-phone-tabs] body {
     padding-bottom: calc(var(--phone-tabs-height) + env(safe-area-inset-bottom));
   }
 }
-/* Paired with .phone-tabs so an app's own button defaults (such as Alloy's font: inherit on
- * buttons) can't restyle the More tab. */
 .phone-tabs .phone-tab {
   display: flex;
   flex-direction: column;
@@ -582,7 +673,7 @@
   border: 0;
   background: transparent;
   color: var(--ink-2);
-  font: 500 12px/1.2 var(--font-sans);
+  font: 500 11px/1.2 var(--font-sans);
   text-decoration: none;
   cursor: pointer;
 }
@@ -597,12 +688,12 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-}
-.phone-tab-icon > svg {
   width: 22px;
   height: 22px;
+}
+.phone-tab-icon > svg {
+  width: 19px;
+  height: 19px;
 }
 .phone-tab-label {
   max-width: 100%;
@@ -616,15 +707,15 @@
 .phone-tab-count {
   position: absolute;
   top: -4px;
-  left: 16px;
-  min-width: 16px;
-  height: 16px;
+  left: 14px;
+  min-width: 15px;
+  height: 15px;
   box-sizing: border-box;
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
-  font: 600 12px/16px var(--font-sans);
+  font: 700 10.5px/15px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -657,15 +748,14 @@
   padding: 8px 8px 8px 20px;
   border-bottom: 1px solid var(--line);
 }
-/* Doubled classes keep the drawer's headings ahead of an app's own heading rules. */
 .phone-drawer .phone-drawer-head h2 {
   margin: 0;
   color: var(--ink);
-  font: 600 20px/1.2 var(--font-condensed);
+  font: 600 18px/1.2 var(--font-condensed);
 }
 .phone-drawer-head .icon-button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 40px;
+  min-height: 40px;
 }
 .phone-drawer-body {
   flex: 1 1 auto;
@@ -682,9 +772,9 @@
   border-top: 1px solid var(--line);
 }
 .phone-drawer .phone-drawer-group > h3 {
-  margin: 8px 8px 4px;
-  color: var(--ink-2);
-  font: 600 12px/1.4 var(--font-sans);
+  margin: 6px 8px 4px;
+  color: var(--ink-3);
+  font: 600 11px/1.4 var(--font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -692,11 +782,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 8px;
   border-radius: var(--radius-md);
   color: var(--ink);
-  font: 500 16px/1.3 var(--font-sans);
+  font: 500 15px/1.3 var(--font-sans);
   text-decoration: none;
 }
 .phone-drawer-link:hover {
@@ -704,7 +794,6 @@
   color: var(--ink);
   text-decoration: none;
 }
-/* An entry that acts in place, such as Alloy's Jump to…, looks like the links around it. */
 button.phone-drawer-link {
   width: 100%;
   margin: 0;
@@ -714,14 +803,15 @@ button.phone-drawer-link {
   cursor: pointer;
 }
 .phone-drawer-link[aria-current] {
-  background: var(--accent-tint);
+  background: var(--surface-2);
+  font-weight: 600;
 }
 .phone-drawer-link > svg,
 .phone-drawer-icon,
 .phone-drawer-icon > :is(svg, img) {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   color: var(--ink-2);
 }
 .phone-drawer-icon {
@@ -739,15 +829,15 @@ button.phone-drawer-link {
 .phone-drawer-count,
 .account-menu-count {
   flex: none;
-  min-width: 20px;
-  height: 20px;
+  min-width: 18px;
+  height: 18px;
   box-sizing: border-box;
   margin-left: auto;
-  padding: 0 6px;
+  padding: 0 5px;
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
-  font: 600 12px/20px var(--font-sans);
+  font: 700 11px/18px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -769,7 +859,7 @@ button.phone-drawer-link {
 }
 .phone-drawer .family-switch-heading {
   color: var(--ink-2);
-  font: 600 12px/1.4 var(--font-sans);
+  font: 600 11px/1.4 var(--font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -782,11 +872,11 @@ button.phone-drawer-link {
   background: var(--accent-tint);
 }
 .phone-drawer .family-switch-copy strong {
-  font: 600 16px/1.3 var(--font-sans);
+  font: 600 15px/1.3 var(--font-sans);
 }
 .phone-drawer .family-switch-copy small {
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* ---------- The account menu ---------- */
@@ -802,7 +892,7 @@ button.phone-drawer-link {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  font: 400 14px/1.4 var(--font-sans);
+  font: 400 13.5px/1.4 var(--font-sans);
   white-space: normal;
 }
 .account-menu-identity,
@@ -811,11 +901,11 @@ button.phone-drawer-link {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 36px;
+  min-height: 34px;
   box-sizing: border-box;
   width: calc(100% - 12px);
   margin: 0 6px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -845,11 +935,11 @@ button.phone-drawer-link {
   padding-block: 10px;
 }
 .account-menu-panel .account-menu-identity .family-account-portrait {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   background: var(--ink);
   color: var(--ground);
-  font-size: 14px;
+  font-size: 13px;
 }
 .account-menu-identity-copy {
   display: grid;
@@ -857,16 +947,16 @@ button.phone-drawer-link {
   min-width: 0;
 }
 .account-menu-identity-copy strong {
-  font: 600 20px/1.2 var(--font-condensed);
+  font: 600 18px/1.2 var(--font-condensed);
   overflow-wrap: anywhere;
 }
 .account-menu-handle {
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 13px;
 }
 .account-menu-view {
   margin-top: 2px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--accent-text);
@@ -882,14 +972,14 @@ button.phone-drawer-link {
 .account-menu-panel .family-switch-heading {
   margin: 0;
   padding: 6px 16px 4px;
-  color: var(--ink-2);
-  font: 600 12px/1.4 var(--font-sans);
+  color: var(--ink-3);
+  font: 600 11px/1.4 var(--font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .account-menu-panel .family-switch-item {
   justify-content: space-between;
-  min-height: 40px;
+  min-height: 38px;
 }
 .account-menu-panel .family-switch-item.is-nested {
   padding-inline-start: 26px;

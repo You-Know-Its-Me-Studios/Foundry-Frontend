@@ -29,10 +29,12 @@ import "./shell.css";
 type Tip = { label: string; top: number; left: number };
 
 /**
- * Every app's own navigation: one collapsible left siderail, shared across Foundry, Alloy, Glint
- * and Glint Studio. 240px expanded on desktop (>=1024px), 60px icon strip when collapsed (persisted
- * in localStorage and foundry_rail cookie), completely hidden in Theater Mode, and paired with a
- * responsive left slide-over drawer on mobile when `mobileDrawer` is enabled.
+ * Concept 9 unified collapsible left siderail:
+ * - 232px expanded on desktop (>= 960px), 56px icon strip when collapsed (persisted in
+ *   localStorage["foundry-rail"] and foundry_rail cookie), 0px hidden in Theater Mode.
+ * - Full viewport height (top: 0 -> bottom: 0) with the Foundry studio brand lockup at top
+ *   aligned flush with the 48px breadcrumb top bar beside it.
+ * - Below 960px, collapses off-canvas and opens as a clean left slide-over drawer.
  */
 export function AppRail({
   label,
@@ -43,6 +45,7 @@ export function AppRail({
   footerQuiet = false,
   settings,
   head,
+  drawerHead,
   className,
   forceCollapsed,
   mobileDrawer = false
@@ -52,20 +55,22 @@ export function AppRail({
   /** Entries that act in place, above the groups, such as Alloy's Jump to…. */
   actions?: ShellAction[];
   groups: ShellGroup[];
-  /** Optional utility links pinned above settings in the rail foot (e.g., Pricing or For Creators). */
+  /** Optional utility links pinned above the collapse button in the rail foot (e.g. Pricing). */
   footerLinks?: ShellLinkItem[];
-  /** Optional quiet heading above `footerLinks` (e.g., "For Creators" on Glint Arcade). */
+  /** Optional quiet heading above `footerLinks`. */
   footerLabel?: string;
   /** Renders `footerLinks` with quieter visual weight for secondary creator/utility links. */
   footerQuiet?: boolean;
-  /** The rail's foot: the app's settings, above the collapse button. */
+  /** Optional settings link in the rail foot, above the collapse button. */
   settings?: ShellLinkItem;
-  /** A line above the groups, such as Glint Studio's publisher. */
+  /** Brand lockup or publisher header rendered at the top of the rail (aligned with 48px top bar). */
   head?: ReactNode;
+  /** Optional custom header content inside the mobile slide-over drawer. */
+  drawerHead?: ReactNode;
   className?: string;
   /** Temporarily collapse this rail locally without changing the shared `foundry_rail` cookie. */
   forceCollapsed?: boolean;
-  /** Render the responsive left slide-over drawer on mobile when opened via the top bar toggle. */
+  /** Render the responsive left slide-over drawer on mobile (< 960px) when opened from the top bar. */
   mobileDrawer?: boolean;
 }) {
   const persistedCollapsed = useRailCollapsed();
@@ -109,7 +114,8 @@ export function AppRail({
   const collapsed = persistedCollapsed || transientCollapsed;
   const rail = useRef<HTMLElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
-  // Only the strip of icons needs names on hover or focus; the wide rail shows them.
+
+  // Only the collapsed 56px icon strip needs floating tooltips on hover/focus.
   const show = (event: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>, text: string) => {
     if ("pointerType" in event && event.pointerType !== "mouse") return;
     const width = rail.current?.getBoundingClientRect().width || 0;
@@ -118,12 +124,14 @@ export function AppRail({
     setTip({ label: text, top: box.top + box.height / 2, left: box.right + 8 });
   };
   const hide = () => setTip(null);
+
   const renderBadge = (badge: NonNullable<ShellLinkItem["badge"]>) => (
     <span className="app-rail-badge" data-tone={badge.tone || "neutral"} aria-hidden="true">
       {badge.tone === "live" && <span className="app-rail-badge-dot" />}
       <span className="app-rail-badge-text">{badge.label}</span>
     </span>
   );
+
   const renderItem = (link: ShellLinkItem, inDrawer = false) => (
     <ShellLink
       key={link.href}
@@ -154,6 +162,7 @@ export function AppRail({
       )}
     </ShellLink>
   );
+
   const renderAction = (entry: ShellAction, inDrawer = false) => {
     const tipLabel = entry.keyLabel ? `${entry.label} (${entry.keyLabel})` : entry.label;
     return (
@@ -185,6 +194,7 @@ export function AppRail({
       </button>
     );
   };
+
   const renderGroups = (inDrawer = false) =>
     groups
       .filter(group => group.items.length)
@@ -216,14 +226,14 @@ export function AppRail({
                 }}
               >
                 <span className="app-rail-group-toggle-strip-icon" aria-hidden="true">
-                  <Plus size={18} />
+                  <Plus size={15} />
                 </span>
                 <span className="app-rail-group-toggle-label">{groupLabel}</span>
                 <span className="app-rail-group-caret" aria-hidden="true">
                   {isOpen ? (
-                    <CaretDown size={14} weight="bold" />
+                    <CaretDown size={13} weight="bold" />
                   ) : (
-                    <CaretRight size={14} weight="bold" />
+                    <CaretRight size={13} weight="bold" />
                   )}
                 </span>
               </button>
@@ -305,7 +315,7 @@ export function AppRail({
             }}
           >
             <span className="app-rail-icon" aria-hidden="true">
-              {collapsed ? <CaretRight size={18} /> : <CaretLeft size={18} />}
+              {collapsed ? <CaretRight size={15} /> : <CaretLeft size={15} />}
             </span>
             <span className="app-rail-label" aria-hidden="true">
               Collapse
@@ -333,16 +343,16 @@ export function AppRail({
           }}
         >
           <div className="app-rail-drawer-head">
-            <h2 id={drawerTitleId} className="app-rail-drawer-title">
-              {label}
-            </h2>
+            <div id={drawerTitleId} className="app-rail-drawer-title">
+              {drawerHead ?? label}
+            </div>
             <button
               type="button"
               className="icon-button"
               aria-label="Close Navigation"
               onClick={() => setMobileRailOpen(false)}
             >
-              <X size={20} aria-hidden="true" />
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
           <div className="app-rail-drawer-body">

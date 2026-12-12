@@ -256,7 +256,17 @@ it("renders HubHeader tabs, Rooms unread count, lazy Active Locks pill, Send Bui
   );
   expect(host.querySelector(".alloy-hub-header-monogram")?.textContent).toBe("M&");
   const tabs = [...host.querySelectorAll(".alloy-hub-header-tab")];
-  expect(tabs).toHaveLength(4);
+  expect(tabs).toHaveLength(6);
+  expect(tabs.map(tab => tab.textContent)).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining("Briefing"),
+      expect.stringContaining("Rooms"),
+      expect.stringContaining("Board"),
+      expect.stringContaining("Workbench"),
+      expect.stringContaining("Pulse"),
+      expect.stringContaining("Amity AI")
+    ])
+  );
   expect(host.querySelector('.alloy-hub-header-tab[aria-current="page"]')?.textContent).toContain("Board");
   expect(host.querySelector(".alloy-hub-header-badge")?.textContent).toBe("3");
   const locksLink = host.querySelector<HTMLAnchorElement>(".alloy-hub-header-locks");

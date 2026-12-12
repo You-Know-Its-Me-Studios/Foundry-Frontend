@@ -1,76 +1,32 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
-import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight } from "@/components/icons";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
-import { ErrorBox, PersonCard, ProjectCard } from "../components/ui";
+import { PersonCard } from "../components/ui";
 import { authenticationPath } from "../domain/application";
 import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
-import { homeProjects, projectSearchPath } from "../domain/home";
+import { homeProjects } from "../domain/home";
 import { enumLabel } from "../domain/labels";
 import { MARKET_CATEGORIES, type MarketProduct } from "../domain/marketplace";
 import type { Project, Role } from "../domain/models";
 import {
   HomeView,
+  type HomeGlintState,
   type HomeLiveState,
+  type HomeLiveStreamItem,
   type HomeMarketplaceState,
   type HomePeopleState,
+  type HomeProjectRowItem,
+  type HomePulseState,
   type HomeTestingState
 } from "../home/HomeView";
-import { HomeHero } from "../home/HomeHero";
+import { HomeHero, type DiscoverTopic } from "../home/HomeHero";
 import { marketplaceServices } from "../services/marketplace";
 import { formatCents, formatTargetBadge, testingApi } from "../services/testing";
-import { listCreatorStreams } from "../creator-platform/api";
-
-import { SectionLoader } from "../components/loading/Loaders";
-
-/** One open role as a row of the front page's index: the role, its project, and the terms a
- * reader weighs before opening it. Only facts the role's own record supplies are shown. */
-function RoleRow({ project, role }: { project: Project; role: Role }) {
-  const commitment = role.terms ? weeklySummary(role.terms) : "";
-  const compensation = role.compensation?.kinds?.length
-    ? role.compensation.kinds.map(enumLabel).join(" · ")
-    : "";
-  const to = `/projects/${project.id}/roles/${role.id}`;
-  return (
-    <li className="front-role">
-      <div className="front-role-copy">
-        <h3>
-          <Link to={to}>{role.title}</Link>
-        </h3>
-        <p>
-          <Link to={`/projects/${project.id}`}>{project.name}</Link>
-          {project.tagline ? ` · ${project.tagline}` : ""}
-        </p>
-      </div>
-      <dl className="front-role-facts">
-        {role.discipline && (
-          <div>
-            <dt>Discipline</dt>
-            <dd>{enumLabel(role.discipline)}</dd>
-          </div>
-        )}
-        {commitment && (
-          <div>
-            <dt>Commitment</dt>
-            <dd>{commitment}</dd>
-          </div>
-        )}
-        {compensation && (
-          <div>
-            <dt>Compensation</dt>
-            <dd>{compensation}</dd>
-          </div>
-        )}
-      </dl>
-      <Link className="text-link front-role-action" to={to}>
-        View role <ArrowRight size={16} aria-hidden="true" />
-      </Link>
-    </li>
-  );
-}
+import { listCreatorStreams, listShowdowns } from "../creator-platform/api";
+import { request } from "../services/api";
+import "../home.css";
+import "../home/home-flow.css";
 
 const currencyFormat = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -92,6 +48,21 @@ function marketplaceCategoryLabel(value: MarketProduct["category"]): string {
   return MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
 }
 
+function marketplaceCategoryCode(value: MarketProduct["category"]): string {
+  const map: Record<string, string> = {
+    "small-games": "GAME",
+    "tools-utilities": "TOOL",
+    "game-assets": "ASST",
+    "plugins-extensions": "PLUG",
+    "templates-starters": "TMPL",
+    "code-components": "CODE",
+    "ai-workflows": "FLOW",
+    audio: "AUDI",
+    "coding-assistant-tools": "MCP"
+  };
+  return map[value] || "ITEM";
+}
+
 function minTierLabel(tier: string): string {
   if (tier === "proven") return "Proven+";
   if (tier === "trusted") return "Trusted+";
@@ -99,44 +70,121 @@ function minTierLabel(tier: string): string {
   return "Open Rank";
 }
 
-export function Home() {
-  const { account, appLoading, mfaChallenge, publicPresentation } = useApp();
-  const location = useLocation();
-  const previewLanding = new URLSearchParams(location.search).get("preview") === "landing";
-  if (!appLoading && !publicPresentation && account && !mfaChallenge && !previewLanding) {
-    return <Navigate to="/workspace" replace />;
+function projectEngineLabel(project: Project): string {
+  const stack = (project.stack || []).filter(Boolean);
+  if (stack.length) return stack.slice(0, 2).join(" / ");
+  const cats = project.categories?.length
+    ? project.categories
+    : project.category
+      ? [project.category]
+      : [];
+  return cats[0] ? enumLabel(cats[0]) : "Indie";
+}
+
+function projectTermsLabel(project: Project, roles: Role[]): string {
+  const compKinds = new Set<string>();
+  for (const role of roles) {
+    for (const kind of role.compensation?.kinds || []) compKinds.add(enumLabel(kind));
   }
+  if (!compKinds.size) {
+    for (const kind of project.compensationKinds || []) compKinds.add(enumLabel(kind));
+  }
+  const commitment = roles.map(role => (role.terms ? weeklySummary(role.terms) : "")).find(Boolean);
+  const parts = [[...compKinds].slice(0, 2).join(" · "), commitment].filter(Boolean);
+  if (parts.length) return parts.join(" · ");
+  if (project.funding) return enumLabel(project.funding);
+  return enumLabel(project.recruitment);
+}
+
+type GlintListResponse = {
+  items?: {
+    id: string;
+    slug: string;
+    title: string;
+    price: number;
+    genres?: string[];
+    cover?: { id?: string };
+    creator?: { name?: string };
+  }[];
+};
+
+type AlloyPulseFeedResponse = {
+  items?: {
+    id: string;
+    author?: { name?: string; handle?: string };
+    tag?: string;
+    blocks?: { kind?: string; text?: string; code?: string }[];
+  }[];
+};
+
+const PULSE_TAG_LABELS: Record<string, string> = {
+  shipped: "Shipped",
+  "build-log": "Build Log",
+  feedback: "Feedback",
+  code: "Code",
+  recruiting: "Recruiting"
+};
+
+function pulseExcerpt(blocks?: { kind?: string; text?: string; code?: string }[]): string {
+  if (!blocks?.length) return "Shared a hub update on Alloy Pulse.";
+  const text = blocks
+    .map(block => block.text || block.code || "")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return "Shared a hub update on Alloy Pulse.";
+  return text.length > 130 ? `${text.slice(0, 127).trimEnd()}...` : text;
+}
+
+/** Unified Discover hub rendered inside Foundry's collapsible left siderail for BOTH signed-out
+ * visitors and signed-in members. */
+export function Home() {
   return <HomeLanding />;
 }
 
 function HomeLanding() {
-  const { data, services, mfaChallenge, publicPresentation } = useApp(),
-    person = usePerson(),
-    route = useRouteData(),
-    navigate = useNavigate();
-  const [query, setQuery] = useState("");
+  const { data, services, mfaChallenge, publicPresentation } = useApp();
+  const person = usePerson();
+  const route = useRouteData();
+  const [activeTopic, setActiveTopic] = useState<DiscoverTopic>("everything");
+
   const start =
     person && !mfaChallenge
       ? "/workspace"
       : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry");
-  const blockedIds = data.blockedPeople.map(person => person.id);
+
+  const blockedIds = data.blockedPeople.map(profile => profile.id);
   const excludedProjectOwners = [
     ...blockedIds,
     ...(data.session.profileId ? [data.session.profileId] : [])
   ];
+
   // Bounded public-directory reads for Discover sections (strictly backed by live APIs).
   const people = useExpansion("catalog:true:home", () =>
     services.catalog.people({ page: 1, pageSize: 3, publicOnly: true })
   );
   const market = useExpansion("marketplace:home:preview", () =>
-    marketplaceServices.search({ page: 1, pageSize: 6, sort: "recent" })
+    marketplaceServices.search({ page: 1, pageSize: 8, sort: "recent" })
   );
   const streams = useExpansion("home:creator:streams", () => listCreatorStreams(), {
     enabled: !publicPresentation
   });
+  const showdowns = useExpansion("home:creator:showdowns", () => listShowdowns(), {
+    enabled: !publicPresentation
+  });
   const openTests = useExpansion(
     "home:testing:open",
-    () => testingApi.list({ filter: "all", sort: "bounty", limit: 4 }),
+    () => testingApi.list({ filter: "all", sort: "bounty", limit: 5 }),
+    { enabled: !publicPresentation }
+  );
+  const glintGames = useExpansion(
+    "home:glint:games",
+    () => request<GlintListResponse>("/glint/games?sort=trending&page=1"),
+    { enabled: !publicPresentation }
+  );
+  const pulseFeed = useExpansion(
+    "home:alloy:pulse",
+    () => request<AlloyPulseFeedResponse>("/alloy/home/feed"),
     { enabled: !publicPresentation }
   );
 
@@ -148,40 +196,66 @@ function HomeLanding() {
     : liveMarketItems.length
       ? {
           status: "populated",
-          items: liveMarketItems.slice(0, 6).map(item => ({
-            id: item.id,
-            title: item.title,
-            summary: item.summary,
-            priceLabel: formatMarketplacePrice(item),
-            categoryLabel: marketplaceCategoryLabel(item.category),
-            isFree: item.pricing === "free",
-            hasXRay: item.releaseState !== "preorder"
-          }))
+          items: liveMarketItems.slice(0, 4).map(item => {
+            const image = item.previews?.find(preview => preview.kind === "image");
+            return {
+              id: item.id,
+              title: item.title,
+              summary: item.summary,
+              priceLabel: formatMarketplacePrice(item),
+              categoryLabel: marketplaceCategoryLabel(item.category),
+              categoryCode: marketplaceCategoryCode(item.category),
+              isFree: item.pricing === "free",
+              hasXRay: item.releaseState !== "preorder",
+              coverUrl: image?.url,
+              coverMediaId: image?.mediaId,
+              coverAlt: image?.alt
+            };
+          })
         }
       : { status: "empty" };
 
-  const liveStreamItems = streams.data?.items || [];
+  const combinedLiveItems: HomeLiveStreamItem[] = [
+    ...(streams.data?.items || []).map(stream => ({
+      id: stream.id,
+      slug: stream.slug,
+      title: stream.title,
+      projectTitle: stream.projectTitle,
+      status: stream.status,
+      hostName: stream.host?.name || stream.host?.handle || "Creator",
+      engine: stream.engine,
+      shippedCount: stream.shippedCount,
+      queuedPitchCount: stream.queuedPitchCount,
+      kind: "stream" as const,
+      to: `/live/${encodeURIComponent(stream.slug)}`
+    })),
+    ...(showdowns.data?.items || []).map(sd => ({
+      id: sd.id,
+      slug: sd.slug,
+      title: sd.theme,
+      projectTitle: `Showdown #${sd.number}`,
+      status: (sd.status === "live" || sd.status === "voting"
+        ? "live"
+        : sd.status === "scheduled"
+          ? "scheduled"
+          : "ended") as "scheduled" | "live" | "ended",
+      hostName: `${sd.builders?.length || 0} builders`,
+      engine: sd.builders?.[0]?.engine || "Showdown",
+      shippedCount: 0,
+      queuedPitchCount: sd.twists?.length || 0,
+      kind: "showdown" as const,
+      to: `/showdowns/${encodeURIComponent(sd.slug)}`
+    }))
+  ].sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0));
+
   const liveState: HomeLiveState = publicPresentation
     ? { status: "empty" }
-    : streams.error
-      ? { status: "empty" }
-      : !streams.data
-        ? { status: "loading" }
-        : liveStreamItems.length
-          ? {
-              status: "populated",
-              items: liveStreamItems.slice(0, 3).map(stream => ({
-                id: stream.id,
-                slug: stream.slug,
-                title: stream.title,
-                projectTitle: stream.projectTitle,
-                status: stream.status,
-                hostName: stream.host?.name || stream.host?.handle || "Creator",
-                engine: stream.engine,
-                shippedCount: stream.shippedCount,
-                queuedPitchCount: stream.queuedPitchCount
-              }))
-            }
+    : combinedLiveItems.length
+      ? { status: "populated", items: combinedLiveItems.slice(0, 4) }
+      : streams.error && showdowns.error
+        ? { status: "empty" }
+        : !streams.data && !showdowns.data
+          ? { status: "loading" }
           : { status: "empty" };
 
   const testingItems = openTests.data?.items || [];
@@ -194,15 +268,15 @@ function HomeLanding() {
         : testingItems.length
           ? {
               status: "populated",
-              items: testingItems.slice(0, 4).map(card => ({
+              items: testingItems.slice(0, 5).map(card => ({
                 id: card.id,
                 title: card.title,
                 versionLabel: card.versionLabel,
                 targetLabel: formatTargetBadge(card),
                 bountyLabel:
                   card.bountyPerTesterCents > 0
-                    ? `${formatCents(card.bountyPerTesterCents, true)} / Report · 0% Fee`
-                    : "Free Community",
+                    ? `${formatCents(card.bountyPerTesterCents, true)} / Report`
+                    : "Free",
                 isPaid: card.bountyPerTesterCents > 0,
                 openSlots: card.openSlots,
                 totalSlots: card.totalSlots,
@@ -211,6 +285,44 @@ function HomeLanding() {
               }))
             }
           : { status: "empty" };
+
+  const rawGlintGames = glintGames.data?.items || [];
+  const glintState: HomeGlintState = publicPresentation
+    ? { status: "empty" }
+    : glintGames.error || !glintGames.data
+      ? { status: "empty" }
+      : rawGlintGames.length
+        ? {
+            status: "populated",
+            items: rawGlintGames.slice(0, 4).map(game => ({
+              id: game.id,
+              slug: game.slug,
+              title: game.title,
+              genreLabel: game.genres?.[0] ? enumLabel(game.genres[0]) : "Browser Game",
+              priceLabel: game.price ? currencyFormat.format(game.price / 100) : "Free",
+              creatorName: game.creator?.name,
+              coverMediaId: game.cover?.id
+            }))
+          }
+        : { status: "empty" };
+
+  const rawPulsePosts = pulseFeed.data?.items || [];
+  const pulseState: HomePulseState = publicPresentation
+    ? { status: "empty" }
+    : pulseFeed.error || !pulseFeed.data
+      ? { status: "empty" }
+      : rawPulsePosts.length
+        ? {
+            status: "populated",
+            items: rawPulsePosts.slice(0, 3).map(post => ({
+              id: post.id,
+              authorName: post.author?.name || "Foundry Builder",
+              authorHandle: post.author?.handle || "",
+              tagLabel: post.tag ? PULSE_TAG_LABELS[post.tag] || enumLabel(post.tag) : undefined,
+              excerpt: pulseExcerpt(post.blocks)
+            }))
+          }
+        : { status: "empty" };
 
   const publicPeople =
     people.data?.items.filter(
@@ -233,57 +345,58 @@ function HomeLanding() {
           }
         : { status: "empty" };
 
-  const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts);
-  const lead = featured[0]?.project;
-  const openRoles = featured
-    .flatMap(({ project }) =>
-      data.roles
-        .filter(
-          role =>
-            role.projectId === project.id &&
-            isRecruitingRole(project, role, route.counts?.[`role:${role.id}`] || 0)
-        )
-        .map(role => ({ project, role }))
-    )
-    .slice(0, 6);
+  const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts, 6);
+  const projectRows: HomeProjectRowItem[] = featured.map(({ project }) => {
+    const projectRoles = data.roles.filter(
+      role =>
+        role.projectId === project.id &&
+        isRecruitingRole(project, role, route.counts?.[`role:${role.id}`] || 0)
+    );
+    const roleEntries = projectRoles.length
+      ? projectRoles.map(role => ({ id: role.id, title: role.title }))
+      : (project.openRoleTitles || []).map(title => ({ title }));
+    return {
+      id: project.id,
+      name: project.name,
+      tagline: project.tagline,
+      stageLabel: project.stage ? enumLabel(project.stage) : undefined,
+      demo: project.demo,
+      engineLabel: projectEngineLabel(project),
+      termsLabel: projectTermsLabel(project, projectRoles),
+      roles: roleEntries,
+      totalOpenRoles: Math.max(roleEntries.length, project.openRoleCount || 0)
+    };
+  });
+
   const resumeDraft =
     person && !mfaChallenge
-      ? data.projects.find(project => project.ownerId === person.id && project.status === "draft") || null
+      ? data.projects.find(project => project.ownerId === person.id && project.status === "draft") ||
+        null
       : null;
 
   return (
     <HomeView
       start={start}
-      hero={<HomeHero start={start} resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null} />}
-      spotlight={lead ? <ProjectCard project={lead} variant="spotlight" /> : undefined}
+      activeTopic={activeTopic}
+      onSelectTopic={setActiveTopic}
+      hero={
+        <HomeHero
+          start={start}
+          resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null}
+          activeTopic={activeTopic}
+          onSelectTopic={setActiveTopic}
+        />
+      }
+      projectRows={projectRows}
+      projectsLoading={route.loading}
+      projectsError={route.error}
+      onRetryProjects={() => void route.refresh()}
       peopleState={peopleState}
       marketplaceState={marketplaceState}
       liveState={liveState}
       testingState={testingState}
-      query={query}
-      onQueryChange={event => setQuery(event.target.value)}
-      onSearch={event => {
-        event.preventDefault();
-        navigate(projectSearchPath(query));
-      }}
-      roles={
-        route.error ? (
-          <div className="front-load-state">
-            <ErrorBox error={route.error} />
-            <button type="button" className="text-link" onClick={() => void route.refresh()}>
-              Retry Projects <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-        ) : route.loading && !featured.length ? (
-          <SectionLoader className="front-loading" label="Loading Open Roles…" />
-        ) : openRoles.length ? (
-          <ul className="front-role-index" aria-label="Open Roles">
-            {openRoles.map(({ project, role }) => (
-              <RoleRow key={role.id} project={project} role={role} />
-            ))}
-          </ul>
-        ) : undefined
-      }
+      glintState={glintState}
+      pulseState={pulseState}
     />
   );
 }

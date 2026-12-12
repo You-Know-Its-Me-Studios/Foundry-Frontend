@@ -135,7 +135,10 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("+ Start Something New");
     expect(text).toContain("Playtest or Post a Build");
     expect(text).toContain("Set Up Profile & Links");
-    expect(text).toContain("Open Alloy / Glint Studio");
+    expect(text).toContain("Alloy Hubs");
+    expect(text).toContain("Glint Studio");
+    expect(host.querySelector(".ws-middle-band")).not.toBeNull();
+    expect(host.querySelector(".ws-kpi-foot")).toBeNull();
   });
 
   it("recognizes active playtesters, buyers, and pending recruiting items without trapping them in Day 1", async () => {
@@ -286,7 +289,16 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("dungeon-kit-v2.zip");
     expect(text).toContain("Clean");
     expect(text).toContain("3 unread messages");
+    expect(text).toContain("Alloy Hubs");
+    expect(text).toContain("Glint Studio");
     expect(host.querySelectorAll(".ws-kpi-card")).toHaveLength(4);
+    expect(host.querySelector(".ws-kpi-foot")).toBeNull();
+    expect(host.querySelector(".ws-middle-band")).not.toBeNull();
     expect(host.querySelector(".ws-studio-table")).not.toBeNull();
+    const hrefs = [...host.querySelectorAll<HTMLAnchorElement>("a")].map(a => a.getAttribute("href") || "");
+    expect(hrefs).toContain("/alloy");
+    expect(hrefs).toContain("/alloy/communities/hub-1");
+    expect(hrefs).toContain("/glint/studio");
+    expect(hrefs.some(href => href.includes("alloy.joinfoundry.xyz") || href.includes("glint.joinfoundry.xyz"))).toBe(false);
   });
 });

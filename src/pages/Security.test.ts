@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, RouterProvider, createMemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -46,6 +46,7 @@ vi.mock("../services/api", async importOriginal => ({
   }
 }));
 import { MfaChallenge, Security } from "./Security";
+import { UnifiedSettingsPage } from "./UnifiedSettingsPage";
 import { AppContext } from "../app/state";
 import { PageResourceCache } from "../app/resources";
 
@@ -553,5 +554,401 @@ describe("Pending Sign-In", () => {
     await render(createElement(MfaChallenge), "/sign-in/mfa");
     expect(container.querySelector("form")).toBeNull();
     expect(button("Return to Sign In")).toBeTruthy();
+  });
+});
+
+describe("UnifiedSettingsPage", () => {
+  it("renders all 7 sections in one single-scroll page with a sticky inner left rail, zero 7-tab subnav, and deep-link scroll support", async () => {
+    const scrolled: string[] = [];
+    const origScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      if (this.id) scrolled.push(this.id);
+    };
+    const origRaf = window.requestAnimationFrame;
+    window.requestAnimationFrame = cb => {
+      cb(0);
+      return 1;
+    };
+
+    try {
+      mocks.app.data = {
+        session: { profileId: "isolated-account" },
+        profiles: [
+          {
+            id: "isolated-account",
+            name: "Studio Dev",
+            handle: "studiodev",
+            headline: "Engine & tools builder",
+            bio: "Building Foundry studio tools.",
+            disciplines: ["engineering"],
+            skills: [],
+            tools: [],
+            interests: [],
+            availability: "open",
+            hours: 20,
+            timezone: "UTC",
+            workingHours: "9-5",
+            overlapStart: 9,
+            overlapEnd: 17,
+            compensationPreferences: [],
+            aiWorkflow: [],
+            portfolio: [],
+            visibility: "public",
+            showTimezone: true,
+            notifications: { recruitment: true, messages: true },
+            blockedIds: []
+          }
+        ],
+        blockedPeople: []
+      };
+      mocks.app.account = {
+        email: "dev@joinfoundry.xyz",
+        emailVerified: true,
+        hasPassword: true,
+        providers: ["google"]
+      };
+      mocks.app.services = {
+        profiles: { update: vi.fn(), block: vi.fn() }
+      };
+      mocks.request.mockImplementation(async (path: string) => {
+        if (path === "/auth/identity") {
+          return {
+            available: true,
+            verified: true,
+            identityRevision: 1,
+            identityStatus: "verified",
+            canResume: false
+          };
+        }
+        if (path.includes("export")) {
+          return { items: [], hubs: [] };
+        }
+        if (path.includes("sessions") || path.includes("devices")) {
+          return { sessions: [] };
+        }
+        if (path.includes("deletion")) {
+          return { pending: null, blockers: [] };
+        }
+        if (path.startsWith("/agreements/documents")) {
+          return {
+            page: 1,
+            nextPage: null,
+            commercial: [],
+            accepted: [],
+            seller: { id: "s1", url: "/seller", copies: [] },
+            projects: []
+          };
+        }
+        if (path.startsWith("/workspace/preferences")) {
+          return {
+            emailEnabled: true,
+            recruitment: true,
+            messages: true,
+            recruitmentEmail: true,
+            messagesEmail: true,
+            creatorInApp: true,
+            creatorEmail: false,
+            home: true,
+            homeEmail: false
+          };
+        }
+        if (path.includes("/agents/")) {
+          return { items: [], areas: [], killSwitchActive: false };
+        }
+        if (path.includes("/commerce/addons")) {
+          return { activeAddons: [] };
+        }
+        if (path.includes("/commerce/account")) {
+          return {
+            mode: "disabled",
+            orders: [],
+            refunds: [],
+            credits: [],
+            pricing: {
+              memberships: {
+                free: { productCommissionBps: 1000, storageBytes: 5_000_000_000 },
+                pro: { productCommissionBps: 500, storageBytes: 100_000_000_000 },
+                studio: { productCommissionBps: 300, storageBytes: 250_000_000_000 }
+              }
+            },
+            seller: { status: "not-started", chargesEnabled: false, payoutsEnabled: false },
+            entitlements: {
+              fullAccess: false,
+              plus: false,
+              introductions: 10,
+              included: 10,
+              resetAt: "2027-01-01T00:00:00Z"
+            },
+            subscription: null
+          };
+        }
+        if (path.includes("/member-tools/billing-profile")) {
+          return { profile: {} };
+        }
+        if (path.includes("/amity/usage")) {
+          return {
+            eligible: false,
+            enabled: true,
+            fullAccess: false,
+            balanceCredits: 0,
+            includedCredits: 0,
+            reservedCredits: 0
+          };
+        }
+        if (path.includes("/glint/")) {
+          return { status: { active: false }, items: [] };
+        }
+        return { mode: "disabled", metrics: [], items: [] };
+      });
+
+      const router = createMemoryRouter(
+        [
+          {
+            path: "/workspace/security",
+            element: createElement(UnifiedSettingsPage, { initialSection: "security" })
+          }
+        ],
+        { initialEntries: ["/workspace/security"] }
+      );
+
+      await act(async () => {
+        root.render(
+          createElement(
+            AppContext.Provider,
+            { value: mocks.app },
+            createElement(RouterProvider, { router })
+          )
+        );
+      });
+
+      expect(container.querySelector(".account-settings-nav")).toBeNull();
+      const railLinks = [
+        ...container.querySelectorAll<HTMLAnchorElement>(".unified-settings-rail-link")
+      ];
+      expect(railLinks.map(link => link.textContent?.trim())).toEqual([
+        "Profile",
+        "Account & sign-in",
+        "Security",
+        "Billing & plans",
+        "Notifications",
+        "AI agents & MCP",
+        "Privacy & agreements"
+      ]);
+      for (const id of [
+        "profile",
+        "account",
+        "security",
+        "billing",
+        "notifications",
+        "agents",
+        "privacy"
+      ]) {
+        expect(container.querySelector(`section#${id}`), `section#${id}`).not.toBeNull();
+      }
+
+      const activeInitial = container.querySelector<HTMLAnchorElement>(
+        '.unified-settings-rail-link[aria-current="location"]'
+      );
+      expect(activeInitial?.getAttribute("href")).toBe("#security");
+      expect(scrolled).toContain("security");
+
+      const billingLink = railLinks.find(link => link.getAttribute("href") === "#billing")!;
+      await act(async () => {
+        billingLink.click();
+      });
+      expect(billingLink.getAttribute("aria-current")).toBe("location");
+      expect(scrolled).toContain("billing");
+      expect(container.textContent).toContain("dev@joinfoundry.xyz");
+      expect(container.textContent).toContain("Multi-Factor Authentication");
+    } finally {
+      Element.prototype.scrollIntoView = origScrollIntoView;
+      window.requestAnimationFrame = origRaf;
+    }
+  });
+
+  it("re-aligns deep-link scroll on ResizeObserver hydration shifts and stops immediately on user scroll input", async () => {
+    const scrolled: string[] = [];
+    const origScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      if (this.id) scrolled.push(this.id);
+    };
+    const origRaf = window.requestAnimationFrame;
+    window.requestAnimationFrame = cb => {
+      cb(0);
+      return 1;
+    };
+    const origResizeObserver = globalThis.ResizeObserver;
+    let resizeCallback: ResizeObserverCallback | undefined;
+    let disconnected = false;
+    const observed: Element[] = [];
+    globalThis.ResizeObserver = class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        resizeCallback = cb;
+      }
+      observe(target: Element) {
+        observed.push(target);
+      }
+      unobserve() {}
+      disconnect() {
+        disconnected = true;
+      }
+    } as unknown as typeof ResizeObserver;
+
+    try {
+      mocks.app.data = {
+        session: { profileId: "isolated-account" },
+        profiles: [
+          {
+            id: "isolated-account",
+            name: "Studio Dev",
+            handle: "studiodev",
+            headline: "Engine & tools builder",
+            bio: "Building Foundry studio tools.",
+            disciplines: ["engineering"],
+            skills: [],
+            tools: [],
+            interests: [],
+            availability: "open",
+            hours: 20,
+            timezone: "UTC",
+            workingHours: "9-5",
+            overlapStart: 9,
+            overlapEnd: 17,
+            compensationPreferences: [],
+            aiWorkflow: [],
+            portfolio: [],
+            visibility: "public",
+            showTimezone: true,
+            notifications: { recruitment: true, messages: true },
+            blockedIds: []
+          }
+        ],
+        blockedPeople: []
+      };
+      mocks.app.account = {
+        email: "dev@joinfoundry.xyz",
+        emailVerified: true,
+        hasPassword: true,
+        providers: ["google"]
+      };
+      mocks.app.services = {
+        profiles: { update: vi.fn(), block: vi.fn() }
+      };
+      mocks.request.mockImplementation(async (path: string) => {
+        if (path === "/auth/identity") {
+          return {
+            available: true,
+            verified: true,
+            identityRevision: 1,
+            identityStatus: "verified",
+            canResume: false
+          };
+        }
+        if (path.includes("export")) return { items: [], hubs: [] };
+        if (path.includes("sessions") || path.includes("devices")) return { sessions: [] };
+        if (path.includes("deletion")) return { pending: null, blockers: [] };
+        if (path.startsWith("/agreements/documents")) {
+          return {
+            page: 1,
+            nextPage: null,
+            commercial: [],
+            accepted: [],
+            seller: { id: "s1", url: "/seller", copies: [] },
+            projects: []
+          };
+        }
+        if (path.startsWith("/workspace/preferences")) {
+          return {
+            emailEnabled: true,
+            recruitment: true,
+            messages: true,
+            recruitmentEmail: true,
+            messagesEmail: true,
+            creatorInApp: true,
+            creatorEmail: false,
+            home: true,
+            homeEmail: false
+          };
+        }
+        if (path.includes("/agents/")) return { items: [], areas: [], killSwitchActive: false };
+        if (path.includes("/commerce/addons")) return { activeAddons: [] };
+        if (path.includes("/commerce/account")) {
+          return {
+            mode: "disabled",
+            orders: [],
+            refunds: [],
+            credits: [],
+            pricing: {},
+            seller: { status: "not-started", chargesEnabled: false, payoutsEnabled: false },
+            entitlements: {
+              fullAccess: false,
+              plus: false,
+              introductions: 10,
+              included: 10,
+              resetAt: "2027-01-01T00:00:00Z"
+            },
+            subscription: null
+          };
+        }
+        if (path.includes("/member-tools/billing-profile")) return { profile: {} };
+        if (path.includes("/amity/usage")) {
+          return {
+            eligible: false,
+            enabled: true,
+            fullAccess: false,
+            balanceCredits: 0,
+            includedCredits: 0,
+            reservedCredits: 0
+          };
+        }
+        if (path.includes("/glint/")) return { status: { active: false }, items: [] };
+        return { mode: "disabled", metrics: [], items: [] };
+      });
+
+      const router = createMemoryRouter(
+        [
+          {
+            path: "/workspace/billing",
+            element: createElement(UnifiedSettingsPage, { initialSection: "billing" })
+          }
+        ],
+        { initialEntries: ["/workspace/billing"] }
+      );
+
+      await act(async () => {
+        root.render(
+          createElement(
+            AppContext.Provider,
+            { value: mocks.app },
+            createElement(RouterProvider, { router })
+          )
+        );
+      });
+
+      expect(observed.some(el => el.classList.contains("unified-settings-stream"))).toBe(true);
+      const initialCount = scrolled.filter(id => id === "billing").length;
+      expect(initialCount).toBeGreaterThanOrEqual(1);
+
+      // Simulate async hydration growth above #billing
+      await act(async () => {
+        resizeCallback?.([] as ResizeObserverEntry[], {} as ResizeObserver);
+      });
+      const afterResizeCount = scrolled.filter(id => id === "billing").length;
+      expect(afterResizeCount).toBeGreaterThan(initialCount);
+
+      // User wheel input immediately cancels re-alignment and disconnects ResizeObserver
+      await act(async () => {
+        window.dispatchEvent(new Event("wheel"));
+      });
+      expect(disconnected).toBe(true);
+      await act(async () => {
+        resizeCallback?.([] as ResizeObserverEntry[], {} as ResizeObserver);
+      });
+      expect(scrolled.filter(id => id === "billing").length).toBe(afterResizeCount);
+    } finally {
+      Element.prototype.scrollIntoView = origScrollIntoView;
+      window.requestAnimationFrame = origRaf;
+      globalThis.ResizeObserver = origResizeObserver;
+    }
   });
 });

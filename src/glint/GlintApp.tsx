@@ -36,6 +36,12 @@ import { AppRail } from "../components/shell/AppRail";
 import { PhoneNav } from "../components/shell/PhoneNav";
 import { AccountMenu, DrawerAccount, type AccountLinkGroup } from "../components/shell/AccountMenu";
 import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import { TheaterModeButton } from "../components/shell/TheaterModeButton";
+import {
+  useShellBreadcrumb,
+  useUnifiedShellContext,
+  type ShellBreadcrumbInput
+} from "../components/shell/shellContext";
 import { PlatformSearch } from "../components/search/PlatformSearch";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
@@ -372,11 +378,123 @@ const STUDIO_DESTINATIONS = [
   { to: "/studio/payouts", label: "Sales & Payouts", Icon: CreditCard }
 ] as const;
 
+/** Slim internal Glint navigation bar rendered when mounted inside Foundry's unified <Layout>. */
+function GlintEmbeddedNav({
+  studio = false,
+  showTheaterToggle = false
+}: {
+  studio?: boolean;
+  showTheaterToggle?: boolean;
+}) {
+  const location = useLocation();
+  const path = location.pathname.replace(/^\/glint(?=\/|$)/, "") || "/";
+  const isArcade = path === "/" || /^\/(?:search|genres|games|creators)(?:\/|$)/.test(path);
+  const isJams = /^\/jams(?:\/|$)/.test(path);
+  const isRooms = /^\/rooms(?:\/|$)/.test(path);
+  const isLibrary = /^\/library(?:\/|$)/.test(path);
+  const isPass = path === "/glint-pass";
+  const isStudio = /^\/studio(?:\/|$)/.test(path);
+  const isSalesPayouts =
+    path.startsWith("/studio/payouts") ||
+    path.startsWith("/studio/orders") ||
+    path.startsWith("/studio/storage");
+  const isStudioJams = path.startsWith("/studio/jams");
+  const isStudioReleases = isStudio && !isStudioJams && !isSalesPayouts;
+  return (
+    <div className="glint-embedded-header">
+      <nav className="glint-embedded-bar" aria-label="Glint navigation">
+        <div className="glint-embedded-tabs">
+          <Link
+            className={`glint-embedded-tab${isArcade ? " is-active" : ""}`}
+            aria-current={isArcade ? "page" : undefined}
+            to={glintPath("/")}
+          >
+            <GameController size={15} aria-hidden="true" />
+            <span>Arcade</span>
+          </Link>
+          <Link
+            className={`glint-embedded-tab${isJams ? " is-active" : ""}`}
+            aria-current={isJams ? "page" : undefined}
+            to={glintPath("/jams")}
+          >
+            <Trophy size={15} aria-hidden="true" />
+            <span>Game Jams</span>
+          </Link>
+          <Link
+            className={`glint-embedded-tab${isRooms ? " is-active" : ""}`}
+            aria-current={isRooms ? "page" : undefined}
+            to={glintPath("/rooms")}
+          >
+            <UsersThree size={15} aria-hidden="true" />
+            <span>Rooms</span>
+          </Link>
+          <Link
+            className={`glint-embedded-tab${isLibrary ? " is-active" : ""}`}
+            aria-current={isLibrary ? "page" : undefined}
+            to={glintPath("/library")}
+          >
+            <Books size={15} aria-hidden="true" />
+            <span>Library</span>
+          </Link>
+          <Link
+            className={`glint-embedded-tab${isPass ? " is-active" : ""}`}
+            aria-current={isPass ? "page" : undefined}
+            to={glintPath("/glint-pass")}
+          >
+            <CreditCard size={15} aria-hidden="true" />
+            <span>Glint Pass</span>
+          </Link>
+          <Link
+            className={`glint-embedded-tab${isStudio ? " is-active" : ""}`}
+            aria-current={isStudio ? "page" : undefined}
+            to={glintPath("/studio")}
+          >
+            <Cube size={15} aria-hidden="true" />
+            <span>Studio &amp; SDK</span>
+          </Link>
+        </div>
+        <div className="glint-embedded-actions">
+          {!studio && <FreePlayLeft />}
+          {showTheaterToggle && <TheaterModeButton compact />}
+        </div>
+      </nav>
+      {studio && (
+        <nav className="glint-embedded-subbar" aria-label="Glint Studio navigation">
+          <Link
+            className={`glint-embedded-sublink${isStudioReleases ? " is-active" : ""}`}
+            aria-current={isStudioReleases ? "page" : undefined}
+            to={glintPath("/studio")}
+          >
+            Releases
+          </Link>
+          <Link
+            className={`glint-embedded-sublink${isStudioJams ? " is-active" : ""}`}
+            aria-current={isStudioJams ? "page" : undefined}
+            to={glintPath("/studio/jams")}
+          >
+            Game Jams
+          </Link>
+          <Link
+            className={`glint-embedded-sublink${isSalesPayouts ? " is-active" : ""}`}
+            aria-current={isSalesPayouts ? "page" : undefined}
+            to={glintPath("/studio/payouts")}
+          >
+            Sales &amp; Payouts
+          </Link>
+          <Link className="glint-embedded-sublink" to={foundryUrl("/help/developers/glint-sdk")}>
+            SDK Docs
+          </Link>
+        </nav>
+      )}
+    </div>
+  );
+}
+
 /**
- * Glint Studio's frame: the family bar with GLINT Studio current, then the 4-item shared rail
- * (Releases, Game Jams, Sales & Payouts, SDK Docs) beside the register column.
+ * Glint Studio's frame: renders cleanly inside Foundry's unified Layout when embedded,
+ * or with its legacy standalone frame when opened directly on the legacy host.
  */
-function StudioShell({ children }: { children: ReactNode }) {
+function StudioShell({ children, embedded = false }: { children: ReactNode; embedded?: boolean }) {
   const { me } = useGlintMe(),
     { account } = useApp();
   const theme = useTheme();
@@ -394,6 +512,21 @@ function StudioShell({ children }: { children: ReactNode }) {
     : isSalesPayoutsPath
       ? "/studio/payouts"
       : "/studio";
+  if (embedded) {
+    return (
+      <div
+        className="glint-site glint-studio-site glint-embedded"
+        data-surface="glint-studio"
+        data-theme={resolvedTheme}
+        data-density="comfortable"
+      >
+        <GlintEmbeddedNav studio />
+        <div className="studio-body">
+          <div className="studio-register-main">{children}</div>
+        </div>
+      </div>
+    );
+  }
   const destinations: ShellLinkItem[] = [
     ...STUDIO_DESTINATIONS.map(({ to, label, Icon }) => ({
       href: glintPath(to),
@@ -484,7 +617,9 @@ function NotFound() {
 }
 
 /** Glint: the arcade for players and Glint Studio for the people who publish, on one Foundry session. */
-export function GlintApp() {
+export function GlintApp({ embedded }: { embedded?: boolean } = {}) {
+  const { isInsideUnifiedLayout } = useUnifiedShellContext();
+  const isEmbedded = embedded ?? isInsideUnifiedLayout;
   const { account } = useApp();
   const [me, setMe] = useState<GlintMe | null>(null);
   const [version, setVersion] = useState(0);
@@ -515,6 +650,34 @@ export function GlintApp() {
   const hideArcadeChromeForKids =
     isKidsRoute &&
     (!isKidsParentRoute || me === null || me.kidsSession === "active" || me.kidsSession === "paused");
+
+  const glintSubpath = location.pathname.replace(/^\/glint(?=\/|$)/, "") || "/";
+  const glintBreadcrumb: ShellBreadcrumbInput[] = (() => {
+    const jamMatch = /^\/jams\/([^/]+)/.exec(glintSubpath);
+    if (jamMatch) return [{ label: "Glint", href: "/glint" }, { label: "Game Jams", href: "/glint/jams" }, { label: decodeURIComponent(jamMatch[1]) }];
+    if (glintSubpath === "/jams") return [{ label: "Glint", href: "/glint" }, { label: "Game Jams" }];
+    if (glintSubpath.startsWith("/rooms")) return [{ label: "Glint", href: "/glint" }, { label: "Rooms" }];
+    if (glintSubpath.startsWith("/library")) return [{ label: "Glint", href: "/glint" }, { label: "Library" }];
+    if (glintSubpath === "/glint-pass") return [{ label: "Glint", href: "/glint" }, { label: "Glint Pass" }];
+    if (glintSubpath.startsWith("/studio/jams")) return [{ label: "Glint", href: "/glint" }, { label: "Studio & SDK", href: "/glint/studio" }, { label: "Game Jams" }];
+    if (glintSubpath.startsWith("/studio/payouts") || glintSubpath.startsWith("/studio/orders") || glintSubpath.startsWith("/studio/storage")) {
+      return [{ label: "Glint", href: "/glint" }, { label: "Studio & SDK", href: "/glint/studio" }, { label: "Sales & Payouts" }];
+    }
+    if (glintSubpath.startsWith("/studio")) return [{ label: "Glint", href: "/glint" }, { label: "Studio & SDK" }];
+    const gameMatch = /^\/games\/([^/]+)(\/play)?/.exec(glintSubpath);
+    if (gameMatch) {
+      const slug = decodeURIComponent(gameMatch[1]);
+      return gameMatch[2]
+        ? [{ label: "Glint", href: "/glint" }, { label: "Arcade", href: "/glint" }, { label: slug, href: `/glint/games/${encodeURIComponent(slug)}` }, { label: "Play" }]
+        : [{ label: "Glint", href: "/glint" }, { label: "Arcade", href: "/glint" }, { label: slug }];
+    }
+    if (glintSubpath.startsWith("/account")) return [{ label: "Glint", href: "/glint" }, { label: "Account" }];
+    if (glintSubpath.startsWith("/notifications")) return [{ label: "Glint", href: "/glint" }, { label: "Notifications" }];
+    if (glintSubpath.startsWith("/help")) return [{ label: "Glint", href: "/glint" }, { label: "Help" }];
+    if (glintSubpath.startsWith("/search") || glintSubpath.startsWith("/genres/")) return [{ label: "Glint", href: "/glint" }, { label: "Browse" }];
+    return [{ label: "Glint", href: "/glint" }, { label: "Arcade" }];
+  })();
+  useShellBreadcrumb(isEmbedded && !hideArcadeChromeForKids ? glintBreadcrumb : null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -643,7 +806,7 @@ export function GlintApp() {
     return (
       <GlintSurface.Provider value>
         <MeContext.Provider value={meValue}>
-          <StudioShell>{routes}</StudioShell>
+          <StudioShell embedded={isEmbedded}>{routes}</StudioShell>
         </MeContext.Provider>
       </GlintSurface.Provider>
     );
@@ -652,19 +815,33 @@ export function GlintApp() {
   return (
     <GlintSurface.Provider value>
       <MeContext.Provider value={meValue}>
-        <ArcadeShell>{routes}</ArcadeShell>
+        <ArcadeShell embedded={isEmbedded}>{routes}</ArcadeShell>
       </MeContext.Provider>
     </GlintSurface.Provider>
   );
 }
 
-/** The arcade's frame: the family bar, the shared rail beside the page, and on phones the tab bar
- * with More. Glint Kids' parent pages use it too. */
-function ArcadeShell({ children }: { children: ReactNode }) {
+/** The arcade's frame: renders cleanly inside Foundry's unified Layout when embedded,
+ * or with its standalone frame on legacy host access. */
+function ArcadeShell({ children, embedded = false }: { children: ReactNode; embedded?: boolean }) {
   const navigation = useArcadeNavigation();
   const { pathname } = useLocation();
   // Sign-in pages keep the bar and leave the rail and tabs out.
   const signIn = /^\/(?:glint\/)?(?:sign-in|register|sign-up|verify-email|forgot-password|reset-password)(?:\/|$)/.test(pathname);
+  const isGamePage = /^\/(?:glint\/)?games\/[^/]+(?:\/play)?$/.test(pathname);
+  if (embedded) {
+    return (
+      <div className="glint-site glint-arcade-site glint-embedded" data-surface="glint" data-density="comfortable">
+        {!signIn && <GlintEmbeddedNav showTheaterToggle={isGamePage} />}
+        <div className="glint-arcade-body">
+          <div className="glint-arcade-column">
+            <div className="glint-main">{children}</div>
+            <GlintFooter />
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="glint-site glint-arcade-site" data-surface="glint" data-density="comfortable">
       <FamilyBar

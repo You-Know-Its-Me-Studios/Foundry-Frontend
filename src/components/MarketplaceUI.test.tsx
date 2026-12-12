@@ -208,9 +208,10 @@ it("renders MarketplaceDirectory master-detail inspector and switches selected l
   expect(inspector.textContent).toContain("A useful tool");
   expect(inspector.textContent).toContain("Transparent Source");
   expect(inspector.textContent).toContain("0 detected");
-  expect(inspector.textContent).toContain("Creator Payout Split");
+  expect(inspector.textContent).toContain("Payout Split");
   expect(inspector.textContent).toContain("Foundry (5%)");
   expect(inspector.querySelector('a[href="/marketplace/products/product"]')).not.toBeNull();
+  expect(host.querySelectorAll(".market-studio-card .button")).toHaveLength(0);
 
   const inspectSecond = host.querySelector<HTMLButtonElement>('button[aria-label="Inspect Sprite Atlas Packer"]')!;
   expect(inspectSecond).not.toBeNull();

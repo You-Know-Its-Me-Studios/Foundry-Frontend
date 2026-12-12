@@ -30,8 +30,8 @@ it("moves ?page=1 to the bare listing and consolidates retired learning and jam 
   expect(move("https://joinfoundry.xyz/learning?kind=guide")).toBe("/marketplace?kind=guide");
   expect(move("https://joinfoundry.xyz/learning/resources")).toBe("/marketplace");
   expect(move("https://joinfoundry.xyz/learning/hive-coding")).toBe("/help/foundry/hive-coding");
-  expect(move("https://joinfoundry.xyz/jams")).toBe("https://glint.joinfoundry.xyz/jams");
-  expect(move("https://joinfoundry.xyz/learning/sprints")).toBe("https://glint.joinfoundry.xyz/jams");
+  expect(move("https://joinfoundry.xyz/jams")).toBe("/glint/jams");
+  expect(move("https://joinfoundry.xyz/learning/sprints")).toBe("/glint/jams");
   expect(move("https://joinfoundry.xyz/glint/studio/playtests")).toBe("/testing");
   expect(move("https://joinfoundry.xyz/glint/studio/playtests?target=glint")).toBe("/testing?target=glint");
   expect(move("https://joinfoundry.xyz/glint/library?tab=playtests")).toBe("/workspace/testing");
@@ -84,7 +84,7 @@ it("adds the Glint Pass API's monthly and annual prices to Glint's offers only",
     const apps = (pageStructuredData(path, { title: "", description: "", plans, glintPass }) as { "@graph": Record<string, any>[] })["@graph"].filter(node => node["@type"] === "SoftwareApplication");
     const passOffers = (app: Record<string, any>) => app.offers.filter((offer: { name: string }) => offer.name.startsWith("Glint Pass"));
     expect(passOffers(apps.find(app => app.name === "Glint")!)).toEqual([
-      expect.objectContaining({ name: "Glint Pass (monthly)", price: "3.99", priceCurrency: "USD", url: "https://glint.joinfoundry.xyz/glint-pass", priceSpecification: expect.objectContaining({ referenceQuantity: expect.objectContaining({ unitCode: "MON" }) }) }),
+      expect.objectContaining({ name: "Glint Pass (monthly)", price: "3.99", priceCurrency: "USD", url: "https://joinfoundry.xyz/glint/glint-pass", priceSpecification: expect.objectContaining({ referenceQuantity: expect.objectContaining({ unitCode: "MON" }) }) }),
       expect.objectContaining({ name: "Glint Pass (annual)", price: "29.99", priceCurrency: "USD", priceSpecification: expect.objectContaining({ referenceQuantity: expect.objectContaining({ unitCode: "ANN" }) }) })
     ]);
     expect(apps.filter(app => app.name !== "Glint").every(app => passOffers(app).length === 0)).toBe(true);

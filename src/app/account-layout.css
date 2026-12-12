@@ -1,50 +1,9 @@
-/* Every account destination shares one frame, whatever layout family its route
+/* Every account destination shares one clean frame, whatever layout family its route
    reports (Profile and Portfolio resolve to "editor", the rest to "operational"),
    so moving between sections never widens or narrows the shell. */
 .account-workspace {
   min-width: 0;
   width: 100%;
-}
-.account-settings-nav {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin: 0 0 20px;
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--line);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-.account-settings-nav::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-.account-settings-tab {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md, 6px);
-  color: var(--muted);
-  font: 500 14px/1.2 var(--font-sans, inherit);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-.account-settings-tab:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-  text-decoration: none;
-}
-.account-settings-tab.is-active {
-  border-color: var(--line-strong);
-  background: var(--surface-1);
-  color: var(--ink);
-  font-weight: 600;
 }
 .account-page {
   display: block;
@@ -102,7 +61,7 @@
     margin-left: auto;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   /* Keep the sticky Save bar directly above the fixed phone tab bar so Save is never covered. */
   html[data-phone-tabs] .account-page-footer:has(> .account-save-footer[data-dirty]) {
     bottom: calc(var(--phone-tabs-height, 56px) + env(safe-area-inset-bottom, 0px));

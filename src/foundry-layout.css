@@ -29,6 +29,17 @@
 .app-content[data-application="foundry"] {
   min-width: 0;
 }
+/* Full-bleed routes (Alloy rooms/Kanban, Glint Arcade/Runner, Live Theater) claim the full
+ * available width beside the collapsible left siderail with zero centered max-width boxing. */
+.app-content[data-full-bleed="true"] > main {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.app-content[data-full-bleed="true"] .page-frame {
+  max-width: none;
+  margin: 0;
+}
 /* Page frames own their width and gutters (components/page-frame.css); the content area beside
  * the rail adds none, and the home page lays out its own full-width bands (home.css). */
 .app-content[data-application="foundry"] > main {

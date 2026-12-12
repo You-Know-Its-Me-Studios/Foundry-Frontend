@@ -1,4 +1,5 @@
-import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, GLINT_ORIGIN, isAlloyHostname, isGlintHostname } from "../src/domain/origins";
+import { FOUNDRY_ORIGIN, isAlloyHostname, isGlintHostname } from "../src/domain/origins";
+import { isFoundryHost } from "../src/domain/site-hosts";
 import { publicReadHeaders } from "./edge-identity";
 import { glintAgentPresentation, glintPublicPage, glintRoute } from "./glint-pages";
 import { alloyLlms, alloyPage, alloyRobots, isSocialUnfurlBot, renderAlloyPage } from "./alloy-public";
@@ -27,36 +28,39 @@ interface GlintPublicMeta {
 
 const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password)\/?$/;
 const glintStaticAsset = /^\/glint\/(?:fonts\/|.*\.(?:woff2?|svg|png|jpe?g|webp|ico|css|js|json|webmanifest)$)/i;
+const alloyLegacyStaticAsset = /^\/(?:assets|media|presentation-images|evidence|licenses)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/;
+const glintLegacyStaticAsset = /^\/(?:assets|media|presentation-images|schemas|sdk)\/|^\/(?:ads\.txt|application-branding\.js|favicon\.ico|manifest\.webmanifest|llms\.txt)$/;
 const retiredGlintPlaytests = /^\/(?:glint\/)?studio\/playtests(?:\/.*)?$/;
 const isRetiredGlintLibraryPlaytests = (url: URL) =>
   /^\/(?:glint\/)?library\/?$/.test(url.pathname) &&
   (url.searchParams.get("tab") === "playtests" || url.searchParams.get("view") === "playtests");
 export function applicationHostRedirect(request: Request): Response | undefined {
-  const url = new URL(request.url), foundry = ["joinfoundry.xyz", "www.joinfoundry.xyz"].includes(url.hostname);
-  if (foundry && (/^\/alloy(?:\/|$)/.test(url.pathname) || accountPath.test(url.pathname) && url.searchParams.get("app") === "alloy")) {
-    const target = new URL(ALLOY_ORIGIN); target.pathname = url.pathname.replace(/^\/alloy(?=\/|$)/, "") || "/"; target.search = url.search;
+  const url = new URL(request.url);
+  if (isGlintHostname(url.hostname)) {
+    if (retiredGlintPlaytests.test(url.pathname)) {
+      return new Response(null, { status: 301, headers: { Location: `${FOUNDRY_ORIGIN}/testing${url.search}`, "Cache-Control": "no-store" } });
+    }
+    if (isRetiredGlintLibraryPlaytests(url)) {
+      return new Response(null, { status: 301, headers: { Location: `${FOUNDRY_ORIGIN}/workspace/testing`, "Cache-Control": "no-store" } });
+    }
+    if (glintStaticAsset.test(url.pathname) || glintLegacyStaticAsset.test(url.pathname)) return;
+    const stripped = url.pathname.replace(/^\/glint(?=\/|$)/, "") || "/";
+    const target = new URL(FOUNDRY_ORIGIN);
+    target.pathname = stripped === "/" ? "/glint" : `/glint${stripped}`;
+    target.search = url.search;
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   }
-  if (
-    foundry &&
-    /^\/glint(?:\/|$)/.test(url.pathname) &&
-    !glintStaticAsset.test(url.pathname) &&
-    !retiredGlintPlaytests.test(url.pathname) &&
-    !isRetiredGlintLibraryPlaytests(url)
-  ) {
-    const target = new URL(GLINT_ORIGIN); target.pathname = url.pathname.replace(/^\/glint(?=\/|$)/, "") || "/"; target.search = url.search;
+  if (isAlloyHostname(url.hostname)) {
+    if (alloyLegacyStaticAsset.test(url.pathname)) return;
+    const target = new URL(FOUNDRY_ORIGIN);
+    if (accountPath.test(url.pathname)) {
+      target.pathname = url.pathname;
+    } else {
+      const stripped = url.pathname.replace(/^\/alloy(?=\/|$)/, "") || "/";
+      target.pathname = stripped === "/" ? "/alloy" : `/alloy${stripped}`;
+    }
+    target.search = url.search;
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
-  }
-  if (isGlintHostname(url.hostname) && retiredGlintPlaytests.test(url.pathname)) {
-    return new Response(null, { status: 301, headers: { Location: `${FOUNDRY_ORIGIN}/testing${url.search}`, "Cache-Control": "no-store" } });
-  }
-  if (isGlintHostname(url.hostname) && isRetiredGlintLibraryPlaytests(url)) {
-    return new Response(null, { status: 301, headers: { Location: `${FOUNDRY_ORIGIN}/workspace/testing`, "Cache-Control": "no-store" } });
-  }
-  const prefix = isAlloyHostname(url.hostname) ? "/alloy" : isGlintHostname(url.hostname) ? "/glint" : undefined;
-  if (prefix && (url.pathname === prefix || url.pathname.startsWith(prefix + "/")) && !(prefix === "/glint" && glintStaticAsset.test(url.pathname))) {
-    url.pathname = url.pathname.slice(prefix.length) || "/";
-    return new Response(null, { status: 308, headers: { Location: url.href, "Cache-Control": "no-store" } });
   }
 }
 const GLINT_DESCRIPTION = "Free and paid indie games that play in your browser, plus Glint Pass.";
@@ -69,7 +73,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ "&": "&a
 const GLINT_PAGE_MISSING = "missing";
 const GLINT_RECORD_PATH = /^\/(?:games\/[a-z0-9-]{3,48}|creators\/[a-zA-Z0-9_.-]{1,60})$/;
 
-async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationShellEnv): Promise<GlintPublicMeta | typeof GLINT_PAGE_MISSING | null> {
+async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationShellEnv, prefix = ""): Promise<GlintPublicMeta | typeof GLINT_PAGE_MISSING | null> {
   if (!env.API_BASE_URL) return null;
   const base = env.API_BASE_URL.replace(/\/+$/, "");
   if (url.pathname === "/jams") {
@@ -84,7 +88,7 @@ async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationSh
         const data = (await res.json()) as { items?: { slug?: string; title?: string; theme?: string }[] };
         const items = Array.isArray(data?.items) ? data.items.filter(item => typeof item?.slug === "string" && typeof item?.title === "string") : [];
         if (items.length) {
-          listHtml = `<ul>${items.slice(0, 30).map(item => `<li><a href="/jams/${encodeURIComponent(item.slug!)}">${escapeHtml(item.title!)}</a>${item.theme ? ` · ${escapeHtml(item.theme)}` : ""}</li>`).join("")}</ul>`;
+          listHtml = `<ul>${items.slice(0, 30).map(item => `<li><a href="${prefix}/jams/${encodeURIComponent(item.slug!)}">${escapeHtml(item.title!)}</a>${item.theme ? ` · ${escapeHtml(item.theme)}` : ""}</li>`).join("")}</ul>`;
         }
       }
     } catch {
@@ -122,7 +126,7 @@ async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationSh
         const description = (descRaw ? (theme ? `Theme: ${theme}. ${descRaw}` : descRaw) : `Play browser game entries and vote in ${jamTitle} on Glint.`).slice(0, 240);
         const subs = Array.isArray(data.submissions) ? data.submissions.filter(s => typeof s?.gameTitle === "string" && typeof s?.gameSlug === "string") : [];
         const subsHtml = subs.length
-          ? `<ul>${subs.slice(0, 50).map(s => `<li><a href="/games/${encodeURIComponent(s.gameSlug!)}">${escapeHtml(s.gameTitle!)}</a>${s.authorName ? ` by ${escapeHtml(s.authorName)}` : ""}</li>`).join("")}</ul>`
+          ? `<ul>${subs.slice(0, 50).map(s => `<li><a href="${prefix}/games/${encodeURIComponent(s.gameSlug!)}">${escapeHtml(s.gameTitle!)}</a>${s.authorName ? ` by ${escapeHtml(s.authorName)}` : ""}</li>`).join("")}</ul>`
           : "";
         return {
           kind: "page",
@@ -138,7 +142,7 @@ async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationSh
             ...(jam.startsAt ? { startDate: jam.startsAt } : {}),
             ...(jam.votingClosesAt ? { endDate: jam.votingClosesAt } : {}),
             eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
-            location: { "@type": "VirtualLocation", url: `${url.origin}${canonicalPath}` },
+            location: { "@type": "VirtualLocation", url: `${url.origin}${prefix}${canonicalPath}` },
           },
           ssrHtml: `<main data-ssr="glint-jam"><h1>${escapeHtml(jamTitle)}</h1>${theme ? `<p>Theme: ${escapeHtml(theme)}</p>` : ""}${descRaw ? `<p>${escapeHtml(descRaw)}</p>` : ""}${subsHtml}</main>`,
         };
@@ -158,10 +162,10 @@ async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationSh
   };
 }
 
-async function fetchGlintMeta(request: Request, url: URL, env?: ApplicationShellEnv): Promise<GlintPublicMeta | typeof GLINT_PAGE_MISSING | null> {
+async function fetchGlintMeta(request: Request, url: URL, env?: ApplicationShellEnv, prefix = ""): Promise<GlintPublicMeta | typeof GLINT_PAGE_MISSING | null> {
   if (!env?.API_BASE_URL || !GLINT_META_PATH.test(url.pathname)) return null;
   if (url.pathname === "/jams" || /^\/jams\/[a-z0-9_-]{1,80}$/i.test(url.pathname)) {
-    return fetchGlintJamsMeta(request, url, env);
+    return fetchGlintJamsMeta(request, url, env, prefix);
   }
   try {
     const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/glint/public/meta`);
@@ -239,7 +243,7 @@ function glintHead(
 
 const GLINT_LLMS_TXT = `# Glint SDK (llms.txt)
 
-Glint (https://glint.joinfoundry.xyz) hosts self-contained browser games on https://games.joinfoundry.xyz inside a strict zero-network sandbox.
+Glint (https://joinfoundry.xyz/glint) hosts self-contained browser games on https://games.joinfoundry.xyz inside a strict zero-network sandbox.
 
 ## Live Documentation & Studio Tools via Foundry MCP (Recommended for AI Agents)
 Connect to Foundry's public MCP endpoint (no sign-in required) to pull complete rules, CLI usage, publishing requirements, full TypeScript API signatures, engine guides, and error diagnostics:
@@ -279,19 +283,25 @@ The Glint SDK and CLI ship in the unified modular @foundry-ykims/foundry npm pac
 - Create/update a game, upload 16:10 (>= 640x400) cover & screenshots (or --skip-cover), and push a build: npx @foundry-ykims/foundry glint publish [dir] --create --title "..." --version "1.0.0" --description "..." --genres "..." --cover ./cover.png --json
 - Upload a build to an existing game: npx @foundry-ykims/foundry glint upload [dir|zip] --game <id-or-slug> [--notes "..."] [--content-changed false]
 - Create a personal token (marketplace:write): https://joinfoundry.xyz/workspace/agents
-- Draft & waiting-to-publish games live in Glint Studio at https://glint.joinfoundry.xyz/studio (direct game page: https://glint.joinfoundry.xyz/studio/games/<gameId>). Content rating, rights confirmation, paid seller setup, and final Publish are completed in Glint Studio.
+- Draft & waiting-to-publish games live in Glint Studio at https://joinfoundry.xyz/glint/studio (direct game page: https://joinfoundry.xyz/glint/studio/games/<gameId>). Content rating, rights confirmation, paid seller setup, and final Publish are completed in Glint Studio.
 `;
 
-/** Glint's host serves only its own app, open to search engines, under Glint's own name, icons,
- * sitemap, and per-game share cards. <html data-glint> keeps Foundry's theme out from the first paint. */
-async function glintShell(request: Request, assets: Fetcher, url: URL, env?: ApplicationShellEnv): Promise<Response | undefined> {
-  if (url.pathname === "/robots.txt") {
+/** Glint edge shell: serves the unified SPA (index.html on joinfoundry.xyz/glint/*, or glint.html
+ * on legacy host), with per-game share cards, JSON-LD, COOP/COEP launch headers, and crawler HTML. */
+async function glintShell(request: Request, assets: Fetcher, url: URL, env?: ApplicationShellEnv, underPath = false): Promise<Response | undefined> {
+  const prefix = underPath ? "/glint" : "";
+  const subPath = underPath
+    ? (url.pathname.replace(/^\/glint(?=\/|$)/, "").replace(/\/+$/, "") || "/")
+    : url.pathname;
+  const subUrl = new URL(url.href);
+  subUrl.pathname = subPath;
+  if (!underPath && subPath === "/robots.txt") {
     return new Response(
       request.method === "HEAD" ? null : `User-agent: *\nAllow: /\nSitemap: ${url.origin}/sitemap.xml\n`,
       { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } },
     );
   }
-  const sitemapShard = /^\/sitemap(?:-([1-9]\d*))?\.xml$/.exec(url.pathname);
+  const sitemapShard = /^\/sitemap(?:-([1-9]\d*))?\.xml$/.exec(subPath);
   if (sitemapShard) {
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     if (!env?.API_BASE_URL) {
@@ -320,11 +330,11 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
       return new Response("Sitemap temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
     }
   }
-  if (url.pathname === "/llms.txt") return new Response(request.method === "HEAD" ? null : GLINT_LLMS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
-  const glintTwin = /^\/games\/([a-z0-9-]{3,48})\.(md|json)$/.exec(url.pathname);
+  if (subPath === "/llms.txt") return new Response(request.method === "HEAD" ? null : GLINT_LLMS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  const glintTwin = /^\/games\/([a-z0-9-]{3,48})\.(md|json)$/.exec(subPath);
   if (glintTwin && env?.API_BASE_URL && ["GET", "HEAD"].includes(request.method)) {
     const [, slug, ext] = glintTwin;
-    const canonical = `${url.origin}/games/${slug}`;
+    const canonical = `${url.origin}${prefix}/games/${slug}`;
     try {
       const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/glint/games/${encodeURIComponent(slug)}`);
       const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
@@ -388,15 +398,17 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
       return new Response("Glint game temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
     }
   }
-  if (/^\/(?:assets|media|presentation-images|glint|schemas|sdk)\/|^\/(?:ads\.txt|application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
+  if (!underPath && /^\/(?:assets|media|presentation-images|glint|schemas|sdk)\/|^\/(?:ads\.txt|application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
+  if (underPath && (glintStaticAsset.test(url.pathname) || /^\/glint\/(?:schemas|sdk)\//.test(url.pathname))) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   // Search and AI crawlers get a public page itself in #root (glint-pages.tsx); everyone else
   // gets the shell with its short summary and no further reads.
-  const crawlerPage = !!glintRoute(url.pathname);
+  const crawlerPage = !!glintRoute(subPath);
+  const entryHtml = underPath ? "/index.html" : "/glint.html";
   const [asset, metaRead, rendered] = await Promise.all([
-    assets.fetch(new Request(new URL("/glint.html", url.origin), { headers: { Accept: "text/html" } })),
-    fetchGlintMeta(request, url, env),
-    crawlerPage && isPrerenderCrawler(request) ? glintPublicPage(request, url, env) : undefined,
+    assets.fetch(new Request(new URL(entryHtml, url.origin), { headers: { Accept: "text/html" } })),
+    fetchGlintMeta(request, subUrl, env, prefix),
+    crawlerPage && isPrerenderCrawler(request) ? glintPublicPage(request, subUrl, env) : undefined,
   ]);
   // A game or creator that doesn't exist answers 404 for everyone; the app shows its own not-found page.
   const missing = metaRead === GLINT_PAGE_MISSING;
@@ -405,7 +417,7 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
   const response = new Response(asset.body, missing ? { status: 404, statusText: "Not Found", headers: asset.headers } : asset);
   if (crawlerPage) response.headers.append("Vary", "User-Agent");
   response.headers.set("Cache-Control", "no-store"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
-  const isGlintLaunchPage = /^\/(?:games\/[a-z0-9-]{3,48}\/play|kids\/play\/[a-z0-9-]{3,48})$/.test(url.pathname);
+  const isGlintLaunchPage = /^\/(?:games\/[a-z0-9-]{3,48}\/play|kids\/play\/[a-z0-9-]{3,48})$/.test(subPath);
   if (isGlintLaunchPage) {
     response.headers.set(
       "Permissions-Policy",
@@ -426,7 +438,14 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
     // Keep private room invite codes out of link-preview crawlers and social cards.
     description = `You're invited to play ${meta.gameTitle} together in your browser.`;
   }
-  const canonicalPath = meta?.canonicalPath || url.pathname;
+  const rawCanonicalPath = meta?.canonicalPath || subPath;
+  const canonicalPath = underPath
+    ? rawCanonicalPath === "/"
+      ? "/glint"
+      : rawCanonicalPath.startsWith("/glint")
+        ? rawCanonicalPath
+        : `/glint${rawCanonicalPath}`
+    : rawCanonicalPath;
   const canonical = `${url.origin}${canonicalPath}`;
   const validCover = typeof meta?.imagePath === "string" && SAFE_IMAGE_PATH.test(meta.imagePath) ? meta.imagePath : null;
   const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/glint/share-card.png?v=luminous`;
@@ -434,7 +453,7 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
   const imageHeight = validCover && meta?.imageHeight ? meta.imageHeight : 630;
   const imageType = meta?.imageType || (validCover ? "image/webp" : "image/png");
   const imageAlt = meta?.imageAlt || title;
-  const filteredSearch = url.pathname === "/search" && [...url.searchParams.keys()].length > 0;
+  const filteredSearch = subPath === "/search" && [...url.searchParams.keys()].length > 0;
   const noindex = !!meta?.noindex || hasRoomInvite || isGlintLaunchPage || filteredSearch;
   if (hasRoomInvite) {
     response.headers.set("Cache-Control", "private, no-store");
@@ -442,12 +461,16 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
   } else if (noindex) {
     response.headers.set("X-Robots-Tag", "noindex, follow");
   }
-  const agentPage = page && (await glintAgentPresentation(request, url, { html: page, title, description, canonical, noindex, jsonLd: meta?.jsonLd || null }));
+  const agentPage = page && (await glintAgentPresentation(request, subUrl, { html: page, title, description, canonical, noindex, jsonLd: meta?.jsonLd || null }));
   if (agentPage) {
     await response.body?.cancel();
     return agentPage;
   }
 
+  const crawlerCopy = page ?? meta?.ssrHtml;
+  const hideFallbackStyle = underPath && crawlerCopy && !isGlintLaunchPage
+    ? `<style>html[data-theme] .glint-crawler-fallback{display:none}</style>`
+    : "";
   const drop = { element: (element: Element) => { element.remove(); } };
   const result = new HTMLRewriter()
     .on("html", { element: element => { element.setAttribute("data-glint", ""); } })
@@ -463,7 +486,7 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
     .on("head", {
       element: element => {
         element.append(
-          glintHead({ title, description, canonical, image, imageWidth, imageHeight, imageType, imageAlt, noindex, jsonLd: meta?.jsonLd || null }),
+          glintHead({ title, description, canonical, image, imageWidth, imageHeight, imageType, imageAlt, noindex, jsonLd: meta?.jsonLd || null }) + hideFallbackStyle,
           { html: true },
         );
       },
@@ -474,9 +497,8 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
       element: element => {
         // A plain copy of the page for crawlers that run no scripts: the page itself for search and
         // AI crawlers (glint-pages.tsx), otherwise or when it can't be read its short summary.
-        // glint.html hides this class for every browser that runs scripts, before first paint;
+        // The hidden-on-data-theme rule hides this for browsers running scripts before first paint;
         // the app replaces it once it starts.
-        const crawlerCopy = page ?? meta?.ssrHtml;
         if (crawlerCopy && !isGlintLaunchPage) {
           element.setInnerContent(`<div class="glint-crawler-fallback">${crawlerCopy}</div>`, { html: true });
         }
@@ -486,20 +508,48 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
   return request.method === "HEAD" ? new Response(null, result) : result;
 }
 export async function applicationShell(request: Request, assets: Fetcher, env?: ApplicationShellEnv): Promise<Response | undefined> {
-  const url = new URL(request.url), alloy = isAlloyHostname(url.hostname);
-  if (isGlintHostname(url.hostname)) return glintShell(request, assets, url, env);
-  if (!alloy) return;
-  if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : alloyRobots(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
-  if (url.pathname === "/llms.txt") return new Response(request.method === "HEAD" ? null : alloyLlms(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
-  if (/^\/(?:assets|media|presentation-images|evidence|licenses)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
+  const url = new URL(request.url);
+  if (isGlintHostname(url.hostname)) return glintShell(request, assets, url, env, false);
+  const platform = isFoundryHost(url.hostname) && !isAlloyHostname(url.hostname);
+  if (
+    platform &&
+    /^\/glint(?:\/|$)/.test(url.pathname) &&
+    !glintStaticAsset.test(url.pathname) &&
+    !retiredGlintPlaytests.test(url.pathname) &&
+    !isRetiredGlintLibraryPlaytests(url)
+  ) {
+    return glintShell(request, assets, url, env, true);
+  }
+  const alloyHost = isAlloyHostname(url.hostname);
+  const alloyUnderPath = platform && /^\/alloy(?:\/|$)/.test(url.pathname);
+  if (!alloyHost && !alloyUnderPath) return;
+  const subPath = alloyUnderPath
+    ? (url.pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/")
+    : url.pathname;
+  if (alloyHost && subPath === "/robots.txt") return new Response(request.method === "HEAD" ? null : alloyRobots(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  if (subPath === "/llms.txt") return new Response(request.method === "HEAD" ? null : alloyLlms(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  if (alloyHost && alloyLegacyStaticAsset.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   // Search, AI, and social unfurl crawlers get the page read from the public API with full Open Graph
-  // cards and plain HTML (worker/alloy-public.ts). People get the shell as before, with no API read.
+  // cards and plain HTML (worker/alloy-public.ts). People get the unified SPA shell with no API read.
   const crawler = isPrerenderCrawler(request) || isSocialUnfurlBot(request);
-  const [asset, page] = await Promise.all([assets.fetch(new Request(new URL("/alloy.html", url.origin), { headers: { Accept: "text/html" } })), crawler ? alloyPage(request, url, env) : undefined]);
+  const subUrl = new URL(url.href);
+  subUrl.pathname = subPath;
+  const entryHtml = alloyUnderPath ? "/index.html" : "/alloy.html";
+  const alloyBase = alloyUnderPath ? { origin: url.origin, prefix: "/alloy" } : { origin: url.origin, prefix: "" };
+  const [asset, page] = await Promise.all([
+    assets.fetch(new Request(new URL(entryHtml, url.origin), { headers: { Accept: "text/html" } })),
+    crawler ? alloyPage(request, subUrl, env, alloyBase) : undefined,
+  ]);
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("X-Robots-Tag", "noindex, nofollow"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
   response.headers.append("Vary", "User-Agent");
-  const result = page ? renderAlloyPage(response, page) : new HTMLRewriter().on("title", { element: element => { element.setInnerContent("Alloy"); } }).on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/alloy-mark.svg?v=bond"); } }).on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } }).transform(response);
+  const result = page
+    ? renderAlloyPage(response, page)
+    : new HTMLRewriter()
+        .on("title", { element: element => { element.setInnerContent("Alloy"); element.setAttribute("data-foundry-path", url.pathname); } })
+        .on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/alloy-mark.svg?v=bond"); } })
+        .on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } })
+        .transform(response);
   return request.method === "HEAD" ? new Response(null, result) : result;
 }

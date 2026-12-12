@@ -25,8 +25,11 @@ function normalizeGlintSubpath(sub: string): string {
     "/studio",
     "/search",
     "/jams",
+    "/rooms",
     "/help",
     "/library",
+    "/account",
+    "/notifications",
     "/register",
     "/sign-in",
     "/verify-email"

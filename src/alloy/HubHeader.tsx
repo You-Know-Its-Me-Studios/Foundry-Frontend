@@ -12,6 +12,8 @@ import {
   LockSimple,
   Notebook,
   Plus,
+  Pulse,
+  Sparkle,
   UsersThree,
   WarningCircle
 } from "@/components/icons";
@@ -294,6 +296,19 @@ export function HubHeader({
           <span className="alloy-hub-tab-full">Workbench</span>
           <span className="alloy-hub-tab-short" aria-hidden="true">
             Work
+          </span>
+        </Link>
+
+        <Link className="alloy-hub-header-tab" to={alloyPath("/alloy/pulse")}>
+          <Pulse size={15} aria-hidden="true" />
+          <span>Pulse</span>
+        </Link>
+
+        <Link className="alloy-hub-header-tab" to={alloyPath("/alloy/amity")}>
+          <Sparkle size={15} aria-hidden="true" />
+          <span className="alloy-hub-tab-full">Amity AI</span>
+          <span className="alloy-hub-tab-short" aria-hidden="true">
+            Amity
           </span>
         </Link>
       </nav>

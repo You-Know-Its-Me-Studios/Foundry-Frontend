@@ -122,7 +122,7 @@ function planOffers({ currency, plans }: MembershipPlans) {
 }
 /** Glint Pass is billed through the same account as the memberships, so in their currency. */
 const glintPassOffers = (pass: GlintPassPrices, currency: string) => {
-  const priceCurrency = currency.toUpperCase(), url = "https://glint.joinfoundry.xyz/glint-pass";
+  const priceCurrency = currency.toUpperCase(), url = `${origin}/glint/glint-pass`;
   return [periodOffer("Glint Pass", "monthly", pass.monthly, priceCurrency, url), periodOffer("Glint Pass", "annual", pass.annual, priceCurrency, url)];
 };
 
@@ -141,12 +141,12 @@ const APPLICATIONS = [
     ]
   },
   {
-    name: "Alloy", url: "https://alloy.joinfoundry.xyz/", applicationCategory: "CommunicationApplication",
+    name: "Alloy", url: `${origin}/alloy`, applicationCategory: "CommunicationApplication",
     description: "Alloy is Foundry's chat and team workspace: messages, a builder feed, and project Hubs with Rooms, Kanban boards and Workbench reviews.",
     featureList: ["Direct messages", "Pulse feed of build logs and community updates", "Hubs with Rooms and threads", "Kanban boards", "Workbench reviews of shared builds", "Amity AI assistant"]
   },
   {
-    name: "Glint", url: "https://glint.joinfoundry.xyz/", applicationCategory: "GameApplication",
+    name: "Glint", url: `${origin}/glint`, applicationCategory: "GameApplication",
     description: "Free and paid indie games that play in your browser, plus Glint Pass.",
     featureList: ["Free and paid browser games", "Demos of paid games", "Glint Pass for unlimited time on free games", "Achievements and leaderboards", "Online multiplayer rooms with text and voice chat", "Glint Studio for publishing games", "Glint SDK and CLI for game developers"]
   }

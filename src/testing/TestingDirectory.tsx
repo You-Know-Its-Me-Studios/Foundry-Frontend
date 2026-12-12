@@ -4,7 +4,7 @@ import { ArrowRight, Bell, Check, Clock, Flask, MagnifyingGlass, Plus, ShieldChe
 import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
-import { ContentLoading, Empty, ErrorBox, PageHead } from "../components/ui";
+import { ContentLoading, Empty, ErrorBox } from "../components/ui";
 import { authenticationPath } from "../domain/application";
 import { isRequestCancelled } from "../services/connection";
 import {
@@ -199,94 +199,78 @@ export function TestingDirectory() {
   return (
     <PageFrame>
       <div className="testing-root">
-        <PageHead
-          eyebrow="Foundry Playtesting · 0% Platform Fee"
-          title="Playtest unreleased builds or test yours with real humans."
-          body="Testers earn 100% of direct Stripe payouts. Builders set clear tasks and pay only after previewing the report."
-          actions={
-            <div className="testing-row">
-              {person ? (
-                <>
-                  <button
-                    type="button"
-                    className="button subtle"
-                    aria-expanded={showAlerts}
-                    onClick={() => setShowAlerts(prev => !prev)}
-                  >
-                    <Bell size={15} aria-hidden="true" />
-                    {alertPrefs?.enabled ? "Alerts On" : "Test Alerts"}
-                  </button>
-                  <Link className="button" to="/testing/new">
-                    <Plus size={16} aria-hidden="true" />
-                    Post a Build
-                  </Link>
-                  <Link className="button subtle" to="/workspace/testing">
-                    My Tests
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link className="button" to="/testing/new">
-                    <Plus size={16} aria-hidden="true" />
-                    Post a Build
-                  </Link>
-                  <Link
-                    className="button subtle"
-                    to={authenticationPath("/register", "foundry", "/workspace/testing")}
-                  >
-                    Create Account
-                  </Link>
-                  <Link
-                    className="text-link"
-                    to={authenticationPath("/sign-in", "foundry", "/workspace/testing")}
-                  >
-                    Sign In
-                  </Link>
-                </>
-              )}
+        <header className="testing-compact-header">
+          <div className="testing-header-copy">
+            <div className="testing-header-title-row">
+              <h1>Testing Suite</h1>
+              <span className="testing-zero-fee-badge">0% Platform Fee</span>
             </div>
-          }
-        />
+            <p>
+              Testers keep 100% of direct Stripe payouts. Builders set required tasks and pay only
+              after previewing the report.
+            </p>
+          </div>
+          <div className="testing-row">
+            {person ? (
+              <>
+                <button
+                  type="button"
+                  className="button subtle small"
+                  aria-expanded={showAlerts}
+                  onClick={() => setShowAlerts(prev => !prev)}
+                >
+                  <Bell size={14} aria-hidden="true" />
+                  {alertPrefs?.enabled ? "Alerts On" : "Test Alerts"}
+                </button>
+                <Link className="button subtle small" to="/workspace/testing">
+                  My Tests
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+                <Link className="button small" to="/testing/new">
+                  <Plus size={15} aria-hidden="true" />
+                  Post a Build
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  className="button subtle small"
+                  to={authenticationPath("/register", "foundry", "/workspace/testing")}
+                >
+                  Create Account
+                </Link>
+                <Link
+                  className="text-link small"
+                  to={authenticationPath("/sign-in", "foundry", "/workspace/testing")}
+                >
+                  Sign In
+                </Link>
+                <Link className="button small" to="/testing/new">
+                  <Plus size={15} aria-hidden="true" />
+                  Post a Build
+                </Link>
+              </>
+            )}
+          </div>
+        </header>
 
         <section className="testing-proof-strip" aria-label="0% merit-ranked testing guarantees">
           <div className="testing-proof-cell">
-            <span className="testing-proof-code">0% FEE</span>
+            <span className="testing-proof-code">0% FEE · PAY ON APPROVAL</span>
             <strong>Direct Stripe Payouts</strong>
-            <span>Testers keep 100% of every bounty. Builders pay only after previewing the report.</span>
+            <span>Preview 50% of each paid report before paying testers directly via Stripe.</span>
+            <Link className="testing-proof-action" to="/testing/new">
+              Post a Test Request <ArrowRight size={13} aria-hidden="true" />
+            </Link>
           </div>
           <div className="testing-proof-cell">
-            <span className="testing-proof-code">MERIT RANK</span>
+            <span className="testing-proof-code">MERIT RANK LADDER</span>
             <strong>Free (3 tests) -&gt; Proven -&gt; Paid</strong>
             <span>Earn 3.80+ quality and 80%+ completion on free passes to unlock paid bounties.</span>
-          </div>
-          <div className="testing-proof-cell">
-            <span className="testing-proof-code">X-RAY SCANNED</span>
-            <strong>Anti-Slop &amp; Binary Safety</strong>
-            <span>Required task proof, screen recordings, and Package X-Ray on uploaded ZIP/APK builds.</span>
-          </div>
-        </section>
-
-        <section className="testing-form-grid" aria-label="Choose your testing path">
-          <div className="testing-panel">
-            <div className="testing-stack-sm">
-              <h2>Playtest &amp; Earn</h2>
-              <p className="testing-muted">
-                Test unreleased games, web apps, and desktop or mobile builds for direct Stripe
-                payouts with 0% Foundry fee.
-              </p>
-              <div className="testing-env-strip">
-                <strong>Merit Rank:</strong>
-                <span>Free (3 tests) -&gt; Proven -&gt; Paid</span>
-                <span className="testing-muted">
-                  Complete 3 Free tests (3.80+ quality, 80%+ completion) to unlock Paid bounties.
-                </span>
-              </div>
-            </div>
-            <div className="testing-row">
+            <div className="testing-proof-inline-actions">
               <button
                 type="button"
-                className="button subtle small"
+                className="testing-proof-action"
                 onClick={() => {
                   setFilter("free");
                   updateUrl({ filter: "free" });
@@ -294,51 +278,20 @@ export function TestingDirectory() {
               >
                 Browse Free Starter Tests
               </button>
-              {person ? (
-                <Link className="text-link" to="/workspace/testing">
-                  Track Rank &amp; Claims
-                  <ArrowRight size={14} aria-hidden="true" />
+              {person && (
+                <Link className="testing-proof-action" to="/workspace/testing">
+                  Track Rank
                 </Link>
-              ) : (
-                <>
-                  <Link
-                    className="text-link"
-                    to={authenticationPath("/register", "foundry", "/testing")}
-                  >
-                    Create Account
-                  </Link>
-                  <Link
-                    className="text-link"
-                    to={authenticationPath("/sign-in", "foundry", "/testing")}
-                  >
-                    Sign In
-                  </Link>
-                </>
               )}
             </div>
           </div>
-
-          <div className="testing-panel">
-            <div className="testing-stack-sm">
-              <h2>Post a Build</h2>
-              <p className="testing-muted">
-                Test a Glint game, web app, TestFlight link, APK, or Desktop ZIP with automated ZIP
-                Security Scanner (Package X-Ray) checks.
-              </p>
-              <div className="testing-env-strip">
-                <strong>Pay on Approval:</strong>
-                <span>0% platform fee</span>
-                <span className="testing-muted">
-                  Preview 50% of each paid report before paying testers directly via Stripe.
-                </span>
-              </div>
-            </div>
-            <div className="testing-row">
-              <Link className="button small" to="/testing/new">
-                <Plus size={14} aria-hidden="true" />
-                Post a Test Request
-              </Link>
-            </div>
+          <div className="testing-proof-cell">
+            <span className="testing-proof-code">X-RAY SCANNED · ANTI-SLOP</span>
+            <strong>Verified Task Proof &amp; Binary Safety</strong>
+            <span>Required step-by-step tasks, screen recordings, and Package X-Ray on ZIP/APK builds.</span>
+            <Link className="testing-proof-action" to="/compare/playtesting-platforms">
+              Compare platforms <ArrowRight size={13} aria-hidden="true" />
+            </Link>
           </div>
         </section>
 
@@ -583,7 +536,9 @@ export function TestingDirectory() {
 
                       <div className="testing-card-head">
                         <h2 className="testing-card-title">{card.title}</h2>
-                        <span className="testing-card-version">v{card.versionLabel}</span>
+                        <span className="testing-card-version">
+                          v{card.versionLabel.replace(/^v+/i, "")}
+                        </span>
                       </div>
 
                       <p className="testing-card-summary">{card.instructions}</p>

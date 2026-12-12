@@ -10,8 +10,8 @@ import { authClient } from "../services/api";
 import { useApp, usePerson } from "./state";
 import { profilePath } from "../domain/profile-path";
 
-/** The right of Foundry's family bar after the theme control: Amity, Notifications and
- * the account, or Sign In and Sign Up while the session resolves and for visitors. */
+/** The right of Foundry's unified 48px top bar after the theme control: Amity, Notifications and
+ * the account menu, or Sign in and Start free while the session resolves and for visitors. */
 export function HeaderAccount() {
   const person = usePerson();
   const { appLoading, mfaChallenge, application } = useApp();
@@ -47,10 +47,24 @@ export function HeaderAccount() {
 
 function MemberControls({ person }: { person: Profile }) {
   const { application } = useApp();
+  const location = useLocation();
   const navigate = useNavigate();
+  const isAlloyRoute = /^\/alloy(?:\/|$)/.test(location.pathname);
+  const isGlintStudioRoute = /^\/glint\/studio(?:\/|$)/.test(location.pathname);
+  const isGlintRoute = /^\/glint(?:\/|$)/.test(location.pathname);
+  const amitySurface = isAlloyRoute
+    ? "alloy"
+    : isGlintStudioRoute
+      ? "glint-studio"
+      : !isGlintRoute && application === "foundry"
+        ? "foundry"
+        : null;
+
   return (
     <>
-      {application === "foundry" && <AmityHeaderButton surface="foundry" />}
+      {amitySurface && (
+        <AmityHeaderButton surface={amitySurface} desktopVisible={amitySurface === "alloy"} />
+      )}
       <NotificationMenu app="foundry" />
       <AccountMenu
         app="foundry"

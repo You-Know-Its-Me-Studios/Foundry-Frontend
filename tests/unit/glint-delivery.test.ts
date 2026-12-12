@@ -110,18 +110,26 @@ describe("Glint edge & delivery fixes", () => {
           fetch: vi.fn(async () => new Response("<!doctype html><title>Foundry</title>", { headers: { "Content-Type": "text/html" } })),
         },
       };
-      const page = await appWorker.fetch(new Request(`${glintOrigin}/games/neon-drift`), env, { waitUntil: vi.fn() } as any);
+      const page = await appWorker.fetch(new Request("https://joinfoundry.xyz/glint/games/neon-drift"), env, { waitUntil: vi.fn() } as any);
+      expect(page.status).toBe(200);
       const csp = page.headers.get("Content-Security-Policy") || "";
       const frameSrc = csp.split(";").find(part => part.trim().startsWith("frame-src")) || "";
       expect(frameSrc).toContain("https://games.joinfoundry.xyz");
 
-      const full = await appWorker.fetch(new Request(`${glintOrigin}/games/neon-drift/play`), env, { waitUntil: vi.fn() } as any);
+      const full = await appWorker.fetch(new Request("https://joinfoundry.xyz/glint/games/neon-drift/play"), env, { waitUntil: vi.fn() } as any);
+      expect(full.status).toBe(200);
       expect(full.headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin");
       expect(full.headers.get("Cross-Origin-Embedder-Policy")).toBe("require-corp");
 
-      const stdTab = await appWorker.fetch(new Request(`${glintOrigin}/games/neon-drift/play?mode=game&isolated=0`), env, { waitUntil: vi.fn() } as any);
+      const stdTab = await appWorker.fetch(new Request("https://joinfoundry.xyz/glint/games/neon-drift/play?mode=game&isolated=0"), env, { waitUntil: vi.fn() } as any);
+      expect(stdTab.status).toBe(200);
       expect(stdTab.headers.get("Cross-Origin-Opener-Policy")).toBeNull();
       expect(stdTab.headers.get("Cross-Origin-Embedder-Policy")).toBeNull();
+
+      // Legacy glint.joinfoundry.xyz permanently redirects to unified joinfoundry.xyz/glint/*.
+      const legacy = await appWorker.fetch(new Request(`${glintOrigin}/games/neon-drift`), env, { waitUntil: vi.fn() } as any);
+      expect(legacy.status).toBe(308);
+      expect(legacy.headers.get("Location")).toBe("https://joinfoundry.xyz/glint/games/neon-drift");
     } finally {
       vi.unstubAllGlobals();
     }
@@ -252,7 +260,12 @@ describe("Glint edge & delivery fixes", () => {
     expect(llms.status).toBe(200);
     const body = await llms.text();
     expect(body).toContain("Glint SDK");
+    expect(body).toContain("https://joinfoundry.xyz/glint");
     expect(body).toContain("https://api.joinfoundry.xyz/mcp/public");
+
+    const unifiedLlms = await appWorker.fetch(new Request("https://joinfoundry.xyz/glint/llms.txt"), env, { waitUntil: vi.fn() } as any);
+    expect(unifiedLlms.status).toBe(200);
+    expect(await unifiedLlms.text()).toContain("https://joinfoundry.xyz/glint/studio");
   });
 
   it("supports HTTP 206 byte ranges on stored assets, worker-src self CSP, X-Robots-Tag noindex, and HEAD Content-Length", async () => {

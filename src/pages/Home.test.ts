@@ -13,6 +13,11 @@ const mocks = vi.hoisted(() => ({
   route: {} as any,
   people: {} as any,
   marketplace: {} as any,
+  streams: {} as any,
+  showdowns: {} as any,
+  testing: {} as any,
+  glint: {} as any,
+  pulse: {} as any,
   metrics: { data: undefined as any, error: false }
 }));
 vi.mock("../home/metrics", () => ({
@@ -30,8 +35,16 @@ vi.mock("../app/data", async () => ({
   RelatedData: ({ children }: any) => children
 }));
 vi.mock("../app/expansion", () => ({
-  useExpansion: (key: string) =>
-    key === "marketplace:home:preview" ? mocks.marketplace : mocks.people
+  useExpansion: (key: string) => {
+    if (key === "marketplace:home:preview") return mocks.marketplace;
+    if (key === "catalog:true:home") return mocks.people;
+    if (key === "home:creator:streams") return mocks.streams;
+    if (key === "home:creator:showdowns") return mocks.showdowns;
+    if (key === "home:testing:open") return mocks.testing;
+    if (key === "home:glint:games") return mocks.glint;
+    if (key === "home:alloy:pulse") return mocks.pulse;
+    return { data: undefined, error: undefined, refresh: vi.fn() };
+  }
 }));
 vi.mock("../home/HomeHero", () => ({
   HomeHero: ({ start }: { start: string }) =>
@@ -39,7 +52,7 @@ vi.mock("../home/HomeHero", () => ({
       "section",
       {},
       createElement("h1", {}, homeCopy.headline),
-      createElement("a", { href: start }, "Start Building Free")
+      createElement("a", { href: start }, "Start Free")
     )
 }));
 import { Home } from "./Home";
@@ -50,9 +63,10 @@ const project = {
   ownerId: "owner",
   name: "Public Project",
   tagline: "A real project",
+  stack: ["Godot", "Rust"],
   status: "published",
   visibility: "public",
-  recruitment: "interest"
+  recruitment: "active"
 };
 function Location() {
   const location = useLocation();
@@ -78,6 +92,7 @@ beforeEach(() => {
           status: "open",
           seats: 1,
           skills: ["Blender", "Lighting"],
+          compensation: { kinds: ["revenue share"] },
           terms: { hours: 10, weeklyCommitment: { min: 5, max: 10, flexible: false } }
         }
       ],
@@ -93,6 +108,11 @@ beforeEach(() => {
   mocks.route = { loading: false, error: undefined, refresh: vi.fn(), counts: {} };
   mocks.people = { data: undefined, error: undefined, refresh: vi.fn() };
   mocks.marketplace = { data: undefined, error: undefined, refresh: vi.fn() };
+  mocks.streams = { data: { items: [] }, error: undefined, refresh: vi.fn() };
+  mocks.showdowns = { data: { items: [] }, error: undefined, refresh: vi.fn() };
+  mocks.testing = { data: { items: [] }, error: undefined, refresh: vi.fn() };
+  mocks.glint = { data: { items: [] }, error: undefined, refresh: vi.fn() };
+  mocks.pulse = { data: { items: [] }, error: undefined, refresh: vi.fn() };
   mocks.metrics = { data: undefined, error: false };
   container = document.createElement("div");
   document.body.append(container);
@@ -103,7 +123,7 @@ afterEach(async () => {
   container.remove();
 });
 
-it("shows only eligible public work and retains demo labeling", async () => {
+it("shows only eligible public projects in the compact Projects table and retains demo Sample labeling", async () => {
   mocks.app.data.projects = [
     { ...project, id: "hidden", name: "Hidden", hidden: true },
     { ...project, id: "private", name: "Private", visibility: "private" },
@@ -111,61 +131,18 @@ it("shows only eligible public work and retains demo labeling", async () => {
     { ...project, demo: true }
   ];
   await render();
-  const spotlight = container.querySelector(".project-spotlight-card")!;
-  expect(spotlight.textContent).toContain("Public Project");
-  expect(spotlight.textContent).toContain("Sample");
+  const table = container.querySelector(".front-compact-table")!;
+  expect(table).not.toBeNull();
+  expect(table.textContent).toContain("Public Project");
+  expect(table.textContent).toContain("Sample");
+  expect(table.textContent).toContain("Environment Artist");
+  expect(table.textContent).toContain("Godot / Rust");
   expect(container.textContent).not.toMatch(/Hidden|Private|Blocked/);
-  expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
 });
 
-it("shows the project's own recruitment facts and omits details it does not supply", async () => {
-  mocks.app.data.projects = [
-    { ...project, recruitment: "active", stage: "prototype", recruitmentType: "fixed" }
-  ];
-  await render();
-  const card = container.querySelector(".project-spotlight-card")!;
-  const facts = Object.fromEntries(
-    [...card.querySelectorAll(".project-spotlight-facts > div")].map(row => [
-      row.querySelector("dt")!.textContent,
-      row.querySelector("dd")!.textContent
-    ])
-  );
-  expect(facts).toMatchObject({
-    Openings: "1 Open Role",
-    Roles: "Environment Artist",
-    Skills: "Blender · Lighting",
-    Commitment: "5–10 Hours / Week"
-  });
-  expect(facts.Stage).toBeTruthy();
-  expect(
-    card.querySelector('a[href="/projects/public-project"].project-spotlight-action')?.textContent
-  ).toBe("View Project Details");
-  mocks.app.data.roles = [
-    {
-      id: "role",
-      projectId: "public-project",
-      title: "Environment Artist",
-      status: "open",
-      seats: 1,
-      skills: [],
-      terms: { hours: 0 }
-    }
-  ];
-  await render();
-  const sparse = Object.fromEntries(
-    [...container.querySelectorAll(".project-spotlight-facts > div")].map(row => [
-      row.querySelector("dt")!.textContent,
-      row.querySelector("dd")!.textContent
-    ])
-  );
-  expect(sparse).not.toHaveProperty("Skills");
-  expect(sparse).not.toHaveProperty("Commitment");
-});
-
-it("renders the calm 4-tab PillarShowcase without aurora or AlloyShowcase clutter and lists live spotlight and open roles", async () => {
+it("renders the unified Discover bands without legacy Four tools or aurora clutter, and links projects and roles cleanly", async () => {
   const ids = ["first", "second", "third", "fourth", "fifth"];
   mocks.app.data.projects = ids.map(id => ({ ...project, id, name: `Project ${id}` }));
-  mocks.app.data.saved = [];
   mocks.app.data.roles = ids.map(id => ({
     id: `${id}-role`,
     projectId: id,
@@ -179,29 +156,33 @@ it("renders the calm 4-tab PillarShowcase without aurora or AlloyShowcase clutte
   await render();
   expect(container.querySelector(".front-aurora")).toBeNull();
   expect(container.querySelector(".alloy-showcase")).toBeNull();
-  const pillarTabs = [...container.querySelectorAll('.front-pillars [role="tab"]')].map(tab =>
-    tab.textContent?.trim()
-  );
-  expect(pillarTabs).toEqual(["Browser Games", "Playtesting", "Marketplace", "Team Hubs"]);
-  expect(container.textContent).not.toContain("Brotli-11");
+  expect(container.querySelector(".front-pillars")).toBeNull();
+  expect(container.textContent).not.toContain("Four tools. One account. Zero bloat.");
+  expect(container.textContent).not.toContain("Build, test, and ship indie games and software.");
   expect(container.textContent).not.toContain("\u2014");
 
-  const spotlight = container.querySelector(".front-spotlight-inline .project-spotlight-card");
-  expect(spotlight?.querySelector("h2")?.textContent).toBe("Project first");
-  const row = [...container.querySelectorAll(".front-role-index li")].map(item =>
-    item.querySelector('a[href^="/projects/"]')?.getAttribute("href")
+  const roleLinks = [...container.querySelectorAll('.front-compact-table a[href*="/roles/"]')].map(
+    a => a.getAttribute("href")
   );
-  expect(row).toEqual([
+  expect(roleLinks).toEqual([
     "/projects/first/roles/first-role",
     "/projects/second/roles/second-role",
     "/projects/third/roles/third-role",
     "/projects/fourth/roles/fourth-role",
     "/projects/fifth/roles/fifth-role"
   ]);
-  expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
-  expect(
-    container.querySelector('.front-topics a[href="/projects"]')?.textContent
-  ).toContain("All Projects");
+  expect(container.querySelector('.front-topics a[href="/projects"]')?.textContent).toContain(
+    "All Projects"
+  );
+});
+
+it("renders unified Discover directly at / for signed-in accounts without forcing a redirect", async () => {
+  mocks.app.account = { id: "acct-1" };
+  mocks.app.person = { id: "member" };
+  await render();
+  expect(container.querySelector("[data-location]")?.textContent).toBe("/");
+  expect(container.querySelector("h1")?.textContent).toBe(homeCopy.headline);
+  expect(container.querySelector('a[href="/workspace"]')).not.toBeNull();
 });
 
 it("shows live project and marketplace totals only at 25 or more items", async () => {
@@ -228,8 +209,8 @@ it("shows live project and marketplace totals only at 25 or more items", async (
   expect(metricText).not.toContain("1 project");
 });
 
-it("renders the borderless 4-row free tools list, economics strip, calm closing CTA, and live or honest Marketplace rows", async () => {
-  mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 3 };
+it("renders the 4-row free tools list, economics strip, single-domain Glint/Alloy links, and honest vs live Marketplace cards", async () => {
+  mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 8 };
   await render();
   expect(container.querySelector("#front-wedges-title")?.textContent).toBe(
     "Free tools, no account required"
@@ -250,13 +231,14 @@ it("renders the borderless 4-row free tools list, economics strip, calm closing 
     "Up to 97% creator payout"
   );
   expect(container.querySelector('.front-economics a[href="/pricing"]')).not.toBeNull();
-  expect(container.querySelector("#foundry-closing-heading")?.textContent).toBe(
-    "Free to start. Pay only if you grow."
-  );
-  expect(container.querySelector('.front-closing a[href="/about"]')?.textContent).toContain(
-    "About Foundry"
-  );
-  // Never fabricate static sample product rows when the live catalog has 0 items.
+  expect(container.querySelector('.front-economics a[href="/about"]')).not.toBeNull();
+  expect(container.querySelector('a[href="/glint"]')).not.toBeNull();
+  expect(container.querySelector('a[href="/alloy/pulse"]')).not.toBeNull();
+  const allHrefs = [...container.querySelectorAll("a")].map(a => a.getAttribute("href") || "");
+  expect(
+    allHrefs.some(h => h.includes("alloy.joinfoundry.xyz") || h.includes("glint.joinfoundry.xyz"))
+  ).toBe(false);
+
   expect(container.textContent).not.toContain("Glint Cloud Save Kit");
   expect(container.querySelector(".front-live-honest")?.textContent).toContain("SHA-256");
 
@@ -290,7 +272,7 @@ it("renders the borderless 4-row free tools list, economics strip, calm closing 
     ],
     total: 2,
     page: 1,
-    pageSize: 3
+    pageSize: 8
   };
   await render();
   const marketLinks = [
@@ -319,7 +301,7 @@ it("routes visitors to clean registration or MFA without forcing /projects/new",
   expect(container.querySelector('a[href="/workspace"]')).not.toBeNull();
 });
 
-it("keeps the homepage usable while the project request loads or fails", async () => {
+it("keeps Discover usable while the project request loads or fails", async () => {
   mocks.route.loading = true;
   await render();
   expect(container.querySelector('.front-roles [role="status"]')?.textContent).toContain(
@@ -345,16 +327,6 @@ it("keeps the homepage usable while the project request loads or fails", async (
   expect(container.querySelector('a[href="/projects/public-project"]')).not.toBeNull();
 });
 
-it("removes failed project artwork while retaining its real destination", async () => {
-  mocks.app.data.projects = [{ ...project, cover: "/media/project.webp", preview: "image" }];
-  await render();
-  await act(() =>
-    container.querySelector(".project-spotlight-card img")!.dispatchEvent(new Event("error"))
-  );
-  expect(container.querySelector(".project-spotlight-card .browse-media img")).toBeNull();
-  expect(container.querySelector('a[href="/projects/public-project"]')).not.toBeNull();
-});
-
 it("keeps quiet browse topic links without a duplicate inline project search form", async () => {
   await render();
   expect(container.querySelector("#foundry-project-search")).toBeNull();
@@ -368,7 +340,7 @@ it("keeps quiet browse topic links without a duplicate inline project search for
   expect(container.querySelector("[data-location]")?.textContent).toBe("/projects?search=Games");
 });
 
-it("does not confuse spotlight owner data with the homepage people request", async () => {
+it("does not confuse profile state with the homepage people request", async () => {
   mocks.app.data.profiles = [
     { id: "spotlight-owner", name: "Spotlight Owner", visibility: "public" }
   ];
@@ -393,7 +365,6 @@ it("does not confuse spotlight owner data with the homepage people request", asy
 });
 
 it("keeps the actual server people markup identical to the initial client state", async () => {
-  // The edge loads every public page before rendering (worker/discovery.ts).
   await loadAllPublicPages();
   const server = document.createElement("div");
   server.innerHTML = renderToString(
@@ -407,9 +378,6 @@ it("keeps the actual server people markup identical to the initial client state"
     )
   );
   await render();
-  // The loading artwork's clip-path ids come from useId, which differs between a
-  // server render and a fresh (non-hydrating) client root; hydration reuses them.
-  // The DOM and the server also serialize inline styles with different spacing.
   const markup = (html?: string) =>
     html
       ?.replace(/(fl[hi]-|foundry-rock-)[A-Za-z0-9_]+/g, "$1id")

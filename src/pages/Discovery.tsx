@@ -1,5 +1,4 @@
 import { PageNavigation } from "../components/PageNavigation";
-
 import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
 import { SaveSearchButton, SavedSearchAccess } from "../components/SavedSearches";
@@ -20,6 +19,7 @@ import {
 } from "../components/browse/BrowseLayout";
 import {
   COMMITMENT_OPTIONS,
+  DISCIPLINE_OPTIONS,
   STAGE_OPTIONS,
   RECRUITMENT_OPTIONS,
   APPLICATION_ACCESS,
@@ -28,7 +28,6 @@ import {
 import { categoryOptions } from "../components/ProfileFeatures";
 import { uiLabel, enumLabel, OPENNESS_OPTIONS, PROFICIENCIES } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
-
 import {
   ActiveFilters,
   WorkingWindowFields,
@@ -37,10 +36,11 @@ import {
 } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { useSearchParams } from "react-router-dom";
-import { Flask, MagnifyingGlass, SlidersHorizontal, X } from "@/components/icons";
+import { ArrowRight, Flask, MagnifyingGlass, Play, SlidersHorizontal, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
+import { formatCents, formatTargetBadge, testingApi, type PublicTestRequestCard } from "../services/testing";
 import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
 import { authenticationPath } from "../domain/application";
@@ -50,6 +50,128 @@ import { PeopleDirectory } from "../components/PeopleDirectory";
 import { ProjectsDirectory } from "../components/ProjectsDirectory";
 import { catalogResource } from "../app/pageResources";
 import "../home.css";
+
+const ENGINE_OPTIONS = [
+  "Godot",
+  "Unity",
+  "Unreal",
+  "WebGL",
+  "Three.js",
+  "Rust",
+  "TypeScript",
+  "Python"
+] as const;
+
+function minTierShort(tier: string): string {
+  if (tier === "proven") return "Proven+";
+  if (tier === "trusted") return "Trusted+";
+  if (tier === "top_tier") return "Top-Tier";
+  return "Open";
+}
+
+function projectMatchesEngine(project: Project, engine: string): boolean {
+  const needle = engine.trim().toLowerCase();
+  if (!needle) return true;
+  const hay = [...(project.stack || []), project.platforms || "", project.tagline || ""]
+    .join(" ")
+    .toLowerCase();
+  return hay.includes(needle);
+}
+
+function projectHasPlayableBuild(project: Project): boolean {
+  if (project.earlyAccess) return true;
+  if (project.pulse?.latestBuildAt) return true;
+  return (project.evidence || []).some(
+    item =>
+      item.kind === "prototype" ||
+      item.kind === "implemented interface" ||
+      item.kind === "walkthrough" ||
+      Boolean(item.url)
+  );
+}
+
+/** Compact 0% Merit-Ranked Testing Suite summary panel cleanly nested below the Projects table. */
+function EmbeddedTestingSuitePanel({ items }: { items: PublicTestRequestCard[] }) {
+  return (
+    <section className="project-embedded-testing" aria-labelledby="projects-testing-suite-heading">
+      <header className="project-embedded-head">
+        <div className="project-embedded-title">
+          <Flask size={15} aria-hidden="true" />
+          <h2 id="projects-testing-suite-heading">0% Merit-Ranked Testing Suite</h2>
+          <span className="project-zero-fee-pill">0% fee</span>
+        </div>
+        <div className="project-embedded-links">
+          <Link className="text-link small" to="/testing/new">
+            Post a Build
+          </Link>
+          <Link className="text-link small" to="/testing">
+            All Open Runs <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
+
+      {items.length > 0 ? (
+        <div className="project-embedded-table-wrap">
+          <table className="project-embedded-table" aria-label="Open testing runs">
+            <thead>
+              <tr>
+                <th>Build</th>
+                <th>Target</th>
+                <th>Rank</th>
+                <th>Payout</th>
+                <th>Seats</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map(card => {
+                const filled = Math.max(0, card.totalSlots - card.openSlots);
+                const isPaid = card.bountyPerTesterCents > 0;
+                return (
+                  <tr key={card.id}>
+                    <td>
+                      <Link className="project-embedded-build" to={`/testing/${encodeURIComponent(card.id)}`}>
+                        <strong>{card.title}</strong>
+                        <span>v{card.versionLabel.replace(/^v+/i, "")}</span>
+                      </Link>
+                    </td>
+                    <td className="project-embedded-mono">{formatTargetBadge(card)}</td>
+                    <td className="project-embedded-mono">{minTierShort(card.minTesterTier)}</td>
+                    <td>
+                      <span className={`project-bounty-chip${isPaid ? " is-paid" : ""}`}>
+                        {isPaid ? `${formatCents(card.bountyPerTesterCents, true)} · 0%` : "Free"}
+                      </span>
+                    </td>
+                    <td className="project-embedded-mono">
+                      {filled}/{card.totalSlots}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="project-embedded-ladder">
+          <div className="project-ladder-step">
+            <span className="project-ladder-code">TIER 01</span>
+            <strong>Free Starter Runs (3)</strong>
+            <span>Earn 3.80+ quality and 80%+ completion on open builds.</span>
+          </div>
+          <div className="project-ladder-step">
+            <span className="project-ladder-code">TIER 02</span>
+            <strong>Proven Rank Unlocked</strong>
+            <span>Claim paid bounties with direct Stripe payout and 0% Foundry fee.</span>
+          </div>
+          <div className="project-ladder-step">
+            <span className="project-ladder-code">TIER 03</span>
+            <strong>Trusted &amp; Top-Tier</strong>
+            <span>Early access to high-bounty passes and creator saved benches.</span>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
@@ -65,6 +187,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
   }, [params, setParams]);
   const [showFilters, setShowFilters] = useState(false);
   const [filterReset, setFilterReset] = useState(0);
+  const [engineFilter, setEngineFilter] = useState("");
+  const [playableOnly, setPlayableOnly] = useState(false);
   const closeFilters = () => {
     setShowFilters(false);
   };
@@ -103,6 +227,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
   };
   const resetFilters = () => {
     setParams({}, { preventScrollReset: true });
+    setEngineFilter("");
+    setPlayableOnly(false);
     setFilterReset(n => n + 1);
   };
   const key = params.toString();
@@ -120,15 +246,17 @@ export function Discovery({ people = false }: { people?: boolean }) {
     refreshing,
     error,
     refresh: retrySearch
-  } = useExpansion<Page<Project | Profile>>(
-    catalog.key,
-    catalog.load,
-    catalog.options
+  } = useExpansion<Page<Project | Profile>>(catalog.key, catalog.load, catalog.options);
+
+  const testingPreview = useExpansion(
+    "projects:testing:preview",
+    () => testingApi.list({ filter: "all", sort: "bounty", limit: 4 }),
+    { enabled: !people && !publicPresentation }
   );
+
   const set = (name: string, value: string) => {
     setParams(
       previous => {
-        // Keep rapid edits to different filters on the same URL snapshot.
         const next = previous;
         value ? next.set(name, value) : next.delete(name);
         if (name !== "page") next.delete("page");
@@ -160,9 +288,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
       </select>
     </Field>
   );
-  const filterCount = searchSummary(params.toString()).filter(f => f.key !== "search").length;
+  const urlFilterCount = searchSummary(params.toString()).filter(f => f.key !== "search").length;
+  const filterCount = urlFilterCount + (engineFilter ? 1 : 0) + (playableOnly ? 1 : 0);
   const matchMode = !people && params.get("mode") === "match";
-  const matchDiscipline = params.get("discipline") || params.get("disciplines")?.split(",")[0] || "";
+  const matchDiscipline =
+    params.get("discipline") || params.get("disciplines")?.split(",")[0] || "";
   const matchCompensation = params.get("compensation") || "";
   const matchMaxHoursRaw = params.get("hours") || "";
   const matchMaxHours = /^\d+$/.test(matchMaxHoursRaw) ? Number(matchMaxHoursRaw) : undefined;
@@ -200,16 +330,24 @@ export function Discovery({ people = false }: { people?: boolean }) {
     if (!cf) return null;
     const hints: string[] = [];
     if (matchMaxHours && cf.ifBroadenedHours > 0) {
-      hints.push(`Widening weekly hours shows ${cf.ifBroadenedHours} open ${cf.ifBroadenedHours === 1 ? "role" : "roles"}.`);
+      hints.push(
+        `Widening weekly hours shows ${cf.ifBroadenedHours} open ${cf.ifBroadenedHours === 1 ? "role" : "roles"}.`
+      );
     }
     if (matchCompensation && cf.ifAnyCompensation > 0) {
-      hints.push(`Including all compensation types shows ${cf.ifAnyCompensation} open ${cf.ifAnyCompensation === 1 ? "role" : "roles"}.`);
+      hints.push(
+        `Including all compensation types shows ${cf.ifAnyCompensation} open ${cf.ifAnyCompensation === 1 ? "role" : "roles"}.`
+      );
     }
     if (matchDiscipline && cf.ifAnyDiscipline > 0) {
-      hints.push(`Broadening discipline shows ${cf.ifAnyDiscipline} open ${cf.ifAnyDiscipline === 1 ? "role" : "roles"}.`);
+      hints.push(
+        `Broadening discipline shows ${cf.ifAnyDiscipline} open ${cf.ifAnyDiscipline === 1 ? "role" : "roles"}.`
+      );
     }
     if (!hints.length && cf.totalOpenRoles > 0) {
-      hints.push(`${cf.totalOpenRoles} open ${cf.totalOpenRoles === 1 ? "role is" : "roles are"} recruiting across Foundry right now.`);
+      hints.push(
+        `${cf.totalOpenRoles} open ${cf.totalOpenRoles === 1 ? "role is" : "roles are"} recruiting across Foundry right now.`
+      );
     }
     return hints.join(" ");
   })();
@@ -217,6 +355,20 @@ export function Discovery({ people = false }: { people?: boolean }) {
   const profileCtaTo = signedIn
     ? "/workspace/settings"
     : authenticationPath("/register", "foundry");
+
+  const filteredProjects: Project[] = !people
+    ? ((result?.items as Project[]) || []).filter(
+        project =>
+          projectMatchesEngine(project, engineFilter) &&
+          (!playableOnly || projectHasPlayableBuild(project))
+      )
+    : [];
+  const displayedProjectCount =
+    engineFilter || playableOnly ? filteredProjects.length : (result?.total ?? 0);
+
+  const embeddedTesting = !people ? (
+    <EmbeddedTestingSuitePanel items={testingPreview.data?.items || []} />
+  ) : null;
 
   const projectFiltersContent = (
     <div className="project-filters-grid">
@@ -343,6 +495,10 @@ export function Discovery({ people = false }: { people?: boolean }) {
     </div>
   );
 
+  const hasVisibleResults = people
+    ? Boolean(result?.items.length)
+    : filteredProjects.length > 0;
+
   const resultsContent = (
     <div>
       {matchMode && (
@@ -401,60 +557,63 @@ export function Discovery({ people = false }: { people?: boolean }) {
       )}
       {pending && !result ? (
         <Loading />
-      ) : !result && error ? null : !result?.items.length ? (
-        <Empty
-          title={
-            people
-              ? !filterCount && !params.get("search")
-                ? "No Public Profiles Yet"
-                : "No People Match These Filters"
-              : !filterCount && !params.get("search")
-                ? "No Public Projects Yet"
-                : "No Projects Match These Filters"
-          }
-          body={
-            people
-              ? !filterCount && !params.get("search")
-                ? "Public profiles appear here once published."
-                : "Try another skill or a wider weekly commitment."
-              : !filterCount && !params.get("search")
-                ? "Post a project and open roles when ready for collaborators."
-                : counterfactualHint || "Try fewer filters or a broader search."
-          }
-          action={
-            !filterCount && !params.get("search") ? (
-              people ? (
-                <div className="actions">
-                  {!signedIn && (
-                    <Link className="button" to={profileCtaTo}>
-                      Create Your Profile
+      ) : !result && error ? null : !hasVisibleResults ? (
+        <>
+          <Empty
+            title={
+              people
+                ? !filterCount && !params.get("search")
+                  ? "No Public Profiles Yet"
+                  : "No People Match These Filters"
+                : !filterCount && !params.get("search")
+                  ? "No Public Projects Yet"
+                  : "No Projects Match These Filters"
+            }
+            body={
+              people
+                ? !filterCount && !params.get("search")
+                  ? "Public profiles appear here once published."
+                  : "Try another skill or a wider weekly commitment."
+                : !filterCount && !params.get("search")
+                  ? "Post a project and open roles when ready for collaborators."
+                  : counterfactualHint || "Try fewer filters or a broader search."
+            }
+            action={
+              !filterCount && !params.get("search") ? (
+                people ? (
+                  <div className="actions">
+                    {!signedIn && (
+                      <Link className="button" to={profileCtaTo}>
+                        Create Your Profile
+                      </Link>
+                    )}
+                    <Link className={signedIn ? "button" : "button subtle"} to="/projects">
+                      Explore Projects
                     </Link>
-                  )}
-                  <Link className={signedIn ? "button" : "button subtle"} to="/projects">
-                    Explore Projects
+                  </div>
+                ) : (
+                  <Link className="button" to="/projects/new">
+                    + Post a project
                   </Link>
-                </div>
+                )
               ) : (
-                <Link className="button" to="/projects/new">
-                  + Start a Project
-                </Link>
+                <button className="button" onClick={resetFilters}>
+                  Reset Search and Filters
+                </button>
               )
-            ) : (
-              <button className="button" onClick={resetFilters}>
-                Reset Search and Filters
-              </button>
-            )
-          }
-        />
+            }
+          />
+          {!people && embeddedTesting}
+        </>
       ) : (
         <>
           {people ? (
-            <PeopleDirectory people={result.items as Profile[]} />
+            <PeopleDirectory people={result!.items as Profile[]} />
           ) : (
-            <ProjectsDirectory projects={result.items as Project[]} />
+            <ProjectsDirectory projects={filteredProjects} belowTable={embeddedTesting} />
           )}
           <PageNavigation
-            {...result}
+            {...result!}
             pending={pending || refreshing}
             onPage={value => set("page", value > 1 ? String(value) : "")}
           />
@@ -469,8 +628,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
             title="Post your own project"
             body="Share what you're building and open roles when ready."
             action={
-              <Link className="button subtle" to="/projects/new">
-                + Start a Project
+              <Link className="button subtle small" to="/projects/new">
+                + Post a project
               </Link>
             }
           />
@@ -494,36 +653,48 @@ export function Discovery({ people = false }: { people?: boolean }) {
     </div>
   );
 
+  const selectedInlineDiscipline =
+    (params.get("disciplines") || params.get("discipline") || "").split(",").filter(Boolean)[0] ||
+    "";
+
   return (
     <RelatedData related={result?.related}>
-      <PageFrame className={`browse-page${people ? " browse-people-page" : " browse-projects-page"}`}>
-        <BrowseHeader
-          title={people ? "People" : "Projects & Recruiting"}
-          body={
-            people
-              ? "Find a collaborator for your next project."
-              : "Browse active indie projects, compare open role terms, and inspect teams side by side."
-          }
-          actions={
-            people ? (
+      <PageFrame
+        className={`browse-page${people ? " browse-people-page" : " browse-projects-page"}`}
+      >
+        {people ? (
+          <BrowseHeader
+            title="People"
+            body="Find a collaborator for your next project."
+            actions={
               !signedIn ? (
                 <Link className="button" to={profileCtaTo}>
                   Create Your Profile
                 </Link>
               ) : undefined
-            ) : (
-              <>
-                <Link className="button subtle" to="/testing">
-                  <Flask size={15} aria-hidden="true" />
-                  0% Testing Suite
-                </Link>
-                <Link className="button" to="/projects/new">
-                  + Start a Project
-                </Link>
-              </>
-            )
-          }
-        />
+            }
+          />
+        ) : (
+          <header className="project-compact-header">
+            <div className="project-header-copy">
+              <h1>Projects &amp; Recruiting</h1>
+              <p>
+                Active indie projects, structured open role terms, live proof artifacts, and 0%-fee
+                playtesting.
+              </p>
+            </div>
+            <div className="project-header-actions">
+              <Link className="button subtle small" to="/testing">
+                <Flask size={14} aria-hidden="true" />
+                0% Testing Suite
+              </Link>
+              <Link className="button small" to="/projects/new">
+                + Post a project
+              </Link>
+            </div>
+          </header>
+        )}
+
         {params.get("hideSponsored") !== "1" && (
           <SponsoredSlot
             placement={people ? "people" : "project-discovery"}
@@ -534,64 +705,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
 
         {!people ? (
           <div className="project-shell-stack">
-            <div className="project-quick-bar" role="group" aria-label="Quick project filters">
-              <button
-                type="button"
-                className={`project-quick-chip${params.get("recruitments") === "active" ? " is-active" : ""}`}
-                aria-pressed={params.get("recruitments") === "active"}
-                onClick={() =>
-                  set("recruitments", params.get("recruitments") === "active" ? "" : "active")
-                }
-              >
-                Actively Recruiting
-              </button>
-              <button
-                type="button"
-                className={`project-quick-chip${params.get("categories") === "games" ? " is-active" : ""}`}
-                aria-pressed={params.get("categories") === "games"}
-                onClick={() => set("categories", params.get("categories") === "games" ? "" : "games")}
-              >
-                Games
-              </button>
-              <button
-                type="button"
-                className={`project-quick-chip${params.get("categories") === "developer-tools" ? " is-active" : ""}`}
-                aria-pressed={params.get("categories") === "developer-tools"}
-                onClick={() =>
-                  set(
-                    "categories",
-                    params.get("categories") === "developer-tools" ? "" : "developer-tools"
-                  )
-                }
-              >
-                Developer Tools
-              </button>
-              <button
-                type="button"
-                className={`project-quick-chip${params.get("responsiveOwners") === "true" ? " is-active" : ""}`}
-                aria-pressed={params.get("responsiveOwners") === "true"}
-                onClick={() =>
-                  set(
-                    "responsiveOwners",
-                    params.get("responsiveOwners") === "true" ? "" : "true"
-                  )
-                }
-              >
-                Responsive Owners (48h)
-              </button>
-              <button
-                type="button"
-                className={`project-quick-chip${params.get("aiFilter") === "no-ai" ? " is-active" : ""}`}
-                aria-pressed={params.get("aiFilter") === "no-ai"}
-                onClick={() => set("aiFilter", params.get("aiFilter") === "no-ai" ? "" : "no-ai")}
-              >
-                Human-Only Work
-              </button>
-            </div>
-
-            <BrowseToolbar>
-              <label className="browse-search">
-                <MagnifyingGlass size={21} />
+            <div className="project-slim-toolbar">
+              <label className="project-search-input">
+                <MagnifyingGlass size={15} aria-hidden="true" />
                 <span className="sr-only">Search Projects</span>
                 <input
                   aria-label="Search Projects"
@@ -605,28 +721,85 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   onKeyDown={event => {
                     if (event.key === "Enter") setTypingSearch(false);
                   }}
-                  placeholder="Search projects, roles, or skills"
+                  placeholder="Search projects, roles, stack..."
                 />
                 {params.get("search") && (
                   <button
-                    className="icon-button"
+                    type="button"
+                    className="project-search-clear"
                     aria-label="Clear Search"
                     onClick={() => set("search", "")}
                   >
-                    <X size={17} />
+                    <X size={14} />
                   </button>
                 )}
               </label>
 
+              <select
+                className="project-inline-select"
+                aria-label="Filter by role"
+                value={selectedInlineDiscipline}
+                onChange={e => {
+                  params.delete("discipline");
+                  set("disciplines", e.target.value);
+                }}
+              >
+                <option value="">Role: All</option>
+                {DISCIPLINE_OPTIONS.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="project-inline-select"
+                aria-label="Filter by engine"
+                value={engineFilter}
+                onChange={e => setEngineFilter(e.target.value)}
+              >
+                <option value="">Engine: All</option>
+                {ENGINE_OPTIONS.map(engine => (
+                  <option key={engine} value={engine}>
+                    {engine}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="project-inline-select"
+                aria-label="Filter by terms"
+                value={params.get("compensation") || ""}
+                onChange={e => set("compensation", e.target.value)}
+              >
+                <option value="">Terms: Any</option>
+                {COMPENSATION_KINDS.map(kind => (
+                  <option key={kind} value={kind}>
+                    {enumLabel(kind)}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                className={`project-toggle-pill${playableOnly ? " is-active" : ""}`}
+                aria-pressed={playableOnly}
+                onClick={() => setPlayableOnly(current => !current)}
+              >
+                <Play size={12} weight="fill" aria-hidden="true" />
+                Has playable build
+              </button>
+
               <div className="browse-filter-heading project-inline-filter-head">
                 <button
                   type="button"
-                  className={`button subtle small${showFilters || filterCount > 0 ? " selected" : ""}`}
+                  className={`project-toggle-pill${showFilters || urlFilterCount > 0 ? " is-active" : ""}`}
                   aria-expanded={showFilters}
                   onClick={() => setShowFilters(open => !open)}
                 >
-                  <SlidersHorizontal size={15} aria-hidden="true" />
-                  Filters {filterCount > 0 && <span className="project-filter-count">{filterCount}</span>}
+                  <SlidersHorizontal size={14} aria-hidden="true" />
+                  Filters{" "}
+                  {filterCount > 0 && <span className="project-filter-count">{filterCount}</span>}
                 </button>
                 {filterCount > 0 && (
                   <button type="button" className="text-link small" onClick={resetFilters}>
@@ -635,36 +808,33 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 )}
               </div>
 
+              <select
+                className="project-inline-select"
+                aria-label="Sort Results"
+                value={params.get("sort") || ""}
+                onChange={e => set("sort", e.target.value)}
+              >
+                <option value="">Recently Updated</option>
+                <option value="active">Most Active</option>
+                <option value="name">Project Name</option>
+                <option value="roles">Open Roles</option>
+              </select>
+
               {result && (
-                <>
-                  <div className="browse-result-count">
-                    <span>
-                      {`${result.total} ${result.total === 1 ? "Project" : "Projects"}`}
-                    </span>
-                  </div>
-                  <div className="browse-actions">
-                    <SavedSearchAccess kind="projects" />
-                    {(filterCount > 0 || !!params.get("search")) && (
-                      <SaveSearchButton kind="projects" query={key} />
-                    )}
-                  </div>
-                </>
+                <span className="project-count-readout">
+                  {displayedProjectCount} {displayedProjectCount === 1 ? "project" : "projects"}
+                </span>
               )}
 
-              <label className="browse-sort">
-                <span>Sort By</span>
-                <select
-                  aria-label="Sort Results"
-                  value={params.get("sort") || ""}
-                  onChange={e => set("sort", e.target.value)}
-                >
-                  <option value="">Recently Updated</option>
-                  <option value="active">Most Active</option>
-                  <option value="name">Project Name</option>
-                  <option value="roles">Open Roles</option>
-                </select>
-              </label>
-            </BrowseToolbar>
+              {result && (
+                <div className="project-saved-actions">
+                  <SavedSearchAccess kind="projects" />
+                  {(urlFilterCount > 0 || !!params.get("search")) && (
+                    <SaveSearchButton kind="projects" query={key} />
+                  )}
+                </div>
+              )}
+            </div>
 
             <section
               className="project-filters-drawer"
@@ -686,7 +856,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
             </span>
             <span className="sr-only" role="status" aria-atomic="true">
               {changedQuery.current && !typingSearch && !error && !pending && !refreshing && result
-                ? `${result.total} ${result.total === 1 ? "project" : "projects"} found.`
+                ? `${displayedProjectCount} ${displayedProjectCount === 1 ? "project" : "projects"} found.`
                 : ""}
             </span>
 
@@ -699,8 +869,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
             filters={
               <>
                 <div className="browse-filter-heading">
-                  <h2>Filters {filterCount > 0 && <span>{filterCount}</span>}</h2>
-                  {filterCount > 0 && (
+                  <h2>Filters {urlFilterCount > 0 && <span>{urlFilterCount}</span>}</h2>
+                  {urlFilterCount > 0 && (
                     <button className="text-link small" onClick={resetFilters}>
                       Reset All
                     </button>
@@ -845,7 +1015,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               <BrowseFilterToggle
                 open={showFilters}
                 onClick={() => setShowFilters(true)}
-                count={filterCount}
+                count={urlFilterCount}
               />
               {result && (
                 <>
@@ -856,7 +1026,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   </div>
                   <div className="browse-actions">
                     <SavedSearchAccess kind="people" />
-                    {(filterCount > 0 || !!params.get("search")) && (
+                    {(urlFilterCount > 0 || !!params.get("search")) && (
                       <SaveSearchButton kind="people" query={key} />
                     )}
                   </div>

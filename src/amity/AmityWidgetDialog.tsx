@@ -16,7 +16,7 @@ import { useApp } from "../app/state";
 import { useTheme } from "../app/theme";
 import { Link } from "../components/ApplicationNavigation";
 import { InlineLoader } from "../components/loading/Loaders";
-import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, alloyPath, glintPath } from "../domain/origins";
+import { alloyPath, foundryUrl, glintPath } from "../domain/origins";
 import { ServiceError } from "../domain/models";
 import type { WorkspaceSummary } from "../services/workspace";
 import { AmityAnswerText } from "./AmityAnswerText";
@@ -601,14 +601,10 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       : surface === "alloy"
         ? "/verify-email?app=alloy"
         : glintPath("/verify-email");
-  const pricingHref = surface === "foundry" ? "/pricing" : `${FOUNDRY_ORIGIN}/pricing`;
+  const pricingHref = foundryUrl("/pricing");
   const usageHref = verified
-    ? surface === "foundry" || surface === "alloy"
-      ? alloyPath("/alloy/amity/usage")
-      : `${ALLOY_ORIGIN}/amity/usage`
-    : surface === "foundry"
-      ? "/workspace/billing"
-      : `${FOUNDRY_ORIGIN}/workspace/billing`;
+    ? alloyPath("/alloy/amity/usage")
+    : foundryUrl("/workspace/billing");
 
   const isFirstUse = messages.length === 0 && !nextBefore;
   const workspaceSummary = resources

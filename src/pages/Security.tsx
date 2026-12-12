@@ -359,9 +359,22 @@ export function EnrollmentSetup({
   );
 }
 
-export function Security() {
+export function Security({
+  embedded = false,
+  showIdentity = true
+}: {
+  embedded?: boolean;
+  showIdentity?: boolean;
+}) {
   const { data } = useApp();
-  return <SecuritySettings key={data.session.profileId} />;
+  return (
+    <SecuritySettings
+      key={data.session.profileId}
+      framed={!embedded}
+      singleColumn={false}
+      showIdentity={showIdentity}
+    />
+  );
 }
 /** Two-step verification, recovery and passkeys on their own, for the account pages of Foundry
  * Glint and Alloy: the same account settings, without Foundry's account layout. */
@@ -374,17 +387,23 @@ export function SecurityControls({
   return (
     <SecuritySettings
       key={data.session.profileId}
-      embedded
+      framed={false}
+      singleColumn
+      showIdentity={false}
       reauthReturnPath={reauthReturnPath}
     />
   );
 }
 
 function SecuritySettings({
-  embedded = false,
+  framed = true,
+  singleColumn = false,
+  showIdentity = true,
   reauthReturnPath = "/workspace/security"
 }: {
-  embedded?: boolean;
+  framed?: boolean;
+  singleColumn?: boolean;
+  showIdentity?: boolean;
   reauthReturnPath?: Parameters<typeof authClient.reauthenticationURL>[1];
 }) {
   const { account, refreshAccount, providers } = useApp();
@@ -551,7 +570,7 @@ function SecuritySettings({
   const passkeyConfirmation = !!passkeys?.pending && !authenticatorChange;
 
   const controls = (
-      <div className={`security-settings security-columns${embedded ? " is-embedded" : ""}`}>
+      <div className={`security-settings security-columns${singleColumn ? " is-embedded" : ""}`}>
         <div className="security-primary settings-stack">
           {params.get("reauth") === "failed" && !status?.recentPrimaryAuthentication && (
             <ErrorBox error="We could not confirm your sign-in. Try again with an account already connected to Foundry." />
@@ -954,7 +973,7 @@ function SecuritySettings({
                   setEmailDialog(true);
                 }}
               />
-              {!embedded && (
+              {showIdentity && (
                 <div className="settings-band settings-band--delegated">
                   <div className="settings-band-meta">
                     <p className="settings-band-title">Identity Verification</p>
@@ -969,7 +988,7 @@ function SecuritySettings({
                 </div>
               )}
               <p className="small security-help-links">
-                {!embedded && (
+                {showIdentity && (
                   <Link className="text-link small" to="/workspace/agents?section=activity">
                     Security &amp; Studio Audit Log
                   </Link>
@@ -989,7 +1008,13 @@ function SecuritySettings({
         </div>
       </div>
   );
-  if (embedded) return controls;
+  if (!framed) {
+    return singleColumn ? (
+      controls
+    ) : (
+      <div className="unified-settings-subpage foundry-security">{controls}</div>
+    );
+  }
   return (
     <AccountPage
       title="Security"

@@ -1,5 +1,4 @@
-import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname, isGlintPage, glintPath } from "./origins";
-import { DEV_PREVIEW_HOST } from "./site-hosts";
+import { alloyPath, browserHostname, isAlloyHostname, isGlintPage, glintPath } from "./origins";
 export type Application = "foundry" | "alloy";
 export const isApplication = (value: unknown): value is Application =>
   value === "foundry" || value === "alloy";
@@ -37,7 +36,7 @@ export function safeApplicationDestination(
   application: Application
 ): string {
   const fallback = application === "alloy"
-    ? isAlloyHostname(browserHostname()) ? "/" : browserHostname() === DEV_PREVIEW_HOST ? "/alloy" : ALLOY_ORIGIN
+    ? isAlloyHostname(browserHostname()) ? "/" : "/alloy"
     : isGlintPage() ? glintPath("/") : "/workspace";
   if (
     !value ||

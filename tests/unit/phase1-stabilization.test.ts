@@ -36,17 +36,28 @@ describe("Phase 1 stabilization checks", () => {
     delete (window as Window & { __FOUNDRY_MOBILE_APP__?: boolean }).__FOUNDRY_MOBILE_APP__;
   });
 
-  it("redirects joinfoundry.xyz/glint/* to glint.joinfoundry.xyz/* while preserving static /glint/ assets", () => {
-    const rootRedirect = applicationHostRedirect(new Request("https://joinfoundry.xyz/glint"));
-    expect(rootRedirect?.status).toBe(308);
-    expect(rootRedirect?.headers.get("Location")).toBe("https://glint.joinfoundry.xyz/");
+  it("permanently redirects legacy alloy/glint subdomains to joinfoundry.xyz/alloy/* and /glint/* while keeping joinfoundry.xyz paths and static assets intact", () => {
+    // Unified single-domain paths on joinfoundry.xyz must NOT redirect away.
+    expect(applicationHostRedirect(new Request("https://joinfoundry.xyz/glint"))).toBeUndefined();
+    expect(
+      applicationHostRedirect(new Request("https://joinfoundry.xyz/glint/games/voltbreach?mode=demo")),
+    ).toBeUndefined();
+    expect(applicationHostRedirect(new Request("https://joinfoundry.xyz/alloy"))).toBeUndefined();
+    expect(
+      applicationHostRedirect(new Request("https://joinfoundry.xyz/alloy/pulse?tag=shipped")),
+    ).toBeUndefined();
 
-    const gameRedirect = applicationHostRedirect(
-      new Request("https://joinfoundry.xyz/glint/games/voltbreach?mode=demo"),
+    // Legacy glint.joinfoundry.xyz redirects 308 -> joinfoundry.xyz/glint/*.
+    const glintRoot = applicationHostRedirect(new Request("https://glint.joinfoundry.xyz/"));
+    expect(glintRoot?.status).toBe(308);
+    expect(glintRoot?.headers.get("Location")).toBe("https://joinfoundry.xyz/glint");
+
+    const glintGame = applicationHostRedirect(
+      new Request("https://glint.joinfoundry.xyz/games/voltbreach?mode=demo"),
     );
-    expect(gameRedirect?.status).toBe(308);
-    expect(gameRedirect?.headers.get("Location")).toBe(
-      "https://glint.joinfoundry.xyz/games/voltbreach?mode=demo",
+    expect(glintGame?.status).toBe(308);
+    expect(glintGame?.headers.get("Location")).toBe(
+      "https://joinfoundry.xyz/glint/games/voltbreach?mode=demo",
     );
 
     const hostPrefixRedirect = applicationHostRedirect(
@@ -54,10 +65,36 @@ describe("Phase 1 stabilization checks", () => {
     );
     expect(hostPrefixRedirect?.status).toBe(308);
     expect(hostPrefixRedirect?.headers.get("Location")).toBe(
-      "https://glint.joinfoundry.xyz/kids/pair",
+      "https://joinfoundry.xyz/glint/kids/pair",
     );
 
-    // Static fonts and favicons under /glint/ must never be redirected.
+    // Retired Glint playtests still redirect 301 to Foundry Testing.
+    const retiredPlaytests = applicationHostRedirect(
+      new Request("https://glint.joinfoundry.xyz/studio/playtests?target=glint"),
+    );
+    expect(retiredPlaytests?.status).toBe(301);
+    expect(retiredPlaytests?.headers.get("Location")).toBe("https://joinfoundry.xyz/testing?target=glint");
+
+    const retiredLibraryPlaytests = applicationHostRedirect(
+      new Request("https://glint.joinfoundry.xyz/library?tab=playtests"),
+    );
+    expect(retiredLibraryPlaytests?.status).toBe(301);
+    expect(retiredLibraryPlaytests?.headers.get("Location")).toBe(
+      "https://joinfoundry.xyz/workspace/testing",
+    );
+
+    // Legacy alloy.joinfoundry.xyz redirects 308 -> joinfoundry.xyz/alloy/*.
+    const alloyRoot = applicationHostRedirect(new Request("https://alloy.joinfoundry.xyz/"));
+    expect(alloyRoot?.status).toBe(308);
+    expect(alloyRoot?.headers.get("Location")).toBe("https://joinfoundry.xyz/alloy");
+
+    const alloyPulse = applicationHostRedirect(
+      new Request("https://alloy.joinfoundry.xyz/pulse?tag=shipped"),
+    );
+    expect(alloyPulse?.status).toBe(308);
+    expect(alloyPulse?.headers.get("Location")).toBe("https://joinfoundry.xyz/alloy/pulse?tag=shipped");
+
+    // Static assets, schemas, and SDK files under glint.joinfoundry.xyz pass through untouched.
     expect(
       applicationHostRedirect(
         new Request("https://glint.joinfoundry.xyz/glint/fonts/dm-sans-latin-400-normal.woff2"),
@@ -66,9 +103,12 @@ describe("Phase 1 stabilization checks", () => {
     expect(
       applicationHostRedirect(new Request("https://glint.joinfoundry.xyz/glint/favicon.svg?v=glint")),
     ).toBeUndefined();
+    expect(
+      applicationHostRedirect(new Request("https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json")),
+    ).toBeUndefined();
   });
 
-  it("applies cross-origin isolation headers to /kids/play/:slug as well as /games/:slug/play", async () => {
+  it("applies cross-origin isolation headers to /glint/kids/play/:slug on joinfoundry.xyz", async () => {
     const mockAssets = {
       fetch: async () =>
         new Response("<!doctype html><html><head><title>Foundry</title></head><body><div id='root'></div></body></html>", {
@@ -87,7 +127,7 @@ describe("Phase 1 stabilization checks", () => {
     vi.stubGlobal("HTMLRewriter", PassThroughRewriter);
 
     const res = await applicationShell(
-      new Request("https://glint.joinfoundry.xyz/kids/play/star-garden"),
+      new Request("https://joinfoundry.xyz/glint/kids/play/star-garden"),
       mockAssets,
     );
     expect(res?.status).toBe(200);

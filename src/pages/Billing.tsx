@@ -10,7 +10,7 @@ import {
 } from "@/components/icons";
 import { glintUrl } from "../domain/origins";
 import { glintApi, priceLabel } from "../glint/api";
-import { useEffectEvent, useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AccountPage } from "../app/AccountLayout";
 import { expansionServices, useExpansion } from "../app/expansion";
@@ -49,7 +49,31 @@ import { supportContactEmail } from "../content/legal-contact";
 import "../courses/courseLearner.css";
 const isPack = (order: Order) => order.kind.startsWith("amity-pack-");
 
-export function Billing() {
+function GlintActionLink({
+  path,
+  className,
+  children
+}: {
+  path: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const href = glintUrl(path);
+  if (href.startsWith("/")) {
+    return (
+      <Link className={className} to={href}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
+export function Billing({ embedded = false }: { embedded?: boolean }) {
   const { application, toast } = useApp();
   const [params, setParams] = useSearchParams();
   const tabs = [
@@ -60,18 +84,33 @@ export function Billing() {
     { value: "creator", label: "Creator Payouts" }
   ] as const;
   type BillingTab = (typeof tabs)[number]["value"];
-  // A checkout return shows the order it concerns; every other visit opens Your Plan.
-  const tab: BillingTab =
+  const paramTab: BillingTab | undefined =
     tabs.find(item => item.value === params.get("tab"))?.value ||
-    (params.has("checkout") || params.has("cancelled") ? "orders" : "plan");
+    (params.has("checkout") || params.has("cancelled") ? "orders" : undefined);
+  const [embeddedTab, setEmbeddedTab] = useState<BillingTab>(paramTab || "plan");
+  const [embeddedPage, setEmbeddedPage] = useState(Math.max(1, Number(params.get("page")) || 1));
+  useEffect(() => {
+    if (embedded && paramTab) setEmbeddedTab(paramTab);
+  }, [embedded, paramTab]);
+  // A checkout return shows the order it concerns; every other visit opens Your Plan.
+  const tab: BillingTab = embedded ? embeddedTab : paramTab || "plan";
   const selectTab = (value: BillingTab) => {
+    if (embedded) {
+      setEmbeddedTab(value);
+      setEmbeddedPage(1);
+      return;
+    }
     const next = new URLSearchParams(params);
     next.set("tab", value);
     next.delete("page");
     setParams(next);
   };
-  const page = Math.max(1, Number(params.get("page")) || 1);
+  const page = embedded ? embeddedPage : Math.max(1, Number(params.get("page")) || 1);
   const selectPage = (value: number) => {
+    if (embedded) {
+      setEmbeddedPage(value);
+      return;
+    }
     const next = new URLSearchParams(params);
     value > 1 ? next.set("page", String(value)) : next.delete("page");
     setParams(next);
@@ -141,18 +180,8 @@ export function Billing() {
         : "Current billing period ends"
       : "Last billing period ended"
     : "Billing period ends";
-  return (
-    <AccountPage
-      className="commerce-billing-page"
-      title="Billing & Usage"
-      body="Your access, project applications, Amity AI credits and purchase history."
-      actions={
-        <Link className="text-link small" to="/pricing">
-          Plans & Pricing
-          <ArrowRight size={16} />
-        </Link>
-      }
-    >
+  const body = (
+    <>
       <MembershipReturn
         funded={fundedPeriodCurrent}
         tier={sub?.fundedTerms?.membership?.benefits.id}
@@ -378,6 +407,7 @@ export function Billing() {
             </section>
             <FoundryChargesTable pricing={a.pricing} />
             <BillingAddonsPanel />
+            {embedded && <B2BInvoiceSettings />}
           </div>
         </TabPanel>
       )}
@@ -557,7 +587,7 @@ export function Billing() {
                 </div>
               )}
               <GlintOrdersSection />
-              <B2BInvoiceSettings />
+              {!embedded && <B2BInvoiceSettings />}
             </TabPanel>
             <TabPanel
               id="billing"
@@ -803,6 +833,24 @@ export function Billing() {
           </form>
         </Modal>
       )}
+    </>
+  );
+  if (embedded) {
+    return <div className="unified-settings-subpage commerce-billing-page">{body}</div>;
+  }
+  return (
+    <AccountPage
+      className="commerce-billing-page"
+      title="Billing & Usage"
+      body="Your access, project applications, Amity AI credits and purchase history."
+      actions={
+        <Link className="text-link small" to="/pricing">
+          Plans & Pricing
+          <ArrowRight size={16} />
+        </Link>
+      }
+    >
+      {body}
     </AccountPage>
   );
 }
@@ -1180,15 +1228,13 @@ function GlintPassSummary() {
           : `Includes monthly free-game time on Glint. Upgrade to Glint Pass (${offerMonthlyLabel}) or any paid Foundry plan for unlimited play.`
       }
       action={
-        <a
+        <GlintActionLink
           className="button subtle small"
-          href={glintUrl(status?.active ? "/account" : "/glint-pass")}
-          target="_blank"
-          rel="noopener noreferrer"
+          path={status?.active ? "/account" : "/glint-pass"}
         >
           {status?.active ? "Manage on Glint" : "View Glint Pass"}{" "}
           <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        </GlintActionLink>
       }
     >
       {status?.active && status.periodEnd && (
@@ -1218,14 +1264,9 @@ function GlintOrdersSection() {
     <section className="panel form-stack" aria-labelledby="glint-orders-heading">
       <div className="section-heading">
         <h3 id="glint-orders-heading">Glint Game Orders</h3>
-        <a
-          className="text-link"
-          href={glintUrl("/account")}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <GlintActionLink className="text-link" path="/account">
           Manage on Glint <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        </GlintActionLink>
       </div>
       <div className="order-list">
         {items.map(order => (
@@ -1244,14 +1285,9 @@ function GlintOrdersSection() {
             <strong>{priceLabel(order.total)}</strong>
             <div className="actions">
               {order.path && (
-                <a
-                  className="text-link"
-                  href={glintUrl(order.path)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <GlintActionLink className="text-link" path={order.path}>
                   Open Game <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
+                </GlintActionLink>
               )}
               {order.receiptUrl && (
                 <a

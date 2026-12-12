@@ -86,6 +86,11 @@ vi.mock("./kids/api", async importOriginal => {
 });
 
 import { GlintApp } from "./GlintApp";
+import {
+  ShellBreadcrumbProvider,
+  UnifiedShellProvider,
+  useCurrentShellBreadcrumb
+} from "../components/shell/shellContext";
 
 let root: Root;
 let host: HTMLDivElement;
@@ -446,6 +451,55 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
         ...(host.querySelectorAll<HTMLAnchorElement>(".app-rail-foot a") || []),
       ].find(a => a.textContent?.includes("Test Unreleased Games"));
       expect(railFooterTestLink?.getAttribute("href")).toContain("/testing?target=glint");
+    });
+  }, 15000);
+
+  it("omits duplicate FamilyBar, AppRail, and PhoneNav when mounted inside Foundry's unified Layout and shows internal nav + breadcrumbs", async () => {
+    mocks.me.mockResolvedValue({
+      signedIn: true,
+      profile: { id: "p-1", name: "Builder", handle: "builder" },
+      unread: 0,
+      kidsBeta: false,
+    });
+    function BreadcrumbProbe() {
+      const segments = useCurrentShellBreadcrumb();
+      return createElement("output", { "data-testid": "shell-crumb" }, segments?.map(s => s.label).join(" / ") || "");
+    }
+
+    await act(async () => {
+      root.render(
+        createElement(
+          UnifiedShellProvider,
+          null,
+          createElement(
+            ShellBreadcrumbProvider,
+            null,
+            createElement(BreadcrumbProbe),
+            createElement(
+              MemoryRouter,
+              { initialEntries: ["/glint/"] },
+              createElement(
+                Routes,
+                {},
+                createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+
+    await waitForUi(() => {
+      expect(host.querySelector(".family-bar")).toBeNull();
+      expect(host.querySelector(".app-rail")).toBeNull();
+      expect(host.querySelector(".phone-tabs")).toBeNull();
+      const embeddedBar = host.querySelector(".glint-embedded-bar");
+      expect(embeddedBar).not.toBeNull();
+      expect(embeddedBar?.textContent).toContain("Arcade");
+      expect(embeddedBar?.textContent).toContain("Game Jams");
+      expect(embeddedBar?.textContent).toContain("Rooms");
+      expect(embeddedBar?.textContent).toContain("Studio & SDK");
+      expect(host.querySelector('[data-testid="shell-crumb"]')?.textContent).toBe("Glint / Arcade");
     });
   }, 15000);
 });

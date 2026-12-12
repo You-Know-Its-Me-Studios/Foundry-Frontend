@@ -31,7 +31,6 @@ import { alloyDestination } from "../alloy/navigation";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { AlloyMark } from "../alloy/AlloyBrand";
 import { GlintMark } from "../glint/brand";
-import { alloyPath, glintUrl } from "../domain/origins";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { notificationAge } from "../components/NotificationMenu";
 import { Badge, DateLabel, ErrorBox, PageHead } from "../components/ui";
@@ -341,7 +340,7 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
                     </time>
                   </p>
                 </div>
-                {external ? (
+                {external && !external.startsWith("/") ? (
                   <a
                     className="button subtle small"
                     href={external}
@@ -358,7 +357,7 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
                 ) : (
                   <Link
                     className="button subtle small"
-                    to={notice.href}
+                    to={external || notice.href}
                     aria-label={`Review ${notice.title}`}
                     onClick={markRead}
                   >
@@ -390,20 +389,160 @@ function KpiCard({
   action: string;
 }) {
   return (
-    <article className="ws-kpi-card">
+    <Link className="ws-kpi-card" to={to} prefetch="intent" aria-label={`${label}: ${action}`}>
       <div className="ws-kpi-head">
         <span className="eyebrow">{label}</span>
-        {badge}
+        <span className="ws-kpi-head-right">
+          {badge}
+          <ArrowRight size={13} className="ws-kpi-arrow" aria-hidden="true" />
+        </span>
       </div>
       <p className="ws-kpi-figure">{figure}</p>
-      <p className="workspace-overview-meta">{meta}</p>
-      <div className="ws-kpi-foot">
-        <Link className="text-link small" to={to} prefetch="intent">
-          {action}
+      <p className="workspace-overview-meta ws-kpi-meta">{meta}</p>
+    </Link>
+  );
+}
+
+function AlloyHubSnapshotCard({ hubs }: { hubs: AlloyHubOption[] }) {
+  const unread = useAlloyUnread();
+  const unreadError = useAlloyUnreadError();
+  const unreadLabel =
+    unread > 0 && !unreadError ? `${unread} unread ${unread === 1 ? "message" : "messages"}` : "";
+
+  return (
+    <section className="ws-bento-card ws-alloy-card" aria-labelledby="ws-alloy-heading">
+      <header className="ws-bento-card-head">
+        <div className="ws-card-title-group">
+          <AlloyMark />
+          <h2 id="ws-alloy-heading">Alloy Hubs</h2>
+          {unreadLabel ? (
+            <span className="ws-live-pill">{unreadLabel}</span>
+          ) : hubs.length > 0 ? (
+            <span className="ws-count-pill">{hubs.length}</span>
+          ) : null}
+        </div>
+        <Link className="text-link small" to="/alloy" prefetch="intent">
+          Open Alloy
           <ArrowRight size={14} aria-hidden="true" />
         </Link>
+      </header>
+
+      {hubs.length > 0 ? (
+        <ul className="ws-hub-list" aria-label="Your Alloy hubs">
+          {hubs.slice(0, 4).map(hub => (
+            <li key={hub.id}>
+              <Link
+                className="ws-hub-row"
+                to={`/alloy/communities/${encodeURIComponent(hub.id)}`}
+                prefetch="intent"
+              >
+                <span className="ws-hub-name">{hub.name}</span>
+                <span className="ws-hub-jump">
+                  Open hub
+                  <ArrowRight size={13} aria-hidden="true" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="ws-compact-empty ws-compact-empty--stacked">
+          <p className="workspace-overview-meta">
+            Team rooms, Kanban boards, Workbench diffs, and Pulse devlogs in one hub.
+          </p>
+          <div className="actions">
+            <Link className="button subtle small" to="/alloy" prefetch="intent">
+              Open Alloy
+            </Link>
+            <Link className="text-link small" to="/alloy/communities" prefetch="intent">
+              Explore Hubs
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <div className="ws-card-actions ws-card-actions--tight">
+        <Link className="text-link small" to="/alloy/pulse" prefetch="intent">
+          Pulse Devlogs
+        </Link>
+        <Link className="text-link small" to="/workspace/agents" prefetch="intent">
+          MCP Agents
+        </Link>
+        <Link className="text-link small" to="/workspace/profile" prefetch="intent">
+          Profile &amp; Links
+        </Link>
       </div>
-    </article>
+    </section>
+  );
+}
+
+function GlintStudioCard({ games }: { games: GlintGame[] }) {
+  const liveCount = games.filter(game => game.state === "published").length;
+  return (
+    <section className="ws-bento-card ws-glint-card" aria-labelledby="ws-glint-heading">
+      <header className="ws-bento-card-head">
+        <div className="ws-card-title-group">
+          <GlintMark />
+          <h2 id="ws-glint-heading">Glint Studio</h2>
+          {liveCount > 0 ? (
+            <span className="ws-live-badge">{liveCount} Live</span>
+          ) : games.length > 0 ? (
+            <span className="ws-count-pill">
+              {games.length} {games.length === 1 ? "game" : "games"}
+            </span>
+          ) : null}
+        </div>
+        <Link className="text-link small" to="/glint/studio" prefetch="intent">
+          Open Studio
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </header>
+
+      {games.length > 0 ? (
+        <ul className="ws-hub-list" aria-label="Your Glint builds">
+          {games.slice(0, 4).map(game => (
+            <li key={game.id}>
+              <Link className="ws-hub-row" to="/glint/studio" prefetch="intent">
+                <span className="ws-hub-name">{game.title}</span>
+                <Badge tone={game.state === "published" ? "active" : undefined}>
+                  {game.state === "published"
+                    ? "Published"
+                    : game.build
+                      ? "Build ready"
+                      : "Draft"}
+                </Badge>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="ws-compact-empty ws-compact-empty--stacked">
+          <p className="workspace-overview-meta">
+            Ship HTML5 browser builds, join Game Jams, and distribute with the Glint SDK.
+          </p>
+          <div className="actions">
+            <Link className="button subtle small" to="/glint/studio" prefetch="intent">
+              Open Glint Studio
+            </Link>
+            <Link className="text-link small" to="/glint" prefetch="intent">
+              Browse Arcade
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <div className="ws-card-actions ws-card-actions--tight">
+        <Link className="text-link small" to="/glint" prefetch="intent">
+          Arcade
+        </Link>
+        <Link className="text-link small" to="/glint/jams" prefetch="intent">
+          Game Jams
+        </Link>
+        <Link className="text-link small" to="/glint/rooms" prefetch="intent">
+          Rooms
+        </Link>
+      </div>
+    </section>
   );
 }
 
@@ -426,7 +565,7 @@ function StudioApps({
       aria-labelledby="overview-continue"
     >
       <header className="workspace-overview-section-head">
-        <h2 id="overview-continue">Open Alloy / Glint Studio</h2>
+        <h2 id="overview-continue">Alloy &amp; Glint</h2>
         <div className="actions">
           <Link className="text-link small" to="/workspace/profile">
             Profile &amp; Links
@@ -437,9 +576,10 @@ function StudioApps({
         </div>
       </header>
       <div className="workspace-overview-apps">
-        <a
+        <Link
           className="workspace-overview-app is-alloy"
-          href={alloyPath("/alloy")}
+          to="/alloy"
+          prefetch="intent"
           aria-label={unreadLabel ? `Alloy, ${unreadLabel}` : "Alloy"}
         >
           <AlloyMark />
@@ -457,8 +597,8 @@ function StudioApps({
             </span>
           )}
           <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-        <a className="workspace-overview-app is-glint" href={glintUrl("/studio")}>
+        </Link>
+        <Link className="workspace-overview-app is-glint" to="/glint/studio" prefetch="intent">
           <GlintMark />
           <span className="workspace-overview-app-copy">
             <span className="workspace-overview-app-name">Glint Studio</span>
@@ -469,7 +609,7 @@ function StudioApps({
             </span>
           </span>
           <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
+        </Link>
       </div>
     </section>
   );
@@ -715,7 +855,7 @@ function ActiveWork({
         </div>
       </section>
 
-      {(activity.projects || myProjects.length > 0) && (
+      <div className="ws-middle-band">
         <section className="ws-bento-card" aria-labelledby="ws-projects-heading">
           <header className="ws-bento-card-head">
             <div className="ws-card-title-group">
@@ -773,7 +913,15 @@ function ActiveWork({
                             </Link>
                             <span className="ws-row-sub">
                               {project.ownerId === profileId ? "Owner" : "Member"}
-                              {project.openRoleCount ? ` · ${project.openRoleCount} open roles` : ""}
+                              {project.openRoleCount ? (
+                                <>
+                                  {" · "}
+                                  <span className="ws-open-role-chip">
+                                    {project.openRoleCount} open{" "}
+                                    {project.openRoleCount === 1 ? "role" : "roles"}
+                                  </span>
+                                </>
+                              ) : null}
                             </span>
                           </div>
                         </td>
@@ -796,13 +944,14 @@ function ActiveWork({
                         </td>
                         <td data-label="Alloy Hub">
                           {matchedHub ? (
-                            <a
+                            <Link
                               className="ws-inline-status-link"
-                              href={alloyPath(`/alloy/communities/${matchedHub.id}`)}
+                              to={`/alloy/communities/${encodeURIComponent(matchedHub.id)}`}
+                              prefetch="intent"
                             >
                               <span>{pulse || "Open Hub"}</span>
                               <ArrowUpRight size={13} aria-hidden="true" />
-                            </a>
+                            </Link>
                           ) : pulse ? (
                             <span className="ws-muted-cell">{pulse}</span>
                           ) : (
@@ -813,7 +962,7 @@ function ActiveWork({
                         </td>
                         <td data-label="Glint Build">
                           {matchedGame ? (
-                            <a className="ws-inline-status-link" href={glintUrl("/studio")}>
+                            <Link className="ws-inline-status-link" to="/glint/studio" prefetch="intent">
                               <Badge tone={matchedGame.state === "published" ? "active" : undefined}>
                                 {matchedGame.state === "published"
                                   ? "Published"
@@ -821,9 +970,9 @@ function ActiveWork({
                                     ? "Build ready"
                                     : "Draft"}
                               </Badge>
-                            </a>
+                            </Link>
                           ) : (
-                            <span className="ws-muted-cell">—</span>
+                            <span className="ws-muted-cell">-</span>
                           )}
                         </td>
                         <td data-label="Tests" className="is-num">
@@ -843,16 +992,23 @@ function ActiveWork({
           ) : (
             <div className="ws-compact-empty">
               <p className="workspace-overview-meta">
-                {projectCount} {projectCount === 1 ? "project" : "projects"} you own or joined.
+                {projectCount > 0
+                  ? `${projectCount} ${projectCount === 1 ? "project" : "projects"} you own or joined.`
+                  : "Start a project from scratch or GitHub and open written-terms collaborator roles."}
               </p>
-              <Link className="button subtle small" to="/workspace/projects">
-                Open Projects
+              <Link
+                className="button subtle small"
+                to={projectCount > 0 ? "/workspace/projects" : "/projects/new"}
+              >
+                {projectCount > 0 ? "Open Projects" : "Create Project"}
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
           )}
         </section>
-      )}
+
+        <AlloyHubSnapshotCard hubs={alloyHubs} />
+      </div>
 
       <div className="ws-bento-pair">
         <section className="ws-bento-card" aria-labelledby="ws-store-heading">
@@ -1023,7 +1179,7 @@ function ActiveWork({
                           <span className="ws-muted-cell">
                             {typeof file.size === "number" && file.size > 0
                               ? sizeLabel(file.size)
-                              : "—"}
+                              : "-"}
                           </span>
                         </td>
                       </tr>
@@ -1051,7 +1207,7 @@ function ActiveWork({
           )}
         </section>
 
-        <StudioApps compact hubCount={alloyHubs.length} glintCount={glintGames.length} />
+        <GlintStudioCard games={glintGames} />
       </div>
 
       {secondaryAreas.length > 0 && (

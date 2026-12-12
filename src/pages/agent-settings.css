@@ -1,10 +1,11 @@
 /* AI Agents & Developers: 2-column settings bands with structured hairline cards and tables. */
-.account-page.agent-settings > .account-page-content {
+:is(.account-page, .unified-settings-subpage).agent-settings > .account-page-content {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-.account-page.agent-settings > .account-page-content > section.panel {
+:is(.account-page, .unified-settings-subpage).agent-settings > .account-page-content > section.panel,
+.unified-settings-subpage.agent-settings > section.panel {
   display: flex;
   flex-direction: column;
   gap: 16px;

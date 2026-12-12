@@ -2,25 +2,24 @@ import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "../app/siteActivity";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { MagnifyingGlass, ShoppingCart, SlidersHorizontal, X } from "@/components/icons";
+import {
+  Books,
+  MagnifyingGlass,
+  ShieldCheck,
+  ShoppingCart,
+  SlidersHorizontal,
+  X
+} from "@/components/icons";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useWorkspaceSummary } from "../app/state";
 import { PageFrame } from "../components/PageFrame";
 import {
   BrowseChoices as MultiSelect,
-  BrowseFilterSection,
-  BrowseQuickFilters,
-  type QuickFilter
+  BrowseFilterSection
 } from "../components/browse/BrowseFilters";
-import {
-  BrowseCreatorPrompt,
-  BrowseHeader,
-  BrowseToolbar,
-  FEW_RESULTS
-} from "../components/browse/BrowseLayout";
+import { BrowseCreatorPrompt, FEW_RESULTS } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
-import { PackageXRayBadge } from "../components/BrandMarks";
 import { Field, Empty } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
@@ -38,23 +37,24 @@ import { marketSearchFilters, marketSearchResource } from "../app/pageResources"
 import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
-const category = (value: MarketCategory, label: string): QuickFilter => ({
-  label,
-  params: { categories: value }
-});
-/** Entry points into the categories builders here ship most; every category stays in Filters. */
-const QUICK_FILTERS: QuickFilter[] = [
-  { label: "All", params: {} },
-  category("tools-utilities", "Tools"),
-  category(CODING_ASSISTANT_CATEGORY, "Agents & MCPs"),
-  category("small-games", "Games"),
-  category("game-assets", "Game Assets"),
-  category("templates-starters", "Templates"),
-  { label: "Free", params: { pricing: "free" } }
+type CategoryTab = {
+  id: string;
+  label: string;
+  category?: MarketCategory;
+  pricing?: "free";
+};
+
+const CATEGORY_TABS: readonly CategoryTab[] = [
+  { id: "all", label: "All" },
+  { id: "tools-utilities", label: "Tools", category: "tools-utilities" },
+  { id: "game-assets", label: "Assets", category: "game-assets" },
+  { id: "small-games", label: "Games", category: "small-games" },
+  { id: CODING_ASSISTANT_CATEGORY, label: "Agents & MCPs", category: CODING_ASSISTANT_CATEGORY },
+  { id: "templates-starters", label: "Templates", category: "templates-starters" },
+  { id: "audio", label: "Audio", category: "audio" },
+  { id: "free", label: "Free", pricing: "free" }
 ];
 
-/** Invites builders to list a product. Nothing shows for a member until their storefront count is
- * known, so the link goes to the right place. */
 function MarketplaceCreatorPrompt() {
   const person = usePerson(),
     { workspace, workspaceLoading } = useWorkspaceSummary();
@@ -66,10 +66,10 @@ function MarketplaceCreatorPrompt() {
       body="Listing is free. Package X-Ray inspects every download, and paid sales pay out through Stripe."
       action={
         <Link
-          className="button subtle"
+          className="button subtle small"
           to={ownsStore ? "/workspace/marketplace/products/new" : "/marketplace/sell"}
         >
-          {ownsStore ? "List a Product" : "Start Selling"}
+          {ownsStore ? "List a Product" : "Sell on Foundry"}
         </Link>
       }
     />
@@ -93,7 +93,36 @@ export function Marketplace() {
     next.delete("page");
     setParams(next, { replace: true, preventScrollReset: true });
   };
-  // Active filters, as on Projects and People: search, sort and paging are not filters.
+
+  const selectCategoryTab = (tab: CategoryTab) => {
+    const next = new URLSearchParams(params);
+    next.delete("categories");
+    next.delete("pricing");
+    next.delete("page");
+    if (tab.category) next.set("categories", tab.category);
+    if (tab.pricing) next.set("pricing", tab.pricing);
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
+
+  const activeCategories = get("categories");
+  const activePricing = get("pricing");
+  const isTabActive = (tab: CategoryTab) => {
+    if (tab.id === "all") return activeCategories.length === 0 && activePricing.length === 0;
+    if (tab.category)
+      return (
+        activeCategories.length === 1 &&
+        activeCategories[0] === tab.category &&
+        activePricing.length === 0
+      );
+    if (tab.pricing)
+      return (
+        activePricing.length === 1 &&
+        activePricing[0] === tab.pricing &&
+        activeCategories.length === 0
+      );
+    return false;
+  };
+
   const filterCount = [...params.keys()].filter(
     key => !["q", "sort", "page"].includes(key) && params.get(key)
   ).length;
@@ -117,9 +146,8 @@ export function Marketplace() {
   const activeCount = [...params]
     .filter(([key]) => !["q", "sort", "page"].includes(key))
     .reduce((count, [, value]) => count + value.split(",").filter(Boolean).length, 0);
-  // Agent and Windows filters only apply to Coding Assistant Tools; they stay visible while set.
   const codingFilters =
-    get("categories").includes(CODING_ASSISTANT_CATEGORY) ||
+    activeCategories.includes(CODING_ASSISTANT_CATEGORY) ||
     !!get("agents").length ||
     !!get("windows").length;
   const cartCount = cart.data?.items.length || 0;
@@ -131,127 +159,140 @@ export function Marketplace() {
     else next.delete("page");
     setParams(next);
   };
+  const xrayOnly = params.get("xrayClean") === "1";
 
   return (
     <PageFrame className="browse-page commerce-marketplace-page">
-      <BrowseHeader
-        title="Marketplace"
-        body="Package X-Ray inspected dev tools, MCPs, games, and assets. Click Inspect on any listing for live X-Ray and creator payout split."
-        actions={
-          <>
-            <Link
-              className="button subtle"
-              to={!!workspace?.managedStoreCount ? "/workspace/storefront" : "/marketplace/sell"}
-            >
-              {!!workspace?.ownedStoreCount
-                ? "Your Storefront"
-                : !!workspace?.managedStoreCount
-                  ? "Managed Storefronts"
-                  : "Start Selling"}
-            </Link>
-            <Link className="market-cart-link" to="/marketplace/cart">
-              <ShoppingCart size={18} />
-              Cart
-              {cartCount > 0 && <span className="badge">{cartCount}</span>}
-            </Link>
-          </>
-        }
-      />
+      <header className="market-compact-header">
+        <div className="market-header-copy">
+          <h1>Marketplace</h1>
+          <p>
+            X-Ray inspected tools, game assets, templates, and indie releases with transparent
+            creator splits.
+          </p>
+        </div>
+        <div className="market-header-actions">
+          <Link
+            className="button subtle small"
+            to={workspace?.managedStoreCount ? "/workspace/storefront" : "/marketplace/sell"}
+          >
+            {workspace?.ownedStoreCount
+              ? "Your Storefront"
+              : workspace?.managedStoreCount
+                ? "Managed Storefronts"
+                : "Sell on Foundry"}
+          </Link>
+          <Link className="button subtle small" to="/workspace/library">
+            <Books size={15} aria-hidden="true" />
+            Library
+          </Link>
+          <Link className="button subtle small market-cart-btn" to="/marketplace/cart">
+            <ShoppingCart size={15} aria-hidden="true" />
+            Cart
+            {cartCount > 0 && <span className="market-filter-count">{cartCount}</span>}
+          </Link>
+        </div>
+      </header>
 
       <div className="market-shell-stack">
-        <section
-          className="market-integrity-strip"
-          aria-label="Package X-Ray and AI disclosure"
-        >
-          <div className="market-integrity-copy">
-            <PackageXRayBadge size="large" />
-            <p className="small muted">
-              Every archive is statically scanned for outbound hosts, obfuscation, and AI disclosure.
-            </p>
+        <div className="market-slim-toolbar">
+          <div className="market-cat-tabs" role="group" aria-label="Marketplace categories">
+            {CATEGORY_TABS.map(tab => {
+              const active = isTabActive(tab);
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`market-cat-tab${active ? " is-active" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => selectCategoryTab(tab)}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+            <Link className="market-cat-link" to="/learning/courses">
+              Courses
+            </Link>
+            <Link className="market-cat-link" to="/kits">
+              Style Kits
+            </Link>
           </div>
-          <div className="market-integrity-toggles">
+
+          <div className="market-toolbar-controls">
+            <label className="market-search-input">
+              <MagnifyingGlass size={15} aria-hidden="true" />
+              <span className="sr-only">Search Marketplace</span>
+              <input
+                value={params.get("q") || ""}
+                placeholder="Search tools, assets, platforms..."
+                onChange={e => set("q", e.target.value)}
+              />
+              {params.get("q") && (
+                <button
+                  type="button"
+                  className="market-search-clear"
+                  aria-label="Clear Search"
+                  onClick={() => set("q", "")}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </label>
+
             <button
               type="button"
-              className={`button subtle small market-toggle-chip${params.get("xrayClean") === "1" ? " selected" : ""}`}
-              aria-pressed={params.get("xrayClean") === "1"}
-              onClick={() => set("xrayClean", params.get("xrayClean") === "1" ? "" : "1")}
+              className={`market-toggle-pill${xrayOnly ? " is-active" : ""}`}
+              aria-pressed={xrayOnly}
+              onClick={() => set("xrayClean", xrayOnly ? "" : "1")}
             >
-              Package X-Ray Clean
+              <ShieldCheck size={14} aria-hidden="true" />
+              X-Ray clear only
             </button>
-            <button
-              type="button"
-              className={`button subtle small market-toggle-chip${params.get("aiFilter") === "no-ai" ? " selected" : ""}`}
-              aria-pressed={params.get("aiFilter") === "no-ai"}
-              onClick={() => set("aiFilter", params.get("aiFilter") === "no-ai" ? "" : "no-ai")}
-            >
-              Human-Made Only
-            </button>
-          </div>
-        </section>
 
-        <BrowseQuickFilters
-          label="Quick Categories"
-          keys={["categories", "pricing"]}
-          options={QUICK_FILTERS}
-        />
-
-        <BrowseToolbar>
-          <label className="browse-search">
-            <MagnifyingGlass size={21} aria-hidden="true" />
-            <span className="sr-only">Search Marketplace</span>
-            <input
-              value={params.get("q") || ""}
-              placeholder="Products, Platforms or Compatibility"
-              onChange={e => set("q", e.target.value)}
-            />
-            {params.get("q") && (
+            <div className="browse-filter-heading market-inline-filter-head">
               <button
                 type="button"
-                className="icon-button"
-                aria-label="Clear Search"
-                onClick={() => set("q", "")}
+                className={`market-toggle-pill${filtersOpen || activeCount > 0 ? " is-active" : ""}`}
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen(open => !open)}
               >
-                <X size={17} />
+                <SlidersHorizontal size={14} aria-hidden="true" />
+                Filters
+                {filterCount > 0 && <span className="market-filter-count">{filterCount}</span>}
               </button>
-            )}
-          </label>
+              {filterCount > 0 && (
+                <button
+                  type="button"
+                  className="text-link small"
+                  onClick={() => setParams({}, { preventScrollReset: true })}
+                >
+                  Reset All
+                </button>
+              )}
+            </div>
 
-          <div className="browse-filter-heading market-inline-filter-head">
-            <button
-              type="button"
-              className={`button subtle small${filtersOpen || activeCount > 0 ? " selected" : ""}`}
-              aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen(open => !open)}
-            >
-              <SlidersHorizontal size={15} aria-hidden="true" />
-              Filters {filterCount > 0 && <span className="market-filter-count">{filterCount}</span>}
-            </button>
-            {filterCount > 0 && (
-              <button
-                type="button"
-                className="text-link small"
-                onClick={() => setParams({}, { preventScrollReset: true })}
+            <label className="market-sort-select">
+              <span className="sr-only">Sort By</span>
+              <select
+                aria-label="Sort marketplace listings"
+                value={filters.sort}
+                onChange={e => set("sort", e.target.value)}
               >
-                Reset All
-              </button>
+                <option value="recent">Newest</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="rating">Highest Rated</option>
+                <option value="title">Title</option>
+              </select>
+            </label>
+
+            {state.data && (
+              <span className="market-count-readout" role="status">
+                {state.data.total} {state.data.total === 1 ? "listing" : "listings"}
+              </span>
             )}
           </div>
-
-          <label className="browse-sort">
-            <span>Sort By</span>
-            <select value={filters.sort} onChange={e => set("sort", e.target.value)}>
-              <option value="recent">Newest Releases</option>
-              <option value="title">Title</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="rating">Highest Rated</option>
-            </select>
-          </label>
-          {state.data && (
-            <p className="browse-result-count" role="status">
-              {state.data.total} Product{state.data.total === 1 ? "" : "s"}
-            </p>
-          )}
-        </BrowseToolbar>
+        </div>
 
         {filtersOpen && (
           <section className="market-filters-drawer" aria-label="Marketplace filters">
@@ -260,7 +301,7 @@ export function Marketplace() {
                 label="Categories"
                 searchable
                 options={MARKET_CATEGORIES.map(c => ({ ...c }))}
-                value={get("categories")}
+                value={activeCategories}
                 onChange={v => set("categories", v)}
               />
               <MultiSelect
@@ -269,7 +310,7 @@ export function Marketplace() {
                   value,
                   label: marketLabel(value)
                 }))}
-                value={get("pricing")}
+                value={activePricing}
                 onChange={v => set("pricing", v)}
               />
               <MultiSelect
@@ -301,7 +342,10 @@ export function Marketplace() {
                   open
                 >
                   <Field label="Minimum Rating" labelHidden>
-                    <select value={params.get("rating") || ""} onChange={e => set("rating", e.target.value)}>
+                    <select
+                      value={params.get("rating") || ""}
+                      onChange={e => set("rating", e.target.value)}
+                    >
                       <option value="">Any Rating</option>
                       {[5, 4, 3, 2, 1].map(stars => (
                         <option key={stars} value={stars}>
@@ -313,13 +357,14 @@ export function Marketplace() {
                 </BrowseFilterSection>
                 <BrowseFilterSection
                   label="AI Disclosure & Code Integrity"
-                  count={
-                    (params.get("aiFilter") ? 1 : 0) + (params.get("xrayClean") === "1" ? 1 : 0)
-                  }
+                  count={(params.get("aiFilter") ? 1 : 0) + (xrayOnly ? 1 : 0)}
                   open
                 >
                   <Field label="AI Authorship (Creator-declared)">
-                    <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
+                    <select
+                      value={params.get("aiFilter") || ""}
+                      onChange={e => set("aiFilter", e.target.value)}
+                    >
                       <option value="">All Listings</option>
                       <option value="no-ai">Human-Made Only (No AI)</option>
                       <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
@@ -330,7 +375,7 @@ export function Marketplace() {
                   <label className="check-row market-filter-check">
                     <input
                       type="checkbox"
-                      checked={params.get("xrayClean") === "1"}
+                      checked={xrayOnly}
                       onChange={e => set("xrayClean", e.target.checked ? "1" : "")}
                     />
                     <span>Package X-Ray Clean (0 outbound hosts, 0 obfuscation)</span>
@@ -399,7 +444,7 @@ export function Marketplace() {
             rating: "Minimum Stars",
             agents: "Coding Agent",
             windows: "Windows",
-            xrayClean: "Package X-Ray Clean",
+            xrayClean: "X-Ray Clear",
             aiFilter: "AI Policy"
           }}
         />

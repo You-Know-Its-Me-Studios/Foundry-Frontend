@@ -8,12 +8,11 @@
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
 
-  const glintHost = root.hasAttribute("data-glint");
-  const glintByPath = !shareDomain;
-  const alloyHost = location.hostname === "alloy.joinfoundry.xyz";
+  const glintHost = location.hostname.toLowerCase() === "glint.joinfoundry.xyz";
+  const alloyHost = location.hostname.toLowerCase() === "alloy.joinfoundry.xyz";
   const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password)\/?$/i;
 
-  const onGlint = path => glintHost || (glintByPath && /^\/glint(?:\/|$)/i.test(path));
+  const onGlint = path => glintHost || /^\/glint(?:\/|$)/i.test(path);
   const onGlintKids = path => onGlint(path) && /^\/(?:glint\/)?kids(?:\/|$)/i.test(path);
   const onGlintStudio = path => onGlint(path) && /^\/(?:glint\/)?studio(?:\/|$)/i.test(path);
   const onAlloy = (path, search = location.search) =>

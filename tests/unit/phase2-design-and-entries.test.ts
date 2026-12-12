@@ -57,7 +57,7 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
     vi.unstubAllGlobals();
   });
 
-  it("routes alloy.joinfoundry.xyz to /alloy.html and glint.joinfoundry.xyz to /glint.html", async () => {
+  it("routes unified joinfoundry.xyz/alloy/* and /glint/* to /index.html while keeping legacy entries intact", async () => {
     vi.stubGlobal("HTMLRewriter", FakeHTMLRewriter);
     const fetchedPaths: string[] = [];
     const assets = {
@@ -69,15 +69,23 @@ describe("Phase 2: 3-entry Vite build split and unified design system", () => {
       }),
     } as unknown as Fetcher;
 
-    const alloyRes = await applicationShell(new Request("https://alloy.joinfoundry.xyz/dashboard"), assets);
-    expect(alloyRes?.status).toBe(200);
+    const unifiedAlloy = await applicationShell(new Request("https://joinfoundry.xyz/alloy/dashboard"), assets);
+    expect(unifiedAlloy?.status).toBe(200);
+    expect(fetchedPaths.at(-1)).toBe("/index.html");
+
+    const unifiedGlint = await applicationShell(new Request("https://joinfoundry.xyz/glint/games"), assets);
+    expect(unifiedGlint?.status).toBe(200);
+    expect(fetchedPaths.at(-1)).toBe("/index.html");
+    const unifiedGlintHtml = await unifiedGlint!.text();
+    expect(unifiedGlintHtml).not.toContain("/glint/fonts/");
+
+    const legacyAlloy = await applicationShell(new Request("https://alloy.joinfoundry.xyz/dashboard"), assets);
+    expect(legacyAlloy?.status).toBe(200);
     expect(fetchedPaths.at(-1)).toBe("/alloy.html");
 
-    const glintRes = await applicationShell(new Request("https://glint.joinfoundry.xyz/games"), assets);
-    expect(glintRes?.status).toBe(200);
+    const legacyGlint = await applicationShell(new Request("https://glint.joinfoundry.xyz/games"), assets);
+    expect(legacyGlint?.status).toBe(200);
     expect(fetchedPaths.at(-1)).toBe("/glint.html");
-    const glintHtml = await glintRes!.text();
-    expect(glintHtml).not.toContain("/glint/fonts/");
   });
 
   it("defines the unified 3-font contract and retires legacy sketch/bento tokens and /glint/fonts/", () => {

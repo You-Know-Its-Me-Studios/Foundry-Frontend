@@ -7,6 +7,19 @@ export { ShellLink, SWITCHER_SURFACE, countLabel } from "./ShellLink";
 export type { ShellAction, ShellApp, ShellGroup, ShellLinkItem } from "./ShellLink";
 export { TheaterModeButton } from "./TheaterModeButton";
 export {
+  ShellBreadcrumbProvider,
+  UnifiedShellProvider,
+  useCurrentShellBreadcrumb,
+  useShellBreadcrumb,
+  useShellFullBleed,
+  useUnifiedShellContext
+} from "./shellContext";
+export type {
+  ShellBreadcrumbInput,
+  ShellBreadcrumbSegment,
+  UnifiedShellContextValue
+} from "./shellContext";
+export {
   RAIL_STATE_SCRIPT,
   RAIL_THEATER_CHANGE_EVENT,
   RAIL_THEATER_EVENT,

@@ -5,7 +5,6 @@ import { pages } from "../src/content/information-copy";
 import { paths as learningGuides, startingGuideMarkdown } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
 import { pageStructuredData, readGlintPass, readMembershipPlans, serializeStructuredData, SOCIAL_IMAGE, type GlintPassPrices, type MembershipPlans, type StructuredFaqItem, type StructuredWebApp } from "../src/content/structured-data";
-import { ALLOY_ORIGIN, GLINT_ORIGIN } from "../src/domain/origins";
 import { readBreadcrumbs, readPublicFacts, type Breadcrumb, type PublicFacts } from "../src/domain/public-facts";
 import { canonicalPathFor, indexes, paginationSuffix, robotsFor, type RobotsDirective } from "../src/domain/seo";
 import { ROADMAP_INTRO, roadmapMarkdown } from "../src/content/roadmap";
@@ -89,9 +88,9 @@ ${llmsSections()}
 - [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, free and paid, inspected with Package X-Ray.
 - [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.
 - [People](${CANONICAL_ORIGIN}/people): Public profiles, earned Proofline, and work evidence.
-- [Glint Game Jams](${GLINT_ORIGIN}/jams): Free browser-playable game jams on Glint.
-- [Alloy Team Workspace](${ALLOY_ORIGIN}/llms.txt): Public Pulse devlogs and Alloy discovery.
-- [Glint Browser Arcade](${GLINT_ORIGIN}/llms.txt): Instant-play HTML5/WebGL games and Glint SDK docs.
+- [Glint Game Jams](${CANONICAL_ORIGIN}/glint/jams): Free browser-playable game jams on Glint.
+- [Alloy Team Workspace](${CANONICAL_ORIGIN}/alloy/llms.txt): Public Pulse devlogs and Alloy discovery.
+- [Glint Browser Arcade](${CANONICAL_ORIGIN}/glint/llms.txt): Instant-play HTML5/WebGL games and Glint SDK docs.
 - [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.
 
 ## Feeds (RSS & JSON Feed)
@@ -436,7 +435,7 @@ const COMPARE_PAGES: Record<string, {
       "Unlimited free and paid listings within your shared storage allowance (5 GB Free, 100 GB Pro, 250 GB Studio)."
     ],
     ctaLabel: "Explore Glint Browser Games",
-    ctaHref: "https://glint.joinfoundry.xyz/",
+    ctaHref: "/glint",
     faq: [
       { question: "Can I publish Godot, Unity WebGL, and Phaser games on Glint?", answer: "Yes. Export a self-contained HTML5/WebGL ZIP from Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or vanilla TypeScript using @foundry-ykims/foundry (@foundry-ykims/foundry/glint) and publish free in Glint Studio." },
       { question: "How do fees compare between Foundry and itch.io?", answer: "Foundry charges a flat 10% fee on Free (5% Pro, 3% Studio) with unified Stripe Connect payouts, Package X-Ray inspection, License Key APIs (Pro+), free Glint Game Jams, and Alloy team Hubs. itch.io lets sellers pick open revenue share without bundled multiplayer SDK hosting or automated security X-Ray reports." }
@@ -910,7 +909,7 @@ export async function resolvePublicPage(request: Request, env: Env): Promise<{ p
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
     page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly.</p><a class="button" href="/">Return Home</a></section>' };
   }
-  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/testing/new", "/testing/me"].includes(url.pathname) || /^\/testing\/[a-zA-Z0-9_-]+$/.test(url.pathname) || /^\/testing\/(?:manage|claims)\/[a-zA-Z0-9_-]+$/.test(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname) || /^\/receipts\/[^/]+$/.test(url.pathname) || /^\/learning\/submissions\/[^/]+$/.test(url.pathname) || (url.hostname === DEV_PREVIEW_HOST && /^\/glint(?:\/|$)/.test(url.pathname));
+  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/testing/new", "/testing/me"].includes(url.pathname) || /^\/testing\/[a-zA-Z0-9_-]+$/.test(url.pathname) || /^\/testing\/(?:manage|claims)\/[a-zA-Z0-9_-]+$/.test(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname) || /^\/receipts\/[^/]+$/.test(url.pathname) || /^\/learning\/submissions\/[^/]+$/.test(url.pathname) || /^\/glint(?:\/|$)/.test(url.pathname);
   if (!page && !knownApplication) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };
@@ -925,7 +924,7 @@ export function publicRobots(url: URL, page: PageContent | undefined, status: nu
 export const publicCanonical = (url: URL, page: PageContent | undefined) => {
   if (page?.canonicalUrl) return page.canonicalUrl;
   const resolvedPath = canonicalPathFor(page?.path || url.pathname, url.search);
-  if (resolvedPath === "/jams" || /^\/jams\/[^/]+$/.test(resolvedPath)) return GLINT_ORIGIN + resolvedPath;
+  if (resolvedPath === "/jams" || /^\/jams\/[^/]+$/.test(resolvedPath)) return `${CANONICAL_ORIGIN}/glint${resolvedPath}`;
   return CANONICAL_ORIGIN + resolvedPath;
 };
 

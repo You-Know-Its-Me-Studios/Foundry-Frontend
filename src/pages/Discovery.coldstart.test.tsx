@@ -149,12 +149,12 @@ it("adds Create Your Profile CTA, empty CTA, sparse prompt, and plain 48h copy o
   expect(container.textContent).not.toContain("overdue 48h SLA");
 });
 
-it("gates Reset All on active filters, surfaces Package X-Ray badge, and links empty state directly to Publish a Product", async () => {
+it("gates Reset All on active filters, omits the legacy X-Ray banner box in favor of slim toolbar toggle, and links empty state directly to Publish a Product", async () => {
   await renderAt("/marketplace", createElement(Marketplace));
   const filterHeading = container.querySelector(".browse-filter-heading")!;
   expect(filterHeading.textContent).not.toContain("Reset All");
-  expect(container.querySelector(".xray-badge")).not.toBeNull();
-  expect(container.textContent).toContain("Package X-Ray Clean");
+  expect(container.querySelector(".market-integrity-strip")).toBeNull();
+  expect(container.textContent).toContain("X-Ray clear only");
   expect(container.querySelector('.empty a[href="/learning/resources"]')).toBeNull();
   expect(
     container.querySelector(

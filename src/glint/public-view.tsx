@@ -549,7 +549,7 @@ function EmptyArcade({ passBand, desktopOnlyCount = 0 }: { passBand: ReactNode; 
           </h1>
           <p className="glint-lede">
             {desktopGamesLive
-              ? `${desktopOnlyCount} ${desktopOnlyCount === 1 ? "desktop browser game is" : "desktop browser games are"} live on Glint right now. Open glint.joinfoundry.xyz on a desktop browser to play with keyboard, mouse, or controller.`
+              ? `${desktopOnlyCount} ${desktopOnlyCount === 1 ? "desktop browser game is" : "desktop browser games are"} live on Glint right now. Open joinfoundry.xyz/glint on a desktop browser to play with keyboard, mouse, or controller.`
               : "Upload an HTML5 or WebGL ZIP in Glint Studio to ship the first playable build with Brotli-11 delivery, cloud saves, and multiplayer rooms."}
           </p>
           <div className="glint-actions">

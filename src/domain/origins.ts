@@ -1,14 +1,13 @@
-import { DEV_PREVIEW_HOST } from "./site-hosts";
-
 export const FOUNDRY_ORIGIN = "https://joinfoundry.xyz";
+/** Legacy subdomains retained only for permanent edge redirects and compatibility checks. */
 export const ALLOY_ORIGIN = "https://alloy.joinfoundry.xyz";
 export const isAlloyHostname = (hostname: string) =>
   hostname.toLowerCase() === "alloy.joinfoundry.xyz";
 let renderHostname: string | undefined;
 export const browserHostname = () =>
   renderHostname ?? (typeof window === "undefined" ? "joinfoundry.xyz" : window.location.hostname);
-/** Renders a page at the edge with the addresses it has on `hostname` (Glint's links on Glint's
- * host). `render` is synchronous, so no other request's render runs while the host is set. */
+/** Renders a page at the edge with the addresses it has on `hostname`.
+ * `render` is synchronous, so no other request's render runs while the host is set. */
 export function renderingOnHost<T>(hostname: string, render: () => T): T {
   const previous = renderHostname;
   renderHostname = hostname;
@@ -19,60 +18,72 @@ export function renderingOnHost<T>(hostname: string, render: () => T): T {
   }
 }
 export const GLINT_ORIGIN = "https://glint.joinfoundry.xyz";
-/** Glint: a Foundry-account browser-game site on its own host (GLINT_ORIGIN). */
+/** Legacy Glint subdomain detector (edge permanently redirects it to joinfoundry.xyz/glint). */
 export const isGlintHostname = (hostname: string) =>
   hostname.toLowerCase() === new URL(GLINT_ORIGIN).hostname;
-/** Hosts that serve Glint under /glint, since they have no Glint host of their own. */
-export const servesGlintUnderPath = (hostname = browserHostname()) =>
-  ["localhost", "127.0.0.1", "[::1]", DEV_PREVIEW_HOST].includes(hostname.toLowerCase());
-/** A link to a Glint page from Foundry or Alloy: Glint's own host, or /glint where Glint is served
- * under a path (locally and on the dev preview). */
-export const glintUrl = (path: string) => (servesGlintUnderPath() ? `/glint${path}` : `${GLINT_ORIGIN}${path}`);
-/** A Foundry page from Glint or Alloy: Foundry's host, or the same host where Foundry serves them
- * under a path (locally and on the dev preview). */
+/** Single-domain default: Glint is served under /glint everywhere except if momentarily accessed
+ * on the legacy glint.joinfoundry.xyz subdomain before edge redirect. */
+export const servesGlintUnderPath = (hostname = browserHostname()) => !isGlintHostname(hostname);
+
+function normalizeSubpath(prefix: "/alloy" | "/glint", path: string) {
+  if (!path || path === "/") return prefix;
+  if (path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}?`) || path.startsWith(`${prefix}#`)) {
+    return path;
+  }
+  return path.startsWith("/") ? `${prefix}${path}` : `${prefix}/${path}`;
+}
+
+/** A same-origin link to a Glint page under /glint (never jumps to glint.joinfoundry.xyz). */
+export const glintUrl = (path: string) => {
+  const normalized = normalizeSubpath("/glint", path);
+  const host = browserHostname();
+  return isGlintHostname(host) || isAlloyHostname(host) ? `${FOUNDRY_ORIGIN}${normalized}` : normalized;
+};
+/** A Foundry page link on the unified domain (or absolute joinfoundry.xyz if on a legacy subdomain). */
 export const foundryUrl = (path: string) => {
   const host = browserHostname();
   return isGlintHostname(host) || isAlloyHostname(host) ? `${FOUNDRY_ORIGIN}${path}` : path;
 };
-/** True on a Glint page: anywhere on Glint's own host, or under /glint where Glint is served under a
- * path (locally and on the dev preview). */
+/** True on a Glint page: under /glint on Foundry's unified domain, or anywhere on legacy glint host. */
 export const isGlintPage = (
   pathname = typeof window === "undefined" ? "/" : window.location.pathname,
   hostname = browserHostname()
 ) => isGlintHostname(hostname) || (servesGlintUnderPath(hostname) && /^\/glint(?:\/|$)/.test(pathname));
-/** A Glint address on the current host: the root on Glint's host, /glint locally and on the dev preview. */
+/** A Glint address on the current host: /glint/* on Foundry's unified domain (or root on legacy host). */
 export function glintPath(path: string) {
-  if (isGlintHostname(browserHostname())) return path;
-  return path === "/" ? "/glint" : `/glint${path}`;
+  if (isGlintHostname(browserHostname())) {
+    return path.replace(/^\/glint(?=\/|[?#]|$)/, "") || "/";
+  }
+  return normalizeSubpath("/glint", path);
 }
+/** A same-origin Alloy path under /alloy (never jumps to alloy.joinfoundry.xyz). */
 export function alloyPath(path: string) {
   const host = browserHostname();
-  if (isAlloyHostname(host))
+  if (isAlloyHostname(host)) {
     return path.replace(/^\/alloy(?=\/|[?#]|$)/, "") || "/";
-  if (path === "/alloy") {
-    // The dev preview serves Alloy under /alloy on its own host, as local development does.
-    const local = ["localhost", "127.0.0.1", "[::1]", DEV_PREVIEW_HOST].includes(host);
-    const browserDev = typeof window !== "undefined" && import.meta.env.DEV;
-    return local || browserDev ? "/alloy" : ALLOY_ORIGIN;
   }
-  return path;
+  return normalizeSubpath("/alloy", path);
 }
-/** Only platform routes acquire an application origin. Arbitrary external
- * destinations and user content are never accepted as authentication returns. */
+const FOUNDRY_PLATFORM_PATH =
+  /^(?:\/(?:workspace|projects|testing|marketplace|stores|learning|pricing|help|terms|privacy|portfolio|blog|live|creator|build-together|showdowns|series|sprints|kits|business-card|try|mcp|compare|links|review|roadmap|receipts|about|guidelines|manage|oauth|sign-in|register|sign-up|verify-email|forgot-password|reset-password)(?:\/|$)|\/people\/)/;
+/** Keeps Foundry, Alloy (/alloy/*), and Glint (/glint/*) unified on joinfoundry.xyz and rewrites
+ * legacy alloy./glint. subdomain links onto joinfoundry.xyz. Arbitrary external destinations and
+ * sandboxed games.joinfoundry.xyz URLs are left untouched. */
 export function canonicalDestination(value: string, hostname = browserHostname()): string {
   if (!value.startsWith("/") && !/^https?:\/\//.test(value)) return value;
+  const host = hostname.toLowerCase();
   if (
     ![
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
       "alloy.joinfoundry.xyz",
       "glint.joinfoundry.xyz"
-    ].includes(hostname.toLowerCase())
+    ].includes(host)
   )
     return value;
   let url: URL;
   try {
-    url = new URL(value, `https://${hostname}`);
+    url = new URL(value, `https://${host}`);
   } catch {
     return value;
   }
@@ -87,24 +98,21 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     url.password
   )
     return value;
-  if (/^\/alloy\/.+/.test(url.pathname) || url.pathname === "/alloy" && isAlloyHostname(hostname)) {
-    url.pathname = url.pathname.replace(/^\/alloy/, "") || "/";
-    url.hostname = "alloy.joinfoundry.xyz";
-  } else if (
-    isAlloyHostname(hostname) &&
-    /^(?:\/(?:workspace|projects|testing|marketplace|stores|learning|pricing|help|terms|privacy|portfolio|blog)(?:\/|$)|\/people\/)/.test(
-      url.pathname
-    )
-  )
+  const relative = value.startsWith("/");
+  if (url.origin === ALLOY_ORIGIN) {
     url.hostname = "joinfoundry.xyz";
-  else if (
-    isGlintHostname(hostname) &&
-    /^(?:\/(?:workspace|projects|testing|marketplace|stores|learning|pricing|terms|privacy|portfolio|blog)(?:\/|$)|\/people\/)/.test(
-      url.pathname
-    )
-  )
+    if (!(relative && isAlloyHostname(host) && FOUNDRY_PLATFORM_PATH.test(url.pathname))) {
+      url.pathname = normalizeSubpath("/alloy", url.pathname);
+    }
+  } else if (url.origin === GLINT_ORIGIN) {
     url.hostname = "joinfoundry.xyz";
-  return url.origin === `https://${hostname}`
+    if (!(relative && isGlintHostname(host) && FOUNDRY_PLATFORM_PATH.test(url.pathname))) {
+      url.pathname = normalizeSubpath("/glint", url.pathname);
+    }
+  } else if (url.origin === "https://www.joinfoundry.xyz") {
+    url.hostname = "joinfoundry.xyz";
+  }
+  return url.origin === `https://${host}`
     ? `${url.pathname}${url.search}${url.hash}`
     : url.href;
 }

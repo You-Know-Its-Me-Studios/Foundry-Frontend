@@ -1,9 +1,9 @@
-import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, GLINT_ORIGIN } from "../src/domain/origins";
+import { FOUNDRY_ORIGIN } from "../src/domain/origins";
 import { PUBLIC_CRAWLER_GROUP } from "./crawler-policy";
 import { publicReadHeaders } from "./edge-identity";
 import { INDEXNOW_KEY } from "./indexnow";
 
-export const ALLOY_SHARE_IMAGE = `${ALLOY_ORIGIN}/media/alloy-share-card.png?v=luminous`;
+export const ALLOY_SHARE_IMAGE = `${FOUNDRY_ORIGIN}/media/alloy-share-card.png?v=luminous`;
 
 /** Social link-preview bots that need Alloy's Open Graph card and dynamic title/description. */
 export const SOCIAL_UNFURL_BOTS = [
@@ -161,7 +161,7 @@ function excerpt(value: string, length: number) {
 }
 /** The post tags (src/alloy/homeApi.ts HOME_TAGS). */
 const TAGS: Record<string, string> = { shipped: "Shipped", "build-log": "Build Log", feedback: "Feedback", code: "Code", recruiting: "Recruiting" };
-const personHref = (person: Person) => `/people/${encodeURIComponent(person.id)}`;
+const personHref = (person: Person, prefix = "") => `${prefix}/people/${encodeURIComponent(person.id)}`;
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 const day = (value: string) => {
   const date = new Date(value);
@@ -172,16 +172,16 @@ function textBlock(text: string) {
   return text.replace(/\r\n?/g, "\n").split(/\n{2,}/).map(paragraph => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`).join("");
 }
 /** A post as the app shows it (src/alloy/HomePosts.tsx PostCard), in plain HTML. */
-function postHtml(post: Post) {
+function postHtml(post: Post, prefix = "") {
   const forkHtml = !post.forkOf
     ? ""
     : "unavailable" in post.forkOf
       ? `<blockquote><p>Original post is unavailable.</p></blockquote>`
-      : `<blockquote><p>Forked from <a href="${personHref(post.forkOf.author)}">${escapeHtml(post.forkOf.author.name)}</a> · <a href="/posts/${encodeURIComponent(post.forkOf.id)}">View original</a></p>${post.forkOf.blocks.map(block => (block.kind === "text" ? textBlock(block.text) : `<pre><code>${escapeHtml(block.code)}</code></pre>`)).join("")}</blockquote>`;
+      : `<blockquote><p>Forked from <a href="${personHref(post.forkOf.author, prefix)}">${escapeHtml(post.forkOf.author.name)}</a> · <a href="${prefix}/posts/${encodeURIComponent(post.forkOf.id)}">View original</a></p>${post.forkOf.blocks.map(block => (block.kind === "text" ? textBlock(block.text) : `<pre><code>${escapeHtml(block.code)}</code></pre>`)).join("")}</blockquote>`;
   const parts = [
     post.tag && TAGS[post.tag] ? `<p>${TAGS[post.tag]}</p>` : "",
-    `<header><a href="${personHref(post.author)}"><strong>${escapeHtml(post.author.name)}</strong></a>${post.author.handle ? ` @${escapeHtml(post.author.handle)}` : ""} · <a href="/posts/${encodeURIComponent(post.id)}"><time datetime="${escapeHtml(post.createdAt)}">${day(post.createdAt)}</time></a></header>`,
-    post.replyingTo ? `<p>Replying to <a href="${personHref(post.replyingTo)}">@${escapeHtml(post.replyingTo.handle || post.replyingTo.name)}</a></p>` : "",
+    `<header><a href="${personHref(post.author, prefix)}"><strong>${escapeHtml(post.author.name)}</strong></a>${post.author.handle ? ` @${escapeHtml(post.author.handle)}` : ""} · <a href="${prefix}/posts/${encodeURIComponent(post.id)}"><time datetime="${escapeHtml(post.createdAt)}">${day(post.createdAt)}</time></a></header>`,
+    post.replyingTo ? `<p>Replying to <a href="${personHref(post.replyingTo, prefix)}">@${escapeHtml(post.replyingTo.handle || post.replyingTo.name)}</a></p>` : "",
     ...post.blocks.map(block => (block.kind === "text" ? textBlock(block.text) : `<pre><code>${escapeHtml(block.code)}</code></pre>`)),
     post.link ? `<p><a href="${escapeHtml(post.link.url)}" rel="nofollow ugc">${escapeHtml(post.link.title)}</a></p>` : "",
     post.resolvedEmbed ? `<p><a href="${escapeHtml(post.resolvedEmbed.href)}">${escapeHtml(post.resolvedEmbed.title)}</a></p>` : "",
@@ -190,7 +190,7 @@ function postHtml(post: Post) {
   ];
   return `<article aria-label="Post by ${escapeHtml(post.author.name)}">${parts.join("")}</article>`;
 }
-const postList = (posts: Post[], empty: string) => (posts.length ? posts.map(postHtml).join("") : `<p>${empty}</p>`);
+const postList = (posts: Post[], empty: string, prefix = "") => (posts.length ? posts.map(post => postHtml(post, prefix)).join("") : `<p>${empty}</p>`);
 
 /** An Alloy page for the edge: its canonical address, robots directive, title and description,
  * and, for a public page the API could read, the page's content as plain HTML for crawlers that
@@ -199,14 +199,22 @@ export type AlloyPage = { canonical: string; robots: string; title: string; desc
 
 const shell = (canonical: string, robots: string): AlloyPage => ({ canonical, robots, title: "Alloy", description: ALLOY_DESCRIPTION });
 
-export async function alloyPage(request: Request, url: URL, env?: Env): Promise<AlloyPage> {
-  const own = ALLOY_ORIGIN + url.pathname;
+export async function alloyPage(
+  request: Request,
+  url: URL,
+  env?: Env,
+  base: { origin?: string; prefix?: string } = { origin: FOUNDRY_ORIGIN, prefix: "/alloy" },
+): Promise<AlloyPage> {
+  const origin = base.origin ?? FOUNDRY_ORIGIN;
+  const prefix = base.prefix ?? "/alloy";
+  const path = (sub: string) => (sub === "/" ? (prefix || "/") : `${prefix}${sub}`);
+  const own = origin + path(url.pathname);
   if (FEED_PATHS.includes(url.pathname)) {
-    const canonical = ALLOY_ORIGIN + FEED_PATH;
+    const canonical = origin + path(FEED_PATH);
     if (url.search) return { ...shell(canonical, "noindex, follow"), title: "Pulse · Alloy" };
     const feed = await readPublic(request, "/feed", env);
     const page = { ...shell(canonical, INDEX), title: "Pulse · Alloy" };
-    return isObject(feed) && Array.isArray(feed.items) ? { ...page, html: `<h1>Pulse</h1>${postList(readPosts(feed), "No posts yet.")}` } : page;
+    return isObject(feed) && Array.isArray(feed.items) ? { ...page, html: `<h1>Pulse</h1>${postList(readPosts(feed), "No posts yet.", prefix)}` } : page;
   }
   const post = POST_PATH.exec(url.pathname);
   if (post) {
@@ -215,7 +223,7 @@ export async function alloyPage(request: Request, url: URL, env?: Env): Promise<
     // When the API can't answer, the page keeps its own address and stays indexable.
     if (!isObject(thread) || !isObject(thread.post) || !isId(thread.post.id)) return shell(own, INDEX);
     // Opening a reply shows its whole thread, so the root is the canonical page.
-    const canonical = `${ALLOY_ORIGIN}/posts/${thread.post.id}`;
+    const canonical = `${origin}${prefix}/posts/${thread.post.id}`;
     if (thread.post.deleted === true) return shell(canonical, "noindex, follow");
     const root = readPost(thread.post);
     if (!root) return shell(canonical, INDEX);
@@ -225,7 +233,7 @@ export async function alloyPage(request: Request, url: URL, env?: Env): Promise<
       canonical, robots: INDEX,
       title: text ? `${root.author.name} on Alloy: "${excerpt(text, 70)}"` : `Post by ${root.author.name} · Alloy`,
       description: text ? excerpt(text, 200) : `A post by ${root.author.name} on Alloy.`,
-      html: `${postHtml(root)}<h2>Replies</h2>${postList(replies, "No replies yet.")}`,
+      html: `${postHtml(root, prefix)}<h2>Replies</h2>${postList(replies, "No replies yet.", prefix)}`,
     };
   }
   const person = PERSON_PATH.exec(url.pathname);
@@ -235,14 +243,14 @@ export async function alloyPage(request: Request, url: URL, env?: Env): Promise<
     if (profile === "missing") return shell(own, "noindex, follow");
     const member = isObject(profile) ? readPerson(profile.person) : undefined;
     if (!isObject(profile) || !member) return shell(own, INDEX);
-    const canonical = `${ALLOY_ORIGIN}/people/${member.id}`;
+    const canonical = `${origin}${prefix}/people/${member.id}`;
     const head = `<header><h1>${escapeHtml(member.name)}</h1>${member.handle ? `<p>@${escapeHtml(member.handle)}</p>` : ""}${member.headline ? `<p>${escapeHtml(member.headline)}</p>` : ""}</header>`;
     return {
       canonical, robots: INDEX,
       title: `${member.name}${member.handle ? ` (@${member.handle})` : ""} · Alloy`,
       description: member.headline ? excerpt(member.headline, 200) : `${member.name}'s posts on Alloy.`,
       // Without the posts the profile is still the member's real page; it just lists none.
-      html: `${head}<h2>Posts</h2>${isObject(posts) && Array.isArray(posts.items) ? postList(readPosts(posts), "No posts yet.") : ""}`,
+      html: `${head}<h2>Posts</h2>${isObject(posts) && Array.isArray(posts.items) ? postList(readPosts(posts), "No posts yet.", prefix) : ""}`,
     };
   }
   return shell(own, "noindex, nofollow");
@@ -253,11 +261,11 @@ export const indexesAlloyPage = (robots: string) => robots === INDEX;
  * public Pulse feed with when they were posted. Replies are left out because a reply's canonical
  * page is its thread's root. Throws when the feed can't be read. */
 export async function alloyRecentPosts(env: Env): Promise<{ loc: string; lastmod: string }[]> {
-  const feed = await readPublic(new Request(ALLOY_ORIGIN + FEED_PATH), "/feed", env);
+  const feed = await readPublic(new Request(`${FOUNDRY_ORIGIN}/alloy${FEED_PATH}`), "/feed", env);
   if (!isObject(feed) || !Array.isArray(feed.items)) throw new Error("The public Pulse feed could not be read.");
   return readPosts(feed)
     .filter(post => !post.replyingTo)
-    .map(post => ({ loc: `${ALLOY_ORIGIN}/posts/${post.id}`, lastmod: post.createdAt }));
+    .map(post => ({ loc: `${FOUNDRY_ORIGIN}/alloy/posts/${post.id}`, lastmod: post.createdAt }));
 }
 
 export function alloyLlms(): string {
@@ -267,8 +275,8 @@ export function alloyLlms(): string {
     "> Alloy is Foundry's real-time team workspace and builder community: Hubs with Rooms and Threads, Kanban boards, visual Workbench build reviews, Anchored decisions, Amity AI, and the public Pulse builder feed. One free Foundry account signs in to Foundry, Alloy, and Glint.",
     "",
     "## Public Pages on Alloy",
-    `- [Pulse Builder Feed](${ALLOY_ORIGIN}/pulse): Public updates, shipped work, code snippets, build logs, and recruiting posts from indie builders.`,
-    `- [Robots Policy](${ALLOY_ORIGIN}/robots.txt): Crawler rules for public Pulse posts and member profiles.`,
+    `- [Pulse Builder Feed](${FOUNDRY_ORIGIN}/alloy/pulse): Public updates, shipped work, code snippets, build logs, and recruiting posts from indie builders.`,
+    `- [Robots Policy](${FOUNDRY_ORIGIN}/robots.txt): Crawler rules for public pages.`,
     "",
     "## Connected Foundry Ecosystem",
     `- [Foundry Main Platform](${FOUNDRY_ORIGIN}/): Projects, open roles, Marketplace, Learning, and free instant builder tools.`,
@@ -276,8 +284,8 @@ export function alloyLlms(): string {
     `- [Foundry Full Docs (llms-full.txt)](${FOUNDRY_ORIGIN}/llms-full.txt): Full text of every Help Center article, developer guide, and blog summary.`,
     `- [What Alloy Is (Help Guide)](${FOUNDRY_ORIGIN}/help/alloy/what-is-alloy.md): Hubs, Rooms, Kanban boards, Workbench, Pulse, and Amity AI.`,
     `- [Foundry MCP Quickstart](${FOUNDRY_ORIGIN}/mcp): Connect Claude Code, Cursor, and Codex to Hubs, Kanban locks, and Session Capsules.`,
-    `- [Glint Browser Games](${GLINT_ORIGIN}/): Instant-play indie HTML5 and WebGL games, multiplayer rooms, and Game Jams.`,
-    `- [Glint SDK llms.txt](${GLINT_ORIGIN}/llms.txt): Glint SDK, CLI, and sandbox rules for AI coding agents.`,
+    `- [Glint Browser Games](${FOUNDRY_ORIGIN}/glint): Instant-play indie HTML5 and WebGL games, multiplayer rooms, and Game Jams.`,
+    `- [Glint SDK llms.txt](${FOUNDRY_ORIGIN}/glint/llms.txt): Glint SDK, CLI, and sandbox rules for AI coding agents.`,
     "",
   ].join("\n");
 }
@@ -286,7 +294,7 @@ export function alloyLlms(): string {
  * application-branding.js and gets the app, which replaces #root; one that doesn't reads the copy. */
 const CRAWLER_STYLE = `<style>html[data-theme] .alloy-crawler-fallback{display:none}.alloy-crawler-fallback{max-width:680px;margin:0 auto;padding:16px 20px 48px;font:16px/1.5 system-ui,sans-serif}.alloy-crawler-fallback article{padding:12px 0;border-bottom:1px solid #d8ccb6}.alloy-crawler-fallback pre{overflow-x:auto}.alloy-crawler-footer{margin-top:32px;padding-top:16px;border-top:1px solid #d8ccb6;font-size:14px}.alloy-crawler-footer a{margin-right:12px}</style>`;
 
-const CRAWLER_FOOTER = `<footer class="alloy-crawler-footer"><nav aria-label="Foundry Ecosystem"><a href="${FOUNDRY_ORIGIN}/">Foundry</a><a href="${FOUNDRY_ORIGIN}/projects">Projects</a><a href="${FOUNDRY_ORIGIN}/marketplace">Marketplace</a><a href="${FOUNDRY_ORIGIN}/pricing">Pricing</a><a href="${FOUNDRY_ORIGIN}/help/alloy/what-is-alloy">Alloy Docs</a><a href="${GLINT_ORIGIN}/">Glint Browser Games</a><a href="${GLINT_ORIGIN}/jams">Glint Game Jams</a></nav></footer>`;
+const CRAWLER_FOOTER = `<footer class="alloy-crawler-footer"><nav aria-label="Foundry Ecosystem"><a href="${FOUNDRY_ORIGIN}/">Foundry</a><a href="${FOUNDRY_ORIGIN}/projects">Projects</a><a href="${FOUNDRY_ORIGIN}/marketplace">Marketplace</a><a href="${FOUNDRY_ORIGIN}/pricing">Pricing</a><a href="${FOUNDRY_ORIGIN}/help/alloy/what-is-alloy">Alloy Docs</a><a href="${FOUNDRY_ORIGIN}/glint">Glint Browser Games</a><a href="${FOUNDRY_ORIGIN}/glint/jams">Glint Game Jams</a></nav></footer>`;
 
 /** The Alloy shell (alloy.html) for a search, AI, or social unfurl crawler (worker/crawler-policy.ts):
  * the page's robots directive, title, description, canonical and Open Graph tags, and its crawler copy

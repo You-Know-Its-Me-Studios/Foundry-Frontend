@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { DotsThree, X } from "@/components/icons";
 import { useRootFlag } from "../../app/rootFlags";
+import { Link } from "../ApplicationNavigation";
 import { FamilySwitchProduct } from "../FamilyAccountCues";
 import {
   countLabel,
@@ -12,6 +13,7 @@ import {
   type ShellGroup,
   type ShellLinkItem
 } from "./ShellLink";
+import { useUnifiedShellContext } from "./shellContext";
 import "./shell.css";
 
 /** A bottom tab that opens a labelled modal sheet instead of navigating directly. */
@@ -32,10 +34,20 @@ function isSheetTab(tab: PhoneTab): tab is PhoneSheetTab {
   return "kind" in tab && tab.kind === "sheet";
 }
 
+const UNIFIED_SWITCH_PILLS: ReadonlyArray<{
+  key: ShellApp;
+  label: string;
+  to: string;
+}> = [
+  { key: "foundry", label: "Foundry", to: "/" },
+  { key: "alloy", label: "Alloy", to: "/alloy" },
+  { key: "glint", label: "Glint", to: "/glint" }
+];
+
 /**
- * Phones (under 768px): four of the app's main destinations and More along the bottom, the same in
- * every app. More opens a labelled drawer: the apps, every destination on the app's rail, then the
- * account section the app supplies.
+ * Compact mobile bottom navigation (< 960px): four primary destinations and More along the bottom.
+ * Inside the unified single-domain shell, switching between Foundry, Alloy, and Glint uses
+ * in-app React Router Links with zero subdomain reload.
  */
 export function PhoneNav({
   app,
@@ -56,6 +68,7 @@ export function PhoneNav({
   account?: ReactNode;
 }) {
   useRootFlag("phoneTabs");
+  const { isInsideUnifiedLayout } = useUnifiedShellContext();
   const location = useLocation();
   const dialog = useRef<HTMLDialogElement>(null);
   const sheetDialog = useRef<HTMLDialogElement>(null);
@@ -87,6 +100,9 @@ export function PhoneNav({
   }, [activeSheet]);
   const close = () => setOpen(false);
   const closeSheet = () => setActiveSheetId(null);
+  const activeSurface = app === "studio" ? "glint" : app;
+  const useUnifiedPills = isInsideUnifiedLayout || app === "foundry";
+
   return (
     <>
       <nav className="phone-tabs" aria-label={`${label} tabs`}>
@@ -139,7 +155,7 @@ export function PhoneNav({
           }}
         >
           <span className="phone-tab-icon" aria-hidden="true">
-            <DotsThree size={22} weight="bold" />
+            <DotsThree size={20} weight="bold" />
           </span>
           <span className="phone-tab-label">More</span>
         </button>
@@ -163,7 +179,32 @@ export function PhoneNav({
           </button>
         </div>
         <div className="phone-drawer-body">
-          <FamilySwitchProduct current={SWITCHER_SURFACE[app]} showPublisher={false} compact onSelect={close} />
+          {useUnifiedPills ? (
+            <div className="family-switch-pills" role="group" aria-label="Switch app">
+              {UNIFIED_SWITCH_PILLS.map(item => {
+                const active = item.key === activeSurface;
+                return (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    prefetch="intent"
+                    className={`family-switch-pill${active ? " is-current" : ""}`}
+                    aria-current={active ? "page" : undefined}
+                    onClick={close}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <FamilySwitchProduct
+              current={SWITCHER_SURFACE[app]}
+              showPublisher={false}
+              compact
+              onSelect={close}
+            />
+          )}
           {!!actions?.length && (
             <div className="phone-drawer-group">
               {actions.map(action => (

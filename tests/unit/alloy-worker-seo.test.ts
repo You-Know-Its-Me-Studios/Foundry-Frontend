@@ -33,7 +33,7 @@ class FakeHTMLRewriter {
       title: new FakeElement(),
       'meta[name="description"]': new FakeElement({ content: ALLOY_DESCRIPTION }),
       'meta[name="robots"]': new FakeElement({ content: "noindex, nofollow" }),
-      'link[rel="canonical"]': new FakeElement({ href: "https://alloy.joinfoundry.xyz/" }),
+      'link[rel="canonical"]': new FakeElement({ href: "https://joinfoundry.xyz/alloy" }),
       head: new FakeElement(),
       "#root": new FakeElement(),
     };
@@ -80,7 +80,8 @@ const assets = { fetch: async () => new Response("<html></html>", { headers: { "
 const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const open = async (path: string, userAgent = GOOGLEBOT) => {
-  const response = (await applicationShell(new Request(`https://alloy.joinfoundry.xyz${path}`, { headers: { "User-Agent": userAgent } }), assets, env))!;
+  const fullPath = path === "/" ? "/alloy" : `/alloy${path}`;
+  const response = (await applicationShell(new Request(`https://joinfoundry.xyz${fullPath}`, { headers: { "User-Agent": userAgent } }), assets, env))!;
   return { response, html: await response.text() };
 };
 const crawlerCopy = (html: string) => /<main class="alloy-crawler-fallback">([\s\S]*)<\/main>/.exec(html)?.[1] || "";
@@ -101,11 +102,12 @@ describe("Alloy public pages for search and AI crawlers", () => {
     for (const path of ["/", "/pulse", "/posts/post-root", "/people/person-ada", "/messages"]) {
       for (const userAgent of [BROWSER, "", "Mozilla/5.0 (compatible; GoogleOther)"]) {
         const { response, html } = await open(path, userAgent);
-        // The shell exactly as before this change: noindex, its own address as canonical, the title "Alloy".
+        const expectedCanonical = `https://joinfoundry.xyz${path === "/" ? "/alloy" : `/alloy${path}`}`;
+        // The shell stays noindex with its unified joinfoundry.xyz/alloy canonical and the title "Alloy".
         expect(response.headers.get("X-Robots-Tag"), path).toBe("noindex, nofollow");
         expect(response.headers.get("Cache-Control")).toBe("no-store");
         expect(response.headers.get("Vary")).toBe("User-Agent");
-        expect(html).toBe(`<html><head><title>Alloy</title><meta name="description" content="${ALLOY_DESCRIPTION}"><meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://alloy.joinfoundry.xyz${path}"></head><body><div id="root"><header id="family-bar-static"></header></div></body></html>`);
+        expect(html).toBe(`<html><head><title>Alloy</title><meta name="description" content="${ALLOY_DESCRIPTION}"><meta name="robots" content="noindex, nofollow"><link rel="canonical" href="${expectedCanonical}"></head><body><div id="root"><header id="family-bar-static"></header></div></body></html>`);
       }
     }
     expect(fetch).not.toHaveBeenCalled();
@@ -118,19 +120,19 @@ describe("Alloy public pages for search and AI crawlers", () => {
     expect(response.headers.get("Vary")).toBe("User-Agent");
     expect(html).toContain('<title>Pulse · Alloy</title>');
     expect(html).toContain('<meta name="robots" content="index, follow">');
-    expect(html).toContain('<link rel="canonical" href="https://alloy.joinfoundry.xyz/pulse">');
-    expect(html).toContain('<meta property="og:url" content="https://alloy.joinfoundry.xyz/pulse">');
+    expect(html).toContain('<link rel="canonical" href="https://joinfoundry.xyz/alloy/pulse">');
+    expect(html).toContain('<meta property="og:url" content="https://joinfoundry.xyz/alloy/pulse">');
     // The crawler copy follows the static family bar, which the app replaces when it starts.
     expect(html).toMatch(/<header id="family-bar-static"><\/header><main class="alloy-crawler-fallback"><h1>Pulse<\/h1>/);
     const copy = crawlerCopy(html);
     expect(copy).toContain("<p>Shipped</p>");
     expect(copy).toContain("<p>Shipped the level editor today.</p><p>It saves to the cloud.</p>");
-    expect(copy).toContain('<a href="/posts/post-root">');
-    expect(copy).toContain('<a href="/people/person-ada"><strong>Ada &#60;Lovelace&#62;</strong></a> @ada');
-    expect(copy).toContain('<blockquote><p>Forked from <a href="/people/person-ada">Ada &#60;Lovelace&#62;</a> · <a href="/posts/post-root">View original</a></p>');
+    expect(copy).toContain('<a href="/alloy/posts/post-root">');
+    expect(copy).toContain('<a href="/alloy/people/person-ada"><strong>Ada &#60;Lovelace&#62;</strong></a> @ada');
+    expect(copy).toContain('<blockquote><p>Forked from <a href="/alloy/people/person-ada">Ada &#60;Lovelace&#62;</a> · <a href="/alloy/posts/post-root">View original</a></p>');
     expect(copy).not.toContain("<Lovelace>");
-    // "/" and "/home" show the same feed and name /pulse as canonical.
-    expect((await open("/home")).html).toContain('<link rel="canonical" href="https://alloy.joinfoundry.xyz/pulse">');
+    // "/alloy" and "/alloy/home" show the same feed and name /alloy/pulse as canonical.
+    expect((await open("/home")).html).toContain('<link rel="canonical" href="https://joinfoundry.xyz/alloy/pulse">');
     const filtered = await open("/pulse?tag=shipped");
     expect(filtered.response.headers.get("X-Robots-Tag")).toBe("noindex, follow");
     expect(crawlerCopy(filtered.html)).toBe("");
@@ -139,12 +141,12 @@ describe("Alloy public pages for search and AI crawlers", () => {
   it("renders a post's whole thread at the root's address", async () => {
     stubApi();
     const { html } = await open("/posts/post-reply");
-    expect(html).toContain('<link rel="canonical" href="https://alloy.joinfoundry.xyz/posts/post-root">');
+    expect(html).toContain('<link rel="canonical" href="https://joinfoundry.xyz/alloy/posts/post-root">');
     expect(html).toContain('<meta property="og:title" content="Ada &#60;Lovelace&#62; on Alloy: &#34;Shipped the level editor today. It saves to the cloud.&#34;">');
     expect(html).toContain('<meta name="description" content="Shipped the level editor today. It saves to the cloud.">');
     const copy = crawlerCopy(html);
     expect(copy).toContain("<h2>Replies</h2>");
-    expect(copy).toContain('Replying to <a href="/people/person-ada">@ada</a>');
+    expect(copy).toContain('Replying to <a href="/alloy/people/person-ada">@ada</a>');
     expect(copy).toContain("<footer>1 reply</footer>");
     expect(copy).not.toContain("repost");
     expect(copy).not.toContain("spark");
@@ -154,7 +156,7 @@ describe("Alloy public pages for search and AI crawlers", () => {
     stubApi();
     const { response, html } = await open("/people/person-ada");
     expect(response.headers.get("X-Robots-Tag")).toBeNull();
-    expect(html).toContain('<link rel="canonical" href="https://alloy.joinfoundry.xyz/people/person-ada">');
+    expect(html).toContain('<link rel="canonical" href="https://joinfoundry.xyz/alloy/people/person-ada">');
     expect(html).toContain('<meta name="description" content="Engine programmer">');
     const copy = crawlerCopy(html);
     expect(copy).toContain("<header><h1>Ada &#60;Lovelace&#62;</h1><p>@ada</p><p>Engine programmer</p></header>");
@@ -178,20 +180,20 @@ describe("Alloy public pages for search and AI crawlers", () => {
   it("falls back to today's shell when the API can't answer", async () => {
     stubApi({ down: true });
     for (const path of ["/pulse", "/posts/post-root", "/people/person-ada"]) {
-      const page = await alloyPage(new Request(`https://alloy.joinfoundry.xyz${path}`), new URL(`https://alloy.joinfoundry.xyz${path}`), env);
+      const page = await alloyPage(new Request(`https://joinfoundry.xyz/alloy${path}`), new URL(`https://joinfoundry.xyz${path}`), env);
       expect(page.html, path).toBeUndefined();
       expect(page.robots, path).toBe("index, follow");
       const { html } = await open(path);
       expect(crawlerCopy(html), path).toBe("");
-      expect(html, path).toContain(`<link rel="canonical" href="https://alloy.joinfoundry.xyz${path}">`);
+      expect(html, path).toContain(`<link rel="canonical" href="https://joinfoundry.xyz/alloy${path}">`);
     }
   });
 
   it("lists recent top-level posts (including forks) from the public feed for IndexNow and fails loudly when it can't", async () => {
     stubApi();
     expect(await alloyRecentPosts(env)).toEqual([
-      { loc: "https://alloy.joinfoundry.xyz/posts/post-root", lastmod: "2026-12-02T19:26:51.691Z" },
-      { loc: "https://alloy.joinfoundry.xyz/posts/post-fork", lastmod: "2026-12-02T19:26:51.691Z" },
+      { loc: "https://joinfoundry.xyz/alloy/posts/post-root", lastmod: "2026-12-02T19:26:51.691Z" },
+      { loc: "https://joinfoundry.xyz/alloy/posts/post-fork", lastmod: "2026-12-02T19:26:51.691Z" },
     ]);
     stubApi({ down: true });
     await expect(alloyRecentPosts(env)).rejects.toThrow();

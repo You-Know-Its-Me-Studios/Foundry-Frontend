@@ -762,9 +762,9 @@ export function GlintHelp() {
               ))}
               {topic.guide && (
                 <p>
-                  <a href={foundryUrl(topic.guide)}>
+                  <Link to={foundryUrl(topic.guide)}>
                     Read the full guide <ArrowRight size={15} aria-hidden="true" />
-                  </a>
+                  </Link>
                 </p>
               )}
             </section>
@@ -773,11 +773,11 @@ export function GlintHelp() {
             <h2>Make games for Glint</h2>
             <p>Publish your browser game with Glint Studio. The Help Center covers everything from uploading your first build to payouts.</p>
             <ul>
-              <li><a href={foundryUrl("/help/glint/create-a-game")}>Create a game in Glint Studio</a></li>
-              <li><a href={foundryUrl("/help/glint/upload-a-build")}>Upload a build</a></li>
-              <li><a href={foundryUrl("/help/developers/glint-sdk")}>Glint SDK quickstart</a></li>
-              <li><a href={foundryUrl("/help/developers/glint-sdk-api")}>JavaScript API reference</a></li>
-              <li><a href={foundryUrl("/testing/new")}>Request human playtesters on Foundry Testing</a></li>
+              <li><Link to={foundryUrl("/help/glint/create-a-game")}>Create a game in Glint Studio</Link></li>
+              <li><Link to={foundryUrl("/help/glint/upload-a-build")}>Upload a build</Link></li>
+              <li><Link to={foundryUrl("/help/developers/glint-sdk")}>Glint SDK quickstart</Link></li>
+              <li><Link to={foundryUrl("/help/developers/glint-sdk-api")}>JavaScript API reference</Link></li>
+              <li><Link to={foundryUrl("/testing/new")}>Request human playtesters on Foundry Testing</Link></li>
             </ul>
           </section>
           <p className="glint-muted">

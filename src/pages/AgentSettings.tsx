@@ -1300,15 +1300,26 @@ function AmityMemorySection() {
 type DeveloperSection = "tokens" | "webhooks" | "memory" | "activity";
 
 /** Account settings: connect AI apps, coding agents, webhooks, and Amity Studio Memory. */
-export function AgentSettings() {
+export function AgentSettings({ embedded = false }: { embedded?: boolean }) {
   const endpoint = mcpEndpoint();
   const [params, setParams] = useSearchParams();
   const rawTab = params.get("tab") || params.get("section");
-  const activeTab: DeveloperSection =
-    rawTab === "webhooks" || rawTab === "memory" || rawTab === "activity" ? rawTab : "tokens";
+  const paramTab: DeveloperSection | undefined =
+    rawTab === "tokens" || rawTab === "webhooks" || rawTab === "memory" || rawTab === "activity"
+      ? rawTab
+      : undefined;
+  const [embeddedTab, setEmbeddedTab] = useState<DeveloperSection>(paramTab || "tokens");
+  useEffect(() => {
+    if (embedded && paramTab) setEmbeddedTab(paramTab);
+  }, [embedded, paramTab]);
+  const activeTab: DeveloperSection = embedded ? embeddedTab : paramTab || "tokens";
   const tokens = useResource(signal => agentsApi.tokens(signal), "agent-tokens");
 
   const selectTab = (next: DeveloperSection) => {
+    if (embedded) {
+      setEmbeddedTab(next);
+      return;
+    }
     const updated = new URLSearchParams(params);
     updated.delete("section");
     if (next === "tokens") updated.delete("tab");
@@ -1316,12 +1327,8 @@ export function AgentSettings() {
     setParams(updated, { replace: true });
   };
 
-  return (
-    <AccountPage
-      title="Developers & AI"
-      body="Connect coding agents via MCP, configure signed outbound webhooks, and manage persistent Amity AI Studio Memory."
-      className="agent-settings"
-    >
+  const body = (
+    <>
       <div className="sub-filter-pills" role="tablist" aria-label="Developers and AI sections">
         {(
           [
@@ -1391,6 +1398,20 @@ export function AgentSettings() {
           <ActivityLog />
         </div>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return <div className="unified-settings-subpage agent-settings">{body}</div>;
+  }
+
+  return (
+    <AccountPage
+      title="Developers & AI"
+      body="Connect coding agents via MCP, configure signed outbound webhooks, and manage persistent Amity AI Studio Memory."
+      className="agent-settings"
+    >
+      {body}
     </AccountPage>
   );
 }

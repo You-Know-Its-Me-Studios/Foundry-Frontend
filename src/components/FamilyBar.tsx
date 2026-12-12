@@ -1,27 +1,33 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { List, MagnifyingGlass, SidebarSimple, X } from "@/components/icons";
-import { AlloyMark } from "../alloy/AlloyBrand";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { alloyPath, foundryUrl, glintUrl } from "../domain/origins";
-import { GlintMark } from "../glint/brand";
-import { FoundryWordmark } from "./FoundryBrand";
+import { FoundryMark } from "./FoundryBrand";
 import { Link } from "./ApplicationNavigation";
 import { AppearanceMenu } from "./AppearanceMenu";
-import { ThemeToggle } from "./ThemeToggle";
 import { useShellRail } from "./shell/railState";
+import {
+  useCurrentShellBreadcrumb,
+  type ShellBreadcrumbSegment
+} from "./shell/shellContext";
 import type { ShellApp } from "./shell/ShellLink";
 
-/** The app a family bar belongs to. Glint Studio is Glint's maker side and keeps Glint current. */
+/** The app a top bar belongs to. Glint Studio is Glint's maker side and keeps Glint current. */
 export type FamilyBarApp = ShellApp;
 
+const APP_ROOT_CRUMB: Record<FamilyBarApp, ShellBreadcrumbSegment> = {
+  foundry: { label: "Foundry", href: "/" },
+  alloy: { label: "Alloy", href: "/alloy" },
+  glint: { label: "Glint", href: "/glint" },
+  studio: { label: "Glint", href: "/glint/studio" }
+};
+
 /**
- * The one bar every app shares, drawn once in styles/family.css: always forge ink, 56px tall and
- * full width. On the left the three apps; in the middle the app's search; on the right, in this
- * order, the theme control, Amity, Messages, Notifications and the account (or Sign In and Sign Up).
- * Each app supplies only the controls' data. Glint Kids has no family bar inside a child profile.
- * index.html, alloy.html and glint.html paint a static copy of the left side before the app loads;
- * keep their markup in step with this one.
+ * Slim 48px unified breadcrumb top bar drawn in styles/family.css:
+ * - Left: sidebar collapse/expand (or mobile menu drawer) toggle + crisp route breadcrumb
+ *   (ZERO duplicated horizontal Foundry | Alloy | Glint logo bar).
+ * - Center/Right: compact global PlatformSearch, Sun/Moon theme menu, notifications/Amity,
+ *   and compact account avatar menu (or Sign in + Signal Yellow Start free when signed out).
  */
 export function FamilyBar({
   app,
@@ -33,20 +39,21 @@ export function FamilyBar({
   notifications,
   account,
   actions,
-  alloyHref,
-  alloyUnread = 0,
-  alloyUnreadError,
+  alloyHref: _alloyHref,
+  alloyUnread: _alloyUnread = 0,
+  alloyUnreadError: _alloyUnreadError,
   quietApps = false,
   railToggle = false,
+  hasRail = false,
   sectionLabel,
+  breadcrumbs,
   element: Element = "header",
   className
 }: {
   app: FamilyBarApp;
-  /** Where the current app's own name leads, as a path in this app's router. */
+  /** Where the compact fallback brand mark leads when the rail is absent or hidden. */
   home: string;
-  /** The middle of the bar: the platform search (components/search) in every app. On phones it
-   * opens from the search button as a full-width sheet under the bar. */
+  /** The platform search control (components/search). On phones it opens as a sheet under the bar. */
   search?: ReactNode;
   /** A short app status before the theme control, such as Glint's free play left. */
   status?: ReactNode;
@@ -55,35 +62,43 @@ export function FamilyBar({
   notifications?: ReactNode;
   /** The account menu. */
   account?: ReactNode;
-  /** In place of the account: Sign In and Sign Up, or a page's own entry such as Verify Email. */
+  /** In place of the account: Sign in and Start free, or a page's own entry such as Verify Email. */
   actions?: ReactNode;
-  /** Overrides Alloy's address where the caller already resolved it. */
+  /** Kept for standalone caller compatibility. */
   alloyHref?: string;
-  /** Unread Alloy messages, shown on the Alloy name outside Alloy itself. */
+  /** Kept for standalone caller compatibility. */
   alloyUnread?: number;
+  /** Kept for standalone caller compatibility. */
   alloyUnreadError?: string;
-  /** Visually quiet inactive app links (used on Glint Arcade while preserving pre-paint parity). */
+  /** Kept for standalone caller compatibility. */
   quietApps?: boolean;
   /** Show the collapsible siderail / mobile slide-over drawer toggle button on the left. */
   railToggle?: boolean;
-  /** Clean current section breadcrumb label shown beside the app switcher on wide viewports. */
+  /** True when the desktop left siderail is mounted beside this bar (offsets bar by --app-rail-width). */
+  hasRail?: boolean;
+  /** Single-segment fallback section label when `breadcrumbs` is omitted. */
   sectionLabel?: string;
+  /** Structured route breadcrumb segments shown on the left side of the 48px top bar. */
+  breadcrumbs?: readonly ShellBreadcrumbSegment[];
   element?: "header" | "div";
   className?: string;
 }) {
   const location = useLocation();
   const rail = useShellRail();
+  const pushedBreadcrumb = useCurrentShellBreadcrumb();
   const [searching, setSearching] = useState(false);
   const searchId = useId();
   const sheet = useRef<HTMLDivElement>(null),
     searchToggle = useRef<HTMLButtonElement>(null);
+
   useEffect(() => setSearching(false), [location.key]);
   useEffect(() => {
     if (!searching) return;
     sheet.current?.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
     const outside = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!sheet.current?.contains(target) && !searchToggle.current?.contains(target)) setSearching(false);
+      if (!sheet.current?.contains(target) && !searchToggle.current?.contains(target))
+        setSearching(false);
     };
     const escape = (event: KeyboardEvent) => {
       if (!shouldDismissOnEscape(event, sheet.current)) return;
@@ -98,43 +113,28 @@ export function FamilyBar({
       document.removeEventListener("keydown", escape);
     };
   }, [searching]);
-  const onGlint = app === "glint" || app === "studio";
-  const alloyLabel =
-    app === "alloy"
-      ? "Alloy"
-      : `Alloy${alloyUnreadError ? ", Unread Count Unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`;
-  const foundryName = (
-    <FoundryWordmark className="family-app-foundry-wordmark" decorative={app === "foundry"} />
-  );
-  const alloyName = (
-    <>
-      <AlloyMark className="family-app-mark" decorative />
-      <span className="family-app-word">Alloy</span>
-      {app !== "alloy" && alloyUnread > 0 && !alloyUnreadError && (
-        <span className="family-app-unread" aria-hidden="true">
-          {alloyUnread > 99 ? "99+" : alloyUnread}
-        </span>
-      )}
-    </>
-  );
-  const glintName = (
-    <>
-      <GlintMark className="family-app-mark" decorative />
-      <span className="family-app-word">Glint</span>
-      {app === "studio" && <span className="family-app-sub">Studio</span>}
-    </>
-  );
+
+  const resolvedCrumbs: readonly ShellBreadcrumbSegment[] =
+    pushedBreadcrumb && pushedBreadcrumb.length > 0
+      ? pushedBreadcrumb
+      : breadcrumbs && breadcrumbs.length > 0
+        ? breadcrumbs
+        : sectionLabel
+          ? [APP_ROOT_CRUMB[app], { label: sectionLabel }]
+          : [APP_ROOT_CRUMB[app]];
+
   const railToggleLabel = rail.theater
     ? "Show Sidebar (Exit Theater Mode)"
     : rail.collapsed
       ? "Expand Sidebar"
       : "Collapse Sidebar";
+
   const handleRailToggle = () => {
-    const isPhone =
+    const isMobileViewport =
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
-      window.matchMedia("(max-width: 767px)").matches;
-    if (isPhone) {
+      window.matchMedia("(max-width: 959px)").matches;
+    if (isMobileViewport) {
       rail.toggleMobileOpen();
       return;
     }
@@ -144,100 +144,82 @@ export function FamilyBar({
     }
     rail.toggleCollapsed();
   };
+
+  // Show compact Foundry brand emblem inside the top bar when there is no visible left siderail
+  // (auth pages, theater mode, or mobile viewports < 960px via CSS).
+  const showStandaloneBrand = !hasRail || rail.theater;
+
   return (
     <Element
       className={`family-bar${className ? ` ${className}` : ""}`}
       data-family-app={app}
+      data-has-rail={hasRail ? "true" : undefined}
       data-quiet-apps={quietApps ? "true" : undefined}
       data-search={searching ? "open" : undefined}
     >
       <div className="family-bar-inner">
-        {railToggle && (
-          <button
-            type="button"
-            className="family-bar-icon family-bar-rail-toggle"
-            data-theater={rail.theater ? "true" : undefined}
-            aria-label={railToggleLabel}
-            aria-expanded={!rail.collapsed && !rail.theater}
-            title={railToggleLabel}
-            onClick={handleRailToggle}
+        <div className="family-bar-left">
+          {railToggle && (
+            <button
+              type="button"
+              className="family-bar-icon family-bar-rail-toggle"
+              data-theater={rail.theater ? "true" : undefined}
+              aria-label={railToggleLabel}
+              aria-expanded={!rail.collapsed && !rail.theater}
+              title={railToggleLabel}
+              onClick={handleRailToggle}
+            >
+              <SidebarSimple className="family-bar-rail-icon-desktop" size={18} aria-hidden="true" />
+              <List className="family-bar-rail-icon-mobile" size={18} aria-hidden="true" />
+            </button>
+          )}
+          <Link
+            className={`family-bar-brand${showStandaloneBrand ? " is-visible" : ""}`}
+            to={home}
+            prefetch="intent"
+            aria-label="Foundry Home"
+            title="Foundry"
           >
-            <SidebarSimple size={19} aria-hidden="true" />
-          </button>
-        )}
-        <nav className="family-apps" aria-label="Apps">
-          {app === "foundry" ? (
-            <Link
-              className="family-app family-app-is-foundry"
-              to={home}
-              prefetch="intent"
-              aria-current="page"
-              aria-label="Foundry Home"
-              title="Foundry: Build, test, ship, and play software and games."
-            >
-              {foundryName}
-            </Link>
-          ) : (
-            <a
-              className="family-app family-app-is-foundry"
-              href={foundryUrl("/")}
-              title="Foundry: Build, test, ship, and play software and games."
-              suppressHydrationWarning
-            >
-              {foundryName}
-            </a>
-          )}
-          {app === "alloy" ? (
-            <Link
-              className="family-app family-app-is-alloy"
-              to={home}
-              aria-current="page"
-              aria-label={alloyLabel}
-              title="Team Hubs & Devlogs (Alloy)"
-            >
-              {alloyName}
-            </Link>
-          ) : (
-            <a
-              className="family-app family-app-is-alloy"
-              href={alloyHref || alloyPath("/alloy")}
-              aria-label={alloyLabel}
-              title={alloyUnreadError || "Team Hubs & Devlogs (Alloy)"}
-              suppressHydrationWarning
-            >
-              {alloyName}
-            </a>
-          )}
-          {onGlint ? (
-            <Link
-              className="family-app family-app-is-glint"
-              to={home}
-              aria-current="page"
-              aria-label={app === "studio" ? "Glint Studio" : "Glint"}
-              title="Browser Games (Glint)"
-            >
-              {glintName}
-            </Link>
-          ) : (
-            <a
-              className="family-app family-app-is-glint"
-              href={glintUrl("/")}
-              aria-label="Glint"
-              title="Browser Games (Glint)"
-              suppressHydrationWarning
-            >
-              {glintName}
-            </a>
-          )}
-        </nav>
-        {sectionLabel && (
-          <div className="family-bar-breadcrumb" aria-label="Current section">
-            <span className="family-bar-breadcrumb-sep" aria-hidden="true">
-              /
+            <span className="family-bar-brand-tile" aria-hidden="true">
+              <FoundryMark className="family-bar-brand-mark" decorative />
             </span>
-            <span className="family-bar-breadcrumb-current">{sectionLabel}</span>
-          </div>
-        )}
+            {!hasRail && <span className="family-bar-brand-word">Foundry</span>}
+          </Link>
+          {resolvedCrumbs.length > 0 && (
+            <nav className="family-bar-breadcrumb" aria-label="Breadcrumb">
+              {resolvedCrumbs.map((segment, index) => {
+                const isLast = index === resolvedCrumbs.length - 1;
+                return (
+                  <Fragment key={`${segment.label}-${index}`}>
+                    {index > 0 && (
+                      <span className="family-bar-breadcrumb-sep" aria-hidden="true">
+                        /
+                      </span>
+                    )}
+                    {isLast || !segment.href ? (
+                      <span
+                        className={
+                          isLast ? "family-bar-breadcrumb-current" : "family-bar-breadcrumb-root"
+                        }
+                        aria-current={isLast ? "page" : undefined}
+                      >
+                        {segment.label}
+                      </span>
+                    ) : (
+                      <Link
+                        className="family-bar-breadcrumb-link"
+                        to={segment.href}
+                        prefetch="intent"
+                      >
+                        {segment.label}
+                      </Link>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </nav>
+          )}
+        </div>
         {search ? (
           <div className="family-bar-search" id={searchId} ref={sheet}>
             {search}
@@ -256,11 +238,15 @@ export function FamilyBar({
               aria-controls={searchId}
               onClick={() => setSearching(value => !value)}
             >
-              {searching ? <X size={20} aria-hidden="true" /> : <MagnifyingGlass size={20} aria-hidden="true" />}
+              {searching ? (
+                <X size={18} aria-hidden="true" />
+              ) : (
+                <MagnifyingGlass size={18} aria-hidden="true" />
+              )}
             </button>
           )}
           {status && <div className="family-bar-status">{status}</div>}
-          <AppearanceMenu buttonClassName="family-bar-icon family-bar-theme" />
+          <AppearanceMenu buttonClassName="family-bar-icon family-bar-theme" iconSize={18} />
           {amity}
           {messages}
           {notifications}
@@ -271,267 +257,18 @@ export function FamilyBar({
   );
 }
 
-/** Sign In and Sign Up in the bar for a visitor: text, then the one filled control. */
+/** Signed-out controls in the top bar: clean Sign in + flat Signal Yellow Start free button. */
 export function FamilyBarSignedOut({ signIn, signUp }: { signIn: string; signUp?: string }) {
   return (
     <>
       <Link className="family-bar-signin" to={signIn}>
-        Sign In
+        Sign in
       </Link>
       {signUp && (
         <Link className="family-bar-signup" to={signUp}>
-          Sign Up
+          Start free
         </Link>
       )}
-    </>
-  );
-}
-
-/** Minimal calm marketing top bar for signed-out visitors on `/`: Foundry wordmark on the left,
- * four quiet plain-English links on desktop, Sign In and a subtle Start Free pill on the right,
- * and on phones a clean slide-over menu sheet without a fixed bottom app bar. */
-export function ColdMarketingBar({
-  home = "/",
-  alloyHref,
-  signIn,
-  signUp,
-  actions,
-  element: Element = "header",
-  className
-}: {
-  home?: string;
-  alloyHref?: string;
-  signIn: string;
-  signUp: string;
-  /** Optional authenticated or MFA controls when previewing the landing page. */
-  actions?: ReactNode;
-  element?: "header" | "div";
-  className?: string;
-}) {
-  const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const sheetId = useId(),
-    titleId = useId();
-  const dialog = useRef<HTMLDialogElement>(null),
-    menuButton = useRef<HTMLButtonElement>(null),
-    restoreFocusRef = useRef(false);
-
-  const close = (restoreFocus = false) => {
-    restoreFocusRef.current = restoreFocus;
-    setMenuOpen(false);
-  };
-
-  useEffect(() => {
-    restoreFocusRef.current = false;
-    setMenuOpen(false);
-  }, [location.key]);
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (menuOpen && !element.open) {
-      if (typeof element.showModal === "function") element.showModal();
-      else element.setAttribute("open", "");
-    }
-    if (!menuOpen && element.open) {
-      if (typeof element.close === "function") element.close();
-      else {
-        element.removeAttribute("open");
-        if (restoreFocusRef.current) {
-          restoreFocusRef.current = false;
-          menuButton.current?.focus({ preventScroll: true });
-        }
-      }
-    }
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!shouldDismissOnEscape(event, dialog.current)) return;
-      event.preventDefault();
-      close(true);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
-
-  const gamesHref = glintUrl("/");
-  const resolvedAlloyHref = alloyHref || alloyPath("/alloy");
-
-  return (
-    <>
-      <Element
-        className={`family-bar family-bar-marketing${className ? ` ${className}` : ""}`}
-        data-family-app="foundry"
-      >
-        <div className="family-bar-inner family-bar-marketing-inner">
-          <Link
-            className="family-app family-app-is-foundry family-marketing-brand"
-            to={home}
-            prefetch="intent"
-            aria-current="page"
-            aria-label="Foundry Home"
-            title="Foundry: Build, test, ship, and play software and games."
-          >
-            <FoundryWordmark className="family-app-foundry-wordmark" decorative />
-          </Link>
-          <nav className="family-marketing-nav" aria-label="Primary">
-            <a className="family-marketing-link" href={gamesHref} suppressHydrationWarning>
-              Games
-            </a>
-            <Link className="family-marketing-link" to="/testing" prefetch="intent">
-              Playtesting
-            </Link>
-            <Link className="family-marketing-link" to="/marketplace" prefetch="intent">
-              Marketplace
-            </Link>
-            <Link className="family-marketing-link" to="/pricing" prefetch="intent">
-              Pricing
-            </Link>
-          </nav>
-          <div className="family-bar-actions family-marketing-actions">
-            {actions ?? (
-              <>
-                <Link className="family-marketing-signin" to={signIn}>
-                  Sign In
-                </Link>
-                <Link className="family-marketing-cta" to={signUp}>
-                  Start Free
-                </Link>
-              </>
-            )}
-            <button
-              ref={menuButton}
-              type="button"
-              className="family-marketing-menu-toggle"
-              aria-label="Menu"
-              aria-haspopup="dialog"
-              aria-expanded={menuOpen}
-              aria-controls={sheetId}
-              onClick={() => setMenuOpen(true)}
-            >
-              <List size={18} aria-hidden="true" />
-              <span>Menu</span>
-            </button>
-          </div>
-        </div>
-      </Element>
-      <dialog
-        ref={dialog}
-        id={sheetId}
-        className="family-marketing-sheet family-popover"
-        aria-labelledby={titleId}
-        onCancel={() => {
-          restoreFocusRef.current = true;
-        }}
-        onClose={() => {
-          setMenuOpen(false);
-          if (restoreFocusRef.current) {
-            restoreFocusRef.current = false;
-            menuButton.current?.focus({ preventScroll: true });
-          }
-        }}
-        onClick={event => {
-          if (event.target === event.currentTarget) close(true);
-        }}
-      >
-        <div className="family-marketing-sheet-head">
-          <h2 id={titleId} className="family-marketing-sheet-title">
-            Menu
-          </h2>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Close Menu"
-            onClick={() => close(true)}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-        <div className="family-marketing-sheet-body">
-          <nav className="family-marketing-sheet-nav" aria-label="Foundry navigation">
-            <a
-              className="family-marketing-sheet-link"
-              href={gamesHref}
-              onClick={() => close(false)}
-              suppressHydrationWarning
-            >
-              Games
-            </a>
-            <Link
-              className="family-marketing-sheet-link"
-              to="/testing"
-              prefetch="intent"
-              onClick={() => close(false)}
-            >
-              Playtesting
-            </Link>
-            <Link
-              className="family-marketing-sheet-link"
-              to="/marketplace"
-              prefetch="intent"
-              onClick={() => close(false)}
-            >
-              Marketplace
-            </Link>
-            <Link
-              className="family-marketing-sheet-link"
-              to="/projects"
-              prefetch="intent"
-              onClick={() => close(false)}
-            >
-              Projects
-            </Link>
-            <Link
-              className="family-marketing-sheet-link"
-              to="/learning/courses"
-              prefetch="intent"
-              onClick={() => close(false)}
-            >
-              Courses
-            </Link>
-            <a
-              className="family-marketing-sheet-link"
-              href={resolvedAlloyHref}
-              onClick={() => close(false)}
-              suppressHydrationWarning
-            >
-              Team Hubs (Alloy)
-            </a>
-            <Link
-              className="family-marketing-sheet-link"
-              to="/pricing"
-              prefetch="intent"
-              onClick={() => close(false)}
-            >
-              Pricing
-            </Link>
-          </nav>
-          <section className="family-marketing-sheet-section" aria-label="Appearance">
-            <h3>Appearance</h3>
-            <ThemeToggle compact fullWidth />
-          </section>
-          {!actions && (
-            <div className="family-marketing-sheet-actions">
-              <Link
-                className="family-marketing-sheet-cta"
-                to={signUp}
-                onClick={() => close(false)}
-              >
-                Start Free
-              </Link>
-              <Link
-                className="family-marketing-sheet-signin"
-                to={signIn}
-                onClick={() => close(false)}
-              >
-                Sign In
-              </Link>
-            </div>
-          )}
-        </div>
-      </dialog>
     </>
   );
 }

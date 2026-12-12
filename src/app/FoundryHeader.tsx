@@ -1,183 +1,248 @@
 import type { ReactNode } from "react";
 import {
-  Books,
   Briefcase,
   Compass,
   Cube,
-  FilmSlate,
   Flask,
-  Folder,
   GameController,
   GearSix,
+  Globe,
   GraduationCap,
-  IdentificationCard,
   Play,
   Pulse,
   Question,
   ShoppingBag,
-  Sparkle,
+  SignIn,
   SquaresFour,
   Stack,
-  Storefront,
   Tag,
   Trophy,
-  Users
+  Users,
+  UsersThree
 } from "@/components/icons";
-import { ColdMarketingBar, FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { Link } from "../components/ApplicationNavigation";
+import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { FoundryMark } from "../components/FoundryBrand";
 import { PlatformSearch } from "../components/search/PlatformSearch";
+import { DrawerAccount } from "../components/shell/AccountMenu";
 import { AppRail } from "../components/shell/AppRail";
 import { PhoneNav } from "../components/shell/PhoneNav";
-import { DrawerAccount } from "../components/shell/AccountMenu";
-import type { ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
+import type { ShellBreadcrumbSegment } from "../components/shell/shellContext";
+import type { ShellApp, ShellGroup, ShellLinkItem } from "../components/shell/ShellLink";
 import { authenticationPath } from "../domain/application";
-import { alloyPath, glintUrl } from "../domain/origins";
-import {
-  publicDestination,
-  workspaceContext,
-  workspaceProjectSection
-} from "../domain/workspace-navigation";
+import { publicDestination, workspaceContext } from "../domain/workspace-navigation";
 import type { WorkspaceSummary } from "../services/workspace";
 import { isSettingsDestination } from "./AccountLayout";
 
-const icon = (Icon: typeof Briefcase) => <Icon size={18} />;
+const icon = (Icon: typeof Briefcase) => <Icon size={15} />;
 
-type WorkspaceCreatorActivity = {
-  projects: boolean;
-  testing: boolean;
-  store: boolean;
-};
-
-function resolveCreatorActivity(
-  workspace?: WorkspaceSummary,
-  content = false
-): WorkspaceCreatorActivity {
-  const areas = (workspace?.areas as readonly string[] | undefined) || [];
-  return {
-    projects:
-      areas.includes("projects") ||
-      areas.includes("recruitment") ||
-      (workspace?.ownedProjectIds?.length ?? 0) > 0 ||
-      (workspace?.counts?.projects ?? 0) > 0,
-    testing: areas.includes("testing"),
-    store:
-      content ||
-      areas.includes("storefront") ||
-      areas.includes("content") ||
-      (workspace?.stores?.length ?? 0) > 0 ||
-      (workspace?.storeCount ?? 0) > 0 ||
-      (workspace?.ownedStoreCount ?? 0) > 0 ||
-      (workspace?.managedStoreCount ?? 0) > 0 ||
-      (workspace?.storeInvitationsCount ?? 0) > 0 ||
-      (workspace?.counts?.products ?? 0) > 0 ||
-      (workspace?.counts?.resources ?? 0) > 0
-  };
+function activeAppForPath(pathname: string): ShellApp {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (/^\/alloy(?:\/|$)/.test(path)) return "alloy";
+  if (/^\/glint\/studio(?:\/|$)/.test(path)) return "studio";
+  if (/^\/glint(?:\/|$)/.test(path)) return "glint";
+  return "foundry";
 }
 
-/** The rail's destination for a path: maps consolidated sub-routes cleanly to their parent rail item. */
-function currentDestination(pathname: string, signedIn: boolean) {
+/** Maps any unified single-domain pathname to its active item in the 4-group left siderail. */
+function currentDestination(pathname: string, signedIn: boolean): string | undefined {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (signedIn) {
-    if (
-      path === "/workspace/profile" ||
-      path === "/business-card" ||
-      path === "/workspace/publishing" ||
-      path === "/workspace/link-hub" ||
-      path.startsWith("/workspace/portfolio/") ||
-      path.startsWith("/workspace/editor/portfolios/")
-    )
-      return "/workspace/profile";
-    if (isSettingsDestination(path)) return "/workspace/settings";
-    if (path === "/workspace/testing" || path === "/testing/me") return "/workspace/testing";
-    if (
-      path === "/workspace/recruitment" ||
-      workspaceProjectSection(path) === "recruitment"
-    )
-      return "/workspace/projects";
-    if (
-      path === "/workspace/learning" ||
-      path.startsWith("/workspace/learning/") ||
-      path === "/workspace/saved" ||
-      path === "/workspace/files"
-    )
-      return "/workspace/library";
-    if (path === "/workspace/creator") return "/workspace/store";
-    const context = path === "/workspace" ? "/workspace" : workspaceContext(path);
-    if (context) {
-      if (context === "/workspace/recruitment") return "/workspace/projects";
-      if (
-        context === "/workspace/learning" ||
-        context === "/workspace/saved" ||
-        context === "/workspace/files"
-      )
-        return "/workspace/library";
-      if (context === "/workspace/creator") return "/workspace/store";
-      return context;
-    }
-    if (/^\/workspace\//.test(path)) return path;
+
+  // Alloy routes
+  if (/^\/alloy(?:\/|$)/.test(path)) {
+    if (/^\/alloy\/(?:pulse|home|share|posts)(?:\/|$)/.test(path)) return "/alloy/pulse";
+    if (path === "/alloy/communities") return "/alloy/communities";
+    return "/alloy";
   }
+
+  // Glint routes
+  if (/^\/glint(?:\/|$)/.test(path)) {
+    if (/^\/glint\/jams(?:\/|$)/.test(path)) return "/glint/jams";
+    if (/^\/glint\/rooms(?:\/|$)/.test(path)) return "/glint/rooms";
+    if (/^\/glint\/studio(?:\/|$)/.test(path)) return "/glint/studio";
+    return "/glint";
+  }
+
+  // Signed-in studio routes
+  if (signedIn) {
+    if (isSettingsDestination(path)) return "/workspace/settings";
+    if (
+      path === "/workspace" ||
+      path.startsWith("/workspace/") ||
+      path === "/business-card" ||
+      path === "/testing/me" ||
+      path === "/projects/new" ||
+      /^\/projects\/[^/]+\/edit$/.test(path) ||
+      path.startsWith("/manage/") ||
+      Boolean(workspaceContext(path))
+    ) {
+      return "/workspace";
+    }
+  }
+
   if (path === "/") return "/";
   if (/^\/(?:creator|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
     return "/live";
   }
   const section = publicDestination(path);
+  if (section === "/learning/courses") return "/marketplace";
   if (section) return section;
   if (path === "/pricing") return "/pricing";
-  if (/^\/blog(?:\/|$)/.test(path)) return "/blog";
-  if (path === "/roadmap") return "/roadmap";
-  if (/^\/help(?:\/|$)/.test(path)) return "/help";
   return undefined;
 }
 
-const SECTION_LABELS: Record<string, string> = {
-  "/": "Discover",
-  "/projects": "Projects & Recruiting",
-  "/testing": "Testing Suite",
-  "/marketplace": "Marketplace",
-  "/live": "Live & Play",
-  "/people": "People",
-  "/learning/courses": "Courses",
-  "/workspace": "Workspace",
-  "/workspace/projects": "My Projects",
-  "/workspace/testing": "My Tests",
-  "/workspace/store": "My Store",
-  "/workspace/library": "Library & Files",
-  "/workspace/profile": "Profile & Links",
-  "/workspace/settings": "Settings",
-  "/pricing": "Pricing",
-  "/blog": "Blog",
-  "/roadmap": "Roadmap",
-  "/help": "Help & Docs",
-  "/help/foundry/how-it-works": "How It Works"
-};
+/** Route-derived default breadcrumbs for the slim 48px unified top bar. Pages can push deeper
+ * trails (e.g. Alloy / Hubs / Tidewater) via useShellBreadcrumb(). */
+export function breadcrumbsForPath(
+  pathname: string,
+  signedIn: boolean
+): readonly ShellBreadcrumbSegment[] {
+  const path = pathname.replace(/\/+$/, "") || "/";
 
-function sectionLabelFor(pathname: string, signedIn: boolean): string | undefined {
-  const destination = currentDestination(pathname, signedIn);
-  if (destination && SECTION_LABELS[destination]) return SECTION_LABELS[destination];
-  return undefined;
+  // Alloy
+  if (/^\/alloy(?:\/|$)/.test(path)) {
+    if (/^\/alloy\/(?:pulse|home|share|posts)(?:\/|$)/.test(path)) {
+      return [{ label: "Alloy", href: "/alloy" }, { label: "Pulse" }];
+    }
+    if (path === "/alloy/communities") {
+      return [{ label: "Alloy", href: "/alloy" }, { label: "Explore Hubs" }];
+    }
+    if (path === "/alloy/communities/new") {
+      return [
+        { label: "Alloy", href: "/alloy" },
+        { label: "Hubs", href: "/alloy" },
+        { label: "New Hub" }
+      ];
+    }
+    if (/^\/alloy\/messages(?:\/|$)/.test(path)) {
+      return [{ label: "Alloy", href: "/alloy" }, { label: "Messages" }];
+    }
+    if (/^\/alloy\/amity(?:\/|$)/.test(path)) {
+      return [{ label: "Alloy", href: "/alloy" }, { label: "Amity AI" }];
+    }
+    if (/^\/alloy\/people(?:\/|$)/.test(path)) {
+      return [{ label: "Alloy", href: "/alloy" }, { label: "People" }];
+    }
+    if (/^\/alloy\/settings(?:\/|$)/.test(path)) {
+      return [{ label: "Alloy", href: "/alloy" }, { label: "Settings" }];
+    }
+    return [{ label: "Alloy", href: "/alloy" }, { label: "Hubs" }];
+  }
+
+  // Glint
+  if (/^\/glint(?:\/|$)/.test(path)) {
+    if (/^\/glint\/jams(?:\/|$)/.test(path)) {
+      return [{ label: "Glint", href: "/glint" }, { label: "Game Jams" }];
+    }
+    if (/^\/glint\/rooms(?:\/|$)/.test(path)) {
+      return [{ label: "Glint", href: "/glint" }, { label: "Rooms" }];
+    }
+    if (/^\/glint\/studio(?:\/|$)/.test(path)) {
+      return [{ label: "Glint", href: "/glint" }, { label: "Studio & SDK" }];
+    }
+    if (/^\/glint\/library(?:\/|$)/.test(path)) {
+      return [{ label: "Glint", href: "/glint" }, { label: "Library" }];
+    }
+    if (/^\/glint\/glint-pass(?:\/|$)/.test(path)) {
+      return [{ label: "Glint", href: "/glint" }, { label: "Glint Pass" }];
+    }
+    return [{ label: "Glint", href: "/glint" }, { label: "Arcade" }];
+  }
+
+  // Your studio
+  if (
+    path === "/workspace" ||
+    path.startsWith("/workspace/") ||
+    path === "/business-card" ||
+    path === "/testing/me" ||
+    (signedIn && path.startsWith("/manage/"))
+  ) {
+    if (isSettingsDestination(path)) {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Settings" }];
+    }
+    if (
+      path === "/workspace/profile" ||
+      path === "/business-card" ||
+      path === "/workspace/publishing" ||
+      path === "/workspace/link-hub" ||
+      path.startsWith("/workspace/portfolio/")
+    ) {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Profile" }];
+    }
+    if (path === "/workspace/testing" || path === "/testing/me") {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Tests" }];
+    }
+    if (/^\/workspace\/(?:store|storefront|courses|marketplace)(?:\/|$)/.test(path)) {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Store" }];
+    }
+    if (/^\/workspace\/(?:library|files|saved|learning)(?:\/|$)/.test(path)) {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Library" }];
+    }
+    if (
+      /^\/workspace\/(?:projects|recruitment|applications|invitations|offers)(?:\/|$)/.test(
+        path
+      ) ||
+      path.startsWith("/manage/")
+    ) {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Projects" }];
+    }
+    if (path === "/workspace/notifications") {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Notifications" }];
+    }
+    return [{ label: "Your studio", href: "/workspace" }, { label: "Workspace" }];
+  }
+
+  // Foundry public & community routes
+  if (path === "/") return [{ label: "Foundry", href: "/" }, { label: "Discover" }];
+  if (/^\/projects(?:\/|$)/.test(path) || path.startsWith("/manage/")) {
+    return [{ label: "Foundry", href: "/" }, { label: "Projects & Recruiting" }];
+  }
+  if (/^\/(?:testing|playtest)(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Testing Suite" }];
+  }
+  if (/^\/(?:marketplace|products|stores)(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Marketplace" }];
+  }
+  if (/^\/(?:creator|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Live & Play" }];
+  }
+  if (/^\/people(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Creators" }];
+  }
+  if (/^\/learning(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Courses" }];
+  }
+  if (path === "/pricing") return [{ label: "Foundry", href: "/" }, { label: "Pricing" }];
+  if (/^\/blog(?:\/|$)/.test(path)) return [{ label: "Foundry", href: "/" }, { label: "Blog" }];
+  if (path === "/roadmap") return [{ label: "Foundry", href: "/" }, { label: "Roadmap" }];
+  if (/^\/help(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Help & Docs" }];
+  }
+  if (/^\/sign-in(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Sign in" }];
+  }
+  if (/^\/register(?:\/|$)/.test(path)) {
+    return [{ label: "Foundry", href: "/" }, { label: "Start free" }];
+  }
+  return [{ label: "Foundry", href: "/" }, { label: "Discover" }];
 }
 
-function alloySubHref(base: string, subPath: string): string {
-  const cleanBase = base.replace(/\/+$/, "");
-  return `${cleanBase}${subPath}`;
-}
-
-/** Desktop left siderail organized cleanly into 4 studio groups:
- * 1. Foundry (Discover, Projects & Recruiting, Testing Suite, Marketplace, Live & Play, People, Courses)
- * 2. Alloy (Team Hubs, Pulse, Explore Hubs)
- * 3. Glint (Glint Arcade, Game Jams, Glint Studio)
- * 4. Your Studio (signed-in Workspace + Settings pinned in the foot; or More for visitors). */
-function foundryDesktopRail({
+/** Concept 9 unified 4-group collapsible left siderail:
+ * 1. FOUNDRY (Discover, Projects & Recruiting, Testing Suite, Marketplace, Live & Play, Creators)
+ * 2. ALLOY (Hubs, Pulse, Explore Hubs — ALL in-app React Router Links!)
+ * 3. GLINT (Arcade, Game Jams, Rooms, Studio & SDK — ALL in-app React Router Links!)
+ * 4. YOUR STUDIO (Workspace & Settings when signed in; subtle Sign in link when signed out)
+ * Footer: Pricing + Collapse toggle. All 4 groups fit cleanly in 900px height without clipping. */
+function unifiedDesktopRail({
   pathname,
   signedIn,
-  activity,
-  alloyBase,
+  signIn,
   unread,
   unreadError
 }: {
   pathname: string;
   signedIn: boolean;
-  activity: WorkspaceCreatorActivity;
-  alloyBase: string;
+  signIn: string;
   unread: number;
   unreadError?: string;
 }) {
@@ -209,131 +274,64 @@ function foundryDesktopRail({
         link("/live", "Live & Play", icon(Play), {
           badge: { label: "LIVE", tone: "live" }
         }),
-        link("/people", "People", icon(Users)),
-        link("/learning/courses", "Courses", icon(GraduationCap))
+        link("/people", "Creators", icon(Users))
       ]
     },
     {
       id: "alloy",
       label: "Alloy",
       items: [
-        {
-          href: alloyBase,
-          label: "Team Hubs",
-          icon: icon(Stack),
-          crossApp: true,
+        link("/alloy", "Hubs", icon(Stack), {
           count: unread > 0 && !unreadError ? unread : undefined
-        },
-        {
-          href: alloySubHref(alloyBase, "/pulse"),
-          label: "Pulse",
-          icon: icon(Pulse),
-          crossApp: true
-        },
-        {
-          href: alloySubHref(alloyBase, "/communities"),
-          label: "Explore Hubs",
-          icon: icon(Compass),
-          crossApp: true
-        }
+        }),
+        link("/alloy/pulse", "Pulse", icon(Pulse)),
+        link("/alloy/communities", "Explore Hubs", icon(Globe))
       ]
     },
     {
       id: "glint",
       label: "Glint",
       items: [
-        {
-          href: glintUrl("/"),
-          label: "Glint Arcade",
-          icon: icon(GameController),
-          crossApp: true
-        },
-        {
-          href: glintUrl("/jams"),
-          label: "Game Jams",
-          icon: icon(Trophy),
-          crossApp: true
-        },
-        {
-          href: glintUrl("/studio"),
-          label: "Glint Studio",
-          icon: icon(Cube),
-          crossApp: true
-        }
+        link("/glint", "Arcade", icon(GameController)),
+        link("/glint/jams", "Game Jams", icon(Trophy)),
+        link("/glint/rooms", "Rooms", icon(UsersThree)),
+        link("/glint/studio", "Studio & SDK", icon(Cube))
       ]
-    }
+    },
+    signedIn
+      ? {
+          id: "studio",
+          label: "Your Studio",
+          items: [
+            link("/workspace", "Workspace", icon(SquaresFour)),
+            link("/workspace/settings", "Settings", icon(GearSix))
+          ]
+        }
+      : {
+          id: "studio",
+          label: "Your Studio",
+          items: [
+            {
+              href: signIn,
+              label: "Sign in to Studio",
+              icon: icon(SignIn)
+            }
+          ]
+        }
   ];
 
-  if (signedIn) {
-    const creatorEntries: Array<{ active: boolean; item: ShellLinkItem }> = [
-      { active: activity.projects, item: link("/workspace/projects", "My Projects", icon(Folder)) },
-      { active: activity.testing, item: link("/workspace/testing", "My Tests", icon(Flask)) },
-      { active: activity.store, item: link("/workspace/store", "My Store", icon(Storefront)) }
-    ];
-    const activeCreatorItems = creatorEntries.filter(entry => entry.active).map(entry => entry.item);
-    const unstartedCreatorItems = creatorEntries
-      .filter(entry => !entry.active)
-      .map(entry => entry.item);
+  const footerLinks = [link("/pricing", "Pricing", icon(Tag))];
 
-    groups.push({
-      id: "studio",
-      label: "Your Studio",
-      items: [
-        link("/workspace", "Workspace", icon(SquaresFour)),
-        ...activeCreatorItems,
-        link("/workspace/library", "Library & Files", icon(Books)),
-        link("/workspace/profile", "Profile & Links", icon(IdentificationCard))
-      ]
-    });
-
-    if (unstartedCreatorItems.length > 0) {
-      groups.push({
-        id: "start-creating",
-        label: "Start Creating",
-        collapsible: true,
-        items: unstartedCreatorItems
-      });
-    }
-  } else {
-    groups.push({
-      id: "more",
-      label: "More",
-      items: [
-        link("/pricing", "Pricing", icon(Tag)),
-        link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
-        link("/help", "Help", icon(Question))
-      ]
-    });
-  }
-
-  const footerLinks = signedIn ? [link("/pricing", "Pricing", icon(Tag))] : undefined;
-  const settings = signedIn
-    ? {
-        href: "/workspace/settings",
-        label: "Settings",
-        icon: icon(GearSix),
-        prefetch: true,
-        current: isSettingsDestination(path)
-          ? path === "/workspace/settings"
-            ? ("page" as const)
-            : ("true" as const)
-          : undefined
-      }
-    : undefined;
-
-  return { groups, footerLinks, settings };
+  return { groups, footerLinks };
 }
 
-/** Lean mobile companion navigation: 4 bottom tabs + a zero-duplicate More drawer matching
- * the activity-aware desktop rail (AccountMenu destinations stay in the top-bar menu). */
-function foundryMobileNav({
+/** Compact mobile bottom navigation (< 960px) + zero-duplicate More drawer across the unified app. */
+function unifiedMobileNav({
   pathname,
-  signedIn,
-  activity
+  signedIn
 }: {
   pathname: string;
   signedIn: boolean;
-  activity: WorkspaceCreatorActivity;
 }) {
   const current = currentDestination(pathname, signedIn);
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -353,194 +351,173 @@ function foundryMobileNav({
 
   const tabs: ShellLinkItem[] = signedIn
     ? [
+        link("/", "Discover", icon(Compass)),
         link("/projects", "Projects", icon(Briefcase)),
-        link("/testing", "Testing", icon(Flask)),
         link("/marketplace", "Market", icon(ShoppingBag)),
         link("/workspace", "Workspace", icon(SquaresFour), {
           current: path === "/workspace" ? "page" : path.startsWith("/workspace/") ? "true" : undefined
         })
       ]
     : [
+        link("/", "Discover", icon(Compass)),
         link("/projects", "Projects", icon(Briefcase)),
         link("/testing", "Testing", icon(Flask)),
-        link("/marketplace", "Market", icon(ShoppingBag)),
-        link("/learning/courses", "Courses", icon(GraduationCap))
+        link("/marketplace", "Market", icon(ShoppingBag))
       ];
 
   const groups: ShellGroup[] = [
     {
-      id: "mobile-browse",
+      id: "mobile-foundry",
       label: "Foundry",
       items: [
-        link("/", "Discover", icon(Compass)),
-        link("/people", "People", icon(Users)),
-        ...(signedIn ? [link("/learning/courses", "Courses", icon(GraduationCap))] : [])
+        ...(signedIn ? [link("/testing", "Testing Suite", icon(Flask))] : []),
+        link("/live", "Live & Play", icon(Play), { badge: { label: "LIVE", tone: "live" } }),
+        link("/people", "Creators", icon(Users)),
+        link("/learning/courses", "Courses", icon(GraduationCap))
       ]
     },
     {
-      id: "mobile-live",
-      label: "Live & Play",
+      id: "mobile-alloy",
+      label: "Alloy",
       items: [
-        link("/live", "Live Streams", icon(Play), { badge: { label: "LIVE", tone: "live" } }),
-        link("/showdowns", "Showdowns", icon(Trophy)),
-        link("/build-together", "Build Together", icon(GameController)),
-        link("/series", "Series", icon(FilmSlate)),
-        link("/sprints", "Micro-Sprints", icon(Sparkle)),
-        link("/kits", "Style Kits", icon(SquaresFour))
+        link("/alloy", "Hubs", icon(Stack)),
+        link("/alloy/pulse", "Pulse", icon(Pulse)),
+        link("/alloy/communities", "Explore Hubs", icon(Globe))
       ]
-    }
-  ];
-
-  if (signedIn) {
-    const creatorEntries: Array<{ active: boolean; item: ShellLinkItem }> = [
-      { active: activity.projects, item: link("/workspace/projects", "My Projects", icon(Folder)) },
-      { active: activity.testing, item: link("/workspace/testing", "My Tests", icon(Flask)) },
-      { active: activity.store, item: link("/workspace/store", "My Store", icon(Storefront)) }
-    ];
-    const activeCreatorItems = creatorEntries.filter(entry => entry.active).map(entry => entry.item);
-    const unstartedCreatorItems = creatorEntries
-      .filter(entry => !entry.active)
-      .map(entry => entry.item);
-
-    groups.push({
-      id: "mobile-studio",
-      label: "Your Studio",
+    },
+    {
+      id: "mobile-glint",
+      label: "Glint",
       items: [
-        ...activeCreatorItems,
-        link("/workspace/library", "Library & Files", icon(Books)),
-        link("/workspace/profile", "Profile & Links", icon(IdentificationCard))
+        link("/glint", "Arcade", icon(GameController)),
+        link("/glint/jams", "Game Jams", icon(Trophy)),
+        link("/glint/rooms", "Rooms", icon(UsersThree)),
+        link("/glint/studio", "Studio & SDK", icon(Cube))
       ]
-    });
-
-    if (unstartedCreatorItems.length > 0) {
-      groups.push({
-        id: "mobile-start-creating",
-        label: "Start Creating",
-        items: unstartedCreatorItems
-      });
-    }
-
-    groups.push({
-      id: "mobile-foundry",
-      label: "More",
-      items: [link("/pricing", "Pricing", icon(Tag))]
-    });
-  } else {
-    groups.push({
+    },
+    {
       id: "mobile-more",
       label: "More",
-      items: [
-        link("/pricing", "Pricing", icon(Tag)),
-        link("/help/foundry/how-it-works", "How It Works", icon(Compass)),
-        link("/help", "Help", icon(Question))
-      ]
-    });
-  }
+      items: signedIn
+        ? [link("/pricing", "Pricing", icon(Tag))]
+        : [link("/pricing", "Pricing", icon(Tag)), link("/help", "Help & Docs", icon(Question))]
+    }
+  ];
 
   return { tabs, groups };
 }
 
-/** Foundry's shell around every page but the standalone ones: the slim 52px top utility bar,
- * the collapsible 4-group left siderail (with Theater Mode & mobile slide-over drawer), and
- * the lean phone bottom tabs. */
+/** Concept 9 unified Foundry shell chrome:
+ * - Always-on collapsible left siderail (232px expanded, 56px collapsed, 0px Theater Mode,
+ *   slide-over drawer on < 960px) with Foundry studio lockup at top and 4 tight groups.
+ * - Slim 48px breadcrumb top bar beside the rail (zero duplicated horizontal app logos).
+ * - Compact mobile bottom PhoneNav on < 960px. */
 export function FoundryHeader({
   pathname,
   signedIn = false,
-  home,
-  coldLanding,
+  home = "/",
+  studioName,
+  coldLanding: _coldLanding,
   account,
   drawerAccount,
-  alloy,
+  alloy: _alloy,
   unread = 0,
   unreadError,
   notificationCount: _notificationCount,
-  content = false,
-  workspace,
+  content: _content = false,
+  workspace: _workspace,
   rail = true,
   desktopRail,
   phoneNav
 }: {
   pathname: string;
   signedIn?: boolean;
-  /** Where the top-left Foundry logo leads. Defaults to "/workspace" when signed in, "/" otherwise. */
+  /** Where the Foundry brand mark leads. Defaults to "/" (Discover). */
   home?: string;
-  /** Minimal cold marketing top bar without search, rail, or bottom tabs. Defaults to true on signed-out `/`. */
+  /** Optional signed-in member or studio name shown as a subtle subline under Foundry in the rail. */
+  studioName?: string;
+  /** Kept for caller compatibility (e.g. CreatorShell); the unified siderail is always mounted. */
   coldLanding?: boolean;
-  /** The bar's member controls (HeaderAccount); a visitor gets Sign In and Sign Up. */
+  /** The bar's member controls (HeaderAccount); a visitor gets Sign in and Start free. */
   account?: ReactNode;
   /** The account section of the phone drawer. */
   drawerAccount?: ReactNode;
+  /** Kept for caller compatibility; Alloy always routes single-domain under /alloy. */
   alloy?: string;
   unread?: number;
   unreadError?: string;
   /** Kept for caller compatibility; notifications live in the top header bell. */
   notificationCount?: number;
-  /** Kept for caller compatibility; signals store/content activity when workspace is absent. */
+  /** Kept for caller compatibility. */
   content?: boolean;
-  /** Workspace summary for activity-aware promotion of creator areas in the left rail and drawer. */
+  /** Kept for caller compatibility. */
   workspace?: WorkspaceSummary;
   /** Shorthand default for both `desktopRail` and `phoneNav` when neither is passed explicitly. */
   rail?: boolean;
-  /** Desktop left rail visibility (false on signed-out `/` and authentication pages). */
+  /** Desktop left rail visibility (true across all routes except authentication pages). */
   desktopRail?: boolean;
-  /** Mobile bottom tab bar and More drawer visibility (false on cold `/` and auth pages). */
+  /** Mobile bottom tab bar and slide-over drawer visibility (false on authentication pages). */
   phoneNav?: boolean;
 }) {
-  const isColdLanding = coldLanding ?? (pathname === "/" && !signedIn);
-  const foundryHome = home ?? (signedIn ? "/workspace" : "/");
-  const showDesktopRail = desktopRail ?? (isColdLanding ? false : rail);
-  const showPhoneNav = phoneNav ?? (isColdLanding ? false : rail);
+  const activeApp = activeAppForPath(pathname);
+  const showDesktopRail = desktopRail ?? rail;
+  const showPhoneNav = phoneNav ?? rail;
   const signIn = authenticationPath("/sign-in", "foundry"),
     signUp = authenticationPath("/register", "foundry");
-  if (isColdLanding) {
-    return (
-      <ColdMarketingBar
-        home={foundryHome}
-        alloyHref={alloy}
-        signIn={signIn}
-        signUp={signUp}
-        actions={account}
-      />
-    );
-  }
-  const resolvedAlloyBase = alloy || alloyPath("/alloy");
-  const activity = resolveCreatorActivity(workspace, content);
-  const desktop = foundryDesktopRail({
+
+  const desktop = unifiedDesktopRail({
     pathname,
     signedIn,
-    activity,
-    alloyBase: resolvedAlloyBase,
+    signIn,
     unread,
     unreadError
   });
-  const mobile = foundryMobileNav({ pathname, signedIn, activity });
-  const sectionLabel = sectionLabelFor(pathname, signedIn);
+  const mobile = unifiedMobileNav({ pathname, signedIn });
+  const breadcrumbs = breadcrumbsForPath(pathname, signedIn);
+
+  const brandHead = (
+    <Link
+      className="app-rail-brand"
+      to={home}
+      prefetch="intent"
+      aria-label="Foundry Home"
+      title={studioName ? `Foundry · ${studioName}` : "Foundry"}
+    >
+      <span className="app-rail-brand-tile" aria-hidden="true">
+        <FoundryMark className="app-rail-brand-mark" decorative />
+      </span>
+      <span className="app-rail-brand-copy">
+        <span className="app-rail-brand-name">Foundry</span>
+        {signedIn && studioName && <span className="app-rail-brand-sub">{studioName}</span>}
+      </span>
+    </Link>
+  );
+
   return (
     <>
-      <FamilyBar
-        app="foundry"
-        home={foundryHome}
-        alloyHref={alloy}
-        alloyUnread={unread}
-        alloyUnreadError={unreadError}
-        railToggle={showDesktopRail || showPhoneNav}
-        sectionLabel={sectionLabel}
-        search={<PlatformSearch app="foundry" />}
-        actions={account ?? <FamilyBarSignedOut signIn={signIn} signUp={signUp} />}
-      />
       {showDesktopRail && (
         <AppRail
           className="foundry-rail"
           label="Foundry"
+          head={brandHead}
+          drawerHead={brandHead}
           groups={desktop.groups}
           footerLinks={desktop.footerLinks}
-          settings={desktop.settings}
           mobileDrawer={showPhoneNav}
         />
       )}
+      <FamilyBar
+        app={activeApp}
+        home={home}
+        hasRail={showDesktopRail}
+        railToggle={showDesktopRail || showPhoneNav}
+        breadcrumbs={breadcrumbs}
+        search={<PlatformSearch app={activeApp} disableCommandK={activeApp === "alloy"} />}
+        actions={account ?? <FamilyBarSignedOut signIn={signIn} signUp={signUp} />}
+      />
       {showPhoneNav && (
         <PhoneNav
-          app="foundry"
+          app={activeApp}
           label="Foundry"
           tabs={mobile.tabs}
           groups={mobile.groups}

@@ -95,18 +95,26 @@ function GlintJamsRedirect() {
     <Navigate replace to={`/glint${targetPath}${location.search}${location.hash}`} />
   ) : null;
 }
-function AlloyRoute() {
+function AlloyRoute({ embedded = false }: { embedded?: boolean }) {
   return (
-    <React.Suspense fallback={<ShellPending label="Opening Alloy…" />}>
-      <AlloyApp />
+    <React.Suspense
+      fallback={
+        embedded ? (
+          <ContentLoading variant="page" label="Opening Alloy…" />
+        ) : (
+          <ShellPending label="Opening Alloy…" />
+        )
+      }
+    >
+      <AlloyApp embedded={embedded} />
     </React.Suspense>
   );
 }
 const Authentication = lazyPage(() =>
   import("./pages/Authentication").then(module => ({ default: module.Authentication }))
 );
-const Agreements = lazyPage(() =>
-  import("./pages/Agreements").then(module => ({ default: module.Agreements }))
+const UnifiedSettingsPage = lazyPage(() =>
+  import("./pages/UnifiedSettingsPage").then(module => ({ default: module.UnifiedSettingsPage }))
 );
 const CommercialOnboardingPage = lazyPage(() =>
   import("./pages/CommercialOnboarding").then(module => ({ default: module.CommercialOnboardingPage }))
@@ -179,19 +187,11 @@ const WorkspaceTesting = lazyPage(() =>
 const IdentityComplete = lazyPage(() =>
   import("./pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
 );
-const Security = lazyPage(() =>
-  import("./pages/Security").then(module => ({ default: module.Security }))
-);
 const MfaChallenge = lazyPage(() =>
   import("./pages/Security").then(module => ({ default: module.MfaChallenge }))
 );
 const LearningStart = lazyPage(() =>
   import("./pages/BeginLearning").then(module => ({ default: module.LearningStart }))
-);
-const NotificationPreferences = lazyPage(() =>
-  import("./pages/NotificationPreferences").then(module => ({
-    default: module.NotificationPreferences
-  }))
 );
 const StartSelling = lazyPage(() =>
   import("./pages/StartSelling").then(module => ({ default: module.StartSelling }))
@@ -210,9 +210,6 @@ const EmailVerification = lazyPage(() =>
 );
 const PasswordRecovery = lazyPage(() =>
   import("./pages/Authentication").then(module => ({ default: module.PasswordRecovery }))
-);
-const AccountSettings = lazyPage(() =>
-  import("./pages/AccountSettings").then(module => ({ default: module.AccountSettings }))
 );
 const BusinessCardStudio = lazyPage(() =>
   import("./businessCard/BusinessCardStudio").then(module => ({ default: module.BusinessCardStudio }))
@@ -297,27 +294,31 @@ const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
 const GlintApp = lazyPage(() => import("./glint/GlintApp").then(module => ({ default: module.GlintApp })));
-/** Glint's own shell. It needs only an account. */
-function GlintRoute() {
+/** Glint surface: renders inside Foundry's unified Layout when embedded, or standalone on legacy host. */
+function GlintRoute({ embedded = false }: { embedded?: boolean }) {
   return (
     <React.Suspense
       fallback={
-        <div
-          style={{
-            display: "grid",
-            placeItems: "center",
-            minHeight: "100dvh",
-            background: "var(--glint-bg, #0a1224)",
-            color: "var(--glint-muted, #bdc6db)",
-            fontFamily: "var(--font-sans)",
-            fontWeight: 600
-          }}
-        >
-          Tuning in…
-        </div>
+        embedded ? (
+          <ContentLoading variant="page" label="Loading Glint…" />
+        ) : (
+          <div
+            style={{
+              display: "grid",
+              placeItems: "center",
+              minHeight: "100dvh",
+              background: "var(--ground, #141818)",
+              color: "var(--ink-2, #b2b6bc)",
+              fontFamily: "var(--font-sans)",
+              fontWeight: 600
+            }}
+          >
+            Loading Glint…
+          </div>
+        )
       }
     >
-      <GlintApp />
+      <GlintApp embedded={embedded} />
     </React.Suspense>
   );
 }
@@ -428,9 +429,6 @@ const Following = lazyPage(() =>
 const Notifications = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.Notifications }))
 );
-const Settings = lazyPage(() =>
-  import("./pages/Workspace").then(module => ({ default: module.Settings }))
-);
 const Recruitment = lazyPage(() =>
   import("./pages/Recruitment").then(module => ({ default: module.Recruitment }))
 );
@@ -448,12 +446,6 @@ const Manage = lazyPage(() =>
 );
 const ProjectPresskit = lazyPage(() =>
   import("./pages/ProjectPresskit").then(module => ({ default: module.ProjectPresskit }))
-);
-const Billing = lazyPage(() =>
-  import("./pages/Billing").then(module => ({ default: module.Billing }))
-);
-const AgentSettings = lazyPage(() =>
-  import("./pages/AgentSettings").then(module => ({ default: module.AgentSettings }))
 );
 const WorkHub = lazyPage(() =>
   import("./pages/WorkHub").then(module => ({ default: module.WorkHub }))
@@ -584,7 +576,7 @@ function ApplicationRoot() {
     initialPublicSnapshot = undefined;
   }, []);
   return (
-    <AppProvider key={application} application={application} publicSnapshot={presentation.current}>
+    <AppProvider application={application} publicSnapshot={presentation.current}>
       {/* Alloy publishes its own count while it is open (AlloyApp's provider). */}
       {application === "foundry" && <FoundryAlloyUnread />}
       <NavigationTelemetry />
@@ -605,13 +597,6 @@ const routes: RouteObject[] = [
     element: <ApplicationRoot />,
     errorElement: <RouteError />,
     children: [
-      {
-        path: "alloy/*",
-        element: <AlloyRoute />,
-        errorElement: <RouteError />
-      },
-      // Locally and on the dev preview, Glint is served under /glint; production has its own host.
-      ...(servesGlintUnderPath() ? [{ path: "glint/*", element: <GlintRoute />, errorElement: <RouteError /> }] : []),
       // Foundry Creator Platform surfaces (Live Streams, Build Together, Showdowns, Series, Sprints, Kits).
       { path: "creator", element: <CreatorHubPage />, errorElement: <RouteError /> },
       { path: "live", element: <CreatorStreamDirectoryPage />, errorElement: <RouteError /> },
@@ -631,6 +616,8 @@ const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Home /> },
+          { path: "alloy/*", element: <AlloyRoute embedded />, errorElement: <RouteError /> },
+          { path: "glint/*", element: <GlintRoute embedded />, errorElement: <RouteError /> },
           { path: "news", element: <Navigate replace to="/blog" /> },
           { path: "blog", element: <BlogIndex /> },
           { path: "blog/:slug", element: <BlogPost /> },
@@ -792,17 +779,18 @@ const routes: RouteObject[] = [
                 element: <AccountLayout />,
                 children: [
                   { path: "profile", element: <ProfileSettings /> },
-                  { path: "settings", element: <Settings /> },
+                  { path: "settings", element: <UnifiedSettingsPage /> },
                   { path: "business-card", element: <Navigate replace to="/business-card" /> },
-                  { path: "account", element: <AccountSettings /> },
-                  { path: "agreements", element: <Agreements /> },
-                  { path: "security", element: <Security /> },
+                  { path: "account", element: <UnifiedSettingsPage initialSection="account" /> },
+                  { path: "agreements", element: <UnifiedSettingsPage initialSection="privacy" /> },
+                  { path: "privacy", element: <UnifiedSettingsPage initialSection="privacy" /> },
+                  { path: "security", element: <UnifiedSettingsPage initialSection="security" /> },
                   {
                     path: "notifications/preferences",
-                    element: <NotificationPreferences />
+                    element: <UnifiedSettingsPage initialSection="notifications" />
                   },
-                  { path: "billing", element: <Billing /> },
-                  { path: "agents", element: <AgentSettings /> },
+                  { path: "billing", element: <UnifiedSettingsPage initialSection="billing" /> },
+                  { path: "agents", element: <UnifiedSettingsPage initialSection="agents" /> },
                   { path: "publishing", element: <Publishing /> },
                   { path: "link-hub", element: <PresenceLinkHub /> },
                   { path: "proposals", element: <Navigate replace to="/workspace/publishing" /> },

@@ -20,6 +20,7 @@ import { ThemeToggle } from "../ThemeToggle";
 import { Link } from "../ApplicationNavigation";
 import { FamilyAccountPortrait, FamilyOwnershipLine } from "../FamilyAccountCues";
 import { countLabel, type ShellApp } from "./ShellLink";
+import { useUnifiedShellContext } from "./shellContext";
 import "./shell.css";
 
 export type AccountLink = {
@@ -41,14 +42,15 @@ export type AccountPerson = {
   profilePath: string;
 };
 
-/** Slim account menu destinations: zero overlap with the desktop left rail or top FamilyBar. */
+/** Slim account menu destinations: zero overlap with the desktop left rail or top bar. */
 export function useAccountGroups(app: ShellApp): AccountLinkGroup[] {
-  const foundry = app === "foundry";
+  const { isInsideUnifiedLayout } = useUnifiedShellContext();
+  const inRouter = app === "foundry" || isInsideUnifiedLayout;
   const link = (path: string, label: string, Icon: Icon): AccountLink => ({
     label,
     Icon,
-    href: foundry ? path : foundryUrl(path),
-    crossApp: !foundry
+    href: inRouter ? path : foundryUrl(path),
+    crossApp: !inRouter
   });
   return [
     {
@@ -202,7 +204,9 @@ export function AccountMenu({
       setSigningOut(false);
     }
   };
-  const profile = app === "foundry" ? person.profilePath : foundryUrl(person.profilePath);
+  const { isInsideUnifiedLayout } = useUnifiedShellContext();
+  const inRouter = app === "foundry" || isInsideUnifiedLayout;
+  const profile = inRouter ? person.profilePath : foundryUrl(person.profilePath);
   const identity = (
     <>
       <FamilyAccountPortrait name={person.name} avatarUrl={person.avatar} avatarMediaId={person.avatarMediaId} />
@@ -247,7 +251,7 @@ export function AccountMenu({
           data-shortcut-boundary
           ref={surface}
         >
-          {app === "foundry" ? (
+          {inRouter ? (
             <Link className="account-menu-identity" to={profile} onClick={() => close(true)}>
               {identity}
             </Link>
@@ -399,12 +403,12 @@ export function DrawerAccount({
           <div className="phone-drawer-actions">
             {signIn && (
               <Link className="button secondary" to={signIn}>
-                Sign In
+                Sign in
               </Link>
             )}
             {signUp && (
               <Link className="button" to={signUp}>
-                Sign Up
+                Start free
               </Link>
             )}
           </div>

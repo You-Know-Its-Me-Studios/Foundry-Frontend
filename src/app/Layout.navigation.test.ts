@@ -151,10 +151,10 @@ it("collapses the rail to its strip of icons and remembers the choice on <html>"
   expect(document.documentElement.hasAttribute("data-rail-theater")).toBe(false);
 });
 
-it("retains a first-time editor's contextual activity without exposing unrelated management areas", async () => {
+it("maps nested workspace editor routes cleanly onto Workspace in Your Studio", async () => {
   await mount();
-  const link = container.querySelector('.app-rail a[href="/workspace/store"]');
-  expect(link?.textContent).toContain("My Store");
+  const link = container.querySelector('.app-rail a[href="/workspace"]');
+  expect(link?.textContent).toContain("Workspace");
   expect(link?.getAttribute("aria-current")).toBe("true");
   expect(container.querySelector('.app-rail a[href="/workspace/storefront"]')).toBeNull();
 });

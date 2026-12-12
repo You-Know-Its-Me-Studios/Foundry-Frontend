@@ -50,7 +50,7 @@ const keys = ["emailEnabled", ...events.flatMap(event => [event.app, event.email
 const same = (a: NotificationSettings, b: NotificationSettings) =>
   keys.every(key => a[key] === b[key]);
 
-export function NotificationPreferences() {
+export function NotificationPreferences({ embedded = false }: { embedded?: boolean }) {
   const person = usePerson()!;
   const { toast } = useApp();
   const state = useExpansion(`notification-preferences:${person.id}`, () =>
@@ -61,24 +61,35 @@ export function NotificationPreferences() {
       <PreferencesForm
         key={person.id}
         initial={state.data}
+        embedded={embedded}
         onSaved={next => {
           state.update(next);
           toast?.("Notification Preferences Saved");
         }}
       />
     );
+  const loadingState = (
+    <DataState
+      loading={state.loading}
+      hasData={false}
+      error={state.error}
+      retry={() => void state.refresh()}
+    />
+  );
+  if (embedded) {
+    return (
+      <div className="unified-settings-subpage notification-preferences">
+        {loadingState}
+      </div>
+    );
+  }
   return (
     <AccountPage
       title="Notification Preferences"
       body="Choose how you hear about activity in Foundry."
       className="notification-preferences"
     >
-      <DataState
-        loading={state.loading}
-        hasData={false}
-        error={state.error}
-        retry={() => void state.refresh()}
-      />
+      {loadingState}
     </AccountPage>
   );
 }
@@ -113,9 +124,11 @@ function PreferenceSwitch({
 
 export function PreferencesForm({
   initial,
+  embedded = false,
   onSaved
 }: {
   initial: NotificationSettings;
+  embedded?: boolean;
   onSaved: (value: NotificationSettings) => void;
 }) {
   const formId = useId();
@@ -197,13 +210,7 @@ export function PreferencesForm({
       </div>
     </div>
   );
-  return (
-    <AccountPage
-      title="Notification Preferences"
-      body="Choose how you hear about activity in Foundry."
-      className="notification-preferences"
-      footer={footer}
-    >
+  const formBody = (
       <form
         id={formId}
         className="notification-preferences-panel"
@@ -366,6 +373,7 @@ export function PreferencesForm({
                   </table>
                 ))}
               </div>
+              {embedded && <div className="unified-inline-save-bar">{footer}</div>}
             </div>
           </section>
         </div>
@@ -378,6 +386,22 @@ export function PreferencesForm({
           </div>
         )}
       </form>
+  );
+  if (embedded) {
+    return (
+      <div className="unified-settings-subpage notification-preferences">
+        {formBody}
+      </div>
+    );
+  }
+  return (
+    <AccountPage
+      title="Notification Preferences"
+      body="Choose how you hear about activity in Foundry."
+      className="notification-preferences"
+      footer={footer}
+    >
+      {formBody}
     </AccountPage>
   );
 }

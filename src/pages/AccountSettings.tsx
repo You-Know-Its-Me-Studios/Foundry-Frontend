@@ -18,7 +18,7 @@ import { supportContactEmail } from "../content/legal-contact";
 import "./foundry-workspace.css";
 import "./foundry-settings.css";
 
-export function AccountSettings() {
+export function AccountSettings({ embedded = false }: { embedded?: boolean }) {
   const [current, setCurrent] = useState("");
   // Connecting a provider asks for the current password only once a provider is chosen.
   const [connecting, setConnecting] = useState<"google" | "github">();
@@ -30,25 +30,20 @@ export function AccountSettings() {
     location = useLocation();
   const accountPath = "/workspace/account",
     securityPath = "/workspace/security";
-  if (location.hash === "#identity" || new URLSearchParams(location.search).has("identity"))
+  if (!embedded && (location.hash === "#identity" || new URLSearchParams(location.search).has("identity")))
     return <Navigate replace to={`${securityPath}${location.search}#identity`} />;
-  if (location.hash === "#agreements") return <Navigate replace to="/workspace/agreements" />;
-  return (
-    <AccountPage
-      title="Account & Sign-In"
-      body="Manage the account you use to sign in to Foundry, Alloy, and Glint."
-      className="foundry-account-settings"
-    >
-      {a ? (
-        <div className="account-settings-columns">
-          <div className="account-settings-primary settings-stack">
-            <section className="settings-band" aria-labelledby="account-email-heading">
-              <div className="settings-band-meta">
-                <h2 id="account-email-heading">Email</h2>
-                <p className="settings-band-desc">
-                  Used for sign-in, account recovery, and required service notices.
-                </p>
-              </div>
+  if (!embedded && location.hash === "#agreements") return <Navigate replace to="/workspace/agreements" />;
+  const Heading = embedded ? "h3" : "h2";
+  const content = a ? (
+    <div className="account-settings-columns">
+      <div className="account-settings-primary settings-stack">
+        <section className="settings-band" aria-labelledby="account-email-heading">
+          <div className="settings-band-meta">
+            <Heading id="account-email-heading">Email</Heading>
+            <p className="settings-band-desc">
+              Used for sign-in, account recovery, and required service notices.
+            </p>
+          </div>
               <div className="settings-band-body settings-card">
                 <div className="settings-row">
                   <div className="settings-row-main">
@@ -83,7 +78,7 @@ export function AccountSettings() {
 
             <section className="settings-band" aria-labelledby="account-providers-heading">
               <div className="settings-band-meta">
-                <h2 id="account-providers-heading">Connected Accounts</h2>
+                <Heading id="account-providers-heading">Connected Accounts</Heading>
                 <p className="settings-band-desc">
                   Sign in with Google or GitHub using the same Foundry identity.
                 </p>
@@ -166,9 +161,9 @@ export function AccountSettings() {
 
             <section className="settings-band" aria-labelledby="account-password-heading">
               <div className="settings-band-meta">
-                <h2 id="account-password-heading">
+                <Heading id="account-password-heading">
                   {a.hasPassword ? "Password" : "Email Sign-In"}
-                </h2>
+                </Heading>
                 <p className="settings-band-desc">
                   {a.hasPassword
                     ? "Rotate your password periodically to protect your studio account."
@@ -223,7 +218,7 @@ export function AccountSettings() {
 
             <section className="settings-band" aria-labelledby="account-appearance-heading">
               <div className="settings-band-meta">
-                <h2 id="account-appearance-heading">Appearance</h2>
+                <Heading id="account-appearance-heading">Appearance</Heading>
                 <p className="settings-band-desc">
                   Choose light or dark mode across Foundry, Alloy, and Glint on this device.
                 </p>
@@ -279,9 +274,15 @@ export function AccountSettings() {
 
             <p className="small muted account-help-line">
               Authenticator and recovery options are in{" "}
-              <Link className="text-link small" to={securityPath}>
-                Security
-              </Link>
+              {embedded ? (
+                <a className="text-link small" href="#security">
+                  Security
+                </a>
+              ) : (
+                <Link className="text-link small" to={securityPath}>
+                  Security
+                </Link>
+              )}
               . Need help?{" "}
               <a
                 className="text-link small account-support-link"
@@ -292,11 +293,21 @@ export function AccountSettings() {
             </p>
           </div>
         </div>
-      ) : (
-        <Link className="button" to={authenticationPath("/sign-in", application, accountPath)}>
-          Sign In
-        </Link>
-      )}
+  ) : (
+    <Link className="button" to={authenticationPath("/sign-in", application, accountPath)}>
+      Sign In
+    </Link>
+  );
+  if (embedded) {
+    return <div className="unified-settings-subpage foundry-account-settings">{content}</div>;
+  }
+  return (
+    <AccountPage
+      title="Account & Sign-In"
+      body="Manage the account you use to sign in to Foundry, Alloy, and Glint."
+      className="foundry-account-settings"
+    >
+      {content}
     </AccountPage>
   );
 }

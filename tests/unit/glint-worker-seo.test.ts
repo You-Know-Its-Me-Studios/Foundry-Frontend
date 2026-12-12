@@ -195,20 +195,21 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
       return new Response("Not found", { status: 404 });
     }));
 
-    // Standard game page gets cover OG image + JSON-LD + canonical.
-    const gameRes = await applicationShell(new Request("https://glint.joinfoundry.xyz/games/voltbreach"), mockAssets, {
+    // Standard game page on unified joinfoundry.xyz/glint/* gets cover OG image + JSON-LD + canonical.
+    const gameRes = await applicationShell(new Request("https://joinfoundry.xyz/glint/games/voltbreach"), mockAssets, {
       API_BASE_URL: "https://api.joinfoundry.xyz/api",
     });
     expect(gameRes?.status).toBe(200);
     expect(gameRes?.headers.get("X-Robots-Tag")).toBeNull();
     const gameHtml = await gameRes!.text();
     expect(gameHtml).toContain("<title>Voltbreach · Glint</title>");
-    expect(gameHtml).toContain('property="og:image" content="https://glint.joinfoundry.xyz/presentation-images/cover123/0123456789abcdef0123456789abcdef/1280.webp"');
+    expect(gameHtml).toContain('rel="canonical" href="https://joinfoundry.xyz/glint/games/voltbreach"');
+    expect(gameHtml).toContain('property="og:image" content="https://joinfoundry.xyz/presentation-images/cover123/0123456789abcdef0123456789abcdef/1280.webp"');
     expect(gameHtml).toContain('application/ld+json');
     expect(gameHtml).toContain('"@type":"VideoGame"');
 
     // Room invite URL tailors OG title/description for Discord/iMessage without leaking the room code and marks noindex, nofollow.
-    const inviteRes = await applicationShell(new Request("https://glint.joinfoundry.xyz/games/voltbreach?room=ab7k"), mockAssets, {
+    const inviteRes = await applicationShell(new Request("https://joinfoundry.xyz/glint/games/voltbreach?room=ab7k"), mockAssets, {
       API_BASE_URL: "https://api.joinfoundry.xyz/api",
     });
     expect(inviteRes?.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
@@ -217,14 +218,14 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
     expect(inviteHtml).toContain("<title>Join Voltbreach · Glint</title>");
     expect(inviteHtml).toContain("play Voltbreach together in your browser.");
     expect(inviteHtml).not.toContain("AB7K");
-    expect(inviteHtml).toContain('rel="canonical" href="https://glint.joinfoundry.xyz/games/voltbreach"');
+    expect(inviteHtml).toContain('rel="canonical" href="https://joinfoundry.xyz/glint/games/voltbreach"');
     expect(inviteHtml).not.toContain('application/ld+json');
   });
 
-  it("renders a game page's full public content for crawlers, with its meta and no-store", async () => {
+  it("renders a game page's full public content for crawlers on unified joinfoundry.xyz/glint/*, with its meta and no-store", async () => {
     stubPublicApi(gameMeta);
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await applicationShell(asCrawler("https://glint.joinfoundry.xyz/games/voltbreach"), mockAssets, { API_BASE_URL: API });
+    const res = await applicationShell(asCrawler("https://joinfoundry.xyz/glint/games/voltbreach"), mockAssets, { API_BASE_URL: API });
     expect(res?.status).toBe(200);
     expect(res?.headers.get("Cache-Control")).toBe("no-store");
     expect(res?.headers.get("Vary")).toContain("User-Agent");
@@ -240,8 +241,8 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
     expect(page).toContain("Arcwright");
     expect(page).toContain("First Spark");
     expect(page).toContain("Fast, loud and fair.");
-    expect(page).toMatch(/href="\/creators\/novaworks"/);
-    expect(page).toMatch(/href="\/games\/skyline-drift"/);
+    expect(page).toMatch(/href="\/glint\/creators\/novaworks"/);
+    expect(page).toMatch(/href="\/glint\/games\/skyline-drift"/);
     expect(page).not.toContain("Short summary.");
     // Controls do nothing until the app starts, so the copy shows them off.
     expect(page).not.toMatch(/<button(?![^>]*disabled)[^>]*>/);
@@ -249,20 +250,20 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
 
   it("renders the arcade home for crawlers from the same shelves the app shows", async () => {
     stubPublicApi({ kind: "home", title: "Glint · Browser games", description: "Play indie browser games.", canonicalPath: "/", noindex: false, jsonLd: null, ssrHtml: "<h1>Glint</h1>" });
-    const res = await applicationShell(asCrawler("https://glint.joinfoundry.xyz/"), mockAssets, { API_BASE_URL: API });
+    const res = await applicationShell(asCrawler("https://joinfoundry.xyz/glint"), mockAssets, { API_BASE_URL: API });
     expect(res?.headers.get("Cache-Control")).toBe("no-store");
     const page = crawlerCopy(await res!.text());
-    expect(page).toMatch(/<h1 class="glint-marquee-title"><a href="\/games\/voltbreach"[^>]*>Voltbreach<\/a><\/h1>/);
+    expect(page).toMatch(/<h1 class="glint-marquee-title"><a href="\/glint\/games\/voltbreach"[^>]*>Voltbreach<\/a><\/h1>/);
     expect(page).toContain("Trending Now");
     expect(page).toContain("New on Glint");
     expect(page).toContain("Skyline Drift");
     expect(page).toContain("Unmetered play on free games");
-    expect(page).toContain('href="/genres/arcade"');
+    expect(page).toContain('href="/glint/genres/arcade"');
   });
 
   it("keeps noindex pages noindex while giving them the same crawler copy", async () => {
     stubPublicApi({ kind: "search", title: "All games · Glint", description: "Browse games.", canonicalPath: "/search", noindex: false, jsonLd: null, ssrHtml: "<h1>All games</h1>" });
-    const res = await applicationShell(asCrawler("https://glint.joinfoundry.xyz/search?q=volt"), mockAssets, { API_BASE_URL: API });
+    const res = await applicationShell(asCrawler("https://joinfoundry.xyz/glint/search?q=volt"), mockAssets, { API_BASE_URL: API });
     expect(res?.headers.get("X-Robots-Tag")).toBe("noindex, follow");
     expect(res?.headers.get("Cache-Control")).toBe("no-store");
     const html = await res!.text();
@@ -272,7 +273,7 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
     expect(page).toContain("Voltbreach");
 
     stubPublicApi(gameMeta);
-    const invite = await applicationShell(asCrawler("https://glint.joinfoundry.xyz/games/voltbreach?room=ab7k"), mockAssets, { API_BASE_URL: API });
+    const invite = await applicationShell(asCrawler("https://joinfoundry.xyz/glint/games/voltbreach?room=ab7k"), mockAssets, { API_BASE_URL: API });
     expect(invite?.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
     expect(invite?.headers.get("Cache-Control")).toBe("private, no-store");
     const inviteHtml = await invite!.text();
@@ -283,14 +284,14 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
   it("falls back to the short summary when the page's reads fail", async () => {
     stubPublicApi(gameMeta, { down: true });
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await applicationShell(asCrawler("https://glint.joinfoundry.xyz/games/voltbreach"), mockAssets, { API_BASE_URL: API });
+    const res = await applicationShell(asCrawler("https://joinfoundry.xyz/glint/games/voltbreach"), mockAssets, { API_BASE_URL: API });
     expect(res?.status).toBe(200);
     expect(crawlerCopy(await res!.text())).toBe("<h1>Voltbreach</h1><p>Short summary.</p>");
     expect(errors).toHaveBeenCalled();
   });
 
   it("gives people the plain shell with its short summary and no reads beyond the meta read", async () => {
-    for (const href of ["https://glint.joinfoundry.xyz/games/voltbreach", "https://glint.joinfoundry.xyz/", "https://glint.joinfoundry.xyz/creators/novaworks"]) {
+    for (const href of ["https://joinfoundry.xyz/glint/games/voltbreach", "https://joinfoundry.xyz/glint", "https://joinfoundry.xyz/glint/creators/novaworks"]) {
       const fetchMock = stubPublicApi(gameMeta);
       const res = await applicationShell(asPerson(href), mockAssets, { API_BASE_URL: API });
       expect(res?.status).toBe(200);
@@ -302,7 +303,7 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
   });
 
   it("answers 404 for a game or creator that doesn't exist, for people and crawlers alike", async () => {
-    for (const href of ["https://glint.joinfoundry.xyz/games/no-such-game", "https://glint.joinfoundry.xyz/creators/nobody"]) {
+    for (const href of ["https://joinfoundry.xyz/glint/games/no-such-game", "https://joinfoundry.xyz/glint/creators/nobody"]) {
       for (const request of [asPerson(href), asCrawler(href)]) {
         stubPublicApi(null);
         vi.spyOn(console, "error").mockImplementation(() => {});
@@ -317,7 +318,7 @@ describe("Glint Cloudflare Worker SEO, OG cards, and sitemap", () => {
     // A failed meta read is not proof that the page is missing.
     vi.stubGlobal("HTMLRewriter", FakeHTMLRewriter);
     vi.stubGlobal("fetch", vi.fn(async () => new Response("Unavailable", { status: 503 })));
-    const down = await applicationShell(asPerson("https://glint.joinfoundry.xyz/games/voltbreach"), mockAssets, { API_BASE_URL: API });
+    const down = await applicationShell(asPerson("https://joinfoundry.xyz/glint/games/voltbreach"), mockAssets, { API_BASE_URL: API });
     expect(down?.status).toBe(200);
   });
 });

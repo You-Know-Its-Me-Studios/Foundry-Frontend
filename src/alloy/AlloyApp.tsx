@@ -1,6 +1,6 @@
 import { alloyPath, legacyAlloyPath } from "../domain/origins";
 import { HomeScreen } from "./AlloyHome";
-import { AlloyPublicHome, HomeFeedPage, HomeProfilePage, HomeThreadPage } from "./AlloyHomeFeed";
+import { AlloyPublicHome, HomeFeedPage, HomeProfilePage, HomeRoutes, HomeThreadPage } from "./AlloyHomeFeed";
 import { isSharePath, shareReturnPath, shareValues } from "./homeShare";
 import { isHomePath, treelessMode, type SpineMode } from "./spineModes";
 import "./theme.css";
@@ -27,6 +27,7 @@ import {
   Plus,
   UsersThree,
   GearSix,
+  Sparkle,
   Stack,
   LinkBreak,
   SignIn,
@@ -45,6 +46,12 @@ import {
   type ShellGroup,
   type ShellLinkItem
 } from "../components/shell/ShellLink";
+import {
+  useShellBreadcrumb,
+  useUnifiedShellContext,
+  type ShellBreadcrumbInput
+} from "../components/shell/shellContext";
+import { PageLoader, PageLoadingScope } from "../components/loading/Loaders";
 import { PlatformSearch } from "../components/search/PlatformSearch";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
@@ -69,7 +76,6 @@ import {
   useIsTransientRailCollapsed,
   useRememberedHubRoom
 } from "./PageContext";
-import { PageLoadingScope } from "../components/loading/Loaders";
 import { RootFlag } from "../app/rootFlags";
 
 /** A screen whose code loads when it is first opened. `preload` settles once the code is here or
@@ -159,7 +165,9 @@ const FOUNDRY_DESTINATIONS: Record<string, string> = {
 export const foundryDestination = (pathname: string) =>
   FOUNDRY_DESTINATIONS[legacyAlloyPath(pathname).replace(/\/+$/, "")];
 
-export function AlloyApp() {
+export function AlloyApp({ embedded }: { embedded?: boolean } = {}) {
+  const { isInsideUnifiedLayout } = useUnifiedShellContext();
+  const isEmbedded = embedded ?? isInsideUnifiedLayout;
   useEffect(() => {
     try {
       removeRetiredMessageDrafts(localStorage);
@@ -170,18 +178,97 @@ export function AlloyApp() {
   return (
     <AlloyProvider>
       <AlloyTooltips />
-      <AlloyContent />
+      <AlloyContent embedded={isEmbedded} />
     </AlloyProvider>
   );
 }
 
-function AlloyContent() {
+function AlloyEmbeddedBar({
+  mode,
+  amityRoute,
+  inboxCount,
+  hubsCount
+}: {
+  mode: SpineMode | undefined;
+  amityRoute: boolean;
+  inboxCount: number;
+  hubsCount: number;
+}) {
+  return (
+    <nav className="alloy-embedded-bar" aria-label="Alloy navigation">
+      <div className="alloy-embedded-tabs">
+        <Link
+          className={`alloy-embedded-tab${mode === "alloy" && !amityRoute ? " is-active" : ""}`}
+          aria-current={mode === "alloy" && !amityRoute ? "page" : undefined}
+          to={alloyPath("/alloy")}
+        >
+          <SquaresFour size={15} aria-hidden="true" />
+          <span>Hubs</span>
+          {hubsCount > 0 && <span className="alloy-embedded-count">{hubsCount}</span>}
+        </Link>
+        <Link
+          className={`alloy-embedded-tab${mode === "messages" ? " is-active" : ""}`}
+          aria-current={mode === "messages" ? "page" : undefined}
+          to={alloyPath("/alloy/messages")}
+        >
+          <Tray size={15} aria-hidden="true" />
+          <span>Inbox</span>
+          {inboxCount > 0 && <span className="alloy-embedded-badge">{countLabel(inboxCount)}</span>}
+        </Link>
+        <Link
+          className={`alloy-embedded-tab${mode === "pulse" ? " is-active" : ""}`}
+          aria-current={mode === "pulse" ? "page" : undefined}
+          to={alloyPath("/alloy/pulse")}
+        >
+          <Pulse size={15} aria-hidden="true" />
+          <span>Pulse</span>
+        </Link>
+        <Link
+          className={`alloy-embedded-tab${amityRoute ? " is-active" : ""}`}
+          aria-current={amityRoute ? "page" : undefined}
+          to={alloyPath("/alloy/amity")}
+        >
+          <Sparkle size={15} aria-hidden="true" />
+          <span>Amity AI</span>
+        </Link>
+        <Link
+          className={`alloy-embedded-tab${mode === "explore" || mode === "create" ? " is-active" : ""}`}
+          aria-current={mode === "explore" ? "page" : undefined}
+          to={alloyPath("/alloy/communities")}
+        >
+          <Compass size={15} aria-hidden="true" />
+          <span>Explore</span>
+        </Link>
+      </div>
+      <div className="alloy-embedded-actions">
+        <Link className="alloy-embedded-action" to={alloyPath("/alloy/communities/new")}>
+          <Plus size={14} aria-hidden="true" />
+          <span>New Hub</span>
+        </Link>
+        <Link
+          className={`alloy-embedded-icon${mode === "settings" ? " is-active" : ""}`}
+          aria-label="Alloy Settings"
+          to={alloyPath("/alloy/settings")}
+        >
+          <GearSix size={16} aria-hidden="true" />
+        </Link>
+      </div>
+    </nav>
+  );
+}
+
+function AlloyContent({ embedded }: { embedded: boolean }) {
   useLayoutEffect(() => {
     document.documentElement.removeAttribute("data-alloy-startup");
   }, []);
   const { appLoading, loadError, refresh, mfaChallenge, account } = useApp();
   const person = usePerson(),
     location = useLocation();
+  const routePath = legacyAlloyPath(location.pathname);
+  const signedOutBreadcrumb: ShellBreadcrumbInput[] = /^\/alloy\/(?:pulse|home|posts|people)(?:\/|$)/.test(routePath)
+    ? [{ label: "Alloy", href: "/alloy" }, { label: "Pulse" }]
+    : [{ label: "Alloy", href: "/alloy" }, { label: "Hubs" }];
+  useShellBreadcrumb(embedded && (!person || mfaChallenge || account?.emailVerified === false) ? signedOutBreadcrumb : null);
   // The page Alloy is entered at downloads its code while the session loads; Shell waits for it.
   const [entryScreen] = useState(() => screenFor(location.pathname));
   useEffect(() => {
@@ -189,7 +276,23 @@ function AlloyContent() {
   }, [entryScreen]);
   const moved = foundryDestination(location.pathname);
   if (moved) return <Navigate replace to={`${moved}${location.search}${location.hash}`} />;
-  if (appLoading)
+  if (appLoading) {
+    if (embedded) {
+      return (
+        <div className="alloy-app alloy-pending alloy-embedded" data-surface="alloy">
+          <RootFlag name="alloySurface" />
+          <div id="alloy-main" className="alloy-main" tabIndex={-1}>
+            {loadError ? (
+              <div className="alloy-page">
+                <ErrorNotice error={loadError} retry={() => void refresh()} />
+              </div>
+            ) : (
+              <PageLoader label="Opening Alloy…" />
+            )}
+          </div>
+        </div>
+      );
+    }
     return (
       <ShellPending label="Opening Alloy…">
         {loadError && (
@@ -199,6 +302,7 @@ function AlloyContent() {
         )}
       </ShellPending>
     );
+  }
   const emailUnverified = !!person && account?.emailVerified === false;
   if (!person && !mfaChallenge && isSharePath(location.pathname))
     return (
@@ -211,26 +315,69 @@ function AlloyContent() {
         )}
       />
     );
-  if ((!person || emailUnverified) && !mfaChallenge && isHomePath(location.pathname))
+  if ((!person || emailUnverified) && !mfaChallenge && isHomePath(location.pathname)) {
+    if (embedded) {
+      return (
+        <div className="alloy-app alloy-public-home alloy-embedded" data-surface="alloy">
+          <RootFlag name="alloySurface" />
+          <nav className="alloy-embedded-bar" aria-label="Alloy navigation">
+            <div className="alloy-embedded-tabs">
+              <Link className="alloy-embedded-tab is-active" aria-current="page" to={alloyPath("/alloy/pulse")}>
+                <Pulse size={15} aria-hidden="true" />
+                <span>Pulse</span>
+              </Link>
+              <Link className="alloy-embedded-tab" to={alloyPath("/alloy/communities")}>
+                <Compass size={15} aria-hidden="true" />
+                <span>Explore Hubs</span>
+              </Link>
+            </div>
+            <div className="alloy-embedded-actions">
+              {emailUnverified ? (
+                <Link
+                  className="alloy-embedded-action is-primary"
+                  to={authenticationPath("/verify-email", "alloy", location.pathname + location.search)}
+                >
+                  Verify Email
+                </Link>
+              ) : (
+                <Link
+                  className="alloy-embedded-action is-primary"
+                  to={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
+                >
+                  Sign In to Open Hubs
+                </Link>
+              )}
+            </div>
+          </nav>
+          <div id="alloy-main" className="alloy-main alloy-public-main" tabIndex={-1}>
+            <HomeRoutes />
+          </div>
+        </div>
+      );
+    }
     return <AlloyPublicHome signedIn={!!person} verifyRequired={emailUnverified} />;
-  if (!person || mfaChallenge || emailUnverified)
+  }
+  if (!person || mfaChallenge || emailUnverified) {
+    const GateContainer = embedded ? "div" : "main";
     return (
-      <div className="alloy-app alloy-gate" data-surface="alloy">
+      <div className={`alloy-app alloy-gate${embedded ? " alloy-embedded" : ""}`} data-surface="alloy">
         <RootFlag name="alloySurface" />
-        <FamilyBar
-          app="alloy"
-          home={alloyPath("/alloy")}
-          search={<PlatformSearch app="alloy" />}
-          actions={
-            !person && !mfaChallenge ? (
-              <FamilyBarSignedOut
-                signIn={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
-                signUp={authenticationPath("/register", "alloy", location.pathname + location.search)}
-              />
-            ) : undefined
-          }
-        />
-        <main id="alloy-main" className="alloy-gate-body" tabIndex={-1}>
+        {!embedded && (
+          <FamilyBar
+            app="alloy"
+            home={alloyPath("/alloy")}
+            search={<PlatformSearch app="alloy" />}
+            actions={
+              !person && !mfaChallenge ? (
+                <FamilyBarSignedOut
+                  signIn={authenticationPath("/sign-in", "alloy", location.pathname + location.search)}
+                  signUp={authenticationPath("/register", "alloy", location.pathname + location.search)}
+                />
+              ) : undefined
+            }
+          />
+        )}
+        <GateContainer id="alloy-main" className="alloy-gate-body" tabIndex={-1}>
           <div className="alloy-gate-prompt">
             <SignIn size={24} aria-hidden="true" />
             <h1>
@@ -276,20 +423,21 @@ function AlloyContent() {
               </div>
             )}
           </div>
-        </main>
+        </GateContainer>
       </div>
     );
+  }
   return (
     <AlloyPreferencesProvider key={person.id}>
-      <Shell />
+      <Shell embedded={embedded} />
     </AlloyPreferencesProvider>
   );
 }
 
-function Shell() {
+function Shell({ embedded }: { embedded: boolean }) {
   const settings = useAlloyPreferences();
   const shell = useRef<HTMLDivElement>(null);
-  const main = useRef<HTMLElement>(null);
+  const main = useRef<HTMLDivElement & HTMLElement>(null);
 
   const { home, loading, error, routeContext, refresh } = useAlloy(),
     person = usePerson()!;
@@ -614,12 +762,51 @@ function Shell() {
   const wrapDirectMessageInInbox =
     privateConversation && !communityId && current?.service !== "amity";
 
-  if (entering) return <ShellPending label="Opening Alloy…" />;
+  const shellBreadcrumb: ShellBreadcrumbInput[] = (() => {
+    if (mode === "hub" && community) {
+      const hubHref = alloyPath(`/alloy/communities/${encodeURIComponent(community.id)}`);
+      const tabNames: Record<HubTab, string> = {
+        briefing: "Briefing",
+        rooms: current?.subject ? `#${current.subject}` : "Rooms",
+        board: "Board",
+        workbench: "Workbench",
+        settings: "Settings"
+      };
+      return [
+        { label: "Alloy", href: "/alloy" },
+        { label: "Hubs", href: "/alloy" },
+        { label: community.name, href: hubHref },
+        ...(hubTab !== "briefing" ? [{ label: tabNames[hubTab] }] : [])
+      ];
+    }
+    if (mode === "pulse") return [{ label: "Alloy", href: "/alloy" }, { label: "Pulse" }];
+    if (mode === "messages") return [{ label: "Alloy", href: "/alloy" }, { label: "Inbox" }];
+    if (mode === "explore") return [{ label: "Alloy", href: "/alloy" }, { label: "Explore Hubs" }];
+    if (mode === "create") return [{ label: "Alloy", href: "/alloy" }, { label: "Create a Hub" }];
+    if (mode === "settings") return [{ label: "Alloy", href: "/alloy" }, { label: "Settings" }];
+    if (amityRoute) return [{ label: "Alloy", href: "/alloy" }, { label: "Amity AI" }];
+    return [{ label: "Alloy", href: "/alloy" }, { label: "Hubs" }];
+  })();
+  useShellBreadcrumb(embedded ? shellBreadcrumb : null);
+
+  if (entering) {
+    return embedded ? (
+      <div className="alloy-app alloy-pending alloy-embedded" data-surface="alloy">
+        <RootFlag name="alloySurface" />
+        <div id="alloy-main" className="alloy-main" tabIndex={-1}>
+          <PageLoader label="Opening Alloy…" />
+        </div>
+      </div>
+    ) : (
+      <ShellPending label="Opening Alloy…" />
+    );
+  }
+  const MainElement = embedded ? "div" : "main";
   return (
     <AlloyPageContextSetter.Provider value={setPageContext}>
       <div
         ref={shell}
-        className="alloy-app alloy-layout"
+        className={`alloy-app alloy-layout${embedded ? " alloy-embedded" : ""}`}
         data-surface="alloy"
         data-font-scale={appearance.textSize}
         data-density={appearance.density}
@@ -627,50 +814,65 @@ function Shell() {
       >
         <RootFlag name="alloySurface" />
         <RootFlag name="alloyLayout" />
-        <a className="alloy-skip" href="#alloy-main">
-          Skip to content
-        </a>
+        {!embedded && (
+          <a className="alloy-skip" href="#alloy-main">
+            Skip to content
+          </a>
+        )}
 
-        {/* The family bar spans the top with unified platform search. Ctrl+K opens Alloy's quick palette. */}
-        <FamilyBar
-          app="alloy"
-          home={alloyPath("/alloy")}
-          className="alloy-bar"
-          search={<PlatformSearch app="alloy" disableCommandK />}
-          actions={
-            <>
-              <AmityHeaderButton surface="alloy" desktopVisible />
-              <NotificationMenu app="alloy" />
-              <AccountMenu
-                app="alloy"
-                person={{
-                  name: person.name,
-                  handle: person.handle,
-                  avatar: person.avatar,
-                  avatarMediaId: person.avatarMediaId,
-                  profilePath: profilePath(person)
-                }}
-                appLinks={alloyLinks}
-                onSignOut={async () => {
-                  await authClient.logout();
-                  navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
-                }}
-              />
-            </>
-          }
-        />
+        {/* Standalone legacy host chrome: omitted when mounted inside Foundry's unified <Layout>. */}
+        {!embedded && (
+          <>
+            <FamilyBar
+              app="alloy"
+              home={alloyPath("/alloy")}
+              className="alloy-bar"
+              search={<PlatformSearch app="alloy" disableCommandK />}
+              actions={
+                <>
+                  <AmityHeaderButton surface="alloy" desktopVisible />
+                  <NotificationMenu app="alloy" />
+                  <AccountMenu
+                    app="alloy"
+                    person={{
+                      name: person.name,
+                      handle: person.handle,
+                      avatar: person.avatar,
+                      avatarMediaId: person.avatarMediaId,
+                      profilePath: profilePath(person)
+                    }}
+                    appLinks={alloyLinks}
+                    onSignOut={async () => {
+                      await authClient.logout();
+                      navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
+                    }}
+                  />
+                </>
+              }
+            />
 
-        <AppRail
-          className="alloy-rail"
-          label="Alloy"
-          groups={railGroups}
-          settings={railSettings}
-          forceCollapsed={transientRailCollapsed}
-        />
+            <AppRail
+              className="alloy-rail"
+              label="Alloy"
+              groups={railGroups}
+              settings={railSettings}
+              forceCollapsed={transientRailCollapsed}
+            />
+          </>
+        )}
+
+        {embedded && !showHubHeader && (
+          <AlloyEmbeddedBar
+            mode={mode}
+            amityRoute={amityRoute}
+            inboxCount={inboxCount}
+            hubsCount={communities.length}
+          />
+        )}
 
         {/* The work itself. */}
         <div className="alloy-content">
-          <MaintenanceNotice />
+          {!embedded && <MaintenanceNotice />}
           <div className="alloy-shell-status">
             <ErrorNotice error={routeContext?.error || error} retry={() => void refresh()} />
           </div>
@@ -684,7 +886,7 @@ function Shell() {
               canManage={canManage}
             />
           )}
-          <main
+          <MainElement
             ref={main}
             id="alloy-main"
             className="alloy-main"
@@ -755,7 +957,7 @@ function Shell() {
                 </Suspense>
               )}
             </PageLoadingScope>
-          </main>
+          </MainElement>
         </div>
         <AlloyCommandPalette
           open={commandOpen}
@@ -766,36 +968,38 @@ function Shell() {
         <UsageLimitNotice />
         <UploadManagerHost />
         <AmityWidgetHost surface="alloy" hideLauncher />
-        <PhoneNav
-          app="alloy"
-          label="Alloy"
-          tabs={phoneTabs}
-          groups={[
-            {
-              id: "alloy-extra",
-              label: "Alloy",
-              items: [
-                {
-                  href: alloyPath("/alloy/people"),
-                  label: "People",
-                  icon: icon(UsersThree),
-                  current: /^\/alloy\/people\/?$/.test(routePath) ? "page" : undefined
-                },
-                railSettings
-              ]
+        {!embedded && (
+          <PhoneNav
+            app="alloy"
+            label="Alloy"
+            tabs={phoneTabs}
+            groups={[
+              {
+                id: "alloy-extra",
+                label: "Alloy",
+                items: [
+                  {
+                    href: alloyPath("/alloy/people"),
+                    label: "People",
+                    icon: icon(UsersThree),
+                    current: /^\/alloy\/people\/?$/.test(routePath) ? "page" : undefined
+                  },
+                  railSettings
+                ]
+              }
+            ]}
+            account={
+              <DrawerAccount
+                app="alloy"
+                signedIn
+                onSignOut={async () => {
+                  await authClient.logout();
+                  navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
+                }}
+              />
             }
-          ]}
-          account={
-            <DrawerAccount
-              app="alloy"
-              signedIn
-              onSignOut={async () => {
-                await authClient.logout();
-                navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
-              }}
-            />
-          }
-        />
+          />
+        )}
       </div>
     </AlloyPageContextSetter.Provider>
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail } from "../content/legal-contact";
-import { ALLOY_ORIGIN, glintUrl } from "../domain/origins";
+import { alloyPath, glintUrl } from "../domain/origins";
 import { useFleetingBoil } from "../app/fleetingBoil";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 import { FoundryWordmark } from "./FoundryBrand";
@@ -53,12 +53,12 @@ export function FoundryFooter({
       </div>
       <nav aria-label="Platform">
         <strong>Platform</strong>
-        <a href={glintUrl("/")}>Browser Games</a>
+        <Link to={glintUrl("/")}>Browser Games</Link>
         <Link to="/testing">Playtesting</Link>
         <Link to="/marketplace">Marketplace</Link>
         <Link to="/projects">Projects</Link>
         <Link to="/learning/courses">Courses</Link>
-        <a href={`${ALLOY_ORIGIN}/pulse`}>Team Hubs</a>
+        <Link to={alloyPath("/pulse")}>Team Hubs</Link>
       </nav>
       <nav aria-label="Free Tools">
         <strong>Free Tools</strong>

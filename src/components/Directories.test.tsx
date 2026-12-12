@@ -88,7 +88,7 @@ describe("Directories & 15-per-page pagination", () => {
     expect(projects).toHaveBeenCalledWith(expect.objectContaining({ page: 3, pageSize: 15 }));
   });
 
-  it("renders ProjectsDirectory as a stack of project cards with their open roles", async () => {
+  it("renders ProjectsDirectory as a dense studio table with sticky preview pane", async () => {
     const first: Project = {
       ...data.projects[0],
       id: "proj-1",
@@ -120,45 +120,46 @@ describe("Directories & 15-per-page pagination", () => {
 
     await render(<ProjectsDirectory projects={[first, second]} />);
 
-    const cards = host.querySelectorAll(
-      'ul.project-listings[aria-label="Projects"] > li > article.project-listing'
+    const headers = texts(
+      host.querySelectorAll('table.projects-studio-table[aria-label="Projects"] thead th')
     );
-    expect(cards).toHaveLength(2);
-    const [alloySync, pixelForge] = cards;
-    const title = alloySync.querySelector(".project-listing-head h2 a");
+    expect(headers).toEqual(["Project", "Open Roles", "Terms", "Stage", "Proof"]);
+
+    const rows = host.querySelectorAll("table.projects-studio-table tbody tr.project-table-row");
+    expect(rows).toHaveLength(2);
+    const [alloySync, pixelForge] = rows;
+    const title = alloySync.querySelector(".project-row-title");
     expect(title?.textContent).toBe("Alloy Sync");
     expect(title?.getAttribute("href")).toBe("/projects/proj-1");
-    expect(alloySync.querySelector(".project-listing-cover")?.getAttribute("href")).toBe(
+    expect(alloySync.querySelector(".project-row-thumb")?.getAttribute("href")).toBe(
       "/projects/proj-1"
     );
-    expect(
-      alloySync.querySelector(".project-listing-head .save-control button")?.getAttribute("aria-label")
-    ).toBe("Save project");
-    expect(texts(alloySync.querySelectorAll(".project-listing-pill"))).toEqual([
-      "Developer Tools",
-      "Prototype"
-    ]);
-    expect(alloySync.querySelector(".project-listing-summary")?.textContent).toBe(
+    const rowSaveButton = alloySync.querySelector(".project-row-controls .save-control button");
+    expect(rowSaveButton?.getAttribute("aria-label")).toBe("Save project");
+    expect(rowSaveButton?.classList.contains("icon-button")).toBe(true);
+    expect(rowSaveButton?.textContent?.trim()).toBe("");
+    expect(alloySync.querySelector(".project-row-tagline")?.textContent).toBe(
       "Real-time task sync for AI agent teams"
     );
     const owner = data.profiles.find(profile => profile.id === first.ownerId)!;
-    expect(alloySync.querySelector(".project-listing-byline")?.textContent).toBe(
+    expect(alloySync.querySelector(".project-row-byline")?.textContent).toBe(
       `by ${owner.name} · TypeScript, Rust`
     );
-    expect(alloySync.querySelector(".project-listing-roles h3")?.textContent).toBe("2 open roles");
     expect(
-      texts(alloySync.querySelectorAll('.project-listing-roles ul[aria-label="Open roles on Alloy Sync"] li'))
+      texts(alloySync.querySelectorAll('[aria-label="Open roles on Alloy Sync"] .project-role-badge'))
     ).toEqual(["Rust Engineer", "UI Designer"]);
+    expect(alloySync.querySelector(".project-stage-badge")?.textContent).toBe("Prototype");
 
-    expect(pixelForge.querySelector(".project-listing-head h2 a")?.getAttribute("href")).toBe(
+    expect(pixelForge.querySelector(".project-row-title")?.getAttribute("href")).toBe(
       "/projects/proj-2"
     );
-    expect(texts(pixelForge.querySelectorAll(".project-listing-pill"))).toEqual(["Games", "Beta"]);
-    expect(pixelForge.querySelector(".project-listing-summary")?.textContent).toBe(
-      "Sprite pipeline for indie games"
-    );
-    expect(pixelForge.querySelector(".project-listing-monogram")?.textContent).toBe("PF");
-    expect(pixelForge.querySelector(".project-listing-roles")).toBeNull();
+    expect(pixelForge.querySelector(".project-stage-badge")?.textContent).toBe("Beta");
+    expect(pixelForge.querySelector(".project-row-monogram")?.textContent).toBe("PF");
+    expect(pixelForge.querySelector(".project-row-muted")?.textContent).toBe("Not recruiting");
+
+    const previewPane = host.querySelector('aside[aria-label="Project preview"]')!;
+    expect(previewPane.textContent).toContain("Alloy Sync");
+    expect(previewPane.textContent).toContain("What exists today");
   });
 
   it("renders PeopleDirectory as a grid of person cards with View profile and Message", async () => {
@@ -226,7 +227,7 @@ describe("Directories & 15-per-page pagination", () => {
     );
   });
 
-  it("renders MarketplaceDirectory as a grid of product cards with prices, inspection and the wishlist", async () => {
+  it("renders MarketplaceDirectory as a dense studio grid with click-to-inspect and zero per-card View Product buttons", async () => {
     const product: MarketProduct = {
       id: "prod-1",
       ownerId: "owner-1",
@@ -260,33 +261,31 @@ describe("Directories & 15-per-page pagination", () => {
     );
 
     const cards = host.querySelectorAll(
-      '.market-results > .market-grid[role="group"][aria-label="Marketplace products"] > article.market-card'
+      '.market-results > .market-grid[role="group"][aria-label="Marketplace products"] > article.market-studio-card'
     );
     expect(cards).toHaveLength(1);
     const card = cards[0];
     expect(card.getAttribute("data-category")).toBe("tools-utilities");
+    expect(card.classList.contains("is-selected")).toBe(true);
+    expect(card.querySelector(".market-viewing-badge")?.textContent).toBe("VIEWING");
     expect(card.querySelector(".market-card-category")?.textContent).toBe("Tools & Utilities");
-    const title = card.querySelector(".browse-card-title h2 a");
+    const title = card.querySelector(".market-studio-title a");
     expect(title?.textContent).toBe("The Hive-Coding Playbook");
     expect(title?.getAttribute("href")).toBe("/marketplace/products/prod-1");
-    const creator = card.querySelector(".browse-card-secondary a");
-    expect(creator?.textContent).toBe("Josh Bradford");
-    expect(creator?.getAttribute("href")).toBe("/people/josh");
-    expect(card.querySelector(".browse-card-description")?.textContent).toBe(
-      "A practical guide for teams building software with AI coding agents."
-    );
-    expect(card.querySelector(".market-card-platforms")?.textContent).toBe("Platforms: PDF · Markdown");
-    const xray = card.querySelector(".xray-small");
-    expect(xray?.getAttribute("aria-label")).toBe("Package X-Ray inspected");
-    expect(xray?.textContent).toBe("");
-    expect(xray?.querySelector(".xray-icon")).not.toBeNull();
-    expect(card.querySelector(".browse-card-price")?.textContent).toBe("$15.00");
-    const view = card.querySelector(".browse-card-actions a");
-    expect(view?.textContent).toBe("View Product");
-    expect(view?.getAttribute("href")).toBe("/marketplace/products/prod-1");
-    const wishlist = card.querySelector(".browse-card-actions .market-wishlist");
+    expect(card.querySelector(".market-studio-meta")?.textContent).toContain("Josh Bradford");
+    expect(card.querySelector(".market-studio-meta")?.textContent).toContain("PDF · Markdown");
+    expect(
+      card.querySelector('[aria-label="Package X-Ray inspected"]')?.textContent
+    ).toContain("X-RAY");
+    expect(card.querySelector(".market-studio-price")?.textContent).toBe("$15.00");
+    expect(card.querySelector(".market-split-tag")?.textContent).toBe("SOLO");
+    expect(card.textContent).not.toContain("View Product");
+    const wishlist = card.querySelector(".market-wishlist");
     expect(wishlist?.getAttribute("aria-label")).toBe("Save The Hive-Coding Playbook to Wishlist");
     expect(wishlist?.getAttribute("aria-pressed")).toBe("false");
+
+    const inspector = host.querySelector('aside[aria-label="Listing quick inspector"]')!;
+    expect(inspector.querySelector('a.market-inspector-cta[href="/marketplace/products/prod-1"]')).not.toBeNull();
   });
 
   it("renders the Learning directories (Courses, Resources, Challenges) as index rows", async () => {

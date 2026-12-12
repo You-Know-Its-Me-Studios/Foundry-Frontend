@@ -5,6 +5,11 @@ import { isAuthenticationPath } from "../domain/application";
 import { isPublicPortfolioPath } from "../domain/site-hosts";
 import { FamilyBar } from "../components/FamilyBar";
 import { ShellRailProvider } from "../components/shell/railState";
+import {
+  ShellBreadcrumbProvider,
+  UnifiedShellProvider,
+  useUnifiedShellContext
+} from "../components/shell/shellContext";
 import { FoundryHeader } from "./FoundryHeader";
 import { followPageFragment } from "./fragmentScroll";
 import { HeaderAccount, HeaderDrawerAccount } from "./HeaderAccount";
@@ -35,15 +40,21 @@ import { AmityWidgetHost } from "../amity/AmityWidget";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
+
 export function Layout() {
   return (
-    <ShellRailProvider>
-      <RouteDataProvider>
-        <FoundryLayout />
-      </RouteDataProvider>
-    </ShellRailProvider>
+    <UnifiedShellProvider>
+      <ShellRailProvider>
+        <ShellBreadcrumbProvider>
+          <RouteDataProvider>
+            <FoundryLayout />
+          </RouteDataProvider>
+        </ShellBreadcrumbProvider>
+      </ShellRailProvider>
+    </UnifiedShellProvider>
   );
 }
+
 function protectedEntry(path: string) {
   return (
     /^\/(?:workspace|manage)(?:\/|$)/.test(path) ||
@@ -53,6 +64,7 @@ function protectedEntry(path: string) {
     /^\/learning\/courses\/[^/]+\/(?:lessons|tests)\//.test(path)
   );
 }
+
 function pendingTitle(path: string) {
   if (path === "/marketplace/cart") return "Shopping Cart";
   if (/\/courses\/[^/]+\/edit/.test(path)) return "Course Editor";
@@ -78,6 +90,7 @@ function pendingTitle(path: string) {
     )[path.split("/")[2]] || "Your Workspace"
   );
 }
+
 /** Route-scoped data gate. The shell, navigation and any enclosing frame stay
  * mounted; only the routed content waits, fails inline or shows its refresh. */
 function RouteContent({ children }: { children: ReactNode }) {
@@ -98,6 +111,7 @@ function RouteContent({ children }: { children: ReactNode }) {
     </DataState>
   );
 }
+
 /** While a tab, filter or page of the same route loads, keep the previous
  * content height so the page, its footer and the reader's scroll stay put. */
 function useRetainedHeight(
@@ -123,8 +137,10 @@ function useRetainedHeight(
     return () => observer.disconnect();
   }, [element, pending, identity]);
 }
+
 function FoundryLayout() {
   usePageScroll();
+  const unifiedShell = useUnifiedShellContext();
   const routeData = useRouteData();
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
@@ -132,7 +148,6 @@ function FoundryLayout() {
   const person = usePerson();
   const {
     data,
-    account,
     mfaChallenge,
     application,
     appLoading,
@@ -143,30 +158,46 @@ function FoundryLayout() {
   const { notificationSummary } = useNotificationSummary();
   const { workspace } = useWorkspaceSummary();
   const location = useLocation();
-  // Shared portfolios, business cards, and link-in-bio hubs stand alone, without Foundry's header and footer.
+
+  const isAlloyRoute = /^\/alloy(?:\/|$)/.test(location.pathname);
+  const isGlintRoute = /^\/glint(?:\/|$)/.test(location.pathname);
+  const isGlintFullscreen = /^\/glint\/games\/[^/]+\/play\/?$/.test(location.pathname);
+  const isGlintKidsLocked =
+    /^\/glint\/kids(?:\/|$)/.test(location.pathname) &&
+    !/^\/glint\/kids\/parent(?:\/|$)/.test(location.pathname);
+  const isEmbeddedSurfaceRoute = isAlloyRoute || isGlintRoute;
+  const isLiveRoute = /^\/(?:live|showdowns|build-together)(?:\/|$)/.test(location.pathname);
+
+  // Shared portfolios, business cards, link-in-bio hubs, Glint Kids child sessions, and fullscreen
+  // game runners stand alone without Foundry's top bar, rail, and footer.
   const standalonePage =
     isPublicPortfolioPath(location.pathname) ||
     /^\/card\/[^/]+\/?$/.test(location.pathname) ||
-    location.pathname.startsWith("/links/");
+    location.pathname.startsWith("/links/") ||
+    isGlintFullscreen ||
+    isGlintKidsLocked;
+
   const isHome = location.pathname === "/";
   const signedIn = !!person && !mfaChallenge;
-  const hasRailSession = (!!account || !!person) && !mfaChallenge;
-  const previewLanding =
-    isHome && new URLSearchParams(location.search).get("preview") === "landing";
-  const coldLanding = isHome && (!hasRailSession || previewLanding);
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
   const pageLabel = foundryPageLabel(location.pathname, location.search);
   // WorkspaceLayout applies the route-data gate inside its own frame.
   const workspaceRoute = /^\/workspace(?:\/|$)/.test(location.pathname);
+  const isFullBleed = isEmbeddedSurfaceRoute || isLiveRoute || unifiedShell.fullBleed;
+  const activeApplication = isAlloyRoute ? "alloy" : isGlintRoute ? "glint" : application;
+
   const main = useRef<HTMLElement>(null);
   useRetainedHeight(
     main,
-    routeData.loading && !routeData.hasData && !routeData.error,
+    !isEmbeddedSurfaceRoute && routeData.loading && !routeData.hasData && !routeData.error,
     location.pathname
   );
+
   useLayoutEffect(() => {
+    // Embedded Alloy and Glint surfaces manage their own document branding and titles.
+    if (isEmbeddedSurfaceRoute) return;
     const mainElement = main.current;
     // Page changes arrive as many mutations; the title is worked out once per frame and
     // applied only when it changes.
@@ -211,14 +242,25 @@ function FoundryLayout() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [location.pathname, location.search, pageLabel, initializing, application]);
+  }, [
+    location.pathname,
+    location.search,
+    pageLabel,
+    initializing,
+    application,
+    isEmbeddedSurfaceRoute
+  ]);
+
   useEffect(() => {
+    if (isEmbeddedSurfaceRoute) return;
     const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
     return cancelMetadata;
-  }, [location.pathname, location.search, location.hash]);
+  }, [location.pathname, location.search, location.hash, isEmbeddedSurfaceRoute]);
+
   useEffect(() => {
     return main.current ? followPageFragment(main.current, location.hash) : undefined;
   }, [location.key, location.hash]);
+
   // Alloy's sign-in pages, where Foundry serves Alloy under /alloy: Alloy's bar, no rail.
   if (application === "alloy" && isAuthenticationPath(location.pathname))
     return (
@@ -229,21 +271,25 @@ function FoundryLayout() {
         </main>
       </>
     );
+
+  const isAuthPath = isAuthenticationPath(location.pathname);
+
   const contentArea = (
     <div
-      className={`app-content${isHome ? " foundry-home-content" : ""}`}
-      data-application={application}
+      className={`app-content${isHome ? " foundry-home-content" : ""}${isFullBleed ? " app-content-full-bleed" : ""}`}
+      data-application={activeApplication}
       data-layout={layoutFamily(location.pathname, location.search)}
       data-workspace={workspaceRoute || undefined}
+      data-full-bleed={isFullBleed ? "true" : undefined}
     >
       <main id="main" ref={main}>
-        <PolicyNotices />
+        {!isEmbeddedSurfaceRoute && <PolicyNotices />}
         {/* One persistent boundary: a router transition into a lazily loaded tool keeps the current page visible until it is ready. */}
         <PageLoadingScope resetKey={location.pathname} label={`Loading ${pageLabel}…`}>
           <Suspense fallback={<ContentLoading variant="page" label={`Loading ${pageLabel}…`} />}>
-            {isHome ? (
+            {isEmbeddedSurfaceRoute ? (
               <Outlet />
-            ) : isAuthenticationPath(location.pathname) ? (
+            ) : isHome || isAuthPath ? (
               <Outlet />
             ) : initializing ? (
               <PageFrame className="operational-page app-initialization" aria-busy={!loadError}>
@@ -277,35 +323,39 @@ function FoundryLayout() {
           </Suspense>
         </PageLoadingScope>
       </main>
-      {!isHome && !standalonePage && <FoundryFooter compact={workspaceRoute} />}
+      {!isHome && !standalonePage && !isEmbeddedSurfaceRoute && (
+        <FoundryFooter compact={workspaceRoute} />
+      )}
     </div>
   );
-  const isAuthPath = isAuthenticationPath(location.pathname);
+
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <MaintenanceNotice />
-      {application === "foundry" && <MessagesHost />}
-      {application === "foundry" && signedIn && !standalonePage && !isAuthPath && (
-        <AmityWidgetHost surface="foundry" />
-      )}
+      {application === "foundry" && !isEmbeddedSurfaceRoute && <MessagesHost />}
+      {application === "foundry" &&
+        !isEmbeddedSurfaceRoute &&
+        signedIn &&
+        !standalonePage &&
+        !isAuthPath && <AmityWidgetHost surface="foundry" />}
       {!standalonePage && (
         <FoundryHeader
           pathname={location.pathname}
           signedIn={signedIn}
-          home={hasRailSession ? "/workspace" : "/"}
-          coldLanding={coldLanding}
+          home="/"
+          studioName={signedIn ? person?.name : undefined}
           alloy={alloyEntry}
           unread={alloyUnread}
           unreadError={alloyUnreadError}
-          account={coldLanding && !signedIn && !mfaChallenge ? undefined : <HeaderAccount />}
+          account={<HeaderAccount />}
           drawerAccount={<HeaderDrawerAccount />}
           notificationCount={notificationSummary?.unread}
           workspace={workspace}
-          desktopRail={!isAuthPath && !coldLanding}
-          phoneNav={!isAuthPath && !coldLanding}
+          desktopRail={!isAuthPath}
+          phoneNav={!isAuthPath}
         />
       )}
       {contentArea}

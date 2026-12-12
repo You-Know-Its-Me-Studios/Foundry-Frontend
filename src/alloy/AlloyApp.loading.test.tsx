@@ -109,6 +109,11 @@ vi.mock("../uploads/UploadManager", () => ({ UploadManagerHost: () => null }));
 vi.mock("../usage/UsageLimitNotice", () => ({ UsageLimitNotice: () => null }));
 import { AlloyApp } from "./AlloyApp";
 import { AlloyCommandPalette } from "./AlloyCommandPalette";
+import {
+  ShellBreadcrumbProvider,
+  UnifiedShellProvider,
+  useCurrentShellBreadcrumb
+} from "../components/shell/shellContext";
 import { AgentAccessSettings } from "./AgentAccess";
 import {
   countInboxAttention,
@@ -523,4 +528,46 @@ it("does not double-count an incoming pending DM request across Messages, Attent
   expect(countInboxMessages(mixedHome, "me")).toBe(2);
   expect(countInboxAttention(mixedHome, "me")).toBe(1);
   expect(countInboxBadge(mixedHome, "me")).toBe(3);
+});
+
+it("omits duplicate FamilyBar, AppRail, and PhoneNav when mounted inside Foundry's unified Layout and publishes breadcrumbs", async () => {
+  function BreadcrumbProbe() {
+    const segments = useCurrentShellBreadcrumb();
+    return <output data-testid="shell-crumb">{segments?.map(s => s.label).join(" / ") || ""}</output>;
+  }
+  mocks.alloy = {
+    ...mocks.alloy,
+    home: {
+      ...home,
+      communities: [
+        { id: "orbit", name: "Orbit Crew", joined: true, template: "project", ownerId: "me", permissions: { owner: true }, roles: [], visibility: "private", description: "" }
+      ]
+    }
+  };
+  await act(async () =>
+    root.render(
+      <UnifiedShellProvider>
+        <ShellBreadcrumbProvider>
+          <BreadcrumbProbe />
+          <MemoryRouter initialEntries={["/alloy/communities/orbit?view=board"]}>
+            <Routes>
+              <Route path="alloy/*" element={<AlloyApp />} />
+            </Routes>
+          </MemoryRouter>
+        </ShellBreadcrumbProvider>
+      </UnifiedShellProvider>
+    )
+  );
+  expect(container.querySelector(".family-bar")).toBeNull();
+  expect(container.querySelector(".app-rail")).toBeNull();
+  expect(container.querySelector(".phone-tabs")).toBeNull();
+  expect(container.querySelector(".alloy-embedded")).not.toBeNull();
+  const hubHeader = container.querySelector(".alloy-hub-header");
+  expect(hubHeader?.textContent).toContain("Board");
+  expect(hubHeader?.textContent).toContain("Workbench");
+  expect(hubHeader?.textContent).toContain("Pulse");
+  expect(hubHeader?.textContent).toContain("Amity AI");
+  expect(container.querySelector('[data-testid="shell-crumb"]')?.textContent).toBe(
+    "Alloy / Hubs / Orbit Crew / Board"
+  );
 });

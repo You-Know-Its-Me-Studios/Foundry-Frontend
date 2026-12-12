@@ -1,20 +1,21 @@
-/* Foundry's shell. The family bar, the rail and the phone navigation are the shared ones
- * (styles/family.css, components/shell/shell.css), and the bar's search is the platform search
- * (components/search); this file places them around Foundry's pages.
- * - The rail sits fixed under the bar on the left, and the page beside it, so the edge-rendered
- *   pages need no wrapper around their content. */
+/* Concept 9 unified Foundry shell placement:
+ * - Full-height left siderail (.foundry-rail) fixed from top: 0 to bottom: 0 beside both the
+ *   slim 48px breadcrumb top bar and the main page content (.app-content).
+ * - Full-bleed routes (Alloy hubs/Kanban, Glint Arcade/Runner, Live Theater) fill the available
+ *   canvas cleanly without cramped max-width boxing. */
 :root {
-  /* What stays on screen while the page scrolls: the slim 52px top bar and the 1px hairline under it. */
-  --site-header-height: calc(var(--family-bar-height, 52px) + 1px);
+  /* What stays sticky on screen while scrolling: the slim 48px top bar + 1px hairline. */
+  --site-header-height: calc(var(--family-bar-height, 48px) + 1px);
 }
 
-/* ---------- The rail beside the page ---------- */
-/* Pinned by its top only: the shared rail's own height (the window under the bar) holds it, and
- * its list scrolls inside. Pinning the bottom too let a long list push the rail up under the bar. */
+/* ---------- Full-height left siderail beside the top bar and page ---------- */
 .foundry-rail {
   position: fixed;
-  top: var(--site-header-height);
+  top: 0;
+  bottom: 0;
   left: 0;
+  z-index: 55;
+  height: 100dvh;
 }
 .foundry-rail ~ .app-content {
   margin-inline-start: var(--app-rail-width);
@@ -28,6 +29,21 @@
 .app-content > main {
   min-height: 60dvh;
   container: page / inline-size;
+}
+.app-content.app-content-full-bleed,
+.app-content[data-full-bleed="true"] {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--site-header-height, 49px));
+}
+.app-content.app-content-full-bleed > main,
+.app-content[data-full-bleed="true"] > main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: calc(100dvh - var(--site-header-height, 49px));
+  width: 100%;
+  min-width: 0;
 }
 .workspace-main {
   min-width: 0;
