@@ -54,8 +54,10 @@ it("renders the unified collapsible left siderail and slim breadcrumb top bar on
   expect(host.querySelector(".app-rail.foundry-rail")).not.toBeNull();
   expect(host.querySelector(".phone-tabs")).not.toBeNull();
 
-  // Brand lockup at top of rail links to / Discover.
+  // Brand lockup at top of rail links to / Discover using the real split-blade Foundry mark directly (no yellow tile wrapper).
   expect(host.querySelector(".app-rail-head .app-rail-brand")?.getAttribute("href")).toBe("/");
+  expect(host.querySelector(".app-rail-head .app-rail-brand-tile")).toBeNull();
+  expect(host.querySelector(".app-rail-head .app-rail-brand > svg.foundry-brand-mark.app-rail-brand-mark")).not.toBeNull();
   expect(host.querySelector(".app-rail-head .app-rail-brand-name")?.textContent).toBe("Foundry");
   expect(host.querySelector(".app-rail-head .app-rail-brand-sub")).toBeNull();
 
@@ -77,9 +79,22 @@ it("renders the unified collapsible left siderail and slim breadcrumb top bar on
 it("organizes all 4 studio groups with single-domain in-app routes, LIVE badge, unread count, and zero external subdomain jumps", () => {
   const host = render("/projects", { signedIn: false, unread: 4 });
 
-  for (const group of ["Foundry", "Alloy", "Glint", "Your Studio"]) {
-    expect(host.querySelector(`.app-rail [role="group"][aria-label="${group}"]`)).not.toBeNull();
+  for (const [group, surface] of [
+    ["Foundry", "foundry"],
+    ["Alloy", "alloy"],
+    ["Glint", "glint"],
+    ["Your Studio", "foundry"]
+  ] as const) {
+    const node = host.querySelector(`.app-rail [role="group"][aria-label="${group}"]`);
+    expect(node).not.toBeNull();
+    expect(node?.getAttribute("data-surface")).toBe(surface);
   }
+  expect(host.querySelector('.app-rail a[href="/glint/studio"]')?.getAttribute("data-surface")).toBe(
+    "glint-studio"
+  );
+  expect(host.querySelector('.app-rail-foot a[href="/pricing"]')?.getAttribute("data-surface")).toBe(
+    "foundry"
+  );
 
   expect(hrefs(host.querySelectorAll(".app-rail .app-rail-scroll a"))).toEqual([
     ...foundryCore,
@@ -267,6 +282,8 @@ it("leaves the rail and tabs out of sign-in pages while showing compact top-bar 
   expect(host.querySelector(".family-bar")?.hasAttribute("data-has-rail")).toBe(false);
   expect(host.querySelector(".family-bar-rail-toggle")).toBeNull();
   expect(host.querySelector(".family-bar-brand.is-visible")?.getAttribute("href")).toBe("/");
+  expect(host.querySelector(".family-bar-brand-tile")).toBeNull();
+  expect(host.querySelector(".family-bar-brand > svg.foundry-brand-mark.family-bar-brand-mark")).not.toBeNull();
   expect(host.querySelector(".app-rail, .phone-tabs")).toBeNull();
 });
 

@@ -118,23 +118,10 @@
   color: var(--family-bar-ink);
   text-decoration: none;
 }
-.family-bar-brand-tile {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  background: var(--accent);
-}
 .family-bar-brand-mark.foundry-brand-mark {
-  --foundry-wing-1: #141418;
-  --foundry-wing-2: #141418;
-  --foundry-wing-3: #141418;
-  --foundry-stem-1: #141418;
-  --foundry-stem-2: #141418;
-  width: 14px;
-  height: 14px;
+  width: 22px;
+  height: 22px;
+  flex: none;
 }
 .family-bar-brand-word {
   font: 700 14.5px/1 var(--font-sans);

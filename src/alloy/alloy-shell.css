@@ -853,7 +853,7 @@
 }
 .alloy-app .alloy-embedded-tab.is-active,
 .alloy-app .alloy-embedded-tab[aria-current="page"] {
-  border-bottom-color: var(--accent, var(--alloy-accent));
+  border-bottom-color: var(--surface-accent, var(--app-alloy-accent));
   color: var(--ink, var(--alloy-text));
   font-weight: 600;
 }
@@ -868,8 +868,8 @@
 .alloy-app .alloy-embedded-badge {
   padding: 1px 6px;
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--surface-accent, var(--app-alloy-accent));
+  color: var(--surface-on-accent, var(--app-alloy-on-accent));
   font: 700 11px/1.4 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }

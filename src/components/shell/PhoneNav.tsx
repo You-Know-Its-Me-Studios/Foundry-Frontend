@@ -188,6 +188,7 @@ export function PhoneNav({
                     key={item.key}
                     to={item.to}
                     prefetch="intent"
+                    data-surface={SWITCHER_SURFACE[item.key]}
                     className={`family-switch-pill${active ? " is-current" : ""}`}
                     aria-current={active ? "page" : undefined}
                     onClick={close}
@@ -230,7 +231,12 @@ export function PhoneNav({
           {groups
             .filter(group => group.items.length)
             .map(group => (
-              <section key={group.id} className="phone-drawer-group" aria-label={group.label || label}>
+              <section
+                key={group.id}
+                className="phone-drawer-group"
+                data-surface={group.surface}
+                aria-label={group.label || label}
+              >
                 <h3>{group.label || label}</h3>
                 {group.items.map(item => (
                   <ShellLink key={item.href} item={item} className="phone-drawer-link" onClick={close}>

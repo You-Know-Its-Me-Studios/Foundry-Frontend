@@ -78,23 +78,10 @@
   color: var(--ink);
   text-decoration: none;
 }
-.app-rail-brand-tile {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
+.app-rail-brand-mark.foundry-brand-mark {
   width: 24px;
   height: 24px;
-  border-radius: 5px;
-  background: var(--accent);
-}
-.app-rail-brand-mark.foundry-brand-mark {
-  --foundry-wing-1: #141418;
-  --foundry-wing-2: #141418;
-  --foundry-wing-3: #141418;
-  --foundry-stem-1: #141418;
-  --foundry-stem-2: #141418;
-  width: 14px;
-  height: 14px;
+  flex: none;
 }
 .app-rail-brand-copy {
   display: flex;
@@ -233,8 +220,8 @@
   text-decoration: none;
 }
 
-/* Concept 9 + Concept 7 active state: crisp surface-2 pill with 1px line-strong border
- * and sharp 3px #FCC800 Signal Yellow left bar. Zero inset shadows, zero full-yellow blocks. */
+/* Active state: crisp surface-2 pill with 1px line-strong border and a sharp 3px
+ * per-surface left bar (Foundry Signal Yellow, Alloy Teal, Glint Lime, Glint Studio Emerald). */
 .app-rail-item[aria-current] {
   border-color: var(--line-strong);
   background: var(--surface-2);
@@ -250,7 +237,7 @@
   left: -1px;
   width: 3px;
   border-radius: 0 2px 2px 0;
-  background: var(--accent);
+  background: var(--surface-accent, var(--accent));
 }
 .app-rail-icon {
   position: relative;
@@ -266,7 +253,7 @@
   color: var(--ink);
 }
 .app-rail-item[aria-current] .app-rail-icon {
-  color: var(--ink);
+  color: var(--surface-accent-text, var(--accent-text));
   filter: none;
 }
 .app-rail-icon > :is(svg, img) {
@@ -285,8 +272,8 @@
   width: 18px;
   height: 18px;
   border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--surface-accent, var(--accent));
+  color: var(--surface-on-accent, var(--on-accent));
   font: 700 10.5px/1 var(--font-sans);
   letter-spacing: -0.02em;
 }
@@ -304,8 +291,8 @@
   box-sizing: border-box;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--surface-accent, var(--accent));
+  color: var(--surface-on-accent, var(--on-accent));
   font: 700 10.5px/17px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -803,8 +790,22 @@ button.phone-drawer-link {
   cursor: pointer;
 }
 .phone-drawer-link[aria-current] {
+  position: relative;
   background: var(--surface-2);
   font-weight: 600;
+}
+.phone-drawer-link[aria-current]::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--surface-accent, var(--accent));
+}
+.phone-drawer-link[aria-current] .phone-drawer-icon {
+  color: var(--surface-accent-text, var(--accent-text));
 }
 .phone-drawer-link > svg,
 .phone-drawer-icon,

@@ -208,6 +208,7 @@ export function AppRail({
             <div
               key={group.id}
               className="app-rail-group app-rail-group-collapsible"
+              data-surface={group.surface}
               role="group"
               aria-label={groupLabel}
             >
@@ -249,6 +250,7 @@ export function AppRail({
           <div
             key={group.id}
             className="app-rail-group"
+            data-surface={group.surface}
             role="group"
             aria-label={group.label || undefined}
           >

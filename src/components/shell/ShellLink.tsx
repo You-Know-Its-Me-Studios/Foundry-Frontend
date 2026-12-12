@@ -26,6 +26,8 @@ export type ShellLinkItem = {
     label: string;
     tone?: "live" | "accent" | "neutral";
   };
+  /** Optional product surface identity override for this destination's active highlight and badge. */
+  surface?: FamilySurface;
   /** Another app's page (or this app on another host): an ordinary link, in this tab. */
   crossApp?: boolean;
   /** Load the page's code and data once the person clearly means to open it. */
@@ -35,6 +37,8 @@ export type ShellLinkItem = {
 export type ShellGroup = {
   id: string;
   label?: string;
+  /** Product surface identity applied to this navigation group (Foundry, Alloy, Glint, Glint Studio). */
+  surface?: FamilySurface;
   items: ShellLinkItem[];
   /** Collapses the group behind a one-click disclosure header (e.g. Day-1 "Start Creating"). */
   collapsible?: boolean;
@@ -83,6 +87,7 @@ export function ShellLink({
   const props = {
     className,
     "aria-current": current,
+    "data-surface": item.surface,
     onClick,
     onPointerEnter,
     onPointerLeave,

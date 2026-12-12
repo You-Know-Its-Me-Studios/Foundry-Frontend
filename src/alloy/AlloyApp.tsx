@@ -258,12 +258,19 @@ function AlloyEmbeddedBar({
 }
 
 function AlloyContent({ embedded }: { embedded: boolean }) {
-  useLayoutEffect(() => {
-    document.documentElement.removeAttribute("data-alloy-startup");
-  }, []);
   const { appLoading, loadError, refresh, mfaChallenge, account } = useApp();
   const person = usePerson(),
     location = useLocation();
+  useLayoutEffect(() => {
+    document.documentElement.removeAttribute("data-alloy-startup");
+  }, []);
+  useLayoutEffect(() => {
+    (
+      window as Window & {
+        applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
+      }
+    ).applyApplicationBranding?.(location.pathname, document);
+  }, [location.pathname]);
   const routePath = legacyAlloyPath(location.pathname);
   const signedOutBreadcrumb: ShellBreadcrumbInput[] = /^\/alloy\/(?:pulse|home|posts|people)(?:\/|$)/.test(routePath)
     ? [{ label: "Alloy", href: "/alloy" }, { label: "Pulse" }]

@@ -5,11 +5,11 @@
  *   - One warm industrial palette, light and dark, keyed by [data-theme]. application-branding.js
  *     sets it on <html> before paint; light is the default without it. Warm Bone in light,
  *     Matte Charcoal-Slate in dark, with crisp 1px hairline borders and zero glass/aurora gimmicks.
- *   - One primary brand/action accent across all apps and both modes: Industrial Signal Yellow
- *     (--accent: #fcc800, --on-accent: #141418 black ink). Bare links take --accent-text (#8a6200
- *     on light, #fcc800 on dark). Live / blocker indicators take --live-signal (#fc5810).
- *   - Subtle per-surface secondary identity tokens (--surface-accent, --surface-accent-text) are
- *     keyed by [data-surface] for room badges and labels.
+ *   - One accent per product room, keyed by [data-surface]: Foundry Signal Yellow (#fcc800,
+ *     black ink), Alloy Teal (#0d8278 light / #2dd4bf dark), Glint Electric Lime (#65a30d light /
+ *     #a3e635 dark), Glint Studio Emerald (#057a55 light / #34d399 dark), Glint Kids Teal
+ *     (#0f766e light / #2dd4bf dark). Bare links take --accent-text; live/blocker cues take
+ *     --live-signal (#fc5810).
  *   - One type family, IBM Plex: Sans for reading and controls, Sans Condensed for headings and
  *     display, Mono for code.
  *   - One shape scale: 4px for tags and small chips, 6px for controls, buttons, inputs, menus and
@@ -92,20 +92,14 @@
   --glow-2: transparent;
   --glow-3: transparent;
 
-  /* Primary industrial brand/action accent across all apps and both modes (black ink on yellow). */
-  --accent: #fcc800;
-  --accent-hover: #e5b500;
-  --accent-pressed: #cca000;
-  --on-accent: #141418;
-
   /* Vermilion signal strictly for LIVE badges, active tally dots, and blockers. */
   --live-signal: #fc5810;
   --live-signal-ink: #ffffff;
 
-  /* Bar indicator accents for each room. */
+  /* Bar indicator accents for each room (light defaults; dark overrides below). */
   --app-foundry-bar-accent: #fcc800;
   --app-alloy-bar-accent: #0d8278;
-  --app-glint-bar-accent: #4d7c0f;
+  --app-glint-bar-accent: #65a30d;
   --app-glint-studio-bar-accent: #057a55;
   --app-kids-bar-accent: #0f766e;
 }
@@ -124,11 +118,6 @@
   --line: rgba(20, 20, 24, 0.11);
   --line-strong: rgba(20, 20, 24, 0.22);
 
-  /* Accessible text accent on light warm bone/paper grounds. */
-  --accent-text: #8a6200;
-  --accent-tint: rgba(252, 200, 0, 0.18);
-  --accent-border: rgba(138, 98, 0, 0.34);
-  --accent-border-strong: rgba(138, 98, 0, 0.56);
   --live-signal-bg: rgba(252, 88, 16, 0.12);
   --live-signal-text: #c23d04;
 
@@ -198,11 +187,6 @@
   --line: rgba(236, 232, 224, 0.1);
   --line-strong: rgba(236, 232, 224, 0.2);
 
-  /* Signal Yellow reads directly at high contrast on charcoal/graphite dark grounds. */
-  --accent-text: #fcc800;
-  --accent-tint: rgba(252, 200, 0, 0.14);
-  --accent-border: rgba(252, 200, 0, 0.36);
-  --accent-border-strong: rgba(252, 200, 0, 0.56);
   --live-signal-bg: rgba(252, 88, 16, 0.16);
   --live-signal-text: #ff7c43;
 
@@ -265,34 +249,48 @@
   --app-kids-glow-3: transparent;
 }
 
-/* ---------- Per-surface identity: primary accent stays unified Signal Yellow across all apps;
- * subtle secondary room badges read --surface-accent / --surface-accent-text. ---------- */
+/* ---------- Per-surface identity: the one accent that shifts subtly per room ---------- */
 :root,
 [data-surface="foundry"] {
+  --accent: var(--app-foundry-accent);
+  --on-accent: var(--app-foundry-on-accent);
+  --accent-text: var(--app-foundry-accent-text);
   --surface-accent: var(--app-foundry-accent);
   --surface-on-accent: var(--app-foundry-on-accent);
   --surface-accent-text: var(--app-foundry-accent-text);
   --bar-accent: var(--app-foundry-bar-accent);
 }
 [data-surface="alloy"] {
+  --accent: var(--app-alloy-accent);
+  --on-accent: var(--app-alloy-on-accent);
+  --accent-text: var(--app-alloy-accent-text);
   --surface-accent: var(--app-alloy-accent);
   --surface-on-accent: var(--app-alloy-on-accent);
   --surface-accent-text: var(--app-alloy-accent-text);
   --bar-accent: var(--app-alloy-bar-accent);
 }
 [data-surface="glint"] {
+  --accent: var(--app-glint-accent);
+  --on-accent: var(--app-glint-on-accent);
+  --accent-text: var(--app-glint-accent-text);
   --surface-accent: var(--app-glint-accent);
   --surface-on-accent: var(--app-glint-on-accent);
   --surface-accent-text: var(--app-glint-accent-text);
   --bar-accent: var(--app-glint-bar-accent);
 }
 [data-surface="glint-studio"] {
+  --accent: var(--app-glint-studio-accent);
+  --on-accent: var(--app-glint-studio-on-accent);
+  --accent-text: var(--app-glint-studio-accent-text);
   --surface-accent: var(--app-glint-studio-accent);
   --surface-on-accent: var(--app-glint-studio-on-accent);
   --surface-accent-text: var(--app-glint-studio-accent-text);
   --bar-accent: var(--app-glint-studio-bar-accent);
 }
 [data-surface="kids"] {
+  --accent: var(--app-kids-accent);
+  --on-accent: var(--app-kids-on-accent);
+  --accent-text: var(--app-kids-accent-text);
   --surface-accent: var(--app-kids-accent);
   --surface-on-accent: var(--app-kids-on-accent);
   --surface-accent-text: var(--app-kids-accent-text);
@@ -300,15 +298,26 @@
 }
 :root,
 [data-surface] {
-  --accent: #fcc800;
-  --accent-hover: #e5b500;
-  --accent-pressed: #cca000;
-  --on-accent: #141418;
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--accent-shift));
+  --accent-pressed: color-mix(in srgb, var(--accent) 78%, var(--accent-shift));
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, var(--surface-1));
+  --accent-border: color-mix(in srgb, var(--accent) 36%, var(--line));
+  --accent-border-strong: color-mix(in srgb, var(--accent) 56%, var(--line-strong));
   --glow: transparent;
   --glow-2: transparent;
   --glow-3: transparent;
   --shadow-glow: none;
   --shadow-glow-soft: none;
+}
+/* Signal Yellow borders on Warm Bone light paper use deeper ochre so hairlines stay crisp. */
+:root:not([data-theme="dark"]):not([data-surface]),
+:root:not([data-theme="dark"])[data-surface="foundry"],
+[data-theme="light"]:not([data-surface]),
+[data-theme="light"][data-surface="foundry"],
+:root:not([data-theme="dark"]) [data-surface="foundry"],
+[data-theme="light"] [data-surface="foundry"] {
+  --accent-border: rgba(138, 98, 0, 0.34);
+  --accent-border-strong: rgba(138, 98, 0, 0.56);
 }
 
 /* Universal low-specificity base resets shared by all 3 surface entry points. */

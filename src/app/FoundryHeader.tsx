@@ -266,6 +266,7 @@ function unifiedDesktopRail({
     {
       id: "foundry",
       label: "Foundry",
+      surface: "foundry",
       items: [
         link("/", "Discover", icon(Compass)),
         link("/projects", "Projects & Recruiting", icon(Briefcase)),
@@ -280,6 +281,7 @@ function unifiedDesktopRail({
     {
       id: "alloy",
       label: "Alloy",
+      surface: "alloy",
       items: [
         link("/alloy", "Hubs", icon(Stack), {
           count: unread > 0 && !unreadError ? unread : undefined
@@ -291,17 +293,19 @@ function unifiedDesktopRail({
     {
       id: "glint",
       label: "Glint",
+      surface: "glint",
       items: [
         link("/glint", "Arcade", icon(GameController)),
         link("/glint/jams", "Game Jams", icon(Trophy)),
         link("/glint/rooms", "Rooms", icon(UsersThree)),
-        link("/glint/studio", "Studio & SDK", icon(Cube))
+        link("/glint/studio", "Studio & SDK", icon(Cube), { surface: "glint-studio" })
       ]
     },
     signedIn
       ? {
           id: "studio",
           label: "Your Studio",
+          surface: "foundry",
           items: [
             link("/workspace", "Workspace", icon(SquaresFour)),
             link("/workspace/settings", "Settings", icon(GearSix))
@@ -310,6 +314,7 @@ function unifiedDesktopRail({
       : {
           id: "studio",
           label: "Your Studio",
+          surface: "foundry",
           items: [
             {
               href: signIn,
@@ -320,7 +325,7 @@ function unifiedDesktopRail({
         }
   ];
 
-  const footerLinks = [link("/pricing", "Pricing", icon(Tag))];
+  const footerLinks = [link("/pricing", "Pricing", icon(Tag), { surface: "foundry" })];
 
   return { groups, footerLinks };
 }
@@ -351,24 +356,26 @@ function unifiedMobileNav({
 
   const tabs: ShellLinkItem[] = signedIn
     ? [
-        link("/", "Discover", icon(Compass)),
-        link("/projects", "Projects", icon(Briefcase)),
-        link("/marketplace", "Market", icon(ShoppingBag)),
+        link("/", "Discover", icon(Compass), { surface: "foundry" }),
+        link("/projects", "Projects", icon(Briefcase), { surface: "foundry" }),
+        link("/marketplace", "Market", icon(ShoppingBag), { surface: "foundry" }),
         link("/workspace", "Workspace", icon(SquaresFour), {
+          surface: "foundry",
           current: path === "/workspace" ? "page" : path.startsWith("/workspace/") ? "true" : undefined
         })
       ]
     : [
-        link("/", "Discover", icon(Compass)),
-        link("/projects", "Projects", icon(Briefcase)),
-        link("/testing", "Testing", icon(Flask)),
-        link("/marketplace", "Market", icon(ShoppingBag))
+        link("/", "Discover", icon(Compass), { surface: "foundry" }),
+        link("/projects", "Projects", icon(Briefcase), { surface: "foundry" }),
+        link("/testing", "Testing", icon(Flask), { surface: "foundry" }),
+        link("/marketplace", "Market", icon(ShoppingBag), { surface: "foundry" })
       ];
 
   const groups: ShellGroup[] = [
     {
       id: "mobile-foundry",
       label: "Foundry",
+      surface: "foundry",
       items: [
         ...(signedIn ? [link("/testing", "Testing Suite", icon(Flask))] : []),
         link("/live", "Live & Play", icon(Play), { badge: { label: "LIVE", tone: "live" } }),
@@ -379,6 +386,7 @@ function unifiedMobileNav({
     {
       id: "mobile-alloy",
       label: "Alloy",
+      surface: "alloy",
       items: [
         link("/alloy", "Hubs", icon(Stack)),
         link("/alloy/pulse", "Pulse", icon(Pulse)),
@@ -388,16 +396,18 @@ function unifiedMobileNav({
     {
       id: "mobile-glint",
       label: "Glint",
+      surface: "glint",
       items: [
         link("/glint", "Arcade", icon(GameController)),
         link("/glint/jams", "Game Jams", icon(Trophy)),
         link("/glint/rooms", "Rooms", icon(UsersThree)),
-        link("/glint/studio", "Studio & SDK", icon(Cube))
+        link("/glint/studio", "Studio & SDK", icon(Cube), { surface: "glint-studio" })
       ]
     },
     {
       id: "mobile-more",
       label: "More",
+      surface: "foundry",
       items: signedIn
         ? [link("/pricing", "Pricing", icon(Tag))]
         : [link("/pricing", "Pricing", icon(Tag)), link("/help", "Help & Docs", icon(Question))]
@@ -483,9 +493,7 @@ export function FoundryHeader({
       aria-label="Foundry Home"
       title={studioName ? `Foundry · ${studioName}` : "Foundry"}
     >
-      <span className="app-rail-brand-tile" aria-hidden="true">
-        <FoundryMark className="app-rail-brand-mark" decorative />
-      </span>
+      <FoundryMark className="app-rail-brand-mark" decorative />
       <span className="app-rail-brand-copy">
         <span className="app-rail-brand-name">Foundry</span>
         {signedIn && studioName && <span className="app-rail-brand-sub">{studioName}</span>}

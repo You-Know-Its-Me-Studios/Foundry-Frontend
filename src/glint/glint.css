@@ -5346,7 +5346,7 @@
 }
 .glint-embedded-tab.is-active,
 .glint-embedded-tab[aria-current="page"] {
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--surface-accent, var(--app-glint-accent));
   color: var(--ink);
   font-weight: 600;
 }

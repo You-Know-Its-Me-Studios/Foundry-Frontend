@@ -1048,28 +1048,8 @@ td {
   background: var(--foundry-panel);
 }
 
-/* ---------- Unified Concept 7 Brand Wordmark & Search Focus ---------- */
-/* Overrides legacy indigo brand mark colors so the Foundry mark carries Signal Yellow + crisp ink
- * across light and dark themes everywhere (top bar, footer, auth, marketing). */
-:root:not([data-theme="dark"]) :is(.foundry-brand-mark, .foundry-wordmark),
-[data-theme="light"] :is(.foundry-brand-mark, .foundry-wordmark) {
-  --foundry-wing-1: #fcc800;
-  --foundry-wing-2: #e5b500;
-  --foundry-wing-3: #cca000;
-  --foundry-stem-1: #141418;
-  --foundry-stem-2: #141418;
-  --foundry-word-ink: #141418;
-}
-:root[data-theme="dark"] :is(.foundry-brand-mark, .foundry-wordmark),
-[data-theme="dark"] :is(.foundry-brand-mark, .foundry-wordmark) {
-  --foundry-wing-1: #fcc800;
-  --foundry-wing-2: #fcc800;
-  --foundry-wing-3: #e5b500;
-  --foundry-stem-1: #ece8e0;
-  --foundry-stem-2: #b2b6bc;
-  --foundry-word-ink: #ece8e0;
-}
-/* Keep platform search focus crisp without legacy indigo glow halos. */
+/* ---------- Platform Search Focus ---------- */
+/* Keep platform search focus crisp without legacy glow halos. */
 .family-bar .platform-search .platform-search-input {
   height: var(--control-36);
   box-shadow: none;

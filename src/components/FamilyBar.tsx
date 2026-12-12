@@ -180,9 +180,7 @@ export function FamilyBar({
             aria-label="Foundry Home"
             title="Foundry"
           >
-            <span className="family-bar-brand-tile" aria-hidden="true">
-              <FoundryMark className="family-bar-brand-mark" decorative />
-            </span>
+            <FoundryMark className="family-bar-brand-mark" decorative />
             {!hasRail && <span className="family-bar-brand-word">Foundry</span>}
           </Link>
           {resolvedCrumbs.length > 0 && (

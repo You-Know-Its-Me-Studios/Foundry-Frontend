@@ -6,6 +6,7 @@
 /* Colours are mapped where the theme is set: the Alloy root, and any Alloy island that sets its
  * own data-theme. Alloy's shell, panes and dialogs inherit the resolved colours. */
 :root[data-surface="alloy"],
+[data-surface="alloy"],
 [data-surface="alloy"][data-theme] {
   --alloy-bg: var(--ground);
   --alloy-canvas: var(--ground);
