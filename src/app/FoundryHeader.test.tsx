@@ -16,6 +16,7 @@ const alloyApp = "https://alloy.joinfoundry.xyz";
 const localAlloy = "/alloy";
 const glintApp = "/glint/";
 const explore = ["/projects", "/testing", "/marketplace", "/learning/courses", "/people"];
+const liveAndPlay = ["/live", "/showdowns", "/build-together", "/series", "/sprints", "/kits"];
 const visitorMore = ["/pricing", "/help/foundry/how-it-works", "/help"];
 
 const emptyWorkspace: WorkspaceSummary = {
@@ -159,10 +160,14 @@ it("renders a minimal cold marketing top bar and mobile slide-over sheet on sign
   liveHost.remove();
 });
 
-it("gives a visitor Explore and compact More on the rail, Sign In and Sign Up in the bar", () => {
+it("gives a visitor Explore, Live & Play, and compact More on the rail, Sign In and Sign Up in the bar", () => {
   for (const pathname of [...explore, ...visitorMore]) {
     const host = render(pathname, { alloy: alloyApp });
-    expect(hrefs(host.querySelectorAll(".app-rail .app-rail-scroll a"))).toEqual([...explore, ...visitorMore]);
+    expect(hrefs(host.querySelectorAll(".app-rail .app-rail-scroll a"))).toEqual([
+      ...explore,
+      ...liveAndPlay,
+      ...visitorMore
+    ]);
     expect(host.querySelector(`.app-rail a[href="${pathname}"]`)?.getAttribute("aria-current")).toBe("page");
     expect(host.querySelector('[role="group"][aria-label="Workspace"]')).toBeNull();
     expect(host.querySelector('.family-bar-actions a[href="/sign-in?app=foundry"]')?.textContent).toBe("Sign In");

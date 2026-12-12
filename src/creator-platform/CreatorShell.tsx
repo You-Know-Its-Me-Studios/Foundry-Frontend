@@ -3,12 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { setThemePreference, useTheme } from "../app/theme";
 import { Link } from "../components/ApplicationNavigation";
-import { PageNotFound } from "../components/PageNotFound";
-import { ContentLoading } from "../components/ui";
-import { getCreatorPlatformStatus, type CreatorPlatformStatus } from "./api";
 import "./creator-platform.css";
-
-export const STEALTH_HUB_PATH = "/_foundry-forge-7x9k";
 
 export type CreatorSurfaceKey =
   | "hub"
@@ -22,6 +17,7 @@ export type CreatorSurfaceKey =
 export type CreatorRegister = "theater" | "editorial" | "series";
 
 const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string }[] = [
+  { key: "hub", label: "Discover", to: "/creator" },
   { key: "live", label: "Live", to: "/live" },
   { key: "showdowns", label: "Showdowns", to: "/showdowns" },
   { key: "build-together", label: "Build Together", to: "/build-together" },
@@ -80,40 +76,6 @@ export function CreatorShell({
   const me = usePerson();
   const theme = useTheme();
   const location = useLocation();
-  const [status, setStatus] = useState<CreatorPlatformStatus | null>(null);
-  const [checking, setChecking] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    setChecking(true);
-    getCreatorPlatformStatus()
-      .then((res) => {
-        if (active) setStatus(res);
-      })
-      .catch(() => {
-        if (active) setStatus({ enabled: false, previewAccess: false, accessible: false, surfaces: [] });
-      })
-      .finally(() => {
-        if (active) setChecking(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [data.session.profileId]);
-
-  if (checking) {
-    return (
-      <div className={`cp-shell cp-register-${register}`}>
-        <div className="cp-container cp-loading-wrap">
-          <ContentLoading variant="page" label="Loading Foundry…" />
-        </div>
-      </div>
-    );
-  }
-
-  if (!status?.accessible) {
-    return <PageNotFound />;
-  }
 
   const profileHandle = me?.handle;
   const initials = (me?.name || profileHandle || "ME")
@@ -128,22 +90,10 @@ export function CreatorShell({
       className={`cp-shell cp-register-${register}`}
       style={accentColor ? ({ "--cp-series-accent": accentColor } as React.CSSProperties) : undefined}
     >
-      {status.previewAccess && !status.enabled && (
-        <div className="cp-preview-banner" role="status">
-          <span className="cp-preview-dot" aria-hidden="true" />
-          <span>
-            Preview mode: hidden from public visitors until <code>CREATOR_PLATFORM_ENABLED=true</code>.
-          </span>
-          <Link to={STEALTH_HUB_PATH} className="cp-preview-link">
-            Preview Hub
-          </Link>
-        </div>
-      )}
-
       <header className="cp-topbar">
         <div className="cp-topbar-inner">
           <div className="cp-brand-group">
-            <Link to={status.enabled ? "/live" : STEALTH_HUB_PATH} className="cp-brand">
+            <Link to={data.session.profileId ? "/workspace" : "/"} className="cp-brand">
               <span className="cp-brand-mark" aria-hidden="true">
                 F
               </span>

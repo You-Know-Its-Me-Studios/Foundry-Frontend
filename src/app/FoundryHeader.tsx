@@ -3,16 +3,21 @@ import {
   Books,
   Briefcase,
   Compass,
+  FilmSlate,
   Flask,
   Folder,
+  GameController,
   GearSix,
   GraduationCap,
   IdentificationCard,
+  Play,
   Question,
   ShoppingBag,
+  Sparkle,
   SquaresFour,
   Storefront,
   Tag,
+  Trophy,
   Users
 } from "@/components/icons";
 import { ColdMarketingBar, FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
@@ -151,6 +156,18 @@ function foundryDesktopRail({
         link("/learning/courses", "Courses", icon(GraduationCap)),
         link("/people", "People", icon(Users))
       ]
+    },
+    {
+      id: "live",
+      label: "Live & Play",
+      items: [
+        link("/live", "Live Streams", icon(Play)),
+        link("/showdowns", "Showdowns", icon(Trophy)),
+        link("/build-together", "Build Together", icon(GameController)),
+        link("/series", "Series", icon(FilmSlate)),
+        link("/sprints", "Micro-Sprints", icon(Sparkle)),
+        link("/kits", "Style Kits", icon(SquaresFour))
+      ]
     }
   ];
 
@@ -264,6 +281,18 @@ function foundryMobileNav({
       items: [
         link("/people", "People", icon(Users)),
         ...(signedIn ? [link("/learning/courses", "Courses", icon(GraduationCap))] : [])
+      ]
+    },
+    {
+      id: "mobile-live",
+      label: "Live & Play",
+      items: [
+        link("/live", "Live Streams", icon(Play)),
+        link("/showdowns", "Showdowns", icon(Trophy)),
+        link("/build-together", "Build Together", icon(GameController)),
+        link("/series", "Series", icon(FilmSlate)),
+        link("/sprints", "Micro-Sprints", icon(Sparkle)),
+        link("/kits", "Style Kits", icon(SquaresFour))
       ]
     }
   ];

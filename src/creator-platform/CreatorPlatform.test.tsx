@@ -6,20 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockSession = {
   profileId: "p_owner" as string | null,
-  account: { id: "a_1", handle: "josh", name: "Josh", email: "j@example.test", emailVerified: true, fullAccess: true },
 };
 
 vi.mock("../app/state", () => ({
   useApp: () => ({
     application: "foundry",
     data: { session: mockSession, blockedPeople: [], projects: [], roles: [], profiles: [] },
-    account: mockSession.account,
+    account: null,
   }),
-  usePerson: () => null,
+  usePerson: () => ({ id: "p_owner", handle: "josh", name: "Josh" }),
 }));
 
 const apiMocks = vi.hoisted(() => ({
-  getCreatorPlatformStatus: vi.fn(),
   getCreatorPlatformOverview: vi.fn(),
   getShowdown: vi.fn(),
   subscribeCreatorEvents: vi.fn(() => () => {}),
@@ -52,38 +50,8 @@ afterEach(async () => {
 });
 
 describe("Creator Platform frontend surfaces", () => {
-  it("renders a 404 when the feature gate reports inaccessible", async () => {
-    apiMocks.getCreatorPlatformStatus.mockResolvedValue({
-      enabled: false,
-      previewAccess: false,
-      accessible: false,
-      surfaces: [],
-    });
-    apiMocks.getCreatorPlatformOverview.mockRejectedValue(new Error("404"));
-
-    await act(async () => {
-      root.render(
-        createElement(
-          MemoryRouter,
-          { initialEntries: ["/_foundry-forge-7x9k"] },
-          createElement(Routes, null, createElement(Route, { path: "/_foundry-forge-7x9k", element: createElement(CreatorHubPage) })),
-        ),
-      );
-    });
-
-    expect(container.textContent).not.toContain("Foundry Creator Platform");
-    expect(container.textContent).toMatch(/not found|404/i);
-  });
-
-  it("renders all 6 pillars in preview mode when accessible", async () => {
-    apiMocks.getCreatorPlatformStatus.mockResolvedValue({
-      enabled: false,
-      previewAccess: true,
-      accessible: true,
-      surfaces: ["streams", "build-together", "showdowns", "series", "sprints", "kits"],
-    });
+  it("renders the public Creator Platform hub with all 6 pillars and no preview banner", async () => {
     apiMocks.getCreatorPlatformOverview.mockResolvedValue({
-      enabled: false,
       counts: { streams: 2, buildTogether: 1, showdowns: 3, series: 4, sprints: 1, kits: 5 },
     });
 
@@ -91,13 +59,14 @@ describe("Creator Platform frontend surfaces", () => {
       root.render(
         createElement(
           MemoryRouter,
-          { initialEntries: ["/_foundry-forge-7x9k"] },
-          createElement(Routes, null, createElement(Route, { path: "/_foundry-forge-7x9k", element: createElement(CreatorHubPage) })),
+          { initialEntries: ["/creator"] },
+          createElement(Routes, null, createElement(Route, { path: "/creator", element: createElement(CreatorHubPage) })),
         ),
       );
     });
 
-    expect(container.textContent).toContain("CREATOR_PLATFORM_ENABLED=true");
+    expect(container.textContent).not.toContain("CREATOR_PLATFORM_ENABLED");
+    expect(container.textContent).toContain("Foundry Creator Platform");
     expect(container.textContent).toContain("Creator Live Streams");
     expect(container.textContent).toContain("Iron Chef Build Showdowns");
     expect(container.textContent).toContain("Build Together");
@@ -107,12 +76,6 @@ describe("Creator Platform frontend surfaces", () => {
   });
 
   it("switches Iron Chef multi-view layout and active audio station", async () => {
-    apiMocks.getCreatorPlatformStatus.mockResolvedValue({
-      enabled: true,
-      previewAccess: false,
-      accessible: true,
-      surfaces: ["showdowns"],
-    });
     apiMocks.getShowdown.mockResolvedValue({
       showdown: {
         id: "sd_1",

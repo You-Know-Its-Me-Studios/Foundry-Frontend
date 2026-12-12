@@ -92,15 +92,13 @@ export function CreatorHubPage() {
           <div className="cp-row" style={{ marginBottom: 10 }}>
             <span className="cp-pill cp-pill-live">
               <span className="cp-live-dot" aria-hidden="true" />
-              {overview?.enabled ? "Public launch active" : "Stealth build ready"}
+              Live on Foundry
             </span>
-            <span className="cp-pill">6 Pillars Online</span>
           </div>
           <h1 className="cp-display cp-display-xl">Foundry Creator Platform</h1>
           <p className="cp-muted" style={{ maxWidth: 740, marginTop: 10, fontSize: 15 }}>
-            All six next-generation creator and interactive entertainment surfaces are wired end-to-end to MongoDB and
-            gated behind <code>CREATOR_PLATFORM_ENABLED</code>. Open any pillar below to create real sessions, test live
-            flows, and flip the switch whenever you are ready.
+            Watch creators build live from chat prompts, compete in multi-view showdowns, mutate games together, follow
+            weekly episodic series, back short build sprints, and license creator-owned pipelines.
           </p>
         </section>
 

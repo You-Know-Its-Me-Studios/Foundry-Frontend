@@ -606,8 +606,8 @@ const routes: RouteObject[] = [
       },
       // Locally and on the dev preview, Glint is served under /glint; production has its own host.
       ...(servesGlintUnderPath() ? [{ path: "glint/*", element: <GlintRoute />, errorElement: <RouteError /> }] : []),
-      // Next-gen Creator Platform surfaces (gated server-side by CREATOR_PLATFORM_ENABLED or fullAccess preview).
-      { path: "_foundry-forge-7x9k", element: <CreatorHubPage />, errorElement: <RouteError /> },
+      // Foundry Creator Platform surfaces (Live Streams, Build Together, Showdowns, Series, Sprints, Kits).
+      { path: "creator", element: <CreatorHubPage />, errorElement: <RouteError /> },
       { path: "live", element: <CreatorStreamDirectoryPage />, errorElement: <RouteError /> },
       { path: "live/:slug", element: <CreatorStreamDetailPage />, errorElement: <RouteError /> },
       { path: "build-together", element: <BuildTogetherDirectoryPage />, errorElement: <RouteError /> },

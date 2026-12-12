@@ -7,15 +7,7 @@ export interface CreatorActor {
   avatar?: string;
 }
 
-export interface CreatorPlatformStatus {
-  enabled: boolean;
-  previewAccess: boolean;
-  accessible: boolean;
-  surfaces: string[];
-}
-
 export interface CreatorPlatformOverview {
-  enabled: boolean;
   counts: {
     streams: number;
     buildTogether: number;
@@ -499,7 +491,6 @@ export interface CreatorKitDetail {
 // API Functions
 // ============================================================================
 
-export const getCreatorPlatformStatus = () => request<CreatorPlatformStatus>("/creator-platform/status");
 export const getCreatorPlatformOverview = () => request<CreatorPlatformOverview>("/creator-platform/overview");
 
 // Live Streams

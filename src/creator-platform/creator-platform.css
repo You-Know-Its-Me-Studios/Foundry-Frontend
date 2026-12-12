@@ -52,37 +52,6 @@
   background: linear-gradient(180deg, #0b1c22 0%, #091318 44%, #080b12 100%);
 }
 
-.cp-preview-banner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 7px 16px;
-  background: #1d150c;
-  border-bottom: 1px solid rgba(255, 90, 31, 0.35);
-  color: #ffd5bd;
-  font-size: 12px;
-  font-family: var(--font-mono, monospace);
-}
-
-.cp-preview-banner code {
-  color: #ff8e5c;
-  font-weight: 600;
-}
-
-.cp-preview-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #ff5a1f;
-}
-
-.cp-preview-link {
-  color: #fff;
-  text-decoration: underline;
-  font-weight: 600;
-}
-
 .cp-topbar {
   position: sticky;
   top: 0;

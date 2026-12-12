@@ -68,7 +68,7 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (path === "/business-card") return "3D Business Card Studio";
   if (parts[0] === "card") return "Business Card";
   if (parts[0] === "testing") return parts[1] === "new" ? "Post a Test Request" : "Testing";
-  if (parts[0] === "_foundry-forge-7x9k") return "Creator Platform Preview";
+  if (parts[0] === "creator") return "Creator Platform";
   if (parts[0] === "live") return parts[1] ? "Creator Live Stream" : "Live Streams";
   if (parts[0] === "build-together") return "Build Together";
   if (parts[0] === "showdowns") return parts[1] ? "Live Build Showdown" : "Showdowns";
