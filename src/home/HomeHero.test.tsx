@@ -256,7 +256,9 @@ it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid 
     );
     const marketCards = [...host.querySelectorAll(".front-market-card")];
     expect(marketCards).toHaveLength(2);
-    expect(marketCards[0].textContent).toContain("X-Ray");
+    expect(
+      marketCards[0].querySelector('.xray-badge[aria-label="Package X-Ray inspected"] .xray-icon')
+    ).not.toBeNull();
     expect(marketCards[0].textContent).toContain("Free");
     expect(marketCards[0].textContent).toContain("View");
     expect(marketCards[0].textContent).not.toContain("$0 platform fee");

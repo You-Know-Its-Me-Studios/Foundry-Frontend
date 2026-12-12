@@ -2,7 +2,8 @@ import type { ChangeEventHandler, FormEventHandler, ReactNode } from "react";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { ArrowRight, Check, Play } from "@/components/icons";
+import { ArrowRight, Play } from "@/components/icons";
+import { PackageXRayBadge } from "../components/BrandMarks";
 import type { MediaAttachment } from "../domain/models";
 import { SectionLoader } from "../components/loading/Loaders";
 import { HomeHeroView } from "./HomeHeroView";
@@ -466,10 +467,7 @@ export function HomeView({
                       <div className="front-card-eyebrow">
                         <span className="front-market-cat">{item.categoryLabel}</span>
                         {item.hasXRay !== false && (
-                          <span className="front-xray-inline">
-                            <Check size={11} weight="bold" aria-hidden="true" />
-                            X-Ray
-                          </span>
+                          <PackageXRayBadge size="small" iconSize={16} />
                         )}
                       </div>
                       <strong className="front-market-card-title">{item.title}</strong>

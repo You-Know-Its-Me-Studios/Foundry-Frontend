@@ -69,7 +69,7 @@ function lowestProductCents(product: MarketProduct): number {
 }
 
 function splitChipLabel(product: MarketProduct): string {
-  if (product.pricing === "free") return "FREE";
+  if (product.pricing === "free") return "";
   const hasTeam = (product.licenses || []).some(license => Boolean(license.team));
   if (hasTeam || (product.licenses || []).length > 1) return "SPLIT";
   return "SOLO";
@@ -161,10 +161,11 @@ function MarketplaceStudioCard({
         ) : (
           coverFallback
         )}
-        <span className="market-media-badges">
-          {product.demo && <span className="market-media-tag">DEMO</span>}
-          {selected && <span className="market-viewing-badge">VIEWING</span>}
-        </span>
+        {product.demo && (
+          <span className="market-media-badges">
+            <span className="market-media-tag">DEMO</span>
+          </span>
+        )}
       </button>
 
       <div className="market-studio-body">
@@ -173,10 +174,7 @@ function MarketplaceStudioCard({
             {marketLabel(product.category)}
           </span>
           {product.releaseState !== "preorder" && (
-            <span className="market-card-xray-pill" aria-label="Package X-Ray inspected">
-              <Check size={11} aria-hidden="true" />
-              X-RAY
-            </span>
+            <PackageXRayBadge size="small" iconSize={16} />
           )}
         </div>
 
@@ -193,7 +191,9 @@ function MarketplaceStudioCard({
         <div className="market-studio-foot">
           <strong className="market-studio-price">{productPrice(product)}</strong>
           <div className="market-studio-foot-right">
-            <span className="market-split-tag">{splitChipLabel(product)}</span>
+            {splitChipLabel(product) && (
+              <span className="market-split-tag">{splitChipLabel(product)}</span>
+            )}
             <MarketWishlistButton product={product} saved={saved} onSaved={onSaved} />
           </div>
         </div>
@@ -263,7 +263,7 @@ function MarketplaceQuickInspector({
 
       <section className="market-inspector-section" aria-label="Package X-Ray summary">
         <div className="market-inspector-sec-head">
-          <PackageXRayBadge size="small" iconSize={14} />
+          <PackageXRayBadge size="large" iconSize={18} />
           <Link className="market-inspector-mini-link" to={`${href}?tab=deliverables`}>
             Full report
           </Link>

@@ -5,11 +5,11 @@ import { Link } from "../components/ApplicationNavigation";
 import {
   Books,
   MagnifyingGlass,
-  ShieldCheck,
   ShoppingCart,
   SlidersHorizontal,
   X
 } from "@/components/icons";
+import { PackageXRayBadge } from "../components/BrandMarks";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useWorkspaceSummary } from "../app/state";
@@ -242,7 +242,7 @@ export function Marketplace() {
               aria-pressed={xrayOnly}
               onClick={() => set("xrayClean", xrayOnly ? "" : "1")}
             >
-              <ShieldCheck size={14} aria-hidden="true" />
+              <PackageXRayBadge size="icon" iconSize={15} label="" />
               X-Ray clear only
             </button>
 

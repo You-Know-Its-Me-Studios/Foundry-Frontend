@@ -267,7 +267,7 @@ describe("Directories & 15-per-page pagination", () => {
     const card = cards[0];
     expect(card.getAttribute("data-category")).toBe("tools-utilities");
     expect(card.classList.contains("is-selected")).toBe(true);
-    expect(card.querySelector(".market-viewing-badge")?.textContent).toBe("VIEWING");
+    expect(card.querySelector(".market-viewing-badge")).toBeNull();
     expect(card.querySelector(".market-card-category")?.textContent).toBe("Tools & Utilities");
     const title = card.querySelector(".market-studio-title a");
     expect(title?.textContent).toBe("The Hive-Coding Playbook");
@@ -275,8 +275,8 @@ describe("Directories & 15-per-page pagination", () => {
     expect(card.querySelector(".market-studio-meta")?.textContent).toContain("Josh Bradford");
     expect(card.querySelector(".market-studio-meta")?.textContent).toContain("PDF · Markdown");
     expect(
-      card.querySelector('[aria-label="Package X-Ray inspected"]')?.textContent
-    ).toContain("X-RAY");
+      card.querySelector('.xray-badge[aria-label="Package X-Ray inspected"] .xray-icon')
+    ).not.toBeNull();
     expect(card.querySelector(".market-studio-price")?.textContent).toBe("$15.00");
     expect(card.querySelector(".market-split-tag")?.textContent).toBe("SOLO");
     expect(card.textContent).not.toContain("View Product");
