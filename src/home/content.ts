@@ -1,7 +1,7 @@
 export const homeCopy = {
-  headline: "Watch it get built. Play it. Back it.",
+  headline: "Build, test, and ship indie games and software.",
   introduction:
-    "Live dev streams, 0%-fee human playtesting, X-Ray inspected marketplace releases, Alloy team hubs, and Glint browser games in one studio.",
+    "Host browser games, run 0%-fee human playtests, sell tools and courses, and collaborate with your team in one account. Free to start.",
   description:
-    "Watch it get built, play it, and back it in one studio: Foundry live dev streams, Projects & Recruiting, 0%-fee Testing Suite, Package X-Ray Marketplace, Alloy Hubs, and Glint Arcade."
+    "Build, test, and ship indie games and software in one account: browser game hosting, 0%-fee human playtesting, inspected marketplace tools and courses, and team hubs."
 };

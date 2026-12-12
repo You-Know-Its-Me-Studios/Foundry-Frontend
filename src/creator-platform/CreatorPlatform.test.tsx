@@ -116,7 +116,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).not.toContain("CREATOR_PLATFORM_ENABLED");
     expect(container.textContent).toContain("Foundry Creator Platform");
     expect(container.textContent).toContain("Creator Live Streams");
-    expect(container.textContent).toContain("Iron Chef Build Showdowns");
+    expect(container.textContent).toContain("Live Build Showdowns");
     expect(container.textContent).toContain("Build Together");
     expect(container.textContent).toContain("Episodic Games");
     expect(container.textContent).toContain("Audience-Backed Micro-Sprints");
@@ -138,7 +138,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("Exit theater");
   });
 
-  it("switches Iron Chef multi-view layout, active audio station, and renders The Brief spec table", async () => {
+  it("switches multi-view layout, active audio station, and renders The Brief spec table", async () => {
     apiMocks.getShowdown.mockResolvedValue({
       showdown: {
         id: "sd_1",

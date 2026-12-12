@@ -1056,7 +1056,7 @@ a.cp-stat-cell:hover {
 }
 
 /* ============================================================================
- * 3. Live Build Showdowns ("Iron Chef" Multi-View)
+ * 3. Live Build Showdowns (Multi-View)
  * ============================================================================ */
 .cp-mega-clock {
   font-family: var(--font-condensed, sans-serif);

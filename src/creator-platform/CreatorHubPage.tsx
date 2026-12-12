@@ -45,7 +45,7 @@ const PILLARS: {
     key: "showdowns",
     code: "02 · ARENA",
     label: "Showdowns",
-    title: "Iron Chef Build Showdowns",
+    title: "Live Build Showdowns",
     description:
       "Multi-view timed build races on one theme. Switch camera focus and station audio, vote on curveball twists, and cast sealed final votes.",
     to: "/showdowns",

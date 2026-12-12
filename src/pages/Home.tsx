@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
@@ -8,7 +7,7 @@ import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
 import { homeProjects } from "../domain/home";
 import { enumLabel } from "../domain/labels";
 import { MARKET_CATEGORIES, type MarketProduct } from "../domain/marketplace";
-import type { Project, Role } from "../domain/models";
+import type { MediaAttachment, Project, Role } from "../domain/models";
 import {
   HomeView,
   type HomeGlintState,
@@ -20,7 +19,7 @@ import {
   type HomePulseState,
   type HomeTestingState
 } from "../home/HomeView";
-import { HomeHero, type DiscoverTopic } from "../home/HomeHero";
+import { HomeHero } from "../home/HomeHero";
 import { marketplaceServices } from "../services/marketplace";
 import { formatCents, formatTargetBadge, testingApi } from "../services/testing";
 import { listCreatorStreams, listShowdowns } from "../creator-platform/api";
@@ -103,7 +102,7 @@ type GlintListResponse = {
     title: string;
     price: number;
     genres?: string[];
-    cover?: { id?: string };
+    cover?: MediaAttachment;
     creator?: { name?: string };
   }[];
 };
@@ -146,7 +145,6 @@ function HomeLanding() {
   const { data, services, mfaChallenge, publicPresentation } = useApp();
   const person = usePerson();
   const route = useRouteData();
-  const [activeTopic, setActiveTopic] = useState<DiscoverTopic>("everything");
 
   const start =
     person && !mfaChallenge
@@ -209,6 +207,7 @@ function HomeLanding() {
               hasXRay: item.releaseState !== "preorder",
               coverUrl: image?.url,
               coverMediaId: image?.mediaId,
+              coverMedia: image?.media,
               coverAlt: image?.alt
             };
           })
@@ -301,7 +300,8 @@ function HomeLanding() {
               genreLabel: game.genres?.[0] ? enumLabel(game.genres[0]) : "Browser Game",
               priceLabel: game.price ? currencyFormat.format(game.price / 100) : "Free",
               creatorName: game.creator?.name,
-              coverMediaId: game.cover?.id
+              coverMediaId: game.cover?.id,
+              coverMedia: game.cover
             }))
           }
         : { status: "empty" };
@@ -377,14 +377,10 @@ function HomeLanding() {
   return (
     <HomeView
       start={start}
-      activeTopic={activeTopic}
-      onSelectTopic={setActiveTopic}
       hero={
         <HomeHero
           start={start}
           resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null}
-          activeTopic={activeTopic}
-          onSelectTopic={setActiveTopic}
         />
       }
       projectRows={projectRows}

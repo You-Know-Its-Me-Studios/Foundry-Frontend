@@ -159,7 +159,7 @@ describe("Directories & 15-per-page pagination", () => {
 
     const previewPane = host.querySelector('aside[aria-label="Project preview"]')!;
     expect(previewPane.textContent).toContain("Alloy Sync");
-    expect(previewPane.textContent).toContain("What exists today");
+    expect(previewPane.textContent).toContain("Project overview");
   });
 
   it("renders PeopleDirectory as a grid of person cards with View profile and Message", async () => {

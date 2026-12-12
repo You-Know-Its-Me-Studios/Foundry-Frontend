@@ -166,10 +166,7 @@ export function Marketplace() {
       <header className="market-compact-header">
         <div className="market-header-copy">
           <h1>Marketplace</h1>
-          <p>
-            X-Ray inspected tools, game assets, templates, and indie releases with transparent
-            creator splits.
-          </p>
+          <p>Tools, game assets, templates, and indie releases inspected with Package X-Ray.</p>
         </div>
         <div className="market-header-actions">
           <Link

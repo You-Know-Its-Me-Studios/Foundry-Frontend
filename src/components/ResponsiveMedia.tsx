@@ -18,6 +18,13 @@ function mediaById(list: MediaAttachment[], id: string) {
   }
   return index.get(id);
 }
+/** Matches Backend/src/image-variants.ts imageWidths so direct /media/:id/image/:width requests never 404. */
+const STANDARD_IMAGE_WIDTHS = [64, 128, 256, 512, 768, 1280, 1920] as const;
+
+function snapImageWidth(requested: number): number {
+  return STANDARD_IMAGE_WIDTHS.find(w => w >= requested) ?? 1920;
+}
+
 /** Sources are delivery endpoints, never evidence that a viewer is authorized. */
 export function useMediaSource(
   mediaId?: string,
@@ -43,7 +50,7 @@ export function useMediaSource(
   const selected = candidates?.find(item => item.width >= width) || candidates?.at(-1);
   return {
     identity,
-    src: !mediaId ? source : path(mediaId, selected?.width || width),
+    src: !mediaId ? source : path(mediaId, selected?.width || snapImageWidth(width)),
     srcSet:
       mediaId && candidates?.length
         ? candidates.map(item => `${path(mediaId, item.width)} ${item.width}w`).join(", ")

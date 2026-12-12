@@ -158,7 +158,9 @@ it("renders the unified Discover bands without legacy Four tools or aurora clutt
   expect(container.querySelector(".alloy-showcase")).toBeNull();
   expect(container.querySelector(".front-pillars")).toBeNull();
   expect(container.textContent).not.toContain("Four tools. One account. Zero bloat.");
-  expect(container.textContent).not.toContain("Build, test, and ship indie games and software.");
+  expect(container.textContent).toContain("Build, test, and ship indie games and software.");
+  expect(container.textContent).not.toContain("Watch it get built");
+  expect(container.textContent).not.toContain("Iron Chef");
   expect(container.textContent).not.toContain("\u2014");
 
   const roleLinks = [...container.querySelectorAll('.front-compact-table a[href*="/roles/"]')].map(

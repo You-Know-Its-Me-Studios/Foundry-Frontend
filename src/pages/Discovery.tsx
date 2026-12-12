@@ -678,10 +678,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
           <header className="project-compact-header">
             <div className="project-header-copy">
               <h1>Projects &amp; Recruiting</h1>
-              <p>
-                Active indie projects, structured open role terms, live proof artifacts, and 0%-fee
-                playtesting.
-              </p>
+              <p>Open projects, recruiting roles, and 0%-fee playtesting.</p>
             </div>
             <div className="project-header-actions">
               <Link className="button subtle small" to="/testing">

@@ -1,9 +1,7 @@
-/* Concept 9 + Concept 6 + Concept 7 Unified Discover geometry:
- * Editorial Hero Split (55/45) with SHOW ME filter pills + Dark Live-Stage Card,
- * 4-Column Proof Strip, Live & Play 4-Column Row, Projects/Testing 60/40 Tables,
- * Marketplace 4-Column Studio Row, Glint Arcade + Alloy Hubs Strips, and Utilities. */
+/* Unified Discover layout: honest hero, live sessions (only when active),
+ * Marketplace with real cover media, Glint Arcade, Alloy Pulse, Projects/Testing, and Free Tools. */
 
-/* ---------- Band 1: Editorial Hero Split (55 / 45) ---------- */
+/* ---------- Band 1: Hero ---------- */
 .front-lead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -13,8 +11,11 @@
 
 @media (min-width: 960px) {
   .front-lead {
-    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
     gap: 28px;
+  }
+  .front-lead.is-single {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -31,30 +32,20 @@
   text-align: left;
 }
 
-.front-hero-kicker {
-  margin: 0;
-  color: var(--home-ink-3);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .front-lead-copy.front-hero h1 {
-  max-width: 16ch;
+  max-width: 24ch;
   margin: 0;
   color: var(--home-ink);
   font-family: var(--display);
-  font-size: clamp(30px, 3.6vw, 44px);
+  font-size: clamp(28px, 3.4vw, 42px);
   font-weight: 700;
-  line-height: 1.04;
+  line-height: 1.06;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .front-standfirst {
-  max-width: 54ch;
+  max-width: 60ch;
   margin: 0;
   color: var(--home-ink-2);
   font-size: 14.5px;
@@ -62,60 +53,30 @@
   text-wrap: pretty;
 }
 
-/* Interactive SHOW ME topic filter pills */
-.front-topic-bar {
+.front-hero-jumps {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  width: 100%;
+  gap: 6px 8px;
   margin-top: 2px;
-}
-
-.front-topic-label {
+  font-size: 13px;
   color: var(--home-ink-3);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
-.front-topic-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.front-hero-jumps-label {
+  color: var(--home-ink-3);
 }
 
-.front-topic-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--home-panel);
+.front-hero-jumps a {
+  color: var(--home-ink-2);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.front-hero-jumps a:hover {
   color: var(--home-ink);
-  font-family: var(--body);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.2;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
-}
-
-.front-topic-pill:hover {
-  border-color: var(--home-ink);
-  background: var(--home-surface);
-}
-
-.front-topic-pill.is-active,
-.front-topic-pill[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent, #141418);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .front-hero-actions {
@@ -182,7 +143,7 @@
   color: var(--home-ink);
 }
 
-/* Right (45%): Crisp Dark Live-Stage Preview Card */
+/* Right column: shown ONLY when a real active live stream or showdown exists */
 .front-hero-stage {
   min-width: 0;
 }
@@ -190,12 +151,13 @@
 .foundry-home-page a.front-stage-card {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  padding: 16px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: #141818;
-  color: #ece8e0;
+  background: var(--home-panel);
+  color: var(--home-ink);
   text-decoration: none;
-  overflow: hidden;
   transition: border-color 140ms ease;
 }
 
@@ -203,31 +165,24 @@
   border-color: var(--accent);
 }
 
-.front-stage-viewport {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  background: #141818;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(236, 232, 224, 0.12);
-}
-
-.front-stage-grid-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.front-stage-overlay-top {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+.front-stage-real-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  pointer-events: none;
+}
+
+.front-stage-real-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--home-hairline);
+}
+
+.front-live-card-compact .front-live-card-body {
+  padding: 14px;
 }
 
 .front-stage-chip {
@@ -235,10 +190,10 @@
   align-items: center;
   gap: 5px;
   padding: 2px 7px;
-  border: 1px solid rgba(236, 232, 224, 0.22);
+  border: 1px solid var(--home-hairline);
   border-radius: 4px;
-  background: rgba(20, 24, 24, 0.9);
-  color: #ece8e0;
+  background: var(--home-surface);
+  color: var(--home-ink);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
@@ -248,57 +203,27 @@
 }
 
 .front-stage-chip.is-muted {
-  color: #b2b6bc;
-  border-color: rgba(236, 232, 224, 0.14);
+  color: var(--home-ink-2);
 }
 
-.front-stage-play {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--on-accent, #141418);
-}
-
-.front-stage-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  background: #1c1c24;
-}
-
-.front-stage-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.front-market-cover-art .front-stage-chip {
+  border-color: rgba(236, 232, 224, 0.22);
+  background: rgba(20, 24, 24, 0.9);
+  color: #ece8e0;
 }
 
 .front-stage-title {
-  color: #ece8e0;
+  color: var(--home-ink);
   font-family: var(--display);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .front-stage-sub {
-  color: #b2b6bc;
-  font-size: 12px;
-  line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--home-ink-2);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .front-stage-cta {
@@ -1106,7 +1031,7 @@
   background: var(--home-panel);
 }
 
-/* ---------- Band 6: Glint Arcade + From Alloy Hubs ---------- */
+/* ---------- Band 6: Glint Arcade + Alloy Pulse ---------- */
 .front-rooms-band {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

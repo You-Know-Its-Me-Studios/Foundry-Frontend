@@ -115,12 +115,17 @@ function MarketplaceStudioCard({
   onSaved: () => Promise<unknown>;
 }) {
   const seen = useProductImpression(product.id);
-  const [imageFailed, setImageFailed] = useState(false);
   const href = `/marketplace/products/${encodeURIComponent(product.id)}`;
   const preview = product.previews?.find(entry => entry.kind === "image");
-  const hasImage = !imageFailed && Boolean(preview?.mediaId || preview?.url);
+  const hasImage = Boolean(preview?.mediaId || preview?.url);
   const code = categoryCode(product.category);
   const metaParts = [creator?.name, product.platforms?.slice(0, 2).join(" · ")].filter(Boolean);
+  const coverFallback = (
+    <span className="market-studio-cover-art" aria-hidden="true">
+      <span className="market-cover-code">{code}</span>
+      <span className="market-cover-monogram">{titleMonogram(product.title)}</span>
+    </span>
+  );
 
   return (
     <article
@@ -148,16 +153,13 @@ function MarketplaceStudioCard({
             alt={preview?.alt || product.title}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
-            imageWidth={480}
+            imageWidth={512}
             sizes="(max-width: 720px) 100vw, 300px"
             retryable={false}
-            onError={() => setImageFailed(true)}
+            fallback={coverFallback}
           />
         ) : (
-          <span className="market-studio-cover-art" aria-hidden="true">
-            <span className="market-cover-code">{code}</span>
-            <span className="market-cover-monogram">{titleMonogram(product.title)}</span>
-          </span>
+          coverFallback
         )}
         <span className="market-media-badges">
           {product.demo && <span className="market-media-tag">DEMO</span>}

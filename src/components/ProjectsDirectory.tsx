@@ -167,7 +167,7 @@ function ProjectTableRow({
                 alt={project.coverAlt || ""}
                 loading={priority ? "eager" : "lazy"}
                 fetchPriority={priority ? "high" : undefined}
-                imageWidth={160}
+                imageWidth={128}
                 sizes="40px"
                 retryable={false}
                 fallback={
@@ -282,7 +282,7 @@ function ProjectTableRow({
 }
 
 /** Pinned 340px right-hand Project Preview card: 16:9 dark cover/monogram, project summary,
- * "What exists today" proof checklist linking in-app to Glint/Alloy/Pulse/Live, open roles, and CTAs. */
+ * project overview links to Glint/Alloy/Pulse/Live, open roles, and CTAs. */
 function ProjectPreviewPane({ project }: { project: Project }) {
   const recruitment = useRecruitment(project);
   const owner = useProfile(project.ownerId);
@@ -334,7 +334,7 @@ function ProjectPreviewPane({ project }: { project: Project }) {
             mediaId={coverMediaId}
             src={src}
             alt={project.coverAlt || project.name}
-            imageWidth={640}
+            imageWidth={768}
             sizes="340px"
             retryable={false}
             fallback={coverArtFallback}
@@ -353,7 +353,7 @@ function ProjectPreviewPane({ project }: { project: Project }) {
       </div>
 
       <div className="project-preview-section">
-        <h3>What exists today</h3>
+        <h3>Project overview</h3>
         <ul className="project-exists-list">
           <li>
             <span className="project-exists-label">

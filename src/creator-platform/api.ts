@@ -165,7 +165,7 @@ export interface BuildTogetherRoomDetail {
 }
 
 // ============================================================================
-// 3. Iron Chef Showdowns
+// 3. Live Build Showdowns
 // ============================================================================
 
 export interface ShowdownBuilder {
@@ -561,7 +561,7 @@ export const publishBuildTogetherRevision = (
     payload,
   );
 
-// Iron Chef Showdowns
+// Live Build Showdowns
 export const listShowdowns = () => request<{ items: CreatorShowdown[] }>("/creator-platform/showdowns");
 export const createShowdown = (payload: Record<string, unknown>) =>
   request<{ showdown: CreatorShowdown }>("/creator-platform/showdowns", "POST", payload);

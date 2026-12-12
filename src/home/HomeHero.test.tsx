@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { act, createElement, useState } from "react";
+import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it } from "vitest";
-import { HomeHero, type DiscoverTopic } from "./HomeHero";
+import { HomeHero } from "./HomeHero";
 import { HomeHeroView } from "./HomeHeroView";
 import { HomeView } from "./HomeView";
 import { homeCopy } from "./content";
 
-it("renders the editorial Discover headline, interactive SHOW ME pills, in-app room links, and consistent SSR/client markup", async () => {
+it("renders authentic Foundry hero copy, jump links, and consistent SSR/client markup", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const start = "/register?app=foundry";
   const initial = renderToStaticMarkup(
@@ -22,20 +22,17 @@ it("renders the editorial Discover headline, interactive SHOW ME pills, in-app r
     await act(async () =>
       root.render(createElement(MemoryRouter, {}, createElement(HomeHero, { start })))
     );
-    expect(host.querySelector("h1")?.textContent).toBe("Watch it get built. Play it. Back it.");
+    expect(host.querySelector("h1")?.textContent).toBe(
+      "Build, test, and ship indie games and software."
+    );
     expect(host.querySelector("h1")?.textContent).toBe(homeCopy.headline);
     expect(host.textContent).toContain(homeCopy.introduction);
     expect(host.querySelector("a.button")?.getAttribute("href")).toBe(start);
-    expect(host.querySelector("a.button")?.textContent?.trim()).toContain("Start Free");
+    expect(host.querySelector("a.button")?.textContent?.trim()).toContain("Start Building Free");
     expect(host.querySelector(".front-hero-secondary")?.getAttribute("href")).toBe("/glint");
-    expect(host.querySelector(".front-hero-tertiary")?.getAttribute("href")).toBe("/live");
-    expect(
-      [...host.querySelectorAll('.front-topic-bar button[type="button"]')].map(b =>
-        b.textContent?.trim()
-      )
-    ).toEqual(["Everything", "Making", "Watching & playing", "Testing", "Hiring"]);
-    expect(host.textContent).not.toContain("Build, test, and ship indie games and software.");
-    expect(host.textContent).not.toContain("Four tools. One account. Zero bloat.");
+    expect(host.textContent).not.toContain("Watch it get built");
+    expect(host.textContent).not.toContain("SHOW ME");
+    expect(host.textContent).not.toContain("Iron Chef");
     expect(host.textContent).not.toContain("\u2014");
 
     const server = document.createElement("div");
@@ -77,149 +74,177 @@ it("offers resuming a project draft as the primary hero action when provided", a
   }
 });
 
-it("renders the dark live-stage card, 4-column proof strip, Projects/Testing tables, compact Marketplace, Glint/Alloy in-app strips, and filters via SHOW ME pills", async () => {
+it("hides inactive Live & Play, Projects, Testing, Glint, and Alloy sections when empty instead of rendering fake placeholders", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement("div"),
     root = createRoot(host);
   document.body.append(host);
-
-  function InteractiveHarness() {
-    const [topic, setTopic] = useState<DiscoverTopic>("everything");
-    return createElement(HomeView, {
-      start: "/register?app=foundry",
-      activeTopic: topic,
-      onSelectTopic: setTopic,
-      projectRows: [
-        {
-          id: "proj-1",
-          name: "Tidewater",
-          tagline: "Co-op naval logistics sim",
-          stageLabel: "Prototype",
-          engineLabel: "Godot / Rust",
-          termsLabel: "Rev Share · 8h/wk",
-          roles: [{ id: "r-1", title: "Shader Artist" }],
-          totalOpenRoles: 1
-        }
-      ],
-      liveState: {
-        status: "populated",
-        items: [
-          {
-            id: "s-1",
-            slug: "shader-night",
-            title: "Building a WebGL Lighting Engine",
-            projectTitle: "Lumen",
-            status: "live",
-            hostName: "Nadia Cho",
-            engine: "Godot",
-            shippedCount: 4,
-            queuedPitchCount: 3
-          }
-        ]
-      },
-      testingState: {
-        status: "populated",
-        items: [
-          {
-            id: "t-1",
-            title: "Boss Rush Demo",
-            versionLabel: "v0.4.0",
-            targetLabel: "Glint Playable",
-            bountyLabel: "$15 / Report",
-            isPaid: true,
-            openSlots: 2,
-            totalSlots: 5,
-            minTierLabel: "Proven+",
-            creatorName: "Josh"
-          }
-        ]
-      },
-      marketplaceState: {
-        status: "populated",
-        items: [
-          {
-            id: "m-1",
-            title: "Pixel Lighting Kit",
-            summary: "Clean shader pipeline for 2D lighting.",
-            priceLabel: "$12.00",
-            categoryLabel: "Game Assets",
-            categoryCode: "ASST",
-            isFree: false,
-            hasXRay: true
-          }
-        ]
-      },
-      glintState: {
-        status: "populated",
-        items: [
-          {
-            id: "g-1",
-            slug: "neon-drift",
-            title: "Neon Drift",
-            genreLabel: "Arcade",
-            priceLabel: "Free"
-          }
-        ]
-      },
-      pulseState: {
-        status: "populated",
-        items: [
-          {
-            id: "p-1",
-            authorName: "Nadia Cho",
-            authorHandle: "nadia",
-            tagLabel: "Shipped",
-            excerpt: "Shipped v0.4 WebGL chunk culling pass."
-          }
-        ]
-      },
-      peopleState: { status: "empty" }
-    });
-  }
-
   try {
     await act(async () =>
-      root.render(createElement(MemoryRouter, {}, createElement(InteractiveHarness)))
+      root.render(
+        createElement(
+          MemoryRouter,
+          {},
+          createElement(HomeView, {
+            start: "/register?app=foundry",
+            liveState: { status: "empty" },
+            projectRows: [],
+            testingState: { status: "empty" },
+            glintState: { status: "empty" },
+            pulseState: { status: "empty" },
+            peopleState: { status: "empty" },
+            marketplaceState: { status: "empty" }
+          })
+        )
+      )
     );
     const text = host.textContent || "";
-    expect(text).toContain("0% fee on testing");
-    expect(text).toContain("Splits shown up front");
-    expect(text).toContain("Every package gets an X-Ray");
-    expect(text).toContain("One account, three rooms");
-    expect(text).toContain("Building a WebGL Lighting Engine");
-    expect(text).toContain("Tidewater");
-    expect(text).toContain("Shader Artist");
-    expect(text).toContain("Boss Rush Demo");
-    expect(text).toContain("v0.4.0");
-    expect(text).not.toContain("vv0.4.0");
-    expect(text).toContain("3/5");
-    expect(text).toContain("Pixel Lighting Kit");
-    expect(text).toContain("X-Ray clear");
-    expect(text).toContain("Neon Drift");
-    expect(text).toContain("Shipped v0.4 WebGL chunk culling pass.");
-    expect(text).not.toContain("Four tools. One account. Zero bloat.");
-    expect(text).not.toContain("\u2014");
+    expect(host.querySelector(".front-hero-stage")).toBeNull();
+    expect(host.querySelector(".front-live-card")).toBeNull();
+    expect(host.querySelector(".front-proof-strip")).toBeNull();
+    expect(host.querySelector(".front-dual-band")).toBeNull();
+    expect(host.querySelector(".front-rooms-band")).toBeNull();
+    expect(text).not.toContain("Iron Chef");
+    expect(text).not.toContain("Watch it get built");
+    expect(text).not.toContain("One account, three rooms");
+    expect(text).not.toContain("Splits shown up front");
+    expect(text).not.toContain("From Alloy Hubs");
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+});
 
-    // Verify all Alloy and Glint links stay on the single domain (/glint/* and /alloy/*).
-    const hrefs = [...host.querySelectorAll("a")].map(a => a.getAttribute("href") || "");
-    expect(hrefs).toContain("/glint");
-    expect(hrefs).toContain("/glint/games/neon-drift");
-    expect(hrefs).toContain("/alloy");
-    expect(hrefs).toContain("/alloy/pulse");
-    expect(hrefs).toContain("/alloy/posts/p-1");
-    expect(hrefs.some(h => h.includes("alloy.joinfoundry.xyz") || h.includes("glint.joinfoundry.xyz"))).toBe(
-      false
+it("renders real Marketplace and Glint public presentation images with valid snapped image widths", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const host = document.createElement("div"),
+    root = createRoot(host);
+  document.body.append(host);
+  try {
+    await act(async () =>
+      root.render(
+        createElement(
+          MemoryRouter,
+          {},
+          createElement(HomeView, {
+            start: "/workspace",
+            marketplaceState: {
+              status: "populated",
+              items: [
+                {
+                  id: "prod-1",
+                  title: "UI Pack",
+                  priceLabel: "Free",
+                  categoryLabel: "Templates & Starter Projects",
+                  categoryCode: "TMPL",
+                  isFree: true,
+                  hasXRay: true,
+                  coverMediaId: "media-prod-1",
+                  coverMedia: {
+                    id: "media-prod-1",
+                    ownerId: "u1",
+                    name: "cover.png",
+                    mime: "image/png",
+                    size: 12000,
+                    state: "stored",
+                    createdAt: "2026-12-01T00:00:00Z",
+                    publicPresentation: true,
+                    image: {
+                      version: "0123456789abcdef0123456789abcdef",
+                      width: 1280,
+                      height: 800,
+                      variants: [
+                        { width: 256, height: 160, bytes: 4000 },
+                        { width: 512, height: 320, bytes: 9000 },
+                        { width: 768, height: 480, bytes: 14000 }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            glintState: {
+              status: "populated",
+              items: [
+                {
+                  id: "game-1",
+                  slug: "voltbreach",
+                  title: "VoltBreach",
+                  genreLabel: "Arcade",
+                  priceLabel: "Free",
+                  coverMediaId: "media-game-1",
+                  coverMedia: {
+                    id: "media-game-1",
+                    ownerId: "u1",
+                    name: "voltbreach.png",
+                    mime: "image/png",
+                    size: 18000,
+                    state: "stored",
+                    createdAt: "2026-12-01T00:00:00Z",
+                    publicPresentation: true,
+                    image: {
+                      version: "abcdef0123456789abcdef0123456789",
+                      width: 1280,
+                      height: 800,
+                      variants: [
+                        { width: 256, height: 160, bytes: 4000 },
+                        { width: 512, height: 320, bytes: 9000 }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            testingState: {
+              status: "populated",
+              items: [
+                {
+                  id: "t-1",
+                  title: "Boss Rush Demo",
+                  versionLabel: "v0.4.0",
+                  targetLabel: "Glint Playable",
+                  bountyLabel: "$15 / Report",
+                  isPaid: true,
+                  openSlots: 2,
+                  totalSlots: 5,
+                  minTierLabel: "Proven+",
+                  creatorName: "Josh"
+                }
+              ]
+            },
+            liveState: {
+              status: "populated",
+              items: [
+                {
+                  id: "s-1",
+                  slug: "shader-night",
+                  title: "Shader Session",
+                  projectTitle: "Lumen",
+                  status: "live",
+                  hostName: "Josh",
+                  engine: "Godot",
+                  shippedCount: 2,
+                  queuedPitchCount: 1
+                }
+              ]
+            }
+          })
+        )
+      )
     );
-
-    // Clicking "Testing" SHOW ME pill filters Discover sections cleanly.
-    const testingPill = [...host.querySelectorAll<HTMLButtonElement>(".front-topic-pill")].find(
-      btn => btn.textContent?.trim() === "Testing"
-    )!;
-    await act(async () => testingPill.click());
-    expect(testingPill.getAttribute("aria-pressed")).toBe("true");
-    expect(host.querySelector("#front-testing-title")).not.toBeNull();
-    expect(host.querySelector("#front-market-heading")).toBeNull();
-    expect(host.querySelector("#front-live-play-heading")).toBeNull();
+    const marketImg = host.querySelector(".front-market-cover img");
+    expect(marketImg?.getAttribute("src")).toBe(
+      "/presentation-images/media-prod-1/0123456789abcdef0123456789abcdef/512.webp"
+    );
+    const glintImg = host.querySelector(".front-glint-thumb img");
+    expect(glintImg?.getAttribute("src")).toBe(
+      "/presentation-images/media-game-1/abcdef0123456789abcdef0123456789/512.webp"
+    );
+    expect(host.textContent).not.toContain("Image unavailable");
+    expect(host.textContent).toContain("v0.4.0");
+    expect(host.textContent).not.toContain("vv0.4.0");
+    // Only the 1 real live session renders — zero fake filler cards.
+    expect(host.querySelectorAll(".front-live-card")).toHaveLength(1);
   } finally {
     await act(async () => root.unmount());
     host.remove();
