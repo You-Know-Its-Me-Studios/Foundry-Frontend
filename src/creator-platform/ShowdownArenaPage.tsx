@@ -1,0 +1,863 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useApp } from "../app/state";
+import { Link } from "../components/ApplicationNavigation";
+import { CreatorShell, formatCountdownParts, useClockTick } from "./CreatorShell";
+import {
+  controlShowdown,
+  createShowdown,
+  getShowdown,
+  listShowdowns,
+  postShowdownMessage,
+  subscribeCreatorEvents,
+  voteShowdownFinal,
+  voteShowdownTwist,
+  type CreatorShowdown,
+  type ShowdownDetail,
+} from "./api";
+
+export function ShowdownDirectoryPage() {
+  const { data } = useApp();
+  const navigate = useNavigate();
+  const [items, setItems] = useState<CreatorShowdown[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    slug: "",
+    number: "1",
+    theme: "EVERYTHING MELTS",
+    subtitle: "One theme. Ninety minutes. Any engine, any AI. Ship something playable.",
+    durationMinutes: "90",
+    b1Name: "Builder One",
+    b1Handle: "builder1",
+    b1Game: "Untitled One",
+    b1Engine: "Godot 4",
+    b1Ai: "Claude Code",
+    b2Name: "Builder Two",
+    b2Handle: "builder2",
+    b2Game: "Untitled Two",
+    b2Engine: "Unreal 5",
+    b2Ai: "Cursor",
+  });
+
+  useEffect(() => {
+    listShowdowns()
+      .then((res) => setItems(res.items))
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load showdowns."))
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const res = await createShowdown({
+        slug: form.slug,
+        number: Number(form.number) || 1,
+        theme: form.theme,
+        subtitle: form.subtitle,
+        durationMinutes: Number(form.durationMinutes) || 90,
+        builders: [
+          {
+            slot: 1,
+            name: form.b1Name,
+            handle: form.b1Handle,
+            gameTitle: form.b1Game,
+            gamePitch: "Competing on tonight's theme.",
+            engine: form.b1Engine,
+            aiStack: form.b1Ai ? [form.b1Ai] : [],
+            accentColor: "#ff5a1f",
+          },
+          {
+            slot: 2,
+            name: form.b2Name,
+            handle: form.b2Handle,
+            gameTitle: form.b2Game,
+            gamePitch: "Competing on tonight's theme.",
+            engine: form.b2Engine,
+            aiStack: form.b2Ai ? [form.b2Ai] : [],
+            accentColor: "#38bdf8",
+          },
+        ],
+        twists: [
+          {
+            minuteMark: 60,
+            title: "Curveball 1",
+            options: [
+              { title: "Reverse it", description: "Flip the core mechanic backwards." },
+              { title: "One button", description: "Playable with a single key." },
+              { title: "AI blackout", description: "Five minutes, AI tools off." },
+            ],
+          },
+          {
+            minuteMark: 30,
+            title: "Curveball 2",
+            options: [
+              { title: "Add a boss", description: "Ship a surprise boss encounter." },
+              { title: "Flash freeze", description: "Add a time-stop mechanic." },
+            ],
+          },
+        ],
+      });
+      navigate(`/showdowns/${encodeURIComponent(res.showdown.slug)}`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not create showdown.");
+    }
+  }
+
+  return (
+    <CreatorShell
+      surface="showdowns"
+      register="theater"
+      rightSlot={
+        data.session.profileId ? (
+          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+            {showCreate ? "Close" : "Host showdown"}
+          </button>
+        ) : null
+      }
+    >
+      <div className="cp-container">
+        <div className="cp-header-row">
+          <div>
+            <div className="cp-kicker">IRON CHEF MULTI-VIEW ARENA</div>
+            <h1 className="cp-display cp-display-xl">Live Build Showdowns</h1>
+            <p className="cp-muted" style={{ margin: "8px 0 0", maxWidth: 660 }}>
+              Watch competing creators race against the clock in one window, click any station to switch audio, drop
+              crowd-voted curveball twists mid-match, and cast your sealed final vote at Tools Down.
+            </p>
+          </div>
+          {data.session.profileId && (
+            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setShowCreate((v) => !v)}>
+              {showCreate ? "Cancel" : "Launch an arena"}
+            </button>
+          )}
+        </div>
+
+        {error && <div className="cp-error">{error}</div>}
+
+        {showCreate && (
+          <form className="cp-card cp-card-accent" style={{ marginBottom: 24 }} onSubmit={handleCreate}>
+            <h2 className="cp-display cp-display-md" style={{ marginBottom: 12 }}>
+              Start a Live Build Showdown
+            </h2>
+            <div className="cp-form-grid">
+              <div className="cp-field">
+                <label className="cp-label">Arena slug</label>
+                <input
+                  className="cp-input"
+                  required
+                  placeholder="showdown-12-melts"
+                  value={form.slug}
+                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Theme headline</label>
+                <input
+                  className="cp-input"
+                  required
+                  value={form.theme}
+                  onChange={(e) => setForm({ ...form, theme: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Match duration (minutes)</label>
+                <input
+                  className="cp-input"
+                  type="number"
+                  min={15}
+                  max={360}
+                  value={form.durationMinutes}
+                  onChange={(e) => setForm({ ...form, durationMinutes: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Showdown #</label>
+                <input
+                  className="cp-input"
+                  type="number"
+                  min={1}
+                  value={form.number}
+                  onChange={(e) => setForm({ ...form, number: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Station 01 Builder</label>
+                <input
+                  className="cp-input"
+                  required
+                  value={form.b1Name}
+                  onChange={(e) => setForm({ ...form, b1Name: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Station 01 Engine</label>
+                <input
+                  className="cp-input"
+                  required
+                  value={form.b1Engine}
+                  onChange={(e) => setForm({ ...form, b1Engine: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Station 02 Builder</label>
+                <input
+                  className="cp-input"
+                  required
+                  value={form.b2Name}
+                  onChange={(e) => setForm({ ...form, b2Name: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Station 02 Engine</label>
+                <input
+                  className="cp-input"
+                  required
+                  value={form.b2Engine}
+                  onChange={(e) => setForm({ ...form, b2Engine: e.target.value })}
+                />
+              </div>
+            </div>
+            <button type="submit" className="cp-btn cp-btn-primary">
+              Open Showdown Arena
+            </button>
+          </form>
+        )}
+
+        {loading ? (
+          <p className="cp-muted">Loading showdowns…</p>
+        ) : items.length === 0 ? (
+          <div className="cp-card">
+            <h2 className="cp-display cp-display-md">No showdowns live yet</h2>
+            <p className="cp-muted" style={{ marginTop: 6 }}>
+              Launch an arena to test multi-view switching, audio focus, curveball twist voting, and sealed final voting.
+            </p>
+          </div>
+        ) : (
+          <div className="cp-grid-cards">
+            {items.map((sd) => (
+              <Link key={sd.id} to={`/showdowns/${encodeURIComponent(sd.slug)}`} className="cp-card cp-pillar-card">
+                <div className="cp-stack-sm">
+                  <div className="cp-row-between">
+                    <span className={`cp-pill ${sd.status === "live" ? "cp-pill-live" : "cp-pill-amber"}`}>
+                      {sd.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}
+                      {sd.status === "voting" ? "BUILDS LOCKED · VOTING" : sd.status}
+                    </span>
+                    <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
+                      NO. {sd.number} · {sd.builders.length} builders
+                    </span>
+                  </div>
+                  <h2 className="cp-display cp-display-md" style={{ textTransform: "uppercase" }}>
+                    {sd.theme}
+                  </h2>
+                  <p className="cp-muted" style={{ margin: 0, fontSize: 13.5 }}>
+                    {sd.subtitle}
+                  </p>
+                </div>
+                <div className="cp-row-between" style={{ paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
+                  <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
+                    {sd.durationMinutes} min · {sd.twists.length} twists
+                  </span>
+                  <span style={{ color: "var(--cp-accent)", fontWeight: 700, fontSize: 13 }}>Enter arena &rarr;</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </CreatorShell>
+  );
+}
+
+export function ShowdownArenaDetailPage() {
+  const { slug = "" } = useParams();
+  const { data } = useApp();
+  const nowMs = useClockTick(1000);
+  const [detail, setDetail] = useState<ShowdownDetail | null>(null);
+  const [layout, setLayout] = useState<"focus" | "all">("focus");
+  const [audioSlot, setAudioSlot] = useState<number | "commentary">(1);
+  const [chatBody, setChatBody] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    if (!slug) return;
+    getShowdown(slug)
+      .then((res) => {
+        setDetail(res);
+        setAudioSlot((prev) => {
+          if (prev === "commentary") return prev;
+          return res.showdown.builders.some((b) => b.slot === prev) ? prev : (res.showdown.builders[0]?.slot ?? 1);
+        });
+      })
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load showdown."));
+  }, [slug]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!slug) return;
+    return subscribeCreatorEvents(`/creator-platform/showdowns/${encodeURIComponent(slug)}/events`, load);
+  }, [slug, load]);
+
+  async function handleVoteTwist(twistId: string, optionId: string) {
+    setError(null);
+    try {
+      await voteShowdownTwist(slug, twistId, optionId);
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not submit twist vote.");
+    }
+  }
+
+  async function handleFinalVote(slot: 1 | 2 | 3 | 4) {
+    setError(null);
+    try {
+      await voteShowdownFinal(slug, slot);
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not submit final vote.");
+    }
+  }
+
+  async function handleControl(
+    action: "open-twist" | "lock-twist" | "tools-down" | "reveal-winner" | "reopen-live",
+    twistId?: string,
+  ) {
+    setError(null);
+    try {
+      await controlShowdown(slug, action, twistId);
+      if (action === "tools-down") {
+        setLayout("all");
+        setAudioSlot("commentary");
+      }
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not run host action.");
+    }
+  }
+
+  async function handleChat(e: React.FormEvent) {
+    e.preventDefault();
+    if (!chatBody.trim()) return;
+    setError(null);
+    try {
+      await postShowdownMessage(slug, chatBody.trim());
+      setChatBody("");
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not send arena message.");
+    }
+  }
+
+  const sd = detail?.showdown;
+  const focusedBuilder =
+    sd?.builders.find((b) => b.slot === audioSlot) ?? sd?.builders[0] ?? null;
+  const sideBuilders = sd?.builders.filter((b) => b.slot !== focusedBuilder?.slot) ?? [];
+  const activeTwist = sd?.twists.find((t) => t.status === "voting") ?? null;
+  const clockTarget = sd?.status === "live" ? sd.endsAt : sd?.status === "voting" ? sd.votingEndsAt : null;
+  const clock = formatCountdownParts(clockTarget, nowMs);
+
+  return (
+    <CreatorShell surface="showdowns" register="theater">
+      <div className="cp-container">
+        {error && <div className="cp-error">{error}</div>}
+        {!detail || !sd ? (
+          <p className="cp-muted">Loading arena…</p>
+        ) : (
+          <>
+            {/* Top Showdown Hero + Mega Clock */}
+            <div className="cp-header-row">
+              <div>
+                <div className="cp-row" style={{ marginBottom: 6 }}>
+                  <Link to="/showdowns" className="cp-kicker" style={{ textDecoration: "none" }}>
+                    &larr; Showdowns / No. {sd.number}
+                  </Link>
+                  <span className={`cp-pill ${sd.status === "live" ? "cp-pill-live" : "cp-pill-amber"}`}>
+                    {sd.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}
+                    {sd.status === "voting"
+                      ? "BUILDS LOCKED"
+                      : sd.status === "completed"
+                        ? "FINAL TALLY UNSEALED"
+                        : `LIVE · ${sd.builders.length} BUILDERS, ${sd.durationMinutes} MIN`}
+                  </span>
+                </div>
+                <div className="cp-kicker">TONIGHT&apos;S THEME</div>
+                <h1 className="cp-display cp-display-xl">{sd.theme}</h1>
+                <p className="cp-muted" style={{ margin: "6px 0 0" }}>
+                  {sd.subtitle}
+                </p>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div className="cp-kicker">
+                  {sd.status === "live"
+                    ? "ON THE CLOCK"
+                    : sd.status === "voting"
+                      ? "TOOLS DOWN · FINAL VOTE"
+                      : "MATCH COMPLETE"}
+                </div>
+                <div className="cp-mega-clock">{sd.status === "completed" ? "00:00" : clock.mmss}</div>
+                <div className="cp-muted" style={{ fontSize: 12 }}>
+                  {sd.status === "live"
+                    ? "Tools down at 00:00. Then you vote."
+                    : sd.status === "voting"
+                      ? "Builds are locked. Cast your sealed vote."
+                      : sd.winnerSlot
+                        ? `Winner: Station 0${sd.winnerSlot}`
+                        : "Final results posted."}
+                </div>
+              </div>
+            </div>
+
+            {detail.isHost && (
+              <div className="cp-card cp-card-accent" style={{ marginBottom: 16 }}>
+                <div className="cp-row-between">
+                  <span className="cp-kicker">HOST ARENA CONTROLS</span>
+                  <div className="cp-row">
+                    {sd.status === "live" && activeTwist && (
+                      <button
+                        type="button"
+                        className="cp-btn cp-btn-sm cp-btn-amber"
+                        onClick={() => handleControl("lock-twist", activeTwist.id)}
+                      >
+                        Lock Twist {activeTwist.order}
+                      </button>
+                    )}
+                    {sd.status === "live" &&
+                      sd.twists
+                        .filter((t) => t.status === "upcoming")
+                        .slice(0, 1)
+                        .map((nextT) => (
+                          <button
+                            key={nextT.id}
+                            type="button"
+                            className="cp-btn cp-btn-sm"
+                            onClick={() => handleControl("open-twist", nextT.id)}
+                          >
+                            Open Twist {nextT.order}
+                          </button>
+                        ))}
+                    {sd.status === "live" && (
+                      <button
+                        type="button"
+                        className="cp-btn cp-btn-sm cp-btn-primary"
+                        onClick={() => handleControl("tools-down")}
+                      >
+                        Tools down (start final vote)
+                      </button>
+                    )}
+                    {sd.status === "voting" && (
+                      <button
+                        type="button"
+                        className="cp-btn cp-btn-sm cp-btn-primary"
+                        onClick={() => handleControl("reveal-winner")}
+                      >
+                        Unseal tally &amp; announce winner
+                      </button>
+                    )}
+                    {sd.status !== "live" && (
+                      <button
+                        type="button"
+                        className="cp-btn cp-btn-sm cp-btn-ghost"
+                        onClick={() => handleControl("reopen-live")}
+                      >
+                        Reset to live
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="cp-grid-2">
+              {/* Left Arena: Multi-View Switcher + Streams + Twist Strip + Focused Builder Card */}
+              <div className="cp-stack">
+                <div className="cp-row-between">
+                  <div className="cp-row">
+                    <button
+                      type="button"
+                      className={`cp-btn cp-btn-sm ${layout === "focus" ? "cp-btn-primary" : ""}`}
+                      onClick={() => setLayout("focus")}
+                    >
+                      Focus
+                    </button>
+                    <button
+                      type="button"
+                      className={`cp-btn cp-btn-sm ${layout === "all" ? "cp-btn-primary" : ""}`}
+                      onClick={() => setLayout("all")}
+                    >
+                      All {sd.builders.length}
+                    </button>
+                  </div>
+                  <div className="cp-row">
+                    <button
+                      type="button"
+                      className={`cp-btn cp-btn-sm ${audioSlot === "commentary" ? "cp-btn-amber" : "cp-btn-ghost"}`}
+                      onClick={() => setAudioSlot("commentary")}
+                    >
+                      {audioSlot === "commentary"
+                        ? "🔊 Hearing arena commentary"
+                        : focusedBuilder
+                          ? `🔊 Hearing 0${focusedBuilder.slot} · ${focusedBuilder.name}`
+                          : "Arena commentary"}
+                    </button>
+                  </div>
+                </div>
+
+                {layout === "focus" && focusedBuilder ? (
+                  <div className="cp-arena-focus">
+                    <div
+                      className={`cp-station ${audioSlot === focusedBuilder.slot ? "is-active" : ""}`}
+                      onClick={() => setAudioSlot(focusedBuilder.slot)}
+                    >
+                      <div
+                        className="cp-station-video"
+                        style={{
+                          background: `radial-gradient(circle at 25% 25%, ${focusedBuilder.accentColor}30, transparent 55%), #0c1018`,
+                        }}
+                      >
+                        {focusedBuilder.streamEmbedUrl ? (
+                          <iframe
+                            src={focusedBuilder.streamEmbedUrl}
+                            title={`Station 0${focusedBuilder.slot} ${focusedBuilder.name}`}
+                            allow="autoplay; fullscreen"
+                          />
+                        ) : (
+                          <>
+                            <div className="cp-row-between">
+                              <span className="cp-station-label">
+                                <span className="cp-station-slot">0{focusedBuilder.slot}</span>
+                                <span>{focusedBuilder.name}</span>
+                                <span className="cp-muted">@{focusedBuilder.handle}</span>
+                              </span>
+                              <span className="cp-pill cp-pill-live">LIVE</span>
+                            </div>
+                            <div style={{ textAlign: "center", padding: "32px 16px" }}>
+                              <div className="cp-display cp-display-md">{focusedBuilder.gameTitle}</div>
+                              <p className="cp-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
+                                {focusedBuilder.gamePitch}
+                              </p>
+                            </div>
+                            <div className="cp-row">
+                              <span className="cp-tag">{focusedBuilder.engine}</span>
+                              {focusedBuilder.aiStack.map((tool) => (
+                                <span key={tool} className="cp-tag">
+                                  {tool}
+                                </span>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="cp-stack-sm">
+                      {sideBuilders.map((b) => (
+                        <button
+                          key={b.slot}
+                          type="button"
+                          className={`cp-station ${audioSlot === b.slot ? "is-active" : ""}`}
+                          style={{ padding: 0, textAlign: "left" }}
+                          onClick={() => setAudioSlot(b.slot)}
+                        >
+                          <div
+                            className="cp-station-video"
+                            style={{
+                              aspectRatio: "16 / 10",
+                              background: `radial-gradient(circle at 30% 25%, ${b.accentColor}30, transparent 60%), #0e131e`,
+                            }}
+                          >
+                            <span className="cp-station-label">
+                              <span className="cp-station-slot">0{b.slot}</span>
+                              <span>{b.name}</span>
+                            </span>
+                            <div>
+                              <div style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>{b.gameTitle}</div>
+                              <div className="cp-mono cp-muted" style={{ fontSize: 11 }}>
+                                {b.engine} · Click for audio
+                              </div>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="cp-arena-allfour">
+                    {sd.builders.map((b) => (
+                      <button
+                        key={b.slot}
+                        type="button"
+                        className={`cp-station ${audioSlot === b.slot ? "is-active" : ""}`}
+                        style={{ padding: 0, textAlign: "left" }}
+                        onClick={() => {
+                          setAudioSlot(b.slot);
+                          setLayout("focus");
+                        }}
+                      >
+                        <div
+                          className="cp-station-video"
+                          style={{
+                            background: `radial-gradient(circle at 25% 25%, ${b.accentColor}30, transparent 60%), #0e131e`,
+                          }}
+                        >
+                          {b.streamEmbedUrl ? (
+                            <iframe
+                              src={b.streamEmbedUrl}
+                              title={`Station 0${b.slot} ${b.name}`}
+                              allow="autoplay; fullscreen"
+                            />
+                          ) : (
+                            <>
+                              <div className="cp-row-between">
+                                <span className="cp-station-label">
+                                  <span className="cp-station-slot">0{b.slot}</span>
+                                  <span>{b.name}</span>
+                                </span>
+                                {sd.winnerSlot === b.slot && <span className="cp-pill cp-pill-amber">WINNER</span>}
+                              </div>
+                              <div>
+                                <div className="cp-display cp-display-md" style={{ color: "#fff" }}>
+                                  {b.gameTitle}
+                                </div>
+                                <div className="cp-mono cp-muted" style={{ fontSize: 11.5, marginTop: 4 }}>
+                                  {b.engine} · Click to focus &amp; hear audio
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Twist Timeline Strip */}
+                <div className="cp-twist-strip">
+                  {sd.twists.map((t) => {
+                    const winnerOpt = t.options.find((o) => o.id === t.winningOptionId);
+                    return (
+                      <div
+                        key={t.id}
+                        className={`cp-twist-step ${
+                          t.status === "locked" ? "is-done" : t.status === "voting" ? "is-voting" : ""
+                        }`}
+                      >
+                        <div className="cp-kicker">
+                          {t.minuteMark}:00 · {t.status === "locked" ? "DONE" : t.status === "voting" ? "VOTING NOW" : "LATER"}
+                        </div>
+                        <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
+                          Twist {t.order} · {winnerOpt ? winnerOpt.title : t.status === "voting" ? "Crowd is voting" : "Sealed until it lands"}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <div className={`cp-twist-step ${sd.status === "voting" ? "is-voting" : sd.status === "completed" ? "is-done" : ""}`}>
+                    <div className="cp-kicker">00:00 · {sd.status === "voting" ? "NOW" : sd.status === "completed" ? "DONE" : "LATER"}</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>Tools down · Final vote</div>
+                  </div>
+                </div>
+
+                {/* Focused Builder Metadata Card */}
+                {focusedBuilder && (
+                  <section className="cp-card">
+                    <div className="cp-row-between">
+                      <div className="cp-row" style={{ gap: 14 }}>
+                        <span className="cp-display" style={{ fontSize: 38, color: "#ff5a1f" }}>
+                          0{focusedBuilder.slot}
+                        </span>
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: 16 }}>{focusedBuilder.name}</div>
+                          <div className="cp-mono cp-muted" style={{ fontSize: 12 }}>
+                            @{focusedBuilder.handle}
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="cp-kicker">BUILDING</div>
+                        <strong>{focusedBuilder.gameTitle}</strong>
+                        <div className="cp-muted" style={{ fontSize: 12.5 }}>
+                          {focusedBuilder.gamePitch}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="cp-kicker" style={{ marginBottom: 4 }}>
+                          ENGINE AND AI STACK
+                        </div>
+                        <div className="cp-row">
+                          <span className="cp-tag">{focusedBuilder.engine}</span>
+                          {focusedBuilder.aiStack.map((tool) => (
+                            <span key={tool} className="cp-tag">
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                )}
+              </div>
+
+              {/* Right Rail: Curveball Vote / Sealed Final Vote + Arena Chat */}
+              <div className="cp-stack">
+                {sd.status === "live" && activeTwist ? (
+                  <section className="cp-card cp-card-accent">
+                    <div className="cp-row-between" style={{ marginBottom: 8 }}>
+                      <div>
+                        <div className="cp-kicker">
+                          TWIST {activeTwist.order} OF {sd.twists.length}
+                        </div>
+                        <h2 className="cp-display cp-display-md">PICK THE CURVEBALL</h2>
+                      </div>
+                      <span className="cp-pill cp-pill-live">OPEN</span>
+                    </div>
+                    <p className="cp-muted" style={{ fontSize: 12.5, margin: "0 0 12px" }}>
+                      Winner hits all {sd.builders.length} builders when the host locks this round.
+                    </p>
+                    <div className="cp-stack-sm">
+                      {activeTwist.options.map((opt) => {
+                        const tally = detail.twistTallies[activeTwist.id];
+                        const count = tally?.counts[opt.id] ?? 0;
+                        const pct = tally?.total ? Math.round((count / tally.total) * 100) : 0;
+                        const selected = tally?.viewerChoice === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            className={`cp-poll-option ${selected ? "is-selected" : ""}`}
+                            onClick={() => handleVoteTwist(activeTwist.id, opt.id)}
+                            disabled={!data.session.profileId}
+                          >
+                            <span className="cp-poll-fill" style={{ width: `${pct}%` }} />
+                            <div className="cp-poll-option-body">
+                              <div>
+                                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{opt.title}</div>
+                                <div className="cp-muted" style={{ fontSize: 12 }}>
+                                  {opt.description}
+                                </div>
+                              </div>
+                              <strong className="cp-mono">{pct}%</strong>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="cp-subtle" style={{ fontSize: 12, marginTop: 10 }}>
+                      {(detail.twistTallies[activeTwist.id]?.total ?? 0).toLocaleString("en-US")} votes so far, one per
+                      viewer
+                    </div>
+                  </section>
+                ) : sd.status === "voting" || sd.status === "completed" ? (
+                  <section className="cp-card cp-card-accent">
+                    <div className="cp-kicker">FINAL VOTE</div>
+                    <h2 className="cp-display cp-display-md" style={{ marginTop: 3 }}>
+                      WHO SHIPPED THE BEST GAME?
+                    </h2>
+                    <p className="cp-muted" style={{ fontSize: 12.5, margin: "6px 0 12px" }}>
+                      {detail.finalVote.sealed
+                        ? "One vote each. Change it until the window closes. The tally stays sealed."
+                        : `Final tally unsealed (${detail.finalVote.total} total votes).`}
+                    </p>
+                    <div className="cp-stack-sm">
+                      {sd.builders.map((b) => {
+                        const count = detail.finalVote.counts?.[b.slot] ?? 0;
+                        const pct =
+                          !detail.finalVote.sealed && detail.finalVote.total > 0
+                            ? Math.round((count / detail.finalVote.total) * 100)
+                            : 0;
+                        const selected = detail.finalVote.viewerChoice === b.slot;
+                        return (
+                          <button
+                            key={b.slot}
+                            type="button"
+                            className={`cp-poll-option ${selected ? "is-selected" : ""}`}
+                            onClick={() => handleFinalVote(b.slot)}
+                            disabled={sd.status !== "voting" || !data.session.profileId}
+                          >
+                            {!detail.finalVote.sealed && <span className="cp-poll-fill" style={{ width: `${pct}%` }} />}
+                            <div className="cp-poll-option-body">
+                              <div className="cp-row">
+                                <span className="cp-mono" style={{ color: "#ff5a1f", fontWeight: 800 }}>
+                                  0{b.slot}
+                                </span>
+                                <div>
+                                  <div style={{ fontWeight: 700 }}>{b.name}</div>
+                                  <div className="cp-muted" style={{ fontSize: 12 }}>
+                                    {b.gameTitle}
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="cp-mono" style={{ fontWeight: 700 }}>
+                                {!detail.finalVote.sealed
+                                  ? `${pct}%`
+                                  : selected
+                                    ? "● Voted"
+                                    : "○"}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : (
+                  <section className="cp-card">
+                    <div className="cp-kicker">ARENA CURVEBALLS</div>
+                    <p className="cp-muted" style={{ fontSize: 13, margin: "8px 0 0" }}>
+                      No curveball poll is open right now. Watch the twist strip for the next drop.
+                    </p>
+                  </section>
+                )}
+
+                <section className="cp-card">
+                  <div className="cp-row-between" style={{ marginBottom: 10 }}>
+                    <h2 className="cp-display cp-display-md">ARENA CHAT</h2>
+                    <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
+                      Slow mode
+                    </span>
+                  </div>
+                  <div className="cp-chat-feed">
+                    {detail.messages.map((m) => (
+                      <div key={m.id} className="cp-chat-line">
+                        {m.role === "system" ? (
+                          <div className="cp-notice" style={{ margin: "4px 0", padding: "7px 10px", fontSize: 12 }}>
+                            {m.body}
+                          </div>
+                        ) : (
+                          <>
+                            <strong style={{ color: m.role === "host" ? "#ff5a1f" : "var(--cp-ink)" }}>
+                              @{m.authorHandle}
+                            </strong>{" "}
+                            <span className="cp-muted">{m.body}</span>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  {data.session.profileId && (
+                    <form onSubmit={handleChat} className="cp-row" style={{ marginTop: 12 }}>
+                      <input
+                        className="cp-input"
+                        style={{ flex: 1 }}
+                        maxLength={400}
+                        placeholder="Say something to the arena"
+                        value={chatBody}
+                        onChange={(e) => setChatBody(e.target.value)}
+                      />
+                      <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
+                        Send
+                      </button>
+                    </form>
+                  )}
+                </section>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </CreatorShell>
+  );
+}

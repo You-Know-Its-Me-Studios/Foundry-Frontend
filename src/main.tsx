@@ -128,6 +128,45 @@ const TestingClaimWorkbench = lazyPage(() =>
 const TestingManage = lazyPage(() =>
   import("./testing/TestingManage").then(module => ({ default: module.TestingManage }))
 );
+const CreatorHubPage = lazyPage(() =>
+  import("./creator-platform/CreatorHubPage").then(module => ({ default: module.CreatorHubPage }))
+);
+const CreatorStreamDirectoryPage = lazyPage(() =>
+  import("./creator-platform/CreatorStreamPage").then(module => ({ default: module.CreatorStreamDirectoryPage }))
+);
+const CreatorStreamDetailPage = lazyPage(() =>
+  import("./creator-platform/CreatorStreamPage").then(module => ({ default: module.CreatorStreamDetailPage }))
+);
+const BuildTogetherDirectoryPage = lazyPage(() =>
+  import("./creator-platform/BuildTogetherPage").then(module => ({ default: module.BuildTogetherDirectoryPage }))
+);
+const BuildTogetherDetailPage = lazyPage(() =>
+  import("./creator-platform/BuildTogetherPage").then(module => ({ default: module.BuildTogetherDetailPage }))
+);
+const ShowdownDirectoryPage = lazyPage(() =>
+  import("./creator-platform/ShowdownArenaPage").then(module => ({ default: module.ShowdownDirectoryPage }))
+);
+const ShowdownArenaDetailPage = lazyPage(() =>
+  import("./creator-platform/ShowdownArenaPage").then(module => ({ default: module.ShowdownArenaDetailPage }))
+);
+const EpisodicSeriesDirectoryPage = lazyPage(() =>
+  import("./creator-platform/EpisodicSeriesPage").then(module => ({ default: module.EpisodicSeriesDirectoryPage }))
+);
+const EpisodicSeriesDetailPage = lazyPage(() =>
+  import("./creator-platform/EpisodicSeriesPage").then(module => ({ default: module.EpisodicSeriesDetailPage }))
+);
+const MicroSprintDirectoryPage = lazyPage(() =>
+  import("./creator-platform/MicroSprintPage").then(module => ({ default: module.MicroSprintDirectoryPage }))
+);
+const MicroSprintDetailPage = lazyPage(() =>
+  import("./creator-platform/MicroSprintPage").then(module => ({ default: module.MicroSprintDetailPage }))
+);
+const StyleKitDirectoryPage = lazyPage(() =>
+  import("./creator-platform/StyleKitPage").then(module => ({ default: module.StyleKitDirectoryPage }))
+);
+const StyleKitDetailPage = lazyPage(() =>
+  import("./creator-platform/StyleKitPage").then(module => ({ default: module.StyleKitDetailPage }))
+);
 const WorkspaceTesting = lazyPage(() =>
   import("./testing/WorkspaceTesting").then(module => ({ default: module.WorkspaceTesting }))
 );
@@ -567,6 +606,20 @@ const routes: RouteObject[] = [
       },
       // Locally and on the dev preview, Glint is served under /glint; production has its own host.
       ...(servesGlintUnderPath() ? [{ path: "glint/*", element: <GlintRoute />, errorElement: <RouteError /> }] : []),
+      // Next-gen Creator Platform surfaces (gated server-side by CREATOR_PLATFORM_ENABLED or fullAccess preview).
+      { path: "_foundry-forge-7x9k", element: <CreatorHubPage />, errorElement: <RouteError /> },
+      { path: "live", element: <CreatorStreamDirectoryPage />, errorElement: <RouteError /> },
+      { path: "live/:slug", element: <CreatorStreamDetailPage />, errorElement: <RouteError /> },
+      { path: "build-together", element: <BuildTogetherDirectoryPage />, errorElement: <RouteError /> },
+      { path: "build-together/:slug", element: <BuildTogetherDetailPage />, errorElement: <RouteError /> },
+      { path: "showdowns", element: <ShowdownDirectoryPage />, errorElement: <RouteError /> },
+      { path: "showdowns/:slug", element: <ShowdownArenaDetailPage />, errorElement: <RouteError /> },
+      { path: "series", element: <EpisodicSeriesDirectoryPage />, errorElement: <RouteError /> },
+      { path: "series/:slug", element: <EpisodicSeriesDetailPage />, errorElement: <RouteError /> },
+      { path: "sprints", element: <MicroSprintDirectoryPage />, errorElement: <RouteError /> },
+      { path: "sprints/:slug", element: <MicroSprintDetailPage />, errorElement: <RouteError /> },
+      { path: "kits", element: <StyleKitDirectoryPage />, errorElement: <RouteError /> },
+      { path: "kits/:slug", element: <StyleKitDetailPage />, errorElement: <RouteError /> },
       {
         element: <Layout />,
         errorElement: <RouteError />,
