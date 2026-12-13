@@ -34,7 +34,7 @@ import {
 
 const PKG = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8"));
 const PACKAGE_NAME = PKG.name || "@foundry-ykims/foundry";
-const PACKAGE_VERSION = PKG.version || "1.3.2";
+const PACKAGE_VERSION = PKG.version || "1.3.3";
 
 const BOOLEAN_FLAGS = new Set(["json", "help", "upload", "adapter", "opt-in-training", "dry-run", "yes"]);
 

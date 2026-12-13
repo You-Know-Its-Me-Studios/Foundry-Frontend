@@ -619,10 +619,10 @@ test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate i
   }
 });
 
-test("package metadata, subpath exports (./glint), and engine templates target @foundry-ykims/foundry v1.3.2", async () => {
+test("package metadata, subpath exports (./glint), and engine templates target @foundry-ykims/foundry v1.3.3", async () => {
   const pkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "package.json"), "utf8"));
   assert.equal(pkg.name, "@foundry-ykims/foundry");
-  assert.equal(pkg.version, "1.3.2");
+  assert.equal(pkg.version, "1.3.3");
   assert.equal(pkg.sideEffects, false);
   assert.equal(pkg.dependencies, undefined);
   assert.deepEqual(pkg.bin, {
@@ -642,7 +642,7 @@ test("package metadata, subpath exports (./glint), and engine templates target @
 
   for (const engine of ["kaplay", "phaser", "threejs"]) {
     const tplPkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "templates", engine, "package.json"), "utf8"));
-    assert.equal(tplPkg.dependencies["@foundry-ykims/foundry"], "^1.3.2");
+    assert.equal(tplPkg.dependencies["@foundry-ykims/foundry"], "^1.3.3");
     const tplMain = readFileSync(resolve(PKG_ROOT, "templates", engine, "src/main.ts"), "utf8");
     assert.match(tplMain, /from "@foundry-ykims\/foundry\/glint"/);
   }
@@ -668,18 +668,18 @@ function runBin(binRelPath, args = [], { cwd = PKG_ROOT } = {}) {
 test("bin/foundry.mjs handles help, version, glint validate, mcp, and non-TTY fallback", async () => {
   const helpRes = runBin("bin/foundry.mjs", ["--help"]);
   assert.equal(helpRes.status, 0);
-  assert.match(helpRes.stdout, /@foundry-ykims\/foundry v1\.3\.2/);
+  assert.match(helpRes.stdout, /@foundry-ykims\/foundry v1\.3\.3/);
   assert.match(helpRes.stdout, /foundry glint/);
   assert.match(helpRes.stdout, /foundry playtest/);
   assert.match(helpRes.stdout, /foundry mcp/);
 
   const verRes = runBin("bin/foundry.mjs", ["--version"]);
   assert.equal(verRes.status, 0);
-  assert.match(verRes.stdout, /@foundry-ykims\/foundry v1\.3\.2/);
+  assert.match(verRes.stdout, /@foundry-ykims\/foundry v1\.3\.3/);
 
   const shortVerRes = runBin("bin/foundry.mjs", ["-v"]);
   assert.equal(shortVerRes.status, 0);
-  assert.match(shortVerRes.stdout, /1\.3\.2/);
+  assert.match(shortVerRes.stdout, /1\.3\.3/);
 
   // Non-TTY fallback prints non-interactive usage cleanly and exits 0
   const fallbackRes = runBin("bin/foundry.mjs", []);

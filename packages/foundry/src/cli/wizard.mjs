@@ -16,7 +16,7 @@ import {
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PKG = JSON.parse(readFileSync(join(PKG_ROOT, "package.json"), "utf8"));
 const PACKAGE_NAME = PKG.name || "@foundry-ykims/foundry";
-const PACKAGE_VERSION = PKG.version || "1.3.2";
+const PACKAGE_VERSION = PKG.version || "1.3.3";
 
 export const WIZARD_MODULES = Object.freeze([
   Object.freeze({
