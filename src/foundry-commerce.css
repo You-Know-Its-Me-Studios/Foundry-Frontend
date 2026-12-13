@@ -508,18 +508,6 @@
   align-items: center;
   gap: 5px;
 }
-.market-split-tag {
-  padding: 2px 5px;
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--surface-2);
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
 .market-studio-foot-right .market-wishlist-control {
   display: inline-flex;
   align-items: center;
@@ -1351,25 +1339,6 @@
 .market-product-page .commerce-purchase-actions .button {
   min-height: var(--control-44);
   padding: 0 20px;
-}
-.commerce-purchase-split {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--surface-2);
-}
-.commerce-purchase-split-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-2);
 }
 /* Release, delivery and date as a ruled spec sheet (.detail-specs), then the license and refund
  * terms as two text disclosures on one line. */

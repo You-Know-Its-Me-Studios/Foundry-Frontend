@@ -562,17 +562,6 @@ article.market-order > .text-link {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.market-master-detail .market-studio-card .market-split-tag {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
 .market-master-detail .market-grid > .browse-creator-prompt {
   border-radius: 0;
 }
@@ -688,19 +677,9 @@ article.market-order > .text-link {
 /* ---------- Marketplace Product Detail Page Hairline Polish ---------- */
 .market-product-page .commerce-purchase-panel,
 .market-product-page .commerce-product-preview,
-.market-product-page .commerce-purchase-split,
 .market-product-page .market-pricing-card,
 .market-product-page .commerce-preview-thumbnails > button {
   border-radius: 0;
-}
-.market-product-page .commerce-purchase-split {
-  background: var(--surface-1);
-  border: 1px solid var(--line);
-}
-.market-product-page .commerce-purchase-split-head {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
 }
 .market-product-page .commerce-product-heading {
   padding-bottom: 16px;

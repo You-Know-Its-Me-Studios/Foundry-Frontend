@@ -95,7 +95,7 @@ const PILLARS: {
     label: "Style Kits",
     title: "Style Kits & Pipelines",
     description:
-      "Creator-owned shaders, rigs, and art pipelines with Package X-Ray inspection, plain licensing, and listed payout splits.",
+      "Creator-owned shaders, rigs, and art pipelines with Package X-Ray inspection and plain licensing.",
     to: "/kits",
     action: "Open style kits",
     unit: "kits",

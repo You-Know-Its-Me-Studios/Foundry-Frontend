@@ -37,27 +37,6 @@ export function useSellerFeeTerms(enabled: boolean, storeFeeBps?: number): Selle
   };
 }
 
-/** Public baseline fee terms from `/commerce/pricing` (uses the member's fee if signed in, or the
- * standard free-tier seller commission configured by the server). Undefined until loaded. */
-export function usePublicMarketSplitTerms(enabled: boolean): (SellerFeeTerms & { tierLabel: string }) | undefined {
-  const data = useExpansion(
-    "pricing",
-    () => (expansionServices.commerce?.pricing ? expansionServices.commerce.pricing() : Promise.resolve(undefined)),
-    { enabled: enabled && Boolean(expansionServices.commerce?.pricing) }
-  ).data;
-  if (!enabled || !data?.pricing) return undefined;
-  const memberFee = data.membership?.platformFeeBps;
-  const standardFee = data.pricing.memberships?.free?.productCommissionBps;
-  const feeBps = memberFee ?? standardFee;
-  if (feeBps === undefined) return undefined;
-  return {
-    feeBps,
-    processingBps: data.pricing.processingBps,
-    processingFixed: data.pricing.processingFixed,
-    tierLabel: memberFee !== undefined && data.membership?.name ? `${data.membership.name} rate` : "Standard rate"
-  };
-}
-
 /** Shared horizontal stacked bar visualizing creator net payout vs Foundry fee vs estimated card processing. */
 export function PayoutSplitBar({
   price,

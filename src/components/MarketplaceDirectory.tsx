@@ -12,7 +12,6 @@ import {
   productPrice
 } from "./MarketplaceUI";
 import { useProductXRay } from "./PackageXRay";
-import { PayoutSplitBar, usePublicMarketSplitTerms } from "./SellerNetPreview";
 import { useProductImpression } from "../app/impressions";
 import type { MarketProduct } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
@@ -58,21 +57,6 @@ function titleMonogram(title: string): string {
   const words = title.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) return `${words[0][0]}${words[1][0]}`.toUpperCase();
   return title.trim().slice(0, 2).toUpperCase() || "MK";
-}
-
-function lowestProductCents(product: MarketProduct): number {
-  if (product.pricing === "free") return 0;
-  const amounts = (product.licenses || [])
-    .map(license => (product.pricing === "pay-what-you-want" ? license.minimum : license.price))
-    .filter(value => Number.isFinite(value) && value >= 0);
-  return amounts.length ? Math.min(...amounts) : 0;
-}
-
-function splitChipLabel(product: MarketProduct): string {
-  if (product.pricing === "free") return "";
-  const hasTeam = (product.licenses || []).some(license => Boolean(license.team));
-  if (hasTeam || (product.licenses || []).length > 1) return "SPLIT";
-  return "SOLO";
 }
 
 function scriptsSummary(scan: XRay): { text: string; tone: "clean" | "warn" | "neutral" } {
@@ -191,9 +175,6 @@ function MarketplaceStudioCard({
         <div className="market-studio-foot">
           <strong className="market-studio-price">{productPrice(product)}</strong>
           <div className="market-studio-foot-right">
-            {splitChipLabel(product) && (
-              <span className="market-split-tag">{splitChipLabel(product)}</span>
-            )}
             <MarketWishlistButton product={product} saved={saved} onSaved={onSaved} />
           </div>
         </div>
@@ -216,8 +197,6 @@ function MarketplaceQuickInspector({
   const href = `/marketplace/products/${encodeURIComponent(product.id)}`;
   const isPreorder = product.releaseState === "preorder";
   const xray = useProductXRay(product.id, { enabled: !isPreorder });
-  const lowestCents = lowestProductCents(product);
-  const splitTerms = usePublicMarketSplitTerms(product.pricing !== "free" && lowestCents > 0);
   const primaryFile = xray.data?.files?.[0];
   const fileScan = primaryFile?.xray;
   const tier = fileScan?.trustTier ? TIER_LABELS[fileScan.trustTier] : undefined;
@@ -330,39 +309,6 @@ function MarketplaceQuickInspector({
         )}
       </section>
 
-      <section className="market-inspector-section" aria-label="Creator payout split">
-        <div className="market-inspector-sec-head">
-          <h3>Payout Split</h3>
-          <Link className="market-inspector-mini-link" to="/pricing">
-            Fee table
-          </Link>
-        </div>
-
-        {product.pricing === "free" ? (
-          <dl className="market-inspector-specs">
-            <div>
-              <dt>Price</dt>
-              <dd className="market-inspector-mono">$0.00</dd>
-            </div>
-            <div>
-              <dt>Split</dt>
-              <dd>No sale, no split</dd>
-            </div>
-          </dl>
-        ) : splitTerms && lowestCents > 0 ? (
-          <>
-            <PayoutSplitBar price={lowestCents} terms={splitTerms} creatorLabel="Creator" compact />
-            <p className="market-inspector-note">
-              {splitTerms.tierLabel}. Creator plans keep up to 97% before Stripe card fees.
-            </p>
-          </>
-        ) : (
-          <p className="market-inspector-note">
-            Creators keep up to 97% before Stripe card fees. Itemized split is shown at checkout.
-          </p>
-        )}
-      </section>
-
       <div className="market-inspector-buy-row">
         <strong className="market-inspector-price">{productPrice(product)}</strong>
         <Link className="button small market-inspector-cta" to={href}>
@@ -380,8 +326,8 @@ function MarketplaceQuickInspector({
   );
 }
 
-/** Concept 6 Master-Detail Marketplace: dense 3-column studio grid paired with a 340px sticky
- * right-hand Package X-Ray and Payout Split live inspector. */
+/** Master-Detail Marketplace: dense 3-column studio grid paired with a 340px sticky
+ * right-hand Package X-Ray live inspector. */
 export function MarketplaceDirectory({
   products,
   creators,

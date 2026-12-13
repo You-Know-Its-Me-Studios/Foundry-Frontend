@@ -612,7 +612,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("Progress: 1/1 aired (100%)");
   });
 
-  it("renders Style Kit Package X-Ray manifest and transparent Creator / Foundry payout split", async () => {
+  it("renders Style Kit Package X-Ray manifest without exposing seller payout splits to buyers", async () => {
     apiMocks.getCreatorKit.mockResolvedValue({
       kit: {
         id: "kit_1",
@@ -679,8 +679,7 @@ describe("Creator Platform frontend surfaces", () => {
 
     expect(container.textContent).toContain("PACKAGE X-RAY");
     expect(container.textContent).toContain("SunRig.uasset");
-    expect(container.textContent).toContain("Ada receives (95%)");
-    expect(container.textContent).toContain("Foundry platform fee (5%)");
+    expect(container.textContent).not.toContain("Foundry platform fee");
   });
 
   it("renders Micro-Sprint Package X-Ray milestones and transparent funding breakdown", async () => {

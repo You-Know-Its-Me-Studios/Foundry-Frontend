@@ -278,7 +278,7 @@ describe("Directories & 15-per-page pagination", () => {
       card.querySelector('.xray-badge[aria-label="Package X-Ray inspected"] .xray-icon')
     ).not.toBeNull();
     expect(card.querySelector(".market-studio-price")?.textContent).toBe("$15.00");
-    expect(card.querySelector(".market-split-tag")?.textContent).toBe("SOLO");
+    expect(card.querySelector(".market-split-tag")).toBeNull();
     expect(card.textContent).not.toContain("View Product");
     const wishlist = card.querySelector(".market-wishlist");
     expect(wishlist?.getAttribute("aria-label")).toBe("Save The Hive-Coding Playbook to Wishlist");

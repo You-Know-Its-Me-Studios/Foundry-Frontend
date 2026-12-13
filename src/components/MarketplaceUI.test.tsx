@@ -208,8 +208,8 @@ it("renders MarketplaceDirectory master-detail inspector and switches selected l
   expect(inspector.textContent).toContain("A useful tool");
   expect(inspector.textContent).toContain("Transparent Source");
   expect(inspector.textContent).toContain("0 detected");
-  expect(inspector.textContent).toContain("Payout Split");
-  expect(inspector.textContent).toContain("Foundry (5%)");
+  expect(inspector.textContent).not.toContain("Payout Split");
+  expect(inspector.textContent).not.toContain("Fee table");
   expect(inspector.querySelector('a[href="/marketplace/products/product"]')).not.toBeNull();
   expect(host.querySelectorAll(".market-studio-card .button")).toHaveLength(0);
   expect(host.querySelector(".market-studio-summary")?.textContent).toBe("Useful preview details.");
@@ -218,7 +218,7 @@ it("renders MarketplaceDirectory master-detail inspector and switches selected l
   expect(inspectSecond).not.toBeNull();
   await act(() => inspectSecond.click());
   expect(inspector.textContent).toContain("Sprite Atlas Packer");
-  expect(inspector.textContent).toContain("No sale, no split");
+  expect(inspector.textContent).not.toContain("No sale, no split");
   expect(inspector.textContent).not.toContain("$0 platform fee");
   expect(inspector.querySelector('a[href="/marketplace/products/product-2"]')).not.toBeNull();
 });

@@ -145,7 +145,6 @@ export function StyleKitDirectoryPage() {
           ],
           creatorKeeps: [
             "Full ownership of the kit and its name.",
-            "Direct payout minus the transparent Foundry platform fee.",
             "The right to withdraw from future sale while existing licenses stay valid.",
           ],
         },
@@ -420,7 +419,7 @@ export function StyleKitDetailPage() {
                   </div>
                 </div>
 
-                {/* Right Rail: Creator + License Selector + Transparent Fee & Payout Split */}
+                {/* Right Rail: Creator + License Selector */}
                 <div className="cp-stack">
                   <div className="cp-card">
                     <div className="cp-row-between">
@@ -480,31 +479,6 @@ export function StyleKitDetailPage() {
                           <span className="cp-mono">{formatMoneyCents(activeLicense.priceCents)}</span>
                         </button>
                       )}
-
-                      {/* Transparent Fee & Payout Split Bar + Rows */}
-                      <div className="cp-split-bar" aria-label="Payout split">
-                        <div className="cp-split-creator" style={{ width: `${activeLicense.creatorSharePct}%` }} />
-                        <div className="cp-split-fee" style={{ width: `${100 - activeLicense.creatorSharePct}%` }} />
-                      </div>
-                      <div className="cp-fee-rows" aria-label="Fee and payout breakdown">
-                        <div className="cp-fee-row">
-                          <span className="cp-muted">License total</span>
-                          <strong className="cp-mono">{formatMoneyCents(activeLicense.priceCents)}</strong>
-                        </div>
-                        <div className="cp-fee-row">
-                          <span>
-                            <strong>{detail.creator.name} receives</strong>{" "}
-                            <span className="cp-mono cp-muted">({activeLicense.creatorSharePct}%)</span>
-                          </span>
-                          <strong className="cp-mono">{formatMoneyCents(activeLicense.creatorReceivesCents)}</strong>
-                        </div>
-                        <div className="cp-fee-row">
-                          <span className="cp-muted">
-                            Foundry platform fee ({(activeLicense.commissionBps / 100).toFixed(0)}%)
-                          </span>
-                          <span className="cp-mono cp-muted">{formatMoneyCents(activeLicense.foundryFeeCents)}</span>
-                        </div>
-                      </div>
                     </section>
                   )}
                 </div>
