@@ -1,38 +1,30 @@
 ---
 title: "Get Your Game on Glint in 60 Seconds"
-description: "Install the Foundry npm package, prep your browser game folder, test it locally, and upload it to Glint in four quick steps."
+description: "Install the Foundry npm package, prep your browser game folder, test it locally, and upload it to Glint in four direct steps."
 keywords: ["@foundry-ykims/foundry", glint, quickstart, 60 seconds, npm, npx, browser game, upload, publish, beginner]
 ---
 
-Already have a browser game sitting in a folder (HTML5, Canvas, WebGL, Phaser, Three.js, Godot, or Unity web export)? Here is the fastest way to get it ready and live on Glint.
+Follow these four steps from your browser game folder (the folder with `index.html`, or `dist/` if you use Vite, Phaser, or Three.js). You need [Node.js 20+](https://nodejs.org) and a free Foundry account.
 
-## What You Need
+## 1. Install the Foundry Package
 
-- Your game build folder (the folder with `index.html` inside; for Vite/Phaser/Three.js projects, that is usually `dist/` after `npm run build`).
-- [Node.js 20 or later](https://nodejs.org).
-- A free Foundry account to publish in [Glint Studio](/glint/studio).
-
-## 1. Install the Foundry Package (15 seconds)
-
-Open a terminal inside your game folder and run:
-
-```bash
-npx @foundry-ykims/foundry
-```
-
-This opens a guided setup menu. Pick **Glint SDK & CLI** and press Enter to install it into your project.
-
-Prefer to install it once so the `foundry` and `glint` commands work in every folder? Run:
+Open a terminal inside your game folder and install the Foundry CLI:
 
 ```bash
 npm install --global @foundry-ykims/foundry@latest
 ```
 
-If you build with Claude Code, Cursor, or Codex, select **Foundry MCP Server** in the same setup menu so your AI tool can read Glint's rules and fix build issues for you.
+Run the setup wizard inside your game folder to add the Glint SDK:
 
-## 2. Add `glint.json` and Tell Glint When Your Game Loads (15 seconds)
+```bash
+foundry setup
+```
 
-Put a tiny `glint.json` file next to your `index.html` (if you used the setup wizard or `glint init`, it is already there):
+Select **Glint SDK & CLI** and choose **This project (local)**. If your folder has no `package.json`, it drops `glint.js` directly into your folder. If it has a `package.json`, it installs `@foundry-ykims/foundry` into your project.
+
+## 2. Create `glint.json` and Signal Ready
+
+Create a file named `glint.json` right next to your `index.html`:
 
 ```json
 {
@@ -42,10 +34,10 @@ Put a tiny `glint.json` file next to your `index.html` (if you used the setup wi
 }
 ```
 
-Then add two lines to your game startup code so Glint knows your game is ready to play:
+Add two lines to your game startup code so Glint knows your game has loaded:
 
 ```js tab="Plain HTML / JS"
-// Include <script src="./glint.js"></script> in index.html before your game script
+// Put <script src="./glint.js"></script> in index.html before your game script
 const sdk = await window.Glint.init();
 sdk.lifecycle.ready();
 ```
@@ -57,55 +49,33 @@ const sdk = await Glint.init();
 sdk.lifecycle.ready();
 ```
 
-Remember one core rule: keep all scripts, fonts, images, and audio inside your folder with relative paths like `./assets/player.png`. Glint runs games inside a locked sandbox with no outside internet access so players stay safe.
+Keep all scripts, fonts, images, and audio inside your folder with relative paths like `./assets/player.png`. Glint runs games in a locked sandbox with no external network requests.
 
-Using an AI coding tool? Paste this straight into your chat:
+## 3. Preview and Validate Locally
 
-> Wire up the Glint SDK (`Glint.init()`, `sdk.lifecycle.ready()`, pause/resume, and mute) in this game, add a valid `glint.json` next to `index.html`, and make sure all scripts, fonts, and assets are local relative files with no external CDN URLs.
-
-## 3. Preview and Check Your Build Locally (15 seconds)
-
-Run the local preview from your game folder (or pass your build folder like `dist`):
+Run:
 
 ```bash
-npx @foundry-ykims/foundry glint preview .
+glint preview .
 ```
 
-Open `http://127.0.0.1:4173` in your browser. It runs your game inside the exact same security sandbox Glint uses live, so if it plays there, it will play on Glint.
-
-Next, run the checker:
+Open `http://127.0.0.1:4173` to test your game inside Glint's exact sandbox. Press `Ctrl+C` to stop the preview, then run:
 
 ```bash
-npx @foundry-ykims/foundry glint validate .
+glint validate .
 ```
 
-If it prints `PASS`, you are ready to upload. If anything would block your build (like an external script link or missing file), it tells you the exact file to fix.
+Fix any reported error until it prints `PASS`.
 
-## 4. Upload and Publish (15 seconds)
+## 4. Upload and Publish
 
-Pick whichever way you prefer:
+Zip the files inside your build folder so `index.html` and `glint.json` sit at the top level of the ZIP (not nested inside an extra subfolder).
 
-- **Upload in your browser (fastest for your first game):** Zip the files inside your build folder so `index.html` and `glint.json` are right at the top of the ZIP (not nested inside an extra subfolder). Open [Glint Studio](/glint/studio), create your game, drop the ZIP into **Build & X-Ray**, answer the quick content rating questions, and click **Publish**.
-- **Upload from your terminal:** Create a personal token with **Marketplace write** access in [Developers & AI settings](/workspace/agents), set `FOUNDRY_API_TOKEN` in your terminal, and run:
-  ```bash
-  npx @foundry-ykims/foundry glint publish . --interactive
-  ```
-  The CLI packages your folder, runs the security scan, uploads the build, and prints a direct link to Glint Studio to finish publishing.
-
-## Starting From Scratch?
-
-If you do not have a game folder yet, generate a working starter in one command:
-
-```bash
-npx @foundry-ykims/foundry glint init vanilla-ts my-game
-npx @foundry-ykims/foundry glint preview my-game
-```
-
-Replace `vanilla-ts` with `phaser`, `threejs`, `kaplay`, `multiplayer-ts`, `godot`, or `unity` if you want a starter for another engine.
+Open [Glint Studio](/glint/studio), click **New Game**, drop the ZIP into **Build & X-Ray**, answer the content rating questions, and click **Publish**.
 
 ## Next Steps
 
-- [Glint SDK Quickstart](/help/developers/glint-sdk): full walkthrough of templates, pause/mute handling, and packaging.
-- [JavaScript API Reference](/help/developers/glint-sdk-api): add cloud saves, leaderboards, achievements, controller remapping, and multiplayer rooms.
-- [CLI and Local Emulator](/help/developers/glint-sdk-cli): every CLI command, flag, and validator error code.
-- [Building With an AI Agent](/help/developers/glint-sdk-ai-agents): connect Claude Code, Cursor, or Codex directly to Foundry MCP.
+- [Glint SDK Quickstart](/help/developers/glint-sdk): starter templates (`glint init`), pause/mute handling, and terminal publishing (`glint publish`).
+- [JavaScript API Reference](/help/developers/glint-sdk-api): cloud saves, leaderboards, achievements, controller remapping, and multiplayer rooms.
+- [CLI and Local Emulator](/help/developers/glint-sdk-cli): all `glint` commands and validator error codes.
+- [Building With an AI Agent](/help/developers/glint-sdk-ai-agents): connect Claude Code, Cursor, or Codex to Foundry MCP.
