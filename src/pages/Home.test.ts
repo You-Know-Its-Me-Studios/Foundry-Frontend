@@ -142,6 +142,24 @@ it("shows the calm Cold Marketing Homepage to signed-out visitors on / and on ?p
   expect(container.querySelectorAll('.front-pillars [role="tab"]')).toHaveLength(4);
   expect(container.querySelector('.front-hero-actions a[href="/register?app=foundry"]')).not.toBeNull();
   expect(container.querySelector('.front-hero-jumps a[href="/discover"]')).not.toBeNull();
+  const saashub = container.querySelector<HTMLAnchorElement>(
+    '.front-accolades a.front-accolade-badge-saashub'
+  );
+  expect(saashub?.getAttribute("href")).toBe(
+    "https://www.saashub.com/joinfoundry-xyz?utm_source=badge&utm_campaign=badge&utm_content=joinfoundry-xyz&badge_variant=color&badge_kind=approved"
+  );
+  expect(saashub?.getAttribute("target")).toBe("_blank");
+  expect(saashub?.getAttribute("rel")).toBe("noopener noreferrer");
+  expect(saashub?.querySelector("img")?.getAttribute("src")).toBe(
+    "https://cdn-b.saashub.com/img/badges/approved-color.png?v=1"
+  );
+  const mcp = container.querySelector<HTMLAnchorElement>(
+    '.front-accolades a.front-accolade-badge-mcp'
+  );
+  expect(mcp?.getAttribute("href")).toBe("https://mcpservers.org/servers/joinfoundry-xyz-mcp");
+  expect(mcp?.getAttribute("target")).toBe("_blank");
+  expect(mcp?.getAttribute("rel")).toBe("noopener noreferrer");
+  expect(mcp?.textContent).toContain("MCP Servers");
   expect(container.querySelector(".front-economics")).not.toBeNull();
 
   // Signed-in members previewing /?preview=landing also see the cold homepage.

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
+import { HomeAccolades } from "./HomeAccolades";
 import { HomePeople, PUBLIC_METRIC_THRESHOLD, type HomeMarketplaceState, type HomePeopleState } from "./HomeView";
 import { usePublicMetrics } from "./metrics";
 import { PillarShowcase } from "./PillarShowcase";
@@ -72,7 +73,10 @@ export function ColdHomeView({
   return (
     <div className="foundry-home-page foundry-cold-home">
       <div className="front-sheet">
-        <div className="front-lead">{hero}</div>
+        <div className="front-lead">
+          {hero}
+          <HomeAccolades />
+        </div>
 
         <PillarShowcase />
 

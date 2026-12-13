@@ -33,21 +33,26 @@
 
 @media (min-width: 960px) {
   .foundry-cold-home .front-sheet {
-    gap: 104px;
-    padding: 72px 32px 104px;
+    gap: 96px;
+    padding: 56px 32px 104px;
   }
 }
 
 /* ---------- Band 1: Single-focus hero ---------- */
 .foundry-cold-home .front-lead {
   display: flex;
-  justify-content: center;
-  padding: 20px 0 0;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 0;
 }
 
 @media (min-width: 960px) {
   .foundry-cold-home .front-lead {
-    padding: 32px 0 8px;
+    padding: 20px 0 0;
+  }
+
+  .foundry-cold-home .front-lead + .front-pillars {
+    margin-top: -32px;
   }
 }
 
@@ -185,6 +190,111 @@
   color: var(--home-ink-3);
   opacity: 0.55;
   user-select: none;
+}
+
+/* ---------- Above-the-fold Accolades & Directory Strip ---------- */
+.foundry-cold-home .front-accolades {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--home-hairline);
+  text-align: center;
+}
+
+.foundry-cold-home .front-accolades-label {
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.foundry-cold-home .front-accolades-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+}
+
+.foundry-cold-home a.front-accolade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  text-decoration: none;
+  transition: transform 140ms ease, opacity 140ms ease, border-color 140ms ease;
+}
+
+.foundry-cold-home a.front-accolade-badge:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
+  text-decoration: none;
+}
+
+.foundry-cold-home a.front-accolade-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.foundry-cold-home .front-accolade-badge-saashub img {
+  display: block;
+  width: 144px;
+  height: 48px;
+  max-width: 150px;
+  object-fit: contain;
+}
+
+.foundry-cold-home a.front-accolade-badge-mcp {
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 14px 0 12px;
+  gap: 10px;
+  border: 2px solid #27272a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+}
+
+.foundry-cold-home a.front-accolade-badge-mcp:hover {
+  border-color: #111827;
+}
+
+.foundry-cold-home .front-accolade-mcp-logo {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: #111827;
+}
+
+.foundry-cold-home .front-accolade-mcp-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.foundry-cold-home .front-accolade-mcp-kicker {
+  color: #4b5563;
+  font-family: var(--body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.foundry-cold-home .front-accolade-mcp-name {
+  color: #111827;
+  font-family: var(--display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 /* ---------- Band 2: 4-tab one-at-a-time Pillar Switcher ---------- */
@@ -992,6 +1102,22 @@
     padding-top: 18px;
   }
 
+  .foundry-cold-home .front-accolades {
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+
+  .foundry-cold-home .front-accolade-badge-saashub img {
+    width: 132px;
+    height: 44px;
+  }
+
+  .foundry-cold-home a.front-accolade-badge-mcp {
+    height: 44px;
+    padding: 0 12px 0 10px;
+    gap: 8px;
+  }
+
   .foundry-cold-home .front-pillar-tabs {
     gap: 20px;
   }
@@ -1016,6 +1142,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .foundry-cold-home a.button.large.front-hero-primary,
+  .foundry-cold-home a.front-accolade-badge,
   .foundry-cold-home a.front-hero-secondary > svg,
   .foundry-cold-home a.front-quiet-link > svg,
   .foundry-cold-home a.pillar-action-primary > svg,
