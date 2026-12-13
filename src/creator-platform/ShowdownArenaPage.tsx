@@ -4,6 +4,12 @@ import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatCountdownParts, useClockTick } from "./CreatorShell";
 import {
+  AI_STACK_OPTIONS,
+  ENGINE_OPTIONS,
+  resolveSelectWithOther,
+  SelectWithOtherField,
+} from "./CreatorToolSelect";
+import {
   controlShowdown,
   createShowdown,
   getShowdown,
@@ -16,6 +22,16 @@ import {
   type ShowdownDetail,
 } from "./api";
 
+function handleFromName(name: string, fallback: string): string {
+  const clean = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32);
+  return clean.length >= 2 ? clean : fallback;
+}
+
 export function ShowdownDirectoryPage() {
   const { data } = useApp();
   const navigate = useNavigate();
@@ -24,21 +40,20 @@ export function ShowdownDirectoryPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    slug: "",
-    number: "1",
-    theme: "EVERYTHING MELTS",
-    subtitle: "One theme. Ninety minutes. Any engine, any AI. Ship something playable.",
-    durationMinutes: "90",
-    b1Name: "Builder One",
-    b1Handle: "builder1",
-    b1Game: "Untitled One",
-    b1Engine: "Godot 4",
-    b1Ai: "Claude Code",
-    b2Name: "Builder Two",
-    b2Handle: "builder2",
-    b2Game: "Untitled Two",
-    b2Engine: "Unreal 5",
-    b2Ai: "Cursor",
+    number: "",
+    theme: "",
+    subtitle: "",
+    durationMinutes: "",
+    b1Name: "",
+    b1Engine: "",
+    b1EngineOther: "",
+    b1Ai: "",
+    b1AiOther: "",
+    b2Name: "",
+    b2Engine: "",
+    b2EngineOther: "",
+    b2Ai: "",
+    b2AiOther: "",
   });
 
   useEffect(() => {
@@ -51,9 +66,16 @@ export function ShowdownDirectoryPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const b1Engine = resolveSelectWithOther(form.b1Engine, form.b1EngineOther);
+    const b2Engine = resolveSelectWithOther(form.b2Engine, form.b2EngineOther);
+    const b1Ai = resolveSelectWithOther(form.b1Ai, form.b1AiOther);
+    const b2Ai = resolveSelectWithOther(form.b2Ai, form.b2AiOther);
+    if (!b1Engine || !b2Engine) {
+      setError("Select or enter an engine for each station.");
+      return;
+    }
     try {
       const res = await createShowdown({
-        slug: form.slug,
         number: Number(form.number) || 1,
         theme: form.theme,
         subtitle: form.subtitle,
@@ -62,21 +84,21 @@ export function ShowdownDirectoryPage() {
           {
             slot: 1,
             name: form.b1Name,
-            handle: form.b1Handle,
-            gameTitle: form.b1Game,
-            gamePitch: "Competing on tonight's theme.",
-            engine: form.b1Engine,
-            aiStack: form.b1Ai ? [form.b1Ai] : [],
+            handle: handleFromName(form.b1Name, "station-1"),
+            gameTitle: "TBD",
+            gamePitch: form.subtitle.trim() || form.theme.trim(),
+            engine: b1Engine,
+            aiStack: b1Ai && b1Ai !== "None" ? [b1Ai] : [],
             accentColor: "#fcc800",
           },
           {
             slot: 2,
             name: form.b2Name,
-            handle: form.b2Handle,
-            gameTitle: form.b2Game,
-            gamePitch: "Competing on tonight's theme.",
-            engine: form.b2Engine,
-            aiStack: form.b2Ai ? [form.b2Ai] : [],
+            handle: handleFromName(form.b2Name, "station-2"),
+            gameTitle: "TBD",
+            gamePitch: form.subtitle.trim() || form.theme.trim(),
+            engine: b2Engine,
+            aiStack: b2Ai && b2Ai !== "None" ? [b2Ai] : [],
             accentColor: "#fc5810",
           },
         ],
@@ -139,20 +161,11 @@ export function ShowdownDirectoryPage() {
             </h2>
             <div className="cp-form-grid">
               <div className="cp-field">
-                <label className="cp-label">Arena slug</label>
-                <input
-                  className="cp-input"
-                  required
-                  placeholder="showdown-12-melts"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
                 <label className="cp-label">Theme headline</label>
                 <input
                   className="cp-input"
                   required
+                  placeholder="Enter the match theme"
                   value={form.theme}
                   onChange={(e) => setForm({ ...form, theme: e.target.value })}
                 />
@@ -164,6 +177,7 @@ export function ShowdownDirectoryPage() {
                   type="number"
                   min={15}
                   max={360}
+                  placeholder="e.g. 90"
                   value={form.durationMinutes}
                   onChange={(e) => setForm({ ...form, durationMinutes: e.target.value })}
                 />
@@ -174,8 +188,19 @@ export function ShowdownDirectoryPage() {
                   className="cp-input"
                   type="number"
                   min={1}
+                  placeholder="e.g. 1"
                   value={form.number}
                   onChange={(e) => setForm({ ...form, number: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Match summary</label>
+                <input
+                  className="cp-input"
+                  required
+                  placeholder="Short description of the rules or format"
+                  value={form.subtitle}
+                  onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
                 />
               </div>
               <div className="cp-field">
@@ -183,37 +208,63 @@ export function ShowdownDirectoryPage() {
                 <input
                   className="cp-input"
                   required
+                  placeholder="Enter builder name"
                   value={form.b1Name}
                   onChange={(e) => setForm({ ...form, b1Name: e.target.value })}
                 />
               </div>
-              <div className="cp-field">
-                <label className="cp-label">Station 01 Engine</label>
-                <input
-                  className="cp-input"
-                  required
-                  value={form.b1Engine}
-                  onChange={(e) => setForm({ ...form, b1Engine: e.target.value })}
-                />
-              </div>
+              <SelectWithOtherField
+                label="Station 01 Engine"
+                required
+                value={form.b1Engine}
+                otherValue={form.b1EngineOther}
+                options={ENGINE_OPTIONS}
+                placeholder="Select an engine"
+                otherPlaceholder="Enter engine name"
+                onChange={(value) => setForm({ ...form, b1Engine: value })}
+                onOtherChange={(value) => setForm({ ...form, b1EngineOther: value })}
+              />
+              <SelectWithOtherField
+                label="Station 01 AI stack (optional)"
+                value={form.b1Ai}
+                otherValue={form.b1AiOther}
+                options={AI_STACK_OPTIONS}
+                placeholder="Select AI stack"
+                otherPlaceholder="Enter AI tool or stack"
+                onChange={(value) => setForm({ ...form, b1Ai: value })}
+                onOtherChange={(value) => setForm({ ...form, b1AiOther: value })}
+              />
               <div className="cp-field">
                 <label className="cp-label">Station 02 Builder</label>
                 <input
                   className="cp-input"
                   required
+                  placeholder="Enter builder name"
                   value={form.b2Name}
                   onChange={(e) => setForm({ ...form, b2Name: e.target.value })}
                 />
               </div>
-              <div className="cp-field">
-                <label className="cp-label">Station 02 Engine</label>
-                <input
-                  className="cp-input"
-                  required
-                  value={form.b2Engine}
-                  onChange={(e) => setForm({ ...form, b2Engine: e.target.value })}
-                />
-              </div>
+              <SelectWithOtherField
+                label="Station 02 Engine"
+                required
+                value={form.b2Engine}
+                otherValue={form.b2EngineOther}
+                options={ENGINE_OPTIONS}
+                placeholder="Select an engine"
+                otherPlaceholder="Enter engine name"
+                onChange={(value) => setForm({ ...form, b2Engine: value })}
+                onOtherChange={(value) => setForm({ ...form, b2EngineOther: value })}
+              />
+              <SelectWithOtherField
+                label="Station 02 AI stack (optional)"
+                value={form.b2Ai}
+                otherValue={form.b2AiOther}
+                options={AI_STACK_OPTIONS}
+                placeholder="Select AI stack"
+                otherPlaceholder="Enter AI tool or stack"
+                onChange={(value) => setForm({ ...form, b2Ai: value })}
+                onOtherChange={(value) => setForm({ ...form, b2AiOther: value })}
+              />
             </div>
             <button type="submit" className="cp-btn cp-btn-primary">
               Open Showdown Arena

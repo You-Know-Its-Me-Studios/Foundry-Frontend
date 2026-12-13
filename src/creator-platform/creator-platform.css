@@ -1416,103 +1416,6 @@ a.cp-stat-cell:hover {
   border-radius: 0;
 }
 
-/* ============================================================================
- * 6. Creator Pipelines & Style Kits + Package X-Ray
- * ============================================================================ */
-.cp-showcase-stage {
-  aspect-ratio: 16 / 10;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 14px;
-  box-sizing: border-box;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 31px,
-      var(--cp-border) 31px 32px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 31px,
-      var(--cp-border) 31px 32px
-    ),
-    var(--cp-surface-2);
-  color: var(--cp-ink);
-}
-
-.cp-showcase-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  padding: 4px 9px;
-  border-radius: var(--cp-radius-sm);
-  background: var(--cp-surface);
-  border: 1px solid var(--cp-border-strong);
-  color: var(--cp-ink);
-  font-family: var(--font-mono, monospace);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.cp-stage-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-}
-
-.cp-stage-card {
-  padding: 14px;
-  border-radius: var(--cp-radius);
-  border: 1px solid var(--cp-border);
-  background: var(--cp-surface);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cp-stage-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 0;
-  background: var(--cp-accent);
-  color: var(--cp-on-accent);
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cp-license-option {
-  width: 100%;
-  text-align: left;
-  padding: 11px 13px;
-  border-radius: var(--cp-radius-sm);
-  border: 1px solid var(--cp-border-strong);
-  background: var(--cp-surface-2);
-  color: var(--cp-ink);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  transition: border-color 120ms ease, background-color 120ms ease;
-}
-
-.cp-license-option:hover {
-  border-color: var(--cp-accent);
-}
-
-.cp-license-option.is-selected {
-  background: var(--cp-accent);
-  color: var(--cp-on-accent);
-  border-color: var(--cp-accent-pressed);
-}
-
 .cp-fee-rows {
   display: flex;
   flex-direction: column;
@@ -1527,12 +1430,6 @@ a.cp-stat-cell:hover {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.cp-license-cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
 }
 
 /* ============================================================================
@@ -1552,9 +1449,6 @@ a.cp-stat-cell:hover {
   .cp-pipeline-step:nth-child(1),
   .cp-pipeline-step:nth-child(2) {
     border-bottom: 1px solid var(--cp-border);
-  }
-  .cp-license-cols {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

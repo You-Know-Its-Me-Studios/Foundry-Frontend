@@ -107,6 +107,7 @@ const blankProduct = (): MarketProductInput => ({
 function categoryLicenses(category: MarketProductInput["category"]): LicenseKind[] {
   if (category === "small-games") return ["game-personal"];
   if (category === "game-assets") return ["asset-personal", "asset-commercial"];
+  if (category === "style-kits") return ["asset-personal", "asset-commercial", "code-commercial"];
   if (category === "audio") return ["audio-personal", "audio-commercial"];
   return ["code-commercial"];
 }

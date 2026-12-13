@@ -42,17 +42,16 @@ vi.mock("../app/FoundryHeader", () => ({
 const apiMocks = vi.hoisted(() => ({
   getCreatorPlatformOverview: vi.fn(),
   listCreatorStreams: vi.fn(),
+  createCreatorStream: vi.fn(),
   listShowdowns: vi.fn(),
   listBuildTogetherRooms: vi.fn(),
   listEpisodicSeries: vi.fn(),
   listCreatorSprints: vi.fn(),
-  listCreatorKits: vi.fn(),
   getShowdown: vi.fn(),
   getCreatorStream: vi.fn(),
   getCreatorSprint: vi.fn(),
   getBuildTogetherRoom: vi.fn(),
   getEpisodicSeries: vi.fn(),
-  getCreatorKit: vi.fn(),
   subscribeCreatorEvents: vi.fn(() => () => {}),
   voteShowdownTwist: vi.fn(),
   voteShowdownFinal: vi.fn(),
@@ -65,11 +64,10 @@ vi.mock("./api", () => apiMocks);
 
 import { BuildTogetherDetailPage } from "./BuildTogetherPage";
 import { CreatorHubPage } from "./CreatorHubPage";
-import { CreatorStreamDetailPage } from "./CreatorStreamPage";
+import { CreatorStreamDetailPage, CreatorStreamDirectoryPage } from "./CreatorStreamPage";
 import { EpisodicSeriesDetailPage } from "./EpisodicSeriesPage";
 import { MicroSprintDetailPage } from "./MicroSprintPage";
 import { ShowdownArenaDetailPage } from "./ShowdownArenaPage";
-import { StyleKitDetailPage } from "./StyleKitPage";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -86,7 +84,6 @@ beforeEach(() => {
   apiMocks.listBuildTogetherRooms.mockResolvedValue({ items: [], modelReady: false, modelName: "Amity" });
   apiMocks.listEpisodicSeries.mockResolvedValue({ items: [] });
   apiMocks.listCreatorSprints.mockResolvedValue({ items: [] });
-  apiMocks.listCreatorKits.mockResolvedValue({ items: [] });
 });
 
 afterEach(async () => {
@@ -98,9 +95,9 @@ afterEach(async () => {
 });
 
 describe("Creator Platform frontend surfaces", () => {
-  it("renders the public Creator Platform hub with all 6 pillars, format tabs, and theater mode toggle", async () => {
+  it("renders the public Live & Play hub with its 5 formats, theater mode toggle, and no duplicate Style Kits pillar", async () => {
     apiMocks.getCreatorPlatformOverview.mockResolvedValue({
-      counts: { streams: 2, buildTogether: 1, showdowns: 3, series: 4, sprints: 1, kits: 5 },
+      counts: { streams: 2, buildTogether: 1, showdowns: 3, series: 4, sprints: 1 },
     });
 
     await act(async () => {
@@ -120,7 +117,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("Build Together");
     expect(container.textContent).toContain("Episodic Games");
     expect(container.textContent).toContain("Micro-Sprints");
-    expect(container.textContent).toContain("Style Kits & Pipelines");
+    expect(container.textContent).not.toContain("Style Kits");
     expect(container.querySelector(".cp-pill-live")).toBeNull();
     expect(container.querySelector(".cp-live-dot")).toBeNull();
     expect(container.textContent).toContain("No live streams or showdowns on air right now.");
@@ -143,7 +140,7 @@ describe("Creator Platform frontend surfaces", () => {
 
   it("shows LIVE badges on the Live & Play hub only when real live streams exist", async () => {
     apiMocks.getCreatorPlatformOverview.mockResolvedValue({
-      counts: { streams: 1, buildTogether: 0, showdowns: 0, series: 0, sprints: 0, kits: 0 },
+      counts: { streams: 1, buildTogether: 0, showdowns: 0, series: 0, sprints: 0 },
     });
     apiMocks.listCreatorStreams.mockResolvedValue({
       items: [
@@ -612,74 +609,106 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("Progress: 1/1 aired (100%)");
   });
 
-  it("renders Style Kit Package X-Ray manifest without exposing seller payout splits to buyers", async () => {
-    apiMocks.getCreatorKit.mockResolvedValue({
-      kit: {
-        id: "kit_1",
-        slug: "low-sun",
-        listingCode: "KIT-014",
-        version: "v1.2",
-        category: "Lighting & shaders",
-        title: "Low Sun",
-        tagline: "Late-afternoon lighting pipeline.",
-        creatorId: "p_other",
-        creatorRole: "Lighting art director",
-        provenanceStatement: "Authored from scratch.",
-        showcaseFrames: [{ label: "01 · Outpost", engine: "Unreal Engine 5.4", imageUrl: null }],
-        pipelineStages: [
-          { step: 1, title: "Sun rig", description: "Matched elevation presets.", artifactLabel: "SunRig.uasset" },
-        ],
-        alsoInBox: [{ label: "Look bible", detail: "PDF look ruleset." }],
-        compatibility: [
-          { engine: "Unreal Engine", version: "5.4+", support: "native", shipsWith: "Material functions" },
-        ],
-        licenses: [{ tier: "solo", label: "Solo", seatsLabel: "1 seat", priceCents: 10000 }],
-        plainLicense: { can: ["Ship commercial games"], cant: ["Resell files"], creatorKeeps: ["Full ownership"] },
-        marketplaceProductId: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+  it("renders Launch a Creator Stream with no slug field, blank defaults, and Engine/AI/Art dropdowns supporting Other", async () => {
+    apiMocks.createCreatorStream.mockResolvedValue({
+      stream: {
+        id: "stream_1",
+        slug: "550e8400-e29b-41d4-a716-446655440000",
+        title: "Build Day",
+        projectTitle: "Night Shift",
+        description: "Building a prototype live.",
+        engine: "Custom Rust Engine",
+        aiTool: "Custom Agent",
+        artTool: "Custom Synth",
       },
-      creator: { id: "p_other", handle: "ada", name: "Ada" },
-      isCreator: false,
-      provenance: {
-        creatorConfirmed: true,
-        identityConfirmed: true,
-        payoutAccountConfirmed: true,
-        verifiedYear: 2026,
-        statement: "Authored from scratch.",
-      },
-      licensesWithNet: [
-        {
-          tier: "solo",
-          label: "Solo",
-          seatsLabel: "1 seat",
-          priceCents: 10000,
-          commissionBps: 500,
-          foundryFeeCents: 500,
-          creatorReceivesCents: 9500,
-          creatorSharePct: 95,
-        },
-      ],
-      checkoutHref: null,
     });
 
     await act(async () => {
       root.render(
         createElement(
           MemoryRouter,
-          { initialEntries: ["/kits/low-sun"] },
+          { initialEntries: ["/live"] },
           createElement(
             Routes,
             null,
-            createElement(Route, { path: "/kits/:slug", element: createElement(StyleKitDetailPage) }),
+            createElement(Route, { path: "/live", element: createElement(CreatorStreamDirectoryPage) }),
+            createElement(Route, { path: "/live/:slug", element: createElement("div", null, "Stream Room") }),
           ),
         ),
       );
     });
 
-    expect(container.textContent).toContain("PACKAGE X-RAY");
-    expect(container.textContent).toContain("SunRig.uasset");
-    expect(container.textContent).not.toContain("Foundry platform fee");
+    const startBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Start a stream"),
+    );
+    expect(startBtn).toBeTruthy();
+
+    await act(async () => {
+      startBtn!.click();
+    });
+
+    const form = container.querySelector("form");
+    expect(form).toBeTruthy();
+    expect(form!.textContent).not.toContain("URL slug");
+    const inputs = Array.from(form!.querySelectorAll<HTMLInputElement>("input"));
+    for (const input of inputs) {
+      expect(input.value).toBe("");
+    }
+    const selects = Array.from(form!.querySelectorAll<HTMLSelectElement>("select"));
+    expect(selects.length).toBe(3);
+    for (const select of selects) {
+      expect(select.value).toBe("");
+      expect(Array.from(select.options).some((opt) => opt.textContent === "Other")).toBe(true);
+    }
+
+    // Choosing Other reveals a custom text input for Engine, AI stack, and Art tool
+    const setReactValue = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, value: string) => {
+      const proto =
+        el instanceof HTMLSelectElement
+          ? HTMLSelectElement.prototype
+          : el instanceof HTMLTextAreaElement
+            ? HTMLTextAreaElement.prototype
+            : HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+      setter?.call(el, value);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    await act(async () => {
+      for (const select of selects) {
+        setReactValue(select, "__other__");
+      }
+    });
+
+    const customEngine = form!.querySelector<HTMLInputElement>('input[aria-label="Custom Engine"]');
+    const customAi = form!.querySelector<HTMLInputElement>('input[aria-label="Custom AI stack (optional)"]');
+    const customArt = form!.querySelector<HTMLInputElement>('input[aria-label="Custom Art / audio tool (optional)"]');
+    expect(customEngine).toBeTruthy();
+    expect(customAi).toBeTruthy();
+    expect(customArt).toBeTruthy();
+
+    const textInputs = Array.from(form!.querySelectorAll<HTMLInputElement>("input:not([aria-label])"));
+    const textarea = form!.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => {
+      setReactValue(textInputs[0], "Build Day");
+      setReactValue(textInputs[1], "Night Shift");
+      setReactValue(customEngine!, "Custom Rust Engine");
+      setReactValue(customAi!, "Custom Agent");
+      setReactValue(customArt!, "Custom Synth");
+      setReactValue(textarea, "Building a prototype live.");
+    });
+
+    await act(async () => {
+      form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+
+    expect(apiMocks.createCreatorStream).toHaveBeenCalledTimes(1);
+    const payload = apiMocks.createCreatorStream.mock.calls[0][0];
+    expect(payload).not.toHaveProperty("slug");
+    expect(payload.engine).toBe("Custom Rust Engine");
+    expect(payload.aiTool).toBe("Custom Agent");
+    expect(payload.artTool).toBe("Custom Synth");
   });
 
   it("renders Micro-Sprint Package X-Ray milestones and transparent funding breakdown", async () => {

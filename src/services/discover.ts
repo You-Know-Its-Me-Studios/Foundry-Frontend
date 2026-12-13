@@ -56,7 +56,7 @@ export type DiscoverGlintItem = {
 export type DiscoverLiveItem = {
   id: string;
   slug: string;
-  kind: "stream" | "showdown" | "build-together" | "series" | "sprint" | "kit";
+  kind: "stream" | "showdown" | "build-together" | "series" | "sprint";
   title: string;
   subtitle: string;
   status: "live" | "scheduled" | "active" | "ended";

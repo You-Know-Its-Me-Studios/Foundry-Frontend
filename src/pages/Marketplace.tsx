@@ -51,6 +51,7 @@ const CATEGORY_TABS: readonly CategoryTab[] = [
   { id: "small-games", label: "Games", category: "small-games" },
   { id: CODING_ASSISTANT_CATEGORY, label: "Agents & MCPs", category: CODING_ASSISTANT_CATEGORY },
   { id: "templates-starters", label: "Templates", category: "templates-starters" },
+  { id: "style-kits", label: "Style Kits", category: "style-kits" },
   { id: "audio", label: "Audio", category: "audio" },
   { id: "free", label: "Free", pricing: "free" }
 ];
@@ -209,9 +210,6 @@ export function Marketplace() {
             })}
             <Link className="market-cat-link" to="/learning/courses">
               Courses
-            </Link>
-            <Link className="market-cat-link" to="/kits">
-              Style Kits
             </Link>
           </div>
 

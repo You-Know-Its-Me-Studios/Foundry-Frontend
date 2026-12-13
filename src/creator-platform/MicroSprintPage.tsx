@@ -24,14 +24,13 @@ export function MicroSprintDirectoryPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    slug: "",
     title: "",
     tagline: "",
-    category: "Game prototype",
+    category: "",
     studioName: "",
-    durationDays: "7",
-    goalDollars: "4000",
-    deliverableSummary: "Playable prototype released to backers when the sprint ends.",
+    durationDays: "",
+    goalDollars: "",
+    deliverableSummary: "",
   });
 
   useEffect(() => {
@@ -49,7 +48,6 @@ export function MicroSprintDirectoryPage() {
     const unlocksAt = new Date(now.getTime() + days * 86_400_000);
     try {
       const res = await createCreatorSprint({
-        slug: form.slug,
         title: form.title,
         tagline: form.tagline,
         category: form.category,
@@ -106,21 +104,11 @@ export function MicroSprintDirectoryPage() {
             </h2>
             <div className="cp-form-grid">
               <div className="cp-field">
-                <label className="cp-label">Sprint slug</label>
-                <input
-                  className="cp-input"
-                  required
-                  placeholder="lantern-deep"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
                 <label className="cp-label">Title</label>
                 <input
                   className="cp-input"
                   required
-                  placeholder="Lantern Deep"
+                  placeholder="Enter sprint title"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
@@ -130,6 +118,7 @@ export function MicroSprintDirectoryPage() {
                 <input
                   className="cp-input"
                   required
+                  placeholder="e.g. Game prototype, Tool, Asset pack"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                 />
@@ -141,6 +130,7 @@ export function MicroSprintDirectoryPage() {
                   type="number"
                   min={3}
                   max={30}
+                  placeholder="3 to 30"
                   value={form.durationDays}
                   onChange={(e) => setForm({ ...form, durationDays: e.target.value })}
                 />
@@ -151,6 +141,7 @@ export function MicroSprintDirectoryPage() {
                   className="cp-input"
                   type="number"
                   min={0}
+                  placeholder="0 for free sprint"
                   value={form.goalDollars}
                   onChange={(e) => setForm({ ...form, goalDollars: e.target.value })}
                 />
@@ -159,9 +150,19 @@ export function MicroSprintDirectoryPage() {
                 <label className="cp-label">Studio label (optional)</label>
                 <input
                   className="cp-input"
-                  placeholder="Small Hours Games"
+                  placeholder="Optional studio or team name"
                   value={form.studioName}
                   onChange={(e) => setForm({ ...form, studioName: e.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label className="cp-label">Deliverable</label>
+                <input
+                  className="cp-input"
+                  required
+                  placeholder="What backers receive when the sprint finishes"
+                  value={form.deliverableSummary}
+                  onChange={(e) => setForm({ ...form, deliverableSummary: e.target.value })}
                 />
               </div>
             </div>
@@ -170,7 +171,7 @@ export function MicroSprintDirectoryPage() {
               <textarea
                 className="cp-textarea"
                 required
-                placeholder="A one-button diving roguelike shipped in 7 days."
+                placeholder="Describe what you plan to build during this sprint."
                 value={form.tagline}
                 onChange={(e) => setForm({ ...form, tagline: e.target.value })}
               />

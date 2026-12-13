@@ -75,7 +75,6 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (parts[0] === "showdowns") return parts[1] ? "Live Build Showdown" : "Showdowns";
   if (parts[0] === "series") return parts[1] ? "Episodic Series" : "Series";
   if (parts[0] === "sprints") return parts[1] ? "Micro-Sprint" : "Micro-Sprints";
-  if (parts[0] === "kits") return parts[1] ? "Pipeline & Style Kit" : "Pipelines & Style Kits";
   if (parts[0] === "links") return "Links";
   if (parts[0] === "review") return "Client Review Portal";
   if (parts[0] === "blog") return parts[1] ? "Blog Post" : "Blog";

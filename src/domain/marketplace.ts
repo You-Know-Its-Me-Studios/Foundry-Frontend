@@ -15,6 +15,7 @@ export const MARKET_CATEGORIES = [
   { value: "code-components", label: "Code Components" },
   { value: "ai-workflows", label: "AI Workflows & Automations" },
   { value: "audio", label: "Audio" },
+  { value: "style-kits", label: "Style Kits & Pipelines" },
   { value: "coding-assistant-tools", label: "Coding Assistant Tools" }
 ] as const;
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number]["value"];

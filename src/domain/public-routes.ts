@@ -49,7 +49,6 @@ export const ADDITIONAL_PUBLIC_PATHS = [
   "/build-together",
   "/series",
   "/sprints",
-  "/kits",
   "/pricing",
   "/mcp",
   "/business-card",

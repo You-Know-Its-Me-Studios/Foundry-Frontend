@@ -81,7 +81,7 @@ export type HomeLiveStreamItem = {
   shippedCount: number;
   queuedPitchCount: number;
   metaLabel?: string;
-  kind?: "stream" | "showdown" | "build-together" | "series" | "sprint" | "kit";
+  kind?: "stream" | "showdown" | "build-together" | "series" | "sprint";
   to?: string;
 };
 
@@ -249,7 +249,6 @@ function liveKindBadge(stream: HomeLiveStreamItem): string {
   if (stream.kind === "build-together") return "Build Together";
   if (stream.kind === "series") return "Episodic";
   if (stream.kind === "sprint") return "Sprint";
-  if (stream.kind === "kit") return "Kit";
   if (stream.status === "scheduled") return "Upcoming";
   return "Stream";
 }

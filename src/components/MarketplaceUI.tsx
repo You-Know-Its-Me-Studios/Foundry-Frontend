@@ -33,6 +33,7 @@ export const marketLabels: Record<string, string> = {
   "code-components": "Code Components",
   "ai-workflows": "AI Workflows & Automations",
   audio: "Audio",
+  "style-kits": "Style Kits & Pipelines",
   "coding-assistant-tools": "Coding Assistant Tools",
   "claude-code": "Claude Code",
   codex: "Codex",

@@ -48,6 +48,7 @@ function categoryCode(category: MarketProduct["category"]): string {
     "code-components": "CODE",
     "ai-workflows": "FLOW",
     audio: "AUDI",
+    "style-kits": "KIT",
     "coding-assistant-tools": "MCP"
   };
   return codes[category] || "ITEM";

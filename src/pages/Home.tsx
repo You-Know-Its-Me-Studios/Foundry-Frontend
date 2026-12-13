@@ -53,6 +53,7 @@ function marketplaceCategoryLabel(value: string): string {
     "code-components": "Code",
     "ai-workflows": "Workflows",
     audio: "Audio",
+    "style-kits": "Style Kits",
     "coding-assistant-tools": "MCP"
   };
   return shortLabels[value] || MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
@@ -68,6 +69,7 @@ function marketplaceCategoryCode(value: string): string {
     "code-components": "CODE",
     "ai-workflows": "FLOW",
     audio: "AUDI",
+    "style-kits": "KIT",
     "coding-assistant-tools": "MCP"
   };
   return map[value] || "ITEM";

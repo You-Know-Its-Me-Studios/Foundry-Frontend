@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { CreatorShell, formatMoneyCents } from "./CreatorShell";
+import { CreatorShell } from "./CreatorShell";
 import {
   getCreatorPlatformOverview,
   listBuildTogetherRooms,
-  listCreatorKits,
   listCreatorSprints,
   listCreatorStreams,
   listEpisodicSeries,
   listShowdowns,
   type BuildTogetherRoom,
-  type CreatorKitSummary,
   type CreatorPlatformOverview,
   type CreatorShowdown,
   type CreatorSprintSummary,
@@ -89,17 +87,6 @@ const PILLARS: {
     action: "Open sprints",
     unit: "sprints",
   },
-  {
-    key: "kits",
-    code: "06",
-    label: "Style Kits",
-    title: "Style Kits & Pipelines",
-    description:
-      "Creator-owned shaders, rigs, and art pipelines with Package X-Ray inspection and plain licensing.",
-    to: "/kits",
-    action: "Open style kits",
-    unit: "kits",
-  },
 ];
 
 interface HubFeed {
@@ -108,7 +95,6 @@ interface HubFeed {
   buildTogether: BuildTogetherRoom[];
   series: EpisodicSeriesSummary[];
   sprints: CreatorSprintSummary[];
-  kits: CreatorKitSummary[];
 }
 
 const EMPTY_FEED: HubFeed = {
@@ -117,7 +103,6 @@ const EMPTY_FEED: HubFeed = {
   buildTogether: [],
   series: [],
   sprints: [],
-  kits: [],
 };
 
 function safeFetch<T>(fn: (() => Promise<T>) | undefined): Promise<T | null> {
@@ -146,8 +131,7 @@ export function CreatorHubPage() {
       safeFetch(listBuildTogetherRooms),
       safeFetch(listEpisodicSeries),
       safeFetch(listCreatorSprints),
-      safeFetch(listCreatorKits),
-    ]).then(([streamsRes, showdownsRes, btRes, seriesRes, sprintsRes, kitsRes]) => {
+    ]).then(([streamsRes, showdownsRes, btRes, seriesRes, sprintsRes]) => {
       if (!active) return;
       setFeed({
         streams: streamsRes?.items ?? [],
@@ -155,7 +139,6 @@ export function CreatorHubPage() {
         buildTogether: btRes?.items ?? [],
         series: seriesRes?.items ?? [],
         sprints: sprintsRes?.items ?? [],
-        kits: kitsRes?.items ?? [],
       });
     });
 
@@ -246,14 +229,6 @@ export function CreatorHubPage() {
         <Link key={s.id} to={`/sprints/${encodeURIComponent(s.slug)}`} className="cp-hub-preview-row" style={{ textDecoration: "none" }}>
           <span className="cp-hub-preview-title">{s.title}</span>
           <span className="cp-mono cp-subtle">{s.backerCount} backers</span>
-        </Link>
-      ));
-    }
-    if (key === "kits" && feed.kits.length > 0) {
-      return feed.kits.slice(0, 2).map((k) => (
-        <Link key={k.id} to={`/kits/${encodeURIComponent(k.slug)}`} className="cp-hub-preview-row" style={{ textDecoration: "none" }}>
-          <span className="cp-hub-preview-title">{k.title}</span>
-          <span className="cp-mono cp-subtle">{formatMoneyCents(k.startingPriceCents)}</span>
         </Link>
       ));
     }

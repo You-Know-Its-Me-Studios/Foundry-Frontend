@@ -28,13 +28,12 @@ export function EpisodicSeriesDirectoryPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    slug: "",
     title: "",
     tagline: "",
     description: "",
-    genre: "Mystery",
-    releaseSchedule: "Fridays, 6:00 PM",
-    typicalLengthMinutes: "30",
+    genre: "",
+    releaseSchedule: "",
+    typicalLengthMinutes: "",
     accentColor: "#fcc800",
   });
 
@@ -50,7 +49,6 @@ export function EpisodicSeriesDirectoryPage() {
     setError(null);
     try {
       const res = await createEpisodicSeries({
-        slug: form.slug,
         title: form.title,
         tagline: form.tagline,
         description: form.description,
@@ -98,21 +96,11 @@ export function EpisodicSeriesDirectoryPage() {
             </h2>
             <div className="cp-form-grid">
               <div className="cp-field">
-                <label className="cp-label">Series slug</label>
-                <input
-                  className="cp-input"
-                  required
-                  placeholder="wrackline"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
                 <label className="cp-label">Series title</label>
                 <input
                   className="cp-input"
                   required
-                  placeholder="Wrackline"
+                  placeholder="Enter series title"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
@@ -122,6 +110,7 @@ export function EpisodicSeriesDirectoryPage() {
                 <input
                   className="cp-input"
                   required
+                  placeholder="e.g. Mystery, RPG, Sci-Fi"
                   value={form.genre}
                   onChange={(e) => setForm({ ...form, genre: e.target.value })}
                 />
@@ -131,6 +120,7 @@ export function EpisodicSeriesDirectoryPage() {
                 <input
                   className="cp-input"
                   required
+                  placeholder="e.g. Fridays, 6:00 PM"
                   value={form.releaseSchedule}
                   onChange={(e) => setForm({ ...form, releaseSchedule: e.target.value })}
                 />
@@ -142,6 +132,7 @@ export function EpisodicSeriesDirectoryPage() {
                   type="number"
                   min={5}
                   max={180}
+                  placeholder="5 to 180"
                   value={form.typicalLengthMinutes}
                   onChange={(e) => setForm({ ...form, typicalLengthMinutes: e.target.value })}
                 />
@@ -161,7 +152,7 @@ export function EpisodicSeriesDirectoryPage() {
               <input
                 className="cp-input"
                 required
-                placeholder="A drowned town. One low tide a week."
+                placeholder="Enter a short one-line hook"
                 value={form.tagline}
                 onChange={(e) => setForm({ ...form, tagline: e.target.value })}
               />

@@ -4,6 +4,13 @@ import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatMoneyCents, useClockTick } from "./CreatorShell";
 import {
+  AI_STACK_OPTIONS,
+  ART_TOOL_OPTIONS,
+  ENGINE_OPTIONS,
+  resolveSelectWithOther,
+  SelectWithOtherField,
+} from "./CreatorToolSelect";
+import {
   backCreatorSprint,
   createCreatorStream,
   getCreatorSprint,
@@ -40,15 +47,17 @@ export function CreatorStreamDirectoryPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
-    slug: "",
-    title: "Vicariously Code With Me",
+    title: "",
     projectTitle: "",
     description: "",
-    engine: "Godot 4",
-    aiTool: "Claude Code",
-    artTool: "Aseprite",
+    engine: "",
+    engineOther: "",
+    aiTool: "",
+    aiToolOther: "",
+    artTool: "",
+    artToolOther: "",
     streamEmbedUrl: "",
-    dayDurationHours: "12",
+    dayDurationHours: "",
   });
 
   const refresh = useCallback(() => {
@@ -66,18 +75,25 @@ export function CreatorStreamDirectoryPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const resolvedEngine = resolveSelectWithOther(form.engine, form.engineOther);
+    const resolvedAiTool = resolveSelectWithOther(form.aiTool, form.aiToolOther);
+    const resolvedArtTool = resolveSelectWithOther(form.artTool, form.artToolOther);
+    if (!resolvedEngine) {
+      setError("Select or enter an engine.");
+      return;
+    }
     setSubmitting(true);
     try {
+      const hours = form.dayDurationHours.trim() ? Number(form.dayDurationHours) : undefined;
       const res = await createCreatorStream({
-        slug: form.slug,
         title: form.title,
         projectTitle: form.projectTitle,
         description: form.description,
-        engine: form.engine,
-        aiTool: form.aiTool,
-        artTool: form.artTool,
+        engine: resolvedEngine,
+        aiTool: resolvedAiTool,
+        artTool: resolvedArtTool,
         streamEmbedUrl: form.streamEmbedUrl.trim() || null,
-        dayDurationHours: Number(form.dayDurationHours) || 12,
+        ...(hours ? { dayDurationHours: hours } : {}),
       });
       navigate(`/live/${encodeURIComponent(res.stream.slug)}`);
     } catch (err: unknown) {
@@ -120,20 +136,11 @@ export function CreatorStreamDirectoryPage() {
             </h2>
             <div className="cp-form-grid">
               <div className="cp-field">
-                <label className="cp-label">URL slug</label>
-                <input
-                  className="cp-input"
-                  required
-                  placeholder="lantern-rock-day1"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
                 <label className="cp-label">Stream headline</label>
                 <input
                   className="cp-input"
                   required
+                  placeholder="Enter a stream title"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
@@ -143,44 +150,47 @@ export function CreatorStreamDirectoryPage() {
                 <input
                   className="cp-input"
                   required
-                  placeholder="Lantern Rock"
+                  placeholder="Enter your game or project name"
                   value={form.projectTitle}
                   onChange={(e) => setForm({ ...form, projectTitle: e.target.value })}
                 />
               </div>
+              <SelectWithOtherField
+                label="Engine"
+                required
+                value={form.engine}
+                otherValue={form.engineOther}
+                options={ENGINE_OPTIONS}
+                placeholder="Select an engine"
+                otherPlaceholder="Enter engine name"
+                onChange={(value) => setForm({ ...form, engine: value })}
+                onOtherChange={(value) => setForm({ ...form, engineOther: value })}
+              />
+              <SelectWithOtherField
+                label="AI stack (optional)"
+                value={form.aiTool}
+                otherValue={form.aiToolOther}
+                options={AI_STACK_OPTIONS}
+                placeholder="Select AI stack"
+                otherPlaceholder="Enter AI tool or stack"
+                onChange={(value) => setForm({ ...form, aiTool: value })}
+                onOtherChange={(value) => setForm({ ...form, aiToolOther: value })}
+              />
+              <SelectWithOtherField
+                label="Art / audio tool (optional)"
+                value={form.artTool}
+                otherValue={form.artToolOther}
+                options={ART_TOOL_OPTIONS}
+                placeholder="Select art or audio tool"
+                otherPlaceholder="Enter art or audio tool"
+                onChange={(value) => setForm({ ...form, artTool: value })}
+                onOtherChange={(value) => setForm({ ...form, artToolOther: value })}
+              />
               <div className="cp-field">
-                <label className="cp-label">Engine</label>
+                <label className="cp-label">Stream embed URL (optional)</label>
                 <input
                   className="cp-input"
-                  required
-                  placeholder="Godot 4, Unreal 5, Unity, Custom C++"
-                  value={form.engine}
-                  onChange={(e) => setForm({ ...form, engine: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
-                <label className="cp-label">AI stack (BYO)</label>
-                <input
-                  className="cp-input"
-                  placeholder="Claude Code, Cursor, None"
-                  value={form.aiTool}
-                  onChange={(e) => setForm({ ...form, aiTool: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
-                <label className="cp-label">Art / audio tool (optional)</label>
-                <input
-                  className="cp-input"
-                  placeholder="Aseprite, Blender, FMOD"
-                  value={form.artTool}
-                  onChange={(e) => setForm({ ...form, artTool: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
-                <label className="cp-label">Stream embed URL (optional Twitch/YouTube/Cloudflare Stream HTTPS)</label>
-                <input
-                  className="cp-input"
-                  placeholder="https://player.twitch.tv/?channel=...&parent=joinfoundry.xyz"
+                  placeholder="https://..."
                   value={form.streamEmbedUrl}
                   onChange={(e) => setForm({ ...form, streamEmbedUrl: e.target.value })}
                 />
@@ -192,6 +202,7 @@ export function CreatorStreamDirectoryPage() {
                   type="number"
                   min={1}
                   max={24}
+                  placeholder="1 to 24"
                   value={form.dayDurationHours}
                   onChange={(e) => setForm({ ...form, dayDurationHours: e.target.value })}
                 />
@@ -202,7 +213,7 @@ export function CreatorStreamDirectoryPage() {
               <textarea
                 className="cp-textarea"
                 required
-                placeholder="Building a lighthouse-keeper game in one day from chat prompts."
+                placeholder="Briefly describe what you are building during this stream."
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />

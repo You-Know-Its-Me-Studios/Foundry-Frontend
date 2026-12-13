@@ -175,12 +175,6 @@ const MicroSprintDirectoryPage = lazyPage(() =>
 const MicroSprintDetailPage = lazyPage(() =>
   import("./creator-platform/MicroSprintPage").then(module => ({ default: module.MicroSprintDetailPage }))
 );
-const StyleKitDirectoryPage = lazyPage(() =>
-  import("./creator-platform/StyleKitPage").then(module => ({ default: module.StyleKitDirectoryPage }))
-);
-const StyleKitDetailPage = lazyPage(() =>
-  import("./creator-platform/StyleKitPage").then(module => ({ default: module.StyleKitDetailPage }))
-);
 const WorkspaceTesting = lazyPage(() =>
   import("./testing/WorkspaceTesting").then(module => ({ default: module.WorkspaceTesting }))
 );
@@ -609,8 +603,6 @@ const routes: RouteObject[] = [
       { path: "series/:slug", element: <EpisodicSeriesDetailPage />, errorElement: <RouteError /> },
       { path: "sprints", element: <MicroSprintDirectoryPage />, errorElement: <RouteError /> },
       { path: "sprints/:slug", element: <MicroSprintDetailPage />, errorElement: <RouteError /> },
-      { path: "kits", element: <StyleKitDirectoryPage />, errorElement: <RouteError /> },
-      { path: "kits/:slug", element: <StyleKitDetailPage />, errorElement: <RouteError /> },
       {
         element: <Layout />,
         errorElement: <RouteError />,

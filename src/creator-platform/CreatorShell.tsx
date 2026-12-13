@@ -16,8 +16,7 @@ export type CreatorSurfaceKey =
   | "build-together"
   | "showdowns"
   | "series"
-  | "sprints"
-  | "kits";
+  | "sprints";
 
 export type CreatorRegister = "theater" | "editorial" | "series";
 
@@ -28,7 +27,6 @@ const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string }[] = [
   { key: "build-together", label: "Build Together", to: "/build-together" },
   { key: "series", label: "Weekly episodes", to: "/series" },
   { key: "sprints", label: "Micro-Sprints", to: "/sprints" },
-  { key: "kits", label: "Style Kits", to: "/kits" },
 ];
 
 export function formatMoneyCents(cents: number): string {

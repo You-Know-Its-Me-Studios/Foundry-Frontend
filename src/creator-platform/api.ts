@@ -14,7 +14,6 @@ export interface CreatorPlatformOverview {
     showdowns: number;
     series: number;
     sprints: number;
-    kits: number;
   };
 }
 
@@ -419,75 +418,6 @@ export interface CreatorSprintDetail {
 }
 
 // ============================================================================
-// 6. Creator Pipelines & Style Kits
-// ============================================================================
-
-export interface CreatorKit {
-  id: string;
-  slug: string;
-  listingCode: string;
-  version: string;
-  category: string;
-  title: string;
-  tagline: string;
-  creatorId: string;
-  creatorRole: string;
-  provenanceStatement: string;
-  showcaseFrames: { label: string; engine: string; imageUrl: string | null }[];
-  pipelineStages: { step: number; title: string; description: string; artifactLabel: string }[];
-  alsoInBox: { label: string; detail: string }[];
-  compatibility: {
-    engine: string;
-    version: string;
-    support: "native" | "port" | "lookdev" | "grade-only";
-    shipsWith: string;
-  }[];
-  licenses: {
-    tier: "solo" | "studio" | "company";
-    label: string;
-    seatsLabel: string;
-    priceCents: number;
-  }[];
-  plainLicense: {
-    can: string[];
-    cant: string[];
-    creatorKeeps: string[];
-  };
-  marketplaceProductId: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreatorKitSummary extends CreatorKit {
-  creator: CreatorActor;
-  startingPriceCents: number;
-}
-
-export interface CreatorKitDetail {
-  kit: CreatorKit;
-  creator: CreatorActor;
-  isCreator: boolean;
-  provenance: {
-    creatorConfirmed: boolean;
-    identityConfirmed: boolean;
-    payoutAccountConfirmed: boolean;
-    verifiedYear: number;
-    statement: string;
-  };
-  licensesWithNet: {
-    tier: "solo" | "studio" | "company";
-    label: string;
-    seatsLabel: string;
-    priceCents: number;
-    commissionBps: number;
-    foundryFeeCents: number;
-    creatorReceivesCents: number;
-    creatorSharePct: number;
-  }[];
-  checkoutHref: string | null;
-}
-
-// ============================================================================
 // API Functions
 // ============================================================================
 
@@ -672,16 +602,6 @@ export const castSprintBallot = (slug: string, voteId: string, optionId: string)
     "POST",
     { optionId },
   );
-
-// Pipelines & Style Kits
-export const listCreatorKits = (category?: string) => {
-  const qs = category ? `?category=${encodeURIComponent(category)}` : "";
-  return request<{ items: CreatorKitSummary[] }>(`/creator-platform/kits${qs}`);
-};
-export const createCreatorKit = (payload: Record<string, unknown>) =>
-  request<{ kit: CreatorKit }>("/creator-platform/kits", "POST", payload);
-export const getCreatorKit = (slug: string) =>
-  request<CreatorKitDetail>(`/creator-platform/kits/${encodeURIComponent(slug)}`);
 
 // SSE subscription helper (fails gracefully when EventSource is unavailable)
 export function subscribeCreatorEvents(path: string, onUpdate: () => void): () => void {

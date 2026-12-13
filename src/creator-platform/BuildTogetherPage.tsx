@@ -26,14 +26,11 @@ export function BuildTogetherDirectoryPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    slug: "",
-    title: "Build Together",
-    description:
-      "One crowd-built game, no streamer. Claim a turn, Amity rebuilds it live, and everyone plays the current revision.",
-    turnDurationSeconds: "30",
-    promptCostCredits: "1",
-    controlsHint: "Use arrow keys or click inside the game to play.",
-    starterIdeas: "robot gets a jetpack, make it snow sparks, make the floor bounce",
+    title: "",
+    description: "",
+    turnDurationSeconds: "",
+    promptCostCredits: "",
+    starterIdeas: "",
   });
 
   useEffect(() => {
@@ -51,12 +48,10 @@ export function BuildTogetherDirectoryPage() {
     setError(null);
     try {
       const res = await createBuildTogetherRoom({
-        slug: form.slug,
         title: form.title,
         description: form.description,
         turnDurationSeconds: Number(form.turnDurationSeconds) || 30,
         promptCostCredits: Number(form.promptCostCredits) || 1,
-        controlsHint: form.controlsHint,
         starterIdeas: form.starterIdeas
           .split(",")
           .map((s) => s.trim())
@@ -102,20 +97,11 @@ export function BuildTogetherDirectoryPage() {
             </h2>
             <div className="cp-form-grid">
               <div className="cp-field">
-                <label className="cp-label">Room slug</label>
-                <input
-                  className="cp-input"
-                  required
-                  placeholder="nightly-canvas-1"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
                 <label className="cp-label">Title</label>
                 <input
                   className="cp-input"
                   required
+                  placeholder="Enter a room name"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
@@ -127,6 +113,7 @@ export function BuildTogetherDirectoryPage() {
                   type="number"
                   min={15}
                   max={120}
+                  placeholder="15 to 120"
                   value={form.turnDurationSeconds}
                   onChange={(e) => setForm({ ...form, turnDurationSeconds: e.target.value })}
                 />
@@ -138,6 +125,7 @@ export function BuildTogetherDirectoryPage() {
                   type="number"
                   min={1}
                   max={20}
+                  placeholder="1 to 20"
                   value={form.promptCostCredits}
                   onChange={(e) => setForm({ ...form, promptCostCredits: e.target.value })}
                 />
@@ -148,14 +136,16 @@ export function BuildTogetherDirectoryPage() {
               <input
                 className="cp-input"
                 required
+                placeholder="Briefly describe the game premise or rules"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
             </div>
             <div className="cp-field">
-              <label className="cp-label">Starter prompt ideas (comma separated)</label>
+              <label className="cp-label">Starter prompt ideas (optional, comma separated)</label>
               <input
                 className="cp-input"
+                placeholder="Optional prompt suggestions separated by commas"
                 value={form.starterIdeas}
                 onChange={(e) => setForm({ ...form, starterIdeas: e.target.value })}
               />
