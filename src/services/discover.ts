@@ -8,7 +8,6 @@ export type DiscoverSectionKey =
   | "testing"
   | "live"
   | "courses"
-  | "pulse"
   | "creators";
 
 export type DiscoverMode = "preview" | "personalized";
@@ -31,7 +30,6 @@ export type DiscoverMarketplaceItem = {
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
   coverAlt?: string;
-  reason?: string;
 };
 
 export type DiscoverGlintItem = {
@@ -53,7 +51,6 @@ export type DiscoverGlintItem = {
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
   lastPlayedAt?: string;
-  reason?: string;
 };
 
 export type DiscoverLiveItem = {
@@ -67,7 +64,6 @@ export type DiscoverLiveItem = {
   engine: string;
   metaLabel: string;
   to: string;
-  reason?: string;
 };
 
 export type DiscoverProjectItem = {
@@ -80,7 +76,6 @@ export type DiscoverProjectItem = {
   termsLabel: string;
   roles: { id?: string; title: string }[];
   totalOpenRoles: number;
-  reason?: string;
 };
 
 export type DiscoverTestingItem = {
@@ -96,7 +91,6 @@ export type DiscoverTestingItem = {
   totalSlots: number;
   minTesterTier: string;
   creatorName: string;
-  reason?: string;
 };
 
 export type DiscoverCourseItem = {
@@ -110,18 +104,6 @@ export type DiscoverCourseItem = {
   categories: string[];
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
-  reason?: string;
-};
-
-export type DiscoverPulseItem = {
-  id: string;
-  authorId: string;
-  authorName: string;
-  authorHandle: string;
-  tag?: string;
-  excerpt: string;
-  createdAt: string;
-  reason?: string;
 };
 
 export type DiscoverCreatorItem = {
@@ -137,7 +119,6 @@ export type DiscoverCreatorItem = {
   projectCount: number;
   courseCount: number;
   following: boolean;
-  reason?: string;
 };
 
 export type DiscoverSpotlight = {
@@ -152,7 +133,6 @@ export type DiscoverSpotlight = {
   coverUrl?: string;
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
-  reason?: string;
 };
 
 export type DiscoverFeed = {
@@ -181,7 +161,6 @@ export type DiscoverFeed = {
     projects: DiscoverProjectItem[];
     testing: DiscoverTestingItem[];
     courses: DiscoverCourseItem[];
-    pulse: DiscoverPulseItem[];
     creators: DiscoverCreatorItem[];
   };
 };

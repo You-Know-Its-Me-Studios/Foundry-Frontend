@@ -565,7 +565,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   ? "No Public Profiles Yet"
                   : "No People Match These Filters"
                 : !filterCount && !params.get("search")
-                  ? "No Public Projects Yet"
+                  ? "No Projects Yet"
                   : "No Projects Match These Filters"
             }
             body={
@@ -574,7 +574,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   ? "Public profiles appear here once published."
                   : "Try another skill or a wider weekly commitment."
                 : !filterCount && !params.get("search")
-                  ? "Post a project and open roles when ready for collaborators."
+                  ? ""
                   : counterfactualHint || "Try fewer filters or a broader search."
             }
             action={

@@ -30,7 +30,6 @@ const DEFAULT_SECTION_ORDER: DiscoverSectionKey[] = [
   "marketplace",
   "glint",
   "courses",
-  "pulse",
   "creators"
 ];
 
@@ -64,7 +63,6 @@ export type HomeMarketplaceItem = {
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
   coverAlt?: string;
-  reason?: string;
 };
 
 export type HomeMarketplaceState =
@@ -85,7 +83,6 @@ export type HomeLiveStreamItem = {
   metaLabel?: string;
   kind?: "stream" | "showdown" | "build-together" | "series" | "sprint" | "kit";
   to?: string;
-  reason?: string;
 };
 
 export type HomeLiveState =
@@ -104,7 +101,6 @@ export type HomeTestingItem = {
   totalSlots: number;
   minTierLabel: string;
   creatorName: string;
-  reason?: string;
 };
 
 export type HomeTestingState =
@@ -122,7 +118,6 @@ export type HomeProjectRowItem = {
   termsLabel: string;
   roles: { id?: string; title: string }[];
   totalOpenRoles: number;
-  reason?: string;
 };
 
 export type HomeGlintGameItem = {
@@ -138,7 +133,6 @@ export type HomeGlintGameItem = {
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
   lastPlayedAt?: string;
-  reason?: string;
 };
 
 export type HomeGlintState =
@@ -155,27 +149,12 @@ export type HomeCourseItem = {
   instructorName: string;
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
-  reason?: string;
 };
 
 export type HomeCoursesState =
   | { status: "loading" }
   | { status: "empty" }
   | { status: "populated"; items: HomeCourseItem[] };
-
-export type HomePulsePostItem = {
-  id: string;
-  authorName: string;
-  authorHandle: string;
-  tagLabel?: string;
-  excerpt: string;
-  reason?: string;
-};
-
-export type HomePulseState =
-  | { status: "loading" }
-  | { status: "empty" }
-  | { status: "populated"; items: HomePulsePostItem[] };
 
 export type HomeCreatorItem = {
   id: string;
@@ -190,7 +169,6 @@ export type HomeCreatorItem = {
   projectCount: number;
   courseCount: number;
   following: boolean;
-  reason?: string;
 };
 
 export type HomeCreatorsState =
@@ -300,7 +278,6 @@ export function HomeView({
   testingState = { status: "empty" },
   glintState = { status: "empty" },
   coursesState = { status: "empty" },
-  pulseState = { status: "empty" },
   roles
 }: {
   start: string;
@@ -325,7 +302,6 @@ export function HomeView({
   testingState?: HomeTestingState;
   glintState?: HomeGlintState;
   coursesState?: HomeCoursesState;
-  pulseState?: HomePulseState;
   roles?: ReactNode;
   query?: string;
   onQueryChange?: ChangeEventHandler<HTMLInputElement>;
@@ -363,7 +339,6 @@ export function HomeView({
   const hasTestingContent = testingState.status === "populated";
   const hasGlintContent = glintItems.length > 0;
   const hasCoursesContent = courseItems.length > 0;
-  const hasPulseContent = pulseState.status === "populated";
   const effectiveHero = hero || <HomeHeroView start={start} />;
 
   // Resolve compact top Spotlight (explicit personalized spotlight -> live -> Glint -> Marketplace).
@@ -384,8 +359,7 @@ export function HomeView({
                   : liveKindBadge(activeLiveSession),
             ctaLabel: activeLiveSession.status === "live" ? "Watch" : "Open",
             to: activeLiveSession.to || `/live/${encodeURIComponent(activeLiveSession.slug)}`,
-            isLive: activeLiveSession.status === "live",
-            reason: activeLiveSession.reason
+            isLive: activeLiveSession.status === "live"
           }
         : glintItems.length > 0
           ? {
@@ -399,8 +373,7 @@ export function HomeView({
               ctaLabel: "Play",
               to: `/glint/games/${encodeURIComponent(glintItems[0].slug)}`,
               coverMediaId: glintItems[0].coverMediaId,
-              coverMedia: glintItems[0].coverMedia,
-              reason: glintItems[0].reason
+              coverMedia: glintItems[0].coverMedia
             }
           : marketItems.length > 0
             ? {
@@ -415,8 +388,7 @@ export function HomeView({
                 to: `/marketplace/products/${encodeURIComponent(marketItems[0].id)}`,
                 coverUrl: marketItems[0].coverUrl,
                 coverMediaId: marketItems[0].coverMediaId,
-                coverMedia: marketItems[0].coverMedia,
-                reason: marketItems[0].reason
+                coverMedia: marketItems[0].coverMedia
               }
             : null;
 
@@ -462,7 +434,6 @@ export function HomeView({
         !(resolvedSpotlight?.kind === "glint" && glintItems.length === 1 && !hasGlintTicker)));
   const showCourses =
     hasCoursesContent && (resolvedFilter === "all" || resolvedFilter === "courses");
-  const showPulse = hasPulseContent && resolvedFilter === "all";
   const showCreators =
     resolvedFilter === "all" &&
     (creatorsState ? creatorItems.length > 0 : peopleState.status !== "empty");
@@ -530,11 +501,7 @@ export function HomeView({
                   ) : (
                     <span className="front-mono-label">{liveKindBadge(stream)}</span>
                   )}
-                  {stream.reason ? (
-                    <span className="front-reason-tag">{stream.reason}</span>
-                  ) : (
-                    stream.engine && <span className="front-mono-label">{stream.engine}</span>
-                  )}
+                  {stream.engine && <span className="front-mono-label">{stream.engine}</span>}
                 </div>
                 <h3>{stream.title}</h3>
                 <p className="front-live-card-sub">
@@ -615,9 +582,6 @@ export function HomeView({
                                   {row.name}
                                 </Link>
                                 {row.demo && <span className="front-sample-chip">Sample</span>}
-                                {row.reason && (
-                                  <span className="front-reason-tag">{row.reason}</span>
-                                )}
                               </div>
                               {row.tagline && (
                                 <span className="front-table-project-sub">{row.tagline}</span>
@@ -698,9 +662,6 @@ export function HomeView({
                               <span className="front-mono-inline">
                                 v{test.versionLabel.replace(/^v+/i, "")}
                               </span>
-                              {test.reason && (
-                                <span className="front-reason-tag">{test.reason}</span>
-                              )}
                             </div>
                             <span className="front-table-project-sub">
                               {test.targetLabel} · {test.minTierLabel}
@@ -818,12 +779,9 @@ export function HomeView({
                   <div className="front-market-card-body">
                     <div className="front-card-eyebrow">
                       <span className="front-market-cat">{item.categoryLabel}</span>
-                      <div className="front-card-badges">
-                        {item.reason && <span className="front-reason-tag">{item.reason}</span>}
-                        {item.hasXRay !== false && (
-                          <PackageXRayBadge size="small" iconSize={16} />
-                        )}
-                      </div>
+                      {item.hasXRay !== false && (
+                        <PackageXRayBadge size="small" iconSize={16} />
+                      )}
                     </div>
                     <strong className="front-market-card-title">{item.title}</strong>
                     {item.summary && (
@@ -944,9 +902,6 @@ export function HomeView({
             <div className="front-glint-feature-body">
               <div className="front-card-eyebrow">
                 <span className="front-mono-label">{glintItems[0].genreLabel}</span>
-                {glintItems[0].reason && (
-                  <span className="front-reason-tag">{glintItems[0].reason}</span>
-                )}
               </div>
               <strong className="front-glint-feature-title">{glintItems[0].title}</strong>
               <div className="front-glint-foot">
@@ -996,7 +951,6 @@ export function HomeView({
                     )}
                   </div>
                   <div className="front-glint-body">
-                    {game.reason && <span className="front-reason-tag">{game.reason}</span>}
                     <strong className="front-glint-title">{game.title}</strong>
                     <div className="front-glint-foot">
                       <span className="front-glint-meta">
@@ -1039,7 +993,6 @@ export function HomeView({
               >
                 <div className="front-card-eyebrow">
                   <span className="front-mono-label">{course.difficulty || "Course"}</span>
-                  {course.reason && <span className="front-reason-tag">{course.reason}</span>}
                 </div>
                 <strong className="front-course-title">{course.title}</strong>
                 {course.summary && <p className="front-course-summary">{course.summary}</p>}
@@ -1049,59 +1002,6 @@ export function HomeView({
                   </span>
                   <span className="front-market-view-btn">Open</span>
                 </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  };
-
-  const renderPulseSection = () => {
-    if (!showPulse || pulseState.status !== "populated") return null;
-    return (
-      <section
-        key="pulse"
-        className="front-band front-pulse-band"
-        data-surface="alloy"
-        aria-labelledby="front-alloy-heading"
-      >
-        <header className="front-band-head">
-          <div className="front-band-title-wrap">
-            <span className="front-surface-mark" aria-hidden="true" />
-            <h2 id="front-alloy-heading">Alloy Pulse</h2>
-          </div>
-          <div className="front-band-links">
-            <Link className="front-quiet-link" to="/alloy">
-              Hubs
-            </Link>
-            <Link className="front-quiet-link" to="/alloy/pulse">
-              All posts <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-          </div>
-        </header>
-
-        <ul className="front-pulse-grid" aria-label="Latest Alloy Pulse devlogs">
-          {pulseState.items.slice(0, 3).map(post => (
-            <li key={post.id}>
-              <Link
-                className="front-pulse-card"
-                to={`/alloy/posts/${encodeURIComponent(post.id)}`}
-              >
-                <div className="front-pulse-head">
-                  <strong>{post.authorName}</strong>
-                  {post.authorHandle && (
-                    <span className="front-mono-inline">@{post.authorHandle}</span>
-                  )}
-                  {post.reason ? (
-                    <span className="front-reason-tag">{post.reason}</span>
-                  ) : (
-                    post.tagLabel && (
-                      <span className="front-mono-label front-pulse-tag">{post.tagLabel}</span>
-                    )
-                  )}
-                </div>
-                <p className="front-pulse-excerpt">{post.excerpt}</p>
               </Link>
             </li>
           ))}
@@ -1157,7 +1057,6 @@ export function HomeView({
                         <span className="front-mono-inline">@{creator.handle}</span>
                       )}
                     </div>
-                    {creator.reason && <span className="front-reason-tag">{creator.reason}</span>}
                   </div>
                   {creator.headline && (
                     <p className="front-creator-headline">{creator.headline}</p>
@@ -1200,7 +1099,6 @@ export function HomeView({
     if (key === "marketplace") return renderMarketplaceSection();
     if (key === "glint") return renderGlintSection();
     if (key === "courses") return renderCoursesSection();
-    if (key === "pulse") return renderPulseSection();
     if (key === "creators") return renderCreatorsSection();
     return null;
   });
@@ -1297,24 +1195,14 @@ export function HomeView({
                   </div>
                 )}
                 <div className="front-spotlight-body">
-                  <div className="front-stage-real-head">
-                    {resolvedSpotlight.isLive ? (
+                  {resolvedSpotlight.isLive && (
+                    <div className="front-stage-real-head">
                       <span className="front-live-badge">
                         <span className="front-live-dot" aria-hidden="true" />
                         LIVE
                       </span>
-                    ) : (
-                      <span className="front-stage-chip">
-                        {resolvedSpotlight.kind === "glint" && (
-                          <span className="front-surface-mark" aria-hidden="true" />
-                        )}
-                        {resolvedSpotlight.eyebrow}
-                      </span>
-                    )}
-                    {resolvedSpotlight.reason && (
-                      <span className="front-reason-tag">{resolvedSpotlight.reason}</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <strong className="front-stage-title">{resolvedSpotlight.title}</strong>
                   <span className="front-stage-sub">{resolvedSpotlight.subtitle}</span>
                   <div className="front-spotlight-foot">

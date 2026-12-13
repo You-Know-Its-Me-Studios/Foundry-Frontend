@@ -223,7 +223,7 @@ it("renders the compact utilities bar, SHOW ME controls, and personalized Discov
     spotlight: null,
     continuePlaying: [],
     glintMeta: { openRoomCount: 0, activeJam: null },
-    sections: { marketplace: [], glint: [], live: [], projects: [], testing: [], courses: [], pulse: [], creators: [] }
+    sections: { marketplace: [], glint: [], live: [], projects: [], testing: [], courses: [], creators: [] }
   };
   await render();
   expect(container.querySelector(".front-rooms-strip")).toBeNull();
@@ -267,8 +267,7 @@ it("renders the compact utilities bar, SHOW ME controls, and personalized Discov
           hasXRay: true,
           ownerId: "c-1",
           ratingAverage: null,
-          ratingCount: 0,
-          reason: "Assets"
+          ratingCount: 0
         },
         {
           id: "prod-live-2",
@@ -290,7 +289,6 @@ it("renders the compact utilities bar, SHOW ME controls, and personalized Discov
       projects: [],
       testing: [],
       courses: [],
-      pulse: [],
       creators: [
         {
           id: "c-1",
@@ -302,8 +300,7 @@ it("renders the compact utilities bar, SHOW ME controls, and personalized Discov
           gameCount: 0,
           projectCount: 0,
           courseCount: 0,
-          following: true,
-          reason: "Ships Assets"
+          following: true
         }
       ]
     }

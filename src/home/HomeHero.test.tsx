@@ -98,7 +98,6 @@ it("hides inactive Live & Play, Projects, Testing, Glint, Alloy Pulse, and Peopl
             projectRows: [],
             testingState: { status: "empty" },
             glintState: { status: "empty" },
-            pulseState: { status: "empty" },
             peopleState: { status: "empty" },
             marketplaceState: { status: "empty" }
           })
@@ -397,8 +396,7 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
                   title: "VoltBreach",
                   genreLabel: "Arcade",
                   priceLabel: "Free",
-                  loadsFast: true,
-                  reason: "More Arcade"
+                  loadsFast: true
                 }
               ]
             },
@@ -411,8 +409,7 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
                   summary: "Write crisp WebGL shaders.",
                   difficulty: "Intermediate",
                   priceLabel: "Free",
-                  instructorName: "Maya UI",
-                  reason: "Followed creator"
+                  instructorName: "Maya UI"
                 }
               ]
             },
@@ -423,8 +420,7 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
                   id: "prod-1",
                   title: "Admin RBAC UI Pack",
                   priceLabel: "$19",
-                  categoryLabel: "Templates",
-                  reason: "Templates"
+                  categoryLabel: "Templates"
                 }
               ]
             },
@@ -441,8 +437,7 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
                   gameCount: 1,
                   projectCount: 0,
                   courseCount: 1,
-                  following: true,
-                  reason: "Ships Templates"
+                  following: true
                 }
               ]
             }

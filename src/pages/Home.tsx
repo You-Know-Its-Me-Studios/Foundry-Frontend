@@ -19,7 +19,6 @@ import {
   type HomeMarketplaceState,
   type HomePeopleState,
   type HomeProjectRowItem,
-  type HomePulseState,
   type HomeTestingState
 } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
@@ -106,14 +105,6 @@ function projectTermsLabel(project: Project, roles: Role[]): string {
   if (project.funding) return enumLabel(project.funding);
   return enumLabel(project.recruitment);
 }
-
-const PULSE_TAG_LABELS: Record<string, string> = {
-  shipped: "Shipped",
-  "build-log": "Build Log",
-  feedback: "Feedback",
-  code: "Code",
-  recruiting: "Recruiting"
-};
 
 /** Unified Discover hub rendered inside Foundry's collapsible left siderail for BOTH signed-out
  * visitors and signed-in members. */
@@ -209,8 +200,7 @@ function HomeLanding() {
             coverUrl: item.coverUrl,
             coverMediaId: item.coverMediaId,
             coverMedia: item.coverMedia,
-            coverAlt: item.coverAlt,
-            reason: item.reason
+            coverAlt: item.coverAlt
           }))
         }
       : { status: "empty" }
@@ -263,8 +253,7 @@ function HomeLanding() {
           queuedPitchCount: 0,
           metaLabel: item.metaLabel,
           kind: item.kind,
-          to: item.to,
-          reason: item.reason
+          to: item.to
         }))
       }
     : { status: "empty" };
@@ -282,8 +271,7 @@ function HomeLanding() {
           openSlots: card.openSlots,
           totalSlots: card.totalSlots,
           minTierLabel: minTierLabel(card.minTesterTier),
-          creatorName: card.creatorName,
-          reason: card.reason
+          creatorName: card.creatorName
         }))
       }
     : { status: "empty" };
@@ -303,8 +291,7 @@ function HomeLanding() {
           openRooms: game.openRooms,
           coverMediaId: game.coverMediaId,
           coverMedia: game.coverMedia,
-          lastPlayedAt: game.lastPlayedAt,
-          reason: game.reason
+          lastPlayedAt: game.lastPlayedAt
         }))
       }
     : { status: "empty" };
@@ -332,22 +319,7 @@ function HomeLanding() {
           priceLabel: course.priceLabel,
           instructorName: course.instructorName,
           coverMediaId: course.coverMediaId,
-          coverMedia: course.coverMedia,
-          reason: course.reason
-        }))
-      }
-    : { status: "empty" };
-
-  const pulseState: HomePulseState = feed?.sections.pulse.length
-    ? {
-        status: "populated",
-        items: feed.sections.pulse.map(post => ({
-          id: post.id,
-          authorName: post.authorName,
-          authorHandle: post.authorHandle,
-          tagLabel: post.tag ? PULSE_TAG_LABELS[post.tag] || enumLabel(post.tag) : undefined,
-          excerpt: post.excerpt,
-          reason: post.reason
+          coverMedia: course.coverMedia
         }))
       }
     : { status: "empty" };
@@ -389,8 +361,7 @@ function HomeLanding() {
         engineLabel: row.engineLabel,
         termsLabel: row.termsLabel,
         roles: row.roles,
-        totalOpenRoles: row.totalOpenRoles,
-        reason: row.reason
+        totalOpenRoles: row.totalOpenRoles
       }))
     : fallbackProjectRows;
 
@@ -428,7 +399,6 @@ function HomeLanding() {
       testingState={testingState}
       glintState={glintState}
       coursesState={coursesState}
-      pulseState={pulseState}
     />
   );
 }
