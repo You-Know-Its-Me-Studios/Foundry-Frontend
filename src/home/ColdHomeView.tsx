@@ -205,7 +205,7 @@ export function ColdHomeView({
               <span className="front-hero-sep" aria-hidden="true">
                 ·
               </span>
-              <span>0% fee on playtesting</span>
+              <span>Free playtesting options</span>
               <span className="front-hero-sep" aria-hidden="true">
                 ·
               </span>
@@ -220,7 +220,7 @@ export function ColdHomeView({
         <section className="front-closing" aria-labelledby="foundry-closing-heading">
           <h2 id="foundry-closing-heading">Free to start. Pay only if you grow.</h2>
           <p className="front-closing-copy">
-            One account for browser games, 0%-fee human playtesting, inspected marketplace tools,
+            One account for browser games, free human playtesting options, inspected marketplace tools,
             and team hubs.
           </p>
           <div className="front-closing-actions">

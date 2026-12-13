@@ -339,7 +339,7 @@ describe("TestingCreate", () => {
     await act(async () => paidToggle.click());
     await flush();
 
-    expect(container.textContent).toContain("Pay on Approval · True C2C (0% Foundry Fee)");
+    expect(container.textContent).toContain("Pay on Approval · Direct to Tester (No Foundry Cut)");
     expect(container.textContent).toContain("Charged Upfront Today");
     expect(container.textContent).toContain("One-Strike Rule");
     expect(container.textContent).not.toContain("Connect Stripe to Post a Paid Test");

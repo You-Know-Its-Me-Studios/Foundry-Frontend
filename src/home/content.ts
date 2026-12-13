@@ -1,9 +1,9 @@
 export const coldHomeCopy = {
   headline: "Build, test, and ship indie games and software.",
   introduction:
-    "Host browser games, run 0%-fee human playtests, sell tools and courses, and collaborate with your team in one account. Free to start.",
+    "Host browser games, run human playtests with free and paid options, sell tools and courses, and collaborate with your team in one account. Free to start.",
   description:
-    "Build, test, and ship indie games and software in one account: browser game hosting, 0%-fee human playtesting, inspected marketplace tools and courses, and team hubs."
+    "Build, test, and ship indie games and software in one account: browser game hosting, human playtesting with free and paid options, inspected marketplace tools and courses, and team hubs."
 };
 
 export const homeCopy = {

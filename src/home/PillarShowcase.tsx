@@ -47,19 +47,19 @@ function buildPillars(): readonly PillarDefinition[] {
     {
       id: "playtesting",
       tabLabel: "Playtesting",
-      headline: "Run structured human playtests with 0% platform fee.",
+      headline: "Run structured human playtests with free and paid options.",
       summary:
         "Collect screen recordings and required task walkthroughs from merit-ranked testers, or test unreleased builds for direct payouts.",
       facts: [
-        "0% Foundry fee on every tester payout via Stripe",
+        "No Foundry cut on tester payouts via Stripe",
         "Screen recordings paired with required step-by-step tasks",
-        "Merit-ranked testers and $0 community feedback rounds"
+        "Merit-ranked testers and free community feedback rounds"
       ],
       primaryAction: {
         label: "Open Playtesting",
         href: "/testing"
       },
-      previewLabel: "Playtesting preview showing structured task checklist and 0% fee Stripe payout"
+      previewLabel: "Playtesting preview showing structured task checklist and direct Stripe payout"
     },
     {
       id: "marketplace",
@@ -198,8 +198,8 @@ function PlaytestingPreview() {
           <strong>$25.00</strong>
         </div>
         <div className="pillar-payout-metric">
-          <span className="pillar-payout-label">Foundry Fee</span>
-          <strong>$0.00 (0%)</strong>
+          <span className="pillar-payout-label">Foundry Cut</span>
+          <strong>None ($0)</strong>
         </div>
         <div className="pillar-payout-metric">
           <span className="pillar-payout-label">Settlement</span>

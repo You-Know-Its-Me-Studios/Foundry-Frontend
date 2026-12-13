@@ -13,14 +13,15 @@ Each plan sets an amount for each of these, shown on [Pricing](/pricing):
 - **Project applications per month.** One is used only when you submit a new project or role application. Interest messages, invitations, replies and edits are free. Unused monthly applications roll over up to **2x your monthly allowance**, and unanswered applications refund after 21 days. Free includes 15/mo, Pro includes 75/mo, and Studio includes 200/mo.
 - **Shared storage** across Foundry, Alloy, Glint, courses and the Marketplace: 5 GB on Free, 100 GB on Pro, and 250 GB on Studio. Add stackable +250 GB R2 Storage blocks anytime.
 - **Unlimited paid Marketplace products.** Every plan, including Free, allows unlimited free and paid products within your shared storage allowance.
+- **Creator Channel & Video storage:** 120 min stored video on Free (20 min max upload, 14-day stream replays), 1,200 min on Pro (120 min max upload, 90-day replays), and 3,600 min on Studio (240 min max upload, permanent replays).
 - **The Foundry platform fee** on paid sales of Marketplace products, courses, and Glint games: **10%** flat on Free (zero per-sale surcharge beyond Stripe processing), **5%** on Pro, and **3%** on Studio.
-- **0% platform fee on Testing.** The Foundry Tester Suite takes 0% on every plan (standard Stripe processing passes through on paid test bounties).
+- **Free playtesting options (no Foundry cut).** Run unpaid community tests for free or pay testers directly via Stripe with no Foundry cut on tester bounties.
 
 Plans also differ in included tools:
 
 | Feature | Free | Pro | Studio |
 | --- | --- | --- | --- |
-| Profiles, free Didit Proofline, 3D Business Card, Resume Builder, Package X-Ray, GitHub Import, basic Link-in-Bio, Live Presskit, free Glint Game Jams, and 0%-fee Tester Suite | Yes | Yes | Yes |
+| Profiles, free Didit Proofline, 3D Business Card, Resume Builder, Package X-Ray, GitHub Import, basic Link-in-Bio, Live Presskit, Glint browser game hosting & Game Jams, Creator Channel, and free playtesting options | Yes | Yes | Yes |
 | Full Alloy workspace (Pulse, messages, Hubs, Kanban Boards, Workbench) and core MCP tools ($0/seat) | Yes | Yes | Yes |
 | Inline basic creator stats, B2B Invoices, Security Audit CSV, Contractor Grants, Split Ledger | Yes | Yes | Yes |
 | Glint Pass included (unmetered free browser play on Glint) | No | Yes | Yes |

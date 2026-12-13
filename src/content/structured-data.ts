@@ -134,7 +134,7 @@ const APPLICATIONS = [
     featureList: [
       "Profiles, earned Didit Proofline, and free Link-in-Bio",
       "Projects with clear terms and $0 collaborator seats",
-      "0%-fee merit-ranked Tester Suite",
+      "Merit-ranked human Tester Suite with free and paid options",
       "Package X-Ray inspected Marketplace and Courses",
       "Unified Stripe Connect seller payouts",
       "Foundry MCP server for AI coding agents"

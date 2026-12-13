@@ -54,10 +54,17 @@ function featureIncludedInPlan(plan: MembershipBenefits, feature: { id: string; 
   return pIdx >= 0 && fIdx >= 0 ? pIdx >= fIdx : plan.id === "studio" || feature.minimum === "free";
 }
 
+const VIDEO_TIER_ALLOWANCE: Record<string, string> = {
+  free: "120 min stored video (20 min max upload, 14-day stream replays)",
+  pro: "1,200 min stored video (120 min max upload, 90-day stream replays)",
+  studio: "3,600 min stored video (240 min max upload, permanent stream replays)"
+};
+
 const planAllowance = (plan: MembershipBenefits) => [
-  `${plan.productCommissionBps / 100}% sales fee (zero per-sale surcharge)`,
-  "0% Foundry fee on human playtesting",
+  `${plan.productCommissionBps / 100}% sales fee on paid items (zero per-sale surcharge)`,
+  "Free playtesting options (no Foundry cut on paid bounties)",
   `${storageLabel(plan.storageBytes)} shared cloud storage`,
+  VIDEO_TIER_ALLOWANCE[plan.id] || VIDEO_TIER_ALLOWANCE.pro,
   `${plan.introductions} project applications per month (2x rollover)`,
   "$0 per collaborator seat in Projects and Alloy Hubs"
 ];
@@ -66,10 +73,11 @@ const PLAN_HIGHLIGHTS: Record<string, { heading: string; items: string[] }> = {
   free: {
     heading: "Included",
     items: [
+      "Glint browser game hosting, Game Jams, and your own Creator Channel",
+      "Free playtesting options, private test invites, and basic store stats",
       "Public profile, ID verification badge, 3D business card, and resume builder",
       "Package X-Ray ZIP scans, GitHub project import, link hub, and press kit",
       "Alloy team hubs with rooms, Kanban boards, file reviews, and Foundry MCP",
-      "0%-fee playtesting, private test invites, browser Game Jams, and basic store stats",
       "Client invoices, security audit exports, timed contractor access, and split tracking"
     ]
   },

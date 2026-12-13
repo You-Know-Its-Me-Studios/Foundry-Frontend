@@ -1847,7 +1847,7 @@ export function TestingClaimWorkbench() {
                   Paid Directly ({formatCents(submission.paidAmountCents ?? claim.bountyCents)})
                 </strong>
                 <p>
-                  Your report is approved and payment went straight to your connected Stripe account at 0% Foundry fee.
+                  Your report is approved and payment went straight to your connected Stripe account with no Foundry cut.
                 </p>
               </section>
             )}

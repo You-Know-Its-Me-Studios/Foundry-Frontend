@@ -175,12 +175,16 @@ it("renders strictly the Option A 3-tier ladder plus +250 GB Storage and Glint P
   expect(card("Studio")).toBeTruthy();
   expect(card("Free").textContent).toContain("10% sales fee");
   expect(card("Free").textContent).toContain("5 GB shared cloud storage");
+  expect(card("Free").textContent).toContain("120 min stored video");
+  expect(card("Free").textContent).toContain("Creator Channel");
   expect(card("Free").textContent).toContain("15 project applications per month");
   expect(card("Pro").textContent).toContain("5% sales fee");
   expect(card("Pro").textContent).toContain("100 GB shared cloud storage");
+  expect(card("Pro").textContent).toContain("1,200 min stored video");
   expect(card("Pro").textContent).toContain("Glint Pass included");
   expect(card("Studio").textContent).toContain("3% sales fee");
   expect(card("Studio").textContent).toContain("250 GB shared cloud storage");
+  expect(card("Studio").textContent).toContain("3,600 min stored video");
   expect(card("Studio").textContent).toContain("Private client and publisher review pages");
 
   const storageCard = host.querySelector("#addon-storage-250")!;
@@ -201,6 +205,8 @@ it("renders strictly the Option A 3-tier ladder plus +250 GB Storage and Glint P
   expect(fullText).not.toContain("Bid Pack");
   expect(fullText).not.toContain("Studio Team Seat");
   expect(fullText).not.toContain("luxury templates");
+  expect(fullText).not.toContain("0%-fee");
+  expect(fullText).not.toContain("0% Foundry fee");
   expect(fullText).not.toContain("—");
 });
 

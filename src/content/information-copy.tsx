@@ -28,7 +28,7 @@ export const pages: Record<string, PageCopy> = {
             <p>
               Foundry puts four stages of shipping under one account: Build (
               <Link to="/projects">Projects</Link> + Alloy Hubs and Workbench), Test (
-              <Link to="/testing">0%-fee merit-ranked human testing</Link>), Ship and Sell (
+              <Link to="/testing">merit-ranked human playtesting with free and paid options</Link>), Ship and Sell (
               <Link to="/marketplace">Package X-Ray Marketplace</Link> and{" "}
               <Link to="/learning/courses">Courses</Link>), and Play (Glint browser arcade).
             </p>
@@ -98,8 +98,8 @@ export const pages: Record<string, PageCopy> = {
             </p>
             <p>
               Paid Marketplace, Course, and Glint sales pay out through your unified Stripe Connect
-              account, and the <Link to="/testing">Tester Suite</Link> charges a 0% Foundry
-              platform fee.{" "}
+              account, and Foundry takes no cut on{" "}
+              <Link to="/testing">Tester Suite</Link> payouts.{" "}
               <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link> and Tester Rank
               are earned from verified identity, shipped work, and member feedback; neither can be
               purchased.
@@ -439,7 +439,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           openings, receive invitations, reply, and communicate in Alloy Hubs and DMs. Free
           includes 15 project applications per month (rolling over up to 2x), 5 GB of shared
           storage, Package X-Ray inspection, live Presskits, basic Link-in-Bio, free Glint Game
-          Jams, and 0%-fee Tester Suite access.
+          Jams, Creator Channel, and free playtesting options.
         </p>
       ],
       [

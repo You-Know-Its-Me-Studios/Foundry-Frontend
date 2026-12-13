@@ -1095,7 +1095,7 @@ export function TestingCreate() {
                   aria-pressed={pricingMode === "paid"}
                   onClick={() => setPricingMode("paid")}
                 >
-                  Paid Direct-to-Tester (0% Foundry Fee)
+                  Paid Direct-to-Tester (No Foundry Cut)
                 </button>
               </div>
 
@@ -1217,7 +1217,7 @@ export function TestingCreate() {
 
               {pricingMode === "paid" && paidEnabled && !paidTestingBanned && (
                 <div className="testing-quote-box" aria-label="C2C direct payout summary">
-                  <strong>Pay on Approval · True C2C (0% Foundry Fee)</strong>
+                  <strong>Pay on Approval · Direct to Tester (No Foundry Cut)</strong>
                   <div className="testing-quote-line">
                     <span>
                       Max Budget ({totalSlots} x {formatCents(bountyPerTesterCents)})
@@ -1229,8 +1229,8 @@ export function TestingCreate() {
                     <strong className="testing-num">$0.00</strong>
                   </div>
                   <div className="testing-quote-line">
-                    <span>Foundry Platform Fee</span>
-                    <strong className="testing-num">$0.00 (0%)</strong>
+                    <span>Foundry Cut</span>
+                    <strong className="testing-num">None ($0.00)</strong>
                   </div>
                   <p className="testing-muted">
                     When a tester submits a report, you review a randomized 50% preview first. Click Approve &amp; Pay to pay the tester directly through Stripe Hosted Checkout (no card info stored on Foundry) and unlock 100% of the report immediately.

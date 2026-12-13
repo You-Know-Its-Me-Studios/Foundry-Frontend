@@ -1117,7 +1117,7 @@ export function TestingManage() {
                         {stats?.answeredTasks ?? item.scenarioResults.length} tasks shown)
                       </strong>
                       <p>
-                        Preview tasks are chosen randomly per report so testers cannot predict which answers show up. Pay {formatCents(item.claim.bountyCents)} directly to @{item.tester.handle} via Stripe Checkout (0% Foundry fee) to unlock all remaining tasks, bug reproduction steps, full session recording, and locked proof.
+                        Preview tasks are chosen randomly per report so testers cannot predict which answers show up. Pay {formatCents(item.claim.bountyCents)} directly to @{item.tester.handle} via Stripe Checkout (no Foundry cut) to unlock all remaining tasks, bug reproduction steps, full session recording, and locked proof.
                       </p>
                     </div>
                   )}
@@ -1330,7 +1330,7 @@ export function TestingManage() {
                           <div>
                             <strong>Approve, Rate &amp; Pay Directly ({formatCents(item.claim.bountyCents)})</strong>
                             <p className="testing-muted">
-                              Stripe Hosted Checkout pays @{item.tester.handle} directly at 0% Foundry fee and unlocks 100% of this report immediately. Low ratings (1-2*) drop sloppy testers to Unreliable.
+                              Stripe Hosted Checkout pays @{item.tester.handle} directly with no Foundry cut and unlocks 100% of this report immediately. Low ratings (1-2*) drop sloppy testers to Unreliable.
                             </p>
                           </div>
                           <StarRatingInput

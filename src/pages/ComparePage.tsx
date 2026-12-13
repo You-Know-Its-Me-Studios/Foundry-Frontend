@@ -273,7 +273,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Connected game distribution & playtests",
-        foundry: "Same project links directly to Glint browser playable demos, the 0%-fee Tester Suite, and Alloy team Kanban.",
+        foundry: "Same project links directly to Glint browser playable demos, the human Tester Suite, and Alloy team Kanban.",
         alternative: "Standalone press page only; external links required for builds and playtesting."
       },
       {
@@ -284,7 +284,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     ],
     chooseFoundry: [
       "You want your fact sheet, media, and verified credits synced automatically with your project page for free.",
-      "You want your presskit connected to Glint browser builds, 0%-fee human playtesting, and Alloy Hubs under one account."
+      "You want your presskit connected to Glint browser builds, human playtesting, and Alloy Hubs under one account."
     ],
     chooseAlternative: [
       "You want a self-hosted static press kit on your own web server and do not mind editing XML/Markdown by hand.",
@@ -385,12 +385,12 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
     eyebrow: "Platform Comparison · Playtesting & QA",
     answerIntro:
-      "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry Testing takes a 0% platform fee, runs true C2C direct payouts ($3 to $500 per report, or $0 free community tests), lets creators build strict curated tasks with character floors and time gates, masks paid reports behind a randomized 50% preview until paid, and connects directly to Glint draft builds and Package X-Ray binary scans.",
+      "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry Testing takes no Foundry cut, runs direct payouts ($3 to $500 per report, or free community tests), lets creators build strict curated tasks with character floors and time gates, masks paid reports behind a randomized 50% preview until paid, and connects directly to Glint draft builds and Package X-Ray binary scans.",
     competitorName: "testfi.app / getplaytests.dev",
     rows: [
       {
         capability: "Platform fee & pricing model",
-        foundry: "0% Foundry fee. Post $0 free community tests anytime, or pay Proven+ testers directly ($3 to $500 per report) via Stripe Hosted Checkout when you unlock each report. Zero upfront holding and zero card info stored on Foundry.",
+        foundry: "No Foundry cut. Post free community tests anytime, or pay Proven+ testers directly ($3 to $500 per report) via Stripe Hosted Checkout when you unlock each report. Zero upfront holding and zero card info stored on Foundry.",
         alternative: "Fixed per-session packages, recurring subscriptions, or platform markups on top of tester compensation."
       },
       {
@@ -420,7 +420,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       }
     ],
     chooseFoundry: [
-      "You want 100% of your testing budget to go straight to Proven+ human testers at 0% platform fee, or you want $0 community testing without QA subscriptions.",
+      "You want 100% of your testing budget to go straight to Proven+ human testers with no Foundry cut, or you want free community testing without QA subscriptions.",
       "You want strict, curated tasks with character limits, time-on-test gates, device enforcement, and anti-slop validation that stops three-word filler.",
       "You want self-regulating accountability where bad testers are publicly marked Unreliable and non-paying devs permanently lose paid test access."
     ],
@@ -430,9 +430,9 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     ],
     faqs: [
       {
-        question: "How does Foundry Testing operate at a 0% platform fee?",
+        question: "Does Foundry take a cut on tester payouts?",
         answer:
-          "Foundry takes $0 on test payouts. On paid tests, you pay each approved tester directly into their connected Stripe account via Stripe Hosted Checkout with a $0 Foundry fee. Foundry never holds testing funds or card details."
+          "No. Foundry takes nothing on test payouts. On paid tests, you pay each approved tester directly into their connected Stripe account via Stripe Hosted Checkout. Foundry never holds testing funds or card details."
       },
       {
         question: "Can I run free $0 tests without setting up Stripe?",
@@ -454,13 +454,13 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     title: "Foundry Testing vs PlaytestCloud & UserTesting for Indie Creators",
     eyebrow: "Platform Comparison · Human Playtesting & UX",
     answerIntro:
-      "PlaytestCloud and UserTesting center on managed participant panels sold through annual contracts or token plans (from custom-quoted Indie Passes and €1,025+/mo annual PlaytestCloud tiers to $12,000+/yr UserTesting contracts). Foundry Testing is a 0%-fee human testing suite inside Foundry's creator platform: post $0 community tests anytime, or pay Proven+ testers directly ($3 to $500 per report) via Stripe only when you unlock each report, with chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and Package X-Ray checks.",
+      "PlaytestCloud and UserTesting center on managed participant panels sold through annual contracts or token plans (from custom-quoted Indie Passes and €1,025+/mo annual PlaytestCloud tiers to $12,000+/yr UserTesting contracts). Foundry Testing is a human testing suite inside Foundry's creator platform: post free community tests anytime, or pay Proven+ testers directly ($3 to $500 per report) via Stripe with no Foundry cut when you unlock each report, with chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and Package X-Ray checks.",
     competitorName: "PlaytestCloud / UserTesting",
     rows: [
       {
         capability: "Pricing & contract commitment",
         foundry:
-          "0% Foundry platform fee and zero upfront holding. Run $0 free community tests anytime, or pay Proven+ testers directly ($3-$500/report) via Stripe Hosted Checkout when you unlock each report. No annual contract.",
+          "No Foundry cut and zero upfront holding. Run free community tests anytime, or pay Proven+ testers directly ($3-$500/report) via Stripe Hosted Checkout when you unlock each report. No annual contract.",
         alternative:
           "PlaytestCloud: 2-token free trial, custom-quoted Indie Pass, or ~€1,025-€2,825/mo billed annually (~120-240 tokens/yr). UserTesting: annual contracts typically starting at $12k-$35k+/yr plus Session Units."
       },
@@ -501,7 +501,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       }
     ],
     chooseFoundry: [
-      "You are an indie game or software creator who wants $0 community testing or direct $3-$500 per-report payouts at a 0% platform fee without annual contracts.",
+      "You are an indie game or software creator who wants free community testing or direct $3-$500 per-report payouts with no Foundry cut and no annual contracts.",
       "You want full-session chaptered screen+mic recordings, annotated screenshots, screeners, per-slot keys, and anti-slop enforcement built in.",
       "You want to test unpublished Glint HTML5 drafts or Package X-Ray scanned APKs/ZIPs and push bugs straight into a $0/seat Alloy Hub Kanban board."
     ],
@@ -514,7 +514,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "Does Foundry Testing require an annual contract or minimum spend?",
         answer:
-          "No. Free ($0) community tests cost nothing and require zero Stripe setup. Paid tests have a 0% Foundry fee and no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report."
+          "No. Free community tests cost nothing and require zero Stripe setup. Paid tests take no Foundry cut and need no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report."
       },
       {
         question: "Does Foundry record full playtest sessions like PlaytestCloud and UserTesting?",

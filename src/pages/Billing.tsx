@@ -1490,7 +1490,7 @@ function FoundryChargesTable({
                 <td data-label="Surface">
                   <div className="billing-fee-surface">
                     <strong>Testing Suite</strong>
-                    <Badge tone="active">0% fee</Badge>
+                    <Badge tone="active">No Foundry cut</Badge>
                   </div>
                 </td>
                 <td data-label="Free" className="is-num settings-tabular"><strong>0%</strong></td>
