@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { initProject, TEMPLATES } from "./init.mjs";
@@ -209,6 +209,13 @@ export function buildExecutionPlan({
         nextSteps.push(`Validate build:      npx ${PACKAGE_NAME} glint validate .`);
         nextSteps.push(`Using a bundler?     npm init -y && npm install ${PACKAGE_NAME}@latest`);
       }
+      const manifestPath = resolveLocalGlintManifestPath(baseDir, pkgJsonExists);
+      actions.push({
+        type: "write-glint-manifest",
+        targetDir: baseDir,
+        filePath: manifestPath,
+        description: `Create starter glint.json at ${manifestPath} (keeps existing file if present)`,
+      });
     }
 
     if (hasMcp) {
@@ -332,6 +339,83 @@ export function buildExecutionPlan({
   };
 }
 
+function resolveLocalGlintManifestPath(baseDir, pkgJsonExists) {
+  const publicManifest = join(baseDir, "public", "glint.json");
+  const rootManifest = join(baseDir, "glint.json");
+  if (existsSync(publicManifest)) return publicManifest;
+  if (existsSync(rootManifest)) return rootManifest;
+  if (pkgJsonExists && existsSync(join(baseDir, "public"))) return publicManifest;
+  return rootManifest;
+}
+
+function createStarterGlintManifest(baseDir) {
+  let name = "";
+  const indexPath = join(baseDir, "index.html");
+  if (existsSync(indexPath)) {
+    try {
+      const html = readFileSync(indexPath, "utf8");
+      const match = html.match(/<title[^>]*>([^<]{1,80})<\/title>/i);
+      if (match?.[1]?.trim()) name = match[1].trim();
+    } catch {
+      // fall through
+    }
+  }
+  let engine = "vanilla";
+  let version = "1.0.0";
+  const pkgPath = join(baseDir, "package.json");
+  if (existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      if (!name && typeof pkg.name === "string" && pkg.name.trim()) {
+        name = pkg.name.replace(/^@[^/]+\//, "").replace(/[-_]+/g, " ").trim();
+      }
+      if (typeof pkg.version === "string" && /^\d+\.\d+\.\d+/.test(pkg.version)) {
+        version = pkg.version;
+      }
+      const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+      if (deps.phaser) engine = "phaser";
+      else if (deps.three) engine = "threejs";
+      else if (deps.kaplay || deps.kaboom) engine = "kaplay";
+      else if (deps["pixi.js"]) engine = "pixijs";
+      else if (deps["@babylonjs/core"] || deps.babylonjs) engine = "babylon";
+    } catch {
+      // fall through
+    }
+  }
+  if (!name) {
+    const folder = basename(baseDir).replace(/[-_]+/g, " ").trim();
+    name = folder || "My Glint Game";
+  }
+  return {
+    $schema: "https://joinfoundry.xyz/schemas/glint-manifest-v1.json",
+    schemaVersion: 1,
+    name: name.slice(0, 80),
+    version,
+    entry: "index.html",
+    engine,
+    display: {
+      orientation: "landscape",
+      aspectRatio: "16:9",
+      backgroundColor: "#141818",
+      fullscreen: true,
+    },
+    inputs: {
+      supported: ["keyboard", "mouse", "gamepad", "touch"],
+      primary: "keyboard",
+      touchPlayable: true,
+    },
+    capabilities: {
+      threads: false,
+      pointerLock: false,
+      webgl2: false,
+      webgpu: false,
+    },
+    sdk: {
+      features: [],
+    },
+  };
+}
+
 function resolveBrowserSdkBundlePath() {
   const candidates = [
     join(PKG_ROOT, "dist/glint.js"),
@@ -355,7 +439,9 @@ export async function executeWizardPlan(plan, { dryRun = false, runner, logger =
           ? `${action.command} ${action.args.join(" ")}`
           : action.type === "copy-browser-sdk"
             ? `copy dist/glint.js -> ${action.destination}`
-            : action.type === "write-mcp"
+            : action.type === "write-glint-manifest"
+              ? `create ${action.filePath} (if missing)`
+              : action.type === "write-mcp"
               ? `merge/write ${action.filePath}`
               : action.type === "init-playtest"
                 ? `create ${action.filePath} + PLAYTEST.md`
@@ -398,6 +484,17 @@ export async function executeWizardPlan(plan, { dryRun = false, runner, logger =
       logger(`\n${existed ? "Updated" : "Dropped"} standalone Glint browser runtime (< 7 KB) -> ${action.destination}`);
       logger("No package.json was found in this folder, so your plain HTML5 project was left untouched.");
       executed.push({ type: action.type, destination: action.destination, existed });
+    } else if (action.type === "write-glint-manifest") {
+      if (existsSync(action.filePath)) {
+        logger(`\nKept existing ${action.filePath} (already initialized).`);
+        executed.push({ type: action.type, filePath: action.filePath, created: false });
+      } else {
+        const manifest = createStarterGlintManifest(action.targetDir);
+        mkdirSync(dirname(action.filePath), { recursive: true });
+        writeFileSync(action.filePath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+        logger(`\nCreated Glint manifest -> ${action.filePath} ("${manifest.name}")`);
+        executed.push({ type: action.type, filePath: action.filePath, created: true });
+      }
     } else if (action.type === "write-mcp") {
       const result = writeMcpConfig(action.targetDir);
       logger(`\n${result.created ? "Created" : "Updated"} ${result.filePath} (merged: ${result.servers.join(", ")}).`);

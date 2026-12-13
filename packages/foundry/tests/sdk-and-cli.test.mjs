@@ -784,14 +784,15 @@ test("wizard.mjs module toggles respect disabled [coming soon] items and executi
     hasPackageJson: true,
     platform: "win32",
   });
-  assert.equal(winLocalPlan.actions.length, 2);
+  assert.equal(winLocalPlan.actions.length, 3);
   assert.equal(winLocalPlan.actions[0].type, "npm");
   assert.equal(winLocalPlan.actions[0].command, "npm.cmd");
   assert.equal(winLocalPlan.actions[0].shell, true);
   assert.deepEqual(winLocalPlan.actions[0].args, ["install", "@foundry-ykims/foundry@latest"]);
-  assert.equal(winLocalPlan.actions[1].type, "write-mcp");
+  assert.equal(winLocalPlan.actions[1].type, "write-glint-manifest");
+  assert.equal(winLocalPlan.actions[2].type, "write-mcp");
 
-  // Local plan WITHOUT package.json drops standalone glint.js cleanly
+  // Local plan WITHOUT package.json drops standalone glint.js and creates glint.json cleanly
   const htmlLocalPlan = buildExecutionPlan({
     modules: ["glint"],
     scope: "local",
@@ -799,8 +800,9 @@ test("wizard.mjs module toggles respect disabled [coming soon] items and executi
     hasPackageJson: false,
     platform: "linux",
   });
-  assert.equal(htmlLocalPlan.actions.length, 1);
+  assert.equal(htmlLocalPlan.actions.length, 2);
   assert.equal(htmlLocalPlan.actions[0].type, "copy-browser-sdk");
+  assert.equal(htmlLocalPlan.actions[1].type, "write-glint-manifest");
 
   // Global plan on POSIX
   const globalPlan = buildExecutionPlan({
@@ -852,14 +854,29 @@ test("wizard.mjs module toggles respect disabled [coming soon] items and executi
     assert.equal(dryResult.executed.length, 0);
     assert.equal(runnerCalls, 0);
     assert.equal(existsSync(join(tmp, "glint.js")), false);
+    assert.equal(existsSync(join(tmp, "glint.json")), false);
     assert.equal(existsSync(join(tmp, ".mcp.json")), false);
     assert.ok(dryLogs.some(l => l.includes("[dry-run]")));
 
-    // Real execution for plain HTML5 folder drops glint.js & merges .mcp.json without clobbering
+    // Real execution for plain HTML5 folder drops glint.js, creates glint.json from index.html title, and merges .mcp.json without clobbering
+    writeFileSync(join(tmp, "index.html"), "<!doctype html><html><head><title>Spark Catch</title></head><body></body></html>", "utf8");
     writeFileSync(join(tmp, ".mcp.json"), JSON.stringify({ mcpServers: { existing: { url: "https://keep.me/mcp" } } }), "utf8");
     const execResult = await executeWizardPlan(dryPlan, { dryRun: false, logger: () => {} });
     assert.equal(execResult.ok, true);
     assert.equal(existsSync(join(tmp, "glint.js")), true);
+    assert.equal(existsSync(join(tmp, "glint.json")), true);
+    const createdManifest = JSON.parse(readFileSync(join(tmp, "glint.json"), "utf8"));
+    assert.equal(createdManifest.name, "Spark Catch");
+    assert.equal(createdManifest.schemaVersion, 1);
+    const localValidation = validateBuild(tmp);
+    assert.equal(localValidation.ok, true);
+    assert.equal(localValidation.warnings.some(w => w.code === "GL002"), false);
+
+    // Re-running keeps existing glint.json without overwriting user edits
+    writeFileSync(join(tmp, "glint.json"), JSON.stringify({ ...createdManifest, name: "Custom Name" }, null, 2), "utf8");
+    const rerunResult = await executeWizardPlan(dryPlan, { dryRun: false, logger: () => {} });
+    assert.equal(rerunResult.ok, true);
+    assert.equal(JSON.parse(readFileSync(join(tmp, "glint.json"), "utf8")).name, "Custom Name");
     const mcpAfter = JSON.parse(readFileSync(join(tmp, ".mcp.json"), "utf8"));
     assert.equal(mcpAfter.mcpServers.existing.url, "https://keep.me/mcp");
     assert.equal(mcpAfter.mcpServers["foundry-public"].url, FOUNDRY_PUBLIC_MCP_URL);
