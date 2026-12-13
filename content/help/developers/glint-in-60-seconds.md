@@ -1,37 +1,39 @@
 ---
 title: "Get Your Game on Glint in 60 Seconds"
-description: "Install the Foundry npm package, prep your game automatically with the CLI or your AI agent, preview it locally, and publish on Glint."
+description: "Install the Foundry npm package, run glint init to create glint.json and set up your folder, preview locally, and publish on Glint."
 keywords: ["@foundry-ykims/foundry", glint, quickstart, 60 seconds, npm, npx, glint init, browser game, upload, publish]
 ---
 
 You need [Node.js 20+](https://nodejs.org) and a free Foundry account. No hand-writing config files.
 
-## 1. Install the Foundry CLI
+## 1. Install and Set Up Foundry
+
+Install the CLI globally:
 
 ```bash
 npm install --global @foundry-ykims/foundry@latest
 ```
 
-## 2. Set Up Your Game Folder
-
-**Starting a new game:** run `glint init` to generate a ready-to-run project with `glint.json`, the Glint SDK, and `Glint.init()` already wired up:
-
-```bash
-glint init vanilla-ts my-game
-cd my-game
-```
-
-Swap `vanilla-ts` for `phaser`, `threejs`, `kaplay`, `multiplayer-ts`, `godot`, or `unity` for another engine.
-
-**Already have an AI-built game folder (Claude Code, Cursor, Codex):** run the setup wizard inside your game folder:
+Run the setup wizard to finish setting up Foundry (and connect Foundry MCP if you use Claude Code, Cursor, or Codex):
 
 ```bash
 foundry setup
 ```
 
-Keep **Glint SDK & CLI** checked (it starts checked by default), press Down and Space to also check **Foundry MCP Server**, press Enter, and pick **This project (local)**. That creates `glint.json`, adds the Glint SDK, and writes `.mcp.json`. Then tell your AI tool:
+## 2. Initialize Your Game Folder (`glint init`)
 
-> Wire up the Glint SDK in this game using Foundry MCP rules and run `glint validate .` until it passes.
+Open a terminal inside your game folder and run:
+
+```bash
+glint init
+```
+
+- **Existing game folder** (already has `index.html` or `package.json`): `glint init` creates `glint.json` and adds `glint.js` without touching your existing `index.html` or game files.
+- **Empty folder**: `glint init` creates a ready-to-run starter game with `index.html`, `glint.json`, and `glint.js` already wired up. Pass an engine name (`glint init phaser my-game`, `threejs`, `kaplay`, `multiplayer-ts`, `godot`, or `unity`) if you want a specific engine starter.
+
+Using an AI coding tool (Claude Code, Cursor, Codex)? Tell it:
+
+> Wire up the Glint SDK (`Glint.init()`, `sdk.lifecycle.ready()`, pause, and mute) in this game using Foundry MCP rules, then run `glint validate .` until it passes.
 
 ## 3. Preview and Validate Locally
 
@@ -41,7 +43,7 @@ Run your game inside Glint's exact sandbox:
 glint preview .
 ```
 
-Open `http://127.0.0.1:4173` to test it. Press `Ctrl+C` when done, then confirm your build passes every Glint rule:
+Open the printed local URL (`http://127.0.0.1:4173`, or the next open port if `4173` is busy) to test it. Press `Ctrl+C` when done, then confirm your build passes every Glint rule:
 
 ```bash
 glint validate .

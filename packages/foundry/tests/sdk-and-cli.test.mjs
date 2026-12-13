@@ -619,10 +619,10 @@ test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate i
   }
 });
 
-test("package metadata, subpath exports (./glint), and engine templates target @foundry-ykims/foundry v1.3.3", async () => {
+test("package metadata, subpath exports (./glint), and engine templates target @foundry-ykims/foundry v1.3.4", async () => {
   const pkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "package.json"), "utf8"));
   assert.equal(pkg.name, "@foundry-ykims/foundry");
-  assert.equal(pkg.version, "1.3.3");
+  assert.equal(pkg.version, "1.3.4");
   assert.equal(pkg.sideEffects, false);
   assert.equal(pkg.dependencies, undefined);
   assert.deepEqual(pkg.bin, {
@@ -642,7 +642,7 @@ test("package metadata, subpath exports (./glint), and engine templates target @
 
   for (const engine of ["kaplay", "phaser", "threejs"]) {
     const tplPkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "templates", engine, "package.json"), "utf8"));
-    assert.equal(tplPkg.dependencies["@foundry-ykims/foundry"], "^1.3.3");
+    assert.equal(tplPkg.dependencies["@foundry-ykims/foundry"], "^1.3.4");
     const tplMain = readFileSync(resolve(PKG_ROOT, "templates", engine, "src/main.ts"), "utf8");
     assert.match(tplMain, /from "@foundry-ykims\/foundry\/glint"/);
   }
@@ -668,18 +668,18 @@ function runBin(binRelPath, args = [], { cwd = PKG_ROOT } = {}) {
 test("bin/foundry.mjs handles help, version, glint validate, mcp, and non-TTY fallback", async () => {
   const helpRes = runBin("bin/foundry.mjs", ["--help"]);
   assert.equal(helpRes.status, 0);
-  assert.match(helpRes.stdout, /@foundry-ykims\/foundry v1\.3\.3/);
+  assert.match(helpRes.stdout, /@foundry-ykims\/foundry v1\.3\.4/);
   assert.match(helpRes.stdout, /foundry glint/);
   assert.match(helpRes.stdout, /foundry playtest/);
   assert.match(helpRes.stdout, /foundry mcp/);
 
   const verRes = runBin("bin/foundry.mjs", ["--version"]);
   assert.equal(verRes.status, 0);
-  assert.match(verRes.stdout, /@foundry-ykims\/foundry v1\.3\.3/);
+  assert.match(verRes.stdout, /@foundry-ykims\/foundry v1\.3\.4/);
 
   const shortVerRes = runBin("bin/foundry.mjs", ["-v"]);
   assert.equal(shortVerRes.status, 0);
-  assert.match(shortVerRes.stdout, /1\.3\.3/);
+  assert.match(shortVerRes.stdout, /1\.3\.4/);
 
   // Non-TTY fallback prints non-interactive usage cleanly and exits 0
   const fallbackRes = runBin("bin/foundry.mjs", []);
@@ -1045,6 +1045,38 @@ test("Local Emulator auto-increments ports when requested port or games port is 
     await preview?.close();
     await new Promise(r => blocker1.close(() => r()));
     if (blocker2Bound) await new Promise(r => blocker2.close(() => r()));
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("glint init and glint init . initialize an existing game folder without overwriting index.html", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "fp-init-existing-"));
+  try {
+    const customHtml = "<!doctype html><html><head><title>Spark Catch</title></head><body><canvas></canvas></body></html>";
+    writeFileSync(join(tmp, "index.html"), customHtml, "utf8");
+    writeFileSync(join(tmp, "game.js"), "console.log('my existing game');", "utf8");
+
+    const initRes = runBin("bin/glint.mjs", ["init"], { cwd: tmp });
+    assert.equal(initRes.status, 0, initRes.stderr);
+    assert.equal(readFileSync(join(tmp, "index.html"), "utf8"), customHtml, "existing index.html must not be overwritten");
+    assert.equal(existsSync(join(tmp, "glint.json")), true, "glint.json must be created");
+    assert.equal(existsSync(join(tmp, "glint.js")), true, "glint.js must be added for plain HTML5 folder");
+    const manifest = JSON.parse(readFileSync(join(tmp, "glint.json"), "utf8"));
+    assert.equal(manifest.name, "Spark Catch");
+    assert.equal(manifest.schemaVersion, 1);
+
+    const report = validateBuild(tmp);
+    assert.equal(report.ok, true);
+    assert.equal(report.warnings.length, 0);
+    assert.equal(report.performanceScore, 100);
+
+    // Calling `glint init .` must also succeed cleanly without treating "." as a template name or clobbering glint.json
+    writeFileSync(join(tmp, "glint.json"), JSON.stringify({ ...manifest, name: "Edited Name" }, null, 2), "utf8");
+    const dotRes = runBin("bin/glint.mjs", ["init", "."], { cwd: tmp });
+    assert.equal(dotRes.status, 0, dotRes.stderr);
+    assert.equal(JSON.parse(readFileSync(join(tmp, "glint.json"), "utf8")).name, "Edited Name");
+    assert.equal(readFileSync(join(tmp, "index.html"), "utf8"), customHtml);
+  } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 });

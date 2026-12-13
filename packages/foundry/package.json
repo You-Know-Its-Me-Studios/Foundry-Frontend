@@ -1,6 +1,6 @@
 {
   "name": "@foundry-ykims/foundry",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Official modular Foundry SDK & interactive CLI — install Glint browser game tools (< 7 KB runtime, Local Emulator, validator, publisher) and Foundry developer tools from one package.",
   "homepage": "https://joinfoundry.xyz",
   "license": "MIT",

@@ -51,10 +51,12 @@ Flags take a value after a space or an equals sign: `--port 5000` or `--port=500
 ## `init`
 
 ```bash
-glint init [template] [dir]
+glint init [template|dir] [dir]
 ```
 
-Copies a starter into `dir` (default: the current folder) and adds `glint.js`, the browser build of the SDK. For `unity`, that file goes into `WebGLTemplate/`. Files with the same names in `dir` are overwritten, so scaffold into a new folder if you're unsure. The template defaults to `vanilla-ts`.
+Run `glint init` (or `glint init .`) inside an existing game folder that already has `index.html` or `package.json` to create `glint.json` (and copy `glint.js` for plain HTML5 projects) without overwriting your existing game files.
+
+In an empty folder, or when you pass a template name (such as `glint init phaser my-game`), `init` scaffolds a full starter into `dir` and adds `glint.js` (for `unity`, into `WebGLTemplate/`). The default template is `vanilla-ts`.
 
 | Template | Files | Next step |
 | --- | --- | --- |

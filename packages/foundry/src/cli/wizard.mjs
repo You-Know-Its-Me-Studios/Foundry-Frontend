@@ -1,9 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
-import { initProject, TEMPLATES } from "./init.mjs";
+import {
+  createStarterGlintManifest,
+  initProject,
+  resolveLocalGlintManifestPath,
+  TEMPLATES,
+} from "./init.mjs";
 import { formatMcpOutput, writeMcpConfig } from "./mcp.mjs";
 import { detectPlaytestProject } from "./playtest/detect.mjs";
 import {
@@ -16,7 +21,7 @@ import {
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PKG = JSON.parse(readFileSync(join(PKG_ROOT, "package.json"), "utf8"));
 const PACKAGE_NAME = PKG.name || "@foundry-ykims/foundry";
-const PACKAGE_VERSION = PKG.version || "1.3.3";
+const PACKAGE_VERSION = PKG.version || "1.3.4";
 
 export const WIZARD_MODULES = Object.freeze([
   Object.freeze({
@@ -260,7 +265,8 @@ export function buildExecutionPlan({
       shell: npmShell,
       description: `Install ${PACKAGE_NAME}@latest globally (adds foundry & glint commands)`,
     });
-    nextSteps.push("Run from any folder:  foundry --help  |  glint validate .");
+    nextSteps.push("Initialize any game folder (creates glint.json):  glint init");
+    nextSteps.push("Preview & validate from any folder:               glint preview .  |  glint validate .");
     if (hasPlaytest) {
       nextSteps.push("Launch interactive playtester in any game repo:  foundry playtest");
     }
@@ -336,83 +342,6 @@ export function buildExecutionPlan({
     targetDir: chosenDir,
     actions,
     nextSteps,
-  };
-}
-
-function resolveLocalGlintManifestPath(baseDir, pkgJsonExists) {
-  const publicManifest = join(baseDir, "public", "glint.json");
-  const rootManifest = join(baseDir, "glint.json");
-  if (existsSync(publicManifest)) return publicManifest;
-  if (existsSync(rootManifest)) return rootManifest;
-  if (pkgJsonExists && existsSync(join(baseDir, "public"))) return publicManifest;
-  return rootManifest;
-}
-
-function createStarterGlintManifest(baseDir) {
-  let name = "";
-  const indexPath = join(baseDir, "index.html");
-  if (existsSync(indexPath)) {
-    try {
-      const html = readFileSync(indexPath, "utf8");
-      const match = html.match(/<title[^>]*>([^<]{1,80})<\/title>/i);
-      if (match?.[1]?.trim()) name = match[1].trim();
-    } catch {
-      // fall through
-    }
-  }
-  let engine = "vanilla";
-  let version = "1.0.0";
-  const pkgPath = join(baseDir, "package.json");
-  if (existsSync(pkgPath)) {
-    try {
-      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-      if (!name && typeof pkg.name === "string" && pkg.name.trim()) {
-        name = pkg.name.replace(/^@[^/]+\//, "").replace(/[-_]+/g, " ").trim();
-      }
-      if (typeof pkg.version === "string" && /^\d+\.\d+\.\d+/.test(pkg.version)) {
-        version = pkg.version;
-      }
-      const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
-      if (deps.phaser) engine = "phaser";
-      else if (deps.three) engine = "threejs";
-      else if (deps.kaplay || deps.kaboom) engine = "kaplay";
-      else if (deps["pixi.js"]) engine = "pixijs";
-      else if (deps["@babylonjs/core"] || deps.babylonjs) engine = "babylon";
-    } catch {
-      // fall through
-    }
-  }
-  if (!name) {
-    const folder = basename(baseDir).replace(/[-_]+/g, " ").trim();
-    name = folder || "My Glint Game";
-  }
-  return {
-    $schema: "https://joinfoundry.xyz/schemas/glint-manifest-v1.json",
-    schemaVersion: 1,
-    name: name.slice(0, 80),
-    version,
-    entry: "index.html",
-    engine,
-    display: {
-      orientation: "landscape",
-      aspectRatio: "16:9",
-      backgroundColor: "#141818",
-      fullscreen: true,
-    },
-    inputs: {
-      supported: ["keyboard", "mouse", "gamepad", "touch"],
-      primary: "keyboard",
-      touchPlayable: true,
-    },
-    capabilities: {
-      threads: false,
-      pointerLock: false,
-      webgl2: false,
-      webgpu: false,
-    },
-    sdk: {
-      features: [],
-    },
   };
 }
 

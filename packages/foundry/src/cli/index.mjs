@@ -1,4 +1,6 @@
-import { initProject } from "./init.mjs";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { initExistingProject, initProject, TEMPLATES } from "./init.mjs";
 import { startPreview } from "./preview.mjs";
 import { publishGame } from "./publish.mjs";
 import { listStudioGames, uploadBuild } from "./upload.mjs";
@@ -45,7 +47,8 @@ function printHelp() {
   console.log(`Glint CLI (@foundry-ykims/foundry)
 
 Usage (via npx @foundry-ykims/foundry glint ... or global \`glint ...\`):
-  foundry glint init [template] [dir]       Scaffold a starter game or engine adapter
+  foundry glint init [template|dir] [dir]   Initialize an existing game folder (creates glint.json)
+                                            or scaffold a starter game/adapter
                                             Templates: vanilla-ts, phaser, threejs, kaplay,
                                                        multiplayer-ts, godot, unity
   foundry glint preview [dir] [options]     Start Local Glint Emulator + Multi-Player Room Lab
@@ -94,8 +97,26 @@ export async function main(argv) {
   const { positional, flags } = parseArgs(rest);
 
   if (command === "init") {
-    const template = positional[0] || "vanilla-ts";
-    const targetDir = positional[1] || ".";
+    const first = positional[0];
+    const second = positional[1];
+    if (!first) {
+      if (existsSync(resolve(".", "index.html")) || existsSync(resolve(".", "package.json"))) {
+        await initExistingProject(".");
+      } else {
+        await initProject("vanilla-ts", ".");
+      }
+      return;
+    }
+    if (!second && !TEMPLATES[first]) {
+      if (existsSync(resolve(first, "index.html")) || existsSync(resolve(first, "package.json"))) {
+        await initExistingProject(first);
+      } else {
+        await initProject("vanilla-ts", first);
+      }
+      return;
+    }
+    const template = first;
+    const targetDir = second || ".";
     await initProject(template, targetDir);
     return;
   }
