@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type ThemePreference = "system" | "light" | "dark";
+export type ThemePreference = "light" | "dark";
 /** `value` is 0 for the light palette and 1 for the dark one. */
 export type ThemeSnapshot = Readonly<{ preference: ThemePreference; value: 0 | 1 }>;
 
@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-const initialTheme: ThemeSnapshot = { preference: "system", value: 0 };
+const initialTheme: ThemeSnapshot = { preference: "light", value: 0 };
 const getInitialTheme = () => initialTheme;
 const store = () => (typeof window === "undefined" ? undefined : window.foundryTheme);
 const subscribe = (listener: () => void) => store()?.subscribe(listener) ?? (() => {});

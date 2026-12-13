@@ -72,7 +72,7 @@ it("renders the unified collapsible left siderail and slim breadcrumb top bar on
     "Start free"
   );
   expect(host.querySelector(".family-bar-actions .appearance-menu button")?.getAttribute("aria-label")).toBe(
-    "Appearance"
+    "Switch to dark mode"
   );
 });
 

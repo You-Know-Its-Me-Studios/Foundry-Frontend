@@ -64,6 +64,7 @@ Public information may be indexed for search and retrieved by user-requested AI 
 - [Full Help Center and Guides](${CANONICAL_ORIGIN}/llms-full.txt): The full text of every Help Center article, public guide, and blog summary in one file.
 - [Foundry MCP Quickstart](${CANONICAL_ORIGIN}/mcp): Copy-paste MCP setup for Claude Code, Cursor, Codex, Claude.ai, and ChatGPT (13 zero-auth tools at https://api.joinfoundry.xyz/mcp/public + 50+ free member tools).
 - [Foundry MCP Reference](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions, and tools.
+- [Get Your Game on Glint in 60 Seconds](${CANONICAL_ORIGIN}/help/developers/glint-in-60-seconds.md): Install @foundry-ykims/foundry, prep your game folder, preview locally, and upload to Glint.
 - [Glint SDK Quickstart](${CANONICAL_ORIGIN}/help/developers/glint-sdk.md): Build and publish browser games on Glint.
 - [What Is Hive-Coding?](${CANONICAL_ORIGIN}/help/foundry/hive-coding.md): Building software and games with AI as a team on Foundry.
 

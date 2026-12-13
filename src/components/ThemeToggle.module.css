@@ -1,10 +1,8 @@
-/* The Light / Dark / System choice: an equal-column segmented control. 6px corners outside,
-   4px segments inside, and surface-2 behind the chosen one, edged in the accent border so the
-   active state reads clearly in both light and dark themes.
-   Used on Account & Sign-In, in the bar's Appearance menu (AppearanceMenu) and in the phone drawer. */
+/* The Light / Dark choice: an equal-column segmented control.
+   Used on Account & Sign-In and in the phone drawer. */
 .segments {
   display: inline-grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3px;
   width: fit-content;
   max-width: 100%;

@@ -6,6 +6,8 @@ keywords: ["@foundry-ykims/foundry", foundry, glint, glint sdk, browser game, ht
 
 The Glint SDK ships in the unified modular Foundry package (`@foundry-ykims/foundry`, imported via `@foundry-ykims/foundry/glint`) and connects a browser game to Glint: loading progress, pause and mute, cloud saves, achievements, leaderboards, controller remapping (`sdk.input`), and multiplayer rooms. The same package includes the `foundry` and `glint` CLIs, which launch an interactive guided setup wizard, scaffold starters, run a Local Emulator with Glint's sandbox, and validate builds before upload.
 
+Just want to get an existing game folder online fast? Follow [Get Your Game on Glint in 60 Seconds](/help/developers/glint-in-60-seconds).
+
 ## What You Need
 
 - Node.js 20 or later.

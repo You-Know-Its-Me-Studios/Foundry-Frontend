@@ -41,7 +41,7 @@
       "description": "Foundry MCP for AI agents, the Glint SDK and the Course SDK.",
       "groups": [
         { "title": "Foundry MCP and AI Agents", "articles": ["mcp", "mcp-clients", "mcp-permissions", "mcp-tools", "mcp-privacy"] },
-        { "title": "Glint SDK", "articles": ["glint-sdk", "glint-sdk-platform-rules", "glint-sdk-manifest", "glint-sdk-api", "glint-sdk-cli", "glint-sdk-web-engines", "glint-sdk-godot", "glint-sdk-unity", "glint-sdk-ai-agents"] },
+        { "title": "Glint SDK", "articles": ["glint-in-60-seconds", "glint-sdk", "glint-sdk-platform-rules", "glint-sdk-manifest", "glint-sdk-api", "glint-sdk-cli", "glint-sdk-web-engines", "glint-sdk-godot", "glint-sdk-unity", "glint-sdk-ai-agents"] },
         { "title": "Course SDK", "articles": ["course-sdk"] }
       ]
     }

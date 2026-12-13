@@ -2,8 +2,8 @@
   // Startup theme and branding for the unified Foundry platform (Foundry, Alloy, Glint, Glint Studio, and Glint Kids).
   // This script marks the document (data-surface, data-theme, data-density, color-scheme) before paint.
   // The unified palette and accent live in CSS under those attributes (src/styles/tokens.css).
-  // One Light, Dark or System choice serves every surface across joinfoundry.xyz: the foundry_theme cookie
-  // and localStorage foundry-theme. Without a saved choice the device decides.
+  // One Light or Dark choice serves every surface across joinfoundry.xyz: the foundry_theme cookie
+  // and localStorage foundry-theme. Without a saved choice, the initial load matches the browser once.
   const root = document.documentElement;
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -49,10 +49,9 @@
     }
   }
 
-  // Values saved by earlier versions of the theme control are read as the nearest current choice.
+  // Values saved by earlier versions of the theme control are read as the nearest Light or Dark choice.
   function parse(value) {
-    if (value === "system" || value === "light" || value === "dark") return value;
-    if (value === "auto") return "system";
+    if (value === "light" || value === "dark") return value;
     const time = /^time-(\d{1,4})$/.exec(value ?? "");
     if (time) {
       const hour = Number(time[1]) / 60;
@@ -84,9 +83,10 @@
     toStorage(storageKey, value);
   }
 
+  const defaultTheme = () => (darkQuery?.matches ? "dark" : "light");
   let activeSurface = detectSurface(location.pathname, location.search);
   let persisted = readPreference();
-  let preference = persisted ?? "system";
+  let preference = persisted ?? defaultTheme();
   let snapshot;
   const subscribers = new Set();
   let started = false;
@@ -110,7 +110,7 @@
   }
 
   function applyPreference(force = false) {
-    const dark = preference === "system" ? !!darkQuery?.matches : preference === "dark";
+    const dark = preference === "dark";
     const value = dark ? 1 : 0;
     if (!force && snapshot?.preference === preference && snapshot.value === value && root.dataset.surface === activeSurface) return;
     mark(dark);
@@ -138,7 +138,7 @@
     if (document.visibilityState !== "hidden") {
       const next = readPreference();
       if (next !== persisted) {
-        preference = next ?? "system";
+        preference = next ?? defaultTheme();
         persisted = next;
       }
       applyPreference();
@@ -161,7 +161,6 @@
         if (event.key === storageKey || event.key === null) refresh();
       });
       document.addEventListener("visibilitychange", refresh);
-      darkQuery?.addEventListener("change", () => applyPreference());
       window.cookieStore?.addEventListener("change", event => {
         if ([...event.changed, ...event.deleted].some(cookie => cookie.name === cookieName)) refresh();
       });

@@ -4,11 +4,10 @@ import styles from "./ThemeToggle.module.css";
 
 const options: { value: ThemePreference; label: string }[] = [
   { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" }
+  { value: "dark", label: "Dark" }
 ];
 
-/** The theme choice (Light, Dark or System). System follows the device. */
+/** Two-option Light or Dark theme control. */
 export function ThemeToggle({
   disabled,
   compact = false,
@@ -18,7 +17,8 @@ export function ThemeToggle({
   compact?: boolean;
   fullWidth?: boolean;
 }) {
-  const { preference } = useTheme();
+  const { value } = useTheme();
+  const active: ThemePreference = value === 1 ? "dark" : "light";
   const groupName = useId();
   const className = [
     styles.segments,
@@ -35,7 +35,7 @@ export function ThemeToggle({
             type="radio"
             name={groupName}
             value={option.value}
-            checked={preference === option.value}
+            checked={active === option.value}
             disabled={disabled}
             onChange={() => setThemePreference(option.value)}
           />

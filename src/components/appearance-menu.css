@@ -1,23 +1,6 @@
-/* The family bar's theme control. The trigger is a bar icon (styles/family.css); the panel is a
- * floating layer like every bar popover. */
+/* The family bar's one-click light/dark theme button container (trigger styles live in styles/family.css). */
 .appearance-menu {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-}
-.appearance-panel {
-  position: fixed;
-  z-index: 60;
-  display: grid;
-  gap: 12px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  box-sizing: border-box;
-  padding: 16px;
-}
-/* Doubled classes keep the panel's heading ahead of an app's own heading rules. */
-.appearance-menu .appearance-panel > h2 {
-  margin: 0;
-  color: var(--ink);
-  font: 600 16px/1.3 var(--font-sans);
 }

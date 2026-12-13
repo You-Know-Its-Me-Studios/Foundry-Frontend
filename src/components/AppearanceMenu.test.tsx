@@ -2,25 +2,52 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FamilyBar } from "./FamilyBar";
 import { AppearanceMenu } from "./AppearanceMenu";
+import { ThemeToggle } from "./ThemeToggle";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root, host: HTMLDivElement;
+
+function installFakeThemeStore(initial: "light" | "dark" = "dark") {
+  let snapshot: { preference: "light" | "dark"; value: 0 | 1 } = {
+    preference: initial,
+    value: initial === "dark" ? 1 : 0
+  };
+  const listeners = new Set<() => void>();
+  const setPreference = vi.fn((next: "light" | "dark") => {
+    snapshot = { preference: next, value: next === "dark" ? 1 : 0 };
+    listeners.forEach(listener => listener());
+  });
+  window.foundryTheme = {
+    getSnapshot: () => snapshot,
+    subscribe: listener => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    start: () => {},
+    setPreference
+  };
+  return { setPreference };
+}
+
 beforeEach(() => {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
+  delete window.foundryTheme;
 });
 afterEach(async () => {
   await act(async () => root.unmount());
+  delete window.foundryTheme;
   document.body.replaceChildren();
 });
-const button = () => host.querySelector<HTMLButtonElement>('button[aria-label="Appearance"]')!;
-const panel = () => host.querySelector<HTMLElement>(".appearance-panel");
 
-it("starts closed and opens a panel holding Line Boil, Theme by Time and the time slider", async () => {
+const button = () => host.querySelector<HTMLButtonElement>(".appearance-menu button")!;
+
+it("toggles directly between dark and light mode in one click with no dropdown panel", async () => {
+  const { setPreference } = installFakeThemeStore("dark");
   await act(async () =>
     root.render(
       <MemoryRouter>
@@ -28,46 +55,33 @@ it("starts closed and opens a panel holding Line Boil, Theme by Time and the tim
       </MemoryRouter>
     )
   );
-  expect(button().getAttribute("aria-expanded")).toBe("false");
-  expect(panel()).toBeNull();
+  expect(button().getAttribute("aria-label")).toBe("Switch to light mode");
+  expect(button().getAttribute("aria-pressed")).toBe("true");
+  expect(host.querySelector(".appearance-panel")).toBeNull();
+
   await act(async () => button().click());
-  expect(button().getAttribute("aria-expanded")).toBe("true");
-  expect(button().getAttribute("aria-controls")).toBe(panel()!.id);
-  expect(panel()!.querySelector("h2")?.textContent).toBe("Appearance");
-  // One theme choice: Light, Dark or System. Line boil has no setting.
-  const themes = panel()!.querySelector('[role="radiogroup"][aria-label="Theme"]')!;
+  expect(setPreference).toHaveBeenCalledWith("light");
+  expect(button().getAttribute("aria-label")).toBe("Switch to dark mode");
+  expect(button().getAttribute("aria-pressed")).toBe("false");
+  expect(host.querySelector(".appearance-panel")).toBeNull();
+
+  await act(async () => button().click());
+  expect(setPreference).toHaveBeenCalledWith("dark");
+  expect(button().getAttribute("aria-label")).toBe("Switch to light mode");
+  expect(button().getAttribute("aria-pressed")).toBe("true");
+});
+
+it("offers only Light and Dark in ThemeToggle with no System option", async () => {
+  installFakeThemeStore("light");
+  await act(async () => root.render(<ThemeToggle />));
+  const themes = host.querySelector('[role="radiogroup"][aria-label="Theme"]')!;
   expect(Array.from(themes.querySelectorAll("label"), item => item.textContent)).toEqual([
     "Light",
-    "Dark",
-    "System"
+    "Dark"
   ]);
-  expect(panel()!.querySelectorAll('[role="switch"], input[type="range"]')).toHaveLength(0);
 });
 
-it("closes on Escape and returns focus to the button, and closes on a click outside", async () => {
-  await act(async () =>
-    root.render(
-      <MemoryRouter>
-        <AppearanceMenu buttonClassName="icon-button" />
-        <p>Outside</p>
-      </MemoryRouter>
-    )
-  );
-  await act(async () => button().click());
-  expect(panel()!.contains(document.activeElement)).toBe(true);
-  await act(async () => {
-    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-  });
-  expect(panel()).toBeNull();
-  expect(document.activeElement).toBe(button());
-  await act(async () => button().click());
-  await act(async () => {
-    host.querySelector("p")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-  });
-  expect(panel()).toBeNull();
-});
-
-it("leads the family bar's controls as an icon button, ahead of the account", async () => {
+it("leads the family bar's controls as a one-click icon button, ahead of the account", async () => {
   await act(async () =>
     root.render(
       <MemoryRouter>
@@ -77,8 +91,7 @@ it("leads the family bar's controls as an icon button, ahead of the account", as
   );
   const actions = host.querySelector(".family-bar-actions")!;
   expect(Array.from(actions.children, child => child.className)).toEqual(["appearance-menu", ""]);
-  // The current theme is not spelled out beside the icon.
   expect(button().className).toBe("family-bar-icon family-bar-theme");
   expect(button().textContent).toBe("");
-  expect(host.querySelectorAll('[role="switch"]')).toHaveLength(0);
+  expect(host.querySelector(".appearance-panel")).toBeNull();
 });
