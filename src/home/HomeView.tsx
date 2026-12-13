@@ -475,6 +475,7 @@ export function HomeView({
           <div className="front-band-title-wrap">
             {hasActiveBroadcast && <span className="front-live-dot" aria-hidden="true" />}
             <h2 id="front-live-play-heading">Live &amp; Play</h2>
+            <span className="front-dev-badge">In Development</span>
           </div>
           <div className="front-band-links">
             <Link className="front-quiet-link" to="/live">

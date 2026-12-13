@@ -337,16 +337,19 @@ export function CreatorHubPage() {
                 <div className="cp-stack-sm">
                   <div className="cp-row-between">
                     <span className="cp-kicker">{pillar.code} · {pillar.label}</span>
-                    {liveForPillar > 0 ? (
-                      <span className="cp-pill cp-pill-live">
-                        <span className="cp-live-dot" aria-hidden="true" />
-                        {liveForPillar} live
-                      </span>
-                    ) : (
-                      <span className="cp-pill">
-                        {count} {pillar.unit}
-                      </span>
-                    )}
+                    <div className="cp-row" style={{ gap: 6 }}>
+                      <span className="cp-pill cp-pill-dev">In Development</span>
+                      {liveForPillar > 0 ? (
+                        <span className="cp-pill cp-pill-live">
+                          <span className="cp-live-dot" aria-hidden="true" />
+                          {liveForPillar} live
+                        </span>
+                      ) : (
+                        <span className="cp-pill">
+                          {count} {pillar.unit}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <Link to={pillar.to} style={{ textDecoration: "none", color: "inherit" }}>
                     <h2 className="cp-display cp-display-md">{pillar.title}</h2>

@@ -129,6 +129,7 @@ export function CreatorShell({
               </nav>
 
               <div className="cp-subnav-actions">
+                <span className="cp-pill cp-pill-dev">In Development</span>
                 {rightSlot}
                 <TheaterModeButton className="cp-theater-btn" />
               </div>

@@ -21,10 +21,10 @@ export type ShellLinkItem = {
   current?: boolean | "page" | "true";
   /** Unread or waiting items, shown as a count beside the label. */
   count?: number;
-  /** Optional status badge beside the label (e.g. vermilion LIVE pill for Live & Play). */
+  /** Optional status badge beside the label (e.g. vermilion LIVE or In Dev pill for Live & Play). */
   badge?: {
     label: string;
-    tone?: "live" | "accent" | "neutral";
+    tone?: "live" | "accent" | "neutral" | "dev";
   };
   /** Optional product surface identity override for this destination's active highlight and badge. */
   surface?: FamilySurface;

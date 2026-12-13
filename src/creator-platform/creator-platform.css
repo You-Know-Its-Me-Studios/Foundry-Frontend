@@ -262,7 +262,8 @@
 }
 
 .cp-pill-accent,
-.cp-pill-amber {
+.cp-pill-amber,
+.cp-pill-dev {
   background: var(--cp-accent-tint);
   border-color: var(--cp-accent-border);
   color: var(--cp-accent-text);

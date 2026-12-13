@@ -204,7 +204,8 @@ it("provides one rail and one phone tab bar with all four studio groups on publi
 it("uses compact 4-column hairline footer on public pages, compact utility footer on /workspace/*, and leaves / footer to Discover", () => {
   expect(render("/")).not.toContain('class="foundry-footer"');
   const publicHtml = render("/pricing");
-  expect(publicHtml).not.toContain("app-rail-badge");
+  expect(publicHtml).not.toContain('data-tone="live"');
+  expect(publicHtml).toContain('data-tone="dev"');
   expect(publicHtml).toContain('class="foundry-footer"');
   expect(publicHtml).toContain('aria-label="Foundry"');
   expect(publicHtml).toContain('aria-label="Alloy"');

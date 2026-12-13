@@ -472,6 +472,20 @@
 }
 
 /* ---------- Live & Play Band (only when populated) ---------- */
+.front-dev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 0;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font: 600 10.5px/1.2 var(--font-mono, monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .front-card-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

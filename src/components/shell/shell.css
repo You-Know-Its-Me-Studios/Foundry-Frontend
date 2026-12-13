@@ -323,6 +323,11 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+.app-rail-badge[data-tone="dev"] {
+  border-color: var(--accent-border);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
 .app-rail-badge-dot {
   width: 5px;
   height: 5px;
@@ -495,6 +500,9 @@
     padding: 0;
     border: 0;
     background: var(--live-signal);
+  }
+  .app-rail-badge[data-tone="dev"] {
+    display: none;
   }
   .app-rail-badge-dot,
   .app-rail-badge-text {

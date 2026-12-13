@@ -112,8 +112,10 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBe(
     "page"
   );
-  expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge')).toBeNull();
-  expect(host.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge')).toBeNull();
+  expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
+  expect(host.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(host.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
   expect(host.querySelector('.app-rail a[href="/alloy"] .app-rail-count')?.textContent).toBe("4");
   expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/pricing"]);
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe(
@@ -121,10 +123,12 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
   );
 });
 
-it("renders the Live & Play vermilion badge only when liveCount > 0 across desktop rail and mobile drawer", () => {
+it("renders the Live & Play In Dev badge at 0 live and vermilion LIVE badge when liveCount > 0 across desktop rail and mobile drawer", () => {
   const zeroHost = render("/", { signedIn: false, liveCount: 0 });
-  expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge')).toBeNull();
-  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge')).toBeNull();
+  expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
+  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
 
   const oneHost = render("/", { signedIn: false, liveCount: 1 });
   expect(

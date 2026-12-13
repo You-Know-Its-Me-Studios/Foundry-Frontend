@@ -120,6 +120,8 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).not.toContain("Style Kits");
     expect(container.querySelector(".cp-pill-live")).toBeNull();
     expect(container.querySelector(".cp-live-dot")).toBeNull();
+    expect(container.querySelectorAll(".cp-pill-dev").length).toBeGreaterThanOrEqual(6);
+    expect(container.textContent).toContain("In Development");
     expect(container.textContent).toContain("No live streams or showdowns on air right now.");
 
     expect(container.querySelector('[data-testid="foundry-rail"]')).toBeTruthy();

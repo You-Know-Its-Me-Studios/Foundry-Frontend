@@ -234,10 +234,15 @@ export function breadcrumbsForPath(
  * 4. YOUR STUDIO (Workspace & Settings when signed in; subtle Sign in link when signed out)
  * Footer: Pricing + Collapse toggle. All 4 groups fit cleanly in 900px height without clipping. */
 function liveStatusBadge(liveCount: number): ShellLinkItem["badge"] {
-  if (liveCount <= 0) return undefined;
+  if (liveCount > 0) {
+    return {
+      label: liveCount === 1 ? "LIVE" : `${liveCount} LIVE`,
+      tone: "live"
+    };
+  }
   return {
-    label: liveCount === 1 ? "LIVE" : `${liveCount} LIVE`,
-    tone: "live"
+    label: "In Dev",
+    tone: "dev"
   };
 }
 
