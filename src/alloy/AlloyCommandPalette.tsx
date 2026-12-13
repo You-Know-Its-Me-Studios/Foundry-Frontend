@@ -197,9 +197,9 @@ export function AlloyCommandPalette({
     const jumps: PaletteEntry[] = [
       { id: "jump:floor", group: "Navigate", title: "Studio Home", meta: "Attention, reviews, hubs, and rooms", to: alloyPath("/alloy"), kind: "jump" },
       { id: "jump:pulse", group: "Navigate", title: "Pulse", meta: "Build logs and community updates", to: alloyPath("/alloy/pulse"), kind: "jump" },
-      { id: "jump:dms", group: "Navigate", title: "Inbox", meta: "Messages, attention, and people", to: alloyPath("/alloy/messages"), kind: "dm" },
+      { id: "jump:dms", group: "Navigate", title: "Inbox", meta: "Messages, attention, and creators", to: alloyPath("/alloy/messages"), kind: "dm" },
       { id: "jump:amity", group: "Navigate", title: "Amity AI", meta: "Open Amity AI assistant", action: openAmityWidget, kind: "jump" },
-      { id: "jump:people", group: "Navigate", title: "People Directory", meta: "Find collaborators in Inbox", to: alloyPath("/alloy/people"), kind: "person" },
+      { id: "jump:people", group: "Navigate", title: "Creators Directory", meta: "Find creators in Inbox", to: alloyPath("/alloy/people"), kind: "person" },
       { id: "jump:create", group: "Navigate", title: "Create a Hub", meta: "Start a new project workspace", to: alloyPath("/alloy/communities/new"), kind: "hub" },
       { id: "jump:explore", group: "Navigate", title: "Explore Hubs", meta: "Browse public project hubs", to: alloyPath("/alloy/communities"), kind: "hub" },
       { id: "jump:settings", group: "Navigate", title: "Alloy Settings", meta: "Appearance, notifications, profile, AI agents", to: alloyPath("/alloy/settings"), kind: "jump" }
@@ -218,7 +218,7 @@ export function AlloyCommandPalette({
           seen.add(to);
           list.push({
             id: `remote-person:${person.id}`,
-            group: "People",
+            group: "Creators",
             title: person.name,
             meta: person.handle ? `@${person.handle}` : undefined,
             to,

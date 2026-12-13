@@ -267,7 +267,7 @@ export function HomeRightRail() {
     <aside className="alloy-home-rail" aria-label="Foundry and Glint discovery">
       <ErrorNotice error={error} retry={retry} />
       {!!rail?.builders.length && (
-        <RailSection title="Builders to Follow">
+        <RailSection title="Creators to Follow">
           <ul className="alloy-home-rail-list">
             {rail.builders.map(person => (
               <Builder key={person.id} person={person} onFollow={on => followed(person.id, on)} />

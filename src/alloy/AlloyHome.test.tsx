@@ -361,7 +361,7 @@ describe("Adaptive Studio Home", () => {
     });
   });
 
-  it("lands cold-start newcomers into live Pulse with builders to follow, no NextSteps nagging, and no empty Hub boxes or Explore Public Hubs pitch", async () => {
+  it("lands cold-start newcomers into live Pulse with creators to follow, no NextSteps nagging, and no empty Hub boxes or Explore Public Hubs pitch", async () => {
     mocks.alloyHome = {
       profileId: "me",
       communities: [],
@@ -375,7 +375,7 @@ describe("Adaptive Studio Home", () => {
 
     expect(host.textContent).toContain("Live on Pulse");
     expect(host.textContent).toContain("Shipped the level editor.");
-    expect(host.textContent).toContain("People to Follow");
+    expect(host.textContent).toContain("Creators to Follow");
     expect(host.textContent).toContain("Ada Builder");
     expect(host.textContent).toContain("Working on an active project?");
     expect(host.textContent).toContain("Create a Hub");
@@ -586,7 +586,7 @@ describe("Unified Master-Detail Inbox", () => {
 
     await render(<Conversations />, "/alloy/messages?tab=attention");
     const segments = [...host.querySelectorAll(".alloy-inbox-segment")].map(el => el.textContent);
-    expect(segments).toEqual(["Messages2", "Attention1", "People"]);
+    expect(segments).toEqual(["Messages2", "Attention1", "Creators"]);
     expect(host.querySelectorAll('a[href="/alloy/messages/new"]').length).toBe(1);
     expect(host.querySelector(".alloy-inbox-detail")?.textContent).toContain("Shader review");
     expect(host.querySelector(".alloy-inbox-detail")?.textContent).toContain("Open Request");
@@ -611,7 +611,7 @@ describe("Unified Master-Detail Inbox", () => {
     await render(<PeopleDirectory />, "/alloy/people");
     await act(async () => new Promise(resolve => setTimeout(resolve, 0)));
 
-    expect(host.querySelector('.alloy-inbox-segment[aria-current="page"]')?.textContent).toBe("People");
+    expect(host.querySelector('.alloy-inbox-segment[aria-current="page"]')?.textContent).toBe("Creators");
     const detail = host.querySelector(".alloy-inbox-detail")!;
     expect(detail.textContent).toContain("Ada Builder");
     expect(detail.textContent).toContain("Graphics programmer");

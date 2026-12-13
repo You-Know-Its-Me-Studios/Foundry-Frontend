@@ -260,7 +260,7 @@ describe("Pulse clean social right rail", () => {
     await render(<HomeRightRail />);
     const headings = [...host.querySelectorAll(".alloy-home-rail-section h2")].map(h => h.textContent);
     expect(headings).toEqual([
-      "Builders to Follow",
+      "Creators to Follow",
       "Active Foundry Projects",
       "Fresh on Marketplace",
       "Playable on Glint"

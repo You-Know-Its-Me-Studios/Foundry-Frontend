@@ -39,7 +39,7 @@ type Scope = "all" | SearchGroup;
 const GROUPS: { id: SearchGroup; label: string; Icon: Icon }[] = [
   { id: "projects", label: "Projects", Icon: Folder },
   { id: "testing", label: "Testing", Icon: Flask },
-  { id: "people", label: "People", Icon: Users },
+  { id: "people", label: "Creators", Icon: Users },
   { id: "marketplace", label: "Marketplace", Icon: ShoppingBag },
   { id: "courses", label: "Courses", Icon: BookOpen },
   { id: "hubs", label: "Hubs", Icon: Stack },
@@ -81,7 +81,7 @@ function quickLinks(): QuickLink[] {
   return [
     { key: "quick:projects", label: "Projects", app: "Foundry", Icon: Folder, to: foundryUrl("/projects") },
     { key: "quick:testing", label: "Testing", app: "Foundry", Icon: Flask, to: foundryUrl("/testing") },
-    { key: "quick:people", label: "People", app: "Foundry", Icon: Users, to: foundryUrl("/people") },
+    { key: "quick:people", label: "Creators", app: "Foundry", Icon: Users, to: foundryUrl("/people") },
     { key: "quick:marketplace", label: "Marketplace", app: "Foundry", Icon: ShoppingBag, to: foundryUrl("/marketplace") },
     { key: "quick:courses", label: "Courses", app: "Foundry", Icon: BookOpen, to: foundryUrl("/learning/courses") },
     { key: "quick:hubs", label: "Explore Hubs", app: "Alloy", Icon: Stack, to: alloyPath("/alloy/communities") },

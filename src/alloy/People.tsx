@@ -79,7 +79,7 @@ function CollaboratorQuickCard({
     <div className="alloy-inbox-detail-card-wrap">
       <button type="button" className="alloy-inbox-mobile-back" onClick={onBack}>
         <ArrowLeft size={16} aria-hidden="true" />
-        Back to People
+        Back to Creators
       </button>
       <article className="alloy-inbox-detail-card alloy-person-card">
         <div className="alloy-person-card-head">
@@ -178,7 +178,7 @@ export function PeopleDirectory() {
     <>
       <form
         role="search"
-        aria-label="People directory"
+        aria-label="Creators directory"
         className="alloy-inbox-filter"
         onSubmit={event => {
           event.preventDefault();
@@ -187,7 +187,7 @@ export function PeopleDirectory() {
         }}
       >
         <label className="sr-only" htmlFor={searchId}>
-          Search people by name or handle
+          Search creators by name or handle
         </label>
         <div className="alloy-inbox-filter-field">
           <MagnifyingGlass size={15} aria-hidden="true" />
@@ -196,7 +196,7 @@ export function PeopleDirectory() {
             type="search"
             value={input}
             maxLength={200}
-            placeholder="Search people or handles…"
+            placeholder="Search creators or handles…"
             onChange={event => setInput(event.target.value)}
           />
           {(input || query) && (
@@ -216,10 +216,10 @@ export function PeopleDirectory() {
       </form>
       <div className="alloy-inbox-master-list">
         <ErrorNotice error={results.error} retry={() => void results.refresh()} />
-        {results.loading && <Loading label={query ? "Searching people…" : "Loading people…"} />}
+        {results.loading && <Loading label={query ? "Searching creators…" : "Loading creators…"} />}
         {results.loaded && people.length > 0 && (
           <p className="alloy-people-master-status" role="status">
-            {query ? `Results for "${query}"` : `${people.length} people`}
+            {query ? `Results for "${query}"` : `${people.length} ${people.length === 1 ? "creator" : "creators"}`}
             {results.refreshing ? " · Updating…" : ""}
           </p>
         )}
@@ -256,8 +256,8 @@ export function PeopleDirectory() {
         {results.loaded && !people.length && !results.error && (
           <p className="alloy-inbox-master-empty">
             {query
-              ? "No people match this search. Try another name or handle."
-              : "No people are available right now."}
+              ? "No creators match this search. Try another name or handle."
+              : "No creators are available right now."}
           </p>
         )}
         <ErrorNotice error={paging.error} />
@@ -285,7 +285,7 @@ export function PeopleDirectory() {
               )
             }
           >
-            {paging.pending ? "Loading More…" : "Load More People"}
+            {paging.pending ? "Loading More…" : "Load More Creators"}
           </button>
         )}
       </div>
@@ -308,11 +308,11 @@ export function PeopleDirectory() {
       ) : (
         <div className="alloy-inbox-detail-empty">
           <UsersThree size={28} aria-hidden="true" />
-          <h2>{query ? "No Matching People" : "Find Collaborators"}</h2>
+          <h2>{query ? "No Matching Creators" : "Find Creators"}</h2>
           <p>
             {query
               ? "Try another name or handle, or clear your search to browse."
-              : "Select a person from the directory to start a message, follow them on Pulse, or open their Foundry profile."}
+              : "Select a creator from the directory to start a message, follow them on Pulse, or open their Foundry profile."}
           </p>
         </div>
       )}

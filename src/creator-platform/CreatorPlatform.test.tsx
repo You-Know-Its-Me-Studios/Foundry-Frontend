@@ -320,7 +320,7 @@ describe("Creator Platform frontend surfaces", () => {
 
     expect(container.querySelector(".cp-pill-live")).toBeNull();
     expect(container.querySelector(".cp-live-dot")).toBeNull();
-    expect(container.textContent).toContain("SCHEDULED · 1 BUILDERS, 90 MIN");
+    expect(container.textContent).toContain("SCHEDULED · 1 CREATORS, 90 MIN");
     expect(container.textContent).toContain("Waiting for match start.");
     expect(container.textContent).not.toContain("LIVE ·");
     expect(container.textContent).not.toContain("MATCH COMPLETE");

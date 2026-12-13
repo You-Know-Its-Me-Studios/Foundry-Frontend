@@ -516,7 +516,7 @@ const COMPARE_PAGES: Record<string, {
     title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
     description: "Compare Foundry's 0%-fee merit-ranked Tester Suite against testfi.app and getplaytests.dev: $0 platform cut, Glint draft builds with verified playtime, Package X-Ray APK/ZIP scans, and 1-click Alloy Kanban export.",
     competitor: "testfi.app / getplaytests.dev",
-    summary: "Foundry Testing lets builders run $0 community tests or upfront-funded human bounties ($3 to $500 per tester) at 0% platform fee, backed by a 5-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
+    summary: "Foundry Testing lets creators run $0 community tests or upfront-funded human bounties ($3 to $500 per tester) at 0% platform fee, backed by a 5-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
     points: [
       "0% Foundry platform fee on paid bounties (standard Stripe card processing passes through transparently); $0 free community tests require zero payout setup.",
       "5-tier Bayesian merit ladder (Probation to Top-Tier) with mandatory Proof-of-Work checks and duplicate-report similarity filtering.",

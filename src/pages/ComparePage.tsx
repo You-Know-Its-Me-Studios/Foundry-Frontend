@@ -158,7 +158,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     chooseFoundry: [
       "You sell low-to-mid priced dev tools ($3 to $25) where Gumroad's $0.50 surcharge and 30% Discover cut eat your margin.",
       "You cross $380/mo in sales ($317/mo on annual billing), where Foundry Pro ($19/mo at 5% fee) pays for itself purely on fee savings.",
-      "Your buyers are technical builders who want Package X-Ray inspection, SHA-256 verification, and clear AI disclosures before installing."
+      "Your buyers are technical creators who want Package X-Ray inspection, SHA-256 verification, and clear AI disclosures before installing."
     ],
     chooseAlternative: [
       "You want a Merchant of Record to handle worldwide VAT and sales tax remittance automatically.",

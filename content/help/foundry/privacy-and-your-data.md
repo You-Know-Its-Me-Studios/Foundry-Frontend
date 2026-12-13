@@ -16,7 +16,7 @@ When a policy changes in a way that needs your attention, Foundry shows you a no
 
 Open **Your Profile**, then **Privacy & Visibility** ([Profile Settings](/workspace/settings?tab=privacy)). Under **Who Can Discover Your Profile?**, choose **Private** (only you), **Signed-In Users** (Foundry accounts only), or **Public** (anyone, including visitors and search engines).
 
-New profiles start as Private, and you can preview yours before it appears in People. You can also turn **Show Time Zone** on or off here. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
+New profiles start as Private, and you can preview yours before it appears in Creators. You can also turn **Show Time Zone** on or off here. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
 
 ## Who Sees Your Activity
 

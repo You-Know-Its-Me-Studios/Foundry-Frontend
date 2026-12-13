@@ -110,7 +110,7 @@ function InboxView({ onOpen }: { onOpen: (id: string) => void }) {
               if (window.matchMedia?.("(max-width: 719px)").matches) closeMessages();
             }}
           >
-            Browse People
+            Browse Creators
           </Link>
         </div>
       </div>

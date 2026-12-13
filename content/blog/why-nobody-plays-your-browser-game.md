@@ -8,7 +8,7 @@ author: leviathanisi
 
 With modern AI coding tools, building a playable browser game in a weekend or a week is no longer the hard part. Getting more than three strangers to actually play it and tell you what broke is.
 
-Every day, dozens of builders post "I made a 3D space game in 6 days, looking for playtesters before launch!" and watch the thread sit at 1 upvote with zero comments, or get removed by a spam filter ten minutes later. Usually it is not because the game is hopeless. It is because of how the game is presented and how much friction sits between the click and actual play.
+Every day, dozens of creators post "I made a 3D space game in 6 days, looking for playtesters before launch!" and watch the thread sit at 1 upvote with zero comments, or get removed by a spam filter ten minutes later. Usually it is not because the game is hopeless. It is because of how the game is presented and how much friction sits between the click and actual play.
 
 ## Why cold self-promo threads die instantly
 
@@ -17,7 +17,7 @@ When a stranger scrolls past your post, they give you about two seconds:
 - **Wall of text, no clip:** If they cannot see gameplay moving in the first two seconds, they scroll past. A crisp 10-second gameplay GIF or video showing the core action beats four paragraphs explaining your lore.
 - **Hidden or high-friction play link:** Making someone sign up for an account, download a ZIP, or click through three landing pages just to try a 6-day prototype loses 90% of people before the game loads.
 - **"Please playtest and let me know what you think":** That asks a stranger to do open-ended homework for free. Most people will not know what to look for, so they close the tab instead.
-- **Posting into rooms full of other builders selling their own stuff:** Self-promo flairs are mostly read by other creators dropping their own links, not players looking for a game.
+- **Posting into rooms full of other creators selling their own stuff:** Self-promo flairs are mostly read by other creators dropping their own links, not players looking for a game.
 
 ## Fix the first 10 seconds before promoting anything
 
@@ -39,7 +39,7 @@ Before sharing your link anywhere, test the opening 10 seconds as if you have ne
 
 Marketing threads and QA playtests are two different jobs. If you need honest bug hunting and usability feedback before a launch date, do not rely on a public self-promo post to deliver it:
 
-1. **Trade focused 10-minute tests with 3 to 5 other indie builders:** Record your screen and talk out loud while playing their build, and have them do the exact same for yours. Hearing someone hesitate for five seconds on your upgrade menu tells you more than twenty text comments.
+1. **Trade focused 10-minute tests with 3 to 5 other indie creators:** Record your screen and talk out loud while playing their build, and have them do the exact same for yours. Hearing someone hesitate for five seconds on your upgrade menu tells you more than twenty text comments.
 2. **Write 3 concrete test tasks:** For example: "Play through the tutorial without skipping, buy one upgrade in the hangar, and tell me the first moment you felt confused."
 3. **Track where people actually drop off:** Watch real sessions or log basic completion milestones so you know whether players are quitting on the title screen, the controls, or difficulty spike #1.
 

@@ -57,7 +57,7 @@ const PUBLIC_TOOLS: Array<{ group: string; tools: Array<{ name: string; summary:
     ]
   },
   {
-    group: "Projects, People & Alloy Pulse (4 tools)",
+    group: "Projects, Creators & Alloy Pulse (4 tools)",
     tools: [
       {
         name: "foundry_search_projects",
@@ -65,7 +65,7 @@ const PUBLIC_TOOLS: Array<{ group: string; tools: Array<{ name: string; summary:
       },
       {
         name: "foundry_get_profile",
-        summary: "Read a builder's public profile, skills, availability, and Proofline record."
+        summary: "Read a creator's public profile, skills, availability, and Proofline record."
       },
       {
         name: "foundry_read_public_home_feed",

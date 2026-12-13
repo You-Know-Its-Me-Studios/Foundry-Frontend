@@ -96,7 +96,7 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "alloy-pulse",
     stage: "shipped",
-    title: "Alloy Pulse: Public Builder Devlogs",
+    title: "Alloy Pulse: Public Creator Devlogs",
     summary:
       "Chronological devlog stream in Alloy for sharing build updates, code blocks with one-click copy, images, Fork threads with commentary, and live Foundry cards for projects, products, and courses. Zero likes, zero one-click reposts, and zero public follower scoreboards.",
     area: "Alloy",

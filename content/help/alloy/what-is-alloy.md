@@ -27,7 +27,7 @@ The sidebar holds Alloy's main areas:
 
 | Area | What it's for |
 | --- | --- |
-| Home | Opens your **Dashboard**: On Your Radar (requests, invitations and new alerts), recent direct messages, active Hub Rooms and recent Workbench contributions. **People**, the list of members you can find and message, is here too. |
+| Home | Opens your **Dashboard**: On Your Radar (requests, invitations and new alerts), recent direct messages, active Hub Rooms and recent Workbench contributions. **Creators**, the directory of creators you can find and message, is here too. |
 | Direct Messages | Your one-to-one and group conversations. |
 | Pulse | A public feed of short posts. See [Home Feed and Follows](/help/alloy/home-feed-and-follows). |
 | Hubs | Shared places for a team, a community or a study group, each with a Briefing, Kanban Board, Workbench and Rooms. **Explore Hubs** and **Create a Hub** are listed under your Hubs. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads) and [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds). |
@@ -44,5 +44,5 @@ Alloy is included on every Foundry plan, including **Free**, with $0 per collabo
 | Post, reply, fork, bookmark and follow on Pulse | Yes, with a verified email | Yes (plus scheduled Pulse posts) |
 | Direct and group messages | Yes, in Alloy and in Foundry | Yes |
 | Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes (10 MB attachments) | Yes (10 MB attachments; Studio adds Client Review Portals) |
-| Dashboard, People and Search | Yes | Yes |
+| Dashboard, Creators and Search | Yes | Yes |
 | Amity AI (when enabled) | Basic allowance | Pro/Studio allowance + Studio Memory |

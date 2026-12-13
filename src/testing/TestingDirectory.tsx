@@ -444,7 +444,7 @@ export function TestingDirectory() {
                 title="No matching test requests"
                 body={
                   filter !== "all" || appliedQuery
-                    ? "Clear your filters or check back when builders post new builds."
+                    ? "Clear your filters or check back when creators post new builds."
                     : "No open test requests right now. Post a free community test or a direct-pay build."
                 }
                 action={

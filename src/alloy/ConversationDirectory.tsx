@@ -237,7 +237,7 @@ export function InboxShell({
             to={alloyPath("/alloy/people")}
             aria-current={activeTab === "people" ? "page" : undefined}
           >
-            <span>People</span>
+            <span>Creators</span>
           </Link>
         </nav>
 
@@ -732,7 +732,7 @@ export function Conversations() {
         <p>
           {dms.length
             ? "Choose a conversation from the list on the left."
-            : "Start a direct conversation with a teammate or builder."}
+            : "Start a direct conversation with a teammate or creator."}
         </p>
         <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
           <Plus size={15} aria-hidden="true" />
@@ -831,14 +831,14 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
         >
           <label htmlFor="alloy-recipient-search">To</label>
           <div className="alloy-search-field">
-            <button type="submit" className="alloy-icon" aria-label="Find People">
+            <button type="submit" className="alloy-icon" aria-label="Find Creators">
               <MagnifyingGlass size={16} />
             </button>
             <input
               id="alloy-recipient-search"
               autoFocus
               type="search"
-              placeholder="Search people or handles"
+              placeholder="Search creators or handles"
               value={query}
               onChange={event => setQuery(event.target.value)}
             />
@@ -864,8 +864,8 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           </div>
         )}
         <section className="alloy-recipient-list">
-          <h2>People</h2>
-          {results.loading && <Loading label="Loading People…" />}
+          <h2>Creators</h2>
+          {results.loading && <Loading label="Loading Creators…" />}
           {people.map(person => (
             <label className="alloy-recipient-row" key={person.id}>
               <input

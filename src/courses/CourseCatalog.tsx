@@ -300,7 +300,7 @@ export function CourseCatalog({
                   <Empty
                     icon="learning"
                     title="No courses available yet."
-                    body="Self-paced courses with hands-on exercises and quizzes from Foundry builders will appear here. Start a draft course or browse dev tools in the Marketplace."
+                    body="Self-paced courses with hands-on exercises and quizzes from Foundry creators will appear here. Start a draft course or browse dev tools in the Marketplace."
                     action={
                       person ? (
                         <div className="actions">
@@ -347,7 +347,7 @@ export function CourseCatalog({
               (state.data.total > 0 || !!(q || difficulty)) && (
                 <BrowseCreatorPrompt
                   title="Teach what you know"
-                  body="Write a course for other builders. It stays a private draft until you publish it."
+                  body="Write a course for other creators. It stays a private draft until you publish it."
                   action={
                     <button
                       className="button subtle"

@@ -204,11 +204,11 @@ export function ShowdownDirectoryPage() {
                 />
               </div>
               <div className="cp-field">
-                <label className="cp-label">Station 01 Builder</label>
+                <label className="cp-label">Station 01 Creator</label>
                 <input
                   className="cp-input"
                   required
-                  placeholder="Enter builder name"
+                  placeholder="Enter creator name"
                   value={form.b1Name}
                   onChange={(e) => setForm({ ...form, b1Name: e.target.value })}
                 />
@@ -235,11 +235,11 @@ export function ShowdownDirectoryPage() {
                 onOtherChange={(value) => setForm({ ...form, b1AiOther: value })}
               />
               <div className="cp-field">
-                <label className="cp-label">Station 02 Builder</label>
+                <label className="cp-label">Station 02 Creator</label>
                 <input
                   className="cp-input"
                   required
-                  placeholder="Enter builder name"
+                  placeholder="Enter creator name"
                   value={form.b2Name}
                   onChange={(e) => setForm({ ...form, b2Name: e.target.value })}
                 />
@@ -300,7 +300,7 @@ export function ShowdownDirectoryPage() {
                       {sd.status === "voting" ? "BUILDS LOCKED · VOTING" : sd.status}
                     </span>
                     <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
-                      NO. {sd.number} · {sd.builders.length} builders
+                      NO. {sd.number} · {sd.builders.length} creators
                     </span>
                   </div>
                   <h2 className="cp-display cp-display-md" style={{ textTransform: "uppercase" }}>
@@ -451,12 +451,12 @@ export function ShowdownArenaDetailPage() {
                   >
                     {sd.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}
                     {sd.status === "live"
-                      ? `LIVE · ${sd.builders.length} BUILDERS, ${sd.durationMinutes} MIN`
+                      ? `LIVE · ${sd.builders.length} CREATORS, ${sd.durationMinutes} MIN`
                       : sd.status === "voting"
                         ? "BUILDS LOCKED"
                         : sd.status === "completed"
                           ? "FINAL TALLY UNSEALED"
-                          : `SCHEDULED · ${sd.builders.length} BUILDERS, ${sd.durationMinutes} MIN`}
+                          : `SCHEDULED · ${sd.builders.length} CREATORS, ${sd.durationMinutes} MIN`}
                   </span>
                 </div>
                 <div className="cp-kicker">MATCH THEME</div>
@@ -900,7 +900,7 @@ export function ShowdownArenaDetailPage() {
                       </span>
                     </div>
                     <p className="cp-muted" style={{ fontSize: 12.5, margin: "0 0 12px" }}>
-                      Winner hits all {sd.builders.length} builders when the host locks this round.
+                      Winner hits all {sd.builders.length} creators when the host locks this round.
                     </p>
                     <div className="cp-stack-sm">
                       {activeTwist.options.map((opt) => {

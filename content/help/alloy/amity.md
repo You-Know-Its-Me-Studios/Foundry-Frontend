@@ -11,7 +11,7 @@ Amity AI is Alloy's assistant. It answers questions about your conversations, yo
 Amity AI handles six kinds of request:
 
 - **Recall what was decided.** Ask about earlier discussions and get an answer linked to the messages and Contributions it came from. It separates suggestions, decisions, conflicts and open questions.
-- **Find people, projects and listings.** Describe who or what you need. Amity AI searches eligible Foundry profiles, projects, assets and learning resources, and applies the filters you give it, such as skills, availability, compensation or interests.
+- **Find creators, projects and listings.** Describe who or what you need. Amity AI searches eligible Foundry profiles, projects, assets and learning resources, and applies the filters you give it, such as skills, availability, compensation or interests.
 - **Prepare a coding-agent handoff.** Turn a discussion into a brief you can paste into a coding assistant, with the objective, constraints, decisions made and what counts as done.
 - **Work through a development problem.** Share an error, a log or some code and get an explanation that separates what was observed from what is still a guess.
 - **Ask about your own account.** In your private conversation, ask about your games, listings, stores, projects, courses, purchases, sales and inbox across Foundry, Learning and Glint.

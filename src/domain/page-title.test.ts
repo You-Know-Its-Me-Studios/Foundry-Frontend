@@ -22,7 +22,7 @@ it("distinguishes public, account, nested and operational tasks with Foundry bra
 });
 
 it("titles listing pages with their search titles and numbers a plain page", () => {
-  expect(foundryPageLabel("/people")).toBe("Find Game Dev & Software Collaborators");
+  expect(foundryPageLabel("/people")).toBe("Find Game Dev & Software Creators");
   expect(brandedTitle(foundryPageLabel("/marketplace", "?page=3"))).toBe(
     "Indie Game Assets, Tools & Templates Marketplace – Page 3 | Foundry"
   );

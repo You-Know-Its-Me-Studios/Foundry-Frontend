@@ -7,9 +7,9 @@ export const listingMetadata: Record<string, { title: string; description: strin
       "Browse indie game and software projects recruiting now. Filter by role, stage, weekly hours and pay: cash, revenue share, equity or unpaid."
   },
   "/people": {
-    title: "Find Game Dev & Software Collaborators",
+    title: "Find Game Dev & Software Creators",
     description:
-      "Find programmers, artists, designers and AI builders open to new projects. Filter by skill, availability, weekly hours and how they want to work."
+      "Find programmers, artists, designers and AI creators open to new projects. Filter by skill, availability, weekly hours and how they want to work."
   },
   "/marketplace": {
     title: "Indie Game Assets, Tools & Templates Marketplace",

@@ -121,7 +121,7 @@ export function breadcrumbsForPath(
       return [{ label: "Alloy", href: "/alloy" }, { label: "Amity AI" }];
     }
     if (/^\/alloy\/people(?:\/|$)/.test(path)) {
-      return [{ label: "Alloy", href: "/alloy" }, { label: "People" }];
+      return [{ label: "Alloy", href: "/alloy" }, { label: "Creators" }];
     }
     if (/^\/alloy\/settings(?:\/|$)/.test(path)) {
       return [{ label: "Alloy", href: "/alloy" }, { label: "Settings" }];

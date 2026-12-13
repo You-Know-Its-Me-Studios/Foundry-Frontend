@@ -184,7 +184,7 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
     <div className="alloy-page alloy-pane-page alloy-home-page alloy-home-newcomer">
       <PageTitle
         title="Studio Home"
-        description="Devlogs from Foundry builders."
+        description="Devlogs from Foundry creators."
       >
         <Link className="alloy-primary" to={alloyPath("/alloy/pulse")}>
           <Pulse size={16} aria-hidden="true" />
@@ -231,11 +231,11 @@ function NewcomerPulseHome({ personId }: { personId: string }) {
           </section>
         </div>
 
-        <aside className="alloy-home-side-col" aria-label="Builders and Hubs">
+        <aside className="alloy-home-side-col" aria-label="Creators and Hubs">
           {builders.length > 0 && (
             <section className="alloy-section alloy-home-builders" aria-labelledby="alloy-home-builders-title">
               <div className="alloy-section-title">
-                <h2 id="alloy-home-builders-title">People to Follow</h2>
+                <h2 id="alloy-home-builders-title">Creators to Follow</h2>
                 <Link to={alloyPath("/alloy/people")}>
                   <UserPlus size={15} aria-hidden="true" />
                   Directory

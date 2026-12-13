@@ -22,7 +22,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How do I find indie dev collaborators and verify their work?",
     answer:
-      "Browse People and Projects on Foundry. Each role lists core skills, weekly hours, compensation, and clear written terms. Profiles show Proofline: earned milestones backed by Foundry records, including free Didit identity verification, shipped work, downloads and purchases, published courses, and accepted team roles. Proofline cannot be bought."
+      "Browse Creators and Projects on Foundry. Each role lists core skills, weekly hours, compensation, and clear written terms. Profiles show Proofline: earned milestones backed by Foundry records, including free Didit identity verification, shipped work, downloads and purchases, published courses, and accepted team roles. Proofline cannot be bought."
   },
   {
     question: "What is Foundry's 0%-Fee Merit-Ranked Tester Suite?",

@@ -1171,7 +1171,7 @@ function PrivacySettingsEditor({ embedded = false }: { embedded?: boolean }) {
                 <Link className="text-link" to="/workspace/profile">
                   Profile &amp; Resume
                 </Link>
-                . You will review your profile before it appears in People.
+                . You will review your profile before it appears in Creators.
               </p>
             )}
             <div className="profile-privacy-row">

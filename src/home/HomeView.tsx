@@ -198,20 +198,20 @@ export type HomeGlintMeta = {
 };
 
 export function HomePeople({ state }: { state: HomePeopleState }) {
-  if (state.status === "loading") return <SectionLoader label="Loading People…" />;
+  if (state.status === "loading") return <SectionLoader label="Loading Creators…" />;
   if (state.status === "empty")
     return (
       <p>
-        No public profiles to display yet. <Link to="/people">Explore People</Link>
+        No public profiles to display yet. <Link to="/people">Explore Creators</Link>
       </p>
     );
   if (state.status === "error")
     return (
       <div role="alert">
-        <p>People could not be loaded.</p>
+        <p>Creators could not be loaded.</p>
         {state.retry && (
           <button className="button subtle" type="button" onClick={state.retry}>
-            Retry People
+            Retry Creators
           </button>
         )}
       </div>
@@ -1082,9 +1082,9 @@ export function HomeView({
     return (
       <section key="creators" className="front-band front-people" aria-labelledby="home-people">
         <header className="front-band-head">
-          <h2 id="home-people">People on Foundry</h2>
+          <h2 id="home-people">Creators on Foundry</h2>
           <Link className="front-quiet-link" to="/people">
-            All people <ArrowRight size={13} aria-hidden="true" />
+            All creators <ArrowRight size={13} aria-hidden="true" />
           </Link>
         </header>
         <div className="front-people-set">

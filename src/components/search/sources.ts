@@ -112,7 +112,7 @@ export const SEARCH_SOURCES: Record<
       key: `person:${person.id}`,
       group: "people",
       title: person.name,
-      meta: person.headline || (person.handle ? `@${person.handle}` : "Builder"),
+      meta: person.headline || (person.handle ? `@${person.handle}` : "Creator"),
       tag: person.handle ? `@${person.handle}` : undefined,
       to: foundryUrl(profilePath(person))
     }));

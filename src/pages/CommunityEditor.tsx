@@ -312,7 +312,7 @@ function CommunityEditorContent() {
         Object.assign(initial, {
           visibility: "private",
           title:
-            params.get("title") || `${initial.kind === "people" ? "People" : "Project"} Search`,
+            params.get("title") || `${initial.kind === "people" ? "Creator" : "Project"} Search`,
           summary: "New matches for the selected discovery filters.",
           enabled: true
         });
@@ -1246,7 +1246,7 @@ function CommunityEditorContent() {
                 </section>
                 {kind === "alerts" && (
                   <section className="panel">
-                    <h2>{form.kind === "people" ? "People Search" : "Project Search"}</h2>
+                    <h2>{form.kind === "people" ? "Creator Search" : "Project Search"}</h2>
                     <div className="tags">
                       {searchSummary(textValue(form.query)).length ? (
                         searchSummary(textValue(form.query)).map(f => (

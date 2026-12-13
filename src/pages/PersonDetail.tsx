@@ -468,7 +468,7 @@ export function PersonDetail() {
   };
   return (
     <PageFrame className="person-detail detail-page">
-      <BrowseReturn paths={["/people"]} fallback="/people" label="All People" />
+      <BrowseReturn paths={["/people"]} fallback="/people" label="All Creators" />
       <div className="profile-header">
         <div className="profile-portrait ink">
           <Avatar

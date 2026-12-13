@@ -36,7 +36,7 @@ To change a private profile to Signed-In Users or Public, it needs:
 - A bio of 20 to 12,000 characters.
 - At least one discipline, or a work sample.
 
-Select **Preview & Publish Profile** to check your page, then select **Publish Profile** to make it appear in People. If a required field is missing, use **Edit Highlighted Fields** to go back and fix it.
+Select **Preview & Publish Profile** to check your page, then select **Publish Profile** to make it appear in Creators. If a required field is missing, use **Edit Highlighted Fields** to go back and fix it.
 
 ## Availability and What I'm Open To
 

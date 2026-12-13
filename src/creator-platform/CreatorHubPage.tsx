@@ -161,7 +161,7 @@ export function CreatorHubPage() {
       key: `sd-${sd.id}`,
       format: "Showdown",
       title: `No. ${sd.number} · ${sd.theme}`,
-      meta: `${sd.builders.length} builders · ${sd.status === "voting" ? "Final vote open" : `${sd.durationMinutes}m`}`,
+      meta: `${sd.builders.length} creators · ${sd.status === "voting" ? "Final vote open" : `${sd.durationMinutes}m`}`,
       to: `/showdowns/${encodeURIComponent(sd.slug)}`,
       live: sd.status === "live",
     })),
@@ -202,7 +202,7 @@ export function CreatorHubPage() {
             {sd.status === "live" && <span className="cp-live-dot" style={{ marginRight: 6 }} aria-hidden="true" />}
             #{sd.number} {sd.theme}
           </span>
-          <span className="cp-mono cp-subtle">{sd.builders.length} builders</span>
+          <span className="cp-mono cp-subtle">{sd.builders.length} creators</span>
         </Link>
       ));
     }

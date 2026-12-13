@@ -1,6 +1,6 @@
 ---
 title: "How to Get Real Human Testers for Your Indie Game or App (Without Agency Markups or Fake Swaps)"
-description: "Why friends, fake test-swap threads, and $50+ QA sessions fail indie builders, and how to set up structured human testing that actually catches bugs."
+description: "Why friends, fake test-swap threads, and $50+ QA sessions fail indie creators, and how to set up structured human testing that actually catches bugs."
 publishedAt: 2026-12-10
 tags: [playtesting, qa, indie-games, android, workflow]
 author: leviathanisi
@@ -69,7 +69,7 @@ Not every test run needs a budget, and when you do pay, your money should go to 
 
 ## How we built this into Foundry Testing
 
-We built [Foundry Testing](/testing) to fix these exact problems for indie devs, game makers, and small teams:
+We built [Foundry Testing](/testing) to fix these exact problems for indie creators and small teams:
 
 - **Five build targets:** Unpublished or live [Glint](/glint) HTML5/WebGL games (with server-verified playtime and automatic crash attachment), Web URLs (with enforced Mobile, Desktop, or Either device checks), TestFlight links, and Android APKs or Desktop ZIPs quarantined until Package X-Ray static inspection passes.
 - **Dev-curated tasks and anti-slop checks:** Set 2 to 12 tasks (required or optional), custom answer-length minimums, response types (Pass/Fail/Blocked, rating, or Yes/No), pre-claim screener questions, per-slot test credentials, minimum time-on-test gates, prompt-echo blocking, and duplicate screenshot detection.

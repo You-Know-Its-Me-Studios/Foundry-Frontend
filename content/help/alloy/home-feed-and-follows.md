@@ -31,9 +31,9 @@ Posts can't be edited. To change one, delete it and post again.
 - **Fork** embeds a top-level post into a new post of your own so you can branch the idea with your own take, code, critique, or follow-up. Forks require written commentary and carry no public fork counter.
 - **Bookmark** saves a post to your private **Bookmarks** tab. Only you can see your bookmarks.
 
-## Following People
+## Following Creators
 
-Choose **Follow** on someone's Alloy profile, in the People directory, or under **Builders to Follow** beside the stream. Following is private feed curation with no public follower or following counters and no follow notifications. You can follow up to 5,000 members. You can only follow people whose profile you can see, and a block from either side, set in Alloy or Foundry, removes follows in both directions.
+Choose **Follow** on someone's Alloy profile, in the Creators directory, or under **Creators to Follow** beside the stream. Following is private feed curation with no public follower or following counters and no follow notifications. You can follow up to 5,000 creators. You can only follow creators whose profile you can see, and a block from either side, set in Alloy or Foundry, removes follows in both directions.
 
 ## How the Streams Are Ordered
 
@@ -61,7 +61,7 @@ Other websites can open the same screen with a link like `https://joinfoundry.xy
 | Visible characters per post or reply | 280 |
 | Images per post | 1 |
 | Tags per post | 1 |
-| People you can follow | 5,000 |
+| Creators you can follow | 5,000 |
 | Posts and forks per hour | 30 |
 | Replies per hour | 60 |
 | Follows per hour | 120 |

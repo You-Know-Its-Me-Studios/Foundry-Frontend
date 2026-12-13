@@ -349,7 +349,7 @@ export function Recruitment() {
           body={""}
           action={
             <Link className="button" to={tab === "invitations" ? "/people" : "/projects"}>
-              {controlLabel(tab === "invitations" ? "Explore people" : "Explore projects")}
+              {controlLabel(tab === "invitations" ? "Explore creators" : "Explore projects")}
               <ArrowRight size={17} />
             </Link>
           }

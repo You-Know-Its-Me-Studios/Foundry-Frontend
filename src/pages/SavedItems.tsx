@@ -87,7 +87,7 @@ export function SavedItems() {
         {[
           ["projects", "Projects"],
           ["organizer", "Opportunity Organizer"],
-          ["people", "People"],
+          ["people", "Creators"],
           ["resources", "Resources"],
           ["courses", "Courses"],
           ["products", "Product Wishlist"],
@@ -120,7 +120,7 @@ export function SavedItems() {
           {tab === "projects"
             ? `${pages.projects?.total ?? projects.length} Saved Projects`
             : tab === "people"
-              ? `${pages.people?.total ?? people.length} Saved People`
+              ? `${pages.people?.total ?? people.length} Saved Creators`
               : tab === "resources"
                 ? resources.data
                   ? `${resources.data.total} Saved Resources`
@@ -165,9 +165,9 @@ export function SavedItems() {
           empty(
             data.saved.some(s => s.kind === "person")
               ? "Saved Profiles Are Unavailable"
-              : "No Saved People Yet",
+              : "No Saved Creators Yet",
             "/people",
-            "Find Collaborators"
+            "Find Creators"
           )
         )
       ) : tab === "courses" ? (

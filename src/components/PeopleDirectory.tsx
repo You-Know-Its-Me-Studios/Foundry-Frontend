@@ -135,7 +135,7 @@ function PersonListing({ person }: { person: Profile }) {
 /** People as a grid of cards, 16px apart. */
 export function PeopleDirectory({ people }: { people: Profile[] }) {
   return (
-    <ul className="person-listings" aria-label="People">
+    <ul className="person-listings" aria-label="Creators">
       {people.map(person => (
         <li key={person.id}>
           <PersonListing person={person} />

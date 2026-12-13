@@ -463,7 +463,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               people
                 ? !filterCount && !params.get("search")
                   ? "No Profiles Yet"
-                  : "No People Match These Filters"
+                  : "No Creators Match These Filters"
                 : !filterCount && !params.get("search")
                   ? "No Projects Yet"
                   : "No Projects Match These Filters"
@@ -557,8 +557,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
       >
         {people ? (
           <BrowseHeader
-            title="People"
-            body="Find a collaborator for your next project."
+            title="Creators"
+            body="Find creators for your next project."
             actions={
               !signedIn ? (
                 <Link className="button" to={profileCtaTo}>
@@ -872,9 +872,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
             <BrowseToolbar>
               <label className="browse-search">
                 <MagnifyingGlass size={21} />
-                <span className="sr-only">Search People</span>
+                <span className="sr-only">Search Creators</span>
                 <input
-                  aria-label="Search People"
+                  aria-label="Search Creators"
                   aria-describedby="discovery-search-announcement-help"
                   value={params.get("search") || ""}
                   onChange={e => {
@@ -906,7 +906,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 <>
                   <div className="browse-result-count">
                     <span>
-                      {`${result.total} ${result.total === 1 ? "Person" : "People"}`}
+                      {`${result.total} ${result.total === 1 ? "Creator" : "Creators"}`}
                     </span>
                   </div>
                   <div className="browse-actions">

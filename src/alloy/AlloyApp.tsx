@@ -978,7 +978,7 @@ function Shell({ embedded }: { embedded: boolean }) {
                 items: [
                   {
                     href: alloyPath("/alloy/people"),
-                    label: "People",
+                    label: "Creators",
                     icon: icon(UsersThree),
                     current: /^\/alloy\/people\/?$/.test(routePath) ? "page" : undefined
                   },

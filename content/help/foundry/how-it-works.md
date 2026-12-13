@@ -21,7 +21,7 @@ Browse the [Marketplace](/marketplace) or choose [Start Selling](/marketplace/se
 
 Recruit collaborators, record written terms, and build together with your team and coding agents.
 
-- Find collaborators on [People](/people) and [Projects](/projects), and apply with relevant work. Project owners shortlist, discuss and offer terms. To apply, you need to be signed in with a verified email.
+- Find creators on [Creators](/people) and [Projects](/projects), and apply with relevant work. Project owners shortlist, discuss and offer terms. To apply, you need to be signed in with a verified email.
 - Agree on scope, responsibilities and compensation before work starts. Accepting an offer records that exact revision and your team membership.
 - Discuss work in Alloy Hubs and Rooms, track tasks on the Kanban Board, and use Scope Locks to show who is editing which files.
 - Upload builds and iterations to the Workbench for review, with feedback pinned to specific areas or timestamps.
@@ -43,7 +43,7 @@ To get started, [edit your profile](/workspace/settings), [start a project](/pro
 
 ## Teach & Learn Practical Workflows
 
-Take practical courses from active builders or publish your own.
+Take practical courses from active creators or publish your own.
 
 - Self-paced Courses with lessons, tests and downloadable files.
 - Challenges and Sprints: weekend game jams and short build sprints where a team builds in its own Alloy Hub and submits something people can play.

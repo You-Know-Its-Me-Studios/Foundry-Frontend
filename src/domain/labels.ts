@@ -40,7 +40,9 @@ export const PROFICIENCIES = [
 ] as const;
 export type Proficiency = (typeof PROFICIENCIES)[number][0];
 export const SHARED_LABELS: Record<string, string> = {
-  "Search people": "Search People",
+  "Search people": "Search Creators",
+  "Search creators": "Search Creators",
+  "Explore creators": "Explore Creators",
   "Search projects": "Search Projects",
   ownership: "Ownership",
   credit: "Credit",

@@ -1156,7 +1156,7 @@ function AmityMemorySection() {
             <input
               value={amityMem.brandVoice}
               onChange={e => setAmityMem(m => ({ ...m, brandVoice: e.target.value }))}
-              placeholder="Direct, builder-first, concise"
+              placeholder="Direct, creator-first, concise"
             />
           </Field>
         </div>

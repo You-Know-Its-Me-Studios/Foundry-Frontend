@@ -64,11 +64,11 @@ it("renders explicit empty, loading, populated and retryable people states, incl
   await act(async () =>
     root.render(h(MemoryRouter, {}, h(HomePeople, { state: { status: "loading" } })))
   );
-  expect(host.querySelector('[role="status"]')?.textContent).toContain("Loading People");
+  expect(host.querySelector('[role="status"]')?.textContent).toContain("Loading Creators");
   await act(async () =>
     root.render(h(MemoryRouter, {}, h(HomePeople, { state: { status: "error", retry } })))
   );
-  await click("Retry People");
+  await click("Retry Creators");
   expect(retry).toHaveBeenCalledOnce();
   await act(async () =>
     root.render(

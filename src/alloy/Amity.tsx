@@ -412,7 +412,7 @@ const AMITY_USES = [
     body: "Ask about earlier discussions and get an answer linked to the messages and contributions it came from. Amity AI reads only conversations you can open."
   },
   {
-    title: "Find People, Projects and Listings",
+    title: "Find Creators, Projects and Listings",
     body: "Describe who or what you need, with any filters. Amity AI searches Foundry profiles, projects and listings."
   },
   {

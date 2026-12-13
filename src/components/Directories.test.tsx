@@ -176,7 +176,7 @@ describe("Directories & 15-per-page pagination", () => {
     await render(<PeopleDirectory people={[ada, josh]} />);
 
     const cards = host.querySelectorAll(
-      'ul.person-listings[aria-label="People"] > li > article.person-listing'
+      'ul.person-listings[aria-label="Creators"] > li > article.person-listing'
     );
     expect(cards).toHaveLength(2);
     const [first, second] = cards;

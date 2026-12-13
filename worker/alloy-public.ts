@@ -43,7 +43,7 @@ const POST_PATH = /^\/posts\/([a-zA-Z0-9_-]{1,100})$/;
 const PERSON_PATH = /^\/people\/([a-zA-Z0-9_-]{1,100})$/;
 const INDEX = "index, follow";
 /** The shell's own description (alloy.html), kept for Pulse and every private page. */
-export const ALLOY_DESCRIPTION = "Alloy is Foundry's chat and team workspace: messages, a builder feed, and project Hubs with Rooms, Kanban boards and Workbench reviews.";
+export const ALLOY_DESCRIPTION = "Alloy is Foundry's chat and team workspace: messages, a creator feed, and project Hubs with Rooms, Kanban boards and Workbench reviews.";
 
 export function alloyRobots(): string {
   return [
@@ -272,14 +272,14 @@ export function alloyLlms(): string {
   return [
     "# Alloy (by Foundry)",
     "",
-    "> Alloy is Foundry's real-time team workspace and builder community: Hubs with Rooms and Threads, Kanban boards, visual Workbench build reviews, Anchored decisions, Amity AI, and the public Pulse builder feed. One free Foundry account signs in to Foundry, Alloy, and Glint.",
+    "> Alloy is Foundry's real-time team workspace and creator community: Hubs with Rooms and Threads, Kanban boards, visual Workbench build reviews, Anchored decisions, Amity AI, and the public Pulse creator feed. One free Foundry account signs in to Foundry, Alloy, and Glint.",
     "",
     "## Public Pages on Alloy",
-    `- [Pulse Builder Feed](${FOUNDRY_ORIGIN}/alloy/pulse): Public updates, shipped work, code snippets, build logs, and recruiting posts from indie builders.`,
+    `- [Pulse Creator Feed](${FOUNDRY_ORIGIN}/alloy/pulse): Public updates, shipped work, code snippets, build logs, and recruiting posts from indie creators.`,
     `- [Robots Policy](${FOUNDRY_ORIGIN}/robots.txt): Crawler rules for public pages.`,
     "",
     "## Connected Foundry Ecosystem",
-    `- [Foundry Main Platform](${FOUNDRY_ORIGIN}/): Projects, open roles, Marketplace, Learning, and free instant builder tools.`,
+    `- [Foundry Main Platform](${FOUNDRY_ORIGIN}/): Projects, open roles, Marketplace, Learning, and free instant creator tools.`,
     `- [Foundry llms.txt](${FOUNDRY_ORIGIN}/llms.txt): Complete public page index for Foundry.`,
     `- [Foundry Full Docs (llms-full.txt)](${FOUNDRY_ORIGIN}/llms-full.txt): Full text of every Help Center article, developer guide, and blog summary.`,
     `- [What Alloy Is (Help Guide)](${FOUNDRY_ORIGIN}/help/alloy/what-is-alloy.md): Hubs, Rooms, Kanban boards, Workbench, Pulse, and Amity AI.`,

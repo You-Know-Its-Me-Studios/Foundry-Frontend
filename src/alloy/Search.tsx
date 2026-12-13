@@ -15,7 +15,7 @@ const categories = [
   { id: "artifacts", label: "Contributions" },
   { id: "conversations", label: "Conversations" },
   { id: "communities", label: "Hubs" },
-  { id: "people", label: "People" }
+  { id: "people", label: "Creators" }
 ];
 function Match({ text, query }: { text: string; query: string }) {
   const index = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
@@ -270,7 +270,7 @@ export function SearchScreen() {
               )}
               {visible("people") && !!result.people.length && (
                 <section>
-                  <h2>People</h2>
+                  <h2>Creators</h2>
                   {result.people.map(person => (
                     <Link
                       className="alloy-search-simple-row"

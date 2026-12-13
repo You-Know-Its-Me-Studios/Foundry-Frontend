@@ -142,7 +142,7 @@ const APPLICATIONS = [
   },
   {
     name: "Alloy", url: `${origin}/alloy`, applicationCategory: "CommunicationApplication",
-    description: "Alloy is Foundry's chat and team workspace: messages, a builder feed, and project Hubs with Rooms, Kanban boards and Workbench reviews.",
+    description: "Alloy is Foundry's chat and team workspace: messages, a creator feed, and project Hubs with Rooms, Kanban boards and Workbench reviews.",
     featureList: ["Direct messages", "Pulse feed of build logs and community updates", "Hubs with Rooms and threads", "Kanban boards", "Workbench reviews of shared builds", "Amity AI assistant"]
   },
   {
