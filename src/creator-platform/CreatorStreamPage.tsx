@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
@@ -37,6 +37,16 @@ function formatElapsed(startedAt: string | null, nowMs: number): string {
   const m = Math.floor((sec % 3600) / 60);
   const s = sec % 60;
   return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function formatVideoOffset(seconds: number | null | undefined): string | null {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) return null;
+  const whole = Math.floor(seconds);
+  const h = Math.floor(whole / 3600);
+  const m = Math.floor((whole % 3600) / 60);
+  const s = whole % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export function CreatorStreamDirectoryPage() {
@@ -291,6 +301,13 @@ export function CreatorStreamDetailPage() {
   const [shipSummary, setShipSummary] = useState("");
   const [showHostControls, setShowHostControls] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [seekTarget, setSeekTarget] = useState<{ seconds: number; reqId: number } | null>(null);
+  const playerSectionRef = useRef<HTMLDivElement | null>(null);
+
+  function handleJumpToChapter(seconds: number) {
+    setSeekTarget((prev) => ({ seconds, reqId: (prev?.reqId ?? 0) + 1 }));
+    playerSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
   const load = useCallback(() => {
     if (!slug) return;
@@ -458,8 +475,11 @@ export function CreatorStreamDetailPage() {
                     {stream.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}
                     {stream.status}
                   </span>
+                  {typeof detail.viewerCount === "number" && detail.viewerCount > 0 && (
+                    <span className="cp-pill">{detail.viewerCount} watching</span>
+                  )}
                   <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
-                    {formatElapsed(stream.startedAt, nowMs)} / {stream.dayDurationHours}h session
+                    {formatElapsed(detail.channel?.liveStartedAt || stream.startedAt, nowMs)} / {stream.dayDurationHours}h session
                   </span>
                 </div>
                 <h1 className="cp-display cp-display-xl">{stream.title}</h1>
@@ -534,7 +554,7 @@ export function CreatorStreamDetailPage() {
 
             <div className="cp-grid-2">
               {/* Left Stage: Video + NOW BUILDING + Session Checkpoints & Changelog */}
-              <div className="cp-stack">
+              <div className="cp-stack" ref={playerSectionRef}>
                 <FoundryVideoPlayer
                   src={
                     stream.status === "live"
@@ -546,6 +566,8 @@ export function CreatorStreamDetailPage() {
                   poster={stream.status === "ended" ? stream.replayThumbnailUrl : null}
                   title={`${stream.projectTitle} stream`}
                   isLive={stream.status === "live"}
+                  seekToSeconds={stream.status === "ended" ? seekTarget?.seconds ?? null : null}
+                  seekRequestId={seekTarget?.reqId ?? 0}
                   emptyTitle={
                     stream.status === "ended"
                       ? "Stream ended"
@@ -610,11 +632,30 @@ export function CreatorStreamDetailPage() {
 
                   {(detail.shipped.length > 0 || detail.activePitch) && (
                     <div className="cp-timeline-bar" aria-label="Build checkpoint blocks">
-                      {[...detail.shipped].reverse().map((item) => (
-                        <div key={item.id} className="cp-timeline-seg" title={item.summary}>
-                          #{item.sequence}
-                        </div>
-                      ))}
+                      {[...detail.shipped].reverse().map((item) => {
+                        const offsetLabel = formatVideoOffset(item.videoOffsetSeconds);
+                        const canSeek =
+                          stream.status === "ended" &&
+                          Boolean(stream.replayPlaybackUrl) &&
+                          typeof item.videoOffsetSeconds === "number";
+                        return canSeek ? (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className="cp-timeline-seg"
+                            style={{ border: 0, cursor: "pointer" }}
+                            title={`Jump replay to ${offsetLabel}: ${item.summary}`}
+                            onClick={() => handleJumpToChapter(item.videoOffsetSeconds!)}
+                          >
+                            #{item.sequence} {offsetLabel}
+                          </button>
+                        ) : (
+                          <div key={item.id} className="cp-timeline-seg" title={item.summary}>
+                            #{item.sequence}
+                            {offsetLabel ? ` · ${offsetLabel}` : ""}
+                          </div>
+                        );
+                      })}
                       {detail.activePitch && (
                         <div className="cp-timeline-seg is-active" title={detail.activePitch.body}>
                           NOW
@@ -637,29 +678,48 @@ export function CreatorStreamDetailPage() {
                             <th>Pitched By</th>
                             <th>Votes</th>
                             <th>Duration</th>
-                            <th>Time</th>
+                            <th>{stream.status === "ended" && stream.replayPlaybackUrl ? "Replay" : "Time"}</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {detail.shipped.map((item) => (
-                            <tr key={item.id}>
-                              <td className="cp-mono">
-                                <span className="cp-diff-badge">+CP-{String(item.sequence).padStart(2, "0")}</span>
-                              </td>
-                              <td>
-                                <strong>{item.summary}</strong>
-                              </td>
-                              <td className="cp-mono cp-muted">@{item.pitchedByHandle}</td>
-                              <td className="cp-mono">{item.votes ?? "n/a"}</td>
-                              <td className="cp-mono">{item.buildMinutes} min</td>
-                              <td className="cp-mono cp-subtle">
-                                {new Date(item.shippedAt).toLocaleTimeString("en-US", {
-                                  hour: "numeric",
-                                  minute: "2-digit",
-                                })}
-                              </td>
-                            </tr>
-                          ))}
+                          {detail.shipped.map((item) => {
+                            const offsetLabel = formatVideoOffset(item.videoOffsetSeconds);
+                            const canSeek =
+                              stream.status === "ended" &&
+                              Boolean(stream.replayPlaybackUrl) &&
+                              typeof item.videoOffsetSeconds === "number";
+                            return (
+                              <tr key={item.id}>
+                                <td className="cp-mono">
+                                  <span className="cp-diff-badge">+CP-{String(item.sequence).padStart(2, "0")}</span>
+                                </td>
+                                <td>
+                                  <strong>{item.summary}</strong>
+                                </td>
+                                <td className="cp-mono cp-muted">@{item.pitchedByHandle}</td>
+                                <td className="cp-mono">{item.votes ?? "n/a"}</td>
+                                <td className="cp-mono">{item.buildMinutes} min</td>
+                                <td className="cp-mono cp-subtle">
+                                  {canSeek && offsetLabel ? (
+                                    <button
+                                      type="button"
+                                      className="cp-btn cp-btn-sm cp-btn-ghost"
+                                      onClick={() => handleJumpToChapter(item.videoOffsetSeconds!)}
+                                    >
+                                      ▶ {offsetLabel}
+                                    </button>
+                                  ) : offsetLabel ? (
+                                    offsetLabel
+                                  ) : (
+                                    new Date(item.shippedAt).toLocaleTimeString("en-US", {
+                                      hour: "numeric",
+                                      minute: "2-digit",
+                                    })
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>

@@ -11,6 +11,8 @@ export interface FoundryVideoPlayerProps {
   controls?: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
+  seekToSeconds?: number | null;
+  seekRequestId?: number;
   onPlayStarted?: () => void;
 }
 
@@ -24,9 +26,12 @@ export function FoundryVideoPlayer({
   controls = true,
   emptyTitle = "Video unavailable",
   emptyDescription = "No playback stream is connected right now.",
+  seekToSeconds = null,
+  seekRequestId = 0,
   onPlayStarted,
 }: FoundryVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const pendingSeekRef = useRef<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const playNotifiedRef = useRef(false);
@@ -35,6 +40,31 @@ export function FoundryVideoPlayer({
     playNotifiedRef.current = false;
     setError(null);
   }, [src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.muted = muted;
+    }
+  }, [muted]);
+
+  useEffect(() => {
+    if (typeof seekToSeconds !== "number" || !Number.isFinite(seekToSeconds) || seekToSeconds < 0) return;
+    const video = videoRef.current;
+    if (!video || !src) return;
+    const target = Math.max(0, seekToSeconds);
+    if (video.readyState >= 1) {
+      try {
+        video.currentTime = target;
+      } catch {
+        pendingSeekRef.current = target;
+      }
+      video.play().catch(() => undefined);
+    } else {
+      pendingSeekRef.current = target;
+      video.play().catch(() => undefined);
+    }
+  }, [seekToSeconds, seekRequestId, src]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -153,6 +183,18 @@ export function FoundryVideoPlayer({
           muted={muted}
           playsInline
           preload={isLive ? "auto" : "metadata"}
+          onLoadedMetadata={() => {
+            const video = videoRef.current;
+            if (video && pendingSeekRef.current !== null) {
+              const target = pendingSeekRef.current;
+              pendingSeekRef.current = null;
+              try {
+                video.currentTime = target;
+              } catch {
+                /* Browser rejected pre-buffer seek; user can scrub manually. */
+              }
+            }
+          }}
           onPlay={() => {
             if (!playNotifiedRef.current) {
               playNotifiedRef.current = true;

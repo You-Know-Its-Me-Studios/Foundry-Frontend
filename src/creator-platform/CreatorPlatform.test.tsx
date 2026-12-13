@@ -51,6 +51,7 @@ const apiMocks = vi.hoisted(() => ({
   getCreatorStream: vi.fn(),
   getCreatorSprint: vi.fn(),
   getBuildTogetherRoom: vi.fn(),
+  updateBuildTogetherRoom: vi.fn(),
   getEpisodicSeries: vi.fn(),
   subscribeCreatorEvents: vi.fn(() => () => {}),
   voteShowdownTwist: vi.fn(),
@@ -62,6 +63,7 @@ const apiMocks = vi.hoisted(() => ({
 
 const videoApiMocks = vi.hoisted(() => ({
   getWatchFeed: vi.fn(),
+  getVideoStudioState: vi.fn(),
   formatDuration: (sec: number | null | undefined) => (sec ? `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}` : ""),
   VIDEO_CATEGORY_OPTIONS: [
     { value: "devlog", label: "Devlog" },
@@ -98,6 +100,13 @@ beforeEach(() => {
   apiMocks.listBuildTogetherRooms.mockResolvedValue({ items: [], modelReady: false, modelName: "Amity" });
   apiMocks.listEpisodicSeries.mockResolvedValue({ items: [] });
   apiMocks.listCreatorSprints.mockResolvedValue({ items: [] });
+  videoApiMocks.getVideoStudioState.mockResolvedValue({
+    providerConfigured: true,
+    channel: { id: "chan_1", ownerId: "p_owner", handle: "josh", title: "Josh", description: "", liveStatus: "offline", hasLiveInput: false, ingestUrl: "", streamKeyLast4: null, livePlaybackUrl: null, pinnedItem: null },
+    quota: { tier: "free", maxStoredMinutes: 120, usedStoredMinutes: 0, maxUploadMinutes: 20, maxLiveMinutesPerSession: 180, replayRetentionDays: 14 },
+    videos: [],
+    linkable: { games: [], products: [], projects: [] },
+  });
   videoApiMocks.getWatchFeed.mockResolvedValue({
     liveNow: [],
     videos: [],
@@ -168,7 +177,14 @@ describe("Creator Platform frontend surfaces", () => {
   });
 
   it("shows LIVE NOW and uploaded videos on Watch only when real broadcasters and videos exist", async () => {
-    videoApiMocks.getWatchFeed.mockResolvedValue({
+    videoApiMocks.getVideoStudioState.mockResolvedValue({
+    providerConfigured: true,
+    channel: { id: "chan_1", ownerId: "p_owner", handle: "josh", title: "Josh", description: "", liveStatus: "offline", hasLiveInput: false, ingestUrl: "", streamKeyLast4: null, livePlaybackUrl: null, pinnedItem: null },
+    quota: { tier: "free", maxStoredMinutes: 120, usedStoredMinutes: 0, maxUploadMinutes: 20, maxLiveMinutesPerSession: 180, replayRetentionDays: 14 },
+    videos: [],
+    linkable: { games: [], products: [], projects: [] },
+  });
+  videoApiMocks.getWatchFeed.mockResolvedValue({
       liveNow: [
         {
           channelId: "chan_1",
@@ -314,10 +330,11 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("EVERYTHING MELTS");
     expect(container.textContent).toContain("The Brief");
     expect(container.textContent).toContain("Pitch a Twist");
-    expect(container.textContent).toContain("Hearing 01 · Mira Okafor");
+    expect(container.textContent).toContain("🔊 01 Mira Okafor");
+    expect(container.textContent).toContain("🔇 02 Dev Reyes");
 
     const stationTwoBtn = Array.from(container.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Dev Reyes"),
+      b.textContent?.includes("02 Dev Reyes"),
     );
     expect(stationTwoBtn).toBeTruthy();
 
@@ -325,7 +342,85 @@ describe("Creator Platform frontend surfaces", () => {
       stationTwoBtn!.click();
     });
 
-    expect(container.textContent).toContain("Hearing 02 · Dev Reyes");
+    expect(container.textContent).toContain("🔊 02 Dev Reyes");
+    expect(container.textContent).toContain("🔇 01 Mira Okafor");
+
+    const gridBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("All 2 Grid"),
+    );
+    expect(gridBtn).toBeTruthy();
+    await act(async () => {
+      gridBtn!.click();
+    });
+    expect(container.querySelector(".cp-arena-allfour")).toBeTruthy();
+  });
+
+  it("renders replay chapter seek timestamps and live viewer counts on Code with Me", async () => {
+    apiMocks.getCreatorStream.mockResolvedValue({
+      stream: {
+        id: "stream_replay_1",
+        slug: "godot-lantern",
+        hostId: "p_other",
+        title: "Lantern Physics Pass",
+        projectTitle: "Lantern Rock",
+        description: "Tuning coastal fog and swing physics.",
+        engine: "Godot 4",
+        aiTool: "Claude Code",
+        artTool: "",
+        livePlaybackUrl: null,
+        replayVideoId: "vid_rep_1",
+        replayPlaybackUrl: "https://stream.mux.com/pb_rep_1.m3u8",
+        replayThumbnailUrl: "https://image.mux.com/pb_rep_1/thumbnail.jpg",
+        dayDurationHours: 6,
+        status: "ended",
+        activePitchId: null,
+        activePitchStartedAt: null,
+        pinnedNotice: "",
+        startedAt: new Date(Date.now() - 3600_000).toISOString(),
+        endedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      host: { id: "p_other", handle: "tide", name: "Tide Dev" },
+      channel: { hasLiveInput: true, liveStatus: "offline", liveStartedAt: null },
+      viewerCount: 14,
+      isHost: false,
+      activePitch: null,
+      pitches: [],
+      shipped: [
+        {
+          id: "ship_1",
+          streamId: "stream_replay_1",
+          sequence: 1,
+          pitchId: null,
+          summary: "Added wind-reactive fog shader",
+          pitchedByHandle: "tide",
+          pitchedByName: "Tide Dev",
+          votes: 9,
+          buildMinutes: 18,
+          videoOffsetSeconds: 872,
+          shippedAt: new Date().toISOString(),
+        },
+      ],
+      messages: [],
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/live/godot-lantern"] },
+          createElement(Routes, null, createElement(Route, { path: "/live/:slug", element: createElement(CreatorStreamDetailPage) })),
+        ),
+      );
+    });
+
+    expect(container.textContent).toContain("14 watching");
+    expect(container.textContent).toContain("Added wind-reactive fog shader");
+    const seekBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("▶ 14:32"),
+    );
+    expect(seekBtn).toBeTruthy();
   });
 
   it("renders scheduled showdowns with SCHEDULED status and zero LIVE badges", async () => {

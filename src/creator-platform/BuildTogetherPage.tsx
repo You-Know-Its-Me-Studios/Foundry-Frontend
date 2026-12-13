@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatCountdownParts, formatMoneyCents, useClockTick } from "./CreatorShell";
+import { FoundryVideoPlayer } from "../video/FoundryVideoPlayer";
+import { getVideoStudioState, type CreatorVideoItem } from "../video/api";
 import {
   claimBuildTogetherTurn,
   createBuildTogetherRoom,
@@ -12,6 +14,7 @@ import {
   publishBuildTogetherRevision,
   submitBuildTogetherPrompt,
   subscribeCreatorEvents,
+  updateBuildTogetherRoom,
   type BuildTogetherBuildSummary,
   type BuildTogetherRoom,
   type BuildTogetherRoomDetail,
@@ -226,12 +229,16 @@ export function BuildTogetherDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [showPublishDrawer, setShowPublishDrawer] = useState(false);
   const [publishForm, setPublishForm] = useState({ prompt: "", summary: "", htmlDocument: "" });
+  const [studioVideos, setStudioVideos] = useState<CreatorVideoItem[]>([]);
+  const [selectedVideoId, setSelectedVideoId] = useState("");
+  const [savingVideo, setSavingVideo] = useState(false);
 
   const load = useCallback(() => {
     if (!slug) return;
     getBuildTogetherRoom(slug)
       .then((res) => {
         setDetail(res);
+        setSelectedVideoId(res.room.videoId ?? "");
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load Build Together room."));
   }, [slug]);
@@ -239,6 +246,33 @@ export function BuildTogetherDetailPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!detail?.isOwner || !showPublishDrawer || typeof getVideoStudioState !== "function") return;
+    getVideoStudioState()
+      .then((res) =>
+        setStudioVideos(
+          (res.videos || []).filter((v) => v.status !== "removed" && v.visibility !== "private"),
+        ),
+      )
+      .catch(() => undefined);
+  }, [detail?.isOwner, showPublishDrawer]);
+
+  async function handleSaveRoomVideo(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingVideo(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await updateBuildTogetherRoom(slug, { videoId: selectedVideoId || null });
+      setNotice(selectedVideoId ? "Video attached to room." : "Detached room video.");
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not update room video.");
+    } finally {
+      setSavingVideo(false);
+    }
+  }
 
   useEffect(() => {
     if (!slug) return;
@@ -403,7 +437,34 @@ export function BuildTogetherDetailPage() {
             </div>
 
             {detail.isOwner && showPublishDrawer && (
-              <form className="cp-card cp-card-accent" style={{ marginBottom: 16 }} onSubmit={handlePublishRevision}>
+              <div className="cp-stack" style={{ marginBottom: 16 }}>
+                <form className="cp-card" onSubmit={handleSaveRoomVideo}>
+                  <h2 className="cp-display cp-display-md" style={{ marginBottom: 8 }}>
+                    Attach Room Devlog / Replay Video
+                  </h2>
+                  <div className="cp-row" style={{ alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
+                    <div className="cp-field" style={{ flex: "1 1 260px", margin: 0 }}>
+                      <label className="cp-label">Foundry channel video (optional)</label>
+                      <select
+                        className="cp-select"
+                        value={selectedVideoId}
+                        onChange={(e) => setSelectedVideoId(e.target.value)}
+                      >
+                        <option value="">No attached video</option>
+                        {studioVideos.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.title} ({v.status})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <button type="submit" className="cp-btn cp-btn-primary" disabled={savingVideo}>
+                      {savingVideo ? "Saving..." : "Save room video"}
+                    </button>
+                  </div>
+                </form>
+
+                <form className="cp-card cp-card-accent" onSubmit={handlePublishRevision}>
                 <h2 className="cp-display cp-display-md" style={{ marginBottom: 10 }}>
                   Publish Sandboxed Glint SDK Build Snapshot
                 </h2>
@@ -448,6 +509,7 @@ export function BuildTogetherDetailPage() {
                   Make build live
                 </button>
               </form>
+              </div>
             )}
 
             <div className="cp-grid-2">
@@ -549,6 +611,28 @@ export function BuildTogetherDetailPage() {
                     </span>
                   </div>
                 </section>
+
+                {room.attachedVideo?.playbackUrl && (
+                  <section className="cp-card">
+                    <div className="cp-row-between" style={{ marginBottom: 10 }}>
+                      <div>
+                        <div className="cp-kicker">ROOM DEVLOG / REPLAY</div>
+                        <h2 className="cp-display cp-display-md">{room.attachedVideo.title}</h2>
+                      </div>
+                      <Link
+                        to={`/watch/${encodeURIComponent(room.attachedVideo.id)}`}
+                        className="cp-btn cp-btn-sm"
+                      >
+                        Open watch page
+                      </Link>
+                    </div>
+                    <FoundryVideoPlayer
+                      src={room.attachedVideo.playbackUrl}
+                      poster={room.attachedVideo.thumbnailUrl}
+                      title={room.attachedVideo.title}
+                    />
+                  </section>
+                )}
               </div>
 
               {/* Right Rail: Live Prompt Turn Rail + Credit Packs */}

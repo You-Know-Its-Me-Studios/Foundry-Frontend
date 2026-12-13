@@ -33,6 +33,26 @@ function handleFromName(name: string, fallback: string): string {
   return clean.length >= 2 ? clean : fallback;
 }
 
+const STATION_ACCENTS = ["#fcc800", "#fc5810", "#38bdf8", "#a855f7"] as const;
+
+interface BuilderDraft {
+  name: string;
+  handle: string;
+  engine: string;
+  engineOther: string;
+  ai: string;
+  aiOther: string;
+}
+
+const emptyBuilderDraft = (): BuilderDraft => ({
+  name: "",
+  handle: "",
+  engine: "",
+  engineOther: "",
+  ai: "",
+  aiOther: "",
+});
+
 export function ShowdownDirectoryPage() {
   const { data } = useApp();
   const navigate = useNavigate();
@@ -45,17 +65,8 @@ export function ShowdownDirectoryPage() {
     theme: "",
     subtitle: "",
     durationMinutes: "",
-    b1Name: "",
-    b1Engine: "",
-    b1EngineOther: "",
-    b1Ai: "",
-    b1AiOther: "",
-    b2Name: "",
-    b2Engine: "",
-    b2EngineOther: "",
-    b2Ai: "",
-    b2AiOther: "",
   });
+  const [stations, setStations] = useState<BuilderDraft[]>([emptyBuilderDraft(), emptyBuilderDraft()]);
 
   useEffect(() => {
     listShowdowns()
@@ -64,16 +75,33 @@ export function ShowdownDirectoryPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  function updateStation(index: number, patch: Partial<BuilderDraft>) {
+    setStations((prev) => prev.map((st, idx) => (idx === index ? { ...st, ...patch } : st)));
+  }
+
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const b1Engine = resolveSelectWithOther(form.b1Engine, form.b1EngineOther);
-    const b2Engine = resolveSelectWithOther(form.b2Engine, form.b2EngineOther);
-    const b1Ai = resolveSelectWithOther(form.b1Ai, form.b1AiOther);
-    const b2Ai = resolveSelectWithOther(form.b2Ai, form.b2AiOther);
-    if (!b1Engine || !b2Engine) {
-      setError("Select or enter an engine for each station.");
-      return;
+    const builders = [];
+    for (let i = 0; i < stations.length; i += 1) {
+      const st = stations[i];
+      const engine = resolveSelectWithOther(st.engine, st.engineOther);
+      const ai = resolveSelectWithOther(st.ai, st.aiOther);
+      if (!engine) {
+        setError(`Select or enter an engine for Station 0${i + 1}.`);
+        return;
+      }
+      const cleanHandle = st.handle.replace(/^@/, "").trim();
+      builders.push({
+        slot: (i + 1) as 1 | 2 | 3 | 4,
+        name: st.name,
+        handle: cleanHandle || handleFromName(st.name, `station-${i + 1}`),
+        gameTitle: "TBD",
+        gamePitch: form.subtitle.trim() || form.theme.trim(),
+        engine,
+        aiStack: ai && ai !== "None" ? [ai] : [],
+        accentColor: STATION_ACCENTS[i] ?? "#fcc800",
+      });
     }
     try {
       const res = await createShowdown({
@@ -81,28 +109,7 @@ export function ShowdownDirectoryPage() {
         theme: form.theme,
         subtitle: form.subtitle,
         durationMinutes: Number(form.durationMinutes) || 90,
-        builders: [
-          {
-            slot: 1,
-            name: form.b1Name,
-            handle: handleFromName(form.b1Name, "station-1"),
-            gameTitle: "TBD",
-            gamePitch: form.subtitle.trim() || form.theme.trim(),
-            engine: b1Engine,
-            aiStack: b1Ai && b1Ai !== "None" ? [b1Ai] : [],
-            accentColor: "#fcc800",
-          },
-          {
-            slot: 2,
-            name: form.b2Name,
-            handle: handleFromName(form.b2Name, "station-2"),
-            gameTitle: "TBD",
-            gamePitch: form.subtitle.trim() || form.theme.trim(),
-            engine: b2Engine,
-            aiStack: b2Ai && b2Ai !== "None" ? [b2Ai] : [],
-            accentColor: "#fc5810",
-          },
-        ],
+        builders,
         twists: [
           {
             minuteMark: 60,
@@ -204,68 +211,81 @@ export function ShowdownDirectoryPage() {
                   onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
                 />
               </div>
-              <div className="cp-field">
-                <label className="cp-label">Station 01 Creator</label>
-                <input
-                  className="cp-input"
-                  required
-                  placeholder="Enter creator name"
-                  value={form.b1Name}
-                  onChange={(e) => setForm({ ...form, b1Name: e.target.value })}
-                />
+            </div>
+
+            <div className="cp-stack-sm" style={{ marginTop: 12, marginBottom: 14 }}>
+              <div className="cp-row-between">
+                <span className="cp-kicker">CREATOR STATIONS ({stations.length} OF 4)</span>
+                {stations.length < 4 && (
+                  <button
+                    type="button"
+                    className="cp-btn cp-btn-sm"
+                    onClick={() => setStations((prev) => [...prev, emptyBuilderDraft()])}
+                  >
+                    + Add station
+                  </button>
+                )}
               </div>
-              <SelectWithOtherField
-                label="Station 01 Engine"
-                required
-                value={form.b1Engine}
-                otherValue={form.b1EngineOther}
-                options={ENGINE_OPTIONS}
-                placeholder="Select an engine"
-                otherPlaceholder="Enter engine name"
-                onChange={(value) => setForm({ ...form, b1Engine: value })}
-                onOtherChange={(value) => setForm({ ...form, b1EngineOther: value })}
-              />
-              <SelectWithOtherField
-                label="Station 01 AI stack (optional)"
-                value={form.b1Ai}
-                otherValue={form.b1AiOther}
-                options={AI_STACK_OPTIONS}
-                placeholder="Select AI stack"
-                otherPlaceholder="Enter AI tool or stack"
-                onChange={(value) => setForm({ ...form, b1Ai: value })}
-                onOtherChange={(value) => setForm({ ...form, b1AiOther: value })}
-              />
-              <div className="cp-field">
-                <label className="cp-label">Station 02 Creator</label>
-                <input
-                  className="cp-input"
-                  required
-                  placeholder="Enter creator name"
-                  value={form.b2Name}
-                  onChange={(e) => setForm({ ...form, b2Name: e.target.value })}
-                />
-              </div>
-              <SelectWithOtherField
-                label="Station 02 Engine"
-                required
-                value={form.b2Engine}
-                otherValue={form.b2EngineOther}
-                options={ENGINE_OPTIONS}
-                placeholder="Select an engine"
-                otherPlaceholder="Enter engine name"
-                onChange={(value) => setForm({ ...form, b2Engine: value })}
-                onOtherChange={(value) => setForm({ ...form, b2EngineOther: value })}
-              />
-              <SelectWithOtherField
-                label="Station 02 AI stack (optional)"
-                value={form.b2Ai}
-                otherValue={form.b2AiOther}
-                options={AI_STACK_OPTIONS}
-                placeholder="Select AI stack"
-                otherPlaceholder="Enter AI tool or stack"
-                onChange={(value) => setForm({ ...form, b2Ai: value })}
-                onOtherChange={(value) => setForm({ ...form, b2AiOther: value })}
-              />
+              {stations.map((st, idx) => (
+                <div key={idx} className="cp-card-recessed" style={{ padding: 12 }}>
+                  <div className="cp-row-between" style={{ marginBottom: 8 }}>
+                    <span className="cp-mono" style={{ fontSize: 12, fontWeight: 700 }}>
+                      STATION 0{idx + 1}
+                    </span>
+                    {stations.length > 2 && (
+                      <button
+                        type="button"
+                        className="cp-btn cp-btn-sm cp-btn-ghost"
+                        onClick={() => setStations((prev) => prev.filter((_, i) => i !== idx))}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <div className="cp-form-grid">
+                    <div className="cp-field">
+                      <label className="cp-label">Creator name</label>
+                      <input
+                        className="cp-input"
+                        required
+                        placeholder="Enter creator name"
+                        value={st.name}
+                        onChange={(e) => updateStation(idx, { name: e.target.value })}
+                      />
+                    </div>
+                    <div className="cp-field">
+                      <label className="cp-label">Foundry handle (links their live OBS feed)</label>
+                      <input
+                        className="cp-input"
+                        placeholder="@handle (optional)"
+                        value={st.handle}
+                        onChange={(e) => updateStation(idx, { handle: e.target.value })}
+                      />
+                    </div>
+                    <SelectWithOtherField
+                      label="Engine"
+                      required
+                      value={st.engine}
+                      otherValue={st.engineOther}
+                      options={ENGINE_OPTIONS}
+                      placeholder="Select an engine"
+                      otherPlaceholder="Enter engine name"
+                      onChange={(value) => updateStation(idx, { engine: value })}
+                      onOtherChange={(value) => updateStation(idx, { engineOther: value })}
+                    />
+                    <SelectWithOtherField
+                      label="AI stack (optional)"
+                      value={st.ai}
+                      otherValue={st.aiOther}
+                      options={AI_STACK_OPTIONS}
+                      placeholder="Select AI stack"
+                      otherPlaceholder="Enter AI tool or stack"
+                      onChange={(value) => updateStation(idx, { ai: value })}
+                      onOtherChange={(value) => updateStation(idx, { aiOther: value })}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
             <button type="submit" className="cp-btn cp-btn-primary">
               Open Showdown Arena
@@ -332,7 +352,8 @@ export function ShowdownArenaDetailPage() {
   const nowMs = useClockTick(1000);
   const [detail, setDetail] = useState<ShowdownDetail | null>(null);
   const [layout, setLayout] = useState<"focus" | "all">("focus");
-  const [audioSlot, setAudioSlot] = useState<number | "commentary">(1);
+  const [focusedSlot, setFocusedSlot] = useState<number>(1);
+  const [audioSlot, setAudioSlot] = useState<number | "muted">(1);
   const [chatBody, setChatBody] = useState("");
   const [twistPitch, setTwistPitch] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -342,9 +363,13 @@ export function ShowdownArenaDetailPage() {
     getShowdown(slug)
       .then((res) => {
         setDetail(res);
+        const firstSlot = res.showdown.builders[0]?.slot ?? 1;
+        setFocusedSlot((prev) =>
+          res.showdown.builders.some((b) => b.slot === prev) ? prev : firstSlot,
+        );
         setAudioSlot((prev) => {
-          if (prev === "commentary") return prev;
-          return res.showdown.builders.some((b) => b.slot === prev) ? prev : (res.showdown.builders[0]?.slot ?? 1);
+          if (prev === "muted") return prev;
+          return res.showdown.builders.some((b) => b.slot === prev) ? prev : firstSlot;
         });
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load showdown."));
@@ -388,7 +413,7 @@ export function ShowdownArenaDetailPage() {
       await controlShowdown(slug, action, twistId);
       if (action === "tools-down") {
         setLayout("all");
-        setAudioSlot("commentary");
+        setAudioSlot("muted");
       }
       load();
     } catch (err: unknown) {
@@ -423,12 +448,25 @@ export function ShowdownArenaDetailPage() {
   }
 
   const sd = detail?.showdown;
-  const focusedBuilder = sd?.builders.find((b) => b.slot === audioSlot) ?? sd?.builders[0] ?? null;
+  const focusedBuilder = sd?.builders.find((b) => b.slot === focusedSlot) ?? sd?.builders[0] ?? null;
   const sideBuilders = sd?.builders.filter((b) => b.slot !== focusedBuilder?.slot) ?? [];
   const activeTwist = sd?.twists.find((t) => t.status === "voting") ?? null;
   const lockedTwists = sd?.twists.filter((t) => t.status === "locked") ?? [];
   const clockTarget = sd?.status === "live" ? sd.endsAt : sd?.status === "voting" ? sd.votingEndsAt : null;
   const clock = formatCountdownParts(clockTarget, nowMs);
+
+  function stationPlaybackSrc(b: ShowdownDetail["showdown"]["builders"][number]) {
+    if (b.liveStatus === "live" && b.livePlaybackUrl) return b.livePlaybackUrl;
+    if (b.replayPlaybackUrl) return b.replayPlaybackUrl;
+    return null;
+  }
+
+  function stationStatusLabel(b: ShowdownDetail["showdown"]["builders"][number]) {
+    if (b.liveStatus === "live") return "LIVE";
+    if (b.liveStatus === "reconnecting") return "RECONNECTING";
+    if (b.replayPlaybackUrl) return "REPLAY";
+    return "OFFLINE";
+  }
 
   return (
     <CreatorShell surface="showdowns" register="theater">
@@ -459,6 +497,9 @@ export function ShowdownArenaDetailPage() {
                           ? "FINAL TALLY UNSEALED"
                           : `SCHEDULED · ${sd.builders.length} CREATORS, ${sd.durationMinutes} MIN`}
                   </span>
+                  {typeof detail.viewerCount === "number" && detail.viewerCount > 0 && (
+                    <span className="cp-pill">{detail.viewerCount} watching</span>
+                  )}
                 </div>
                 <div className="cp-kicker">MATCH THEME</div>
                 <h1 className="cp-display cp-display-xl" style={{ textTransform: "uppercase" }}>
@@ -562,7 +603,7 @@ export function ShowdownArenaDetailPage() {
             <div className="cp-grid-2">
               {/* Left Arena: Multi-View Switcher + Streams + Twist Strip + The Brief */}
               <div className="cp-stack">
-                <div className="cp-row-between">
+                <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 8 }}>
                   <div className="cp-row">
                     <button
                       type="button"
@@ -576,20 +617,29 @@ export function ShowdownArenaDetailPage() {
                       className={`cp-btn cp-btn-sm ${layout === "all" ? "cp-btn-primary" : ""}`}
                       onClick={() => setLayout("all")}
                     >
-                      All {sd.builders.length}
+                      All {sd.builders.length} Grid
                     </button>
                   </div>
-                  <div className="cp-row">
+                  <div className="cp-row" style={{ flexWrap: "wrap", gap: 4 }}>
+                    {sd.builders.map((b) => (
+                      <button
+                        key={b.slot}
+                        type="button"
+                        className={`cp-btn cp-btn-sm ${audioSlot === b.slot ? "cp-btn-primary" : "cp-btn-ghost"}`}
+                        onClick={() => {
+                          setAudioSlot(b.slot);
+                          setFocusedSlot(b.slot);
+                        }}
+                      >
+                        {audioSlot === b.slot ? "🔊" : "🔇"} 0{b.slot} {b.name}
+                      </button>
+                    ))}
                     <button
                       type="button"
-                      className={`cp-btn cp-btn-sm ${audioSlot === "commentary" ? "cp-btn-primary" : "cp-btn-ghost"}`}
-                      onClick={() => setAudioSlot("commentary")}
+                      className={`cp-btn cp-btn-sm ${audioSlot === "muted" ? "cp-btn-primary" : "cp-btn-ghost"}`}
+                      onClick={() => setAudioSlot("muted")}
                     >
-                      {audioSlot === "commentary"
-                        ? "Hearing arena commentary"
-                        : focusedBuilder
-                          ? `Hearing 0${focusedBuilder.slot} · ${focusedBuilder.name}`
-                          : "Arena commentary"}
+                      Mute all
                     </button>
                   </div>
                 </div>
@@ -598,17 +648,17 @@ export function ShowdownArenaDetailPage() {
                   <div className="cp-arena-focus">
                     <div
                       className={`cp-station ${audioSlot === focusedBuilder.slot ? "is-active" : ""}`}
-                      onClick={() => setAudioSlot(focusedBuilder.slot)}
                     >
                       <span className="cp-station-accent-bar" aria-hidden="true" />
                       <div className="cp-station-video">
-                        {focusedBuilder.livePlaybackUrl ? (
+                        {stationPlaybackSrc(focusedBuilder) ? (
                           <FoundryVideoPlayer
-                            src={focusedBuilder.livePlaybackUrl}
+                            src={stationPlaybackSrc(focusedBuilder)}
+                            poster={focusedBuilder.liveStatus === "live" ? null : focusedBuilder.replayThumbnailUrl}
                             title={`Station 0${focusedBuilder.slot} ${focusedBuilder.name}`}
                             isLive={focusedBuilder.liveStatus === "live"}
                             muted={audioSlot !== focusedBuilder.slot}
-                            autoPlay
+                            autoPlay={focusedBuilder.liveStatus === "live"}
                           />
                         ) : (
                           <>
@@ -616,27 +666,23 @@ export function ShowdownArenaDetailPage() {
                               <span className="cp-station-label">
                                 <span className="cp-station-slot">0{focusedBuilder.slot}</span>
                                 <span>{focusedBuilder.name}</span>
-                                <span className="cp-muted">@{focusedBuilder.handle}</span>
+                                <Link
+                                  to={`/channel/${encodeURIComponent(focusedBuilder.handle)}`}
+                                  className="cp-muted"
+                                  style={{ textDecoration: "none" }}
+                                >
+                                  @{focusedBuilder.handle}
+                                </Link>
                               </span>
-                              {sd.status === "live" ? (
-                                <span className="cp-pill cp-pill-live">
-                                  <span className="cp-live-dot" aria-hidden="true" />
-                                  LIVE
-                                </span>
-                              ) : (
-                                <span className="cp-pill">
-                                  {sd.status === "voting"
-                                    ? "LOCKED"
-                                    : sd.status === "scheduled"
-                                      ? "SCHEDULED"
-                                      : "ENDED"}
-                                </span>
-                              )}
+                              <span className="cp-pill">{stationStatusLabel(focusedBuilder)}</span>
                             </div>
                             <div style={{ textAlign: "center", padding: "24px 16px" }}>
                               <div className="cp-display cp-display-lg">{focusedBuilder.gameTitle}</div>
                               <p className="cp-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
                                 {focusedBuilder.gamePitch}
+                              </p>
+                              <p className="cp-mono cp-subtle" style={{ margin: "10px 0 0", fontSize: 11.5 }}>
+                                Waiting for @{focusedBuilder.handle} to connect OBS via Workspace -&gt; Channel
                               </p>
                             </div>
                             <div className="cp-row">
@@ -650,78 +696,141 @@ export function ShowdownArenaDetailPage() {
                           </>
                         )}
                       </div>
+                      {focusedBuilder.replayVideoId && focusedBuilder.liveStatus !== "live" && (
+                        <div className="cp-row-between" style={{ padding: "8px 12px", borderTop: "1px solid var(--cp-border)" }}>
+                          <span className="cp-mono cp-muted" style={{ fontSize: 11.5 }}>
+                            Saved match replay for 0{focusedBuilder.slot} · {focusedBuilder.name}
+                          </span>
+                          <Link
+                            to={`/watch/${encodeURIComponent(focusedBuilder.replayVideoId)}`}
+                            className="cp-btn cp-btn-sm"
+                          >
+                            Open replay
+                          </Link>
+                        </div>
+                      )}
                     </div>
 
                     <div className="cp-stack-sm">
-                      {sideBuilders.map((b) => (
-                        <button
-                          key={b.slot}
-                          type="button"
-                          className={`cp-station ${audioSlot === b.slot ? "is-active" : ""}`}
-                          style={{ padding: 0, textAlign: "left" }}
-                          onClick={() => setAudioSlot(b.slot)}
-                        >
-                          <span className="cp-station-accent-bar" aria-hidden="true" />
-                          <div className="cp-station-video" style={{ aspectRatio: "16 / 10" }}>
-                            <span className="cp-station-label">
-                              <span className="cp-station-slot">0{b.slot}</span>
-                              <span>{b.name}</span>
-                            </span>
-                            <div>
-                              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--cp-ink)" }}>{b.gameTitle}</div>
-                              <div className="cp-mono cp-muted" style={{ fontSize: 11 }}>
-                                {b.engine} · Click for audio
-                              </div>
+                      {sideBuilders.map((b) => {
+                        const src = stationPlaybackSrc(b);
+                        const statusLabel = stationStatusLabel(b);
+                        return (
+                          <button
+                            key={b.slot}
+                            type="button"
+                            className={`cp-station ${audioSlot === b.slot ? "is-active" : ""}`}
+                            style={{ padding: 0, textAlign: "left" }}
+                            onClick={() => {
+                              setFocusedSlot(b.slot);
+                              setAudioSlot(b.slot);
+                            }}
+                          >
+                            <span className="cp-station-accent-bar" aria-hidden="true" />
+                            <div className="cp-station-video" style={{ aspectRatio: "16 / 10" }}>
+                              {src && b.liveStatus === "live" ? (
+                                <FoundryVideoPlayer
+                                  src={src}
+                                  title={`Station 0${b.slot} ${b.name} preview`}
+                                  isLive
+                                  muted
+                                  autoPlay
+                                  controls={false}
+                                />
+                              ) : (
+                                <>
+                                  <div className="cp-row-between">
+                                    <span className="cp-station-label">
+                                      <span className="cp-station-slot">0{b.slot}</span>
+                                      <span>{b.name}</span>
+                                    </span>
+                                    <span className={`cp-pill ${b.liveStatus === "live" ? "cp-pill-live" : ""}`}>
+                                      {statusLabel}
+                                    </span>
+                                  </div>
+                                  <div>
+                                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--cp-ink)" }}>{b.gameTitle}</div>
+                                    <div className="cp-mono cp-muted" style={{ fontSize: 11 }}>
+                                      {b.engine} · Click to focus &amp; unmute
+                                    </div>
+                                  </div>
+                                </>
+                              )}
                             </div>
-                          </div>
-                        </button>
-                      ))}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : (
                   <div className="cp-arena-allfour">
-                    {sd.builders.map((b) => (
-                      <button
-                        key={b.slot}
-                        type="button"
-                        className={`cp-station ${audioSlot === b.slot ? "is-active" : ""}`}
-                        style={{ padding: 0, textAlign: "left" }}
-                        onClick={() => {
-                          setAudioSlot(b.slot);
-                          setLayout("focus");
-                        }}
-                      >
-                        <span className="cp-station-accent-bar" aria-hidden="true" />
-                        <div className="cp-station-video">
-                          {b.livePlaybackUrl ? (
-                            <FoundryVideoPlayer
-                              src={b.livePlaybackUrl}
-                              title={`Station 0${b.slot} ${b.name}`}
-                              isLive={b.liveStatus === "live"}
-                              muted={audioSlot !== b.slot}
-                              autoPlay
-                              controls={false}
-                            />
-                          ) : (
-                            <>
-                              <div className="cp-row-between">
-                                <span className="cp-station-label">
-                                  <span className="cp-station-slot">0{b.slot}</span>
-                                  <span>{b.name}</span>
-                                </span>
-                                {sd.winnerSlot === b.slot && <span className="cp-pill cp-pill-accent">WINNER</span>}
-                              </div>
-                              <div>
-                                <div className="cp-display cp-display-md">{b.gameTitle}</div>
-                                <div className="cp-mono cp-muted" style={{ fontSize: 11.5, marginTop: 4 }}>
-                                  {b.engine} · Click to focus &amp; hear audio
+                    {sd.builders.map((b) => {
+                      const src = stationPlaybackSrc(b);
+                      const statusLabel = stationStatusLabel(b);
+                      return (
+                        <div
+                          key={b.slot}
+                          className={`cp-station ${audioSlot === b.slot ? "is-active" : ""}`}
+                        >
+                          <span className="cp-station-accent-bar" aria-hidden="true" />
+                          <div className="cp-station-video">
+                            {src ? (
+                              <FoundryVideoPlayer
+                                src={src}
+                                poster={b.liveStatus === "live" ? null : b.replayThumbnailUrl}
+                                title={`Station 0${b.slot} ${b.name}`}
+                                isLive={b.liveStatus === "live"}
+                                muted={audioSlot !== b.slot}
+                                autoPlay={b.liveStatus === "live"}
+                                controls={b.liveStatus !== "live"}
+                              />
+                            ) : (
+                              <>
+                                <div className="cp-row-between">
+                                  <span className="cp-station-label">
+                                    <span className="cp-station-slot">0{b.slot}</span>
+                                    <span>{b.name}</span>
+                                  </span>
+                                  <span className="cp-pill">{statusLabel}</span>
                                 </div>
-                              </div>
-                            </>
-                          )}
+                                <div>
+                                  <div className="cp-display cp-display-md">{b.gameTitle}</div>
+                                  <div className="cp-mono cp-muted" style={{ fontSize: 11.5, marginTop: 4 }}>
+                                    {b.engine} · @{b.handle}
+                                  </div>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                          <div className="cp-row-between" style={{ padding: "8px 10px", borderTop: "1px solid var(--cp-border)" }}>
+                            <span className="cp-mono" style={{ fontSize: 11.5 }}>
+                              0{b.slot} · {b.name}
+                              {sd.winnerSlot === b.slot ? " · WINNER" : ""}
+                            </span>
+                            <div className="cp-row" style={{ gap: 4 }}>
+                              <button
+                                type="button"
+                                className={`cp-btn cp-btn-sm ${audioSlot === b.slot ? "cp-btn-primary" : "cp-btn-ghost"}`}
+                                onClick={() => setAudioSlot(audioSlot === b.slot ? "muted" : b.slot)}
+                              >
+                                {audioSlot === b.slot ? "Mute" : "Audio"}
+                              </button>
+                              <button
+                                type="button"
+                                className="cp-btn cp-btn-sm"
+                                onClick={() => {
+                                  setFocusedSlot(b.slot);
+                                  setAudioSlot(b.slot);
+                                  setLayout("focus");
+                                }}
+                              >
+                                Focus
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 

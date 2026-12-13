@@ -7,6 +7,15 @@ export interface CreatorActor {
   avatar?: string;
 }
 
+export interface AttachedVideoPreview {
+  id: string;
+  title: string;
+  status: "uploading" | "processing" | "ready" | "errored" | "removed";
+  playbackUrl: string | null;
+  thumbnailUrl: string | null;
+  durationSeconds: number | null;
+}
+
 export interface CreatorPlatformOverview {
   counts: {
     streams: number;
@@ -53,6 +62,7 @@ export interface CreatorStreamSummary extends CreatorStream {
   host: CreatorActor;
   queuedPitchCount: number;
   shippedCount: number;
+  viewerCount?: number;
 }
 
 export interface CreatorStreamPitch {
@@ -81,6 +91,7 @@ export interface CreatorStreamShippedItem {
   pitchedByName: string;
   votes: number | null;
   buildMinutes: number;
+  videoOffsetSeconds?: number | null;
   shippedAt: string;
 }
 
@@ -103,7 +114,9 @@ export interface CreatorStreamDetail {
   channel?: {
     hasLiveInput: boolean;
     liveStatus: "offline" | "live" | "reconnecting" | "errored";
+    liveStartedAt?: string | null;
   };
+  viewerCount?: number;
   isHost: boolean;
   activePitch: CreatorStreamPitch | null;
   pitches: CreatorStreamPitch[];
@@ -128,6 +141,8 @@ export interface BuildTogetherRoom {
   starterIdeas: string[];
   controlsHint: string;
   glintGameSlug: string | null;
+  videoId?: string | null;
+  attachedVideo?: AttachedVideoPreview | null;
   activeTurn: {
     profileId: string;
     handle: string;
@@ -158,6 +173,7 @@ export interface BuildTogetherBuildSummary {
 
 export interface BuildTogetherRoomDetail {
   room: BuildTogetherRoom;
+  viewerCount?: number;
   isOwner: boolean;
   modelReady: boolean;
   modelName: string;
@@ -189,6 +205,9 @@ export interface ShowdownBuilder {
   accentColor: string;
   livePlaybackUrl?: string | null;
   liveStatus?: "offline" | "live" | "reconnecting" | "errored";
+  replayVideoId?: string | null;
+  replayPlaybackUrl?: string | null;
+  replayThumbnailUrl?: string | null;
 }
 
 export interface ShowdownTwist {
@@ -218,6 +237,7 @@ export interface CreatorShowdown {
   builders: ShowdownBuilder[];
   twists: ShowdownTwist[];
   winnerSlot: number | null;
+  viewerCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -235,6 +255,7 @@ export interface ShowdownMessage {
 
 export interface ShowdownDetail {
   showdown: CreatorShowdown;
+  viewerCount?: number;
   isHost: boolean;
   twistTallies: Record<string, { total: number; counts: Record<string, number>; viewerChoice: string | null }>;
   finalVote: {
@@ -290,6 +311,8 @@ export interface EpisodicEpisode {
   cliffhangerTeaser: string;
   recapSummary: string;
   playUrl: string | null;
+  videoId?: string | null;
+  attachedVideo?: AttachedVideoPreview | null;
   completed?: boolean;
 }
 
@@ -455,7 +478,10 @@ export const setStreamActivePitch = (slug: string, pitchId: string | null) =>
     "POST",
     { pitchId },
   );
-export const shipStreamFeature = (slug: string, payload: { pitchId?: string | null; summary: string; buildMinutes?: number }) =>
+export const shipStreamFeature = (
+  slug: string,
+  payload: { pitchId?: string | null; summary: string; buildMinutes?: number; videoOffsetSeconds?: number | null },
+) =>
   request<{ shipped: CreatorStreamShippedItem }>(
     `/creator-platform/streams/${encodeURIComponent(slug)}/shipped`,
     "POST",
@@ -473,6 +499,8 @@ export const listBuildTogetherRooms = () =>
   request<{ items: BuildTogetherRoom[]; modelReady: boolean; modelName: string }>("/creator-platform/build-together");
 export const createBuildTogetherRoom = (payload: Record<string, unknown>) =>
   request<{ room: BuildTogetherRoom }>("/creator-platform/build-together", "POST", payload);
+export const updateBuildTogetherRoom = (slug: string, payload: Record<string, unknown>) =>
+  request<{ room: BuildTogetherRoom }>(`/creator-platform/build-together/${encodeURIComponent(slug)}`, "PATCH", payload);
 export const getBuildTogetherRoom = (slug: string) =>
   request<BuildTogetherRoomDetail>(`/creator-platform/build-together/${encodeURIComponent(slug)}`);
 export const getBuildTogetherSnapshot = (slug: string, buildNumber: number) =>

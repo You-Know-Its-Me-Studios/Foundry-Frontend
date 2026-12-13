@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatCountdownParts, useClockTick } from "./CreatorShell";
+import { FoundryVideoPlayer } from "../video/FoundryVideoPlayer";
+import { getVideoStudioState, type CreatorVideoItem } from "../video/api";
 import {
   addSeriesEpisode,
   createEpisodicSeries,
@@ -234,6 +236,8 @@ export function EpisodicSeriesDetailPage() {
   const [selectedSeason, setSelectedSeason] = useState(1);
   const [showRecap, setShowRecap] = useState(false);
   const [showCreatorDrawer, setShowCreatorDrawer] = useState(false);
+  const [studioVideos, setStudioVideos] = useState<CreatorVideoItem[]>([]);
+  const [openVideoEpId, setOpenVideoEpId] = useState<string | null>(null);
   const [theoryForm, setTheoryForm] = useState({ title: "", body: "", spoilerThroughEpisode: "1" });
   const [epForm, setEpForm] = useState({
     seasonNumber: "1",
@@ -245,6 +249,7 @@ export function EpisodicSeriesDetailPage() {
     status: "aired" as "aired" | "scheduled",
     cliffhangerTeaser: "",
     recapSummary: "",
+    videoId: "",
     withholdTitleUntilPreviousAirs: false,
   });
   const [pollForm, setPollForm] = useState({
@@ -271,6 +276,17 @@ export function EpisodicSeriesDetailPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!detail?.isCreator || !showCreatorDrawer || typeof getVideoStudioState !== "function") return;
+    getVideoStudioState()
+      .then((res) =>
+        setStudioVideos(
+          (res.videos || []).filter((v) => v.status !== "removed" && v.visibility !== "private"),
+        ),
+      )
+      .catch(() => undefined);
+  }, [detail?.isCreator, showCreatorDrawer]);
 
   async function handleFollow() {
     setError(null);
@@ -316,6 +332,7 @@ export function EpisodicSeriesDetailPage() {
         status: epForm.status,
         cliffhangerTeaser: epForm.cliffhangerTeaser,
         recapSummary: epForm.recapSummary,
+        videoId: epForm.videoId || null,
         withholdTitleUntilPreviousAirs: epForm.withholdTitleUntilPreviousAirs,
       });
       setEpForm((prev) => ({
@@ -325,6 +342,7 @@ export function EpisodicSeriesDetailPage() {
         synopsis: "",
         cliffhangerTeaser: "",
         recapSummary: "",
+        videoId: "",
       }));
       load();
     } catch (err: unknown) {
@@ -635,6 +653,21 @@ export function EpisodicSeriesDetailPage() {
                     />
                   </div>
                   <div className="cp-field">
+                    <label className="cp-label">Attach Foundry video / devlog (optional)</label>
+                    <select
+                      className="cp-select"
+                      value={epForm.videoId}
+                      onChange={(e) => setEpForm({ ...epForm, videoId: e.target.value })}
+                    >
+                      <option value="">No attached video</option>
+                      {studioVideos.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.title} ({v.status})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="cp-field">
                     <label className="cp-row" style={{ cursor: "pointer", fontSize: 13 }}>
                       <input
                         type="checkbox"
@@ -733,54 +766,83 @@ export function EpisodicSeriesDetailPage() {
                 </div>
               ) : (
                 seasonEpisodes.map((ep) => (
-                  <div key={ep.id} className="cp-episode-row">
-                    <div className="cp-episode-num">E{String(ep.episodeNumber).padStart(2, "0")}</div>
-                    <div>
-                      <div className="cp-row" style={{ gap: 8 }}>
-                        <strong style={{ fontSize: 15 }}>{ep.title}</strong>
-                        {ep.status === "scheduled" && <span className="cp-pill">UPCOMING</span>}
-                        {ep.completed && <span className="cp-pill cp-pill-success">Completed</span>}
+                  <React.Fragment key={ep.id}>
+                    <div className="cp-episode-row">
+                      <div className="cp-episode-num">E{String(ep.episodeNumber).padStart(2, "0")}</div>
+                      <div>
+                        <div className="cp-row" style={{ gap: 8 }}>
+                          <strong style={{ fontSize: 15 }}>{ep.title}</strong>
+                          {ep.status === "scheduled" && <span className="cp-pill">UPCOMING</span>}
+                          {ep.completed && <span className="cp-pill cp-pill-success">Completed</span>}
+                          {ep.attachedVideo && <span className="cp-pill cp-pill-accent">DEVLOG VIDEO</span>}
+                        </div>
+                        <p className="cp-muted" style={{ margin: "4px 0 5px", fontSize: 13 }}>
+                          {ep.synopsis}
+                        </p>
+                        <div className="cp-kicker">
+                          EPISODE {ep.episodeNumber} ·{" "}
+                          {new Date(ep.airsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} ·{" "}
+                          {ep.durationMinutes} MIN
+                        </div>
                       </div>
-                      <p className="cp-muted" style={{ margin: "4px 0 5px", fontSize: 13 }}>
-                        {ep.synopsis}
-                      </p>
-                      <div className="cp-kicker">
-                        EPISODE {ep.episodeNumber} ·{" "}
-                        {new Date(ep.airsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} ·{" "}
-                        {ep.durationMinutes} MIN
+                      <div className="cp-row">
+                        {ep.attachedVideo?.playbackUrl && (
+                          <button
+                            type="button"
+                            className={`cp-btn cp-btn-sm ${openVideoEpId === ep.id ? "cp-btn-primary" : ""}`}
+                            onClick={() => setOpenVideoEpId((prev) => (prev === ep.id ? null : ep.id))}
+                          >
+                            {openVideoEpId === ep.id ? "Hide video" : "Watch video"}
+                          </button>
+                        )}
+                        {ep.status === "aired" && ep.playUrl && (
+                          <a
+                            href={ep.playUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="cp-btn cp-btn-primary cp-btn-sm"
+                          >
+                            ▶ Play
+                          </a>
+                        )}
+                        {ep.status === "aired" && data.session.profileId && (
+                          <button
+                            type="button"
+                            className="cp-btn cp-btn-sm"
+                            onClick={() => handleToggleEpisodePlayed(ep.id, Boolean(ep.completed))}
+                          >
+                            {ep.completed ? "Completed ✓" : "Mark played"}
+                          </button>
+                        )}
+                        {ep.status === "scheduled" && detail.isCreator && (
+                          <button
+                            type="button"
+                            className="cp-btn cp-btn-primary cp-btn-sm"
+                            onClick={() => handleAirEpisode(ep.id)}
+                          >
+                            Air episode now
+                          </button>
+                        )}
                       </div>
                     </div>
-                    <div className="cp-row">
-                      {ep.status === "aired" && ep.playUrl && (
-                        <a
-                          href={ep.playUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="cp-btn cp-btn-primary cp-btn-sm"
-                        >
-                          ▶ Play
-                        </a>
-                      )}
-                      {ep.status === "aired" && data.session.profileId && (
-                        <button
-                          type="button"
-                          className="cp-btn cp-btn-sm"
-                          onClick={() => handleToggleEpisodePlayed(ep.id, Boolean(ep.completed))}
-                        >
-                          {ep.completed ? "Completed ✓" : "Mark played"}
-                        </button>
-                      )}
-                      {ep.status === "scheduled" && detail.isCreator && (
-                        <button
-                          type="button"
-                          className="cp-btn cp-btn-primary cp-btn-sm"
-                          onClick={() => handleAirEpisode(ep.id)}
-                        >
-                          Air episode now
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                    {openVideoEpId === ep.id && ep.attachedVideo?.playbackUrl && (
+                      <div style={{ padding: "12px 16px 16px", borderTop: "1px solid var(--cp-border)", background: "var(--cp-surface-2)" }}>
+                        <FoundryVideoPlayer
+                          src={ep.attachedVideo.playbackUrl}
+                          poster={ep.attachedVideo.thumbnailUrl}
+                          title={ep.attachedVideo.title}
+                        />
+                        <div className="cp-row-between" style={{ marginTop: 8 }}>
+                          <span className="cp-muted" style={{ fontSize: 12.5 }}>
+                            {ep.attachedVideo.title}
+                          </span>
+                          <Link to={`/watch/${encodeURIComponent(ep.attachedVideo.id)}`} className="cp-btn cp-btn-sm">
+                            Open watch page
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+                  </React.Fragment>
                 ))
               )}
             </section>
