@@ -721,8 +721,52 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
 </html>`;
 }
 
+async function listenOnAvailablePort(server, preferredPort, host = "127.0.0.1", maxAttempts = 50) {
+  if (preferredPort === 0) {
+    return new Promise((resolvePort, rejectPort) => {
+      const onError = err => {
+        server.off("listening", onListening);
+        rejectPort(err);
+      };
+      const onListening = () => {
+        server.off("error", onError);
+        resolvePort(server.address().port);
+      };
+      server.once("error", onError);
+      server.once("listening", onListening);
+      server.listen(0, host);
+    });
+  }
+
+  let candidate = preferredPort;
+  for (let attempt = 0; attempt < maxAttempts && candidate <= 65535; attempt++, candidate++) {
+    try {
+      const boundPort = await new Promise((resolvePort, rejectPort) => {
+        const onError = err => {
+          server.off("listening", onListening);
+          rejectPort(err);
+        };
+        const onListening = () => {
+          server.off("error", onError);
+          resolvePort(server.address().port);
+        };
+        server.once("error", onError);
+        server.once("listening", onListening);
+        server.listen(candidate, host);
+      });
+      return boundPort;
+    } catch (err) {
+      if (err && (err.code === "EADDRINUSE" || err.code === "EACCES")) continue;
+      throw err;
+    }
+  }
+  throw new Error(`Could not find an open local port starting at ${preferredPort} after ${maxAttempts} attempts.`);
+}
+
 export async function startPreview({ dir = ".", port = 4173, players = 1, advanced = false } = {}) {
   const gameRoot = resolve(dir);
+  let hostPort = 0;
+  let gamesPort = 0;
   let manifest = null;
   const manifestPath = join(gameRoot, "glint.json");
   if (existsSync(manifestPath)) {
@@ -850,13 +894,19 @@ export async function startPreview({ dir = ".", port = 4173, players = 1, advanc
     if (ws) relay.attach(ws, reqUrl.searchParams);
   });
 
-  await new Promise(r => hostServer.listen(port, "127.0.0.1", r));
-  const hostPort = hostServer.address().port;
-  await new Promise(r => gamesServer.listen(port === 0 ? 0 : hostPort + 1, "127.0.0.1", r));
-  const gamesPort = gamesServer.address().port;
+  hostPort = await listenOnAvailablePort(hostServer, port, "127.0.0.1");
+  try {
+    gamesPort = await listenOnAvailablePort(gamesServer, port === 0 ? 0 : hostPort + 1, "127.0.0.1");
+  } catch (err) {
+    await new Promise(resolveClose => hostServer.close(() => resolveClose()));
+    throw err;
+  }
 
   const hostUrl = `http://127.0.0.1:${hostPort}`;
   const gamesUrl = `http://127.0.0.1:${gamesPort}`;
+  if (port !== 0 && hostPort !== port) {
+    console.log(`Port ${port} is already in use; switched Emulator to port ${hostPort}.`);
+  }
   console.log(`Glint Local Emulator running:`);
   console.log(`  Emulator + Room Lab: ${hostUrl}`);
   console.log(`  Isolated Games CDN:  ${gamesUrl} (strict zero-network CSP${useAdvanced ? ", COOP/COEP" : ""})`);

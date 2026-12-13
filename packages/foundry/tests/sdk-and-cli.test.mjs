@@ -619,10 +619,10 @@ test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate i
   }
 });
 
-test("package metadata, subpath exports (./glint), and engine templates target @foundry-ykims/foundry v1.3.1", async () => {
+test("package metadata, subpath exports (./glint), and engine templates target @foundry-ykims/foundry v1.3.2", async () => {
   const pkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "package.json"), "utf8"));
   assert.equal(pkg.name, "@foundry-ykims/foundry");
-  assert.equal(pkg.version, "1.3.1");
+  assert.equal(pkg.version, "1.3.2");
   assert.equal(pkg.sideEffects, false);
   assert.equal(pkg.dependencies, undefined);
   assert.deepEqual(pkg.bin, {
@@ -642,7 +642,7 @@ test("package metadata, subpath exports (./glint), and engine templates target @
 
   for (const engine of ["kaplay", "phaser", "threejs"]) {
     const tplPkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "templates", engine, "package.json"), "utf8"));
-    assert.equal(tplPkg.dependencies["@foundry-ykims/foundry"], "^1.3.1");
+    assert.equal(tplPkg.dependencies["@foundry-ykims/foundry"], "^1.3.2");
     const tplMain = readFileSync(resolve(PKG_ROOT, "templates", engine, "src/main.ts"), "utf8");
     assert.match(tplMain, /from "@foundry-ykims\/foundry\/glint"/);
   }
@@ -668,18 +668,18 @@ function runBin(binRelPath, args = [], { cwd = PKG_ROOT } = {}) {
 test("bin/foundry.mjs handles help, version, glint validate, mcp, and non-TTY fallback", async () => {
   const helpRes = runBin("bin/foundry.mjs", ["--help"]);
   assert.equal(helpRes.status, 0);
-  assert.match(helpRes.stdout, /@foundry-ykims\/foundry v1\.3\.1/);
+  assert.match(helpRes.stdout, /@foundry-ykims\/foundry v1\.3\.2/);
   assert.match(helpRes.stdout, /foundry glint/);
   assert.match(helpRes.stdout, /foundry playtest/);
   assert.match(helpRes.stdout, /foundry mcp/);
 
   const verRes = runBin("bin/foundry.mjs", ["--version"]);
   assert.equal(verRes.status, 0);
-  assert.match(verRes.stdout, /@foundry-ykims\/foundry v1\.3\.1/);
+  assert.match(verRes.stdout, /@foundry-ykims\/foundry v1\.3\.2/);
 
   const shortVerRes = runBin("bin/foundry.mjs", ["-v"]);
   assert.equal(shortVerRes.status, 0);
-  assert.match(shortVerRes.stdout, /1\.3\.1/);
+  assert.match(shortVerRes.stdout, /1\.3\.2/);
 
   // Non-TTY fallback prints non-interactive usage cleanly and exits 0
   const fallbackRes = runBin("bin/foundry.mjs", []);
@@ -987,4 +987,47 @@ test("wizard.mjs interactive TTY flow handles Space/Arrows/Enter, empty-selectio
   assert.equal(res2.cancelled, true);
   assert.equal(tty2.stdin.isRaw, false);
   assert.ok(tty2.writes.join("").includes("\x1b[?25h"));
+});
+
+test("Local Emulator auto-increments ports when requested port or games port is already in use", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "fp-preview-busy-"));
+  await initProject("vanilla-ts", tmp);
+
+  const blocker1 = createServer((_req, res) => res.end("busy1"));
+  const blocker2 = createServer((_req, res) => res.end("busy2"));
+  await new Promise(r => blocker1.listen(0, "127.0.0.1", r));
+  const busyPort = blocker1.address().port;
+  let blocker2Bound = false;
+  try {
+    await new Promise((res, rej) => {
+      blocker2.once("error", rej);
+      blocker2.listen(busyPort + 1, "127.0.0.1", () => {
+        blocker2Bound = true;
+        res();
+      });
+    });
+  } catch {
+    // busyPort + 1 is already occupied by another process, which still exercises the busy-port fallback.
+  }
+
+  let preview;
+  try {
+    preview = await startPreview({ dir: tmp, port: busyPort, players: 1 });
+    const hostPort = Number(new URL(preview.hostUrl).port);
+    const gamesPort = Number(new URL(preview.gamesUrl).port);
+    assert.ok(hostPort > busyPort, `expected hostPort (${hostPort}) > busyPort (${busyPort})`);
+    assert.notEqual(gamesPort, hostPort);
+
+    const [hostRes, gameRes] = await Promise.all([
+      fetch(preview.hostUrl),
+      fetch(`${preview.gamesUrl}/preview/b/dev/index.html`),
+    ]);
+    assert.equal(hostRes.status, 200);
+    assert.equal(gameRes.status, 200);
+  } finally {
+    await preview?.close();
+    await new Promise(r => blocker1.close(() => r()));
+    if (blocker2Bound) await new Promise(r => blocker2.close(() => r()));
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
