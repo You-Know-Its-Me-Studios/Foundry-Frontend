@@ -138,7 +138,7 @@ function MarketplaceStudioCard({
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
             imageWidth={512}
-            sizes="(max-width: 720px) 100vw, 300px"
+            sizes="(max-width: 719px) 50vw, 300px"
             retryable={false}
             fallback={coverFallback}
           />

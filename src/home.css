@@ -368,8 +368,8 @@
 
 @media (max-width: 719px) {
   .front-sheet {
-    gap: 22px;
-    padding: 16px 16px 36px;
+    gap: 16px;
+    padding: 12px 12px 28px;
   }
 }
 

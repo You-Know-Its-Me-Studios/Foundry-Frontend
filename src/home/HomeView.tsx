@@ -440,6 +440,12 @@ export function HomeView({
 
   const showContinuePlaying =
     continuePlaying.length > 0 && (resolvedFilter === "all" || resolvedFilter === "glint");
+  const spotlightGlintId = resolvedSpotlight?.kind === "glint" ? resolvedSpotlight.id : null;
+  const continueDuplicatesSpotlight = Boolean(
+    spotlightGlintId &&
+      continuePlaying.length > 0 &&
+      continuePlaying.every(game => game.id === spotlightGlintId)
+  );
 
   // Compact factual signal chips for personalized returning users
   const signalChips: string[] = [];
@@ -754,7 +760,7 @@ export function HomeView({
                         src={item.coverUrl}
                         alt={item.coverAlt || item.title}
                         imageWidth={512}
-                        sizes="(max-width: 720px) 100vw, 25vw"
+                        sizes="(max-width: 719px) 50vw, 25vw"
                         retryable={false}
                         fallback={
                           <div className="front-market-cover-art" aria-hidden="true">
@@ -1184,7 +1190,7 @@ export function HomeView({
                       src={resolvedSpotlight.coverUrl}
                       alt={resolvedSpotlight.title}
                       imageWidth={512}
-                      sizes="220px"
+                      sizes="(max-width: 719px) 128px, 220px"
                       retryable={false}
                       fallback={
                         <span className="front-card-monogram">
@@ -1225,7 +1231,12 @@ export function HomeView({
         </div>
 
         {showContinuePlaying && (
-          <section className="front-continue-strip" data-surface="glint" aria-label="Continue playing">
+          <section
+            className="front-continue-strip"
+            data-surface="glint"
+            data-duplicates-spotlight={continueDuplicatesSpotlight ? "true" : undefined}
+            aria-label="Continue playing"
+          >
             <div className="front-continue-head">
               <span className="front-mono-label">Continue Playing</span>
               <Link className="front-quiet-link" to="/glint/library">
@@ -1234,7 +1245,10 @@ export function HomeView({
             </div>
             <ul className="front-continue-row">
               {continuePlaying.slice(0, 4).map(game => (
-                <li key={game.id}>
+                <li
+                  key={game.id}
+                  data-same-as-spotlight={spotlightGlintId === game.id ? "true" : undefined}
+                >
                   <Link
                     className="front-continue-item"
                     to={`/glint/games/${encodeURIComponent(game.slug)}`}

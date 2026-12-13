@@ -1159,12 +1159,6 @@
   color: var(--home-ink);
 }
 
-@media (max-width: 719px) {
-  .front-lead-copy.front-hero h1 {
-    font-size: clamp(22px, 6.2vw, 28px);
-  }
-}
-
 /* ---------- Personalized Controls, Compact Spotlight, Continue Playing, Courses & Active Creators ---------- */
 .front-controls-bar {
   display: flex;
@@ -1297,12 +1291,6 @@
   align-items: center;
   justify-content: flex-end;
   padding-top: 4px;
-}
-
-@media (max-width: 560px) {
-  .foundry-home-page a.front-stage-card.front-spotlight-compact {
-    grid-template-columns: 124px minmax(0, 1fr);
-  }
 }
 
 .front-band-head-inline {
@@ -1568,10 +1556,458 @@
   }
 }
 
-@media (max-width: 560px) {
-  .front-course-grid,
-  .front-creators-grid {
+/* ---------- Mobile-Only Discover Density, Hierarchy & 16:9 Media (<= 719px) ---------- */
+@media (max-width: 719px) {
+  .front-lead {
+    gap: 10px;
+    padding-bottom: 14px;
+  }
+
+  .front-lead-primary {
+    gap: 8px;
+  }
+
+  .front-lead-copy.front-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .front-lead-copy.front-hero h1 {
+    max-width: none;
+    font-size: 20px;
+    line-height: 1.15;
+  }
+
+  .front-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .app-content .foundry-home-page a.button.front-hero-primary,
+  .foundry-home-page a.button.front-hero-primary,
+  .foundry-home-page a.front-hero-secondary {
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Single-line swipeable section pills + quiet underline feed switch (zero button soup) */
+  .front-controls-bar {
+    gap: 8px;
+  }
+
+  .front-show-me {
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-top: 0;
+  }
+
+  .front-show-me-label,
+  .front-signal-chips,
+  .front-personalize-bar:not(:has(.front-mode-switch)) {
+    display: none;
+  }
+
+  .front-show-me-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    gap: 6px;
+    padding-bottom: 1px;
+  }
+
+  .front-filter-pill {
+    flex: none;
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .front-pill-count {
+    margin-left: 5px;
+    font-size: 10.5px;
+  }
+
+  .front-personalize-bar {
+    gap: 0;
+  }
+
+  .front-mode-switch {
+    display: inline-flex;
+    gap: 14px;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--home-hairline);
+    background: transparent;
+  }
+
+  .front-mode-btn {
+    min-height: 28px;
+    padding: 0 2px 6px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--home-ink-3);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  .front-mode-btn:hover {
+    background: transparent;
+    color: var(--home-ink);
+  }
+
+  .front-mode-btn.is-active {
+    background: transparent;
+    color: var(--home-ink);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Compact spotlight: true 16:9 uncropped cover + inline Play CTA */
+  .foundry-home-page a.front-stage-card.front-spotlight-compact {
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .front-spotlight-thumb {
+    position: relative;
+    width: 120px;
+    aspect-ratio: 16 / 9;
+    background: #141818;
+    border-right: 1px solid var(--home-hairline);
+  }
+
+  .front-spotlight-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .front-spotlight-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 2px;
+    padding: 8px 10px;
+  }
+
+  .front-spotlight-body .front-stage-real-head {
+    grid-column: 1 / -1;
+  }
+
+  .front-spotlight-body .front-stage-title {
+    grid-column: 1;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .front-spotlight-body .front-stage-sub {
+    grid-column: 1;
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+
+  .front-spotlight-body .front-spotlight-foot {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding-top: 0;
+  }
+
+  .front-spotlight-body:has(.front-stage-real-head) .front-spotlight-foot {
+    grid-row: 2 / span 2;
+  }
+
+  .front-spotlight-body .front-glint-play,
+  .front-spotlight-body .front-stage-cta {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  /* Never duplicate the spotlight game directly underneath itself on mobile */
+  .front-continue-strip[data-duplicates-spotlight="true"],
+  .front-continue-row > li[data-same-as-spotlight="true"] {
+    display: none;
+  }
+
+  .front-continue-strip {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .front-continue-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+  }
+
+  .front-continue-row > li {
+    flex: 0 0 min(240px, 78vw);
+  }
+
+  .front-continue-thumb {
+    width: 64px;
+    height: 36px;
+    background: #141818;
+  }
+
+  .front-continue-thumb img {
+    object-fit: contain;
+  }
+
+  /* Section headers: single tight line */
+  .front-band {
+    gap: 10px;
+  }
+
+  .front-band-head {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 8px 10px;
+  }
+
+  .front-band-title-wrap {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .front-band-head h2 {
+    font-size: 16.5px;
+    line-height: 1.2;
+  }
+
+  .front-band-links {
+    flex: none;
+    gap: 10px;
+  }
+
+  .foundry-home-page a.front-quiet-link {
+    font-size: 12px;
+  }
+
+  /* Marketplace: remove redundant category pill wall, render crisp 2-up 16:9 product grid */
+  .front-band-head.front-band-head-inline .front-cat-links,
+  .front-band-head.front-band-head-inline .front-band-links a[href="/marketplace/sell"],
+  .front-glint-band .front-band-head .front-mono-label,
+  .front-glint-band .front-band-links a[href="/glint/rooms"],
+  .front-glint-band .front-band-links a[href="/glint/studio"] {
+    display: none;
+  }
+
+  .front-market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .front-market-cover {
+    position: relative;
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #141818;
+    border-bottom: 1px solid var(--home-hairline);
+    overflow: hidden;
+  }
+
+  .front-market-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .front-market-cover-art {
+    padding: 8px;
+  }
+
+  .front-card-monogram {
+    font-size: 18px;
+  }
+
+  .front-market-card-body {
+    gap: 4px;
+    padding: 8px 9px 9px;
+  }
+
+  .front-market-cat {
+    font-size: 9.5px;
+  }
+
+  .front-market-card-title {
+    font-size: 13px;
+    line-height: 1.28;
+    -webkit-line-clamp: 2;
+  }
+
+  .front-market-card-summary,
+  .front-market-view-btn {
+    display: none;
+  }
+
+  .front-market-card-foot {
+    padding-top: 6px;
+  }
+
+  .front-market-card-price {
+    font-size: 12.5px;
+  }
+
+  /* Glint Arcade: 2-up 16:9 grid + compact horizontal single-feature card */
+  .front-glint-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .front-glint-thumb {
+    position: relative;
+    flex: none;
+    aspect-ratio: 16 / 9;
+    background: #141818;
+  }
+
+  .front-glint-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .front-glint-body {
+    gap: 5px;
+    padding: 8px 9px;
+  }
+
+  .front-glint-title {
+    font-size: 13px;
+  }
+
+  .front-glint-meta {
+    font-size: 10.5px;
+  }
+
+  .front-glint-play {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .foundry-home-page a.front-glint-feature {
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .front-glint-feature .front-glint-thumb {
+    width: 120px;
+    border-bottom: 0;
+    border-right: 1px solid var(--home-hairline);
+  }
+
+  .front-glint-feature-body {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .front-glint-feature-title {
+    font-size: 14.5px;
+  }
+
+  /* Live & Play, Courses, Creators, Tables, Utility strip: high-density mobile rhythm */
+  .front-card-row-4 {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 10px;
+  }
+
+  .front-card-row-4 > a {
+    flex: 0 0 min(240px, 76vw);
+  }
+
+  .front-live-card-body {
+    padding: 10px 12px;
+  }
+
+  .front-course-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .foundry-home-page a.front-course-card {
+    gap: 5px;
+    padding: 10px 12px;
+  }
+
+  .front-course-title {
+    font-size: 13.5px;
+  }
+
+  .front-course-summary {
+    font-size: 12px;
+  }
+
+  .front-creators-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .foundry-home-page a.front-creator-card {
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .front-creator-headline {
+    display: none;
+  }
+
+  .front-compact-table th,
+  .front-compact-table td {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+
+  .front-utility-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 0 2px;
+  }
+
+  .front-utility-links {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+  }
+
+  .foundry-home-page a.front-utility-link {
+    flex: none;
+    padding: 5px 9px;
+    border: 1px solid var(--home-hairline);
+    background: var(--home-panel);
+    font-size: 11.5px;
   }
 }
 

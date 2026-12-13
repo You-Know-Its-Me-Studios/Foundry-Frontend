@@ -449,7 +449,12 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
     expect(host.querySelector(".front-personalize-bar")?.textContent).toContain("All Latest");
     expect(host.querySelector(".front-signal-chips")?.textContent).toContain("Templates");
     expect(host.querySelector(".front-signal-chips")?.textContent).toContain("Arcade");
-    expect(host.querySelector(".front-continue-strip")?.textContent).toContain("Continue Playing");
+    const continueStrip = host.querySelector(".front-continue-strip");
+    expect(continueStrip?.textContent).toContain("Continue Playing");
+    expect(continueStrip?.getAttribute("data-duplicates-spotlight")).toBe("true");
+    expect(
+      continueStrip?.querySelector('li[data-same-as-spotlight="true"]')
+    ).not.toBeNull();
     expect(host.querySelector(".front-glint-ticker")?.textContent).toContain("2 public lobbies open");
     expect(host.querySelector(".front-glint-ticker")?.textContent).toContain("Weekend Jam");
 
