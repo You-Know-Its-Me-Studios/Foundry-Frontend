@@ -59,7 +59,10 @@ export const ADDITIONAL_PUBLIC_PATHS = [
 export function publicEdgePath(path: string) {
   return (
     /^\/links\/[a-zA-Z0-9_-]{1,80}$/.test(path) ||
-    /^\/projects\/[a-zA-Z0-9_-]{1,100}\/presskit$/.test(path)
+    /^\/projects\/[a-zA-Z0-9_-]{1,100}\/presskit$/.test(path) ||
+    /^\/watch\/[a-zA-Z0-9_-]+$/.test(path) ||
+    /^\/channel\/[a-zA-Z0-9_.-]+$/.test(path) ||
+    /^\/(?:live|showdowns|build-together|series|sprints)\/[a-zA-Z0-9_-]+$/.test(path)
   );
 }
 export function publicDynamicPath(path: string) {
@@ -70,10 +73,7 @@ export function publicDynamicPath(path: string) {
     /^\/learning\/(courses|resources)\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/projects\/[a-zA-Z0-9_-]{1,100}\/roles\/[a-zA-Z0-9_-]{1,100}$/.test(path) ||
-    /^\/marketplace\/products\/[a-zA-Z0-9_-]+$/.test(path) ||
-    /^\/watch\/[a-zA-Z0-9_-]+$/.test(path) ||
-    /^\/channel\/[a-zA-Z0-9_.-]+$/.test(path) ||
-    /^\/(?:live|showdowns|build-together|series|sprints|kits)\/[a-z0-9-]+$/.test(path)
+    /^\/marketplace\/products\/[a-zA-Z0-9_-]+$/.test(path)
   );
 }
 export function publicMetadataPath(path: string) {

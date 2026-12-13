@@ -31,3 +31,15 @@ it("titles listing pages with their search titles and numbers a plain page", () 
   );
   expect(foundryPageLabel("/help")).toBe("Help Center");
 });
+
+it("titles Live & Play and Workspace Channel routes cleanly", () => {
+  expect(brandedTitle(foundryPageLabel("/creator"))).toBe("Watch | Foundry");
+  expect(brandedTitle(foundryPageLabel("/live"))).toBe("Code with Me | Foundry");
+  expect(brandedTitle(foundryPageLabel("/showdowns"))).toBe("Showdowns | Foundry");
+  expect(brandedTitle(foundryPageLabel("/build-together"))).toBe("Build Together | Foundry");
+  expect(brandedTitle(foundryPageLabel("/series"))).toBe("Weekly Episodes | Foundry");
+  expect(brandedTitle(foundryPageLabel("/sprints"))).toBe("Micro-Sprints | Foundry");
+  expect(brandedTitle(foundryPageLabel("/channel/josh"))).toBe("@josh · Channel | Foundry");
+  expect(brandedTitle(foundryPageLabel("/watch/vid_123"))).toBe("Watch Video | Foundry");
+  expect(brandedTitle(foundryPageLabel("/workspace/channel"))).toBe("My Channel | Foundry");
+});

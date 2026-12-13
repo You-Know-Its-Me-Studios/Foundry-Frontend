@@ -897,7 +897,8 @@ const applyBranding = (pathname: string, search: string) => {
   if (brandedLocation === identity) return;
   const initial =
     brandedLocation === undefined &&
-    document.querySelector("title")?.getAttribute("data-foundry-path") === pathname;
+    document.querySelector("title")?.getAttribute("data-foundry-path") === pathname &&
+    !document.title.startsWith("Page Not Found");
   brandedLocation = identity;
   (
     window as Window & {

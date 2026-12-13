@@ -50,14 +50,14 @@ export function robots(production = true): string {
 export function llms(): string {
   return `# Foundry
 
-> Build, test, ship, and play software and games under one account: Foundry Projects and Alloy Hubs, 0%-fee merit-ranked Tester Suite, Package X-Ray inspected Marketplace and Courses, and Glint HTML5/WebGL browser arcade. Hive-Coding means building with AI as a team over MCP while humans own architecture, review diffs, and ship verified work.
+> Build, test, ship, and play software and games under one account: Foundry Projects and Alloy Hubs, merit-ranked human Tester Suite, Package X-Ray inspected Marketplace and Courses, Creator Channels, and Glint HTML5/WebGL browser arcade. Hive-Coding means building with AI as a team over MCP while humans own architecture, review diffs, and ship verified work.
 
 Public information may be indexed for search and retrieved by user-requested AI agents. Crawling member content for foundation model training or fine-tuning is not authorized without explicit creator permission. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.
 
 ## About and Help
 - [About Foundry](${CANONICAL_ORIGIN}/about.md): Why Foundry exists, the four stages, who Foundry is built for, and the standards we enforce.
 - [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Pro ($19/mo or $190/yr, 5% fee, 100 GB, Glint Pass included), Studio ($39/mo or $390/yr, 3% fee, 250 GB), plus stackable +250 GB Storage ($10/mo).
-- [Foundry Testing](${CANONICAL_ORIGIN}/testing): 0%-fee merit-ranked human playtests and app checks for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
+- [Foundry Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human playtests and app checks with free options and direct Stripe payouts for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
 - [Foundry Blog](${CANONICAL_ORIGIN}/blog): Engineering guides on AI coding agents, MCP workflows, local LLMs, and game asset pipelines.
 - [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline, and courses.
 - [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy, and Glint, plus developer docs.
@@ -80,12 +80,12 @@ Public information may be indexed for search and retrieved by user-requested AI 
 - [Foundry vs Linktree for Developers](${CANONICAL_ORIGIN}/compare/linktree-for-developers): Free basic Link-in-Bio, 3D Business Card Studio, earned Proofline, and Pro white-label portfolios.
 - [Foundry vs presskit() / press kitty](${CANONICAL_ORIGIN}/compare/dopresskit-press-kitty): Free auto-compiled live project presskits, verified credits, and Markdown fact sheets.
 - [Foundry Alloy vs Discord for Game Teams](${CANONICAL_ORIGIN}/compare/discord-for-game-teams): Hubs, Kanban boards, visual Workbench build reviews, Pinned Decisions, and MCP file-scope locks.
-- [Foundry Testing vs testfi.app & getplaytests.dev](${CANONICAL_ORIGIN}/compare/playtesting-platforms): 0% platform fee, merit-ranked human testers, inline Glint draft launches, Package X-Ray binary scans, and 1-click Alloy Kanban export.
-- [Foundry Testing vs PlaytestCloud & UserTesting](${CANONICAL_ORIGIN}/compare/playtestcloud-usertesting): 0%-fee human playtesting with $0 community tests or $3-$500 direct Stripe payouts, chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and no annual contract.
+- [Foundry Testing vs testfi.app & getplaytests.dev](${CANONICAL_ORIGIN}/compare/playtesting-platforms): Free playtesting options and direct Stripe payouts with no Foundry cut, merit-ranked human testers, inline Glint draft launches, Package X-Ray binary scans, and 1-click Alloy Kanban export.
+- [Foundry Testing vs PlaytestCloud & UserTesting](${CANONICAL_ORIGIN}/compare/playtestcloud-usertesting): Human playtesting with free community tests or $3-$500 direct Stripe payouts (no Foundry cut), chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and no annual contract.
 ${llmsSections()}
 ## Public Discovery
 - [Projects](${CANONICAL_ORIGIN}/projects): Published projects and open roles.
-- [Testing](${CANONICAL_ORIGIN}/testing): 0%-fee merit-ranked human testing for games and apps.
+- [Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human testing with free and paid options for games and apps.
 - [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, free and paid, inspected with Package X-Ray.
 - [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.
 - [People](${CANONICAL_ORIGIN}/people): Public profiles, earned Proofline, and work evidence.
@@ -514,11 +514,11 @@ const COMPARE_PAGES: Record<string, {
   },
   "playtesting-platforms": {
     title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
-    description: "Compare Foundry's 0%-fee merit-ranked Tester Suite against testfi.app and getplaytests.dev: $0 platform cut, Glint draft builds with verified playtime, Package X-Ray APK/ZIP scans, and 1-click Alloy Kanban export.",
+    description: "Compare Foundry's merit-ranked Tester Suite against testfi.app and getplaytests.dev: free community tests or direct payouts with no Foundry cut, Glint draft builds with verified playtime, Package X-Ray APK/ZIP scans, and 1-click Alloy Kanban export.",
     competitor: "testfi.app / getplaytests.dev",
-    summary: "Foundry Testing lets creators run $0 community tests or upfront-funded human bounties ($3 to $500 per tester) at 0% platform fee, backed by a 5-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
+    summary: "Foundry Testing lets creators run free community tests or direct human bounties ($3 to $500 per tester) with no Foundry cut, backed by a 5-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
     points: [
-      "0% Foundry platform fee on paid bounties (standard Stripe card processing passes through transparently); $0 free community tests require zero payout setup.",
+      "No Foundry cut on paid bounties (standard Stripe card processing passes through transparently); free community tests require zero payout setup.",
       "5-tier Bayesian merit ladder (Probation to Top-Tier) with mandatory Proof-of-Work checks and duplicate-report similarity filtering.",
       "Inline claim-scoped Glint draft launches with server-verified active playtime and automatic crash capture.",
       "Package X-Ray static inspection on uploaded APK and ZIP builds plus 1-click bug export to Alloy Hub Kanban boards."
@@ -526,17 +526,17 @@ const COMPARE_PAGES: Record<string, {
     ctaLabel: "Open Foundry Testing",
     ctaHref: "/testing",
     faq: [
-      { question: "Does Foundry charge a platform fee on paid playtests?", answer: "No. Foundry takes a 0% platform fee on test bounties. Creators fund the bounty pool upfront and cover only standard Stripe card processing pass-through." },
+      { question: "Does Foundry take a cut on paid playtests?", answer: "No. Foundry takes nothing on test bounties. Creators pay approved testers directly via Stripe Hosted Checkout." },
       { question: "What build types does Foundry Testing support?", answer: "Foundry Testing supports unpublished draft or published Glint HTML5/WebGL builds, web app URLs, TestFlight links, and Package X-Ray inspected Android APKs and Desktop ZIP archives." }
     ]
   },
   "playtestcloud-usertesting": {
     title: "Foundry Testing vs PlaytestCloud & UserTesting for Indie Creators",
-    description: "Compare Foundry Testing against PlaytestCloud and UserTesting: 0% platform fee, $0 community tests or $3-$500 direct C2C Stripe payouts, chaptered 30-minute screen+mic recordings, annotated screenshots, and zero annual contracts.",
+    description: "Compare Foundry Testing against PlaytestCloud and UserTesting: free community tests or $3-$500 direct Stripe payouts with no Foundry cut, chaptered 30-minute screen+mic recordings, annotated screenshots, and zero annual contracts.",
     competitor: "PlaytestCloud / UserTesting",
-    summary: "PlaytestCloud and UserTesting center on managed panels sold via annual contracts or token subscriptions. Foundry Testing gives indie creators a 0%-fee human testing suite inside Foundry's creator platform: run $0 community tests anytime or pay Proven+ testers directly ($3 to $500 per report) via Stripe only when unlocking each report.",
+    summary: "PlaytestCloud and UserTesting center on managed panels sold via annual contracts or token subscriptions. Foundry Testing gives indie creators a human testing suite inside Foundry's creator platform: run free community tests anytime or pay Proven+ testers directly ($3 to $500 per report) via Stripe with no Foundry cut only when unlocking each report.",
     points: [
-      "0% Foundry fee and no annual contract: post $0 community tests anytime, or pay Proven+ testers directly ($3 to $500/report) via Stripe Hosted Checkout when you unlock each report.",
+      "No Foundry cut and no annual contract: post free community tests anytime, or pay Proven+ testers directly ($3 to $500/report) via Stripe Hosted Checkout when you unlock each report.",
       "Built-in browser full-session screen+mic recording (up to 30 minutes / 150 MB, auto-chaptered per task, 30-day retention), silent-mic checks, floating pop-out checklist, and in-browser screenshot annotator.",
       "Up to 5 custom screener questions, enforced Desktop/Mobile/Either checks on Web URLs, per-slot private build credentials or keys, saved tester bench, and Package X-Ray static inspection on APKs and ZIPs.",
       "5-tier Bayesian merit ladder (Unreliable to Top-Tier; paid tests require Proven+), randomized ~50% preview before payment, One-Strike ban for non-paying creators, and 1-click bug export to $0/seat Alloy Hub Kanban boards."
@@ -544,7 +544,7 @@ const COMPARE_PAGES: Record<string, {
     ctaLabel: "Browse Open Tests",
     ctaHref: "/testing",
     faq: [
-      { question: "Does Foundry Testing require an annual contract or minimum spend?", answer: "No. Free ($0) community tests cost nothing and require zero Stripe setup. Paid tests have a 0% Foundry fee and no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report." },
+      { question: "Does Foundry Testing require an annual contract or minimum spend?", answer: "No. Free community tests cost nothing and require zero Stripe setup. Paid tests take no Foundry cut and need no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report." },
       { question: "Does Foundry record full playtest sessions like PlaytestCloud and UserTesting?", answer: "Yes. Testers can record full screen+mic sessions up to 30 minutes (150 MB) right in the browser with automatic task chapters, silent-mic detection, a floating pop-out checklist, and an in-browser screenshot annotator (arrows, boxes, highlighter, blur)." },
       { question: "How does Foundry keep tester quality high without a paid agency panel?", answer: "Paid tests require Proven+ rank on Foundry's 5-tier Bayesian merit ladder (earned on free tests first). Every submission enforces creator-set character floors, duration gates, screener answers, prompt-echo checks, and duplicate screenshot detection, and creators inspect a randomized 50% preview before paying." }
     ]
@@ -626,7 +626,7 @@ async function content(env: Env, path: string, version?: string | null, query = 
     const [value, glintPass] = await Promise.all([api(env, "/discovery/pricing"), glintPassPrices(env)]);
     const pricing = isObject(value) && value.pricing;
     if (!isObject(pricing) || ["freeIntroductions", "plusIntroductions", "plusMonthly", "plusAnnual"].some(key => !Number.isSafeInteger(pricing[key]) || Number(pricing[key]) < 0)) throw new DiscoveryFailure(503);
-    const page: PageContent = { path, title: "Plans & Pricing", description: "Three transparent plans (Free $0, Pro $19/mo, Studio $39/mo), $0 collaborator seats, 0% Tester Suite fee, and stackable +250 GB R2 storage.", html: "", plans: readMembershipPlans(pricing), glintPass };
+    const page: PageContent = { path, title: "Plans & Pricing", description: "Three transparent plans (Free $0, Pro $19/mo, Studio $39/mo), free Glint game hosting, Creator Channel video storage, $0 collaborator seats, free playtesting options, and stackable +250 GB R2 storage.", html: "", plans: readMembershipPlans(pricing), glintPass };
     page.snapshot = publicSnapshot(path, query, [{ key: "pricing", data: value }]);
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
@@ -779,6 +779,8 @@ async function content(env: Env, path: string, version?: string | null, query = 
       shellOnly: true,
     };
   }
+  const livePlay = await livePlayPageContent(env, path);
+  if (livePlay) return livePlay;
   if (path === "/" || publicDynamicPath(path)) {
     // The home page's structured data lists the current plan prices from the pricing page's own source,
     // and the Glint Pass prices from the Glint Pass page's. Without them the page still renders, and its
@@ -895,6 +897,132 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
     return textResponse(status === 404 ? "Not Found\n" : "Discovery is temporarily unavailable.\n", "text/plain", status, "no-store");
   }
 }
+const LIVE_PLAY_INDEX_META: Record<string, { title: string; description: string }> = {
+  "/creator": {
+    title: "Watch",
+    description: "Watch indie game livestreams, devlogs, showdowns, and creator channels on Foundry.",
+  },
+  "/watch": {
+    title: "Watch",
+    description: "Watch indie game livestreams, devlogs, showdowns, and creator channels on Foundry.",
+  },
+  "/live": {
+    title: "Code with Me",
+    description: "Watch indie developers build games live and vote on what gets coded next.",
+  },
+  "/showdowns": {
+    title: "Showdowns",
+    description: "Timed multi-builder live game dev showdowns with audience twists and live voting.",
+  },
+  "/build-together": {
+    title: "Build Together",
+    description: "Collaborative live game rooms where viewers shape playable builds turn by turn.",
+  },
+  "/series": {
+    title: "Weekly Episodes",
+    description: "Episodic browser games and serialized creator releases with carry-over saves.",
+  },
+  "/sprints": {
+    title: "Micro-Sprints",
+    description: "Short creator build sprints with daily logs, backer votes, and finished deliverables.",
+  },
+};
+
+async function livePlayPageContent(env: Env, path: string): Promise<PageContent | undefined> {
+  const indexMeta = LIVE_PLAY_INDEX_META[path];
+  if (indexMeta) {
+    return {
+      path,
+      title: indexMeta.title,
+      description: indexMeta.description,
+      html: "",
+      shellOnly: true,
+    };
+  }
+  const watchMatch = /^\/watch\/([a-zA-Z0-9_-]{3,80})$/.exec(path);
+  if (watchMatch) {
+    try {
+      const value = await api(env, `/video/videos/${encodeURIComponent(watchMatch[1])}`, 1800);
+      if (isObject(value) && isObject(value.video) && typeof value.video.title === "string") {
+        const title = value.video.title.trim() || "Watch Video";
+        const desc =
+          (typeof value.video.description === "string" && value.video.description.trim().slice(0, 220)) ||
+          `Watch ${title} on Foundry.`;
+        const image = typeof value.video.thumbnailUrl === "string" ? href(value.video.thumbnailUrl) : undefined;
+        return { path, title, description: desc, ...(image ? { image } : {}), html: "", shellOnly: true };
+      }
+    } catch {
+      /* Fall back cleanly to SPA shell so unlisted/private videos or slow lookups never 404. */
+    }
+    return { path, title: "Watch Video", description: "Watch creator videos and stream replays on Foundry.", html: "", shellOnly: true };
+  }
+  const channelMatch = /^\/channel\/([a-zA-Z0-9_.-]{1,80})$/.exec(path);
+  if (channelMatch) {
+    const handle = channelMatch[1];
+    try {
+      const value = await api(env, `/video/channels/${encodeURIComponent(handle)}`, 1800);
+      if (isObject(value) && isObject(value.channel) && typeof value.channel.title === "string") {
+        const title = value.channel.title.trim() || `@${handle}`;
+        const desc =
+          (typeof value.channel.description === "string" && value.channel.description.trim().slice(0, 220)) ||
+          `Videos, livestreams, and games from ${title} on Foundry.`;
+        const image = typeof value.channel.avatar === "string" ? href(value.channel.avatar) : undefined;
+        return { path, title, description: desc, ...(image ? { image } : {}), html: "", shellOnly: true };
+      }
+    } catch {
+      /* Fall back cleanly to SPA shell. */
+    }
+    return { path, title: `@${handle} · Channel`, description: `Creator channel for @${handle} on Foundry.`, html: "", shellOnly: true };
+  }
+  const slugMatch = /^\/(live|showdowns|build-together|series|sprints)\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
+  if (slugMatch) {
+    const [, kind, slug] = slugMatch;
+    const apiSegment = kind === "live" ? "streams" : kind;
+    const fallbackTitles: Record<string, string> = {
+      live: "Code with Me",
+      showdowns: "Live Build Showdown",
+      "build-together": "Build Together",
+      series: "Episodic Series",
+      sprints: "Micro-Sprint",
+    };
+    const fallbackTitle = fallbackTitles[kind] || "Live & Play";
+    try {
+      const value = await api(env, `/creator-platform/${apiSegment}/${encodeURIComponent(slug)}`, 1800);
+      if (isObject(value)) {
+        const entity =
+          (isObject(value.stream) && value.stream) ||
+          (isObject(value.showdown) && value.showdown) ||
+          (isObject(value.room) && value.room) ||
+          (isObject(value.series) && value.series) ||
+          (isObject(value.sprint) && value.sprint);
+        if (entity) {
+          const rawTitle =
+            (typeof entity.title === "string" && entity.title.trim()) ||
+            (typeof entity.theme === "string" && entity.theme.trim()) ||
+            fallbackTitle;
+          const rawDesc =
+            (typeof entity.description === "string" && entity.description.trim()) ||
+            (typeof entity.tagline === "string" && entity.tagline.trim()) ||
+            (typeof entity.subtitle === "string" && entity.subtitle.trim()) ||
+            LIVE_PLAY_INDEX_META[`/${kind}`]?.description ||
+            "Live & Play on Foundry.";
+          return { path, title: rawTitle, description: rawDesc.slice(0, 220), html: "", shellOnly: true };
+        }
+      }
+    } catch {
+      /* Fall back cleanly to SPA shell. */
+    }
+    return {
+      path,
+      title: fallbackTitle,
+      description: LIVE_PLAY_INDEX_META[`/${kind}`]?.description || "Live & Play on Foundry.",
+      html: "",
+      shellOnly: true,
+    };
+  }
+  return undefined;
+}
+
 const privatePath = (pathname: string) =>
   /^\/(workspace|manage|sign-in|register|sign-up|verify-email|forgot-password|reset-password|card|proposal|review|welcome)(\/|$)/.test(pathname) || /^\/alloy(?:\/|$)/.test(pathname) || /^\/oauth\/consent\/[^/]+$/.test(pathname) || pathname === "/identity/complete" || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
 /** The public page for a URL and its HTTP status, shared by every presentation of it (the
@@ -910,7 +1038,35 @@ export async function resolvePublicPage(request: Request, env: Env): Promise<{ p
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
     page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly.</p><a class="button" href="/">Return Home</a></section>' };
   }
-  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/discover", "/marketplace/sell", "/marketplace/seller-agreement", "/testing/new", "/testing/me"].includes(url.pathname) || /^\/testing\/[a-zA-Z0-9_-]+$/.test(url.pathname) || /^\/testing\/(?:manage|claims)\/[a-zA-Z0-9_-]+$/.test(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname) || /^\/receipts\/[^/]+$/.test(url.pathname) || /^\/learning\/submissions\/[^/]+$/.test(url.pathname) || /^\/glint(?:\/|$)/.test(url.pathname);
+  const knownApplication =
+    privatePath(url.pathname) ||
+    /^\/community(\/|$)/.test(url.pathname) ||
+    [
+      "/discover",
+      "/compare",
+      "/learning",
+      "/news",
+      "/creator",
+      "/watch",
+      "/live",
+      "/showdowns",
+      "/build-together",
+      "/series",
+      "/sprints",
+      "/jams",
+      "/marketplace/sell",
+      "/marketplace/seller-agreement",
+      "/testing/new",
+      "/testing/me",
+    ].includes(url.pathname) ||
+    /^\/(?:watch|channel|live|showdowns|build-together|series|sprints|jams)\/[a-zA-Z0-9_.-]+$/.test(url.pathname) ||
+    /^\/playtest\/(?:[a-zA-Z0-9_-]+|compare\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+)$/.test(url.pathname) ||
+    /^\/testing\/[a-zA-Z0-9_-]+$/.test(url.pathname) ||
+    /^\/testing\/(?:manage|claims)\/[a-zA-Z0-9_-]+$/.test(url.pathname) ||
+    /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname) ||
+    /^\/receipts\/[^/]+$/.test(url.pathname) ||
+    /^\/learning\/submissions\/[^/]+$/.test(url.pathname) ||
+    /^\/glint(?:\/|$)/.test(url.pathname);
   if (!page && !knownApplication) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };

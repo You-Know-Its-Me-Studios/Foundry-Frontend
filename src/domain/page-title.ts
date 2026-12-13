@@ -24,6 +24,7 @@ const workspace: Record<string, string> = {
   files: "My Files",
   library: "Your Library",
   learning: "Learning Activity",
+  channel: "My Channel",
   creator: "Your Content",
   storefront: "Storefront",
   store: "My Store",
@@ -70,11 +71,13 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (parts[0] === "card") return "Business Card";
   if (parts[0] === "testing") return parts[1] === "new" ? "Post a Test Request" : "Testing";
   if (parts[0] === "playtest") return parts[1] === "compare" ? "Playtest Comparison" : "Player 0 Playtest Report";
-  if (parts[0] === "creator") return "Creator Platform";
+  if (parts[0] === "creator") return "Watch";
+  if (parts[0] === "watch") return parts[1] ? "Watch Video" : "Watch";
+  if (parts[0] === "channel") return parts[1] ? `@${parts[1]} · Channel` : "Channel";
   if (parts[0] === "live") return "Code with Me";
   if (parts[0] === "build-together") return "Build Together";
   if (parts[0] === "showdowns") return parts[1] ? "Live Build Showdown" : "Showdowns";
-  if (parts[0] === "series") return parts[1] ? "Episodic Series" : "Series";
+  if (parts[0] === "series") return parts[1] ? "Episodic Series" : "Weekly Episodes";
   if (parts[0] === "sprints") return parts[1] ? "Micro-Sprint" : "Micro-Sprints";
   if (parts[0] === "links") return "Links";
   if (parts[0] === "review") return "Client Review Portal";

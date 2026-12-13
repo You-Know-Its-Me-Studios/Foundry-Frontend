@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AmityWidgetHost } from "../amity/AmityWidget";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
@@ -8,6 +8,7 @@ import { useApp, usePerson, useWorkspaceSummary } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { TheaterModeButton, useShellRail } from "../components/shell";
 import { alloyPath } from "../domain/origins";
+import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import "./creator-platform.css";
 
 export type CreatorSurfaceKey =
@@ -82,6 +83,39 @@ export function CreatorShell({
   const alloyUnreadError = useAlloyUnreadError();
   const location = useLocation();
   const { theater } = useShellRail();
+  const mainRef = useRef<HTMLElement>(null);
+  const pageLabel = foundryPageLabel(location.pathname, location.search);
+
+  useLayoutEffect(() => {
+    const mainEl = mainRef.current;
+    let applied: string | undefined;
+    let frame = 0;
+    const syncTitle = () => {
+      const heading = mainEl?.querySelector("h1")?.textContent?.trim();
+      const label = heading || pageLabel;
+      if (label === applied) return;
+      applied = label;
+      (
+        window as Window & {
+          applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
+        }
+      ).applyApplicationBranding?.(location.pathname, document, brandedTitle(label));
+    };
+    syncTitle();
+    if (!mainEl) return;
+    const observer = new MutationObserver(() => {
+      if (document.visibilityState === "hidden") return syncTitle();
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        syncTitle();
+      });
+    });
+    observer.observe(mainEl, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [location.pathname, location.search, pageLabel]);
 
   const signedIn = Boolean(me) && !mfaChallenge;
   const hasRailSession = (Boolean(account) || Boolean(me)) && !mfaChallenge;
@@ -141,7 +175,7 @@ export function CreatorShell({
             </div>
           </div>
 
-          <main id="main" className="cp-main">
+          <main id="main" ref={mainRef} className="cp-main">
             {children}
           </main>
         </div>
