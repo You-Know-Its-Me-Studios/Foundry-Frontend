@@ -29,7 +29,7 @@ Swap `vanilla-ts` for `phaser`, `threejs`, `kaplay`, `multiplayer-ts`, `godot`, 
 foundry setup
 ```
 
-Select **Glint SDK & CLI** and **Foundry MCP Server**, pick **This project (local)**, then tell your AI tool:
+Keep **Glint SDK & CLI** checked (it starts checked by default), press Down and Space to also check **Foundry MCP Server**, press Enter, and pick **This project (local)**. That creates `glint.json`, adds the Glint SDK, and writes `.mcp.json`. Then tell your AI tool:
 
 > Wire up the Glint SDK in this game using Foundry MCP rules and run `glint validate .` until it passes.
 
